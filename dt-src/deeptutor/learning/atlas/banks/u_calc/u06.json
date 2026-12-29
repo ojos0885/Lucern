@@ -1284,7 +1284,7 @@
           "ok": "$\\frac{1}{3}$",
           "w1": "$\\frac{1}{6}$",
           "w2": "$\\frac{2}{3}$",
-          "w3": "$\\frac{1}{2}$",
+          "w3": "$-1/3$",
           "sym_top1": "sqrt(x)",
           "sym_bot1": "x**2",
           "sym_a1": "0",
@@ -1697,7 +1697,7 @@
           "area": "Fraction(a * k**3, 6)",
           "w1": "Fraction(a * k**3, 3)",
           "w2": "Fraction(a * k**3, 2)",
-          "w3": "-Fraction(a * k**3, 6)"
+          "w3": "'相交处没有围成有界区域'"
         }
       },
       "stem_zh_template": "求抛物线 $y = {a}x^2$ 与直线 $y = {m_slope}x$ 所围成封闭平面图形的面积。",
@@ -1819,17 +1819,17 @@
               "prompt_zh": "若面积区域左右边界是单值函数 $x = g_1(y),\\ x = g_2(y)$ 而上下边界需分段，优选哪一变量积分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "选 $y$ 作积分变量，可一次积分免拆段",
-                "只能选 $x$ 作积分变量"
+                "按 $y$ 积分，每条横截线可直接取左右之差",
+                "按 $x$ 积分，每条竖截线可始终沿用一对上下界"
               ],
-              "sub_expected": "选 $y$ 作积分变量，可一次积分免拆段",
+              "sub_expected": "按 $y$ 积分，每条横截线可直接取左右之差",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "面积为 $\\textstyle {area}$。\n\n追问中应选“选 $y$ 作积分变量，可一次积分免拆段”，$Y$-型区域。",
-              "prompt_zh": "面积为 $\\textstyle {area}$。\n\n追问中应选“选 $y$ 作积分变量，可一次积分免拆段”，$Y$-型区域。"
+              "text_zh": "面积为 $\\textstyle {area}$。",
+              "prompt_zh": "面积为 $\\textstyle {area}$。"
             }
           ]
         }
@@ -1899,8 +1899,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "按 $Y$-型区域求面积时被积函数应写成？",
-                "prompt_zh": "按 $Y$-型区域求面积时被积函数应写成？",
+                "text_zh": "在两条曲线围成的区域内取水平窄条，条长应怎样计算？",
+                "prompt_zh": "在两条曲线围成的区域内取水平窄条，条长应怎样计算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "右边界减去左边界：$(y + 2) - y^2$",
@@ -2639,17 +2639,17 @@
                 "prompt_zh": "单叶（右半叶）的面积是总面积的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$",
-                  "$1/4$"
+                  "占总面积的 $1/2$，左右两叶等面积",
+                  "占总面积的 $1/4$，右叶只覆盖一个象限"
                 ],
-                "sub_expected": "$1/2$",
+                "sub_expected": "占总面积的 $1/2$，左右两叶等面积",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。\n\n追问中应选“$1/2$”，即面积为 $2$。",
-                "prompt_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。\n\n追问中应选“$1/2$”，即面积为 $2$。"
+                "text_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。",
+                "prompt_zh": "第一象限面积 $\\int_0^{\\pi/4}2\\cos(2\\theta)\\,d\\theta=1$，再利用四象限对称。 因此得到 $4$。"
               }
             ]
           }
@@ -2935,14 +2935,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若是四叶玫瑰线 $r = 2\\sin(2\\theta)$（偶数因子 $2$），它有几片叶瓣？总面积是？",
-                "prompt_zh": "若是四叶玫瑰线 $r = 2\\sin(2\\theta)$（偶数因子 $2$），它有几片叶瓣？总面积是？",
+                "text_zh": "换成玫瑰线 $r=2\\sin(2\\theta)$，怎样用一片花瓣的面积得到总面积？",
+                "prompt_zh": "换成玫瑰线 $r=2\\sin(2\\theta)$，怎样用一片花瓣的面积得到总面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "共 $4$ 片叶瓣，在 $[0, 2\\pi]$ 上刚好无重复描完一遍，总面积 $= \\frac{1}{2}\\int_0^{2\\pi} 4\\sin^2(2\\theta)\\,d\\theta = 2\\pi$！",
-                  "$2$ 片叶瓣"
+                  "乘四。相邻零点间画一片，整周内四片互不重叠，只有原点公共",
+                  "乘二。负极径的两段正好沿原曲线返回"
                 ],
-                "sub_expected": "共 $4$ 片叶瓣，在 $[0, 2\\pi]$ 上刚好无重复描完一遍，总面积 $= \\frac{1}{2}\\int_0^{2\\pi} 4\\sin^2(2\\theta)\\,d\\theta = 2\\pi$！",
+                "sub_expected": "乘四。相邻零点间画一片，整周内四片互不重叠，只有原点公共",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3817,8 +3817,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "计算结果为 $({vol_c})\\pi$。\n\n平方差，绝不是 $\\pi(y_1 - y_2)^2$。",
-              "prompt_zh": "计算结果为 $({vol_c})\\pi$。\n\n平方差，绝不是 $\\pi(y_1 - y_2)^2$。"
+              "text_zh": "计算结果为 $({vol_c})\\pi$。",
+              "prompt_zh": "计算结果为 $({vol_c})\\pi$。"
             }
           ]
         }
@@ -3931,21 +3931,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "柱壳法前置系数是 $2\\pi$ 还是 $\\pi$？",
-                "prompt_zh": "柱壳法前置系数是 $2\\pi$ 还是 $\\pi$？",
+                "text_zh": "写成 $C\\int_0^4 xy\\,dx$ 时，柱壳周长给出的常数 $C$ 是多少？",
+                "prompt_zh": "写成 $C\\int_0^4 xy\\,dx$ 时，柱壳周长给出的常数 $C$ 是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\pi$",
-                  "$\\pi$"
+                  "$2\\pi$，半径为 $x$ 的圆周长为 $2\\pi x$",
+                  "$\\pi$，将 $x$ 作为圆的直径计算周长"
                 ],
-                "sub_expected": "$2\\pi$",
+                "sub_expected": "$2\\pi$，半径为 $x$ 的圆周长为 $2\\pi x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。\n\n薄圆筒周长为 $2\\pi x$。",
-                "prompt_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。\n\n薄圆筒周长为 $2\\pi x$。"
+                "text_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。",
+                "prompt_zh": "柱壳法给出 $2\\pi\\int_0^4x^{3/2}\\,dx$，代入 $4^{5/2}=32$。 因此得到 $\\frac{128\\pi}{5}$。"
               }
             ]
           }
@@ -5225,13 +5225,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若旋转轴从 $x=0$ 改到 $x=-1$，右半平面相同竖条的半径怎样变化？",
+              "prompt_zh": "对 $x\\ge0$ 的竖条，将竖直旋转轴从 $x=0$ 平移到 $x=-1$。新的半径应怎么算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增加 1",
-                "减少 1"
+                "$x-(-1)$",
+                "$|x-1|$"
               ],
-              "sub_expected": "增加 1",
+              "sub_expected": "$x-(-1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5444,7 +5444,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若旋转轴从 $x=0$ 改到 $x=-1$，右半平面相同竖条的半径怎样变化？",
+          "point_zh": "对 $x\\ge0$ 的竖条，将竖直旋转轴从 $x=0$ 平移到 $x=-1$。新的半径应怎么算？",
           "required": true
         }
       ],
@@ -6359,7 +6359,7 @@
           "arc": "4 * a * k",
           "w1": "2 * a * k",
           "w2": "4 * a * k**2",
-          "w3": "4 * a",
+          "w3": "'重复走过的圆弧使行程无定义'",
           "ak": "a * k"
         }
       },
@@ -6435,8 +6435,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "极坐标曲线 $r = r(\\theta)$ 的弧长微元 $ds$ 公式是什么？",
-              "prompt_zh": "极坐标曲线 $r = r(\\theta)$ 的弧长微元 $ds$ 公式是什么？",
+              "text_zh": "沿 $\\theta$ 增大的方向走过极坐标曲线 $r=r(\\theta)$，弧长微元应怎样表示？",
+              "prompt_zh": "沿 $\\theta$ 增大的方向走过极坐标曲线 $r=r(\\theta)$，弧长微元应怎样表示？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\sqrt{r^2 + (r')^2}\\,d\\theta$",
@@ -6448,8 +6448,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "弧长微元系数为 $\\textstyle {ak}$。\n\n切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$。",
-              "prompt_zh": "弧长微元系数为 $\\textstyle {ak}$。\n\n切勿漏掉 $r^2$ 或错写成 $\\sqrt{1 + (r')^2}$。"
+              "text_zh": "弧长微元系数为 $\\textstyle {ak}$。",
+              "prompt_zh": "弧长微元系数为 $\\textstyle {ak}$。"
             }
           ]
         },
@@ -6527,12 +6527,12 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "直角坐标显式曲线 $y = f(x)$ 的弧长微元 $ds$ 为何是 $\\sqrt{1 + (y')^2}\\,dx$？",
-              "prompt_zh": "直角坐标显式曲线 $y = f(x)$ 的弧长微元 $ds$ 为何是 $\\sqrt{1 + (y')^2}\\,dx$？",
+              "text_zh": "沿 $x$ 递增方向，显式曲线 $y=f(x)$ 的弧长微元为何写成 $ds=\\sqrt{1+(y')^2}\\,dx$？",
+              "prompt_zh": "沿 $x$ 递增方向，显式曲线 $y=f(x)$ 的弧长微元为何写成 $ds=\\sqrt{1+(y')^2}\\,dx$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "它是参数化 $x=t,\\ y=f(t)$ 时 $x'=1$ 的特例",
-                "与极坐标 $\\sqrt{r^2+(r')^2}$ 毫无关系"
+                "因为水平方向的位移可以忽略"
               ],
               "sub_expected": "它是参数化 $x=t,\\ y=f(t)$ 时 $x'=1$ 的特例",
               "sub_checker": "check_closed_choice"
@@ -6712,7 +6712,7 @@
           "w1": "$S = 2\\pi\\int_{t_1}^{t_2} \\varphi(t)\\sqrt{[\\varphi'(t)]^2 + [\\psi'(t)]^2}\\,dt$",
           "w2": "$S = 2\\pi\\int_{t_1}^{t_2} \\psi(t)\\sqrt{1 + [\\psi'(t)]^2}\\,dt$",
           "w3": "$S = \\pi\\int_{t_1}^{t_2} [\\psi(t)]^2\\varphi'(t)\\,dt$",
-          "reason": "绕横轴旋转时，半径等于纵坐标的绝对值。弧长对参数的变化率等于速度向量的模。"
+          "reason": "绕横轴旋转时，半径是纵坐标的绝对值。母线的弧长微元为 $ds=\\sqrt{[\\varphi'(t)]^2+[\\psi'(t)]^2}\\,dt$，与圆周长相乘即得侧面积微元。"
         },
         {
           "sc": "设参数光滑曲线 $x = \\varphi(t),\\, y = \\psi(t)$（$t \\in [t_1, t_2],\\, t_1 < t_2$）满足 $\\varphi(t) \\ge 0$，绕 $y$ 轴旋转一周的侧面积公式为？",
@@ -7597,7 +7597,7 @@
           "work": "Fraction(k * L**2, 2)",
           "w1": "k * L**2",
           "w2": "k * L",
-          "w3": "Fraction(k * L, 2)"
+          "w3": "Fraction(k*k*L**3,3)"
         }
       },
       "stem_zh_template": "轻弹簧劲度系数为 $k={k}\\,\\mathrm{N/m}$，从自然长度缓慢拉伸至伸长量 $\\textstyle {L}\\,\\mathrm m$。设弹簧遵从胡克定律，求外拉力所做的功，按焦耳填数值。",
@@ -7672,14 +7672,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么不能直接算最大拉力乘总位移 $W = ({k}\\cdot {L})\\cdot{L}$？",
-              "prompt_zh": "为什么不能直接算最大拉力乘总位移 $W = ({k}\\cdot {L})\\cdot{L}$？",
+              "text_zh": "为什么不能直接用最大拉力乘总位移 $W=({k}\\cdot {L})\\cdot {L}$？",
+              "prompt_zh": "为什么不能直接用最大拉力乘总位移 $W=({k}\\cdot {L})\\cdot {L}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "拉力从 $0$ 线性增至 $\\textstyle {k}\\cdot {L}$，并非恒力，必须积分求面积",
-                "可以，弹力做功与是否恒力无关"
+                "拉力从零线性增大，应取力与伸长量关系图线下的面积",
+                "可以直接相乘，拉力的最大值等于全程平均拉力"
               ],
-              "sub_expected": "拉力从 $0$ 线性增至 $\\textstyle {k}\\cdot {L}$，并非恒力，必须积分求面积",
+              "sub_expected": "拉力从零线性增大，应取力与伸长量关系图线下的面积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7715,21 +7715,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若弹簧是从已伸长 $1\\text{ m}$ 再拉到 $3\\text{ m}$，积分限应取？",
-              "prompt_zh": "若弹簧是从已伸长 $1\\text{ m}$ 再拉到 $3\\text{ m}$，积分限应取？",
+              "text_zh": "以相对原长的伸长量为变量，弹簧从已伸长 $1\\text{ m}$ 拉到伸长 $3\\text{ m}$，积分限应取哪一组？",
+              "prompt_zh": "以相对原长的伸长量为变量，弹簧从已伸长 $1\\text{ m}$ 拉到伸长 $3\\text{ m}$，积分限应取哪一组？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$[1, 3]$",
-                "$[0, 2]$"
+                "$[1,3]$，初始拉力已对应一米的伸长量",
+                "$[0,2]$，每次拉伸前都从自然长度开始计力"
               ],
-              "sub_expected": "$[1, 3]$",
+              "sub_expected": "$[1,3]$，初始拉力已对应一米的伸长量",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "拉力做功为 $\\textstyle {work}$。\n\n功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$。",
-              "prompt_zh": "拉力做功为 $\\textstyle {work}$。\n\n功等于 $\\frac{1}{2}k(3^2 - 1^2)$，不是 $\\frac{1}{2}k(3-1)^2$。"
+              "text_zh": "拉力做功为 $\\textstyle {work}$。",
+              "prompt_zh": "拉力做功为 $\\textstyle {work}$。"
             }
           ]
         }
@@ -9203,8 +9203,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果质点位于棒的中垂线上，如何处理引力方向？",
-              "prompt_zh": "如果质点位于棒的中垂线上，如何处理引力方向？",
+              "text_zh": "如果把质点移到均匀细棒的中垂线上且不在棒上，怎样处理引力方向？",
+              "prompt_zh": "如果把质点移到均匀细棒的中垂线上且不在棒上，怎样处理引力方向？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "沿棒方向的分量成对抵消，只积分垂直于棒的分量",
@@ -9474,8 +9474,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。\n\n追问中应选“$M_y = \\int_0^{{a}} x y(x)\\,dx$”，力臂是 $x$。",
-              "prompt_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。\n\n追问中应选“$M_y = \\int_0^{{a}} x y(x)\\,dx$”，力臂是 $x$。"
+              "text_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。",
+              "prompt_zh": "总面积 $A = \\frac{{h}\\cdot {a}^3}{3}$。"
             }
           ]
         },
@@ -9517,8 +9517,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "形心横坐标为 $\\textstyle {xbar}$。\n\n薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$。",
-              "prompt_zh": "形心横坐标为 $\\textstyle {xbar}$。\n\n薄竖条中点高度为 $\\frac{1}{2}y$，切勿漏掉 $\\frac{1}{2}$。"
+              "text_zh": "形心横坐标为 $\\textstyle {xbar}$。",
+              "prompt_zh": "形心横坐标为 $\\textstyle {xbar}$。"
             }
           ]
         }
@@ -9680,7 +9680,7 @@
           "ok": "$75$",
           "w1": "$50$",
           "w2": "$100$",
-          "w3": "$125$",
+          "w3": "$10$",
           "reason": "收益增量为 $[20t-t^2]_0^5=100-25$，初始收益为零。"
         },
         {
@@ -9688,7 +9688,7 @@
           "ok": "$12$",
           "w1": "$24$",
           "w2": "$36$",
-          "w3": "$8$",
+          "w3": "$-4$",
           "reason": "积分增量 $[10t-t^2]_0^4=24$，还要加初始利润 $-12$。"
         },
         {
@@ -10081,7 +10081,7 @@
           "ok": "$16$",
           "w1": "$32$",
           "w2": "$8$",
-          "w3": "$24$",
+          "w3": "没有给出实际价格，无法求出剩余",
           "reason": "均衡数量为 4，均衡价格为 4。消费者剩余三角形的底为 4、高为 8。"
         },
         {
@@ -10089,7 +10089,7 @@
           "ok": "$9$",
           "w1": "$12$",
           "w2": "$21$",
-          "w3": "$18$",
+          "w3": "$7$",
           "reason": "供给曲线下的面积为 $[t+t^2]_0^3=12$，实际收入为 21，差为 9。"
         }
       ],

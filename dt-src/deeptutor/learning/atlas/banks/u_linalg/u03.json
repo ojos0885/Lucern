@@ -1737,21 +1737,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
-              "prompt_zh": "矩阵乘法满足结合律，先算 $(P_1 A)P_2$ 与先算 $P_1(A P_2)$ 结果相同吗？",
+              "text_zh": "对三个同阶方阵，先算 $(P_1 A)P_2$ 和先算 $P_1(A P_2)$ 是否总得到同一矩阵？",
+              "prompt_zh": "对三个同阶方阵，先算 $(P_1 A)P_2$ 和先算 $P_1(A P_2)$ 是否总得到同一矩阵？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "不同"
+                "总是相同，只改变结合次序",
+                "未必相同，必须先有 $P_1P_2=P_2P_1$"
               ],
-              "sub_expected": "相同",
+              "sub_expected": "总是相同，只改变结合次序",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。\n\n小问的理由　左右两个因子的位置不变。由矩阵乘法结合律，两种括号顺序的结果相同。",
-              "prompt_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。\n\n小问的理由　左右两个因子的位置不变。由矩阵乘法结合律，两种括号顺序的结果相同。"
+              "text_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。",
+              "prompt_zh": "$B = \\begin{pmatrix} {b00} & {b01} \\\\ {b10} & {b11} \\end{pmatrix}$。"
             }
           ]
         }
@@ -1834,8 +1834,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。\n\n小问的理由　右乘对角阵时，第 $j$ 列乘第 $j$ 个对角元。左乘才对应行缩放。",
-                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。\n\n小问的理由　右乘对角阵时，第 $j$ 列乘第 $j$ 个对角元。左乘才对应行缩放。"
+                "text_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。",
+                "prompt_zh": "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$。"
               }
             ]
           },
@@ -2142,8 +2142,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　逆操作是减去刚才加上的两倍，非对角元由 2 变为 $-2$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　逆操作是减去刚才加上的两倍，非对角元由 2 变为 $-2$。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。"
               }
             ]
           },
@@ -2172,14 +2172,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若把右侧 $E_3^{-1}$ 错放到最左侧相乘会怎样？",
-                "prompt_zh": "若把右侧 $E_3^{-1}$ 错放到最左侧相乘会怎样？",
+                "text_zh": "若把右侧的 $E_3^{-1}$ 移到整个矩阵乘积的最左侧，会怎样改变缩放的对象？",
+                "prompt_zh": "若把右侧的 $E_3^{-1}$ 移到整个矩阵乘积的最左侧，会怎样改变缩放的对象？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "违背左右乘不交换原则，导致第 2 行除以 3 而非第 2 列除以 3",
+                  "原本右乘将第二列除以三，改为左乘就会将第二行除以三，这里结果不同",
                   "结果不变"
                 ],
-                "sub_expected": "违背左右乘不交换原则，导致第 2 行除以 3 而非第 2 列除以 3",
+                "sub_expected": "原本右乘将第二列除以三，改为左乘就会将第二行除以三，这里结果不同",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3808,7 +3808,7 @@
         "derived": {
           "piv2": "b - 2*a",
           "w1": "b + 2*a",
-          "w2": "b - a",
+          "w2": "Fraction(b,3)-2*a",
           "w3": "2*a - b"
         }
       },
@@ -3931,17 +3931,17 @@
               "prompt_zh": "执行完 $r_3 - 2r_1$ 后，新第 3 行第 3 列元素保持为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$",
-                "$1$"
+                "$3-2\\cdot0=3$",
+                "$3-2\\cdot1=1$"
               ],
-              "sub_expected": "$3$",
+              "sub_expected": "$3-2\\cdot0=3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。\n\n小问的理由　第一行第三个元素为零，第三行相应位置仍为 $3-2\\times0=3$。",
-              "prompt_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。\n\n小问的理由　第一行第三个元素为零，第三行相应位置仍为 $3-2\\times0=3$。"
+              "text_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。",
+              "prompt_zh": "$\\textstyle {b} - 2\\cdot {a} = {piv2}$。"
             }
           ]
         }
@@ -3979,7 +3979,7 @@
             "misconception_code": "ul_rref_pivot_not_cleared"
           },
           {
-            "text": "$5$",
+            "text": "$42$",
             "is_correct": "false",
             "misconception_code": "ul_row_col_ops_mixed"
           },
@@ -4041,7 +4041,7 @@
             "expected_answer": "$6$",
             "distractor_misconceptions": {
               "$12$": "ul_rref_pivot_not_cleared",
-              "$5$": "ul_row_col_ops_mixed",
+              "$42$": "ul_row_col_ops_mixed",
               "$72$": "domain_boundary_omitted"
             },
             "hints": [
@@ -4054,21 +4054,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "行阶梯形矩阵是否唯一？",
-                "prompt_zh": "行阶梯形矩阵是否唯一？",
+                "text_zh": "给定矩阵经初等行变换得到的普通行阶梯形和最简行阶梯形，哪一种有唯一性保证？",
+                "prompt_zh": "给定矩阵经初等行变换得到的普通行阶梯形和最简行阶梯形，哪一种有唯一性保证？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不唯一",
-                  "唯一"
+                  "最简行阶梯形唯一，普通行阶梯形一般不唯一",
+                  "两者都唯一，改变主元的非零倍数会破坏阶梯形"
                 ],
-                "sub_expected": "不唯一",
+                "sub_expected": "最简行阶梯形唯一，普通行阶梯形一般不唯一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。\n\n小问的理由　把非零行乘以不同倍数可以得到不同的行阶梯形。进一步化为最简行阶梯形后，结果才唯一。",
-                "prompt_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。\n\n小问的理由　把非零行乘以不同倍数可以得到不同的行阶梯形。进一步化为最简行阶梯形后，结果才唯一。"
+                "text_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。",
+                "prompt_zh": "$2 \\times 3 = 6$（因倍加保行列式，此即原三阶行列式值 $1\\cdot 2\\cdot 3 = 6$）。"
               }
             ]
           }
@@ -4312,8 +4312,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "接下来用哪一行变换把 $(1, 2)$ 元的 $2$ 清零？",
-                "prompt_zh": "接下来用哪一行变换把 $(1, 2)$ 元的 $2$ 清零？",
+                "text_zh": "在本题把两个主元分别归一以后，用哪一步可将 $(1,2)$ 元清零？",
+                "prompt_zh": "在本题把两个主元分别归一以后，用哪一步可将 $(1,2)$ 元清零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$r_1 - 2r_2$",
@@ -5011,17 +5011,17 @@
                 "prompt_zh": "两步变换对应左乘初等阵乘积 $E_2 E_1$，哪一个先施加的初等阵靠 $A$ 更近？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$E_1$",
-                  "$E_2$"
+                  "$E_1$，先施加的变换紧邻 $A$",
+                  "$E_2$，先施加的变换写在最左侧"
                 ],
-                "sub_expected": "$E_1$",
+                "sub_expected": "$E_1$，先施加的变换紧邻 $A$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　先算 $E_1A$，再把 $E_2$ 乘在左侧，就得到 $E_2E_1A$。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。\n\n小问的理由　先算 $E_1A$，再把 $E_2$ 乘在左侧，就得到 $E_2E_1A$。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$。"
               }
             ]
           },
@@ -5054,17 +5054,17 @@
                 "prompt_zh": "追踪矩阵 $P$ 的行列式 $\\det(P)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$",
-                  "$0$"
+                  "负一，换行引入一个负号，倍加保持行列式",
+                  "零，倍加后两个行向量必然成比例"
                 ],
-                "sub_expected": "$-1$",
+                "sub_expected": "负一，换行引入一个负号，倍加保持行列式",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　一次交换使行列式变号，其余倍加变换保持行列式的值。",
-                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。\n\n小问的理由　一次交换使行列式变号，其余倍加变换保持行列式的值。"
+                "text_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。",
+                "prompt_zh": "$\\begin{pmatrix} 0 & 1 \\\\ 1 & -2 \\end{pmatrix}$。"
               }
             ]
           }
@@ -5627,17 +5627,17 @@
               "prompt_zh": "若解 $XA = B$ 时误用水平拼接 $[A\\mid B]$ 做行变换，算出的其实是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A^{-1} B$",
-                "$B A^{-1}$"
+                "$A^{-1}B$，行变换相当于同时左乘",
+                "$BA^{-1}$，行变换相当于同时右乘"
               ],
-              "sub_expected": "$A^{-1} B$",
+              "sub_expected": "$A^{-1}B$，行变换相当于同时左乘",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。\n\n小问的理由　将左块 $A$ 行化简到单位阵，右块会变成 $A^{-1}B$。它解的是 $AX=B$。",
-              "prompt_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。\n\n小问的理由　将左块 $A$ 行化简到单位阵，右块会变成 $A^{-1}B$。它解的是 $AX=B$。"
+              "text_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。",
+              "prompt_zh": "$X = (X^T)^T = \\begin{pmatrix} {x00} & {x01} \\\\ {x10} & {x11} \\end{pmatrix}$。"
             }
           ]
         }
@@ -5750,8 +5750,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "不转置，改用上下拼接和列变换。要用第二列消去第一列下方的元素，第一步是什么？",
-                "prompt_zh": "不转置，改用上下拼接和列变换。要用第二列消去第一列下方的元素，第一步是什么？",
+                "text_zh": "若不转置，改用上下拼接和列变换。怎样用第二列消去上方矩阵 $A$ 的左下角元素？",
+                "prompt_zh": "若不转置，改用上下拼接和列变换。怎样用第二列消去上方矩阵 $A$ 的左下角元素？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$c_2\\gets c_2-c_1$",
@@ -7093,8 +7093,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u03.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "取 $A=\\begin{pmatrix}1&1\\\\2&2\\end{pmatrix}, B=\\begin{pmatrix}3&1\\\\6&4\\end{pmatrix}$。考察 $AX=B$，哪一列右端使整个方程无解？",
+          "action_zh": "对拼成的增广阵作同一次消元，比较两个右端的残差。",
+          "why_zh": "对 $A=\\begin{pmatrix}1&1\\\\2&2\\end{pmatrix}$、$B=\\begin{pmatrix}3&1\\\\6&4\\end{pmatrix}$ 解 $AX=B$。消元后左侧出现零行，右侧对应行为 $(0,2)$。第一列可解而第二列不相容，因此无法拼出整个解矩阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "两列都相容，逐列取上面的数即可",
+            "B": "仅第一列不相容",
+            "C": "两列都不相容，因为左块奇异",
+            "D": "仅第二列与系数阵不相容"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "对拼成的增广阵作同一次消元，比较两个右端的残差。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第二行减两倍第一行后，右侧一行是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(0,2)$",
+                "$(0,0)$"
+              ],
+              "sub_expected": "$(0,2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "消元后左侧出现零行，右侧对应行为 $(0,2)$。第一列可解而第二列不相容，因此无法拼出整个解矩阵。 本步应选“仅第二列与系数阵不相容”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u03.t06.s3",
           "answer_type": "symbolic",
           "prompt_zh": "对右块 $B$ 同步执行 $r_1 - r_2$，写出最终解矩阵 $X$。",
@@ -7201,8 +7250,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "接着执行哪一步行变换即可将左块第二行 $(1,1)$ 化为 $(0,1)$？",
-                "prompt_zh": "接着执行哪一步行变换即可将左块第二行 $(1,1)$ 化为 $(0,1)$？",
+                "text_zh": "执行 $r_1\\gets r_1-r_2$ 后，左块第一行为 $(1,0)$。要把左块第二行 $(1,1)$ 化为 $(0,1)$，应选哪一步？",
+                "prompt_zh": "执行 $r_1\\gets r_1-r_2$ 后，左块第一行为 $(1,0)$。要把左块第二行 $(1,1)$ 化为 $(0,1)$，应选哪一步？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$r_2 - r_1$",
@@ -7350,13 +7399,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+              "prompt_zh": "若矩阵至少有一个非零元，最低能保证哪一阶非零子式存在？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一",
-                "零"
+                "二阶，任选两行两列",
+                "一阶，取该元素本身"
               ],
-              "sub_expected": "零",
+              "sub_expected": "一阶，取该元素本身",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7613,7 +7662,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "零矩阵没有正阶非零子式，秩如何约定？",
+          "point_zh": "若矩阵至少有一个非零元，最低能保证哪一阶非零子式存在？",
           "required": true
         },
         {
@@ -9276,7 +9325,7 @@
           "k_val": "a * b",
           "w1": "a + b",
           "w2": "0",
-          "w3": "-a * b",
+          "w3": "Fraction(b,a)",
           "two_a": "2 * a",
           "ab": "a * b"
         }
@@ -9448,7 +9497,7 @@
             "misconception_code": "ul_rank_minor_partial_check"
           },
           {
-            "text": "$0$",
+            "text": "行列式恒为零，所以任意实数都满足",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           },
@@ -9510,7 +9559,7 @@
             "expected_answer": "$6$",
             "distractor_misconceptions": {
               "$4$": "ul_rank_minor_partial_check",
-              "$0$": "ul_param_row_div_zero_branch",
+              "行列式恒为零，所以任意实数都满足": "ul_param_row_div_zero_branch",
               "$9$": "domain_boundary_omitted"
             },
             "hints": [
@@ -9523,14 +9572,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "当 $t = 7$ 时，该矩阵的秩 $r(A)$ 为？",
-                "prompt_zh": "当 $t = 7$ 时，该矩阵的秩 $r(A)$ 为？",
+                "text_zh": "把 $t=7$ 作为对照值，此时第二行减去第一行的两倍，所得行向量是什么？",
+                "prompt_zh": "把 $t=7$ 作为对照值，此时第二行减去第一行的两倍，所得行向量是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$3$"
+                  "$(0,0,1)$",
+                  "$(0,0,0)$"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "$(0,0,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9975,7 +10024,7 @@
           "rk": "1",
           "w1": "2",
           "w2": "0",
-          "w3": "6",
+          "w3": "'等价变换不能得到单位子块'",
           "two_a": "2 * a",
           "two_b": "2 * b"
         }
@@ -10099,17 +10148,17 @@
               "prompt_zh": "两个 $2\\times 3$ 矩阵 $A, B$ 等价（存在可逆 $P, Q$ 使 $PAQ = B$）的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$r(A) = r(B)$",
-                "$A = B$"
+                "秩相等就能化为同一个等价标准形",
+                "必须逐个元素对应相同"
               ],
-              "sub_expected": "$r(A) = r(B)$",
+              "sub_expected": "秩相等就能化为同一个等价标准形",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。\n\n小问的理由　同型矩阵能用可逆行、列变换化成同一个标准形，当且仅当它们的秩相同。",
-              "prompt_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。\n\n小问的理由　同型矩阵能用可逆行、列变换化成同一个标准形，当且仅当它们的秩相同。"
+              "text_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。",
+              "prompt_zh": "第二行消为零，第一行只剩首元 $1$，故 $r={rk}$。"
             }
           ]
         }
@@ -10152,7 +10201,7 @@
             "misconception_code": "ul_elem_mat_left_right"
           },
           {
-            "text": "$-1$",
+            "text": "两个矩阵同阶，不能用秩判断等价",
             "is_correct": "false",
             "misconception_code": "ul_rank_minor_partial_check"
           }
@@ -10183,17 +10232,17 @@
                 "prompt_zh": "任意两个 $n$ 阶可逆矩阵是否彼此等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一定等价",
-                  "不一定等价"
+                  "是，两个矩阵的秩都等于 $n$",
+                  "没有保证，还须两个矩阵的行列式相等"
                 ],
-                "sub_expected": "一定等价",
+                "sub_expected": "是，两个矩阵的秩都等于 $n$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。\n\n小问的理由　两个矩阵的秩都为 $n$，都能化成同一阶的单位阵。",
-                "prompt_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。\n\n小问的理由　两个矩阵的秩都为 $n$，都能化成同一阶的单位阵。"
+                "text_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。",
+                "prompt_zh": "$\\det(A) = 4 - 6 = -2 \\neq 0$，故 $r(A) = 2$（等价标准形为 $E_2$）。"
               }
             ]
           },
@@ -10202,7 +10251,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u03.t09.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $r(A) - r(B)$。",
+            "prompt_zh": "比较两个秩，判断矩阵是否等价。本步只填 $r(A)-r(B)$。",
             "action_zh": "$2 - 1 = 1$（非零，说明 $A$ 与 $B$ 不等价）。",
             "why_zh": "秩差非零立判不等价。",
             "checker": "check_det_exact_symbolic",
@@ -10210,7 +10259,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_row_col_ops_mixed",
               "$2$": "ul_elem_mat_left_right",
-              "$-1$": "ul_rank_minor_partial_check"
+              "两个矩阵同阶，不能用秩判断等价": "ul_rank_minor_partial_check"
             },
             "hints": [
               {

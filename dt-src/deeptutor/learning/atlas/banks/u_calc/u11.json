@@ -476,7 +476,7 @@
           "ans": "Fraction(k * a**2 * 5, 2)",
           "w1": "Fraction(k * a**2, 2)",
           "w2": "k * a**2 * 5",
-          "w3": "Fraction(k * a * 5, 2)",
+          "w3": "Fraction(25*k*a**2,2)",
           "five_k": "5 * k"
         }
       },
@@ -552,8 +552,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对一段非退化曲线，按参数递增的正速率表示弧长积分，若实际沿反向走，该如何处理？",
-              "prompt_zh": "对一段非退化曲线，按参数递增的正速率表示弧长积分，若实际沿反向走，该如何处理？",
+              "text_zh": "保持曲线上各点的标量场取值不变，反向走过同一条弧时，第一型曲线积分怎样处理？",
+              "prompt_zh": "保持曲线上各点的标量场取值不变，反向走过同一条弧时，第一型曲线积分怎样处理？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "像积分 $dx$ 一样交换积分限并保留原速率，直接变号",
@@ -599,10 +599,10 @@
               "prompt_zh": "若误把弧长微元直接写成 $dt$，会错算得多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会缩小 $5$ 倍错得 $\\textstyle {w1}$",
+                "错算成 $\\textstyle {w1}$，只有正确结果的五分之一",
                 "结果不变"
               ],
-              "sub_expected": "会缩小 $5$ 倍错得 $\\textstyle {w1}$",
+              "sub_expected": "错算成 $\\textstyle {w1}$，只有正确结果的五分之一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -652,7 +652,7 @@
             "misconception_code": "coefficient_dropped"
           },
           {
-            "text": "$80$",
+            "text": "$24$",
             "is_correct": "false",
             "misconception_code": "integral_bounds_not_updated"
           }
@@ -710,7 +710,7 @@
             "distractor_misconceptions": {
               "$8$": "uc_line_int1_ds_missing",
               "$20$": "coefficient_dropped",
-              "$80$": "integral_bounds_not_updated"
+              "$24$": "integral_bounds_not_updated"
             },
             "hints": [
               {
@@ -853,21 +853,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么圆周方程 $x^2+y^2={R2}$ 可以直接代入第一型曲线积分被积函数，却绝不能直接代入圆盘二重积分 $\\iint_{x^2+y^2\\le {R2}} (x^2+y^2)\\,d\\sigma$？",
-              "prompt_zh": "为什么圆周方程 $x^2+y^2={R2}$ 可以直接代入第一型曲线积分被积函数，却绝不能直接代入圆盘二重积分 $\\iint_{x^2+y^2\\le {R2}} (x^2+y^2)\\,d\\sigma$？",
+              "text_zh": "为什么圆周上关于距离平方的等式不能直接用于整个圆盘上被积函数 $x^2+y^2$ 的化简？",
+              "prompt_zh": "为什么圆周上关于距离平方的等式不能直接用于整个圆盘上被积函数 $x^2+y^2$ 的化简？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点",
-                "两者都可以直接代入"
+                "圆内点到圆心的距离平方严格小于半径平方",
+                "圆内各点和圆周上各点到圆心的距离平方相同"
               ],
-              "sub_expected": "曲线积分仅在边界曲线 $x^2+y^2={R2}$ 上取值，而二重积分覆盖内部全部点",
+              "sub_expected": "圆内点到圆心的距离平方严格小于半径平方",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "剩余常数为 $\\textstyle {R2} + {c}$。\n\n内部 $x^2+y^2 < {R2}$。",
-              "prompt_zh": "剩余常数为 $\\textstyle {R2} + {c}$。\n\n内部 $x^2+y^2 < {R2}$。"
+              "text_zh": "剩余常数为 $\\textstyle {R2} + {c}$。",
+              "prompt_zh": "剩余常数为 $\\textstyle {R2} + {c}$。"
             }
           ]
         },
@@ -896,14 +896,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同一圆周上若求 $\\oint_L x^2\\,ds$，利用轮换对称性 $\\oint_L x^2\\,ds = \\oint_L y^2\\,ds = \\frac{1}{2}\\oint_L (x^2+y^2)\\,ds$ 得？",
-              "prompt_zh": "同一圆周上若求 $\\oint_L x^2\\,ds$，利用轮换对称性 $\\oint_L x^2\\,ds = \\oint_L y^2\\,ds = \\frac{1}{2}\\oint_L (x^2+y^2)\\,ds$ 得？",
+              "text_zh": "同一圆周上若求 $\\oint_L (x^2+4y^2)\\,ds$，利用轮换对称性，积分为多少？",
+              "prompt_zh": "同一圆周上若求 $\\oint_L (x^2+4y^2)\\,ds$，利用轮换对称性，积分为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi {R}^3$",
-                "$2\\pi {R}^3$"
+                "$5\\pi {R}^3$",
+                "$4\\pi {R}^3$"
               ],
-              "sub_expected": "$\\pi {R}^3$",
+              "sub_expected": "$5\\pi {R}^3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -984,17 +984,17 @@
                 "prompt_zh": "圆周 $x^2 + y^2 = 9$ 的周长是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6\\pi$",
-                  "$18\\pi$"
+                  "$6\\pi$，半径是三",
+                  "$18\\pi$，半径是九"
                 ],
-                "sub_expected": "$6\\pi$",
+                "sub_expected": "$6\\pi$，半径是三",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数 $k = 1/2$。\n\n追问中应选“$6\\pi$”，半径 $R=3$。",
-                "prompt_zh": "系数 $k = 1/2$。\n\n追问中应选“$6\\pi$”，半径 $R=3$。"
+                "text_zh": "系数 $k = 1/2$。",
+                "prompt_zh": "系数 $k = 1/2$。"
               }
             ]
           },
@@ -1079,7 +1079,7 @@
           "ok": "$-6$",
           "w1": "$6$",
           "w2": "$10$",
-          "w3": "$-8$",
+          "w3": "$-4$",
           "reason": "位移为 $(1,4)$，点积为 $2-8=-6$，负号表示合力的切向投影与位移反向。"
         },
         {
@@ -1257,7 +1257,7 @@
           },
           {
             "key": "D",
-            "text": "$-7$",
+            "text": "必须再乘曲线的速度模",
             "misconception_code": "uc_vec_dot_vs_cross_mix",
             "is_correct": "false"
           }
@@ -1348,7 +1348,7 @@
               "A": "$3$",
               "B": "$-3$",
               "C": "$-2$",
-              "D": "$-7$"
+              "D": "必须再乘曲线的速度模"
             },
             "distractor_misconceptions": {
               "A": "uc_line_int2_dir_sign_err",
@@ -1476,7 +1476,7 @@
           "ans": "Fraction(a**2 + b**2 + c**2, 2)",
           "w1": "a**2 + b**2 + c**2",
           "w2": "Fraction(-(a**2 + b**2 + c**2), 2)",
-          "w3": "a + b + c"
+          "w3": "'不知道线段上的速度就不能计算'"
         }
       },
       "stem_zh_template": "设有向线段 $L$ 从原点 $O(0,0,0)$ 指向 $A({a},{b},{c})$，用参数法计算 $\\int_L(x\\,dx+y\\,dy+z\\,dz)$。",
@@ -1678,8 +1678,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "起点是 $A(2,4)$、终点是 $B(0,0)$，定积分下限和上限分别是？",
-                "prompt_zh": "起点是 $A(2,4)$、终点是 $B(0,0)$，定积分下限和上限分别是？",
+                "text_zh": "以 $x$ 作参数，沿抛物线从 $A(2,4)$ 走到 $B(0,0)$，若不另加负号，积分限怎么写？",
+                "prompt_zh": "以 $x$ 作参数，沿抛物线从 $A(2,4)$ 走到 $B(0,0)$，若不另加负号，积分限怎么写？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "下限 $2$、上限 $0$",
@@ -1691,8 +1691,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "系数 $c = 3$。\n\n不能擅自改写成从 $0$ 到 $2$。",
-                "prompt_zh": "系数 $c = 3$。\n\n不能擅自改写成从 $0$ 到 $2$。"
+                "text_zh": "系数 $c = 3$。",
+                "prompt_zh": "系数 $c = 3$。"
               }
             ]
           },
@@ -1949,7 +1949,7 @@
           },
           {
             "key": "C",
-            "text": "$-6$",
+            "text": "折线拐点不可导，线积分不存在",
             "misconception_code": "integral_bounds_not_updated",
             "is_correct": "false"
           },
@@ -2045,7 +2045,7 @@
             "options": {
               "A": "$2$",
               "B": "$0$",
-              "C": "$-6$",
+              "C": "折线拐点不可导，线积分不存在",
               "D": "$-2$"
             },
             "distractor_misconceptions": {
@@ -3478,17 +3478,17 @@
               "prompt_zh": "补线 $L_1$（$y=0, dy=0$，$x$ 从 $-{R}$ 到 $\\textstyle {R}$）上的积分 $\\int_{L_1} x^3\\,dx$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$2\\cdot {R}^4$"
+                "$0$，关于原点对称的两段贡献相消",
+                "$2\\cdot {R}^4$，直接相加两个端点的四次方"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "$0$，关于原点对称的两段贡献相消",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Q_x - P_y = {a}$。\n\n奇函数在对称区间 $[-{R}, {R}]$ 上积分为零。",
-              "prompt_zh": "$Q_x - P_y = {a}$。\n\n奇函数在对称区间 $[-{R}, {R}]$ 上积分为零。"
+              "text_zh": "$Q_x - P_y = {a}$。",
+              "prompt_zh": "$Q_x - P_y = {a}$。"
             }
           ]
         },
@@ -3716,7 +3716,7 @@
           "misconception_code": "coefficient_dropped"
         },
         {
-          "text": "$({w2})\\pi$",
+          "text": "{w2}",
           "is_correct": "false",
           "misconception_code": "integral_bounds_not_updated"
         },
@@ -3741,8 +3741,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "$({w2})\\pi$",
-          "answer_value": "$({w2})\\pi$",
+          "text_zh": "{w2}",
+          "answer_value": "{w2}",
           "misconception_code": "integral_bounds_not_updated"
         },
         {
@@ -3774,8 +3774,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "格林面积公式 $\\frac{1}{2}\\oint_L x\\,dy - y\\,dx$ 中为什么必须乘 $\\frac{1}{2}$？",
-              "prompt_zh": "格林面积公式 $\\frac{1}{2}\\oint_L x\\,dy - y\\,dx$ 中为什么必须乘 $\\frac{1}{2}$？",
+              "text_zh": "对正向简单闭曲线，格林面积公式 $\\frac12\\oint_L(x\\,dy-y\\,dx)$ 中为什么有因子 $1/2$？",
+              "prompt_zh": "对正向简单闭曲线，格林面积公式 $\\frac12\\oint_L(x\\,dy-y\\,dx)$ 中为什么有因子 $1/2$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "因为 $\\frac{\\partial x}{\\partial x} - \\frac{\\partial(-y)}{\\partial y} = 1 - (-1) = 2$，除以 $2$ 才等于面积 $\\iint_D 1\\,d\\sigma$",
@@ -3804,7 +3804,7 @@
           "expected_answer": "$({ab})\\pi$",
           "distractor_misconceptions": {
             "$({w1})\\pi$": "coefficient_dropped",
-            "$({w2})\\pi$": "integral_bounds_not_updated",
+            "{w2}": "integral_bounds_not_updated",
             "$({w3})\\pi$": "uc_line_surf_orient_miss"
           },
           "hints": [
@@ -3944,14 +3944,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "星形线 $x = a\\cos^3 t,\\ y = a\\sin^3 t$ 围成面积占外接圆 $\\pi a^2$ 面积的比例是？",
-                "prompt_zh": "星形线 $x = a\\cos^3 t,\\ y = a\\sin^3 t$ 围成面积占外接圆 $\\pi a^2$ 面积的比例是？",
+                "text_zh": "若星形线写成 $x=a\\cos^3t,\\ y=a\\sin^3t$，化简 $xy'-yx'$ 后得到什么？",
+                "prompt_zh": "若星形线写成 $x=a\\cos^3t,\\ y=a\\sin^3t$，化简 $xy'-yx'$ 后得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3/8$",
-                  "$1/2$"
+                  "$3a^2\\sin^2t\\cos^2t$",
+                  "$3a^2(\\sin^2t-\\cos^2t)$"
                 ],
-                "sub_expected": "$3/8$",
+                "sub_expected": "$3a^2\\sin^2t\\cos^2t$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4017,7 +4017,7 @@
           "misconception_code": "uc_line_surf_orient_miss"
         },
         {
-          "text": "$({w3})\\pi$",
+          "text": "{w3}",
           "is_correct": "false",
           "misconception_code": "uc_line_int2_dir_sign_err"
         }
@@ -4043,8 +4043,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "$({w3})\\pi$",
-          "answer_value": "$({w3})\\pi$",
+          "text_zh": "{w3}",
+          "answer_value": "{w3}",
           "misconception_code": "uc_line_int2_dir_sign_err"
         }
       ],
@@ -4101,7 +4101,7 @@
           "distractor_misconceptions": {
             "{w1}": "uc_green_hole_orient_sign",
             "$({w2})\\pi$": "uc_line_surf_orient_miss",
-            "$({w3})\\pi$": "uc_line_int2_dir_sign_err"
+            "{w3}": "uc_line_int2_dir_sign_err"
           },
           "hints": [
             {
@@ -4197,21 +4197,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "题干给定的 $L$ 是顺时针（负向）还是逆时针（正向）？",
-                "prompt_zh": "题干给定的 $L$ 是顺时针（负向）还是逆时针（正向）？",
+                "text_zh": "对比标准逆时针小圆，题中顺时针走一周的 $L$ 应如何确定环流符号？",
+                "prompt_zh": "对比标准逆时针小圆，题中顺时针走一周的 $L$ 应如何确定环流符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "顺时针，故最终应取相反数",
-                  "逆时针"
+                  "绕数为负一，环流取相反数",
+                  "绕数为正一，环流保持同号"
                 ],
-                "sub_expected": "顺时针，故最终应取相反数",
+                "sub_expected": "绕数为负一，环流取相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "逆时针环流为 $6\\pi$。\n\n追问中应选“顺时针，故最终应取相反数”，负向。",
-                "prompt_zh": "逆时针环流为 $6\\pi$。\n\n追问中应选“顺时针，故最终应取相反数”，负向。"
+                "text_zh": "逆时针环流为 $6\\pi$。",
+                "prompt_zh": "逆时针环流为 $6\\pi$。"
               }
             ]
           },
@@ -4781,17 +4781,17 @@
               "prompt_zh": "若小圆 $L'$ 仅包围 $P_1(1,0)$ 而不包围 $P_2(-1,0)$，则第二项在 $L'$ 上的积分等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$2\\pi {b}$"
+                "为零，第二个奇点在小圆外，圆内满足 $Q_x=P_y$",
+                "为 $2\\pi\\cdot {b}$，只要围住一个奇点就要计入两项"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "为零，第二个奇点在小圆外，圆内满足 $Q_x=P_y$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一项贡献 $(2\\cdot {a})\\pi$。\n\n$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$。",
-              "prompt_zh": "第一项贡献 $(2\\cdot {a})\\pi$。\n\n$P_2$ 在 $L'$ 外部，第二项在 $L'$ 内部处处解析且 $Q_x=P_y$。"
+              "text_zh": "第一项贡献 $(2\\cdot {a})\\pi$。",
+              "prompt_zh": "第一项贡献 $(2\\cdot {a})\\pi$。"
             }
           ]
         },
@@ -4820,14 +4820,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $L$ 改为绕 $P_1$ 逆时针一圈、绕 $P_2$ 顺时针一圈的“8”字形路径，总积分将变为？",
-              "prompt_zh": "若 $L$ 改为绕 $P_1$ 逆时针一圈、绕 $P_2$ 顺时针一圈的“8”字形路径，总积分将变为？",
+              "text_zh": "若改用不经过奇点的八字形路径，绕 $P_1$ 逆时针一圈、绕 $P_2$ 顺时针一圈，哪部分环流要改变符号？",
+              "prompt_zh": "若改用不经过奇点的八字形路径，绕 $P_1$ 逆时针一圈、绕 $P_2$ 顺时针一圈，哪部分环流要改变符号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2({a} - {b})\\pi$",
-                "$2({a} + {b})\\pi$"
+                "只有第二项，绕第二个奇点的方向反转了",
+                "两项都不变，奇点都在路径围出的区域内就足够了"
               ],
-              "sub_expected": "$2({a} - {b})\\pi$",
+              "sub_expected": "只有第二项，绕第二个奇点的方向反转了",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5416,7 +5416,7 @@
           "ok": "$6$",
           "w1": "$4$",
           "w2": "$5$",
-          "w3": "$8$",
+          "w3": "$4/3$",
           "reason": "势函数可取 $x^2+xy$，满足基点值，终点取 $4+2=6$。沿先横后竖的折线也得到 $4+2$。"
         }
       ],
@@ -5586,7 +5586,7 @@
           },
           {
             "key": "D",
-            "text": "$9$",
+            "text": "未单独给出参数，积分无法确定",
             "misconception_code": "uc_indef_const_c_missing",
             "is_correct": "false"
           }
@@ -5677,7 +5677,7 @@
               "A": "$4$",
               "B": "$5$",
               "C": "$1$",
-              "D": "$9$"
+              "D": "未单独给出参数，积分无法确定"
             },
             "distractor_misconceptions": {
               "A": "uc_path_indep_simply_conn",
@@ -5799,7 +5799,7 @@
         "derived": {
           "ans": "a * b**2 + a**2",
           "w1": "a * b**2 - a**2",
-          "w2": "2 * a * b + 2 * a",
+          "w2": "a**2+2*a*b**2",
           "w3": "a**2 * b + b**2"
         }
       },
@@ -5975,7 +5975,7 @@
             "misconception_code": "uc_line_int2_dir_sign_err"
           },
           {
-            "text": "$27$",
+            "text": "$16$",
             "is_correct": "false",
             "misconception_code": "uc_path_indep_simply_conn"
           }
@@ -6002,21 +6002,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在起点 $(1, 0)$ 处 $u(1, 0)$ 等于多少？",
-                "prompt_zh": "在起点 $(1, 0)$ 处 $u(1, 0)$ 等于多少？",
+                "text_zh": "取势函数常数项为零，起点 $(1,0)$ 对应的函数值是多少？",
+                "prompt_zh": "取势函数常数项为零，起点 $(1,0)$ 对应的函数值是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$0$"
+                  "为一，$x^3$ 的贡献仍然保留",
+                  "为零，令 $y=0$ 后所有项均消失"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "为一，$x^3$ 的贡献仍然保留",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$u(x,y) = x^3 + x^2 y + y^2$。\n\n追问中应选“$1$”，切勿漏减。",
-                "prompt_zh": "$u(x,y) = x^3 + x^2 y + y^2$。\n\n追问中应选“$1$”，切勿漏减。"
+                "text_zh": "$u(x,y) = x^3 + x^2 y + y^2$。",
+                "prompt_zh": "$u(x,y) = x^3 + x^2 y + y^2$。"
               }
             ]
           },
@@ -6033,7 +6033,7 @@
             "distractor_misconceptions": {
               "$29$": "uc_indef_const_c_missing",
               "$-28$": "uc_line_int2_dir_sign_err",
-              "$27$": "uc_path_indep_simply_conn"
+              "$16$": "uc_path_indep_simply_conn"
             },
             "hints": [
               {
@@ -6488,12 +6488,12 @@
             4
           ]
         },
-        "constraint": "a >= 2 and k >= 2 and a != 3 and a != k",
+        "constraint": "a > 0 and k > 0",
         "derived": {
           "ans": "3 * k * a**2",
           "w1": "k * a**2",
-          "w2": "6 * k * a**2",
-          "w3": "3 * k * a",
+          "w2": "Fraction(k*a**2,3)",
+          "w3": "6*k*a**2",
           "three_k": "3 * k"
         }
       },
@@ -6696,21 +6696,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "投影到 $xOy$ 面转为极坐标后，被积式 $z\\,dS$ 变为？",
-                "prompt_zh": "投影到 $xOy$ 面转为极坐标后，被积式 $z\\,dS$ 变为？",
+                "text_zh": "在锥顶以外，用极坐标计算 $z_x^2+z_y^2$ 时，怎样化简分子与分母？",
+                "prompt_zh": "在锥顶以外，用极坐标计算 $z_x^2+z_y^2$ 时，怎样化简分子与分母？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
-                  "$\\sqrt{2}\\,r\\,dr\\,d\\theta$"
+                  "两者都是 $x^2+y^2$，在原点以外可约去",
+                  "分子恒为一，不可与分母约去"
                 ],
-                "sub_expected": "$\\sqrt{2}\\,r^2\\,dr\\,d\\theta$",
+                "sub_expected": "两者都是 $x^2+y^2$，在原点以外可约去",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "伸缩因子为 $\\sqrt{2}$。\n\n$z=r$ 再乘极坐标雅可比 $r$。",
-                "prompt_zh": "伸缩因子为 $\\sqrt{2}$。\n\n$z=r$ 再乘极坐标雅可比 $r$。"
+                "text_zh": "伸缩因子为 $\\sqrt{2}$。",
+                "prompt_zh": "伸缩因子为 $\\sqrt{2}$。"
               }
             ]
           },
@@ -6739,14 +6739,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若只算圆锥侧面积 $\\iint_\\Sigma 1\\,dS = \\sqrt{2}\\cdot\\pi(2^2) = 4\\sqrt{2}\\pi$，与中学公式 $\\pi r l = \\pi(2)(2\\sqrt{2})$ 是否一致？",
-                "prompt_zh": "若只算圆锥侧面积 $\\iint_\\Sigma 1\\,dS = \\sqrt{2}\\cdot\\pi(2^2) = 4\\sqrt{2}\\pi$，与中学公式 $\\pi r l = \\pi(2)(2\\sqrt{2})$ 是否一致？",
+                "text_zh": "计算锥面上 $z\\,dS$ 的积分，写成极坐标时，哪个因子来自投影圆盘的面积微元？",
+                "prompt_zh": "计算锥面上 $z\\,dS$ 的积分，写成极坐标时，哪个因子来自投影圆盘的面积微元？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "完全一致！",
-                  "不一致"
+                  "多乘一个 $r$，因为 $dx\\,dy=r\\,dr\\,d\\theta$",
+                  "只乘面积伸缩因子，投影面上用 $dr\\,d\\theta$ 即可"
                 ],
-                "sub_expected": "完全一致！",
+                "sub_expected": "多乘一个 $r$，因为 $dx\\,dy=r\\,dr\\,d\\theta$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7753,7 +7753,7 @@
           },
           {
             "key": "C",
-            "text": "$0$",
+            "text": "缺少曲面面积，无法计算",
             "misconception_code": "uc_vec_dot_vs_cross_mix",
             "is_correct": "false"
           },
@@ -7849,7 +7849,7 @@
             "options": {
               "A": "$6$",
               "B": "$-3$",
-              "C": "$0$",
+              "C": "缺少曲面面积，无法计算",
               "D": "$-6$"
             },
             "distractor_misconceptions": {
@@ -7973,7 +7973,7 @@
           "ans": "-c * a**2",
           "w1": "c * a**2",
           "w2": "-c * a",
-          "w3": "-2 * c * a**2"
+          "w3": "'水平面上没有方向可选'"
         }
       },
       "stem_zh_template": "水平曲面片 $\\Sigma:z={c}$ 的投影为 $[0,{a}]\\times[0,{a}]$，取下侧。利用投影计算第二型曲面积分 $\\iint_\\Sigma z\\,dx\\,dy$。",
@@ -8048,14 +8048,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 时，需要乘 $\\sqrt{1+z_x^2+z_y^2}$ 吗？",
-              "prompt_zh": "计算第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 时，需要乘 $\\sqrt{1+z_x^2+z_y^2}$ 吗？",
+              "text_zh": "以 $z=g(x,y)$ 表示光滑图面时，计算 $\\iint_\\Sigma R\\,dx\\,dy$ 还需另乘图面面积因子吗？",
+              "prompt_zh": "以 $z=g(x,y)$ 表示光滑图面时，计算 $\\iint_\\Sigma R\\,dx\\,dy$ 还需另乘图面面积因子吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要！$dx\\,dy = \\cos\\gamma\\,dS$ 中的 $\\cos\\gamma$ 已把 $\\sqrt{1+z_x^2+z_y^2}$ 约去了",
+                "不需要，法向的竖直分量与面积因子相乘只剩由定向决定的正负号",
                 "必须乘 $\\sqrt{1+z_x^2+z_y^2}$"
               ],
-              "sub_expected": "不需要！$dx\\,dy = \\cos\\gamma\\,dS$ 中的 $\\cos\\gamma$ 已把 $\\sqrt{1+z_x^2+z_y^2}$ 约去了",
+              "sub_expected": "不需要，法向的竖直分量与面积因子相乘只剩由定向决定的正负号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8091,21 +8091,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若曲面 $\\Sigma$ 是平行于 $z$ 轴的竖直圆柱面，则 $\\iint_\\Sigma R\\,dx\\,dy$ 恒等于多少？",
-              "prompt_zh": "若曲面 $\\Sigma$ 是平行于 $z$ 轴的竖直圆柱面，则 $\\iint_\\Sigma R\\,dx\\,dy$ 恒等于多少？",
+              "text_zh": "对轴线平行于 $z$ 轴的竖直圆柱侧面，若 $R$ 连续，第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 等于什么？",
+              "prompt_zh": "对轴线平行于 $z$ 轴的竖直圆柱侧面，若 $R$ 连续，第二型曲面积分 $\\iint_\\Sigma R\\,dx\\,dy$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "等于圆柱侧面积"
+                "为零，侧面法向的竖直分量为零",
+                "为侧面积，竖直分量处处为一"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "为零，侧面法向的竖直分量为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "积分值为 $\\textstyle {ans}$。\n\n在 $xOy$ 面上投影退化为一维曲线，面积为零。",
-              "prompt_zh": "积分值为 $\\textstyle {ans}$。\n\n在 $xOy$ 面上投影退化为一维曲线，面积为零。"
+              "text_zh": "积分值为 $\\textstyle {ans}$。",
+              "prompt_zh": "积分值为 $\\textstyle {ans}$。"
             }
           ]
         }
@@ -8282,7 +8282,7 @@
           "ok": "$-4$",
           "w1": "$4$",
           "w2": "$-3$",
-          "w3": "$2$",
+          "w3": "$2/3$",
           "reason": "下侧的面积向量为 $(2,-1,-1)$，点乘得到 $2-3-3=-4$，投影面积是 1。"
         }
       ],
@@ -9572,14 +9572,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么用单位法向量转化法甚至可以直接应用于不封闭的上半球面？",
-              "prompt_zh": "为什么用单位法向量转化法甚至可以直接应用于不封闭的上半球面？",
+              "text_zh": "若只对同一球面的上半部取外向通量，还能用场与外单位法向量的点积作第一型曲面积分吗？",
+              "prompt_zh": "若只对同一球面的上半部取外向通量，还能用场与外单位法向量的点积作第一型曲面积分吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "转化公式 $\\iint_\\Sigma \\vec{F}\\cdot\\vec{n}\\,dS$ 不要求曲面封闭，只需半个表面积 $2\\pi {R}^2$",
-                "仅对封闭曲面有效"
+                "可以，点积在这张球面上为常数，乘以上半球面的面积即可",
+                "不可以，按法向量取点积的公式只适用于闭曲面"
               ],
-              "sub_expected": "转化公式 $\\iint_\\Sigma \\vec{F}\\cdot\\vec{n}\\,dS$ 不要求曲面封闭，只需半个表面积 $2\\pi {R}^2$",
+              "sub_expected": "可以，点积在这张球面上为常数，乘以上半球面的面积即可",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9679,7 +9679,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u11.t08.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "求法向分量，并对上半球面作面积积分。",
+            "prompt_zh": "在草稿上求法向分量并改写为第一型曲面积分。本步填写曲面积分的值。",
             "action_zh": "$54\\pi$。",
             "why_zh": "外法向分量为 3，乘上半球面积 $18\\pi$。",
             "checker": "univ_stem.check_calc_equiv",
@@ -9747,7 +9747,7 @@
           "ok": "$-12$",
           "w1": "$12$",
           "w2": "$-2$",
-          "w3": "$-6$",
+          "w3": "$-8$",
           "reason": "两切向量的叉积为 $(0,0,6)$，反向后与场点乘得 $-12$，参数域面积为 1。"
         },
         {
@@ -9763,7 +9763,7 @@
           "ok": "$-1/2$",
           "w1": "$1/2$",
           "w2": "$-1$",
-          "w3": "$-1/4$",
+          "w3": "$1/4$",
           "reason": "叉积为 $(-v,-u,1)$，与场点乘得 $-u$，在单位正方形上积分。"
         }
       ],
@@ -10249,7 +10249,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u11.t09.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "求出立方体体积，按指定定向计算通量。",
+          "prompt_zh": "在草稿上核对闭曲面与向量场的光滑性条件，求出立方体体积。本步填写按内向定向计算的通量。",
           "action_zh": "$-({div_v})\\cdot {L}^3 = -{ans}$。",
           "why_zh": "切勿忽略题干中的“内侧”二字而错答正值！",
           "checker": "univ_stem.check_calc_equiv",
@@ -10544,14 +10544,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "半径为 $\\textstyle {R}$ 的实心球体积 $V(\\Omega)$ 等于多少？",
-              "prompt_zh": "半径为 $\\textstyle {R}$ 的实心球体积 $V(\\Omega)$ 等于多少？",
+              "text_zh": "设半径 $r>0$。求实心球体积时，应该使用哪一个对所有半径都成立的公式？",
+              "prompt_zh": "设半径 $r>0$。求实心球体积时，应该使用哪一个对所有半径都成立的公式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{4}{3}\\pi {R}^3$",
-                "$4\\pi {R}^2$"
+                "$V=\\frac43\\pi r^3$，积分时要累加各层球壳的体积",
+                "$V=4\\pi r^2$，只要计算球面面积即可"
               ],
-              "sub_expected": "$\\frac{4}{3}\\pi {R}^3$",
+              "sub_expected": "$V=\\frac43\\pi r^3$，积分时要累加各层球壳的体积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10772,7 +10772,7 @@
           "ans_c": "2 * R**2 * h",
           "w1": "3 * R**2 * h",
           "w2": "4 * R**2 * h",
-          "w3": "R**2 * h"
+          "w3": "2 * R * h"
         }
       },
       "stem_zh_template": "曲面 $\\Sigma$ 由圆柱侧面 $x^2+y^2={R2},\\ 0\\le z\\le {h}$ 和底面 $z=0,\\ x^2+y^2\\le{R2}$ 组成，取外侧。用补面法计算 $\\iint_\\Sigma(x\\,dy\\,dz+y\\,dz\\,dx+z\\,dx\\,dy)$。",
@@ -10894,17 +10894,17 @@
               "prompt_zh": "本例中底面 $z = 0$（已含在 $\\Sigma$ 内）的通量 $\\iint z\\,dx\\,dy$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$({cap_c})\\pi$"
+                "为零，底面上的被积因子 $z$ 恒为零",
+                "为 $\\pi\\cdot {R2}\\cdot {h}$，底面与顶盖通量相等"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "为零，底面上的被积因子 $z$ 恒为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "开曲面通量为 $({ans_c})\\pi$。\n\n底面上 $z = 0$。",
-              "prompt_zh": "开曲面通量为 $({ans_c})\\pi$。\n\n底面上 $z = 0$。"
+              "text_zh": "开曲面通量为 $({ans_c})\\pi$。",
+              "prompt_zh": "开曲面通量为 $({ans_c})\\pi$。"
             }
           ]
         }
@@ -11859,7 +11859,7 @@
           "ans_c": "k * R**2",
           "w1": "-k * R**2",
           "w2": "2 * k * R**2",
-          "w3": "k"
+          "w3": "R**2"
         }
       },
       "stem_zh_template": "空间椭圆 $\\Gamma$ 为圆柱面 $x^2+y^2={R2}$ 与斜平面 $z=x+y+1$ 的交线，从 $z$ 轴正向俯视为逆时针方向。利用斯托克斯公式计算 $\\oint_\\Gamma(-{k}y\\,dx+z\\,dz)$。",
@@ -11938,17 +11938,17 @@
               "prompt_zh": "因为从 $z$ 轴正向看 $\\Gamma$ 为逆时针，由右手法则平面片 $\\Sigma: z = x+y+1$ 应取哪一侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "上侧",
-                "下侧"
+                "上侧，可取法向量 $(-1,-1,1)$",
+                "下侧，可取法向量 $(1,1,-1)$"
               ],
-              "sub_expected": "上侧",
+              "sub_expected": "上侧，可取法向量 $(-1,-1,1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "旋度第三分量为 $\\textstyle {k}$。\n\n法向量 $(-1, -1, +1)$，第三分量为正。",
-              "prompt_zh": "旋度第三分量为 $\\textstyle {k}$。\n\n法向量 $(-1, -1, +1)$，第三分量为正。"
+              "text_zh": "旋度第三分量为 $\\textstyle {k}$。",
+              "prompt_zh": "旋度第三分量为 $\\textstyle {k}$。"
             }
           ]
         },
@@ -12551,12 +12551,12 @@
             3
           ]
         },
-        "constraint": "a >= 2 and b >= 2 and c >= 2 and a*b*c != (a+b+c) and a*b*c != (a+b-c) and a*b*c != 2*(a+b+c)",
+        "constraint": "a >= 2 and b >= 2 and c >= 2 and a*b*c != a+b+c and a*b*c != a+b-c",
         "derived": {
           "div_v": "a + b + c",
           "w1": "a * b * c",
           "w2": "a + b - c",
-          "w3": "2 * (a + b + c)"
+          "w3": "'散度是向量，不能给出单个数'"
         }
       },
       "stem_zh_template": "已知三维线性向量场 $\\vec{F}(x, y, z) = ({a}x + 2y,\\ {b}y - z,\\ {c}z + 3x)$，计算该向量场的散度 $\\operatorname{div}\\vec{F} = \\nabla\\cdot\\vec{F}$。",
@@ -12762,10 +12762,10 @@
                 "prompt_zh": "为什么 $\\vec{G} = (yz, xz, xy)$ 的旋度恒为零向量 $(0,0,0)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "因为 $\\vec{G} = \\nabla(xyz)$ 是标量势函数的梯度，恒有 $\\nabla\\times(\\nabla u) \\equiv \\vec{0}$",
+                  "因为 $\\vec G=\\nabla(xyz)$，势函数有连续二阶偏导，计算旋度时混合偏导相消",
                   "因为它的散度为零"
                 ],
-                "sub_expected": "因为 $\\vec{G} = \\nabla(xyz)$ 是标量势函数的梯度，恒有 $\\nabla\\times(\\nabla u) \\equiv \\vec{0}$",
+                "sub_expected": "因为 $\\vec G=\\nabla(xyz)$，势函数有连续二阶偏导，计算旋度时混合偏导相消",
                 "sub_checker": "check_closed_choice"
               },
               {

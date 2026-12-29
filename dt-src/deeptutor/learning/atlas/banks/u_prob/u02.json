@@ -534,7 +534,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先计算首项为 $1/{a}$、公比为 $1/{a}$ 的无穷几何级数和 $S = \\sum_{k=1}^{\\infty} \\frac{1}{{a}^k}$。",
           "action_zh": "$S = \\frac{1/{a}}{1 - 1/{a}} = \\frac{1}{{a} - 1}$。",
-          "why_zh": "务必看清求和下限是从 $k = 1$ 开始还是从 $k = 0$ 开始。（差了一个首项 $1$） 从下标零起求和，要把第一项 $1$ 也计入归一化条件。",
+          "why_zh": "务必看清求和下限是从 $k = 1$ 开始还是从 $k = 0$ 开始。（差了一个首项 $1$）",
           "checker": "check_norm_constant",
           "expected_answer": "1/({a} - 1)",
           "distractor_misconceptions": {},
@@ -675,14 +675,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "改成从 $k=1$ 起求和，应从原和式中减去多少？",
-                "prompt_zh": "改成从 $k=1$ 起求和，应从原和式中减去多少？",
+                "text_zh": "在配出指数函数的幂级数时，若从 $k=1$ 起算 $\\sum 2^k/k!$，相对于从零开始的和应减去什么？",
+                "prompt_zh": "在配出指数函数的幂级数时，若从 $k=1$ 起算 $\\sum 2^k/k!$，相对于从零开始的和应减去什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$1$"
+                  "减去二，零次项就是一次项",
+                  "减去一，零次幂与零的阶乘都为一"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "减去一，零次幂与零的阶乘都为一",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1563,8 +1563,8 @@
         "derived": {
           "ans": "Fraction(1, a)",
           "w1": "a",
-          "w2": "Fraction(a - 1, a)",
-          "w3": "1"
+          "w2": "Fraction(1,a+1)",
+          "w3": "Fraction(1,a*a)"
         }
       },
       "stem_zh_template": "设 $x<0$ 时 $F(x)=0$，$x\\ge0$ 时 $F(x)={a}c(1-e^{-x})$。求使 $F$ 成为分布函数的常数 $c$。",
@@ -1766,14 +1766,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "同步两式相加求出的常数 $A$ 等于多少？",
-                "prompt_zh": "同步两式相加求出的常数 $A$ 等于多少？",
+                "text_zh": "两个边界条件相加后，含 $B$ 的项怎样处理？",
+                "prompt_zh": "两个边界条件相加后，含 $B$ 的项怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$",
-                  "$0$"
+                  "反正切的两个极限相反，恰好抵消",
+                  "两个极限相等，合为 $\\pi B$"
                 ],
-                "sub_expected": "$1/2$",
+                "sub_expected": "反正切的两个极限相反，恰好抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1813,10 +1813,10 @@
                 "prompt_zh": "该柯西分布的数学期望 $E(X)$ 存在吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在",
-                  "存在且等于 $0$"
+                  "不存在，正负两侧的一阶矩积分都发散",
+                  "存在且等于零，对称截断就能保证期望存在"
                 ],
-                "sub_expected": "不存在",
+                "sub_expected": "不存在，正负两侧的一阶矩积分都发散",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1870,7 +1870,7 @@
           "w3": "Fraction(p1n*p2n,100)"
         }
       },
-      "stem_zh_template": "随机变量 $X$ 只取 $0,1,2$，概率依次为 $\\textstyle {p1},{p2},{p3}$。求分布函数 $F$ 在 $1$ 处的值。",
+      "stem_zh_template": "随机变量 $X$ 只取 $0,1,2$，概率依次为 $({p1},{p2},{p3})$。求分布函数 $F$ 在 $1$ 处的值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -1926,8 +1926,8 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t02.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "先计算左极限 $F(1^-)$。",
-          "action_zh": "$F(1^-) = P(X = 0) = {p1}$。",
+          "prompt_zh": "先计算左极限 $F(1-0)$。",
+          "action_zh": "$F(1-0) = P(X = 0) = {p1}$。",
           "why_zh": "右连续意味着每段阶梯是左闭右开 $[x_k, x_{k+1})$，在跳跃点 $x_k$ 处函数值已经跳上去了。",
           "checker": "check_norm_constant",
           "expected_answer": "{p1}",
@@ -1955,8 +1955,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$F(1^-) = P(X = 0) = {p1}$。",
-              "prompt_zh": "$F(1^-) = P(X = 0) = {p1}$。"
+              "text_zh": "$F(1-0) = P(X = 0) = {p1}$。",
+              "prompt_zh": "$F(1-0) = P(X = 0) = {p1}$。"
             }
           ]
         },
@@ -2016,11 +2016,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设离散随机变量 $X$ 取值 $-1, 0, 2$ 的概率分别为 $0.2,\\ 0.5,\\ 0.3$，由 $F(x) = P(X \\le x)$ 求 $F(0) + F(2^-)$。",
+        "stem_zh": "设离散随机变量 $X$ 取值 $-1, 0, 2$ 的概率分别为 $0.2,\\ 0.5,\\ 0.3$，由 $F(x) = P(X \\le x)$ 求 $F(0) + F(2-0)$。",
         "expected_answer": "$1.4$",
         "final_answer": "$1.4$",
         "action_zh": "$0.7 + 0.7 = 1.4$。",
-        "why_zh": "在 $[0,2)$ 内没有新的概率质量，所以 $F(2^-)=F(0)$。两函数值相加可以超过一。",
+        "why_zh": "在 $[0,2)$ 内没有新的概率质量，所以 $F(2-0)=F(0)$。两函数值相加可以超过一。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_norm_constant",
         "reference_solver": "sympy:Rational(7, 10) + Rational(7, 10)",
@@ -2069,14 +2069,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "计算 $F(2^-)$ 时是否包含 $X=2$ 的概率？",
-                "prompt_zh": "计算 $F(2^-)$ 时是否包含 $X=2$ 的概率？",
+                "text_zh": "求 $F(2^-)$ 应累计哪组取值的概率？",
+                "prompt_zh": "求 $F(2^-)$ 应累计哪组取值的概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含",
-                  "不包含"
+                  "包含负一、零和二",
+                  "只含负一与零"
                 ],
-                "sub_expected": "不包含",
+                "sub_expected": "只含负一与零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2092,9 +2092,9 @@
             "step_index": 2,
             "kc_id": "u_prob.u02.t02.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $F(0) + F(2^-)$。",
+            "prompt_zh": "计算 $F(0) + F(2-0)$。",
             "action_zh": "$0.7 + 0.7 = 1.4$。",
-            "why_zh": "在 $[0,2)$ 内没有新的概率质量，所以 $F(2^-)=F(0)$。两函数值相加可以超过一。",
+            "why_zh": "在 $[0,2)$ 内没有新的概率质量，所以 $F(2-0)=F(0)$。两函数值相加可以超过一。",
             "checker": "check_norm_constant",
             "expected_answer": "$1.4$",
             "distractor_misconceptions": {
@@ -2116,10 +2116,10 @@
                 "prompt_zh": "点概率 $P(X = 2)$ 用分布函数表示等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F(2) - F(2^-) = 1.0 - 0.7 = 0.3$",
+                  "$F(2) - F(2-0) = 1.0 - 0.7 = 0.3$",
                   "$F(2)$"
                 ],
-                "sub_expected": "$F(2) - F(2^-) = 1.0 - 0.7 = 0.3$",
+                "sub_expected": "$F(2) - F(2-0) = 1.0 - 0.7 = 0.3$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2942,41 +2942,29 @@
       "verifier_checker": "check_norm_constant",
       "angle": "parameterized_mastery",
       "audit_status": "verified",
-      "reference_solver": "sympy:Rational(h, 20) - Rational(j, 20)",
+      "reference_solver": "sympy:Rational(h, 10) - Rational(j, 10)",
       "variant_pool": {
         "mode": "cartesian",
         "params": {
           "j": [
             1,
             2,
-            3,
-            4,
-            5,
+            3
+          ],
+          "h": [
             6,
             7,
             8
-          ],
-          "h": [
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19
           ]
         },
-        "constraint": "j < h and h + j != 20 and h - j != j",
+        "constraint": "j < h and h - j >= 2 and h + j != 10 and h - j != j",
         "derived": {
-          "jv": "Fraction(j, 20)",
-          "hv": "Fraction(h, 20)",
-          "ans": "Fraction(h - j, 20)",
-          "w1": "Fraction(h, 20)",
-          "w2": "Fraction(20 - j, 20)",
-          "w3": "Fraction(j - h, 20)"
+          "jv": "Fraction(j, 10)",
+          "hv": "Fraction(h, 10)",
+          "ans": "Fraction(h - j, 10)",
+          "w1": "Fraction(h, 10)",
+          "w2": "Fraction(10 - j, 10)",
+          "w3": "Fraction(h-j,h)"
         }
       },
       "stem_zh_template": "混合型随机变量 $X$ 的分布函数满足 $F(0^-)=0,\\ F(0)={jv},\\ F(1^-)={hv},\\ F(1)=1$。求 $P(0<X<1)$。",
@@ -3094,14 +3082,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同理单点概率 $P(X = 1)$ 等于？",
-              "prompt_zh": "同理单点概率 $P(X = 1)$ 等于？",
+              "text_zh": "求本题右端点的点概率 $P(X=1)$，应怎样取分布函数之差？",
+              "prompt_zh": "求本题右端点的点概率 $P(X=1)$，应怎样取分布函数之差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(1) - F(1^-) = 1 - {hv}$",
-                "$0$"
+                "用 $F(1)-F(1^-)$，取在该点的跳跃量",
+                "用 $F(1^+)-F(1)$，跳跃在该点右边才计入"
               ],
-              "sub_expected": "$F(1) - F(1^-) = 1 - {hv}$",
+              "sub_expected": "用 $F(1)-F(1^-)$，取在该点的跳跃量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3128,7 +3116,7 @@
         "stem_zh": "已知混合型分布函数 $F(x) = \\begin{cases} 0, & x < 0 \\\\ 0.3 + 0.4x, & 0 \\le x < 1 \\\\ 1, & x \\ge 1 \\end{cases}$，求 $P(0 \\le X < 1)$。",
         "expected_answer": "$0.7$",
         "final_answer": "$0.7$",
-        "action_zh": "右端不含 $1$，所以取 $F(1^-)=0.3+0.4=0.7$。左端包含 $0$，只减去 $F(0^-)=0$。于是 $P(0\\le X<1)=0.7$。",
+        "action_zh": "$F(1-0)-F(0-0)=0.4+0.3=0.7$。",
         "why_zh": "目标事件包括零点，不包括一点。三部分总概率为 $0.3+0.4+0.3=1$。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_norm_constant",
@@ -3163,8 +3151,8 @@
             "kc_id": "u_prob.u02.t03.s2",
             "answer_type": "symbolic",
             "prompt_zh": "先求开区间 $(0,1)$ 内的概率。",
-            "action_zh": "$F(1^-)-F(0)=0.7-0.3=0.4$。",
-            "why_zh": "只取中间线性部分的增量，扣除零点的跳跃。 区间包含零点，所以只减零点左极限，保留零点处的跳跃概率。",
+            "action_zh": "$F(1-0)-F(0)=0.7-0.3=0.4$。",
+            "why_zh": "只取中间线性部分的增量，扣除零点的跳跃。",
             "checker": "check_norm_constant",
             "expected_answer": "$0.4$",
             "distractor_misconceptions": {},
@@ -3178,21 +3166,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0^-) = 0$？",
-                "prompt_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0^-) = 0$？",
+                "text_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0-0) = 0$？",
+                "prompt_zh": "在 $x = 0$ 处，因事件 $0 \\le X < 1$ 包含 $X = 0$，应减去 $F(0) = 0.3$ 还是 $F(0-0) = 0$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "减去 $F(0^-) = 0$",
-                  "减去 $F(0) = 0.3$"
+                  "减 $F(0^-)$，保留零点的跳跃概率",
+                  "减 $F(0)$，连零点的跳跃概率一起扣除"
                 ],
-                "sub_expected": "减去 $F(0^-) = 0$",
+                "sub_expected": "减 $F(0^-)$，保留零点的跳跃概率",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F(1^-)-F(0)=0.7-0.3=0.4$。",
-                "prompt_zh": "$F(1^-)-F(0)=0.7-0.3=0.4$。"
+                "text_zh": "$F(1-0)-F(0)=0.7-0.3=0.4$。",
+                "prompt_zh": "$F(1-0)-F(0)=0.7-0.3=0.4$。"
               }
             ]
           },
@@ -3202,7 +3190,7 @@
             "kc_id": "u_prob.u02.t03.s2",
             "answer_type": "symbolic",
             "prompt_zh": "将左端点纳入，求 $P(0\\le X<1)$。",
-            "action_zh": "$F(1^-)-F(0^-)=0.4+0.3=0.7$。",
+            "action_zh": "$F(1-0)-F(0-0)=0.4+0.3=0.7$。",
             "why_zh": "目标事件包括零点，不包括一点。三部分总概率为 $0.3+0.4+0.3=1$。",
             "checker": "check_norm_constant",
             "expected_answer": "$0.7$",
@@ -3234,8 +3222,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$F(1^-)-F(0^-)=0.4+0.3=0.7$。",
-                "prompt_zh": "$F(1^-)-F(0^-)=0.4+0.3=0.7$。"
+                "text_zh": "$F(1-0)-F(0-0)=0.4+0.3=0.7$。",
+                "prompt_zh": "$F(1-0)-F(0-0)=0.4+0.3=0.7$。"
               }
             ]
           }
@@ -3398,8 +3386,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "指数分布的速率为 $\\lambda>0$，若 $s,t\\ge0$，则 $P(X>s+t\\mid X>s)$ 等于什么？",
-              "prompt_zh": "指数分布的速率为 $\\lambda>0$，若 $s,t\\ge0$，则 $P(X>s+t\\mid X>s)$ 等于什么？",
+              "text_zh": "设寿命服从速率为 $\\lambda>0$ 的指数分布。当 $s,t>0$ 时，$P(X>s+t\\mid X>s)$ 等于什么？",
+              "prompt_zh": "设寿命服从速率为 $\\lambda>0$ 的指数分布。当 $s,t>0$ 时，$P(X>s+t\\mid X>s)$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$e^{-\\lambda(s+t)}$",
@@ -3468,7 +3456,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求新元件工作超过 $300$ 小时的概率。",
             "action_zh": "$P(X>300)=(e^{-100\\lambda})^3=0.6^3=0.216$。",
-            "why_zh": "总寿命超过 $300$ 小时一定意味着寿命已超过 $100$ 小时。因此这里得到的是交事件的概率。 指数分布的剩余寿命不受已经工作了多久的影响。",
+            "why_zh": "总寿命超过 $300$ 小时一定意味着寿命已超过 $100$ 小时。因此这里得到的是交事件的概率。",
             "checker": "check_cond_vs_joint",
             "expected_answer": "$0.216$",
             "distractor_misconceptions": {},
@@ -3486,10 +3474,10 @@
                 "prompt_zh": "指数分布无记忆性表明，在已知已工作 $100$ 小时的条件下，剩余寿命分布与全新元件相比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相同",
-                  "寿命减半"
+                  "分布不变，剩余寿命仍服从原参数的指数分布",
+                  "分布改变，剩余寿命的均值降为原来的一半"
                 ],
-                "sub_expected": "相同",
+                "sub_expected": "分布不变，剩余寿命仍服从原参数的指数分布",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3525,14 +3513,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对照均匀寿命 $X\\sim U(0,400)$，此时 $P(X>300\\mid X>100)$ 等于多少？",
-                "prompt_zh": "对照均匀寿命 $X\\sim U(0,400)$，此时 $P(X>300\\mid X>100)$ 等于多少？",
+                "text_zh": "若改为均匀寿命 $X\\sim U(0,400)$，条件 $X>100$ 对分母有什么影响？",
+                "prompt_zh": "若改为均匀寿命 $X\\sim U(0,400)$，条件 $X>100$ 对分母有什么影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/3$",
-                  "$1/4$"
+                  "把分母的长度从四百缩短为三百",
+                  "分母仍然使用整个四百小时"
                 ],
-                "sub_expected": "$1/3$",
+                "sub_expected": "把分母的长度从四百缩短为三百",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4376,7 +4364,7 @@
           "ans": "int((n + 1) / pd)",
           "w1": "int((n + 1) / pd) + 1",
           "w2": "int((n + 1) / pd) - 1",
-          "w3": "n"
+          "w3": "'两个相邻整数并列达到最大概率'"
         }
       },
       "stem_zh_template": "设 $X\\sim B({n},{p})$。求概率 $P(X=k)$ 最大时的成功次数。",
@@ -4476,7 +4464,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "根据阈值和相邻概率之比求众数。",
           "action_zh": "在相邻比跨过一的位置，最大概率对应 $\\lfloor({n}+1)/{pd}\\rfloor={ans}$。本题阈值不为整数。",
-          "why_zh": "验证 $P(X={ans}) > P(X={ans}-1)$ 且 $P(X={ans}) > P(X={ans}+1)$。 最可能的成功次数由 $(n+1)p$ 决定。当它为整数且 $0<p<1$ 时，相邻两项可以同时达到最大。",
+          "why_zh": "验证 $P(X={ans}) > P(X={ans}-1)$ 且 $P(X={ans}) > P(X={ans}+1)$。",
           "checker": "check_binom_poisson",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -4494,14 +4482,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "二项分布中，把期望 $np$ 四舍五入作为最可能的成功次数，这个方法适用吗？",
-              "prompt_zh": "二项分布中，把期望 $np$ 四舍五入作为最可能的成功次数，这个方法适用吗？",
+              "text_zh": "对 $0<p<1$ 的二项分布，怎样准确判断最可能次数，包括是否出现两个并列众数？",
+              "prompt_zh": "对 $0<p<1$ 的二项分布，怎样准确判断最可能次数，包括是否出现两个并列众数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有些参数下不成立",
-                "任意参数下都成立"
+                "检查 $(n+1)p$ 的整数部分以及它是否为整数",
+                "把 $np$ 四舍五入到整数就总能确定唯一众数"
               ],
-              "sub_expected": "有些参数下不成立",
+              "sub_expected": "检查 $(n+1)p$ 的整数部分以及它是否为整数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4551,7 +4539,7 @@
             "misconception_code": "up_bernoulli_order_combo_miss"
           },
           {
-            "text": "$8$",
+            "text": "$3$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -4564,7 +4552,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算 $(n+1)p$，判断应考虑单峰还是并列最大。",
             "action_zh": "$4$（整数，触发双峰情形）。",
-            "why_zh": "发现整数立即锁定双峰 $m-1$ 与 $m$。 相邻概率之比为 $1$ 表示两项的概率相等，所以概率之差为零。",
+            "why_zh": "发现整数立即锁定双峰 $m-1$ 与 $m$。",
             "checker": "check_binom_poisson",
             "expected_answer": "$4$",
             "distractor_misconceptions": {},
@@ -4582,10 +4570,10 @@
                 "prompt_zh": "若二项分布的相邻概率之比恰为一，两项的差是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一",
-                  "零"
+                  "一，相邻取值的间隔就等于相邻概率之差",
+                  "零，比值为一意味着两个正概率相等"
                 ],
-                "sub_expected": "零",
+                "sub_expected": "零，比值为一意味着两个正概率相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4609,7 +4597,7 @@
             "distractor_misconceptions": {
               "$4$": "up_binom_poisson_param",
               "$9$": "up_bernoulli_order_combo_miss",
-              "$8$": "domain_boundary_omitted"
+              "$3$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4621,14 +4609,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若相邻概率之比由大于一变为小于一，中间恰有一次等于一，会出现几个众数？",
-                "prompt_zh": "若相邻概率之比由大于一变为小于一，中间恰有一次等于一，会出现几个众数？",
+                "text_zh": "若相邻概率之比先大于一、恰有一次等于一、再小于一，峰值位置有什么关系？",
+                "prompt_zh": "若相邻概率之比先大于一、恰有一次等于一、再小于一，峰值位置有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个",
-                  "两个"
+                  "只保留其中下标较大的一个作为众数",
+                  "相等的两个相邻概率共同达到最大值"
                 ],
-                "sub_expected": "两个",
+                "sub_expected": "相等的两个相邻概率共同达到最大值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5549,7 +5537,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "确定泊松近似的参数。",
           "action_zh": "$\\lambda = {lam}$（切勿错代 $\\lambda = p$）。",
-          "why_zh": "二项分布在试验次数增大、单次概率趋于零且均值趋于有限正数时有泊松极限。这里用有限样本下的近似。 泊松变量不超过 $1$，只需合并 $Y=0$ 与 $Y=1$ 的概率。",
+          "why_zh": "二项分布在试验次数增大、单次概率趋于零且均值趋于有限正数时有泊松极限。这里用有限样本下的近似。",
           "checker": "check_binom_poisson",
           "expected_answer": "{lam}",
           "distractor_misconceptions": {},
@@ -5563,14 +5551,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
-              "prompt_zh": "计算累积概率 $P(Y \\le 1)$ 时，必须累加哪几个单点取值？",
+              "text_zh": "若用 $Y$ 表示服从泊松近似分布的次数，计算 $P(Y\\le1)$ 时要累加哪些取值的概率？",
+              "prompt_zh": "若用 $Y$ 表示服从泊松近似分布的次数，计算 $P(Y\\le1)$ 时要累加哪些取值的概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$k = 0$ 与 $k = 1$ 两项之和",
-                "只算 $k = 1$ 一项"
+                "累加 $Y=0$ 与 $Y=1$ 的两个概率",
+                "只计算 $Y=1$ 的单点概率"
               ],
-              "sub_expected": "$k = 0$ 与 $k = 1$ 两项之和",
+              "sub_expected": "累加 $Y=0$ 与 $Y=1$ 的两个概率",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5788,11 +5776,11 @@
         },
         {
           "sc": "用泊松分布 $P(\\lambda)$ 近似二项分布 $B(n, p)$ 的适用条件与参数匹配",
-          "ok": "要求 $n$ 很大、$p$ 很小且乘积 $np$ 适中，令 $\\lambda = np$",
-          "w1": "无论 $p$ 多大均可近似，且令 $\\lambda = p$",
-          "w2": "要求 $p \\approx 0.5$ 时近似最精确，令 $\\lambda = np(1 - p)$",
-          "w3": "令 $\\lambda = n / p$",
-          "reason": "大量独立小概率事件的计数可用均值匹配的泊松分布近似，具体精度仍与参数有关。"
+          "ok": "当 $n$ 增大、$p$ 减小且 $np$ 保持为正常数时，可用均值匹配的泊松分布近似，令 $\\lambda=np$",
+          "w1": "只要 $n$ 大就能精确逼近，与 $p$ 的大小无关，泊松均值为 $\\lambda=p$",
+          "w2": "在 $p$ 接近 $1/2$ 时近似最准确，应将二项分布的方差作为泊松均值，即 $\\lambda=np(1-p)$",
+          "w3": "固定 $np$ 并增大 $n$ 时，泊松均值应为 $\\lambda=n/p$",
+          "reason": "二项计数的均值是 $np$。令 $p=\\lambda/n$ 并固定 $\\lambda>0$，则零次成功的概率 $(1-\\lambda/n)^n$ 趋于 $e^{-\\lambda}$，相邻两项的概率比趋于 $\\lambda/(k+1)$（固定 $k\\ge0$），与泊松分布一致。"
         },
         {
           "sc": "已知 $X \\sim P(\\lambda)$ 满足 $P(X = 1) = P(X = 2)$，求 $P(X = 0)$",
@@ -6011,7 +5999,7 @@
               "A": "$12$",
               "B": "$2$",
               "C": "$6$",
-              "D": "$24$"
+              "D": "$48$"
             },
             "distractor_misconceptions": {
               "B": "up_binom_poisson_param",
@@ -6588,7 +6576,7 @@
           "w3": "1 - Fraction(pd - 1, pd)**m"
         }
       },
-      "stem_zh_template": "每次独立试验成功的概率为 $\\textstyle {p}$，变量 $X$ 记录首次成功所需的试验次数，包括成功当次。求 $P(X>{m})$。",
+      "stem_zh_template": "每次独立试验成功的概率为 $p={p}$，变量 $X$ 记录首次成功所需的试验次数，包括成功当次。求 $P(X>{m})$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6646,7 +6634,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "单次失败的概率是多少？",
           "action_zh": "$q = 1 - {p} = {q}$；事件 $\\{X > {m}\\}$ 等价于“前 $\\textstyle {m}$ 次全部失败”。",
-          "why_zh": "事件 $X>m$ 表示前 $m$ 次均失败。它没有规定第 $m+1$ 次一定成功。 首次成功在第 $\\textstyle {m}$ 次或更晚，前 $\\textstyle {m}-1$ 次须失败。若严格晚于它，还要多失败一次。",
+          "why_zh": "事件 $X>m$ 表示前 $m$ 次均失败。它没有规定第 $m+1$ 次一定成功。",
           "checker": "check_binom_poisson",
           "expected_answer": "{q}",
           "distractor_misconceptions": {},
@@ -6660,14 +6648,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "记单次失败概率为 $q$。$P(X\\ge {m})$ 与 $P(X>{m})$ 依次等于多少？",
-              "prompt_zh": "记单次失败概率为 $q$。$P(X\\ge {m})$ 与 $P(X>{m})$ 依次等于多少？",
+              "text_zh": "令 $q=1-p$，首次成功的试验序号为 $X$。对正整数 $m$，$P(X\\ge m)$ 与 $P(X>m)$ 依次是多少？",
+              "prompt_zh": "令 $q=1-p$，首次成功的试验序号为 $X$。对正整数 $m$，$P(X\\ge m)$ 与 $P(X>m)$ 依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$q^{{m}-1}$ 与 $q^{m}$",
-                "$q^{m}$ 与 $q^{{m}-1}$"
+                "依次为 $q^{m-1}$、$q^m$，前者少要求一次失败",
+                "依次为 $q^m$、$q^{m+1}$，前者要求前 $m$ 次都失败"
               ],
-              "sub_expected": "$q^{{m}-1}$ 与 $q^{m}$",
+              "sub_expected": "依次为 $q^{m-1}$、$q^m$，前者少要求一次失败",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6683,9 +6671,9 @@
           "step_index": 2,
           "kc_id": "u_prob.u02.t06.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "首次成功晚于第 $\\textstyle {m}$ 次的概率是多少？",
+          "prompt_zh": "首次成功晚于第 {m} 次的概率是多少？",
           "action_zh": "$({q})^{m} = {ans}$。",
-          "why_zh": "离散无记忆性同步成立：$P(X > m + k \\mid X > m) = q^k = P(X > k)$。 首次成功的试验序号比此前的失败次数恰好多一，取期望后也相差一。",
+          "why_zh": "离散无记忆性同步成立：$P(X > m + k \\mid X > m) = q^k = P(X > k)$。",
           "checker": "check_binom_poisson",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6703,14 +6691,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果某外文教材把几何分布定义为“首次成功前的失败次数”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
-              "prompt_zh": "如果某外文教材把几何分布定义为“首次成功前的失败次数”$Y = X - 1$（从 $0$ 起步），则 $E(Y)$ 与 $E(X)$ 差多少？",
+              "text_zh": "若改记首次成功前的失败次数 $Y=X-1$，从零开始计数，$E(Y)$ 与 $E(X)$ 有什么关系？",
+              "prompt_zh": "若改记首次成功前的失败次数 $Y=X-1$，从零开始计数，$E(Y)$ 与 $E(X)$ 有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(Y)=E(X)-1$",
-                "$E(Y)=E(X)$"
+                "$E(Y)=E(X)-1$，只去掉最后的成功当次",
+                "$E(Y)=E(X)$，两种计数在同一次试验结束"
               ],
-              "sub_expected": "$E(Y)=E(X)-1$",
+              "sub_expected": "$E(Y)=E(X)-1$，只去掉最后的成功当次",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6791,10 +6779,10 @@
                 "prompt_zh": "区间 $2 < X \\le 4$ 具体包含哪些整数取值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$X = 3$ 与 $X = 4$",
-                  "$X = 2, 3, 4$"
+                  "只含三和四，左端为开端点",
+                  "含二、三和四，两端都计入"
                 ],
-                "sub_expected": "$X = 3$ 与 $X = 4$",
+                "sub_expected": "只含三和四，左端为开端点",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6891,7 +6879,7 @@
           "w3": "Fraction(M*(M - 1)*(M - 2), N*(N - 1)*(N - 2))"
         }
       },
-      "stem_zh_template": "共 $\\textstyle {N}$ 件产品，其中 $\\textstyle {M}$ 件为次品。等可能不放回抽取 $\\textstyle {n}$ 件，求恰好抽中两件次品的概率。",
+      "stem_zh_template": "共 {N} 件产品，其中 {M} 件为次品。等可能不放回抽取 {n} 件，求恰好抽中两件次品的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7115,7 +7103,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算恰有两个红球的概率。",
             "action_zh": "$10/21$。",
-            "why_zh": "红、白球各选两个，各有十种选法，相乘后除以所有等可能子集的个数。 期望等于抽取数乘总体中的红球比例，即 $4\\times5/10=2$。",
+            "why_zh": "红、白球各选两个，各有十种选法，相乘后除以所有等可能子集的个数。",
             "checker": "check_geom_prob",
             "expected_answer": "$10/21$",
             "distractor_misconceptions": {
@@ -7137,10 +7125,10 @@
                 "prompt_zh": "该超几何分布的数学期望 $E(X) = n\\frac{M}{N}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$2.5$"
+                  "$4\\cdot5/10=2$，按抽取次数计算",
+                  "$5\\cdot5/10=2.5$，按总体中目标个数计算"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "$4\\cdot5/10=2$，按抽取次数计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7683,7 +7671,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "在支撑区间内选取符合题设的部分，求区间概率。",
           "action_zh": "$\\left. x^{{n}+1} \\right|_{1/2}^1 = 1 - \\left(\\frac{1}{2}\\right)^{{n}+1} = {ans}$。",
-          "why_zh": "切勿错求成 $P(X \\le 1/2) = {w1}$。 连续型随机变量在单点上的概率为零，所以这里改变端点的取舍不影响概率。",
+          "why_zh": "切勿错求成 $P(X \\le 1/2) = {w1}$。",
           "checker": "check_norm_constant",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -7701,14 +7689,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "连续型随机变量在单点处的概率 $P(X = 1/2)$ 等于？",
-              "prompt_zh": "连续型随机变量在单点处的概率 $P(X = 1/2)$ 等于？",
+              "text_zh": "对题设具有密度 $f$ 的连续型随机变量，如何计算 $P(X=1/2)$？",
+              "prompt_zh": "对题设具有密度 $f$ 的连续型随机变量，如何计算 $P(X=1/2)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$f(1/2)$"
+                "概率为零，单点上的密度积分为零",
+                "概率为 $f(1/2)$，等于该点的密度高度"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "概率为零，单点上的密度积分为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7758,7 +7746,7 @@
             "misconception_code": "up_pdf_gt1_illegal_myth"
           },
           {
-            "text": "$1$",
+            "text": "$15/16$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -7816,7 +7804,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_pmf_pdf_norm_const",
               "$3/4$": "up_pdf_gt1_illegal_myth",
-              "$1$": "domain_boundary_omitted"
+              "$15/16$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7882,7 +7870,7 @@
           "ans": "Fraction(1, 4)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(1, 8)",
-          "w3": "Fraction(3, 4)"
+          "w3": "'未给出比例系数，无法确定中点处的分布函数'"
         }
       },
       "stem_zh_template": "已知 $X$ 的密度在 $0\\le x\\le {b}$ 上为 $f(x)=cx$，其他处为零。确定 $c$，再计算分布函数在支撑区间中点的值 $F({mid})$。",
@@ -7957,14 +7945,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "自变量超过支撑区间右端点后，分布函数恒等于什么？",
-              "prompt_zh": "自变量超过支撑区间右端点后，分布函数恒等于什么？",
+              "text_zh": "积分上限超过支撑区间右端点后，继续增加上限对累计概率有何影响？",
+              "prompt_zh": "积分上限超过支撑区间右端点后，继续增加上限对累计概率有何影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$1$"
+                "区间外密度为零，累计量也回到零",
+                "区间外密度为零，累计量保持为一"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "区间外密度为零，累计量保持为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7982,7 +7970,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求指定中点处的累积概率。",
           "action_zh": "$\\frac{({mid})^2}{({b})^2} = \\frac{1}{4}$（恰等于底边与高均减半的相似三角形面积比 $1/4$）。",
-          "why_zh": "中点左侧的小三角形底和高都减半，占整个三角形面积的四分之一。改变总长度不影响这个比例。 密度值表示单位长度上的概率密度，单点本身没有区间长度。",
+          "why_zh": "中点左侧的小三角形底和高都减半，占整个三角形面积的四分之一。改变总长度不影响这个比例。",
           "checker": "check_norm_constant",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -8000,14 +7988,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于连续型随机变量，$P(X = {mid})$ 与密度函数值 $f({mid})$ 的关系是？",
-              "prompt_zh": "对于连续型随机变量，$P(X = {mid})$ 与密度函数值 $f({mid})$ 的关系是？",
+              "text_zh": "对题给密度 $f(x)=cx$，在支撑区间中点处，单点概率与密度高度各是多少？",
+              "prompt_zh": "对题给密度 $f(x)=cx$，在支撑区间中点处，单点概率与密度高度各是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$P(X={mid})=0$",
-                "$P(X={mid})=f({mid})$"
+                "单点概率为零，密度高度为 $1/{b}$",
+                "单点概率与密度高度均为 $1/{b}$"
               ],
-              "sub_expected": "$P(X={mid})=0$",
+              "sub_expected": "单点概率为零，密度高度为 $1/{b}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8057,7 +8045,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$1/2$",
+            "text": "零点不可导，因此右导数也不存在",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -8115,7 +8103,7 @@
             "distractor_misconceptions": {
               "$1$": "up_cdf_left_vs_right_cont",
               "$-2$": "up_pmf_pdf_norm_const",
-              "$1/2$": "domain_boundary_omitted"
+              "零点不可导，因此右导数也不存在": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8181,7 +8169,7 @@
           "ans": "Fraction(3 * a * a, 4)",
           "w1": "Fraction(a * a, 4)",
           "w2": "Fraction(a * a, 2)",
-          "w3": "Fraction(3 * a, 4)"
+          "w3": "Fraction(4*a*a,3)"
         }
       },
       "stem_zh_template": "设连续型随机变量 $X$ 的分布函数为 $F(x) = \\begin{cases} 0, & x < 0 \\\\ c x^2, & 0 \\le x < {a} \\\\ 1, & x \\ge {a} \\end{cases}$。先利用连续性在边界 $x = {a}$ 处定出常数 $c$，再求上 $0.25$ 分位数 $x_{0.25}$（满足 $P(X > x_{0.25}) = 0.25$，即 $F(x_{0.25}) = 0.75$）的平方 $(x_{0.25})^2$。",
@@ -8240,7 +8228,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u02.t07.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "在分段边界 $x = {a}$ 处利用连续性 $F({a}^-) = F({a}) = 1$，解出衔接常数 $c$。",
+          "prompt_zh": "在分段边界 $x = {a}$ 处利用连续性 $F({a}-0) = F({a}) = 1$，解出衔接常数 $c$。",
           "action_zh": "$c({a})^2 = 1 \\Rightarrow c = \\frac{1}{{a2}} = {c_val}$。",
           "why_zh": "连续型分布函数在每个分段衔接点必须左右极限相等且等于函数值。",
           "checker": "check_norm_constant",
@@ -8299,14 +8287,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "改求中位数时，应该令 $F(m)$ 等于几？",
-              "prompt_zh": "改求中位数时，应该令 $F(m)$ 等于几？",
+              "text_zh": "同一连续分布中，若改求中位数 $m$，其左右两侧的概率如何分配？",
+              "prompt_zh": "同一连续分布中，若改求中位数 $m$，其左右两侧的概率如何分配？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3/4$",
-                "$1/2$"
+                "左侧四分之三，右侧四分之一",
+                "各占一半"
               ],
-              "sub_expected": "$1/2$",
+              "sub_expected": "各占一半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8369,7 +8357,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "利用衔接点的连续性求常数 $c$。",
             "action_zh": "$c = 1$（验证 $x \\to +\\infty$ 时 $F(+\\infty) = 1$ 自动满足）。",
-            "why_zh": "连续型分布函数不能在 $x=1$ 处跳变。 连续分布的中位数将总概率分成相等的两半。",
+            "why_zh": "连续型分布函数不能在 $x=1$ 处跳变。",
             "checker": "check_norm_constant",
             "expected_answer": "$1$",
             "distractor_misconceptions": {},
@@ -8383,8 +8371,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "求中位数 $m$ 应解方程 $F(m) = ?$。",
-                "prompt_zh": "求中位数 $m$ 应解方程 $F(m) = ?$。",
+                "text_zh": "对本题的连续分布，中位数将概率平分，应满足哪条方程？",
+                "prompt_zh": "对本题的连续分布，中位数将概率平分，应满足哪条方程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$F(m) = 1/2$",
@@ -8548,7 +8536,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求该均匀分布在区间内部的密度值。",
           "action_zh": "$f(x) = \\frac{1}{{L}} = {w3}$。",
-          "why_zh": "分母必须是支撑区间总长度 $b - a = {L}$，绝不是 $b = {b}$。 积分前先把题设区间与密度的支撑域取交集。",
+          "why_zh": "分母必须是支撑区间总长度 $b - a = {L}$，绝不是 $b = {b}$。",
           "checker": "check_norm_constant",
           "expected_answer": "{w3}",
           "distractor_misconceptions": {},
@@ -8562,14 +8550,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若需求区间概率 $P({a} - 2 < X < {mid})$（左端点超出了支撑域左界 $\\textstyle {a}$），实际有效截断区间是？",
-              "prompt_zh": "若需求区间概率 $P({a} - 2 < X < {mid})$（左端点超出了支撑域左界 $\\textstyle {a}$），实际有效截断区间是？",
+              "text_zh": "将所求区间的左端移到均匀分布下界左侧两个单位，右端保持不动。密度积分应从哪里开始计入有效长度？",
+              "prompt_zh": "将所求区间的左端移到均匀分布下界左侧两个单位，右端保持不动。密度积分应从哪里开始计入有效长度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$({a},\\ {mid})$",
-                "$({a} - 2,\\ {mid})$"
+                "从原支撑区间的左端开始，左侧密度为零",
+                "从平移后的左端开始，左侧沿用区间内的常密度"
               ],
-              "sub_expected": "$({a},\\ {mid})$",
+              "sub_expected": "从原支撑区间的左端开始，左侧密度为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8605,14 +8593,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "均匀分布 $U(0, 0.5)$ 的密度高度 $f(x) = 2 > 1$ 是否完全合法？",
-              "prompt_zh": "均匀分布 $U(0, 0.5)$ 的密度高度 $f(x) = 2 > 1$ 是否完全合法？",
+              "text_zh": "均匀分布 $U(0,0.5)$ 在支撑区间内的常密度为二，这是否合法？",
+              "prompt_zh": "均匀分布 $U(0,0.5)$ 在支撑区间内的常密度为二，这是否合法？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全合法。面积 $= 0.5 \\times 2 = 1$",
+                "合法，密度非负且总面积为 $0.5\\times2=1$",
                 "不合法，因为超过 $1$"
               ],
-              "sub_expected": "完全合法。面积 $= 0.5 \\times 2 = 1$",
+              "sub_expected": "合法，密度非负且总面积为 $0.5\\times2=1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8689,14 +8677,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若不截断而直接算 $(5 - 0) / (6 - 2) = 5/4$，立即暴露了什么致命错误？",
-                "prompt_zh": "若不截断而直接算 $(5 - 0) / (6 - 2) = 5/4$，立即暴露了什么致命错误？",
+                "text_zh": "若直接计算 $(5-0)/(6-2)=5/4$，怎样判断这个结果有误？",
+                "prompt_zh": "若直接计算 $(5-0)/(6-2)=5/4$，怎样判断这个结果有误？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "概率值 $5/4 > 1$ 严重违反概率规范性公理。",
+                  "结果超过了概率上界一，应先取所求区间与支撑区间的交集",
                   "没有错误"
                 ],
-                "sub_expected": "概率值 $5/4 > 1$ 严重违反概率规范性公理。",
+                "sub_expected": "结果超过了概率上界一，应先取所求区间与支撑区间的交集",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9192,10 +9180,10 @@
           "ans_str": "Fraction(t, m)",
           "w1": "Fraction(s + t, m)",
           "w2": "Fraction(s, m)",
-          "w3": "Fraction(t, m * m)"
+          "w3": "'还需要元件的最长使用寿命'"
         }
       },
-      "stem_zh_template": "某元件寿命 $X$ 服从均值为 $\\textstyle {m}$ 年的指数分布。已知它已工作超过 $\\textstyle {s}$ 年，剩余寿命超过 $\\textstyle {t}$ 年的概率写作 $e^{-c}$。求 $c$。",
+      "stem_zh_template": "某元件寿命 $X$ 服从均值为 {m} 年的指数分布。已知元件能工作超过 {s} 年，从刚满 {s} 年时起再工作超过 {t} 年的条件概率写作 $e^{-c}$。求 $c$。",
       "final_answer_template": "{ans_str}",
       "final_options": [
         {
@@ -9341,7 +9329,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设备寿命以年计，服从速率 $0.2$ 的指数分布。已知设备已运行超过 10 年，求从此刻开始的期望剩余寿命。",
+        "stem_zh": "设备寿命以年计，服从速率 $0.2$ 的指数分布。已知设备寿命超过十年，求从运行满十年时算起的期望剩余寿命。",
         "expected_answer": "$5$",
         "final_answer": "$5$",
         "action_zh": "条件生存函数为 $e^{-0.2(10+t)}/e^{-2}=e^{-0.2t}$，其中 $t\\ge0$，故期望剩余寿命为 $1/0.2=5$ 年。",
@@ -9560,8 +9548,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u02.t08.s4",
+          "answer_type": "choice",
+          "prompt_zh": "速率为每小时二次的齐次泊松过程从零开始，记首个到达时刻为 $T$。比较事件 $A=\\{T>1\\}$ 和 $B=\\{T>2\\}$，时间单位是小时。",
+          "action_zh": "把两个等待事件改写成对应时间区间内没有到达。",
+          "why_zh": "强度为二的泊松过程中，等待超过一小时与超过两小时对应嵌套事件。后者发生时前者一定发生。两小时无到达的概率为 $e^{-4}$，而两事件概率的乘积是 $e^{-6}$。独立性适用于不相交时间段的增量，第二小时无到达的条件概率是 $e^{-2}$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "交集概率为 $e^{-2}$，因为第一小时无到达",
+            "B": "交集概率为 $e^{-6}$，因为增量独立",
+            "C": "交集概率为 $e^{-4}$，二者不独立",
+            "D": "交集概率为零，因为到达不能同时发生在两个时刻"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把两个等待事件改写成对应时间区间内没有到达。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若已知第一小时没有到达，再等一小时仍无到达的条件概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$e^{-4}$",
+                "$e^{-2}$"
+              ],
+              "sub_expected": "$e^{-2}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "后者发生时前者一定发生。两小时无到达的概率为 $e^{-4}$，而两事件概率的乘积是 $e^{-6}$。独立性适用于不相交时间段的增量，第二小时无到达的条件概率是 $e^{-2}$。 本步应选“交集概率为 $e^{-4}$，二者不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u02.t08.s4",
           "answer_type": "choice",
           "prompt_zh": "设到达计数 $N(t)$ 构成速率为 $\\lambda>0$ 的齐次泊松过程，$T$ 是首次到达的等待时间。{sc}",
@@ -10292,7 +10329,7 @@
           "x0": "mu + k * sd",
           "w1": "Fraction(k, sd)",
           "w2": "-k",
-          "w3": "k * sd"
+          "w3": "Fraction(k*sd,mu)"
         }
       },
       "stem_zh_template": "设 $X\\sim N({mu},{var})$，第二个参数表示方差。把 $X\\le {x0}$ 标准化为 $Z\\le z_0$，求 $z_0$。",
@@ -10367,8 +10404,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "误用方差代替标准差作分母时，所得标准化值是原值的多少倍？",
-              "prompt_zh": "误用方差代替标准差作分母时，所得标准化值是原值的多少倍？",
+              "text_zh": "本题标准化时分子非零，标准差 $\\sigma>1$。若误以方差作分母，结果是正确值的多少倍？",
+              "prompt_zh": "本题标准化时分子非零，标准差 $\\sigma>1$。若误以方差作分母，结果是正确值的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/\\sigma$",
@@ -10410,8 +10447,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对标准正态变量，右尾概率 $P(Z>z_0)$ 可怎样表示？",
-              "prompt_zh": "对标准正态变量，右尾概率 $P(Z>z_0)$ 可怎样表示？",
+              "text_zh": "对本题的正数 $z_0$，标准正态变量的右尾概率 $P(Z>z_0)$ 可怎样表示？",
+              "prompt_zh": "对本题的正数 $z_0$，标准正态变量的右尾概率 $P(Z>z_0)$ 可怎样表示？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\Phi(z_0)$",
@@ -10600,7 +10637,7 @@
           "new_var": "a * a * sd * sd",
           "w1": "a * sd * sd",
           "w2": "a * sd",
-          "w3": "a*a*sd*sd+5"
+          "w3": "a*a*sd*sd+25"
         }
       },
       "stem_zh_template": "已知 $X\\sim N({mu},{var})$，第二个参数为方差。令 $Y=-{a}X+5$，求 $Y$ 的方差。",
@@ -10903,7 +10940,7 @@
           "x2": "mu + 2*sd",
           "w1": "sd * sd",
           "w2": "2 * sd",
-          "w3": "mu"
+          "w3": "'两个点所处尾部不同，参数无法反解'"
         }
       },
       "stem_zh_template": "设 $X \\sim N(\\mu, \\sigma^2)$ 满足 $P(X \\le {x1}) = \\Phi(-1)$ 且 $P(X \\le {x2}) = \\Phi(2)$。联立两标准化方程反解未知参数，求总体标准差 $\\sigma$。",
@@ -10963,8 +11000,8 @@
           "kc_id": "u_prob.u02.t09.s4",
           "answer_type": "symbolic",
           "prompt_zh": "两个已知分位点的数值差是多少？",
-          "action_zh": "两个分位点相差 $\\textstyle {x2}-{x1}$。",
-          "why_zh": "标准正态分布函数严格递增，所以两个给定概率分别对应唯一的标准化值。 标准正态分布在零点的左侧累计了半数概率，更小的左尾概率对应负分位点。",
+          "action_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。",
+          "why_zh": "标准正态分布函数严格递增，所以两个给定概率分别对应唯一的标准化值。",
           "checker": "check_normal_z_score",
           "expected_answer": "({x2}) - ({x1})",
           "distractor_misconceptions": {},
@@ -10982,17 +11019,17 @@
               "prompt_zh": "若已知 $P(X \\le x_1) = 1 - \\Phi(1)$，利用对称性 $\\Phi(-z) = 1 - \\Phi(z)$，标准化值 $z_1$ 应取 $+1$ 还是 $-1$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$",
-                "$+1$"
+                "$-1$，左尾概率小于一半",
+                "$+1$，左尾概率大于一半"
               ],
-              "sub_expected": "$-1$",
+              "sub_expected": "$-1$，左尾概率小于一半",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两个分位点相差 $\\textstyle {x2}-{x1}$。",
-              "prompt_zh": "两个分位点相差 $\\textstyle {x2}-{x1}$。"
+              "text_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。",
+              "prompt_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。"
             }
           ]
         },
@@ -11021,14 +11058,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若改求方差，应怎样处理刚求出的标准差？",
-              "prompt_zh": "若改求方差，应怎样处理刚求出的标准差？",
+              "text_zh": "已知本题两标准化值之差以及两观测值之差，怎样由前者求回标准差？",
+              "prompt_zh": "已知本题两标准化值之差以及两观测值之差，怎样由前者求回标准差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "取平方根",
-                "平方"
+                "将观测值之差乘以相应标准化值之差",
+                "用观测值之差除以相应标准化值之差"
               ],
-              "sub_expected": "平方",
+              "sub_expected": "用观测值之差除以相应标准化值之差",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11078,7 +11115,7 @@
             "misconception_code": "up_normal_sym_quantile_err"
           },
           {
-            "text": "$5$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           }
@@ -11136,7 +11173,7 @@
             "distractor_misconceptions": {
               "$13$": "up_normal_std_var_sd",
               "$10$": "up_normal_sym_quantile_err",
-              "$5$": "up_var_scale_no_square"
+              "$12$": "up_var_scale_no_square"
             },
             "hints": [
               {
@@ -11206,10 +11243,10 @@
         {
           "z": "1.96",
           "phi_z": "0.9750021",
-          "ans": "0.95",
-          "w1": "0.025",
-          "w2": "0.05",
-          "w3": "0.975"
+          "ans": "0.9500",
+          "w1": "0.0250",
+          "w2": "0.0500",
+          "w3": "0.9750"
         },
         {
           "z": "2.58",
@@ -11278,7 +11315,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先求左尾概率 $\\Phi(-{z})$，保留四位小数。",
           "action_zh": "$1-{phi_z}\\approx {w1}$。",
-          "why_zh": "两侧等距尾部的概率相等，计算下一步仍要用原表值。 标准正态关于零对称，两侧等长尾部的概率相同。",
+          "why_zh": "两侧等距尾部的概率相等，计算下一步仍要用原表值。",
           "checker": "check_normal_z_score",
           "expected_answer": "{w1}",
           "distractor_misconceptions": {},
@@ -11419,8 +11456,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "正态分布中，离零等远的左右两尾面积有什么关系？",
-                "prompt_zh": "正态分布中，离零等远的左右两尾面积有什么关系？",
+                "text_zh": "对标准正态分布，离零等远的左右两尾面积有什么关系？",
+                "prompt_zh": "对标准正态分布，离零等远的左右两尾面积有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "相等",
@@ -11904,10 +11941,10 @@
           "lo": 46.08,
           "hi": 53.92,
           "z": 1.96,
-          "ans": "0.95",
-          "w1": "0.975",
-          "w2": "0.90",
-          "w3": "0.05"
+          "ans": "0.9500",
+          "w1": "0.9750",
+          "w2": "0.9000",
+          "w3": "0.6729"
         },
         {
           "mu": 100,
@@ -11915,10 +11952,10 @@
           "lo": 91.775,
           "hi": 108.225,
           "z": 1.645,
-          "ans": "0.90",
-          "w1": "0.95",
-          "w2": "0.80",
-          "w3": "0.10"
+          "ans": "0.9000",
+          "w1": "0.9500",
+          "w2": "0.8001",
+          "w3": "0.2578"
         },
         {
           "mu": 20,
@@ -11926,10 +11963,10 @@
           "lo": 12.16,
           "hi": 27.84,
           "z": 1.96,
-          "ans": "0.95",
-          "w1": "0.975",
-          "w2": "0.6827",
-          "w3": "0.05"
+          "ans": "0.9500",
+          "w1": "0.9750",
+          "w2": "0.9000",
+          "w3": "0.3759"
         },
         {
           "mu": 80,
@@ -11937,10 +11974,10 @@
           "lo": 54.24,
           "hi": 105.76,
           "z": 2.576,
-          "ans": "0.99",
-          "w1": "0.995",
-          "w2": "0.95",
-          "w3": "0.01"
+          "ans": "0.9900",
+          "w1": "0.9950",
+          "w2": "0.9800",
+          "w3": "0.2033"
         }
       ],
       "stem_zh_template": "轴径 $X\\sim N({mu},{sd}^2)$，第二个参数表示方差。公差带为 $[{lo},{hi}]$。计算合格率 $P({lo}\\le X\\le {hi})$，保留四位小数。",
@@ -12040,7 +12077,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算公差区间内的概率。",
           "action_zh": "$\\Phi({z})-\\Phi(-{z})\\approx {ans}$。",
-          "why_zh": "两端到均值等距，标准化后下限和上限互为相反数。 互补的两个概率在标准正态曲线上对应互为相反数的分位点。",
+          "why_zh": "两端到均值等距，标准化后下限和上限互为相反数。",
           "checker": "check_normal_z_score",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -13846,10 +13883,10 @@
           "ans": "Fraction(b - c, b)",
           "w1": "Fraction(c, b)",
           "w2": "0",
-          "w3": "Fraction(1, b)"
+          "w3": "Fraction((b-c)**2,b*b)"
         }
       },
-      "stem_zh_template": "保险损失额 $X\\sim U(0,{b})$，赔偿额以 $\\textstyle {c}$ 为上限，即 $Y=\\min(X,{c})$。求赔偿额恰好等于上限的概率。",
+      "stem_zh_template": "保险损失额 $X\\sim U(0,{b})$，赔偿额以 $c={c}$ 为上限，即 $Y=\\min(X,{c})$。求赔偿额恰好等于上限的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -13907,7 +13944,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出截断分布函数 $F_Y(y) = P(\\min(X, {c}) \\le y)$ 在左极限 $y \\to {c}^-$ 处的值 $F_Y({c}^-)$。",
           "action_zh": "当 $y < {c}$ 时 $\\{\\min(X, {c}) \\le y\\} = \\{X \\le y\\}$，故 $F_Y({c}^-) = P(X < {c}) = \\frac{{c}}{{b}} = {w1}$。",
-          "why_zh": "而当 $y \\ge {c}$ 时恒有 $\\min(X, {c}) \\le {c} \\le y$，故 $F_Y(y) \\equiv 1$——在 $y = {c}$ 处出现明显跳跃。 由 $Y=\\min(X,{c})$ 可知 $Y\\le {c}$ 一定成立。",
+          "why_zh": "而当 $y \\ge {c}$ 时恒有 $\\min(X, {c}) \\le {c} \\le y$，故 $F_Y(y) \\equiv 1$——在 $y = {c}$ 处出现明显跳跃。",
           "checker": "check_rv_transform",
           "expected_answer": "{w1}",
           "distractor_misconceptions": {},
@@ -13925,10 +13962,10 @@
               "prompt_zh": "当 $y = {c}$ 时，$F_Y({c})$ 的精确取值等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "$\\textstyle {w1}$"
+                "为一，上限处已包含全部赔偿额",
+                "为 $\\frac{{c}}{{b}}$，只计连续部分的累计概率"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "为一，上限处已包含全部赔偿额",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13964,8 +14001,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "截断后在封顶值以下仍有连续部分，整体应属于哪一类？",
-              "prompt_zh": "截断后在封顶值以下仍有连续部分，整体应属于哪一类？",
+              "text_zh": "对损失额实施封顶赔偿后，上限以下仍有连续部分，上限处又有正的点概率，赔偿额的分布属于哪一类？",
+              "prompt_zh": "对损失额实施封顶赔偿后，上限以下仍有连续部分，上限处又有正的点概率，赔偿额的分布属于哪一类？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "纯离散型",
@@ -14021,7 +14058,7 @@
             "misconception_code": "up_rv_func_support_drop"
           },
           {
-            "text": "$1$",
+            "text": "还需要知道取正部后的连续密度才能确定",
             "is_correct": "false",
             "misconception_code": "up_cdf_left_vs_right_cont"
           }
@@ -14079,7 +14116,7 @@
             "distractor_misconceptions": {
               "$0$": "up_mixed_rv_jump_integral",
               "$1/4$": "up_rv_func_support_drop",
-              "$1$": "up_cdf_left_vs_right_cont"
+              "还需要知道取正部后的连续密度才能确定": "up_cdf_left_vs_right_cont"
             },
             "hints": [
               {
@@ -14724,7 +14761,7 @@
           },
           {
             "key": "D",
-            "text": "$0$",
+            "text": "绝对值变换不一一对应，密度不存在",
             "misconception_code": "up_cdf_left_vs_right_cont",
             "is_correct": "false"
           }
@@ -14815,7 +14852,7 @@
               "A": "$1/3$",
               "B": "$2/3$",
               "C": "$1/2$",
-              "D": "$0$"
+              "D": "绝对值变换不一一对应，密度不存在"
             },
             "distractor_misconceptions": {
               "B": "up_rv_func_jacobian_err",

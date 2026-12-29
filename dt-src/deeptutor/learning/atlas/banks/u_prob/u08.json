@@ -823,7 +823,7 @@
           "ans": "2 * xbar",
           "w1": "xbar",
           "w2": "Fraction(xbar, 2)",
-          "w3": "Fraction(1,2*xbar)"
+          "w3": "'不知道样本最大值，不能进行矩估计'"
         }
       },
       "stem_zh_template": "设总体 $X \\sim U(0, \\theta)$（$\\theta > 0$ 未知），样本均值观测值 $\\bar{x} = {xbar}$。先列出总体一阶原点矩 $\\mu_1(\\theta) = E(X)$ 的解析式，再由矩估计方程 $\\mu_1(\\hat{\\theta}) = \\bar{x}$ 求出 $\\hat{\\theta}_{\\text{MoM}}$。",
@@ -998,7 +998,7 @@
             "misconception_code": "up_mom_vs_mle_confuse"
           },
           {
-            "text": "$3$",
+            "text": "$4/9$",
             "is_correct": "false",
             "misconception_code": "up_origin_vs_central_moment"
           }
@@ -1056,7 +1056,7 @@
             "distractor_misconceptions": {
               "$3/2$": "up_mom_sample_moment_err",
               "$1/2$": "up_mom_vs_mle_confuse",
-              "$3$": "up_origin_vs_central_moment"
+              "$4/9$": "up_origin_vs_central_moment"
             },
             "hints": [
               {
@@ -1068,8 +1068,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改求该分布的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，公式应为？",
-                "prompt_zh": "若改求该分布的极大似然估计 $\\hat{\\theta}_{\\text{MLE}}$，公式应为？",
+                "text_zh": "若给出来自该分布的全部独立样本且 $0<X_i<1$，参数的极大似然估计公式是什么？",
+                "prompt_zh": "若给出来自该分布的全部独立样本且 $0<X_i<1$，参数的极大似然估计公式是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$-\\frac{n}{\\sum \\ln X_i}$",
@@ -1522,10 +1522,10 @@
           "ans": "int(round((3 * a2)**0.5))",
           "w1": "3 * a2",
           "w2": "int(round((a2 / 3)**0.5))",
-          "w3": "2 * int(round((3 * a2)**0.5))"
+          "w3": "'总体均值为零，所以不能矩估计'"
         }
       },
-      "stem_zh_template": "从总体 $U(-\\theta,\\theta)$ 中独立抽样，其中 $\\theta>0$。已知样本二阶原点矩为 $\\textstyle {a2}$。求 $\\theta$ 的矩估计值。",
+      "stem_zh_template": "从总体 $U(-\\theta,\\theta)$ 中独立抽样，其中 $\\theta>0$。已知样本二阶原点矩为 $A_2={a2}$。求 $\\theta$ 的矩估计值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -1583,7 +1583,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用 $t$ 表示 $\\theta$，写出总体二阶原点矩。",
           "action_zh": "$E(X^2) = \\frac{t^2}{3}$。",
-          "why_zh": "这里一阶原点矩与参数无关，二阶原点矩存在，且在正参数域内能唯一识别参数。 原点矩直接对观测值的幂求平均，分母是样本量。",
+          "why_zh": "这里一阶原点矩与参数无关，二阶原点矩存在，且在正参数域内能唯一识别参数。",
           "checker": "check_mom_estimator",
           "expected_answer": "t**2 / 3",
           "distractor_misconceptions": {},
@@ -1597,14 +1597,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对 $U(-\\theta, \\theta)$ 而言，样本二阶矩 $A_2 = \\frac{1}{n}\\sum X_i^2$ 与样本方差 $S^2$ 相比，矩估计按定义使用的是？",
-              "prompt_zh": "对 $U(-\\theta, \\theta)$ 而言，样本二阶矩 $A_2 = \\frac{1}{n}\\sum X_i^2$ 与样本方差 $S^2$ 相比，矩估计按定义使用的是？",
+              "text_zh": "用二阶原点矩匹配 $U(-\\theta,\\theta)$ 的总体矩时，样本侧应使用哪一统计量？",
+              "prompt_zh": "用二阶原点矩匹配 $U(-\\theta,\\theta)$ 的总体矩时，样本侧应使用哪一统计量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$A_2 = \\frac{1}{n}\\sum X_i^2$",
-                "必须除以 $n-1$"
+                "$\\frac1n\\sum_i X_i^2$",
+                "$\\frac1{n-1}\\sum_i (X_i-\\bar X)^2$"
               ],
-              "sub_expected": "$A_2 = \\frac{1}{n}\\sum X_i^2$",
+              "sub_expected": "$\\frac1n\\sum_i X_i^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1710,7 +1710,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算四个观测值的平方和。",
             "action_zh": "$4 + 4 + 16 + 16 = 40$。",
-            "why_zh": "升用二阶矩 $A_2 = \\frac{1}{n}\\sum x_i^2$。 总体均值已知时，离差直接相对已知均值计算，无需用样本均值替代。",
+            "why_zh": "升用二阶矩 $A_2 = \\frac{1}{n}\\sum x_i^2$。",
             "checker": "check_mom_estimator",
             "expected_answer": "$40$",
             "distractor_misconceptions": {},
@@ -1728,10 +1728,10 @@
                 "prompt_zh": "此处均值 $\\mu = 0$ 已知，$A_2 = \\frac{1}{n}\\sum X_i^2$ 的期望 $E(A_2)$ 等于 $\\sigma^2$ 还是 $\\frac{n-1}{n}\\sigma^2$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "恰好等于 $\\sigma^2$",
-                  "$\\frac{n-1}{n}\\sigma^2$"
+                  "等于 $\\sigma^2$，每个 $X_i^2$ 的期望都是 $\\sigma^2$",
+                  "等于 $(n-1)\\sigma^2/n$，要扣去估计均值的一个自由度"
                 ],
-                "sub_expected": "恰好等于 $\\sigma^2$",
+                "sub_expected": "等于 $\\sigma^2$，每个 $X_i^2$ 的期望都是 $\\sigma^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1767,14 +1767,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果题干问的是标准差 $\\sigma$ 的矩估计而非方差 $\\sigma^2$，则结果变为？",
-                "prompt_zh": "如果题干问的是标准差 $\\sigma$ 的矩估计而非方差 $\\sigma^2$，则结果变为？",
+                "text_zh": "若要求标准差的矩估计，怎样处理这里得到的正的方差估计值？",
+                "prompt_zh": "若要求标准差的矩估计，怎样处理这里得到的正的方差估计值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt{10}$",
-                  "$10$"
+                  "开正平方根，标准差是方差的非负平方根",
+                  "仍用方差估计值本身，均值已知就不必开方"
                 ],
-                "sub_expected": "$\\sqrt{10}$",
+                "sub_expected": "开正平方根，标准差是方差的非负平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2221,10 +2221,10 @@
           "b_hat": "a1 + int(round((3 * b2)**0.5))",
           "w1": "a1 + 3 * b2",
           "w2": "a1 - int(round((3 * b2)**0.5))",
-          "w3": "a1 + int(round((b2 / 3)**0.5))"
+          "w3": "a1+12*b2"
         }
       },
-      "stem_zh_template": "双参数均匀总体 $U(a,b)$ 的两端未知且 $a<b$。样本均值为 $\\textstyle {a1}$，样本二阶中心矩（分母为样本量）为 $\\textstyle {b2}$。以这两个矩为依据求上端点的矩估计。",
+      "stem_zh_template": "双参数均匀总体 $U(a,b)$ 的两端未知且 $a<b$。样本均值为 $\\bar x={a1}$，样本二阶中心矩（分母为样本量）为 $B_2={b2}$。以这两个矩为依据求上端点的矩估计。",
       "final_answer_template": "{b_hat}",
       "final_options": [
         {
@@ -2282,7 +2282,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先用样本二阶中心矩求区间半宽的矩估计值。",
           "action_zh": "$\\sqrt{3({b2})} = {half_w}$。",
-          "why_zh": "记住技巧：联立 $E(X)=A_1,\\ E(X^2)=A_2$ 完全等价于联立 $E(X)=A_1,\\ D(X)=B_2 = A_2 - A_1^2$，运算量瞬间减半。 用样本原点矩匹配总体原点矩，方差的矩估计为 $A_2-A_1^2$。",
+          "why_zh": "记住技巧：联立 $E(X)=A_1,\\ E(X^2)=A_2$ 完全等价于联立 $E(X)=A_1,\\ D(X)=B_2 = A_2 - A_1^2$，运算量瞬间减半。",
           "checker": "check_mom_estimator",
           "expected_answer": "{half_w}",
           "distractor_misconceptions": {},
@@ -2296,14 +2296,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "用前两阶原点矩建立矩估计方程时，方差应采用哪一种样本表达式？",
-              "prompt_zh": "用前两阶原点矩建立矩估计方程时，方差应采用哪一种样本表达式？",
+              "text_zh": "将一阶、二阶原点矩分别用 $A_1,A_2$ 匹配后，代入方差恒等式得到的样本表达式是哪一个？",
+              "prompt_zh": "将一阶、二阶原点矩分别用 $A_1,A_2$ 匹配后，代入方差恒等式得到的样本表达式是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "匹配样本原点矩，分母取 $n$",
-                "匹配无偏样本方差，分母取 $n-1$"
+                "$A_2-A_1^2$，即用 $n$ 作分母的中心矩",
+                "$n(A_2-A_1^2)/(n-1)$，即无偏样本方差"
               ],
-              "sub_expected": "匹配样本原点矩，分母取 $n$",
+              "sub_expected": "$A_2-A_1^2$，即用 $n$ 作分母的中心矩",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2409,7 +2409,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "先求率参数的矩估计。",
             "action_zh": "$\\hat{\\lambda}=6/12=1/2$。",
-            "why_zh": "用均值与方差相除可消去形状参数。 先用二阶原点矩减去一阶原点矩的平方，再匹配方差。",
+            "why_zh": "用均值与方差相除可消去形状参数。",
             "checker": "check_mom_estimator",
             "expected_answer": "$1/2$",
             "distractor_misconceptions": {},
@@ -2423,14 +2423,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题设只给 $A_1 = 6$ 与样本二阶原点矩 $A_2 = 48$，第一步必须先算什么？",
-                "prompt_zh": "若题设只给 $A_1 = 6$ 与样本二阶原点矩 $A_2 = 48$，第一步必须先算什么？",
+                "text_zh": "若只给样本均值 $A_1=6$ 和二阶原点矩 $A_2=48$，用方差方程作矩估计应代入哪个量？",
+                "prompt_zh": "若只给样本均值 $A_1=6$ 和二阶原点矩 $A_2=48$，用方差方程作矩估计应代入哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "先求 $B_2=48-36=12$",
-                  "直接取 $B_2=48$"
+                  "先算 $48-6^2=12$，用二阶中心矩匹配方差",
+                  "取四十八，直接用二阶原点矩匹配方差"
                 ],
-                "sub_expected": "先求 $B_2=48-36=12$",
+                "sub_expected": "先算 $48-6^2=12$，用二阶中心矩匹配方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2466,8 +2466,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "当 $\\alpha = 1$ 时 Gamma 分布退化为哪一常见分布？",
-                "prompt_zh": "当 $\\alpha = 1$ 时 Gamma 分布退化为哪一常见分布？",
+                "text_zh": "当 $\\alpha=1$ 时，题中的 Gamma 分布是哪一个常见分布？",
+                "prompt_zh": "当 $\\alpha=1$ 时，题中的 Gamma 分布是哪一个常见分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "指数分布 $\\text{Exp}(\\lambda)$",
@@ -2921,10 +2921,10 @@
           "theta_hat": "a1 - int(round(b2**0.5))",
           "w1": "a1",
           "w2": "a1 + int(round(b2**0.5))",
-          "w3": "a1 - b2"
+          "w3": "Fraction(a1*b2+1,b2)"
         }
       },
-      "stem_zh_template": "位移指数总体在 $x\\ge\\theta$ 上密度为 $\\lambda e^{-\\lambda(x-\\theta)}$，其余处为零，其中 $\\lambda>0$。样本均值为 $\\textstyle {a1}$，样本二阶中心矩为 $\\textstyle {b2}$。求位置参数 $\\theta$ 的矩估计值。",
+      "stem_zh_template": "位移指数总体在 $x\\ge\\theta$ 上密度为 $\\lambda e^{-\\lambda(x-\\theta)}$，其余处为零，其中 $\\lambda>0$。样本均值为 $\\bar x={a1}$，样本二阶中心矩为 $B_2={b2}$。求位置参数 $\\theta$ 的矩估计值。",
       "final_answer_template": "{theta_hat}",
       "final_options": [
         {
@@ -3039,8 +3039,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "本样本的二阶中心矩为正，若改用极大似然估计，率参数该由哪个量的倒数给出？",
-              "prompt_zh": "本样本的二阶中心矩为正，若改用极大似然估计，率参数该由哪个量的倒数给出？",
+              "text_zh": "若按题给的闭端点密度作极大似然估计，哪个量的倒数对所有最小值严格小于均值的样本都能给出率参数估计？",
+              "prompt_zh": "若按题给的闭端点密度作极大似然估计，哪个量的倒数对所有最小值严格小于均值的样本都能给出率参数估计？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不作平移的样本均值",
@@ -3166,14 +3166,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题设误把 $B_2$ 当成 $A_2$ 代入 $\\frac{2\\theta}{3}$ 会出错吗？",
-                "prompt_zh": "若题设误把 $B_2$ 当成 $A_2$ 代入 $\\frac{2\\theta}{3}$ 会出错吗？",
+                "text_zh": "若用样本二阶中心矩代替二阶原点矩，再除以本题样本均值，所得比值会怎样变化？",
+                "prompt_zh": "若用样本二阶中心矩代替二阶原点矩，再除以本题样本均值，所得比值会怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "会。此处的比值 $\\frac{2\\theta}{3}$ 是二阶原点矩 $E(X^2)$ 除以一阶矩，绝不是中心矩 $D(X)$。",
-                  "不会出错"
+                  "会变小，分子少了一个样本均值的平方，且样本均值为正",
+                  "不变，因混合分布中的零值使两个样本矩相等"
                 ],
-                "sub_expected": "会。此处的比值 $\\frac{2\\theta}{3}$ 是二阶原点矩 $E(X^2)$ 除以一阶矩，绝不是中心矩 $D(X)$。",
+                "sub_expected": "会变小，分子少了一个样本均值的平方，且样本均值为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4815,7 +4815,7 @@
           "w3": "m * m + d * d"
         }
       },
-      "stem_zh_template": "从正态总体 $N(\\mu,\\sigma^2)$ 独立抽取四个观测值 $\\textstyle {x1},{x1},{x2},{x2}$，其中均值未知，方差 $\\sigma^2>0$ 未知。求方差的极大似然估计。",
+      "stem_zh_template": "从正态总体 $N(\\mu,\\sigma^2)$ 独立抽取四个观测值 $({x1},{x1},{x2},{x2})$，其中均值未知，方差 $\\sigma^2>0$ 未知。求方差的极大似然估计。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4871,9 +4871,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u08.t05.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "由 $\\frac{\\partial \\ell}{\\partial \\mu} = 0$ 导出 $\\hat{\\mu}_{\\text{MLE}} = \\bar{x}$，计算这 $4$ 个样本的均值 $\\bar{x}$。",
+          "prompt_zh": "由均值的似然方程得到 $\\hat\\mu=\\bar x$。计算这四个观测值的样本均值。",
           "action_zh": "$\\frac{2({x1}) + 2({x2})}{4} = {m}$。",
-          "why_zh": "对数似然 $\\ell(\\mu, \\sigma^2) = -\\frac{n}{2}\\ln(2\\pi) - \\frac{n}{2}\\ln(\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$，对 $\\mu$ 和 $\\sigma^2$ 求偏导置零。 用样本均值替代总体均值会消耗一个自由度，分母仍取样本量时产生偏差。",
+          "why_zh": "对数似然 $\\ell(\\mu, \\sigma^2) = -\\frac{n}{2}\\ln(2\\pi) - \\frac{n}{2}\\ln(\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$，对 $\\mu$ 和 $\\sigma^2$ 求偏导置零。",
           "checker": "check_mle",
           "expected_answer": "{m}",
           "distractor_misconceptions": {},
@@ -4891,10 +4891,10 @@
               "prompt_zh": "正态方差的极大似然估计 $\\hat{\\sigma}^2_{\\text{MLE}} = \\frac{1}{n}\\sum(X_i - \\bar{X})^2$ 是无偏估计吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有偏估计",
-                "无偏估计"
+                "有偏，期望是 $(n-1)\\sigma^2/n$",
+                "无偏，期望是 $\\sigma^2$"
               ],
-              "sub_expected": "有偏估计",
+              "sub_expected": "有偏，期望是 $(n-1)\\sigma^2/n$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4930,14 +4930,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "根据 MLE 的不变性（功能不变原理），正态标准差 $\\sigma$ 的极大似然估计 $\\hat{\\sigma}_{\\text{MLE}}$ 等于？",
-              "prompt_zh": "根据 MLE 的不变性（功能不变原理），正态标准差 $\\sigma$ 的极大似然估计 $\\hat{\\sigma}_{\\text{MLE}}$ 等于？",
+              "text_zh": "记 $s$ 为无偏样本方差的正平方根。根据极大似然估计的不变性，怎样从方差的极大似然估计得到标准差的估计？",
+              "prompt_zh": "记 $s$ 为无偏样本方差的正平方根。根据极大似然估计的不变性，怎样从方差的极大似然估计得到标准差的估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sqrt{\\hat{\\sigma}^2_{\\text{MLE}}} = {d}$",
-                "样本标准差 $s$"
+                "对方差的极大似然估计直接开正平方根",
+                "先作无偏修正再开正平方根，得到 $s$"
               ],
-              "sub_expected": "$\\sqrt{\\hat{\\sigma}^2_{\\text{MLE}}} = {d}$",
+              "sub_expected": "对方差的极大似然估计直接开正平方根",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4982,7 +4982,7 @@
             "misconception_code": "up_mle_var_biased_n"
           },
           {
-            "text": "$8$",
+            "text": "$40$",
             "is_correct": "false",
             "misconception_code": "up_mle_log_prod_to_sum"
           },
@@ -5044,7 +5044,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$0$": "up_mle_var_biased_n",
-              "$8$": "up_mle_log_prod_to_sum",
+              "$40$": "up_mle_log_prod_to_sum",
               "$10$": "up_expect_var_e_x2_err"
             },
             "hints": [
@@ -5057,14 +5057,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用对数似然求极值时，把似然乘积 $\\prod f(x_i;\\theta)$ 取对数化成？",
-                "prompt_zh": "用对数似然求极值时，把似然乘积 $\\prod f(x_i;\\theta)$ 取对数化成？",
+                "text_zh": "在似然函数各因子均为正的参数范围内，$\\prod_i f(x_i;\\theta)$ 取对数后是什么？",
+                "prompt_zh": "在似然函数各因子均为正的参数范围内，$\\prod_i f(x_i;\\theta)$ 取对数后是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sum_i \\ln f(x_i;\\theta)$",
-                  "$\\prod_i \\ln f(x_i;\\theta)$"
+                  "$\\sum_i\\ln f(x_i;\\theta)$",
+                  "$\\prod_i\\ln f(x_i;\\theta)$"
                 ],
-                "sub_expected": "$\\sum_i \\ln f(x_i;\\theta)$",
+                "sub_expected": "$\\sum_i\\ln f(x_i;\\theta)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5515,7 +5515,7 @@
           "w3": "Fraction(1, xmin)"
         }
       },
-      "stem_zh_template": "独立观测来自位移指数密度，在 $x\\ge\\theta$ 时为 $\\lambda e^{-\\lambda(x-\\theta)}$，其他处为零，$\\theta\\in\\mathbb R,\\ \\lambda>0$ 均未知。样本最小值为 $\\textstyle {xmin}$，均值为 $\\textstyle {xbar}$。求率参数的极大似然估计。",
+      "stem_zh_template": "独立观测来自位移指数密度，在 $x\\ge\\theta$ 时为 $\\lambda e^{-\\lambda(x-\\theta)}$，其他处为零，$\\theta\\in\\mathbb R,\\ \\lambda>0$ 均未知。样本最小值为 $x_{(1)}={xmin}$，均值为 $\\bar x={xbar}$。求率参数的极大似然估计。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -5587,14 +5587,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果对位移指数分布盲目对 $\\theta$ 求偏导 $\\frac{\\partial \\ell}{\\partial \\theta} = n\\lambda > 0$，会发生什么？",
-              "prompt_zh": "如果对位移指数分布盲目对 $\\theta$ 求偏导 $\\frac{\\partial \\ell}{\\partial \\theta} = n\\lambda > 0$，会发生什么？",
+              "text_zh": "固定 $\\lambda>0$，在似然为正的参数区间内部有 $\\partial\\ell/\\partial\\theta=n\\lambda$。求最大值时还应检查什么？",
+              "prompt_zh": "固定 $\\lambda>0$，在似然为正的参数区间内部有 $\\partial\\ell/\\partial\\theta=n\\lambda$。求最大值时还应检查什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "导数恒正永不为零。因为最大值不在内部驻点，而落在边界 $\\theta = x_{(1)}$ 上。",
-                "能解出正确的 $\\theta$"
+                "检查支撑集给出的参数边界，内部导数无法取零",
+                "只需令该导数为零就能得到内部极大值"
               ],
-              "sub_expected": "导数恒正永不为零。因为最大值不在内部驻点，而落在边界 $\\theta = x_{(1)}$ 上。",
+              "sub_expected": "检查支撑集给出的参数边界，内部导数无法取零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5630,14 +5630,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若需求平均超额寿命 $1/\\lambda$ 的极大似然估计，由 MLE 不变性立得？",
-              "prompt_zh": "若需求平均超额寿命 $1/\\lambda$ 的极大似然估计，由 MLE 不变性立得？",
+              "text_zh": "对正的超额寿命均值 $1/\\lambda$ 应用极大似然估计的不变性，应怎样处理率参数的极大似然估计？",
+              "prompt_zh": "对正的超额寿命均值 $1/\\lambda$ 应用极大似然估计的不变性，应怎样处理率参数的极大似然估计？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\bar{x} - x_{(1)} = {gap}$",
-                "$\\bar{x}$"
+                "取率参数估计的倒数，无需改变位置参数的可行域",
+                "将率参数估计直接作为平均超额寿命，二者单位相同"
               ],
-              "sub_expected": "$\\bar{x} - x_{(1)} = {gap}$",
+              "sub_expected": "取率参数估计的倒数，无需改变位置参数的可行域",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5757,14 +5757,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若把 $\\hat{\\mu}_{\\text{MLE}}$ 错算成 $\\ln\\left(\\frac{1}{n}\\sum x_i\\right)$，它比真实 $\\frac{1}{n}\\sum \\ln x_i$ 偏大还是偏小？",
-                "prompt_zh": "若把 $\\hat{\\mu}_{\\text{MLE}}$ 错算成 $\\ln\\left(\\frac{1}{n}\\sum x_i\\right)$，它比真实 $\\frac{1}{n}\\sum \\ln x_i$ 偏大还是偏小？",
+                "text_zh": "对本题四个不全相等的正数，$\\ln\\bar x$ 与 $\\frac1n\\sum_i\\ln x_i$ 的大小关系是什么？",
+                "prompt_zh": "对本题四个不全相等的正数，$\\ln\\bar x$ 与 $\\frac1n\\sum_i\\ln x_i$ 的大小关系是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "严格偏大",
-                  "相等"
+                  "前者更大，对数函数严格凹且样本并不全相等",
+                  "两者相等，对数运算与算术平均可以交换"
                 ],
-                "sub_expected": "严格偏大",
+                "sub_expected": "前者更大，对数函数严格凹且样本并不全相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7102,13 +7102,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "失效数为正时，对数似然中 $r\\ln\\lambda$ 的二阶导符号为何？",
+              "prompt_zh": "对数似然含 $r\\ln\\lambda$，其中 $r>0$。它对正参数 $\\lambda$ 的二阶导数是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格为负",
-                "严格为正"
+                "$-r/\\lambda^2$",
+                "$r/\\lambda^2$"
               ],
-              "sub_expected": "严格为负",
+              "sub_expected": "$-r/\\lambda^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7321,7 +7321,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "失效数为正时，对数似然中 $r\\ln\\lambda$ 的二阶导符号为何？",
+          "point_zh": "对数似然含 $r\\ln\\lambda$，其中 $r>0$。它对正参数 $\\lambda$ 的二阶导数是什么？",
           "required": true
         }
       ],
@@ -9062,8 +9062,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若三个观测独立同分布且有相同的有限正方差，哪种线性无偏估计方差最小？",
-              "prompt_zh": "若三个观测独立同分布且有相同的有限正方差，哪种线性无偏估计方差最小？",
+              "text_zh": "若三个观测独立同分布且有有限正方差，允许重新选取全部系数且总和为一，哪种线性估计的方差最小？",
+              "prompt_zh": "若三个观测独立同分布且有有限正方差，允许重新选取全部系数且总和为一，哪种线性估计的方差最小？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "三个观测等权平均",
@@ -9162,7 +9162,7 @@
             "misconception_code": "up_var_scale_no_square"
           },
           {
-            "text": "$1/5$",
+            "text": "$1/30$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -9220,7 +9220,7 @@
             "distractor_misconceptions": {
               "$1/4$": "up_unbiased_lin_comb_sum1",
               "$10$": "up_var_scale_no_square",
-              "$1/5$": "domain_boundary_omitted"
+              "$1/30$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9293,7 +9293,7 @@
           "w3": "Fraction(n2 - 1, n1 + n2 - 2)"
         }
       },
-      "stem_zh_template": "从同一正态总体 $N(\\mu, \\sigma^2)$ 抽取两批独立样本，样本量分别为 $n_1 = {n1},\\ n_2 = {n2}$，各自样本方差为 $S_1^2, S_2^2$（已知 $D(S_i^2) = \\frac{2\\sigma^4}{n_i - 1}$）。在所有无偏线性组合 $c_1 S_1^2 + c_2 S_2^2$（$c_1 + c_2 = 1$）中，求使总方差最小的最优权重 $c_1$。",
+      "stem_zh_template": "从同一正态总体 $N(\\mu, \\sigma^2)$（$\\sigma>0$）抽取两批独立样本，样本量分别为 $n_1 = {n1},\\ n_2 = {n2}$，各自样本方差为 $S_1^2, S_2^2$（已知 $D(S_i^2) = \\frac{2\\sigma^4}{n_i - 1}$）。在所有无偏线性组合 $c_1 S_1^2 + c_2 S_2^2$（$c_1 + c_2 = 1$）中，求使总方差最小的最优权重 $c_1$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9365,14 +9365,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "最优最小方差无偏线性组合 $c_1^* S_1^2 + c_2^* S_2^2$ 恰好就是哪一个熟知统计量？",
-              "prompt_zh": "最优最小方差无偏线性组合 $c_1^* S_1^2 + c_2^* S_2^2$ 恰好就是哪一个熟知统计量？",
+              "text_zh": "对两批任意样本量均大于一的独立正态样本，在等方差条件下，哪一条通式能使两个无偏样本方差的无偏线性组合方差最小？",
+              "prompt_zh": "对两批任意样本量均大于一的独立正态样本，在等方差条件下，哪一条通式能使两个无偏样本方差的无偏线性组合方差最小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$",
-                "简单平均 $(S_1^2+S_2^2)/2$"
+                "按自由度加权，权重与 $n_i-1$ 成正比",
+                "一律等权，各自取二分之一"
               ],
-              "sub_expected": "合并样本方差 $S_w^2 = \\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$",
+              "sub_expected": "按自由度加权，权重与 $n_i-1$ 成正比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9390,7 +9390,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "根据方差最小化条件，求第一批样本方差的权重。",
           "action_zh": "对独立方差估计量作逆方差加权，得到 $c_1={df1}/({df1}+{df2})={ans}$。",
-          "why_zh": "切忌错按样本量比 $n_1 / (n_1+n_2)$ 加权（样本方差的方差反比于自由度 $n_i - 1$ 而非 $n_i$）。 精度越高的测量，方差越小，按方差倒数加权时所占权重越大。",
+          "why_zh": "切忌错按样本量比 $n_1 / (n_1+n_2)$ 加权（样本方差的方差反比于自由度 $n_i - 1$ 而非 $n_i$）。",
           "checker": "check_estimator_criteria",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -9412,10 +9412,10 @@
               "prompt_zh": "样本量越大的那一批，$S_i^2$ 的方差越小，因此分到的最优权重 $c_i$ 应该越大还是越小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "越大",
-                "越小"
+                "权重越大，与自由度成正比",
+                "权重越小，与自由度成反比"
               ],
-              "sub_expected": "越大",
+              "sub_expected": "权重越大，与自由度成正比",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9465,7 +9465,7 @@
             "misconception_code": "up_unbiased_lin_comb_sum1"
           },
           {
-            "text": "$1$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "up_sample_var_n_vs_n1"
           }
@@ -9523,7 +9523,7 @@
             "distractor_misconceptions": {
               "$2$": "up_ci_pooled_var_sw_err",
               "$4$": "up_unbiased_lin_comb_sum1",
-              "$1$": "up_sample_var_n_vs_n1"
+              "$12$": "up_sample_var_n_vs_n1"
             },
             "hints": [
               {
@@ -9535,14 +9535,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若图省事取等权平均 $c = 1/2$，方差将是 $\\frac{2+6}{4} = 2$，说明了什么？",
-                "prompt_zh": "若图省事取等权平均 $c = 1/2$，方差将是 $\\frac{2+6}{4} = 2$，说明了什么？",
+                "text_zh": "在本题中取等权平均，方差为 $(2+6)/4=2$。与只用第一个估计量相比，这样组合的效果如何？",
+                "prompt_zh": "在本题中取等权平均，方差为 $(2+6)/4=2$。与只用第一个估计量相比，这样组合的效果如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "等权组合仅等于 $\\hat{\\theta}_1$ 自身方差，白白浪费了第二组样本信息。",
-                  "等权一定最优"
+                  "方差没有减小，尚可通过调整两个权重来降低方差",
+                  "方差已减半，独立的两个估计量等权组合一定最优"
                 ],
-                "sub_expected": "等权组合仅等于 $\\hat{\\theta}_1$ 自身方差，白白浪费了第二组样本信息。",
+                "sub_expected": "方差没有减小，尚可通过调整两个权重来降低方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9811,7 +9811,7 @@
                 "prompt_zh": "对无偏样本方差取期望，得到哪个量？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "总体均值的方差",
+                  "样本均值的方差",
                   "总体方差"
                 ],
                 "sub_expected": "总体方差",
@@ -9832,7 +9832,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "用均值平方的偏差求校正系数。",
             "action_zh": "$E(\\bar X^2)=\\mu^2+\\sigma^2/10$，$E(S^2)=\\sigma^2$，故 $c=1/10$。",
-            "why_zh": "均值平方的期望包括均值的方差。 对非线性函数，先取期望再变换与先变换再取期望往往结果不同。",
+            "why_zh": "均值平方的期望包括均值的方差。",
             "checker": "check_estimator_criteria",
             "expected_answer": "$1/10$",
             "distractor_misconceptions": {
@@ -9850,14 +9850,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "这说明：即使 $\\hat{\\theta}$ 是 $\\theta$ 的无偏估计，非线性变换 $g(\\hat{\\theta})$（如 $\\hat{\\theta}^2$）一般还是 $g(\\theta)$ 的无偏估计吗？",
-                "prompt_zh": "这说明：即使 $\\hat{\\theta}$ 是 $\\theta$ 的无偏估计，非线性变换 $g(\\hat{\\theta})$（如 $\\hat{\\theta}^2$）一般还是 $g(\\theta)$ 的无偏估计吗？",
+                "text_zh": "若 $\\hat\\theta$ 无偏且方差有限，能否保证 $\\hat\\theta^2$ 对 $\\theta^2$ 也无偏？",
+                "prompt_zh": "若 $\\hat\\theta$ 无偏且方差有限，能否保证 $\\hat\\theta^2$ 对 $\\theta^2$ 也无偏？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不再无偏",
-                  "必然仍然无偏"
+                  "不能保证，二次矩中还包含估计量的方差",
+                  "总能保证，无偏性在取平方之后保持"
                 ],
-                "sub_expected": "一般不再无偏",
+                "sub_expected": "不能保证，二次矩中还包含估计量的方差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9902,7 +9902,7 @@
           "ratio": "Fraction(3*(k*k + 2), (k + 2)**2)",
           "w1": "Fraction((k + 2)**2, 3*(k*k + 2))",
           "w2": "1",
-          "w3": "Fraction(k*k + 2, (k + 2)**2)"
+          "w3": "Fraction(9*(k*k+2),(k+2)**2)"
         }
       },
       "stem_zh_template": "独立同分布的 $X_1,X_2,X_3$ 有均值 $\\mu$ 和有限正方差 $\\sigma^2$。令 $\\hat\\mu_1=(X_1+X_2+X_3)/3$，$\\hat\\mu_2=({k}X_1+X_2+X_3)/{den}$。求方差比 $D(\\hat\\mu_2)/D(\\hat\\mu_1)$。",
@@ -10104,8 +10104,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对最大值乘以正常数后，方差乘以什么？",
-                "prompt_zh": "对最大值乘以正常数后，方差乘以什么？",
+                "text_zh": "将题中的样本最大值乘以大于一的常数，其方差乘以什么？",
+                "prompt_zh": "将题中的样本最大值乘以大于一的常数，其方差乘以什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "该常数的平方",
@@ -10665,8 +10665,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u08.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "从 $U(0,\\theta)$ 独立抽两个观测，$M$ 为较大值。哪一种说法正确？",
+          "action_zh": "先求较大值的分布，再从均值推校正因子。",
+          "why_zh": "独立取两个均匀观测，较大值记为 $M$。分布函数在区间内为 $(t/\\theta)^2$，密度为 $2t/\\theta^2$，所以 $E(M)=2\\theta/3$。无偏校正需再乘 $3/2$。随着样本量增加趋近上界不能说明每个样本量下都无偏。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$M$ 自身无偏，因为随样本量增加能逼近上界",
+            "B": "将 $M$ 乘 $3/2$ 后无偏",
+            "C": "将 $M$ 乘二后无偏，因为单次观测均值为上界的一半",
+            "D": "将 $M$ 乘 $2/3$ 后无偏"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "A": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先求较大值的分布，再从均值推校正因子。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $0<t<\\theta$ 时，$P(M\\le t)$ 为何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$t/\\theta$",
+                "$(t/\\theta)^2$"
+              ],
+              "sub_expected": "$(t/\\theta)^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "分布函数在区间内为 $(t/\\theta)^2$，密度为 $2t/\\theta^2$，所以 $E(M)=2\\theta/3$。无偏校正需再乘 $3/2$。随着样本量增加趋近上界不能说明每个样本量下都无偏。 本步应选“将 $M$ 乘 $3/2$ 后无偏”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u08.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "从 $U(0,\\theta)$ 独立抽样 $n\\ge3$ 次，$\\theta>0$，右端点处也取常密度，记最大值为 $X_{(n)}$。考察{sc}，以下哪项成立？",

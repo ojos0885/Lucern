@@ -1150,7 +1150,7 @@
           },
           {
             "key": "D",
-            "text": "$1/5$",
+            "text": "$-1/3$",
             "misconception_code": "uc_eps_delta_quantifier",
             "is_correct": "false"
           }
@@ -1241,7 +1241,7 @@
               "A": "$1/3$",
               "B": "$0$",
               "C": "$1/2$",
-              "D": "$1/5$"
+              "D": "$-1/3$"
             },
             "distractor_misconceptions": {
               "B": "uc_multivar_limit_path",
@@ -3364,7 +3364,7 @@
           },
           {
             "key": "C",
-            "text": "$12$",
+            "text": "$1/6$",
             "misconception_code": "uc_deriv_def_h_scale_err",
             "is_correct": "false"
           },
@@ -3460,7 +3460,7 @@
             "options": {
               "A": "$7$",
               "B": "$2$",
-              "C": "$12$",
+              "C": "$1/6$",
               "D": "$6$"
             },
             "distractor_misconceptions": {
@@ -3586,7 +3586,7 @@
           "ans": "2 * a + b",
           "w1": "2 * a",
           "w2": "a + b",
-          "w3": "2 * a + b + 3"
+          "w3": "'不能固定另一个变量求导'"
         }
       },
       "stem_zh_template": "设 $f(x,y)={a}x^2y+{b}x\\cos(\\pi(y-1))+y^3$，固定一个变量后按一元函数求导，求 $f_x(1,1)$。",
@@ -3661,14 +3661,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "求 $f_x(1, 1)$ 时能否先代 $x = 1$ 再求导？",
-              "prompt_zh": "求 $f_x(1, 1)$ 时能否先代 $x = 1$ 再求导？",
+              "text_zh": "计算 $f_x(1,1)$ 时，若先把两个变量都固定为一，再对所得常数求导，会丢掉什么？",
+              "prompt_zh": "计算 $f_x(1,1)$ 时，若先把两个变量都固定为一，再对所得常数求导，会丢掉什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！只能先代被固定的非求导变量 $y = 1$，求导变量 $x$ 必须求完导再代 $1$",
-                "可以同时先把 $x=1, y=1$ 都代入再求导"
+                "会丢掉沿 $x$ 方向的变化，应让 $x$ 先保持可变",
+                "没有影响，求导只需要函数在这一点的值"
               ],
-              "sub_expected": "绝对不能！只能先代被固定的非求导变量 $y = 1$，求导变量 $x$ 必须求完导再代 $1$",
+              "sub_expected": "会丢掉沿 $x$ 方向的变化，应让 $x$ 先保持可变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3788,14 +3788,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若对 $z = x^y$ 关于 $x$ 求偏导，此时 $x^y$ 是幂函数，结果是？",
-                "prompt_zh": "若对 $z = x^y$ 关于 $x$ 求偏导，此时 $x^y$ 是幂函数，结果是？",
+                "text_zh": "若固定 $x>0$，只改变 $y$，表达式 $x^y$ 应按哪类函数的求导规律处理？",
+                "prompt_zh": "若固定 $x>0$，只改变 $y$，表达式 $x^y$ 应按哪类函数的求导规律处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y x^{y-1}$",
-                  "$x^y \\ln x$"
+                  "固定底数的指数式，求导要乘底数的自然对数",
+                  "固定指数的幂函数，求导要把幂次减一"
                 ],
-                "sub_expected": "$y x^{y-1}$",
+                "sub_expected": "固定底数的指数式，求导要乘底数的自然对数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4729,7 +4729,7 @@
           "dz_val": "3 * a + 5 * b",
           "w1": "a + b",
           "w2": "2 * a + 3 * b",
-          "w3": "a + 2 * b"
+          "w3": "5*a+9*b"
         }
       },
       "stem_zh_template": "设 $z={a}xy+{b}y^2+{b}x$，求在点 $(1,1)$ 处作用于增量 $dx=1,dy=2$ 的全微分值 $dz$。",
@@ -5509,7 +5509,7 @@
           "ok": "$1/2$",
           "w1": "$0$",
           "w2": "$1/\\sqrt2$",
-          "w3": "$1$",
+          "w3": "$-1/2$",
           "reason": "沿两轴取值为零，线性候选项为零。在 $y=x>0$ 处商为 $xy/(x^2+y^2)=1/2$，排除可微。"
         },
         {
@@ -6170,8 +6170,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 求偏导 $f_x$ 时，容易漏掉什么？",
-                "prompt_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 求偏导 $f_x$ 时，容易漏掉什么？",
+                "text_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 在基准点附近求 $f_x$ 时，链式法则怎样使用？",
+                "prompt_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 在基准点附近求 $f_x$ 时，链式法则怎样使用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "链式法则分子 $2x$ 与分母 $2\\sqrt{x^2+y^2}$ 约去 $2$ 得 $\\frac{x}{\\sqrt{x^2+y^2}}$",
@@ -6271,7 +6271,7 @@
           "ok": "4 条",
           "w1": "3 条",
           "w2": "2 条",
-          "w3": "1 条",
+          "w3": "5 条",
           "reason": "依赖路径分别为 $w\\to x$、$w\\to y\\to x$、$w\\to z\\to x$ 和 $w\\to z\\to y\\to x$。最后一条贡献 $f_z\\psi_y\\varphi'$。"
         },
         {
@@ -6437,7 +6437,7 @@
           },
           {
             "key": "B",
-            "text": "$3$",
+            "text": "不能先消去中间变量再求导",
             "misconception_code": "chain_rule_missing_inner",
             "is_correct": "false"
           },
@@ -6538,7 +6538,7 @@
             "expected_answer": "D",
             "options": {
               "A": "$1$",
-              "B": "$3$",
+              "B": "不能先消去中间变量再求导",
               "C": "$2$",
               "D": "$5$"
             },
@@ -6763,13 +6763,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "中间变量只依赖于 $y$，它对 $x$ 的偏导是多少？",
+              "prompt_zh": "设中间量 $u=g(y)$，其中 $x,y$ 相互独立。只对 $x$ 求偏导时，这条路径有何贡献？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一",
-                "零"
+                "贡献恒为一，因为中间量是单变量函数",
+                "贡献为零，固定的 $y$ 不随 $x$ 变化"
               ],
-              "sub_expected": "零",
+              "sub_expected": "贡献为零，固定的 $y$ 不随 $x$ 变化",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6982,7 +6982,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "中间变量只依赖于 $y$，它对 $x$ 的偏导是多少？",
+          "point_zh": "设中间量 $u=g(y)$，其中 $x,y$ 相互独立。只对 $x$ 求偏导时，这条路径有何贡献？",
           "required": true
         }
       ],
@@ -7233,7 +7233,7 @@
           },
           {
             "key": "C",
-            "text": "$5$",
+            "text": "缺少外函数的具体表达式",
             "misconception_code": "uc_multivar_chain_2nd_deriv",
             "is_correct": "false"
           },
@@ -7329,7 +7329,7 @@
             "options": {
               "A": "$3$",
               "B": "$7$",
-              "C": "$5$",
+              "C": "缺少外函数的具体表达式",
               "D": "$4$"
             },
             "distractor_misconceptions": {
@@ -7455,7 +7455,7 @@
           "ans": "a**2 + 2*a*b + b**2",
           "w1": "a**2 + b**2",
           "w2": "a**2 + a*b + b**2",
-          "w3": "a + b",
+          "w3": "(a+b)**3",
           "two_ab": "2 * a * b"
         }
       },
@@ -7531,14 +7531,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$f''_{12} = f''_{21}$ 成立的充分条件（克莱罗/施瓦茨定理）是什么？",
-              "prompt_zh": "$f''_{12} = f''_{21}$ 成立的充分条件（克莱罗/施瓦茨定理）是什么？",
+              "text_zh": "在开邻域内，哪一条件足以保证 $f''_{12}=f''_{21}$？",
+              "prompt_zh": "在开邻域内，哪一条件足以保证 $f''_{12}=f''_{21}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "二阶混合偏导数连续",
+                "两个二阶混合偏导数在邻域内存在且连续",
                 "只需一阶偏导存在即可"
               ],
-              "sub_expected": "二阶混合偏导数连续",
+              "sub_expected": "两个二阶混合偏导数在邻域内存在且连续",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9110,7 +9110,7 @@
           },
           {
             "key": "B",
-            "text": "$\\frac{2}{5}$",
+            "text": "$-2/5$",
             "is_correct": "false",
             "misconception_code": "uc_implicit_sys_jacobian_sign"
           },
@@ -9211,7 +9211,7 @@
             "expected_answer": "A",
             "options": {
               "A": "$0$",
-              "B": "$\\frac{2}{5}$",
+              "B": "$-2/5$",
               "C": "$\\frac{4}{5}$",
               "D": "$-\\frac{4}{5}$"
             },
@@ -9461,14 +9461,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在点 $(0,0)$ 处 $z_y(0,0)$ 等于多少？",
-              "prompt_zh": "在点 $(0,0)$ 处 $z_y(0,0)$ 等于多少？",
+              "text_zh": "固定 $x$ 并在原点对隐方程求导，哪条关系能用来求 $z_y(0,0)$？",
+              "prompt_zh": "固定 $x$ 并在原点对隐方程求导，哪条关系能用来求 $z_y(0,0)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-\\frac{{b}}{{cp1}}$",
-                "$\\frac{{b}}{{cp1}}$"
+                "$F_y+F_z z_y={b}+{cp1}z_y(0,0)=0$",
+                "$F_y-F_z z_y={b}-{cp1}z_y(0,0)=0$"
               ],
-              "sub_expected": "$-\\frac{{b}}{{cp1}}$",
+              "sub_expected": "$F_y+F_z z_y={b}+{cp1}z_y(0,0)=0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9518,7 +9518,7 @@
             "misconception_code": "uc_implicit_sys_jacobian_sign"
           },
           {
-            "text": "$0$",
+            "text": "上支没有二阶偏导数",
             "is_correct": "false",
             "misconception_code": "chain_rule_missing_inner"
           }
@@ -9576,7 +9576,7 @@
             "distractor_misconceptions": {
               "$-1$": "uc_multivar_chain_2nd_deriv",
               "$2$": "uc_implicit_sys_jacobian_sign",
-              "$0$": "chain_rule_missing_inner"
+              "上支没有二阶偏导数": "chain_rule_missing_inner"
             },
             "hints": [
               {
@@ -9720,14 +9720,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此全微分方程直接读出 $\\frac{\\partial z}{\\partial x}$ 与 $\\frac{\\partial z}{\\partial y}$ 分别是？",
-              "prompt_zh": "由此全微分方程直接读出 $\\frac{\\partial z}{\\partial x}$ 与 $\\frac{\\partial z}{\\partial y}$ 分别是？",
+              "text_zh": "对 $F(x-{a}z,y-{b}z)$ 取全微分时，两个内层的微分分别是什么？",
+              "prompt_zh": "对 $F(x-{a}z,y-{b}z)$ 取全微分时，两个内层的微分分别是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z_x = \\frac{F'_1}{{a}F'_1 + {b}F'_2},\\ z_y = \\frac{F'_2}{{a}F'_1 + {b}F'_2}$",
-                "$z_x = \\frac{F'_1}{F'_2},\\ z_y = \\frac{F'_2}{F'_1}$"
+                "$dx-{a}\\,dz$ 与 $dy-{b}\\,dz$",
+                "$dx+{a}\\,dz$ 与 $dy+{b}\\,dz$"
               ],
-              "sub_expected": "$z_x = \\frac{F'_1}{{a}F'_1 + {b}F'_2},\\ z_y = \\frac{F'_2}{{a}F'_1 + {b}F'_2}$",
+              "sub_expected": "$dx-{a}\\,dz$ 与 $dy-{b}\\,dz$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9763,8 +9763,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "该结论在几何上意味着曲面 $F(x-{a}z, y-{b}z)=0$ 上每一点的法向量 $(z_x, z_y, -1)$ 都垂直于哪一常向量？",
-              "prompt_zh": "该结论在几何上意味着曲面 $F(x-{a}z, y-{b}z)=0$ 上每一点的法向量 $(z_x, z_y, -1)$ 都垂直于哪一常向量？",
+              "text_zh": "无论满足条件的 $F$ 如何选取，在能解出 $z$ 的点，曲面 $F(x-{a}z,y-{b}z)=0$ 的法向量 $(z_x,z_y,-1)$ 必与哪个固定向量垂直？",
+              "prompt_zh": "无论满足条件的 $F$ 如何选取，在能解出 $z$ 的点，曲面 $F(x-{a}z,y-{b}z)=0$ 的法向量 $(z_x,z_y,-1)$ 必与哪个固定向量垂直？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "柱面母线方向向量 $({a}, {b}, 1)$",
@@ -9776,8 +9776,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "恒定常数值为 $1$。",
-              "prompt_zh": "恒定常数值为 $1$。"
+              "text_zh": "令 $D={a}F'_1+{b}F'_2\\ne0$。由 $z_x=F'_1/D,\\ z_y=F'_2/D$ 得 $\\textstyle {a}z_x+{b}z_y=D/D=1$。",
+              "prompt_zh": "令 $D={a}F'_1+{b}F'_2\\ne0$。由 $z_x=F'_1/D,\\ z_y=F'_2/D$ 得 $\\textstyle {a}z_x+{b}z_y=D/D=1$。"
             }
           ]
         }
@@ -9820,7 +9820,7 @@
             "misconception_code": "uc_partial_var_not_fixed"
           },
           {
-            "text": "$25$",
+            "text": "$2/5$",
             "is_correct": "false",
             "misconception_code": "chain_rule_missing_inner"
           }
@@ -9878,7 +9878,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_implicit_sys_jacobian_sign",
               "$0$": "uc_partial_var_not_fixed",
-              "$25$": "chain_rule_missing_inner"
+              "$2/5$": "chain_rule_missing_inner"
             },
             "hints": [
               {
@@ -10437,17 +10437,17 @@
               "prompt_zh": "求 $\\frac{\\partial u}{\\partial x}$ 时，对方程组两端关于 $x$ 求偏导应把 $y$ 视为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "常数",
-                "$x$ 的函数"
+                "固定 $y$，取 $\\partial y/\\partial x=0$",
+                "令 $y$ 随 $x$ 变化，将 $dy/dx$ 一并带入"
               ],
-              "sub_expected": "常数",
+              "sub_expected": "固定 $y$，取 $\\partial y/\\partial x=0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "系数行列式 $D = -({a}+{b})$。\n\n故 $y$ 对 $x$ 的偏导为 $0$。",
-              "prompt_zh": "系数行列式 $D = -({a}+{b})$。\n\n故 $y$ 对 $x$ 的偏导为 $0$。"
+              "text_zh": "系数行列式 $D = -({a}+{b})$。",
+              "prompt_zh": "系数行列式 $D = -({a}+{b})$。"
             }
           ]
         },
@@ -10476,14 +10476,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同一方程组中 $\\frac{\\partial u}{\\partial y}$ 等于多少？",
-              "prompt_zh": "同一方程组中 $\\frac{\\partial u}{\\partial y}$ 等于多少？",
+              "text_zh": "先对 $y$ 求偏导作为对照。消元后 $(u_y,v_y)$ 依次是多少？",
+              "prompt_zh": "先对 $y$ 求偏导作为对照。消元后 $(u_y,v_y)$ 依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{b}}{{a}+{b}}$",
-                "$-\\frac{{b}}{{a}+{b}}$"
+                "$(\\frac{{b}}{{a}+{b}},-\\frac{{a}}{{a}+{b}})$",
+                "$(-\\frac{{b}}{{a}+{b}},\\frac{{a}}{{a}+{b}})$"
               ],
-              "sub_expected": "$\\frac{{b}}{{a}+{b}}$",
+              "sub_expected": "$(\\frac{{b}}{{a}+{b}},-\\frac{{a}}{{a}+{b}})$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10523,7 +10523,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$-1/2$",
+            "text": "$-1/6$",
             "is_correct": "false",
             "misconception_code": "uc_implicit_sys_jacobian_sign"
           },
@@ -10560,14 +10560,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $u = v$ 的点上雅可比行列式 $2(v-u) = 0$，这意味着？",
-                "prompt_zh": "在 $u = v$ 的点上雅可比行列式 $2(v-u) = 0$，这意味着？",
+                "text_zh": "在方程组的另一处若 $u=v$，正变换的雅可比矩阵两列相同，能否在该点附近建立可微的局部逆？",
+                "prompt_zh": "在方程组的另一处若 $u=v$，正变换的雅可比矩阵两列相同，能否在该点附近建立可微的局部逆？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "隐函数组存在定理条件失效，无法唯一反解出光滑的 $u(x,y), v(x,y)$",
-                  "依然可以任意套用公式"
+                  "不能，若有可微逆，链式法则要求两个导数矩阵相乘得到单位阵",
+                  "可以，原式是多项式就一定有可微逆"
                 ],
-                "sub_expected": "隐函数组存在定理条件失效，无法唯一反解出光滑的 $u(x,y), v(x,y)$",
+                "sub_expected": "不能，若有可微逆，链式法则要求两个导数矩阵相乘得到单位阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10589,7 +10589,7 @@
             "checker": "univ_stem.check_calc_equiv",
             "expected_answer": "$1/2$",
             "distractor_misconceptions": {
-              "$-1/2$": "uc_implicit_sys_jacobian_sign",
+              "$-1/6$": "uc_implicit_sys_jacobian_sign",
               "$1/4$": "uc_implicit_y_prime_miss",
               "$2$": "uc_partial_var_not_fixed"
             },
@@ -10734,21 +10734,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "正变换雅可比与反变换雅可比的乘积恒等于？",
-              "prompt_zh": "正变换雅可比与反变换雅可比的乘积恒等于？",
+              "text_zh": "在正变换可微且有可微逆变换处，正反两个雅可比行列式在对应点的乘积为多少？",
+              "prompt_zh": "在正变换可微且有可微逆变换处，正反两个雅可比行列式在对应点的乘积为多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "$0$"
+                "为一，复合变换的导数矩阵为单位阵",
+                "为零，反变换会抵消全部坐标增量"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "为一，复合变换的导数矩阵为单位阵",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "正变换雅可比 $J = {j_fwd}$。\n\n当 $J \\neq 0$ 时互为倒数。",
-              "prompt_zh": "正变换雅可比 $J = {j_fwd}$。\n\n当 $J \\neq 0$ 时互为倒数。"
+              "text_zh": "正变换雅可比 $J = {j_fwd}$。",
+              "prompt_zh": "正变换雅可比 $J = {j_fwd}$。"
             }
           ]
         },
@@ -10777,8 +10777,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "极坐标变换 $x = r\\cos\\theta,\\ y = r\\sin\\theta$ 的反变换雅可比 $\\frac{\\partial(r,\\theta)}{\\partial(x,y)}$（$r>0$）等于？",
-              "prompt_zh": "极坐标变换 $x = r\\cos\\theta,\\ y = r\\sin\\theta$ 的反变换雅可比 $\\frac{\\partial(r,\\theta)}{\\partial(x,y)}$（$r>0$）等于？",
+              "text_zh": "在 $r>0$、极角取局部连续分支时，极坐标变换的逆雅可比行列式通式是什么？",
+              "prompt_zh": "在 $r>0$、极角取局部连续分支时，极坐标变换的逆雅可比行列式通式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\frac{1}{r}$",
@@ -11450,13 +11450,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将显式曲面看作 $F=f(x,y)-z$ 时，$F_z$ 是多少？",
+              "prompt_zh": "对 $F=f(x,y)-z$，在 $x,y$ 不变时让 $z$ 增加正量 $h$，增量和偏导依次是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$",
-                "0"
+                "$(-h,-1)$",
+                "$(0,0)$"
               ],
-              "sub_expected": "$-1$",
+              "sub_expected": "$(-h,-1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11762,7 +11762,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "将显式曲面看作 $F=f(x,y)-z$ 时，$F_z$ 是多少？",
+          "point_zh": "对 $F=f(x,y)-z$，在 $x,y$ 不变时让 $z$ 增加正量 $h$，增量和偏导依次是多少？",
           "required": true
         },
         {
@@ -11966,21 +11966,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
-              "prompt_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
+              "text_zh": "球面与水平面相交成圆。交线在给定点的切向量，沿竖直方向的分量应怎样判断？",
+              "prompt_zh": "球面与水平面相交成圆。交线在给定点的切向量，沿竖直方向的分量应怎样判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
-                "$2\\cdot {a}(x-{a}) + 2\\cdot {b}(y-{b}) + 2(z-1) = 0$"
+                "应为零，因为曲线上每一点的高度相同",
+                "应非零，因为球面的法向量有竖直分量"
               ],
-              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
+              "sub_expected": "应为零，因为曲线上每一点的高度相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "切向量为 $({tx}, {ty}, {tz})$。\n\n追问中应选“$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$”，即 $\\textstyle {b}x - {a}y = 0$。",
-              "prompt_zh": "切向量为 $({tx}, {ty}, {tz})$。\n\n追问中应选“$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$”，即 $\\textstyle {b}x - {a}y = 0$。"
+              "text_zh": "切向量为 $({tx}, {ty}, {tz})$。",
+              "prompt_zh": "切向量为 $({tx}, {ty}, {tz})$。"
             }
           ]
         }
@@ -12405,17 +12405,17 @@
                 "prompt_zh": "点 $(1, 2, 3)$ 是否在椭球面 $x^2 + 2y^2 + 3z^2 = 6$ 上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不在",
-                  "在曲面上"
+                  "不在，左侧代入后得到 $1+8+27=36$",
+                  "在，三个坐标之和为 $1+2+3=6$"
                 ],
-                "sub_expected": "不在",
+                "sub_expected": "不在，左侧代入后得到 $1+8+27=36$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$y_0 / x_0 = 1$。\n\n$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程。",
-                "prompt_zh": "$y_0 / x_0 = 1$。\n\n$1 + 8 + 27 = 36 \\neq 6$，必须把比例关系回代曲面方程。"
+                "text_zh": "$y_0 / x_0 = 1$。",
+                "prompt_zh": "$y_0 / x_0 = 1$。"
               }
             ]
           },
@@ -13169,7 +13169,7 @@
           },
           {
             "key": "D",
-            "text": "$8$",
+            "text": "$6$",
             "is_correct": "false",
             "misconception_code": "uc_vec_unit_dir_cos_err"
           }
@@ -13260,7 +13260,7 @@
               "A": "$100$",
               "B": "$10$",
               "C": "$14$",
-              "D": "$8$"
+              "D": "$6$"
             },
             "distractor_misconceptions": {
               "A": "uc_grad_dir_deriv_unit",
@@ -13378,7 +13378,7 @@
             4
           ]
         },
-        "constraint": "a != b and 6*a != 4*b",
+        "constraint": "a != b",
         "derived": {
           "gx": "2 * a",
           "gy": "b",
@@ -13552,21 +13552,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "函数 $u$ 在点 $(1,1)$ 处沿所有方向中最大的方向导数等于什么？",
-              "prompt_zh": "函数 $u$ 在点 $(1,1)$ 处沿所有方向中最大的方向导数等于什么？",
+              "text_zh": "回到原题中的 $u(x,y)={a}x^2+{b}y$，在 $(1,1)$ 处沿各单位方向的方向导数最大值是多少？",
+              "prompt_zh": "回到原题中的 $u(x,y)={a}x^2+{b}y$，在 $(1,1)$ 处沿各单位方向的方向导数最大值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$",
-                "等于 $0$"
+                "$\\sqrt{({gx})^2+({gy})^2}$，取梯度的模长",
+                "$0$，取与梯度正交方向上的导数"
               ],
-              "sub_expected": "梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$",
+              "sub_expected": "$\\sqrt{({gx})^2+({gy})^2}$，取梯度的模长",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "方向导数为 $\\textstyle {du}$。\n\n追问中应选“梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$”，沿梯度方向取得。",
-              "prompt_zh": "方向导数为 $\\textstyle {du}$。\n\n追问中应选“梯度的模长 $|\\nabla u(1,1)| = \\sqrt{({gx})^2 + ({gy})^2}$”，沿梯度方向取得。"
+              "text_zh": "方向导数为 $\\textstyle {du}$。",
+              "prompt_zh": "方向导数为 $\\textstyle {du}$。"
             }
           ]
         }
@@ -14131,7 +14131,7 @@
           "fmin": "-(a**2 + b**2)",
           "w1": "a**2 + b**2",
           "w2": "-(a + b)",
-          "w3": "0"
+          "w3": "'二阶判别式为零，无法判断'"
         }
       },
       "stem_zh_template": "对 $f(x,y)=x^2-{two_a}x+y^2-{two_b}y$ 求驻点，利用二阶偏导判定其类型，写出极小值。",
@@ -14206,21 +14206,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若在某驻点处 $AC - B^2 < 0$，该驻点是？",
-              "prompt_zh": "若在某驻点处 $AC - B^2 < 0$，该驻点是？",
+              "text_zh": "设函数在驻点附近二阶连续可微，$A=f_{xx}, B=f_{xy}, C=f_{yy}$。若该点 $AC-B^2<0$，如何分类？",
+              "prompt_zh": "设函数在驻点附近二阶连续可微，$A=f_{xx}, B=f_{xy}, C=f_{yy}$。若该点 $AC-B^2<0$，如何分类？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "鞍点",
-                "极小值点"
+                "鞍点，二次项能取正值也能取负值",
+                "极小值点，二次项沿任意非零方向都为正"
               ],
-              "sub_expected": "鞍点",
+              "sub_expected": "鞍点，二次项能取正值也能取负值",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$AC - B^2 = 4$。\n\n追问中应选“鞍点”，不是极值点。",
-              "prompt_zh": "$AC - B^2 = 4$。\n\n追问中应选“鞍点”，不是极值点。"
+              "text_zh": "$AC - B^2 = 4$。",
+              "prompt_zh": "$AC - B^2 = 4$。"
             }
           ]
         },
@@ -14301,12 +14301,12 @@
             "misconception_code": "uc_hessian_ac_b2_sign_err"
           },
           {
-            "text": "$-5$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "uc_partial_var_not_fixed"
           },
           {
-            "text": "$-3$",
+            "text": "没有局部极小值",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -14337,17 +14337,17 @@
                 "prompt_zh": "驻点 $(0, 0)$ 处 $A=0, B=-3, C=0$，$AC - B^2 = -9 < 0$ 说明 $(0,0)$ 是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "鞍点",
-                  "极大值点"
+                  "鞍点，混合项在不同方向可以变号",
+                  "极大值点，混合项在各个方向都非正"
                 ],
-                "sub_expected": "鞍点",
+                "sub_expected": "鞍点，混合项在不同方向可以变号",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$AC - B^2 = 27$。\n\n追问中应选“鞍点”，非极值点。",
-                "prompt_zh": "$AC - B^2 = 27$。\n\n追问中应选“鞍点”，非极值点。"
+                "text_zh": "$AC - B^2 = 27$。",
+                "prompt_zh": "$AC - B^2 = 27$。"
               }
             ]
           },
@@ -14363,8 +14363,8 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$0$": "uc_hessian_ac_b2_sign_err",
-              "$-5$": "uc_partial_var_not_fixed",
-              "$-3$": "coefficient_dropped"
+              "$1$": "uc_partial_var_not_fixed",
+              "没有局部极小值": "coefficient_dropped"
             },
             "hints": [
               {
@@ -14430,7 +14430,7 @@
           "zmax": "r",
           "w1": "r**2",
           "w2": "-r",
-          "w3": "0"
+          "w3": "'上分支没有极大值'"
         }
       },
       "stem_zh_template": "隐方程 $F(x,y,z) = x^2 + y^2 + z^2 - {r2} = 0$ 确定隐函数 $z = z(x, y)$（取上分支 $z > 0$）。由驻点条件 $z_x = z_y = 0$ 并代入驻点求二阶偏导 $A = z_{xx},\\ B = z_{xy},\\ C = z_{yy}$，求上分支的极大值。",
@@ -15572,7 +15572,7 @@
           "fmax": "a**2 + b**2",
           "w1": "-(a**2 + b**2)",
           "w2": "2 * a * b",
-          "w3": "a + b"
+          "w3": "'有界圆周上目标函数仍无上界'"
         }
       },
       "stem_zh_template": "在约束 $x^2+y^2={r2}$ 下，用拉格朗日乘数法求 $f(x,y)={a}x+{b}y$ 的最大值。",
@@ -15690,21 +15690,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若题目改为在闭圆盘 $x^2 + y^2 \\le {r2}$ 上求最值，除了用拉格朗日法查边界圆周外，还必须查什么？",
-              "prompt_zh": "若题目改为在闭圆盘 $x^2 + y^2 \\le {r2}$ 上求最值，除了用拉格朗日法查边界圆周外，还必须查什么？",
+              "text_zh": "若把等式约束改为包含圆周的闭圆盘，检查过边界后，还要排查哪些最值候选点？",
+              "prompt_zh": "若把等式约束改为包含圆周的闭圆盘，检查过边界后，还要排查哪些最值候选点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必须同时排查区域内部的无条件驻点",
-                "只需查内部驻点即可"
+                "还要检验内部是否有无约束驻点",
+                "只看边界，无须检验内部驻点"
               ],
-              "sub_expected": "必须同时排查区域内部的无条件驻点",
+              "sub_expected": "还要检验内部是否有无约束驻点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件最大值为 $\\textstyle {fmax}$。\n\n本题内部无驻点，故最值仍在边界上。",
-              "prompt_zh": "条件最大值为 $\\textstyle {fmax}$。\n\n本题内部无驻点，故最值仍在边界上。"
+              "text_zh": "条件最大值为 $\\textstyle {fmax}$。",
+              "prompt_zh": "条件最大值为 $\\textstyle {fmax}$。"
             }
           ]
         }
@@ -15747,7 +15747,7 @@
             "misconception_code": "uc_lagrange_boundary_miss"
           },
           {
-            "text": "$27$",
+            "text": "$1/3$",
             "is_correct": "false",
             "misconception_code": "uc_partial_var_not_fixed"
           }
@@ -15778,17 +15778,17 @@
                 "prompt_zh": "为什么本题优化目标取距离平方 $x^2+y^2+z^2$ 而非直接取 $\\sqrt{x^2+y^2+z^2}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平方后去掉根号求导更简洁且最值点位置完全一致",
-                  "两者最小值数值也相等"
+                  "距离非负，平方严格递增并保留最小值点",
+                  "平方会保留最小距离的数值，无需区分单位"
                 ],
-                "sub_expected": "平方后去掉根号求导更简洁且最值点位置完全一致",
+                "sub_expected": "距离非负，平方严格递增并保留最小值点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "解得 $x = 1$。\n\n最后看清题目问的是距离还是距离平方。",
-                "prompt_zh": "解得 $x = 1$。\n\n最后看清题目问的是距离还是距离平方。"
+                "text_zh": "解得 $x = 1$。",
+                "prompt_zh": "解得 $x = 1$。"
               }
             ]
           },
@@ -15805,7 +15805,7 @@
             "distractor_misconceptions": {
               "$3$": "coefficient_dropped",
               "$81$": "uc_lagrange_boundary_miss",
-              "$27$": "uc_partial_var_not_fixed"
+              "$1/3$": "uc_partial_var_not_fixed"
             },
             "hints": [
               {
@@ -17224,7 +17224,7 @@
           },
           {
             "key": "B",
-            "text": "$1$",
+            "text": "$-3/2$",
             "misconception_code": "uc_hessian_ac_b2_sign_err",
             "is_correct": "false"
           },
@@ -17325,7 +17325,7 @@
             "expected_answer": "C",
             "options": {
               "A": "$2/3$",
-              "B": "$1$",
+              "B": "$-3/2$",
               "C": "$3/2$",
               "D": "$2$"
             },
@@ -17627,7 +17627,7 @@
           },
           {
             "key": "D",
-            "text": "$1$",
+            "text": "预算只给了具体值，乘子无法确定",
             "misconception_code": "coefficient_dropped",
             "is_correct": "false"
           }
@@ -17718,7 +17718,7 @@
               "A": "$1/8$",
               "B": "$1/4$",
               "C": "$1/2$",
-              "D": "$1$"
+              "D": "预算只给了具体值，乘子无法确定"
             },
             "distractor_misconceptions": {
               "A": "uc_econ_demand_elasticity_err",

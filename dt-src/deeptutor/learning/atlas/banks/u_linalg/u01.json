@@ -481,12 +481,12 @@
             5
           ]
         },
-        "constraint": "a*d != b*c and a*d != 2*b*c and b*c != 0 and a*d - b*c != a*b - c*d and b*c - a*d != a*b - c*d and a*d + b*c != a*b - c*d",
+        "constraint": "a*d != b*c and b*c != 0 and a*d > 1",
         "derived": {
           "detv": "a*d - b*c",
           "w1": "a*d + b*c",
           "w2": "b*c - a*d",
-          "w3": "a*b - c*d"
+          "w3": "Fraction(b*c-a*d,a*d)"
         }
       },
       "stem_zh_template": "利用二阶行列式对角线法则计算 $\\det\\begin{pmatrix} {a} & {b} \\\\ {c} & {d} \\end{pmatrix}$。",
@@ -661,7 +661,7 @@
             "misconception_code": "sign_inversion"
           },
           {
-            "text": "$1$",
+            "text": "$11$",
             "is_correct": "false",
             "misconception_code": "ul_det_sarrus_4x4_overuse"
           }
@@ -688,21 +688,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "四阶行列式共有多少个展开项？",
-                "prompt_zh": "四阶行列式共有多少个展开项？",
+                "text_zh": "使用三阶萨吕法则时，怎样保证每个乘积中的三个元素来自不同的列？",
+                "prompt_zh": "使用三阶萨吕法则时，怎样保证每个乘积中的三个元素来自不同的列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$24$ 项",
-                  "$8$ 项"
+                  "把开头两列接到右侧，沿连续三列取斜线上的三个元素",
+                  "在每行单独找最大的元素相乘"
                 ],
-                "sub_expected": "$24$ 项",
+                "sub_expected": "把开头两列接到右侧，沿连续三列取斜线上的三个元素",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$3 + 4 + 0 = 7$。\n\n小问的理由　四阶展开的每一项对应一个列标排列，共有 $4!=24$ 项。数八条斜线会漏项。",
-                "prompt_zh": "$3 + 4 + 0 = 7$。\n\n小问的理由　四阶展开的每一项对应一个列标排列，共有 $4!=24$ 项。数八条斜线会漏项。"
+                "text_zh": "$3 + 4 + 0 = 7$。",
+                "prompt_zh": "$3 + 4 + 0 = 7$。"
               }
             ]
           },
@@ -719,7 +719,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_det_perm_inv_sign",
               "$-7$": "sign_inversion",
-              "$1$": "ul_det_sarrus_4x4_overuse"
+              "$11$": "ul_det_sarrus_4x4_overuse"
             },
             "hints": [
               {
@@ -1174,8 +1174,8 @@
           "tau": 4,
           "sgn": 1,
           "w1": 3,
-          "w2": 2,
-          "w3": 6,
+          "w2": 1,
+          "w3": 24,
           "inv1": 3,
           "inv2": 0,
           "inv3": 1
@@ -1189,8 +1189,8 @@
           "tau": 4,
           "sgn": 1,
           "w1": 2,
-          "w2": 3,
-          "w3": 6,
+          "w2": 1,
+          "w3": 24,
           "inv1": 2,
           "inv2": 2,
           "inv3": 0
@@ -1204,7 +1204,7 @@
           "tau": 5,
           "sgn": -1,
           "w1": 2,
-          "w2": 4,
+          "w2": -1,
           "w3": 6,
           "inv1": 3,
           "inv2": 2,
@@ -1219,7 +1219,7 @@
           "tau": 3,
           "sgn": -1,
           "w1": 2,
-          "w2": 6,
+          "w2": -1,
           "w3": 4,
           "inv1": 1,
           "inv2": 2,
@@ -1283,7 +1283,7 @@
           "kc_id": "u_linalg.u01.t02.s1",
           "answer_type": "symbolic",
           "prompt_zh": "左端为首位元素的逆序对有几对？",
-          "action_zh": "$1,2,3,4$ 中恰有 $\\textstyle {p1}-1$ 个数比 $\\textstyle {p1}$ 小，且都在它右边。",
+          "action_zh": "首项是 $p_1={p1}$，比它小的数都在右侧，故首项贡献的逆序数为 $p_1-1={p1}-1$。",
           "why_zh": "右边比首位元素小的数各贡献一对，无需相邻。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "({p1}) - 1",
@@ -1302,17 +1302,17 @@
               "prompt_zh": "将任意排列中任意两个不相邻的元素对换一次，排列的奇偶性会发生什么变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定改变",
-                "是否改变取决于间距"
+                "奇偶性必定反转，两个位置序号相差 $d$ 的对换可用 $2d-1$ 次相邻对换实现",
+                "只有间隔为奇数才反转，对换只需 $d$ 次相邻对换"
               ],
-              "sub_expected": "一定改变",
+              "sub_expected": "奇偶性必定反转，两个位置序号相差 $d$ 的对换可用 $2d-1$ 次相邻对换实现",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1,2,3,4$ 中恰有 $\\textstyle {p1}-1$ 个数比 $\\textstyle {p1}$ 小，且都在它右边。\n\n小问的理由　把相距 $d$ 个位置的两个元素对换，需要 $2d-1$ 次相邻交换。奇数次交换总会改变奇偶性。",
-              "prompt_zh": "$1,2,3,4$ 中恰有 $\\textstyle {p1}-1$ 个数比 $\\textstyle {p1}$ 小，且都在它右边。\n\n小问的理由　把相距 $d$ 个位置的两个元素对换，需要 $2d-1$ 次相邻交换。奇数次交换总会改变奇偶性。"
+              "text_zh": "首项是 $p_1={p1}$，比它小的数都在右侧，故首项贡献的逆序数为 $p_1-1={p1}-1$。",
+              "prompt_zh": "首项是 $p_1={p1}$，比它小的数都在右侧，故首项贡献的逆序数为 $p_1-1={p1}-1$。"
             }
           ]
         },
@@ -1322,7 +1322,7 @@
           "kc_id": "u_linalg.u01.t02.s1",
           "answer_type": "symbolic",
           "prompt_zh": "计算整个排列的逆序数。",
-          "action_zh": "从左到右，四个位置分别贡献 $\\textstyle {inv1},{inv2},{inv3},0$ 对，共 $\\textstyle {tau}$ 对。因此该项的符号系数为 $\\textstyle {sgn}$。",
+          "action_zh": "从左到右，各位置的逆序贡献为 $({inv1},{inv2},{inv3},0)$，故逆序数 $\\tau={tau}$。相应的符号系数为 $(-1)^\\tau={sgn}$。",
           "why_zh": "每对位置只看一次。四个位置共有 $\\binom42$ 对，只有左大右小的数对才计入。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{tau}",
@@ -1345,17 +1345,17 @@
               "prompt_zh": "若展开项的行标不是自然序 $1,2,3,4$ 而是任意排列 $(i_1,i_2,i_3,i_4)$，则该项符号应由什么决定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "看行标和列标逆序数之和的奇偶性",
-                "只看列标逆序数的奇偶性"
+                "$(-1)^{\\tau(i_1 i_2 i_3 i_4)+\\tau(j_1 j_2 j_3 j_4)}$",
+                "$(-1)^{\\tau(j_1 j_2 j_3 j_4)}$，行标如何排列都不影响"
               ],
-              "sub_expected": "看行标和列标逆序数之和的奇偶性",
+              "sub_expected": "$(-1)^{\\tau(i_1 i_2 i_3 i_4)+\\tau(j_1 j_2 j_3 j_4)}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "从左到右，四个位置分别贡献 $\\textstyle {inv1},{inv2},{inv3},0$ 对，共 $\\textstyle {tau}$ 对。因此该项的符号系数为 $\\textstyle {sgn}$。\n\n小问的理由　先把行标排回自然序，再数列标的逆序对。两次排序的符号要相乘。",
-              "prompt_zh": "从左到右，四个位置分别贡献 $\\textstyle {inv1},{inv2},{inv3},0$ 对，共 $\\textstyle {tau}$ 对。因此该项的符号系数为 $\\textstyle {sgn}$。\n\n小问的理由　先把行标排回自然序，再数列标的逆序对。两次排序的符号要相乘。"
+              "text_zh": "从左到右，各位置的逆序贡献为 $({inv1},{inv2},{inv3},0)$，故逆序数 $\\tau={tau}$。相应的符号系数为 $(-1)^\\tau={sgn}$。",
+              "prompt_zh": "从左到右，各位置的逆序贡献为 $({inv1},{inv2},{inv3},0)$，故逆序数 $\\tau={tau}$。相应的符号系数为 $(-1)^\\tau={sgn}$。"
             }
           ]
         }
@@ -1393,7 +1393,7 @@
             "misconception_code": "ul_perm_inv_nonadj_miss"
           },
           {
-            "text": "$-5$",
+            "text": "缺少矩阵元数值，无法判断符号",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           },
@@ -1455,7 +1455,7 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$1$": "ul_perm_inv_nonadj_miss",
-              "$-5$": "ul_det_perm_inv_sign",
+              "缺少矩阵元数值，无法判断符号": "ul_det_perm_inv_sign",
               "$5$": "domain_boundary_omitted"
             },
             "hints": [
@@ -1468,14 +1468,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "四阶行列式的定义展开式中有多少项？",
-                "prompt_zh": "四阶行列式的定义展开式中有多少项？",
+                "text_zh": "在行标已按自然次序写出的展开项里，逆序数怎样决定项前的正负号？",
+                "prompt_zh": "在行标已按自然次序写出的展开项里，逆序数怎样决定项前的正负号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4!=24$ 项，每一项对应一个排列",
-                  "$2\\times4=8$ 项，只看两个斜线方向"
+                  "看列标排列的逆序数奇偶性，偶数配正号，奇数配负号",
+                  "只看该阶行列式的阶数，奇数阶一律配负号"
                 ],
-                "sub_expected": "$4!=24$ 项，每一项对应一个排列",
+                "sub_expected": "看列标排列的逆序数奇偶性，偶数配正号，奇数配负号",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1920,7 +1920,7 @@
           "val": "-a * b",
           "w1": "a * b",
           "w2": "-(a + b)",
-          "w3": "a + b"
+          "w3": "-24*a*b"
         }
       },
       "stem_zh_template": "在四阶行列式定义展开项 $(-1)^{\\tau(j_1 j_2 j_3 j_4)} a_{1 j_1} a_{2 j_2} a_{3 j_3} a_{4 j_4}$ 中，若列标排列为 $(2, 4, 1, 3)$，且 $a_{12}={a},\\ a_{24}={b},\\ a_{31}=1,\\ a_{43}=1$，计算该展开项的带符号数值。",
@@ -2042,17 +2042,17 @@
               "prompt_zh": "对排列 $(2,4,1,3)$ 任意作一次对换，新排列的奇偶性将变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "偶排列",
-                "奇排列"
+                "变为偶排列，原逆序数为三且一次对换改变奇偶性",
+                "仍为奇排列，原逆序数为三且一次对换保持奇偶性"
               ],
-              "sub_expected": "偶排列",
+              "sub_expected": "变为偶排列，原逆序数为三且一次对换改变奇偶性",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$-{a}\\cdot {b} = {val}$。\n\n小问的理由　排列 $(2,4,1,3)$ 有三个逆序对。一次对换后，逆序数变成偶数。",
-              "prompt_zh": "$-{a}\\cdot {b} = {val}$。\n\n小问的理由　排列 $(2,4,1,3)$ 有三个逆序对。一次对换后，逆序数变成偶数。"
+              "text_zh": "$-{a}\\cdot {b} = {val}$。",
+              "prompt_zh": "$-{a}\\cdot {b} = {val}$。"
             }
           ]
         }
@@ -2090,7 +2090,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$3$",
+            "text": "两个候选都能使排列为偶排列",
             "is_correct": "false",
             "misconception_code": "ul_perm_inv_nonadj_miss"
           },
@@ -2152,7 +2152,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$5$": "ul_det_perm_inv_sign",
-              "$3$": "ul_perm_inv_nonadj_miss",
+              "两个候选都能使排列为偶排列": "ul_perm_inv_nonadj_miss",
               "$4$": "domain_boundary_omitted"
             },
             "hints": [
@@ -3017,7 +3017,7 @@
           "coeff": "-a * b * c",
           "w1": "a * b * c",
           "w2": "-b * c",
-          "w3": "a"
+          "w3": "24*a*b*c"
         }
       },
       "stem_zh_template": "设四阶多项式行列式 $f(x) = \\det\\begin{pmatrix} {a}x & 1 & 0 & 0 \\\\ 0 & x & 0 & 0 \\\\ 0 & 0 & x & {b} \\\\ 0 & 0 & {c} & x \\end{pmatrix}$，利用行列式定义（不同行不同列取元及逆序数定号）求 $x^2$ 项的系数。",
@@ -3266,17 +3266,17 @@
                 "prompt_zh": "同一行列式中 $x^2$ 项的系数等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-3$",
-                  "$3$"
+                  "$-1-2=-3$",
+                  "$1+2=3$"
                 ],
-                "sub_expected": "$-3$",
+                "sub_expected": "$-1-2=-3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "按分块上三角展开得 $(x^2-1)(2x^2-1)=2x^4-3x^2+1$，故三次项系数为 $0$。\n\n小问的理由　收集含 $x^2$ 的两项，列标 $(1,2,4,3)$ 贡献 $-1$，$(2,1,3,4)$ 贡献 $-2$。",
-                "prompt_zh": "按分块上三角展开得 $(x^2-1)(2x^2-1)=2x^4-3x^2+1$，故三次项系数为 $0$。\n\n小问的理由　收集含 $x^2$ 的两项，列标 $(1,2,4,3)$ 贡献 $-1$，$(2,1,3,4)$ 贡献 $-2$。"
+                "text_zh": "按分块上三角展开得 $(x^2-1)(2x^2-1)=2x^4-3x^2+1$，故三次项系数为 $0$。",
+                "prompt_zh": "按分块上三角展开得 $(x^2-1)(2x^2-1)=2x^4-3x^2+1$，故三次项系数为 $0$。"
               }
             ]
           }
@@ -4223,8 +4223,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u01.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "取二阶单位阵 $I$ 与 $B=\\operatorname{diag}(2,-2)$。求 $\\det(I+B)-\\det I-\\det B$。",
+          "action_zh": "先算三个行列式，再判断此例能否代表一般情形。",
+          "why_zh": "例如取二阶 $B=\\operatorname{diag}(2,-2)$，考察它与单位阵之和。三个行列式依次为 $-3,1,-4$。此例差为零，说明整体可加性一般不成立，却可能在特定矩阵对上成立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$0$",
+            "B": "不存在，因为行列式不具有整体可加性",
+            "C": "$6$",
+            "D": "$-3$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "C": "sign_inversion",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先算三个行列式，再判断此例能否代表一般情形。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "只按对角线计算，$I+B$ 的两个对角元是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(3,-1)$",
+                "$(3,-2)$"
+              ],
+              "sub_expected": "$(3,-1)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "三个行列式依次为 $-3,1,-4$。此例差为零，说明整体可加性一般不成立，却可能在特定矩阵对上成立。 本步应选“$0$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u01.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "辨析行列式按单行拆分的线性性质与整个矩阵和的行列式关系。针对情境「{sc}」，下列结论完全正确的是哪一项？",
@@ -4632,14 +4681,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若只比较第二步，把单行倍乘改为整个四阶矩阵倍乘 $\\textstyle {k}$，该步行列式的乘数是多少？",
-              "prompt_zh": "若只比较第二步，把单行倍乘改为整个四阶矩阵倍乘 $\\textstyle {k}$，该步行列式的乘数是多少？",
+              "text_zh": "若只比较第二步，把单行倍乘改为整个四阶矩阵乘以 $k={k}$，该步行列式的乘数是多少？",
+              "prompt_zh": "若只比较第二步，把单行倍乘改为整个四阶矩阵乘以 $k={k}$，该步行列式的乘数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仍为 $\\textstyle {k}$",
-                "$\\textstyle {k}^4$，四行各提一次因子"
+                "仍只乘一次，因子为 $k={k}$",
+                "四行各提一次因子，乘数为 $k^4=({k})^4$"
               ],
-              "sub_expected": "$\\textstyle {k}^4$，四行各提一次因子",
+              "sub_expected": "四行各提一次因子，乘数为 $k^4=({k})^4$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4763,17 +4812,17 @@
                 "prompt_zh": "若只看这两次行交换（$r_1\\leftrightarrow r_2$ 再 $r_2\\leftrightarrow r_3$），本质上是把三行做了一次轮换 $(1,2,3)\\to(2,3,1)$，轮换 $3$ 行的逆序数是偶数还是奇数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "偶数",
-                  "奇数"
+                  "偶数，排列 $(2,3,1)$ 有两个逆序对",
+                  "奇数，一次三元素轮换只有一个逆序对"
                 ],
-                "sub_expected": "偶数",
+                "sub_expected": "偶数，排列 $(2,3,1)$ 有两个逆序对",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$1 \\times 3 \\times (-2) \\times 1 = -6$。\n\n小问的理由　轮换后的 $(2,3,1)$ 恰有两个逆序对，故符号为正。",
-                "prompt_zh": "$1 \\times 3 \\times (-2) \\times 1 = -6$。\n\n小问的理由　轮换后的 $(2,3,1)$ 恰有两个逆序对，故符号为正。"
+                "text_zh": "$1 \\times 3 \\times (-2) \\times 1 = -6$。",
+                "prompt_zh": "$1 \\times 3 \\times (-2) \\times 1 = -6$。"
               }
             ]
           },
@@ -4802,21 +4851,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "上述变换用初等矩阵左乘记作 $B = P A$，则 $\\det(P)$ 等于？",
-                "prompt_zh": "上述变换用初等矩阵左乘记作 $B = P A$，则 $\\det(P)$ 等于？",
+                "text_zh": "若将这些行变换写成 $B=PA$，计算变换矩阵 $P$ 的行列式时，需要把原行列式作为因子乘进去吗？",
+                "prompt_zh": "若将这些行变换写成 $B=PA$，计算变换矩阵 $P$ 的行列式时，需要把原行列式作为因子乘进去吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-6$",
-                  "$-24$"
+                  "不需要，只须将各初等矩阵的行列式相乘",
+                  "需要，变换矩阵本身已经包含原矩阵"
                 ],
-                "sub_expected": "$-6$",
+                "sub_expected": "不需要，只须将各初等矩阵的行列式相乘",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(-6) \\times 4 = -24$。\n\n小问的理由　由 $B=PA$ 得 $\\det B=\\det P\\det A$。这里的总乘数是 $-6$。",
-                "prompt_zh": "$(-6) \\times 4 = -24$。\n\n小问的理由　由 $B=PA$ 得 $\\det B=\\det P\\det A$。这里的总乘数是 $-6$。"
+                "text_zh": "$(-6) \\times 4 = -24$。",
+                "prompt_zh": "$(-6) \\times 4 = -24$。"
               }
             ]
           }
@@ -5338,17 +5387,17 @@
               "prompt_zh": "元素 $a_{21}$ 对应的代数余子式 $A_{21}$ 与余子式 $M_{21}$ 之间的符号系数 $(-1)^{2+1}$ 是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$",
-                "$+1$"
+                "负一，行列下标之和为三",
+                "正一，只看行下标二的奇偶性"
               ],
-              "sub_expected": "$-1$",
+              "sub_expected": "负一，行列下标之和为三",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$M_{21} = 1\\cdot(2\\cdot {b} - {c}) = {sub}$。\n\n小问的理由　位置 $(2,1)$ 的行标与列标之和为 3，代数余子式取负号。",
-              "prompt_zh": "$M_{21} = 1\\cdot(2\\cdot {b} - {c}) = {sub}$。\n\n小问的理由　位置 $(2,1)$ 的行标与列标之和为 3，代数余子式取负号。"
+              "text_zh": "$M_{21} = 1\\cdot(2\\cdot {b} - {c}) = {sub}$。",
+              "prompt_zh": "$M_{21} = 1\\cdot(2\\cdot {b} - {c}) = {sub}$。"
             }
           ]
         },
@@ -5561,7 +5610,7 @@
           "root": "a + b",
           "w1": "b-a",
           "w2": "-(a + b)",
-          "w3": "a",
+          "w3": "'只有一个实根，不能比较大小'",
           "lower": "a-b"
         }
       },
@@ -5637,21 +5686,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "将第 2 行加到第 1 行（$r_1 + r_2$）会改变行列式的值吗？",
-              "prompt_zh": "将第 2 行加到第 1 行（$r_1 + r_2$）会改变行列式的值吗？",
+              "text_zh": "把第二行加到第一行得到新行列式，新旧行列式满足怎样的普遍关系？",
+              "prompt_zh": "把第二行加到第一行得到新行列式，新旧行列式满足怎样的普遍关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "变为两倍"
+                "数值相同，展开后增加的一项有两行相同",
+                "新值恒为旧值两倍，因为相加的两行都保留"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "数值相同，展开后增加的一项有两行相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "展开得 $(\\lambda - {a})[(\\lambda - {a})^2 - {b}^2] = (\\lambda - {a})(\\lambda - {a} - {b})(\\lambda - {a} + {b})$，最小根为 $\\textstyle {a} - {b}$。\n\n小问的理由　按第一行的线性性质把行列式拆成两项。新加的一项有两行相同，值为零。",
-              "prompt_zh": "展开得 $(\\lambda - {a})[(\\lambda - {a})^2 - {b}^2] = (\\lambda - {a})(\\lambda - {a} - {b})(\\lambda - {a} + {b})$，最小根为 $\\textstyle {a} - {b}$。\n\n小问的理由　按第一行的线性性质把行列式拆成两项。新加的一项有两行相同，值为零。"
+              "text_zh": "展开得 $(\\lambda - {a})[(\\lambda - {a})^2 - {b}^2] = (\\lambda - {a})(\\lambda - {a} - {b})(\\lambda - {a} + {b})$，最小根为 $\\textstyle {a} - {b}$。",
+              "prompt_zh": "展开得 $(\\lambda - {a})[(\\lambda - {a})^2 - {b}^2] = (\\lambda - {a})(\\lambda - {a} - {b})(\\lambda - {a} + {b})$，最小根为 $\\textstyle {a} - {b}$。"
             }
           ]
         },
@@ -5680,8 +5729,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "二阶块中，怎样在不改变行列式的情况下得到相同的两项？",
-              "prompt_zh": "二阶块中，怎样在不改变行列式的情况下得到相同的两项？",
+              "text_zh": "在左上二阶块中，怎样使第一行的两个元素相等，同时保持行列式的值？",
+              "prompt_zh": "在左上二阶块中，怎样使第一行的两个元素相等，同时保持行列式的值？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "两行同时替换为它们的和",
@@ -5737,7 +5786,7 @@
             "misconception_code": "ul_det_row_add_scale_err"
           },
           {
-            "text": "$-1$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -5795,7 +5844,7 @@
             "distractor_misconceptions": {
               "$3$": "ul_det_cofactor_sign",
               "$1$": "ul_det_row_add_scale_err",
-              "$-1$": "domain_boundary_omitted"
+              "$-5$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5930,8 +5979,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u01.t05.s4",
+          "answer_type": "choice",
+          "prompt_zh": "三阶对角阵 $A=\\operatorname{diag}(1,2,0),B=\\operatorname{diag}(0,0,5)$。求 $\\det(A+B)$。",
+          "action_zh": "逐行观察加法后保留下来的非零元。",
+          "why_zh": "例如把 $\\operatorname{diag}(1,2,0)$ 与 $\\operatorname{diag}(0,0,5)$ 相加。两个加数都奇异。和矩阵沿末行展开得到 $5(1\\cdot2)=10$，这个混合项在两个单独的行列式中都没有出现。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$10$",
+            "B": "$-10$",
+            "C": "$0$",
+            "D": "$30$"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_det_sum_linear_split",
+            "D": "formula_misapplied",
+            "B": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "逐行观察加法后保留下来的非零元。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "和矩阵中，位置 $(3,3)$ 和 $(2,2)$ 的余子式依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1+2,1+5)$",
+                "$(1\\cdot2,1\\cdot5)$"
+              ],
+              "sub_expected": "$(1\\cdot2,1\\cdot5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个加数都奇异。和矩阵沿末行展开得到 $5(1\\cdot2)=10$，这个混合项在两个单独的行列式中都没有出现。 本步应选“$10$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u01.t05.s4",
           "answer_type": "choice",
           "prompt_zh": "围绕「高阶结构行列式化简与降阶展开」，分析情境「{sc}」。哪一项成立？",
@@ -6017,7 +6115,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "四阶行列式先换行一次，再倍加若干次。此时首列仅第二行元素为 $3$，删其行列得上三角阵，对角元为 $1,2,5$。原值为多少？",
+        "stem_zh": "一个四阶行列式先交换两行一次，再作若干次行倍加。所得行列式首列仅第二行有非零元，值为 $3$。删去第二行和第一列后，余下的上三角阵对角元为 $1,2,5$。原行列式是多少？",
         "expected_answer": "三十",
         "final_answer": "三十",
         "action_zh": "化简后的值为 $-3(1\\cdot2\\cdot5)$，恢复最初的一次交换再变号。",
@@ -6122,7 +6220,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u01.t05.s4",
             "answer_type": "choice",
-            "prompt_zh": "四阶行列式先换行一次，再倍加若干次。此时首列仅第二行元素为 $3$，删其行列得上三角阵，对角元为 $1,2,5$。原值为多少？",
+            "prompt_zh": "一个四阶行列式先交换两行一次，再作若干次行倍加。所得行列式首列仅第二行有非零元，值为 $3$。删去第二行和第一列后，余下的上三角阵对角元为 $1,2,5$。原行列式是多少？",
             "action_zh": "化简后的值为 $-3(1\\cdot2\\cdot5)$，恢复最初的一次交换再变号。",
             "why_zh": "化简后的值为 $-3(1\\cdot2\\cdot5)$，恢复最初的一次交换再变号。",
             "checker": "choice.exact_with_misconception",
@@ -7214,7 +7312,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$1$",
+            "text": "$4$",
             "is_correct": "false",
             "misconception_code": "ul_det_other_row_cofactor_nonzero"
           },
@@ -7251,14 +7349,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若改用普通余子式，四项中的符号还全部相同吗？",
-                "prompt_zh": "若改用普通余子式，四项中的符号还全部相同吗？",
+                "text_zh": "如果把第二行各代数余子式按列次序改写为带符号的普通余子式，符号如何排列？",
+                "prompt_zh": "如果把第二行各代数余子式按列次序改写为带符号的普通余子式，符号如何排列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "相同，行号相同就同号",
-                  "不同，改写成第二行代数余子式后是负、正、负、正"
+                  "依次是负、正、负、正，取决于行号与列号之和的奇偶性"
                 ],
-                "sub_expected": "不同，改写成第二行代数余子式后是负、正、负、正",
+                "sub_expected": "依次是负、正、负、正，取决于行号与列号之和的奇偶性",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7280,7 +7378,7 @@
             "checker": "check_det_exact_symbolic",
             "expected_answer": "$0$",
             "distractor_misconceptions": {
-              "$1$": "ul_det_other_row_cofactor_nonzero",
+              "$4$": "ul_det_other_row_cofactor_nonzero",
               "$-1$": "ul_det_cofactor_sign",
               "$10$": "ul_det_perm_inv_sign"
             },
@@ -7417,8 +7515,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u01.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "给定三阶方阵 $A$，$\\det A=5$。求 $\\det(A^T+A^T)$。",
+          "action_zh": "把相同的矩阵相加写成整体数乘，再考虑矩阵阶数。",
+          "why_zh": "例如三阶 $A$ 的行列式为五，将它的转置与自身相加。转置不改变行列式。三行都乘二给出 $2^3\\det A=40$，只把一行乘二则为十。两种操作改变的行数不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$-40$",
+            "B": "$10$",
+            "C": "$40$",
+            "D": "$8$"
+          },
+          "distractor_misconceptions": {
+            "D": "formula_misapplied",
+            "B": "ul_det_scalar_power_drop",
+            "A": "ul_det_perm_inv_sign"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把相同的矩阵相加写成整体数乘，再考虑矩阵阶数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $A^T$ 分别做两种操作，一种只把第一行乘二，另一种只把前两行各乘二。所得行列式依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(2\\cdot5,2^2\\cdot5)$",
+                "$(2^3\\cdot5,2^3\\cdot5)$"
+              ],
+              "sub_expected": "$(2\\cdot5,2^2\\cdot5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "转置不改变行列式。三行都乘二给出 $2^3\\det A=40$，只把一行乘二则为十。两种操作改变的行数不同。 本步应选“$40$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u01.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "对 $n$ 阶实方阵，关于「{sc}」，哪项恒成立？",
@@ -7820,21 +7967,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于 $n$ 阶方阵，若只把第 1 行乘以 $\\textstyle {k}$ 而不动其余行，行列式乘以？",
-              "prompt_zh": "对于 $n$ 阶方阵，若只把第 1 行乘以 $\\textstyle {k}$ 而不动其余行，行列式乘以？",
+              "text_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以因子 $k={k}$，行列式的缩放因子是多少？",
+              "prompt_zh": "对 $n\\ge2$ 阶的方阵，仅把第一行乘以因子 $k={k}$，行列式的缩放因子是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {k}$",
-                "$\\textstyle {k}^n$"
+                "$k={k}$，只有一行提出公因子",
+                "$k^n={k}^n$，从每一行都提出公因子"
               ],
-              "sub_expected": "$\\textstyle {k}$",
+              "sub_expected": "$k={k}$，只有一行提出公因子",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\det({k} A^T) = {k}^3 \\det(A^T) = {k}^3 \\det(A) = {w2}$。\n\n小问的理由　只缩放一行，只能提取一次公因子。",
-              "prompt_zh": "$\\det({k} A^T) = {k}^3 \\det(A^T) = {k}^3 \\det(A) = {w2}$。\n\n小问的理由　只缩放一行，只能提取一次公因子。"
+              "text_zh": "$\\det({k} A^T) = {k}^3 \\det(A^T) = {k}^3 \\det(A) = {w2}$。",
+              "prompt_zh": "$\\det({k} A^T) = {k}^3 \\det(A^T) = {k}^3 \\det(A) = {w2}$。"
             }
           ]
         },
@@ -7867,17 +8014,17 @@
               "prompt_zh": "若再把第 2 行的 $5$ 倍加到第 3 行，行列式值会变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "乘以 $5$"
+                "行列式保持不变，第三行加上另一行的倍数",
+                "行列式变为五倍，第三行整体乘了五"
               ],
-              "sub_expected": "不变",
+              "sub_expected": "行列式保持不变，第三行加上另一行的倍数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "交换两行行列式反号，故 $\\det(B) = -{w2} = {ans}$。\n\n小问的理由　把另一行的倍数加过来，行列式多出的一项含有两行相同的元素，值为零。",
-              "prompt_zh": "交换两行行列式反号，故 $\\det(B) = -{w2} = {ans}$。\n\n小问的理由　把另一行的倍数加过来，行列式多出的一项含有两行相同的元素，值为零。"
+              "text_zh": "交换两行行列式反号，故 $\\det(B) = -{w2} = {ans}$。",
+              "prompt_zh": "交换两行行列式反号，故 $\\det(B) = -{w2} = {ans}$。"
             }
           ]
         }
@@ -7951,17 +8098,17 @@
                 "prompt_zh": "若是 $3$ 阶方阵 $\\det(-2A^T)$，幂次系数 $(-2)^3$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-8$",
-                  "$+8$"
+                  "$-8$，负因子出现三次",
+                  "$8$，转置另给一个负号"
                 ],
-                "sub_expected": "$-8$",
+                "sub_expected": "$-8$，负因子出现三次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(-2)^4 = +16$。\n\n小问的理由　转置保持行列式的值。三行各提出 $-2$，总乘数为 $(-2)^3=-8$。",
-                "prompt_zh": "$(-2)^4 = +16$。\n\n小问的理由　转置保持行列式的值。三行各提出 $-2$，总乘数为 $(-2)^3=-8$。"
+                "text_zh": "$(-2)^4 = +16$。",
+                "prompt_zh": "$(-2)^4 = +16$。"
               }
             ]
           },
@@ -8047,7 +8194,7 @@
           "ans": "(k + 1) * d",
           "w1": "k * d",
           "w2": "(k - 1) * d",
-          "w3": "2 * k * d"
+          "w3": "-(k**3+1)*d"
         }
       },
       "stem_zh_template": "设 $3$ 阶方阵 $A = (\\alpha_1, \\alpha_2, \\alpha_3)$ 满足 $\\det(A) = {d}$，利用列的线性分拆性质与倍加消元，求组合行列式 $\\det(\\alpha_1 + \\alpha_2,\\ \\alpha_2 + {k}\\alpha_3,\\ \\alpha_3 + \\alpha_1)$。",
@@ -8141,8 +8288,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u01.t07.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设二阶列向量满足 $\\det(u,v)=7$。求 $\\det(u+v,u-v)$。",
+          "action_zh": "保留每个混合项的列顺序，比较两个交叉项的符号。",
+          "why_zh": "以 $\\det(u,v)=7$ 为例，两列分别换成 $u+v$ 和 $u-v$。多重线性给出四项。两项因重复列消失，另两项是 $-\\det(u,v)+\\det(v,u)=-14$。若把整列相加当成整体相加，就会漏掉交叉项。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$\\det(v,u)+\\det(u,v)$",
+            "B": "$\\det(u,v)-\\det(v,u)$",
+            "C": "$\\det(v,u)-\\det(u,v)$",
+            "D": "$-\\det(u,v)$"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_det_sum_linear_split",
+            "B": "ul_det_perm_inv_sign",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "保留每个混合项的列顺序，比较两个交叉项的符号。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第二列中 $-v$ 与第一列中 $u$ 搭配产生什么项？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\det(u,v)$",
+                "$-\\det(u,v)$"
+              ],
+              "sub_expected": "$-\\det(u,v)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "多重线性给出四项。两项因重复列消失，另两项是 $-\\det(u,v)+\\det(v,u)=-14$。若把整列相加当成整体相加，就会漏掉交叉项。 本步应选“$\\det(v,u)-\\det(u,v)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u01.t07.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算 $\\det(AP) = \\det(A)\\det(P)$ 得该组合行列式的值。",
@@ -8165,14 +8361,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果原题第三列改为 $\\alpha_3 - \\alpha_1$，系数矩阵行列式将变为？",
-              "prompt_zh": "如果原题第三列改为 $\\alpha_3 - \\alpha_1$，系数矩阵行列式将变为？",
+              "text_zh": "组合行列式的第三列若改为 $\\alpha_3-\\alpha_1$，系数矩阵的行列式是多少？在此基础上再交换前两列，又是多少？",
+              "prompt_zh": "组合行列式的第三列若改为 $\\alpha_3-\\alpha_1$，系数矩阵的行列式是多少？在此基础上再交换前两列，又是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - {k}$",
-                "$1 + {k}$"
+                "$(1-{k},{k}-1)$",
+                "$(1+{k},-1-{k})$"
               ],
-              "sub_expected": "$1 - {k}$",
+              "sub_expected": "$(1-{k},{k}-1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8217,7 +8413,7 @@
             "misconception_code": "ul_det_sum_linear_split"
           },
           {
-            "text": "$-8$",
+            "text": "三个列向量都含两项，结果一定非零",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           },
@@ -8249,14 +8445,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "能否直接看出三列之间的线性关系？",
-                "prompt_zh": "能否直接看出三列之间的线性关系？",
+                "text_zh": "尝试用右乘矩阵的前两列线性表示第三列，若能成功，对应的三列有什么性质？",
+                "prompt_zh": "尝试用右乘矩阵的前两列线性表示第三列，若能成功，对应的三列有什么性质？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一列 $-$ 第二列 $+$ 第三列 $= (\\alpha_1+\\alpha_2)-(\\alpha_2+\\alpha_3)+(\\alpha_3-\\alpha_1) = \\vec{0}$",
-                  "三列线性无关"
+                  "线性相关，第三列可由另两列表示",
+                  "线性无关，因为前两列就足以生成第三列"
                 ],
-                "sub_expected": "第一列 $-$ 第二列 $+$ 第三列 $= (\\alpha_1+\\alpha_2)-(\\alpha_2+\\alpha_3)+(\\alpha_3-\\alpha_1) = \\vec{0}$",
+                "sub_expected": "线性相关，第三列可由另两列表示",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8279,7 +8475,7 @@
             "expected_answer": "$0$",
             "distractor_misconceptions": {
               "$8$": "ul_det_sum_linear_split",
-              "$-8$": "ul_det_perm_inv_sign",
+              "三个列向量都含两项，结果一定非零": "ul_det_perm_inv_sign",
               "$4$": "ul_det_scalar_power_drop"
             },
             "hints": [
@@ -8350,7 +8546,7 @@
           "detv": "(a + 2*b) * (a - b)**2",
           "w1": "(a + 2*b) * (a - b)",
           "w2": "a**3 - b**3",
-          "w3": "(a + b) * (a - b)**2",
+          "w3": "(a+2*b)**3",
           "two_b": "2 * b"
         }
       },
@@ -8526,7 +8722,7 @@
             "misconception_code": "ul_det_row_add_scale_err"
           },
           {
-            "text": "$96$",
+            "text": "$81$",
             "is_correct": "false",
             "misconception_code": "ul_det_perm_inv_sign"
           }
@@ -8584,7 +8780,7 @@
             "distractor_misconceptions": {
               "$24$": "ul_det_scalar_power_drop",
               "$16$": "ul_det_row_add_scale_err",
-              "$96$": "ul_det_perm_inv_sign"
+              "$81$": "ul_det_perm_inv_sign"
             },
             "hints": [
               {
@@ -8600,17 +8796,17 @@
                 "prompt_zh": "若该 $4\\times 4$ 矩阵主对角元改为 $1$（全 $1$ 矩阵），行列式为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$",
-                  "$16$"
+                  "为零，四行完全相同",
+                  "为十六，取全部元素之和"
                 ],
-                "sub_expected": "$0$",
+                "sub_expected": "为零，四行完全相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "提出 $6$，下面三行分别减去第一行，余下三个对角元均为 $2$，故行列式为 $6\\cdot2^3=48$。\n\n小问的理由　全 1 矩阵有相同的行，行列式为零。",
-                "prompt_zh": "提出 $6$，下面三行分别减去第一行，余下三个对角元均为 $2$，故行列式为 $6\\cdot2^3=48$。\n\n小问的理由　全 1 矩阵有相同的行，行列式为零。"
+                "text_zh": "提出 $6$，下面三行分别减去第一行，余下三个对角元均为 $2$，故行列式为 $6\\cdot2^3=48$。",
+                "prompt_zh": "提出 $6$，下面三行分别减去第一行，余下三个对角元均为 $2$，故行列式为 $6\\cdot2^3=48$。"
               }
             ]
           }
@@ -10240,7 +10436,7 @@
           "ans": "((-1)**(m * n)) * da * db",
           "w1": "-((-1)**(m * n)) * da * db",
           "w2": "da + db",
-          "w3": "((-1)**(m*n))*da"
+          "w3": "(-1)**(m*n)*da**m*db**n"
         }
       },
       "stem_zh_template": "设 $A_m,B_n$ 分别是 $m={m}$ 阶和 $n={n}$ 阶方阵，且 $\\det(A_m)={da}$，$\\det(B_n)={db}$。求副对角分块矩阵 $M=\\begin{pmatrix}O&A_m\\\\B_n&O\\end{pmatrix}$ 的行列式。",
@@ -10315,21 +10511,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $M = \\begin{pmatrix} A_m & C \\\\ O & B_n \\end{pmatrix}$ 是主对角分块上三角阵，其行列式还需要乘 $(-1)^{mn}$ 吗？",
-              "prompt_zh": "若 $M = \\begin{pmatrix} A_m & C \\\\ O & B_n \\end{pmatrix}$ 是主对角分块上三角阵，其行列式还需要乘 $(-1)^{mn}$ 吗？",
+              "text_zh": "若改为主对角分块上三角阵 $\\begin{pmatrix}A_m&C\\\\ O&B_n\\end{pmatrix}$，哪条计算规则适用于任意正整数 $m,n$？",
+              "prompt_zh": "若改为主对角分块上三角阵 $\\begin{pmatrix}A_m&C\\\\ O&B_n\\end{pmatrix}$，哪条计算规则适用于任意正整数 $m,n$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不需要",
-                "需要"
+                "直接取 $\\det(A_m)\\det(B_n)$，无需移动行块",
+                "必须额外乘 $(-1)^{mn}$，先交换两个行块"
               ],
-              "sub_expected": "不需要",
+              "sub_expected": "直接取 $\\det(A_m)\\det(B_n)$，无需移动行块",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "每移 $1$ 行需越过 $n = {n}$ 行，共 $m \\cdot n = ({m})({n})$ 次相邻行互换，因此符号因子为 $(-1)^{({m})({n})} = {sign}$。\n\n小问的理由　分块上三角阵的行列式等于两个对角块行列式的乘积，右上块不参与。",
-              "prompt_zh": "每移 $1$ 行需越过 $n = {n}$ 行，共 $m \\cdot n = ({m})({n})$ 次相邻行互换，因此符号因子为 $(-1)^{({m})({n})} = {sign}$。\n\n小问的理由　分块上三角阵的行列式等于两个对角块行列式的乘积，右上块不参与。"
+              "text_zh": "每移 $1$ 行需越过 $n = {n}$ 行，共 $m \\cdot n = ({m})({n})$ 次相邻行互换，因此符号因子为 $(-1)^{({m})({n})} = {sign}$。",
+              "prompt_zh": "每移 $1$ 行需越过 $n = {n}$ 行，共 $m \\cdot n = ({m})({n})$ 次相邻行互换，因此符号因子为 $(-1)^{({m})({n})} = {sign}$。"
             }
           ]
         },
@@ -10415,7 +10611,7 @@
             "misconception_code": "ul_det_cofactor_sign"
           },
           {
-            "text": "$6$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "ul_det_block_antidiag_sign"
           }
@@ -10473,7 +10669,7 @@
             "distractor_misconceptions": {
               "$-12$": "ul_det_vandermonde_order_sign",
               "$24$": "ul_det_cofactor_sign",
-              "$6$": "ul_det_block_antidiag_sign"
+              "$1$": "ul_det_block_antidiag_sign"
             },
             "hints": [
               {
@@ -10489,17 +10685,17 @@
                 "prompt_zh": "如果第 $2$ 行中任意两个底数相等（如 $x_2 = x_3 = 2$），该范德蒙德行列式立得？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$",
-                  "$1$"
+                  "为零，两个底数相等使对应的列相同",
+                  "为一，相等底数对应的差可以直接略去"
                 ],
-                "sub_expected": "$0$",
+                "sub_expected": "为零，两个底数相等使对应的列相同",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$V=(2-1)(3-1)(4-1)(3-2)(4-2)(4-3)=12$。\n\n小问的理由　底数相同会产生两列相同的元素。连乘式中也能找到因子 $x_3-x_2=0$。",
-                "prompt_zh": "$V=(2-1)(3-1)(4-1)(3-2)(4-2)(4-3)=12$。\n\n小问的理由　底数相同会产生两列相同的元素。连乘式中也能找到因子 $x_3-x_2=0$。"
+                "text_zh": "$V=(2-1)(3-1)(4-1)(3-2)(4-2)(4-3)=12$。",
+                "prompt_zh": "$V=(2-1)(3-1)(4-1)(3-2)(4-2)(4-3)=12$。"
               }
             ]
           }
@@ -10956,7 +11152,7 @@
           "x1": "Fraction(2*b - 1, 2*a - 1)",
           "w1": "Fraction(2*a - 1, 2*b - 1)",
           "w2": "Fraction(2*b + 1, 2*a - 1)",
-          "w3": "Fraction(b, a)"
+          "w3": "Fraction(2*b-1,2*a+1)"
         }
       },
       "stem_zh_template": "线性方程组 $\\begin{cases} {a}x_1 + x_2 = {b} \\\\ x_1 + 2x_2 = 1 \\end{cases}$ 系数行列式 $D \\neq 0$，用克拉默法则 $x_1 = \\frac{D_1}{D}$ 求分量 $x_1$。",
@@ -11035,17 +11231,17 @@
               "prompt_zh": "构成 $D_1$ 时，应把右端常数列 $({b}, 1)^T$ 替换到系数行列式的哪一列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "替换第 $1$ 列",
-                "替换第 $2$ 列"
+                "替换第一列，保留第二个未知量的系数列",
+                "替换第二列，保留第一个未知量的系数列"
               ],
-              "sub_expected": "替换第 $1$ 列",
+              "sub_expected": "替换第一列，保留第二个未知量的系数列",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$D = 2\\cdot {a} - 1 = {D} \\neq 0$。\n\n小问的理由　克拉默法则求第 $j$ 个未知数时，用常数列替换系数矩阵的第 $j$ 列。",
-              "prompt_zh": "$D = 2\\cdot {a} - 1 = {D} \\neq 0$。\n\n小问的理由　克拉默法则求第 $j$ 个未知数时，用常数列替换系数矩阵的第 $j$ 列。"
+              "text_zh": "$D = 2\\cdot {a} - 1 = {D} \\neq 0$。",
+              "prompt_zh": "$D = 2\\cdot {a} - 1 = {D} \\neq 0$。"
             }
           ]
         },
@@ -11087,8 +11283,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$x_1 = \\frac{{D1}}{{D}} = {x1}$。\n\n小问的理由　若系数矩阵可逆，左乘逆矩阵就只能得到零解。",
-              "prompt_zh": "$x_1 = \\frac{{D1}}{{D}} = {x1}$。\n\n小问的理由　若系数矩阵可逆，左乘逆矩阵就只能得到零解。"
+              "text_zh": "$x_1 = \\frac{{D1}}{{D}} = {x1}$。",
+              "prompt_zh": "$x_1 = \\frac{{D1}}{{D}} = {x1}$。"
             }
           ]
         }
@@ -11126,7 +11322,7 @@
             "misconception_code": "ul_det_perm_inv_sign"
           },
           {
-            "text": "$2$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "ul_cramer_det_zero_case"
           },
@@ -11188,7 +11384,7 @@
             "expected_answer": "$3$",
             "distractor_misconceptions": {
               "$-2$": "ul_det_perm_inv_sign",
-              "$2$": "ul_cramer_det_zero_case",
+              "$1$": "ul_cramer_det_zero_case",
               "$6$": "ul_cramer_col_replace_or_nonsq"
             },
             "hints": [

@@ -496,8 +496,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "事先只关心新方案能否使平均得分提高。取标准误为正的统计量 $Z=(\\mu_0-\\bar X)/\\mathrm{SE}$，原假设边界处服从标准正态。要使拒绝只支持预设方向，固定水平为 $0.05$，应选哪种拒绝域？记 $z_q$ 为上尾概率 $q$ 的点。",
+          "action_zh": "分别检查研究方向、差的顺序和总水平。",
+          "why_zh": "若基准减样本均值，得分改善会使标准化差向左移动。只检验改善且统计量反向作差，所以用左尾。按观测值临时选尾相当于两端各留百分之五，在边界处合计百分之十。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$|Z|\\ge z_{0.025}$",
+            "B": "$Z\\le-z_{0.05}$",
+            "C": "$|Z|\\ge z_{0.05}$",
+            "D": "$Z\\ge z_{0.05}$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_h0_h1_claim_placement",
+            "A": "up_one_vs_two_tail_crit",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别检查研究方向、差的顺序和总水平。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若实际上在看过数据后才挑更有利的一端，每端各用百分之五的门槛，边界处误报概率和不拒绝概率各是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(0.05,0.95)$",
+                "$(0.10,0.90)$"
+              ],
+              "sub_expected": "$(0.10,0.90)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "只检验改善且统计量反向作差，所以用左尾。按观测值临时选尾相当于两端各留百分之五，在边界处合计百分之十。 本步应选“$Z\\le-z_{0.05}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "用总体平均得分 $\\mu$ 与固定标准 $\\mu_0$ 比较，分数越大表现越好。检验统计量随样本均值增加而增加。{sc}",
@@ -1288,8 +1337,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t01.s4",
+          "answer_type": "choice",
+          "prompt_zh": "作为离散情形的对照，设原假设下 $X\\sim\\mathrm{Bin}(3,0.2)$，观测为一。按“将点概率不大于观测点概率的所有点合计”定义双侧检验的 $p$ 值，结果为何？",
+          "action_zh": "先按点概率排列四种结果，再确定哪些点需要相加。",
+          "why_zh": "三次独立试验的成功概率均为五分之一，实际成功一次。从零到三的点概率依次为 $0.512,0.384,0.096,0.008$，排除零后合计 $0.488$。若改用较小的含端点单尾概率乘二，得到 $0.976$，定义已变。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$0.976$",
+            "B": "$0.104$",
+            "C": "$0.384$",
+            "D": "$0.488$"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先按点概率排列四种结果，再确定哪些点需要相加。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "零次成功与一次成功中哪一种点概率大？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "一次成功的点概率较大",
+                "零次成功的点概率较大"
+              ],
+              "sub_expected": "零次成功的点概率较大",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "从零到三的点概率依次为 $0.512,0.384,0.096,0.008$，排除零后合计 $0.488$。若改用较小的含端点单尾概率乘二，得到 $0.976$，定义已变。 本步应选“$0.488$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t01.s4",
           "answer_type": "choice",
           "prompt_zh": "正态总体方差已知，独立抽样，用样本均值减基准后除以标准误得到 $Z$。设 $0<\\alpha<1/2$，$z_\\gamma$ 为标准正态上侧 $\\gamma$ 分位点，等号计入拒绝域。{sc}",
@@ -3269,8 +3367,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "固定只做一次观察。结果甲、乙、丙在原假设下的概率依次为 $0.05,0.10,0.85$，在指定备择下为 $0.80,0.10,0.10$。拒绝域从仅乙改为仅甲，两类错误率依次怎样变化？",
+          "action_zh": "把两个拒绝域分别放到两种分布下计算。",
+          "why_zh": "拒绝域由只含乙改为只含甲，两者没有包含关系。误报率由 $0.10$ 降为 $0.05$，漏报率由 $0.90$ 降为 $0.20$。功效从 $0.10$ 升到 $0.80$。沿嵌套拒绝域收紧门槛时的制约关系不能直接套给这次更换。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "都下降",
+            "B": "第一类下降，第二类必上升",
+            "C": "样本量未变，两者都不变",
+            "D": "第一类上升，第二类下降"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "D": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把两个拒绝域分别放到两种分布下计算。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "改动前后在指定备择下的功效依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(0.10,0.80)$",
+                "$(0.90,0.20)$"
+              ],
+              "sub_expected": "$(0.10,0.80)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "误报率由 $0.10$ 降为 $0.05$，漏报率由 $0.90$ 降为 $0.20$。功效从 $0.10$ 升到 $0.80$。沿嵌套拒绝域收紧门槛时的制约关系不能直接套给这次更换。 本步应选“都下降”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "对固定样本量的检验，区分原假设和具体备择真值。涉及改变水平或样本量时，限于独立正态样本、已知标准差的同一右尾均值检验。{sc}",
@@ -4061,8 +4208,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "右尾拒绝域为 $Z>2$，在原假设边界处 $Z\\sim N(0,1)$，在某一具体备择下 $Z\\sim N(5,1)$。记 $\\Phi$ 为标准正态分布函数。该处第二类错误率是多少？",
+          "action_zh": "先写出漏报事件，再在指定备择下把统计量中心化。",
+          "why_zh": "用二作上界划定不拒绝域，而指定备择下统计量的均值是五。漏报是指定备择下 $Z\\le2$，减去五后为 $Z-5\\le-3$，概率为 $\\Phi(-3)$。其补数是功效。原假设边界下越过二的概率则是第一类错误率。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$\\Phi(-3)$",
+            "B": "$\\Phi(3)$",
+            "C": "$\\Phi(2)$",
+            "D": "$\\Phi(-2)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_type1_alpha_type2_beta",
+            "C": "up_h0_h1_claim_placement",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先写出漏报事件，再在指定备择下把统计量中心化。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在该备择下，拒绝域包含分布中位数吗？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "包含，中位数大于二",
+                "不包含，中位数不超过二"
+              ],
+              "sub_expected": "包含，中位数大于二",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "漏报是指定备择下 $Z\\le2$，减去五后为 $Z-5\\le-3$，概率为 $\\Phi(-3)$。其补数是功效。原假设边界下越过二的概率则是第一类错误率。 本步应选“$\\Phi(-3)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t03.s3",
           "answer_type": "choice",
           "prompt_zh": "从标准差 $\\sigma>0$ 已知的正态总体独立抽取 $n$ 个样本。用右尾检验考察 $H_0:\\mu\\le\\mu_0$，备择真值 $\\mu_1>\\mu_0$。分位数下标为上侧概率，检验水平及目标第二类错误率均在 $(0,1/2)$。{sc}",
@@ -4552,7 +4748,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$24$",
+            "text": "$3$",
             "is_correct": "false",
             "misconception_code": "up_power_beta_shift_dir"
           },
@@ -4658,7 +4854,7 @@
             "unit_suffix": null,
             "expected_answer": "C",
             "options": {
-              "A": "$24$",
+              "A": "$3$",
               "B": "$5$",
               "C": "$25$",
               "D": "$11$"
@@ -6039,8 +6235,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t05.s1",
+          "answer_type": "choice",
+          "prompt_zh": "已知方差正态均值检验的标准化统计量观测为 $-1$，在原假设边界处服从标准正态。若 $\\Phi(-1)=p_0$，按右尾、左尾、关于零对称双尾的顺序，三个 $p$ 值是哪一组？",
+          "action_zh": "画出负观测值，两种单侧检验分别沿预设方向取尾。",
+          "why_zh": "观测为负一，左尾的面积记为 $p_0$。左尾面积为 $p_0$，右尾取补集得 $1-p_0$，双侧要再计入同样极端的正侧区域。取绝对值可用于对称双侧，预先指定方向的单侧检验要保留符号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$(p_0,1-p_0,2p_0)$",
+            "B": "$(p_0,p_0,2p_0)$",
+            "C": "$(1-p_0,p_0,p_0)$",
+            "D": "$(1-p_0,p_0,2p_0)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_one_vs_two_tail_crit",
+            "A": "up_h0_h1_claim_placement",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "画出负观测值，两种单侧检验分别沿预设方向取尾。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "如果把观测值从负一改为正一，右尾概率怎样变？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "仍是原来的右尾概率",
+                "降到原来的左尾概率"
+              ],
+              "sub_expected": "降到原来的左尾概率",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "左尾面积为 $p_0$，右尾取补集得 $1-p_0$，双侧要再计入同样极端的正侧区域。取绝对值可用于对称双侧，预先指定方向的单侧检验要保留符号。 本步应选“$(1-p_0,p_0,2p_0)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "正态总体标准差为已知正数 $\\sigma$，独立抽样 $n$ 次，统计量 $Z=(\\bar X-\\mu_0)/(\\sigma/\\sqrt n)$。$\\Phi$ 表示标准正态分布函数。{sc}",
@@ -6749,31 +6994,31 @@
       "variant_pool": [
         {
           "z0": 1.6449,
-          "ans": "0.05",
-          "w1": "0.10",
-          "w2": "0.95",
-          "w3": "0.025"
+          "ans": "0.0500",
+          "w1": "0.1000",
+          "w2": "0.9500",
+          "w3": "0.4500"
         },
         {
           "z0": 1.96,
-          "ans": "0.025",
-          "w1": "0.05",
-          "w2": "0.975",
-          "w3": "0.0125"
+          "ans": "0.0250",
+          "w1": "0.0500",
+          "w2": "0.9750",
+          "w3": "0.4750"
         },
         {
           "z0": 2.3263,
-          "ans": "0.01",
-          "w1": "0.02",
-          "w2": "0.99",
-          "w3": "0.005"
+          "ans": "0.0100",
+          "w1": "0.0200",
+          "w2": "0.9900",
+          "w3": "0.4900"
         },
         {
           "z0": 1.2816,
-          "ans": "0.10",
-          "w1": "0.20",
-          "w2": "0.90",
-          "w3": "0.05"
+          "ans": "0.1000",
+          "w1": "0.2000",
+          "w2": "0.9000",
+          "w3": "0.4000"
         }
       ],
       "stem_zh_template": "在均值的右尾 $Z$ 检验中，$H_0:\\mu\\le\\mu_0$，$H_1:\\mu>\\mu_0$，观测值为 $z_0={z0}$。在原假设边界上统计量服从标准正态分布，均值越小右尾概率越小。采用 $p\\le\\alpha$ 时拒绝的约定，求能拒绝的最小显著性水平，保留四位小数。",
@@ -6867,8 +7112,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t05.s3",
+          "answer_type": "choice",
+          "prompt_zh": "另一次右尾检验得到精确的 $p=0.037$。沿用 $p\\le\\alpha$ 时拒绝的约定。对 $0<\\alpha<1$，哪些水平会拒绝原假设？",
+          "action_zh": "写出包含等号的判断条件，直接解关于水平的不等式。",
+          "why_zh": "假设某次右尾检验的尾概率精确等于 $0.037$。原约定下水平可以等于尾概率，故左端闭。严格不等号会去掉左端点，仍有相同的下确界，却不再能取到。这里用的是尾概率本身，不取补数。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$[0.037,1)$",
+            "B": "$(0,0.037]$",
+            "C": "$(0.037,1)$",
+            "D": "$[0.963,1)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_upper_vs_lower_quantile",
+            "B": "up_pval_reject_inverted",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "写出包含等号的判断条件，直接解关于水平的不等式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改成只在 $p<\\alpha$ 时拒绝，允许拒绝的水平集合有没有最小值？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "最小值为 0.037",
+                "只有下确界，没有最小值"
+              ],
+              "sub_expected": "只有下确界，没有最小值",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原约定下水平可以等于尾概率，故左端闭。严格不等号会去掉左端点，仍有相同的下确界，却不再能取到。这里用的是尾概率本身，不取补数。 本步应选“$[0.037,1)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t05.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算右侧尾概率，给出最小显著性水平。",
@@ -6891,8 +7185,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
-              "prompt_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
+              "text_zh": "若预设显著性水平取 $0.05$，按题中约定，能拒绝的最小水平 $\\alpha_{\\min}$ 的未舍入值满足什么关系时拒绝 $H_0$？",
+              "prompt_zh": "若预设显著性水平取 $0.05$，按题中约定，能拒绝的最小水平 $\\alpha_{\\min}$ 的未舍入值满足什么关系时拒绝 $H_0$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\alpha_{\\min} \\le 0.05$",
@@ -6938,7 +7232,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$0.0455$",
+            "text": "$0.04550$",
             "is_correct": "false",
             "misconception_code": "up_one_vs_two_tail_crit"
           },
@@ -6948,7 +7242,7 @@
             "misconception_code": "up_upper_vs_lower_quantile"
           },
           {
-            "text": "$0.0114$",
+            "text": "$0.47725$",
             "is_correct": "false",
             "misconception_code": "up_pval_reject_inverted"
           }
@@ -7004,9 +7298,9 @@
             "checker": "check_hypothesis_decision",
             "expected_answer": "$0.02275$",
             "distractor_misconceptions": {
-              "$0.0455$": "up_one_vs_two_tail_crit",
+              "$0.04550$": "up_one_vs_two_tail_crit",
               "$0.97725$": "up_upper_vs_lower_quantile",
-              "$0.0114$": "up_pval_reject_inverted"
+              "$0.47725$": "up_pval_reject_inverted"
             },
             "hints": [
               {
@@ -7493,7 +7787,7 @@
           "w3": "60"
         }
       ],
-      "stem_zh_template": "共有 $\\textstyle {n}$ 次相互独立、成功概率相同的伯努利试验，观察到成功 $\\textstyle {x}$ 次。检验 $H_0:p={p0}$，用原假设下的标准误求单比例得分统计量 $Z$。",
+      "stem_zh_template": "共有 {n} 次相互独立、成功概率相同的伯努利试验，观察到成功 {x} 次。检验 $H_0:p={p0}$，用原假设下的标准误求单比例得分统计量 $Z$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7678,7 +7972,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "在原假设边界处求样本比例的标准误。",
             "action_zh": "$0.3 / 30 = 0.01$。",
-            "why_zh": "精准使用 $p_0 = 0.1$ 而非 $\\hat{p} = 0.12$。 右尾检验将显著性水平全部分配在右端。",
+            "why_zh": "精准使用 $p_0 = 0.1$ 而非 $\\hat{p} = 0.12$。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$0.01$",
             "distractor_misconceptions": {},
@@ -7692,14 +7986,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
-                "prompt_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
+                "text_zh": "若采用标准正态近似并取显著性水平 $0.05$，题设右尾检验应使用哪个临界值的近似值？",
+                "prompt_zh": "若采用标准正态近似并取显著性水平 $0.05$，题设右尾检验应使用哪个临界值的近似值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05}\\approx 1.645$",
-                  "$z_{0.025}\\approx 1.96$"
+                  "取 $1.645$，右尾面积约为 $0.05$",
+                  "取 $1.96$，右尾面积约为 $0.025$"
                 ],
-                "sub_expected": "$z_{0.05}\\approx 1.645$",
+                "sub_expected": "取 $1.645$，右尾面积约为 $0.05$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7735,14 +8029,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $Z$ 没落入拒绝域，能否说“接受 $H_0$ 并证明了次品率确实等于 $10\\%$”？",
-                "prompt_zh": "若 $Z$ 没落入拒绝域，能否说“接受 $H_0$ 并证明了次品率确实等于 $10\\%$”？",
+                "text_zh": "若统计量没有落入拒绝域，能否就此认定次品率恰好等于 $10\\%$？",
+                "prompt_zh": "若统计量没有落入拒绝域，能否就此认定次品率恰好等于 $10\\%$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "绝对不能。只能说“在当前样本下尚无足够证据拒绝 $H_0$”。",
-                  "可以证明 $H_0$ 为真"
+                  "不能，现有数据没有提供足够的拒绝证据，原假设还包含小于该值的情形",
+                  "能够，未拒绝就证明了边界值成立"
                 ],
-                "sub_expected": "绝对不能。只能说“在当前样本下尚无足够证据拒绝 $H_0$”。",
+                "sub_expected": "不能，现有数据没有提供足够的拒绝证据，原假设还包含小于该值的情形",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8188,7 +8482,7 @@
           "ans": "Fraction(xbar - ybar - d0, 2)",
           "w1": "Fraction(xbar - ybar, 2)",
           "w2": "Fraction(xbar - ybar + d0, 2)",
-          "w3": "Fraction(ybar-xbar+d0,2)"
+          "w3": "'总体方差不等，不能使用正态统计量'"
         }
       },
       "stem_zh_template": "两个独立正态样本的总体方差已知。第一组 $\\sigma_1^2=18,\\ n_1=9,\\ \\bar x={xbar}$，第二组 $\\sigma_2^2=14,\\ n_2=7,\\ \\bar y={ybar}$。检验 $H_0:\\mu_1-\\mu_2={d0}$，按第一组减第二组的次序求 $Z$ 统计量。",
@@ -8282,8 +8576,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "保持原数据不变，将差值次序改成第二组减第一组，原假设的基准也取相反数。若原统计量为非零的 $z$，则新统计量与原双侧 $p$ 值怎样变化？采用关于零对称的双侧检验。",
+          "action_zh": "把观测差与基准差各写一次，确认标准误是否带方向。",
+          "why_zh": "两组调换次序时，基准差也同时反号。新的分子是原分子的相反数，标准误是两个非负方差贡献之和的平方根，保持正值不变。所以标准化差反号，绝对值不变，双侧概率不变。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "变为 $-z$，双侧概率取补数",
+            "B": "变为 $-z$，双侧概率不变",
+            "C": "仍为 $z$，双侧概率不变",
+            "D": "变为 $1/z$，双侧概率不变"
+          },
+          "distractor_misconceptions": {
+            "A": "up_one_vs_two_tail_crit",
+            "C": "sign_inversion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把观测差与基准差各写一次，确认标准误是否带方向。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "假设原来的观测差为八、基准为三，则反向之后基准和分子依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(-3,-5)$",
+                "$(3,-11)$"
+              ],
+              "sub_expected": "$(-3,-5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "新的分子是原分子的相反数，标准误是两个非负方差贡献之和的平方根，保持正值不变。所以标准化差反号，绝对值不变，双侧概率不变。 本步应选“变为 $-z$，双侧概率不变”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t07.s1",
           "answer_type": "symbolic",
           "prompt_zh": "扣除零假设规定的差值后求标准化统计量。",
@@ -8363,7 +8706,7 @@
             "misconception_code": "up_normal_std_var_sd"
           },
           {
-            "text": "$5$",
+            "text": "$9/116$",
             "is_correct": "false",
             "misconception_code": "up_one_vs_two_tail_crit"
           }
@@ -8376,7 +8719,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "先求两样本均值之差的方差。",
             "action_zh": "$36/9+80/16=9$。",
-            "why_zh": "独立性使两个均值的协方差为零。 先求样本均值之差，再减去原假设规定的差值，得到 $(82-70)-3=9$。",
+            "why_zh": "独立性使两个均值的协方差为零。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$9$",
             "distractor_misconceptions": {},
@@ -8390,14 +8733,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
-                "prompt_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
+                "text_zh": "本题要检验均值差等于非零值 $\\delta_0$。检验统计量的分子应该怎样构造？",
+                "prompt_zh": "本题要检验均值差等于非零值 $\\delta_0$。检验统计量的分子应该怎样构造？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$9$",
-                  "$12$"
+                  "样本均值差减去原假设指定的均值差",
+                  "只用样本均值差，忽略原假设指定的数值"
                 ],
-                "sub_expected": "$9$",
+                "sub_expected": "样本均值差减去原假设指定的均值差",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8421,7 +8764,7 @@
             "distractor_misconceptions": {
               "$4$": "up_h0_h1_claim_placement",
               "$1$": "up_normal_std_var_sd",
-              "$5$": "up_one_vs_two_tail_crit"
+              "$9/116$": "up_one_vs_two_tail_crit"
             },
             "hints": [
               {
@@ -8481,8 +8824,8 @@
           "sw2": 12,
           "ans": "3",
           "w1": "6",
-          "w2": "1.5",
-          "w3": "9"
+          "w2": "$\\frac{3 \\sqrt{30}}{5}$",
+          "w3": "$\\frac{\\sqrt{3}}{2}$"
         },
         {
           "n1": 8,
@@ -8494,8 +8837,8 @@
           "sw2": 16,
           "ans": "3",
           "w1": "6",
-          "w2": "1.5",
-          "w3": "9"
+          "w2": "$\\frac{6 \\sqrt{14}}{7}$",
+          "w3": "$\\frac{3}{4}$"
         },
         {
           "n1": 10,
@@ -8507,8 +8850,8 @@
           "sw2": 20,
           "ans": "2",
           "w1": "4",
-          "w2": "1",
-          "w3": "4.4721"
+          "w2": "$\\frac{2 \\sqrt{10}}{3}$",
+          "w3": "$\\frac{\\sqrt{5}}{5}$"
         }
       ],
       "stem_zh_template": "从方差相同但未知的两个正态总体分别独立抽样，样本方差用各自样本量减一作分母。第一组 $n_1={n1},\\ \\bar x={xbar},\\ s_1^2={s1sq}$，第二组 $n_2={n2},\\ \\bar y={ybar},\\ s_2^2={s2sq}$。检验总体均值相等，按第一组减第二组的次序求合并方差 $t$ 统计量。",
@@ -8583,8 +8926,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "双样本等方差 $t$ 检验的完整 5 步中，检验统计量的精确自由度是？",
-              "prompt_zh": "双样本等方差 $t$ 检验的完整 5 步中，检验统计量的精确自由度是？",
+              "text_zh": "在两总体均值相等的原假设下，合并方差双样本 $t$ 统计量的自由度是多少？",
+              "prompt_zh": "在两总体均值相等的原假设下，合并方差双样本 $t$ 统计量的自由度是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$n_1 + n_2 - 2$",
@@ -8678,12 +9021,12 @@
             "misconception_code": "up_ci_pooled_var_sw_err"
           },
           {
-            "text": "$2.517$",
+            "text": "$2.205$",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
-            "text": "$1.031$",
+            "text": "$0.614$",
             "is_correct": "false",
             "misconception_code": "up_ci_known_vs_unknown_s"
           }
@@ -8696,7 +9039,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求合并样本方差，给出精确值。",
             "action_zh": "$158 / 14 = 79 / 7$（约 $11.286$，绝不是算术平均 $9$）。",
-            "why_zh": "自由度分别是 $3$ 与 $11$，总自由度 $14$。 统计量偏大会使拒绝原假设更容易，即使它为真也可能被拒绝。",
+            "why_zh": "自由度分别是 $3$ 与 $11$，总自由度 $14$。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$79/7$",
             "distractor_misconceptions": {},
@@ -8710,14 +9053,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若误取算术平均 $(5 + 13)/2 = 9$，算出的 $t$ 值会虚高成 $2.309$，导致什么风险？",
-                "prompt_zh": "若误取算术平均 $(5 + 13)/2 = 9$，算出的 $t$ 值会虚高成 $2.309$，导致什么风险？",
+                "text_zh": "若将两个样本方差直接平均成九，保持均值差和样本量不变，与按自由度合并相比本题的统计量怎样改变？",
+                "prompt_zh": "若将两个样本方差直接平均成九，保持均值差和样本量不变，与按自由度合并相比本题的统计量怎样改变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "第一类错误风险增大",
-                  "第一类错误风险减小"
+                  "分母变小，$|t|$ 增大，按同一参考分布算得的双侧尾概率变小",
+                  "分母变大，$|t|$ 减小，按同一参考分布算得的双侧尾概率变大"
                 ],
-                "sub_expected": "第一类错误风险增大",
+                "sub_expected": "分母变小，$|t|$ 增大，按同一参考分布算得的双侧尾概率变小",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8735,13 +9078,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "求双样本检验统计量，保留三位小数。",
             "action_zh": "$\\frac{4}{\\sqrt{79/21}} \\approx 2.062$（查 $t_{0.025}(14)\\approx 2.145$，双侧 $5\\%$ 下暂不拒绝 $H_0$）。",
-            "why_zh": "若错用算术平均 $9$ 算出 $2.309 > 2.145$ 就会直接做出截然相反的错误决策。",
+            "why_zh": "用自由度加权得到合并方差。若误取算术平均数 $9$，算出的统计量约为 $2.309$。在双侧 $5\\%$ 水平，这个错值超过临界值，导致错误拒绝。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$2.062$",
             "distractor_misconceptions": {
               "$2.309$": "up_ci_pooled_var_sw_err",
-              "$2.517$": "up_chi2_t_f_dof_err",
-              "$1.031$": "up_ci_known_vs_unknown_s"
+              "$2.205$": "up_chi2_t_f_dof_err",
+              "$0.614$": "up_ci_known_vs_unknown_s"
             },
             "hints": [
               {
@@ -8753,14 +9096,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在本例中，若误取两个样本方差的算术平均，分母会怎样变化？",
-                "prompt_zh": "在本例中，若误取两个样本方差的算术平均，分母会怎样变化？",
+                "text_zh": "若交换两组的先后次序，同时按新的次序计算均值差，本题统计量怎样变化？",
+                "prompt_zh": "若交换两组的先后次序，同时按新的次序计算均值差，本题统计量怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增大，绝对统计量随之减小",
-                  "缩小，绝对统计量随之增大"
+                  "数值完全不变，合并方差不变意味着均值差也不变",
+                  "仅符号改变，合并方差和标准误都不变"
                 ],
-                "sub_expected": "缩小，绝对统计量随之增大",
+                "sub_expected": "仅符号改变，合并方差和标准误都不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8799,8 +9142,8 @@
           "pbar": 0.5,
           "ans": "2.8284",
           "w1": "2.8868",
-          "w2": "2",
-          "w3": "4"
+          "w2": "2.0000",
+          "w3": "4.0000"
         },
         {
           "n1": 200,
@@ -8808,7 +9151,7 @@
           "n2": 200,
           "x2": 90,
           "pbar": 0.5,
-          "ans": "2",
+          "ans": "2.0000",
           "w1": "2.0101",
           "w2": "1.4142",
           "w3": "2.8284"
@@ -8821,11 +9164,11 @@
           "pbar": 0.2,
           "ans": "3.5355",
           "w1": "3.6515",
-          "w2": "2.5",
-          "w3": "5"
+          "w2": "2.5000",
+          "w3": "5.0000"
         }
       ],
-      "stem_zh_template": "A、B 两组均为独立伯努利试验，两组相互独立。A 组 $\\textstyle {n1}$ 次中成功 $\\textstyle {x1}$ 次，B 组 $\\textstyle {n2}$ 次中成功 $\\textstyle {x2}$ 次。在 $H_0:p_1=p_2$ 下用合并比率求两比例得分检验的 $Z$ 统计量，按 A 组减 B 组，不作连续性修正，保留四位小数。",
+      "stem_zh_template": "A、B 两组均为独立伯努利试验，两组相互独立。A 组 {n1} 次中成功 {x1} 次，B 组 {n2} 次中成功 {x2} 次。在 $H_0:p_1=p_2$ 下用合并比率求两比例得分检验的 $Z$ 统计量，按 A 组减 B 组，不作连续性修正，保留四位小数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -8987,12 +9330,12 @@
             "misconception_code": ""
           },
           {
-            "text": "$2.357$",
+            "text": "$2.346$",
             "is_correct": "false",
             "misconception_code": "up_ci_pooled_var_sw_err"
           },
           {
-            "text": "$1.633$",
+            "text": "$1.691$",
             "is_correct": "false",
             "misconception_code": "up_clt_sqrt_n_scale_err"
           },
@@ -9053,8 +9396,8 @@
             "checker": "check_hypothesis_decision",
             "expected_answer": "$2.309$",
             "distractor_misconceptions": {
-              "$2.357$": "up_ci_pooled_var_sw_err",
-              "$1.633$": "up_clt_sqrt_n_scale_err",
+              "$2.346$": "up_ci_pooled_var_sw_err",
+              "$1.691$": "up_clt_sqrt_n_scale_err",
               "$4.619$": "up_de_moivre_npq_sqrt"
             },
             "hints": [
@@ -9188,8 +9531,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t07.s4",
+          "answer_type": "choice",
+          "prompt_zh": "作为重复查看风险的对照，在原假设成立时，做两次基于独立新样本的检验，各自误报率都恰为 $0.05$，只要一次显著便报告。总误报率是多少？",
+          "action_zh": "先考虑两次都没有误报的事件，再取补集。",
+          "why_zh": "用两批互不重叠的独立样本各做一次检验，每次误报率为百分之五。两次均不误报的概率是 $0.95^2$，取补数得 $0.0975$。两次均误报的概率为 $0.05^2$。若用同一批累积数据反复查看，不能直接沿用独立乘法。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$0.0975$",
+            "B": "$0.05$",
+            "C": "$0.10$",
+            "D": "$0.0025$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_type1_alpha_type2_beta",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先考虑两次都没有误报的事件，再取补集。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改成两次都显著才报告，误报率将是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1/400$",
+                "$39/400$"
+              ],
+              "sub_expected": "$1/400$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两次均不误报的概率是 $0.95^2$，取补数得 $0.0975$。两次均误报的概率为 $0.05^2$。若用同一批累积数据反复查看，不能直接沿用独立乘法。 本步应选“$0.0975$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t07.s4",
           "answer_type": "choice",
           "prompt_zh": "在 A/B 实验中随机分配独立实验单位，事先规定目标效应与停止规则。{sc}",
@@ -9525,7 +9917,7 @@
           "w3": "Fraction(dbar, sd_d * sd_d)"
         }
       },
-      "stem_zh_template": "$\\textstyle {n}$ 对匹配观测逐对作差。假定差值独立同服从方差未知的正态分布。已知差值均值 $\\textstyle {dbar}$，按方差分母 $n-1$ 得到的差值样本标准差为 $\\textstyle {sd_d}$。检验 $H_0:\\mu_D=0$，求配对 $t$ 统计量。",
+      "stem_zh_template": "{n} 对匹配观测逐对作差。假定差值独立同服从方差未知的正态分布。已知差值均值 $\\bar d={dbar}$，按方差分母 $n-1$ 得到的差值样本标准差为 $s_D={sd_d}$。检验 $H_0:\\mu_D=0$，求配对 $t$ 统计量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9640,14 +10032,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若备择假设为双侧 $H_1: \\mu_D \\neq 0$，决策规则是将 $|t|$ 与哪一分位数比较？",
-              "prompt_zh": "若备择假设为双侧 $H_1: \\mu_D \\neq 0$，决策规则是将 $|t|$ 与哪一分位数比较？",
+              "text_zh": "若备择假设为 $\\mu_D\\ne0$，下标表示上尾概率。对 $n$ 对配对数据，双侧检验应将 $|t|$ 与哪个临界值比较？",
+              "prompt_zh": "若备择假设为 $\\mu_D\\ne0$，下标表示上尾概率。对 $n$ 对配对数据，双侧检验应将 $|t|$ 与哪个临界值比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t_{\\alpha/2}({df})$",
-                "$t_{\\alpha}({df})$"
+                "$t_{\\alpha/2}(n-1)$",
+                "$t_\\alpha(n-1)$"
               ],
-              "sub_expected": "$t_{\\alpha/2}({df})$",
+              "sub_expected": "$t_{\\alpha/2}(n-1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10283,8 +10675,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t08.s3",
+          "answer_type": "choice",
+          "prompt_zh": "两对观测相互独立且同分布，两列方差依次为四和六，每对内部协方差为二。计算均值差的真实方差与误按两列独立计算的方差，依次是多少？",
+          "action_zh": "先作一对的差，再考虑独立的两个差取平均。",
+          "why_zh": "每对的两项方差分别为四和六，协方差为二，共两对独立观测。单个差的方差为 $4+6-2\\cdot2=6$，平均后为三。忽略协方差则算出五，因此会高估标准误。作差时交叉项前有负号，内部协方差为正。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$(6,10)$",
+            "B": "$(3,5)$",
+            "C": "$(5,5)$",
+            "D": "$(7,5)$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先作一对的差，再考虑独立的两个差取平均。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "这种正相关下，忽略配对会使标准误怎样变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "低估真实标准误",
+                "高估真实标准误"
+              ],
+              "sub_expected": "高估真实标准误",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "单个差的方差为 $4+6-2\\cdot2=6$，平均后为三。忽略协方差则算出五，因此会高估标准误。作差时交叉项前有负号，内部协方差为正。 本步应选“$(3,5)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t08.s3",
           "answer_type": "choice",
           "prompt_zh": "有 $n\\ge2$ 对独立同分布的测量 $(X_i,Y_i)$，两列方差有限且为正。要估计 $\\mu_X-\\mu_Y$，比较配对方差公式与忽略相关性时的公式。{sc}",
@@ -10610,11 +11051,11 @@
         "derived": {
           "ans": "Fraction(s1sq, s2sq)",
           "w1": "Fraction(s2sq, s1sq)",
-          "w2": "s1sq - s2sq",
+          "w2": "Fraction(9*s1sq,13*s2sq)",
           "w3": "Fraction(s1sq, s2sq) * Fraction(s1sq, s2sq)"
         }
       },
-      "stem_zh_template": "双正态总体方差齐性检验：两独立样本 $n_1 = 9,\\ s_1^2 = {s1sq}$ 与 $n_2 = 13,\\ s_2^2 = {s2sq}$。检验双侧假设 $H_0: \\sigma_1^2 = \\sigma_2^2$ vs $H_1: \\sigma_1^2 \\neq \\sigma_2^2$，计算检验统计量 $F = s_1^2 / s_2^2$。",
+      "stem_zh_template": "双正态总体方差齐性检验：两独立样本 $n_1 = 9,\\ s_1^2 = {s1sq}$ 与 $n_2 = 13,\\ s_2^2 = {s2sq}$。两组方差都以各自的样本量减一为分母。检验双侧假设 $H_0: \\sigma_1^2 = \\sigma_2^2$ vs $H_1: \\sigma_1^2 \\neq \\sigma_2^2$，计算检验统计量 $F = s_1^2 / s_2^2$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10705,8 +11146,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "两组独立正态样本分别有九个和十三个观测。取两方差相等为原假设，备择为 $\\sigma_1^2<\\sigma_2^2$，固定用第一组无偏样本方差除以第二组无偏样本方差。该用哪个拒绝方向及零分布？",
+          "action_zh": "在不调换分子的前提下想象第一组总体方差缩小时比值怎样移动。",
+          "why_zh": "两组独立正态样本分别有九个和十三个观测，现只关心第一组总体方差偏小。两组分别估计未知均值，故自由度依次为八和十二。原比值越小越支持备择，取左尾。取倒数后改查自由度为十二和八的右尾。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "左尾，$F(8,12)$",
+            "B": "左尾，$F(9,13)$",
+            "C": "右尾，$F(8,12)$",
+            "D": "左尾，$F(12,8)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_ci_var_ratio_f_swap",
+            "C": "domain_boundary_omitted",
+            "B": "up_chi2_t_f_dof_err"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在不调换分子的前提下想象第一组总体方差缩小时比值怎样移动。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改用第二组除以第一组来检验相同备择，哪个拒绝方向匹配？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "倒数落入右尾",
+                "倒数仍取左尾"
+              ],
+              "sub_expected": "倒数落入右尾",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两组分别估计未知均值，故自由度依次为八和十二。原比值越小越支持备择，取左尾。取倒数后改查自由度为十二和八的右尾。 本步应选“左尾，$F(8,12)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t09.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求方差齐性检验的统计量。",
@@ -10760,11 +11250,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "两个正态总体中分别独立抽样，第一组 $n_1=7,\\ s_1=6$，第二组 $n_2=10,\\ s_2=3$，给出的是样本标准差。检验 $H_0:\\sigma_1^2\\le\\sigma_2^2$ 对 $H_1:\\sigma_1^2>\\sigma_2^2$，求第一组方差除以第二组方差的 $F$ 统计量。",
+        "stem_zh": "两个正态总体中分别独立抽样，第一组 $n_1=7,\\ s_1=6$，第二组 $n_2=10,\\ s_2=3$，给出的是无偏样本方差的正平方根。检验 $H_0:\\sigma_1^2\\le\\sigma_2^2$ 对 $H_1:\\sigma_1^2>\\sigma_2^2$，求第一组方差除以第二组方差的 $F$ 统计量。",
         "expected_answer": "$4$",
         "final_answer": "$4$",
         "action_zh": "第二组方差作为分母，第一组样本方差为它的四倍，故 $F=4$。",
-        "why_zh": "与右尾临界值 $F_{0.05}(6, 9) \\approx 3.374$ 比较，$4 > 3.374$ 拒绝 $H_0$。",
+        "why_zh": "若另取显著性水平 $0.05$，右尾临界值 $F_{0.05}(6,9)\\approx3.374$。由于 $4>3.374$，在该水平下拒绝原假设。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "check_hypothesis_decision",
         "reference_solver": "sympy:Rational(6**2, 3**2)",
@@ -10786,7 +11276,7 @@
             "misconception_code": "up_ci_var_ratio_f_swap"
           },
           {
-            "text": "$3$",
+            "text": "$8/3$",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           }
@@ -10813,8 +11303,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在原假设边界即两总体方差相等时，此统计量服从什么分布？",
-                "prompt_zh": "在原假设边界即两总体方差相等时，此统计量服从什么分布？",
+                "text_zh": "本题用 $n_i-1$ 作样本方差分母。在两总体方差相等的边界上，该统计量服从什么分布？",
+                "prompt_zh": "本题用 $n_i-1$ 作样本方差分母。在两总体方差相等的边界上，该统计量服从什么分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$F(6,9)$",
@@ -10838,13 +11328,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "求方差比统计量。",
             "action_zh": "第二组方差作为分母，第一组样本方差为它的四倍，故 $F=4$。",
-            "why_zh": "与右尾临界值 $F_{0.05}(6, 9) \\approx 3.374$ 比较，$4 > 3.374$ 拒绝 $H_0$。",
+            "why_zh": "若另取显著性水平 $0.05$，右尾临界值 $F_{0.05}(6,9)\\approx3.374$。由于 $4>3.374$，在该水平下拒绝原假设。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$4$",
             "distractor_misconceptions": {
               "$2$": "up_one_vs_two_tail_crit",
               "$1/4$": "up_ci_var_ratio_f_swap",
-              "$3$": "up_chi2_t_f_dof_err"
+              "$8/3$": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -11374,8 +11864,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设两组独立正态样本在等方差原假设下给出固定顺序的样本方差比 $R\\sim F(4,8)$，令 $M=\\max(R,1/R)$。对任意 $m>1$，下面哪个通式给出 $P(M\\ge m)$？",
+          "action_zh": "分开处理原比值与其倒数超过门槛的两种情况。",
+          "why_zh": "两个样本方差中总把较大者放在分子，考察比值达到大于一的门槛。原比值大于等于门槛，或者小于等于门槛的倒数，才会入选。门槛大于一，两事件互斥。倒数的自由度顺序相反，此处不能把两个概率当成相等。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$P(R\\ge m)+P(R\\le m)$",
+            "B": "$P(R\\ge m)+P(R\\le 1/m)$",
+            "C": "$2P(R\\ge m)$",
+            "D": "$P(R\\ge m)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_upper_vs_lower_quantile",
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分开处理原比值与其倒数超过门槛的两种情况。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "下面哪种说法符合筛选后比值的取值范围？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "筛选后比值至少为一",
+                "筛选后比值可以趋近于零"
+              ],
+              "sub_expected": "筛选后比值至少为一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原比值大于等于门槛，或者小于等于门槛的倒数，才会入选。门槛大于一，两事件互斥。倒数的自由度顺序相反，此处不能把两个概率当成相等。 本步应选“$P(R\\ge m)+P(R\\le 1/m)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "两组独立正态样本的总体方差为正且未知。用方差比检验方差相等，对双侧等尾情形设 $0<\\alpha<1/2$，两个临界点分处一的两侧，记号 $F_\\gamma$ 使用上侧概率。{sc}",
@@ -11770,8 +12309,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t10.s1",
+          "answer_type": "choice",
+          "prompt_zh": "原假设给出的四类期望频数为 $(2,3,15,20)$，观察频数为 $(1,6,13,20)$。若预先合并前两类，合并后的这一类对 Pearson 统计量贡献多少？",
+          "action_zh": "先分别合并观察频数与期望频数，再对合并的一类计算。",
+          "why_zh": "合并前两类的观察频数为一和六，期望频数为二和三。合并后观察为七、期望为五，贡献是 $(7-5)^2/5=4/5$。各自计算再相加会得到 $7/2$，对应的是未合并时的统计量。合并后共三类，固定总数扣除一个自由度。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$7/2$",
+            "B": "$4/7$",
+            "C": "$4/5$",
+            "D": "$2/5$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_chi2_gof_dof_param_miss",
+            "B": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先分别合并观察频数与期望频数，再对合并的一类计算。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "合并后若仍固定总数、未拟合参数且各类概率已知，合并前后常规近似的自由度依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(4,3)$",
+                "$(3,2)$"
+              ],
+              "sub_expected": "$(3,2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "合并后观察为七、期望为五，贡献是 $(7-5)^2/5=4/5$。各自计算再相加会得到 $7/2$，对应的是未合并时的统计量。合并后共三类，固定总数扣除一个自由度。 本步应选“$4/5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t10.s1",
           "answer_type": "choice",
           "prompt_zh": "对独立同分布分类观测作 Pearson 拟合优度检验，类别互斥且穷尽，样本总数固定，原假设各类概率为正。以下采用常规大样本近似。{sc}",
@@ -12159,7 +12747,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求检验的自由度。",
           "action_zh": "$4 - 1 = 3$。",
-          "why_zh": "因各理论频数总和受 $\\sum E_i = n$ 约束，失去 $1$ 个自由度，故自由度为 $k - 1$（而非 $k$）。 拟合优度统计量越大，观测频数与理论频数偏离越大，拒绝域位于右尾。",
+          "why_zh": "因各理论频数总和受 $\\sum E_i = n$ 约束，失去 $1$ 个自由度，故自由度为 $k - 1$（而非 $k$）。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "$3$",
           "distractor_misconceptions": {},
@@ -12173,14 +12761,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "拟合优度检验的拒绝域是严格右尾 $\\chi^2 > \\chi^2_{\\alpha}(k-1)$ 还是双侧？",
-              "prompt_zh": "拟合优度检验的拒绝域是严格右尾 $\\chi^2 > \\chi^2_{\\alpha}(k-1)$ 还是双侧？",
+              "text_zh": "在类别概率全部给定且期望频数满足近似条件时，常规皮尔逊卡方拟合优度检验在哪一侧拒绝原假设？",
+              "prompt_zh": "在类别概率全部给定且期望频数满足近似条件时，常规皮尔逊卡方拟合优度检验在哪一侧拒绝原假设？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格单侧右尾",
-                "双侧拒绝域"
+                "右尾，统计量过大表示观测频数与期望频数偏离过多",
+                "双尾，统计量过大和过小分别使用一半拒绝概率"
               ],
-              "sub_expected": "严格单侧右尾",
+              "sub_expected": "右尾，统计量过大表示观测频数与期望频数偏离过多",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12265,7 +12853,7 @@
           {
             "text": "$126$",
             "is_correct": "false",
-            "misconception_code": "up_chi2_t_f_dof_err"
+            "misconception_code": "up_pval_reject_inverted"
           },
           {
             "text": "$1.4$",
@@ -12273,9 +12861,9 @@
             "misconception_code": "up_chi2_gof_dof_param_miss"
           },
           {
-            "text": "$3.6$",
+            "text": "$1.5$",
             "is_correct": "false",
-            "misconception_code": "up_pval_reject_inverted"
+            "misconception_code": "up_chi2_t_f_dof_err"
           }
         ],
         "steps": [
@@ -12286,7 +12874,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "按 $9 : 3 : 3 : 1$ 分配总样本量 $n = 160$，写出第一类的理论期望频数 $E_1$。",
             "action_zh": "$160 \\times \\frac{9}{16} = 90$（其余依次为 $30, 30, 10$）。",
-            "why_zh": "确认 $90 + 30 + 30 + 10 = 160$。 每项的平方离差要除以对应的理论期望频数。",
+            "why_zh": "确认 $90 + 30 + 30 + 10 = 160$。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$90$",
             "distractor_misconceptions": {},
@@ -12300,8 +12888,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "逐格计算 $(O_i - E_i)^2 / E_i$ 时，分母是观测频数 $O_i$ 还是理论期望频数 $E_i$？",
-                "prompt_zh": "逐格计算 $(O_i - E_i)^2 / E_i$ 时，分母是观测频数 $O_i$ 还是理论期望频数 $E_i$？",
+                "text_zh": "皮尔逊卡方统计量逐格累计的平方偏差，应当除以哪个频数？",
+                "prompt_zh": "皮尔逊卡方统计量逐格累计的平方偏差，应当除以哪个频数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "理论期望频数 $E_i$",
@@ -12329,9 +12917,9 @@
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$2.4$",
             "distractor_misconceptions": {
-              "$126$": "up_chi2_t_f_dof_err",
+              "$126$": "up_pval_reject_inverted",
               "$1.4$": "up_chi2_gof_dof_param_miss",
-              "$3.6$": "up_pval_reject_inverted"
+              "$1.5$": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -12343,8 +12931,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "检验自由度为？",
-                "prompt_zh": "检验自由度为？",
+                "text_zh": "在理论比例完全给定、没有待估参数的情况下，常规大样本检验的渐近卡方自由度是多少？",
+                "prompt_zh": "在理论比例完全给定、没有待估参数的情况下，常规大样本检验的渐近卡方自由度是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$4 - 1 = 3$",
@@ -12397,10 +12985,10 @@
           "ans": "k - 1 - r",
           "w1": "k - 1",
           "w2": "k - 2 - r",
-          "w3": "k"
+          "w3": "'参数来自数据，无法确定渐近自由度'"
         }
       },
-      "stem_zh_template": "大样本皮尔逊拟合优度检验中，最终有 $\\textstyle {k}$ 个固定类别。拟合模型满足通常的正则条件，各格概率为正。用分组频数作多项分布极大似然估计，估计 $\\textstyle {r}$ 个局部可识别的独立参数。求渐近卡方分布的自由度。",
+      "stem_zh_template": "大样本皮尔逊拟合优度检验中，最终有 {k} 个固定类别。拟合模型满足通常的正则条件，各格概率为正。用分组频数作多项分布极大似然估计，估计 {r} 个局部可识别的独立参数。求渐近卡方分布的自由度。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -12458,7 +13046,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "总频数固定和模型拟合合计扣除几个自由度？",
           "action_zh": "共扣除 $1 + {r}$ 个自由度：$-1$ 来自总频数归一约束 $\\sum E_i = n$，$-{r}$ 来自用样本估计了 $\\textstyle {r}$ 个未知总体参数。",
-          "why_zh": "切忌漏减估计参数个数 $r$（错用 $k-1$ 会使临界值偏大、检验功效下降）。 合并后按实际用于计算统计量的组数确定自由度。",
+          "why_zh": "切忌漏减估计参数个数 $r$（错用 $k-1$ 会使临界值偏大、检验功效下降）。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "1 + ({r})",
           "distractor_misconceptions": {},
@@ -12472,14 +13060,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若原分了 $10$ 组但有 $3$ 个尾部小分组期望频数 $< 5$ 而合并成 $1$ 组（最终剩余有效组数 $k = 8$），公式中的 $k$ 应取合并前的 $10$ 还是合并后的 $8$？",
-              "prompt_zh": "若原分了 $10$ 组但有 $3$ 个尾部小分组期望频数 $< 5$ 而合并成 $1$ 组（最终剩余有效组数 $k = 8$），公式中的 $k$ 应取合并前的 $10$ 还是合并后的 $8$？",
+              "text_zh": "将十个类别中相邻的三个小组并成一组，拟合优度检验计算自由度时应代入几个有效类别？",
+              "prompt_zh": "将十个类别中相邻的三个小组并成一组，拟合优度检验计算自由度时应代入几个有效类别？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合并后的有效组数 $k = 8$",
-                "合并前的 $10$"
+                "八个，合并后减少两个类别",
+                "十个，仍然保留合并前的类别数"
               ],
-              "sub_expected": "合并后的有效组数 $k = 8$",
+              "sub_expected": "八个，合并后减少两个类别",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12496,7 +13084,7 @@
           "kc_id": "u_prob.u10.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求估计参数后的渐近自由度。",
-          "action_zh": "$\\textstyle {k}-1-{r}={ans}$。",
+          "action_zh": "$\\nu={k}-1-{r}={ans}$。",
           "why_zh": "由所有格子的维数减去独立约束数，得到用于检验的残差维数。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "{ans}",
@@ -12528,8 +13116,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {k}-1-{r}={ans}$。",
-              "prompt_zh": "$\\textstyle {k}-1-{r}={ans}$。"
+              "text_zh": "$\\nu={k}-1-{r}={ans}$。",
+              "prompt_zh": "$\\nu={k}-1-{r}={ans}$。"
             }
           ]
         }
@@ -12572,7 +13160,7 @@
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
-            "text": "$7$",
+            "text": "参数由合并数据估计，不能使用拟合优度检验",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -12585,7 +13173,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "合并最后两组（$5$ 与 $\\ge 6$ 合并为 $\\ge 5$）后，确定有效分组数 $k$。",
             "action_zh": "$7 - 1 = 6$ 组。",
-            "why_zh": "合并 2 组为 1 组总组数减少 1。 泊松分布只有一个待估参数 $\\lambda$。",
+            "why_zh": "合并 2 组为 1 组总组数减少 1。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$6$",
             "distractor_misconceptions": {},
@@ -12599,14 +13187,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "泊松分布 $\\text{Poisson}(\\lambda)$ 需要由样本估计几个未知参数 $r$？",
-                "prompt_zh": "泊松分布 $\\text{Poisson}(\\lambda)$ 需要由样本估计几个未知参数 $r$？",
+                "text_zh": "本题用合并后的频数作分组极大似然估计，拟合泊松分布时应为估计未知参数扣除几个自由度？",
+                "prompt_zh": "本题用合并后的频数作分组极大似然估计，拟合泊松分布时应为估计未知参数扣除几个自由度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r = 1$ 个",
-                  "$r = 2$ 个"
+                  "扣一个，均值和方差由同一参数决定",
+                  "扣两个，均值和方差各对应一个待估参数"
                 ],
-                "sub_expected": "$r = 1$ 个",
+                "sub_expected": "扣一个，均值和方差由同一参数决定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12630,7 +13218,7 @@
             "distractor_misconceptions": {
               "$5$": "up_chi2_gof_dof_param_miss",
               "$6$": "up_chi2_t_f_dof_err",
-              "$7$": "domain_boundary_omitted"
+              "参数由合并数据估计，不能使用拟合优度检验": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -12642,14 +13230,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若已知理论参数 $\\lambda = 2$ 无需从样本估计（$r = 0$），同一合并后的自由度则是？",
-                "prompt_zh": "若已知理论参数 $\\lambda = 2$ 无需从样本估计（$r = 0$），同一合并后的自由度则是？",
+                "text_zh": "若不再从数据中估计泊松参数，而是事先给定正的参数值，合并方式不变，渐近自由度如何变化？",
+                "prompt_zh": "若不再从数据中估计泊松参数，而是事先给定正的参数值，合并方式不变，渐近自由度如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$6 - 1 = 5$",
-                  "$4$"
+                  "增加一个，自由度不再因估计该参数而减少",
+                  "保持不变，只要假定泊松分布就要扣除一个参数"
                 ],
-                "sub_expected": "$6 - 1 = 5$",
+                "sub_expected": "增加一个，自由度不再因估计该参数而减少",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12701,7 +13289,7 @@
           "w3": "Fraction(R1 * C1, 100)"
         }
       },
-      "stem_zh_template": "对总样本量为 $\\textstyle {n}$ 的二行二列表作独立性检验。已知第一行合计 $\\textstyle {R1}$，第一列合计 $\\textstyle {C1}$。求独立性原假设下第一行第一列的拟合期望频数。",
+      "stem_zh_template": "对总样本量为 {n} 的二行二列表作独立性检验。已知第一行合计 {R1}，第一列合计 {C1}。求独立性原假设下第一行第一列的拟合期望频数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -12759,7 +13347,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先由两个边际频率求第一行第一列的联合概率估计值。",
           "action_zh": "$\\frac{{R1}}{{n}} \\cdot \\frac{{C1}}{{n}}$。",
-          "why_zh": "再乘以总样本量 $n$ 即自然导出 $E_{11} = n \\cdot \\frac{R_1}{n}\\frac{C_1}{n} = \\frac{R_1 C_1}{n}$。 按行对理论期望频数求和时，各列所占比例相加为一，因此得到实际行合计。",
+          "why_zh": "再乘以总样本量 $n$ 即自然导出 $E_{11} = n \\cdot \\frac{R_1}{n}\\frac{C_1}{n} = \\frac{R_1 C_1}{n}$。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "({R1}*{C1})/({n}**2)",
           "distractor_misconceptions": {},
@@ -12773,14 +13361,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把所有单元格的理论期望频数 $E_{ij}$ 按第 $1$ 行相加 $E_{11} + E_{12}$，结果必然严格等于？",
-              "prompt_zh": "若把所有单元格的理论期望频数 $E_{ij}$ 按第 $1$ 行相加 $E_{11} + E_{12}$，结果必然严格等于？",
+              "text_zh": "在题给二行二列表中，按边际频率拟合独立性模型，第一行两个期望频数的和等于什么？",
+              "prompt_zh": "在题给二行二列表中，按边际频率拟合独立性模型，第一行两个期望频数的和等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$R_1={R1}$",
-                "$n/2$"
+                "第一行观测合计，两个列频率之和为一",
+                "总数的一半，因为共有两行"
               ],
-              "sub_expected": "$R_1={R1}$",
+              "sub_expected": "第一行观测合计，两个列频率之和为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12792,13 +13380,62 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u10.t11.s1",
+          "answer_type": "choice",
+          "prompt_zh": "另有二行二列表，总数为八十，第一行有二十，第一列有四十。拟合独立模型时，第一行两个单元的期望频数依次为多少？",
+          "action_zh": "先用两列的边际比例分配第一行的总频数。",
+          "why_zh": "八十条记录中第一行有二十条，两列各有四十条。两列各占一半，独立模型把第一行的二十条平均分成十和十。第二行共六十条。联合概率还需乘总数才是期望频数，独立也不等于互斥。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$(1/8,1/8)$",
+            "B": "$(10,10)$",
+            "C": "$(0,20)$",
+            "D": "$(40,40)$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_chi2_conting_exp_dof",
+            "C": "up_indep_vs_mut_excl",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先用两列的边际比例分配第一行的总频数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第二行合计与该行第一格的拟合期望频数依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(60,30)$",
+                "$(80,40)$"
+              ],
+              "sub_expected": "$(60,30)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两列各占一半，独立模型把第一行的二十条平均分成十和十。第二行共六十条。联合概率还需乘总数才是期望频数，独立也不等于互斥。 本步应选“$(10,10)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u10.t11.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求该单元格的拟合期望频数。",
           "action_zh": "$\\widehat E_{11}=({R1}\\cdot {C1})/{n}={ans}$。",
-          "why_zh": "将拟合的格点概率乘以总样本量得到拟合频数。 二行二列表中，期望频数的行和、列和已知。求出一个格子后，沿所在行、列依次相减就能得到其余三个。",
+          "why_zh": "将拟合的格点概率乘以总样本量得到拟合频数。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -12816,14 +13453,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "二行二列的列联表中，已知边际合计及期望频数 $E_{11}$，其余三个期望频数能否直接算出？",
-              "prompt_zh": "二行二列的列联表中，已知边际合计及期望频数 $E_{11}$，其余三个期望频数能否直接算出？",
+              "text_zh": "二行二列表各行合计和各列合计已知，能否从 $E_{11}$ 推出其余三个拟合期望频数？",
+              "prompt_zh": "二行二列表各行合计和各列合计已知，能否从 $E_{11}$ 推出其余三个拟合期望频数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以由行列合计推出",
-                "需要分别重新拟合"
+                "可以，先沿第一行和第一列作差，再补齐末格",
+                "不能，第一格确定后还需要独立估算一个格子"
               ],
-              "sub_expected": "可以由行列合计推出",
+              "sub_expected": "可以，先沿第一行和第一列作差，再补齐末格",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13072,14 +13709,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$2\\times 2$ 列联表捷径公式 $\\chi^2 = \\frac{n(ad - bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格求和 $\\sum \\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$ 结果一致吗？",
-              "prompt_zh": "$2\\times 2$ 列联表捷径公式 $\\chi^2 = \\frac{n(ad - bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格求和 $\\sum \\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$ 结果一致吗？",
+              "text_zh": "按行把四格记为 $a,b,c,d$，若所有行、列合计都为正且不作连续性修正，$\\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格累加的皮尔逊统计量相等吗？",
+              "prompt_zh": "按行把四格记为 $a,b,c,d$，若所有行、列合计都为正且不作连续性修正，$\\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 与逐格累加的皮尔逊统计量相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "代数上完全恒等。",
+                "完全相等，逐格求和后用边际合计化简即可得到该式",
                 "只是近似"
               ],
-              "sub_expected": "代数上完全恒等。",
+              "sub_expected": "完全相等，逐格求和后用边际合计化简即可得到该式",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13224,7 +13861,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "利用交叉乘积之差与行列合计计算检验统计量。",
             "action_zh": "$50/3$（远超 $\\chi^2_{0.01}(1)\\approx 6.635$，极显著拒绝独立）。",
-            "why_zh": "快捷公式使用四个边缘合计的乘积作分母。 固定行列合计后，单元格计数服从超几何分布，可以直接算尾概率。",
+            "why_zh": "快捷公式使用四个边缘合计的乘积作分母。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$50/3$",
             "distractor_misconceptions": {
@@ -13242,14 +13879,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若 $2\\times 2$ 样本量极小且有格子期望频数 $E_{ij} < 5$，应改用哪一种精确检验代替渐近 $\\chi^2$ 检验？",
-                "prompt_zh": "若 $2\\times 2$ 样本量极小且有格子期望频数 $E_{ij} < 5$，应改用哪一种精确检验代替渐近 $\\chi^2$ 检验？",
+                "text_zh": "对样本量很小的二行二列表，固定行列合计时可选哪种方法进行条件精确检验？",
+                "prompt_zh": "对样本量很小的二行二列表，固定行列合计时可选哪种方法进行条件精确检验？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "Fisher 精确检验",
-                  "普通 $Z$ 检验"
+                  "Fisher 精确检验，按超几何分布计算概率",
+                  "大样本比例检验，按标准正态分布计算概率"
                 ],
-                "sub_expected": "Fisher 精确检验",
+                "sub_expected": "Fisher 精确检验，按超几何分布计算概率",
                 "sub_checker": "check_closed_choice"
               },
               {

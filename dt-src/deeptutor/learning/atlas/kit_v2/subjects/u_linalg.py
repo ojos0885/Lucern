@@ -12,6 +12,7 @@ from ..shell import (
     _safe_int,
     _safe_str,
     _seg_group,
+    _slider,
 )
 from .u_linalg_geometry import (
     _build_linalg_block_matrix_inverse as _build_linalg_block_matrix_inverse,
@@ -35,30 +36,15 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     ai, bi, ci, di = (int(round(x * 100)) for x in (a_v, b_v, c_v, d_v))
     det = (ai * di - bi * ci) / 10000
     seg_mode = _seg_group(
-        "lt-mode",
-        "选择线性变换与行列式视图",
-        [
-            ("2d_det", "2D 有向面积"),
-            ("3d_cube", "3D 体积倍率"),
-            ("ab_ba", "AB vs BA"),
-            ("svd", "SVD 分解"),
-        ],
-        mode,
+        "lt-mode", "选择线性变换与行列式视图",
+        [("2d_det", "2D 有向面积"), ("3d_cube", "3D 体积倍率"), ("ab_ba", "AB vs BA"), ("svd", "SVD 分解")], mode,
     )
     body = f"""<section class="ctrl-bar">
   <label>变换视图: {seg_mode}</label>
-  <label for="lt-a">a: <strong id="lt-av">{a_v:.2f}</strong>
-    <input class="lk-slider" id="lt-a" type="range" min="-250" max="250" value="{ai}" aria-label="调整矩阵元素 a">
-  </label>
-  <label for="lt-b">b: <strong id="lt-bv">{b_v:.2f}</strong>
-    <input class="lk-slider" id="lt-b" type="range" min="-250" max="250" value="{bi}" aria-label="调整矩阵元素 b">
-  </label>
-  <label for="lt-c">c: <strong id="lt-cv">{c_v:.2f}</strong>
-    <input class="lk-slider" id="lt-c" type="range" min="-250" max="250" value="{ci}" aria-label="调整矩阵元素 c">
-  </label>
-  <label for="lt-d">d: <strong id="lt-dv">{d_v:.2f}</strong>
-    <input class="lk-slider" id="lt-d" type="range" min="-250" max="250" value="{di}" aria-label="调整矩阵元素 d">
-  </label>
+  {_slider("lt-a", 'a', "lt-av", f"{a_v:.2f}", -250, 250, ai, "调整矩阵元素 a")}
+  {_slider("lt-b", 'b', "lt-bv", f"{b_v:.2f}", -250, 250, bi, "调整矩阵元素 b")}
+  {_slider("lt-c", 'c', "lt-cv", f"{c_v:.2f}", -250, 250, ci, "调整矩阵元素 c")}
+  {_slider("lt-d", 'd', "lt-dv", f"{d_v:.2f}", -250, 250, di, "调整矩阵元素 d")}
   <button type="button" id="lt-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -66,8 +52,7 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
   <div class="lk-kpi"><span>矩阵秩 r(A)</span><strong id="lt-k-r">—</strong></div>
   <div class="lk-kpi"><span>几何定向</span><strong id="lt-k-o">—</strong></div>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 408" role="img" aria-label="线性变换矩阵列空间、行列式有向面积与 SVD 分解图">
       <title>矩阵线性变换、有向面积 det(A) 与 SVD 几何图</title>
       <desc>展示单位正方形经矩阵 A 变换后的平行四边形面积与定向、AB与BA非交换性及奇异值分解椭圆</desc>
@@ -96,15 +81,13 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
         <text class="ts" id="lt-s1" x="507" y="272" text-anchor="middle">det(A) = ad − bc</text>
         <text class="ve-el" id="lt-s2" x="507" y="306" text-anchor="middle">det(2A) = 4 det(A)</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>两列是标准基的像。左图同一标尺下，有向面积乘以 det(A)。零矩阵把整个平面压成一点，秩一时像是一条直线。</figcaption>
   <ol class="ve-cap">
     <li>行列式为正时保持定向，为负时反转定向。小的非零行列式仍对应可逆矩阵。</li>
     <li>右侧小图单独等比缩放。三维视图取 M = diag(A,1)。交换矩阵 B 对调两个坐标，实线连接原点与 ABe₁，虚线连接原点与 BAe₁。</li>
     <li>SVD 视图画单位圆的像。两个正交因子都可能包含反射，半轴是奇异值，允许退化成线段或一点。</li>
-  </ol>
-</figure>
+  </ol></figure>
 <div class="readout">
   <span class="pill" id="lt-det">det(A) = {det:.4f}</span>
   <span class="pill" id="lt-det2">det(2A) = 4·det(A) = {4 * det:.4f}</span>
@@ -133,16 +116,12 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     text('lt-l'+i,(i===1?'Ae₁':'Ae₂')+' = ('+fmt(x)+', '+fmt(y)+')');
   }
   const g=el('lt-grid');
-  g.textContent='';
+  while(g.firstChild) g.removeChild(g.firstChild);
   for(let j=-2;j<=2;j++){
     for(const [x,y,h,k] of [[a,c,b,d],[b,d,a,c]]){
       const line=document.createElementNS(g.namespaceURI,'line');
-      line.setAttribute('x1',at(j*x-2*h,j*y-2*k)[0]);
-      line.setAttribute('y1',at(j*x-2*h,j*y-2*k)[1]);
-      line.setAttribute('x2',at(j*x+2*h,j*y+2*k)[0]);
-      line.setAttribute('y2',at(j*x+2*h,j*y+2*k)[1]);
-      line.setAttribute('stroke','var(--border-bright)');
-      line.setAttribute('opacity','.42');
+      const [x1,y1]=at(j*x-2*h,j*y-2*k), [x2,y2]=at(j*x+2*h,j*y+2*k);
+      set(line,{x1,y1,x2,y2,stroke:'var(--border-bright)',opacity:'.42'});
       g.appendChild(line);
     }
   }
@@ -196,48 +175,7 @@ def _build_linalg_transform_det(params: dict[str, Any]) -> str:
         title="矩阵线性变换、有向面积 det(A) 与 SVD 几何仪",
         subtitle="调节 2×2 矩阵元素观察网格变形、行列式正负定向与 kⁿ 倍率定律",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["View", "a", "b", "c", "d"],
-            texts={
-                "head title, .kit-head h1": "Linear maps, oriented area and the SVD",
-                ".kit-sub": "Change the entries of A and compare orientation, grid deformation and scaling by a scalar.",
-                '#lt-mode [data-val="2d_det"]': "Signed area",
-                '#lt-mode [data-val="3d_cube"]': "Volume scale",
-                '#lt-mode [data-val="svd"]': "SVD",
-                "#lt-reset": "Reset",
-                ".lk-kpi > span": [
-                    "Determinant det(A)",
-                    "Rank r(A)",
-                    "Orientation",
-                ],
-                "svg title": "A linear map, its determinant and the SVD",
-                "desc": "The image of the unit square shows area and orientation. Compare AB with BA or inspect the ellipse obtained from the unit circle.",
-                'text[x="42"][y="34"]': "Dashed unit square",
-                "#lt-l1": "Column 1",
-                "#lt-l2": "Column 2",
-                "#lt-rtitle": "Signed area",
-                "figcaption": "The columns are images of the standard basis vectors. On the common scale at left, signed area is multiplied by det(A). The zero matrix maps the plane to one point. A rank-one matrix maps it to a line.",
-                "summary": "Key ideas",
-                ".ve-cap > li": [
-                    "Positive determinant preserves orientation and negative determinant reverses it. Any nonzero determinant, however small, implies invertibility.",
-                    "The inset uses its own uniform scale. In 3D take M = diag(A, 1). Let B swap the two coordinates. Compare the solid image of the first basis vector under AB with the dashed image under BA.",
-                    "The SVD view maps the unit circle. Both orthogonal factors may include a reflection. The semiaxes are the singular values. The ellipse can collapse to a segment or a point.",
-                ],
-                "#lt-rank": "Rank r(A) = —",
-                "#lt-orient": "Orientation —",
-            },
-            aria={
-                "#lt-mode": "Choose a transformation or determinant view",
-                "#lt-a": "Change entry a",
-                "#lt-b": "Change entry b",
-                "#lt-c": "Change entry c",
-                "#lt-d": "Change entry d",
-                "#lt-reset": "Reset",
-                "svg.ve-svg": "Column space, oriented area and the singular value decomposition",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_transform_det_v1", params),
     )
 
 
@@ -246,18 +184,11 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
     if mode not in ("solve_ab", "inv_ae"):
         mode = "solve_ab"
     step = _safe_int(params.get("step"), 2, 0, 5)
-    seg_mode = _seg_group(
-        "lg-mode",
-        "选择增广矩阵求解或初等行变换求逆",
-        [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")],
-        mode,
-    )
+    seg_mode = _seg_group("lg-mode", "选择增广矩阵求解或初等行变换求逆", [("solve_ab", "[A|b] 行消元"), ("inv_ae", "[A|E]→[E|A⁻¹] 行求逆")], mode)
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   <button type="button" id="lg-prev" aria-label="上一步消元">上一步</button>
-  <label for="lg-step">步数: <strong id="lg-sv">{step}/5</strong>
-    <input id="lg-step" class="lk-slider" type="range" min="0" max="5" value="{step}" aria-label="选择高斯消元步骤">
-  </label>
+  {_slider("lg-step", '步数', "lg-sv", f"{step}/5", 0, 5, step, "选择高斯消元步骤")}
   <button type="button" id="lg-next" aria-label="下一步消元">下一步</button>
   <button type="button" id="lg-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -267,8 +198,7 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
   <span class="lk-kpi" id="lg-cols">主元与自由列</span>
   <span class="lk-kpi" id="lg-rank">秩 r(A) = 2</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="高斯消元 REF 到 RREF 步进矩阵图">
       <title>高斯消元与行最简形 RREF 步进器</title>
       <desc>括号矩阵排布、左乘初等阵连线、绿色主元列与琥珀色自由列底色标识</desc>
@@ -296,15 +226,13 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
         <text class="ve-el lk-halo" id="lg-stage" x="426" y="314" text-anchor="middle">当前操作</text>
         <text class="ts lk-halo" id="lg-pivinfo" x="426" y="350" text-anchor="middle">主元与自由列</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>这里把整个增广矩阵左乘同一个可逆矩阵，保持方程组的解集。若另作系数列变换，必须追踪变量替换并换回原变量。</figcaption>
   <ol class="ve-cap">
     <li>消元为行阶梯形后，左侧主元个数为 r(A)。若最后一列 b 出现主元，原方程组无解。</li>
     <li>把每个主元归一并消去该列其余数得到唯一行最简形。相容时，每个非主元系数列对应一个自由变量。</li>
     <li>对 [<i class="lk-var">A</i> | <i class="lk-var">E</i>] 只做行变换化至 [<i class="lk-var">E</i> | <i class="lk-var">A</i><sup>&minus;1</sup>]，左半区一旦出现全零行即说明 <i class="lk-var">A</i> 奇异不可逆。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = (
         "(function(){var sm=document.getElementById('lg-mode'),ss=document.getElementById('lg-step'),bp=document.getElementById('lg-prev'),"
         "bn=document.getElementById('lg-next'),sv=document.getElementById('lg-sv'),ek=document.getElementById('lg-ek'),"
@@ -358,46 +286,7 @@ def _build_linalg_gauss_rref_stepper(params: dict[str, Any]) -> str:
         title="高斯消元与行最简形 RREF 步进器",
         subtitle="单步追踪初等矩阵左乘、主元列/自由列识别与 [A|E]→[E|A⁻¹] 行求逆",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Step"],
-            texts={
-                "head title, .kit-head h1": "Gaussian elimination to reduced row echelon form",
-                ".kit-sub": "Track left multiplication by elementary matrices, pivot and free columns and row reduction of [A | E] to [E | A⁻¹].",
-                '#lg-mode [data-val="solve_ab"]': "Solve [A | b]",
-                '#lg-mode [data-val="inv_ae"]': "Invert [A | E]",
-                "#lg-prev": "Previous",
-                "#lg-next": "Next",
-                "#lg-reset": "Reset",
-                "#lg-step-r": "Step 2 / 5",
-                "#lg-op": "Operation",
-                "#lg-cols": "Pivot and free columns",
-                "#lg-rank": "Rank r(A) = 2",
-                "svg title": "Gaussian elimination to reduced row echelon form",
-                "desc": "Elementary matrices multiply on the left. In the linear system, green marks pivot columns and amber marks free columns.",
-                'text[x="111"][y="72"]': "Left factor Eₖ",
-                "#lg-guard": "Keep variable order",
-                "#lg-mtitle": "Reducing [A | b]",
-                "#lg-stage": "Operation",
-                "#lg-pivinfo": "Pivot and free columns",
-                "figcaption": "Multiplying the entire augmented matrix on the left by an invertible matrix preserves the solution set. Column operations on the coefficient block require tracking and undoing the change of variables.",
-                "summary": "Key ideas",
-                ".ve-cap > li": [
-                    "In echelon form, the number of pivots in the coefficient block equals r(A). A pivot in the last column b makes the system inconsistent.",
-                    "Scale pivots to one and clear the other entries in their columns to obtain the unique reduced echelon form. In a consistent system, every nonpivot coefficient column corresponds to a free variable.",
-                    "Use row operations on [A | E] to obtain [E | A⁻¹]. A zero row on the left means A is singular.",
-                ],
-            },
-            aria={
-                "#lg-mode": "Choose row reduction to solve a system or find an inverse",
-                "#lg-prev": "Previous operation",
-                "#lg-step": "Choose an elimination step",
-                "#lg-next": "Next operation",
-                "#lg-reset": "Reset",
-                "svg.ve-svg": "Row reduction from REF to RREF",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_gauss_rref_stepper_v1", params),
     )
 
 
@@ -408,23 +297,12 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
     m_v = _safe_int(params.get("m"), 3, 2, 4)
     n_v = _safe_int(params.get("n"), 3, 2, 4)
     r_v = _safe_int(params.get("r"), 2, 1, min(4, m_v, n_v))
-    seg_view = _seg_group(
-        "lf-view",
-        "选择四基本子空间或三维张成视图",
-        [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")],
-        view,
-    )
+    seg_view = _seg_group("lf-view", "选择四基本子空间或三维张成视图", [("strang", "Strang 四空间"), ("span_3d", "三维坐标投影")], view)
     body = f"""<section class="ctrl-bar">
   {seg_view}
-  <label for="lf-m">行数 <i class="lk-var">m</i>: <strong id="lf-mv">{m_v}</strong>
-    <input id="lf-m" class="lk-slider" type="range" min="2" max="4" value="{m_v}" aria-label="调整矩阵行数 m">
-  </label>
-  <label for="lf-n">列数 <i class="lk-var">n</i>: <strong id="lf-nv">{n_v}</strong>
-    <input id="lf-n" class="lk-slider" type="range" min="2" max="4" value="{n_v}" aria-label="调整矩阵列数 n">
-  </label>
-  <label for="lf-r">目标秩 <i class="lk-var">r</i>: <strong id="lf-rv">{r_v}</strong>
-    <input id="lf-r" class="lk-slider" type="range" min="1" max="4" value="{r_v}" aria-label="调整矩阵秩 r">
-  </label>
+  {_slider("lf-m", '行数 <i class="lk-var">m</i>', "lf-mv", f"{m_v}", 2, 4, m_v, "调整矩阵行数 m")}
+  {_slider("lf-n", '列数 <i class="lk-var">n</i>', "lf-nv", f"{n_v}", 2, 4, n_v, "调整矩阵列数 n")}
+  {_slider("lf-r", '目标秩 <i class="lk-var">r</i>', "lf-rv", f"{r_v}", 1, 4, r_v, "调整矩阵秩 r")}
   <button type="button" id="lf-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar">
@@ -433,8 +311,7 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
   <span class="lk-kpi" id="lf-nullt">dim Null(Aᵀ) = {m_v - r_v}</span>
   <span class="lk-kpi" id="lf-orth">正交残差 e ⊥ Col(A)</span>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="Strang 四大基本子空间正交补与投影图">
       <title>Gilbert Strang 四大基本子空间对称图</title>
       <desc>输入 ℝⁿ 到输出 ℝᵐ 分解示意，色块中的数字表示维数，虚框表示零空间只有零向量</desc>
@@ -480,15 +357,13 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
       <g data-s="3">
         <text class="th lk-halo" id="lf-proj" x="320" y="366" text-anchor="middle">最小二乘: e = b - Ax̂ ⊥ Col(A)</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>行空间与核在输入空间互为正交补，列空间与左核在输出空间互为正交补。目标秩若超过行数或列数，则取二者的较小值。图框只作分组，维数请读标数。</figcaption>
   <ol class="ve-cap">
     <li>任意 <i class="lk-var">x</i> 可唯一分解为 <i class="lk-var">x<sub>r</sub></i> &isin; Row(<i class="lk-var">A</i>) 与 <i class="lk-var">x<sub>n</sub></i> &isin; Null(<i class="lk-var">A</i>)，其中 <i class="lk-var">Ax<sub>n</sub></i> = 0。</li>
     <li>方程 <i class="lk-var">Ax</i> = <i class="lk-var">b</i> 无解时，最小二乘解 <i class="lk-var">x&#770;</i> 使残差 <i class="lk-var">e</i> = <i class="lk-var">b</i> &minus; <i class="lk-var">Ax&#770;</i> 落入 Null(<i class="lk-var">A</i><sup>T</sup>)，满足正规方程 <i class="lk-var">A</i><sup>T</sup><i class="lk-var">Ax&#770;</i> = <i class="lk-var">A</i><sup>T</sup><i class="lk-var">b</i>。</li>
     <li>列满秩保证相容时解唯一，行满秩保证任意右端都有解。投影视图取前 r 个标准向量为列空间的基，取前三个坐标作斜投影图，少于三维时补零。</li>
-  </ol>
-</figure>"""
+  </ol></figure>"""
     js = (
         "(function(){var sv=document.getElementById('lf-view'),sm=document.getElementById('lf-m'),sn=document.getElementById('lf-n'),"
         "sr=document.getElementById('lf-r'),mv=document.getElementById('lf-mv'),nv=document.getElementById('lf-nv'),rv=document.getElementById('lf-rv'),"
@@ -500,9 +375,7 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
         "zd=document.getElementById('lf-zero-dot'),zl=document.getElementById('lf-zero-lbl'),gs=document.getElementById('lf-g-strang'),g3=document.getElementById('lf-g-3d'),"
         "s3p=document.getElementById('lf-3d-span'),v32=document.getElementById('lf-3d-v2'),v33=document.getElementById('lf-3d-v3'),l3d=document.getElementById('lf-3d-lbl'),"
         "pj=document.getElementById('lf-proj'),o1=document.getElementById('lf-rowcol'),o2=document.getElementById('lf-null'),"
-        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='"
-        + view
-        + "';"
+        "o3=document.getElementById('lf-nullt'),o4=document.getElementById('lf-orth'),btn=document.getElementById('lf-reset'),vw='" + view + "';"
         "function sup(d){return ({1:'¹',2:'²',3:'³',4:'⁴'})[d]||String(d);}"
         "function upd(){var m=sm?+sm.value:3,n=sn?+sn.value:3,rRaw=sr?+sr.value:2;"
         "var r=Math.max(1,Math.min(rRaw,m,n));"
@@ -536,40 +409,7 @@ def _build_linalg_four_subspaces(params: dict[str, Any]) -> str:
         title="Strang 四大基本子空间正交补与投影图",
         subtitle="调节矩阵维度 (m, n) 与秩 r，实时联动零空间、列空间维数与最小二乘残差",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Rows m", "Columns n", "Target rank r"],
-            texts={
-                "head title, .kit-head h1": "The four fundamental subspaces and orthogonal projection",
-                ".kit-sub": "Change the dimensions and rank to see how the column space, null space and least-squares residual are related.",
-                '#lf-view [data-val="strang"]': "Four spaces",
-                '#lf-view [data-val="span_3d"]': "3D projection",
-                "#lf-reset": "Reset",
-                "#lf-orth": "Residual e ⊥ Col(A)",
-                "svg title": "Four fundamental subspaces of a matrix",
-                "desc": "The boxes show the decompositions of the domain and codomain. Read the numerical dimensions. A dashed box denotes a trivial kernel.",
-                "#lf-in": "Domain",
-                "#lf-out": "Codomain",
-                "#lf-3d-lbl": "Column space example",
-                "#lf-proj": "Least squares · e = b − Ax̂ ⊥ Col(A)",
-                "figcaption": "The row space and kernel are orthogonal complements in the domain, as are the column space and left kernel in the codomain. Rank is capped at the smaller matrix dimension. Use the numbers to read dimensions, since the boxes only group the spaces.",
-                "summary": "Key ideas",
-                ".ve-cap > li": [
-                    "Every x splits uniquely as xᵣ + xₙ with xᵣ in Row(A) and xₙ in Null(A), so Axₙ = 0.",
-                    "Even in an inconsistent system, the least-squares residual b − Ax̂ lies in Null(Aᵀ), giving the normal equations AᵀAx̂ = Aᵀb.",
-                    "Full column rank gives uniqueness for consistent systems. Full row rank gives existence for every right side. The example spans the first r standard vectors and plots the first three coordinates in oblique projection, padding with zeros as needed.",
-                ],
-            },
-            aria={
-                "#lf-view": "Choose four spaces or a projection into three coordinates",
-                "#lf-m": "Change the row count",
-                "#lf-n": "Change the column count",
-                "#lf-r": "Change the target rank",
-                "#lf-reset": "Reset",
-                "svg.ve-svg": "The four fundamental subspaces and orthogonal projection",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_four_subspaces_v1", params),
     )
 
 
@@ -580,24 +420,13 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
     angle = _safe_int(params.get("angle"), 45, 0, 360)
     k_iter = _safe_int(params.get("k_iter"), 1, 1, 8)
     seg_preset = _seg_group(
-        "le-preset",
-        "选择二维矩阵特征结构预设",
-        [
-            ("sym_ortho", "对称阵正交轴"),
-            ("oblique", "一般斜轴"),
-            ("shear_defective", "Jordan 缺陷"),
-            ("complex_rot", "复特征旋转"),
-        ],
-        preset,
+        "le-preset", "选择二维矩阵特征结构预设",
+        [("sym_ortho", "对称阵正交轴"), ("oblique", "一般斜轴"), ("shear_defective", "Jordan 缺陷"), ("complex_rot", "复特征旋转")], preset,
     )
     body = f"""<section class="ctrl-bar">
   <label>矩阵类型: {seg_preset}</label>
-  <label for="le-ang">输入角 &theta;: <strong id="le-av">{angle}°</strong>
-    <input class="lk-slider" id="le-ang" type="range" min="0" max="360" value="{angle}" aria-label="旋转输入向量角度">
-  </label>
-  <label for="le-k">幂迭代 <i>k</i>: <strong id="le-kv">{k_iter}</strong>
-    <input class="lk-slider" id="le-k" type="range" min="1" max="8" value="{k_iter}" aria-label="调整幂迭代步数 k">
-  </label>
+  {_slider("le-ang", '输入角 &theta;', "le-av", f"{angle}°", 0, 360, angle, "旋转输入向量角度")}
+  {_slider("le-k", '幂迭代 <i>k</i>', "le-kv", f"{k_iter}", 1, 8, k_iter, "调整幂迭代步数 k")}
   <button type="button" id="le-play" class="tab-btn" aria-label="幂迭代步进加一">迭代步进 +1</button>
   <button type="button" id="le-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -606,8 +435,7 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
   <div class="lk-kpi"><span>夹角差 |∠(v, Av)|</span><strong id="le-k-d">—</strong></div>
   <div class="lk-kpi"><span>特征值谱</span><strong id="le-k-l">—</strong></div>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
+<figure id="fig-1" class="ve-steps" data-start="1"><div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="特征方向对齐与幂迭代收敛轨迹图">
       <title>特征向量共线（不变直线）搜寻与幂迭代 Aᵏx₀ 轨迹</title>
       <desc>旋转输入单位向量 v 与输出 Av 共线以锁定特征值 λ，并观察归一化迭代可能收敛或旋转</desc>
@@ -648,15 +476,13 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
         <g id="le-traj"></g>
         <text class="ts" id="le-tmsg" x="505" y="316" text-anchor="middle">当前方向</text>
       </g>
-    </svg>
-  </div>
+    </svg></div>
   <figcaption><span class="fig-n"></span>特征向量 v 必须非零且 Av = λv。正、负特征值分别对应同向与反向，零特征值对应零像。实对称矩阵不同特征值的特征向量正交。</figcaption>
   <ol class="ve-cap">
     <li>左图以同一比例画 v 与 Av。夹角很小只代表接近共线，零像要另判。此处四个矩阵都可逆。</li>
     <li>这里的二阶 Jordan 块只有一条特征线。逆时针旋转 90° 的特征值为 ±i，实平面上没有特征线，旋转 180° 则每条过原点的直线都不变。</li>
     <li>右图每步归一化。对角化后若存在唯一的最大模特征值且初值在其特征子空间的分量非零，迭代方向才有相应保证。负主特征值会使朝向交替。</li>
-  </ol>
-</figure>
+  </ol></figure>
 <div class="readout">
   <span class="pill" id="le-type">类型: —</span>
   <span class="pill" id="le-ang-r">输入角 θ = {angle}°</span>
@@ -724,48 +550,5 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
         title="特征方向对齐与幂迭代方向轨迹仪",
         subtitle="旋转输入向量寻找 Av=λv 共线特征轴，对比正交、斜交、Jordan 缺陷与复旋转",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Matrix", "Input θ", "Power k"],
-            texts={
-                "head title, .kit-head h1": "Eigenvectors and power iteration",
-                ".kit-sub": "Rotate a unit vector to find Av = λv. Compare orthogonal and oblique eigenlines, a Jordan block and a quarter-turn.",
-                '#le-preset [data-val="sym_ortho"]': "Symmetric",
-                '#le-preset [data-val="oblique"]': "Oblique",
-                '#le-preset [data-val="shear_defective"]': "Jordan block",
-                '#le-preset [data-val="complex_rot"]': "Quarter-turn",
-                "#le-play": "Advance +1",
-                "#le-reset": "Reset",
-                ".lk-kpi > span": [
-                    "Structure",
-                    "Angle ∠(v, Av)",
-                    "Spectrum",
-                ],
-                "svg title": "Invariant lines and the directions of successive powers",
-                "desc": "Compare v with its image Av. Repeated normalization may yield alignment or continued rotation.",
-                "#le-snap": "Test for an eigenline",
-                'text[x="505"][y="92"]': "Normalized iterates",
-                "#le-tmsg": "Current direction",
-                "figcaption": "An eigenvector v is nonzero and satisfies Av = λv. Positive and negative eigenvalues preserve and reverse direction, respectively. A zero eigenvalue gives the zero image. Eigenvectors of a real symmetric matrix with distinct eigenvalues are orthogonal.",
-                "summary": "Key ideas",
-                ".ve-cap > li": [
-                    "The two vectors on the left share a scale. A small angle need not mean exact alignment. A zero image needs a separate test. All four matrices here are invertible.",
-                    "The Jordan block has a single eigenline. A quarter-turn has eigenvalues ±i and no real eigenline. A half-turn preserves every line through the origin.",
-                    "The right panel normalizes at each step. For a diagonalizable matrix, convergence to a dominant eigenline is guaranteed if the leading eigenvalue is unique in modulus and the starting vector has a nonzero component there. A negative leading eigenvalue alternates the orientation.",
-                ],
-                "#le-type": "Type —",
-                "#le-ang-r": "Input θ = 45°",
-                "#le-diff": "Angle ∠(v, Av) = —",
-                "#le-lams": "Spectrum —",
-            },
-            aria={
-                "#le-preset": "Choose a matrix with a particular eigenstructure",
-                "#le-ang": "Rotate the input vector",
-                "#le-k": "Change the iteration count",
-                "#le-play": "Advance by one iteration",
-                "#le-reset": "Reset",
-                "svg.ve-svg": "Eigenvector alignment and power iteration",
-            },
-        ),
+        script_js=_bilingual_script(js, "linalg_eigen_power_iter_v1", params),
     )

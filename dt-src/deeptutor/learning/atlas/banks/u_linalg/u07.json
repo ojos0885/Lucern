@@ -428,7 +428,7 @@
         "derived": {
           "lam": "a + b",
           "w1": "a - b",
-          "w2": "a * b",
+          "w2": "'向量没有单位化，不能作为特征向量'",
           "w3": "Fraction(a+b,2)",
           "total": "2*(a+b)"
         }
@@ -490,7 +490,7 @@
           "kc_id": "u_linalg.u07.t01.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求向量 $Ax$ 的两个分量之和。",
-          "action_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。",
+          "action_zh": "两分量为 $u_1={a}+{b}$ 和 $u_2={b}+{a}$，故 $u_1+u_2={total}$。",
           "why_zh": "计算矩阵乘列向量时，每一行分别给出一个分量。",
           "checker": "check_eigen_pair_and_diag_equiv",
           "expected_answer": "{total}",
@@ -518,8 +518,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。",
-              "prompt_zh": "两个分量分别为 $\\textstyle {a}+{b}$ 和 $\\textstyle {b}+{a}$，相加为 $\\textstyle {total}$。"
+              "text_zh": "两分量为 $u_1={a}+{b}$ 和 $u_2={b}+{a}$，故 $u_1+u_2={total}$。",
+              "prompt_zh": "两分量为 $u_1={a}+{b}$ 和 $u_2={b}+{a}$，故 $u_1+u_2={total}$。"
             }
           ]
         },
@@ -605,7 +605,7 @@
             "misconception_code": "ul_eigvec_zero_accepted"
           },
           {
-            "text": "$5$",
+            "text": "向量不是单位向量，无法求特征值",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -663,7 +663,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_matmul_dim_mismatch",
               "$6$": "ul_eigvec_zero_accepted",
-              "$5$": "domain_boundary_omitted"
+              "向量不是单位向量，无法求特征值": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -1522,7 +1522,7 @@
           "detv": "p * q",
           "w1": "p",
           "w2": "-q",
-          "w3": "p * q"
+          "w3": "3*p*q"
         }
       },
       "stem_zh_template": "设上三角矩阵 $A = \\begin{pmatrix} {p} & 3 \\\\ 0 & {q} \\end{pmatrix}$，解特征方程 $|\\lambda E - A| = 0$ 并用迹 $\\sum\\lambda_i = \\operatorname{tr}(A)$ 与行列式 $\\prod\\lambda_i = \\det(A)$ 双重验算，写出矩阵 $A$ 的较大特征值。",
@@ -1620,7 +1620,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t02.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "解特征方程，求较大的特征值。",
+          "prompt_zh": "解特征方程，在草稿上用迹和行列式验算。本步填写较大的特征值。",
           "action_zh": "$\\textstyle {q}$。",
           "why_zh": "双验：$\\textstyle {p}+{q} = \\operatorname{tr}(A)$ 且 $\\textstyle {p}\\cdot {q} = \\det(A)$ 全部吻合。 解对角因子为零时要留意符号。",
           "checker": "check_eigen_trace_det",
@@ -1697,7 +1697,7 @@
             "misconception_code": "ul_eigen_char_sign"
           },
           {
-            "text": "$2$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "ul_det_cofactor_sign"
           }
@@ -1747,7 +1747,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t02.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "分解特征多项式，求最大特征值。",
+            "prompt_zh": "分解特征多项式，在草稿上用迹和行列式验算。本步填写最大特征值。",
             "action_zh": "分量和为零的平面对应特征值 $1$，全一向量对应 $4$。故特征多项式是 $(\\lambda-1)^2(\\lambda-4)$，最大根为 $4$。三根和为 $6$，积为 $4$。",
             "why_zh": "同一个重根对迹与行列式的贡献都要按代数重数计算。",
             "checker": "check_eigen_trace_det",
@@ -1755,7 +1755,7 @@
             "distractor_misconceptions": {
               "$1$": "ul_char_poly_det_expand_err",
               "$6$": "ul_eigen_char_sign",
-              "$2$": "ul_det_cofactor_sign"
+              "$12$": "ul_det_cofactor_sign"
             },
             "hints": [
               {
@@ -1767,8 +1767,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如何确认已知的两个无关特征向量不会被同一根的第三个无关向量补成基？",
-                "prompt_zh": "如何确认已知的两个无关特征向量不会被同一根的第三个无关向量补成基？",
+                "text_zh": "本题是三阶矩阵。若已找出同一特征值的两个线性无关特征向量，怎样确认该特征空间恰有两维？",
+                "prompt_zh": "本题是三阶矩阵。若已找出同一特征值的两个线性无关特征向量，怎样确认该特征空间恰有两维？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "再找一个不同特征值对应的非零向量",
@@ -2218,13 +2218,13 @@
             3
           ]
         },
-        "constraint": "l1 < l2 and l1 + l2 != d1",
+        "constraint": "l1 < l2",
         "derived": {
           "d2": "l1 + l2 - d1",
           "detv": "l1 * l2",
           "w1": "l1 * l2 - d1",
           "w2": "l1 + l2 + d1",
-          "w3": "d1 - (l1 + l2)"
+          "w3": "'非对角元未定，不能由特征值确定'"
         }
       },
       "stem_zh_template": "已知二阶实矩阵 $A = \\begin{pmatrix} {d1} & b \\\\ c & x \\end{pmatrix}$ 的两个特征值为 $\\lambda_1 = {l1},\\ \\lambda_2 = {l2}$，利用迹不变量 $\\operatorname{tr}(A) = \\lambda_1 + \\lambda_2$ 反求未知对角元 $x$。",
@@ -2324,7 +2324,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "利用迹求出未知对角元 $x$。",
           "action_zh": "$x = {l1} + {l2} - {d1} = {d2}$。",
-          "why_zh": "由迹便可确定 $x$。若还需构造实例，可取 $b=1$，再由 $\\det A$ 求 $c$。 可用 $\\det A=\\lambda_1\\lambda_2$ 核对算出的参数。",
+          "why_zh": "由迹便可确定 $x$。若还需构造实例，可取 $b=1$，再由 $\\det A$ 求 $c$。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "{d2}",
           "distractor_misconceptions": {
@@ -2342,14 +2342,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
-              "prompt_zh": "若再补充已知 $b = 1, c = 1$，能否利用行列式 $\\det(A) = {d1}x - bc = \\lambda_1\\lambda_2$ 检验一致性？",
+              "text_zh": "若额外提出 $b=c=1$，已知特征值给出了哪一条必须核对的行列式等式？",
+              "prompt_zh": "若额外提出 $b=c=1$，已知特征值给出了哪一条必须核对的行列式等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以检验",
-                "不能检验"
+                "$\\det A=\\lambda_1\\lambda_2$，需检验附加条件与迹算出的 $x$ 是否相容",
+                "$\\det A=\\lambda_1+\\lambda_2$，只要满足迹的等式就一定相容"
               ],
-              "sub_expected": "可以检验",
+              "sub_expected": "$\\det A=\\lambda_1\\lambda_2$，需检验附加条件与迹算出的 $x$ 是否相容",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2426,14 +2426,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若另一个三阶实矩阵的秩为一而迹为零，它的特征值如何分布？",
-                "prompt_zh": "若另一个三阶实矩阵的秩为一而迹为零，它的特征值如何分布？",
+                "text_zh": "三阶矩阵的零特征空间与哪个线性方程组的解空间相同？",
+                "prompt_zh": "三阶矩阵的零特征空间与哪个线性方程组的解空间相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仍必有一个非零特征值",
-                  "三个根全为零，零的几何重数为二"
+                  "$Ax=x$，可直接把矩阵秩当作零特征空间的维数",
+                  "$Ax=0$，可用秩与零空间维数的关系计算"
                 ],
-                "sub_expected": "三个根全为零，零的几何重数为二",
+                "sub_expected": "$Ax=0$，可用秩与零空间维数的关系计算",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2469,8 +2469,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若某三阶阵的一个二重根有两个线性无关的特征向量，另一根是实单根，能否在实数域对角化？",
-                "prompt_zh": "若某三阶阵的一个二重根有两个线性无关的特征向量，另一根是实单根，能否在实数域对角化？",
+                "text_zh": "若某三阶实矩阵的一个实二重根有两个线性无关的实特征向量，另一根是实单根，能否在实数域对角化？",
+                "prompt_zh": "若某三阶实矩阵的一个实二重根有两个线性无关的实特征向量，另一根是实单根，能否在实数域对角化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "能，共可取三个线性无关的实特征向量",
@@ -2921,7 +2921,7 @@
           "k_val": "a - b",
           "w1": "a + b",
           "w2": "b - a",
-          "w3": "a * b"
+          "w3": "Fraction(a+b,b)"
         }
       },
       "stem_zh_template": "已知矩阵 $A = \\begin{pmatrix} {a} & {b} \\\\ {b} & k \\end{pmatrix}$ 有特征向量 $v = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$。由定义 $Av = \\lambda v$ 先确定特征值 $\\lambda$，再反求矩阵未知元 $k$。",
@@ -3096,7 +3096,7 @@
             "misconception_code": "ul_eigvec_zero_accepted"
           },
           {
-            "text": "$-1$",
+            "text": "只给出一个特征向量，不能确定参数",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -3123,14 +3123,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "接下来利用第 1 行建立什么方程解 $a$？",
-                "prompt_zh": "接下来利用第 1 行建立什么方程解 $a$？",
+                "text_zh": "本题的特征向量三个分量都为一。怎样从矩阵中不含未知参数的行读取特征值？",
+                "prompt_zh": "本题的特征向量三个分量都为一。怎样从矩阵中不含未知参数的行读取特征值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2 + a + 1 = 4 \\cdot 1$",
-                  "$2 + a + 1 = 0$"
+                  "将该行三个元素求和，再与特征向量中对应的分量比较",
+                  "只需读取该行的对角元，其他元素不参与乘法"
                 ],
-                "sub_expected": "$2 + a + 1 = 4 \\cdot 1$",
+                "sub_expected": "将该行三个元素求和，再与特征向量中对应的分量比较",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3148,13 +3148,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "求未知矩阵元 $a$。",
             "action_zh": "$a = 1$。",
-            "why_zh": "验算第 1 行和 $2+1+1 = 4 = \\lambda$。 核对常数项移项时的符号。 第一行右边取特征向量的第一个分量，因而要乘 $v_1=2$。",
+            "why_zh": "验算第 1 行和 $2+1+1 = 4 = \\lambda$。 核对常数项移项时的符号。",
             "checker": "check_eigen_pair_and_diag_equiv",
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$2$": "ul_eigen_char_sign",
               "$4$": "ul_eigvec_zero_accepted",
-              "$-1$": "domain_boundary_omitted"
+              "只给出一个特征向量，不能确定参数": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3166,14 +3166,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
-                "prompt_zh": "如果特征向量换成 $v = (2, 1, 1)^T$，第 1 行右侧应写为 $4\\times 1$ 还是 $4\\times 2$？",
+                "text_zh": "另取 $v=(2,1,1)^T$，要检验它能否为特征值四的特征向量，$Av=4v$ 第一行右端是多少？",
+                "prompt_zh": "另取 $v=(2,1,1)^T$，要检验它能否为特征值四的特征向量，$Av=4v$ 第一行右端是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$4\\times 2 = 8$",
-                  "$4\\times 1 = 4$"
+                  "$4v_1=4\\cdot2=8$",
+                  "$4v_2=4\\cdot1=4$"
                 ],
-                "sub_expected": "$4\\times 2 = 8$",
+                "sub_expected": "$4v_1=4\\cdot2=8$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5588,12 +5588,12 @@
             4
           ]
         },
-        "constraint": "a > b and a*b != a + b + 1",
+        "constraint": "a != b and a*b != a+b+1",
         "derived": {
           "x_val": "a + b - 1",
           "w1": "a + b + 1",
           "w2": "a * b",
-          "w3": "a - b"
+          "w3": "-(a*b+1)"
         }
       },
       "stem_zh_template": "设 $A=\\begin{pmatrix}{a}&1\\\\0&{b}\\end{pmatrix}$。存在实数 $x,y$ 使 $B=\\begin{pmatrix}1&y\\\\1&x\\end{pmatrix}$ 与 $A$ 相似。求 $x$ 的值，并用行列式与特征值检验这样的 $B$ 确实存在。",
@@ -5654,7 +5654,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算 $\\operatorname{tr}(A)$。",
           "action_zh": "$\\operatorname{tr}(A)={a}+{b}$。",
-          "why_zh": "由 $\\operatorname{tr}(UV)=\\operatorname{tr}(VU)$ 可知相似变换保持迹。 把 $B=P^{-1}AP$ 作用到 $P^{-1}v_A$ 上，可得 $\\lambda P^{-1}v_A$。",
+          "why_zh": "由 $\\operatorname{tr}(UV)=\\operatorname{tr}(VU)$ 可知相似变换保持迹。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "({a}) + ({b})",
           "distractor_misconceptions": {},
@@ -5668,14 +5668,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
-              "prompt_zh": "若 $P^{-1} A P = B$ 且 $v_A$ 是 $A$ 属于 $\\lambda$ 的特征向量，则 $B$ 属于 $\\lambda$ 的对应特征向量 $v_B$ 是？",
+              "text_zh": "设 $B=P^{-1}AP$，$Av_A=\\lambda v_A$ 且 $v_A\\ne0$。哪一种构造对一般的可逆 $P$ 都能给出 $B$ 的对应特征向量？",
+              "prompt_zh": "设 $B=P^{-1}AP$，$Av_A=\\lambda v_A$ 且 $v_A\\ne0$。哪一种构造对一般的可逆 $P$ 都能给出 $B$ 的对应特征向量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$v_B = P^{-1} v_A$",
-                "$v_B = P v_A$"
+                "$P^{-1}v_A$，把 $P^{-1}$ 左乘到原特征关系",
+                "$Pv_A$，把 $P$ 左乘到原特征关系"
               ],
-              "sub_expected": "$v_B = P^{-1} v_A$",
+              "sub_expected": "$P^{-1}v_A$，把 $P^{-1}$ 左乘到原特征关系",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5687,13 +5687,62 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t05.s3",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=\\operatorname{diag}(2,5),B=\\operatorname{diag}(2,7),P=\\operatorname{diag}(1,0)$。下列哪项正确？",
+          "action_zh": "先直接计算两个乘积，再核对换基矩阵与迹的条件。",
+          "why_zh": "取 $A=\\operatorname{diag}(2,5),B=\\operatorname{diag}(2,7),P=\\operatorname{diag}(1,0)$。两乘积都是 $\\operatorname{diag}(2,0)$，但 $P$ 不可逆。两原阵的迹分别为七和九，故不相似，不能从等式中直接约去奇异矩阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$AP\\ne PB$，因为第二个对角元不同",
+            "B": "$AP=PB$，故可写成 $B=P^{-1}AP$",
+            "C": "$AP=PB$，但 $A,B$ 不相似",
+            "D": "只要有一个公共特征值，就必然相似"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_mat_eq_side_swap",
+            "A": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先直接计算两个乘积，再核对换基矩阵与迹的条件。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "右乘 $P$ 后，$A$ 的哪一部分被消掉？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "第一列被清零",
+                "第二列被清零"
+              ],
+              "sub_expected": "第二列被清零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两乘积都是 $\\operatorname{diag}(2,0)$，但 $P$ 不可逆。两原阵的迹分别为七和九，故不相似，不能从等式中直接约去奇异矩阵。 本步应选“$AP=PB$，但 $A,B$ 不相似”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t05.s3",
           "answer_type": "symbolic",
           "prompt_zh": "根据迹求 $x$，再检查是否能选到合适的 $y$。本步提交 $x$。",
-          "action_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。",
-          "why_zh": "对二阶矩阵，迹与行列式确定特征多项式。本题有两个不同的实根，故 $A,B$ 都能相似于同一对角阵。 例如单位阵与 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 的迹、行列式都相同，但任何与单位阵相似的矩阵都仍是单位阵。",
+          "action_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\lambda_1={a}$ 和 $\\lambda_2={b}$，互异，故相似。",
+          "why_zh": "对二阶矩阵，迹与行列式确定特征多项式。本题有两个不同的实根，故 $A,B$ 都能相似于同一对角阵。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "{x_val}",
           "distractor_misconceptions": {
@@ -5715,17 +5764,17 @@
               "prompt_zh": "仅仅满足“迹相等且行列式相等”，能否反推出两矩阵必然相似？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能据此断定相似",
-                "可以据此断定相似"
+                "不能，迹与行列式相同的矩阵也可能有不同的几何重数",
+                "能，迹与行列式就能确定每个特征空间的维数"
               ],
-              "sub_expected": "不能据此断定相似",
+              "sub_expected": "不能，迹与行列式相同的矩阵也可能有不同的几何重数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。",
-              "prompt_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\textstyle {a}$ 和 $\\textstyle {b}$，互异，故相似。"
+              "text_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\lambda_1={a}$ 和 $\\lambda_2={b}$，互异，故相似。",
+              "prompt_zh": "$1+x={a}+{b}$，故 $x={x_val}$。取 $y={x_val}-{a}\\cdot {b}$，则 $\\det B=x-y=\\det A$。此时两阵的特征值同为 $\\lambda_1={a}$ 和 $\\lambda_2={b}$，互异，故相似。"
             }
           ]
         }
@@ -7146,8 +7195,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=\\begin{pmatrix}2&1&0\\\\0&2&0\\\\0&0&2\\end{pmatrix}$，以有序对写出特征值二的代数重数和几何重数。",
+          "action_zh": "分别从特征多项式和齐次方程组读取两个重数。",
+          "why_zh": "取三阶上三角阵，对角元均为二，仅在第一行第二列另有一个一。特征多项式为 $(\\lambda-2)^3$。减去 $2I$ 后秩为一，核中有两个自由分量。几何重数为二，故虽然多项式已分裂，仍不可对角化。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$(2,3)$",
+            "B": "$(3,3)$",
+            "C": "$(3,1)$",
+            "D": "$(3,2)$"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_rank_nullity_miss",
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别从特征多项式和齐次方程组读取两个重数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "向量 $(a,b,c)^T$ 属于该特征空间的充要条件是哪个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$b=0$",
+                "$a=c=0$"
+              ],
+              "sub_expected": "$b=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "特征多项式为 $(\\lambda-2)^3$。减去 $2I$ 后秩为一，核中有两个自由分量。几何重数为二，故虽然多项式已分裂，仍不可对角化。 本步应选“$(3,2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "对 $n$ 阶复矩阵 $A$ 的特征值 $\\lambda$，记 $m_a$ 为代数重数，$m_g$ 为几何重数。关于「{sc}」，哪个判断成立？",
@@ -7476,7 +7574,7 @@
           "gm": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "5"
+          "w3": "'不能对角化，所以几何重数不存在'"
         }
       },
       "stem_zh_template": "实矩阵 $A=\\begin{pmatrix}{a}&1&0\\\\0&{a}&0\\\\0&0&{b}\\end{pmatrix}$ 的特征值 $\\lambda={a}$ 是二重根。求它的几何重数，并据此判断 $A$ 能否相似对角化。",
@@ -7574,9 +7672,9 @@
           "step_index": 2,
           "kc_id": "u_linalg.u07.t07.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "计算几何重数 $m_g({a}) = 3 - r({a}E - A)$。",
+          "prompt_zh": "计算几何重数 $m_g({a})=3-r({a}E-A)$，在草稿上据此判断能否相似对角化。本步填写几何重数。",
           "action_zh": "$3 - 2 = 1 < m_a = 2$（故 $A$ 不可相似对角化）。",
-          "why_zh": "每个重特征值都必须满足 $m_g(\\lambda) = m_a(\\lambda)$ 才可相似对角化。 几何重数达到对应的代数重数时，这个重根就能给出足够多的线性无关特征向量。",
+          "why_zh": "每个重特征值都必须满足 $m_g(\\lambda) = m_a(\\lambda)$ 才可相似对角化。",
           "checker": "check_diagonalizable",
           "expected_answer": "{gm}",
           "distractor_misconceptions": {
@@ -7594,14 +7692,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
-              "prompt_zh": "若把右上角 $(1,2)$ 元的 $1$ 改为 $0$（变成对角阵），此时几何重数 $m_g({a})$ 将变为？",
+              "text_zh": "将 $A$ 第 1 行第 2 列的 $1$ 改为 $0$，所得对角阵记为 $B$。在 $B$ 中，特征值 $\\lambda={a}$ 的几何重数是多少？",
+              "prompt_zh": "将 $A$ 第 1 行第 2 列的 $1$ 改为 $0$，所得对角阵记为 $B$。在 $B$ 中，特征值 $\\lambda={a}$ 的几何重数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2$",
-                "$1$"
+                "为二，$r({a}E-B)=1$",
+                "仍为一，$r({a}E-B)=2$"
               ],
-              "sub_expected": "$2$",
+              "sub_expected": "为二，$r({a}E-B)=1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7646,7 +7744,7 @@
             "misconception_code": "ul_diag_geom_mult_miss"
           },
           {
-            "text": "$-2$",
+            "text": "非对角阵的几何重数无法计算",
             "is_correct": "false",
             "misconception_code": "ul_rank_nullity_miss"
           },
@@ -7708,7 +7806,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$1$": "ul_diag_geom_mult_miss",
-              "$-2$": "ul_rank_nullity_miss",
+              "非对角阵的几何重数无法计算": "ul_rank_nullity_miss",
               "$0$": "ul_sim_mat_order_inv"
             },
             "hints": [
@@ -7721,14 +7819,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "一个实三阶矩阵有一个实二重根和一个实单根，要能对角化，二重根需要几条独立特征向量？",
-                "prompt_zh": "一个实三阶矩阵有一个实二重根和一个实单根，要能对角化，二重根需要几条独立特征向量？",
+                "text_zh": "实矩阵有实重根，几何重数与对应代数重数的关系是什么？",
+                "prompt_zh": "实矩阵有实重根，几何重数与对应代数重数的关系是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条",
-                  "一条即可"
+                  "几何重数至少为一且不超过代数重数，可用零空间维数求得",
+                  "只要是重根，几何重数就一定比代数重数小"
                 ],
-                "sub_expected": "两条",
+                "sub_expected": "几何重数至少为一且不超过代数重数，可用零空间维数求得",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7861,8 +7959,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t07.s3",
+          "answer_type": "choice",
+          "prompt_zh": "实矩阵 $P=\\begin{pmatrix}-1&2\\\\-1&2\\end{pmatrix}$ 能否在实数域对角化？",
+          "action_zh": "先求平方与本身的关系，再检查两个特征空间。",
+          "why_zh": "考察两行均为 $(-1,2)$ 的幂等矩阵 $P$。向量 $(1,1)^T,(2,1)^T$ 分别属于特征值一和零，且线性无关。一般的实相似对角化并不要求原矩阵可逆或对称。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "能，且两个特征值都是一",
+            "B": "不能，因为矩阵不可逆",
+            "C": "能，特征值为零和一",
+            "D": "不能，因为它不对称"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_eigen_zero_rank_confusion",
+            "D": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先求平方与本身的关系，再检查两个特征空间。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若向量的第二个坐标为一，能否让它被 $P$ 送到零？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不能，两行都含有非零系数",
+                "能，例如 $(2,1)^T$"
+              ],
+              "sub_expected": "能，例如 $(2,1)^T$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "向量 $(1,1)^T,(2,1)^T$ 分别属于特征值一和零，且线性无关。一般的实相似对角化并不要求原矩阵可逆或对称。 本步应选“能，特征值为零和一”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t07.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 是复方阵。对于「{sc}」，下列哪个判断与理由正确？",
@@ -8256,8 +8403,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t07.s4",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=\\operatorname{diag}(4,4,9)$。选哪组三个列向量可以组成它的特征向量基？记 $e_i$ 为标准基向量。",
+          "action_zh": "分别检验每列是否为特征向量，再看这些列是否线性无关。",
+          "why_zh": "在 $\\operatorname{diag}(4,4,9)$ 的二重特征空间内选向量。可取 $e_1+e_2,e_1-e_2$，它们的前两个坐标组成行列式为负二的方阵。再添 $e_3$ 可得一组基，同一特征向量的倍数不能替代第二个独立方向。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$e_1+e_3,\\ e_2,\\ e_3$",
+            "B": "$e_1,\\ 2e_1,\\ e_3$",
+            "C": "$e_1,\\ e_2,\\ 0$",
+            "D": "$e_1+e_2,\\ e_1-e_2,\\ e_3$"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_diag_geom_mult_miss",
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别检验每列是否为特征向量，再看这些列是否线性无关。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "依次取 $e_1+e_2$ 和 $e_1-e_2$ 的前两坐标为两列，所得有向面积与调换列序后分别是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(-2,2)$",
+                "$(2,-2)$"
+              ],
+              "sub_expected": "$(-2,2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "可取 $e_1+e_2,e_1-e_2$，它们的前两个坐标组成行列式为负二的方阵。再添 $e_3$ 可得一组基，同一特征向量的倍数不能替代第二个独立方向。 本步应选“$e_1+e_2,\\ e_1-e_2,\\ e_3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t07.s4",
           "answer_type": "choice",
           "prompt_zh": "在实数域内讨论重根与对角化。关于「{sc}」，哪一项成立？",
@@ -8660,14 +8856,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "第三个对角元与二重根不同，对差矩阵的秩贡献多少？",
-              "prompt_zh": "第三个对角元与二重根不同，对差矩阵的秩贡献多少？",
+              "text_zh": "对三阶实矩阵的实二重根，若可对角化，怎样从特征空间维数反求差矩阵的秩？",
+              "prompt_zh": "对三阶实矩阵的实二重根，若可对角化，怎样从特征空间维数反求差矩阵的秩？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "零，原矩阵是三角阵",
-                "一，第三行有独立主元"
+                "差矩阵的秩直接等于几何重数",
+                "用阶数减去所需的几何重数"
               ],
-              "sub_expected": "一，第三行有独立主元",
+              "sub_expected": "用阶数减去所需的几何重数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8760,7 +8956,7 @@
             "misconception_code": "ul_rank_nullity_miss"
           },
           {
-            "text": "$5$",
+            "text": "所有实数都可以使下三角阵对角化",
             "is_correct": "false",
             "misconception_code": "ul_param_row_div_zero_branch"
           }
@@ -8773,7 +8969,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "对 $2E-A$ 实施 $r_2\\gets r_2+r_1$，$r_3\\gets r_3+2r_1$，写出新第三行的第二个元素。",
             "action_zh": "$2 - k$。",
-            "why_zh": "利用初等行变换将第 1 列下方消零后，秩为 $1$ 的充要条件一目了然。 秩为 $2$ 时，零空间维数为 $3-2=1$，小于代数重数 $2$。",
+            "why_zh": "利用初等行变换将第 1 列下方消零后，秩为 $1$ 的充要条件一目了然。",
             "checker": "check_diagonalizable",
             "expected_answer": "$2 - k$",
             "distractor_misconceptions": {},
@@ -8791,10 +8987,10 @@
                 "prompt_zh": "若 $k = 0$，此时 $r(2E - A)$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$1$"
+                  "等于二，消元后的第三行仍有第二列主元",
+                  "等于一，消元后只剩第一列主元"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "等于二，消元后的第三行仍有第二列主元",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8818,7 +9014,7 @@
             "distractor_misconceptions": {
               "$0$": "ul_diag_geom_mult_miss",
               "$-2$": "ul_rank_nullity_miss",
-              "$5$": "ul_param_row_div_zero_branch"
+              "所有实数都可以使下三角阵对角化": "ul_param_row_div_zero_branch"
             },
             "hints": [
               {
@@ -8889,7 +9085,7 @@
           "a11": "l2",
           "w1": "-l1",
           "w2": "l1 + l2",
-          "w3": "0"
+          "w3": "'缺少单位正交特征向量，不能还原'"
         }
       },
       "stem_zh_template": "已知矩阵 $A = P \\Lambda P^{-1}$ 相似于对角阵 $\\Lambda = \\begin{pmatrix} {l1} & 0 \\\\ 0 & {l2} \\end{pmatrix}$，其中特征向量过渡阵 $P = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$（列顺序与 $\\Lambda$ 对角元一一对应），计算还原矩阵 $A$ 的右上 $(1, 2)$ 元。",
@@ -8950,7 +9146,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先计算 $P\\Lambda = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}\\begin{pmatrix}{l1}&0\\\\0&{l2}\\end{pmatrix}$，写出 $P\\Lambda$ 的 $(1, 2)$ 元。",
           "action_zh": "$1\\cdot 0 + 1\\cdot {l2} = {l2}$。",
-          "why_zh": "严格遵循 $P^{-1}AP = \\Lambda \\Leftrightarrow A = P\\Lambda P^{-1}$，切忌写成 $P^{-1}\\Lambda P$。 对角线上的第 $i$ 个特征值要与变换矩阵的第 $i$ 列对应。",
+          "why_zh": "严格遵循 $P^{-1}AP = \\Lambda \\Leftrightarrow A = P\\Lambda P^{-1}$，切忌写成 $P^{-1}\\Lambda P$。",
           "checker": "check_eigen_pair_and_diag_equiv",
           "expected_answer": "{l2}",
           "distractor_misconceptions": {},
@@ -8964,14 +9160,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
-              "prompt_zh": "若交换 $\\Lambda$ 的两对角元顺序为 $\\operatorname{diag}({l2}, {l1})$，要保持 $A$ 不变，必须同步对 $P$ 做什么？",
+              "text_zh": "若交换 $\\Lambda$ 中两个不同特征值的顺序，并沿用 $P$ 中原来的两支特征向量，应怎样排列它们？",
+              "prompt_zh": "若交换 $\\Lambda$ 中两个不同特征值的顺序，并沿用 $P$ 中原来的两支特征向量，应怎样排列它们？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同步交换 $P$ 的第 1 列与第 2 列",
-                "不需要变动 $P$"
+                "交换 $P$ 的两列，使各列匹配新的特征值次序",
+                "保留 $P$ 的两列，只需调整特征值的顺序"
               ],
-              "sub_expected": "同步交换 $P$ 的第 1 列与第 2 列",
+              "sub_expected": "交换 $P$ 的两列，使各列匹配新的特征值次序",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8983,8 +9179,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t08.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\begin{pmatrix}1&4\\\\0&3\\end{pmatrix}$，要求 $P^{-1}AP=\\operatorname{diag}(3,1)$。哪一个 $P$ 符合要求？",
+          "action_zh": "把逆矩阵等式化为按列的特征向量方程，并保留可逆性要求。",
+          "why_zh": "令 $A=\\begin{pmatrix}1&4\\\\0&3\\end{pmatrix}$，要求新对角元依次为三和一。按给定顺序，取列 $(2,1)^T,(1,0)^T$。它们分别按三倍和一倍伸缩，且组成的矩阵行列式为负一。只有列顺序与对角元一致才能得到指定对角阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$",
+            "B": "$\\begin{pmatrix}2&1\\\\1&0\\end{pmatrix}$",
+            "C": "$\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$",
+            "D": "$\\begin{pmatrix}2&4\\\\1&2\\end{pmatrix}$"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_eigvec_col_lambda_misalign",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把逆矩阵等式化为按列的特征向量方程，并保留可逆性要求。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对特征值三，向量 $(a,b)^T$ 要满足哪一个关系？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$b=2a$",
+                "$a=2b$"
+              ],
+              "sub_expected": "$a=2b$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "按给定顺序，取列 $(2,1)^T,(1,0)^T$。它们分别按三倍和一倍伸缩，且组成的矩阵行列式为负一。只有列顺序与对角元一致才能得到指定对角阵。 本步应选“$\\begin{pmatrix}2&1\\\\1&0\\end{pmatrix}$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t08.s2",
           "answer_type": "symbolic",
           "prompt_zh": "再右乘 $P^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$，求 $A = P\\Lambda P^{-1}$ 的 $(1, 2)$ 元。",
@@ -10787,7 +11032,7 @@
           "c0": "Fraction(1, 3)",
           "w1": "Fraction(1, 2)",
           "w2": "1",
-          "w3": "Fraction(2, 3)",
+          "w3": "Fraction(1,9)",
           "ab": "a * b"
         }
       },
@@ -11015,7 +11260,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "按题目规定的符号求 $q_{11}$。",
             "action_zh": "$\\frac{2}{\\sqrt{5}}$。",
-            "why_zh": "切勿漏开方写成 $2/5$。 把单位特征向量整体变号，它的长度、正交关系和对应的特征值都不变。",
+            "why_zh": "切勿漏开方写成 $2/5$。",
             "checker": "check_eigen_pair_and_diag_equiv",
             "expected_answer": "$\\frac{2}{\\sqrt{5}}$",
             "distractor_misconceptions": {
@@ -11037,10 +11282,10 @@
                 "prompt_zh": "把 $q_1$ 替换为 $-q_1$（全体变号），所得新矩阵还是使 $Q^T A Q = \\operatorname{diag}(6, 1)$ 的正交矩阵吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "是，变号后列间仍正交且该列的特征值不变",
+                  "否，变号后该列的特征值也要变号"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "是，变号后列间仍正交且该列的特征值不变",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11106,12 +11351,12 @@
           "lam_single": "a + 3*b",
           "w1": "a + b",
           "w2": "a + 2*b",
-          "w3": "-a-3*b",
+          "w3": "'重根使正交对角化不可能'",
           "two_a": "2 * a",
           "traceA": "3*(a+b)"
         }
       },
-      "stem_zh_template": "实对称阵 $A=\\begin{pmatrix}{a}+{b}&{b}&{b}\\\\{b}&{a}+{b}&{b}\\\\{b}&{b}&{a}+{b}\\end{pmatrix}$ 有二重特征值 $\\textstyle {a}$。求最大特征值，在草稿上写出重根的特征子空间的一组标准正交基，完成正交对角化。",
+      "stem_zh_template": "实对称阵 $A=\\begin{pmatrix}{a}+{b}&{b}&{b}\\\\{b}&{a}+{b}&{b}\\\\{b}&{b}&{a}+{b}\\end{pmatrix}$ 有二重特征值 $\\lambda_1=\\lambda_2={a}$。求最大特征值，在草稿上写出重根的特征子空间的一组标准正交基，完成正交对角化。",
       "final_answer_template": "{lam_single}",
       "final_options": [
         {
@@ -11208,7 +11453,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用迹求最大特征值，并检查重根的特征空间能否取正交基。本步提交最大特征值。",
           "action_zh": "单根 $\\lambda_3={traceA}-{two_a}={lam_single}>{a}$。将 $(-1,1,0)^T$、$(-1,-1,2)^T$、$(1,1,1)^T$ 分别除以 $\\sqrt2,\\sqrt6,\\sqrt3$，得 $Q$ 的三列。它们两两正交且 $AQ=Q\\operatorname{diag}({a},{a},{lam_single})$，故 $Q^TAQ$ 正是所求对角阵。",
-          "why_zh": "重根的特征空间是 $x_1+x_2+x_3=0$。向量 $u=(-1,1,0)^T$、$v=(-1,0,1)^T$ 都在平面内。把 $v$ 换作 $v-\\frac12u$ 可使两向量正交。 特征向量整体变号时特征值不变。 在同一个特征子空间内做线性组合，结果仍与其他特征子空间正交。",
+          "why_zh": "重根的特征空间是 $x_1+x_2+x_3=0$。向量 $u=(-1,1,0)^T$、$v=(-1,0,1)^T$ 都在平面内。把 $v$ 换作 $v-\\frac12u$ 可使两向量正交。 特征向量整体变号时特征值不变。",
           "checker": "check_eigen_pair_and_diag_equiv",
           "expected_answer": "{lam_single}",
           "distractor_misconceptions": {
@@ -11226,14 +11471,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
-              "prompt_zh": "重根内部施密特正交化所得向量 $\\beta_2 = \\xi_2 - \\frac{1}{2}\\xi_1 = (-\\frac{1}{2}, -\\frac{1}{2}, 1)^T$ 是否依然与单根特征向量 $(1,1,1)^T$ 正交？",
+              "text_zh": "取重根子空间中的向量 $(-1/2,-1/2,1)^T$，它是否仍与单根特征向量 $(1,1,1)^T$ 正交？",
+              "prompt_zh": "取重根子空间中的向量 $(-1/2,-1/2,1)^T$，它是否仍与单根特征向量 $(1,1,1)^T$ 正交？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仍与 $(1,1,1)^T$ 正交",
-                "不再与 $(1,1,1)^T$ 正交"
+                "正交，三个分量之和等于零",
+                "不正交，三个分量都不为零"
               ],
-              "sub_expected": "仍与 $(1,1,1)^T$ 正交",
+              "sub_expected": "正交，三个分量之和等于零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11431,7 +11676,7 @@
           "w3_2": "-b"
         }
       },
-      "stem_zh_template": "已知实对称二阶矩阵 $A$ 有两个不同的特征值 $\\lambda_1,\\lambda_2$。对应于 $\\lambda_1$ 的特征向量为 $v_1=({a},{b})^T$。求对应于 $\\lambda_2$ 且第二分量固定为 $\\textstyle {a}$ 的特征向量，以坐标二元组作答。",
+      "stem_zh_template": "已知实对称二阶矩阵 $A$ 有两个不同的特征值 $\\lambda_1,\\lambda_2$。对应于 $\\lambda_1$ 的特征向量为 $v_1=({a},{b})^T$。求对应于 $\\lambda_2$ 且第二分量固定为 {a} 的特征向量，以坐标二元组作答。",
       "final_answer_template": "({v2_1}, {v2_2})",
       "final_options": [
         {
@@ -11503,14 +11748,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $A$ 不是实对称矩阵，能否只凭一个特征向量 $v_1$ 就用正交方程 $v_1^T v_2 = 0$ 求出另一特征向量？",
-              "prompt_zh": "若 $A$ 不是实对称矩阵，能否只凭一个特征向量 $v_1$ 就用正交方程 $v_1^T v_2 = 0$ 求出另一特征向量？",
+              "text_zh": "若只保留二阶实矩阵的特征值互异且为实数这一条件，还能保证可用 $v_1^Tv_2=0$ 求另一特征向量吗？",
+              "prompt_zh": "若只保留二阶实矩阵的特征值互异且为实数这一条件，还能保证可用 $v_1^Tv_2=0$ 求另一特征向量吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能。非对称矩阵的异根特征向量一般并不正交。",
+                "不能保证。非对称矩阵的不同特征值对应的特征向量可能不正交",
                 "对任意矩阵都成立"
               ],
-              "sub_expected": "绝对不能。非对称矩阵的异根特征向量一般并不正交。",
+              "sub_expected": "不能保证。非对称矩阵的不同特征值对应的特征向量可能不正交",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12228,7 +12473,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $A^*$ 在题设 $\\lambda_1$ 对应的特征向量方向上的特征值。",
           "action_zh": "$\\frac{{detA}}{{l1}} = {l2}\\cdot {l3} = {adj_l1}$。",
-          "why_zh": "本题三个特征值都为正，且 $\\lambda_1$ 最小，所以它对应伴随矩阵最大的特征值。取逆后还需乘以 $\\det A$。 常数项 $3E$ 作用在特征向量上，得到原向量的 $3$ 倍。",
+          "why_zh": "本题三个特征值都为正，且 $\\lambda_1$ 最小，所以它对应伴随矩阵最大的特征值。取逆后还需乘以 $\\det A$。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "{adj_l1}",
           "distractor_misconceptions": {
@@ -12246,8 +12491,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
-              "prompt_zh": "对于多项式矩阵 $f(A) = A^2 + 2A + 3E$，它对应的特征值是？",
+              "text_zh": "若 $Av=\\lambda_i v$ 且 $v\\ne0$，矩阵多项式 $A^2+2A+3E$ 沿向量 $v$ 的特征值是多少？",
+              "prompt_zh": "若 $Av=\\lambda_i v$ 且 $v\\ne0$，矩阵多项式 $A^2+2A+3E$ 沿向量 $v$ 的特征值是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$f(\\lambda_i) = \\lambda_i^2 + 2\\lambda_i + 3$",
@@ -12316,7 +12561,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "对 $A$ 中特征值为 $-2$ 的方向，求 $B$ 对应的特征值。",
             "action_zh": "$-\\frac{2}{-2} + 3 = 1 + 3 = 4$（同理 $g(1)=1,\\ g(2)=2$）。",
-            "why_zh": "切勿把常数项 $+3E$ 漏掉或把 $A^*$ 特征值错当成 $-\\lambda$。 即使 $A$ 与 $A^T$ 有相同的特征值，也未必有共同的特征向量。",
+            "why_zh": "切勿把常数项 $+3E$ 漏掉或把 $A^*$ 特征值错当成 $-\\lambda$。",
             "checker": "check_eigen_trace_det",
             "expected_answer": "$4$",
             "distractor_misconceptions": {},
@@ -12330,14 +12575,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
-                "prompt_zh": "若题目把 $A^*$ 换成 $A^T$，组成 $A^T + 2A^{-1}$，还能直接把特征值相加吗？",
+                "text_zh": "对一般可逆矩阵 $A$，可否把 $A^T+2A^{-1}$ 的特征值一律写成 $\\lambda_i+2/\\lambda_i$？",
+                "prompt_zh": "对一般可逆矩阵 $A$，可否把 $A^T+2A^{-1}$ 的特征值一律写成 $\\lambda_i+2/\\lambda_i$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能直接相加",
-                  "可以直接相加"
+                  "不能，转置保持特征值，却未必保留对应的特征向量",
+                  "可以，转置与原矩阵特征值相同就能逐个相加"
                 ],
-                "sub_expected": "一般不能直接相加",
+                "sub_expected": "不能，转置保持特征值，却未必保留对应的特征向量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12445,14 +12690,14 @@
             2
           ]
         },
-        "constraint": "a < b and c >= 1 and a*b + c != a + b + 2*c and a*b + c != (a - c)*(b - c)",
+        "constraint": "a < b and c >= 1 and a*b + c != (a - c)*(b - c)",
         "derived": {
           "s_sum": "-(a + b)",
           "p_prod": "a * b",
           "det_g": "(a + c) * (b + c)",
           "w1": "a * b + c",
           "w2": "(a - c) * (b - c)",
-          "w3": "a + b + 2*c"
+          "w3": "(a+b+2*c)**2"
         }
       },
       "stem_zh_template": "二阶实矩阵 $A$ 的两个特征值互异，且 $A^2+({s_sum})A+{p_prod}E=O$。求 $\\det(A+{c}E)$。",
@@ -12513,7 +12758,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先从零化方程出发，求 $A+{c}E$ 的较大特征值。",
           "action_zh": "$A$ 的特征值为 $\\textstyle {a}, {b}$，故 $A + {c}E$ 的特征值为 $\\textstyle {a}+{c},\\ {b}+{c}$，较大者为 $\\textstyle {b} + {c}$。",
-          "why_zh": "零化多项式只锁定特征值的候选集合；题设给定两根互异，才确定两根恰各取一次。 对特征向量代入 $M^2=M$，得到 $\\lambda^2=\\lambda$。每个根出现几次还要看秩等条件。",
+          "why_zh": "零化多项式只锁定特征值的候选集合；题设给定两根互异，才确定两根恰各取一次。",
           "checker": "check_eigen_trace_det",
           "expected_answer": "({b}) + ({c})",
           "distractor_misconceptions": {},
@@ -12527,14 +12772,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "三阶矩阵 $M$ 满足 $M^2=M$。仅凭这个条件，能确定哪些特征值信息？",
-              "prompt_zh": "三阶矩阵 $M$ 满足 $M^2=M$。仅凭这个条件，能确定哪些特征值信息？",
+              "text_zh": "仅有 $M^2=M$ 这个条件，对三阶矩阵 $M$ 的特征值及其重数能作何判断？",
+              "prompt_zh": "仅有 $M^2=M$ 这个条件，对三阶矩阵 $M$ 的特征值及其重数能作何判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只能确定每个特征值属于 $\\{0,1\\}$",
-                "能确定特征值为 $1,1,0$"
+                "每个特征值都在 $\\{0,1\\}$ 中，两者出现的次数尚未确定",
+                "零必出现一次，一必出现两次"
               ],
-              "sub_expected": "只能确定每个特征值属于 $\\{0,1\\}$",
+              "sub_expected": "每个特征值都在 $\\{0,1\\}$ 中，两者出现的次数尚未确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12627,7 +12872,7 @@
             "misconception_code": "domain_boundary_omitted"
           },
           {
-            "text": "$24$",
+            "text": "$64$",
             "is_correct": "false",
             "misconception_code": "ul_eigen_char_sign"
           }
@@ -12677,7 +12922,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u07.t11.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "计算 $\\det(A+2E)$。",
+            "prompt_zh": "在草稿上列出三个特征值，按重数计入。本步填写 $\\det(A+2E)$。",
             "action_zh": "$3 \\times 4 \\times 4 = 48$。",
             "why_zh": "切勿漏乘重根（错算成 $3\\times 4 = 12$）。",
             "checker": "check_eigen_trace_det",
@@ -12685,7 +12930,7 @@
             "distractor_misconceptions": {
               "$36$": "ul_mat_poly_identity_drop",
               "$12$": "domain_boundary_omitted",
-              "$24$": "ul_eigen_char_sign"
+              "$64$": "ul_eigen_char_sign"
             },
             "hints": [
               {
@@ -12820,8 +13065,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u07.t11.s3",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix},B=A^T$。两阵都只有特征值零。比较它们的共同特征向量与和矩阵的特征值。",
+          "action_zh": "分别求两个核，再把向量 $(1,0,-1)^T$ 代入和矩阵。",
+          "why_zh": "取三阶矩阵 $A$，仅紧邻主对角线上方的两个元素为一，其他元为零，令 $B=A^T$。两核分别是第一、第三坐标轴，交集只有零向量。和矩阵却消去 $(1,0,-1)^T$，故零加零恰为和的特征值。共同特征向量是保证相加的一种充分条件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "和有特征值零，因此两阵一定有共同特征向量",
+            "B": "两个零空间相同，均为第一坐标轴",
+            "C": "没有共同特征向量，但零是和矩阵的特征值",
+            "D": "两阵没有共同特征向量，所以和一定可逆"
+          },
+          "distractor_misconceptions": {
+            "A": "converse_confusion",
+            "B": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别求两个核，再把向量 $(1,0,-1)^T$ 代入和矩阵。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $v=(1,0,-1)^T$，$Av$ 与 $Bv$ 有什么关系？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "都非零，互为相反向量",
+                "都等于零向量"
+              ],
+              "sub_expected": "都非零，互为相反向量",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两核分别是第一、第三坐标轴，交集只有零向量。和矩阵却消去 $(1,0,-1)^T$，故零加零恰为和的特征值。共同特征向量是保证相加的一种充分条件。 本步应选“没有共同特征向量，但零是和矩阵的特征值”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u07.t11.s3",
           "answer_type": "choice",
           "prompt_zh": "对同阶实方阵 $A,B$，讨论「{sc}」，哪一项成立？",
@@ -13713,7 +14007,7 @@
             "misconception_code": "ul_mat_power_diag_order"
           },
           {
-            "text": "$1$",
+            "text": "过渡阵未正交化，不能使用对角化",
             "is_correct": "false",
             "misconception_code": "ul_matmul_hadamard_entrywise"
           },
@@ -13731,7 +14025,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求 $\\Lambda^4$ 的第一行第一列元素。",
             "action_zh": "$16$（其余元素全为 $0$）。",
-            "why_zh": "先算出对角高次幂 $\\Lambda^4 = \\operatorname{diag}(16, 0)$。 直接相乘可得 $P^2=2I$，所以 $P^{-1}=P/2$。",
+            "why_zh": "先算出对角高次幂 $\\Lambda^4 = \\operatorname{diag}(16, 0)$。",
             "checker": "check_matmul_dims",
             "expected_answer": "$16$",
             "distractor_misconceptions": {},
@@ -13775,7 +14069,7 @@
             "expected_answer": "$8$",
             "distractor_misconceptions": {
               "$16$": "ul_mat_power_diag_order",
-              "$1$": "ul_matmul_hadamard_entrywise",
+              "过渡阵未正交化，不能使用对角化": "ul_matmul_hadamard_entrywise",
               "$4$": "ul_eigvec_col_lambda_misalign"
             },
             "hints": [

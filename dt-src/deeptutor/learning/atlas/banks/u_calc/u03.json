@@ -608,7 +608,7 @@
           },
           {
             "key": "D",
-            "text": "$-3$",
+            "text": "$9/2$",
             "is_correct": "false",
             "misconception_code": "uc_fermat_boundary_non_diff"
           }
@@ -699,7 +699,7 @@
               "A": "$0$",
               "B": "$3$",
               "C": "$6$",
-              "D": "$-3$"
+              "D": "$9/2$"
             },
             "distractor_misconceptions": {
               "A": "uc_ivt_rolle_endpt_miss",
@@ -818,12 +818,12 @@
             3
           ]
         },
-        "constraint": "n > k + 1 and k >= 2",
+        "constraint": "n > k and k >= 2",
         "derived": {
           "roots": "n - k",
           "w1": "n",
           "w2": "n - k - 1",
-          "w3": "n + k"
+          "w3": "'只能估计下界，无法确定准确个数'"
         }
       },
       "stem_zh_template": "设 $n = {n}$ 次多项式 $P(x) = (x - 1)(x - 2)\\cdots(x - {n})$ 具有 {n} 个互异实根。连续应用罗尔定理 {k} 次，求其 {k} 阶导函数 $P^{({k})}(x)$ 在 $(1, {n})$ 内实根的精确个数。",
@@ -898,21 +898,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$m$ 次多项式的实根总个数最多不超过多少个？",
-              "prompt_zh": "$m$ 次多项式的实根总个数最多不超过多少个？",
+              "text_zh": "次数恰为 $m$ 的非零实多项式，不同实根个数的最小通用上界是多少？",
+              "prompt_zh": "次数恰为 $m$ 的非零实多项式，不同实根个数的最小通用上界是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "最多不超过次数 $m$ 个",
-                "可以超过次数 $m$"
+                "$m$，每个不同实根对应一个一次因子",
+                "$m+1$，每个系数都对应一个不同实根"
               ],
-              "sub_expected": "最多不超过次数 $m$ 个",
+              "sub_expected": "$m$，每个不同实根对应一个一次因子",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。\n\n追问中应选“最多不超过次数 $m$ 个”，代数基本定理。",
-              "prompt_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。\n\n追问中应选“最多不超过次数 $m$ 个”，代数基本定理。"
+              "text_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。",
+              "prompt_zh": "共有 $\\textstyle {n}-1$ 个相邻开区间。"
             }
           ]
         },
@@ -941,14 +941,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么能断定是“精确”个数而非“至少”个数？",
-              "prompt_zh": "为什么能断定是“精确”个数而非“至少”个数？",
+              "text_zh": "如何由反复使用罗尔定理得到的下界确认实根个数已经确定？",
+              "prompt_zh": "如何由反复使用罗尔定理得到的下界确认实根个数已经确定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为 $({n}-{k})$ 次多项式至多有 $({n}-{k})$ 个实根，与罗尔下界重合",
+                "将该下界与相应阶导多项式的次数比较，两者相等即可确定",
                 "因为罗尔定理本身就断言唯一实根"
               ],
-              "sub_expected": "因为 $({n}-{k})$ 次多项式至多有 $({n}-{k})$ 个实根，与罗尔下界重合",
+              "sub_expected": "将该下界与相应阶导多项式的次数比较，两者相等即可确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -998,7 +998,7 @@
             "misconception_code": "uc_fermat_boundary_non_diff"
           },
           {
-            "text": "$0$",
+            "text": "只能确定下界，无法得出准确根数",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -1056,7 +1056,7 @@
             "distractor_misconceptions": {
               "$2$": "uc_ivt_rolle_endpt_miss",
               "$4$": "uc_fermat_boundary_non_diff",
-              "$0$": "coefficient_dropped"
+              "只能确定下界，无法得出准确根数": "coefficient_dropped"
             },
             "hints": [
               {
@@ -1917,7 +1917,7 @@
           "cnt": "1",
           "w1": "0",
           "w2": "2",
-          "w3": "3"
+          "w3": "'存在无穷多个不同实根'"
         }
       },
       "stem_zh_template": "考察超越方程 $e^x + {a}x - {b} = 0$ 在开区间 $(0, {b})$ 内的实根情况，结合闭区间零点定理与罗尔反证法，求该开区间内实根的精确个数。",
@@ -1947,25 +1947,25 @@
       "eedi_choices": [
         {
           "is_correct": true,
-          "text_zh": "实根个数为 {cnt}",
+          "text_zh": "{cnt}",
           "answer_value": "{cnt}",
           "misconception_code": null
         },
         {
           "is_correct": false,
-          "text_zh": "实根个数为 {w1}",
+          "text_zh": "{w1}",
           "answer_value": "{w1}",
           "misconception_code": "uc_ivt_rolle_endpt_miss"
         },
         {
           "is_correct": false,
-          "text_zh": "实根个数为 {w2}",
+          "text_zh": "{w2}",
           "answer_value": "{w2}",
           "misconception_code": "uc_ineq_mono_endpt_sign"
         },
         {
           "is_correct": false,
-          "text_zh": "实根个数为 {w3}",
+          "text_zh": "{w3}",
           "answer_value": "{w3}",
           "misconception_code": "uc_fermat_boundary_non_diff"
         }
@@ -2092,7 +2092,7 @@
             "misconception_code": "uc_ineq_mono_endpt_sign"
           },
           {
-            "text": "$0$",
+            "text": "有无穷多个不同的实根",
             "is_correct": "false",
             "misconception_code": "uc_fermat_boundary_non_diff"
           }
@@ -2150,7 +2150,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_ivt_rolle_endpt_miss",
               "$2$": "uc_ineq_mono_endpt_sign",
-              "$0$": "uc_fermat_boundary_non_diff"
+              "有无穷多个不同的实根": "uc_fermat_boundary_non_diff"
             },
             "hints": [
               {
@@ -2162,8 +2162,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若极大值 $f(-1)$ 与极小值 $f(1)$ 同号，则三次方程有几个实根？",
-                "prompt_zh": "若极大值 $f(-1)$ 与极小值 $f(1)$ 同号，则三次方程有几个实根？",
+                "text_zh": "若只改变三次多项式的常数项，使极大值与极小值严格同号，新方程在实数轴上有几个不同实根？",
+                "prompt_zh": "若只改变三次多项式的常数项，使极大值与极小值严格同号，新方程在实数轴上有几个不同实根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "仅有 1 个实根",
@@ -2220,7 +2220,7 @@
           "ok": "$5$",
           "w1": "$6$",
           "w2": "$7$",
-          "w3": "$3$",
+          "w3": "没有正的保证下界",
           "reason": "对相邻零点两次应用罗尔定理，先得至少六个一阶导数零点，再得至少五个二阶导数零点。七个单根的七次多项式达到此界。"
         },
         {
@@ -2298,7 +2298,7 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "$3/2$",
+            "A": "$1+\\sqrt{3}/3$",
             "B": "$1/2$",
             "C": "$2$",
             "D": "$1$"
@@ -3278,7 +3278,7 @@
             "options": {
               "A": "$(2-1)/3$",
               "B": "$(2-1)/3^2$",
-              "C": "$(2-1)/2$",
+              "C": "$(2-1)/(-1-2)$",
               "D": "$(2+1)/3$"
             },
             "distractor_misconceptions": {
@@ -3452,7 +3452,7 @@
           "ans": "a * b",
           "w1": "b",
           "w2": "a",
-          "w3": "0"
+          "w3": "'发散至正无穷'"
         }
       },
       "stem_zh_template": "利用拉格朗日中值定理将函数差转化求极限：$\\lim_{x\\to+\\infty} {a}x\\left[\\ln(x + {b}) - \\ln x\\right]$。",
@@ -3531,17 +3531,17 @@
               "prompt_zh": "当 $x \\to +\\infty$ 且 $x < \\xi < x+{b}$ 时，$\\lim_{x\\to+\\infty} \\frac{x}{\\xi}$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "$0$"
+                "趋于一，两侧界 $x/(x+{b})$ 和 $1$ 都趋于一",
+                "趋于零，分母 $\\xi$ 无界而分子保持有界"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "趋于一，两侧界 $x/(x+{b})$ 和 $1$ 都趋于一",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "分子常数 $k = {b}$。\n\n由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$。",
-              "prompt_zh": "分子常数 $k = {b}$。\n\n由夹逼准则 $\\frac{x}{x+{b}} < \\frac{x}{\\xi} < 1$。"
+              "text_zh": "分子常数 $k = {b}$。",
+              "prompt_zh": "分子常数 $k = {b}$。"
             }
           ]
         },
@@ -3574,10 +3574,10 @@
               "prompt_zh": "能否直接写成 $\\lim ({a}x) \\cdot \\lim [\\ln(x+{b}) - \\ln x]$ 分别算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，这是 $\\infty\\cdot 0$ 未定式，极限乘法法则要求各因子极限存在",
+                "不能，$\\infty\\cdot0$ 是未定式，不能套用两个有限极限相乘的法则",
                 "可以，结果直接为 $0$"
               ],
-              "sub_expected": "不能，这是 $\\infty\\cdot 0$ 未定式，极限乘法法则要求各因子极限存在",
+              "sub_expected": "不能，$\\infty\\cdot0$ 是未定式，不能套用两个有限极限相乘的法则",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3627,7 +3627,7 @@
             "misconception_code": "uc_equiv_inf_in_sum"
           },
           {
-            "text": "$1/2$",
+            "text": "发散到正无穷",
             "is_correct": "false",
             "misconception_code": "uc_ivt_rolle_endpt_miss"
           }
@@ -3639,7 +3639,7 @@
             "kc_id": "u_calc.u03.t03.s3",
             "answer_type": "symbolic",
             "prompt_zh": "将两个反正切自变量之差 $1/x-1/(x+2)$ 通分化简，写出关于 $x$ 的分式。",
-            "action_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。",
+            "action_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。",
             "why_zh": "统一分母后，分子是两个分母按相反顺序作差。",
             "checker": "univ_stem.check_limit_exact",
             "expected_answer": "$\\frac{2}{x(x+2)}$",
@@ -3658,17 +3658,17 @@
                 "prompt_zh": "中值点 $\\xi$ 介于 $\\frac{1}{x+2}$ 与 $\\frac{1}{x}$ 之间，当 $x\\to+\\infty$ 时 $\\frac{1}{1+\\xi^2}$ 趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$0$"
+                  "趋于一，$\\xi^2$ 趋于零",
+                  "趋于零，$\\xi^2$ 趋于正无穷"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "趋于一，$\\xi^2$ 趋于零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。\n\n因 $\\xi \\to 0$。",
-                "prompt_zh": "$\\frac1x-\\frac{1}{x+2}=\\frac{2}{x(x+2)}$。\n\n因 $\\xi \\to 0$。"
+                "text_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。",
+                "prompt_zh": "$\\frac1x-\\frac1{x+2}=\\frac2{x(x+2)}$。"
               }
             ]
           },
@@ -3685,7 +3685,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_limit_arith_exist_req",
               "$0$": "uc_equiv_inf_in_sum",
-              "$1/2$": "uc_ivt_rolle_endpt_miss"
+              "发散到正无穷": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
@@ -3753,7 +3753,7 @@
         "derived": {
           "val": "a",
           "w1": "b",
-          "w2": "-a - b",
+          "w2": "'在原点不可导'",
           "w3": "0"
         }
       },
@@ -3929,7 +3929,7 @@
             "misconception_code": "uc_diff_vs_cont_converse"
           },
           {
-            "text": "$9$",
+            "text": "去心邻域的导数不能决定该值",
             "is_correct": "false",
             "misconception_code": "uc_one_sided_lim_sign"
           }
@@ -3987,7 +3987,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_deriv_func_lim_converse",
               "$0$": "uc_diff_vs_cont_converse",
-              "$9$": "uc_one_sided_lim_sign"
+              "去心邻域的导数不能决定该值": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
@@ -4616,7 +4616,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u03.t04.s2",
           "answer_type": "choice",
-          "prompt_zh": "在 $[0,1]$ 上，给定参数曲线 $(g(t),f(t))=(2t+1,t^2)$。求切线斜率等于两端点所连弦的斜率时的参数。",
+          "prompt_zh": "曲线由 $(g(t),f(t))=(2t+1,t^2)$ 给出，其中 $0\\le t\\le1$。在哪个内点，切线与连接两端点的弦平行？填写参数 $t$ 的值。",
           "action_zh": "按纵坐标增量与横坐标增量的比值列方程。",
           "why_zh": "对参数曲线 $(g(t),f(t))=(2t+1,t^2)$，取 $0\\le t\\le1$。弦斜率为 $1/2$，在同一内点的切线斜率为 $f'(t)/g'(t)=t$。故参数为 $1/2$，不必另找两个中值点再假设它们相等。",
           "checker": "choice.exact_with_misconception",
@@ -4625,7 +4625,7 @@
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "$3/2$",
+            "A": "$3$",
             "B": "$1/4$",
             "C": "$1/2$",
             "D": "$1$"
@@ -4967,13 +4967,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在区间端点，两函数的总增量是否相等？",
+              "prompt_zh": "依次用右端函数值减左端函数值，两个函数的增量怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不相等",
-                "相等"
+                "$(2-0,3-0)$",
+                "$(1^2-0^2,1^3-0^3)$"
               ],
-              "sub_expected": "相等",
+              "sub_expected": "$(1^2-0^2,1^3-0^3)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5492,7 +5492,7 @@
           },
           {
             "key": "D",
-            "text": "$-1/2$",
+            "text": "反复出现零比零，所以极限不存在",
             "is_correct": "false",
             "misconception_code": "uc_limit_arith_exist_req"
           }
@@ -5583,7 +5583,7 @@
               "A": "$1/2$",
               "B": "$1$",
               "C": "$0$",
-              "D": "$-1/2$"
+              "D": "反复出现零比零，所以极限不存在"
             },
             "distractor_misconceptions": {
               "B": "uc_lhopital_not_indet",
@@ -5708,7 +5708,7 @@
           "ans": "Fraction(a**2, 2 * b)",
           "w1": "Fraction(a, 2 * b)",
           "w2": "Fraction(a**2, b)",
-          "w3": "0"
+          "w3": "'极限不存在'"
         }
       },
       "stem_zh_template": "验证 $0/0$ 未定式前提后，利用洛必达法则求极限 $\\lim_{x\\to 0} \\frac{e^{{a}x} - 1 - {a}x}{{b}x^2}$。",
@@ -5787,10 +5787,10 @@
               "prompt_zh": "为什么本题不可在原式分子中直接用 $e^{{a}x}-1 \\sim {a}x$ 替换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
+                "一次项相消，替换会丢失决定极限的高阶项",
                 "因为 $e^{{a}x}-1$ 与 $\\textstyle {a}x$ 不等价"
               ],
-              "sub_expected": "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
+              "sub_expected": "一次项相消，替换会丢失决定极限的高阶项",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8429,7 +8429,7 @@
           "coeff": "Fraction(k * (k - 1), 2 * a**2)",
           "w1": "Fraction(k * (k - 1), a**2)",
           "w2": "Fraction(k, 2 * a)",
-          "w3": "Fraction(-k * (k - 1), 2 * a**2)"
+          "w3": "Fraction(-k*(k-1),2*a**k)"
         }
       },
       "stem_zh_template": "将 $f(x)=(x/{a})^{k}$ 在 $x_0={a}$ 处展开为二阶泰勒多项式，求 $(x-{a})^2$ 项的系数。",
@@ -8517,8 +8517,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。\n\n必须除以阶乘 $n!$。",
-              "prompt_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。\n\n必须除以阶乘 $n!$。"
+              "text_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。",
+              "prompt_zh": "$f''({a}) = \\frac{{k}({k}-1)}{{a}^2}$。"
             }
           ]
         },
@@ -8604,7 +8604,7 @@
             "misconception_code": "uc_taylor_center_shift_err"
           },
           {
-            "text": "$1/8$",
+            "text": "$1/16$",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -8662,7 +8662,7 @@
             "distractor_misconceptions": {
               "$-1/4$": "uc_taylor_remainder_order",
               "$-1/2$": "uc_taylor_center_shift_err",
-              "$1/8$": "coefficient_dropped"
+              "$1/16$": "coefficient_dropped"
             },
             "hints": [
               {
@@ -10716,13 +10716,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+              "prompt_zh": "在零点展开 $\\ln(1+x)$，二阶导数值与二次项系数的符号依次如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正",
-                "负"
+                "二阶导数负而二次项系数正",
+                "二者均负，除以阶乘不改变符号"
               ],
-              "sub_expected": "负",
+              "sub_expected": "二者均负，除以阶乘不改变符号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10935,7 +10935,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+          "point_zh": "在零点展开 $\\ln(1+x)$，二阶导数值与二次项系数的符号依次如何？",
           "required": true
         }
       ],
@@ -11012,7 +11012,7 @@
           "ans": "a**n",
           "w1": "a * n",
           "w2": "a**(n - 1)",
-          "w3": "a**(n + 1)",
+          "w3": "a**(2*n)",
           "lower": "n-1"
         }
       },
@@ -11883,7 +11883,7 @@
           },
           {
             "key": "C",
-            "text": "$-12$",
+            "text": "$-3/4$",
             "misconception_code": "uc_taylor_center_shift_err",
             "is_correct": "false"
           },
@@ -11979,7 +11979,7 @@
             "options": {
               "A": "$6$",
               "B": "$-3$",
-              "C": "$-12$",
+              "C": "$-3/4$",
               "D": "$-6$"
             },
             "distractor_misconceptions": {
@@ -12102,7 +12102,7 @@
           "neg_a": "-a"
         }
       },
-      "stem_zh_template": "设三次函数 $f(x) = x^3 - {b2}x$，通过一阶导数 $f'(x)$ 的符号划分单调区间，求 $f(x)$ 的单调递减区间（写作闭区间）。",
+      "stem_zh_template": "设三次函数 $f(x) = x^3 - {b2}x$，通过一阶导数 $f'(x)$ 的符号划分单调区间，求 $f(x)$ 的最大严格递减区间（长度为正，写作闭区间）。",
       "final_answer_template": "$[{neg_a}, {a}]$",
       "final_options": [
         {
@@ -12197,9 +12197,9 @@
           "step_index": 2,
           "kc_id": "u_calc.u03.t10.s1",
           "answer_type": "symbolic",
-          "prompt_zh": "解不等式 $f'(x) \\le 0$，写出 $f(x)$ 的单调递减闭区间。",
+          "prompt_zh": "解不等式 $f'(x) \\le 0$，写出 $f(x)$ 的最大严格递减闭区间。",
           "action_zh": "$3(x + {a})(x - {a}) \\le 0 \\Rightarrow x \\in [{neg_a}, {a}]$。",
-          "why_zh": "连续函数在驻点处可并入单调闭区间。",
+          "why_zh": "两驻点之间导数为负，两侧区间上导数为正。函数连续，可把两驻点都纳入递减区间，但不能再向外延长。",
           "checker": "univ_stem.check_func_domain",
           "expected_answer": "$[{neg_a}, {a}]$",
           "distractor_misconceptions": {
@@ -12230,8 +12230,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "单调递减区间为 $[{neg_a}, {a}]$。",
-              "prompt_zh": "单调递减区间为 $[{neg_a}, {a}]$。"
+              "text_zh": "两驻点之间严格递减，越过任一端点就会出现递增段。因此最大严格递减区间为 $[{neg_a}, {a}]$。",
+              "prompt_zh": "两驻点之间严格递减，越过任一端点就会出现递增段。因此最大严格递减区间为 $[{neg_a}, {a}]$。"
             }
           ]
         }
@@ -12248,10 +12248,10 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $g(x) = x + \\frac{4}{x}$（$x > 0$），求 $g(x)$ 在 $(0, +\\infty)$ 内的单调递增区间（含驻点写作闭端点）。",
+        "stem_zh": "设 $g(x) = x + \\frac{4}{x}$（$x>0$），求 $g(x)$ 在正半轴上的最大严格递增区间（长度为正，含驻点）。",
         "expected_answer": "$[2, +\\infty)$",
         "final_answer": "$[2, +\\infty)$",
-        "action_zh": "$g'(x) = 1 - \\frac{4}{x^2} \\ge 0 \\ (x>0) \\Leftrightarrow x \\ge 2$，故单调递增区间为 $[2, +\\infty)$。",
+        "action_zh": "$g'(x) = 1 - \\frac{4}{x^2} \\ge 0 \\ (x>0) \\Leftrightarrow x \\ge 2$，故最大严格递增区间为 $[2, +\\infty)$。",
         "why_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。",
         "symbolic_proof_mode": "sympy_proved",
         "verifier_checker": "univ_stem.check_func_domain",
@@ -12301,14 +12301,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么区间不能跨越 $x = 0$？",
-                "prompt_zh": "为什么区间不能跨越 $x = 0$？",
+                "text_zh": "能否把本题正半轴上的单调区间延伸到零点或负半轴？",
+                "prompt_zh": "能否把本题正半轴上的单调区间延伸到零点或负半轴？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x = 0$ 是间断点，必须隔离",
+                  "不能，$x=0$ 时分母为零，且题设将定义域限为正半轴",
                   "因为 $g'(0) = 0$"
                 ],
-                "sub_expected": "$x = 0$ 是间断点，必须隔离",
+                "sub_expected": "不能，$x=0$ 时分母为零，且题设将定义域限为正半轴",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12324,7 +12324,7 @@
             "step_index": 2,
             "kc_id": "u_calc.u03.t10.s1",
             "answer_type": "symbolic",
-            "prompt_zh": "解 $g'(x) \\ge 0$（$x>0$），写出单调递增区间。",
+            "prompt_zh": "解 $g'(x) \\ge 0$（$x>0$），写出最大严格递增区间。",
             "action_zh": "$x^2 \\ge 4$ 且 $x>0$ 得 $[2, +\\infty)$。",
             "why_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。",
             "checker": "univ_stem.check_func_domain",
@@ -12348,17 +12348,17 @@
                 "prompt_zh": "当 $0 < x < 2$ 时，$g'(x)$ 的符号是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "负",
-                  "正"
+                  "负，此时 $4/x^2>1$",
+                  "正，此时 $4/x^2<1$"
                 ],
-                "sub_expected": "负",
+                "sub_expected": "负，此时 $4/x^2>1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。\n\n追问中应选“负”，单调递减。",
-                "prompt_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。\n\n追问中应选“负”，单调递减。"
+                "text_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。",
+                "prompt_zh": "$g'=1-4/x^2$ 在 $x>2$ 时为正，向左过 2 就变负。 因此得到 $[2, +\\infty)$。"
               }
             ]
           }
@@ -12396,7 +12396,7 @@
         "derived": {
           "k_max": "a",
           "w1": "a + 1",
-          "w2": "a - 1",
+          "w2": "'可行斜率没有上界'",
           "w3": "Fraction(1, a)"
         }
       },
@@ -12472,8 +12472,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若只证出 $h'(x) > 0$（$x>0$）而忘记验证 $h(0) \\ge 0$，能推出 $h(x) > 0$ 吗？",
-              "prompt_zh": "若只证出 $h'(x) > 0$（$x>0$）而忘记验证 $h(0) \\ge 0$，能推出 $h(x) > 0$ 吗？",
+              "text_zh": "对一般在 $[0,+\\infty)$ 上连续、在内部可导的函数，只证出 $h'(x)>0$ 就能推出所有 $x>0$ 上 $h(x)>0$ 吗？",
+              "prompt_zh": "对一般在 $[0,+\\infty)$ 上连续、在内部可导的函数，只证出 $h'(x)>0$ 就能推出所有 $x>0$ 上 $h(x)>0$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不能！例如 $h(x) = x - 10$ 恒增但 $h(0) = -10 < 0$",
@@ -12562,7 +12562,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$\\ln 3$",
+            "text": "$1$",
             "is_correct": "false",
             "misconception_code": "uc_ineq_mono_endpt_sign"
           },
@@ -12628,7 +12628,7 @@
             "checker": "univ_stem.check_calc_equiv",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
-              "$\\ln 3$": "uc_ineq_mono_endpt_sign",
+              "$1$": "uc_ineq_mono_endpt_sign",
               "$1/2$": "uc_ivt_rolle_endpt_miss",
               "$-2$": "uc_one_sided_lim_sign"
             },
@@ -12646,17 +12646,17 @@
                 "prompt_zh": "几何上 $y = 2x$ 是曲线 $y = \\ln(1+2x)$ 在原点处的什么直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "切线",
-                  "法线"
+                  "切线，两者在原点的斜率都为二",
+                  "法线，它与原点切线的斜率乘积为负一"
                 ],
-                "sub_expected": "切线",
+                "sub_expected": "切线，两者在原点的斜率都为二",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。\n\n因曲线上凸，切线恒位于曲线上方。",
-                "prompt_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。\n\n因曲线上凸，切线恒位于曲线上方。"
+                "text_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。",
+                "prompt_zh": "必要条件 $h'(0)\\ge0$，取等号时 $h'(x)=4x/(1+2x)\\ge0$。 因此得到 $2$。"
               }
             ]
           }
@@ -13143,13 +13143,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+              "prompt_zh": "导数在某内点两侧由负变正，且函数在该点连续，两侧附近的函数值与该点相比怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "极小值",
-                "极大值"
+                "两侧都较大，所以是严格极小值",
+                "两侧都较小，所以是严格极大值"
               ],
-              "sub_expected": "极小值",
+              "sub_expected": "两侧都较大，所以是严格极小值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13406,7 +13406,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+          "point_zh": "导数在某内点两侧由负变正，且函数在该点连续，两侧附近的函数值与该点相比怎样？",
           "required": true
         },
         {
@@ -14288,7 +14288,7 @@
           "ok": "$3$",
           "w1": "$4$",
           "w2": "$0$",
-          "w3": "$8$",
+          "w3": "$15$",
           "reason": "利润导数 $8-2Q$ 在可行区间上为正，故在右端点 3 最大。驻点 4 不可行。"
         }
       ],
@@ -14458,7 +14458,7 @@
           },
           {
             "key": "D",
-            "text": "$0$",
+            "text": "$110$",
             "is_correct": "false",
             "misconception_code": "uc_econ_domain_nonneg_miss"
           }
@@ -14549,7 +14549,7 @@
               "A": "$10$",
               "B": "$20$",
               "C": "$100$",
-              "D": "$0$"
+              "D": "$110$"
             },
             "distractor_misconceptions": {
               "B": "uc_econ_demand_elasticity_err",
@@ -16247,7 +16247,7 @@
           "K": "Fraction(1, a)",
           "w1": "Fraction(1, a**2)",
           "w2": "a",
-          "w3": "Fraction(2, a)"
+          "w3": "Fraction(-2,a)"
         }
       },
       "stem_zh_template": "参数曲线 $x={a}\\cos t,\\ y={a}\\sin t$ 描绘一个圆。用参数方程曲率公式计算其曲率 $K$。",
@@ -16794,17 +16794,17 @@
                 "prompt_zh": "当 $x \\to +\\infty$ 时 $\\ln x$ 的曲率趋于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "趋于 $0$",
-                  "趋于 $+\\infty$"
+                  "趋于零，曲率分子 $|y''|$ 趋于零且分母趋于一",
+                  "趋于正无穷，曲率分子 $|y''|$ 无界而分母趋于一"
                 ],
-                "sub_expected": "趋于 $0$",
+                "sub_expected": "趋于零，曲率分子 $|y''|$ 趋于零且分母趋于一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。\n\n追问中应选“趋于 $0$”，曲线逐渐平缓。",
-                "prompt_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。\n\n追问中应选“趋于 $0$”，曲线逐渐平缓。"
+                "text_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。",
+                "prompt_zh": "曲率导数与 $1-2x^2$ 同号，在正半轴上先正后负。 因此得到 $\\sqrt{2}/2$。"
               }
             ]
           }

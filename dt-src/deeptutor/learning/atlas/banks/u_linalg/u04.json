@@ -553,17 +553,17 @@
               "prompt_zh": "向量 $\\beta$ 属于列空间 $\\operatorname{Col}(A)$ 等价于方程组 $Ax = \\beta$ 满足什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "有解",
-                "无解"
+                "有解，$\\beta$ 能用 $A$ 的列线性表示",
+                "无解，$\\beta$ 不能用 $A$ 的列线性表示"
               ],
-              "sub_expected": "有解",
+              "sub_expected": "有解，$\\beta$ 能用 $A$ 的列线性表示",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$v_2=2\\cdot{c1}-{c2}={v2}$，所以坐标为 $({v1},{v2})$。\n\n小问的理由　列空间恰由全部列向量的线性组合构成，解向量给出各列的系数。",
-              "prompt_zh": "$v_2=2\\cdot{c1}-{c2}={v2}$，所以坐标为 $({v1},{v2})$。\n\n小问的理由　列空间恰由全部列向量的线性组合构成，解向量给出各列的系数。"
+              "text_zh": "$v_2=2\\cdot{c1}-{c2}={v2}$，所以坐标为 $({v1},{v2})$。",
+              "prompt_zh": "$v_2=2\\cdot{c1}-{c2}={v2}$，所以坐标为 $({v1},{v2})$。"
             }
           ]
         }
@@ -1843,7 +1843,7 @@
         "derived": {
           "apb": "a + b",
           "t_val": "a + 2 * b",
-          "w1": "a + b",
+          "w1": "'表出方式不唯一，因此每个实数都可取'",
           "w2": "3*(a+b)",
           "w3": "-a-2*b"
         }
@@ -2015,12 +2015,12 @@
             "misconception_code": "ul_param_row_div_zero_branch"
           },
           {
-            "text": "$-2$",
+            "text": "不必排除任何实数",
             "is_correct": "false",
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$\\frac{1}{2}$",
+            "text": "$-1$",
             "is_correct": "false",
             "misconception_code": "ul_vec_rep_unique_vs_exist"
           }
@@ -2077,7 +2077,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$0$": "ul_param_row_div_zero_branch",
-              "$-2$": "ul_rank_ineq_dir_err",
+              "不必排除任何实数": "ul_rank_ineq_dir_err",
               "$-1$": "ul_vec_rep_unique_vs_exist"
             },
             "hints": [
@@ -2554,7 +2554,7 @@
           "k_dep": "a + b",
           "w1": "a - b",
           "w2": "-(a+b)",
-          "w3": "0"
+          "w3": "'前两个向量无关，不存在这样的参数'"
         }
       },
       "stem_zh_template": "三维向量组 $\\alpha_1 = (1, 0, 1)^T,\\ \\alpha_2 = (0, 1, 1)^T,\\ \\alpha_3 = ({a}, {b}, k)^T$ 线性相关的充要条件是矩阵秩 $r(\\alpha_1, \\alpha_2, \\alpha_3) < 3$，求使其线性相关的参数 $k$。",
@@ -2633,17 +2633,17 @@
               "prompt_zh": "若 $s$ 个 $n$ 维向量满足 $s > n$（如 $4$ 个 $3$ 维向量），它们的相关性必是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "必定线性相关",
-                "可能线性无关"
+                "一定相关，秩至多为 $n$，小于列数 $s$",
+                "仍能无关，行满秩就能保证所有列独立"
               ],
-              "sub_expected": "必定线性相关",
+              "sub_expected": "一定相关，秩至多为 $n$，小于列数 $s$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$k - {a} - {b} = k - {k_dep}$。\n\n小问的理由　把这些向量排成列，矩阵的秩至多为 $n$，达不到列数 $s$。",
-              "prompt_zh": "$k - {a} - {b} = k - {k_dep}$。\n\n小问的理由　把这些向量排成列，矩阵的秩至多为 $n$，达不到列数 $s$。"
+              "text_zh": "$k - {a} - {b} = k - {k_dep}$。",
+              "prompt_zh": "$k - {a} - {b} = k - {k_dep}$。"
             }
           ]
         },
@@ -2685,8 +2685,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$k = {k_dep}$（此时 $\\alpha_3 = {a}\\alpha_1 + {b}\\alpha_2$）。\n\n小问的理由　把向量排成列，秩就是最多能选出的线性无关列数。能选满 $s$ 列时，整组线性无关。",
-              "prompt_zh": "$k = {k_dep}$（此时 $\\alpha_3 = {a}\\alpha_1 + {b}\\alpha_2$）。\n\n小问的理由　把向量排成列，秩就是最多能选出的线性无关列数。能选满 $s$ 列时，整组线性无关。"
+              "text_zh": "$k = {k_dep}$（此时 $\\alpha_3 = {a}\\alpha_1 + {b}\\alpha_2$）。",
+              "prompt_zh": "$k = {k_dep}$（此时 $\\alpha_3 = {a}\\alpha_1 + {b}\\alpha_2$）。"
             }
           ]
         }
@@ -2729,7 +2729,7 @@
             "misconception_code": "ul_rank_ineq_dir_err"
           },
           {
-            "text": "$1$",
+            "text": "未给具体线性组合，无法求秩",
             "is_correct": "false",
             "misconception_code": "ul_matmul_dim_mismatch"
           }
@@ -2760,17 +2760,17 @@
                 "prompt_zh": "前三列组成的左上 $3\\times 3$ 下三角子式等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$0$"
+                  "为一，三个对角元都是一",
+                  "为零，因为该子式的最后一列有两个零元"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "为一，三个对角元都是一",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$1\\cdot 1 + (-1)\\cdot 1 = 0$（说明 $r(A) < 4$，向量组线性相关）。\n\n小问的理由　下三角行列式等于对角元的乘积。这个三阶子式非零，给出下界 $r(A)\\ge 3$。",
-                "prompt_zh": "$1\\cdot 1 + (-1)\\cdot 1 = 0$（说明 $r(A) < 4$，向量组线性相关）。\n\n小问的理由　下三角行列式等于对角元的乘积。这个三阶子式非零，给出下界 $r(A)\\ge 3$。"
+                "text_zh": "$1\\cdot 1 + (-1)\\cdot 1 = 0$（说明 $r(A) < 4$，向量组线性相关）。",
+                "prompt_zh": "$1\\cdot 1 + (-1)\\cdot 1 = 0$（说明 $r(A) < 4$，向量组线性相关）。"
               }
             ]
           },
@@ -2779,7 +2779,7 @@
             "step_index": 2,
             "kc_id": "u_linalg.u04.t03.s2",
             "answer_type": "symbolic",
-            "prompt_zh": "求四个向量组成的矩阵的秩。",
+            "prompt_zh": "在草稿上根据秩判断四个向量的线性相关性。本步填写矩阵的秩。",
             "action_zh": "$r(A) = 3$（最大无关组含 3 个向量，该四向量组线性相关）。",
             "why_zh": "切勿把“行列式为零”误以为秩必然掉到 $2$ 或 $1$。 四阶行列式为零只说明秩小于四。",
             "checker": "check_det_exact_symbolic",
@@ -2787,7 +2787,7 @@
             "distractor_misconceptions": {
               "$4$": "ul_lin_indep_comb_err",
               "$2$": "ul_rank_ineq_dir_err",
-              "$0$": "ul_matmul_dim_mismatch"
+              "未给具体线性组合，无法求秩": "ul_matmul_dim_mismatch"
             },
             "hints": [
               {
@@ -8847,8 +8847,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u04.t08.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=(u,2u)$，列向量 $u\\ne0$。要用 $A$ 的列向量表出 $5u$，所有系数对是什么？",
+          "action_zh": "把两个系数的作用都换算成对同一个非零向量的倍数。",
+          "why_zh": "例如用 $u,2u$ 表示 $5u$，其中 $u$ 非零。系数满足 $s+2t=5$，故全部解为 $(5-2t,t)$。列有关时，目标向量可表出也未必有唯一系数。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(t,5-2t),\\ t\\in\\mathbb R$",
+            "B": "$(5-t,t),\\ t\\in\\mathbb R$",
+            "C": "$(5-2t,t),\\ t\\in\\mathbb R$",
+            "D": "只有 $(5,0)$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_vec_rep_unique_vs_exist",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把两个系数的作用都换算成对同一个非零向量的倍数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对系数列 $c=(s,t)^T$，乘积 $Ac$ 满足什么等式？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$Ac=(s+2t)u$",
+                "$Ac=(2s+t)u$"
+              ],
+              "sub_expected": "$Ac=(s+2t)u$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "系数满足 $s+2t=5$，故全部解为 $(5-2t,t)$。列有关时，目标向量可表出也未必有唯一系数。 本步应选“$(5-2t,t),\\ t\\in\\mathbb R$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u04.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "围绕「向量组矩阵表出与唯一性辨析」，分析情境「{sc}」。哪一项成立？",
@@ -9253,21 +9302,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "矩阵乘法 $B = AC$ 中，表出矩阵 $C$ 必须乘在 $A$ 的哪一侧？",
-              "prompt_zh": "矩阵乘法 $B = AC$ 中，表出矩阵 $C$ 必须乘在 $A$ 的哪一侧？",
+              "text_zh": "已知 $B$ 的第 $j$ 列是 $A$ 的各列以 $C$ 的第 $j$ 列为系数的线性组合。应如何相乘？",
+              "prompt_zh": "已知 $B$ 的第 $j$ 列是 $A$ 的各列以 $C$ 的第 $j$ 列为系数的线性组合。应如何相乘？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "右侧",
-                "左侧"
+                "$B=AC$，系数矩阵在右",
+                "$B=CA$，系数矩阵在左"
               ],
-              "sub_expected": "右侧",
+              "sub_expected": "$B=AC$，系数矩阵在右",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "左块化为单位阵 $E_2 = \\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$。\n\n小问的理由　在 $B=AC$ 中，取出 $C$ 的第 $j$ 列左乘 $A$，就得到 $B$ 的第 $j$ 列。",
-              "prompt_zh": "左块化为单位阵 $E_2 = \\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$。\n\n小问的理由　在 $B=AC$ 中，取出 $C$ 的第 $j$ 列左乘 $A$，就得到 $B$ 的第 $j$ 列。"
+              "text_zh": "左块化为单位阵 $E_2 = \\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$。",
+              "prompt_zh": "左块化为单位阵 $E_2 = \\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$。"
             }
           ]
         },
@@ -13512,8 +13561,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P_1^{-1} = \\begin{pmatrix} 1 & -{a} \\\\ 0 & 1 \\end{pmatrix}$。\n\n小问的理由　把第一次换基的结果代入第二次，得到 $(I P_1)P_2=I(P_1P_2)$。",
-              "prompt_zh": "$P_1^{-1} = \\begin{pmatrix} 1 & -{a} \\\\ 0 & 1 \\end{pmatrix}$。\n\n小问的理由　把第一次换基的结果代入第二次，得到 $(I P_1)P_2=I(P_1P_2)$。"
+              "text_zh": "$P_1^{-1} = \\begin{pmatrix} 1 & -{a} \\\\ 0 & 1 \\end{pmatrix}$。",
+              "prompt_zh": "$P_1^{-1} = \\begin{pmatrix} 1 & -{a} \\\\ 0 & 1 \\end{pmatrix}$。"
             }
           ]
         },
@@ -13626,21 +13675,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若顺序颠倒误算成 $P_2 P_1$，其 $(1, 1)$ 元会错成多少？",
-                "prompt_zh": "若顺序颠倒误算成 $P_2 P_1$，其 $(1, 1)$ 元会错成多少？",
+                "text_zh": "若颠倒次序计算 $P_2P_1$，第一行和第一列的内积是哪一个？",
+                "prompt_zh": "若颠倒次序计算 $P_2P_1$，第一行和第一列的内积是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$3$"
+                  "$1\\cdot1+0\\cdot 2=1$",
+                  "$2\\cdot1+1\\cdot0=2$，应从第二行开始计算"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "$1\\cdot1+0\\cdot 2=1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$3$。\n\n小问的理由　颠倒次序后用 $P_2$ 的第一行乘 $P_1$ 的第一列，得到 1。",
-                "prompt_zh": "$3$。\n\n小问的理由　颠倒次序后用 $P_2$ 的第一行乘 $P_1$ 的第一列，得到 1。"
+                "text_zh": "$3$。",
+                "prompt_zh": "$3$。"
               }
             ]
           },
@@ -13669,14 +13718,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "从基 $III$ 回到基 $I$ 的反向过渡矩阵是？",
-                "prompt_zh": "从基 $III$ 回到基 $I$ 的反向过渡矩阵是？",
+                "text_zh": "撤销两次换基时，返回原基须按什么次序右乘两个逆阵？",
+                "prompt_zh": "撤销两次换基时，返回原基须按什么次序右乘两个逆阵？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$P^{-1} = \\begin{pmatrix}1&-1\\\\-2&3\\end{pmatrix}$",
-                  "$\\begin{pmatrix}3&1\\\\2&1\\end{pmatrix}$"
+                  "先乘 $P_2^{-1}$ 再乘 $P_1^{-1}$，先撤销后做的换基",
+                  "先乘 $P_1^{-1}$ 再乘 $P_2^{-1}$，两次换基的先后不影响结果"
                 ],
-                "sub_expected": "$P^{-1} = \\begin{pmatrix}1&-1\\\\-2&3\\end{pmatrix}$",
+                "sub_expected": "先乘 $P_2^{-1}$ 再乘 $P_1^{-1}$，先撤销后做的换基",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13800,21 +13849,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "口诀“基右乘 $P$，坐标左乘 $P^{-1}$”中，新基坐标 $Y$ 与旧基坐标 $X$ 的关系是？",
-              "prompt_zh": "口诀“基右乘 $P$，坐标左乘 $P^{-1}$”中，新基坐标 $Y$ 与旧基坐标 $X$ 的关系是？",
+              "text_zh": "约定新基矩阵等于旧基矩阵右乘可逆阵 $P$。对于同一向量的旧坐标 $X$ 和新坐标 $Y$，哪一关系总成立？",
+              "prompt_zh": "约定新基矩阵等于旧基矩阵右乘可逆阵 $P$。对于同一向量的旧坐标 $X$ 和新坐标 $Y$，哪一关系总成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$Y=P^{-1}X$",
-                "$Y=PX$"
+                "$X=PY$，故 $Y=P^{-1}X$",
+                "$X=P^{-1}Y$，故 $Y=PX$"
               ],
-              "sub_expected": "$Y=P^{-1}X$",
+              "sub_expected": "$X=PY$，故 $Y=P^{-1}X$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix}$。\n\n小问的理由　同一个向量用两组基表示，坐标满足 $X=PY$。左乘 $P^{-1}$ 就得到新坐标。",
-              "prompt_zh": "$P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix}$。\n\n小问的理由　同一个向量用两组基表示，坐标满足 $X=PY$。左乘 $P^{-1}$ 就得到新坐标。"
+              "text_zh": "$P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix}$。",
+              "prompt_zh": "$P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix}$。"
             }
           ]
         },
@@ -13843,14 +13892,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若误把方向弄反算成 $PX$，第一分量会错得什么？",
-              "prompt_zh": "若误把方向弄反算成 $PX$，第一分量会错得什么？",
+              "text_zh": "若把坐标变换方向弄反，用 $PX$ 代替 $P^{-1}X$，为何本题第一分量会改变？",
+              "prompt_zh": "若把坐标变换方向弄反，用 $PX$ 代替 $P^{-1}X$，为何本题第一分量会改变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "会错得 $\\textstyle {w1_1}$",
-                "仍得 $\\textstyle {y1}$"
+                "本题的二阶单位上三角阵右上角非零，求逆会改变它的符号，且第二分量不为零",
+                "因为求逆将两个对角元都变成负一"
               ],
-              "sub_expected": "会错得 $\\textstyle {w1_1}$",
+              "sub_expected": "本题的二阶单位上三角阵右上角非零，求逆会改变它的符号，且第二分量不为零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13927,8 +13976,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果指定新基向量在旧基下的坐标，过渡矩阵应怎样排列？",
-                "prompt_zh": "如果指定新基向量在旧基下的坐标，过渡矩阵应怎样排列？",
+                "text_zh": "若将新基向量在旧基下的坐标排成过渡矩阵 $P$，使新基矩阵等于旧基矩阵右乘 $P$，哪种排列对所有基都适用？",
+                "prompt_zh": "若将新基向量在旧基下的坐标排成过渡矩阵 $P$，使新基矩阵等于旧基矩阵右乘 $P$，哪种排列对所有基都适用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "每个新基向量的旧坐标排成一行",
@@ -14420,7 +14469,7 @@
           "detc": "1 + a*b",
           "w1": "1 - a*b",
           "w2": "a * b",
-          "w3": "a + b"
+          "w3": "1-a-b"
         }
       },
       "stem_zh_template": "设抽象向量组 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关，构造新向量组 $\\beta_1 = \\alpha_1 + {a}\\alpha_2,\\ \\beta_2 = \\alpha_2 + {b}\\alpha_3,\\ \\beta_3 = \\alpha_3 + \\alpha_1$。写成 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3) C$，求系数矩阵 $C$ 的行列式 $\\det(C)$，据此判断新向量组是否线性无关。",
@@ -14499,17 +14548,17 @@
               "prompt_zh": "当 $\\alpha_1, \\alpha_2, \\alpha_3$ 线性无关时，新向量组 $(\\beta_1, \\beta_2, \\beta_3) = (\\alpha_1, \\alpha_2, \\alpha_3)C$ 线性无关的充要条件是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\det(C) \\neq 0$",
-                "$\\det(C) = 0$"
+                "$C$ 可逆，即 $\\det C\\ne0$",
+                "$C$ 奇异，即 $\\det C=0$"
               ],
-              "sub_expected": "$\\det(C) \\neq 0$",
+              "sub_expected": "$C$ 可逆，即 $\\det C\\ne0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\textstyle {a}\\cdot {b}$。\n\n小问的理由　原向量组线性无关，换到新向量组后仍保持线性无关，恰好要求系数矩阵可逆。",
-              "prompt_zh": "$\\textstyle {a}\\cdot {b}$。\n\n小问的理由　原向量组线性无关，换到新向量组后仍保持线性无关，恰好要求系数矩阵可逆。"
+              "text_zh": "$\\textstyle {a}\\cdot {b}$。",
+              "prompt_zh": "$\\textstyle {a}\\cdot {b}$。"
             }
           ]
         },
@@ -14595,7 +14644,7 @@
             "misconception_code": "ul_det_cofactor_sign"
           },
           {
-            "text": "$4$",
+            "text": "原向量维数未知，不能确定系数行列式",
             "is_correct": "false",
             "misconception_code": "ul_lin_indep_comb_err"
           }
@@ -14626,17 +14675,17 @@
                 "prompt_zh": "若换成 $n = 3$ 阶循环和，右上角 $c_{13}$ 的符号因子 $(-1)^{1+3}$ 为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$",
-                  "$-1$"
+                  "正一，下标之和为四",
+                  "负一，列下标三为奇数"
                 ],
-                "sub_expected": "$+1$",
+                "sub_expected": "正一，下标之和为四",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$(-1)^5 = -1$。\n\n小问的理由　行标加列标为 $1+3=4$，因此取正号。",
-                "prompt_zh": "$(-1)^5 = -1$。\n\n小问的理由　行标加列标为 $1+3=4$，因此取正号。"
+                "text_zh": "$(-1)^5 = -1$。",
+                "prompt_zh": "$(-1)^5 = -1$。"
               }
             ]
           },
@@ -14653,7 +14702,7 @@
             "distractor_misconceptions": {
               "$2$": "ul_det_perm_inv_sign",
               "$-2$": "ul_det_cofactor_sign",
-              "$4$": "ul_lin_indep_comb_err"
+              "原向量维数未知，不能确定系数行列式": "ul_lin_indep_comb_err"
             },
             "hints": [
               {

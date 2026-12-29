@@ -494,7 +494,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求第二行的边缘概率 $P(X=1)$。",
           "action_zh": "$P(X=1)=1-({a}+{b})=1-\\frac{{px}}{10}$。",
-          "why_zh": "两行代表互斥且完备的事件。 对二行二列的联合概率表，独立时两行成比例，交叉乘积相等。",
+          "why_zh": "两行代表互斥且完备的事件。",
           "checker": "check_uncorr_indep",
           "expected_answer": "(10 - {px})/10",
           "distractor_misconceptions": {},
@@ -527,8 +527,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X,Y$ 均取零或一，$P(X=1)=2/5,\\ P(Y=1)=3/4$，且协方差为零。以下哪项正确？",
+          "action_zh": "积 $XY$ 恰为两者同时取一的示性变量。利用两个边缘补齐其余三格。",
+          "why_zh": "两个零一变量的取一概率为五分之二和四分之三。协方差为零给出右下格 $P(1,1)=3/10$。另外三格 $P(1,0)=1/10,\\ P(0,1)=9/20,\\ P(0,0)=3/20$，全都等于对应边缘乘积。因此这里不需要联合正态就能从不相关推出独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "两者不会同时为一，因为协方差为零",
+            "B": "独立，且 $P(X=0,Y=0)=3/10$",
+            "C": "独立，且 $P(X=0,Y=0)=3/20$",
+            "D": "非正态，故无法由零协方差确定独立性"
+          },
+          "distractor_misconceptions": {
+            "D": "converse_confusion",
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "积 $XY$ 恰为两者同时取一的示性变量。利用两个边缘补齐其余三格。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "按 $(1,0),(0,1)$ 排列的两格概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/10,9/20)$",
+                "$(9/20,1/10)$"
+              ],
+              "sub_expected": "$(1/10,9/20)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "协方差为零给出右下格 $P(1,1)=3/10$。另外三格 $P(1,0)=1/10,\\ P(0,1)=9/20,\\ P(0,0)=3/20$，全都等于对应边缘乘积。因此这里不需要联合正态就能从不相关推出独立。 本步应选“独立，且 $P(X=0,Y=0)=3/20$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t01.s2",
           "answer_type": "symbolic",
           "prompt_zh": "利用独立性把第二行的总概率分配给两列，求 $p_{11}$。",
@@ -801,8 +850,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t01.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在 $E=([0,1]\\cup[2,3])\\times[0,2]$ 上取常数联合密度，域外为零。坐标变量 $X,Y$ 是否独立？",
+          "action_zh": "考察正密度区是不是两个坐标取值集合的直积，再积分核对边缘。",
+          "why_zh": "横坐标取两个不相连的单位区间，纵坐标取零到二，在其直积上均匀分布。总面积为四。边缘密度在各自取值集内均为二分之一，域外为零，乘积就是联合密度。独立连续变量的密度乘积分解要求几乎处处成立，不要求正密度区是单个连通矩形。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "不独立，因为正密度区分成两个矩形",
+            "B": "独立，两个边缘密度的乘积在全平面等于联合密度",
+            "C": "不独立，因为联合密度与单个边缘密度的数值不等",
+            "D": "独立，因为在任何区域上均匀分布时坐标总是独立"
+          },
+          "distractor_misconceptions": {
+            "A": "domain_boundary_omitted",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "考察正密度区是不是两个坐标取值集合的直积，再积分核对边缘。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "分别在各自允许取值的内部，$X,Y$ 的边缘密度是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/3,1/2)$",
+                "$(1/2,1/2)$"
+              ],
+              "sub_expected": "$(1/2,1/2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "总面积为四。边缘密度在各自取值集内均为二分之一，域外为零，乘积就是联合密度。独立连续变量的密度乘积分解要求几乎处处成立，不要求正密度区是单个连通矩形。 本步应选“独立，两个边缘密度的乘积在全平面等于联合密度”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "{sc}。按整个平面上给定的联合密度，哪个判断与理由都正确？",
@@ -1198,8 +1296,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t01.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X,Y$ 独立且均匀取 $0,1,2$，令 $Z$ 为 $X+Y$ 除以三的余数。给定 $X=2,Y=2$ 时 $Z$ 的分布说明什么？",
+          "action_zh": "固定一个输入并让另一个输入遍历三个余数，再把两个输入同时固定。",
+          "why_zh": "把两个独立均匀的模三余数相加，再取余数。固定任意一位，另一位的三个取值让输出各出现一次。因此每对独立。但固定两位后，和的余数完全确定，两个二相加余一，三者不相互独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$Z$ 仍均匀分布，因为它与各输入分别独立",
+            "B": "$Z$ 一定为零，因为两个输入相同",
+            "C": "必有 $Z=1$，三者两两独立但不相互独立",
+            "D": "必有 $Z=1$，所以它与两个输入分别都不独立"
+          },
+          "distractor_misconceptions": {
+            "A": "up_indep_nonrect_support",
+            "D": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "固定一个输入并让另一个输入遍历三个余数，再把两个输入同时固定。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定 $X=2$，按 $Y=0,1,2$ 的次序写出 $Z$。",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(2,1,0)$",
+                "$(2,0,1)$"
+              ],
+              "sub_expected": "$(2,0,1)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "固定任意一位，另一位的三个取值让输出各出现一次。因此每对独立。但固定两位后，和的余数完全确定，两个二相加余一，三者不相互独立。 本步应选“必有 $Z=1$，三者两两独立但不相互独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t01.s4",
           "answer_type": "choice",
           "prompt_zh": "{sc}。以下哪一项正确？",
@@ -1594,8 +1741,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t02.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X$ 在 $[0,1]\\cup[2,3]$ 上均匀分布，$Y$ 独立且在 $[0,2]$ 上均匀分布。求 $P(X<Y)$ 与 $P(X\\ge Y)$。",
+          "action_zh": "先排除横坐标不可能小于纵坐标的一整块，再在剩下的块内求面积。",
+          "why_zh": "独立的两个坐标中，横坐标等概率落在零到一、二到三两个区间，纵坐标在零到二均匀分布。第二块不贡献面积。第一块中对 $0<x<1$ 积分，得到 $\\int_0^1(2-x)/4\\,dx=3/8$。补事件的概率为五分之八。直积支撑可以有几块，不能漏掉横向密度的归一化因子。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$(1/8,7/8)$",
+            "B": "$(3/8,5/8)$",
+            "C": "$(7/8,1/8)$",
+            "D": "$(1/2,1/2)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_indep_vs_mut_excl",
+            "A": "up_joint_pdf_region_lim",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先排除横坐标不可能小于纵坐标的一整块，再在剩下的块内求面积。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $0<x<1$ 内，给定 $X=x$，如何写出 $Y>x$ 的概率？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(2-x)/2$",
+                "$(2-x)$"
+              ],
+              "sub_expected": "$(2-x)/2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第二块不贡献面积。第一块中对 $0<x<1$ 积分，得到 $\\int_0^1(2-x)/4\\,dx=3/8$。补事件的概率为五分之八。直积支撑可以有几块，不能漏掉横向密度的归一化因子。 本步应选“$(3/8,5/8)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "{sc}。请选择正确的结果。",
@@ -1991,8 +2187,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t02.s2",
+          "answer_type": "choice",
+          "prompt_zh": "令 $X,Y$ 独立且均在 $[-1,1]$ 上均匀分布。$U=X^2,\\ V=|Y|$。下列判断正确的是哪一项？",
+          "action_zh": "把对两个变换值的限制分别拉回两个原坐标。",
+          "why_zh": "独立均匀变量取值都在负一到一，分别作平方和绝对值变换。两个事件分别限制 $|X|\\le1/2$ 和 $|Y|\\le1/3$，交概率为六分之一。一般可测集合的原像仍分别只限制一个输入，故独立。逆向不成立。例如两个变量取相互独立的均匀绝对值，却共用一个独立的等概率正负号，平方和绝对值仍独立，原变量却几乎必然同号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "独立，即使这两个变换都不单调",
+            "B": "不独立，因为两函数都用了同一对输入",
+            "C": "不独立，因为两函数都不是一一对应",
+            "D": "独立，且可由此反推任何原变量都独立"
+          },
+          "distractor_misconceptions": {
+            "C": "up_indep_vs_mut_excl",
+            "B": "up_pairwise_vs_mutual_indep",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把对两个变换值的限制分别拉回两个原坐标。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$P(U\\le1/4,V\\le1/3)$ 怎样计算？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/4)(1/3)$",
+                "$(1/2)(1/3)$"
+              ],
+              "sub_expected": "$(1/2)(1/3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个事件分别限制 $|X|\\le1/2$ 和 $|Y|\\le1/3$，交概率为六分之一。一般可测集合的原像仍分别只限制一个输入，故独立。逆向不成立。例如两个变量取相互独立的均匀绝对值，却共用一个独立的等概率正负号，平方和绝对值仍独立，原变量却几乎必然同号。 本步应选“独立，即使这两个变换都不单调”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t02.s2",
           "answer_type": "choice",
           "prompt_zh": "设 $X,Y$ 独立，涉及的函数均为实值可测函数。{sc}",
@@ -2317,15 +2562,15 @@
             5
           ]
         },
-        "constraint": "l1 != l2 and 2*l1 != l2",
+        "constraint": "l1 != l2",
         "derived": {
           "ans": "Fraction(l1, l1 + l2)",
           "w1": "Fraction(l2, l1 + l2)",
-          "w2": "Fraction(l1, l2)",
-          "w3": "Fraction(1, 2)"
+          "w2": "Fraction(l1*l1,l1*l1+l2*l2)",
+          "w3": "Fraction(l1*l2,(l1+l2)**2)"
         }
       },
-      "stem_zh_template": "两个独立电子元件寿命 $X,Y$ 分别服从率参数为 $\\textstyle {l1},{l2}$ 的指数分布。求第一个元件先于第二个元件失效的概率。",
+      "stem_zh_template": "两个独立电子元件寿命 $X,Y$ 分别服从率参数为 $\\lambda_1={l1},\\lambda_2={l2}$ 的指数分布。求第一个元件先于第二个元件失效的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2416,13 +2661,62 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t02.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立指数寿命 $X,Y$ 的平均寿命分别是三年和七年。求 $X$ 先失效的概率。",
+          "action_zh": "用均值的倒数写出失效率，比较两个失效率在总失效率中的占比。",
+          "why_zh": "两个独立元件的指数寿命均值分别为三和七。第一件先坏的概率为 $\\int_0^\\infty e^{-t/3}e^{-t/7}\\,dt/3=7/10$。密度乘积适用于整个非负象限，积分时限制 $x<y$ 仅仅是在选事件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$3/7$",
+            "B": "$1/2$",
+            "C": "$7/10$",
+            "D": "$3/10$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_exp_memoryless_err",
+            "B": "domain_boundary_omitted",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用均值的倒数写出失效率，比较两个失效率在总失效率中的占比。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定 $X=t>0$，第二个元件仍正常工作的条件概率应取哪个函数？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1-e^{-t/7}$",
+                "$e^{-t/7}$"
+              ],
+              "sub_expected": "$e^{-t/7}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第一件先坏的概率为 $\\int_0^\\infty e^{-t/3}e^{-t/7}\\,dt/3=7/10$。密度乘积适用于整个非负象限，积分时限制 $x<y$ 仅仅是在选事件。 本步应选“$7/10$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t02.s3",
           "answer_type": "symbolic",
           "prompt_zh": "利用独立性对第一个元件的失效时间积分，求 $P(X<Y)$。",
           "action_zh": "$P(X<Y)=\\int_0^\\infty {l1}e^{-({l1}+{l2})x}\\,dx={ans}$。",
-          "why_zh": "串联系统在首个元件失效时停止，并联系统在最后一个元件失效时停止。 用平均寿命的倒数替换失效率，再同乘两个平均寿命的乘积即可约分。",
+          "why_zh": "串联系统在首个元件失效时停止，并联系统在最后一个元件失效时停止。",
           "checker": "check_exp_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -2440,8 +2734,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若将参数换成以平均寿命 $\\theta_1 = 1/\\lambda_1,\\ \\theta_2 = 1/\\lambda_2$ 给出，则 $P(X < Y)$ 写成 $\\theta_1, \\theta_2$ 是？",
-              "prompt_zh": "若将参数换成以平均寿命 $\\theta_1 = 1/\\lambda_1,\\ \\theta_2 = 1/\\lambda_2$ 给出，则 $P(X < Y)$ 写成 $\\theta_1, \\theta_2$ 是？",
+              "text_zh": "设两个独立指数寿命的均值为 $\\theta_1,\\theta_2>0$，哪条公式对所有均值都能给出 $P(X<Y)$？",
+              "prompt_zh": "设两个独立指数寿命的均值为 $\\theta_1,\\theta_2>0$，哪条公式对所有均值都能给出 $P(X<Y)$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\frac{\\theta_2}{\\theta_1 + \\theta_2}$",
@@ -2510,7 +2804,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出 $Z = \\min(X, Y)$ 所服从指数分布 $\\text{Exp}(\\lambda)$ 的合并失效率参数 $\\lambda$。",
             "action_zh": "$\\lambda = 2 + 3 = 5$。",
-            "why_zh": "串联系统任一失效即整体失效，总失效率等于各部件失效率之和。 最大值不超过某个阈值，要求两项都不超过它。独立时将两个分布函数相乘。",
+            "why_zh": "串联系统任一失效即整体失效，总失效率等于各部件失效率之和。",
             "checker": "check_exp_dist",
             "expected_answer": "$5$",
             "distractor_misconceptions": {},
@@ -2528,10 +2822,10 @@
                 "prompt_zh": "两独立指数变量的最大值 $M = \\max(X, Y)$ 还服从指数分布吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不服从指数分布",
-                  "服从指数分布"
+                  "不服从，在零点附近分布函数是二阶小量",
+                  "仍服从，把两个速率相加即可得到最大值的速率"
                 ],
-                "sub_expected": "不服从指数分布",
+                "sub_expected": "不服从，在零点附近分布函数是二阶小量",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2567,14 +2861,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "同时可知 $Z = \\min(X, Y)$ 的方差 $D(Z) = 1/\\lambda^2$ 等于？",
-                "prompt_zh": "同时可知 $Z = \\min(X, Y)$ 的方差 $D(Z) = 1/\\lambda^2$ 等于？",
+                "text_zh": "若两个元件的寿命相互独立，均服从指数分布，失效率分别为每年二和三，串联系统寿命的方差与期望的平方有何关系？",
+                "prompt_zh": "若两个元件的寿命相互独立，均服从指数分布，失效率分别为每年二和三，串联系统寿命的方差与期望的平方有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/25$",
-                  "$1/5$"
+                  "方差与期望平方相等",
+                  "方差是期望平方的两倍，因为系统包含两个元件"
                 ],
-                "sub_expected": "$1/25$",
+                "sub_expected": "方差与期望平方相等",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2622,10 +2916,10 @@
           "lsum": "l1 + l2",
           "w1": "l1 * l2",
           "w2": "l2 - l1",
-          "w3": "l1*l1 + l2*l2"
+          "w3": "'独立泊松变量求和后方差不存在'"
         }
       },
-      "stem_zh_template": "独立的 $X,Y$ 分别服从参数 $\\textstyle {l1},{l2}$ 的泊松分布。设 $Z=X+Y$，求 $D(Z)$。",
+      "stem_zh_template": "独立的 $X,Y$ 分别服从参数 $\\lambda_1={l1},\\lambda_2={l2}$ 的泊松分布。设 $Z=X+Y$，求 $D(Z)$。",
       "final_answer_template": "{lsum}",
       "final_options": [
         {
@@ -2716,13 +3010,62 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $W$ 服从参数三的泊松分布。使用同一个计数两次，记 $S=W+W$。比较 $P(S=1)$ 与 $E(S)$。",
+          "action_zh": "逐个写出原计数为零、一、二时的新计数。",
+          "why_zh": "一个参数三的泊松计数直接加上自身。和只能取偶数，恰好等于一的概率为零。但均值为六，方差为十二。泊松可加性要求独立，不能用于这个和。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(0,6)$",
+            "B": "$(6e^{-6},6)$",
+            "C": "$(0,0)$",
+            "D": "$(3e^{-3},3)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_vs_mut_excl",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "逐个写出原计数为零、一、二时的新计数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$S$ 的方差与均值之比是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2^2\\cdot3/(2\\cdot3)$",
+                "$1$"
+              ],
+              "sub_expected": "$2^2\\cdot3/(2\\cdot3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "和只能取偶数，恰好等于一的概率为零。但均值为六，方差为十二。泊松可加性要求独立，不能用于这个和。 本步应选“$(0,6)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "由独立泊松变量的可加性求 $D(Z)$。",
-          "action_zh": "合并参数为 $\\textstyle {l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。",
-          "why_zh": "独立泊松变量之和的参数等于各参数之和，泊松变量的方差等于其参数。 两项的差可以取负整数，泊松随机变量只取非负整数。",
+          "action_zh": "合并参数为 $\\lambda_1+\\lambda_2={l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。",
+          "why_zh": "独立泊松变量之和的参数等于各参数之和，泊松变量的方差等于其参数。",
           "checker": "check_binom_poisson",
           "expected_answer": "{lsum}",
           "distractor_misconceptions": {
@@ -2740,21 +3083,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "独立泊松变量之差 $X - Y$ 还服从泊松分布吗？",
-              "prompt_zh": "独立泊松变量之差 $X - Y$ 还服从泊松分布吗？",
+              "text_zh": "若 $X,Y$ 服从独立且均值为正的泊松分布，$X-Y$ 还服从泊松分布吗？",
+              "prompt_zh": "若 $X,Y$ 服从独立且均值为正的泊松分布，$X-Y$ 还服从泊松分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从泊松分布",
-                "服从泊松分布"
+                "不服从，差取负整数的概率为正",
+                "服从，参数是两个均值之差的绝对值"
               ],
-              "sub_expected": "不服从泊松分布",
+              "sub_expected": "不服从，差取负整数的概率为正",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "合并参数为 $\\textstyle {l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。",
-              "prompt_zh": "合并参数为 $\\textstyle {l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。"
+              "text_zh": "合并参数为 $\\lambda_1+\\lambda_2={l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。",
+              "prompt_zh": "合并参数为 $\\lambda_1+\\lambda_2={l1}+{l2}={lsum}$，故 $D(Z)={lsum}$。"
             }
           ]
         }
@@ -2849,7 +3192,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "给出总数恰为二的概率，保留指数形式。",
             "action_zh": "$\\frac{9}{2} e^{-3}$。",
-            "why_zh": "切忌漏掉分母 $2!$ 错写为 $9e^{-3}$。 给定总数 $n$ 后，每次归入第一组的条件概率为 $\\lambda_1/(\\lambda_1+\\lambda_2)$。",
+            "why_zh": "切忌漏掉分母 $2!$ 错写为 $9e^{-3}$。",
             "checker": "check_binom_poisson",
             "expected_answer": "$\\frac{9}{2} e^{-3}$",
             "distractor_misconceptions": {
@@ -2867,14 +3210,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "两独立泊松变量在已知和 $X + Y = n$ 的条件下，$X$ 的条件分布是？",
-                "prompt_zh": "两独立泊松变量在已知和 $X + Y = n$ 的条件下，$X$ 的条件分布是？",
+                "text_zh": "对独立的正参数泊松变量，给定 $X+Y=n$ 且 $n$ 为正整数，$X$ 服从哪种条件分布？",
+                "prompt_zh": "对独立的正参数泊松变量，给定 $X+Y=n$ 且 $n$ 为正整数，$X$ 服从哪种条件分布？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "二项分布",
+                  "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$",
                   "泊松分布"
                 ],
-                "sub_expected": "二项分布",
+                "sub_expected": "二项分布 $B\\left(n,\\ \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}\\right)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2921,12 +3264,12 @@
             4
           ]
         },
-        "constraint": "v1 < v2 and a*v1 + v2 != a*a*v1 - v2 and a*a*v1 + v2 != a*v1 + v2*v2 and a*a*v1 - v2 != a*v1 + v2*v2",
+        "constraint": "v1 < v2 and a*v1 + v2 != a*a*v1 - v2",
         "derived": {
           "ans": "a*a*v1 + v2",
           "w1": "a*v1 + v2",
           "w2": "a*a*v1 - v2",
-          "w3": "a*v1 + v2*v2"
+          "w3": "'差不一定服从正态分布，无法计算方差'"
         }
       },
       "stem_zh_template": "相互独立的 $X\\sim N(1,{v1})$ 和 $Y\\sim N(2,{v2})$ 的分布均以方差为第二参数。求 $Z={a}X-Y+4$ 的方差。",
@@ -2945,7 +3288,7 @@
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "up_binom_add_diff_p"
+          "misconception_code": "sign_inversion"
         },
         {
           "text": "{w3}",
@@ -2970,7 +3313,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "up_binom_add_diff_p"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -2987,7 +3330,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $Z$ 的期望。",
           "action_zh": "$\\textstyle {a} + 2$。",
-          "why_zh": "独立正态变量的任意线性组合依然精确服从正态分布。 独立时协方差为零，第二项系数取平方后，负号也变成正号。",
+          "why_zh": "独立正态变量的任意线性组合依然精确服从正态分布。",
           "checker": "check_normal_z_score",
           "expected_answer": "({a}) + 2",
           "distractor_misconceptions": {},
@@ -3001,14 +3344,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对于独立变量之差 $X - Y$，方差 $D(X - Y)$ 是 $D(X) - D(Y)$ 还是 $D(X) + D(Y)$？",
-              "prompt_zh": "对于独立变量之差 $X - Y$，方差 $D(X - Y)$ 是 $D(X) - D(Y)$ 还是 $D(X) + D(Y)$？",
+              "text_zh": "对相互独立且方差有限的 $X,Y$，哪一个方差公式恒成立？",
+              "prompt_zh": "对相互独立且方差有限的 $X,Y$，哪一个方差公式恒成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$D(X) + D(Y)$",
-                "$D(X) - D(Y)$"
+                "$D(X-Y)=D(X)+D(Y)$，负号经平方后消失",
+                "$D(X-Y)=D(X)-D(Y)$，沿用原来相减的符号"
               ],
-              "sub_expected": "$D(X) + D(Y)$",
+              "sub_expected": "$D(X-Y)=D(X)+D(Y)$，负号经平方后消失",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3031,7 +3374,7 @@
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
             "{w1}": "up_var_scale_no_square",
-            "{w2}": "up_binom_add_diff_p",
+            "{w2}": "sign_inversion",
             "{w3}": "up_normal_add_sd_not_var"
           },
           "hints": [
@@ -3098,10 +3441,10 @@
           {
             "text": "$1$",
             "is_correct": "false",
-            "misconception_code": "up_binom_add_diff_p"
+            "misconception_code": "sign_inversion"
           },
           {
-            "text": "$25$",
+            "text": "$7/2$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           }
@@ -3128,14 +3471,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若允许相关，要使差 $X-Y$ 的标准差等于两个标准差之和，相关系数应是多少？",
-                "prompt_zh": "若允许相关，要使差 $X-Y$ 的标准差等于两个标准差之和，相关系数应是多少？",
+                "text_zh": "若不要求独立，怎样才能使差的标准差等于两个正标准差之和？",
+                "prompt_zh": "若不要求独立，怎样才能使差的标准差等于两个正标准差之和？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-1$",
-                  "$1$"
+                  "两个标准化变量几乎处处互为相反数",
+                  "两个标准化变量几乎处处相等"
                 ],
-                "sub_expected": "$-1$",
+                "sub_expected": "两个标准化变量几乎处处互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3158,8 +3501,8 @@
             "expected_answer": "$5$",
             "distractor_misconceptions": {
               "$7$": "up_normal_add_sd_not_var",
-              "$1$": "up_binom_add_diff_p",
-              "$25$": "up_var_scale_no_square"
+              "$1$": "sign_inversion",
+              "$7/2$": "up_var_scale_no_square"
             },
             "hints": [
               {
@@ -3171,14 +3514,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "由 $Z \\sim N(0, 25)$ 立即算得 $P(|X - Y| \\le 5)$ 等于？",
-                "prompt_zh": "由 $Z \\sim N(0, 25)$ 立即算得 $P(|X - Y| \\le 5)$ 等于？",
+                "text_zh": "若用标准化求 $P(|X-Y|\\le5)$，区间两端各应除以什么？",
+                "prompt_zh": "若用标准化求 $P(|X-Y|\\le5)$，区间两端各应除以什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2\\Phi(1) - 1 \\approx 0.6827$",
-                  "$2\\Phi(1/5) - 1$"
+                  "差的标准差，它是差的方差的算术平方根",
+                  "差的方差，不必再开方"
                 ],
-                "sub_expected": "$2\\Phi(1) - 1 \\approx 0.6827$",
+                "sub_expected": "差的标准差，它是差的方差的算术平方根",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3237,7 +3580,7 @@
           "w3": "Fraction(k, 2)"
         }
       },
-      "stem_zh_template": "独立的泊松计数 $X,Y$ 的参数依次为 $\\textstyle {l1},{l2}$。给定总数 $X+Y={k}$，求 $E(X\\mid X+Y={k})$。",
+      "stem_zh_template": "独立的泊松计数 $X,Y$ 的参数依次为 $\\lambda_1={l1},\\lambda_2={l2}$。给定总数 $X+Y={k}$，求 $E(X\\mid X+Y={k})$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -3295,7 +3638,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "由条件分布求一次计数归入 $X$ 的概率 $p$。",
           "action_zh": "条件分布为 $B({k},p)$，其中 $p=\\frac{{l1}}{{l1}+{l2}}={p_val}$。",
-          "why_zh": "对每个可能的 $j$，将 $P(X=j,Y={k}-j)$ 除以总数为 $\\textstyle {k}$ 的概率，约去共同的指数因子。 独立性用来拆开联合概率，随后分子和分母中相同的指数因子才能约去。",
+          "why_zh": "对每个可能的 $j$，将 $P(X=j,Y={k}-j)$ 除以总数为 {k} 的概率，约去共同的指数因子。",
           "checker": "check_binom_poisson",
           "expected_answer": "{p_val}",
           "distractor_misconceptions": {},
@@ -3313,10 +3656,10 @@
               "prompt_zh": "推导过程中分子分母中的指数因子 $e^{-\\lambda_1} e^{-\\lambda_2}$ 与 $e^{-(\\lambda_1+\\lambda_2)}$ 发生什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "约去",
-                "留在了最终公式中"
+                "两个指数因子相等，做比时完全消去",
+                "相除后保留一个 $e^{-(\\lambda_1+\\lambda_2)}$"
               ],
-              "sub_expected": "约去",
+              "sub_expected": "两个指数因子相等，做比时完全消去",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3328,8 +3671,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立计数 $X,Y$ 分别服从参数二、三的泊松分布。已知 $X+Y=4$，求 $P(X=1\\mid X+Y=4)$。",
+          "action_zh": "在给定的四次中挑出一次归到第一类，其余归第二类。",
+          "why_zh": "两个独立泊松计数的参数为二和三，总数固定为四。给定总数，第一项服从 $B(4,2/5)$，求恰一次要计入四种位置，得 $4(2/5)(3/5)^3=216/625$。此时第二项由第一项确定，两者条件下不再独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$216/625$",
+            "B": "$2e^{-2}$",
+            "C": "$54/625$",
+            "D": "$2/5$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_vs_mut_excl",
+            "D": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在给定的四次中挑出一次归到第一类，其余归第二类。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定总数后，若再知道 $X=1$，此时 $Y$ 取三的概率如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "必为一，总数已经固定",
+                "仍等于无条件的泊松概率"
+              ],
+              "sub_expected": "必为一，总数已经固定",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "给定总数，第一项服从 $B(4,2/5)$，求恰一次要计入四种位置，得 $4(2/5)(3/5)^3=216/625$。此时第二项由第一项确定，两者条件下不再独立。 本步应选“$216/625$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "根据条件分布求题设条件期望。",
@@ -3422,7 +3814,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出给定 $X + Y = 4$ 时，$X$ 的条件二项分布 $B(4, p)$ 中的成功概率 $p$。",
             "action_zh": "$p = \\frac{3}{3 + 1} = 3/4$。",
-            "why_zh": "每位到达顾客独立以 $\\frac{\\lambda_1}{\\lambda_1+\\lambda_2} = 3/4$ 概率为男顾客。 只知道两个边缘分布为泊松分布，还要核对两项是否独立。",
+            "why_zh": "每位到达顾客独立以 $\\frac{\\lambda_1}{\\lambda_1+\\lambda_2} = 3/4$ 概率为男顾客。",
             "checker": "check_binom_poisson",
             "expected_answer": "$3/4$",
             "distractor_misconceptions": {},
@@ -3440,10 +3832,10 @@
                 "prompt_zh": "若去掉 $X$ 与 $Y$ 相互独立的条件，$X + Y$ 还一定服从 $P(\\lambda_1 + \\lambda_2)$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不一定",
-                  "依然一定服从"
+                  "不一定，两者若含共同的正参数泊松分量，和的方差可大于均值",
+                  "仍然一定服从，两边缘分布确定后和也唯一确定"
                 ],
-                "sub_expected": "不一定",
+                "sub_expected": "不一定，两者若含共同的正参数泊松分量，和的方差可大于均值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3461,7 +3853,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求在总数约束下恰有三位男顾客的条件概率。",
             "action_zh": "$\\binom43(3/4)^3(1/4)=27/64$。",
-            "why_zh": "还需计入三位男顾客在四个位置上的全部可能选择。 泊松总数按固定概率独立分组后，各组计数独立，均值分别为 $4(3/4)=3$ 和 $4(1/4)=1$。",
+            "why_zh": "还需计入三位男顾客在四个位置上的全部可能选择。",
             "checker": "check_binom_poisson",
             "expected_answer": "$27/64$",
             "distractor_misconceptions": {
@@ -3479,14 +3871,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "总到达数 $N\\sim P(4)$，每次到达独立地以 $3/4$ 的概率归入甲组，否则归入乙组。两组的到达数有什么关系？",
-                "prompt_zh": "总到达数 $N\\sim P(4)$，每次到达独立地以 $3/4$ 的概率归入甲组，否则归入乙组。两组的到达数有什么关系？",
+                "text_zh": "若到达总数服从均值为四的泊松分布，每位顾客独立以 $3/4$ 和 $1/4$ 的概率归入两组，且分类与总数独立，未给定总数时两组人数有何关系？",
+                "prompt_zh": "若到达总数服从均值为四的泊松分布，每位顾客独立以 $3/4$ 和 $1/4$ 的概率归入两组，且分类与总数独立，未给定总数时两组人数有何关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相互独立",
-                  "负相关"
+                  "两组人数独立，分别服从均值为三和一的泊松分布",
+                  "两组人数负相关，因为两组人数之和每次都固定为四"
                 ],
-                "sub_expected": "相互独立",
+                "sub_expected": "两组人数独立，分别服从均值为三和一的泊松分布",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3601,8 +3993,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t04.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $X$ 在 $[0,1]$ 上均匀分布，$Y=1-X$。求 $P(X+Y\\le1)$。",
+          "action_zh": "优先代入两者的确定关系，检查等号处。",
+          "why_zh": "两个变量分别是单位区间上的均匀变量及其对一的补量。和恒等于一，所以它的分布函数在一处跳跃。两边缘都有密度，但联合分布集中在直线上。没有二维密度仍可计算概率，不能把两个边缘密度直接相乘。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$1$",
+            "B": "$1/2$",
+            "C": "$0$",
+            "D": "联合密度不存在，因而不能定义该概率"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_nonrect_support",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "优先代入两者的确定关系，检查等号处。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "和的分布函数在 $1$ 处的左极限与函数值分别是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "左极限和函数值都为二分之一",
+                "左极限为零，函数值为一"
+              ],
+              "sub_expected": "左极限为零，函数值为一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "和恒等于一，所以它的分布函数在一处跳跃。两边缘都有密度，但联合分布集中在直线上。没有二维密度仍可计算概率，不能把两个边缘密度直接相乘。 本步应选“$1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $X,Y$ 有联合密度 $f$，$Z=X+Y$。以下密度等式按几乎处处理解。{sc}",
@@ -3714,7 +4155,7 @@
           },
           {
             "key": "D",
-            "text": "$3/4$",
+            "text": "$3/16$",
             "is_correct": "false",
             "misconception_code": "up_indep_nonrect_support"
           }
@@ -3805,7 +4246,7 @@
               "A": "$1/2$",
               "B": "$3/8$",
               "C": "$1/8$",
-              "D": "$3/4$"
+              "D": "$3/16$"
             },
             "distractor_misconceptions": {
               "A": "up_conv_z_bounds_err",
@@ -4324,11 +4765,11 @@
           "ans": "Fraction(lam, 2)",
           "w1": "lam",
           "w2": "Fraction(1, 2)",
-          "w3": "Fraction(1,2*lam)",
+          "w3": "'差分布在原点不连续，无法取值'",
           "two_lam": "2 * lam"
         }
       },
-      "stem_zh_template": "设 $X,Y$ 独立，均服从率参数为 $\\textstyle {lam}$ 的指数分布。令 $Z=X-Y$，求由卷积得到的连续密度在原点的值 $f_Z(0)$。",
+      "stem_zh_template": "设 $X,Y$ 独立，均服从率参数为 $\\lambda={lam}$ 的指数分布。令 $Z=X-Y$，求由卷积得到的连续密度在原点的值 $f_Z(0)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4527,14 +4968,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "差分布 $Z = X - Y$ 与和分布 $W = X + Y$ 相比，支撑域分别是？",
-                "prompt_zh": "差分布 $Z = X - Y$ 与和分布 $W = X + Y$ 相比，支撑域分别是？",
+                "text_zh": "若采用由卷积给出的连续密度，$Z=X-Y$ 与 $W=X+Y$ 的密度分别在哪些开区间上为正？",
+                "prompt_zh": "若采用由卷积给出的连续密度，$Z=X-Y$ 与 $W=X+Y$ 的密度分别在哪些开区间上为正？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$Z = X-Y$ 支撑在 $(-1, 1)$，而 $W = X+Y$ 支撑在 $(0, 2)$",
-                  "两者支撑域相同"
+                  "$Z$ 的密度在 $(-1,1)$ 上为正，$W$ 的密度在 $(0,2)$ 上为正",
+                  "两者的密度都只在 $(0,2)$ 上为正"
                 ],
-                "sub_expected": "$Z = X-Y$ 支撑在 $(-1, 1)$，而 $W = X+Y$ 支撑在 $(0, 2)$",
+                "sub_expected": "$Z$ 的密度在 $(-1,1)$ 上为正，$W$ 的密度在 $(0,2)$ 上为正",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4552,7 +4993,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "利用差的对称性求所问概率。",
             "action_zh": "$2\\int_0^{1/2}(1-z)\\,dz=2(1/2-1/8)=3/4$。",
-            "why_zh": "交换两个变量后差变号，分布不变。 固定 $y$ 后，$x=(z-y)/2$，对 $z$ 求导给出换元因子 $1/2$。",
+            "why_zh": "交换两个变量后差变号，分布不变。",
             "checker": "check_convolution",
             "expected_answer": "$3/4$",
             "distractor_misconceptions": {
@@ -4570,14 +5011,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $Z = 2X + Y$（含倍系数 $2$）求密度时，卷积换元必须额外乘以雅可比因子多少？",
-                "prompt_zh": "对 $Z = 2X + Y$（含倍系数 $2$）求密度时，卷积换元必须额外乘以雅可比因子多少？",
+                "text_zh": "改求 $Z=2X+Y$ 的密度，固定 $y$ 并用 $x=(z-y)/2$ 换元，对 $y$ 积分时要乘哪个雅可比因子？",
+                "prompt_zh": "改求 $Z=2X+Y$ 的密度，固定 $y$ 并用 $x=(z-y)/2$ 换元，对 $y$ 积分时要乘哪个雅可比因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$",
-                  "不需要乘因子"
+                  "乘 $1/2$，因为 $|\\partial x/\\partial z|=1/2$",
+                  "乘二，因为 $|\\partial z/\\partial x|=2$"
                 ],
-                "sub_expected": "$1/2$",
+                "sub_expected": "乘 $1/2$，因为 $|\\partial x/\\partial z|=1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4624,7 +5065,7 @@
           "ans": "Fraction(10 - pn, 20)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(pn, 20)",
-          "w3": "Fraction(10 - pn, 10)"
+          "w3": "Fraction(pn*(10-pn),200)"
         }
       },
       "stem_zh_template": "设 $P(X=0)={q},\\ P(X=2)={p}$，$Y\\sim U(0,2)$ 且与 $X$ 独立。令 $Z=X+Y$。求 $F_Z$ 在 $1$ 处的导数，即该处的密度。",
@@ -4685,7 +5126,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "给定 $X=2$ 时，$Z$ 的条件分布函数在 $1$ 处的导数是多少？",
           "action_zh": "仅当 $2<z<4$ 时该分支有正密度，故在 $1$ 处导数为 $0$。",
-          "why_zh": "平移使该分支的正密度区间向右移动。 把连续密度按离散变量的各个取值平移后加权求和，仍得到一个密度。",
+          "why_zh": "平移使该分支的正密度区间向右移动。",
           "checker": "check_convolution",
           "expected_answer": "$0$",
           "distractor_misconceptions": {},
@@ -4699,14 +5140,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "离散型随机变量 $X$ 和连续型随机变量 $Y$ 相互独立。$Z=X+Y$ 是什么类型的随机变量？",
-              "prompt_zh": "离散型随机变量 $X$ 和连续型随机变量 $Y$ 相互独立。$Z=X+Y$ 是什么类型的随机变量？",
+              "text_zh": "将离散型 $X$ 和与它独立且具有密度的 $Y$ 相加，$Z=X+Y$ 是什么类型？",
+              "prompt_zh": "将离散型 $X$ 和与它独立且具有密度的 $Y$ 相加，$Z=X+Y$ 是什么类型？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "连续型",
-                "混合型"
+                "连续型，平移后的密度加权求和仍给出密度",
+                "混合型，原来 $X$ 的每个跳跃都保留在和的分布中"
               ],
-              "sub_expected": "连续型",
+              "sub_expected": "连续型，平移后的密度加权求和仍给出密度",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4799,7 +5240,7 @@
             "misconception_code": "up_conv_z_bounds_err"
           },
           {
-            "text": "$1$",
+            "text": "$0.12$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           }
@@ -4851,13 +5292,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "将两分支加权密度相加得 $f_Z(1.5)$。",
             "action_zh": "两个分支均有贡献，$f_Z(1.5)=0.4/2+0.6/2=1/2$。",
-            "why_zh": "三个开区间 $(0,1),(1,2),(2,3)$ 上密度依次为 $0.2,0.5,0.3$，分界点处无需指定密度。 按离散变量的取值分组，两个平移后的正态密度分别乘各自的概率。",
+            "why_zh": "三个开区间 $(0,1),(1,2),(2,3)$ 上密度依次为 $0.2,0.5,0.3$，分界点处无需指定密度。",
             "checker": "check_convolution",
             "expected_answer": "$1/2$",
             "distractor_misconceptions": {
               "$3/10$": "up_total_prob_branch_miss",
               "$1/5$": "up_conv_z_bounds_err",
-              "$1$": "up_pmf_pdf_norm_const"
+              "$0.12$": "up_pmf_pdf_norm_const"
             },
             "hints": [
               {
@@ -4869,14 +5310,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若把 $Y$ 换成 $N(0, 1)$，则 $Z = X + Y$ 的密度是两个正态密度的？",
-                "prompt_zh": "若把 $Y$ 换成 $N(0, 1)$，则 $Z = X + Y$ 的密度是两个正态密度的？",
+                "text_zh": "若将 $Y$ 换为与 $X$ 独立的标准正态变量，记标准正态密度为 $\\varphi$，$Z=X+Y$ 的密度是什么？",
+                "prompt_zh": "若将 $Y$ 换为与 $X$ 独立的标准正态变量，记标准正态密度为 $\\varphi$，$Z=X+Y$ 的密度是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "加权混合",
-                  "单个正态分布"
+                  "$0.4\\varphi(z)+0.6\\varphi(z-1)$",
+                  "$\\varphi(z-0.6)$"
                 ],
-                "sub_expected": "加权混合",
+                "sub_expected": "$0.4\\varphi(z)+0.6\\varphi(z-1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6182,8 +6623,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $X$ 在 $[0,1]$ 均匀分布，$Y=X$。取 $M=\\max(X,Y)$，$m=\\min(X,Y)$。求 $P(M\\le2/5)$ 与 $P(m>2/5)$。",
+          "action_zh": "把每个事件都写为关于同一个 $X$ 的条件。",
+          "why_zh": "从单位区间均匀抽一个数，第二个数直接复制第一个。极大值与极小值都等于原数，所求两项为五分之二和五分之三。事件的交集写法总成立，边缘概率相乘则需要额外依据。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(2/5,3/5)$",
+            "B": "$(16/25,3/5)$",
+            "C": "$(2/5,9/25)$",
+            "D": "$(4/25,9/25)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_pairwise_vs_mutual_indep",
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把每个事件都写为关于同一个 $X$ 的条件。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$M\\le2/5$ 对应哪个交事件？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$X$ 与 $Y$ 各自超过 $2/5$",
+                "$X$ 与 $Y$ 都不超过 $2/5$"
+              ],
+              "sub_expected": "$X$ 与 $Y$ 都不超过 $2/5$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "极大值与极小值都等于原数，所求两项为五分之二和五分之三。事件的交集写法总成立，边缘概率相乘则需要额外依据。 本步应选“$(2/5,3/5)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "{sc}。请选择通用的概率关系。",
@@ -6508,7 +6998,7 @@
           "ans": "Fraction(1, 2**n)",
           "w1": "1 - Fraction(1, 2**n)",
           "w2": "Fraction(1, 2)",
-          "w3": "Fraction(n, 2**n)"
+          "w3": "Fraction(n, 2)"
         }
       },
       "stem_zh_template": "$X_1,\\ldots,X_n$ 独立同服从 $U(0,1)$，其中 $n={n}$。记 $M=\\max_i X_i$，求 $P(M\\le 1/2)$。",
@@ -6530,7 +7020,7 @@
           "misconception_code": "up_pmf_pdf_norm_const"
         },
         {
-          "text": "{w3}",
+          "text": "$e^{-{w3}}$",
           "is_correct": "false",
           "misconception_code": "up_exp_memoryless_err"
         }
@@ -6556,8 +7046,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "{w3}",
-          "answer_value": "{w3}",
+          "text_zh": "$e^{-{w3}}$",
+          "answer_value": "$e^{-{w3}}$",
           "misconception_code": "up_exp_memoryless_err"
         }
       ],
@@ -6608,13 +7098,13 @@
           "answer_type": "symbolic",
           "prompt_zh": "用单个观测的概率求最大值不超过给定阈值的概率。",
           "action_zh": "$\\frac{1}{2^{n}} = {ans}$。",
-          "why_zh": "在 $0<x<1$ 上，最大值的分布函数是 $x^{n}$，求导得密度 $\\textstyle {n}x^{{n}-1}$。",
+          "why_zh": "最大值的分布函数是单个分布函数的第 {n} 次幂，在 $0<x<1$ 上求导得 $f_M(x)={n}x^{{n}-1}$。从补变量 $1-X_i$ 看，题设条件等价于每个补变量至少为一半。它们也都是均匀变量，不能套用单位率指数变量的生存概率。",
           "checker": "check_order_stats",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
             "{w1}": "up_max_min_cdf_power",
             "{w2}": "up_pmf_pdf_norm_const",
-            "{w3}": "up_exp_memoryless_err"
+            "$e^{-{w3}}$": "up_exp_memoryless_err"
           },
           "hints": [
             {
@@ -6626,14 +7116,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此可立即算得最小值 $N = \\min(X_1, \\dots, X_n)$ 满足 $P(N \\le 1/2)$ 等于？",
-              "prompt_zh": "由此可立即算得最小值 $N = \\min(X_1, \\dots, X_n)$ 满足 $P(N \\le 1/2)$ 等于？",
+              "text_zh": "若改取最小值 $N=\\min_i X_i$，计算 $P(N\\le1/2)$ 时，先求哪个事件的概率再取补？",
+              "prompt_zh": "若改取最小值 $N=\\min_i X_i$，计算 $P(N\\le1/2)$ 时，先求哪个事件的概率再取补？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1 - (1 - 1/2)^{n} = {w1}$",
-                "$(1/2)^{n}$"
+                "每个观测值都大于一半",
+                "至少有一个观测值大于一半"
               ],
-              "sub_expected": "$1 - (1 - 1/2)^{n} = {w1}$",
+              "sub_expected": "每个观测值都大于一半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6683,7 +7173,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$3/5$",
+            "text": "均匀分布不具有无记忆性，所以最大值没有密度，数学期望也不存在",
             "is_correct": "false",
             "misconception_code": "up_exp_memoryless_err"
           }
@@ -6735,13 +7225,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "由密度求最大值的期望。",
             "action_zh": "$3/4$。",
-            "why_zh": "对三个独立均匀观测，最大值密度为 $3x^2$。将它与 $x$ 相乘后在单位区间上积分，得到最大值的期望。",
+            "why_zh": "这里不需要无记忆性。三个独立均匀观测的最大值在单位区间内，几乎处处的密度为 $3x^2$。将它与 $x$ 相乘后在单位区间上积分，就得到有限的期望。",
             "checker": "check_order_stats",
             "expected_answer": "$3/4$",
             "distractor_misconceptions": {
               "$1/2$": "up_max_min_cdf_power",
               "$1/4$": "up_pmf_pdf_norm_const",
-              "$3/5$": "up_exp_memoryless_err"
+              "均匀分布不具有无记忆性，所以最大值没有密度，数学期望也不存在": "up_exp_memoryless_err"
             },
             "hints": [
               {
@@ -6876,8 +7366,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "两元件串联，两个寿命都是同一随机变量 $T$，其指数分布失效率为每年三次。求系统平均寿命，单位为年。",
+          "action_zh": "先写出两个相同寿命的最小值，再看能否套用独立性。",
+          "why_zh": "两个串联元件受同一故障同时影响，寿命均为失效率三的同一个指数变量。原模型中最早失效时刻就是 $T$，平均寿命三分之一年。若改为独立，两年后仍工作的概率才是两个 $e^{-6}$ 的乘积。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$1/9$",
+            "B": "$1/6$",
+            "C": "$2/3$",
+            "D": "$1/3$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_vs_mut_excl",
+            "C": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先写出两个相同寿命的最小值，再看能否套用独立性。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若只把两寿命改成相互独立且边缘不变，系统在两年后仍工作的概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$e^{-12}$",
+                "$e^{-6}$"
+              ],
+              "sub_expected": "$e^{-12}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原模型中最早失效时刻就是 $T$，平均寿命三分之一年。若改为独立，两年后仍工作的概率才是两个 $e^{-6}$ 的乘积。 本步应选“$1/3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "元件寿命 $X_i$ 相互独立，均服从速率为 $\\lambda_i>0$ 的指数分布。系统串联，任一元件失效即停机。{sc}",
@@ -7273,8 +7812,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t06.s4",
+          "answer_type": "choice",
+          "prompt_zh": "独立的 $X,Y$ 分别在 $[0,2]$、$[0,3]$ 均匀分布。求 $P(\\min(X,Y)>1/2,\\max(X,Y)\\le2)$。",
+          "action_zh": "把最小值和最大值的两个条件同时施加到每个变量。",
+          "why_zh": "两个独立均匀变量的上端点分别为二和三，下端点均为零。要求两者都落在 $(1/2,2]$ 内。区间长度相同，原分布的总长度不同，两个概率为四分之三和二分之一，乘积为八分之三。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$9/16$",
+            "B": "$3/8$",
+            "C": "$5/8$",
+            "D": "$1/2$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "A": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把最小值和最大值的两个条件同时施加到每个变量。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两个变量落在所需区间的概率依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(3/4,1/2)$",
+                "$(3/4,3/4)$"
+              ],
+              "sub_expected": "$(3/4,1/2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "要求两者都落在 $(1/2,2]$ 内。区间长度相同，原分布的总长度不同，两个概率为四分之三和二分之一，乘积为八分之三。 本步应选“$3/8$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t06.s4",
           "answer_type": "choice",
           "prompt_zh": "记 $M$ 为最大值，$N$ 为最小值，分布函数均包含右端点。{sc}。请选择对应的概率通式。",
@@ -7368,7 +7956,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "$3/8$",
+            "text": "$9/32$",
             "misconception_code": "up_max_min_cdf_power",
             "is_correct": "false"
           },
@@ -7474,7 +8062,7 @@
             "unit_suffix": null,
             "expected_answer": "D",
             "options": {
-              "A": "$3/8$",
+              "A": "$9/32$",
               "B": "$1/2$",
               "C": "$5/8$",
               "D": "$1/4$"
@@ -7598,7 +8186,7 @@
           "ans": "1 - Fraction(1, 2 * z)",
           "w1": "Fraction(1, 2 * z)",
           "w2": "Fraction(1, z)",
-          "w3": "1 - Fraction(1, z)"
+          "w3": "Fraction(z,1+z)"
         }
       },
       "stem_zh_template": "设 $X,Y$ 独立同服从 $U(0,1)$，令 $Z=Y/X$。用分布函数法求 $F_Z({z})$。",
@@ -7659,7 +8247,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求单位正方形内 $y>{z}x$ 部分的面积。",
           "action_zh": "交点横坐标为 $1/{z}$，三角形面积为 $\\frac{1}{2\\cdot{z}}={w1}$。",
-          "why_zh": "分母几乎处处为正，乘以分母后不等号方向保持不变。 当 $X>0$ 时有 $Y\\le zX$，当 $X<0$ 时则有 $Y\\ge zX$。",
+          "why_zh": "分母几乎处处为正，乘以分母后不等号方向保持不变。",
           "checker": "check_convolution",
           "expected_answer": "{w1}",
           "distractor_misconceptions": {},
@@ -7673,14 +8261,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "设 $X,Y$ 独立且均服从标准正态分布。计算 $P(Y/X\\le z)$ 时，应按哪个变量的符号处理不等式方向？",
-              "prompt_zh": "设 $X,Y$ 独立且均服从标准正态分布。计算 $P(Y/X\\le z)$ 时，应按哪个变量的符号处理不等式方向？",
+              "text_zh": "设 $P(X=0)=0$ 且 $X$ 既可正也可负。把 $Y/X\\le z$ 化为不含分母的不等式，应如何处理？",
+              "prompt_zh": "设 $P(X=0)=0$ 且 $X$ 既可正也可负。把 $Y/X\\le z$ 化为不含分母的不等式，应如何处理？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "按 $X$ 的正负分区积分",
-                "按 $Y$ 的正负分区积分"
+                "正半轴取 $Y\\le zX$，负半轴取 $Y\\ge zX$",
+                "正负半轴都取 $Y\\le zX$"
               ],
-              "sub_expected": "按 $X$ 的正负分区积分",
+              "sub_expected": "正半轴取 $Y\\le zX$，负半轴取 $Y\\ge zX$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7716,8 +8304,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在分界点两侧分别积分，两个区间的概率之和是多少？",
-              "prompt_zh": "在分界点两侧分别积分，两个区间的概率之和是多少？",
+              "text_zh": "用 $z=1$ 将商变量的正半轴分成两段，怎样利用 $X,Y$ 的对称性核验两段的概率之和？",
+              "prompt_zh": "用 $z=1$ 将商变量的正半轴分成两段，怎样利用 $X,Y$ 的对称性核验两段的概率之和？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/2$",
@@ -7786,7 +8374,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求单位正方形中满足整条竖向线段都符合条件的那部分面积。",
             "action_zh": "$0\\le x\\le 1/2$ 时可取整段，得到面积 $1/2$。",
-            "why_zh": "当 $x$ 足够小时，即使 $y=1$ 也仍符合乘积限制。 因为 $x>0$，从 $xy\\le 1/2$ 可直接解出 $y$ 的上界。",
+            "why_zh": "当 $x$ 足够小时，即使 $y=1$ 也仍符合乘积限制。",
             "checker": "check_convolution",
             "expected_answer": "$1/2$",
             "distractor_misconceptions": {},
@@ -7800,14 +8388,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $x \\in [1/2, 1]$ 上，$y$ 的积分上限是 $1$ 还是 $\\frac{1}{2x}$？",
-                "prompt_zh": "在 $x \\in [1/2, 1]$ 上，$y$ 的积分上限是 $1$ 还是 $\\frac{1}{2x}$？",
+                "text_zh": "在 $1/2<x<1$ 时，竖直切片上 $y$ 的上限是 $1$ 还是 $1/(2x)$？",
+                "prompt_zh": "在 $1/2<x<1$ 时，竖直切片上 $y$ 的上限是 $1$ 还是 $1/(2x)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{1}{2x}$",
-                  "$1$"
+                  "取 $1/(2x)$，因为须满足 $xy\\le1/2$",
+                  "取一，只检查单位正方形的上边界"
                 ],
-                "sub_expected": "$\\frac{1}{2x}$",
+                "sub_expected": "取 $1/(2x)$，因为须满足 $xy\\le1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7825,7 +8413,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "再计入其余竖向切片，求所问概率。",
             "action_zh": "$P(XY\\le 1/2)=1/2+\\int_{1/2}^1\\frac{dx}{2x}=1/2+\\frac12\\ln 2$。",
-            "why_zh": "当 $1/2<x<1$ 时，双曲线给出切片上限。 雅可比因子取绝对值，这样分母为负的部分也贡献非负的密度。",
+            "why_zh": "当 $1/2<x<1$ 时，双曲线给出切片上限。",
             "checker": "check_convolution",
             "expected_answer": "$\\frac{1}{2} + \\frac{1}{2}\\ln 2$",
             "distractor_misconceptions": {
@@ -7843,14 +8431,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "把 $Y/X$ 记作 $Z$，用 $y=xz$ 做变量替换时，联合密度应乘哪个雅可比因子？",
-                "prompt_zh": "把 $Y/X$ 记作 $Z$，用 $y=xz$ 做变量替换时，联合密度应乘哪个雅可比因子？",
+                "text_zh": "为求商 $Y/X$ 的密度而作变换 $y=xz$，若 $x$ 可正可负，积分中的面积因子怎样取？",
+                "prompt_zh": "为求商 $Y/X$ 的密度而作变换 $y=xz$，若 $x$ 可正可负，积分中的面积因子怎样取？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$|x|$",
-                  "$x$"
+                  "取 $|x|$，用雅可比行列式的绝对值",
+                  "取 $x$，保留反向映射时的负号"
                 ],
-                "sub_expected": "$|x|$",
+                "sub_expected": "取 $|x|$，用雅可比行列式的绝对值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8001,13 +8589,62 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t07.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在 $0<y<x<1$ 内均匀取点 $(X,Y)$。求 $P(Y/X\\le2/7)$。",
+          "action_zh": "固定 $x$，把纵向线段中符合条件的长度与原长度相比。",
+          "why_zh": "在直线 $y=x$ 下方的单位直角三角形内均匀取点。纵向原长为 $x$，所取段长为 $2x/7$，比例在每一处都相同。因此概率为七分之二。坐标有依赖，直接在正方形上乘两个边缘密度会改掉联合分布。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$4/49$",
+            "B": "$1/2$",
+            "C": "$2/7$",
+            "D": "$5/7$"
+          },
+          "distractor_misconceptions": {
+            "A": "domain_boundary_omitted",
+            "B": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "固定 $x$，把纵向线段中符合条件的长度与原长度相比。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "事件对应的区域在横坐标 $x$ 处的纵向长度是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2/7$",
+                "$2x/7$"
+              ],
+              "sub_expected": "$2x/7$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "纵向原长为 $x$，所取段长为 $2x/7$，比例在每一处都相同。因此概率为七分之二。坐标有依赖，直接在正方形上乘两个边缘密度会改掉联合分布。 本步应选“$2/7$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t07.s2",
           "answer_type": "symbolic",
           "prompt_zh": "代入 $z = {z_val}$ 算出 $F_Z({z_val})$。",
           "action_zh": "$({z_val})^2 = {ans}$。",
-          "why_zh": "求导即得 $f_Z(z) = 2z\\ (0 < z < 1)$。 先用期望的线性性分别求两项的期望，再相加即可交叉验证。",
+          "why_zh": "求导即得 $f_Z(z) = 2z\\ (0 < z < 1)$。",
           "checker": "check_joint_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -8029,10 +8666,10 @@
               "prompt_zh": "此例中 $Z = X + Y$ 的期望 $E(Z) = \\int_0^1 z(2z)\\,dz$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2/3$",
-                "$1/2$"
+                "$2/3$，对 $2z^2$ 积分",
+                "$1/2$，对 $z$ 作均匀平均"
               ],
-              "sub_expected": "$2/3$",
+              "sub_expected": "$2/3$，对 $2z^2$ 积分",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8082,7 +8719,7 @@
             "misconception_code": "up_indep_nonrect_support"
           },
           {
-            "text": "$3/8$",
+            "text": "两个变量不独立，不能求商的分布",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -8134,13 +8771,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "将切片结果对 $y$ 积分，求 $F_Z(1/2)$。",
             "action_zh": "$1/2$。",
-            "why_zh": "几何面积比双重验证无误。 两个变量都为正，取倒数后不等号方向反转，表示的区域相同。",
+            "why_zh": "几何面积比双重验证无误。",
             "checker": "check_joint_pdf",
             "expected_answer": "$1/2$",
             "distractor_misconceptions": {
               "$1/4$": "up_conv_z_bounds_err",
               "$1$": "up_indep_nonrect_support",
-              "$3/8$": "up_joint_pdf_region_lim"
+              "两个变量不独立，不能求商的分布": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -8156,10 +8793,10 @@
                 "prompt_zh": "若题目改成求 $P(Y / X \\ge 2)$，它与刚才的 $P(X / Y \\le 1/2)$ 相等吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两者相等",
-                  "两者互补"
+                  "相等，两个变量为正时倒数使不等号反向",
+                  "不等，取倒数后仍须保持小于等于"
                 ],
-                "sub_expected": "两者相等",
+                "sub_expected": "相等，两个变量为正时倒数使不等号反向",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8671,8 +9308,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t08.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $X$ 为取一概率 $p\\in(0,1)$ 的零一变量，$Y$ 是另一零一变量。若 $\\operatorname{Cov}(X,Y)=0$，下列哪项必成立？",
+          "action_zh": "把积的期望写成一个格子的概率，无须先计算相关系数。",
+          "why_zh": "两个零一变量的协方差为零。设两边缘取一概率为 $p,q$，则同时取一概率为 $pq$。用边缘相减得到另两格 $p(1-q),(1-p)q$，最后一格为 $(1-p)(1-q)$。包括常数边缘在内都独立，常数边缘下相关系数无定义。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$X$ 与 $Y$ 独立，即使 $Y$ 为常数",
+            "B": "$X$ 与 $Y$ 必须联合正态才可能独立",
+            "C": "相关系数必然有定义且为零",
+            "D": "零协方差说明两者不能同时取一"
+          },
+          "distractor_misconceptions": {
+            "B": "up_uncorr_vs_indep_trap",
+            "D": "converse_confusion",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把积的期望写成一个格子的概率，无须先计算相关系数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "记 $P(Y=1)=q$。此时 $P(X=0,Y=1)$ 等于什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$p(1-q)$",
+                "$(1-p)q$"
+              ],
+              "sub_expected": "$(1-p)q$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "设两边缘取一概率为 $p,q$，则同时取一概率为 $pq$。用边缘相减得到另两格 $p(1-q),(1-p)q$，最后一格为 $(1-p)(1-q)$。包括常数边缘在内都独立，常数边缘下相关系数无定义。 本步应选“$X$ 与 $Y$ 独立，即使 $Y$ 为常数”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "设所讨论变量都有有限二阶矩。{sc}。哪项成立？",
@@ -9068,8 +9754,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t08.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在单位圆盘内均匀取点 $(X,Y)$。设 $A=\\{|X|>4/5\\}, B=\\{|Y|>4/5\\}$。哪个判断正确？",
+          "action_zh": "若两个绝对值都超过阈值，把各自的平方相加。",
+          "why_zh": "在单位圆盘均匀取点，比较两坐标绝对值超过五分之四的事件。两项同时满足将使平方和超过 $32/25$，这不可能。但两事件各有正概率，所以并不独立。原坐标的乘积关于任一坐标轴反射变号，故零协方差仍不能保证独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "交集为空，两事件不独立",
+            "B": "两者独立，因为坐标的协方差为零",
+            "C": "两者独立，因为交集为空",
+            "D": "两事件完全相同，因为它们的概率相同"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_nonrect_support",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "若两个绝对值都超过阈值，把各自的平方相加。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两事件是否分别拥有正概率？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "都没有，所有相关点都只能在圆周上",
+                "都有，靠近两条坐标轴端点的圆内小块有正面积"
+              ],
+              "sub_expected": "都有，靠近两条坐标轴端点的圆内小块有正面积",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两项同时满足将使平方和超过 $32/25$，这不可能。但两事件各有正概率，所以并不独立。原坐标的乘积关于任一坐标轴反射变号，故零协方差仍不能保证独立。 本步应选“交集为空，两事件不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t08.s2",
           "answer_type": "choice",
           "prompt_zh": "各变量都具有有限正方差。{sc}。哪一项成立？",
@@ -9465,8 +10200,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t08.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立标准正态变量 $X,Y$ 给出 $U=3X+Y,\\ V=X-3Y$。下列判断正确的是哪一项？",
+          "action_zh": "将系数向量的内积与联合正态条件合在一起使用。",
+          "why_zh": "对两个独立标准正态变量同时取线性组合，系数向量是 $(3,1)$ 和 $(1,-3)$。线性变换保持联合正态。两个系数向量的内积为零，长度平方都为十，所以两个新变量独立且方差都为十。仅有相同边缘方差不能推出独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "二者不独立，因为用了相同输入",
+            "B": "只知道不相关，不能断定独立",
+            "C": "二者独立，因为同方差的正态变量总是独立",
+            "D": "二者独立，且各自方差为十"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "B": "up_uncorr_vs_indep_trap",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将系数向量的内积与联合正态条件合在一起使用。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "哪一个式子给出它们的协方差？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$3\\cdot1+1\\cdot(-3)$",
+                "$3\\cdot1-1\\cdot(-3)$"
+              ],
+              "sub_expected": "$3\\cdot1+1\\cdot(-3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "线性变换保持联合正态。两个系数向量的内积为零，长度平方都为十，所以两个新变量独立且方差都为十。仅有相同边缘方差不能推出独立。 本步应选“二者独立，且各自方差为十”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t08.s3",
           "answer_type": "choice",
           "prompt_zh": "已知 $X,Y$ 联合正态，标准差分别为 $\\sigma_1,\\sigma_2>0$，相关系数为 $\\rho$。{sc}。哪项成立？",
@@ -9862,8 +10646,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "两台设备的可用工作时长由同一随机变量 $T$ 给出，$T$ 均匀分布于 $[1,3]$，备用期间不老化。两台同时启动并联与一台故障后立即启用另一台的系统平均寿命依次是多少？",
+          "action_zh": "分别写出同时运行系统与顺序运行系统寿命的表达式。",
+          "why_zh": "两台设备的工作寿命都为同一个均匀变量，区间为一到三，备用不老化且瞬时切换。同时启动时两台在 $T$ 时一起失效，冷储备时总寿命为 $2T$。即使两寿命完全相依，期望仍可相加。独立情形下的最大值均值不能照用。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(2,4)$",
+            "B": "$(2,2)$",
+            "C": "$(7/3,4)$",
+            "D": "$(4,2)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_max_min_cdf_power",
+            "C": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别写出同时运行系统与顺序运行系统寿命的表达式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若这一次 $T=2.5$，两系统的失效时刻依次为何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(2.5,2.5)$",
+                "$(2.5,5)$"
+              ],
+              "sub_expected": "$(2.5,5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "同时启动时两台在 $T$ 时一起失效，冷储备时总寿命为 $2T$。即使两寿命完全相依，期望仍可相加。独立情形下的最大值均值不能照用。 本步应选“$(2,4)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "考虑非负的独立元件工作寿命 $T_i$，其分布函数为 $F_i$。串联和并联的元件从开始就工作。理想冷储备在启用前不老化，切换可靠且用时为零。{sc}",
@@ -10259,8 +11092,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t09.s2",
+          "answer_type": "choice",
+          "prompt_zh": "三件寿命均为同一个随机变量 $T$，其分布函数在时刻 $t$ 的值为 $1/4$。系统需要至少两件工作。求系统在 $t$ 或之前失效的概率。",
+          "action_zh": "先确定触发失效的是第几次元件失效，再判断三次时刻有无区别。",
+          "why_zh": "三件寿命总是相同，系统需要至少两件工作。系统在第二次失效时停止。三个次序统计量全等于 $T$，于是失效概率为四分之一。若另改为独立同分布，才会得到 $3(1/4)^2(3/4)+(1/4)^3=5/32$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$1/4$",
+            "B": "$1/64$",
+            "C": "$5/32$",
+            "D": "$3/4$"
+          },
+          "distractor_misconceptions": {
+            "B": "formula_misapplied",
+            "C": "converse_confusion",
+            "D": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先确定触发失效的是第几次元件失效，再判断三次时刻有无区别。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "此时到时刻 $t$ 恰有一件已坏的概率怎样？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "为零，只可能全坏或全好",
+                "为 $3(1/4)(3/4)^2$"
+              ],
+              "sub_expected": "为零，只可能全坏或全好",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "系统在第二次失效时停止。三个次序统计量全等于 $T$，于是失效概率为四分之一。若另改为独立同分布，才会得到 $3(1/4)^2(3/4)+(1/4)^3=5/32$。 本步应选“$1/4$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t09.s2",
           "answer_type": "choice",
           "prompt_zh": "考察独立抽样。{sc}",
@@ -10658,8 +11540,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u04.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "取独立等概率的两个符号 $X,Y\\in\\{-1,1\\}$，并记录 $Z=XY$。依次求 $P(X=1,Y=1,Z=-1)$ 与 $P(X=1,Y=1,Z=1)$。",
+          "action_zh": "先把前两个指定值乘起来，再判断第三个值能否出现。",
+          "why_zh": "记录两个独立正负一符号和它们的乘积。前两项都取一时，乘积只能为一，所以第一个组合的概率为零，第二个为四分之一。每两项独立不代表三项联合质量可拆成三个边缘质量的乘积，联合似然必须尊重取值约束。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(1/8,1/8)$",
+            "B": "$(1/2,1/2)$",
+            "C": "$(0,1/4)$",
+            "D": "$(1/4,1/4)$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_pairwise_vs_mutual_indep",
+            "D": "formula_misapplied",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先把前两个指定值乘起来，再判断第三个值能否出现。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定 $X=1,Z=-1$，$Y$ 的条件分布是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "必取负一",
+                "仍等概率取正负一"
+              ],
+              "sub_expected": "必取负一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "前两项都取一时，乘积只能为一，所以第一个组合的概率为零，第二个为四分之一。每两项独立不代表三项联合质量可拆成三个边缘质量的乘积，联合似然必须尊重取值约束。 本步应选“$(0,1/4)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u04.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "在抽样模型中，{sc}。哪项正确？",

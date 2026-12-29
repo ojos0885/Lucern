@@ -213,7 +213,7 @@
           },
           {
             "key": "D",
-            "text": "$0.3$",
+            "text": "$0.08$",
             "misconception_code": "up_prob_out_of_bounds",
             "is_correct": "false"
           }
@@ -255,7 +255,7 @@
               "A": "$0.6$",
               "B": "$0.2$",
               "C": "$0.4$",
-              "D": "$0.1$"
+              "D": "$0.006$"
             },
             "distractor_misconceptions": {
               "A": "up_pmf_pdf_norm_const",
@@ -304,7 +304,7 @@
               "A": "$0.4$",
               "B": "$0.6$",
               "C": "$0.7$",
-              "D": "$0.3$"
+              "D": "$0.08$"
             },
             "distractor_misconceptions": {
               "A": "up_pmf_pdf_norm_const",
@@ -443,10 +443,10 @@
           "ans": "1/4",
           "w1": "1/2",
           "w2": "1/5",
-          "w3": "3/4"
+          "w3": "1/6"
         }
       ],
-      "stem_zh_template": "袋中有 $\\textstyle {r}$ 个红球和 $\\textstyle {b}$ 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
+      "stem_zh_template": "袋中有 {r} 个红球和 {b} 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -504,7 +504,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求第一次摸到红球的概率。",
           "action_zh": "红球在全部球中占 $\\frac{{r}}{{r}+{b}}$。",
-          "why_zh": "每个球被选中的机会相同。 已取出一个红球，剩余红球数和总球数都要减一。",
+          "why_zh": "每个球被选中的机会相同。",
           "checker": "check_joint_pdf",
           "expected_answer": "({r}) / (({r}) + ({b}))",
           "distractor_misconceptions": {},
@@ -613,7 +613,7 @@
             "misconception_code": "up_sampling_replace_mix"
           },
           {
-            "text": "$2/5$",
+            "text": "$1/4$",
             "is_correct": "false",
             "misconception_code": "up_cond_vs_joint_swap"
           },
@@ -675,7 +675,7 @@
             "expected_answer": "$1/10$",
             "distractor_misconceptions": {
               "$4/25$": "up_sampling_replace_mix",
-              "$2/5$": "up_cond_vs_joint_swap",
+              "$1/4$": "up_cond_vs_joint_swap",
               "$3/10$": "up_discrete_marginal_row_col"
             },
             "hints": [
@@ -830,7 +830,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $P(X+Y=1)$。",
           "action_zh": "两格互斥，故 $P(X+Y=1)={b}+{c}={w2}$。",
-          "why_zh": "两个坐标的和为一时，恰有一个坐标等于一。 将全部互斥的联合取值列全后，概率之和为 $1$。",
+          "why_zh": "两个坐标的和为一时，恰有一个坐标等于一。",
           "checker": "check_joint_pdf",
           "expected_answer": "{w2}",
           "distractor_misconceptions": {},
@@ -848,10 +848,10 @@
               "prompt_zh": "四个单元格概率之和 $\\textstyle {a}+{b}+{c}+{d}$ 必须恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "不确定"
+                "为一，四个格子构成完整且互斥的划分",
+                "不确定，还需知道两个变量是否独立"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "为一，四个格子构成完整且互斥的划分",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2269,7 +2269,7 @@
           "ans": "Fraction(p00 + p01, 10)",
           "w1": "Fraction(p00 + p10, 10)",
           "w2": "Fraction(10 - p00 - p10, 10)",
-          "w3": "Fraction(p00, 10)"
+          "w3": "Fraction(p00*p01,100)"
         }
       },
       "stem_zh_template": "离散随机向量的联合分布表按 $X=0,1$ 排行，按 $Y=0,1$ 排列，两行分别为 $({a},{b})$ 和 $({c},{d})$。求 $P(X=0)$。",
@@ -2329,7 +2329,7 @@
           "kc_id": "u_prob.u03.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求第一列对应的边缘概率 $P(Y=0)$。",
-          "action_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。",
+          "action_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。",
           "why_zh": "列固定时，对所有可能的行指标求和。",
           "checker": "check_marginal_pdf",
           "expected_answer": "{w1}",
@@ -2357,8 +2357,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。",
-              "prompt_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。"
+              "text_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。",
+              "prompt_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。"
             }
           ]
         },
@@ -2496,7 +2496,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将列中两项相加得 $P(Y = 1)$。",
             "action_zh": "将该列的两项相加，$P(Y=1)=0.18+0.27=0.45$。",
-            "why_zh": "按列汇总能消去行指标，保留 $Y=1$。 边缘分布只给出行和与列和。若另有独立条件，才能直接用边缘概率的乘积填表。",
+            "why_zh": "按列汇总能消去行指标，保留 $Y=1$。",
             "checker": "check_marginal_pdf",
             "expected_answer": "$0.45$",
             "distractor_misconceptions": {
@@ -2518,10 +2518,10 @@
                 "prompt_zh": "仅凭两个边缘分布 $P_X, P_Y$，能否唯一反推出联合分布表 $P_{XY}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通常不能确定",
-                  "可以唯一确定"
+                  "一般不能，行和列的总和未必能确定各个单元格",
+                  "总能，将对应的两个边缘概率相乘即可"
                 ],
-                "sub_expected": "通常不能确定",
+                "sub_expected": "一般不能，行和列的总和未必能确定各个单元格",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2568,7 +2568,7 @@
             4
           ]
         },
-        "constraint": "r0 > p00 and c0 > p00 and r0 + c0 - p00 < 10 and r0 != c0 and 10 - r0 - c0 + p00 != r0 - p00 and 10 - r0 - c0 + p00 != c0 - p00 and 10 - r0 - c0 != r0 - p00 and 10 - r0 - c0 != c0 - p00",
+        "constraint": "r0 > p00 and c0 > p00 and r0 + c0 - p00 < 10 and r0 != c0 and r0*c0 != 10*p00",
         "derived": {
           "a": "Fraction(p00, 10)",
           "mr0": "Fraction(r0, 10)",
@@ -2577,7 +2577,7 @@
           "p10": "Fraction(c0 - p00, 10)",
           "ans": "Fraction(10 - r0 - c0 + p00, 10)",
           "w1": "Fraction(10 - r0 - c0, 10)",
-          "w2": "Fraction(r0 - p00, 10)",
+          "w2": "Fraction(p00,c0)",
           "w3": "Fraction((10-r0)*(10-c0),100)"
         }
       },
@@ -2653,14 +2653,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "同理利用第一列边缘约束反求出的 $P(1,0)$ 等于？",
-              "prompt_zh": "同理利用第一列边缘约束反求出的 $P(1,0)$ 等于？",
+              "text_zh": "若改求 $P(1,0)$，应使用哪一条边缘约束扣去 $P(0,0)$？",
+              "prompt_zh": "若改求 $P(1,0)$，应使用哪一条边缘约束扣去 $P(0,0)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\textstyle {mc0} - {a} = {p10}$",
-                "$\\textstyle {mr0} - {a}$"
+                "用第二个变量取零的概率，因为两格有相同的第二个坐标",
+                "用第一个变量取零的概率，因为两格有相同的第一个坐标"
               ],
-              "sub_expected": "$\\textstyle {mc0} - {a} = {p10}$",
+              "sub_expected": "用第二个变量取零的概率，因为两格有相同的第二个坐标",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2946,8 +2946,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u03.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "两个随机变量都以相同概率取负一和一，$P(X=Y)=7/10$。求 $\\operatorname{Cov}(X,Y)$。",
+          "action_zh": "同号时乘积为一，异号时乘积为负一。",
+          "why_zh": "两个边缘均为等概率的正负一，同号概率为十分之七。两个同号格由边缘对称性各占二十分之七。两边缘均值都为零，所以协方差为 $7/10-3/10=2/5$。只给边缘分布无法确定这一结果。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$0$",
+            "B": "$7/10$",
+            "C": "$-2/5$",
+            "D": "$2/5$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_discrete_marginal_row_col",
+            "C": "sign_inversion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "同号时乘积为一，异号时乘积为负一。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在两个边缘都均匀的条件下，$P(X=1,Y=1)$ 与 $P(X=-1,Y=1)$ 依次为多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/4,1/4)$",
+                "$(7/20,3/20)$"
+              ],
+              "sub_expected": "$(7/20,3/20)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个同号格由边缘对称性各占二十分之七。两边缘均值都为零，所以协方差为 $7/10-3/10=2/5$。只给边缘分布无法确定这一结果。 本步应选“$2/5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u03.t03.s3",
           "answer_type": "choice",
           "prompt_zh": "只给出两个边缘分布，考察联合结构。{sc}",
@@ -3276,7 +3325,7 @@
           "ans": "Fraction(4, a*a*b*b)",
           "w1": "Fraction(1, a*b)",
           "w2": "Fraction(2, a*a*b*b)",
-          "w3": "Fraction(1, a*a*b*b)"
+          "w3": "Fraction(9,a**3*b**3)"
         }
       },
       "stem_zh_template": "设二维连续随机向量 $(X, Y)$ 在矩形域 $D = [0, {a}] \\times [0, {b}]$ 上的联合密度为 $f(x, y) = c x y$（域外为 $0$）。利用二重积分归一性 $\\iint_D f(x, y)\\,dx\\,dy = 1$，求常数 $c$。",
@@ -3376,7 +3425,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求归一化常数 $c$。",
           "action_zh": "将上一步积分取倒数，得 $c={ans}$。",
-          "why_zh": "总概率为一，故常数与上一步积分的乘积应为一。 这里的支撑域是矩形，联合密度还能分解为只含 $x$ 与只含 $y$ 的两个因子。",
+          "why_zh": "总概率为一，故常数与上一步积分的乘积应为一。",
           "checker": "check_joint_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -3398,10 +3447,10 @@
               "prompt_zh": "在此矩形域联合密度 $f(x,y) = cxy$ 下，$X$ 与 $Y$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立",
-                "不独立"
+                "独立，整个矩形上的密度可以分离成两个单变量因子，域外取零",
+                "不独立，密度中同时出现两个坐标就表示相依"
               ],
-              "sub_expected": "相互独立",
+              "sub_expected": "独立，整个矩形上的密度可以分离成两个单变量因子，域外取零",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3446,12 +3495,12 @@
             "misconception_code": "up_joint_pdf_region_lim"
           },
           {
-            "text": "$1/2$",
+            "text": "$4$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$3$",
+            "text": "$1/3$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -3508,8 +3557,8 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$1$": "up_joint_pdf_region_lim",
-              "$1/2$": "up_pmf_pdf_norm_const",
-              "$3$": "domain_boundary_omitted"
+              "$4$": "up_pmf_pdf_norm_const",
+              "$1/3$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3572,12 +3621,12 @@
             5
           ]
         },
-        "constraint": "a < b and 2*a != b and 3*a != b",
+        "constraint": "a < b and 2*a != b",
         "derived": {
           "ans": "Fraction(a, 2 * b)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(a*a,2*b*b)",
-          "w3": "Fraction(a, b)",
+          "w3": "Fraction(a,4*b)",
           "ab": "a * b"
         }
       },
@@ -3637,9 +3686,9 @@
           "step_index": 1,
           "kc_id": "u_prob.u03.t04.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "求事件 $Y<X$ 在矩形内所占的面积。",
-          "action_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
-          "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。 矩形的两条边长不同，直线 $y=x$ 切出的两块面积也不同。",
+          "prompt_zh": "在草稿上画出 $Y<X$ 在题给矩形内的区域。本步填写该区域的面积。",
+          "action_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+          "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。",
           "checker": "check_joint_pdf",
           "expected_answer": "({a}**2)/2",
           "distractor_misconceptions": {},
@@ -3653,21 +3702,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
-              "prompt_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
+              "text_zh": "题给矩形中纵边长大于横边长，直线 $y=x$ 能否把均匀分布的概率平分？",
+              "prompt_zh": "题给矩形中纵边长大于横边长，直线 $y=x$ 能否把均匀分布的概率平分？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "区域关于直线 $y=x$ 不对称",
-                "区域关于直线 $y=x$ 对称"
+                "不能，直线在上边界下方先到达右边，线下区域较小",
+                "能够，过左下角且斜率为一的直线必然是矩形对角线"
               ],
-              "sub_expected": "区域关于直线 $y=x$ 不对称",
+              "sub_expected": "不能，直线在上边界下方先到达右边，线下区域较小",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
-              "prompt_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
+              "text_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+              "prompt_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
             }
           ]
         },
@@ -3753,7 +3802,7 @@
             "misconception_code": "up_joint_pdf_region_lim"
           },
           {
-            "text": "$1$",
+            "text": "两个变量不独立，不能计算和小于一的概率",
             "is_correct": "false",
             "misconception_code": "up_marginal_int_var_swap"
           }
@@ -3811,7 +3860,7 @@
             "distractor_misconceptions": {
               "$1/4$": "up_pmf_pdf_norm_const",
               "$1/3$": "up_joint_pdf_region_lim",
-              "$1$": "up_marginal_int_var_swap"
+              "两个变量不独立，不能计算和小于一的概率": "up_marginal_int_var_swap"
             },
             "hints": [
               {
@@ -3823,14 +3872,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若将密度换成非均匀的 $f(x, y) = 2(x + y)$，还能直接用面积比算概率吗？",
-                "prompt_zh": "若将密度换成非均匀的 $f(x, y) = 2(x + y)$，还能直接用面积比算概率吗？",
+                "text_zh": "若在原三角形 $D$ 上把密度改为 $f(x,y)=2(x+y)$，域外取零，还能直接用面积比求本题概率吗？",
+                "prompt_zh": "若在原三角形 $D$ 上把密度改为 $f(x,y)=2(x+y)$，域外取零，还能直接用面积比求本题概率吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能。必须老老实实对 $f(x, y)$ 在 $D \\cap G$ 上做二重积分",
+                  "不能，区域 $G$ 内密度小于原常密度二，应在 $D\\cap G$ 上对新密度积分",
                   "仍可用面积比"
                 ],
-                "sub_expected": "不能。必须老老实实对 $f(x, y)$ 在 $D \\cap G$ 上做二重积分",
+                "sub_expected": "不能，区域 $G$ 内密度小于原常密度二，应在 $D\\cap G$ 上对新密度积分",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3879,7 +3928,7 @@
           "ans": "Fraction(r*r, R*R)",
           "w1": "Fraction(r, R)",
           "w2": "1 - Fraction(r*r, R*R)",
-          "w3": "Fraction(r**3,R**3)"
+          "w3": "'只知半径，缺少角度分布'"
         }
       },
       "stem_zh_template": "设 $(X,Y)$ 在圆盘 $x^2+y^2\\le {R}^2$ 上均匀分布。求随机点满足 $X^2+Y^2\\le {r}^2$ 的概率。",
@@ -3939,8 +3988,8 @@
           "kc_id": "u_prob.u03.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求小圆盘面积除以 $\\pi$ 后的数值。",
-          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。",
-          "why_zh": "均匀分布在圆盘内，面积与半径的平方成正比。 点在圆盘内均匀分布时，面积随半径的平方变化。",
+          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。",
+          "why_zh": "均匀分布在圆盘内，面积与半径的平方成正比。",
           "checker": "check_joint_pdf",
           "expected_answer": "{r}**2",
           "distractor_misconceptions": {},
@@ -3954,21 +4003,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把小圆的半径比当成落入小圆的概率，这相当于做了什么替换？",
-              "prompt_zh": "若把小圆的半径比当成落入小圆的概率，这相当于做了什么替换？",
+              "text_zh": "在大圆盘内均匀取点，落入其中一个较小同心圆盘的概率应按什么比例计算？",
+              "prompt_zh": "在大圆盘内均匀取点，落入其中一个较小同心圆盘的概率应按什么比例计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "用长度比替代了面积比",
-                "用面积比替代了长度比"
+                "按面积之比，取半径比的平方",
+                "按径向长度之比，直接取半径比"
               ],
-              "sub_expected": "用长度比替代了面积比",
+              "sub_expected": "按面积之比，取半径比的平方",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。",
-              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。"
+              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。",
+              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。"
             }
           ]
         },
@@ -4054,7 +4103,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$0$",
+            "text": "$15/16$",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -4112,7 +4161,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_geom_prob_measure_err",
               "$1/3$": "up_pmf_pdf_norm_const",
-              "$0$": "up_joint_pdf_region_lim"
+              "$15/16$": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -4296,8 +4345,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为何曲线 $y = x^{k}$ 下方均匀投点时 $P(X < 1/2)$ 远小于 $1/2$？",
-              "prompt_zh": "为何曲线 $y = x^{k}$ 下方均匀投点时 $P(X < 1/2)$ 远小于 $1/2$？",
+              "text_zh": "为何在题设区域均匀取点时，$P(X<1/2)$ 严格小于 $1/2$？",
+              "prompt_zh": "为何在题设区域均匀取点时，$P(X<1/2)$ 严格小于 $1/2$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "因为 $x$ 越靠近 $1$，纵截面高度 $x^{k}$ 越大，大部分面积集中在右半边。",
@@ -4405,7 +4454,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将角向积分与径向积分合并，求归一化常数。",
             "action_zh": "$c = 8/\\pi$。",
-            "why_zh": "圆域积分换极坐标一步直出。 对称的四个象限贡献相等，区域扩展为整圆后，归一化常数缩为原来的四分之一。",
+            "why_zh": "圆域积分换极坐标一步直出。",
             "checker": "check_joint_pdf",
             "expected_answer": "$8/\\pi$",
             "distractor_misconceptions": {
@@ -4427,10 +4476,10 @@
                 "prompt_zh": "如果区域是整个单位圆盘 $x^2 + y^2 \\le 1$，则常数 $c$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$",
-                  "$4$ 倍"
+                  "变为原来的四分之一，归一前的积分增至四倍",
+                  "变为原来的四倍，归一常数随角度范围同比增大"
                 ],
-                "sub_expected": "$1/4$",
+                "sub_expected": "变为原来的四分之一，归一前的积分增至四倍",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4871,8 +4920,8 @@
           "c_val": "Fraction(2, a * a)",
           "ans": "Fraction(1, a)",
           "w1": "Fraction(2, a)",
-          "w2": "Fraction(1, a * a)",
-          "w3": "Fraction(2, a * a)"
+          "w2": "Fraction(1,a**3)",
+          "w3": "Fraction(1,2*a)"
         }
       },
       "stem_zh_template": "设 $(X,Y)$ 在三角形 $0<x<y<{a}$ 内均匀分布。按联合密度的切片积分求 $X$ 在该开区间内的连续边缘密度，并计算 $f_X({a}/2)$。",
@@ -4947,8 +4996,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "固定 $x$ 后，切片长度怎样随 $x$ 增大而变化？",
-              "prompt_zh": "固定 $x$ 后，切片长度怎样随 $x$ 增大而变化？",
+              "text_zh": "对 $0<x<{a}$，固定横坐标后，竖直切片的长度怎样随 $x$ 增大而变化？",
+              "prompt_zh": "对 $0<x<{a}$，固定横坐标后，竖直切片的长度怎样随 $x$ 增大而变化？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "线性增大",
@@ -4972,7 +5021,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将 $x = {a}/2$ 代入 $f_X(x)$ 求值。",
           "action_zh": "$\\frac{2({a}/2)}{{a}^2} = \\frac{1}{{a}} = {ans}$。",
-          "why_zh": "注意虽 $(X, Y)$ 联合均匀，但 $X$ 与 $Y$ 的边缘分布都不是均匀分布（而是三角形线性分布）。 固定 $y$ 后，先看水平方向可取的区间长度如何随 $y$ 变化。",
+          "why_zh": "注意虽 $(X, Y)$ 联合均匀，但 $X$ 与 $Y$ 的边缘分布都不是均匀分布（而是三角形线性分布）。",
           "checker": "check_marginal_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -5021,7 +5070,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "设 $(X, Y)$ 的联合密度为 $f(x, y) = \\begin{cases} 6x, & 0 < x < y < 1 \\\\ 0, & \\text{其他} \\end{cases}$，求 $Y$ 的边缘密度 $f_Y(y)$ 在 $y = 1/2$ 处的取值 $f_Y(1/2)$。",
+        "stem_zh": "设 $(X, Y)$ 的联合密度为 $f(x, y) = \\begin{cases} 6x, & 0 < x < y < 1 \\\\ 0, & \\text{其他} \\end{cases}$，用联合密度的切片积分确定 $Y$ 在 $(0,1)$ 内的连续边缘密度，求该密度 $f_Y(y)$ 在 $y = 1/2$ 处的取值 $f_Y(1/2)$。",
         "expected_answer": "$3/4$",
         "final_answer": "$3/4$",
         "action_zh": "$3(1/2)^2 = 3/4$。",
@@ -5973,7 +6022,7 @@
           "ans": "Fraction(p01, p00 + p01)",
           "w1": "Fraction(p01, 10)",
           "w2": "Fraction(p01, 10 - p00 - p10)",
-          "w3": "Fraction(p00, p00 + p01)",
+          "w3": "'缺少两个变量是否独立的说明，不能计算'",
           "c": "Fraction(p10,10)",
           "d": "Fraction(10-p00-p01-p10,10)"
         }
@@ -6075,7 +6124,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "补出缺项，再求 $P(Y=1\\mid X=0)$。",
           "action_zh": "$p_{01}={row0}-{a}={b}$，故所求概率为 $\\frac{({b})}{({row0})}={ans}$。",
-          "why_zh": "条件行的总概率严格为正，可以把这一行重新归一化。 条件概率的分母取竖线右边所给事件的概率。",
+          "why_zh": "条件行的总概率严格为正，可以把这一行重新归一化。",
           "checker": "check_cond_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6097,10 +6146,10 @@
               "prompt_zh": "若题目改成求 $P(X = 0 \\mid Y = 1)$，分母应改为哪一个边缘概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "列边缘 $P(Y = 1)$",
-                "仍是行边缘 $P(X = 0)$"
+                "$P(Y=1)$，先限制到 $Y=1$ 所在的列",
+                "$P(X=0)$，先限制到 $X=0$ 所在的行"
               ],
-              "sub_expected": "列边缘 $P(Y = 1)$",
+              "sub_expected": "$P(Y=1)$，先限制到 $Y=1$ 所在的列",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6177,14 +6226,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "重归一后三个条件概率之和 $P(0\\mid 1)+P(1\\mid 1)+P(2\\mid 1)$ 必等于？",
-                "prompt_zh": "重归一后三个条件概率之和 $P(0\\mid 1)+P(1\\mid 1)+P(2\\mid 1)$ 必等于？",
+                "text_zh": "对题给的 $Y=1$ 这一列重新归一后，对应的三个条件概率之和必为多少？",
+                "prompt_zh": "对题给的 $Y=1$ 这一列重新归一后，对应的三个条件概率之和必为多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$0.6$"
+                  "一，因为现在条件空间就是这一列",
+                  "仍为该列归一化前的概率总和"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "一，因为现在条件空间就是这一列",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7863,7 +7912,7 @@
           "ans": "Fraction(a+d,2*a)",
           "w1": "Fraction(a+d,2*a*a)",
           "w2": "Fraction(1, a)",
-          "w3": "Fraction(3*a+d,4*a)",
+          "w3": "Fraction((3*a+d)**2,16*a*a)",
           "upper": "3*a+d"
         }
       },
@@ -7924,8 +7973,8 @@
           "kc_id": "u_prob.u03.t07.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算该竖向切片内条件密度的常数值。",
-          "action_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。",
-          "why_zh": "切片上的条件密度积分为一。 在 $x<y<{a}$ 中代入 $x={a}/2$，只剩下大于该值的部分。",
+          "action_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。",
+          "why_zh": "切片上的条件密度积分为一。",
           "checker": "check_cond_pdf",
           "expected_answer": "2/({a})",
           "distractor_misconceptions": {},
@@ -7939,21 +7988,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "给定 $X={a}/2$，$Y$ 的取值区间是什么？",
-              "prompt_zh": "给定 $X={a}/2$，$Y$ 的取值区间是什么？",
+              "text_zh": "给定 $X={a}/2$，用联合密度除以边缘密度时，条件密度为正的纵坐标区间是什么？",
+              "prompt_zh": "给定 $X={a}/2$，用联合密度除以边缘密度时，条件密度为正的纵坐标区间是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$({a}/2,\\ {a})$",
-                "$(0,\\ {a})$"
+                "取 $({a}/2,{a})$，下界跟随已给定的横坐标",
+                "取 $(0,{a})$，仍沿用边缘密度的范围"
               ],
-              "sub_expected": "$({a}/2,\\ {a})$",
+              "sub_expected": "取 $({a}/2,{a})$，下界跟随已给定的横坐标",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。",
-              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。"
+              "text_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。",
+              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。"
             }
           ]
         },
@@ -8052,7 +8101,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求 $Y=1/2$ 时开区间 $0<x<1/2$ 内的条件密度，用 $x$ 表示。",
             "action_zh": "$8x\\ (0 < x < 1/2)$。",
-            "why_zh": "除以边缘密度 $f_Y(1/2) = 3/4$ 完成条件重归一。 固定 $y=1/2$ 后，仍需满足 $0<x<y$。",
+            "why_zh": "除以边缘密度 $f_Y(1/2) = 3/4$ 完成条件重归一。",
             "checker": "check_cond_pdf",
             "expected_answer": "$8*x$",
             "distractor_misconceptions": {},
@@ -8066,14 +8115,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "该条件密度的自变量支撑区间是？",
-                "prompt_zh": "该条件密度的自变量支撑区间是？",
+                "text_zh": "题目已给出切片范围。求条件密度时，分母是按哪个变量积分得到的？",
+                "prompt_zh": "题目已给出切片范围。求条件密度时，分母是按哪个变量积分得到的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 < x < 1/2$",
-                  "$0 < x < 1$"
+                  "固定 $y=1/2$，对 $x$ 积分求 $Y$ 的边缘密度",
+                  "固定 $x$，对 $y$ 积分求 $X$ 的边缘密度"
                 ],
-                "sub_expected": "$0 < x < 1/2$",
+                "sub_expected": "固定 $y=1/2$，对 $x$ 积分求 $Y$ 的边缘密度",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8949,7 +8998,7 @@
           "rho": "1/2",
           "w1": "-1/2",
           "w2": "1/4",
-          "w3": "3/4"
+          "w3": "1/3"
         },
         {
           "c1": 4,
@@ -8957,8 +9006,8 @@
           "c12": 4,
           "rho": "-1/2",
           "w1": "1/2",
-          "w2": "-1/4",
-          "w3": "1/4"
+          "w2": "-1/8",
+          "w3": "-1/6"
         },
         {
           "c1": 2,
@@ -8966,8 +9015,8 @@
           "c12": -4,
           "rho": "1/2",
           "w1": "-1/2",
-          "w2": "1/4",
-          "w3": "1/8"
+          "w2": "1/8",
+          "w3": "1/6"
         },
         {
           "c1": 5,
@@ -8975,8 +9024,8 @@
           "c12": -6,
           "rho": "3/5",
           "w1": "-3/5",
-          "w2": "3/10",
-          "w3": "4/5"
+          "w2": "3/25",
+          "w3": "3/16"
         }
       ],
       "stem_zh_template": "已知二维正态密度 $f(x,y)=C\\exp\\left[-\\frac12\\left({c1}x^2+({c12})xy+{c2}y^2\\right)\\right]$，其中 $C$ 为归一化常数。求相关系数 $\\rho$。",
@@ -8990,17 +9039,17 @@
         {
           "text": "{w1}",
           "is_correct": "false",
-          "misconception_code": "up_biv_normal_param_read"
+          "misconception_code": "sign_inversion"
         },
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "up_normal_std_var_sd"
+          "misconception_code": "up_biv_normal_param_read"
         },
         {
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "up_normal_std_var_sd"
         }
       ],
       "eedi_choices": [
@@ -9014,19 +9063,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "up_biv_normal_param_read"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "up_normal_std_var_sd"
+          "misconception_code": "up_biv_normal_param_read"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "up_normal_std_var_sd"
         }
       ],
       "steps": [
@@ -9076,13 +9125,13 @@
           "answer_type": "symbolic",
           "prompt_zh": "由交叉项计算相关系数。",
           "action_zh": "$\\rho=-B/(2\\sqrt{AD})=-({c12})/(2\\sqrt{{c1}\\cdot {c2}})={rho}$。",
-          "why_zh": "精度矩阵取逆得协方差矩阵，非对角元的符号反转。 比较二次项系数时，别漏掉指数外面的 $1/(1-\\rho^2)$。",
+          "why_zh": "把交叉项的系数平分给两个非对角元。二阶精度矩阵求逆时非对角元反号，得到协方差后还须除以两个边缘标准差的乘积。",
           "checker": "check_joint_pdf",
           "expected_answer": "{rho}",
           "distractor_misconceptions": {
-            "{w1}": "up_biv_normal_param_read",
-            "{w2}": "up_normal_std_var_sd",
-            "{w3}": "sign_inversion"
+            "{w1}": "sign_inversion",
+            "{w2}": "up_biv_normal_param_read",
+            "{w3}": "up_normal_std_var_sd"
           },
           "hints": [
             {
@@ -9094,14 +9143,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
-              "prompt_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
+              "text_zh": "若把精度矩阵左上元素记为 $A$，在 $|\\rho|<1$ 的一般二维正态分布中，方差 $\\sigma_1^2$ 应如何表示？",
+              "prompt_zh": "若把精度矩阵左上元素记为 $A$，在 $|\\rho|<1$ 的一般二维正态分布中，方差 $\\sigma_1^2$ 应如何表示？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{c1}(1 - \\rho^2)}$",
-                "$\\frac{1}{{c1}}$"
+                "$1/[A(1-\\rho^2)]$",
+                "$1/A$"
               ],
-              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$",
+              "sub_expected": "$1/[A(1-\\rho^2)]$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9151,7 +9200,7 @@
             "misconception_code": "up_normal_std_var_sd"
           },
           {
-            "text": "$1/2$",
+            "text": "$3/5$",
             "is_correct": "false",
             "misconception_code": "sign_inversion"
           }
@@ -9178,8 +9227,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用标准化的交叉项反读相关系数时，交叉系数与相关系数的符号如何？",
-                "prompt_zh": "用标准化的交叉项反读相关系数时，交叉系数与相关系数的符号如何？",
+                "text_zh": "将指数写成负二分之一乘标准二次型后，括号内交叉项系数与相关系数的符号怎样对应？",
+                "prompt_zh": "将指数写成负二分之一乘标准二次型后，括号内交叉项系数与相关系数的符号怎样对应？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "非零时符号相同",
@@ -9203,13 +9252,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "将二次型与二维正态密度的指数部分比较，确定 $X$ 的方差。",
             "action_zh": "比较 $x^2$ 项得 $1/[2(3/4)\\sigma_1^2]=4/6$，所以 $\\sigma_1^2=1$。",
-            "why_zh": "反求边缘方差时，需同时考虑平方项系数和相关性修正。",
+            "why_zh": "精度矩阵是协方差矩阵的逆。已知相关系数时，按 $(\\Sigma^{-1})_{11}=1/[\\sigma_X^2(1-\\rho^2)]$ 反解，括号内要用减号。",
             "checker": "check_joint_pdf",
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$3/4$": "up_biv_normal_param_read",
               "$4/3$": "up_normal_std_var_sd",
-              "$1/2$": "sign_inversion"
+              "$3/5$": "sign_inversion"
             },
             "hints": [
               {
@@ -9344,8 +9393,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u03.t08.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X$ 为标准正态变量，独立的符号 $S$ 等概率取正负一，令 $Y=SX$。关于 $X,Y$ 的关系，哪个说法正确？",
+          "action_zh": "计算 $E(SX^2)$，再比较两个绝对值。",
+          "why_zh": "取标准正态变量和一个独立的等概率随机符号，令第二变量为二者之积。正态分布关于零对称，乘符号不改变边缘分布。协方差为 $E(S)E(X^2)=0$。两者绝对值相同，阈值事件不可能与自身独立，因而这里不满足联合正态条件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "独立，因为乘上了一个独立符号",
+            "B": "相关系数等于负一，因为符号可能翻转",
+            "C": "边缘都是正态且不相关，所以独立",
+            "D": "边缘都为标准正态，不相关但不独立"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "B": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "计算 $E(SX^2)$，再比较两个绝对值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "哪一对事件相同且概率严格介于零和一之间？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\{X\\le0\\},\\ \\{Y\\le0\\}$",
+                "$\\{|X|\\le1\\},\\ \\{|Y|\\le1\\}$"
+              ],
+              "sub_expected": "$\\{|X|\\le1\\},\\ \\{|Y|\\le1\\}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "正态分布关于零对称，乘符号不改变边缘分布。协方差为 $E(S)E(X^2)=0$。两者绝对值相同，阈值事件不可能与自身独立，因而这里不满足联合正态条件。 本步应选“边缘都为标准正态，不相关但不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u03.t08.s3",
           "answer_type": "choice",
           "prompt_zh": "{sc}",
@@ -10076,10 +10174,10 @@
           "cvar": "Fraction(16 * s2 * s2, 25)",
           "w1": "s2 * s2",
           "w2": "Fraction(9 * s2 * s2, 25)",
-          "w3": "Fraction(4 * s2, 5)"
+          "w3": "Fraction(16*s1*s1,25)"
         }
       },
-      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 $\\textstyle {var1},{var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
+      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 $D(X)={var1},D(Y)={var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
       "final_answer_template": "{cvar}",
       "final_options": [
         {
@@ -10175,8 +10273,8 @@
           "kc_id": "u_prob.u03.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求上述条件下 $Y$ 的方差。",
-          "action_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。",
-          "why_zh": "在这个正态模型中，观测值影响条件均值，残差方差与观测值无关。 条件方差含有因子 $1-\\rho^2$，因此相关系数的绝对值趋于 $1$ 时，剩余方差趋于零。",
+          "action_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。",
+          "why_zh": "在这个正态模型中，观测值影响条件均值，残差方差与观测值无关。",
           "checker": "check_cond_pdf",
           "expected_answer": "{cvar}",
           "distractor_misconceptions": {
@@ -10194,21 +10292,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
-              "prompt_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
+              "text_zh": "保持两个边缘方差不变，让二维正态分布的 $|\\rho|$ 从小于一的一侧趋于一，条件方差的极限是什么？",
+              "prompt_zh": "保持两个边缘方差不变，让二维正态分布的 $|\\rho|$ 从小于一的一侧趋于一，条件方差的极限是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$\\textstyle {var2}$"
+                "为零，因子 $1-\\rho^2$ 趋于零",
+                "等于原边缘方差，相关程度不改变条件方差"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "为零，因子 $1-\\rho^2$ 趋于零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。",
-              "prompt_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。"
+              "text_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。",
+              "prompt_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。"
             }
           ]
         }
@@ -10251,7 +10349,7 @@
             "misconception_code": "up_biv_normal_param_read"
           },
           {
-            "text": "$2$",
+            "text": "$10/3$",
             "is_correct": "false",
             "misconception_code": "up_biv_normal_cond_var"
           }
@@ -10303,13 +10401,13 @@
             "answer_type": "symbolic",
             "prompt_zh": "代入观测值求条件期望。",
             "action_zh": "$E(Y\\mid X=5)=2+(3/4)(5-1)=5$。",
-            "why_zh": "中心化后的回归直线通过原点，换回原尺度需加上 $Y$ 的均值。 对于二维正态分布，零相关意味着独立，给定 $X$ 后 $Y$ 的均值不变。",
+            "why_zh": "中心化后的回归直线通过原点，换回原尺度需加上 $Y$ 的均值。",
             "checker": "check_cond_pdf",
             "expected_answer": "$5$",
             "distractor_misconceptions": {
               "$13/2$": "up_normal_std_var_sd",
               "$11/2$": "up_biv_normal_param_read",
-              "$2$": "up_biv_normal_cond_var"
+              "$10/3$": "up_biv_normal_cond_var"
             },
             "hints": [
               {
@@ -10321,14 +10419,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
-                "prompt_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
+                "text_zh": "对二维联合正态分布，保持边缘分布不变并令 $\\rho=0$，按正态条件分布公式求 $E(Y\\mid X=5)$，应得多少？",
+                "prompt_zh": "对二维联合正态分布，保持边缘分布不变并令 $\\rho=0$，按正态条件分布公式求 $E(Y\\mid X=5)$，应得多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$5$"
+                  "等于 $\\mu_2=2$，此时两变量独立",
+                  "等于五，直接取给定的观测值"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "等于 $\\mu_2=2$，此时两变量独立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10772,10 +10870,10 @@
           "ans": "Fraction(pn, 20) + Fraction(10 - pn, 40)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(pn, 10) + Fraction(10 - pn, 20)",
-          "w3": "Fraction(3, 8)"
+          "w3": "Fraction(10,40-2*pn)"
         }
       },
-      "stem_zh_template": "以概率 $\\textstyle {p}$ 和 $\\textstyle {q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
+      "stem_zh_template": "以概率 $p_1={p}$ 和 $p_2={q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10833,7 +10931,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求型号一对该点混合密度的贡献。",
           "action_zh": "第一分支对导数的贡献为 $({p})\\cdot(1/2)$。",
-          "why_zh": "该点在两个均匀分布区间的内部。 $3$ 不在第一种型号的支撑区间 $(0,2)$ 内，所以只有第二个分支贡献密度。",
+          "why_zh": "该点在两个均匀分布区间的内部。",
           "checker": "check_cond_pdf",
           "expected_answer": "({p})/2",
           "distractor_misconceptions": {},
@@ -10847,14 +10945,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
-              "prompt_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
+              "text_zh": "在 $y=3$ 处对型号一的分布函数求导，所得密度是多少？",
+              "prompt_zh": "在 $y=3$ 处对型号一的分布函数求导，所得密度是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$1/2$"
+                "为零，三已超过该分支的寿命上界",
+                "为二分之一，沿用区间内部的密度"
               ],
-              "sub_expected": "$0$",
+              "sub_expected": "为零，三已超过该分支的寿命上界",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10895,7 +10993,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1$，只有型号二可以超过该时长",
-                "$\\textstyle {q}$，仍用先验权重"
+                "$p_2={q}$，仍用先验权重"
               ],
               "sub_expected": "$1$，只有型号二可以超过该时长",
               "sub_checker": "check_closed_choice"
@@ -10947,7 +11045,7 @@
             "misconception_code": "up_cond_pdf_denom_miss"
           },
           {
-            "text": "$1/4$",
+            "text": "$3/16$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           }
@@ -11005,7 +11103,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_total_prob_branch_miss",
               "$3/4$": "up_cond_pdf_denom_miss",
-              "$1/4$": "up_pmf_pdf_norm_const"
+              "$3/16$": "up_pmf_pdf_norm_const"
             },
             "hints": [
               {
@@ -11017,14 +11115,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "此混合分布的数学期望 $E(Y) = \\frac{1}{2}(1) + \\frac{1}{2}(1/2)$ 等于？",
-                "prompt_zh": "此混合分布的数学期望 $E(Y) = \\frac{1}{2}(1) + \\frac{1}{2}(1/2)$ 等于？",
+                "text_zh": "若硬币选中第二种寿命，计算混合均值时该分支的加权贡献是什么？",
+                "prompt_zh": "若硬币选中第二种寿命，计算混合均值时该分支的加权贡献是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3/4$",
-                  "$2/3$"
+                  "$\\frac12\\cdot\\frac12$",
+                  "$\\frac12\\cdot2$"
                 ],
-                "sub_expected": "$3/4$",
+                "sub_expected": "$\\frac12\\cdot\\frac12$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11067,7 +11165,7 @@
           "ok": "四",
           "w1": "六",
           "w2": "八",
-          "w3": "二",
+          "w3": "十",
           "reason": "由全期望公式得 $10/4+2\\cdot3/4=4$，权重由分支概率给出。"
         },
         {
@@ -11083,7 +11181,7 @@
           "ok": "$1$",
           "w1": "$3/4$",
           "w2": "$3/2$",
-          "w3": "$3$",
+          "w3": "$1/3$",
           "reason": "对条件均值积分得到 $\\int_0^1 3x^2\\,dx=1$。用均值直接代入二次函数会得到不同结果。"
         }
       ],
@@ -11589,14 +11687,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若 $N$ 改为二项分布 $B(10, 0.4)$（$E(N) = 4$）而 $E(X_i) = {mu}$ 不变，则 $E(S)$ 等于？",
-              "prompt_zh": "若 $N$ 改为二项分布 $B(10, 0.4)$（$E(N) = 4$）而 $E(X_i) = {mu}$ 不变，则 $E(S)$ 等于？",
+              "text_zh": "若顾客数改服从 $B(10,0.6)$，仍与各顾客的消费额独立，且 $E(X_i)={mu}$ 不变，营业额的期望怎样计算？",
+              "prompt_zh": "若顾客数改服从 $B(10,0.6)$，仍与各顾客的消费额独立，且 $E(X_i)={mu}$ 不变，营业额的期望怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$4({mu})$",
-                "$10({mu})$"
+                "$6\\times {mu}$，先求顾客数的期望",
+                "$10\\times {mu}$，把试验次数当成实际人数"
               ],
-              "sub_expected": "$4({mu})$",
+              "sub_expected": "$6\\times {mu}$，先求顾客数的期望",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11720,10 +11818,10 @@
                 "prompt_zh": "这里 $E[E(X\\mid\\Theta)]$ 的外层期望是对哪个随机变量求的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "对条件随机变量 $\\Theta$ 求期望",
+                  "对随机参数 $\\Theta$ 的分布求期望",
                   "对 $X$ 求期望"
                 ],
-                "sub_expected": "对条件随机变量 $\\Theta$ 求期望",
+                "sub_expected": "对随机参数 $\\Theta$ 的分布求期望",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11952,7 +12050,7 @@
           },
           {
             "key": "D",
-            "text": "$8$",
+            "text": "$20$",
             "misconception_code": "domain_boundary_omitted",
             "is_correct": "false"
           }
@@ -12043,7 +12141,7 @@
               "A": "$2$",
               "B": "$1$",
               "C": "$5$",
-              "D": "$8$"
+              "D": "$20$"
             },
             "distractor_misconceptions": {
               "B": "up_total_expect_var_drop",

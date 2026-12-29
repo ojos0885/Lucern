@@ -1285,8 +1285,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t02.s1",
+          "answer_type": "choice",
+          "prompt_zh": "取实矩阵 $A=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$。比较 $A$ 与 $I_2$，下列哪一项正确？",
+          "action_zh": "从单位阵出发，分别考察相似、合同与左右独立变换能产生哪些矩阵。",
+          "why_zh": "上三角阵对角元均为一，右上元为二。它与单位阵都满秩，因而等价。单位阵经相似变换仍是自身，经实合同变换必定对称。这两种变换都不能得到这个非对称矩阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "秩不同，因而不等价",
+            "B": "同为可逆矩阵，必合同到单位阵",
+            "C": "同谱，故可以相似到单位阵",
+            "D": "等价，既不相似也不合同"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_rank_ineq_dir_err",
+            "C": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "从单位阵出发，分别考察相似、合同与左右独立变换能产生哪些矩阵。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对任何实可逆阵 $C$，$C^TI_2C$ 有什么必然性质？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "对称且正定",
+                "任意可逆矩阵都能写成这个乘积"
+              ],
+              "sub_expected": "对称且正定",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "它与单位阵都满秩，因而等价。单位阵经相似变换仍是自身，经实合同变换必定对称。这两种变换都不能得到这个非对称矩阵。 本步应选“等价，既不相似也不合同”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "在实数域中，比较两个同阶方阵的等价、合同、相似与正交相似关系。关于「{sc}」，哪个判断成立？",
@@ -1680,8 +1729,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t02.s2",
+          "answer_type": "choice",
+          "prompt_zh": "已知两个同阶实对称阵相似。即使表示该相似的一组矩阵不正交，还能断言什么？",
+          "action_zh": "先在两个空间中分别选单位正交特征基，配对时按同一特征值次序排列。",
+          "why_zh": "实对称阵相似时可用相同次序排列共同的谱。取 $Q=UV^T$，则 $Q^TAQ=VDV^T=B$。这给出一次正交相似和合同。给定的相似矩阵则可整体乘二，仍实现同一相似，因而未必正交。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "给出的相似变换矩阵一定正交",
+            "B": "另有正交阵可把一个变为另一个",
+            "C": "可以正交相似但不能合同",
+            "D": "任何两个同阶满秩实对称阵都能正交相似"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_equiv_implies_sim_converse",
+            "A": "converse_confusion",
+            "C": "ul_quad_congruence_vs_sim"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先在两个空间中分别选单位正交特征基，配对时按同一特征值次序排列。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $A=UDU^T,\\ B=VDV^T$ 且 $U,V$ 正交，哪个 $Q$ 满足 $Q^TAQ=B$ 而无须额外的交换条件？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$Q=U^TV$",
+                "$Q=UV^T$"
+              ],
+              "sub_expected": "$Q=UV^T$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "取 $Q=UV^T$，则 $Q^TAQ=VDV^T=B$。这给出一次正交相似和合同。给定的相似矩阵则可整体乘二，仍实现同一相似，因而未必正交。 本步应选“另有正交阵可把一个变为另一个”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t02.s2",
           "answer_type": "choice",
           "prompt_zh": "在实数域中讨论同阶方阵。对于「{sc}」，哪一项成立？",
@@ -2470,8 +2568,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "比较 $A=\\operatorname{diag}(-4,0,7)$ 和 $B=\\operatorname{diag}(-1,0,1)$。下列哪种操作能把前者化成后者？",
+          "action_zh": "每个被伸缩的坐标在二次型中出现两次。",
+          "why_zh": "把对角阵的负四和正七按符号化成负一和正一。合同替换分别乘上伸缩倍数的平方，故可用 $1/2,1,1/\\sqrt7$。两矩阵的迹分别为三和零，无法相似，当然也无法正交相似。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "不能合同，因为非零特征值大小不同",
+            "B": "合同，取 $C=\\operatorname{diag}(1/2,1,1/\\sqrt7)$",
+            "C": "正交相似，分别除去非零特征值的绝对值",
+            "D": "一般相似，因为两阵行列式相等"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_congruence_preserves_eigval_err",
+            "D": "ul_sim_mat_order_inv",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "每个被伸缩的坐标在二次型中出现两次。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "用正的倍数 $c$ 把系数七变成一，哪个关系成立？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$7c^2=1$",
+                "$7c=1$"
+              ],
+              "sub_expected": "$7c^2=1$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "合同替换分别乘上伸缩倍数的平方，故可用 $1/2,1,1/\\sqrt7$。两矩阵的迹分别为三和零，无法相似，当然也无法正交相似。 本步应选“合同，取 $C=\\operatorname{diag}(1/2,1,1/\\sqrt7)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $A,B$ 为三阶实对称矩阵，谱按代数重数计算。关于「{sc}」，哪一项成立？",
@@ -2799,7 +2946,7 @@
           "t_sim": "a + b",
           "w1": "a - b",
           "w2": "2*a",
-          "w3": "-(a+b)",
+          "w3": "'任一正数都能保证相似'",
           "smaller": "a-b"
         }
       },
@@ -2860,7 +3007,7 @@
           "kc_id": "u_linalg.u09.t03.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $A$ 的较小特征值。",
-          "action_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。",
+          "action_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\lambda_{\\min}={smaller}$。",
           "why_zh": "实对称阵可以正交对角化，相似性由按重数计的特征值决定。",
           "checker": "check_three_relations_invariants",
           "expected_answer": "{smaller}",
@@ -2888,8 +3035,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。",
-              "prompt_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\textstyle {smaller}$。"
+              "text_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\lambda_{\\min}={smaller}$。",
+              "prompt_zh": "$A(1,-1)^T=({a}-{b})(1,-1)^T$，另一个根比它大 $2\\cdot{b}$，故较小根为 $\\lambda_{\\min}={smaller}$。"
             }
           ]
         },
@@ -2898,7 +3045,7 @@
           "step_index": 2,
           "kc_id": "u_linalg.u09.t03.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "求两阵相似时 $t$ 的值。",
+          "prompt_zh": "在草稿上比较相似、合同和等价的条件。本步只填使两阵相似的实数 $t$。",
           "action_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。",
           "why_zh": "两阵各有一个共同的非零特征值，余下的根在相似时要相等，在合同时只需同号，在等价时只需都非零。 相似矩阵的迹相等，要从迹中扣除已知对角元。 不能把非零特征值换成相反数。",
           "checker": "check_three_relations_invariants",
@@ -2922,17 +3069,17 @@
               "prompt_zh": "若再放宽为仅要求 $A$ 与 $B(t)$ 等价，则 $t$ 的取值范围是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t \\neq 0$",
-                "$t > 0$"
+                "$t\\ne0$，只要求两矩阵等秩",
+                "$t>0$，还须正负惯性指数相同"
               ],
-              "sub_expected": "$t \\neq 0$",
+              "sub_expected": "$t\\ne0$，只要求两矩阵等秩",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。\n\n小问的理由　同型矩阵只需比较秩。当 $t$ 非零时，两个矩阵的秩都是 2。",
-              "prompt_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。\n\n小问的理由　同型矩阵只需比较秩。当 $t$ 非零时，两个矩阵的秩都是 2。"
+              "text_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。",
+              "prompt_zh": "$t=2\\cdot{a}-({a}-{b})={t_sim}$，恰与 $A$ 的另一个根相同，故两阵相似。若只要求合同，则 $t>0$。若只要求等价，则 $t\\ne0$。"
             }
           ]
         }
@@ -2975,7 +3122,7 @@
             "misconception_code": "ul_equiv_implies_sim_converse"
           },
           {
-            "text": "$5$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "ul_quad_congruence_vs_sim"
           }
@@ -3006,17 +3153,17 @@
                 "prompt_zh": "是否存在任何实数 $t$ 使 $A$ 与 $B(t) = \\operatorname{diag}(5, t, 0)$ 相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不存在",
-                  "当 $t = -3$ 时相似"
+                  "不存在，$B(t)$ 恒有特征值五而 $A$ 没有",
+                  "取 $t=-3$ 即可，只需三个特征值中两个相同"
                 ],
-                "sub_expected": "不存在",
+                "sub_expected": "不存在，$B(t)$ 恒有特征值五而 $A$ 没有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。\n\n小问的理由　不论 $t$ 如何取值，5 总是 $B(t)$ 的特征值，却不在 $A$ 的特征值中。",
-                "prompt_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。\n\n小问的理由　不论 $t$ 如何取值，5 总是 $B(t)$ 的特征值，却不在 $A$ 的特征值中。"
+                "text_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。",
+                "prompt_zh": "$p = 1,\\ q = 1$（秩 $r = 2$）。"
               }
             ]
           },
@@ -3033,7 +3180,7 @@
             "distractor_misconceptions": {
               "$-3$": "ul_sim_mat_order_inv",
               "$2$": "ul_equiv_implies_sim_converse",
-              "$5$": "ul_quad_congruence_vs_sim"
+              "$-5$": "ul_quad_congruence_vs_sim"
             },
             "hints": [
               {
@@ -3102,7 +3249,7 @@
           "t_ok": "b",
           "rk": "2",
           "w1": "a",
-          "w2": "-2*a",
+          "w2": "'所有实数都能使两阵相似'",
           "w3": "-b"
         }
       },
@@ -3163,7 +3310,7 @@
           "kc_id": "u_linalg.u09.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "在 $t={a}$ 时，求 $r({a}E_2-A(t))$。",
-          "action_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
+          "action_zh": "此时右上角为 $({a}I-A({a}))_{12}={b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
           "why_zh": "相似变换保持 $r(\\lambda E-A)$，可用它比较同特征值的矩阵。",
           "checker": "check_three_relations_invariants",
           "expected_answer": "$1$",
@@ -3191,14 +3338,63 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
-              "prompt_zh": "此时右上角为 $\\textstyle {b}-{a}\\ne0$，其余元为零，所以秩为 $1$。"
+              "text_zh": "此时右上角为 $({a}I-A({a}))_{12}={b}-{a}\\ne0$，其余元为零，所以秩为 $1$。",
+              "prompt_zh": "此时右上角为 $({a}I-A({a}))_{12}={b}-{a}\\ne0$，其余元为零，所以秩为 $1$。"
+            }
+          ]
+        },
+        {
+          "step_id": "s1b",
+          "step_index": 2,
+          "kc_id": "u_linalg.u09.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A_t=\\begin{pmatrix}5&t\\\\0&5\\end{pmatrix}$，$t$ 为实数。哪些参数能使 $A_t$ 与 $5I_2$ 相似？",
+          "action_zh": "把标量矩阵夹在互为逆的矩阵之间，观察结果。",
+          "why_zh": "二重根为五的二阶上三角阵，右上元记为 $t$。标量矩阵的相似轨道只有它自身，所以必须且只需 $t=0$。当 $t=1$ 时特征向量的第二坐标为零，只有一个独立方向。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "恰好是所有非零实数",
+            "B": "所有实数都可以",
+            "C": "仅 $t=0$",
+            "D": "只要 $t$ 是正数就可以"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_sim_mat_order_inv",
+            "A": "ul_diag_geom_mult_miss",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把标量矩阵夹在互为逆的矩阵之间，观察结果。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "当 $t=1$ 时，全体特征向量加上零向量组成什么空间？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "整个二维平面",
+                "第一坐标轴"
+              ],
+              "sub_expected": "第一坐标轴",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "标量矩阵的相似轨道只有它自身，所以必须且只需 $t=0$。当 $t=1$ 时特征向量的第二坐标为零，只有一个独立方向。 本步应选“仅 $t=0$”。"
             }
           ]
         },
         {
           "step_id": "s2",
-          "step_index": 2,
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求使 $A(t)$ 与 $\\Lambda$ 相似的 $t$。",
@@ -3268,17 +3464,17 @@
             "misconception_code": ""
           },
           {
-            "text": "$0$",
+            "text": "$4$",
             "is_correct": "false",
             "misconception_code": "ul_diag_geom_mult_miss"
           },
           {
-            "text": "$3$",
+            "text": "同谱必相似，无需比较秩",
             "is_correct": "false",
             "misconception_code": "ul_equiv_implies_sim_converse"
           },
           {
-            "text": "$-2$",
+            "text": "$-1$",
             "is_correct": "false",
             "misconception_code": "ul_sim_mat_order_inv"
           }
@@ -3328,14 +3524,14 @@
             "step_index": 2,
             "kc_id": "u_linalg.u09.t03.s3",
             "answer_type": "symbolic",
-            "prompt_zh": "求 $r(E-A)-r(E-B)$。",
+            "prompt_zh": "由秩差判断两阵是否相似。本步只填 $r(E-A)-r(E-B)$。",
             "action_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。",
             "why_zh": "若两阵相似，减去同一标量阵所得矩阵仍相似，秩不会不同。 两个差矩阵的秩应相减，不是相加。 两个原矩阵的迹均为四，迹不能给出差矩阵的秩差。",
             "checker": "check_three_relations_invariants",
             "expected_answer": "$1$",
             "distractor_misconceptions": {
               "$4$": "ul_diag_geom_mult_miss",
-              "$3$": "ul_equiv_implies_sim_converse",
+              "同谱必相似，无需比较秩": "ul_equiv_implies_sim_converse",
               "$-1$": "ul_sim_mat_order_inv"
             },
             "hints": [
@@ -3348,21 +3544,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $A, B$ 同为实对称矩阵的前提下，“特征值完全相同”是否足以保证相似？",
-                "prompt_zh": "在 $A, B$ 同为实对称矩阵的前提下，“特征值完全相同”是否足以保证相似？",
+                "text_zh": "两个同阶实对称矩阵的特征值按代数重数计完全相同，能否断定它们相似？",
+                "prompt_zh": "两个同阶实对称矩阵的特征值按代数重数计完全相同，能否断定它们相似？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "足以保证",
-                  "依然不够"
+                  "能，两者都可正交相似于同一个实对角阵",
+                  "不能，实对称矩阵在重根处也可能缺少特征向量"
                 ],
-                "sub_expected": "足以保证",
+                "sub_expected": "能，两者都可正交相似于同一个实对角阵",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。\n\n小问的理由　把两个实对称矩阵分别正交对角化。按相同顺序排好特征值并计入重数，两个对角阵就相同了。",
-                "prompt_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。\n\n小问的理由　把两个实对称矩阵分别正交对角化。按相同顺序排好特征值并计入重数，两个对角阵就相同了。"
+                "text_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。",
+                "prompt_zh": "$E-B=\\operatorname{diag}(0,0,-1)$ 的秩为一，故秩差为 $2-1=1$。两阵不相似。"
               }
             ]
           }
@@ -3471,8 +3667,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t03.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(1,-1)$，$L=\\operatorname{diag}(4,1)$，$R=I_2$。怎样判断 $LAR$ 和 $A$ 的关系？",
+          "action_zh": "区分指定的一对因子和某一对满足条件的因子。",
+          "why_zh": "令 $A$ 的对角元为一和负一，只把首行乘四。新旧迹分别为三和零，故不相似。已给因子不互为转置，但取 $C=\\operatorname{diag}(2,1)$ 即实现合同。给出一种分解不能排除其他分解。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "合同但不相似",
+            "B": "已给的 $L,R$ 互为转置，因此合同",
+            "C": "迹不等，所以两者不合同",
+            "D": "已给的 $L,R$ 不互为转置，故不可能合同"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_congruence_preserves_eigval_err",
+            "B": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "区分指定的一对因子和某一对满足条件的因子。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $C=\\operatorname{diag}(t,1)$，要使 $C^TAC=LAR$，实数 $t$ 满足哪个条件？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$t^2=4$",
+                "$t=4$"
+              ],
+              "sub_expected": "$t^2=4$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "新旧迹分别为三和零，故不相似。已给因子不互为转置，但取 $C=\\operatorname{diag}(2,1)$ 即实现合同。给出一种分解不能排除其他分解。 本步应选“合同但不相似”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t03.s4",
           "answer_type": "choice",
           "prompt_zh": "比较两个同阶实矩阵之间的变换关系。关于「{sc}」，以下哪一项成立？",
@@ -3866,8 +4111,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t04.s1",
+          "answer_type": "choice",
+          "prompt_zh": "对 $A=\\operatorname{diag}(2,-3)$，分别比较 $3A$ 和 $-3A$ 与 $A$ 的实合同关系。",
+          "action_zh": "负倍数会交换正、负惯性指数，先数清本题的两个指数。",
+          "why_zh": "一个正项、一个负项的二元实对称对角阵整体乘三或负三。正倍数保留惯性，负倍数交换正负项数。本题两数恰好相同，因而仍合同。原阵若为单位阵，乘负三就会从正定变成负定。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "仅 $3A$ 与 $A$ 合同",
+            "B": "两者都不合同，因为特征值有变化",
+            "C": "仅 $-3A$ 与 $A$ 合同",
+            "D": "两者都与 $A$ 合同"
+          },
+          "distractor_misconceptions": {
+            "A": "sign_inversion",
+            "C": "ul_congruence_preserves_eigval_err",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "负倍数会交换正、负惯性指数，先数清本题的两个指数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若把原阵换成 $I_2$，再改乘负三，仍然合同时需要保持的正惯性指数发生了什么变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "从二变成零",
+                "仍为二，因为秩没变"
+              ],
+              "sub_expected": "从二变成零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "正倍数保留惯性，负倍数交换正负项数。本题两数恰好相同，因而仍合同。原阵若为单位阵，乘负三就会从正定变成负定。 本步应选“两者都与 $A$ 合同”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t04.s1",
           "answer_type": "choice",
           "prompt_zh": "在实数域中考察二阶矩阵。对于「{sc}」，哪一项符合要求？",
@@ -4261,8 +4555,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t04.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在实数域中，具有相同特征多项式却不相似的方阵，最小阶数是多少？",
+          "action_zh": "先想一阶的多项式能否确定唯一元素，再试试二阶的重根。",
+          "why_zh": "从一阶向上找同特征多项式却不相似的矩阵。一阶的根就是唯一元素。二阶时零阵与 $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 的特征多项式都是 $t^2$，核维数却为二和一，已经不能相似。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "一阶，取标量一和四",
+            "B": "二阶，取零阵和非零的二阶严格上三角阵",
+            "C": "任意阶都找不到，因为相似由谱刻画",
+            "D": "至少三阶，因为二阶的两个根足以决定相似类"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "D": "converse_confusion",
+            "C": "ul_sim_mat_order_inv"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先想一阶的多项式能否确定唯一元素，再试试二阶的重根。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "非零二阶严格上三角阵的核有多大？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "一维，比同阶零阵的核少一维",
+                "二维，与同阶零阵的核相同"
+              ],
+              "sub_expected": "一维，比同阶零阵的核少一维",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "一阶的根就是唯一元素。二阶时零阵与 $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 的特征多项式都是 $t^2$，核维数却为二和一，已经不能相似。 本步应选“二阶，取零阵和非零的二阶严格上三角阵”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t04.s2",
           "answer_type": "choice",
           "prompt_zh": "在实数域中讨论方阵的相似与合同以及逆的条件。针对「{sc}」，哪个判断正确？",
@@ -4656,8 +4999,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\begin{pmatrix}1&4\\\\0&2\\end{pmatrix}$，$B=\\operatorname{diag}(1,2)$。两者都有两个正特征值。哪种关系成立？",
+          "action_zh": "先用不同特征值检验相似，再考察矩阵的对称部分。",
+          "why_zh": "非对称上三角阵的对角元为一和二，右上元为四。它有两个不同实根，故相似于相应对角阵。但对称部分的行列式是负二，具有负方向，不能与正定对角阵合同。惯性定理不能直接套在非对称阵的谱上。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "合同但不相似，因为 $A$ 非对称",
+            "B": "相似但不合同",
+            "C": "相似且合同，因为特征值都为正",
+            "D": "两者不等价，因为对称部分的惯性不同"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_sim_implies_congruent_nonsym",
+            "A": "converse_confusion",
+            "D": "ul_quad_congruence_vs_sim"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先用不同特征值检验相似，再考察矩阵的对称部分。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "依次计算 $A$ 及其对称部分 $(A+A^T)/2$ 的行列式，得到哪一对数？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1\\cdot2,1\\cdot2-4\\cdot0)$",
+                "$(1\\cdot2,1\\cdot2-2^2)$"
+              ],
+              "sub_expected": "$(1\\cdot2,1\\cdot2-2^2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "它有两个不同实根，故相似于相应对角阵。但对称部分的行列式是负二，具有负方向，不能与正定对角阵合同。惯性定理不能直接套在非对称阵的谱上。 本步应选“相似但不合同”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "有人证明“两个同阶实方阵均可在实数域对角化，且正负特征值的个数分别相同，所以合同”。针对「{sc}」，哪一项评语成立？",
@@ -5051,8 +5443,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t05.s1",
+          "answer_type": "choice",
+          "prompt_zh": "实方阵满足 $(A-2I)^2=0$。以下哪一结论对所有这类矩阵成立？",
+          "action_zh": "把 $A-2I$ 单独记为 $N$，比较 $N=0$ 与 $N\\ne0$ 的情况。",
+          "why_zh": "若实方阵 $A=2I+N$ 满足 $N^2=0$，可直接构造逆阵。乘上 $I/2-N/4$ 后一次项相消，二次项为零。取非零二阶严格上三角阵为 $N$ 即不可对角化。取零阵为 $N$ 则最小多项式只有一次。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "矩阵的平方为零，所以不可逆",
+            "B": "唯一可能是 $A=2I$",
+            "C": "最小多项式必为 $(t-2)^2$",
+            "D": "矩阵可逆，但未必可对角化"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_diag_geom_mult_miss",
+            "B": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把 $A-2I$ 单独记为 $N$，比较 $N=0$ 与 $N\\ne0$ 的情况。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $N^2=0$，哪个矩阵是 $2I+N$ 的逆？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$I/2+N/4$",
+                "$I/2-N/4$"
+              ],
+              "sub_expected": "$I/2-N/4$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "乘上 $I/2-N/4$ 后一次项相消，二次项为零。取非零二阶严格上三角阵为 $N$ 即不可对角化。取零阵为 $N$ 则最小多项式只有一次。 本步应选“矩阵可逆，但未必可对角化”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t05.s1",
           "answer_type": "choice",
           "prompt_zh": "对实方阵和相应的单位阵 $E$，考察「{sc}」。下列推论哪一项成立？",
@@ -5824,13 +6265,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+              "prompt_zh": "三阶方阵的每一列都乘二，按列的齐次性应提取哪些因子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "八倍",
-                "两倍"
+                "三列分别提取一个二",
+                "总共只提取一个二"
               ],
-              "sub_expected": "八倍",
+              "sub_expected": "三列分别提取一个二",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5841,8 +6282,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t05.s3",
+          "answer_type": "choice",
+          "prompt_zh": "对 $A=\\operatorname{diag}(1,2,3)$，迹和行列式都等于六。把最后一个对角元改成四得到 $B$，经典伴随阵 $B^*$ 的行列式是多少？",
+          "action_zh": "分开计算三个主对角位置的代数余子式，检验把迹当作行列式是否还凑巧成立。",
+          "why_zh": "对角阵的对角元从一、二、三变为一、二、四。新阵行列式为八而迹为七。三个主对角位置的代数余子式为八、四、二，乘积为六十四，误用迹的平方则得到四十九。三阶经典伴随阵的行列式是原行列式的平方，既不能只取倒数，也不能取三次方。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$512$",
+            "B": "$1/8$",
+            "C": "$64$",
+            "D": "$49$"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_abstract_eigval_adj_inv_mix",
+            "A": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分开计算三个主对角位置的代数余子式，检验把迹当作行列式是否还凑巧成立。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $B$ 分别取第一、第三个对角元的代数余子式，得到的 $B^*$ 对角元依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1\\cdot2,2\\cdot4)$",
+                "$(2\\cdot4,1\\cdot2)$"
+              ],
+              "sub_expected": "$(2\\cdot4,1\\cdot2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "新阵行列式为八而迹为七。三个主对角位置的代数余子式为八、四、二，乘积为六十四，误用迹的平方则得到四十九。三阶经典伴随阵的行列式是原行列式的平方，既不能只取倒数，也不能取三次方。 本步应选“$64$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t05.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 是 $n$ 阶实可逆矩阵，$A^*$ 表示经典伴随阵。关于「{sc}」，哪个公式对所有满足条件的矩阵都成立？",
@@ -6087,7 +6577,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "将一个三阶矩阵的每一列都乘二，行列式放大为原来的几倍？",
+          "point_zh": "三阶方阵的每一列都乘二，按列的齐次性应提取哪些因子？",
           "required": true
         },
         {
@@ -6963,7 +7453,7 @@
           "ans": "(a + b + c)**3",
           "w1": "a + b + c",
           "w2": "(a + b + c)**2",
-          "w3": "3 * (a + b + c)"
+          "w3": "3*(a+b+c)**3"
         }
       },
       "stem_zh_template": "给定 $\\alpha=({a},{b},{c})^T$、$\\beta=(1,1,1)^T$，设 $A=\\alpha\\beta^T$。利用外积结构计算 $\\operatorname{tr}(A^3)$。",
@@ -7038,21 +7528,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "秩 $1$ 矩阵 $A = \\alpha\\beta^T$（$\\alpha, \\beta \\neq 0$）何时不可对角化？",
-              "prompt_zh": "秩 $1$ 矩阵 $A = \\alpha\\beta^T$（$\\alpha, \\beta \\neq 0$）何时不可对角化？",
+              "text_zh": "实方阵 $A=\\alpha\\beta^T$ 的秩为一，它不可对角化的充要条件是什么？",
+              "prompt_zh": "实方阵 $A=\\alpha\\beta^T$ 的秩为一，它不可对角化的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恰在 $\\beta^T\\alpha=0$ 时",
-                "所有秩一矩阵都不能对角化"
+                "$\\beta^T\\alpha=0$，此时 $A^2=0$ 但 $A\\ne0$",
+                "$\\beta^T\\alpha\\ne0$，此时 $A$ 有一个非零特征值"
               ],
-              "sub_expected": "恰在 $\\beta^T\\alpha=0$ 时",
+              "sub_expected": "$\\beta^T\\alpha=0$，此时 $A^2=0$ 但 $A\\ne0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。\n\n小问的理由　记 $c=\\beta^T\\alpha$，则 $A^2=cA$。当 $c=0$ 时，非零幂零矩阵不能对角化。当 $c\\ne0$ 时，多项式 $x(x-c)$ 的两个根互异。",
-              "prompt_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。\n\n小问的理由　记 $c=\\beta^T\\alpha$，则 $A^2=cA$。当 $c=0$ 时，非零幂零矩阵不能对角化。当 $c\\ne0$ 时，多项式 $x(x-c)$ 的两个根互异。"
+              "text_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。",
+              "prompt_zh": "$\\lambda_1 = {a} + {b} + {c} = {tr}$（全部三个特征值为 $\\textstyle {tr},\\ 0,\\ 0$）。"
             }
           ]
         },
@@ -7081,21 +7571,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若同时问四阶非零秩 $1$ 阵 $M = u v^T$ 与交换乘积 $v^T u$ 的非零特征值关系，一般地 $AB$ 与 $BA$ 的非零特征值满足？",
-              "prompt_zh": "若同时问四阶非零秩 $1$ 阵 $M = u v^T$ 与交换乘积 $v^T u$ 的非零特征值关系，一般地 $AB$ 与 $BA$ 的非零特征值满足？",
+              "text_zh": "设 $A,B$ 为大小分别为 $m\\times n,n\\times m$ 的复矩阵。比较 $AB$ 和 $BA$ 的非零特征值，可得到什么一般结论？",
+              "prompt_zh": "设 $A,B$ 为大小分别为 $m\\times n,n\\times m$ 的复矩阵。比较 $AB$ 和 $BA$ 的非零特征值，可得到什么一般结论？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$AB$ 与 $BA$ 具有完全相同的非零特征值",
-                "$AB$ 与 $BA$ 的特征值完全无关"
+                "非零特征值相同，且对应的代数重数相同",
+                "只有 $m=n$ 才能保证非零特征值相同"
               ],
-              "sub_expected": "$AB$ 与 $BA$ 具有完全相同的非零特征值",
+              "sub_expected": "非零特征值相同，且对应的代数重数相同",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。\n\n小问的理由　两种乘积的非零特征值连同代数重数都相同。阶数不同时还要单独计算零特征值的重数。",
-              "prompt_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。\n\n小问的理由　两种乘积的非零特征值连同代数重数都相同。阶数不同时还要单独计算零特征值的重数。"
+              "text_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。",
+              "prompt_zh": "$\\operatorname{tr}(A^3)=({tr})^2\\operatorname{tr}(A)=({tr})^3={ans}$。"
             }
           ]
         }
@@ -7138,7 +7628,7 @@
             "misconception_code": "ul_eigen_char_sign"
           },
           {
-            "text": "$0$",
+            "text": "$1728$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -7165,21 +7655,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
-                "prompt_zh": "将特征值 $\\lambda = 0$ 代入矩阵多项式 $B = A^2 + 3A + 2E$ 时，常数项 $2E$ 贡献的特征值是？",
+                "text_zh": "若 $Av=0$ 且 $v\\ne0$，计算 $(A^2+3A+2E)v$ 时，哪些项消失？",
+                "prompt_zh": "若 $Av=0$ 且 $v\\ne0$，计算 $(A^2+3A+2E)v$ 时，哪些项消失？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$0$"
+                  "含 $A$ 的两项都消失，单位阵项仍需保留",
+                  "只要 $Av=0$，所有项都为零"
                 ],
-                "sub_expected": "$2$",
+                "sub_expected": "含 $A$ 的两项都消失，单位阵项仍需保留",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。\n\n小问的理由　零特征值对应的向量被 $A$ 和 $A^2$ 映为零，但 $2E$ 仍把它放大两倍。",
-                "prompt_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。\n\n小问的理由　零特征值对应的向量被 $A$ 和 $A^2$ 映为零，但 $2E$ 仍把它放大两倍。"
+                "text_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。",
+                "prompt_zh": "$1(2) + 2(1) + (-1)(2) = 2$（全部特征值为 $2, 0, 0$）。"
               }
             ]
           },
@@ -7196,7 +7686,7 @@
             "distractor_misconceptions": {
               "$12$": "ul_rank1_power_trace_err",
               "$24$": "ul_eigen_char_sign",
-              "$0$": "domain_boundary_omitted"
+              "$1728$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7331,8 +7821,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "在实数域取 $A=2I_2$，$B=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$。是否存在同时使它们相似对角化的实可逆阵？",
+          "action_zh": "先单独检查第二个矩阵能否在指定数域对角化。",
+          "why_zh": "二阶标量阵与转角为九十度的平面旋转矩阵可交换。旋转矩阵的特征多项式为 $t^2+1$，在实数域没有根。交换保证保持对方的特征空间，但在这个二维空间中仍然找不到旋转的实特征基。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "存在，两者可交换已经足够",
+            "B": "不存在，$B$ 没有实特征向量",
+            "C": "存在，$A$ 的任意一组特征基都可以",
+            "D": "存在，用旋转矩阵的两列作基即可"
+          },
+          "distractor_misconceptions": {
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先单独检查第二个矩阵能否在指定数域对角化。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$B$ 的特征多项式及其实根数是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "多项式为 $t^2+1$，无实根",
+                "多项式为 $t^2-1$，有两个实根"
+              ],
+              "sub_expected": "多项式为 $t^2+1$，无实根",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "旋转矩阵的特征多项式为 $t^2+1$，在实数域没有根。交换保证保持对方的特征空间，但在这个二维空间中仍然找不到旋转的实特征基。 本步应选“不存在，$B$ 没有实特征向量”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $A,B$ 为同阶实矩阵，以下均在实数域内讨论。对于「{sc}」，哪一项成立？",
@@ -7669,7 +8208,7 @@
           "mu2": "Fraction(b2, a2)",
           "w1": "b1",
           "w2": "Fraction(b1, int(round(a1**0.5)))",
-          "w3": "b1 * a1"
+          "w3": "a1*a1*b1"
         }
       },
       "stem_zh_template": "给定正定阵 $A=\\operatorname{diag}({a1},{a2})$ 与实对称阵 $B=\\operatorname{diag}({b1},{b2})$。保持坐标顺序，取正对角阵 $C$ 使 $C^TAC=E_2$，求 $C^TBC$ 的第一行第一列元素。",
@@ -7763,8 +8302,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t07.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(4,9)$，$B=\\begin{pmatrix}0&6\\\\6&0\\end{pmatrix}$。先用正对角阵 $C$ 将 $A$ 合同化为单位阵，再正交对角化 $C^TBC$。最终第二个矩阵的两个对角元是什么？",
+          "action_zh": "检查混合项对应的两个坐标各自缩放多少。",
+          "why_zh": "把 $A=\\operatorname{diag}(4,9)$ 化为单位阵，同时变换非对角元为六、对角元为零的 $B$。因子分别为二分之一、三分之一，故非对角元变成一。交换两个坐标的矩阵在两条对角线上分别缩放一和负一。第二次用正交阵，第一矩阵仍为单位阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$-1,\\ 6$",
+            "B": "$-1,\\ 1$",
+            "C": "$-2,\\ 2$",
+            "D": "$-6,\\ 6$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_quad_orthog_vs_congruence_eigen",
+            "C": "formula_misapplied",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "检查混合项对应的两个坐标各自缩放多少。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第一步所需的两项正比例因子按原顺序是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/2,1/3)$",
+                "$(1/4,1/9)$"
+              ],
+              "sub_expected": "$(1/2,1/3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "因子分别为二分之一、三分之一，故非对角元变成一。交换两个坐标的矩阵在两条对角线上分别缩放一和负一。第二次用正交阵，第一矩阵仍为单位阵。 本步应选“$-1,\\ 1$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t07.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $(C^TBC)_{11}$。",
@@ -7844,7 +8432,7 @@
             "misconception_code": "ul_quad_congruence_vs_sim"
           },
           {
-            "text": "$1$",
+            "text": "第二个二次型不是正定的，不能同时对角化",
             "is_correct": "false",
             "misconception_code": "ul_symm_orthog_eigvec"
           }
@@ -7902,7 +8490,7 @@
             "distractor_misconceptions": {
               "$5$": "ul_quad_orthog_vs_congruence_eigen",
               "$4$": "ul_quad_congruence_vs_sim",
-              "$1$": "ul_symm_orthog_eigvec"
+              "第二个二次型不是正定的，不能同时对角化": "ul_symm_orthog_eigvec"
             },
             "hints": [
               {
@@ -7914,21 +8502,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "能否直接用广义特征方程 $\\det(\\mu A - B) = 0$ 一步求得 $\\mu_1, \\mu_2$？",
-                "prompt_zh": "能否直接用广义特征方程 $\\det(\\mu A - B) = 0$ 一步求得 $\\mu_1, \\mu_2$？",
+                "text_zh": "若用广义特征方程 $\\det(\\mu A-B)=0$ 验算，同时合同对角化所得两个系数应满足哪条方程？",
+                "prompt_zh": "若用广义特征方程 $\\det(\\mu A-B)=0$ 验算，同时合同对角化所得两个系数应满足哪条方程？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "可以",
-                  "不可以"
+                  "$4(\\mu-1)^2-4=0$",
+                  "$4(\\mu-1)^2+4=0$"
                 ],
-                "sub_expected": "可以",
+                "sub_expected": "$4(\\mu-1)^2-4=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。\n\n小问的理由　展开行列式得到 $4(\\mu-1)^2-4=4\\mu(\\mu-2)$，两根为 0 和 2。",
-                "prompt_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。\n\n小问的理由　展开行列式得到 $4(\\mu-1)^2-4=4\\mu(\\mu-2)$，两根为 0 和 2。"
+                "text_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。",
+                "prompt_zh": "$\\mu_1 = 2$（此时 $f = z_1^2 + z_2^2,\\ g = 2z_1^2$）。"
               }
             ]
           }
@@ -8054,8 +8642,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u09.t07.s3",
+          "answer_type": "choice",
+          "prompt_zh": "给定 $A=\\operatorname{diag}(4,1)$，$B=\\begin{pmatrix}0&2\\\\2&0\\end{pmatrix}$。向量 $u=(1,2)^T$ 满足 $Bu=\\lambda Au$。若 $c>0$ 且 $(cu)^TA(cu)=1$，求 $(\\lambda,c)$。",
+          "action_zh": "分别算出两边的向量，用题目给出的内积计算长度。",
+          "why_zh": "对角阵 $A=\\operatorname{diag}(4,1)$，交换坐标并放大两倍的矩阵为 $B$。对 $u=(1,2)^T$ 有 $Bu=Au=(4,2)^T$，故广义特征值为一。因 $u^TAu=8$，正的归一因子为 $1/\\sqrt8$。除以普通欧氏长度不能满足指定内积。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(2,1/\\sqrt5)$",
+            "B": "$(1,1/\\sqrt5)$",
+            "C": "$(1,1/\\sqrt8)$",
+            "D": "$(1,0)$"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_quad_congruence_vs_sim",
+            "D": "ul_eigvec_zero_accepted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别算出两边的向量，用题目给出的内积计算长度。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$Au$ 与 $Bu$ 的关系是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "两者都等于 $(4,2)^T$",
+                "前者等于 $(4,2)^T$，后者等于 $(2,4)^T$"
+              ],
+              "sub_expected": "两者都等于 $(4,2)^T$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "对 $u=(1,2)^T$ 有 $Bu=Au=(4,2)^T$，故广义特征值为一。因 $u^TAu=8$，正的归一因子为 $1/\\sqrt8$。除以普通欧氏长度不能满足指定内积。 本步应选“$(1,1/\\sqrt8)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u09.t07.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 为实对称正定阵，$B$ 为同阶实对称阵。关于「{sc}」，哪一结论成立？",

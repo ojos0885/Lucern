@@ -492,7 +492,7 @@
             6
           ]
         },
-        "constraint": "(a - d) % c == 0 and a != d and d > 0",
+        "constraint": "c > 0 and a != d and d > 0",
         "derived": {
           "lb": "Fraction(a - d, c)",
           "w1_lb": "Fraction(a + d, c)",
@@ -584,8 +584,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "解方程 $\\textstyle {c}x + {d} = {a}$ 得临界点 $x_0 = {lb}$。\n\n当 $u={a}$ 时，被开方数恰好为零，根式仍有意义。",
-              "prompt_zh": "解方程 $\\textstyle {c}x + {d} = {a}$ 得临界点 $x_0 = {lb}$。\n\n当 $u={a}$ 时，被开方数恰好为零，根式仍有意义。"
+              "text_zh": "解方程 $\\textstyle {c}x + {d} = {a}$ 得临界点 $x_0 = {lb}$。",
+              "prompt_zh": "解方程 $\\textstyle {c}x + {d} = {a}$ 得临界点 $x_0 = {lb}$。"
             }
           ]
         },
@@ -799,11 +799,11 @@
             -1
           ]
         },
-        "constraint": "x0 < b and a*(b + x0) != (b - x0) and a*(b + x0) != a*(b - x0) and a*(b + x0) != a*(x0 - b)",
+        "constraint": "a > 1 and x0 < 0 and b > 0",
         "derived": {
           "ans": "a * (b - x0)",
           "w1": "a * (x0 - b)",
-          "w2": "a * (b + x0)",
+          "w2": "'负自变量处没有定义'",
           "w3": "b - x0"
         }
       },
@@ -974,7 +974,7 @@
             "misconception_code": "uc_piecewise_abs_domain_err"
           },
           {
-            "text": "$3$",
+            "text": "$7$",
             "is_correct": "false",
             "misconception_code": "uc_domain_comp_inv_miss"
           },
@@ -1036,7 +1036,7 @@
             "expected_answer": "$5$",
             "distractor_misconceptions": {
               "$-3$": "uc_piecewise_abs_domain_err",
-              "$3$": "uc_domain_comp_inv_miss",
+              "$7$": "uc_domain_comp_inv_miss",
               "$4$": "coefficient_dropped"
             },
             "hints": [
@@ -1909,7 +1909,7 @@
         "constraint": "a >= 2 and c > 0 and k >= 10",
         "derived": {
           "N_min": "a * k - c",
-          "w1": "a * k + c",
+          "w1": "'不存在这样的整数门槛'",
           "w2": "a * k - c - 1",
           "w3": "k - c",
           "first": "a*k-c+1"
@@ -1987,14 +1987,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若某项刚好等于容许误差，它是否满足严格的误差要求？",
-              "prompt_zh": "若某项刚好等于容许误差，它是否满足严格的误差要求？",
+              "text_zh": "若某项的绝对误差等于正的容许误差，执行严格小于检验的结果如何？",
+              "prompt_zh": "若某项的绝对误差等于正的容许误差，执行严格小于检验的结果如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不满足",
-                "满足"
+                "只满足不大于，尚未严格小于",
+                "等号也满足严格小于"
               ],
-              "sub_expected": "不满足",
+              "sub_expected": "只满足不大于，尚未严格小于",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2087,7 +2087,7 @@
             "misconception_code": "uc_squeeze_mono_bound_miss"
           },
           {
-            "text": "$26$",
+            "text": "$74$",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -2114,14 +2114,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "通分后分子 $(2n+3) - 2(n+1)$ 等于多少？",
-                "prompt_zh": "通分后分子 $(2n+3) - 2(n+1)$ 等于多少？",
+                "text_zh": "先用 $n=100$ 检查通分结果。此时 $|x_n-2|$ 等于多少？",
+                "prompt_zh": "先用 $n=100$ 检查通分结果。此时 $|x_n-2|$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1$",
-                  "$3$"
+                  "$1/101$",
+                  "$2/101$"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "$1/101$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2145,7 +2145,7 @@
             "distractor_misconceptions": {
               "$25$": "uc_eps_delta_quantifier",
               "$23$": "uc_squeeze_mono_bound_miss",
-              "$26$": "coefficient_dropped"
+              "$74$": "coefficient_dropped"
             },
             "hints": [
               {
@@ -7522,7 +7522,7 @@
             "misconception_code": "coefficient_dropped"
           },
           {
-            "text": "$6$",
+            "text": "$3/4$",
             "is_correct": "false",
             "misconception_code": "uc_squeeze_mono_bound_miss"
           }
@@ -7549,14 +7549,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么不能把每项的极限 $0$ 相加得到总极限 $0$？",
-                "prompt_zh": "为什么不能把每项的极限 $0$ 相加得到总极限 $0$？",
+                "text_zh": "为什么不能逐项取极限再相加，得到总极限为零？",
+                "prompt_zh": "为什么不能逐项取极限再相加，得到总极限为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "项数 $n$ 趋于无穷，极限运算法则只适用于有限项和",
-                  "因为每一项的极限并不为 $0$"
+                  "项数随 $n$ 增加，不能直接套用固定有限项和的极限法则",
+                  "每项的极限都非零"
                 ],
-                "sub_expected": "项数 $n$ 趋于无穷，极限运算法则只适用于有限项和",
+                "sub_expected": "项数随 $n$ 增加，不能直接套用固定有限项和的极限法则",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7580,7 +7580,7 @@
             "distractor_misconceptions": {
               "$0$": "uc_limit_arith_exist_req",
               "$1$": "coefficient_dropped",
-              "$6$": "uc_squeeze_mono_bound_miss"
+              "$3/4$": "uc_squeeze_mono_bound_miss"
             },
             "hints": [
               {
@@ -9277,7 +9277,7 @@
           "ok": "$2$",
           "w1": "$e$",
           "w2": "$1$",
-          "w3": "$1/e$",
+          "w3": "$\\sqrt{e}$",
           "reason": "取对数后 $x\\ln(1+1/x)$ 中两因子分别趋于 $1$ 和 $\\ln2$，没有未定式。"
         },
         {
@@ -9439,13 +9439,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $a>0$，$\\ln a$ 在 $a$ 靠近哪一点时才以 $a-1$ 为一阶主部？",
+              "prompt_zh": "令 $a=1+h>0$，当 $h\\to0$ 时，哪一对量都趋零且互为等价无穷小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "$0$"
+                "$\\ln a,\\ a-1$",
+                "$\\ln a,\\ a$"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "$\\ln a,\\ a-1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9658,7 +9658,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "对 $a>0$，$\\ln a$ 在 $a$ 靠近哪一点时才以 $a-1$ 为一阶主部？",
+          "point_zh": "令 $a=1+h>0$，当 $h\\to0$ 时，哪一对量都趋零且互为等价无穷小？",
           "required": true
         }
       ],
@@ -9721,7 +9721,7 @@
           "ok": "$1$",
           "w1": "$e$",
           "w2": "$0$",
-          "w3": "$1/e$",
+          "w3": "$e-1$",
           "reason": "对数极限为 $a$，而目标倍数的自然对数为 1。利用指数函数的单射性反解。"
         },
         {
@@ -12723,7 +12723,7 @@
           },
           {
             "key": "C",
-            "text": "$-1$",
+            "text": "不能对两个商分别求极限",
             "misconception_code": "uc_limit_arith_exist_req",
             "is_correct": "false"
           },
@@ -12819,7 +12819,7 @@
             "options": {
               "A": "$1$",
               "B": "$3$",
-              "C": "$-1$",
+              "C": "不能对两个商分别求极限",
               "D": "$2$"
             },
             "distractor_misconceptions": {
@@ -12945,11 +12945,11 @@
             4
           ]
         },
-        "constraint": "a * c + b != 0 and a * c != 2 * b and a * c - b != a + b",
+        "constraint": "a * c + b != 0 and a * c - b != a + b",
         "derived": {
           "rlim": "a * c + b",
           "w1": "a * c - b",
-          "w2": "b",
+          "w2": "'右极限不存在'",
           "w3": "a + b"
         }
       },
@@ -13025,14 +13025,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算 $x \\to {c}^+$ 时的极限应代入哪一个分支？",
-              "prompt_zh": "计算 $x \\to {c}^+$ 时的极限应代入哪一个分支？",
+              "text_zh": "求右极限时，靠近分界点的自变量应满足哪个严格不等式？",
+              "prompt_zh": "求右极限时，靠近分界点的自变量应满足哪个严格不等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x \\ge {c}$ 分支 $\\textstyle {a}x + {b}$",
-                "$x < {c}$ 分支 $x^2 + {b}$"
+                "$x>{c}$，取分界点右侧的点",
+                "$x<{c}$，取分界点左侧的点"
               ],
-              "sub_expected": "$x \\ge {c}$ 分支 $\\textstyle {a}x + {b}$",
+              "sub_expected": "$x>{c}$，取分界点右侧的点",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13068,8 +13068,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "左极限与右极限是否必然相等？",
-              "prompt_zh": "左极限与右极限是否必然相等？",
+              "text_zh": "对一般分段函数，左右两段分别有极限就能断定分界点处两个单侧极限相等吗？",
+              "prompt_zh": "对一般分段函数，左右两段分别有极限就能断定分界点处两个单侧极限相等吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不一定，须分别沿 $x<{c}$ 与 $x>{c}$ 独立计算",
@@ -13125,7 +13125,7 @@
             "misconception_code": "uc_discontinuity_type_err"
           },
           {
-            "text": "$2$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "uc_piecewise_abs_domain_err"
           }
@@ -13152,14 +13152,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "求 $x \\to 2^-$ 时是否受 $g(2)=2^2+4=8$ 影响？",
-                "prompt_zh": "求 $x \\to 2^-$ 时是否受 $g(2)=2^2+4=8$ 影响？",
+                "text_zh": "若只改变 $g(2)$，对左极限有何影响？",
+                "prompt_zh": "若只改变 $g(2)$，对左极限有何影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不受影响，只用 $x < 2$ 段的 $3x-1$",
-                  "受影响，直接取 $g(2)=8$"
+                  "没有影响，左极限只看分界点左侧的去心邻域",
+                  "左极限必须随 $g(2)$ 一起改变"
                 ],
-                "sub_expected": "不受影响，只用 $x < 2$ 段的 $3x-1$",
+                "sub_expected": "没有影响，左极限只看分界点左侧的去心邻域",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13183,7 +13183,7 @@
             "distractor_misconceptions": {
               "$8$": "uc_one_sided_lim_sign",
               "$7$": "uc_discontinuity_type_err",
-              "$2$": "uc_piecewise_abs_domain_err"
+              "$-5$": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
@@ -13261,7 +13261,7 @@
           "ok": "$-1$",
           "w1": "$1$",
           "w2": "$5$",
-          "w3": "$-3$",
+          "w3": "$5/3$",
           "reason": "$\\ln(1+2x)-ax=(2-a)x+o(x)$，分母与 $3x$ 等价，解 $(2-a)/3=1$。"
         }
       ],
@@ -14436,7 +14436,7 @@
         "constraint": "a > 0 and b > 0 and a != b",
         "derived": {
           "k_val": "a - b",
-          "w1": "-a - b",
+          "w1": "'不存在使函数连续的常数'",
           "w2": "a",
           "w3": "b - a"
         }
@@ -14613,7 +14613,7 @@
             "misconception_code": "uc_discontinuity_type_err"
           },
           {
-            "text": "$-4$",
+            "text": "不存在这样的常数",
             "is_correct": "false",
             "misconception_code": "uc_piecewise_abs_domain_err"
           }
@@ -14671,7 +14671,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_important_lim_form",
               "$2$": "uc_discontinuity_type_err",
-              "$-4$": "uc_piecewise_abs_domain_err"
+              "不存在这样的常数": "uc_piecewise_abs_domain_err"
             },
             "hints": [
               {
@@ -14740,7 +14740,7 @@
           "val": "2 * a + b",
           "w1": "a + b",
           "w2": "2 * a - b",
-          "w3": "b - 2*a"
+          "w3": "'无论怎样补值都不连续'"
         }
       },
       "stem_zh_template": "函数 $f(x) = \\frac{x^2 - {a}^2}{x - {a}} + {b}$ 在 $x = {a}$ 处无定义，应补充定义 $f({a})$ 为何值，才能消除该可去间断点使其在 $x = {a}$ 处连续？",
@@ -14915,7 +14915,7 @@
             "misconception_code": "uc_one_sided_lim_sign"
           },
           {
-            "text": "$8$",
+            "text": "无法补成连续函数",
             "is_correct": "false",
             "misconception_code": "uc_local_sign_rev_strict"
           }
@@ -14973,7 +14973,7 @@
             "distractor_misconceptions": {
               "$4$": "uc_discontinuity_type_err",
               "$6$": "uc_one_sided_lim_sign",
-              "$8$": "uc_local_sign_rev_strict"
+              "无法补成连续函数": "uc_local_sign_rev_strict"
             },
             "hints": [
               {
@@ -15437,7 +15437,7 @@
           "rem_pt": "a",
           "w1": "b",
           "w2": "-a",
-          "w3": "a + b"
+          "w3": "'两处都可去'"
         }
       },
       "stem_zh_template": "考察有理分式 $f(x) = \\frac{x - {a}}{(x - {a})(x - {b})}$ 的全部间断点 $x = {a}$ 与 $x = {b}$，其中哪一个坐标是可去间断点？",
@@ -15559,17 +15559,17 @@
               "prompt_zh": "可去间断点属于第几类间断点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第一类间断点",
-                "第二类间断点"
+                "第一类，左右极限相等且有限",
+                "第二类，至少一个单侧极限不为有限数"
               ],
-              "sub_expected": "第一类间断点",
+              "sub_expected": "第一类，左右极限相等且有限",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "可去间断点横坐标为 $\\textstyle {rem_pt}$。\n\n左右极限均存在且相等。",
-              "prompt_zh": "可去间断点横坐标为 $\\textstyle {rem_pt}$。\n\n左右极限均存在且相等。"
+              "text_zh": "可去间断点横坐标为 $\\textstyle {rem_pt}$。",
+              "prompt_zh": "可去间断点横坐标为 $\\textstyle {rem_pt}$。"
             }
           ]
         }
@@ -15607,7 +15607,7 @@
             "misconception_code": "uc_discontinuity_type_err"
           },
           {
-            "text": "$-3$",
+            "text": "$-9$",
             "is_correct": "false",
             "misconception_code": "uc_domain_comp_inv_miss"
           },
@@ -15669,7 +15669,7 @@
             "expected_answer": "$-5$",
             "distractor_misconceptions": {
               "$3$": "uc_discontinuity_type_err",
-              "$-3$": "uc_domain_comp_inv_miss",
+              "$-9$": "uc_domain_comp_inv_miss",
               "$5$": "uc_one_sided_lim_sign"
             },
             "hints": [
@@ -15741,7 +15741,7 @@
           "k_rem": "a * b",
           "w1": "a + b",
           "w2": "-a * b",
-          "w3": "a**2"
+          "w3": "'任意实数均可'"
         }
       },
       "stem_zh_template": "设含参分式 $f(x) = \\frac{x^2 - ({a}+{b})x + k}{x - {a}}$，要使 $x = {a}$ 成为 $f(x)$ 的可去间断点（而非无穷间断点），参数 $k$ 必须取何值？",
@@ -15816,8 +15816,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若分子在 $x={a}$ 处不为 $0$，则 $x={a}$ 是什么间断点？",
-              "prompt_zh": "若分子在 $x={a}$ 处不为 $0$，则 $x={a}$ 是什么间断点？",
+              "text_zh": "本题分母在 $x={a}$ 有单零点。若分子在该点非零，会发生什么？",
+              "prompt_zh": "本题分母在 $x={a}$ 有单零点。若分子在该点非零，会发生什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "第二类无穷间断点",
@@ -15916,7 +15916,7 @@
             "misconception_code": "uc_limit_arith_exist_req"
           },
           {
-            "text": "$3$",
+            "text": "$-7$",
             "is_correct": "false",
             "misconception_code": "uc_one_sided_lim_sign"
           }
@@ -15974,7 +15974,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_discontinuity_type_err",
               "$-2$": "uc_limit_arith_exist_req",
-              "$3$": "uc_one_sided_lim_sign"
+              "$-7$": "uc_one_sided_lim_sign"
             },
             "hints": [
               {

@@ -429,7 +429,7 @@
           "rderiv": "2 * a",
           "w1": "a",
           "w2": "2 * a + b",
-          "w3": "0",
+          "w3": "'右导数不存在'",
           "two_a": "2 * a"
         }
       },
@@ -548,8 +548,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若某分段函数在 $x_0$ 处不连续但左右导数公式形式上相等，它在 $x_0$ 处可导吗？",
-              "prompt_zh": "若某分段函数在 $x_0$ 处不连续但左右导数公式形式上相等，它在 $x_0$ 处可导吗？",
+              "text_zh": "分段函数在 $x_0$ 不连续，但两支延拓后在此处的导数相等，能否判定原函数在此处可导？",
+              "prompt_zh": "分段函数在 $x_0$ 不连续，但两支延拓后在此处的导数相等，能否判定原函数在此处可导？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不可导，可导必连续",
@@ -605,7 +605,7 @@
             "misconception_code": "uc_diff_vs_cont_converse"
           },
           {
-            "text": "$-1$",
+            "text": "左右导数不等，没有导数",
             "is_correct": "false",
             "misconception_code": "uc_one_sided_lim_sign"
           }
@@ -663,7 +663,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_deriv_def_h_scale_err",
               "$3$": "uc_diff_vs_cont_converse",
-              "$-1$": "uc_one_sided_lim_sign"
+              "左右导数不等，没有导数": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
@@ -2337,7 +2337,7 @@
           "slope": "2 * a * x0",
           "w1": "a * x0",
           "w2": "a * x0**2",
-          "w3": "2 * a * x0 + 1"
+          "w3": "'只要连续，任意斜率均可'"
         }
       },
       "stem_zh_template": "设分段曲线 $y = \\begin{cases} {a}x^2, & x \\le {x0} \\\\ kx + b, & x > {x0} \\end{cases}$ 在接缝点 $x = {x0}$ 处光滑拼接（连续且可导），求右段直线的斜率 $k$。",
@@ -2455,14 +2455,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若问“过曲线外一点 $P$ 作切线”，设切点 $(t, f(t))$ 后与“在点 $P$ 处作切线”的区别是什么？",
-              "prompt_zh": "若问“过曲线外一点 $P$ 作切线”，设切点 $(t, f(t))$ 后与“在点 $P$ 处作切线”的区别是什么？",
+              "text_zh": "若右支直线只通过接缝点，斜率可任取。再加可导条件后，怎样比较两支？",
+              "prompt_zh": "若右支直线只通过接缝点，斜率可任取。再加可导条件后，怎样比较两支？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "“过点 $P$”中 $P$ 未必是切点，须先设切点 $t$ 再把 $P$ 代入切线方程解出 $t$",
-                "二者完全等价，都直接取 $f'(x_P)$ 为斜率"
+                "在接缝点比较左右差商的极限",
+                "只需让两支函数在接缝点的极限相等"
               ],
-              "sub_expected": "“过点 $P$”中 $P$ 未必是切点，须先设切点 $t$ 再把 $P$ 代入切线方程解出 $t$",
+              "sub_expected": "在接缝点比较左右差商的极限",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2582,21 +2582,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
-                "prompt_zh": "过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
+                "text_zh": "若暂时去掉第一象限限制，过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
+                "prompt_zh": "若暂时去掉第一象限限制，过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条",
-                  "只有一条"
+                  "两条，两个切点关于纵轴对称",
+                  "一条，只有横坐标为 $2$ 的切点"
                 ],
-                "sub_expected": "两条",
+                "sub_expected": "两条，两个切点关于纵轴对称",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "切线 $y=2tx-t^2$ 的截距为 $-4$，取 $t=2$。 因此得到 $4$。\n\n$t=2$ 与 $t=-2$。",
-                "prompt_zh": "切线 $y=2tx-t^2$ 的截距为 $-4$，取 $t=2$。 因此得到 $4$。\n\n$t=2$ 与 $t=-2$。"
+                "text_zh": "切线 $y=2tx-t^2$ 的截距为 $-4$，取 $t=2$。 因此得到 $4$。",
+                "prompt_zh": "切线 $y=2tx-t^2$ 的截距为 $-4$，取 $t=2$。 因此得到 $4$。"
               }
             ]
           }
@@ -3445,11 +3445,11 @@
             2
           ]
         },
-        "constraint": "a * c != b and (a*c + b) != (a*c - b)*(c + 1)",
+        "constraint": "a * c != b",
         "derived": {
           "val": "Fraction(a * c - b, (c + 1)**2)",
           "w1": "Fraction(b - a * c, (c + 1)**2)",
-          "w2": "Fraction(a * c + b, (c + 1)**2)",
+          "w2": "Fraction(a*c-b,(c+1)**4)",
           "w3": "Fraction(a * c - b, c + 1)"
         }
       },
@@ -3469,7 +3469,7 @@
         {
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "text": "{w3}",
@@ -3494,7 +3494,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -3555,7 +3555,7 @@
           "expected_answer": "{val}",
           "distractor_misconceptions": {
             "{w1}": "uc_quotient_rule_sign_denom",
-            "{w2}": "trig_function_swap",
+            "{w2}": "formula_misapplied",
             "{w3}": "coefficient_dropped"
           },
           "hints": [
@@ -3627,7 +3627,7 @@
           {
             "text": "$-24$",
             "is_correct": "false",
-            "misconception_code": "trig_function_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -3683,7 +3683,7 @@
             "distractor_misconceptions": {
               "$6$": "uc_quotient_rule_sign_denom",
               "$0$": "coefficient_dropped",
-              "$-24$": "trig_function_swap"
+              "$-24$": "formula_misapplied"
             },
             "hints": [
               {
@@ -3931,7 +3931,7 @@
           },
           {
             "key": "D",
-            "text": "$6$",
+            "text": "$-12$",
             "misconception_code": "coefficient_dropped",
             "is_correct": "false"
           }
@@ -4022,7 +4022,7 @@
               "A": "$3$",
               "B": "$-6$",
               "C": "$0$",
-              "D": "$6$"
+              "D": "$-12$"
             },
             "distractor_misconceptions": {
               "A": "chain_rule_missing_inner",
@@ -5738,7 +5738,7 @@
           "ans": "Fraction(1, 3 * a * x0**2 + b)",
           "w1": "3 * a * x0**2 + b",
           "w2": "Fraction(1, a * x0**2 + b)",
-          "w3": "Fraction(-1, 3 * a * x0**2 + b)"
+          "w3": "Fraction(1,3*a*y0**2+b)"
         }
       },
       "stem_zh_template": "设严格递增函数 $y = f(x) = {a}x^3 + {b}x$ 的反函数为 $x = f^{-1}(y)$，求反函数在 $y_0 = {y0}$ 处的导数值 $(f^{-1})'({y0})$。",
@@ -5762,7 +5762,7 @@
         {
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5788,7 +5788,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "trig_function_swap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "steps": [
@@ -5844,7 +5844,7 @@
           "distractor_misconceptions": {
             "{w1}": "uc_inv_func_deriv_var_swap",
             "{w2}": "chain_rule_missing_inner",
-            "{w3}": "trig_function_swap"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
@@ -5915,7 +5915,7 @@
           {
             "text": "$-1/2$",
             "is_correct": "false",
-            "misconception_code": "trig_function_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -5971,7 +5971,7 @@
             "distractor_misconceptions": {
               "$2$": "uc_inv_func_deriv_var_swap",
               "$1/(1+e)$": "chain_rule_missing_inner",
-              "$-1/2$": "trig_function_swap"
+              "$-1/2$": "formula_misapplied"
             },
             "hints": [
               {
@@ -6484,13 +6484,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+              "prompt_zh": "对任意二阶可导的 $F$，将 $F(3x-1)$ 的一、二阶导数分别写成 $cF^\\prime(3x-1)$ 和 $dF^{\\prime\\prime}(3x-1)$。求 $(c,d)$。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi/2$",
-                "$\\pi$"
+                "$(3,9)$",
+                "$(3,6)$"
               ],
-              "sub_expected": "$\\pi/2$",
+              "sub_expected": "$(3,9)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6747,7 +6747,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "正弦每求导一次相位应增加多少（把内层常系数单独提出）？",
+          "point_zh": "对任意二阶可导的 $F$，将 $F(3x-1)$ 的一、二阶导数分别写成 $cF^\\prime(3x-1)$ 和 $dF^{\\prime\\prime}(3x-1)$。求 $(c,d)$。",
           "required": true
         },
         {
@@ -7226,7 +7226,7 @@
           "ok": "$1/2$",
           "w1": "$-1/2$",
           "w2": "$1$",
-          "w3": "$2$",
+          "w3": "两项分式不能作常系数分解",
           "reason": "同乘 $x^2-1$ 后代入 $x=1$，只有分母含 $x-1$ 的项留下，系数满足 $2A=1$。"
         },
         {
@@ -8421,7 +8421,7 @@
           "rhs": "a + b + c",
           "ans": "Fraction(-(2*a + c), 2*b + c)",
           "w1": "Fraction(2*a + c, 2*b + c)",
-          "w2": "Fraction(-a, b)",
+          "w2": "Fraction(-(2*a+c),2*b+2*c)",
           "w3": "Fraction(-(2*a + c), 2*b)",
           "two_a": "2 * a",
           "two_b": "2 * b",
@@ -8595,7 +8595,7 @@
             "misconception_code": "chain_rule_missing_inner"
           },
           {
-            "text": "$1$",
+            "text": "$3/2$",
             "is_correct": "false",
             "misconception_code": "uc_implicit_y_prime_miss"
           },
@@ -8657,7 +8657,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$-2$": "chain_rule_missing_inner",
-              "$1$": "uc_implicit_y_prime_miss",
+              "$3/2$": "uc_implicit_y_prime_miss",
               "$2/3$": "coefficient_dropped"
             },
             "hints": [
@@ -8670,8 +8670,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若在某点处 $F_y(x_0, y_0) = 0$ 而 $F_x \\neq 0$，切线呈什么形态？",
-                "prompt_zh": "若在某点处 $F_y(x_0, y_0) = 0$ 而 $F_x \\neq 0$，切线呈什么形态？",
+                "text_zh": "设 $F$ 在曲线 $F=0$ 上一点的邻域内连续可微。若该点 $F_y=0$ 而 $F_x\\ne0$，切线怎样？",
+                "prompt_zh": "设 $F$ 在曲线 $F=0$ 上一点的邻域内连续可微。若该点 $F_y=0$ 而 $F_x\\ne0$，切线怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "竖直切线，$dy/dx$ 不存在",
@@ -8847,14 +8847,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "上半圆弧的切线斜率沿横坐标递增的方向怎样变化？",
-              "prompt_zh": "上半圆弧的切线斜率沿横坐标递增的方向怎样变化？",
+              "text_zh": "上半圆弧从最左端走向最右端，内部一点的切线斜率怎样变化？",
+              "prompt_zh": "上半圆弧从最左端走向最右端，内部一点的切线斜率怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "递减",
-                "递增"
+                "从正经过零变为负，严格递减",
+                "从负经过零变为正，严格递增"
               ],
-              "sub_expected": "递减",
+              "sub_expected": "从正经过零变为负，严格递减",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8904,7 +8904,7 @@
             "misconception_code": "chain_rule_missing_inner"
           },
           {
-            "text": "$-1/2$",
+            "text": "原点附近不能解出隐函数",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -8931,14 +8931,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $y' - 1 = yy'$ 再次对 $x$ 求导得什么？",
-                "prompt_zh": "对 $y' - 1 = yy'$ 再次对 $x$ 求导得什么？",
+                "text_zh": "由 $y'-1=yy'$ 整理含导数的项时，应提出什么公因子？",
+                "prompt_zh": "由 $y'-1=yy'$ 整理含导数的项时，应提出什么公因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y'' = (y')^2 + yy''$",
-                  "$y'' = yy''$"
+                  "$y'$，因为一次求导后两项都含它",
+                  "$y$，因为左边两项都含它"
                 ],
-                "sub_expected": "$y'' = (y')^2 + yy''$",
+                "sub_expected": "$y'$，因为一次求导后两项都含它",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8962,7 +8962,7 @@
             "distractor_misconceptions": {
               "$0$": "uc_implicit_y_prime_miss",
               "$-1$": "chain_rule_missing_inner",
-              "$-1/2$": "coefficient_dropped"
+              "原点附近不能解出隐函数": "coefficient_dropped"
             },
             "hints": [
               {
@@ -8974,21 +8974,21 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "从 $(1-y)y'=1$ 再求导，乘积中对 $1-y$ 求导会贡献哪一项？",
-                "prompt_zh": "从 $(1-y)y'=1$ 再求导，乘积中对 $1-y$ 求导会贡献哪一项？",
+                "text_zh": "对 $(1-y)y'=1$ 再求导，等式左边由 $1-y$ 求导产生的项是什么？",
+                "prompt_zh": "对 $(1-y)y'=1$ 再求导，等式左边由 $1-y$ 求导产生的项是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-(y')^2$",
-                  "$-y''$"
+                  "$-(y')^2$，要保留负号和两个导数因子",
+                  "$-yy'$，只需保留一个导数因子"
                 ],
-                "sub_expected": "$-(y')^2$",
+                "sub_expected": "$-(y')^2$，要保留负号和两个导数因子",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "由 $(1-y)y'=1$ 得 $(1-y)y''=(y')^2$，在原点代入。 因此得到 $1$。\n\n前一个因子的导数是 $-y'$，再乘后一个因子 $y'$，就出现了平方项。。",
-                "prompt_zh": "由 $(1-y)y'=1$ 得 $(1-y)y''=(y')^2$，在原点代入。 因此得到 $1$。\n\n前一个因子的导数是 $-y'$，再乘后一个因子 $y'$，就出现了平方项。。"
+                "text_zh": "由 $(1-y)y'=1$ 得 $(1-y)y''=(y')^2$，在原点代入。 因此得到 $1$。",
+                "prompt_zh": "由 $(1-y)y'=1$ 得 $(1-y)y''=(y')^2$，在原点代入。 因此得到 $1$。"
               }
             ]
           }
@@ -9026,11 +9026,11 @@
             3
           ]
         },
-        "constraint": "a >= 2 and b >= 1 and b != a**2 and 2*b != a**2",
+        "constraint": "a >= 2 and b >= 1 and b != a**2",
         "derived": {
           "y1": "a",
           "y2": "2 * b + a**2",
-          "w1": "2 * b",
+          "w1": "'不能由这个隐方程确定'",
           "w2": "2 * b - a**2",
           "w3": "b + a**2",
           "two_b": "2 * b"
@@ -9151,14 +9151,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$({b}x^2)''$ 等于多少？",
-              "prompt_zh": "$({b}x^2)''$ 等于多少？",
+              "text_zh": "先保留变量 $x$，多项式 $\\textstyle {a}x+{b}x^2$ 的一阶导函数是哪一个？",
+              "prompt_zh": "先保留变量 $x$，多项式 $\\textstyle {a}x+{b}x^2$ 的一阶导函数是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}$",
-                "{b}"
+                "$\\textstyle {a}+2\\cdot{b}x$",
+                "$\\textstyle {a}+{b}x$"
               ],
-              "sub_expected": "$2\\cdot {b}$",
+              "sub_expected": "$\\textstyle {a}+2\\cdot{b}x$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11124,7 +11124,7 @@
             "misconception_code": "chain_rule_missing_inner"
           },
           {
-            "text": "$0$",
+            "text": "$-4$",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -11151,14 +11151,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "计算 $t=\\pi/2$ 处二阶导数时，能否把 $t=\\pi/2$ 先代入 $y'_x$ 得常数 $1$ 再求导得 $0$？",
-                "prompt_zh": "计算 $t=\\pi/2$ 处二阶导数时，能否把 $t=\\pi/2$ 先代入 $y'_x$ 得常数 $1$ 再求导得 $0$？",
+                "text_zh": "求参数曲线的一阶斜率时，已知 $dx/dt\\ne0$，应如何使用两个参数导数？",
+                "prompt_zh": "求参数曲线的一阶斜率时，已知 $dx/dt\\ne0$，应如何使用两个参数导数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能！必须先对函数 $y'_x(t)$ 求导后再代入 $t=\\pi/2$",
-                  "可以，常数导数为 $0$"
+                  "用纵坐标的导数除以横坐标的导数",
+                  "将两坐标的导数相乘"
                 ],
-                "sub_expected": "不能！必须先对函数 $y'_x(t)$ 求导后再代入 $t=\\pi/2$",
+                "sub_expected": "用纵坐标的导数除以横坐标的导数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11182,7 +11182,7 @@
             "distractor_misconceptions": {
               "$-1$": "uc_param_d2y_dx2_omit_dt",
               "$1/2$": "chain_rule_missing_inner",
-              "$0$": "coefficient_dropped"
+              "$-4$": "coefficient_dropped"
             },
             "hints": [
               {
@@ -11453,14 +11453,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "极坐标曲线的直角坐标切线斜率 $dy/dx$ 是否等于 $dr/d\\theta$？",
-                "prompt_zh": "极坐标曲线的直角坐标切线斜率 $dy/dx$ 是否等于 $dr/d\\theta$？",
+                "text_zh": "本题用 $\\theta$ 作参数，在指定角度能否直接把 $dr/d\\theta$ 当作切线斜率？",
+                "prompt_zh": "本题用 $\\theta$ 作参数，在指定角度能否直接把 $dr/d\\theta$ 当作切线斜率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于！必须按参数方程算 $\\frac{dy/d\\theta}{dx/d\\theta}$",
-                  "等于 $dr/d\\theta$"
+                  "不能，要对两个直角坐标分别求导，再取导数之比",
+                  "可以，径向变化率就是切线斜率"
                 ],
-                "sub_expected": "不等于！必须按参数方程算 $\\frac{dy/d\\theta}{dx/d\\theta}$",
+                "sub_expected": "不能，要对两个直角坐标分别求导，再取导数之比",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13545,7 +13545,7 @@
           "ok": "$1/4$",
           "w1": "$4$",
           "w2": "$2$",
-          "w3": "$16$",
+          "w3": "$1/16$",
           "reason": "直壁水池有 $V=8H$，从而 $2=8H'$，水位每分钟升高 $1/4$ 米。"
         },
         {
@@ -14034,14 +14034,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "本题弹性定义中为什么在价格与需求量之比前放负号？",
-              "prompt_zh": "本题弹性定义中为什么在价格与需求量之比前放负号？",
+              "text_zh": "本题在指定价格处，弹性定义中为什么在价格与需求量之比前放负号？",
+              "prompt_zh": "本题在指定价格处，弹性定义中为什么在价格与需求量之比前放负号？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "为了保证需求量不为负",
-                "在正价格处需求为正、需求曲线斜率为负，负号使弹性为正"
+                "在该处价格和需求量都为正，需求曲线斜率为负，负号使弹性为正"
               ],
-              "sub_expected": "在正价格处需求为正、需求曲线斜率为负，负号使弹性为正",
+              "sub_expected": "在该处价格和需求量都为正，需求曲线斜率为负，负号使弹性为正",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14134,7 +14134,7 @@
             "misconception_code": "uc_econ_domain_nonneg_miss"
           },
           {
-            "text": "$8$",
+            "text": "$116$",
             "is_correct": "false",
             "misconception_code": "chain_rule_missing_inner"
           }
@@ -14192,7 +14192,7 @@
             "distractor_misconceptions": {
               "$20$": "uc_econ_demand_elasticity_err",
               "$32$": "uc_econ_domain_nonneg_miss",
-              "$8$": "chain_rule_missing_inner"
+              "$116$": "chain_rule_missing_inner"
             },
             "hints": [
               {
