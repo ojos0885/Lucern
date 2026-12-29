@@ -1,5 +1,6 @@
 "use client";
 
+import { observeReadingSize } from "../observeReadingSize";
 import {
   BookmarkCheck,
   Check,
@@ -347,14 +348,15 @@ export function SourceNavigator({
   useEffect(() => {
     const node = navScrollRef.current;
     if (!node) return;
+    let height = 0;
     const syncHeight = () => {
-      if (node.clientHeight > 0) setNavViewportHeight(node.clientHeight);
+      const next = node.clientHeight;
+      if (next <= 0 || next === height) return;
+      height = next;
+      setNavViewportHeight(next);
     };
     syncHeight();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(syncHeight);
-    observer.observe(node);
-    return () => observer.disconnect();
+    return observeReadingSize([node], syncHeight);
   }, [open, showNotes]);
   useEffect(
     () => () => {

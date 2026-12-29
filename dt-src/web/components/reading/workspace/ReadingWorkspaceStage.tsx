@@ -137,7 +137,7 @@ export const ReadingWorkspaceStage = memo(function ReadingWorkspaceStage({
   return (
     <section
       data-focus-preset={activePreset ?? undefined}
-      className="relative min-h-0 min-w-0 overflow-hidden border-r border-[var(--border)] bg-[var(--secondary)] dark:border-[var(--border)] dark:bg-[var(--secondary)]"
+      className="relative isolate min-h-0 min-w-0 overflow-hidden border-r border-[var(--border)] bg-[var(--secondary)] dark:border-[var(--border)] dark:bg-[var(--secondary)]"
     >
       {isDesktopWide &&
       activePreset === "focus" &&

@@ -1,5 +1,6 @@
 'use client'
 
+import { observeReadingSize } from '../observeReadingSize'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -119,18 +120,14 @@ export function WorkspaceOutlineBranch({
         }
       }
       if (list.current) {
-        setOffset(
-          list.current.getBoundingClientRect().top -
-            scroller.getBoundingClientRect().top +
-            scroller.scrollTop,
-        );
+        const next = list.current.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top + scroller.scrollTop;
+        // Fractional scroll offsets at 125% / 150% DPI can differ by subpixels.
+        setOffset((previous) => Math.abs(previous - next) < 0.5 ? previous : next);
       }
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(scroller);
-    return () => observer.disconnect();
+    return observeReadingSize([scroller], measure);
   }, [scrollRoot, scrollTop, flat.length]);
 
   const measureRow = useCallback((key: string, el: HTMLLIElement | null) => {

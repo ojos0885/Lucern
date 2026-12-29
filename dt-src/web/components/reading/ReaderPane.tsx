@@ -3213,7 +3213,7 @@ export function ReaderPane({
       {activeTopBanner === "search" && material && (
         <div
           ref={searchBannerRef}
-          className="relative z-30 shrink-0"
+          className="relative z-10 min-w-0 shrink-0"
           data-reader-banner="top"
           onFocusCapture={syncSearchFocusedPane}
         >
