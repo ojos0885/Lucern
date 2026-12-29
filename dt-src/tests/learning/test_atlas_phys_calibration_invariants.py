@@ -7165,6 +7165,188 @@ def test_transfer_question_at_embedded_member_uses_the_new_experiment(
     assert topic in question and detail in question and not re.search(r"\d", question)
 
 
+def _replay_error_for_lab(subject, suffix, mode, seed, step_number):
+    """Submit a real distractor after any preceding correct steps."""
+    registry = get_atlas_registry()
+    source = subject + "." + suffix
+    spec = None
+    if "boss" in suffix:
+        row = next(row for row in records(subject, "boss") if row["boss_id"] == source)
+        raw = row["spec"]
+        kid = raw["sub_kc_id"]
+        spec = _materialize_variant_row_spec(kid, row, seed=seed, variant_index=0)
+    else:
+        raw = bank(subject)[source]
+        kid = source
+    if mode == "L2":
+        spec = _normalize_raw_transfer_entry(
+            raw["unseen_transfer"], atlas_kc_id=kid, subject_id=subject
+        )
+        assert spec
+    runtime = StepScaffoldRuntime(registry=registry)
+    view = runtime.start_session(
+        atlas_kc_id=kid, mode=mode, seed=seed, language="zh", problem_spec=spec
+    )
+    sid = view["session_id"]
+    problem = runtime._sessions[sid][1]
+    for step in problem.steps[: step_number - 1]:
+        result = runtime.submit_step(
+            session_id=sid, step_id=step.step_id, answer=step.expected_answer, confidence="certain"
+        )
+        assert result["is_correct"]
+    step = problem.steps[step_number - 1]
+    code = "jp_ohm_local_mismatch" if subject == J else "hp_mag_circle_center_geom_err"
+    key = next(k for k, c in step.distractor_misconceptions.items() if c == code)
+    result = runtime.submit_step(
+        session_id=sid,
+        step_id=step.step_id,
+        answer=(step.options or {}).get(key, key),
+        confidence="certain",
+        include_counterexample_preset=True,
+    )
+    assert not result["is_correct"] and not result["session_completed"]
+    assert not result["verified_attempts_incremented"] and result["misconception_code"] == code
+    preset = result["counterexample_preset"]
+    assert preset and not preset["mutates_mastery"]
+    page = view["visualizer_html"]
+    assert len(page.encode()) <= 65536
+    embedded = re.search(r'data-counterexample-presets="([^"]+)"', page)
+    assert embedded and json.loads(html.unescape(embedded[1]))[code] == preset
+    return page, preset["values"]
+
+
+@pytest.mark.parametrize(
+    "suffix,mode,seed,step_number,scene",
+    [
+        ("u10.t03.s1", "L1", 1, 2, "lorentz_helix"),
+        ("u10.boss01", "L1", 0, 3, "ampere_force_rail"),
+        ("u10.boss01", "L2", 0, 2, "ampere_force_rail"),
+    ],
+)
+def test_magnetic_orbit_error_compares_a_quarter_circle_without_changing_the_experiment(
+    suffix,
+    mode,
+    seed,
+    step_number,
+    scene,
+):
+    page, values = _replay_error_for_lab(H, suffix, mode, seed, step_number)
+    assert 'data-lucern-geom="v1"' in page and 'data-param="R_m"' in page
+    assert "h_phys.u10." + scene in page
+    assert values == {"R_m": 2.6}
+    for field in (-1, 0, 1):
+        settings = (
+            {"B": field, "th": 55}
+            if scene == "lorentz_helix"
+            else {"I_cur": -2, "B0": abs(field), "th": 355}
+        )
+        original, before = _scene(scene, **settings)
+        assert before.pop("refdiam") is None and original.nodes["arc"].state == "undefined"
+        for radius in (1.3, values["R_m"], 3.9):
+            after, readout = _scene(scene, R_m=radius, **settings)
+            assert readout.pop("refdiam") == pytest.approx(2 * radius)
+            assert before == readout
+            arc = after.nodes["arc"].extra["pts3d"]
+            assert all(math.hypot(x, y) == pytest.approx(radius) and z == 0 for x, y, z in arc)
+            chord = tuple(b - a for a, b in zip(arc[0], arc[-1], strict=True))
+            assert math.hypot(*chord) == pytest.approx(math.sqrt(2) * radius)
+            v, w = _vector(after, "cVA"), _vector(after, "cVB")
+
+            def cosine(a, b):
+                return (
+                    sum(x * y for x, y in zip(a, b, strict=True)) / math.hypot(*a) / math.hypot(*b)
+                )
+
+            assert cosine(arc[0], v) == pytest.approx(0)
+            assert cosine(arc[-1], w) == pytest.approx(0)
+            assert cosine(v, w) == pytest.approx(0)
+            assert cosine(chord, v) == pytest.approx(math.sqrt(0.5))
+            assert cosine(chord, w) == pytest.approx(math.sqrt(0.5))
+
+
+def test_local_voltage_preset_in_motor_and_joule_lab_drives_both_resistors_and_resets():
+    """Run the shipped inline scripts in V8 with the web project's jsdom dependency."""
+    import subprocess
+    import sys
+
+    cases = []
+    for suffix, mode, number in (
+        ("u11.t09.s1", "L1", 1),
+        ("u11.t09.s1", "L2", 2),
+        ("u11.t09.s2", "L1", 1),
+        ("u11.t09.s2", "L2", 1),
+        ("u11.boss07", "L2", 1),
+        ("u11.boss09", "L1", 2),
+        ("u11.boss09", "L2", 2),
+    ):
+        page, values = _replay_error_for_lab(J, suffix, mode, 0, number)
+        assert 'data-kit-id="phys_j_em_motor_generator_v1"' in page
+        assert values == {"r_rh": 15, "fault": "normal"}
+        cases.append([page, values])
+    english = render_visualizer_template("phys_j_em_motor_generator_v1", None, lang="en")
+    cases.append([english, cases[0][1]])
+    # A linked worktree can read dependencies from the checkout that owns the venv.
+    web = [str(root / "web") for root in (ATLAS.parents[2], Path(sys.prefix).parent)]
+    script = r"""
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict')
+const {web,cases}=JSON.parse(fs.readFileSync(0,'utf8'))
+const {JSDOM,VirtualConsole}=require(require.resolve('jsdom',{paths:web}))
+async function check(){
+for(const [page,values] of cases){
+    const errors=[], log=new VirtualConsole()
+    log.on('jsdomError',e=>errors.push(e.message))
+    const dom=new JSDOM(page,{runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:log})
+    const doc=dom.window.document, el=id=>doc.getElementById('pje-'+id)
+    for(const item of doc.scripts){
+        new vm.Script(item.textContent).runInContext(dom.getInternalVMContext(),{timeout:3000})
+    }
+    const active=()=>el('mode').querySelector('button[aria-pressed=true]').value
+    const view=()=>[active(),el('rh').value,el('rh').disabled,
+        ...['u0','ur','q0','qr','k1','k2','k3','k4'].map(id=>el(id).textContent),
+        el('tap').getAttribute('d'),el('bar0').getAttribute('width')]
+    const settle=()=>new Promise(resolve=>dom.window.setTimeout(resolve,0))
+    await settle()
+    const initial=view()
+    dom.window.__lkSetParams(values)
+    assert.equal(active(),'divider')
+    assert.equal(el('rh').disabled,false)
+    assert.equal(+el('rh').value,15)
+    const num=id=>Number(el(id).textContent.match(/\d+\.\d+/)[0])
+    for(const r of [15,0,1,10,20]){
+        el('rh').value=r
+        el('rh').dispatchEvent(new dom.window.Event('input',{bubbles:true}))
+        const i=6/(10+r)
+        const close=(a,b)=>assert.ok(Math.abs(a-b)<=.00051,[r,a,b].join(' '))
+        close(num('k1'),i)
+        close(num('u0'),10*i)
+        close(num('ur'),6-10*i)
+        close(num('q0'),100*i*i)
+        close(num('qr'),10*r*i*i)
+        close(num('k4'),i*i*(10+r))
+        close(+el('bar0').getAttribute('width')/520,10/(10+r))
+    }
+    doc.querySelector('[data-go="reset"]').click()
+    // The shared shell normalizes subscript glyphs into SVG tspans after a reset.
+    await settle()
+    assert.deepEqual(view(),initial)
+    assert.deepEqual(errors,[])
+    dom.window.close()
+}
+console.log(cases.length)
+}
+check().catch(err=>{console.error(err);process.exitCode=1})
+"""
+    result = subprocess.run(
+        ["node", "-e", script],
+        input=json.dumps({"web": web, "cases": cases}),
+        capture_output=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    assert int(result.stdout) == len(cases)
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
