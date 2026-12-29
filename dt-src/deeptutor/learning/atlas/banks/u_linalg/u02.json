@@ -12565,11 +12565,11 @@
             3
           ]
         },
-        "constraint": "a != d and a != b",
+        "constraint": "a > 0 and b > 0 and d > 0 and b**2 != a + d",
         "derived": {
           "ans": "b * (a*a + a*d + d*d)",
           "w1": "b**3",
-          "w2": "b * (a*a)",
+          "w2": "b * (a + d)",
           "w3": "b * (a*a + 2*a*d + d*d)",
           "ad": "a * d"
         }
