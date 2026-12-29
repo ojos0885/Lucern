@@ -10314,7 +10314,7 @@
         {
           "text": "$\\begin{pmatrix} {s2} & 0 \\\\ 0 & {s1} \\end{pmatrix}$",
           "is_correct": "false",
-          "misconception_code": "ul_orthog_vec_norm_not_unit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "text": "$\\begin{pmatrix} {s1} & 0 \\\\ 0 & 0 \\end{pmatrix}$",
@@ -10339,7 +10339,7 @@
           "is_correct": false,
           "text_zh": "$\\begin{pmatrix} {s2} & 0 \\\\ 0 & {s1} \\end{pmatrix}$",
           "answer_value": "$\\begin{pmatrix} {s2} & 0 \\\\ 0 & {s1} \\end{pmatrix}$",
-          "misconception_code": "ul_orthog_vec_norm_not_unit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -10449,7 +10449,7 @@
           "expected_answer": "$\\begin{pmatrix} {s1} & 0 \\\\ 0 & {s2} \\end{pmatrix}$",
           "distractor_misconceptions": {
             "$\\begin{pmatrix} {w1} & 0 \\\\ 0 & {w2} \\end{pmatrix}$": "ul_svd_singular_vs_eigval",
-            "$\\begin{pmatrix} {s2} & 0 \\\\ 0 & {s1} \\end{pmatrix}$": "ul_orthog_vec_norm_not_unit",
+            "$\\begin{pmatrix} {s2} & 0 \\\\ 0 & {s1} \\end{pmatrix}$": "domain_boundary_omitted",
             "$\\begin{pmatrix} {s1} & 0 \\\\ 0 & 0 \\end{pmatrix}$": "ul_matmul_dim_mismatch"
           },
           "hints": [
@@ -10516,7 +10516,7 @@
           {
             "text": "$\\begin{pmatrix} 25 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
             "is_correct": "false",
-            "misconception_code": "ul_orthog_vec_norm_not_unit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "text": "$\\begin{pmatrix} 4 & 0 \\\\ 0 & 3 \\end{pmatrix}$",
@@ -10576,7 +10576,7 @@
             "expected_answer": "$\\begin{pmatrix} 5 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
             "distractor_misconceptions": {
               "$\\begin{pmatrix} 3 & 0 \\\\ 0 & 0 \\end{pmatrix}$": "ul_svd_singular_vs_eigval",
-              "$\\begin{pmatrix} 25 & 0 \\\\ 0 & 0 \\end{pmatrix}$": "ul_orthog_vec_norm_not_unit",
+              "$\\begin{pmatrix} 25 & 0 \\\\ 0 & 0 \\end{pmatrix}$": "domain_boundary_omitted",
               "$\\begin{pmatrix} 4 & 0 \\\\ 0 & 3 \\end{pmatrix}$": "ul_matmul_dim_mismatch"
             },
             "hints": [
