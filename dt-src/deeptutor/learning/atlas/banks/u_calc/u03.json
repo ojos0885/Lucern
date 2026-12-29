@@ -608,7 +608,7 @@
           },
           {
             "key": "D",
-            "text": "$-3$",
+            "text": "$9/2$",
             "is_correct": "false",
             "misconception_code": "uc_fermat_boundary_non_diff"
           }
@@ -699,7 +699,7 @@
               "A": "$0$",
               "B": "$3$",
               "C": "$6$",
-              "D": "$-3$"
+              "D": "$9/2$"
             },
             "distractor_misconceptions": {
               "A": "uc_ivt_rolle_endpt_miss",
@@ -823,7 +823,7 @@
           "roots": "n - k",
           "w1": "n",
           "w2": "n - k - 1",
-          "w3": "n + k"
+          "w3": "'只能估计下界，无法确定准确个数'"
         }
       },
       "stem_zh_template": "设 $n = {n}$ 次多项式 $P(x) = (x - 1)(x - 2)\\cdots(x - {n})$ 具有 {n} 个互异实根。连续应用罗尔定理 {k} 次，求其 {k} 阶导函数 $P^{({k})}(x)$ 在 $(1, {n})$ 内实根的精确个数。",
@@ -998,7 +998,7 @@
             "misconception_code": "uc_fermat_boundary_non_diff"
           },
           {
-            "text": "$0$",
+            "text": "只能确定下界，无法得出准确根数",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -1056,7 +1056,7 @@
             "distractor_misconceptions": {
               "$2$": "uc_ivt_rolle_endpt_miss",
               "$4$": "uc_fermat_boundary_non_diff",
-              "$0$": "coefficient_dropped"
+              "只能确定下界，无法得出准确根数": "coefficient_dropped"
             },
             "hints": [
               {
@@ -1917,7 +1917,7 @@
           "cnt": "1",
           "w1": "0",
           "w2": "2",
-          "w3": "3"
+          "w3": "'存在无穷多个不同实根'"
         }
       },
       "stem_zh_template": "考察超越方程 $e^x + {a}x - {b} = 0$ 在开区间 $(0, {b})$ 内的实根情况，结合闭区间零点定理与罗尔反证法，求该开区间内实根的精确个数。",
@@ -2092,7 +2092,7 @@
             "misconception_code": "uc_ineq_mono_endpt_sign"
           },
           {
-            "text": "$0$",
+            "text": "有无穷多个不同的实根",
             "is_correct": "false",
             "misconception_code": "uc_fermat_boundary_non_diff"
           }
@@ -2150,7 +2150,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_ivt_rolle_endpt_miss",
               "$2$": "uc_ineq_mono_endpt_sign",
-              "$0$": "uc_fermat_boundary_non_diff"
+              "有无穷多个不同的实根": "uc_fermat_boundary_non_diff"
             },
             "hints": [
               {
@@ -2220,7 +2220,7 @@
           "ok": "$5$",
           "w1": "$6$",
           "w2": "$7$",
-          "w3": "$3$",
+          "w3": "没有正的保证下界",
           "reason": "对相邻零点两次应用罗尔定理，先得至少六个一阶导数零点，再得至少五个二阶导数零点。七个单根的七次多项式达到此界。"
         },
         {
@@ -2298,7 +2298,7 @@
           "unit_suffix": null,
           "expected_answer": "D",
           "options": {
-            "A": "$3/2$",
+            "A": "$1+\\sqrt{3}/3$",
             "B": "$1/2$",
             "C": "$2$",
             "D": "$1$"
@@ -3452,7 +3452,7 @@
           "ans": "a * b",
           "w1": "b",
           "w2": "a",
-          "w3": "0"
+          "w3": "'发散至正无穷'"
         }
       },
       "stem_zh_template": "利用拉格朗日中值定理将函数差转化求极限：$\\lim_{x\\to+\\infty} {a}x\\left[\\ln(x + {b}) - \\ln x\\right]$。",
@@ -3627,7 +3627,7 @@
             "misconception_code": "uc_equiv_inf_in_sum"
           },
           {
-            "text": "$4$",
+            "text": "发散到正无穷",
             "is_correct": "false",
             "misconception_code": "uc_ivt_rolle_endpt_miss"
           }
@@ -3685,7 +3685,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_limit_arith_exist_req",
               "$0$": "uc_equiv_inf_in_sum",
-              "$4$": "uc_ivt_rolle_endpt_miss"
+              "发散到正无穷": "uc_ivt_rolle_endpt_miss"
             },
             "hints": [
               {
@@ -3753,7 +3753,7 @@
         "derived": {
           "val": "a",
           "w1": "b",
-          "w2": "-a - b",
+          "w2": "'在原点不可导'",
           "w3": "0"
         }
       },
@@ -3929,7 +3929,7 @@
             "misconception_code": "uc_diff_vs_cont_converse"
           },
           {
-            "text": "$9$",
+            "text": "去心邻域的导数不能决定该值",
             "is_correct": "false",
             "misconception_code": "uc_one_sided_lim_sign"
           }
@@ -3987,7 +3987,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_deriv_func_lim_converse",
               "$0$": "uc_diff_vs_cont_converse",
-              "$9$": "uc_one_sided_lim_sign"
+              "去心邻域的导数不能决定该值": "uc_one_sided_lim_sign"
             },
             "hints": [
               {
@@ -4625,7 +4625,7 @@
           "unit_suffix": null,
           "expected_answer": "C",
           "options": {
-            "A": "$3/2$",
+            "A": "$3$",
             "B": "$1/4$",
             "C": "$1/2$",
             "D": "$1$"
@@ -4967,13 +4967,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在区间端点，两函数的总增量是否相等？",
+              "prompt_zh": "依次用右端函数值减左端函数值，两个函数的增量怎样计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不相等",
-                "相等"
+                "$(2-0,3-0)$",
+                "$(1^2-0^2,1^3-0^3)$"
               ],
-              "sub_expected": "相等",
+              "sub_expected": "$(1^2-0^2,1^3-0^3)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5492,7 +5492,7 @@
           },
           {
             "key": "D",
-            "text": "$-1/2$",
+            "text": "反复出现零比零，所以极限不存在",
             "is_correct": "false",
             "misconception_code": "uc_limit_arith_exist_req"
           }
@@ -5583,7 +5583,7 @@
               "A": "$1/2$",
               "B": "$1$",
               "C": "$0$",
-              "D": "$-1/2$"
+              "D": "反复出现零比零，所以极限不存在"
             },
             "distractor_misconceptions": {
               "B": "uc_lhopital_not_indet",
@@ -5708,7 +5708,7 @@
           "ans": "Fraction(a**2, 2 * b)",
           "w1": "Fraction(a, 2 * b)",
           "w2": "Fraction(a**2, b)",
-          "w3": "0"
+          "w3": "'极限不存在'"
         }
       },
       "stem_zh_template": "验证 $0/0$ 未定式前提后，利用洛必达法则求极限 $\\lim_{x\\to 0} \\frac{e^{{a}x} - 1 - {a}x}{{b}x^2}$。",
@@ -8429,7 +8429,7 @@
           "coeff": "Fraction(k * (k - 1), 2 * a**2)",
           "w1": "Fraction(k * (k - 1), a**2)",
           "w2": "Fraction(k, 2 * a)",
-          "w3": "Fraction(-k * (k - 1), 2 * a**2)"
+          "w3": "Fraction(-k*(k-1),2*a**k)"
         }
       },
       "stem_zh_template": "将 $f(x)=(x/{a})^{k}$ 在 $x_0={a}$ 处展开为二阶泰勒多项式，求 $(x-{a})^2$ 项的系数。",
@@ -8604,7 +8604,7 @@
             "misconception_code": "uc_taylor_center_shift_err"
           },
           {
-            "text": "$1/8$",
+            "text": "$1/16$",
             "is_correct": "false",
             "misconception_code": "coefficient_dropped"
           }
@@ -8662,7 +8662,7 @@
             "distractor_misconceptions": {
               "$-1/4$": "uc_taylor_remainder_order",
               "$-1/2$": "uc_taylor_center_shift_err",
-              "$1/8$": "coefficient_dropped"
+              "$1/16$": "coefficient_dropped"
             },
             "hints": [
               {
@@ -10716,13 +10716,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+              "prompt_zh": "在零点展开 $\\ln(1+x)$，二阶导数值与二次项系数的符号依次如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正",
-                "负"
+                "二阶导数负而二次项系数正",
+                "二者均负，除以阶乘不改变符号"
               ],
-              "sub_expected": "负",
+              "sub_expected": "二者均负，除以阶乘不改变符号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10935,7 +10935,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "展开 $\\ln(1+x)$ 时，二次项系数的符号是什么？",
+          "point_zh": "在零点展开 $\\ln(1+x)$，二阶导数值与二次项系数的符号依次如何？",
           "required": true
         }
       ],
@@ -11012,7 +11012,7 @@
           "ans": "a**n",
           "w1": "a * n",
           "w2": "a**(n - 1)",
-          "w3": "a**(n + 1)",
+          "w3": "a**(2*n)",
           "lower": "n-1"
         }
       },
@@ -11883,7 +11883,7 @@
           },
           {
             "key": "C",
-            "text": "$-12$",
+            "text": "$-3/4$",
             "misconception_code": "uc_taylor_center_shift_err",
             "is_correct": "false"
           },
@@ -11979,7 +11979,7 @@
             "options": {
               "A": "$6$",
               "B": "$-3$",
-              "C": "$-12$",
+              "C": "$-3/4$",
               "D": "$-6$"
             },
             "distractor_misconceptions": {
@@ -12396,7 +12396,7 @@
         "derived": {
           "k_max": "a",
           "w1": "a + 1",
-          "w2": "a - 1",
+          "w2": "'可行斜率没有上界'",
           "w3": "Fraction(1, a)"
         }
       },
@@ -13143,13 +13143,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+              "prompt_zh": "导数在某内点两侧由负变正，且函数在该点连续，两侧附近的函数值与该点相比怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "极小值",
-                "极大值"
+                "两侧都较大，所以是严格极小值",
+                "两侧都较小，所以是严格极大值"
               ],
-              "sub_expected": "极小值",
+              "sub_expected": "两侧都较大，所以是严格极小值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13406,7 +13406,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "一阶导数由负变正，函数先减后增，对应哪种局部极值？",
+          "point_zh": "导数在某内点两侧由负变正，且函数在该点连续，两侧附近的函数值与该点相比怎样？",
           "required": true
         },
         {
@@ -14288,7 +14288,7 @@
           "ok": "$3$",
           "w1": "$4$",
           "w2": "$0$",
-          "w3": "$8$",
+          "w3": "$15$",
           "reason": "利润导数 $8-2Q$ 在可行区间上为正，故在右端点 3 最大。驻点 4 不可行。"
         }
       ],
@@ -14458,7 +14458,7 @@
           },
           {
             "key": "D",
-            "text": "$0$",
+            "text": "$110$",
             "is_correct": "false",
             "misconception_code": "uc_econ_domain_nonneg_miss"
           }
@@ -14549,7 +14549,7 @@
               "A": "$10$",
               "B": "$20$",
               "C": "$100$",
-              "D": "$0$"
+              "D": "$110$"
             },
             "distractor_misconceptions": {
               "B": "uc_econ_demand_elasticity_err",
@@ -16247,7 +16247,7 @@
           "K": "Fraction(1, a)",
           "w1": "Fraction(1, a**2)",
           "w2": "a",
-          "w3": "Fraction(2, a)"
+          "w3": "Fraction(-2,a)"
         }
       },
       "stem_zh_template": "参数曲线 $x={a}\\cos t,\\ y={a}\\sin t$ 描绘一个圆。用参数方程曲率公式计算其曲率 $K$。",

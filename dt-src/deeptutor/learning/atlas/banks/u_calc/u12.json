@@ -428,7 +428,7 @@
           "sum_val": "Fraction(a, d)",
           "w1": "a",
           "w2": "Fraction(a, d + 1)",
-          "w3": "Fraction(a, 2 * d)",
+          "w3": "'两个调和型级数都发散，所以原级数发散'",
           "first": "Fraction(a,d*(d+1))"
         }
       },
@@ -3143,7 +3143,7 @@
           "p_crit": "1 - k",
           "w1": "k - 1",
           "w2": "-k",
-          "w3": "k"
+          "w3": "'对所有实数参数均收敛'"
         }
       },
       "stem_zh_template": "考察级数 $\\sum_{n=1}^\\infty\\frac{\\sin({a}/n^{k})}{n^p}$，利用比较判别法求使该级数收敛的临界值 $p_0$，使收敛范围为 $p>p_0$。",
@@ -3318,7 +3318,7 @@
             "misconception_code": "uc_pos_series_comp_dir_err"
           },
           {
-            "text": "$-2$",
+            "text": "对任意实数幂均收敛",
             "is_correct": "false",
             "misconception_code": "uc_series_tail_ops_err"
           }
@@ -3376,7 +3376,7 @@
             "distractor_misconceptions": {
               "$0$": "uc_equiv_inf_in_sum",
               "$1$": "uc_pos_series_comp_dir_err",
-              "$-2$": "uc_series_tail_ops_err"
+              "对任意实数幂均收敛": "uc_series_tail_ops_err"
             },
             "hints": [
               {
@@ -6197,7 +6197,7 @@
           "p_crit": "Fraction(1, 2)",
           "w1": "1",
           "w2": "0",
-          "w3": "2"
+          "w3": "'没有条件收敛的参数'"
         }
       },
       "stem_zh_template": "设 $p>0$，求级数 $\\sum_{n=2}^{\\infty} {k}\\ln(1+(-1)^n/n^p)$ 条件收敛的参数区间的下确界 $p_0$。注意交错主项之外还有不变号的余项。",
@@ -6219,7 +6219,7 @@
           "misconception_code": "uc_equiv_inf_in_sum"
         },
         {
-          "text": "2",
+          "text": "{w3}",
           "is_correct": "false",
           "misconception_code": "uc_taylor_remainder_order"
         }
@@ -6245,8 +6245,8 @@
         },
         {
           "is_correct": false,
-          "text_zh": "2",
-          "answer_value": "2",
+          "text_zh": "{w3}",
+          "answer_value": "{w3}",
           "misconception_code": "uc_taylor_remainder_order"
         }
       ],
@@ -6303,7 +6303,7 @@
           "distractor_misconceptions": {
             "1": "uc_alt_series_abs_cond",
             "0": "uc_equiv_inf_in_sum",
-            "2": "uc_taylor_remainder_order"
+            "{w3}": "uc_taylor_remainder_order"
           },
           "hints": [
             {
@@ -12315,7 +12315,7 @@
           "ans": "Fraction(c * a, (a - 1)**2)",
           "w1": "Fraction(c, a - 1)",
           "w2": "Fraction(c * a, a - 1)",
-          "w3": "Fraction(c, (a - 1)**2)"
+          "w3": "Fraction(c*a*a,(a-1)**2)"
         }
       },
       "stem_zh_template": "用幂级数逐项求导的方法求 $\\sum_{n=1}^\\infty\\frac{{c}n}{{a}^n}$ 的精确和。",
@@ -14105,7 +14105,7 @@
           "ok": "$2$",
           "w1": "$-2$",
           "w2": "$0$",
-          "w3": "$1$",
+          "w3": "延拓后负半轴上的级数不收敛",
           "reason": "奇延拓会给出 $-2$，偶延拓两边都是 2，均值仍为 2。"
         }
       ],
@@ -14129,7 +14129,7 @@
             "A": "$8$",
             "B": "$2$",
             "C": "$4$",
-            "D": "$-2$"
+            "D": "在跳跃点不能收敛"
           },
           "distractor_misconceptions": {
             "A": "uc_fourier_dirichlet_jump",
@@ -14275,7 +14275,7 @@
           },
           {
             "key": "D",
-            "text": "$4$",
+            "text": "函数在该点没有赋值，无法计算级数的和",
             "misconception_code": "uc_fourier_even_odd_ext_err",
             "is_correct": "false"
           }
@@ -14366,7 +14366,7 @@
               "A": "$7$",
               "B": "$3$",
               "C": "$-1$",
-              "D": "$4$"
+              "D": "函数在该点没有赋值，无法计算级数的和"
             },
             "distractor_misconceptions": {
               "A": "uc_fourier_dirichlet_jump",
@@ -15053,7 +15053,7 @@
             "misconception_code": "uc_fourier_dirichlet_jump"
           },
           {
-            "text": "$\\pi/4$",
+            "text": "$\\pi^2/2$",
             "is_correct": "false",
             "misconception_code": "uc_defint_sym_wallis_err"
           }
@@ -15111,7 +15111,7 @@
             "distractor_misconceptions": {
               "$\\pi$": "uc_fourier_even_odd_ext_err",
               "$0$": "uc_fourier_dirichlet_jump",
-              "$\\pi/4$": "uc_defint_sym_wallis_err"
+              "$\\pi^2/2$": "uc_defint_sym_wallis_err"
             },
             "hints": [
               {
@@ -15556,7 +15556,7 @@
           "ok": "$1$",
           "w1": "$9$",
           "w2": "$-1$",
-          "w3": "$0$",
+          "w3": "$-3$",
           "reason": "减去两倍周期，9 移到 1。在该点延拓连续，取 $f(1)=1$。"
         },
         {
@@ -15564,7 +15564,7 @@
           "ok": "$3$",
           "w1": "$8$",
           "w2": "$1$",
-          "w3": "$5$",
+          "w3": "$9/2$",
           "reason": "$-6$ 等价于 0，左右极限为 1 和 5，取均值 3。改变原点的定义值不影响系数。"
         },
         {
@@ -15604,7 +15604,7 @@
             "A": "$-2$",
             "B": "$-4$",
             "C": "$2$",
-            "D": "$-1$"
+            "D": "$-16$"
           },
           "distractor_misconceptions": {
             "A": "uc_fourier_dirichlet_jump",

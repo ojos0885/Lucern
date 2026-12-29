@@ -79,7 +79,7 @@ def _uc_m1_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"The numerator is asymptotic to $2x$ and the denominator to ${a} x$. Their ratio tends to $2/{a}$.",
         )
     k = rng.choice([2, 3, 5])
-    return kc_spec(stem_zh=f'计算乘除因式极限 $\\lim_{{x\\to 0}} \\frac{{\\ln(1 + {k}x)}}{{\\sin x}}$ 的值为：', stem_en=f'Evaluate $\\lim_{{x\\to 0}} \\frac{{\\ln(1 + {k}x)}}{{\\sin x}}$:', correct_zh=f'${k}$', correct_en=f'${k}$', distractors_zh=[f'${k * k}$', f'$-{k}$', f'$\\frac{{1}}{{{k}}}$'], distractors_en=[f'${k * k}$', f'$-{k}$', f'$\\frac{{1}}{{{k}}}$'], explanation_zh=f'乘除因子可安全替换：$\\ln(1+{k}x)\\sim {k}x$，$\\sin x\\sim x$，故比值极限为 ${k}$。', explanation_en=f'For products/quotients, $\\ln(1+{k}x)\\sim {k}x$ and $\\sin x\\sim x$, giving ${k}$.', misc_codes=('uc_equiv_inf_in_sum', 'uc_important_lim_form', 'uc_eps_delta_quantifier'))
+    return kc_spec(stem_zh=f'计算乘除因式极限 $\\lim_{{x\\to 0}} \\frac{{\\ln(1 + {k}x)}}{{\\sin x}}$ 的值为：', stem_en=f'Evaluate $\\lim_{{x\\to 0}} \\frac{{\\ln(1 + {k}x)}}{{\\sin x}}$:', correct_zh=f'${k}$', correct_en=f'${k}$', distractors_zh=[f'${k * k}$', rf"$e^{{{k}}}$", f'$\\frac{{1}}{{{k}}}$'], distractors_en=[f'${k * k}$', rf"$e^{{{k}}}$", f'$\\frac{{1}}{{{k}}}$'], explanation_zh=f'乘除因子可安全替换：$\\ln(1+{k}x)\\sim {k}x$，$\\sin x\\sim x$，故比值极限为 ${k}$。', explanation_en=f'For products/quotients, $\\ln(1+{k}x)\\sim {k}x$ and $\\sin x\\sim x$, giving ${k}$.', misc_codes=('uc_equiv_inf_in_sum', 'uc_important_lim_form', 'uc_eps_delta_quantifier'))
 
 
 def _uc_m1_k7(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -249,7 +249,7 @@ def _uc_m3_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     x0, y0, r = rng.choice([(3, 4, 5), (4, 3, 5), (1, 2, 0)])
     r_sq = x0 * x0 + y0 * y0
     slope = Fraction(-x0, y0)
-    return kc_spec(stem_zh=f'由隐函数方程 $x^2 + y^2 = {r_sq}$ 确定 $y=y(x)$，则在点 $({x0}, {y0})$ 处的导数 $\\frac{{dy}}{{dx}}$ 为：', stem_en=f'For $x^2 + y^2 = {r_sq}$, use implicit differentiation to find $\\frac{{dy}}{{dx}}$ at $({x0}, {y0})$:', correct_zh=f'${fmt_frac(slope)}$', correct_en=f'${fmt_frac(slope)}$', distractors_zh=[f'${fmt_frac(-slope)}$', f'${fmt_frac(Fraction(-y0, x0))}$', f'${fmt_frac(Fraction(y0, x0))}$'], distractors_en=[f'${fmt_frac(-slope)}$', f'${fmt_frac(Fraction(-y0, x0))}$', f'${fmt_frac(Fraction(y0, x0))}$'], explanation_zh=f'两边对 $x$ 求导得 $2x + 2y\\frac{{dy}}{{dx}} = 0 \\implies \\frac{{dy}}{{dx}} = -\\frac{{x}}{{y}} = {fmt_frac(slope)}$。', explanation_en=f"Differentiating gives $2x + 2y\\,y'=0 \\implies y' = -x/y = {fmt_frac(slope)}$.", misc_codes=('uc_implicit_y_prime_miss', 'chain_rule_missing_inner', 'trig_function_swap'))
+    return kc_spec(stem_zh=f'由隐函数方程 $x^2 + y^2 = {r_sq}$ 确定 $y=y(x)$，则在点 $({x0}, {y0})$ 处的导数 $\\frac{{dy}}{{dx}}$ 为：', stem_en=f'For $x^2 + y^2 = {r_sq}$, use implicit differentiation to find $\\frac{{dy}}{{dx}}$ at $({x0}, {y0})$:', correct_zh=f'${fmt_frac(slope)}$', correct_en=f'${fmt_frac(slope)}$', distractors_zh=[f'${fmt_frac(-slope)}$', f'${fmt_frac(Fraction(-y0, x0))}$', f"${fmt_frac(Fraction(-x0,2*y0*y0))}$"], distractors_en=[f'${fmt_frac(-slope)}$', f'${fmt_frac(Fraction(-y0, x0))}$', f"${fmt_frac(Fraction(-x0,2*y0*y0))}$"], explanation_zh=f'两边对 $x$ 求导得 $2x + 2y\\frac{{dy}}{{dx}} = 0 \\implies \\frac{{dy}}{{dx}} = -\\frac{{x}}{{y}} = {fmt_frac(slope)}$。', explanation_en=f"Differentiating gives $2x + 2y\\,y'=0 \\implies y' = -x/y = {fmt_frac(slope)}$.", misc_codes=('uc_implicit_y_prime_miss', 'chain_rule_missing_inner', 'trig_function_swap'))
 
 
 def _uc_m3_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -331,7 +331,7 @@ def _uc_m4_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((3, 4, 5))
         b = a*a
-        answers = (rf"$-{b}/2$", rf"$-{a}/2$", "$0$", rf"${b}/2$")
+        answers = (rf"$-{b}/2$", rf"$-{a}/2$", f"${fmt_frac(Fraction(-1,2))}$", rf"${b}/2$")
         return kc_spec(
             stem_zh=rf"用洛必达法则计算 $\lim_{{x\to0}}\frac{{\cos({a} x)-1}}{{x^2}}$。",
             stem_en=rf"Use L'Hôpital's rule to evaluate $\lim_{{x\to0}}\frac{{\cos({a} x)-1}}{{x^2}}$.",
@@ -342,7 +342,7 @@ def _uc_m4_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"Both ratios initially have form $0/0$, with nonzero denominator derivatives off zero. The second derivatives give $-{b}\cos({a} x)/2$.",
         )
     a = rng.choice([2, 3, 4])
-    return kc_spec(stem_zh=f'利用洛必达法则求未定式极限 $\\lim_{{x\\to 0}} \\frac{{e^{{{a}x}} - 1 - {a}x}}{{x^2}}$ 的值是：', stem_en=f"Evaluate $\\lim_{{x\\to 0}} \\frac{{e^{{{a}x}} - 1 - {a}x}}{{x^2}}$ using L'Hopital's rule:", correct_zh=f'${fmt_frac(Fraction(a * a, 2))}$', correct_en=f'${fmt_frac(Fraction(a * a, 2))}$', distractors_zh=[f'${a * a}$', f'${fmt_frac(Fraction(a, 2))}$', f'$-{fmt_frac(Fraction(a * a, 2))}$'], distractors_en=[f'${a * a}$', f'${fmt_frac(Fraction(a, 2))}$', f'$-{fmt_frac(Fraction(a * a, 2))}$'], explanation_zh=f'满足 $0/0$ 型：求导一次得 $\\lim_{{x\\to 0}} \\frac{{{a}e^{{{a}x}} - {a}}}{{2x}}$（仍为 $0/0$），再求导得 $\\lim_{{x\\to 0}} \\frac{{{a * a}e^{{{a}x}}}}{{2}} = {fmt_frac(Fraction(a * a, 2))}$。', explanation_en=f"Two applications of L'Hopital on $0/0$ give $\\lim_{{x\\to 0}} \\frac{{{a * a}e^{{{a}x}}}}{{2}} = {fmt_frac(Fraction(a * a, 2))}$.", misc_codes=('uc_lhopital_not_indet', 'uc_equiv_inf_in_sum', 'uc_taylor_remainder_order'))
+    return kc_spec(stem_zh=f'利用洛必达法则求未定式极限 $\\lim_{{x\\to 0}} \\frac{{e^{{{a}x}} - 1 - {a}x}}{{x^2}}$ 的值是：', stem_en=f"Evaluate $\\lim_{{x\\to 0}} \\frac{{e^{{{a}x}} - 1 - {a}x}}{{x^2}}$ using L'Hopital's rule:", correct_zh=f'${fmt_frac(Fraction(a * a, 2))}$', correct_en=f'${fmt_frac(Fraction(a * a, 2))}$', distractors_zh=[f'${a * a}$', f'${fmt_frac(Fraction(a, 2))}$', '发散至正无穷'], distractors_en=[f'${a * a}$', f'${fmt_frac(Fraction(a, 2))}$', 'Diverges to positive infinity'], explanation_zh=f'满足 $0/0$ 型：求导一次得 $\\lim_{{x\\to 0}} \\frac{{{a}e^{{{a}x}} - {a}}}{{2x}}$（仍为 $0/0$），再求导得 $\\lim_{{x\\to 0}} \\frac{{{a * a}e^{{{a}x}}}}{{2}} = {fmt_frac(Fraction(a * a, 2))}$。', explanation_en=f"Two applications of L'Hopital on $0/0$ give $\\lim_{{x\\to 0}} \\frac{{{a * a}e^{{{a}x}}}}{{2}} = {fmt_frac(Fraction(a * a, 2))}$.", misc_codes=('uc_lhopital_not_indet', 'uc_equiv_inf_in_sum', 'uc_taylor_remainder_order'))
 
 
 def _uc_m4_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -506,7 +506,7 @@ def _uc_m6_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         a = rng.choice((2, 3, 4))
         b = 2*a**3
         c = a**3
-        answers = (rf"${b}$", "$0$", rf"$-{b}$", rf"${c}$")
+        answers = (rf"${b}$", "$0$", rf"${6*a**3}$", rf"${c}$")
         return kc_spec(
             stem_zh=rf"计算 $\int_{{-{a}}}^{{{a}}}(3x^2+\sin x)\,dx$。",
             stem_en=rf"Evaluate $\int_{{-{a}}}^{{{a}}}(3x^2+\sin x)\,dx$.",
@@ -517,7 +517,7 @@ def _uc_m6_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"The odd part integrates to zero. The even part gives $2[x^3]_0^{{{a}}}={b}$.",
         )
     a = rng.choice([2, 3, 5])
-    return kc_spec(stem_zh=f'利用对称区间奇偶性简化计算定积分 $\\int_{{-{a}}}^{{{a}}} (x^3 \\cos x + 2)\\,dx$ 的值为：', stem_en=f'Use symmetry on $[-{a}, {a}]$ to evaluate $\\int_{{-{a}}}^{{{a}}} (x^3 \\cos x + 2)\\,dx$:', correct_zh=f'${4 * a}$', correct_en=f'${4 * a}$', distractors_zh=[f'${2 * a}$', '$2$', f'${-4 * a}$'], distractors_en=[f'${2 * a}$', '$2$', f'${-4 * a}$'], explanation_zh=f'$x^3\\cos x$ 为奇函数在对称区间 $[-{a},{a}]$ 上积分为 $0$；常数 $2$ 积分为 $2\\times (2\\cdot {a}) = {4 * a}$。', explanation_en=f'Odd $x^3\\cos x$ integrates to $0$ over $[-{a},{a}]$, leaving $\\int_{{-{a}}}^{{{a}}} 2\\,dx = {4 * a}$.', misc_codes=('uc_defint_sym_wallis_err', 'integral_bounds_not_updated', 'uc_improper_sing_missed'))
+    return kc_spec(stem_zh=f'利用对称区间奇偶性简化计算定积分 $\\int_{{-{a}}}^{{{a}}} (x^3 \\cos x + 2)\\,dx$ 的值为：', stem_en=f'Use symmetry on $[-{a}, {a}]$ to evaluate $\\int_{{-{a}}}^{{{a}}} (x^3 \\cos x + 2)\\,dx$:', correct_zh=f'${4 * a}$', correct_en=f'${4 * a}$', distractors_zh=[f'${2 * a}$', '$2$', rf"${4*a}+{2*a**4}\cos({a})$"], distractors_en=[f'${2 * a}$', '$2$', rf"${4*a}+{2*a**4}\cos({a})$"], explanation_zh=f'$x^3\\cos x$ 为奇函数在对称区间 $[-{a},{a}]$ 上积分为 $0$；常数 $2$ 积分为 $2\\times (2\\cdot {a}) = {4 * a}$。', explanation_en=f'Odd $x^3\\cos x$ integrates to $0$ over $[-{a},{a}]$, leaving $\\int_{{-{a}}}^{{{a}}} 2\\,dx = {4 * a}$.', misc_codes=('uc_defint_sym_wallis_err', 'integral_bounds_not_updated', 'uc_improper_sing_missed'))
 
 
 def _uc_m6_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -561,12 +561,12 @@ def _uc_m7_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((4, 7, 8))
         b = a+3
-        answers = ("$3$", rf"${a}$", "$1$", rf"${b}$")
         return kc_spec(
             stem_zh=rf"方程 $(y')^{{{a}}}+y'''+y=0$ 的阶数为多少？",
             stem_en=rf"What is the order of $(y')^{{{a}}}+y'''+y=0$?",
-            correct_zh=answers[0], correct_en=answers[0],
-            distractors_zh=answers[1:], distractors_en=answers[1:],
+            correct_zh="$3$", correct_en="$3$",
+            distractors_zh=[rf"${a}$", '非线性方程的阶数不存在', rf"${b}$"],
+            distractors_en=[rf"${a}$", 'Nonlinear equations have no order', rf"${b}$"],
             misc_codes=('uc_ode_superposition_err', 'uc_ode_char_root_mult', 'coefficient_dropped'),
             explanation_zh=rf"最高阶导数是 $y'''$，${a}$ 是一阶导数的幂次。",
             explanation_en=rf"The highest derivative is $y'''$. The number ${a}$ is an exponent on the first derivative.",
@@ -679,7 +679,7 @@ def _uc_m8_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         )
     a = rng.choice([2, 3])
     b = rng.choice([4, 5])
-    return kc_spec(stem_zh=f'设二元函数 $z = x^{{{a}}} y^{{{b}}} + 3y$，则偏导数 $\\frac{{\\partial z}}{{\\partial x}}$ 在点 $(1, 1)$ 处的值为：', stem_en=f'For $z = x^{{{a}}} y^{{{b}}} + 3y$, evaluate $\\frac{{\\partial z}}{{\\partial x}}$ at $(1, 1)$:', correct_zh=f'${a}$', correct_en=f'${a}$', distractors_zh=[f'${a + b + 3}$', f'${b + 3}$', f'${a * b + 3}$'], distractors_en=[f'${a + b + 3}$', f'${b + 3}$', f'${a * b + 3}$'], explanation_zh=f'对 $x$ 求偏导时视 $y$ 为常数，得 $\\frac{{\\partial z}}{{\\partial x}} = {a}x^{{{a - 1}}}y^{{{b}}}$，在 $(1,1)$ 处值为 ${a}$。', explanation_en=f'Holding $y$ constant, $\\partial z/\\partial x = {a}x^{{{a - 1}}}y^{{{b}}}$, which equals ${a}$ at $(1,1)$.', misc_codes=('uc_partial_var_not_fixed', 'uc_multivar_limit_path', 'uc_grad_dir_deriv_unit'))
+    return kc_spec(stem_zh=f'设二元函数 $z = x^{{{a}}} y^{{{b}}} + 3y$，则偏导数 $\\frac{{\\partial z}}{{\\partial x}}$ 在点 $(1, 1)$ 处的值为：', stem_en=f'For $z = x^{{{a}}} y^{{{b}}} + 3y$, evaluate $\\frac{{\\partial z}}{{\\partial x}}$ at $(1, 1)$:', correct_zh=f'${a}$', correct_en=f'${a}$', distractors_zh=['偏导数不存在', f'${b + 3}$', f'${a * b + 3}$'], distractors_en=['The partial derivative does not exist', f'${b + 3}$', f'${a * b + 3}$'], explanation_zh=f'对 $x$ 求偏导时视 $y$ 为常数，得 $\\frac{{\\partial z}}{{\\partial x}} = {a}x^{{{a - 1}}}y^{{{b}}}$，在 $(1,1)$ 处值为 ${a}$。', explanation_en=f'Holding $y$ constant, $\\partial z/\\partial x = {a}x^{{{a - 1}}}y^{{{b}}}$, which equals ${a}$ at $(1,1)$.', misc_codes=('uc_partial_var_not_fixed', 'uc_multivar_limit_path', 'uc_grad_dir_deriv_unit'))
 
 
 def _uc_m8_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -715,7 +715,7 @@ def _uc_m8_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"Divide the direction vector by its length $5$, then dot with the gradient ${a}(3,4)$.",
         )
     a, b, r = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13)])
-    return kc_spec(stem_zh=f'函数 $f(x, y) = \\frac{{{a}}}{{2}}x^2 + \\frac{{{b}}}{{2}}y^2$ 在点 $(1, 1)$ 处沿各方向的方向导数的最大值为：', stem_en=f'Find the maximum directional derivative of $f(x, y) = \\frac{{{a}}}{{2}}x^2 + \\frac{{{b}}}{{2}}y^2$ at $(1, 1)$:', correct_zh=f'${r}$', correct_en=f'${r}$', distractors_zh=[f'${a + b}$', f'${abs(b - a)}$', f'${r * r}$'], distractors_en=[f'${a + b}$', f'${abs(b - a)}$', f'${r * r}$'], explanation_zh=f'最大方向导数等于梯度模长：$\\nabla f(1,1) = ({a}, {b})$，故 $\\|\\nabla f\\| = \\sqrt{{{a}^2+{b}^2}} = {r}$。', explanation_en=f'Maximum directional derivative equals $\\|\\nabla f(1,1)\\| = \\|({a},{b})\\| = {r}$.', misc_codes=('uc_grad_dir_deriv_unit', 'uc_partial_var_not_fixed', 'uc_multivar_limit_path'))
+    return kc_spec(stem_zh=f'函数 $f(x, y) = \\frac{{{a}}}{{2}}x^2 + \\frac{{{b}}}{{2}}y^2$ 在点 $(1, 1)$ 处沿各方向的方向导数的最大值为：', stem_en=f'Find the maximum directional derivative of $f(x, y) = \\frac{{{a}}}{{2}}x^2 + \\frac{{{b}}}{{2}}y^2$ at $(1, 1)$:', correct_zh=f'${r}$', correct_en=f'${r}$', distractors_zh=[f'${a + b}$', f"${fmt_frac(Fraction(a+b,r))}$", f'${r * r}$'], distractors_en=[f'${a + b}$', f"${fmt_frac(Fraction(a+b,r))}$", f'${r * r}$'], explanation_zh=f'最大方向导数等于梯度模长：$\\nabla f(1,1) = ({a}, {b})$，故 $\\|\\nabla f\\| = \\sqrt{{{a}^2+{b}^2}} = {r}$。', explanation_en=f'Maximum directional derivative equals $\\|\\nabla f(1,1)\\| = \\|({a},{b})\\| = {r}$.', misc_codes=('uc_grad_dir_deriv_unit', 'uc_partial_var_not_fixed', 'uc_multivar_limit_path'))
 
 
 def _uc_m8_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -1236,7 +1236,7 @@ def _uc_m7_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((2, 3, 4, 5))
         b = 2*a
-        answers = ("$40$", "$30$", "$100$", "$20$")
+        answers = ("$40$", r"$36$", "$100$", "$20$")
         return kc_spec(
             stem_zh=rf"设 $T'=-k(T-20)$、$k>0$，$T(0)=100$ 且 $T({a})=60$，求 $T({b})$。",
             stem_en=rf"If $T'=-k(T-20)$ with $k>0$, $T(0)=100$ and $T({a})=60$, find $T({b})$.",
@@ -1698,8 +1698,8 @@ def _uc_u01_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"Use squeeze theorem via the dominant term to find $\lim_{{n\to\infty}} ({a}^n + {b}^n)^{{1/n}}$:"
         c_zh = rf"${m}$"
         c_en = rf"${m}$"
-        d_zh = [rf"${a + b}$", rf"${a*b}$", rf"${min(a, b)}$"]
-        d_en = [rf"${a + b}$", rf"${a*b}$", rf"${min(a, b)}$"]
+        d_zh = [rf"${a + b}$", rf"$\sqrt{{{a*b}}}$", rf"${min(a, b)}$"]
+        d_en = [rf"${a + b}$", rf"$\sqrt{{{a*b}}}$", rf"${min(a, b)}$"]
         ex_zh = rf"由 ${m}^n < {a}^n + {b}^n \le 2\cdot {m}^n$ 开 $n$ 次方得 ${m} < \sqrt[n]{{{a}^n+{b}^n}} \le \sqrt[n]{{2}}\cdot {m}$，两端均趋于 ${m}$。"
         ex_en = rf"Squeeze between ${m}$ and $2^{{1/n}}\cdot {m}$; both tend to ${m}$."
     else:
@@ -1833,8 +1833,8 @@ def _uc_u01_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"Use basic equivalent infinitesimals to evaluate $\lim_{{x\to 0}} \frac{{\ln(1 + {a}x)}}{{\arcsin x}}$:"
         c_zh = rf"${a}$"
         c_en = rf"${a}$"
-        d_zh = ["$1$", rf"${a*a}$", rf"$\frac{{1}}{{{a}}}$"]
-        d_en = ["$1$", rf"${a*a}$", rf"$\frac{{1}}{{{a}}}$"]
+        d_zh = ["$1$", rf"$\ln {a}$", rf"$\frac{{1}}{{{a}}}$"]
+        d_en = ["$1$", rf"$\ln {a}$", rf"$\frac{{1}}{{{a}}}$"]
         ex_zh = rf"$x\to 0$ 时 $\ln(1+{a}x)\sim {a}x$ 且 $\arcsin x \sim x$，乘除因子可安全替换，故比值极限为 ${a}$。"
         ex_en = rf"Since $\ln(1+{a}x) \sim {a}x$ and $\arcsin x \sim x$ as $x \to 0$, the limit is ${a}$."
     return kc_spec(
@@ -1873,8 +1873,8 @@ def _uc_u01_t08_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"Use a cubic expansion to evaluate $\lim_{{x\to 0}} \frac{{\tan({c}x) - {c}x}}{{x^3}}$:"
         c_zh = rf"${fmt_frac(ans)}$"
         c_en = rf"${fmt_frac(ans)}$"
-        d_zh = ["$0$", rf"${fmt_frac(Fraction(c * c * c, 6))}$", rf"${fmt_frac(Fraction(c, 3))}$"]
-        d_en = ["$0$", rf"${fmt_frac(Fraction(c * c * c, 6))}$", rf"${fmt_frac(Fraction(c, 3))}$"]
+        d_zh = ["$0$", rf"${fmt_frac(Fraction(c * c * c, 6))}$", f"${fmt_frac(Fraction(2*c**3,15))}$"]
+        d_en = ["$0$", rf"${fmt_frac(Fraction(c * c * c, 6))}$", f"${fmt_frac(Fraction(2*c**3,15))}$"]
         ex_zh = rf"$\tan({c}x) - {c}x \sim \frac{{({c}x)^3}}{{3}} = {fmt_frac(ans)}x^3$，比 $x^3$ 极限为 ${fmt_frac(ans)}$。"
         ex_en = rf"$\tan({c}x) - {c}x \sim \frac{{({c}x)^3}}{{3}}$, so the limit is ${fmt_frac(ans)}$."
     return kc_spec(
@@ -1954,8 +1954,8 @@ def _uc_u01_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"Find $a$ so $g(x) = \frac{{\sin({m}x)}}{{x}}$ ($x \neq 0$), $g(0) = a$, is continuous at $x = 0$:"
         c_zh = rf"${m}$"
         c_en = rf"${m}$"
-        d_zh = ["$1$", rf"$-1/{m}$", rf"${-m}$"]
-        d_en = ["$1$", rf"$-1/{m}$", rf"${-m}$"]
+        d_zh = ["$1$", f"${fmt_frac(Fraction(-m**3,6))}$", rf"${-m}$"]
+        d_en = ["$1$", f"${fmt_frac(Fraction(-m**3,6))}$", rf"${-m}$"]
         ex_zh = rf"由连续性定义 $\lim_{{x\to 0}} \frac{{\sin({m}x)}}{{x}} = {m} = g(0) = a$。"
         ex_en = rf"Continuity requires $a = g(0) = \lim_{{x\to 0}} \frac{{\sin({m}x)}}{{x}} = {m}$."
     return kc_spec(
@@ -2238,8 +2238,8 @@ def _uc_u02_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"For $x^2 + {a}xy + y^2 = {c}$, use implicit differentiation to find $y'$ at $(1, 1)$:"
         c_zh = r"$-1$"
         c_en = r"$-1$"
-        d_zh = ["$1$", rf"$-{a}$", rf"${fmt_frac(Fraction(2, a + 2))}$"]
-        d_en = ["$1$", rf"$-{a}$", rf"${fmt_frac(Fraction(2, a + 2))}$"]
+        d_zh = ["$1$", f"${fmt_frac(Fraction(-2,(2+a)**2))}$", rf"${fmt_frac(Fraction(2, a + 2))}$"]
+        d_en = ["$1$", f"${fmt_frac(Fraction(-2,(2+a)**2))}$", rf"${fmt_frac(Fraction(2, a + 2))}$"]
         ex_zh = rf"两边对 $x$ 求导得 $2x + {a}(y + xy') + 2yy' = 0$，代入 $(1,1)$ 得 $({2+a}) + ({a+2})y' = 0 \implies y' = -1$。"
         ex_en = rf"Differentiating gives $2x + {a}y + {a}xy' + 2yy' = 0$; at $(1,1)$, $y' = -1$."
     else:
@@ -2699,8 +2699,8 @@ def _uc_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"Find the area enclosed by $y = x^2$ and $y = {a}x$:"
         c_zh = rf"${fmt_frac(ans)}$"
         c_en = rf"${fmt_frac(ans)}$"
-        d_zh = [rf"${fmt_frac(-ans)}$", rf"${fmt_frac(Fraction(a ** 3, 2))}$", rf"${fmt_frac(Fraction(a * a, 6))}$"]
-        d_en = [rf"${fmt_frac(-ans)}$", rf"${fmt_frac(Fraction(a ** 3, 2))}$", rf"${fmt_frac(Fraction(a * a, 6))}$"]
+        d_zh = [rf"${fmt_frac(-ans)}$", rf"${fmt_frac(Fraction(a ** 3, 2))}$", f"${fmt_frac(Fraction(5*a**3,6))}$"]
+        d_en = [rf"${fmt_frac(-ans)}$", rf"${fmt_frac(Fraction(a ** 3, 2))}$", f"${fmt_frac(Fraction(5*a**3,6))}$"]
         ex_zh = rf"联立交点 $x=0$ 与 $x={a}$，在 $[0,{a}]$ 上直线在上方，面积 $S = \int_0^{{{a}}} ({a}x - x^2)dx = {fmt_frac(ans)}$。"
         ex_en = rf"Intersections are $x=0$ and $x={a}$; $\int_0^{{{a}}} ({a}x - x^2)\,dx = {fmt_frac(ans)}$."
     else:
@@ -3044,8 +3044,8 @@ def _uc_u09_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         s_en = rf"For $f(x, y) = x^{{{a}}}y^2 + 3xy$, evaluate $\frac{{\partial^2 f}}{{\partial x\partial y}}(1, 1)$:"
         c_zh = rf"${val}$"
         c_en = rf"${val}$"
-        d_zh = [rf"${2 * a}$", rf"${a + 3}$", rf"${val + 2}$"]
-        d_en = [rf"${2 * a}$", rf"${a + 3}$", rf"${val + 2}$"]
+        d_zh = [rf"${2 * a}$", rf"${a*(a-1)}$", rf"${5*(a+3)}$"]
+        d_en = [rf"${2 * a}$", rf"${a*(a-1)}$", rf"${5*(a+3)}$"]
         ex_zh = rf"多项式混合偏导可交换次序。先固定 $y$ 求 $\frac{{\partial f}}{{\partial x}} = {a}x^{{{a-1}}}y^2 + 3y$，再固定 $x$ 对 $y$ 求偏导得 $2\cdot{a}x^{{{a-1}}}y + 3$，代入 $(1,1)$ 得 ${val}$。"
         ex_en = rf"$f_x = {a}x^{{{a-1}}}y^2 + 3y$, then $f_{{xy}} = {2*a}x^{{{a-1}}}y + 3$, evaluating to ${val}$ at $(1,1)$."
     else:

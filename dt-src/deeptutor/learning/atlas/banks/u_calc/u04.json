@@ -6825,13 +6825,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "倒代换 $t=1/x$ 是否改变非零实数的符号？",
+              "prompt_zh": "对非零实数 $x$ 令 $t=1/x$。由 $xt$ 的值判断两者符号。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不改变",
-                "改变"
+                "乘积为正，符号相同",
+                "乘积为负，符号相反"
               ],
-              "sub_expected": "不改变",
+              "sub_expected": "乘积为正，符号相同",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7088,7 +7088,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "倒代换 $t=1/x$ 是否改变非零实数的符号？",
+          "point_zh": "对非零实数 $x$ 令 $t=1/x$。由 $xt$ 的值判断两者符号。",
           "required": true
         },
         {
@@ -9198,13 +9198,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "原积分带负号回到右边时，移回左侧系数是增加还是减少？",
+              "prompt_zh": "若分部积分整理得 $I=A-I$，把右边的积分项移回左边会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "增加",
-                "减少"
+                "$2I=A$",
+                "$0=A$"
               ],
-              "sub_expected": "增加",
+              "sub_expected": "$2I=A$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9461,7 +9461,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "原积分带负号回到右边时，移回左侧系数是增加还是减少？",
+          "point_zh": "若分部积分整理得 $I=A-I$，把右边的积分项移回左边会怎样？",
           "required": true
         },
         {
@@ -12030,7 +12030,7 @@
           "ans": "2 * a**2 * (k - 1)",
           "w1": "a**2 * (k - 1)",
           "w2": "2 * a * (k - 1)",
-          "w3": "2 * a**3 * (k**2 - 1)",
+          "w3": "2*a**3*(k**2+1)",
           "two_a": "2 * a"
         }
       },

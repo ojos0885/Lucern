@@ -278,14 +278,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "化简根式 $\\sqrt{9m}$ 时，若 $m>0$，能将什么数提出根号？",
-                "prompt_zh": "化简根式 $\\sqrt{9m}$ 时，若 $m>0$，能将什么数提出根号？",
+                "text_zh": "若 $m>0$，从 $\\sqrt{9m}$ 中提出完全平方因子，得到什么？",
+                "prompt_zh": "若 $m>0$，从 $\\sqrt{9m}$ 中提出完全平方因子，得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "3",
-                  "9"
+                  "$3\\sqrt m$",
+                  "$9\\sqrt m$"
                 ],
-                "sub_expected": "3",
+                "sub_expected": "$3\\sqrt m$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -653,7 +653,7 @@
           "ok": "$-3$",
           "w1": "$3$",
           "w2": "$-1/3$",
-          "w3": "$1/3$",
+          "w3": "$-9$",
           "reason": "第一项给出 $k=-6/2$。模长比却是 $|k|$，不能确定正负。"
         }
       ],
@@ -1038,7 +1038,7 @@
           "ok": "$4$",
           "w1": "$-4$",
           "w2": "$8$",
-          "w3": "$2$",
+          "w3": "不存在使两个向量正交的实数",
           "reason": "正交当且仅当数量积为零。本题为 $2-6+t=0$。"
         },
         {
@@ -1435,7 +1435,7 @@
           "proj": "Fraction(a1 + 2*a2 + 2*a3, 3)",
           "w1": "Fraction(a1 + 2*a2 + 2*a3, 9)",
           "w2": "a1 + 2*a2 + 2*a3",
-          "w3": "Fraction(-(a1 + 2*a2 + 2*a3), 3)"
+          "w3": "Fraction(a1+2*a2+2*a3,5)"
         }
       },
       "stem_zh_template": "已知向量 $\\vec{a} = ({a1}, {a2}, {a3})$ 与 $\\vec{b} = (1, 2, 2)$，求向量 $\\vec{a}$ 在 $\\vec{b}$ 方向上的带符号数量投影 $\\operatorname{Prj}_{\\vec{b}}\\vec{a} = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{b}|}$。",
@@ -2137,7 +2137,7 @@
           "ok": "$-4$",
           "w1": "$4$",
           "w2": "$-6$",
-          "w3": "$8$",
+          "w3": "$-8$",
           "reason": "第二分量为 $a_z b_x-a_x b_z=1\\cdot2-2\\cdot3$，余子式前要有负号。"
         }
       ],
@@ -2824,8 +2824,8 @@
           "bz": "4 * b",
           "area": "Fraction(5 * a * b, 2)",
           "w1": "5 * a * b",
-          "w2": "Fraction(7 * a * b, 2)",
-          "w3": "Fraction(12 * a * b, 2)",
+          "w2": "Fraction(3*a*b,2)",
+          "w3": "Fraction(25*a*a*b*b,2)",
           "neg_4ab": "-4 * a * b",
           "pos_3ab": "3 * a * b"
         }
@@ -3432,7 +3432,7 @@
           "vol": "Fraction(a * b * c, 6)",
           "w1": "a * b * c",
           "w2": "Fraction(a * b * c, 2)",
-          "w3": "6 * a * b * c"
+          "w3": "'三个向量不能确定四面体体积'"
         }
       },
       "stem_zh_template": "已知空间三向量 $\\vec{u} = ({a}, 1, 0)$、$\\vec{v} = (0, {b}, 1)$、$\\vec{w} = (0, 0, {c})$，先用三阶行列式计算混合积 $[\\vec{u}\\vec{v}\\vec{w}]$，再求以这三向量为棱的四面体体积 $V = \\frac{1}{6}|[\\vec{u}\\vec{v}\\vec{w}]|$。",
@@ -3550,14 +3550,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "三个非零向量共面的充要条件是什么？",
-              "prompt_zh": "三个非零向量共面的充要条件是什么？",
+              "text_zh": "一般地，对三个非零向量 $\\vec{u},\\vec{v},\\vec{w}$，哪一项是它们共面的充要条件？",
+              "prompt_zh": "一般地，对三个非零向量 $\\vec{u},\\vec{v},\\vec{w}$，哪一项是它们共面的充要条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "混合积 $[\\vec{a}\\vec{b}\\vec{c}] = 0$",
+                "混合积 $[\\vec{u}\\vec{v}\\vec{w}] = 0$",
                 "两两正交"
               ],
-              "sub_expected": "混合积 $[\\vec{a}\\vec{b}\\vec{c}] = 0$",
+              "sub_expected": "混合积 $[\\vec{u}\\vec{v}\\vec{w}] = 0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3607,7 +3607,7 @@
             "misconception_code": "uc_mixed_prod_vol_orient"
           },
           {
-            "text": "$0$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "uc_vec_dot_vs_cross_mix"
           }
@@ -3665,7 +3665,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_cross_prod_sign_err",
               "$-6$": "uc_mixed_prod_vol_orient",
-              "$0$": "uc_vec_dot_vs_cross_mix"
+              "$-5$": "uc_vec_dot_vs_cross_mix"
             },
             "hints": [
               {
@@ -3911,7 +3911,7 @@
           },
           {
             "key": "D",
-            "text": "$12$",
+            "text": "$144$",
             "misconception_code": "coefficient_dropped",
             "is_correct": "false"
           }
@@ -4002,7 +4002,7 @@
               "A": "$24$",
               "B": "$4$",
               "C": "$8$",
-              "D": "$12$"
+              "D": "$144$"
             },
             "distractor_misconceptions": {
               "A": "uc_mixed_prod_vol_orient",
@@ -4134,7 +4134,7 @@
           "ok": "$3$",
           "w1": "$-1$",
           "w2": "$0$",
-          "w3": "$2$",
+          "w3": "任何实数都满足共面条件",
           "reason": "前两向量组成基底，第三个向量若在该平面内，系数只能是 1 和 2，相应第三分量为 3。"
         }
       ],
@@ -4304,7 +4304,7 @@
           },
           {
             "key": "D",
-            "text": "$5$",
+            "text": "任意参数都可共面",
             "misconception_code": "uc_cross_prod_sign_err",
             "is_correct": "false"
           }
@@ -4395,7 +4395,7 @@
               "A": "$-1$",
               "B": "$1$",
               "C": "$0$",
-              "D": "$5$"
+              "D": "任意参数都可共面"
             },
             "distractor_misconceptions": {
               "B": "uc_mixed_prod_vol_orient",
@@ -4665,13 +4665,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平移平面而不旋转，能否保持原法向量？",
+              "prompt_zh": "平面平移后方向没有改变，原法向量与新平面内任一方向向量的点积怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "可以",
-                "不能"
+                "仍为零，法向量可以沿用",
+                "必为非零，法向量必须更换"
               ],
-              "sub_expected": "可以",
+              "sub_expected": "仍为零，法向量可以沿用",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4884,7 +4884,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "平移平面而不旋转，能否保持原法向量？",
+          "point_zh": "平面平移后方向没有改变，原法向量与新平面内任一方向向量的点积怎样？",
           "required": true
         }
       ],
@@ -5628,7 +5628,7 @@
             "misconception_code": "uc_plane_line_normal_dir"
           },
           {
-            "text": "$18$",
+            "text": "$216$",
             "is_correct": "false",
             "misconception_code": "uc_line_general_dir_vec_err"
           }
@@ -5686,7 +5686,7 @@
             "distractor_misconceptions": {
               "$12$": "coefficient_dropped",
               "$36$": "uc_plane_line_normal_dir",
-              "$18$": "uc_line_general_dir_vec_err"
+              "$216$": "uc_line_general_dir_vec_err"
             },
             "hints": [
               {
@@ -6417,7 +6417,7 @@
           },
           {
             "key": "C",
-            "text": "$5$",
+            "text": "$-6$",
             "misconception_code": "coefficient_dropped",
             "is_correct": "false"
           },
@@ -6513,7 +6513,7 @@
             "options": {
               "A": "$-3$",
               "B": "$2$",
-              "C": "$5$",
+              "C": "$-6$",
               "D": "$-1$"
             },
             "distractor_misconceptions": {
@@ -8178,7 +8178,7 @@
           "dist": "k",
           "w1": "3 * k",
           "w2": "Fraction(k, 3)",
-          "w3": "d1 + k",
+          "w3": "'平行平面之间没有公垂距'",
           "three_k": "3 * k"
         }
       },
@@ -8480,7 +8480,7 @@
           "dist": "h",
           "w1": "a",
           "w2": "0",
-          "w3": "a**2 + h**2",
+          "w3": "'异面直线间没有公垂线'",
           "mixed": "2*h"
         }
       },
@@ -8656,7 +8656,7 @@
             "misconception_code": "uc_cross_prod_sign_err"
           },
           {
-            "text": "$0$",
+            "text": "两条异面直线没有公垂线",
             "is_correct": "false",
             "misconception_code": "uc_mixed_prod_vol_orient"
           }
@@ -8714,7 +8714,7 @@
             "distractor_misconceptions": {
               "$12$": "uc_point_line_plane_dist_err",
               "$3$": "uc_cross_prod_sign_err",
-              "$0$": "uc_mixed_prod_vol_orient"
+              "两条异面直线没有公垂线": "uc_mixed_prod_vol_orient"
             },
             "hints": [
               {
@@ -12055,7 +12055,7 @@
           "r2_proj": "b**2",
           "w1": "a * b**2",
           "w2": "b**2",
-          "w3": "a"
+          "w3": "'抛物面投影覆盖整个平面'"
         }
       },
       "stem_zh_template": "空间立体 $\\Omega$ 由旋转抛物面 $z = {a}(x^2 + y^2)$ 与水平平面 $z = {h_top}$ 围成，消去 $z$ 求 $\\Omega$ 在 $xOy$ 坐标面上的精确投影圆域 $D_{xy}: x^2 + y^2 \\le R^2$ 的半径 $R$。",

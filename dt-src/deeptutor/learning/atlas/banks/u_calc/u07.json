@@ -433,7 +433,7 @@
           "c_val": "y0 - b",
           "w1": "y0 + b",
           "w2": "y0",
-          "w3": "b - y0"
+          "w3": "'初值不足以确定常数'"
         }
       },
       "stem_zh_template": "一阶方程 $y'-{k}y=d$ 的通解为 $y(x)=Ce^{{k}x}+{b}$，其中 $d$ 为待核实的常数。已知 $y(0)={y0}$，求特解中的 $C$。",
@@ -608,7 +608,7 @@
             "misconception_code": "coefficient_dropped"
           },
           {
-            "text": "$4$",
+            "text": "$8/3$",
             "is_correct": "false",
             "misconception_code": "uc_indef_const_c_missing"
           }
@@ -666,7 +666,7 @@
             "distractor_misconceptions": {
               "$1$": "uc_ode_superposition_err",
               "$2$": "coefficient_dropped",
-              "$4$": "uc_indef_const_c_missing"
+              "$8/3$": "uc_indef_const_c_missing"
             },
             "hints": [
               {
@@ -2714,7 +2714,7 @@
           "c_const": "a + b",
           "ans": "(a + b) * x1**2 - a * x1",
           "w1": "(a + b) * x1**2 + a * x1",
-          "w2": "b * x1**2 - a * x1",
+          "w2": "'初值只能确定代换前的比值，不能求出特解'",
           "w3": "(a + b) * x1 - a"
         }
       },
@@ -3460,13 +3460,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $y'-2y=Q$，标准型中的 $P$ 是多少？",
+              "prompt_zh": "将 $y'-2y=Q$ 写成 $y'+P y=Q$，系数和乘在未知量上的项如何配对？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-2$",
-                "$2$"
+                "$P=-2,\\ P y=-2y$",
+                "$P=2,\\ P y=2y$"
               ],
-              "sub_expected": "$-2$",
+              "sub_expected": "$P=-2,\\ P y=-2y$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3723,7 +3723,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "对 $y'-2y=Q$，标准型中的 $P$ 是多少？",
+          "point_zh": "将 $y'-2y=Q$ 写成 $y'+P y=Q$，系数和乘在未知量上的项如何配对？",
           "required": true
         },
         {
@@ -5434,7 +5434,7 @@
           "c_val": "a + b + 1",
           "w1": "a + b",
           "w2": "a + b + 2",
-          "w3": "a - b + 1"
+          "w3": "'势函数不存在'"
         }
       },
       "stem_zh_template": "已知 $P\\,dx+Q\\,dy=({two_a}x+{b}y)\\,dx+({b}x+2y)\\,dy=0$。还原满足 $du=P\\,dx+Q\\,dy$、$u(0,0)=0$ 的势函数，求过点 $(1,1)$ 的积分曲线 $u=C$ 中的常数。",
@@ -5609,7 +5609,7 @@
             "misconception_code": "uc_ode_linear_int_factor_sign"
           },
           {
-            "text": "$6$",
+            "text": "任何常数都能使它成为全微分",
             "is_correct": "false",
             "misconception_code": "uc_indef_const_c_missing"
           }
@@ -5667,7 +5667,7 @@
             "distractor_misconceptions": {
               "$2$": "uc_implicit_y_prime_miss",
               "$-4$": "uc_ode_linear_int_factor_sign",
-              "$6$": "uc_indef_const_c_missing"
+              "任何常数都能使它成为全微分": "uc_indef_const_c_missing"
             },
             "hints": [
               {
@@ -6126,7 +6126,7 @@
         "derived": {
           "c3": "Fraction(a, 6)",
           "ans": "Fraction(a, 6) + b + 1",
-          "w1": "a + b + 1",
+          "w1": "'两个初值仍不足以确定特解'",
           "w2": "Fraction(a, 6) + 1",
           "w3": "Fraction(a, 6) + b"
         }
@@ -7202,7 +7202,7 @@
           "ok": "$1$",
           "w1": "$-1$",
           "w2": "$5$",
-          "w3": "$9$",
+          "w3": "没有二阶导数初值，无法确定常数",
           "reason": "由 $y''=(y^2)'$ 得 $y'=y^2+C$，代入初值有 $5=4+C$。"
         },
         {
@@ -12370,7 +12370,7 @@
           "r_sum": "r1 + r2",
           "w1": "r1 + r2 - 1",
           "w2": "r1 * r2",
-          "w3": "r2 - r1"
+          "w3": "'变换后仍不是常系数方程'"
         }
       },
       "stem_zh_template": "对欧拉方程 $x^2y''+({p_coef})xy'+{q_coef}y=0$，在不跨过原点的区间上令 $t=\\ln|x|$。求变换后常系数方程的特征根之和。",
@@ -14643,7 +14643,7 @@
           "yp": "Fraction(b, a + 1)",
           "w1": "Fraction(b, a)",
           "w2": "b * (a + 1)",
-          "w3": "Fraction(-b, a + 1)"
+          "w3": "'不存在常数特解'"
         }
       },
       "stem_zh_template": "已知一阶非齐次差分方程 $y_{t+1}+{a}y_t={b}$，求其常数特解。",
@@ -14818,7 +14818,7 @@
             "misconception_code": "uc_diff_eq_char_sign"
           },
           {
-            "text": "$6$",
+            "text": "$-3$",
             "is_correct": "false",
             "misconception_code": "uc_ode_particular_resonance_k"
           }
@@ -14876,7 +14876,7 @@
             "distractor_misconceptions": {
               "$3$": "coefficient_dropped",
               "$-3/2$": "uc_diff_eq_char_sign",
-              "$6$": "uc_ode_particular_resonance_k"
+              "$-3$": "uc_ode_particular_resonance_k"
             },
             "hints": [
               {
@@ -15122,7 +15122,7 @@
           },
           {
             "key": "D",
-            "text": "$9$",
+            "text": "$14$",
             "misconception_code": "coefficient_dropped",
             "is_correct": "false"
           }
@@ -15213,7 +15213,7 @@
               "A": "$8$",
               "B": "$7$",
               "C": "$10$",
-              "D": "$9$"
+              "D": "$14$"
             },
             "distractor_misconceptions": {
               "A": "uc_diff_eq_char_sign",
