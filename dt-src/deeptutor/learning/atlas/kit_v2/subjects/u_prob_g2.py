@@ -29,10 +29,25 @@ def _stats_lab(script: str) -> str:
 // Inactive modes are drawn lazily. Restore their original, translated
 // layers as well, so a reset cannot retain a previous sample or path.
 function bindViews(reset,draw,ids){
-  const layers=ids.map(id=>el(id).cloneNode(true));
-  bind(reset,draw,null,()=>{
-    for (const layer of layers) el(layer.id).replaceWith(layer.cloneNode(true));
-  });
+  // Keep each element's identity and accessibility references. Snapshot
+  // the attributes drawn by these labs, translated labels and empty groups.
+  const fields=['x','y','x1','x2','y1','y2','width','height','cx','cy','points','d'];
+  function snapshot(node){
+    const restore=Array.from(node.children,snapshot);
+    const attrs=fields.map(k=>[k,node.getAttribute(k)]);
+    const display=node.style.display,content=restore.length ? null : node.textContent;
+    return ()=>{
+      if(node.style.display!==display) node.style.display=display;
+      for(const [k,v] of attrs){
+        if(v===null) node.removeAttribute(k);
+        else node.setAttribute(k,v);
+      }
+      if(content!==null) node.textContent=content;
+      for(const resetChild of restore) resetChild();
+    };
+  }
+  const layers=ids.map(id=>snapshot(el(id)));
+  bind(reset,draw,null,()=>layers.forEach(restore=>restore()));
 }
 function add(id,type,attrs){
   const g=el(id),node=document.createElementNS(g.namespaceURI,type);
@@ -365,49 +380,7 @@ bindViews('pev-reset',draw,['pev-g-bal', 'pev-g-cheb', 'pev-g-cov', 'pev-g-mom',
         title="期望重心、方差惯量与协方差数字特征实验室",
         subtitle="联动力矩平衡、Var=E(X²)-[E(X)]²、柯西发散、切比雪夫上界与 ρ=0 二次相依",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Location μ", "Scale σ", "Multiple k", "Correlation ρ", "Shape"],
-            texts={
-                'head title, .kit-head h1': "Expectation, variance and covariance",
-                '.kit-sub': "Explore balance, variance decomposition, the Cauchy law, tail bounds and quadratic dependence at zero correlation",
-                '#pev-mode [data-val="discrete_balance"]': "Balance",
-                '#pev-mode [data-val="variance_inertia"]': "Variance",
-                '#pev-mode [data-val="chebyshev"]': "Tail bound",
-                '#pev-mode [data-val="covariance"]': "Covariance",
-                '#pev-mode [data-val="moments"]': "Moments",
-                '#pev-preset [data-val="symmetric"]': "Symmetric start",
-                '#pev-preset [data-val="skew_right"]': "Right skew",
-                '#pev-preset [data-val="cauchy_diverge"]': "Cauchy",
-                '#pev-preset [data-val="quadratic_uncorr"]': "Quadratic",
-                '#pev-preset [data-val="portfolio_hedge"]': "Hedge",
-                '#pev-reset': "Reset",
-                'svg title': "Moments and covariance",
-                'desc': "Explore the balance point, E(X²) minus the squared mean, the absence of a Cauchy mean, tail bounds, higher moments and dependence without correlation",
-                '#pev-title': "Balance and zero net moment",
-                '#pev-r1': "Second moment",
-                '#pev-foot': "Pivot μ=0.00 | Σ(x-μ)p=0",
-                'figcaption': "The finite model standardizes five points before shifting by μ and scaling by σ. Heights give probabilities. The band extends k standard deviations on either side. The Cauchy preset shows why finite moments matter.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
-                    "Shape controls the five weights. Weighted deviations from the mean sum to zero. Their weighted squares sum to the variance. For scaling we set a = 1 + ρ/2. The moment bars share a scale. The needle shows the direction of skew.",
-                    "For the symmetric preset with shape zero, the tail view uses a normal law. Other finite models sum the five masses, including the boundary. For a Cauchy law, location and scale cannot be interpreted as mean and standard deviation.",
-                    "The scatterplot uses standardized coordinates. The variables have equal standard deviations. W is an independent copy of U. Area gives probability. In quadratic mode, V is the standardized square of U. The square varies, yet symmetry makes covariance zero.",
-                ],
-            },
-            aria={
-                '#pev-mode': "Choose a moment or relationship",
-                '#pev-preset': "Choose a model or counterexample",
-                '#pev-mu': "Set the location",
-                '#pev-sigma': "Set the scale",
-                '#pev-k': "Set the Chebyshev multiplier",
-                '#pev-rho': "Set correlation",
-                '#pev-skew': "Adjust the weights",
-                '#pev-reset': "Reset",
-                'svg.ve-svg': "Mean, variance, tail bounds and covariance",
-            },
-        ),
+        script_js=_bilingual_script(js, "prob_expectation_variance_balance_v1", params),
     )
 
 
@@ -586,8 +559,8 @@ function draw(){
   const label=u?(adj?(inEnglish?'Corrected (n+1)/n·max=':'纠偏 (n+1)/n·max=')+fmt(corrected,5):'max(Xᵢ)='+fmt(mle,5)):
               exp?(adj?'(n−1)/ΣXᵢ='+fmt(corrected,5):'n/ΣXᵢ='+fmt(mle,5)):
               adj?'S²='+fmt(ss/(n-1),5)+' (n-1)':'Sn²='+fmt(ss/n,5)+' (n)';
-  text('pmm-k1','θ̂ (MLE) = '+fmt(mle,5));
-  text('pmm-k2','θ̂ (MoM) = '+fmt(mom,5)+(u&&mom<mle?(inEnglish?' infeasible':' 不可行'):''));
+  text('pmm-k1','θ̂_MLE = '+fmt(mle,5));
+  text('pmm-k2','θ̂_MoM = '+fmt(mom,5)+(u&&mom<mle?(inEnglish?' infeasible':' 不可行'):''));
   text('pmm-k3',!ok?(inEnglish?'L = 0, no slope':'L = 0，斜率无定义'):score===null?(inEnglish?'No two-sided derivative':'边界无双侧导数'):'ℓ′ = '+fmt(score,5));
   text('pmm-k4',label);
   text('pmm-sample','S² = '+fmt(ss/(n-1),5)+(inEnglish?'    df = ':'    自由度 ')+(n-1));
@@ -706,8 +679,8 @@ function draw(){
     const vals=[early,truth,...prefix.flatMap(o=>[o.choice,o.mom])];
     const lo=Math.min(...vals),hi=Math.max(...vals);
     const px=i=>66+514*i/95,py=x=>274-176*(x-lo)/(hi-lo||1);
-    for (const [key,field] of [['mle','choice'],['mom','mom']]){
-      set('pmm-cons-'+key,{d:prefix.map((o,i)=>(i?'L':'M')+px(i)+' '+py(o[field])).join('')});
+    for (const [pathId,field] of [['pmm-cons-mle','choice'],['pmm-cons-mom','mom']]){
+      set(pathId,{d:prefix.map((o,i)=>(i?'L':'M')+px(i)+' '+py(o[field])).join('')});
     }
     set('pmm-cons-x1',{d:'M66 '+py(early)+'L580 '+py(early)});
     segment('pmm-cons-true',66,py(truth),580,py(truth));
@@ -725,48 +698,7 @@ bindViews('pmm-reset',draw,['pmm-g-mle', 'pmm-g-cmp', 'pmm-g-crit', 'pmm-g-cons'
         title="极大似然估计、矩估计与点估计评价准则实验室",
         subtitle="联动对数似然斜率、U[0,θ] 边界极大值与 2X̄ 冲突、MSE 靶图及 n-1 贝塞尔校正",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["True θ", "Trial θ", "Sample size n"],
-            texts={
-                'head title, .kit-head h1': "Maximum likelihood, moments and estimation error",
-                '.kit-sub': "Compare log-likelihood slopes, boundary solutions for U[0,θ], MSE and the n−1 correction",
-                '#pmm-mode [data-val="mle_curve"]': "Log likelihood",
-                '#pmm-mode [data-val="criteria_target"]': "MSE and bias",
-                '#pmm-mode [data-val="consistency"]': "Consistency",
-                '#pmm-dist [data-val="bernoulli"]': "Bernoulli",
-                '#pmm-dist [data-val="poisson"]': "Poisson",
-                '#pmm-dist [data-val="normal"]': "Normal",
-                '#pmm-dist [data-val="exponential"]': "Exponential",
-                '#pmm-dist [data-val="uniform"]': "Uniform U[0,θ]",
-                '#pmm-bias [data-val="unbiased"]': "Corrected",
-                '#pmm-bias [data-val="biased"]': "Raw",
-                '#pmm-reset': "Reset",
-                'svg title': "Maximum likelihood, moments and estimation error",
-                'desc': "Log-likelihood slopes, the uniform boundary versus twice the sample mean, variance plus squared bias and the n−1 correction",
-                '#pmm-title': "Log likelihood and tangent",
-                '#pmm-foot': "True and trial values",
-                '#pmm-tag': "Observations and estimates",
-                'figcaption': "Compare joint probabilities or joint densities for the same sample. The normal parameter is its mean and the known standard deviation is 0.85. The exponential parameter is a rate. Poisson means can be zero. For Bernoulli probabilities, divide slider ticks by 55.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
-                    "The uniform density equals 1/θ at the endpoints too. A trial below the sample maximum has zero likelihood. The maximum is the boundary solution. Twice the sample mean can be infeasible. Slopes appear only at differentiable points.",
-                    "Correction adjusts the uniform endpoint and exponential rate estimates while preserving the raw MLE. For the other models, the sample mean is unbiased and the switch controls the sample variance divisor. Each target point pairs errors from two independent samples. Bars show theoretical variance plus squared bias.",
-                    "The consistency view extends one sequence. The red line uses a fixed number of observations. It equals twice the first observation for the uniform law, three divided by the sum of the first four for the exponential, or the first observation otherwise. One path cannot prove convergence in probability.",
-                ],
-            },
-            aria={
-                '#pmm-mode': "Choose an estimation view",
-                '#pmm-dist': "Choose a probability model",
-                '#pmm-ttrue': "Set the true parameter",
-                '#pmm-ttry': "Set the trial parameter",
-                '#pmm-n': "Choose the sample size",
-                '#pmm-bias': "Select bias correction or variance divisor",
-                '#pmm-reset': "Reset",
-                'svg.ve-svg': "Likelihood, method of moments, MSE and consistency",
-            },
-        ),
+        script_js=_bilingual_script(js, "prob_mle_mom_estimator_v1", params),
     )
 
 
@@ -1034,49 +966,7 @@ bindViews('par-reset',draw,['par-g-reg', 'par-g-anova']);
         title="一元线性回归 OLS 与单因素方差分析实验室",
         subtitle="比较残差平方和、杠杆与逐点预测区间，观察单因素方差分析的右尾 F 检验",
         body_html=body,
-        script_js=_bilingual_script(
-            js,
-            lesson=params,
-            labels=["Trial slope β₁", "Trial intercept β₀", "Noise scale", "Group gap Δμ", "Last point shift", "Level α"],
-            texts={
-                'head title, .kit-head h1': "Simple linear regression and one-way ANOVA",
-                '.kit-sub': "Compare squared residuals, leverage, prediction intervals and the upper-tail F test",
-                '#par-mode [data-val="ols_residuals"]': "OLS residuals",
-                '#par-mode [data-val="r2_decomp"]': "SST breakdown",
-                '#par-mode [data-val="leverage"]': "Leverage",
-                '#par-mode [data-val="anova_1way"]': "ANOVA",
-                '#par-preset [data-val="linear_clean"]': "Linear",
-                '#par-preset [data-val="noisy"]': "Noisy",
-                '#par-preset [data-val="nonlinear_trap"]': "Nonlinear",
-                '#par-preset [data-val="outlier_leverage"]': "High leverage",
-                '#par-preset [data-val="anova_equal_means"]': "Equal means",
-                '#par-reset': "Reset",
-                'svg title': "Simple linear regression and one-way ANOVA",
-                'desc': "Compare fitted and trial lines, sums of squares, prediction intervals and the F test for three groups",
-                '#par-title': "Residuals and normal equations",
-                '#par-foot': "Data and fit",
-                '#par-tag': "Tests and intervals",
-                'figcaption': "The regression and three-group experiment use separate example data. With an intercept and a nonconstant predictor, the fitted line passes through the centroid. Residuals sum to zero and are orthogonal to the predictor. SST = SSR + SSE.",
-                'summary': "How to read this",
-                '.ve-cap > li': [
-                    "The fitted line is solid. The trial line is dashed. Vertical segments measure trial deviations in trial mode. Bars show total, regression and error sums of squares. The horizontal bar shows minimum SSE divided by trial SSE.",
-                    "With a linear mean and independent normal errors of equal variance, shading gives pointwise intervals for the mean. Leverage mode shows prediction intervals for new observations at level 1−α. Nonlinearity and outliers illustrate model limitations.",
-                    "Each group contains six observations. With independent normal observations of common variance and equal population means, the between-to-within mean square ratio has law F(2,15). A rejection indicates some difference. Nonrejection cannot establish equality.",
-                ],
-            },
-            aria={
-                '#par-mode': "Choose a regression or ANOVA view",
-                '#par-preset': "Choose a data pattern or group means",
-                '#par-slope': "Set trial slope",
-                '#par-intercept': "Set trial intercept",
-                '#par-noise': "Scale the fixed error sample",
-                '#par-gap': "Set the ANOVA group spacing",
-                '#par-outy': "Adjust the vertical shift of the last point",
-                '#par-alpha': "Set the level as a percentage",
-                '#par-reset': "Reset",
-                'svg.ve-svg': "Squared residuals, orthogonal decomposition, prediction intervals and one-way ANOVA",
-            },
-        ),
+        script_js=_bilingual_script(js, "prob_anova_regression_ols_v1", params),
     )
 
 
