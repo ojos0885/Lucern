@@ -6806,7 +6806,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "减弱噪声三途径（声源处、传播过程中、人耳处）精准归类",
+      "name_zh": "从声源、传播过程和人耳三个环节分析降噪",
       "problem_id": "bank_j_phys_u02_t06_s2",
       "atlas_kc_id": "j_phys.u02.t06.s2",
       "supports_unseen_transfer": true,

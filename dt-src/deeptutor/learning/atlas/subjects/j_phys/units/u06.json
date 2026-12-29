@@ -922,7 +922,7 @@
           "legacy_v1_hint": "j_math.m3.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "一元一次方程平衡求解"
+          "concept_zh": "按物体匀速直线运动时的受力平衡列方程，求未知力"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -1489,7 +1489,7 @@
           "legacy_v1_hint": "j_math.m3.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二元一次方程组消元"
+          "concept_zh": "分阶段列出受力平衡方程，区分静摩擦力和滑动摩擦力"
         }
       ],
       "legacy_v1_kc_ids": [],

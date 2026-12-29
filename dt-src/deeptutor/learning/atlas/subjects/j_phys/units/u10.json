@@ -1353,7 +1353,7 @@
           "legacy_v1_hint": "j_math.m2.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "并联倒数通分计算"
+          "concept_zh": "并联电阻的倒数先通分相加，再取倒数求总电阻"
         }
       ],
       "legacy_v1_kc_ids": [],

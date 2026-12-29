@@ -4211,7 +4211,7 @@
       "verified_round": 0,
       "variants_count": 63,
       "unique_stems": 22,
-      "name_zh": "吸放热公式 $Q=cm\\Delta t$ 标准计算与精准区分“升高了”（$\\Delta t$）vs“升高到”（$t_\\text{末}$）",
+      "name_zh": "用温度变化量计算热量，区分升高了与升高到",
       "problem_id": "bank_j_phys_u09_t04_s1",
       "atlas_kc_id": "j_phys.u09.t04.s1",
       "supports_unseen_transfer": true,

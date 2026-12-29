@@ -506,7 +506,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u05",
       "topic_id": "j_phys.u05.t04",
-      "name_zh": "含烧杯自重的 $m_\\text{总}$-$V_\\text{液}$ 截距图像求容器质量与液体密度",
+      "name_zh": "总质量随液体体积变化的图像、斜率和纵截距",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,

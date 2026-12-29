@@ -155,7 +155,7 @@
           "legacy_v1_hint": "",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "互余角与垂线"
+          "concept_zh": "镜面垂直于法线，入射光线与镜面的夹角和入射角互余"
         }
       ],
       "legacy_v1_kc_ids": [
@@ -462,7 +462,7 @@
           "legacy_v1_hint": "",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "轴对称性质"
+          "concept_zh": "在截面图上以镜面所在直线为对称轴，检查物点与像点"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -559,7 +559,7 @@
           "legacy_v1_hint": "j_math.m5.k5",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "相似三角形比例参考"
+          "concept_zh": "用法线两侧的等角和直角判相似，再对照光路求长度比"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -1254,7 +1254,7 @@
           "legacy_v1_hint": "j_math.m3.k6",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "不等式区间表示"
+          "concept_zh": "把成像条件分别写成对焦距的不等式，再取公共范围"
         }
       ],
       "legacy_v1_kc_ids": [],

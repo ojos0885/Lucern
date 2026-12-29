@@ -53,7 +53,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t01",
-      "name_zh": "功的计算 $W=Fs$（竖直克服重力 $W=Gh$、水平克服摩擦 $W=fs$）及焦耳单位",
+      "name_zh": "恒力与位移同向时的功 $W=Fs$ 及克服重力和摩擦力做功",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -190,7 +190,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t02",
-      "name_zh": "功率定义式 $P=W/t$ 与推导式 $P=Fv$ 规范计算（爬楼、起重机、汽车匀速牵引）",
+      "name_zh": "平均功率 $P=W/t$ 与匀速直线运动中同向恒力的功率 $P=Fv$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -616,7 +616,7 @@
           "legacy_v1_hint": "j_math.m7.k1",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "锐角三角比参考"
+          "concept_zh": "力臂是从支点到力的作用线的垂直距离。斜拉时可用直角三角形求这条直角边"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -881,7 +881,7 @@
           "legacy_v1_hint": "j_math.m3.k2",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "机械效率一次方程求解"
+          "concept_zh": "用杠杆平衡条件列一元一次方程，求未知力或力臂"
         }
       ],
       "legacy_v1_kc_ids": [],

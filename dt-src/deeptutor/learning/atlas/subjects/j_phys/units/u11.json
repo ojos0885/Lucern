@@ -463,7 +463,7 @@
           "legacy_v1_hint": "j_math.m1.k4",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "同底数幂乘方运算"
+          "concept_zh": "电阻不变时，电功率之比等于电压之比的平方"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -777,7 +777,7 @@
           "legacy_v1_hint": "j_math.m4.k5",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "二次函数电功率极值"
+          "concept_zh": "用电流作自变量，在允许范围内检查变阻器功率图像的顶点和端点（拓展）"
         }
       ],
       "legacy_v1_kc_ids": [],

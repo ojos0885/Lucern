@@ -75,7 +75,7 @@
           "legacy_v1_hint": "j_math.m2.k3",
           "relation": "hard_prereq",
           "status": "resolved_v2",
-          "concept_zh": "分式比值变形与非零条件"
+          "concept_zh": "用正的实际接触面积作分母，换算面积时长度倍率要平方"
         }
       ],
       "legacy_v1_kc_ids": [],
@@ -318,7 +318,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t03",
-      "name_zh": "液体压强 $p=\\rho_\\text{液}gh$ 计算（深度向下量取、与容器底面积/液体重力无关）",
+      "name_zh": "密度均匀的静止液体中，深度与相对液面的压强差 $\\Delta p=\\rho gh$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -343,7 +343,7 @@
           "legacy_v1_hint": "j_math.m5.k6",
           "relation": "soft_reference",
           "status": "resolved_v2",
-          "concept_zh": "相似比与面积体积比参考"
+          "concept_zh": "相似容器中，同种静止液体的压强差看竖直深度差，底面积比看相似比的平方"
         }
       ],
       "legacy_v1_kc_ids": [],
