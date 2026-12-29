@@ -59,7 +59,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "第2章 含拓展 小车测速与逐差法",
+              "title_zh": "2章 含拓展 · 小车测速与逐差法",
               "topic_ids": [
                 "h_phys.u01.t04"
               ],
@@ -164,7 +164,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "第3章 含拓展 胡克定律与弹簧组",
+              "title_zh": "3章 含拓展 · 胡克定律与弹簧组",
               "topic_ids": [
                 "h_phys.u02.t02"
               ],
@@ -250,7 +250,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "第4章 含拓展 绳、杆与滑轮约束",
+              "title_zh": "4章 含拓展 · 绳、杆与滑轮约束",
               "topic_ids": [
                 "h_phys.u02.t09"
               ],
@@ -381,7 +381,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "第5章 含拓展 传送带与相对滑程",
+              "title_zh": "5章 含拓展 · 传送带与相对滑程",
               "topic_ids": [
                 "h_phys.u03.t09"
               ],
@@ -394,7 +394,7 @@
             },
             {
               "section_id": "s10",
-              "title_zh": "第5章 含拓展 叠放物块滑动临界",
+              "title_zh": "5章 含拓展 · 叠放物块滑动临界",
               "topic_ids": [
                 "h_phys.u03.t10"
               ],
@@ -494,7 +494,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "先修·速度投影第2章、定轴转动第3章",
+              "title_zh": "先修·2章速度投影 3章定轴转动",
               "topic_ids": [
                 "h_phys.u05.t07"
               ],
@@ -537,7 +537,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "第2章 含拓展 分运动与绳杆约束",
+              "title_zh": "2章 含拓展 · 分运动与绳杆约束",
               "topic_ids": [
                 "h_phys.u04.t01"
               ],
@@ -709,7 +709,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "第1章 含拓展 电荷守恒与库仑力",
+              "title_zh": "1章 含拓展 · 电荷守恒与库仑力",
               "topic_ids": [
                 "h_phys.u06.t01"
               ],
@@ -721,7 +721,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "第1章 含拓展 场强叠加与对称性",
+              "title_zh": "1章 含拓展 · 场强叠加与对称性",
               "topic_ids": [
                 "h_phys.u06.t02"
               ],
@@ -863,7 +863,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "第3章 含拓展 串并联与电表改装",
+              "title_zh": "3章 含拓展 · 串并联与电表改装",
               "topic_ids": [
                 "h_phys.u07.t03"
               ],
@@ -939,7 +939,7 @@
             },
             {
               "section_id": "s09",
-              "title_zh": "第4章 含拓展 电源输出与电容器",
+              "title_zh": "4章 含拓展 · 电源输出与电容器",
               "topic_ids": [
                 "h_phys.u07.t09"
               ],
@@ -1135,7 +1135,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "第2章 含拓展 单摆与重力加速度",
+              "title_zh": "2章 含拓展 · 单摆与重力加速度",
               "topic_ids": [
                 "h_phys.u09.t03"
               ],
@@ -1240,7 +1240,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "第5章 含拓展 干涉、衍射与偏振",
+              "title_zh": "5章 含拓展 · 干涉、衍射与偏振",
               "topic_ids": [
                 "h_phys.u09.t11"
               ],
@@ -1264,7 +1264,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "第1章 含拓展 安培力与有效长度",
+              "title_zh": "1章 含拓展 · 安培力与有效长度",
               "topic_ids": [
                 "h_phys.u10.t01"
               ],
@@ -1302,7 +1302,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "第1章 含拓展 有界磁场首次出界",
+              "title_zh": "1章 含拓展 · 有界磁场首次出界",
               "topic_ids": [
                 "h_phys.u10.t04"
               ],
@@ -1421,7 +1421,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "第2章 含拓展 双杆与电容器电路",
+              "title_zh": "2章 含拓展 · 双杆与电容器电路",
               "topic_ids": [
                 "h_phys.u10.t13"
               ],
@@ -1465,7 +1465,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "第3章 含拓展 非正弦波的有效值",
+              "title_zh": "3章 含拓展 · 非正弦波的有效值",
               "topic_ids": [
                 "h_phys.u11.t03"
               ],
@@ -1489,7 +1489,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "第3章 含拓展 理想变压器的功率",
+              "title_zh": "3章 含拓展 · 理想变压器的功率",
               "topic_ids": [
                 "h_phys.u11.t05"
               ],
@@ -1618,7 +1618,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "第1章 含拓展 充放气与活塞联动",
+              "title_zh": "1章 含拓展 · 充放气与活塞联动",
               "topic_ids": [
                 "h_phys.u12.t06"
               ],
@@ -1661,7 +1661,7 @@
           "sections": [
             {
               "section_id": "s04",
-              "title_zh": "第4章 含拓展 粒子散射与原子核",
+              "title_zh": "4章 含拓展 · 粒子散射与原子核",
               "topic_ids": [
                 "h_phys.u13.t04"
               ],
@@ -1723,7 +1723,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "第6章 综合 光电效应与遏止电压",
+              "title_zh": "6章 综合 · 光电效应与遏止电压",
               "topic_ids": [
                 "h_phys.u13.t02"
               ],
