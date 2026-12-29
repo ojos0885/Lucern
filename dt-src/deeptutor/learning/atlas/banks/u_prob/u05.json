@@ -4859,7 +4859,7 @@
           },
           {
             "key": "D",
-            "text": "$8$",
+            "text": "$26$",
             "misconception_code": "up_var_scale_no_square",
             "is_correct": "false"
           }
@@ -4950,7 +4950,7 @@
               "A": "$4$",
               "B": "$6$",
               "C": "$2$",
-              "D": "$8$"
+              "D": "$26$"
             },
             "distractor_misconceptions": {
               "A": "up_expect_var_e_x2_err",
@@ -5477,7 +5477,7 @@
           "varv": "Fraction((b - a)**2, 4)",
           "w1": "Fraction(a*a + b*b, 2)",
           "w2": "Fraction(b - a, 2)",
-          "w3": "Fraction((a + b)**2, 4)"
+          "w3": "Fraction(a*a+b*b,4)"
         }
       },
       "stem_zh_template": "离散随机变量 $X$ 等可能取两个值 $x_1={a}$ 和 $x_2={b}$。求 $D(X)$。",
@@ -7446,7 +7446,7 @@
             "misconception_code": "up_var_scale_no_square"
           },
           {
-            "text": "$4$",
+            "text": "$36$",
             "is_correct": "false",
             "misconception_code": "up_expect_var_e_x2_err"
           },
@@ -7508,7 +7508,7 @@
             "expected_answer": "$8$",
             "distractor_misconceptions": {
               "$16$": "up_var_scale_no_square",
-              "$4$": "up_expect_var_e_x2_err",
+              "$36$": "up_expect_var_e_x2_err",
               "$0$": "up_corr_linear_scale_sign"
             },
             "hints": [
@@ -8203,7 +8203,7 @@
           },
           {
             "key": "D",
-            "text": "$-1/6$",
+            "text": "$-1/2$",
             "misconception_code": "up_expect_var_e_x2_err",
             "is_correct": "false"
           }
@@ -8294,7 +8294,7 @@
               "A": "$-1/3$",
               "B": "$0$",
               "C": "$1/3$",
-              "D": "$-1/6$"
+              "D": "$-1/2$"
             },
             "distractor_misconceptions": {
               "B": "up_expect_prod_nonindep",
@@ -8598,7 +8598,7 @@
             "misconception_code": "up_var_sum_drop_cov"
           },
           {
-            "text": "$-12$",
+            "text": "没有期望，不能算协方差",
             "is_correct": "false",
             "misconception_code": "up_corr_linear_scale_sign"
           }
@@ -8656,7 +8656,7 @@
             "distractor_misconceptions": {
               "$24$": "up_var_scale_no_square",
               "$12$": "up_var_sum_drop_cov",
-              "$-12$": "up_corr_linear_scale_sign"
+              "没有期望，不能算协方差": "up_corr_linear_scale_sign"
             },
             "hints": [
               {
@@ -8949,7 +8949,7 @@
             "misconception_code": "up_var_scale_no_square"
           },
           {
-            "text": "$10$",
+            "text": "$14$",
             "is_correct": "false",
             "misconception_code": "up_uncorr_vs_indep_trap"
           }
@@ -9007,7 +9007,7 @@
             "distractor_misconceptions": {
               "$4$": "up_var_sum_drop_cov",
               "$-4$": "up_var_scale_no_square",
-              "$10$": "up_uncorr_vs_indep_trap"
+              "$14$": "up_uncorr_vs_indep_trap"
             },
             "hints": [
               {
@@ -9096,7 +9096,7 @@
           "ans": "vx + vy - 2*cxy",
           "w1": "vx + vy",
           "w2": "vx + vy + 2*cxy",
-          "w3": "vx + vy - cxy"
+          "w3": "vx*vx+vy*vy-2*cxy"
         }
       },
       "stem_zh_template": "已知 $D(X)={vx},\\ D(Y)={vy},\\ \\mathrm{Cov}(X,Y)={cxy}$。求 $D(X-Y)$。",
@@ -9271,7 +9271,7 @@
             "misconception_code": "up_corr_linear_scale_sign"
           },
           {
-            "text": "$12$",
+            "text": "$10$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           }
@@ -9329,7 +9329,7 @@
             "distractor_misconceptions": {
               "$13$": "up_var_sum_drop_cov",
               "$19$": "up_corr_linear_scale_sign",
-              "$12$": "up_var_scale_no_square"
+              "$10$": "up_var_scale_no_square"
             },
             "hints": [
               {
@@ -9575,7 +9575,7 @@
             "misconception_code": "sign_inversion"
           },
           {
-            "text": "$6$",
+            "text": "$14$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           }
@@ -9633,7 +9633,7 @@
             "distractor_misconceptions": {
               "$12$": "up_var_sum_drop_cov",
               "$18$": "sign_inversion",
-              "$6$": "up_var_scale_no_square"
+              "$14$": "up_var_scale_no_square"
             },
             "hints": [
               {
@@ -10014,7 +10014,7 @@
           "ok": "$1$",
           "w1": "$0$",
           "w2": "$2$",
-          "w3": "$3$",
+          "w3": "协方差为负，不能讨论最小方差",
           "reason": "配方得 $12(w-1/2)^2+1$。相关系数为负二分之一，不能完全抵消波动。"
         }
       ],
@@ -10761,8 +10761,8 @@
           "rho": "Fraction(rn, 10)",
           "ans": "Fraction(-rn, 10)",
           "w1": "Fraction(rn, 10)",
-          "w2": "Fraction(a * c * rn, 10)",
-          "w3": "0"
+          "w2": "Fraction(rn*rn,100)",
+          "w3": "Fraction(rn,10*a*c)"
         }
       },
       "stem_zh_template": "已知 $\\rho_{XY}={rho}$，令 $U={a}X+5,\\ V=({c})Y+8$。求 $\\rho_{UV}$。",
@@ -10981,7 +10981,7 @@
             "misconception_code": "up_corr_linear_scale_sign"
           },
           {
-            "text": "$-3$",
+            "text": "$-1/6$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           },
@@ -11043,7 +11043,7 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$1$": "up_corr_linear_scale_sign",
-              "$-3$": "up_var_scale_no_square",
+              "$-1/6$": "up_var_scale_no_square",
               "$0$": "up_uncorr_vs_indep_trap"
             },
             "hints": [
@@ -11559,7 +11559,7 @@
           "a3": "mu**3 + 3*mu*sd*sd",
           "w1": "mu**3",
           "w2": "0",
-          "w3": "mu**3 + sd**3",
+          "w3": "mu**3+mu*sd**2",
           "three_mu": "3 * mu"
         }
       },
@@ -11735,7 +11735,7 @@
             "misconception_code": "up_lotus_nonlinear_swap"
           },
           {
-            "text": "$1$",
+            "text": "$24$",
             "is_correct": "false",
             "misconception_code": "up_expect_var_e_x2_err"
           }
@@ -11793,7 +11793,7 @@
             "distractor_misconceptions": {
               "$6$": "up_origin_vs_central_moment",
               "$0$": "up_lotus_nonlinear_swap",
-              "$1$": "up_expect_var_e_x2_err"
+              "$24$": "up_expect_var_e_x2_err"
             },
             "hints": [
               {
@@ -13439,7 +13439,7 @@
           "ans": 320,
           "w1": 160,
           "w2": 80,
-          "w3": 640
+          "w3": 321
         },
         {
           "sd": 3,
@@ -13457,7 +13457,7 @@
           "ans": 80,
           "w1": 40,
           "w2": 20,
-          "w3": 160
+          "w3": 81
         },
         {
           "sd": 4,
@@ -13466,7 +13466,7 @@
           "ans": 160,
           "w1": 80,
           "w2": 40,
-          "w3": 320
+          "w3": 161
         }
       ],
       "stem_zh_template": "从均值为 $\\mu$、标准差为 $\\sigma={sd}$ 的总体独立同分布抽样。为保证 $P(|\\bar X-\\mu|\\ge {eps})\\le {alpha}$，求使切比雪夫上界达到要求的最小正整数样本量。",

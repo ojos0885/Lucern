@@ -262,7 +262,7 @@
           },
           {
             "key": "D",
-            "text": "$0.05$",
+            "text": "$0.00125$",
             "is_correct": "false",
             "misconception_code": "up_one_vs_two_tail_crit"
           }
@@ -353,7 +353,7 @@
               "A": "$0.005$",
               "B": "$0.0025$",
               "C": "$0.01$",
-              "D": "$0.05$"
+              "D": "$0.00125$"
             },
             "distractor_misconceptions": {
               "B": "up_type1_alpha_type2_beta",
@@ -1772,7 +1772,7 @@
           "mse": "Fraction(se, r * (m - 1))",
           "w1": "Fraction(sa, r)",
           "w2": "sa",
-          "w3": "Fraction(sa + se, r * m - 1)"
+          "w3": "Fraction(sa,r*m-1)"
         }
       },
       "stem_zh_template": "平衡单因素试验有 {r} 个水平，每水平重复 {m} 次。总离差平方和为 $S_T={st}$，组内平方和为 $S_E={se}$。求组间均方。",
@@ -1890,14 +1890,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在每组独立且具有共同方差的前提下，哪个量是组内均方？",
-              "prompt_zh": "在每组独立且具有共同方差的前提下，哪个量是组内均方？",
+              "text_zh": "按各组自己的均值计算组内离差，每组的自由度如何确定？",
+              "prompt_zh": "按各组自己的均值计算组内离差，每组的自由度如何确定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{se}}{{n}}$",
-                "$\\frac{{se}}{{dfe}}$"
+                "全部组加在一起只扣除一个均值约束",
+                "每组分别扣除一个均值约束"
               ],
-              "sub_expected": "$\\frac{{se}}{{dfe}}$",
+              "sub_expected": "每组分别扣除一个均值约束",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1947,7 +1947,7 @@
             "misconception_code": "up_anova_ss_decomp_err"
           },
           {
-            "text": "$10$",
+            "text": "$60$",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           }
@@ -2005,7 +2005,7 @@
             "distractor_misconceptions": {
               "$27$": "up_anova_f_ms_vs_ss",
               "$3$": "up_anova_ss_decomp_err",
-              "$10$": "up_chi2_t_f_dof_err"
+              "$60$": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -2154,7 +2154,7 @@
             "A": "$1$",
             "B": "$3/2$",
             "C": "$1/2$",
-            "D": "$3$"
+            "D": "$9/2$"
           },
           "distractor_misconceptions": {
             "A": "up_anova_f_ms_vs_ss",
@@ -2507,7 +2507,7 @@
           "sa": 12,
           "w1": 9,
           "w2": 18,
-          "w3": 6
+          "w3": 54
         },
         {
           "n1": 3,
@@ -2517,8 +2517,8 @@
           "xbar": 8,
           "sa": 18,
           "w1": 9,
-          "w2": 27,
-          "w3": 12
+          "w2": 54,
+          "w3": 162
         },
         {
           "n1": 2,
@@ -2529,7 +2529,7 @@
           "sa": 24,
           "w1": 16,
           "w2": 32,
-          "w3": 12
+          "w3": 96
         }
       ],
       "stem_zh_template": "单因素试验有两个水平。第一组样本量为 $n_1={n1}$，组均值为 $\\bar x_1={x1}$。第二组样本量为 $n_2={n2}$，组均值为 $\\bar x_2={x2}$。求组间平方和。",
@@ -2704,7 +2704,7 @@
             "misconception_code": "up_ci_pooled_var_sw_err"
           },
           {
-            "text": "$9$",
+            "text": "$4.5$",
             "is_correct": "false",
             "misconception_code": "up_anova_ss_decomp_err"
           }
@@ -2762,7 +2762,7 @@
             "distractor_misconceptions": {
               "$36$": "up_anova_f_ms_vs_ss",
               "$12$": "up_ci_pooled_var_sw_err",
-              "$9$": "up_anova_ss_decomp_err"
+              "$4.5$": "up_anova_ss_decomp_err"
             },
             "hints": [
               {
@@ -3720,7 +3720,7 @@
             "misconception_code": "up_anova_f_ms_vs_ss"
           },
           {
-            "text": "$8$",
+            "text": "$40$",
             "is_correct": "false",
             "misconception_code": "up_ci_pooled_var_sw_err"
           }
@@ -3778,7 +3778,7 @@
             "distractor_misconceptions": {
               "$2$": "up_anova_f_two_sided_trap",
               "$1/2$": "up_anova_f_ms_vs_ss",
-              "$8$": "up_ci_pooled_var_sw_err"
+              "$40$": "up_ci_pooled_var_sw_err"
             },
             "hints": [
               {
@@ -6538,7 +6538,7 @@
           "ans": "ybar + 2 * b1",
           "w1": "ybar - 2 * b1",
           "w2": "ybar + b1",
-          "w3": "ybar"
+          "w3": "ybar+b1*(xbar+2)"
         }
       },
       "stem_zh_template": "含截距的一元最小二乘回归中，$L_{xx}>0$，样本重心是 $({xbar},{ybar})$，斜率估计为 $\\hat\\beta_1={b1}$。求 $x_0={x0}$ 处的拟合值。",
@@ -6713,7 +6713,7 @@
             "misconception_code": "up_reg_r2_causation_trap"
           },
           {
-            "text": "$12$",
+            "text": "$-8$",
             "is_correct": "false",
             "misconception_code": "up_reg_pred_vs_conf_band"
           }
@@ -6771,7 +6771,7 @@
             "distractor_misconceptions": {
               "$10$": "up_ols_reg_slope_denom",
               "$6$": "up_reg_r2_causation_trap",
-              "$12$": "up_reg_pred_vs_conf_band"
+              "$-8$": "up_reg_pred_vs_conf_band"
             },
             "hints": [
               {
@@ -7139,7 +7139,7 @@
           "ans": "a0 + b1 * 2",
           "w1": "a0 * 2 + b1",
           "w2": "a0 + b1",
-          "w3": "a0+4*b1"
+          "w3": "(a0+2*b1)**2"
         }
       },
       "stem_zh_template": "以 $y=a e^{bx}$ 拟合正值数据，$a>0$。对 $(x_i,\\ln y_i)$ 作含截距最小二乘拟合，截距为 $\\widehat{\\ln a}={a0}$，斜率为 $\\hat b={b1}$。将拟合曲线还原，求 $x=2$ 处曲线值的自然对数。",
@@ -7439,7 +7439,7 @@
           "ssr": "sst - sse",
           "w1": "sst + sse",
           "w2": "sse",
-          "w3": "Fraction(sst - sse, 2)"
+          "w3": "Fraction(sst-sse,sst)"
         }
       },
       "stem_zh_template": "对 $12$ 个样本点拟合含截距的一元最小二乘直线，$L_{xx}>0$，总离差平方和 $\\mathrm{SST}={sst}$，残差平方和 $\\mathrm{SSE}={sse}$。求回归平方和 $\\mathrm{SSR}$。",
@@ -7614,7 +7614,7 @@
             "misconception_code": "up_ols_reg_slope_denom"
           },
           {
-            "text": "$40$",
+            "text": "$4/5$",
             "is_correct": "false",
             "misconception_code": "up_reg_resid_dof_n2"
           }
@@ -7672,7 +7672,7 @@
             "distractor_misconceptions": {
               "$80$": "up_anova_ss_decomp_err",
               "$60$": "up_ols_reg_slope_denom",
-              "$40$": "up_reg_resid_dof_n2"
+              "$4/5$": "up_reg_resid_dof_n2"
             },
             "hints": [
               {
@@ -7739,7 +7739,7 @@
           "ans": "Fraction(sst - sse, sst)",
           "w1": "Fraction(sse, sst)",
           "w2": "Fraction(sst - sse, sse)",
-          "w3": "Fraction(sst, sst - sse)"
+          "w3": "Fraction(sst-sse,sst)**2"
         }
       },
       "stem_zh_template": "一元含截距最小二乘回归中，$L_{xx}>0$，总离差平方和为 $S_T={sst}$，残差平方和为 $S_E={sse}$。求决定系数 $R^2$。",
@@ -8343,7 +8343,7 @@
           "e4": "-(e1 + e2 + e3)",
           "w1": "e1 + e2 + e3",
           "w2": "0",
-          "w3": "e1 + e2 + e3 + 2"
+          "w3": "'没有回归系数，无法求剩余残差'"
         }
       },
       "stem_zh_template": "含截距的一元最小二乘回归有四个观测点，前三个残差为 $(e_1,e_2,e_3)=({e1},{e2},{e3})$。求第四个残差。",
@@ -8518,7 +8518,7 @@
             "misconception_code": "up_ols_reg_slope_denom"
           },
           {
-            "text": "$1$",
+            "text": "$-5/2$",
             "is_correct": "false",
             "misconception_code": "up_anova_ss_decomp_err"
           }
@@ -8576,7 +8576,7 @@
             "distractor_misconceptions": {
               "$-2$": "up_reg_resid_dof_n2",
               "$0$": "up_ols_reg_slope_denom",
-              "$1$": "up_anova_ss_decomp_err"
+              "$-5/2$": "up_anova_ss_decomp_err"
             },
             "hints": [
               {
@@ -8650,7 +8650,7 @@
           "ans": "Fraction(ssr * (n - 2), sse)",
           "w1": "Fraction(ssr, sse)",
           "w2": "Fraction(ssr * (n - 1), sse)",
-          "w3": "Fraction(ssr * n, sse)"
+          "w3": "Fraction(sse,ssr*(n-2))"
         }
       },
       "stem_zh_template": "固定设计的一元含截距正态线性模型中，$L_{xx}>0$，误差独立同分布且均值为零。对 $n={n}$ 个点做最小二乘拟合，回归平方和为 $S_R={ssr}$，残差平方和为 $S_E={sse}$。检验 $H_0:\\beta_1=0$，求回归方差分析的 $F$ 统计量。",
@@ -8874,7 +8874,7 @@
             "misconception_code": "up_anova_f_ms_vs_ss"
           },
           {
-            "text": "$64$",
+            "text": "未给出残差平方和，无法计算统计量",
             "is_correct": "false",
             "misconception_code": "up_reg_resid_dof_n2"
           }
@@ -8932,7 +8932,7 @@
             "distractor_misconceptions": {
               "$4$": "up_anova_f_two_sided_trap",
               "$8$": "up_anova_f_ms_vs_ss",
-              "$64$": "up_reg_resid_dof_n2"
+              "未给出残差平方和，无法计算统计量": "up_reg_resid_dof_n2"
             },
             "hints": [
               {

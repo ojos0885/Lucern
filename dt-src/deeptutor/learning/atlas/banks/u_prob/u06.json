@@ -431,7 +431,7 @@
           "ans": "a*a + 2*b",
           "w1": "a + 2*b",
           "w2": "a*a + b",
-          "w3": "a*b"
+          "w3": "a*a+4*b*b"
         }
       },
       "stem_zh_template": "设随机变量序列 $X_n \\xrightarrow{P} {a}$ 且 $Y_n \\xrightarrow{P} {b}$（依概率收敛至常数）。依据依概率收敛的连续映射定理与四则运算保收敛性质，求极限常数 $c$ 使得 $X_n^2 + 2Y_n \\xrightarrow{P} c$。",
@@ -606,7 +606,7 @@
             "misconception_code": "up_lln_vs_clt_confuse"
           },
           {
-            "text": "$2$",
+            "text": "未说明独立性，无法确定收敛常数",
             "is_correct": "false",
             "misconception_code": "up_chebyshev_bound_dir"
           }
@@ -664,7 +664,7 @@
             "distractor_misconceptions": {
               "$4$": "up_conv_prob_vs_sure",
               "$6$": "up_lln_vs_clt_confuse",
-              "$2$": "up_chebyshev_bound_dir"
+              "未说明独立性，无法确定收敛常数": "up_chebyshev_bound_dir"
             },
             "hints": [
               {
@@ -1975,7 +1975,7 @@
           "ans": "mu*mu + var",
           "w1": "var",
           "w2": "mu*mu",
-          "w3": "mu*mu - var"
+          "w3": "(mu+var)**2"
         }
       },
       "stem_zh_template": "设 $X_1,X_2,\\ldots$ 独立同分布，$E(X_i)={mu},\\ D(X_i)={var}$。求样本二阶原点矩 $\\frac{1}{n}\\sum_{i=1}^n X_i^2$ 的依概率极限。",
@@ -2150,7 +2150,7 @@
             "misconception_code": "up_origin_vs_central_moment"
           },
           {
-            "text": "$8$",
+            "text": "给出的矩不足以应用大数定律",
             "is_correct": "false",
             "misconception_code": "up_lln_vs_clt_confuse"
           }
@@ -2208,7 +2208,7 @@
             "distractor_misconceptions": {
               "$10$": "up_expect_var_e_x2_err",
               "$12$": "up_origin_vs_central_moment",
-              "$8$": "up_lln_vs_clt_confuse"
+              "给出的矩不足以应用大数定律": "up_lln_vs_clt_confuse"
             },
             "hints": [
               {
@@ -4682,14 +4682,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若将上界中的根号项换成固定常数，标准化后的门槛将怎样变化？",
-              "prompt_zh": "若将上界中的根号项换成固定常数，标准化后的门槛将怎样变化？",
+              "text_zh": "若把 $\\sqrt n$ 项换成固定正数 $h$，相对均值的增量标准化后如何变化？",
+              "prompt_zh": "若把 $\\sqrt n$ 项换成固定正数 $h$，相对均值的增量标准化后如何变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "趋于零",
-                "趋于正无穷"
+                "$h/(\\sigma\\sqrt n)$",
+                "$h\\sqrt n/\\sigma$"
               ],
-              "sub_expected": "趋于零",
+              "sub_expected": "$h/(\\sigma\\sqrt n)$",
               "sub_checker": "check_closed_choice"
             },
             {

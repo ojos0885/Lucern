@@ -213,7 +213,7 @@
           },
           {
             "key": "D",
-            "text": "$0.3$",
+            "text": "$0.08$",
             "misconception_code": "up_prob_out_of_bounds",
             "is_correct": "false"
           }
@@ -255,7 +255,7 @@
               "A": "$0.6$",
               "B": "$0.2$",
               "C": "$0.4$",
-              "D": "$0.1$"
+              "D": "$0.006$"
             },
             "distractor_misconceptions": {
               "A": "up_pmf_pdf_norm_const",
@@ -304,7 +304,7 @@
               "A": "$0.4$",
               "B": "$0.6$",
               "C": "$0.7$",
-              "D": "$0.3$"
+              "D": "$0.08$"
             },
             "distractor_misconceptions": {
               "A": "up_pmf_pdf_norm_const",
@@ -443,7 +443,7 @@
           "ans": "1/4",
           "w1": "1/2",
           "w2": "1/5",
-          "w3": "3/4"
+          "w3": "1/6"
         }
       ],
       "stem_zh_template": "袋中有 {r} 个红球和 {b} 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
@@ -2269,7 +2269,7 @@
           "ans": "Fraction(p00 + p01, 10)",
           "w1": "Fraction(p00 + p10, 10)",
           "w2": "Fraction(10 - p00 - p10, 10)",
-          "w3": "Fraction(p00, 10)"
+          "w3": "Fraction(p00*p01,100)"
         }
       },
       "stem_zh_template": "离散随机向量的联合分布表按 $X=0,1$ 排行，按 $Y=0,1$ 排列，两行分别为 $({a},{b})$ 和 $({c},{d})$。求 $P(X=0)$。",
@@ -2577,7 +2577,7 @@
           "p10": "Fraction(c0 - p00, 10)",
           "ans": "Fraction(10 - r0 - c0 + p00, 10)",
           "w1": "Fraction(10 - r0 - c0, 10)",
-          "w2": "Fraction(r0 - p00, 10)",
+          "w2": "Fraction(p00,c0)",
           "w3": "Fraction((10-r0)*(10-c0),100)"
         }
       },
@@ -3325,7 +3325,7 @@
           "ans": "Fraction(4, a*a*b*b)",
           "w1": "Fraction(1, a*b)",
           "w2": "Fraction(2, a*a*b*b)",
-          "w3": "Fraction(1, a*a*b*b)"
+          "w3": "Fraction(9,a**3*b**3)"
         }
       },
       "stem_zh_template": "设二维连续随机向量 $(X, Y)$ 在矩形域 $D = [0, {a}] \\times [0, {b}]$ 上的联合密度为 $f(x, y) = c x y$（域外为 $0$）。利用二重积分归一性 $\\iint_D f(x, y)\\,dx\\,dy = 1$，求常数 $c$。",
@@ -3500,7 +3500,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$3$",
+            "text": "$1/3$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -3558,7 +3558,7 @@
             "distractor_misconceptions": {
               "$1$": "up_joint_pdf_region_lim",
               "$4$": "up_pmf_pdf_norm_const",
-              "$3$": "domain_boundary_omitted"
+              "$1/3$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -3626,7 +3626,7 @@
           "ans": "Fraction(a, 2 * b)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(a*a,2*b*b)",
-          "w3": "Fraction(a, b)",
+          "w3": "Fraction(a,4*b)",
           "ab": "a * b"
         }
       },
@@ -3802,7 +3802,7 @@
             "misconception_code": "up_joint_pdf_region_lim"
           },
           {
-            "text": "$1$",
+            "text": "两个变量不独立，不能计算和小于一的概率",
             "is_correct": "false",
             "misconception_code": "up_marginal_int_var_swap"
           }
@@ -3860,7 +3860,7 @@
             "distractor_misconceptions": {
               "$1/4$": "up_pmf_pdf_norm_const",
               "$1/3$": "up_joint_pdf_region_lim",
-              "$1$": "up_marginal_int_var_swap"
+              "两个变量不独立，不能计算和小于一的概率": "up_marginal_int_var_swap"
             },
             "hints": [
               {
@@ -3928,7 +3928,7 @@
           "ans": "Fraction(r*r, R*R)",
           "w1": "Fraction(r, R)",
           "w2": "1 - Fraction(r*r, R*R)",
-          "w3": "Fraction(r**3,R**3)"
+          "w3": "'只知半径，缺少角度分布'"
         }
       },
       "stem_zh_template": "设 $(X,Y)$ 在圆盘 $x^2+y^2\\le {R}^2$ 上均匀分布。求随机点满足 $X^2+Y^2\\le {r}^2$ 的概率。",
@@ -4103,7 +4103,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$0$",
+            "text": "$15/16$",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -4161,7 +4161,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_geom_prob_measure_err",
               "$1/3$": "up_pmf_pdf_norm_const",
-              "$0$": "up_joint_pdf_region_lim"
+              "$15/16$": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -4920,8 +4920,8 @@
           "c_val": "Fraction(2, a * a)",
           "ans": "Fraction(1, a)",
           "w1": "Fraction(2, a)",
-          "w2": "Fraction(1, a * a)",
-          "w3": "Fraction(2, a * a)"
+          "w2": "Fraction(1,a**3)",
+          "w3": "Fraction(1,2*a)"
         }
       },
       "stem_zh_template": "设 $(X,Y)$ 在三角形 $0<x<y<{a}$ 内均匀分布。按联合密度的切片积分求 $X$ 在该开区间内的连续边缘密度，并计算 $f_X({a}/2)$。",
@@ -6022,7 +6022,7 @@
           "ans": "Fraction(p01, p00 + p01)",
           "w1": "Fraction(p01, 10)",
           "w2": "Fraction(p01, 10 - p00 - p10)",
-          "w3": "Fraction(p00, p00 + p01)",
+          "w3": "'缺少两个变量是否独立的说明，不能计算'",
           "c": "Fraction(p10,10)",
           "d": "Fraction(10-p00-p01-p10,10)"
         }
@@ -7912,7 +7912,7 @@
           "ans": "Fraction(a+d,2*a)",
           "w1": "Fraction(a+d,2*a*a)",
           "w2": "Fraction(1, a)",
-          "w3": "Fraction(3*a+d,4*a)",
+          "w3": "Fraction((3*a+d)**2,16*a*a)",
           "upper": "3*a+d"
         }
       },
@@ -8998,7 +8998,7 @@
           "rho": "1/2",
           "w1": "-1/2",
           "w2": "1/4",
-          "w3": "3/4"
+          "w3": "1/8"
         },
         {
           "c1": 4,
@@ -9007,7 +9007,7 @@
           "rho": "-1/2",
           "w1": "1/2",
           "w2": "-1/4",
-          "w3": "1/4"
+          "w3": "-1/8"
         },
         {
           "c1": 2,
@@ -10174,7 +10174,7 @@
           "cvar": "Fraction(16 * s2 * s2, 25)",
           "w1": "s2 * s2",
           "w2": "Fraction(9 * s2 * s2, 25)",
-          "w3": "Fraction(4 * s2, 5)"
+          "w3": "Fraction(16*s1*s1,25)"
         }
       },
       "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 $D(X)={var1},D(Y)={var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
@@ -10349,7 +10349,7 @@
             "misconception_code": "up_biv_normal_param_read"
           },
           {
-            "text": "$2$",
+            "text": "$10/3$",
             "is_correct": "false",
             "misconception_code": "up_biv_normal_cond_var"
           }
@@ -10407,7 +10407,7 @@
             "distractor_misconceptions": {
               "$13/2$": "up_normal_std_var_sd",
               "$11/2$": "up_biv_normal_param_read",
-              "$2$": "up_biv_normal_cond_var"
+              "$10/3$": "up_biv_normal_cond_var"
             },
             "hints": [
               {
@@ -10870,7 +10870,7 @@
           "ans": "Fraction(pn, 20) + Fraction(10 - pn, 40)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(pn, 10) + Fraction(10 - pn, 20)",
-          "w3": "Fraction(3, 8)"
+          "w3": "Fraction(10,40-2*pn)"
         }
       },
       "stem_zh_template": "以概率 $p_1={p}$ 和 $p_2={q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
@@ -11045,7 +11045,7 @@
             "misconception_code": "up_cond_pdf_denom_miss"
           },
           {
-            "text": "$1/4$",
+            "text": "$3/16$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           }
@@ -11103,7 +11103,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_total_prob_branch_miss",
               "$3/4$": "up_cond_pdf_denom_miss",
-              "$1/4$": "up_pmf_pdf_norm_const"
+              "$3/16$": "up_pmf_pdf_norm_const"
             },
             "hints": [
               {
@@ -11115,14 +11115,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "此混合分布的数学期望 $E(Y) = \\frac{1}{2}(1) + \\frac{1}{2}(1/2)$ 等于？",
-                "prompt_zh": "此混合分布的数学期望 $E(Y) = \\frac{1}{2}(1) + \\frac{1}{2}(1/2)$ 等于？",
+                "text_zh": "若硬币选中第二种寿命，计算混合均值时该分支的加权贡献是什么？",
+                "prompt_zh": "若硬币选中第二种寿命，计算混合均值时该分支的加权贡献是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3/4$",
-                  "$2/3$"
+                  "$\\frac12\\cdot\\frac12$",
+                  "$\\frac12\\cdot2$"
                 ],
-                "sub_expected": "$3/4$",
+                "sub_expected": "$\\frac12\\cdot\\frac12$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11165,7 +11165,7 @@
           "ok": "四",
           "w1": "六",
           "w2": "八",
-          "w3": "十二",
+          "w3": "十",
           "reason": "由全期望公式得 $10/4+2\\cdot3/4=4$，权重由分支概率给出。"
         },
         {
@@ -11181,7 +11181,7 @@
           "ok": "$1$",
           "w1": "$3/4$",
           "w2": "$3/2$",
-          "w3": "$3$",
+          "w3": "$1/3$",
           "reason": "对条件均值积分得到 $\\int_0^1 3x^2\\,dx=1$。用均值直接代入二次函数会得到不同结果。"
         }
       ],
@@ -12050,7 +12050,7 @@
           },
           {
             "key": "D",
-            "text": "$8$",
+            "text": "$20$",
             "misconception_code": "domain_boundary_omitted",
             "is_correct": "false"
           }
@@ -12141,7 +12141,7 @@
               "A": "$2$",
               "B": "$1$",
               "C": "$5$",
-              "D": "$8$"
+              "D": "$20$"
             },
             "distractor_misconceptions": {
               "B": "up_total_expect_var_drop",

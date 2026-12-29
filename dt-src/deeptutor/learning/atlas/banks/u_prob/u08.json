@@ -823,7 +823,7 @@
           "ans": "2 * xbar",
           "w1": "xbar",
           "w2": "Fraction(xbar, 2)",
-          "w3": "Fraction(1,2*xbar)"
+          "w3": "'不知道样本最大值，不能进行矩估计'"
         }
       },
       "stem_zh_template": "设总体 $X \\sim U(0, \\theta)$（$\\theta > 0$ 未知），样本均值观测值 $\\bar{x} = {xbar}$。先列出总体一阶原点矩 $\\mu_1(\\theta) = E(X)$ 的解析式，再由矩估计方程 $\\mu_1(\\hat{\\theta}) = \\bar{x}$ 求出 $\\hat{\\theta}_{\\text{MoM}}$。",
@@ -998,7 +998,7 @@
             "misconception_code": "up_mom_vs_mle_confuse"
           },
           {
-            "text": "$3$",
+            "text": "$4/9$",
             "is_correct": "false",
             "misconception_code": "up_origin_vs_central_moment"
           }
@@ -1056,7 +1056,7 @@
             "distractor_misconceptions": {
               "$3/2$": "up_mom_sample_moment_err",
               "$1/2$": "up_mom_vs_mle_confuse",
-              "$3$": "up_origin_vs_central_moment"
+              "$4/9$": "up_origin_vs_central_moment"
             },
             "hints": [
               {
@@ -1522,7 +1522,7 @@
           "ans": "int(round((3 * a2)**0.5))",
           "w1": "3 * a2",
           "w2": "int(round((a2 / 3)**0.5))",
-          "w3": "2 * int(round((3 * a2)**0.5))"
+          "w3": "'总体均值为零，所以不能矩估计'"
         }
       },
       "stem_zh_template": "从总体 $U(-\\theta,\\theta)$ 中独立抽样，其中 $\\theta>0$。已知样本二阶原点矩为 $A_2={a2}$。求 $\\theta$ 的矩估计值。",
@@ -2221,7 +2221,7 @@
           "b_hat": "a1 + int(round((3 * b2)**0.5))",
           "w1": "a1 + 3 * b2",
           "w2": "a1 - int(round((3 * b2)**0.5))",
-          "w3": "a1 + int(round((b2 / 3)**0.5))"
+          "w3": "a1+12*b2"
         }
       },
       "stem_zh_template": "双参数均匀总体 $U(a,b)$ 的两端未知且 $a<b$。样本均值为 $\\bar x={a1}$，样本二阶中心矩（分母为样本量）为 $B_2={b2}$。以这两个矩为依据求上端点的矩估计。",
@@ -2921,7 +2921,7 @@
           "theta_hat": "a1 - int(round(b2**0.5))",
           "w1": "a1",
           "w2": "a1 + int(round(b2**0.5))",
-          "w3": "a1 - b2"
+          "w3": "Fraction(a1*b2+1,b2)"
         }
       },
       "stem_zh_template": "位移指数总体在 $x\\ge\\theta$ 上密度为 $\\lambda e^{-\\lambda(x-\\theta)}$，其余处为零，其中 $\\lambda>0$。样本均值为 $\\bar x={a1}$，样本二阶中心矩为 $B_2={b2}$。求位置参数 $\\theta$ 的矩估计值。",
@@ -4982,7 +4982,7 @@
             "misconception_code": "up_mle_var_biased_n"
           },
           {
-            "text": "$8$",
+            "text": "$40$",
             "is_correct": "false",
             "misconception_code": "up_mle_log_prod_to_sum"
           },
@@ -5044,7 +5044,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$0$": "up_mle_var_biased_n",
-              "$8$": "up_mle_log_prod_to_sum",
+              "$40$": "up_mle_log_prod_to_sum",
               "$10$": "up_expect_var_e_x2_err"
             },
             "hints": [
@@ -7102,13 +7102,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "失效数为正时，对数似然中 $r\\ln\\lambda$ 的二阶导符号为何？",
+              "prompt_zh": "对数似然含 $r\\ln\\lambda$，其中 $r>0$。它对正参数 $\\lambda$ 的二阶导数是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格为负",
-                "严格为正"
+                "$-r/\\lambda^2$",
+                "$r/\\lambda^2$"
               ],
-              "sub_expected": "严格为负",
+              "sub_expected": "$-r/\\lambda^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7321,7 +7321,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "失效数为正时，对数似然中 $r\\ln\\lambda$ 的二阶导符号为何？",
+          "point_zh": "对数似然含 $r\\ln\\lambda$，其中 $r>0$。它对正参数 $\\lambda$ 的二阶导数是什么？",
           "required": true
         }
       ],
@@ -9162,7 +9162,7 @@
             "misconception_code": "up_var_scale_no_square"
           },
           {
-            "text": "$1/5$",
+            "text": "$1/30$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -9220,7 +9220,7 @@
             "distractor_misconceptions": {
               "$1/4$": "up_unbiased_lin_comb_sum1",
               "$10$": "up_var_scale_no_square",
-              "$1/5$": "domain_boundary_omitted"
+              "$1/30$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -9465,7 +9465,7 @@
             "misconception_code": "up_unbiased_lin_comb_sum1"
           },
           {
-            "text": "$1$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "up_sample_var_n_vs_n1"
           }
@@ -9523,7 +9523,7 @@
             "distractor_misconceptions": {
               "$2$": "up_ci_pooled_var_sw_err",
               "$4$": "up_unbiased_lin_comb_sum1",
-              "$1$": "up_sample_var_n_vs_n1"
+              "$12$": "up_sample_var_n_vs_n1"
             },
             "hints": [
               {
@@ -9902,7 +9902,7 @@
           "ratio": "Fraction(3*(k*k + 2), (k + 2)**2)",
           "w1": "Fraction((k + 2)**2, 3*(k*k + 2))",
           "w2": "1",
-          "w3": "Fraction(k*k + 2, (k + 2)**2)"
+          "w3": "Fraction(9*(k*k+2),(k+2)**2)"
         }
       },
       "stem_zh_template": "独立同分布的 $X_1,X_2,X_3$ 有均值 $\\mu$ 和有限正方差 $\\sigma^2$。令 $\\hat\\mu_1=(X_1+X_2+X_3)/3$，$\\hat\\mu_2=({k}X_1+X_2+X_3)/{den}$。求方差比 $D(\\hat\\mu_2)/D(\\hat\\mu_1)$。",

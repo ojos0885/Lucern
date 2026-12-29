@@ -6997,7 +6997,7 @@
           "ans": "0.05",
           "w1": "0.10",
           "w2": "0.95",
-          "w3": "0.025"
+          "w3": "0.4500"
         },
         {
           "z0": 1.96,
@@ -7018,7 +7018,7 @@
           "ans": "0.10",
           "w1": "0.20",
           "w2": "0.90",
-          "w3": "0.05"
+          "w3": "0.1755"
         }
       ],
       "stem_zh_template": "在均值的右尾 $Z$ 检验中，$H_0:\\mu\\le\\mu_0$，$H_1:\\mu>\\mu_0$，观测值为 $z_0={z0}$。在原假设边界上统计量服从标准正态分布，均值越小右尾概率越小。采用 $p\\le\\alpha$ 时拒绝的约定，求能拒绝的最小显著性水平，保留四位小数。",
@@ -8482,7 +8482,7 @@
           "ans": "Fraction(xbar - ybar - d0, 2)",
           "w1": "Fraction(xbar - ybar, 2)",
           "w2": "Fraction(xbar - ybar + d0, 2)",
-          "w3": "Fraction(ybar-xbar+d0,2)"
+          "w3": "'总体方差不等，不能使用正态统计量'"
         }
       },
       "stem_zh_template": "两个独立正态样本的总体方差已知。第一组 $\\sigma_1^2=18,\\ n_1=9,\\ \\bar x={xbar}$，第二组 $\\sigma_2^2=14,\\ n_2=7,\\ \\bar y={ybar}$。检验 $H_0:\\mu_1-\\mu_2={d0}$，按第一组减第二组的次序求 $Z$ 统计量。",
@@ -8706,7 +8706,7 @@
             "misconception_code": "up_normal_std_var_sd"
           },
           {
-            "text": "$5$",
+            "text": "$9/116$",
             "is_correct": "false",
             "misconception_code": "up_one_vs_two_tail_crit"
           }
@@ -8764,7 +8764,7 @@
             "distractor_misconceptions": {
               "$4$": "up_h0_h1_claim_placement",
               "$1$": "up_normal_std_var_sd",
-              "$5$": "up_one_vs_two_tail_crit"
+              "$9/116$": "up_one_vs_two_tail_crit"
             },
             "hints": [
               {
@@ -8825,7 +8825,7 @@
           "ans": "3",
           "w1": "6",
           "w2": "1.5",
-          "w3": "9"
+          "w3": "3/5"
         },
         {
           "n1": 8,
@@ -8838,7 +8838,7 @@
           "ans": "3",
           "w1": "6",
           "w2": "1.5",
-          "w3": "9"
+          "w3": "0.375"
         },
         {
           "n1": 10,
@@ -11051,7 +11051,7 @@
         "derived": {
           "ans": "Fraction(s1sq, s2sq)",
           "w1": "Fraction(s2sq, s1sq)",
-          "w2": "s1sq - s2sq",
+          "w2": "Fraction(9*s1sq,13*s2sq)",
           "w3": "Fraction(s1sq, s2sq) * Fraction(s1sq, s2sq)"
         }
       },
@@ -11276,7 +11276,7 @@
             "misconception_code": "up_ci_var_ratio_f_swap"
           },
           {
-            "text": "$3$",
+            "text": "$8/3$",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           }
@@ -11334,7 +11334,7 @@
             "distractor_misconceptions": {
               "$2$": "up_one_vs_two_tail_crit",
               "$1/4$": "up_ci_var_ratio_f_swap",
-              "$3$": "up_chi2_t_f_dof_err"
+              "$8/3$": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -12985,7 +12985,7 @@
           "ans": "k - 1 - r",
           "w1": "k - 1",
           "w2": "k - 2 - r",
-          "w3": "k"
+          "w3": "'参数来自数据，无法确定渐近自由度'"
         }
       },
       "stem_zh_template": "大样本皮尔逊拟合优度检验中，最终有 {k} 个固定类别。拟合模型满足通常的正则条件，各格概率为正。用分组频数作多项分布极大似然估计，估计 {r} 个局部可识别的独立参数。求渐近卡方分布的自由度。",
@@ -13160,7 +13160,7 @@
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
-            "text": "$7$",
+            "text": "参数由合并数据估计，不能使用拟合优度检验",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -13218,7 +13218,7 @@
             "distractor_misconceptions": {
               "$5$": "up_chi2_gof_dof_param_miss",
               "$6$": "up_chi2_t_f_dof_err",
-              "$7$": "domain_boundary_omitted"
+              "参数由合并数据估计，不能使用拟合优度检验": "domain_boundary_omitted"
             },
             "hints": [
               {

@@ -438,7 +438,7 @@
           "ans": "Fraction(10 - (pa + pb - pab), 10)",
           "w1": "Fraction(10 - pa - pb, 10)",
           "w2": "Fraction(10 - pab, 10)",
-          "w3": "Fraction(pa - pab, 10)"
+          "w3": "Fraction((10-pa)*(10-pb),100)"
         }
       },
       "stem_zh_template": "已知 $P(A)={a},\\ P(B)={b},\\ P(AB)={ab}$。求两个事件都不发生的概率 $P(\\overline A\\cap\\overline B)$。",
@@ -795,7 +795,7 @@
           "ans": "Fraction(pa + pb - 2*pab, 10)",
           "w1": "Fraction(pa + pb - pab, 10)",
           "w2": "Fraction(pab,pa+pb-pab)",
-          "w3": "Fraction(10 - pa - pb + pab, 10)"
+          "w3": "Fraction((10-pa)*(10-pb),100)"
         }
       },
       "stem_zh_template": "已知 $P(A)={a},\\ P(B)={b},\\ P(AB)={ab}$。求 $A,B$ 恰有一个发生的概率。",
@@ -2743,14 +2743,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在三事件容斥公式中，三重交项的符号应取什么？",
-              "prompt_zh": "在三事件容斥公式中，三重交项的符号应取什么？",
+              "text_zh": "某个结果同时落在三个事件中。加完三个单项、减完三个两两交后，它被计了几次？",
+              "prompt_zh": "某个结果同时落在三个事件中。加完三个单项、减完三个两两交后，它被计了几次？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "正号",
-                "负号"
+                "计数为零，还要补回一次",
+                "已经正好计了一次，无须再补"
               ],
-              "sub_expected": "正号",
+              "sub_expected": "计数为零，还要补回一次",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2971,7 +2971,7 @@
           "b": "Fraction(pb, 10)",
           "lo": "Fraction(pa + pb - 10, 10)",
           "hi": "Fraction(pb, 10)",
-          "w1": "0",
+          "w1": "Fraction(pa*pb,100)",
           "w2": "Fraction(pa, 10)",
           "w3": "Fraction(10 - pb, 10)"
         }
@@ -3344,7 +3344,7 @@
           "ok": "$\\frac{7}{12}$",
           "w1": "$\\frac{1}{12}$",
           "w2": "$\\frac{5}{12}$",
-          "w3": "$\\frac{1}{2}$",
+          "w3": "$1/7$",
           "sym_expr": "Rational(1, 4) + Rational(1, 3)",
           "reason": "一次抽样中红球与蓝球互斥，所以将两个比例相加。"
         }
@@ -4140,7 +4140,7 @@
           "ok": "$+1$",
           "w1": "$0$",
           "w2": "$-1$",
-          "w3": "$+2$",
+          "w3": "视三事件是否相互独立而定",
           "reason": "三重重叠处先加三次再减三次，还须补计一次。"
         }
       ],
@@ -4907,13 +4907,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "放回混匀后，下一次能再取同一个球吗？",
+              "prompt_zh": "记录顺序且允许放回，同一只球连续出现两次算不算有效序列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能",
-                "能"
+                "不算，有序抽样不允许重复",
+                "算，放回后可再次抽到它"
               ],
-              "sub_expected": "能",
+              "sub_expected": "算，放回后可再次抽到它",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5170,7 +5170,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "放回混匀后，下一次能再取同一个球吗？",
+          "point_zh": "记录顺序且允许放回，同一只球连续出现两次算不算有效序列？",
           "required": true
         },
         {
@@ -5657,7 +5657,7 @@
           "ans": "Fraction(m, n)",
           "w1": "Fraction(m, n - 1)",
           "w2": "Fraction(m - 1, n - 1)",
-          "w3": "Fraction(1, n)"
+          "w3": "Fraction(m,n)**k"
         }
       },
       "stem_zh_template": "盒中 {n} 张签有 {m} 张中奖。每人从剩余签中等概率抽一张且不放回。求第 {k} 人中奖的无条件概率。",
@@ -5960,7 +5960,7 @@
           "ok": "$1/8$",
           "w1": "$1/2$",
           "w2": "$1/4$",
-          "w3": "$1/6$",
+          "w3": "$1/27$",
           "reason": "三个坐标方向各保留一半，体积比是 $(1/2)^3$。"
         },
         {
@@ -6529,7 +6529,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$1/4$",
+            "text": "判别式含两个变量，不能确定概率",
             "is_correct": "false",
             "misconception_code": "up_joint_pdf_region_lim"
           }
@@ -6587,7 +6587,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_geom_prob_measure_err",
               "$2/3$": "up_event_op_demorgan_err",
-              "$1/4$": "up_joint_pdf_region_lim"
+              "判别式含两个变量，不能确定概率": "up_joint_pdf_region_lim"
             },
             "hints": [
               {
@@ -6651,7 +6651,7 @@
           "ok": "$\\frac{2}{3}$",
           "w1": "$\\frac{1}{3}$",
           "w2": "$\\frac{1}{2}$",
-          "w3": "$\\frac{1}{6}$",
+          "w3": "$4/9$",
           "sym_integrand": "1",
           "sym_hi": "Rational(1, 3)",
           "reason": "折点在两个端部区间内，每段区间长度为 $1/3$。"
@@ -6661,7 +6661,7 @@
           "ok": "$\\frac{1}{2}$",
           "w1": "$\\frac{1}{4}$",
           "w2": "$\\frac{3}{4}$",
-          "w3": "$0$",
+          "w3": "$7/16$",
           "sym_integrand": "1",
           "sym_hi": "Rational(1, 4)",
           "reason": "两个端部区间各长 $1/4$，且互不重叠。"
@@ -6843,7 +6843,7 @@
           },
           {
             "key": "D",
-            "text": "$1/6$",
+            "text": "$1/8$",
             "misconception_code": "domain_boundary_omitted",
             "is_correct": "false"
           }
@@ -6934,7 +6934,7 @@
               "A": "$1/2$",
               "B": "$1/4$",
               "C": "$1/3$",
-              "D": "$1/6$"
+              "D": "$1/8$"
             },
             "distractor_misconceptions": {
               "B": "up_geom_prob_measure_err",
@@ -7507,13 +7507,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不放回取到红心牌会直接减少黑桃数吗？",
+              "prompt_zh": "一副无大小王的标准扑克牌，抽出一张红心且不放回后，黑桃的张数与总张数怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不会",
-                "会"
+                "黑桃仍有十三张，总数变为五十一张",
+                "黑桃和总张数都减少一张"
               ],
-              "sub_expected": "不会",
+              "sub_expected": "黑桃仍有十三张，总数变为五十一张",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7770,7 +7770,7 @@
         },
         {
           "id": "r2",
-          "point_zh": "不放回取到红心牌会直接减少黑桃数吗？",
+          "point_zh": "一副无大小王的标准扑克牌，抽出一张红心且不放回后，黑桃的张数与总张数怎样变化？",
           "required": true
         },
         {
@@ -8036,7 +8036,7 @@
             "misconception_code": "up_event_op_demorgan_err"
           },
           {
-            "text": "$0.5$",
+            "text": "$0.16$",
             "is_correct": "false",
             "misconception_code": "up_prob_out_of_bounds"
           }
@@ -8094,7 +8094,7 @@
             "distractor_misconceptions": {
               "$0.3$": "up_cond_vs_joint_swap",
               "$0.4$": "up_event_op_demorgan_err",
-              "$0.5$": "up_prob_out_of_bounds"
+              "$0.16$": "up_prob_out_of_bounds"
             },
             "hints": [
               {
@@ -13080,7 +13080,7 @@
               "A": "$1/4$",
               "B": "$1/2$",
               "C": "$1/8$",
-              "D": "$3/8$"
+              "D": "还必须给出三个两两交集的概率"
             },
             "distractor_misconceptions": {
               "A": "up_pairwise_vs_mutual_indep",
@@ -13438,7 +13438,7 @@
             "misconception_code": "up_prob_out_of_bounds"
           },
           {
-            "text": "$7$",
+            "text": "$30$",
             "is_correct": "false",
             "misconception_code": "up_event_op_demorgan_err"
           }
@@ -13496,7 +13496,7 @@
             "distractor_misconceptions": {
               "$5$": "up_pairwise_vs_mutual_indep",
               "$3$": "up_prob_out_of_bounds",
-              "$7$": "up_event_op_demorgan_err"
+              "$30$": "up_event_op_demorgan_err"
             },
             "hints": [
               {
@@ -14854,7 +14854,7 @@
           "ans": "3 * Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
           "w1": "4 * Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
           "w2": "Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
-          "w3": "Fraction(pn, pd)**3"
+          "w3": "Fraction(pn,pd)**3*(1+Fraction(pd-pn,pd)*3)"
         }
       },
       "stem_zh_template": "甲乙进行五局三胜制比赛，各局独立且无平局，每局甲胜的概率为 $p={p}$。求比赛恰在第 4 局结束且甲获胜的概率。",

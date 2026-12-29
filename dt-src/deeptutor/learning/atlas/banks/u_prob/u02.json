@@ -628,14 +628,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "改成从 $k=1$ 起求和，应从原和式中减去多少？",
-                "prompt_zh": "改成从 $k=1$ 起求和，应从原和式中减去多少？",
+                "text_zh": "若只计算正整数项之和，等于哪一项？",
+                "prompt_zh": "若只计算正整数项之和，等于哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2$",
-                  "$1$"
+                  "$e^2-2$",
+                  "$e^2-1$"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "$e^2-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -1516,8 +1516,8 @@
         "derived": {
           "ans": "Fraction(1, a)",
           "w1": "a",
-          "w2": "Fraction(a - 1, a)",
-          "w3": "1"
+          "w2": "Fraction(1,a+1)",
+          "w3": "Fraction(1,a*a)"
         }
       },
       "stem_zh_template": "设 $x<0$ 时 $F(x)=0$，$x\\ge0$ 时 $F(x)={a}c(1-e^{-x})$。求使 $F$ 成为分布函数的常数 $c$。",
@@ -1719,14 +1719,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "同步两式相加求出的常数 $A$ 等于多少？",
-                "prompt_zh": "同步两式相加求出的常数 $A$ 等于多少？",
+                "text_zh": "两个边界条件相加后，含 $B$ 的项怎样处理？",
+                "prompt_zh": "两个边界条件相加后，含 $B$ 的项怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/2$",
-                  "$0$"
+                  "反正切的两个极限相反，恰好抵消",
+                  "两个极限相等，合为 $\\pi B$"
                 ],
-                "sub_expected": "$1/2$",
+                "sub_expected": "反正切的两个极限相反，恰好抵消",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2022,14 +2022,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "计算 $F(2-0)$ 时是否包含 $X=2$ 的概率？",
-                "prompt_zh": "计算 $F(2-0)$ 时是否包含 $X=2$ 的概率？",
+                "text_zh": "求 $F(2^-)$ 应累计哪组取值的概率？",
+                "prompt_zh": "求 $F(2^-)$ 应累计哪组取值的概率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "包含",
-                  "不包含"
+                  "包含负一、零和二",
+                  "只含负一与零"
                 ],
-                "sub_expected": "不包含",
+                "sub_expected": "只含负一与零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2917,7 +2917,7 @@
           "ans": "Fraction(h - j, 10)",
           "w1": "Fraction(h, 10)",
           "w2": "Fraction(10 - j, 10)",
-          "w3": "Fraction(j, 10)"
+          "w3": "Fraction(h-j,h)"
         }
       },
       "stem_zh_template": "混合型随机变量 $X$ 的分布函数满足 $F(0^-)=0,\\ F(0)={jv},\\ F(1^-)={hv},\\ F(1)=1$。求 $P(0<X<1)$。",
@@ -3466,14 +3466,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对照均匀寿命 $X\\sim U(0,400)$，此时 $P(X>300\\mid X>100)$ 等于多少？",
-                "prompt_zh": "对照均匀寿命 $X\\sim U(0,400)$，此时 $P(X>300\\mid X>100)$ 等于多少？",
+                "text_zh": "若改为均匀寿命 $X\\sim U(0,400)$，条件 $X>100$ 对分母有什么影响？",
+                "prompt_zh": "若改为均匀寿命 $X\\sim U(0,400)$，条件 $X>100$ 对分母有什么影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/3$",
-                  "$1/4$"
+                  "把分母的长度从四百缩短为三百",
+                  "分母仍然使用整个四百小时"
                 ],
-                "sub_expected": "$1/3$",
+                "sub_expected": "把分母的长度从四百缩短为三百",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4317,7 +4317,7 @@
           "ans": "int((n + 1) / pd)",
           "w1": "int((n + 1) / pd) + 1",
           "w2": "int((n + 1) / pd) - 1",
-          "w3": "n"
+          "w3": "'两个相邻整数并列达到最大概率'"
         }
       },
       "stem_zh_template": "设 $X\\sim B({n},{p})$。求概率 $P(X=k)$ 最大时的成功次数。",
@@ -4492,7 +4492,7 @@
             "misconception_code": "up_bernoulli_order_combo_miss"
           },
           {
-            "text": "$8$",
+            "text": "$3$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -4550,7 +4550,7 @@
             "distractor_misconceptions": {
               "$4$": "up_binom_poisson_param",
               "$9$": "up_bernoulli_order_combo_miss",
-              "$8$": "domain_boundary_omitted"
+              "$3$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -4562,14 +4562,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若相邻概率之比由大于一变为小于一，中间恰有一次等于一，会出现几个众数？",
-                "prompt_zh": "若相邻概率之比由大于一变为小于一，中间恰有一次等于一，会出现几个众数？",
+                "text_zh": "若相邻概率之比先大于一、恰有一次等于一、再小于一，峰值位置有什么关系？",
+                "prompt_zh": "若相邻概率之比先大于一、恰有一次等于一、再小于一，峰值位置有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个",
-                  "两个"
+                  "只保留其中下标较大的一个作为众数",
+                  "相等的两个相邻概率共同达到最大值"
                 ],
-                "sub_expected": "两个",
+                "sub_expected": "相等的两个相邻概率共同达到最大值",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5952,7 +5952,7 @@
               "A": "$12$",
               "B": "$2$",
               "C": "$6$",
-              "D": "$24$"
+              "D": "$48$"
             },
             "distractor_misconceptions": {
               "B": "up_binom_poisson_param",
@@ -7699,7 +7699,7 @@
             "misconception_code": "up_pdf_gt1_illegal_myth"
           },
           {
-            "text": "$1$",
+            "text": "$15/16$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -7757,7 +7757,7 @@
             "distractor_misconceptions": {
               "$1/2$": "up_pmf_pdf_norm_const",
               "$3/4$": "up_pdf_gt1_illegal_myth",
-              "$1$": "domain_boundary_omitted"
+              "$15/16$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7823,7 +7823,7 @@
           "ans": "Fraction(1, 4)",
           "w1": "Fraction(1, 2)",
           "w2": "Fraction(1, 8)",
-          "w3": "0"
+          "w3": "'未给出比例系数，无法确定中点处的分布函数'"
         }
       },
       "stem_zh_template": "已知 $X$ 的密度在 $0\\le x\\le {b}$ 上为 $f(x)=cx$，其他处为零。确定 $c$，再计算分布函数在支撑区间中点的值 $F({mid})$。",
@@ -7898,14 +7898,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "自变量超过支撑区间右端点后，分布函数恒等于什么？",
-              "prompt_zh": "自变量超过支撑区间右端点后，分布函数恒等于什么？",
+              "text_zh": "积分上限超过支撑区间右端点后，继续增加上限对累计概率有何影响？",
+              "prompt_zh": "积分上限超过支撑区间右端点后，继续增加上限对累计概率有何影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$",
-                "$1$"
+                "区间外密度为零，累计量也回到零",
+                "区间外密度为零，累计量保持为一"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "区间外密度为零，累计量保持为一",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7998,7 +7998,7 @@
             "misconception_code": "up_pmf_pdf_norm_const"
           },
           {
-            "text": "$1/2$",
+            "text": "零点不可导，因此右导数也不存在",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -8056,7 +8056,7 @@
             "distractor_misconceptions": {
               "$1$": "up_cdf_left_vs_right_cont",
               "$-2$": "up_pmf_pdf_norm_const",
-              "$1/2$": "domain_boundary_omitted"
+              "零点不可导，因此右导数也不存在": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8122,7 +8122,7 @@
           "ans": "Fraction(3 * a * a, 4)",
           "w1": "Fraction(a * a, 4)",
           "w2": "Fraction(a * a, 2)",
-          "w3": "Fraction(3 * a, 4)"
+          "w3": "Fraction(4*a*a,3)"
         }
       },
       "stem_zh_template": "设连续型随机变量 $X$ 的分布函数为 $F(x) = \\begin{cases} 0, & x < 0 \\\\ c x^2, & 0 \\le x < {a} \\\\ 1, & x \\ge {a} \\end{cases}$。先利用连续性在边界 $x = {a}$ 处定出常数 $c$，再求上 $0.25$ 分位数 $x_{0.25}$（满足 $P(X > x_{0.25}) = 0.25$，即 $F(x_{0.25}) = 0.75$）的平方 $(x_{0.25})^2$。",
@@ -8240,14 +8240,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "改求中位数时，应该令 $F(m)$ 等于几？",
-              "prompt_zh": "改求中位数时，应该令 $F(m)$ 等于几？",
+              "text_zh": "同一连续分布中，若改求中位数 $m$，其左右两侧的概率如何分配？",
+              "prompt_zh": "同一连续分布中，若改求中位数 $m$，其左右两侧的概率如何分配？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3/4$",
-                "$1/2$"
+                "左侧四分之三，右侧四分之一",
+                "各占一半"
               ],
-              "sub_expected": "$1/2$",
+              "sub_expected": "各占一半",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9133,7 +9133,7 @@
           "ans_str": "Fraction(t, m)",
           "w1": "Fraction(s + t, m)",
           "w2": "Fraction(s, m)",
-          "w3": "Fraction(t, m * m)"
+          "w3": "'还需要元件的最长使用寿命'"
         }
       },
       "stem_zh_template": "某元件寿命 $X$ 服从均值为 {m} 年的指数分布。已知它已工作超过 {s} 年，剩余寿命超过 {t} 年的概率写作 $e^{-c}$。求 $c$。",
@@ -10282,7 +10282,7 @@
           "x0": "mu + k * sd",
           "w1": "Fraction(k, sd)",
           "w2": "-k",
-          "w3": "k * sd"
+          "w3": "Fraction(k*sd,mu)"
         }
       },
       "stem_zh_template": "设 $X\\sim N({mu},{var})$，第二个参数表示方差。把 $X\\le {x0}$ 标准化为 $Z\\le z_0$，求 $z_0$。",
@@ -10590,7 +10590,7 @@
           "new_var": "a * a * sd * sd",
           "w1": "a * sd * sd",
           "w2": "a * sd",
-          "w3": "a*a*sd*sd+5"
+          "w3": "a*a*sd*sd+25"
         }
       },
       "stem_zh_template": "已知 $X\\sim N({mu},{var})$，第二个参数为方差。令 $Y=-{a}X+5$，求 $Y$ 的方差。",
@@ -10893,7 +10893,7 @@
           "x2": "mu + 2*sd",
           "w1": "sd * sd",
           "w2": "2 * sd",
-          "w3": "mu"
+          "w3": "'两个点所处尾部不同，参数无法反解'"
         }
       },
       "stem_zh_template": "设 $X \\sim N(\\mu, \\sigma^2)$ 满足 $P(X \\le {x1}) = \\Phi(-1)$ 且 $P(X \\le {x2}) = \\Phi(2)$。联立两标准化方程反解未知参数，求总体标准差 $\\sigma$。",
@@ -11068,7 +11068,7 @@
             "misconception_code": "up_normal_sym_quantile_err"
           },
           {
-            "text": "$5$",
+            "text": "$12$",
             "is_correct": "false",
             "misconception_code": "up_var_scale_no_square"
           }
@@ -11126,7 +11126,7 @@
             "distractor_misconceptions": {
               "$13$": "up_normal_std_var_sd",
               "$10$": "up_normal_sym_quantile_err",
-              "$5$": "up_var_scale_no_square"
+              "$12$": "up_var_scale_no_square"
             },
             "hints": [
               {
@@ -13836,7 +13836,7 @@
           "ans": "Fraction(b - c, b)",
           "w1": "Fraction(c, b)",
           "w2": "0",
-          "w3": "Fraction(1, b)"
+          "w3": "Fraction((b-c)**2,b*b)"
         }
       },
       "stem_zh_template": "保险损失额 $X\\sim U(0,{b})$，赔偿额以 $c={c}$ 为上限，即 $Y=\\min(X,{c})$。求赔偿额恰好等于上限的概率。",
@@ -14011,7 +14011,7 @@
             "misconception_code": "up_rv_func_support_drop"
           },
           {
-            "text": "$1$",
+            "text": "还需要知道取正部后的连续密度才能确定",
             "is_correct": "false",
             "misconception_code": "up_cdf_left_vs_right_cont"
           }
@@ -14069,7 +14069,7 @@
             "distractor_misconceptions": {
               "$0$": "up_mixed_rv_jump_integral",
               "$1/4$": "up_rv_func_support_drop",
-              "$1$": "up_cdf_left_vs_right_cont"
+              "还需要知道取正部后的连续密度才能确定": "up_cdf_left_vs_right_cont"
             },
             "hints": [
               {
@@ -14714,7 +14714,7 @@
           },
           {
             "key": "D",
-            "text": "$0$",
+            "text": "绝对值变换不一一对应，密度不存在",
             "misconception_code": "up_cdf_left_vs_right_cont",
             "is_correct": "false"
           }
@@ -14805,7 +14805,7 @@
               "A": "$1/3$",
               "B": "$2/3$",
               "C": "$1/2$",
-              "D": "$0$"
+              "D": "绝对值变换不一一对应，密度不存在"
             },
             "distractor_misconceptions": {
               "B": "up_rv_func_jacobian_err",

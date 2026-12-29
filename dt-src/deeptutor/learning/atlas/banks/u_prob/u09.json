@@ -651,7 +651,7 @@
               "A": "$1/4$",
               "B": "$1/8$",
               "C": "$1/2$",
-              "D": "$2$"
+              "D": "总体均值未知，不能求标准误"
             },
             "distractor_misconceptions": {
               "A": "up_ci_known_vs_unknown_s",
@@ -2256,7 +2256,7 @@
           "hi": "xbar + Fraction(196 * sd, 100 * k)",
           "w1": "k",
           "w2": "2 * k * k",
-          "w3": "4 * k * k"
+          "w3": "'不知道总体均值，无法反推样本量'"
         }
       },
       "stem_zh_template": "已知正态总体标准差 $\\sigma={sd}$，用独立样本得到的双侧 $95\\%$ 等尾均值置信区间是 $[{lo},{hi}]$。构造区间时标准正态上尾临界值取 $1.96$，端点未经舍入。求原样本量。",
@@ -3800,14 +3800,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若在同一组数据上改用较小的标准正态临界值，区间宽度将怎样变化？",
-              "prompt_zh": "若在同一组数据上改用较小的标准正态临界值，区间宽度将怎样变化？",
+              "text_zh": "固定样本量和正的样本标准差，临界值在区间总宽度中起什么作用？",
+              "prompt_zh": "固定样本量和正的样本标准差，临界值在区间总宽度中起什么作用？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "减小",
-                "增大"
+                "正的乘法因子，越小则宽度越小",
+                "位于分母，越小则宽度越大"
               ],
-              "sub_expected": "减小",
+              "sub_expected": "正的乘法因子，越小则宽度越小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5237,7 +5237,7 @@
               "A": "$4$",
               "B": "$1/4$",
               "C": "$1$",
-              "D": "$16$"
+              "D": "$1/64$"
             },
             "distractor_misconceptions": {
               "A": "up_ci_one_sided_alpha_half",
@@ -8121,14 +8121,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "保持两边的边缘方差不变，当配对协方差为正时，差值方差与独立观测相比如何变化？",
-              "prompt_zh": "保持两边的边缘方差不变，当配对协方差为正时，差值方差与独立观测相比如何变化？",
+              "text_zh": "固定两个边缘方差，正的配对协方差怎样影响差值方差？",
+              "prompt_zh": "固定两个边缘方差，正的配对协方差怎样影响差值方差？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "变大",
-                "变小"
+                "加上两倍协方差，比独立时大",
+                "减去两倍协方差，比独立时小"
               ],
-              "sub_expected": "变小",
+              "sub_expected": "减去两倍协方差，比独立时小",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8348,7 +8348,7 @@
           "ans": "vx + vy - 2 * cov",
           "w1": "vx + vy",
           "w2": "vx + vy + 2 * cov",
-          "w3": "vx + vy - cov"
+          "w3": "vx*vx+vy*vy-2*cov"
         }
       },
       "stem_zh_template": "前测指标 $X$ 与后测指标 $Y$ 满足 $D(X)={vx},\\ D(Y)={vy},\\ \\mathrm{Cov}(X,Y)={cov}$。计算配对差值 $X-Y$ 的方差。",
@@ -8466,14 +8466,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对相同边缘方差，若改为负协方差，配对差值方差相对独立观测有何变化？",
-              "prompt_zh": "对相同边缘方差，若改为负协方差，配对差值方差相对独立观测有何变化？",
+              "text_zh": "若将正协方差换成它的相反数，而两个边缘方差不变，差值方差怎样变化？",
+              "prompt_zh": "若将正协方差换成它的相反数，而两个边缘方差不变，差值方差怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "较小",
-                "较大"
+                "减少原协方差的四倍",
+                "增加原协方差的四倍"
               ],
-              "sub_expected": "较大",
+              "sub_expected": "增加原协方差的四倍",
               "sub_checker": "check_closed_choice"
             },
             {

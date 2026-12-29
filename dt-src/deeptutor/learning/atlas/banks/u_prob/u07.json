@@ -1843,7 +1843,7 @@
               "A": "$0.6$",
               "B": "$0.15$",
               "C": "$0.3$",
-              "D": "$0.5$"
+              "D": "$5/3$"
             },
             "distractor_misconceptions": {
               "B": "up_hist_height_vs_freq",
@@ -3229,7 +3229,7 @@
             "misconception_code": "up_hist_height_vs_freq"
           },
           {
-            "text": "$54$",
+            "text": "$42$",
             "is_correct": "false",
             "misconception_code": "domain_boundary_omitted"
           }
@@ -3287,7 +3287,7 @@
             "distractor_misconceptions": {
               "$12$": "up_boxplot_iqr_outlier",
               "$18$": "up_hist_height_vs_freq",
-              "$54$": "domain_boundary_omitted"
+              "$42$": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -7023,7 +7023,7 @@
           "ans": "2 * (n1 + n2)",
           "w1": "n1 + n2",
           "w2": "4 * (n1 + n2)",
-          "w3": "n1 * n2"
+          "w3": "4*n1*n2"
         }
       },
       "stem_zh_template": "设 $X\\sim\\chi^2({n1})$、$Y\\sim\\chi^2({n2})$ 且相互独立。求 $D(X+Y)$。",
@@ -7816,7 +7816,7 @@
           "ans": "n * (n + 2)",
           "w1": "n * n",
           "w2": "2 * n",
-          "w3": "n * (n + 1)"
+          "w3": "n*(n+2)*(n+4)"
         }
       },
       "stem_zh_template": "设 $X\\sim\\chi^2({n})$，计算二阶原点矩 $E(X^2)$。",
@@ -7991,7 +7991,7 @@
             "misconception_code": "up_chi2_t_f_dof_err"
           },
           {
-            "text": "$16$",
+            "text": "$384$",
             "is_correct": "false",
             "misconception_code": "up_origin_vs_central_moment"
           }
@@ -8049,7 +8049,7 @@
             "distractor_misconceptions": {
               "$8$": "up_expect_var_e_x2_err",
               "$24$": "up_chi2_t_f_dof_err",
-              "$16$": "up_origin_vs_central_moment"
+              "$384$": "up_origin_vs_central_moment"
             },
             "hints": [
               {
@@ -8955,7 +8955,7 @@
           "ans": "int(round(k**0.5))",
           "w1": "k",
           "w2": "Fraction(1, int(round(k**0.5)))",
-          "w3": "Fraction(1, k)",
+          "w3": "Fraction(1,k+1)",
           "kp": "k+1"
         }
       },
@@ -9699,7 +9699,7 @@
           "ans": "n + 1",
           "w1": "n",
           "w2": "n - 1",
-          "w3": "2 * n"
+          "w3": "(n+1)**2"
         }
       },
       "stem_zh_template": "设 $T\\sim t({n})$。若 $1/T^2\\sim F(m_1,m_2)$，求两个自由度之和。",
@@ -9901,14 +9901,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若把单侧上尾概率误取为 $0.05$，平方后对应的上尾概率是多少？",
-                "prompt_zh": "若把单侧上尾概率误取为 $0.05$，平方后对应的上尾概率是多少？",
+                "text_zh": "若正临界值右侧概率为 $0.05$，平方统计量超过该值平方的事件含哪些尾部？",
+                "prompt_zh": "若正临界值右侧概率为 $0.05$，平方统计量超过该值平方的事件含哪些尾部？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0.05$",
-                  "$0.10$"
+                  "只计入原来右侧的一尾",
+                  "同时计入等大的左右两尾"
                 ],
-                "sub_expected": "$0.10$",
+                "sub_expected": "同时计入等大的左右两尾",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10000,7 +10000,7 @@
         "derived": {
           "ans": "Fraction(k2, k1)",
           "w1": "Fraction(k1, k2)",
-          "w2": "k1+k2",
+          "w2": "Fraction(1,k1*k2)",
           "w3": "1"
         }
       },
@@ -10225,7 +10225,7 @@
             "misconception_code": "up_t_dist_indep_req"
           },
           {
-            "text": "$1$",
+            "text": "方差未知时不能构造这样的比值",
             "is_correct": "false",
             "misconception_code": "up_chi2_t_f_dof_err"
           }
@@ -10283,7 +10283,7 @@
             "distractor_misconceptions": {
               "$4$": "up_chi2_std_norm_req",
               "$8$": "up_t_dist_indep_req",
-              "$1$": "up_chi2_t_f_dof_err"
+              "方差未知时不能构造这样的比值": "up_chi2_t_f_dof_err"
             },
             "hints": [
               {
@@ -11684,7 +11684,7 @@
           },
           {
             "key": "B",
-            "text": "$0.4$",
+            "text": "$0.04$",
             "misconception_code": "up_normal_sample_indep_general",
             "is_correct": "false"
           },
@@ -11785,7 +11785,7 @@
             "expected_answer": "D",
             "options": {
               "A": "$0.1$",
-              "B": "$0.4$",
+              "B": "$0.04$",
               "C": "$0.5$",
               "D": "$0.2$"
             },
@@ -12117,14 +12117,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用样本均值中心化后，方差估计有几个自由度？",
-                "prompt_zh": "用样本均值中心化后，方差估计有几个自由度？",
+                "text_zh": "用样本均值中心化后，十六个偏差有何线性约束？",
+                "prompt_zh": "用样本均值中心化后，十六个偏差有何线性约束？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$16$",
-                  "$15$"
+                  "总体均值已知就没有任何约束",
+                  "十六个偏差的和必须等于零"
                 ],
-                "sub_expected": "$15$",
+                "sub_expected": "十六个偏差的和必须等于零",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -13067,7 +13067,7 @@
           "ans": "Fraction(v1, n1) + Fraction(v2, n2)",
           "w1": "Fraction(v1, n1) - Fraction(v2, n2)",
           "w2": "v1 + v2",
-          "w3": "Fraction(v1 + v2, n1 + n2)"
+          "w3": "Fraction(v1,n1-1)+Fraction(v2,n2-1)"
         }
       },
       "stem_zh_template": "设两独立正态总体 $X \\sim N(\\mu_1, {v1})$ 与 $Y \\sim N(\\mu_2, {v2})$，分别抽取独立样本量 $n_1 = {n1},\\ n_2 = {n2}$。求双样本均值差 $\\bar{X} - \\bar{Y}$ 的精确方差 $D(\\bar{X} - \\bar{Y})$。",
@@ -13682,7 +13682,7 @@
           "ans": "Fraction(m * d * d, 2 * sw2)",
           "w1": "Fraction(m * d * d, sw2)",
           "w2": "Fraction(d * d, sw2)",
-          "w3": "Fraction(d * d, 2 * sw2)"
+          "w3": "Fraction(d*d,2*m*m*sw2)"
         }
       },
       "stem_zh_template": "两个等方差正态总体分别独立抽取 {m} 个样本，样本均值相差的绝对值为 $|\\bar x_1-\\bar x_2|={d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
@@ -13857,7 +13857,7 @@
             "misconception_code": "up_clt_sqrt_n_scale_err"
           },
           {
-            "text": "$20$",
+            "text": "$40$",
             "is_correct": "false",
             "misconception_code": "up_ci_pooled_var_sw_err"
           }
@@ -13915,7 +13915,7 @@
             "distractor_misconceptions": {
               "$10$": "up_anova_f_ms_vs_ss",
               "$2$": "up_clt_sqrt_n_scale_err",
-              "$20$": "up_ci_pooled_var_sw_err"
+              "$40$": "up_ci_pooled_var_sw_err"
             },
             "hints": [
               {

@@ -80,7 +80,7 @@ def _up_m2_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         n = 16*k
         a = 4*k
         b = 3*k
-        answers = (rf"${k}$", "$0$", rf"${b}$", rf"${a}$")
+        answers = (rf"${k}$", rf"${a*a+b}$", rf"${b}$", rf"${a}$")
         return kc_spec(
             stem_zh=rf"独立发送 ${n}$ 个数据包，每包丢失的概率为四分之一。记丢包数为 $X$，求 $E(X)-D(X)$。",
             stem_en=rf"Each of ${n}$ packets is lost independently with probability one quarter. Let $X$ count losses. Find $E(X)-\mathrm{{Var}}(X)$.",
@@ -135,12 +135,12 @@ def _up_m2_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     sd = rng.choice([2, 3, 4])
     var = sd * sd
     x = mu + 2 * sd
-    return kc_spec(stem_zh=f'设随机变量 $X \\sim N({mu}, {var})$（第二参数为方差 $\\sigma^2$），观测值 $x={x}$ 对应的标准化数值是多少？', stem_en=f'Let $X \\sim N({mu}, {var})$ (second parameter is variance $\\sigma^2$). Standardize $X = {x}$ to $Z$:', correct_zh='$2$', correct_en='$2$', distractors_zh=[f'${fmt_frac(Fraction(x - mu, var))}$', f'${x - mu}$', f'${fmt_frac(Fraction(x, sd))}$'], distractors_en=[f'${fmt_frac(Fraction(x - mu, var))}$', f'${x - mu}$', f'${fmt_frac(Fraction(x, sd))}$'], explanation_zh=f'标准差 $\\sigma = \\sqrt{{{var}}} = {sd}$，标准化公式 $Z = \\frac{{X - \\mu}}{{\\sigma}} = \\frac{{{x} - {mu}}}{{{sd}}} = 2$（切勿误除方差 $\\sigma^2$）。', explanation_en=f'Standard deviation $\\sigma = \\sqrt{{{var}}} = {sd}$, so $Z = ({x}-{mu})/{sd} = 2$.', misc_codes=('up_normal_std_var_sd', 'formula_misapplied', 'up_origin_vs_central_moment'))
+    return kc_spec(stem_zh=f'设随机变量 $X \\sim N({mu}, {var})$（第二参数为方差 $\\sigma^2$），观测值 $x={x}$ 对应的标准化数值是多少？', stem_en=f'Let $X \\sim N({mu}, {var})$ (second parameter is variance $\\sigma^2$). Standardize $X = {x}$ to $Z$:', correct_zh='$2$', correct_en='$2$', distractors_zh=[f'${fmt_frac(Fraction(x - mu, var))}$', f'${x - mu}$', f"${fmt_frac(Fraction(x-mu,mu))}$"], distractors_en=[f'${fmt_frac(Fraction(x - mu, var))}$', f'${x - mu}$', f"${fmt_frac(Fraction(x-mu,mu))}$"], explanation_zh=f'标准差 $\\sigma = \\sqrt{{{var}}} = {sd}$，标准化公式 $Z = \\frac{{X - \\mu}}{{\\sigma}} = \\frac{{{x} - {mu}}}{{{sd}}} = 2$（切勿误除方差 $\\sigma^2$）。', explanation_en=f'Standard deviation $\\sigma = \\sqrt{{{var}}} = {sd}$, so $Z = ({x}-{mu})/{sd} = 2$.', misc_codes=('up_normal_std_var_sd', 'formula_misapplied', 'up_origin_vs_central_moment'))
 
 
 def _up_m3_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = ("$1/8$", "$1/16$", "$8$", "$1/4$")
+        answers = ("$1/8$", "$1/16$", "$8$", r"$1/32$")
         return kc_spec(
             stem_zh="在三角形 $0<y<x<4$ 上联合密度恒为 $c$，其余处为零，求 $c$。",
             stem_en="A joint density equals $c$ on $0<y<x<4$ and vanishes elsewhere. Find $c$.",
@@ -170,7 +170,7 @@ def _up_m3_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _up_m3_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = ("$7$", "$6$", "$5$", "$11$")
+        answers = ("$7$", "$6$", "$5$", f"${fmt_frac(Fraction(20,3))}$")
         return kc_spec(
             stem_zh=r"设 $X$ 以概率 $1/3$ 取零，以概率 $2/3$ 取三。给定 $E(Y\mid X)=1+X^2$，求 $E(Y)$。",
             stem_en=r"Let $X$ take zero and three with probabilities $1/3$ and $2/3$. Given $E(Y\mid X)=1+X^2$, find $E(Y)$.",
@@ -258,7 +258,7 @@ def _up_m5_k4(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     b = rng.choice([5, 7])
     v = rng.choice([2, 3])
     ans = a * a * v
-    return kc_spec(stem_zh=f'已知随机变量方差 $\\mathrm{{Var}}(X) = {v}$，则线性变换后的方差 $\\mathrm{{Var}}({a}X + {b})$ 等于：', stem_en=f'Given $\\text{{Var}}(X) = {v}$, compute $\\text{{Var}}({a}X + {b})$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${a * v}$', f'${a * v + b}$', f'${ans + b}$'], distractors_en=[f'${a * v}$', f'${a * v + b}$', f'${ans + b}$'], explanation_zh=f'常数平移 ${b}$ 不改变离散度、比例系数 ${a}$ 需平方：$\\mathrm{{Var}}({a}X+{b}) = {a}^2\\mathrm{{Var}}(X) = {ans}$。', explanation_en=f'$\\text{{Var}}({a}X+{b}) = {a}^2\\text{{Var}}(X) = {ans}$.', misc_codes=('up_var_scale_no_square', 'up_expect_var_e_x2_err', 'up_var_sum_drop_cov'))
+    return kc_spec(stem_zh=f'已知随机变量方差 $\\mathrm{{Var}}(X) = {v}$，则线性变换后的方差 $\\mathrm{{Var}}({a}X + {b})$ 等于：', stem_en=f'Given $\\text{{Var}}(X) = {v}$, compute $\\text{{Var}}({a}X + {b})$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${a * v}$', f'${a * v + b}$', rf"${ans+b*b}$"], distractors_en=[f'${a * v}$', f'${a * v + b}$', rf"${ans+b*b}$"], explanation_zh=f'常数平移 ${b}$ 不改变离散度、比例系数 ${a}$ 需平方：$\\mathrm{{Var}}({a}X+{b}) = {a}^2\\mathrm{{Var}}(X) = {ans}$。', explanation_en=f'$\\text{{Var}}({a}X+{b}) = {a}^2\\text{{Var}}(X) = {ans}$.', misc_codes=('up_var_scale_no_square', 'up_expect_var_e_x2_err', 'up_var_sum_drop_cov'))
 
 
 def _up_m5_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -269,8 +269,7 @@ def _up_m5_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         s = 4*a+b
         v = s+4*c
         f = s-4*c
-        h = s+2*c
-        answers = (rf"${v}$", rf"${s}$", rf"${f}$", rf"${h}$")
+        answers = (rf"${v}$", rf"${s}$", rf"${f}$", rf"${s+c}$")
         return kc_spec(
             stem_zh=rf"已知 $D(X)={a},D(Y)={b},\mathrm{{Cov}}(X,Y)=-{c}$，求 $D(2X-Y)$。",
             stem_en=rf"If $\mathrm{{Var}}(X)={a},\mathrm{{Var}}(Y)={b},\mathrm{{Cov}}(X,Y)=-{c}$, find $\mathrm{{Var}}(2X-Y)$.",
@@ -284,7 +283,7 @@ def _up_m5_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     vy = rng.choice([3, 6])
     cov = rng.choice([1, 2])
     ans = vx + vy - 2 * cov
-    return kc_spec(stem_zh=f'已知 $\\mathrm{{Var}}(X) = {vx},\\; \\mathrm{{Var}}(Y) = {vy}$，协方差 $\\mathrm{{Cov}}(X, Y) = {cov}$，则 $\\mathrm{{Var}}(X - Y)$ 等于：', stem_en=f'Given $\\text{{Var}}(X)={vx}, \\text{{Var}}(Y)={vy}, \\text{{Cov}}(X, Y)={cov}$, compute $\\text{{Var}}(X - Y)$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[f'${vx - vy}$', f'${vx + vy + 2 * cov}$', f'${vx + vy}$'], distractors_en=[f'${vx - vy}$', f'${vx + vy + 2 * cov}$', f'${vx + vy}$'], explanation_zh=f'方差差公式 $\\mathrm{{Var}}(X-Y) = \\mathrm{{Var}}(X) + \\mathrm{{Var}}(Y) - 2\\mathrm{{Cov}}(X,Y) = {vx} + {vy} - 2\\times {cov} = {ans}$。', explanation_en=f'$\\text{{Var}}(X-Y) = \\text{{Var}}(X)+\\text{{Var}}(Y)-2\\text{{Cov}}(X,Y) = {ans}$.', misc_codes=('up_var_sum_drop_cov', 'up_var_scale_no_square', 'up_expect_var_e_x2_err'))
+    return kc_spec(stem_zh=f'已知 $\\mathrm{{Var}}(X) = {vx},\\; \\mathrm{{Var}}(Y) = {vy}$，协方差 $\\mathrm{{Cov}}(X, Y) = {cov}$，则 $\\mathrm{{Var}}(X - Y)$ 等于：', stem_en=f'Given $\\text{{Var}}(X)={vx}, \\text{{Var}}(Y)={vy}, \\text{{Cov}}(X, Y)={cov}$, compute $\\text{{Var}}(X - Y)$:', correct_zh=f'${ans}$', correct_en=f'${ans}$', distractors_zh=[rf"${vx*vx+vy*vy-2*cov*cov}$", f'${vx + vy + 2 * cov}$', f'${vx + vy}$'], distractors_en=[rf"${vx*vx+vy*vy-2*cov*cov}$", f'${vx + vy + 2 * cov}$', f'${vx + vy}$'], explanation_zh=f'方差差公式 $\\mathrm{{Var}}(X-Y) = \\mathrm{{Var}}(X) + \\mathrm{{Var}}(Y) - 2\\mathrm{{Cov}}(X,Y) = {vx} + {vy} - 2\\times {cov} = {ans}$。', explanation_en=f'$\\text{{Var}}(X-Y) = \\text{{Var}}(X)+\\text{{Var}}(Y)-2\\text{{Cov}}(X,Y) = {ans}$.', misc_codes=('up_var_sum_drop_cov', 'up_var_scale_no_square', 'up_expect_var_e_x2_err'))
 
 
 def _up_m5_k7(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -303,7 +302,7 @@ def _up_m5_k7(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         )
     sd = rng.choice([3, 5])
     eps = 2 * sd
-    return kc_spec(stem_zh=f'已知随机变量 $X$ 的方差 $\\mathrm{{Var}}(X) = {sd * sd}$，切比雪夫不等式直接给出概率 $P(|X - E(X)| \\ge {eps})$ 的哪个最紧上界？', stem_en=f"If $\\text{{Var}}(X) = {sd * sd}$, what is the tightest direct Chebyshev upper bound for $P(|X - E(X)| \\ge {eps})$?", correct_zh='$1/4$', correct_en='$1/4$', distractors_zh=[f'$1/{4 * sd}$', '$3/4$', f'$1/{sd}$'], distractors_en=[f'$1/{4 * sd}$', '$3/4$', f'$1/{sd}$'], explanation_zh=f'切比雪夫不等式：$P(|X-\\mu|\\ge \\varepsilon) \\le \\frac{{\\sigma^2}}{{\\varepsilon^2}} = \\frac{{{sd}^2}}{{{eps}^2}} = \\frac{{1}}{{4}}$。', explanation_en=f'Chebyshev gives $P(|X-\\mu|\\ge {eps}) \\le \\frac{{\\sigma^2}}{{\\varepsilon^2}} = \\frac{{{sd * sd}}}{{{eps * eps}}} = \\frac{{1}}{{4}}$.', misc_codes=('up_chebyshev_bound_dir', 'up_expect_var_e_x2_err', 'up_var_scale_no_square'))
+    return kc_spec(stem_zh=f'已知随机变量 $X$ 的方差 $\\mathrm{{Var}}(X) = {sd * sd}$，切比雪夫不等式直接给出概率 $P(|X - E(X)| \\ge {eps})$ 的哪个最紧上界？', stem_en=f"If $\\text{{Var}}(X) = {sd * sd}$, what is the tightest direct Chebyshev upper bound for $P(|X - E(X)| \\ge {eps})$?", correct_zh='$1/4$', correct_en='$1/4$', distractors_zh=[f'$1/{4 * sd}$', '$3/4$', f"${fmt_frac(Fraction(1,16))}$"], distractors_en=[f'$1/{4 * sd}$', '$3/4$', f"${fmt_frac(Fraction(1,16))}$"], explanation_zh=f'切比雪夫不等式：$P(|X-\\mu|\\ge \\varepsilon) \\le \\frac{{\\sigma^2}}{{\\varepsilon^2}} = \\frac{{{sd}^2}}{{{eps}^2}} = \\frac{{1}}{{4}}$。', explanation_en=f'Chebyshev gives $P(|X-\\mu|\\ge {eps}) \\le \\frac{{\\sigma^2}}{{\\varepsilon^2}} = \\frac{{{sd * sd}}}{{{eps * eps}}} = \\frac{{1}}{{4}}$.', misc_codes=('up_chebyshev_bound_dir', 'up_expect_var_e_x2_err', 'up_var_scale_no_square'))
 
 
 def _up_m6_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -355,8 +354,7 @@ def _up_m7_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         n = rng.choice((11,17,23))
         d = n-1
         a = n-2
-        b = n+1
-        answers = (rf"${n}$", rf"${d}$", rf"${a}$", rf"${b}$")
+        answers = (rf"${n}$", rf"${d}$", rf"${a}$", rf"${n*n}$")
         return kc_spec(
             stem_zh=rf"已知总体均值 $\mu$，总体方差有限且为正。独立同分布抽取 ${n}$ 个观测。将 $\sum_i(X_i-\mu)^2$ 除以哪个数得到方差的无偏估计？",
             stem_en=rf"The population mean $\mu$ is known and the variance is finite and positive. For ${n}$ i.i.d. observations, which divisor makes $\sum_i(X_i-\mu)^2$ an unbiased estimator of the variance?",
@@ -367,16 +365,15 @@ def _up_m7_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
             explanation_en=rf"Each squared deviation has expectation equal to the variance. The mean was not fitted, so divide by the number of terms ${n}$.",
         )
     n = rng.choice([10, 16, 25])
-    return kc_spec(stem_zh=f'从方差有限且为正的总体独立抽取容量为 $n = {n}$ 的样本计算无偏样本方差 $S^2$ 时，离差平方和 $\\sum_{{i=1}}^{{{n}}} (X_i - \\bar{{X}})^2$ 应当除以：', stem_en=f'Assume finite positive population variance. For an i.i.d. sample of size $n = {n}$, unbiased sample variance $S^2$ divides $\\sum (X_i - \\bar{{X}})^2$ by:', correct_zh=f'${n - 1}$', correct_en=f'${n - 1}$', distractors_zh=[f'${n}$', f'${n + 1}$', f'${n - 2}$'], distractors_en=[f'${n}$', f'${n + 1}$', f'${n - 2}$'], explanation_zh=f'用样本均值 $\\bar{{X}}$ 替代总体均值 $\\mu$ 消耗了 $1$ 个自由度，故分母须为 $n - 1 = {n - 1}$ 才满足 $E[S^2] = \\sigma^2$。', explanation_en=f'Estimating $\\mu$ with $\\bar{{X}}$ consumes $1$ degree of freedom, requiring $n - 1 = {n - 1}$ for unbiasedness.', misc_codes=('up_sample_var_n_vs_n1', 'up_expect_var_e_x2_err', 'up_chi2_t_f_dof_err'))
+    return kc_spec(stem_zh=f'从方差有限且为正的总体独立抽取容量为 $n = {n}$ 的样本计算无偏样本方差 $S^2$ 时，离差平方和 $\\sum_{{i=1}}^{{{n}}} (X_i - \\bar{{X}})^2$ 应当除以：', stem_en=f'Assume finite positive population variance. For an i.i.d. sample of size $n = {n}$, unbiased sample variance $S^2$ divides $\\sum (X_i - \\bar{{X}})^2$ by:', correct_zh=f'${n - 1}$', correct_en=f'${n - 1}$', distractors_zh=[f'${n}$', f'${n + 1}$', rf"${(n-1)**2}$"], distractors_en=[f'${n}$', f'${n + 1}$', rf"${(n-1)**2}$"], explanation_zh=f'用样本均值 $\\bar{{X}}$ 替代总体均值 $\\mu$ 消耗了 $1$ 个自由度，故分母须为 $n - 1 = {n - 1}$ 才满足 $E[S^2] = \\sigma^2$。', explanation_en=f'Estimating $\\mu$ with $\\bar{{X}}$ consumes $1$ degree of freedom, requiring $n - 1 = {n - 1}$ for unbiasedness.', misc_codes=('up_sample_var_n_vs_n1', 'up_expect_var_e_x2_err', 'up_chi2_t_f_dof_err'))
 
 
 def _up_m7_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         n = rng.choice((4,9,12))
         d = 8*n
-        b = 4*n
         c = 2*n
-        answers = (rf"${d}$", rf"${c}$", rf"${b}$", rf"${n}$")
+        answers = (rf"${d}$", rf"${c}$", rf"${16*n*n}$", rf"${4*n*(n+2)}$")
         return kc_spec(
             stem_zh=rf"令 $Z_1,\ldots,Z_{{{n}}}$ 为独立标准正态变量。求 $D(2\sum_i Z_i^2)$。",
             stem_en=rf"Let $Z_1,\ldots,Z_{{{n}}}$ be independent standard normal variables. Find $\mathrm{{Var}}(2\sum_i Z_i^2)$.",
@@ -446,7 +443,7 @@ def _up_m8_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 
 def _up_m8_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
-        answers = ("$2$", "$7$", "$0$", "$5$")
+        answers = ("$2$", "$7$", "$0$", f"${fmt_frac(Fraction(9,2))}$")
         return kc_spec(
             stem_zh=r"总体在 $[\theta,10]$ 上均匀，两个端点也取常密度。独立观测为二、六、七，求未知下界 $\theta<10$ 的极大似然估计。",
             stem_en=r"The density is uniform on $[\theta,10]$, including both endpoints. For independent observations two, six and seven, find the MLE of the unknown lower endpoint $\theta<10$.",
@@ -547,7 +544,7 @@ def _up_m9_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     y_bar = rng.choice([11, 13, 17])
     b1 = rng.choice([2, 3])
     b0 = y_bar - b1 * x_bar
-    return kc_spec(stem_zh=f'含截距的一元线性回归中，自变量不全相同，样本均值 $(\\bar{{x}}, \\bar{{y}}) = ({x_bar}, {y_bar})$，最小二乘斜率估计 $\\hat{{\\beta}}_1 = {b1}$，则回归直线方程的截距估计 $\\hat{{\\beta}}_0$ 为：', stem_en=f'For an OLS line with intercept and nonconstant predictor, given $(\\bar{{x}}, \\bar{{y}}) = ({x_bar}, {y_bar})$ and slope $\\hat{{\\beta}}_1 = {b1}$, find intercept $\\hat{{\\beta}}_0$:', correct_zh=f'${b0}$', correct_en=f'${b0}$', distractors_zh=[f'${y_bar + b1 * x_bar}$', f'${y_bar}$', f'${b1 * x_bar - y_bar}$'], distractors_en=[f'${y_bar + b1 * x_bar}$', f'${y_bar}$', f'${b1 * x_bar - y_bar}$'], explanation_zh=f'最小二乘回归直线必过样本中心点 $(\\bar{{x}}, \\bar{{y}})$，故 $\\hat{{\\beta}}_0 = \\bar{{y}} - \\hat{{\\beta}}_1\\bar{{x}} = {y_bar} - {b1}\\times {x_bar} = {b0}$。', explanation_en=f'The OLS line passes through $(\\bar{{x}}, \\bar{{y}})$, so $\\hat{{\\beta}}_0 = {y_bar} - {b1}({x_bar}) = {b0}$.', misc_codes=('sign_inversion', 'up_ols_reg_slope_denom', 'formula_misapplied'))
+    return kc_spec(stem_zh=f'含截距的一元线性回归中，自变量不全相同，样本均值 $(\\bar{{x}}, \\bar{{y}}) = ({x_bar}, {y_bar})$，最小二乘斜率估计 $\\hat{{\\beta}}_1 = {b1}$，则回归直线方程的截距估计 $\\hat{{\\beta}}_0$ 为：', stem_en=f'For an OLS line with intercept and nonconstant predictor, given $(\\bar{{x}}, \\bar{{y}}) = ({x_bar}, {y_bar})$ and slope $\\hat{{\\beta}}_1 = {b1}$, find intercept $\\hat{{\\beta}}_0$:', correct_zh=f'${b0}$', correct_en=f'${b0}$', distractors_zh=[f'${y_bar + b1 * x_bar}$', f'${y_bar}$', f"${fmt_frac(Fraction(y_bar,x_bar))}$"], distractors_en=[f'${y_bar + b1 * x_bar}$', f'${y_bar}$', f"${fmt_frac(Fraction(y_bar,x_bar))}$"], explanation_zh=f'最小二乘回归直线必过样本中心点 $(\\bar{{x}}, \\bar{{y}})$，故 $\\hat{{\\beta}}_0 = \\bar{{y}} - \\hat{{\\beta}}_1\\bar{{x}} = {y_bar} - {b1}\\times {x_bar} = {b0}$。', explanation_en=f'The OLS line passes through $(\\bar{{x}}, \\bar{{y}})$, so $\\hat{{\\beta}}_0 = {y_bar} - {b1}({x_bar}) = {b0}$.', misc_codes=('sign_inversion', 'up_ols_reg_slope_denom', 'formula_misapplied'))
 
 
 def _up_m9_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
@@ -560,8 +557,7 @@ def _up_m9_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
         v = fmt_frac(Fraction(a,a+b))
         g = fmt_frac(Fraction(b,a+b))
         h = fmt_frac(Fraction(a,b))
-        k = fmt_frac(Fraction(a,2*(a+b)))
-        answers = (rf"${v}$", rf"${g}$", rf"${h}$", rf"${k}$")
+        answers = (rf"${v}$", rf"${g}$", rf"${h}$", f"${fmt_frac(Fraction(b*b,(a+b)**2))}$")
         return kc_spec(
             stem_zh=rf"含截距的普通最小二乘回归给出残差平方和 ${c}$，回归平方和 ${d}$。求决定系数。",
             stem_en=rf"An OLS regression with intercept gives residual sum of squares ${c}$ and explained sum of squares ${d}$. Find the coefficient of determination.",
@@ -802,12 +798,12 @@ def _up_u02_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_zh = [
             rf"${wrong_var}$",
             rf"${x - mu}$",
-            r"$-2$",
+            f"${fmt_frac(Fraction(mu-x,mu))}$",
         ]
         d_en = [
             rf"${wrong_var}$",
             rf"${x - mu}$",
-            r"$-2$",
+            f"${fmt_frac(Fraction(mu-x,mu))}$",
         ]
         ex_zh = rf"正态分布记号 $N(\mu, \sigma^2)$ 第二参数是方差 ${var}$，标准差 $\sigma = \sqrt{{{var}}} = {sd}$，故 $Z = \frac{{{x}-{mu}}}{{{sd}}} = 2$。"
         ex_en = rf"Here $\sigma = \sqrt{{{var}}} = {sd}$, so $Z = ({x} - {mu}) / {sd} = 2$ (do not divide by $\sigma^2={var}$)."
@@ -1278,12 +1274,12 @@ def _up_u05_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_zh = [
             rf"${var + ex}$",
             rf"${ex * ex - var}$",
-            rf"${ex * ex}$",
+            rf"${var**2+ex**2}$",
         ]
         d_en = [
             rf"${var + ex}$",
             rf"${ex * ex - var}$",
-            rf"${ex * ex}$",
+            rf"${var**2+ex**2}$",
         ]
         ex_zh = rf"$E(X^2) = \mathrm{{Var}}(X) + [E(X)]^2 = {var} + {ex}^2 = {ex2}$。"
         ex_en = rf"$E(X^2) = \mathrm{{Var}}(X) + [E(X)]^2 = {var} + {ex*ex} = {ex2}$."
@@ -1334,12 +1330,12 @@ def _up_u05_t08_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         d_zh = [
             rf"${vx + vy}$",
             rf"${vx + vy + 2 * cov}$",
-            rf"${ans + 5}$",
+            rf"${ans**2}$",
         ]
         d_en = [
             rf"${vx + vy}$",
             rf"${vx + vy + 2 * cov}$",
-            rf"${ans + 5}$",
+            rf"${ans**2}$",
         ]
         ex_zh = rf"常数平移 $+5$ 方差贡献为 $0$，而 $(-1)^2\mathrm{{Var}}(Y)=\mathrm{{Var}}(Y)$、交叉项带 $2(1)(-1)\mathrm{{Cov}}(X,Y)={-2*cov}$，得 ${ans}$。"
         ex_en = rf"Constant $+5$ has zero variance; $\mathrm{{Var}}(X-Y) = {vx}+{vy}-2({cov}) = {ans}$."
@@ -1361,7 +1357,7 @@ def _up_u06_t02_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         a = rng.choice([3, 5, 6])
         b = 2*a
         c = a*a
-        answers = ("$1/4$", "$3/4$", rf"$1/{b}$", rf"$1/{a}$")
+        answers = ("$1/4$", "$3/4$", rf"$1/{b}$", f"${fmt_frac(Fraction(1,b*b))}$")
         return kc_spec(
             stem_zh=rf"设 $\mathrm{{Var}}(X)={c}$。由切比雪夫不等式直接算出的 $P(|X-E(X)|\ge {b})$ 上界是多少？",
             stem_en=rf"If $\mathrm{{Var}}(X)={c}$, what upper bound does Chebyshev's inequality give directly for $P(|X-E(X)|\ge {b})$?",
@@ -2065,8 +2061,7 @@ def _up_u09_t09_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         h = (c+d-1)//d
         i = (2*a+b-1)//b
         j = h-1
-        k = 2*h
-        answers = (rf"${h}$", rf"${j}$", rf"${i}$", rf"${k}$")
+        answers = (rf"${h}$", rf"${j}$", rf"${i}$", rf"${4*h}$")
         return kc_spec(
             stem_zh=rf"独立抽检正态总体，已知标准差 $\sigma={a}$。对总体均值构造约 $95\%$ 的双侧置信区间，按题设固定取上侧临界值 $z=2$。要使区间半宽不超过 ${b}$，最少需要多少个样本？",
             stem_en=rf"For i.i.d. normal data with known $\sigma={a}$, use the prescribed critical value $z=2$ for an approximately $95\%$ two-sided mean interval. What is the smallest sample size for a margin of error at most ${b}$?",
