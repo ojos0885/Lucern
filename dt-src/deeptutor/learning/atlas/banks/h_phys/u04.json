@@ -13501,16 +13501,16 @@
           "step_id": "s1",
           "kc_id": "h_phys.u04.t12.s1",
           "answer_type": "choice",
-          "prompt_zh": "两星只受彼此引力，在质心系中做圆周运动，哪一条件必然成立？",
-          "action_zh": "沿两星连线标出共同质心，比较相同时间内两侧半径扫过的角度。",
-          "why_zh": "连线绕质心转动，两星同时转过相同角度。",
+          "prompt_zh": "在质心参考系中画两颗星的圆轨道，怎样放置圆心和两颗星？",
+          "action_zh": "把两个质点的位置与它们共同的质心画在一条直线上。",
+          "why_zh": "两颗星质量均为正，质心在两者之间。质心到两星的距离可不同。",
           "checker": "check_projectile_orbit",
           "expected_answer": "D",
           "options": {
-            "A": "两星质量一定相同",
-            "B": "两星轨道半径一定相同",
-            "C": "两星线速度矢量相同",
-            "D": "两星始终在质心两侧且同角速度"
+            "A": "两星都绕对方转，各自轨道的圆心就是对方",
+            "B": "圆心必是两星连线中点，两轨道半径相同",
+            "C": "圆心在连线延长线上，两星的速度方向相同",
+            "D": "两星分居圆心两侧，圆心是共同质心"
           },
           "distractor_misconceptions": {
             "A": "hp_newton_action_pair",
@@ -13521,24 +13521,24 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找两星连线。"
+              "prompt_zh": "在两星连线上标出两星的位置和质心位置，试画两条圆轨道。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "质心一定是连线中点吗？",
+              "prompt_zh": "若把一颗星的质量增大而保持两星位置不动，质心会偏移吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不一定",
-                "一定"
+                "会偏移",
+                "总在中点"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "会偏移",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "连线绕质心转动，两星同时转过相同角度。据此可得“两星始终在质心两侧且同角速度”。"
+              "prompt_zh": "两颗星质量均为正，质心在两者之间。质心到两星的距离可不同。据此可得“两星分居圆心两侧，圆心是共同质心”。"
             }
           ],
           "step_index": 1,
@@ -13552,7 +13552,7 @@
           "answer_type": "choice",
           "prompt_zh": "可以得出什么结论？",
           "action_zh": "给两星列出大小相等的向心力，约去共同角速度平方后比较。",
-          "why_zh": "相互引力等大，两星角速度相同，所以质量与各自半径的乘积相等。{proof}",
+          "why_zh": "两星与质心始终共线，在同一时间内转过相同的角度。相互引力等大，因此两星各自的质量与轨道半径的乘积相等。{proof}",
           "checker": "check_projectile_orbit",
           "expected_answer": "C",
           "options": {
@@ -13587,7 +13587,7 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "相互引力等大，两星角速度相同，所以质量与各自半径的乘积相等。{proof}因此，{ok}。"
+              "prompt_zh": "两星与质心始终共线，在同一时间内转过相同的角度。相互引力等大，因此两星各自的质量与轨道半径的乘积相等。{proof}因此，{ok}。"
             }
           ],
           "step_index": 2,

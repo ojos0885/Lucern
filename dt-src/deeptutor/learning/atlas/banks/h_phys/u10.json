@@ -10460,18 +10460,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查总磁通量变化率，再确认通路。"
+              "prompt_zh": "分别检查穿过回路的磁通变化和环绕一周的导电路径。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "没有持续电流就一定没有感应电动势吗？",
+              "prompt_zh": "磁感应强度保持恒定，改变线框的取向时，还需要检查哪一个几何量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定",
-                "不一定"
+                "线框在垂直于磁场的平面上的投影面积",
+                "制成线框的导线的截面积"
               ],
-              "sub_expected": "不一定",
+              "sub_expected": "线框在垂直于磁场的平面上的投影面积",
               "sub_checker": "check_closed_choice"
             },
             {

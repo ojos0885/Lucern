@@ -56,7 +56,7 @@
           "kc_id": "h_phys.u07.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "按电流方向的物理约定，实际电流的方向由哪种电荷的等效定向运动来表示？",
-          "action_zh": "把负电荷的定向移动折算为反方向的正电荷移动，再标电流方向。",
+          "action_zh": "区分载流子带电的正负和载流子通过截面的方向。",
           "why_zh": "负电荷逆向通过时对电流的贡献与正电荷正向通过相同。",
           "checker": "choice.exact_with_misconception",
           "enforce_target_unit": false,
@@ -78,18 +78,18 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "画出电子漂移的箭头。"
+              "prompt_zh": "设想一根导管内有相反电性的两种载流子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "金属导体中，电子定向移动的方向与约定电流方向相同还是相反？",
+              "prompt_zh": "等量的正负电荷沿同一方向同时通过一个截面，它们对净电流的贡献怎样叠加？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同",
-                "相反"
+                "彼此抵消",
+                "按两个大小相加"
               ],
-              "sub_expected": "相反",
+              "sub_expected": "彼此抵消",
               "sub_checker": "check_closed_choice"
             },
             {
