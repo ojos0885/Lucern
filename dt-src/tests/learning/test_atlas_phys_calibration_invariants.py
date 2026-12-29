@@ -7459,6 +7459,162 @@ def test_transfer_orbit_diameter_errors_activate_geometry(family, step_number, v
     }
 
 
+def _check_field_distractor(step, text, code):
+    from deeptutor.services.practice.misconceptions import get_misconception_meta
+
+    question = _wrong_choice(step, text, code)
+    # The shared bridge and the question appear together in the student card.
+    intro = get_misconception_meta(code)["bridge_zh"]
+    assert "安培力" not in intro and "安培力" not in question
+    return question
+
+
+def test_motional_emf_depends_on_signed_span_and_transverse_speed():
+    bank_spec, context, _ = _senior_specs("u10.t09.s3")
+    lengths = [Fraction(1), Fraction(1, 2), 0, 0, 2]
+    labels = {Fraction(1): "BLv", Fraction(1, 2): "BLv/2", 2: "2BLv"}
+    sign = "hp_vector_sign_unassigned"
+    seen = 0
+    for i, row, raw in _cases(bank_spec):
+        if i < 0:
+            continue
+        # v is east, B points into the page. v cross B points north.
+        # Equal voltage at the two ends is a consequence of zero net rise.
+        span = lengths[i]
+        stem = row["stem_zh_template"]
+        step = row["steps"][-1]
+        if span:
+            expr = labels[span]
+            assert _plain(_response(step)) == _plain(expr + "，向上端升势")
+            hint = _check_field_distractor(step, expr + "，向下端升势", sign)
+            assert "正方向" in hint
+        else:
+            assert "为零" == _response(step)
+            if "圆环" in stem:
+                # The two semicircles have opposite directed contributions.
+                assert "同向" in raw["w2"]
+            else:
+                assert "水平金属棒" in stem and "磁力向右" in raw["w2"]
+            hint = _check_field_distractor(step, raw["w2"], sign)
+            assert "抵消" in hint
+        assert _grade(step, H, _response(step)).is_correct
+        seen += 1
+    assert seen == 5
+    got = []
+    for i, row, raw in _cases(context):
+        if i < 0:
+            continue
+        stem = row["stem_zh_template"]
+        # Only the horizontal velocity crosses the inward field. When v is
+        # parallel to B there is no initial separation at all.
+        along_b = "场也向右" in stem
+        vx = 3 * (-1 if "向左" in stem else 1)
+        if "60°" in stem:
+            vx = Fraction(vx, 2)
+        field = 0 if along_b else Fraction(1, 2)
+        voltage = field * vx * Fraction(2, 5)
+        step = row["steps"][-1]
+        assert _magnitude(_response(step), "V") == voltage
+        hint = _check_field_distractor(step, raw["w2"], "formula_misapplied")
+        assert "速度" in hint and "投影" in hint
+        got.append(voltage)
+    assert got == [Fraction(k, 10) for k in (6, -6, 0, 3, -3)]
+
+
+def test_selector_and_analyzer_use_the_field_of_the_current_region():
+    count = 0
+    for row in _boss_cases(H, "u10.boss03"):
+        e, b1, _, b2, q_over_m = _given_numbers(row)
+        _, select, bend, _ = row["steps"]
+        speed = e / b1
+        # Substitute a field from the wrong side, once in each equation.
+        for st, value, unit in [(select, e / b2, "m/s"), (bend, speed / (q_over_m * b1), "m")]:
+            (choice,) = [v for v in st["options"].values() if _magnitude(v, unit) == value]
+            q = _check_field_distractor(st, choice, "domain_boundary_omitted")
+            assert "区" in q
+            count += 1
+    assert count == 10
+    velocities = Counter()
+    for row in _boss_cases(H, "u10.boss05"):
+        turns, area, linkage, e, _ = _given_numbers(row)
+        speed = e * turns * area / linkage
+        step = row["steps"][1]
+        assert _magnitude(_response(step), "m/s") == speed
+        q = _check_field_distractor(step, "1200 m/s", "formula_misapplied")
+        assert "平衡" in q and "选速" in q
+        velocities[speed] += 1
+    assert velocities == {n: 2 for n in (3000, 4000, 6000, 12000)}
+
+
+def test_hall_sides_and_voltage_follow_electron_drift_across_both_field_directions():
+    seen = set()
+    for row in _boss_cases(H, "u10.boss06"):
+        s = row["stem_zh_template"]
+        up = "安培力向上" in s
+        voltage = Fraction(int(re.search(r"绝对值为 (\d+) mV", s)[1]), 1000)
+        density = 5 * 10**22
+        charge = Fraction("1.6e-19")
+        thickness = Fraction(1, 1000)
+        current = Fraction(16, 100)
+        width = Fraction(1, 200)
+        drift = current / (density * charge * width * thickness)
+        field = voltage / (drift * width)
+        step = row["steps"][1]
+        side, value = _response(step).split("，")
+        # Electrons drift opposite to the stated current. Their negative sign
+        # reverses the cross product. The side they reach has lower potential.
+        assert side == ("上侧" if up else "下侧") and _magnitude(value, "T") == field
+        (wrong,) = [
+            v for v in step["options"].values() if _magnitude(v.split("，")[1], "T") == field / 10
+        ]
+        q = _check_field_distractor(step, wrong, "formula_misapplied")
+        assert "电荷量" in q and "电势差" in q
+        seen.add((side, field))
+    assert seen == {(side, Fraction(n, 10)) for side in ("上侧", "下侧") for n in range(1, 5)}
+
+
+@pytest.mark.parametrize(
+    "suffix,index,input_text,code,word",
+    [
+        ("u10.boss05", 1, "1600 V/m", "formula_misapplied", "选速"),
+        ("u10.boss06", 0, "6 mV", "formula_misapplied", "电场"),
+        ("u10.boss10", 1, "0.8 m/s", "hp_dim_homogeneity_exp_err", "单位"),
+    ],
+)
+def test_instrument_transfer_error_at_each_member(suffix, index, input_text, code, word):
+    (boss,) = [x for x in records(H, "boss") if x["boss_id"] == H + "." + suffix]
+    parent = boss["spec"]["sub_kc_id"]
+    raw = boss["spec"]["unseen_transfer"]
+    step = raw["steps"][index]
+    _check_field_distractor(step, input_text, code)
+    for kid in {step["kc_id"], parent, raw["atlas_kc_id"]}:
+        assert word in _followup(kid, step["step_id"], code)
+
+
+def test_equal_rod_velocities_do_not_make_each_motional_emf_vanish():
+    spec = _senior_specs("u10.t13.s2")[2]["unseen_transfer"]
+    one, loop = spec["steps"]
+    assert Fraction(_response(one)) == Fraction(1, 2) * 4 * 1
+    assert Fraction(_response(loop)) == 0
+    result = _grade(one, H, "0")
+    assert not result.is_correct and result.misconception_code == "domain_boundary_omitted"
+    hint = _followup(one["kc_id"], one["step_id"], result.misconception_code)
+    assert "单根" in hint and "闭合" in hint
+
+
+def test_loaded_generator_zero_emf_option_has_no_high_terminal():
+    n = 0
+    for row in _boss_cases(H, "u10.boss10"):
+        step = row["steps"][0]
+        assert "右上端" in _response(step)
+        (zero,) = [x for x in step["options"].values() if _magnitude(x.split("，")[1], "V") == 0]
+        assert zero == "两端等势，0 V"
+        q = _check_field_distractor(step, zero, "domain_boundary_omitted")
+        assert "有效长度" in q
+        n += 1
+    assert n == 8
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
