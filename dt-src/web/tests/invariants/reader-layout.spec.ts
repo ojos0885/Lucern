@@ -13,7 +13,9 @@ it("leaves the main landmark to the shell in every reader surface", () => {
 });
 
 it("defers reading layout writes out of ResizeObserver delivery", () => {
-  const observers = readers.filter(([, code]) => /\bnew ResizeObserver\(/.test(code));
+  const composer = "hooks/useMeasuredHeight.ts";
+  const watched = [...readers, [composer, readFileSync(composer, "utf8")] as const];
+  const observers = watched.filter(([, code]) => /\bnew ResizeObserver\(/.test(code));
   expect(observers.length).toBeGreaterThan(0);
   for (const [file, code] of observers) {
     // PDF and the embedded browser merge other events with resize in their own frame.
