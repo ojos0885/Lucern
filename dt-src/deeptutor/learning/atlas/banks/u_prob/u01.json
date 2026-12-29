@@ -532,8 +532,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,1]$ 上均匀取一点。令 $A=[0,1/2]$、$B=[1/2,1]$。以下哪个集合关系成立？",
+          "action_zh": "单独检查中点是否满足两个闭区间的不等式。",
+          "why_zh": "在单位区间均匀取点，两个半区间都含中点。中点属于两者，故交集非空，尽管这个单点的概率为零。两事件的并是全集，补集计算也要保留端点的开闭。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "交集为空，因为同时发生的概率为零",
+            "B": "两者至少有一个不发生的集合为空",
+            "C": "交集只有中点，并集是全集",
+            "D": "两者都不发生的集合只有中点"
+          },
+          "distractor_misconceptions": {
+            "A": "converse_confusion",
+            "D": "up_event_op_demorgan_err",
+            "B": "up_prob_out_of_bounds"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "单独检查中点是否满足两个闭区间的不等式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$A$ 的补集是哪一个？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$[1/2,1]$",
+                "$(1/2,1]$"
+              ],
+              "sub_expected": "$(1/2,1]$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "中点属于两者，故交集非空，尽管这个单点的概率为零。两事件的并是全集，补集计算也要保留端点的开闭。 本步应选“交集只有中点，并集是全集”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t01.s2",
           "answer_type": "symbolic",
           "prompt_zh": "用德摩根律写出两个事件都不发生的概率。",
@@ -840,8 +889,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t01.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,1]$ 上均匀取 $X$，记 $A=\\{X\\le1/3\\},B=\\{X\\ge1/3\\}$。令 $E$ 表示恰有一个发生，$H$ 表示两个都发生。哪个判断正确？",
+          "action_zh": "把分界点和分界点之外的结果分别归类。",
+          "why_zh": "两个事件分别要求 $X\\le1/3$ 和 $X\\ge1/3$，其中 $X$ 在单位区间均匀分布。恰有一个事件发生时排除分界点，两个都发生时只取该点。单点概率为零，所以这里概率为一的事件仍可少一个样本点。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$E$ 的概率为一，$H$ 非空且概率为零",
+            "B": "$E$ 只包含两个都发生的结果",
+            "C": "$E$ 等于全集，$H$ 为空集",
+            "D": "$E$ 与 $H$ 都有正概率，因为两者都非空"
+          },
+          "distractor_misconceptions": {
+            "C": "converse_confusion",
+            "B": "up_event_op_demorgan_err",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把分界点和分界点之外的结果分别归类。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "将“恰有一个”改成“至少一个”，会增加哪些结果？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不会增加任何结果",
+                "仅增加 $X=1/3$"
+              ],
+              "sub_expected": "仅增加 $X=1/3$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "恰有一个事件发生时排除分界点，两个都发生时只取该点。单点概率为零，所以这里概率为一的事件仍可少一个样本点。 本步应选“$E$ 的概率为一，$H$ 非空且概率为零”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t01.s3",
           "answer_type": "symbolic",
           "prompt_zh": "将两个互斥部分的概率相加，求恰有一个发生的概率。",
@@ -1114,8 +1212,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t02.s1",
+          "answer_type": "choice",
+          "prompt_zh": "有人在 $[0,1]$ 上给每个集合 $E$ 赋值 $q(E)$，有限集取零，无限集取一。它符合概率公理吗？",
+          "action_zh": "将所有点按有理和无理分成两组。",
+          "why_zh": "给单位区间的每个有限集赋零、每个无限集赋一。有理点集和无理点集都无限，交集为空。两组的值相加为二，但并集为全集只取一，连有限可加性也不满足。非空单点取零本身并不违反概率公理。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "符合，因为所有单点的值都是零",
+            "B": "符合，非负且全集取一就够了",
+            "C": "不符合，因为非空集合不能取零",
+            "D": "不符合，两个互斥的无限集就可破坏可加性"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_vs_mut_excl",
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将所有点按有理和无理分成两组。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在这一赋值下，有理点集与无理点集各自的值之和与并集的值分别是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "两组相加为一，并集也取一",
+                "两组相加为二，并集取一"
+              ],
+              "sub_expected": "两组相加为二，并集取一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "有理点集和无理点集都无限，交集为空。两组的值相加为二，但并集为全集只取一，连有限可加性也不满足。非空单点取零本身并不违反概率公理。 本步应选“不符合，两个互斥的无限集就可破坏可加性”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t02.s1",
           "answer_type": "choice",
           "prompt_zh": "根据概率公理判断下列情形。{sc}。哪一项成立？",
@@ -2264,8 +2411,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "在单位区间均匀取点，$A=[0,3/5]$，$B=[3/5,4/5]$。已知 $P(A\\setminus B)=P(A)$。哪项与本例相符？",
+          "action_zh": "先算交集的长度，再核对概率乘积。",
+          "why_zh": "两个闭区间从零到五分之三、从五分之三到五分之四。公共点是五分之三，交集概率为零。去掉这个点不改变长度。两区间的概率乘积为 $3/25$，所以不独立，并集的概率为 $4/5$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "两事件独立，因为交集的概率为零",
+            "B": "两事件没有公共点",
+            "C": "两事件有公共点且不独立",
+            "D": "两事件有公共点，所以并集概率小于五分之四"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "A": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先算交集的长度，再核对概率乘积。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$P(A)P(B)$ 和 $P(A\\cap B)$ 依次为多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(3/25,0)$",
+                "$(0,0)$"
+              ],
+              "sub_expected": "$(3/25,0)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "公共点是五分之三，交集概率为零。去掉这个点不改变长度。两区间的概率乘积为 $3/25$，所以不独立，并集的概率为 $4/5$。 本步应选“两事件有公共点且不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "从 $A$ 中去除重叠部分，求仅有 $A$ 发生的概率。",
@@ -2871,8 +3067,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,1]$ 的连续均匀模型中，$P(A)=7/10,\\ P(B)=3/10$。对 $p=P(A\\cap B)$ 的范围及下端点，哪一项正确？",
+          "action_zh": "先让较小事件完全包含于较大事件，再让它们在分界点相接。",
+          "why_zh": "单位区间内两事件的概率分别为零点七和零点三。非负性与包含关系给出上下界零与零点三。将右端长零点三的闭区间向左平移零到零点三的距离，重叠长度遍历整个范围。初始两区间仅共用一个端点。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "最小为零且仅当交集为空才能取得",
+            "B": "最大可达 $7/10$",
+            "C": "$0$ 到 $3/10$ 均可，取零时交集仍可有元素",
+            "D": "只能等于 $21/100$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_prob_out_of_bounds",
+            "D": "up_indep_vs_mut_excl",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先让较小事件完全包含于较大事件，再让它们在分界点相接。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若取 $A=[0,7/10]$、$B=[7/10,1]$，只属于 $B$ 的部分是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$[7/10,1]$",
+                "$(7/10,1]$"
+              ],
+              "sub_expected": "$(7/10,1]$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "非负性与包含关系给出上下界零与零点三。将右端长零点三的闭区间向左平移零到零点三的距离，重叠长度遍历整个范围。初始两区间仅共用一个端点。 本步应选“$0$ 到 $3/10$ 均可，取零时交集仍可有元素”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "写出交概率的最小可能值。",
@@ -4394,7 +4639,7 @@
           "kc_id": "u_prob.u01.t04.s4",
           "answer_type": "symbolic",
           "prompt_zh": "计算所有球分居不同盒子的概率。",
-          "action_zh": "有利序列有 ${k}!/({k}-{n})!$ 个，除以 ${k}^{{n}}$ 得 ${ans}$。",
+          "action_zh": "无重复的分配数为 $N_1={k}!/({k}-{n})!$，总分配数为 $N={k}^{{n}}$。所以 $P=N_1/N={ans}$。",
           "why_zh": "每放一个球，可选的空盒数就减少一个。占用盒子的次序必须保留。",
           "checker": "check_geom_prob",
           "expected_answer": "{ans}",
@@ -4426,8 +4671,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "有利序列有 ${k}!/({k}-{n})!$ 个，除以 ${k}^{{n}}$ 得 ${ans}$。",
-              "prompt_zh": "有利序列有 ${k}!/({k}-{n})!$ 个，除以 ${k}^{{n}}$ 得 ${ans}$。"
+              "text_zh": "无重复的分配数为 $N_1={k}!/({k}-{n})!$，总分配数为 $N={k}^{{n}}$。所以 $P=N_1/N={ans}$。",
+              "prompt_zh": "无重复的分配数为 $N_1={k}!/({k}-{n})!$，总分配数为 $N={k}^{{n}}$。所以 $P=N_1/N={ans}$。"
             }
           ]
         }
@@ -5415,7 +5660,7 @@
           "w3": "Fraction(1, n)"
         }
       },
-      "stem_zh_template": "盒中 ${n}$ 张签有 ${m}$ 张中奖。每人从剩余签中等概率抽一张且不放回。求第 ${k}$ 人中奖的无条件概率。",
+      "stem_zh_template": "盒中 {n} 张签有 {m} 张中奖。每人从剩余签中等概率抽一张且不放回。求第 {k} 人中奖的无条件概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -5471,8 +5716,8 @@
           "step_index": 1,
           "kc_id": "u_prob.u01.t05.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "如果已知第一人中奖，第 ${k}$ 人中奖的条件概率是多少？",
-          "action_zh": "剩余 ${n}-1$ 张中有 ${m}-1$ 张中奖，所以条件概率为 $({m}-1)/({n}-1)$。",
+          "prompt_zh": "如果已知第一人中奖，第 {k} 人中奖的条件概率是多少？",
+          "action_zh": "剩余张数为 $n-1={n}-1$，其中中奖张数为 $m-1={m}-1$，所以条件概率为 $({m}-1)/({n}-1)$。",
           "why_zh": "剩下的签在后续各位置上仍是等可能的。",
           "checker": "check_geom_prob",
           "expected_answer": "({m}-1)/({n}-1)",
@@ -5500,8 +5745,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "剩余 ${n}-1$ 张中有 ${m}-1$ 张中奖，所以条件概率为 $({m}-1)/({n}-1)$。",
-              "prompt_zh": "剩余 ${n}-1$ 张中有 ${m}-1$ 张中奖，所以条件概率为 $({m}-1)/({n}-1)$。"
+              "text_zh": "剩余张数为 $n-1={n}-1$，其中中奖张数为 $m-1={m}-1$，所以条件概率为 $({m}-1)/({n}-1)$。",
+              "prompt_zh": "剩余张数为 $n-1={n}-1$，其中中奖张数为 $m-1={m}-1$，所以条件概率为 $({m}-1)/({n}-1)$。"
             }
           ]
         },
@@ -5510,7 +5755,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u01.t05.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "不给定第一人的结果，计算第 ${k}$ 人中奖的概率。",
+          "prompt_zh": "不给定第一人的结果，计算第 {k} 人中奖的概率。",
           "action_zh": "$\\frac{{m}}{{n}}\\frac{{m}-1}{{n}-1}+\\frac{{n}-{m}}{{n}}\\frac{{m}}{{n}-1}={ans}$。",
           "why_zh": "分第一人中与不中两支加权，与随机排列中各位置对称的结论一致。",
           "checker": "check_geom_prob",
@@ -8720,7 +8965,7 @@
           "d3": "Fraction(w1n*p2n + (10 - w1n)*p1n, 100)"
         }
       },
-      "stem_zh_template": "以 $A$ 表示次品，$B_1,B_2$ 表示来自甲、乙线。两线的供货占比分别为 ${w1},{w2}$，次品率分别为 ${p1},{p2}$。从全部产品中等可能抽取一件，求抽到次品的概率。",
+      "stem_zh_template": "以 $A$ 表示次品，$B_1,B_2$ 表示来自甲、乙线。两线的供货占比分别为 $P(B_1)={w1},P(B_2)={w2}$，次品率分别为 $P(A\\mid B_1)={p1},P(A\\mid B_2)={p2}$。从全部产品中等可能抽取一件，求抽到次品的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9739,7 +9984,7 @@
           "defect": "Fraction(w1n*p1n+(10-w1n)*p2n,100)"
         }
       },
-      "stem_zh_template": "以 $A$ 表示次品，$B_1,B_2$ 表示来自甲、乙厂。两厂供货占比分别为 ${w1},{w2}$，次品率分别为 ${p1},{p2}$。从全部产品中等可能抽取一件，发现是次品。求它来自甲厂的后验概率。",
+      "stem_zh_template": "以 $A$ 表示次品，$B_1,B_2$ 表示来自甲、乙厂。两厂供货占比分别为 $P(B_1)={w1},P(B_2)={w2}$，次品率分别为 $P(A\\mid B_1)={p1},P(A\\mid B_2)={p2}$。从全部产品中等可能抽取一件，发现是次品。求它来自甲厂的后验概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9835,7 +10080,7 @@
           "kc_id": "u_prob.u01.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "已知取到的是次品，计算来自甲厂的后验概率。",
-          "action_zh": "甲厂生产且为次品的概率是 ${joint}$，所求后验概率为 $({joint})/({defect})={ans}$。",
+          "action_zh": "甲厂生产且为次品的概率是 $P(A\\cap B_1)={joint}$，所求后验概率为 $({joint})/({defect})={ans}$。",
           "why_zh": "因为甲厂次品率更低（$\\textstyle {p1} < {p2}$），看到次品后甲厂后验概率必低于先验占比 $\\textstyle {w1}$。",
           "checker": "check_total_prob_sum",
           "expected_answer": "{ans}",
@@ -9867,8 +10112,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "甲厂生产且为次品的概率是 ${joint}$，所求后验概率为 $({joint})/({defect})={ans}$。",
-              "prompt_zh": "甲厂生产且为次品的概率是 ${joint}$，所求后验概率为 $({joint})/({defect})={ans}$。"
+              "text_zh": "甲厂生产且为次品的概率是 $P(A\\cap B_1)={joint}$，所求后验概率为 $({joint})/({defect})={ans}$。",
+              "prompt_zh": "甲厂生产且为次品的概率是 $P(A\\cap B_1)={joint}$，所求后验概率为 $({joint})/({defect})={ans}$。"
             }
           ]
         }
@@ -11294,8 +11539,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t10.s2",
+          "answer_type": "choice",
+          "prompt_zh": "掷一枚均匀骰子。事件 $A$ 为点数是偶数，$B$ 为点数是三的倍数。对两事件的关系及并集概率，哪项正确？",
+          "action_zh": "先数出同时满足条件的点数，再与两概率的乘积比较。",
+          "why_zh": "掷均匀骰子，分别考察偶数和三的倍数。交集是点数六，其概率 $1/6=(1/2)(1/3)$。并集中有二、三、四、六，还剩一和五。独立不要求事件互斥。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "相互独立，并集概率为 $2/3$",
+            "B": "互斥且独立，并集概率为 $5/6$",
+            "C": "交集非空，故一定不独立",
+            "D": "相互独立，并集概率为 $5/6$"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "B": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先数出同时满足条件的点数，再与两概率的乘积比较。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两者都不发生的点数有哪些？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "只有一、三和五",
+                "只有一和五"
+              ],
+              "sub_expected": "只有一和五",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "交集是点数六，其概率 $1/6=(1/2)(1/3)$。并集中有二、三、四、六，还剩一和五。独立不要求事件互斥。 本步应选“相互独立，并集概率为 $2/3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t10.s2",
           "answer_type": "choice",
           "prompt_zh": "记 $AB=A\\cap B$。考察{sc}，哪一项给出通式？",
@@ -11691,8 +11985,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t10.s3",
+          "answer_type": "choice",
+          "prompt_zh": "已知 $A,B$ 在同一概率空间上互斥，$P(A)=2/9,\\ P(B)=1/3$。对 $A$ 和 $B^c$，下列哪一项正确？",
+          "action_zh": "先写出 $A$ 中的结果能不能落入 $B$，再检验概率乘法。",
+          "why_zh": "若两个正概率事件互斥，已知前者发生便能排除后者。因为 $A\\subseteq B^c$，条件概率为一，和 $P(B^c)=2/3$ 不同。交集就是 $A$，其概率为 $2/9$，不能按独立相乘。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "两者交集的概率是 $4/27$",
+            "B": "前者是后者的子集，两者不独立",
+            "C": "两者互斥，因为原来互斥",
+            "D": "两者独立，因为已经取了一个补集"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "D": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先写出 $A$ 中的结果能不能落入 $B$，再检验概率乘法。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$P(B^c\\mid A)$ 与 $P(B^c)$ 依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1,2/3)$",
+                "$(2/3,2/3)$"
+              ],
+              "sub_expected": "$(1,2/3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "因为 $A\\subseteq B^c$，条件概率为一，和 $P(B^c)=2/3$ 不同。交集就是 $A$，其概率为 $2/9$，不能按独立相乘。 本步应选“前者是后者的子集，两者不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t10.s3",
           "answer_type": "choice",
           "prompt_zh": "假定 $0<P(A),P(B)<1$。{sc}",
@@ -12088,8 +12431,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t10.s4",
+          "answer_type": "choice",
+          "prompt_zh": "从 $[0,1]$ 均匀取点，事件 $N$ 表示恰取到 $1/4$。判断 $N$ 与它自身的关系。",
+          "action_zh": "直接检查交集对应的集合及概率乘积，无须除以概率。",
+          "why_zh": "在连续均匀模型中取非空单点事件 $N$。交集仍为原单点，故不互斥。但 $P(N\\cap N)=0=P(N)^2$，所以独立。用事件条件概率公式会遇到零分母，不能由此否定独立性。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "独立，但不互斥",
+            "B": "不独立，因为一个事件不能与自己独立",
+            "C": "独立且互斥，因为概率为零",
+            "D": "不独立，因为条件概率 $P(N\\mid N)$ 等于一"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "直接检查交集对应的集合及概率乘积，无须除以概率。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "普通的事件条件概率公式能否用于 $P(N\\mid N)$？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "不能，分母是零",
+                "能，分子分母相同即可约去"
+              ],
+              "sub_expected": "不能，分母是零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "交集仍为原单点，故不互斥。但 $P(N\\cap N)=0=P(N)^2$，所以独立。用事件条件概率公式会遇到零分母，不能由此否定独立性。 本步应选“独立，但不互斥”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t10.s4",
           "answer_type": "choice",
           "prompt_zh": "{sc}。哪个结论对所有这样的事件都成立？",
@@ -12484,8 +12876,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t11.s1",
+          "answer_type": "choice",
+          "prompt_zh": "独立抛两枚均匀硬币。令 $A,B$ 分别为第一枚、第二枚正面，$C$ 为两枚同面。三个事件的独立性如何？",
+          "action_zh": "列出四个等可能的有序结果，同时核对三对交集和三重交。",
+          "why_zh": "两枚独立均匀硬币，分别关注两次正面和两面相同。每个事件都占四种结果中的两种。每对同时发生都只有正正一种，故两两独立。三重交仍为正正，其概率为四分之一，与八分之一不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "相互独立，因为每个事件概率都是二分之一",
+            "B": "并非两两独立，因为同面由两枚硬币共同决定",
+            "C": "两两独立，但不相互独立",
+            "D": "只要三重交非空就一定相互独立"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "D": "up_pairwise_vs_mutual_indep",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "列出四个等可能的有序结果，同时核对三对交集和三重交。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "三重交概率与三个边缘概率的乘积依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/4,1/8)$",
+                "$(1/8,1/8)$"
+              ],
+              "sub_expected": "$(1/4,1/8)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "每个事件都占四种结果中的两种。每对同时发生都只有正正一种，故两两独立。三重交仍为正正，其概率为四分之一，与八分之一不同。 本步应选“两两独立，但不相互独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t11.s1",
           "answer_type": "choice",
           "prompt_zh": "{sc}",
@@ -13190,8 +13631,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t11.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立均匀抽取两位二进制数码，$A,B$ 表示各位分别为一，$C$ 表示两位不同。令 $D=A\\cup B$。下列哪项成立？",
+          "action_zh": "写出两位不同的全部结果，再看其中至少有一位为一的比例。",
+          "why_zh": "两位独立均匀二进制数码，分别看各位为一和两位不同。两位不同对应零一和一零，所以 $C\\subseteq D$。交集概率为二分之一，概率乘积为八分之三。原三事件两两独立，不满足任意分组后保持独立的充分条件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$D$ 与 $C$ 独立，因为原三事件两两独立",
+            "B": "$D$ 与 $C$ 独立，因为交集非空",
+            "C": "$D$ 与 $C$ 互斥，因为同为零时不发生",
+            "D": "$D$ 与 $C$ 不独立，交集概率为 $1/2$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_pairwise_vs_mutual_indep",
+            "C": "domain_boundary_omitted",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "写出两位不同的全部结果，再看其中至少有一位为一的比例。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若已知两位不同，至少一位为一的条件概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "等于一，两个可能结果都满足",
+                "等于四分之三，和未给条件时相同"
+              ],
+              "sub_expected": "等于一，两个可能结果都满足",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两位不同对应零一和一零，所以 $C\\subseteq D$。交集概率为二分之一，概率乘积为八分之三。原三事件两两独立，不满足任意分组后保持独立的充分条件。 本步应选“$D$ 与 $C$ 不独立，交集概率为 $1/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t11.s3",
           "answer_type": "choice",
           "prompt_zh": "{sc}。以下哪一项成立？",
@@ -13983,8 +14473,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t12.s2",
+          "answer_type": "choice",
+          "prompt_zh": "三个元件 $X,Y,Z$ 相互独立，每个导通概率为 $1/2$。先串联 $X$，再接由 $Y,Z$ 构成的并联段。系统导通概率是多少？",
+          "action_zh": "先对是否通过共用元件分情况，再看并联部分。",
+          "why_zh": "共用元件先接一个二选一的并联段，每个元件独立地以一半概率导通。两条路径同时通要求三个元件全通，概率八分之一。每条路径导通概率四分之一，用加法公式得 $1/4+1/4-1/8=3/8$。共用元件使两条路径相关。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$3/8$",
+            "B": "$7/16$",
+            "C": "$1/2$",
+            "D": "$1/8$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_indep_vs_mut_excl",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先对是否通过共用元件分情况，再看并联部分。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两条完整路径同时导通的概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/2)^4$",
+                "$(1/2)^3$"
+              ],
+              "sub_expected": "$(1/2)^3$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两条路径同时通要求三个元件全通，概率八分之一。每条路径导通概率四分之一，用加法公式得 $1/4+1/4-1/8=3/8$。共用元件使两条路径相关。 本步应选“$3/8$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t12.s2",
           "answer_type": "choice",
           "prompt_zh": "元件状态相互独立，各可靠度介于零与一之间。{sc}。哪项给出系统可靠度的一般计算方法？",
@@ -14409,8 +14948,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u01.t12.s3",
+          "answer_type": "choice",
+          "prompt_zh": "五局三胜，每局独立，甲每局胜率为 $1/2$。令 $A$ 表示甲在第三局结束比赛，$B$ 表示甲在第四局结束比赛，均指甲赢得系列赛。求 $P(A\\cup B)$。",
+          "action_zh": "按比赛的最后一局分类，前面恰好有两局由甲获胜。",
+          "why_zh": "五局三胜制，独立等概率比赛中甲在第三局或第四局赢得系列赛。第三局结束的概率为八分之一。第四局结束的概率为 $\\binom32/16$。两个终局互斥，概率相加得十六分之五。若误把它们当成独立事件并相乘，会连所求事件都弄错。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$3/128$",
+            "B": "$4/16$",
+            "C": "$5/16$",
+            "D": "$6/16$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_bernoulli_order_combo_miss",
+            "A": "up_indep_vs_mut_excl",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "按比赛的最后一局分类，前面恰好有两局由甲获胜。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "甲恰在第四局赢得系列赛时，前三局的输赢顺序有几种？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\binom32$",
+                "$\\binom42$"
+              ],
+              "sub_expected": "$\\binom32$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第三局结束的概率为八分之一。第四局结束的概率为 $\\binom32/16$。两个终局互斥，概率相加得十六分之五。若误把它们当成独立事件并相乘，会连所求事件都弄错。 本步应选“$5/16$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u01.t12.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计入最后一局的结果，求甲恰在第四局获胜的概率。",

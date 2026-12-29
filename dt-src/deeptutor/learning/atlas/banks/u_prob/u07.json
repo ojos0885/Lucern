@@ -2023,7 +2023,7 @@
           "w3": "Fraction(5*f1 + 15*f2 + 25*(10 - f1 - f2), 30)"
         }
       },
-      "stem_zh_template": "频率直方图分三组 $[0,10),[10,20),[20,30]$，各组频率依次为 ${p1},{p2},{p3}$。以组中值为代表估算样本均值。",
+      "stem_zh_template": "频率直方图分三组 $[0,10),[10,20),[20,30]$，各组频率依次为 $({p1},{p2},{p3})$。以组中值为代表估算样本均值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2795,7 +2795,7 @@
           "kc_id": "u_prob.u07.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求整组有序数据的中位数。",
-          "action_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。",
+          "action_zh": "第 $4$、$5$ 个观测的均值为 $Q_2={med}$。",
           "why_zh": "五数概括由 $\\min,\\ Q_1,\\ \\mathrm{Median},\\ Q_3,\\ \\max$ 构成，箱线图中间箱体的上下沿正是 $Q_3$ 与 $Q_1$，箱内横线是中位数（绝非均值）。",
           "checker": "check_desc_stats",
           "expected_answer": "{med}",
@@ -2823,8 +2823,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。",
-              "prompt_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。"
+              "text_zh": "第 $4$、$5$ 个观测的均值为 $Q_2={med}$。",
+              "prompt_zh": "第 $4$、$5$ 个观测的均值为 $Q_2={med}$。"
             }
           ]
         },
@@ -3057,7 +3057,7 @@
           "w3": "q1 + iqr + Fraction(3 * (q1 + Fraction(iqr, 2)), 2)"
         }
       },
-      "stem_zh_template": "一组观测值的下四分位数为 ${q1}$，中位数为 ${med}$，上四分位数为 ${q3}$。按 Tukey 箱线图 $1.5\\,\\mathrm{IQR}$ 规则，求上侧离群围栏。",
+      "stem_zh_template": "一组观测值的下四分位数为 $Q_1={q1}$，中位数为 $Q_2={med}$，上四分位数为 $Q_3={q3}$。按 Tukey 箱线图 $1.5\\,\\mathrm{IQR}$ 规则，求上侧离群围栏。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4609,8 +4609,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "取三次读数 $X_1=U,X_2=U,X_3=1-U$，其中 $U$ 在 $[0,1]$ 均匀分布。三次读数的中位数与极差分别是多少？",
+          "action_zh": "把重复的读数保留两次，按 $U$ 在二分之一两侧分别排序。",
+          "why_zh": "三个读数分别为 $U,U,1-U$。重复两次的 $U$ 必居中，极差为两端之差的绝对值 $|2U-1|$。各次边缘分布虽然相同，实际并不独立，不能套用独立样本的次序统计量分布。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$1-U,\\ |2U-1|$",
+            "B": "$1/2,\\ |2U-1|$",
+            "C": "$U,\\ |2U-1|$",
+            "D": "$U,\\ 2U-1$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_edf_step_height_err",
+            "D": "domain_boundary_omitted",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把重复的读数保留两次，按 $U$ 在二分之一两侧分别排序。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "取 $U=1/5$ 时，有序读数是哪一组？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/5,4/5,4/5)$",
+                "$(1/5,1/5,4/5)$"
+              ],
+              "sub_expected": "$(1/5,1/5,4/5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "重复两次的 $U$ 必居中，极差为两端之差的绝对值 $|2U-1|$。各次边缘分布虽然相同，实际并不独立，不能套用独立样本的次序统计量分布。 本步应选“$U,\\ |2U-1|$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "从非退化总体 $F$ 独立同分布抽取 $n\\ge3$ 个观测，按非降序排列，记为 $X_{(1)},\\ldots,X_{(n)}$。{sc}",
@@ -6593,8 +6642,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t06.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $Z$ 为标准正态变量，$Y=|Z|$。判断 $Y$ 和 $Y^2$ 的分布。",
+          "action_zh": "先比较两个平方在每个结果上的值，再比较两个变量能否取负值。",
+          "why_zh": "对标准正态变量 $Z$ 取绝对值得到 $Y$。取绝对值后没有负值，所得变量也不是常量，因而不是正态变量。但 $Y^2=Z^2$，服从一自由度卡方分布。独立标准正态平方和是一种充分构造，平方本身不保留原变量的符号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$Y$ 与 $Z$ 同分布，平方才服从一自由度卡方分布",
+            "B": "$Y$ 不是正态变量，但平方服从一自由度卡方分布",
+            "C": "取绝对值再平方，变成二自由度卡方分布",
+            "D": "$Y$ 不服从标准正态，所以平方不可能服从卡方分布"
+          },
+          "distractor_misconceptions": {
+            "D": "converse_confusion",
+            "C": "formula_misapplied",
+            "A": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先比较两个平方在每个结果上的值，再比较两个变量能否取负值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $t\\ge0$，若 $\\Phi$ 是标准正态分布函数，$P(Y\\le t)$ 是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\Phi(t)$",
+                "$2\\Phi(t)-1$"
+              ],
+              "sub_expected": "$2\\Phi(t)-1$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "取绝对值后没有负值，所得变量也不是常量，因而不是正态变量。但 $Y^2=Z^2$，服从一自由度卡方分布。独立标准正态平方和是一种充分构造，平方本身不保留原变量的符号。 本步应选“$Y$ 不是正态变量，但平方服从一自由度卡方分布”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t06.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $X_i$ 相互独立，样本量 $n\\ge2$，分别服从 $N(\\mu_i,\\sigma_i^2)$，其中 $\\sigma_i>0$，记 $Z_i=(X_i-\\mu_i)/\\sigma_i$。{sc}",
@@ -7019,8 +7117,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t06.s2",
+          "answer_type": "choice",
+          "prompt_zh": "若 $V$ 服从三自由度卡方分布，取同一个变量两次相加得 $H=V+V$。哪个结论正确？",
+          "action_zh": "将重复相加写成数乘，核对卡方变量的均值与方差之比。",
+          "why_zh": "把一个三自由度卡方变量直接乘二。均值从三变成六，方差从六变成二十四。中心卡方分布的方差应为均值的两倍，这里为四倍。改成两个独立副本后方差才是十二。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "均值六，方差十二，服从六自由度卡方分布",
+            "B": "只要均值六就一定是六自由度卡方分布",
+            "C": "均值六，方差二十四，不服从卡方分布",
+            "D": "均值十二，方差二十四，服从十二自由度卡方分布"
+          },
+          "distractor_misconceptions": {
+            "A": "up_var_scale_no_square",
+            "B": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将重复相加写成数乘，核对卡方变量的均值与方差之比。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改为两个独立的三自由度卡方变量相加，方差应是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$6+6$",
+                "$4\\cdot6$"
+              ],
+              "sub_expected": "$6+6$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "均值从三变成六，方差从六变成二十四。中心卡方分布的方差应为均值的两倍，这里为四倍。改成两个独立副本后方差才是十二。 本步应选“均值六，方差二十四，不服从卡方分布”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "利用卡方分布的数字特征计算和的方差。",
@@ -7293,8 +7440,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立变量 $X\\sim N(-1,9)$、$Y\\sim N(2,4)$，其中第二参数为方差。哪一个量服从二自由度中心卡方分布？",
+          "action_zh": "逐项写出均值为零、方差为一的线性变换。",
+          "why_zh": "两独立正态变量的均值分别为负一和二，方差为九和四。先减均值再除以各自标准差，得到 $(X+1)/3$ 与 $(Y-2)/2$。独立性保留，平方相加即为二自由度中心卡方。未经标准化的两个中心平方权重不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(X+1)^2/9+(Y-2)^2/4$",
+            "B": "$((X+1)^2+(Y-2)^2)/13$",
+            "C": "$(X+1)^2/3+(Y-2)^2/2$",
+            "D": "$(X-1)^2/9+(Y+2)^2/4$"
+          },
+          "distractor_misconceptions": {
+            "C": "up_normal_std_var_sd",
+            "B": "up_chi2_t_f_dof_err",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "逐项写出均值为零、方差为一的线性变换。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "标准化后，哪一个随机量的方差为一？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(X+1)/3$",
+                "$(X+1)/9$"
+              ],
+              "sub_expected": "$(X+1)/3$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "先减均值再除以各自标准差，得到 $(X+1)/3$ 与 $(Y-2)/2$。独立性保留，平方相加即为二自由度中心卡方。未经标准化的两个中心平方权重不同。 本步应选“$(X+1)^2/9+(Y-2)^2/4$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $X,Y$ 独立，$X\\sim N(2,4),Y\\sim N(-1,9)$，第二参数为方差。记 $c\\chi^2(k)$ 为中心卡方变量乘正数 $c$ 的分布。{sc}",
@@ -7987,8 +8183,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $Z$ 为标准正态变量，令 $T=Z/\\sqrt{Z^2}$，在 $Z=0$ 时另置 $T=0$。哪一个描述正确？",
+          "action_zh": "分母取非负平方根，分开讨论正数和负数。",
+          "why_zh": "把同一个标准正态变量放在分子，又把它的平方根式 $\\sqrt{Z^2}$ 放在分母。分母等于绝对值，所以商按符号取正负一，各占一半，零点的赋值不影响分布。仅有正确的边缘分布还不能使用独立构造学生分布的定理。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "分子分母可视为独立，因为分子和它的平方不相关",
+            "B": "除了零点外总是等于一",
+            "C": "服从一自由度学生分布，因为分母平方服从一自由度卡方",
+            "D": "几乎必然只取正负一，不是学生分布"
+          },
+          "distractor_misconceptions": {
+            "C": "up_t_dist_indep_req",
+            "A": "converse_confusion",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分母取非负平方根，分开讨论正数和负数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $Z<0$ 上，$T$ 的具体值如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$T=1$",
+                "$T=-1$"
+              ],
+              "sub_expected": "$T=-1$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "分母等于绝对值，所以商按符号取正负一，各占一半，零点的赋值不影响分布。仅有正确的边缘分布还不能使用独立构造学生分布的定理。 本步应选“几乎必然只取正负一，不是学生分布”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "自由度均为正整数，记 $F_p$ 为下侧累积概率 $p$ 的分位数，$0<\\alpha<1$。关于{sc}，哪项给出了正确的一般结论？",
@@ -9079,8 +9324,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t08.s1",
+          "answer_type": "choice",
+          "prompt_zh": "$U,V$ 相互独立，分别服从自由度四和六的卡方分布。令 $R=(U/4)/(V/6)$。将 $R$ 取倒数会得到什么分布？",
+          "action_zh": "把倒数重新写成两个归一化卡方变量的比。",
+          "why_zh": "两个独立的卡方变量分别除以四和六，再取比值。原比值是 $F(4,6)$ 变量。取倒数交换两项，得到 $F(6,4)$ 变量。直接取原变量的比值 $V/U$ 还需多乘 $6/4$，不能把两者混同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$F(6,4)$",
+            "B": "$F(4,6)$",
+            "C": "退化在一，因为分子分母均值相同",
+            "D": "$(4/6)F(6,4)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_chi2_t_f_dof_err",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把倒数重新写成两个归一化卡方变量的比。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若只观察没有归一化的比值 $V/U$，它与 $1/R$ 是什么关系？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$V/U=3/(2R)$",
+                "$V/U=2/(3R)$"
+              ],
+              "sub_expected": "$V/U=3/(2R)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原比值是 $F(4,6)$ 变量。取倒数交换两项，得到 $F(6,4)$ 变量。直接取原变量的比值 $V/U$ 还需多乘 $6/4$，不能把两者混同。 本步应选“$F(6,4)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "以下 $U,V$ 的边缘分布分别为 $\\chi^2(r),\\chi^2(s)$，自由度均为正整数。{sc}",
@@ -9801,8 +10095,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t08.s3",
+          "answer_type": "choice",
+          "prompt_zh": "独立标准正态变量 $Z_1,Z_2$ 给出 $R=Z_1^2/[(Z_1^2+Z_2^2)/2]$，在零分母处另定义为零。哪项正确？",
+          "action_zh": "先比较分子和分母里出现的平方项，再找确定上界。",
+          "why_zh": "用第一项的平方除以它与第二项的平方平均值。分母也含第一项，不能当作独立。分子最多是分母的两倍，而 $F(1,2)$ 在二以上仍有正概率。取期望相同的两个量相除也不保证商为一。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "服从 $F(1,2)$，因为分子分母分别按自由度归一",
+            "B": "恒等于一，因为两个平方项期望相同",
+            "C": "服从 $F(1,2)$，因为两个原始正态变量独立",
+            "D": "几乎处处有 $0\\le R\\le2$，不是 $F(1,2)$ 变量"
+          },
+          "distractor_misconceptions": {
+            "A": "up_t_dist_indep_req",
+            "C": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先比较分子和分母里出现的平方项，再找确定上界。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "令两个平方都为正，哪个等式成立？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$R=2/(1+Z_1^2/Z_2^2)$",
+                "$R=2/(1+Z_2^2/Z_1^2)$"
+              ],
+              "sub_expected": "$R=2/(1+Z_2^2/Z_1^2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "分母也含第一项，不能当作独立。分子最多是分母的两倍，而 $F(1,2)$ 在二以上仍有正概率。取期望相同的两个量相除也不保证商为一。 本步应选“几乎处处有 $0\\le R\\le2$，不是 $F(1,2)$ 变量”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t08.s3",
           "answer_type": "symbolic",
           "prompt_zh": "根据两个独立卡方变量各自的归一化因子，求 $c$。",
@@ -10794,8 +11137,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $T\\sim t(9)$，且 $P(T^2>c)=0.08$。求 $P(T>\\sqrt c)$ 和 $P(T\\le\\sqrt c)$。",
+          "action_zh": "画出平方超过阈值时数轴两端的区域，明确给定的是两个尾部之和。",
+          "why_zh": "九自由度学生变量的平方落在某正阈值右侧的概率为百分之八。平方服从 $F(1,9)$。原分布连续且关于零对称，两端各占百分之四，所以正阈值平方根所对应的下侧累计概率为百分之九十六。这里给出的是双尾概率，不能再乘二。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$(0.04,0.92)$",
+            "B": "$(0.04,0.96)$",
+            "C": "$(0.16,0.84)$",
+            "D": "$(0.08,0.92)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_upper_vs_lower_quantile",
+            "C": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "画出平方超过阈值时数轴两端的区域，明确给定的是两个尾部之和。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$T^2$ 对应哪种分布？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$F(9,1)$",
+                "$F(1,9)$"
+              ],
+              "sub_expected": "$F(1,9)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "平方服从 $F(1,9)$。原分布连续且关于零对称，两端各占百分之四，所以正阈值平方根所对应的下侧累计概率为百分之九十六。这里给出的是双尾概率，不能再乘二。 本步应选“$(0.04,0.96)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $T\\sim t(n),n\\ge2$，本题中分位数下标均为上侧概率，$0<\\alpha<1/2$。{sc}",
@@ -12290,8 +12682,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u07.t10.s4",
+          "answer_type": "choice",
+          "prompt_zh": "从等概率取零、一的总体中独立抽两个值，记样本均值为 $M$，无偏样本方差为 $S^2$。哪个判断正确？",
+          "action_zh": "按样本中一的个数分类，同时列出均值和方差。",
+          "why_zh": "独立抽两个等概率的零一读数，按样本量减一计算方差。两次相同时方差为零，不同时方差为二分之一且均值恰为二分之一。于是 $E(MS^2)=1/8=E(M)E(S^2)$。方差由均值确定且并非常量，故不独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "不独立，但协方差为零",
+            "B": "独立，因为样本本身相互独立",
+            "C": "不独立，所以协方差不为零",
+            "D": "独立，因为总体关于二分之一对称"
+          },
+          "distractor_misconceptions": {
+            "D": "up_uncorr_vs_indep_trap",
+            "C": "formula_misapplied",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "按样本中一的个数分类，同时列出均值和方差。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $M=1/2$ 的条件下，两次读数的差的绝对值和样本方差依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1,1/2)$",
+                "$(1,1/4)$"
+              ],
+              "sub_expected": "$(1,1/2)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两次相同时方差为零，不同时方差为二分之一且均值恰为二分之一。于是 $E(MS^2)=1/8=E(M)E(S^2)$。方差由均值确定且并非常量，故不独立。 本步应选“不独立，但协方差为零”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u07.t10.s4",
           "answer_type": "choice",
           "prompt_zh": "从同一总体独立抽样 $n\\ge2$ 次，总体具有有限正方差。$S^2$ 表示无偏样本方差。{sc}",
@@ -12938,7 +13379,7 @@
           "w3": "Fraction((n1 - 1)*s1sq + (n2 - 1)*s2sq, n1 + n2)"
         }
       },
-      "stem_zh_template": "两独立正态总体的方差相同。样本量分别为 ${n1},{n2}$，无偏样本方差分别为 ${s1sq},{s2sq}$。求总体方差的合并估计值。",
+      "stem_zh_template": "两独立正态总体的方差相同。样本量分别为 $n_1={n1},n_2={n2}$，无偏样本方差分别为 $s_1^2={s1sq},s_2^2={s2sq}$。求总体方差的合并估计值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -13244,7 +13685,7 @@
           "w3": "Fraction(d * d, 2 * sw2)"
         }
       },
-      "stem_zh_template": "两个等方差正态总体分别独立抽取 ${m}$ 个样本，样本均值相差的绝对值为 ${d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
+      "stem_zh_template": "两个等方差正态总体分别独立抽取 {m} 个样本，样本均值相差的绝对值为 $|\\bar x_1-\\bar x_2|={d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {

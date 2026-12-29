@@ -100,8 +100,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t01.s1",
+          "answer_type": "choice",
+          "prompt_zh": "三组相互独立，各样本均值的方差都为 $v>0$。取 $D_{12}=\\bar X_1-\\bar X_2$，$D_{13}=\\bar X_1-\\bar X_3$。两个差的协方差及相关系数依次为多少？",
+          "action_zh": "展开协方差，找出哪个均值在两个差中同时出现。",
+          "why_zh": "三组样本相互独立，但两个比较都用第一组减另一组。独立组之间协方差为零，只有第一组样本均值的方差留下来，得 $v$。两差方差均为 $2v$，故相关系数为二分之一。只把一个差反号就使协方差变号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(-v,-1/2)$",
+            "B": "$(0,0)$",
+            "C": "$(v,1/2)$",
+            "D": "$(v,1)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_type1_alpha_type2_beta",
+            "D": "formula_misapplied",
+            "A": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "展开协方差，找出哪个均值在两个差中同时出现。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改为比较 $D_{12}$ 和 $\\bar X_3-\\bar X_1$，协方差符号如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "保持为正，因为仍然共享一组",
+                "变为负，因为只反转了第二个差"
+              ],
+              "sub_expected": "变为负，因为只反转了第二个差",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "独立组之间协方差为零，只有第一组样本均值的方差留下来，得 $v$。两差方差均为 $2v$，故相关系数为二分之一。只把一个差反号就使协方差变号。 本步应选“$(v,1/2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t01.s1",
           "answer_type": "choice",
           "prompt_zh": "比较 $r\\ge3$ 个独立正态总体的均值，假定方差相等且为正。各组独立抽样，组样本量至少为二，总样本量为 $n$，水平为 $\\alpha$。组间、组内平方和分别记作 $S_A,S_E$。{sc}",
@@ -495,8 +544,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t01.s2",
+          "answer_type": "choice",
+          "prompt_zh": "第一组数据为 $(1,3)$，第二组为 $(5,7)$。依次求组间、组内、总离差平方和。",
+          "action_zh": "先分别标出两个组均值和总均值，再区分每个观测离哪个中心。",
+          "why_zh": "第一组的两个数是一与三，第二组是五与七。两组均值为二和六，总均值为四。组间要按每组两个观测加权，得十六。每个数离本组均值一个单位，组内为四。以四为中心直接算总平方和得二十。共同平移不改变任何离差。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$(8,4,12)$",
+            "B": "$(4,16,20)$",
+            "C": "$(16,20,36)$",
+            "D": "$(16,4,20)$"
+          },
+          "distractor_misconceptions": {
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先分别标出两个组均值和总均值，再区分每个观测离哪个中心。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若两组中的每个数都增加五，三项平方和怎样变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "只有总离差平方和增加",
+                "三项都不变"
+              ],
+              "sub_expected": "三项都不变",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两组均值为二和六，总均值为四。组间要按每组两个观测加权，得十六。每个数离本组均值一个单位，组内为四。以四为中心直接算总平方和得二十。共同平移不改变任何离差。 本步应选“$(16,4,20)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t01.s2",
           "answer_type": "choice",
           "prompt_zh": "经典固定效应单因素方差分析有 $r\\ge2$ 个水平，各组样本量 $n_i\\ge2$，总数 $n$。记总、组间、组内离差平方和分别为 $S_T,S_A,S_E$，组间、组内均方为 $MS_A,MS_E$。{sc}",
@@ -890,8 +988,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t01.s3",
+          "answer_type": "choice",
+          "prompt_zh": "三组独立正态样本，每组至少二次观测，具有共同的正方差，按给定的水平（严格介于零和一之间）作常规右尾检验。若三个总体均值实际为 $(2,2,5)$，全局均值检验中哪个结论正确？",
+          "action_zh": "先只判断真值是否满足全等，再考虑有限样本的随机性。",
+          "why_zh": "两个总体均值等于二，另一个等于五。这里考虑有限样本和正的误差方差。有一个不同就属于备择。正态样本可以以正概率落入各组样本均值很接近而组内波动不小的区域，这时统计量小于正临界值，仍会漏报。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "属于备择，但仍有可能未拒绝",
+            "B": "属于备择，任意样本都能显著",
+            "C": "若未拒绝就说明该组真值不可能",
+            "D": "属于原假设，因为前两组均值相同"
+          },
+          "distractor_misconceptions": {
+            "D": "up_h0_h1_claim_placement",
+            "B": "converse_confusion",
+            "C": "up_accept_h0_proves_true"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先只判断真值是否满足全等，再考虑有限样本的随机性。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "设组样本量固定且每组至少二，水平严格在零和一之间。使用常规右尾检验时，该处功效与一相比如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "严格小于一，因为拒绝域外仍有正概率",
+                "等于一，因为总体均值已经给定"
+              ],
+              "sub_expected": "严格小于一，因为拒绝域外仍有正概率",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "有一个不同就属于备择。正态样本可以以正概率落入各组样本均值很接近而组内波动不小的区域，这时统计量小于正临界值，仍会漏报。 本步应选“属于备择，但仍有可能未拒绝”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "在经典固定效应单因素方差分析中，$r\\ge3$ 组独立正态样本具有相同的正方差，每组至少两个观测。考察全局均值检验，$F$ 为组间均方除以组内均方，临界点按不拒绝处理。{sc}",
@@ -1628,7 +1775,7 @@
           "w3": "Fraction(sa + se, r * m - 1)"
         }
       },
-      "stem_zh_template": "平衡单因素试验有 ${r}$ 个水平，每水平重复 ${m}$ 次。总离差平方和为 ${st}$，组内平方和为 ${se}$。求组间均方。",
+      "stem_zh_template": "平衡单因素试验有 {r} 个水平，每水平重复 {m} 次。总离差平方和为 $S_T={st}$，组内平方和为 $S_E={se}$。求组间均方。",
       "final_answer_template": "{msa}",
       "final_options": [
         {
@@ -1991,8 +2138,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t02.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在单因素正态等方差模型下，三组均值相等，每组三个观测，九个观测相互独立。令 $U,V$ 是相互独立、自由度为二和六的卡方变量。已知 $E(1/V)=1/4$，求组间均方除以组内均方的期望。",
+          "action_zh": "将两个均方各自除以共同方差，再利用独立性。",
+          "why_zh": "三组各有三个观测，原假设下均方比可写成独立归一化卡方变量的比。比值为 $(U/2)/(V/6)=3U/V$。所以期望为 $3\\cdot2\\cdot(1/4)=3/2$。两个均方各自的期望相同，取商后不能直接除它们的期望。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$1$",
+            "B": "$3/2$",
+            "C": "$1/2$",
+            "D": "$3$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_anova_f_ms_vs_ss",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将两个均方各自除以共同方差，再利用独立性。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "已知 $E(V)=6$，则 $E(1/V)$ 与 $1/E(V)$ 的大小关系如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "两者相等，期望与取倒数可交换",
+                "前者为后者的一点五倍"
+              ],
+              "sub_expected": "前者为后者的一点五倍",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "比值为 $(U/2)/(V/6)=3U/V$。所以期望为 $3\\cdot2\\cdot(1/4)=3/2$。两个均方各自的期望相同，取商后不能直接除它们的期望。 本步应选“$3/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t02.s3",
           "answer_type": "choice",
           "prompt_zh": "经典固定效应单因素模型有 $r\\ge2$ 组独立正态样本，总数 $n$，各组样本量 $n_i\\ge2$，共同方差 $\\sigma^2>0$。组间、组内均方为 $MS_A,MS_E$，真实组均值的加权平均为 $\\mu_w=\\sum_i n_i\\mu_i/n$。{sc}",
@@ -2336,7 +2532,7 @@
           "w3": 12
         }
       ],
-      "stem_zh_template": "单因素试验有两个水平。第一组样本量为 ${n1}$，组均值为 ${x1}$。第二组样本量为 ${n2}$，组均值为 ${x2}$。求组间平方和。",
+      "stem_zh_template": "单因素试验有两个水平。第一组样本量为 $n_1={n1}$，组均值为 $\\bar x_1={x1}$。第二组样本量为 $n_2={n2}$，组均值为 $\\bar x_2={x2}$。求组间平方和。",
       "final_answer_template": "{sa}",
       "final_options": [
         {
@@ -2644,7 +2840,7 @@
           "w3": "Fraction(se * (r - 1), sa * (n - r))"
         }
       },
-      "stem_zh_template": "单因素方差分析中，${r}$ 个水平均有观测，共 ${n}$ 次独立观测。组间平方和为 ${sa}$，组内平方和为 ${se}$。求方差分析的 $F$ 统计量。",
+      "stem_zh_template": "单因素方差分析中，{r} 个水平均有观测，共 {n} 次独立观测。组间平方和为 $S_A={sa}$，组内平方和为 $S_E={se}$。求方差分析的 $F$ 统计量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2735,8 +2931,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "另一次单因素方差分析中有四个水平，每个水平五次观测，满足经典模型条件。检验均值相等时，零分布及拒绝方向是哪一项？",
+          "action_zh": "先从总自由度中分出组间部分，再判断较大的哪个均方支持备择。",
+          "why_zh": "四组各做五次，共二十次。组间均方放在分子。总自由度为十九，组间为三，组内为十六。零分布为 $F(3,16)$，以右尾拒绝。平方和相同时，分子除以三、分母除以十六，故均方比为 $16/3$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$F(3,16)$ 的等尾双侧",
+            "B": "$F(16,3)$ 的右尾",
+            "C": "$F(3,16)$ 的右尾",
+            "D": "$F(4,20)$ 的右尾"
+          },
+          "distractor_misconceptions": {
+            "B": "up_chi2_t_f_dof_err",
+            "A": "up_anova_f_two_sided_trap",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先从总自由度中分出组间部分，再判断较大的哪个均方支持备择。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若组间与组内平方和都为四十八，此例的组间均方与均方比依次为多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(16,16/3)$",
+                "$(3,3/16)$"
+              ],
+              "sub_expected": "$(16,16/3)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "总自由度为十九，组间为三，组内为十六。零分布为 $F(3,16)$，以右尾拒绝。平方和相同时，分子除以三、分母除以十六，故均方比为 $16/3$。 本步应选“$F(3,16)$ 的右尾”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求整组检验的 $F$ 统计量。",
@@ -3026,14 +3271,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "给定组间自由度 ${dfa}$ 和组内自由度 ${dfe}$，如何求水平数和总样本量？",
-              "prompt_zh": "给定组间自由度 ${dfa}$ 和组内自由度 ${dfe}$，如何求水平数和总样本量？",
+              "text_zh": "给定组间自由度 $\\nu_A={dfa}$ 和组内自由度 $\\nu_E={dfe}$，如何求水平数和总样本量？",
+              "prompt_zh": "给定组间自由度 $\\nu_A={dfa}$ 和组内自由度 $\\nu_E={dfe}$，如何求水平数和总样本量？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "水平数为 ${dfa}+1$，样本量为 ${dfa}+{dfe}+1$",
-                "水平数为 ${dfa}$，样本量为 ${dfa}+{dfe}$"
+                "水平数 $r={dfa}+1$，样本量 $n={dfa}+{dfe}+1$",
+                "水平数 $r={dfa}$，样本量 $n={dfa}+{dfe}$"
               ],
-              "sub_expected": "水平数为 ${dfa}+1$，样本量为 ${dfa}+{dfe}+1$",
+              "sub_expected": "水平数 $r={dfa}+1$，样本量 $n={dfa}+{dfe}+1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3254,7 +3499,7 @@
           "w3": "tval*tval*df"
         }
       },
-      "stem_zh_template": "对两独立等方差正态样本，合并方差双样本检验的残差自由度为 ${df}$，检验均值相等得到 $|t|={tval}$。对同一数据作两水平单因素方差分析，求 $F$ 统计量。",
+      "stem_zh_template": "对两独立等方差正态样本，合并方差双样本检验的残差自由度为 $\\nu={df}$，检验均值相等得到 $|t|={tval}$。对同一数据作两水平单因素方差分析，求 $F$ 统计量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -3345,8 +3590,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "同一批两组数据在经典同方差独立正态模型下给出合并方差统计量 $t=-3$。交换两组顺序，新的 $t$、单因素方差分析的 $F$ 以及双侧 $p$ 值如何变化？",
+          "action_zh": "分辨哪些量随次序反号，哪些量只依赖差值的平方。",
+          "why_zh": "两组比较使用合并方差，按原次序算出的统计量是负三。换序使有向均值差反号，合并标准误不变。两组时 $F=t^2$，所以变为正三的学生统计量仍对应九，双侧概率不变。仅由平方无法判断原符号。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$t=3,F=9$，概率减半",
+            "B": "$t=3,F=3$，概率不变",
+            "C": "$t=3,F=9$，概率不变",
+            "D": "$t=-3,F=9$，概率不变"
+          },
+          "distractor_misconceptions": {
+            "D": "up_anova_f_ms_vs_ss",
+            "B": "domain_boundary_omitted",
+            "A": "up_anova_f_two_sided_trap"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分辨哪些量随次序反号，哪些量只依赖差值的平方。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若只知道 $F=9$，能否断定原统计量为正三？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "能，统计量等于主平方根",
+                "不能，负三也可能"
+              ],
+              "sub_expected": "不能，负三也可能",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "换序使有向均值差反号，合并标准误不变。两组时 $F=t^2$，所以变为正三的学生统计量仍对应九，双侧概率不变。仅由平方无法判断原符号。 本步应选“$t=3,F=9$，概率不变”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t03.s3",
           "answer_type": "symbolic",
           "prompt_zh": "用给出的统计量求 $F$。",
@@ -3566,7 +3860,7 @@
           "w3": "se"
         }
       },
-      "stem_zh_template": "按无交互作用的加性模型分析无重复双因素实验。因素 A 有 ${r}$ 个水平，因素 B 有 ${s}$ 个水平，每个组合一次观测。给定 $S_T={st},S_A={sa},S_B={sb}$，求误差均方。",
+      "stem_zh_template": "按无交互作用的加性模型分析无重复双因素实验。因素 A 有 {r} 个水平，因素 B 有 {s} 个水平，每个组合一次观测。给定 $S_T={st},S_A={sa},S_B={sb}$，求误差均方。",
       "final_answer_template": "{mse}",
       "final_options": [
         {
@@ -3929,8 +4223,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t04.s2",
+          "answer_type": "choice",
+          "prompt_zh": "双因素各有两个水平，样本单元均值按行列排成 $\\begin{pmatrix}2&4\\\\5&9\\end{pmatrix}$。只知道这些均值，各单元独立重复次数相同且至少二。分别作第二行减第一行，再用第二列的差减第一列的差。哪项成立？",
+          "action_zh": "比较两列中的行效应，再想想还缺哪项误差资料。",
+          "why_zh": "两列中的行差分别为三和五，样本均值折线并不平行。指定对比是 $(9-4)-(5-2)=2$。均值确定了差异的大小，检验还需知道重复次数与组内波动。若分子不变、误差均方扩大四倍，比值就缩小到四分之一。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "样本对比为二，交互作用一定显著",
+            "B": "样本对比为二，显著性信息不足",
+            "C": "样本对比为二，交互作用一定不显著",
+            "D": "样本对比为八，显著性信息不足"
+          },
+          "distractor_misconceptions": {
+            "A": "up_anova_ss_decomp_err",
+            "C": "up_anova_f_ms_vs_ss",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "比较两列中的行效应，再想想还缺哪项误差资料。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在相同的重复次数和单元均值下，若正的组内误差均方扩大四倍，交互作用的均方比怎样变化？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "变为原来的二分之一",
+                "变为原来的四分之一"
+              ],
+              "sub_expected": "变为原来的四分之一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "指定对比是 $(9-4)-(5-2)=2$。均值确定了差异的大小，检验还需知道重复次数与组内波动。若分子不变、误差均方扩大四倍，比值就缩小到四分之一。 本步应选“样本对比为二，显著性信息不足”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t04.s2",
           "answer_type": "choice",
           "prompt_zh": "固定效应双因素试验有 $a,b\\ge2$ 个水平，每个组合有 $m\\ge2$ 个独立重复。全部误差相互独立，服从同一零均值正态分布，方差为正。{sc}",
@@ -4324,8 +4667,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u11.t04.s3",
+          "answer_type": "choice",
+          "prompt_zh": "四种配方，在三个完整区组中各随机安排一次，每格一个独立试验单位。每个单位只分配一种配方，仪器重复读数三次后取平均作为一个观测。采用无交互的加性模型。误差自由度是多少，若再拟合全套交互项还剩多少？",
+          "action_zh": "总自由度先扣配方与区组的自由度，再考虑交互项会占多少。",
+          "why_zh": "四种配方在三个区组各出现一次，每格只有一个独立试验单位。总自由度十一，减配方的三和区组的二还剩六。交互项共 $3\\cdot2=6$ 个自由度，再扣就没有残差自由度。重复读数不会增加独立分配的试验单位。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$(30,24)$",
+            "B": "$(6,0)$",
+            "C": "$(8,2)$",
+            "D": "$(6,6)$"
+          },
+          "distractor_misconceptions": {
+            "D": "up_anova_ss_decomp_err",
+            "A": "up_type1_alpha_type2_beta",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "总自由度先扣配方与区组的自由度，再考虑交互项会占多少。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "按本题的三次读数安排，独立接受配方的单位数与原始读数个数依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(12,36)$",
+                "$(36,36)$"
+              ],
+              "sub_expected": "$(12,36)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "总自由度十一，减配方的三和区组的二还剩六。交互项共 $3\\cdot2=6$ 个自由度，再扣就没有残差自由度。重复读数不会增加独立分配的试验单位。 本步应选“$(6,0)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u11.t04.s3",
           "answer_type": "choice",
           "prompt_zh": "试验比较多种配方，将批次视为区组。每一批都有足够的独立试验单位，计划在每一批中随机安排各配方各一次。{sc}",
@@ -6149,7 +6541,7 @@
           "w3": "ybar"
         }
       },
-      "stem_zh_template": "含截距的一元最小二乘回归中，$L_{xx}>0$，样本重心是 $({xbar},{ybar})$，斜率估计为 ${b1}$。求 $x_0={x0}$ 处的拟合值。",
+      "stem_zh_template": "含截距的一元最小二乘回归中，$L_{xx}>0$，样本重心是 $({xbar},{ybar})$，斜率估计为 $\\hat\\beta_1={b1}$。求 $x_0={x0}$ 处的拟合值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6206,7 +6598,7 @@
           "kc_id": "u_prob.u11.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求回归直线的截距。",
-          "action_zh": "直线经过样本重心，截距为 ${ybar}-({b1})({xbar})={b0}$。",
+          "action_zh": "直线经过样本重心，截距为 $\\hat\\beta_0={ybar}-({b1})({xbar})={b0}$。",
           "why_zh": "因为第一条 OLS 正规方程 $\\sum(y_i - \\hat{\\beta}_0 - \\hat{\\beta}_1 x_i) = 0$ 两边同除 $n$ 直接给出 $\\bar{y} = \\hat{\\beta}_0 + \\hat{\\beta}_1 \\bar{x}$。",
           "checker": "check_ols_regression",
           "expected_answer": "{b0}",
@@ -6234,8 +6626,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "直线经过样本重心，截距为 ${ybar}-({b1})({xbar})={b0}$。",
-              "prompt_zh": "直线经过样本重心，截距为 ${ybar}-({b1})({xbar})={b0}$。"
+              "text_zh": "直线经过样本重心，截距为 $\\hat\\beta_0={ybar}-({b1})({xbar})={b0}$。",
+              "prompt_zh": "直线经过样本重心，截距为 $\\hat\\beta_0={ybar}-({b1})({xbar})={b0}$。"
             }
           ]
         },
@@ -6450,7 +6842,7 @@
           "w3": "Fraction(r_n, byx_n)"
         }
       },
-      "stem_zh_template": "两列样本的离差平方和都为正。采用含截距的最小二乘回归，$y$ 对 $x$ 的回归斜率为 ${byx}$，样本相关系数为 ${r_val}$。求 $x$ 对 $y$ 的回归斜率。",
+      "stem_zh_template": "两列样本的离差平方和都为正。采用含截距的最小二乘回归，$y$ 对 $x$ 的回归斜率为 $b_{yx}={byx}$，样本相关系数为 $r={r_val}$。求 $x$ 对 $y$ 的回归斜率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6750,7 +7142,7 @@
           "w3": "a0+4*b1"
         }
       },
-      "stem_zh_template": "以 $y=a e^{bx}$ 拟合正值数据，$a>0$。对 $(x_i,\\ln y_i)$ 作含截距最小二乘拟合，截距为 ${a0}$，斜率为 ${b1}$。将拟合曲线还原，求 $x=2$ 处曲线值的自然对数。",
+      "stem_zh_template": "以 $y=a e^{bx}$ 拟合正值数据，$a>0$。对 $(x_i,\\ln y_i)$ 作含截距最小二乘拟合，截距为 $\\widehat{\\ln a}={a0}$，斜率为 $\\hat b={b1}$。将拟合曲线还原，求 $x=2$ 处曲线值的自然对数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7350,7 +7742,7 @@
           "w3": "Fraction(sst, sst - sse)"
         }
       },
-      "stem_zh_template": "一元含截距最小二乘回归中，$L_{xx}>0$，总离差平方和为 ${sst}$，残差平方和为 ${sse}$。求决定系数 $R^2$。",
+      "stem_zh_template": "一元含截距最小二乘回归中，$L_{xx}>0$，总离差平方和为 $S_T={sst}$，残差平方和为 $S_E={sse}$。求决定系数 $R^2$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7651,7 +8043,7 @@
           "dof": "n - 2"
         }
       },
-      "stem_zh_template": "固定设计的一元含截距线性模型中，$L_{xx}>0$，误差独立、均值为零且同方差。对 $n={n}$ 个点做最小二乘拟合，残差平方和为 ${sse}$。求误差方差的无偏估计值。",
+      "stem_zh_template": "固定设计的一元含截距线性模型中，$L_{xx}>0$，误差独立、均值为零且同方差。对 $n={n}$ 个点做最小二乘拟合，残差平方和为 $S_E={sse}$。求误差方差的无偏估计值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7954,7 +8346,7 @@
           "w3": "e1 + e2 + e3 + 2"
         }
       },
-      "stem_zh_template": "含截距的一元最小二乘回归有四个观测点，前三个残差为 ${e1},\\ {e2},\\ {e3}$。求第四个残差。",
+      "stem_zh_template": "含截距的一元最小二乘回归有四个观测点，前三个残差为 $(e_1,e_2,e_3)=({e1},{e2},{e3})$。求第四个残差。",
       "final_answer_template": "{e4}",
       "final_options": [
         {
@@ -8261,7 +8653,7 @@
           "w3": "Fraction(ssr * n, sse)"
         }
       },
-      "stem_zh_template": "固定设计的一元含截距正态线性模型中，$L_{xx}>0$，误差独立同分布且均值为零。对 $n={n}$ 个点做最小二乘拟合，回归平方和为 ${ssr}$，残差平方和为 ${sse}$。检验 $H_0:\\beta_1=0$，求回归方差分析的 $F$ 统计量。",
+      "stem_zh_template": "固定设计的一元含截距正态线性模型中，$L_{xx}>0$，误差独立同分布且均值为零。对 $n={n}$ 个点做最小二乘拟合，回归平方和为 $S_R={ssr}$，残差平方和为 $S_E={sse}$。检验 $H_0:\\beta_1=0$，求回归方差分析的 $F$ 统计量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -8318,7 +8710,7 @@
           "kc_id": "u_prob.u11.t08.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求残差均方。",
-          "action_zh": "残差均方为 ${sse}/({n}-2)={mse}$。",
+          "action_zh": "残差均方为 $\\mathrm{MS}_E={sse}/({n}-2)={mse}$。",
           "why_zh": "回归显著性 $F$ 统计量的自由度为 $(1,\\ n - 2)$，分子自由度恒为 $1$（一元回归仅有 $1$ 个斜率参数）。",
           "checker": "check_ols_regression",
           "expected_answer": "{mse}",
@@ -8346,14 +8738,63 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "残差均方为 ${sse}/({n}-2)={mse}$。",
-              "prompt_zh": "残差均方为 ${sse}/({n}-2)={mse}$。"
+              "text_zh": "残差均方为 $\\mathrm{MS}_E={sse}/({n}-2)={mse}$。",
+              "prompt_zh": "残差均方为 $\\mathrm{MS}_E={sse}/({n}-2)={mse}$。"
+            }
+          ]
+        },
+        {
+          "step_id": "s1b",
+          "step_index": 2,
+          "kc_id": "u_prob.u11.t08.s1",
+          "answer_type": "choice",
+          "prompt_zh": "另有含截距的满列秩正态回归模型，含两个斜率、十二个观测，误差独立同方差。若整方程检验显著，以下哪种解释符合检验目标？",
+          "action_zh": "先写出整方程检验同时施加的限制，再比较检验单个斜率时限制的数量。",
+          "why_zh": "含截距的模型现在有两个解释变量，十二个观测且设计矩阵满列秩。整体检验同时约束两个斜率，不约束截距。分子自由度为二，残差自由度为 $12-3=9$。显著不直接给出单个系数的结论。单一限制时才可用相应学生统计量的平方。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "统计量一定是第一个斜率的学生统计量的平方",
+            "B": "已证明两个斜率分别显著",
+            "C": "拒绝两个斜率同时为零，尚未定位具体系数",
+            "D": "说明截距显著非零"
+          },
+          "distractor_misconceptions": {
+            "B": "up_reg_resid_dof_n2",
+            "A": "formula_misapplied",
+            "D": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先写出整方程检验同时施加的限制，再比较检验单个斜率时限制的数量。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "该整方程检验的分子、分母自由度依次是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(2,9)$",
+                "$(1,10)$"
+              ],
+              "sub_expected": "$(2,9)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "整体检验同时约束两个斜率，不约束截距。分子自由度为二，残差自由度为 $12-3=9$。显著不直接给出单个系数的结论。单一限制时才可用相应学生统计量的平方。 本步应选“拒绝两个斜率同时为零，尚未定位具体系数”。"
             }
           ]
         },
         {
           "step_id": "s2",
-          "step_index": 2,
+          "step_index": 3,
           "kc_id": "u_prob.u11.t08.s1",
           "answer_type": "symbolic",
           "prompt_zh": "计算回归均方与残差均方之比。",
@@ -9370,7 +9811,7 @@
           "w3": "4.3753"
         }
       ],
-      "stem_zh_template": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$。已知 $n={n}$，残差标准误 $s_e={se_e}$，$L_{xx}={lxx}$。在 $x_0-\\bar x={dx}$ 处，最小二乘拟合值为 ${yhat}$。求该处条件均值的双侧 $95\\%$ 置信区间总宽度，保留四位小数。可用上尾分位数 $t_{0.025}({df})\\approx {tval}$。",
+      "stem_zh_template": "含截距的一元固定设计回归中，误差独立同分布于 $N(0,\\sigma^2)$。已知 $n={n}$，残差标准误 $s_e={se_e}$，$L_{xx}={lxx}$。在 $x_0-\\bar x={dx}$ 处，最小二乘拟合值为 $\\hat y_0={yhat}$。求该处条件均值的双侧 $95\\%$ 置信区间总宽度，保留四位小数。可用上尾分位数 $t_{0.025}({df})\\approx {tval}$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9743,7 +10184,7 @@
           "kc_id": "u_prob.u11.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求单个新观测值的预测标准误，保留精确值。",
-          "action_zh": "代入给定的残差标准误，得 ${se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。",
+          "action_zh": "代入给定的残差标准误，得 $s_{\\rm pred}={se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。",
           "why_zh": "预测单个新观测 $Y_0 = \\beta_0 + \\beta_1 x_0 + \\varepsilon_0$ 的误差是 $Y_0 - \\hat{y}_0 = (E(Y\\mid x_0) - \\hat{y}_0) + \\varepsilon_0$，由于新噪声 $\\varepsilon_0$（方差 $\\sigma^2$）独立于样本，故根号内必然多出一个 $+1$。",
           "checker": "check_ols_regression",
           "expected_answer": "({se_e}) * sqrt(1 + 1/({n}) + ({dx})**2 / ({lxx}))",
@@ -9771,8 +10212,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "代入给定的残差标准误，得 ${se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。",
-              "prompt_zh": "代入给定的残差标准误，得 ${se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。"
+              "text_zh": "代入给定的残差标准误，得 $s_{\\rm pred}={se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。",
+              "prompt_zh": "代入给定的残差标准误，得 $s_{\\rm pred}={se_e}\\sqrt{1+\\frac{1}{{n}}+\\frac{({dx})^2}{{lxx}}}$。"
             }
           ]
         },

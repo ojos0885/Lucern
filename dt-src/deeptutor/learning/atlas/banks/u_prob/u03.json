@@ -446,7 +446,7 @@
           "w3": "3/4"
         }
       ],
-      "stem_zh_template": "袋中有 ${r}$ 个红球和 ${b}$ 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
+      "stem_zh_template": "袋中有 {r} 个红球和 {b} 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2329,7 +2329,7 @@
           "kc_id": "u_prob.u03.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求第一列对应的边缘概率 $P(Y=0)$。",
-          "action_zh": "第一列之和为 ${a}+{c}={w1}$。",
+          "action_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。",
           "why_zh": "列固定时，对所有可能的行指标求和。",
           "checker": "check_marginal_pdf",
           "expected_answer": "{w1}",
@@ -2357,8 +2357,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一列之和为 ${a}+{c}={w1}$。",
-              "prompt_zh": "第一列之和为 ${a}+{c}={w1}$。"
+              "text_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。",
+              "prompt_zh": "第一列之和为 $P(Y=0)={a}+{c}={w1}$。"
             }
           ]
         },
@@ -2946,8 +2946,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u03.t03.s3",
+          "answer_type": "choice",
+          "prompt_zh": "两个随机变量都以相同概率取负一和一，$P(X=Y)=7/10$。求 $\\operatorname{Cov}(X,Y)$。",
+          "action_zh": "同号时乘积为一，异号时乘积为负一。",
+          "why_zh": "两个边缘均为等概率的正负一，同号概率为十分之七。两个同号格由边缘对称性各占二十分之七。两边缘均值都为零，所以协方差为 $7/10-3/10=2/5$。只给边缘分布无法确定这一结果。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$0$",
+            "B": "$7/10$",
+            "C": "$-2/5$",
+            "D": "$2/5$"
+          },
+          "distractor_misconceptions": {
+            "A": "up_discrete_marginal_row_col",
+            "C": "sign_inversion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "同号时乘积为一，异号时乘积为负一。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在两个边缘都均匀的条件下，$P(X=1,Y=1)$ 与 $P(X=-1,Y=1)$ 依次为多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(1/4,1/4)$",
+                "$(7/20,3/20)$"
+              ],
+              "sub_expected": "$(7/20,3/20)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个同号格由边缘对称性各占二十分之七。两边缘均值都为零，所以协方差为 $7/10-3/10=2/5$。只给边缘分布无法确定这一结果。 本步应选“$2/5$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u03.t03.s3",
           "answer_type": "choice",
           "prompt_zh": "只给出两个边缘分布，考察联合结构。{sc}",
@@ -3638,7 +3687,7 @@
           "kc_id": "u_prob.u03.t04.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求事件 $Y<X$ 在矩形内所占的面积。",
-          "action_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+          "action_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
           "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。",
           "checker": "check_joint_pdf",
           "expected_answer": "({a}**2)/2",
@@ -3666,8 +3715,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
-              "prompt_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
+              "text_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+              "prompt_zh": "因为矩形宽度 $a={a}<{b}$，即宽度小于高度，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
             }
           ]
         },
@@ -3939,7 +3988,7 @@
           "kc_id": "u_prob.u03.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求小圆盘面积除以 $\\pi$ 后的数值。",
-          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。",
+          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。",
           "why_zh": "均匀分布在圆盘内，面积与半径的平方成正比。",
           "checker": "check_joint_pdf",
           "expected_answer": "{r}**2",
@@ -3967,8 +4016,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。",
-              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。"
+              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。",
+              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $S/\\pi={r}^2$。"
             }
           ]
         },
@@ -7924,7 +7973,7 @@
           "kc_id": "u_prob.u03.t07.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算该竖向切片内条件密度的常数值。",
-          "action_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。",
+          "action_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。",
           "why_zh": "切片上的条件密度积分为一。",
           "checker": "check_cond_pdf",
           "expected_answer": "2/({a})",
@@ -7952,8 +8001,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。",
-              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。"
+              "text_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。",
+              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 $\\ell={a}/2$，故区间内条件密度为 $2/{a}$。"
             }
           ]
         },
@@ -9344,8 +9393,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u03.t08.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X$ 为标准正态变量，独立的符号 $S$ 等概率取正负一，令 $Y=SX$。关于 $X,Y$ 的关系，哪个说法正确？",
+          "action_zh": "计算 $E(SX^2)$，再比较两个绝对值。",
+          "why_zh": "取标准正态变量和一个独立的等概率随机符号，令第二变量为二者之积。正态分布关于零对称，乘符号不改变边缘分布。协方差为 $E(S)E(X^2)=0$。两者绝对值相同，阈值事件不可能与自身独立，因而这里不满足联合正态条件。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "独立，因为乘上了一个独立符号",
+            "B": "相关系数等于负一，因为符号可能翻转",
+            "C": "边缘都是正态且不相关，所以独立",
+            "D": "边缘都为标准正态，不相关但不独立"
+          },
+          "distractor_misconceptions": {
+            "C": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "B": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "计算 $E(SX^2)$，再比较两个绝对值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "哪一对事件相同且概率严格介于零和一之间？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\{X\\le0\\},\\ \\{Y\\le0\\}$",
+                "$\\{|X|\\le1\\},\\ \\{|Y|\\le1\\}$"
+              ],
+              "sub_expected": "$\\{|X|\\le1\\},\\ \\{|Y|\\le1\\}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "正态分布关于零对称，乘符号不改变边缘分布。协方差为 $E(S)E(X^2)=0$。两者绝对值相同，阈值事件不可能与自身独立，因而这里不满足联合正态条件。 本步应选“边缘都为标准正态，不相关但不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u03.t08.s3",
           "answer_type": "choice",
           "prompt_zh": "{sc}",
@@ -10079,7 +10177,7 @@
           "w3": "Fraction(4 * s2, 5)"
         }
       },
-      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 ${var1},{var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
+      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 $D(X)={var1},D(Y)={var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
       "final_answer_template": "{cvar}",
       "final_options": [
         {
@@ -10175,7 +10273,7 @@
           "kc_id": "u_prob.u03.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求上述条件下 $Y$ 的方差。",
-          "action_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。",
+          "action_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。",
           "why_zh": "在这个正态模型中，观测值影响条件均值，残差方差与观测值无关。",
           "checker": "check_cond_pdf",
           "expected_answer": "{cvar}",
@@ -10207,8 +10305,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。",
-              "prompt_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。"
+              "text_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。",
+              "prompt_zh": "条件方差为 $D(Y\\mid X={x0})={var2}\\cdot(1-0.6^2)={cvar}$。"
             }
           ]
         }
@@ -10775,7 +10873,7 @@
           "w3": "Fraction(3, 8)"
         }
       },
-      "stem_zh_template": "以概率 ${p}$ 和 ${q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
+      "stem_zh_template": "以概率 $p_1={p}$ 和 $p_2={q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10895,7 +10993,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1$，只有型号二可以超过该时长",
-                "${q}$，仍用先验权重"
+                "$p_2={q}$，仍用先验权重"
               ],
               "sub_expected": "$1$，只有型号二可以超过该时长",
               "sub_checker": "check_closed_choice"

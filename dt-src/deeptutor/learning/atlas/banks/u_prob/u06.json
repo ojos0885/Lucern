@@ -799,8 +799,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u06.t01.s3",
+          "answer_type": "choice",
+          "prompt_zh": "一枚公平硬币各次独立。令 $A$ 表示前十次全为正面，$B$ 表示第十一次为反面。按顺序求 $P(B\\mid A)$ 与 $P(A\\cap B)$。",
+          "action_zh": "区分已经看过的十次和从头指定十一位序列。",
+          "why_zh": "公平且独立的硬币连续十次为正面，下一次反面的机会仍为二分之一。从头出现指定的十一位结果的概率为 $2^{-11}$，除以前十位的概率才得到条件概率。未来两次至少一次反面的补事件是两次正面，所以概率为四分之三。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(1/2048,1/2)$",
+            "B": "$(1,1/1024)$",
+            "C": "$(1/2,1/2048)$",
+            "D": "$(0,0)$"
+          },
+          "distractor_misconceptions": {
+            "B": "up_conv_prob_vs_sure",
+            "D": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "区分已经看过的十次和从头指定十一位序列。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改问接下来两次中至少一次反面，给定前十次全正面的条件概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1-(1/2)^2$",
+                "$(1/2)^2$"
+              ],
+              "sub_expected": "$1-(1/2)^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "从头出现指定的十一位结果的概率为 $2^{-11}$，除以前十位的概率才得到条件概率。未来两次至少一次反面的补事件是两次正面，所以概率为四分之三。 本步应选“$(1/2,1/2048)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u06.t01.s3",
           "answer_type": "choice",
           "prompt_zh": "{sc}",
@@ -4239,7 +4288,7 @@
           "w3": "0.04550"
         }
       ],
-      "stem_zh_template": "某批次 ${n}$ 名乘客体重独立同分布，均值 ${mu}$ 千克、标准差 ${sd}$ 千克。用中心极限定理近似计算总体重超过 ${limit}$ 千克的概率，结果保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "某批次 {n} 名乘客体重独立同分布，均值 $\\mu={mu}$ 千克、标准差 $\\sigma={sd}$ 千克。用中心极限定理近似计算总体重超过 {limit} 千克的概率，结果保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4561,7 +4610,7 @@
           "w3": "0.8413"
         }
       ],
-      "stem_zh_template": "设 $X_1,X_2,\\ldots$ 独立同分布，均值 ${mu}$，标准差 ${sd}$。求 $\\lim_{n\\to\\infty} P\\!\\left(\\sum_{i=1}^n X_i\\le {mu}n+{c}\\sqrt{n}\\right)$，数值保留四位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "设 $X_1,X_2,\\ldots$ 独立同分布，均值 $\\mu={mu}$，标准差 $\\sigma={sd}$。求 $\\lim_{n\\to\\infty} P\\!\\left(\\sum_{i=1}^n X_i\\le {mu}n+{c}\\sqrt{n}\\right)$，数值保留四位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6470,7 +6519,7 @@
           "p0": 0.2
         }
       ],
-      "stem_zh_template": "某产品次品率为 ${p0}$，独立抽检 ${n}$ 件。直接用样本次品率 $\\hat{p}$ 的正态近似，不作连续性修正，估算 $\\hat{p}$ 超过 ${p_hi}$ 的概率，保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
+      "stem_zh_template": "某产品次品率为 $p={p0}$，独立抽检 {n} 件。直接用样本次品率 $\\hat{p}$ 的正态近似，不作连续性修正，估算 $\\hat{p}$ 超过 {p_hi} 的概率，保留五位小数。可用 $\\Phi(1)\\approx0.8413447,\\ \\Phi(2)\\approx0.9772499$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6823,7 +6872,7 @@
           "step_index": 1,
           "kc_id": "u_prob.u06.t06.s3",
           "answer_type": "symbolic",
-          "prompt_zh": "连续化时，用以整数为中心的单位宽度小柱代表相应概率。求下边界相对 ${k}$ 的有符号位移。",
+          "prompt_zh": "连续化时，用以整数为中心的单位宽度小柱代表相应概率。求下边界相对 {k} 的有符号位移。",
           "action_zh": "从中心向左移动半个单位，位移为 $-0.5$。",
           "why_zh": "包含端点时，应保留该端点的整根小柱。",
           "checker": "check_clt_scaling",
@@ -7482,7 +7531,7 @@
           "w3": 98
         }
       ],
-      "stem_zh_template": "独立同分布抽样，总体标准差为 ${sd}$。以正态近似规划样本量，使 $P(|\\bar X-\\mu|\\le {eps})$ 的近似值至少为 $0.95$。采用标准正态上尾概率 $0.025$ 对应的临界值 $1.96$，求这一规划下的最小正整数样本量。",
+      "stem_zh_template": "独立同分布抽样，总体标准差为 $\\sigma={sd}$。以正态近似规划样本量，使 $P(|\\bar X-\\mu|\\le {eps})$ 的近似值至少为 $0.95$。采用标准正态上尾概率 $0.025$ 对应的临界值 $1.96$，求这一规划下的最小正整数样本量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {

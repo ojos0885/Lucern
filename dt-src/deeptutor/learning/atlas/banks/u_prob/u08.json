@@ -1525,7 +1525,7 @@
           "w3": "2 * int(round((3 * a2)**0.5))"
         }
       },
-      "stem_zh_template": "从总体 $U(-\\theta,\\theta)$ 中独立抽样，其中 $\\theta>0$。已知样本二阶原点矩为 ${a2}$。求 $\\theta$ 的矩估计值。",
+      "stem_zh_template": "从总体 $U(-\\theta,\\theta)$ 中独立抽样，其中 $\\theta>0$。已知样本二阶原点矩为 $A_2={a2}$。求 $\\theta$ 的矩估计值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2224,7 +2224,7 @@
           "w3": "a1 + int(round((b2 / 3)**0.5))"
         }
       },
-      "stem_zh_template": "双参数均匀总体 $U(a,b)$ 的两端未知且 $a<b$。样本均值为 ${a1}$，样本二阶中心矩（分母为样本量）为 ${b2}$。以这两个矩为依据求上端点的矩估计。",
+      "stem_zh_template": "双参数均匀总体 $U(a,b)$ 的两端未知且 $a<b$。样本均值为 $\\bar x={a1}$，样本二阶中心矩（分母为样本量）为 $B_2={b2}$。以这两个矩为依据求上端点的矩估计。",
       "final_answer_template": "{b_hat}",
       "final_options": [
         {
@@ -2924,7 +2924,7 @@
           "w3": "a1 - b2"
         }
       },
-      "stem_zh_template": "位移指数总体在 $x\\ge\\theta$ 上密度为 $\\lambda e^{-\\lambda(x-\\theta)}$，其余处为零，其中 $\\lambda>0$。样本均值为 ${a1}$，样本二阶中心矩为 ${b2}$。求位置参数 $\\theta$ 的矩估计值。",
+      "stem_zh_template": "位移指数总体在 $x\\ge\\theta$ 上密度为 $\\lambda e^{-\\lambda(x-\\theta)}$，其余处为零，其中 $\\lambda>0$。样本均值为 $\\bar x={a1}$，样本二阶中心矩为 $B_2={b2}$。求位置参数 $\\theta$ 的矩估计值。",
       "final_answer_template": "{theta_hat}",
       "final_options": [
         {
@@ -4815,7 +4815,7 @@
           "w3": "m * m + d * d"
         }
       },
-      "stem_zh_template": "从正态总体 $N(\\mu,\\sigma^2)$ 独立抽取四个观测值 ${x1},{x1},{x2},{x2}$，其中均值未知，方差 $\\sigma^2>0$ 未知。求方差的极大似然估计。",
+      "stem_zh_template": "从正态总体 $N(\\mu,\\sigma^2)$ 独立抽取四个观测值 $({x1},{x1},{x2},{x2})$，其中均值未知，方差 $\\sigma^2>0$ 未知。求方差的极大似然估计。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -5515,7 +5515,7 @@
           "w3": "Fraction(1, xmin)"
         }
       },
-      "stem_zh_template": "独立观测来自位移指数密度，在 $x\\ge\\theta$ 时为 $\\lambda e^{-\\lambda(x-\\theta)}$，其他处为零，$\\theta\\in\\mathbb R,\\ \\lambda>0$ 均未知。样本最小值为 ${xmin}$，均值为 ${xbar}$。求率参数的极大似然估计。",
+      "stem_zh_template": "独立观测来自位移指数密度，在 $x\\ge\\theta$ 时为 $\\lambda e^{-\\lambda(x-\\theta)}$，其他处为零，$\\theta\\in\\mathbb R,\\ \\lambda>0$ 均未知。样本最小值为 $x_{(1)}={xmin}$，均值为 $\\bar x={xbar}$。求率参数的极大似然估计。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10665,8 +10665,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u08.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "从 $U(0,\\theta)$ 独立抽两个观测，$M$ 为较大值。哪一种说法正确？",
+          "action_zh": "先求较大值的分布，再从均值推校正因子。",
+          "why_zh": "独立取两个均匀观测，较大值记为 $M$。分布函数在区间内为 $(t/\\theta)^2$，密度为 $2t/\\theta^2$，所以 $E(M)=2\\theta/3$。无偏校正需再乘 $3/2$。随着样本量增加趋近上界不能说明每个样本量下都无偏。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$M$ 自身无偏，因为随样本量增加能逼近上界",
+            "B": "将 $M$ 乘 $3/2$ 后无偏",
+            "C": "将 $M$ 乘二后无偏，因为单次观测均值为上界的一半",
+            "D": "将 $M$ 乘 $2/3$ 后无偏"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "A": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先求较大值的分布，再从均值推校正因子。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在 $0<t<\\theta$ 时，$P(M\\le t)$ 为何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$t/\\theta$",
+                "$(t/\\theta)^2$"
+              ],
+              "sub_expected": "$(t/\\theta)^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "分布函数在区间内为 $(t/\\theta)^2$，密度为 $2t/\\theta^2$，所以 $E(M)=2\\theta/3$。无偏校正需再乘 $3/2$。随着样本量增加趋近上界不能说明每个样本量下都无偏。 本步应选“将 $M$ 乘 $3/2$ 后无偏”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u08.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "从 $U(0,\\theta)$ 独立抽样 $n\\ge3$ 次，$\\theta>0$，右端点处也取常密度，记最大值为 $X_{(n)}$。考察{sc}，以下哪项成立？",

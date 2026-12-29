@@ -1823,7 +1823,7 @@
           "w3": "Fraction(p1n*p2n,100)"
         }
       },
-      "stem_zh_template": "随机变量 $X$ 只取 $0,1,2$，概率依次为 ${p1},{p2},{p3}$。求分布函数 $F$ 在 $1$ 处的值。",
+      "stem_zh_template": "随机变量 $X$ 只取 $0,1,2$，概率依次为 $({p1},{p2},{p3})$。求分布函数 $F$ 在 $1$ 处的值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6529,7 +6529,7 @@
           "w3": "1 - Fraction(pd - 1, pd)**m"
         }
       },
-      "stem_zh_template": "每次独立试验成功的概率为 ${p}$，变量 $X$ 记录首次成功所需的试验次数，包括成功当次。求 $P(X>{m})$。",
+      "stem_zh_template": "每次独立试验成功的概率为 $p={p}$，变量 $X$ 记录首次成功所需的试验次数，包括成功当次。求 $P(X>{m})$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -6624,7 +6624,7 @@
           "step_index": 2,
           "kc_id": "u_prob.u02.t06.s2",
           "answer_type": "symbolic",
-          "prompt_zh": "首次成功晚于第 ${m}$ 次的概率是多少？",
+          "prompt_zh": "首次成功晚于第 {m} 次的概率是多少？",
           "action_zh": "$({q})^{m} = {ans}$。",
           "why_zh": "离散无记忆性同步成立：$P(X > m + k \\mid X > m) = q^k = P(X > k)$。",
           "checker": "check_binom_poisson",
@@ -6832,7 +6832,7 @@
           "w3": "Fraction(M*(M - 1)*(M - 2), N*(N - 1)*(N - 2))"
         }
       },
-      "stem_zh_template": "共 ${N}$ 件产品，其中 ${M}$ 件为次品。等可能不放回抽取 ${n}$ 件，求恰好抽中两件次品的概率。",
+      "stem_zh_template": "共 {N} 件产品，其中 {M} 件为次品。等可能不放回抽取 {n} 件，求恰好抽中两件次品的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9136,7 +9136,7 @@
           "w3": "Fraction(t, m * m)"
         }
       },
-      "stem_zh_template": "某元件寿命 $X$ 服从均值为 ${m}$ 年的指数分布。已知它已工作超过 ${s}$ 年，剩余寿命超过 ${t}$ 年的概率写作 $e^{-c}$。求 $c$。",
+      "stem_zh_template": "某元件寿命 $X$ 服从均值为 {m} 年的指数分布。已知它已工作超过 {s} 年，剩余寿命超过 {t} 年的概率写作 $e^{-c}$。求 $c$。",
       "final_answer_template": "{ans_str}",
       "final_options": [
         {
@@ -9501,8 +9501,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u02.t08.s4",
+          "answer_type": "choice",
+          "prompt_zh": "速率为每小时二次的齐次泊松过程从零开始，记首个到达时刻为 $T$。比较事件 $A=\\{T>1\\}$ 和 $B=\\{T>2\\}$，时间单位是小时。",
+          "action_zh": "把两个等待事件改写成对应时间区间内没有到达。",
+          "why_zh": "强度为二的泊松过程中，等待超过一小时与超过两小时对应嵌套事件。后者发生时前者一定发生。两小时无到达的概率为 $e^{-4}$，而两事件概率的乘积是 $e^{-6}$。独立性适用于不相交时间段的增量，第二小时无到达的条件概率是 $e^{-2}$。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "交集概率为 $e^{-2}$，因为第一小时无到达",
+            "B": "交集概率为 $e^{-6}$，因为增量独立",
+            "C": "交集概率为 $e^{-4}$，二者不独立",
+            "D": "交集概率为零，因为到达不能同时发生在两个时刻"
+          },
+          "distractor_misconceptions": {
+            "B": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "D": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把两个等待事件改写成对应时间区间内没有到达。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若已知第一小时没有到达，再等一小时仍无到达的条件概率是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$e^{-4}$",
+                "$e^{-2}$"
+              ],
+              "sub_expected": "$e^{-2}$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "后者发生时前者一定发生。两小时无到达的概率为 $e^{-4}$，而两事件概率的乘积是 $e^{-6}$。独立性适用于不相交时间段的增量，第二小时无到达的条件概率是 $e^{-2}$。 本步应选“交集概率为 $e^{-4}$，二者不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u02.t08.s4",
           "answer_type": "choice",
           "prompt_zh": "设到达计数 $N(t)$ 构成速率为 $\\lambda>0$ 的齐次泊松过程，$T$ 是首次到达的等待时间。{sc}",
@@ -10904,7 +10953,7 @@
           "kc_id": "u_prob.u02.t09.s4",
           "answer_type": "symbolic",
           "prompt_zh": "两个已知分位点的数值差是多少？",
-          "action_zh": "两个分位点相差 ${x2}-{x1}$。",
+          "action_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。",
           "why_zh": "标准正态分布函数严格递增，所以两个给定概率分别对应唯一的标准化值。",
           "checker": "check_normal_z_score",
           "expected_answer": "({x2}) - ({x1})",
@@ -10932,8 +10981,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两个分位点相差 ${x2}-{x1}$。",
-              "prompt_zh": "两个分位点相差 ${x2}-{x1}$。"
+              "text_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。",
+              "prompt_zh": "两个分位点相差 $\\Delta x={x2}-{x1}$。"
             }
           ]
         },
@@ -13790,7 +13839,7 @@
           "w3": "Fraction(1, b)"
         }
       },
-      "stem_zh_template": "保险损失额 $X\\sim U(0,{b})$，赔偿额以 ${c}$ 为上限，即 $Y=\\min(X,{c})$。求赔偿额恰好等于上限的概率。",
+      "stem_zh_template": "保险损失额 $X\\sim U(0,{b})$，赔偿额以 $c={c}$ 为上限，即 $Y=\\min(X,{c})$。求赔偿额恰好等于上限的概率。",
       "final_answer_template": "{ans}",
       "final_options": [
         {

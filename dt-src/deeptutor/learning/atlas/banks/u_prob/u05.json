@@ -2796,8 +2796,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t03.s1",
+          "answer_type": "choice",
+          "prompt_zh": "在 $[0,1]$ 均匀取点，令 $A=[0,2/3]$，$B=[2/3,1]$。对示性变量的乘积 $Z=I_A I_B$，下列何者正确？",
+          "action_zh": "先逐点判断乘积何时为一，再计算取一的概率。",
+          "why_zh": "两个闭区间在三分之二处相接，均匀抽取单位区间上一点。两个指示函数只在连接点同时取一，所以乘积在该点非零，却几乎处处为零。其期望为零，不能把几乎处处相等说成逐点相等。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "期望为零，所以对每一个样本点都为零",
+            "B": "期望为一，因为两区间覆盖全集",
+            "C": "期望为零，且在分界点取一",
+            "D": "期望为 $2/9$，因为两事件都可能发生"
+          },
+          "distractor_misconceptions": {
+            "B": "up_expect_prod_nonindep",
+            "A": "converse_confusion",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先逐点判断乘积何时为一，再计算取一的概率。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对这个 $Z$，$P(Z=0)$ 与 $P(Z=1)$ 依次如何？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "前者小于一，后者大于零",
+                "前者为一，后者为零"
+              ],
+              "sub_expected": "前者为一，后者为零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个指示函数只在连接点同时取一，所以乘积在该点非零，却几乎处处为零。其期望为零，不能把几乎处处相等说成逐点相等。 本步应选“期望为零，且在分界点取一”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t03.s1",
           "answer_type": "choice",
           "prompt_zh": "事件 $A$ 的示性变量 $I_A$ 在事件发生时取一，其他情形取零。关于{sc}，以下哪项恒成立？",
@@ -3530,7 +3579,7 @@
           "w3": "Fraction(n * M, N - 1)"
         }
       },
-      "stem_zh_template": "一批 ${N}$ 件产品中含 ${M}$ 件次品。等可能、不放回地依次抽取 ${n}$ 件，以 $I_k$ 表示第 $k$ 件是否为次品。求抽到的次品总数 $X$ 的期望。",
+      "stem_zh_template": "一批 {N} 件产品中含 {M} 件次品。等可能、不放回地依次抽取 {n} 件，以 $I_k$ 表示第 $k$ 件是否为次品。求抽到的次品总数 $X$ 的期望。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -5431,7 +5480,7 @@
           "w3": "Fraction((a + b)**2, 4)"
         }
       },
-      "stem_zh_template": "离散随机变量 $X$ 等可能取 ${a}$ 和 ${b}$。求 $D(X)$。",
+      "stem_zh_template": "离散随机变量 $X$ 等可能取两个值 $x_1={a}$ 和 $x_2={b}$。求 $D(X)$。",
       "final_answer_template": "{varv}",
       "final_options": [
         {
@@ -7595,8 +7644,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t07.s1",
+          "answer_type": "choice",
+          "prompt_zh": "某位移 $X$ 等概率取负一、零、一厘米，记 $Y=X^2$，单位为平方厘米。关于协方差的数值和单位，哪一项正确？",
+          "action_zh": "计算乘积的三次矩时注意正负值相消，单位则将两项相乘。",
+          "why_zh": "带符号的位移等概率为负一、零、一厘米，再取平方。位移的一次矩和三次矩都为零，故协方差为零，量纲仍是长度的三次方。给定位移为零便能确定平方为零，说明依赖并未消失。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "数值为零，单位为立方厘米，所以独立",
+            "B": "数值为零，单位为立方厘米，仍有依赖",
+            "C": "数值为三分之二，单位为立方厘米",
+            "D": "数值为零，单位应当是无量纲"
+          },
+          "distractor_misconceptions": {
+            "A": "up_uncorr_vs_indep_trap",
+            "D": "formula_misapplied",
+            "C": "sign_inversion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "计算乘积的三次矩时注意正负值相消，单位则将两项相乘。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "给定 $X=0$，观察到 $Y=0$ 的条件概率和原来 $P(Y=0)$ 有何不同？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "由三分之一变为一",
+                "仍是三分之一，没有变化"
+              ],
+              "sub_expected": "由三分之一变为一",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "位移的一次矩和三次矩都为零，故协方差为零，量纲仍是长度的三次方。给定位移为零便能确定平方为零，说明依赖并未消失。 本步应选“数值为零，单位为立方厘米，仍有依赖”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t07.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $X,Y$ 有有限二阶矩。{sc}",
@@ -8721,8 +8819,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t07.s4",
+          "answer_type": "choice",
+          "prompt_zh": "独立等概率符号 $X,Y$ 各取正负一。令 $U=X+Y,V=X-Y$。哪个判断正确？",
+          "action_zh": "展开乘积，并观察一个和为零时另一个差能否为零。",
+          "why_zh": "两个独立均匀正负一符号的和与差分别记为 $U,V$。乘积恒等于 $X^2-Y^2=0$，两者均值也为零。但和为零与差为零互斥，各自概率均为一半，所以两者不独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "两者协方差为零，但不独立",
+            "B": "两者独立，因为协方差为零",
+            "C": "两者独立，因为各自均值都为零",
+            "D": "两者协方差为二，因为都用了 $X$"
+          },
+          "distractor_misconceptions": {
+            "D": "sign_inversion",
+            "B": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "展开乘积，并观察一个和为零时另一个差能否为零。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "同时有 $U=0,V=0$ 的概率与两个单独概率的乘积分别是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(0,1/4)$",
+                "$(1/4,1/4)$"
+              ],
+              "sub_expected": "$(0,1/4)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "乘积恒等于 $X^2-Y^2=0$，两者均值也为零。但和为零与差为零互斥，各自概率均为一半，所以两者不独立。 本步应选“两者协方差为零，但不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t07.s4",
           "answer_type": "symbolic",
           "prompt_zh": "利用联合正态性及独立条件求出方差。",
@@ -9559,7 +9706,7 @@
           "w3": "sd * sd * n"
         }
       },
-      "stem_zh_template": "总体标准差为 ${sd}$，从中独立同分布地抽取 $n = {n}$ 个观测值。不假定总体为正态，求样本均值 $\\bar X$ 的方差。",
+      "stem_zh_template": "总体标准差为 $\\sigma={sd}$，从中独立同分布地抽取 $n = {n}$ 个观测值。不假定总体为正态，求样本均值 $\\bar X$ 的方差。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10354,8 +10501,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "取 $X$ 等概率为负一、零、一，令 $Y=3X-2$。求 $\\rho(X,Y)$，并判断 $X$ 与 $Y$ 是否独立。",
+          "action_zh": "从 $Y-EY=3(X-EX)$ 出发比较协方差和标准差的乘积。",
+          "why_zh": "在等可能的负一、零、一上作仿射变换 $Y=3X-2$。两方差为三分之二和六，协方差为二，标准差之积也为二。故相关系数为一，知道第一项便能确定第二项，两个非退化变量不独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "相关系数为一，两者不独立",
+            "B": "相关系数为一，两者独立",
+            "C": "相关系数为二分之一，两者不独立",
+            "D": "相关系数为二，两者不独立"
+          },
+          "distractor_misconceptions": {
+            "C": "up_normal_std_var_sd",
+            "B": "converse_confusion",
+            "D": "up_corr_linear_scale_sign"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "从 $Y-EY=3(X-EX)$ 出发比较协方差和标准差的乘积。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两个变量的标准差之积如何计算？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$\\sqrt{2/3}\\sqrt6$",
+                "$(2/3)\\cdot6$"
+              ],
+              "sub_expected": "$\\sqrt{2/3}\\sqrt6$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两方差为三分之二和六，协方差为二，标准差之积也为二。故相关系数为一，知道第一项便能确定第二项，两个非退化变量不独立。 本步应选“相关系数为一，两者不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t09.s1",
           "answer_type": "symbolic",
           "prompt_zh": "计算相关系数。",
@@ -10660,8 +10856,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t09.s2",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X$ 在 $[-1,1]$ 均匀分布，$Y=X^2$。令 $U=2-X,V=1+3Y$。下列哪项成立？",
+          "action_zh": "先利用对称性求原协方差，再反解 $X$。",
+          "why_zh": "在对称均匀分布的 $X$ 与它的平方上，分别作斜率为负一和三的变换。原协方差为零，乘以负三后仍为零。由 $V=1+3(2-U)^2$ 可知确定性的非线性联系仍在，二者都非常量，故不独立。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$V$ 由 $U$ 确定，所以相关系数一定为正一",
+            "B": "相关系数为零，但二者仍不独立",
+            "C": "两个线性系数一正一负，所以相关系数为负一",
+            "D": "相关系数为零，故变换后独立"
+          },
+          "distractor_misconceptions": {
+            "C": "sign_inversion",
+            "D": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先利用对称性求原协方差，再反解 $X$。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "用 $U$ 表示 $V$，应当写成哪一式？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1+3(2-U)$",
+                "$1+3(2-U)^2$"
+              ],
+              "sub_expected": "$1+3(2-U)^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "原协方差为零，乘以负三后仍为零。由 $V=1+3(2-U)^2$ 可知确定性的非线性联系仍在，二者都非常量，故不独立。 本步应选“相关系数为零，但二者仍不独立”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求变换后的相关系数。",
@@ -10934,8 +11179,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_prob.u05.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $X$ 有有限正方差，$Y=5-4X$，$Z$ 恒等于三。$\\rho(X,Y)$ 和 $\\rho(X,Z)$ 分别如何？",
+          "action_zh": "分别考察中心化后的斜率和标准差能否作分母。",
+          "why_zh": "有有限正方差的变量经负斜率仿射变换，另取一个常数变量。负斜率使标准化后的两个变量互为相反数，故第一项为负一。常数的方差和它与原变量的协方差都为零，第二个相关系数因零分母无定义。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "前者负一，后者为零",
+            "B": "两者都为零，因为平移会消除相关性",
+            "C": "前者负一，后者无定义",
+            "D": "前者正一，后者无定义"
+          },
+          "distractor_misconceptions": {
+            "D": "up_corr_linear_scale_sign",
+            "A": "converse_confusion",
+            "B": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别考察中心化后的斜率和标准差能否作分母。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$\\operatorname{Cov}(X,Z)$ 与 $\\operatorname{Var}(Z)$ 依次是什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "两者都等于零",
+                "前者等于零，后者等于九"
+              ],
+              "sub_expected": "两者都等于零",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "负斜率使标准化后的两个变量互为相反数，故第一项为负一。常数的方差和它与原变量的协方差都为零，第二个相关系数因零分母无定义。 本步应选“前者负一，后者无定义”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_prob.u05.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $X,Y$ 都有有限正方差，相关系数为 $\\rho_{XY}$。{sc}",
@@ -13175,7 +13469,7 @@
           "w3": 320
         }
       ],
-      "stem_zh_template": "从均值为 $\\mu$、标准差为 ${sd}$ 的总体独立同分布抽样。为保证 $P(|\\bar X-\\mu|\\ge {eps})\\le {alpha}$，求使切比雪夫上界达到要求的最小正整数样本量。",
+      "stem_zh_template": "从均值为 $\\mu$、标准差为 $\\sigma={sd}$ 的总体独立同分布抽样。为保证 $P(|\\bar X-\\mu|\\ge {eps})\\le {alpha}$，求使切比雪夫上界达到要求的最小正整数样本量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
