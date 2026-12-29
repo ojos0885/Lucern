@@ -939,7 +939,7 @@ def _build_phys_j_em_motor_generator(
       txt('top',labText('串联分压 · 通电十秒','Series circuit · 10 s'));
       txt('k1','I = '+i.toFixed(3)+' A');txt('k2','U₀ = '+u.toFixed(3)+' V');
       txt('k3','U₁ = '+v.toFixed(3)+' V');txt('k4',labText('总功率 ','Input ')+(6*i).toFixed(3)+' W');
-      txt('note',labText('条带表示两只电阻的发热占比。电源与导线理想。求电流时，用定值电阻两端的电压除以它的电阻，或用电源电压除以总电阻。','The bar shows shares of heat. With ideal source and wires, divide the voltage across the fixed resistor by its resistance, or the supply voltage by total resistance.'));return;
+      txt('note',labText('电源和导线理想。条带表示发热占比。串联时用该段电压除以该段电阻，或用总电压除以总电阻。并联时分清干路和支路电流。电动机转动做功时，端电压不能全部当成线圈电阻上的电压。算线圈发热要用实际电流。','Ideal supply and wires. The bar compares heat. In series, divide local voltage by local resistance, or total voltage by total resistance. In parallel, distinguish branch and total currents. A motor doing work has more than a resistive voltage drop. Use the actual winding current to find its heating.'));return;
     }
     if(joule){
       txt('top',labText('焦耳定律 · 相同电流与通电时间', 'Joule heating · Same current and time'));txt('jq',labText('右瓶与左瓶产热比 ', 'Heat ratio, right to left ')+(r/4).toFixed(2));
