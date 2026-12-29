@@ -2802,6 +2802,10 @@ class AtlasRegistry:
                 from .calculus_variants import prepare_calculus_variant
 
                 prepare_calculus_variant(spec)
+            elif spec.subject_id == "h_phys":
+                from .physics_variants import prepare_physics_variant
+
+                prepare_physics_variant(spec)
             return spec
         except (ValidationError, ValueError, TypeError):
             return None
