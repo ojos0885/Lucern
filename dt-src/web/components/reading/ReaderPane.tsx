@@ -10,6 +10,7 @@ const InlineModelConnectModal = dynamic(
   { ssr: false },
 );
 import { useHasConfiguredModel } from "./workspace/sample-demo-events";
+import { detectSampleMaterialKind } from "./workspace/sample-material-helpers";
 import { browserStorage } from "@/shared/storage";
 import Tooltip from "@/shared/ui/Tooltip";
 import { DeferredInlineMathText } from "@/shared/ui/DeferredInlineMathText";
@@ -465,13 +466,7 @@ export function ReaderPane({
 
   const [sampleSnipTried, setSampleSnipTried] = useState(false);
 
-  const isSampleMaterial = Boolean(
-    material &&
-      (material.filename?.startsWith("Lucern_Sample_") ||
-        material.title?.startsWith("【体验包】") ||
-        material.title?.startsWith("【体验章节】") ||
-        material.title?.startsWith("[Sample]")),
-  );
+  const isSampleMaterial = Boolean(detectSampleMaterialKind(material?.filename, material?.title));
   const sampleFinishKey = isSampleMaterial && material
     ? `dt.reader.sample-finish.${workspaceId ?? ""}.${material.material_id}`
     : null;
