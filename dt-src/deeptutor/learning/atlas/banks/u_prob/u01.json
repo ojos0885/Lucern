@@ -9265,14 +9265,14 @@
             3
           ]
         },
-        "constraint": "r1 != w1 and r1*(r2 + w2) != r2*(r1 + w1) and (r2 + 1)*(r1 + w1 + r2 + w2) != (r1 + r2)*(r2 + w2 + 1)",
+        "constraint": "r1 > 0 and w1 > 0 and r2 > 0 and w2 > 0",
         "derived": {
           "n1": "r1 + w1",
           "n2": "r2 + w2",
           "ans": "Fraction(r1*(r2 + 1) + w1*r2, (r1 + w1)*(r2 + w2 + 1))",
-          "d1": "Fraction(r2, r2 + w2)",
-          "d2": "Fraction(r2 + 1, r2 + w2 + 1)",
-          "d3": "Fraction(r1 + r2, r1 + w1 + r2 + w2)"
+          "d1": "Fraction(r1*(r2 + 1), (r1 + w1)*(r2 + w2 + 1))",
+          "d2": "Fraction(r1*(r2 + 1) + w1*r2, (r1 + w1)*(r2 + w2))",
+          "d3": "Fraction(r1*(r2 + 1), r1*(r2 + 1) + w1*r2)"
         }
       },
       "stem_zh_template": "甲箱有 $\\textstyle {r1}$ 红 $\\textstyle {w1}$ 白球，乙箱有 $\\textstyle {r2}$ 红 $\\textstyle {w2}$ 白球。先从甲箱任取 $1$ 球放入乙箱（不看颜色），再从乙箱任取 $1$ 球，用两步转移全概率公式求从乙箱取到红球的概率。",
@@ -9447,7 +9447,7 @@
             "misconception_code": "up_sampling_replace_mix"
           },
           {
-            "text": "$16/25$",
+            "text": "$8/17$",
             "is_correct": "false",
             "misconception_code": "up_cond_vs_joint_swap"
           }
@@ -9505,7 +9505,7 @@
             "distractor_misconceptions": {
               "$3/4$": "up_total_prob_branch_miss",
               "$5/9$": "up_sampling_replace_mix",
-              "$16/25$": "up_cond_vs_joint_swap"
+              "$8/17$": "up_cond_vs_joint_swap"
             },
             "hints": [
               {
