@@ -4849,7 +4849,7 @@
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
       "variant_family": "pre",
-      "name_zh": "理想气体状态方程 $\\frac{p_1 V_1}{T_1}=\\frac{p_2 V_2}{T_2}$ 标准两态求解（含液柱移动判断）",
+      "name_zh": "一定量理想气体的两态计算与液柱移动",
       "audit_status": "verified",
       "final_options": [
         {
