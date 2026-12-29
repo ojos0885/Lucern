@@ -13916,7 +13916,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "为一，上限处已包含全部赔偿额",
-                "为 ${c}/{b}$，只计连续部分的累计概率"
+                "为 $\\frac{{c}}{{b}}$，只计连续部分的累计概率"
               ],
               "sub_expected": "为一，上限处已包含全部赔偿额",
               "sub_checker": "check_closed_choice"
