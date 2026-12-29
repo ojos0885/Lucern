@@ -1,4 +1,44 @@
+import type { components } from "@/contracts/generated/components";
 import { apiFetch, apiUrl } from "@/lib/api";
+import { apiRequest } from "@/shared/api/typed-client";
+
+type GatewayChange = components["schemas"]["GatewayChange"];
+export type Gateway = {
+  mode: GatewayChange["mode"];
+  revision: string;
+  local_proxy_url: string;
+  needs_setup: boolean;
+};
+export type ProxyCandidate = { proxy_url: string; application?: string };
+
+function readGateway(data: components["schemas"]["GatewayStatusResponse"]): Gateway {
+  const { mode, revision } = data;
+  if (
+    typeof revision !== "string" || !revision ||
+    (mode !== "inherit" && mode !== "direct" && mode !== "local_proxy" && mode !== "smart_domestic_direct")
+  ) {
+    throw new Error("Setup request failed");
+  }
+  return { mode, revision, local_proxy_url: data.local_proxy_url ?? "", needs_setup: data.needs_setup === true };
+}
+
+export async function fetchGateway(signal: AbortSignal) {
+  return readGateway(await apiRequest("get", "/api/settings/network/gateway", { signal }));
+}
+
+export async function saveGateway(body: GatewayChange, signal: AbortSignal) {
+  return readGateway(await apiRequest("put", "/api/settings/network/gateway", { body, signal }));
+}
+
+export async function scanLocalProxies(signal: AbortSignal): Promise<ProxyCandidate[]> {
+  const data = await apiRequest("post", "/api/settings/network/local-proxies", { signal });
+  if (!Array.isArray(data.candidates)) return [];
+  return data.candidates.filter(
+    (item): item is ProxyCandidate =>
+      item && typeof item.proxy_url === "string" &&
+      (item.application === undefined || typeof item.application === "string"),
+  );
+}
 
 export type NetworkSettings = {
   backend_port: number;

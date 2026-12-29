@@ -23,6 +23,7 @@ import {
   type CatalogConnection,
   type CatalogModel,
   type CatalogProfile,
+  type Discovery,
   type ServiceName,
 } from "@/features/settings/store/SettingsStore";
 import ProviderIcon from "@/components/common/ProviderIcon";
@@ -255,6 +256,10 @@ export function ProvidersWorkspace() {
   const [newModelService, setNewModelService] = useState<ServiceName>("llm");
   const [newModelId, setNewModelId] = useState("");
   const [testingModelKey, setTestingModelKey] = useState<string | null>(null);
+  const [lastProbe, setLastProbe] = useState<{
+    owner: CatalogConnection | CatalogProfile;
+    result: Discovery;
+  } | null>(null);
   const [showHardware, setShowHardware] = useState(false);
   const [parentSetupOpen, setParentSetupOpen] = useState(false);
   const [parentSetupTab, setParentSetupTab] = useState<
@@ -469,8 +474,20 @@ export function ProvidersWorkspace() {
       </p>
     );
 
-  const savedIds = new Set(providerRegistry(catalog).map((p) => p.id));
-  const saved = Boolean(source && savedIds.has(source.id));
+  const savedProviders = new Map(providerRegistry(catalog).map((p) => [p.id, p]));
+  const original = source && savedProviders.get(source.id);
+  const saved = Boolean(original);
+  // A probe is a preview unless its connection details are new or edited.
+  // Other unsaved settings must not turn a timestamp into a catalog edit.
+  const previewOnly = Boolean(
+    original && source &&
+      JSON.stringify(providerProbeInput(source, defaultBaseUrl)) ===
+        JSON.stringify(providerProbeInput(original, defaultBaseUrl)),
+  );
+  const discovery =
+    previewOnly && lastProbe && lastProbe.owner === original?.source
+      ? lastProbe.result
+      : connection?.discovery;
   const filtered = sources.filter((p) =>
     `${formatConfiguredProviderName(p.provider, p.name, uiLanguage)} ${optionLabel(p.provider)} ${p.provider}`
       .toLowerCase()
@@ -675,7 +692,7 @@ export function ProvidersWorkspace() {
                     {t("{{count}} configured models", {
                       count: providerUsage(draft, p),
                     })}
-                    {!savedIds.has(p.id) && ` · ${t("Not saved")}`}
+                    {!savedProviders.has(p.id) && ` · ${t("Not saved")}`}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1 pl-6">
                     {PROVIDER_SERVICES.filter(
@@ -849,7 +866,7 @@ export function ProvidersWorkspace() {
                             ...providerProbeInput(source, defaultBaseUrl),
                             api_format: apiFormat,
                           }}
-                          discovery={connection.discovery}
+                          discovery={discovery}
                           automatic={Boolean(
                             connection.api_key ||
                               (!option?.requires_api_key &&
@@ -858,16 +875,15 @@ export function ProvidersWorkspace() {
                           hints={hints}
                           showCapabilities={false}
                           onResult={(result) => {
-                            if (
-                              result.status === "connected" ||
-                              connection.discovery
-                            ) {
+                            if (previewOnly && original) {
+                              setLastProbe({ owner: original.source, result });
+                            } else if (result.status === "connected" || connection.discovery) {
                               change("discovery", result);
                             }
                           }}
                         />
 
-                        {connection.discovery?.status === "connected" &&
+                        {discovery?.status === "connected" &&
                           catalogEditable && (() => {
                             const supportsLlm = providerServiceSupport(
                               source,
@@ -877,7 +893,7 @@ export function ProvidersWorkspace() {
                             ).enabled;
                             const needsModel = providerModels.length === 0 && supportsLlm;
                             const discoveredModel =
-                              connection.discovery?.models?.find(
+                              discovery.models?.find(
                                 (m) =>
                                   Boolean(m?.id?.trim()) &&
                                   (!m.services?.length || m.services.includes("llm")),
@@ -886,7 +902,7 @@ export function ProvidersWorkspace() {
                               discoveredModel ||
                               defaultModelFor(source, "llm", connectionTargets, providers);
                             const canEnableRecommended = needsModel && Boolean(recommendedModelId);
-                            if (!canEnableRecommended && !hasUnsavedChanges) return null;
+                            if (!canEnableRecommended && (previewOnly || !hasUnsavedChanges)) return null;
                             const focusApplyToolbar = () => {
                               const btn = document.querySelector<HTMLButtonElement>(
                                 '[data-tour="tour-actions"] button[data-liquid-control="primary"]',

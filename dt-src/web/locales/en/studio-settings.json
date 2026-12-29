@@ -30,6 +30,6 @@
   "study_style_progress_switch_partner": "Switch to Guided Study summary",
   "study_style_timed_short": "20s Timed",
   "study_style_blind_short": "Blind",
-  "labs_extensions_title": "Labs & Extensions in sidebar",
-  "labs_extensions_desc": "Off by default to keep navigation focused on 3 core study stages. Turn on to show optional panels such as Interactive Lab."
+  "labs_extensions_title": "Show more study tools",
+  "labs_extensions_desc": "Show available extensions in the sidebar and command menu. Interactive Lab stays in the main navigation."
 }

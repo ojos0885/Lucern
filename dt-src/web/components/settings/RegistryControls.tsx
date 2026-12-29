@@ -222,10 +222,10 @@ function ProbeForm({
   useEffect(() => {
     // The keyed form resets on credential/URL/protocol changes. Wait for typing
     // to settle; cached results and failures keep manual retry under user control.
-    if (!automatic || discovery) return;
+    if (!automatic || discovery || pending || result) return;
     const timer = setTimeout(() => { void probe(); }, 1200);
     return () => clearTimeout(timer);
-  }, [automatic, discovery, probe]);
+  }, [automatic, discovery, pending, probe, result]);
 
   if (compact) {
     const errorMessage =

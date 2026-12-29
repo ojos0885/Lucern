@@ -22,7 +22,7 @@
   "Use Provider connection below to check access, then apply the change. This check lists models and does not generate an answer.": "用下方“服务商连接”检查访问情况，再应用更改。该检测只查询模型列表，不生成回答。",
   "Website access and other apps keep their current connection. API accounts, keys and provider availability are still required.": "网站及其他应用保持各自的连接设置。模型仍需有效账号、Key 和服务商支持。",
   "Set connection per provider": "按服务商设置连接",
-  "Choose a provider to use a direct connection or an existing local proxy. No extra proxy app is bundled.": "如需为个别服务商指定直连或其他本机代理，可在提供方设置中单独调整。",
+  "Choose a provider to use a direct connection or an existing local proxy. No extra proxy app is bundled.": "如需为个别服务商指定直连或其他本机代理，可在服务商设置中单独调整。",
   "Open provider settings": "打开服务商设置",
   "Checked at": "检测时间"
 }

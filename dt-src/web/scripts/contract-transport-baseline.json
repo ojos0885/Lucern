@@ -135,11 +135,6 @@
     "components/settings/ModelNetworkEditor.tsx": {
       "94dab804dbf039b7abc8": 1
     },
-    "components/settings/NetworkGatewaySettings.tsx": {
-      "783110fa76091a785e61": 1,
-      "1cf174012e9acac52d49": 1,
-      "df77ef99704a3e604d03": 1
-    },
     "components/settings/NetworkWelcome.tsx": {
       "99ee00b6a14e33974ee0": 1,
       "069863043e9709701a06": 1

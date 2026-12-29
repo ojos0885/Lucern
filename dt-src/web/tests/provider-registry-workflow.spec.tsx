@@ -254,6 +254,49 @@ it("offers one MiniMax vendor with protocol choices instead of legacy provider a
   expect(within(protocol).getByRole("option", { name: "Anthropic Messages" })).toBeTruthy();
 });
 
+it.each(["connected", "auth_error"])(
+  "keeps a saved provider probe (%s) out of the settings draft",
+  async (status) => {
+    live.services.llm.profiles[0].discovery = {
+      status: "connected",
+      models: [{ id: "original" }],
+    };
+    mocks.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ status, detail: "Check credentials", models: [] }),
+    });
+    render(<Harness page="providers" />);
+    const draft = structuredClone(mocks.settings.draft);
+    fireEvent.click(screen.getByTestId("provider-test-connection-btn"));
+    await waitFor(() =>
+      expect(screen.getByTestId("provider-test-connection-status")).toHaveTextContent(
+        status === "connected" ? "settings.aiModelCenter.connectedMs" : "Check credentials",
+      ),
+    );
+    expect(mocks.settings.draft).toEqual(draft);
+    expect(live).toEqual(draft);
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("provider-connected-quick-save")).toBeNull();
+  },
+);
+
+it("offers discovered models for an unchanged connection and stages only the user's choice", async () => {
+  live.connections = [{ ...xai(), source_service: "llm", provider: "custom" }];
+  mocks.fetch.mockResolvedValue({
+    ok: true,
+    json: async () => ({ status: "connected", models: [{ id: "chosen-model" }] }),
+  });
+  render(<Harness page="providers" />);
+  fireEvent.click(screen.getByRole("button", { name: /xAI/ }));
+  fireEvent.click(screen.getByTestId("provider-test-connection-btn"));
+  const enable = await screen.findByTestId("provider-connected-quick-save-btn");
+  expect(mocks.settings.draft).toEqual(live);
+  fireEvent.click(enable);
+  expect(mocks.settings.draft.services.llm.profiles.at(-1)?.models[0].model).toBe("chosen-model");
+  expect(mocks.settings.draft.connections).toEqual(live.connections);
+  expect(mocks.save).not.toHaveBeenCalled();
+});
+
 it("switches MiniMax default endpoints and probes with the chosen protocol while preserving custom URLs", async () => {
   live.connections = [{ id: "minimax", name: "MiniMax account", provider: "minimax", source_service: "llm", api_key: "test-key", base_url: "", api_version: "", api_format: "auto" }];
   const stored = structuredClone(live);
@@ -269,6 +312,7 @@ it("switches MiniMax default endpoints and probes with the chosen protocol while
   expect(url.value).toBe("");
   fireEvent.click(screen.getByTestId("provider-test-connection-btn"));
   await waitFor(() => expect(screen.getByTestId("provider-test-connection-status").textContent).toContain("settings.aiModelCenter.connectedMs"));
+  expect(mocks.settings.draft.connections?.[0].discovery?.status).toBe("connected");
   expect(JSON.parse(mocks.fetch.mock.calls[0][1].body)).toMatchObject({ binding: "minimax", api_format: "anthropic", base_url: "https://api.minimax.io/anthropic" });
   fireEvent.change(protocol, { target: { value: "openai_chat" } });
   expect(url.placeholder).toBe("https://api.minimax.io/v1");
@@ -899,6 +943,27 @@ it("automatically lists on the add panel but reuses an existing provider catalog
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("checkbox", { name: "auto-model" })).toBeTruthy();
   } finally { view.unmount(); vi.useRealTimers(); }
+});
+
+it("does not interrupt a manual test with a scheduled automatic probe", async () => {
+  vi.useFakeTimers();
+  let finish!: (response: Response) => void;
+  mocks.fetch.mockReturnValue(new Promise<Response>((resolve) => { finish = resolve; }));
+  const view = render(<Harness page="providers" />);
+  try {
+    fireEvent.click(screen.getByTestId("provider-test-connection-btn"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish(new Response(JSON.stringify({ status: "connected", models: [] })));
+      await vi.advanceTimersByTimeAsync(5);
+    });
+    expect(screen.getByTestId("provider-test-connection-status")).toHaveTextContent("connectedMs");
+    expect(mocks.settings.draft).toEqual(live);
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+  }
 });
 
 it("does not automatically retry a failed discovery and retains manual retry", async () => {

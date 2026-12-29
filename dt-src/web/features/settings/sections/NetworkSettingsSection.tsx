@@ -6,7 +6,6 @@ import NetworkGatewaySettings from "@/components/settings/NetworkGatewaySettings
 import { useGatewayCopy } from "@/components/settings/network-gateway-copy";
 import { ChevronDown, Loader2, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/shared/ui/Button";
 
 import {
   SettingRow,
@@ -140,12 +139,10 @@ export default function NetworkSettingsPage() {
   }, [corsText, draft, lanWhitelistText, payload]);
 
   // The existing PUT covers the whole network form, including advanced server
-  // settings. The local and global actions share a single in-flight request.
+  // settings. Route both toolbar and keyboard saves through this extension.
   const [networkSaving, setNetworkSaving] = useState(false);
-  const [applied, setApplied] = useState(false);
   const inFlight = useRef<Promise<void> | null>(null);
   const locked = networkSaving || saving || applying;
-  useEffect(() => { if (dirty) setApplied(false); }, [dirty]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const corsRef = useRef(corsText);
@@ -168,7 +165,6 @@ export default function NetworkSettingsPage() {
       );
       setPayload(next);
       const normalized = normalizeDraft(next);
-      setApplied(true);
       setDraft(normalized);
       setCorsText((normalized.cors_origins || []).join("\n"));
       setLanWhitelistText((normalized.ssrf_lan_whitelist || []).join("\n"));
@@ -301,16 +297,6 @@ export default function NetworkSettingsPage() {
             <div className="flex items-start gap-2.5 rounded-xl border border-[var(--dt-color-warn,var(--border))] bg-[color-mix(in_srgb,var(--dt-color-warn,var(--muted))_12%,transparent)] px-4 py-3 text-xs leading-relaxed text-[var(--foreground)]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dt-color-warn,var(--primary))]" aria-hidden="true" />
               <span>{t("networkSsrf.metadataHardBlockNotice")}</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              <span role="status" className="text-xs text-muted-foreground">
-                {applied && !dirty ? t("Saved") : null}
-              </span>
-              <Button type="button" variant="secondary" disabled={!dirty || locked}
-                data-testid="network-apply" loading={networkSaving}
-                onClick={() => void save().catch(() => { /* persistent error above */ })}>
-                {t("networkSsrf.apply")}
-              </Button>
             </div>
           </fieldset>
         )}

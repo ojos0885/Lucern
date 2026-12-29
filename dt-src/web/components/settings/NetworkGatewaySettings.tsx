@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import QuietLoading from "@/components/common/QuietLoading";
-import { apiFetch, apiUrl } from "@/lib/api";
+import {
+  fetchGateway,
+  saveGateway,
+  scanLocalProxies,
+  type Gateway,
+  type ProxyCandidate,
+} from "@/features/settings/transport/network-settings-client";
 import { useGatewayCopy } from "./network-gateway-copy";
 import { registryButton, registryPrimary } from "./RegistryControls";
 import { inputClass } from "./shared";
@@ -12,10 +18,9 @@ const modes = {
   direct: "Direct connection",
   local_proxy: "Local proxy mode",
   smart_domestic_direct: "Smart domestic direct",
-} as const;
+} as const satisfies Record<Gateway["mode"], string>;
 type Mode = keyof typeof modes;
-type Gateway = { revision: string; mode: Mode; local_proxy_url: string };
-type ProxyCandidate = { proxy_url: string; application?: string };
+const proxyExample = "http://127.0.0.1:7897";
 
 export default function NetworkGatewaySettings() {
   const copy = useGatewayCopy();
@@ -40,9 +45,7 @@ export default function NetworkGatewaySettings() {
     setBusy(true);
     setError("");
     try {
-      const response = await apiFetch(apiUrl("/api/settings/network/gateway"), { signal: request.signal });
-      if (!response.ok) throw new Error();
-      const state = await response.json();
+      const state = await fetchGateway(request.signal);
       if (!request.signal.aborted) sync(state);
     } catch {
       if (!request.signal.aborted) setError("Setup request failed");
@@ -56,6 +59,18 @@ export default function NetworkGatewaySettings() {
     return () => active.current?.abort();
   }, [load]);
 
+  const usesAddress = mode === "local_proxy" || mode === "smart_domestic_direct";
+  const changed = saved && (
+    mode !== saved.mode ||
+    (usesAddress && address.trim() !== (saved.local_proxy_url || "").trim())
+  );
+
+  function editAddress(value: string) {
+    setAddress(value);
+    setNotice("");
+    setError("");
+  }
+
   async function update(scan: boolean) {
     if (!saved || busy) return;
     const request = new AbortController();
@@ -64,39 +79,28 @@ export default function NetworkGatewaySettings() {
     setNotice("");
     setBusy(true);
     try {
-      const response = scan
-        ? await apiFetch(apiUrl("/api/settings/network/local-proxies"), {
-            method: "POST",
-            signal: request.signal,
-          })
-        : await apiFetch(apiUrl("/api/settings/network/gateway"), {
-            method: "PUT",
-            signal: request.signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              revision: saved.revision,
-              mode,
-              onboarding: "done",
-              ...(mode === "local_proxy" || mode === "smart_domestic_direct"
-                ? { local_proxy_url: address.trim() }
-                : {}),
-              smart_domestic_direct: mode === "smart_domestic_direct",
-            }),
-          });
-      const result = await response.json();
-      if (request.signal.aborted) return;
-      if (!response.ok) {
-        setError(typeof result.detail === "string" ? result.detail : "Setup request failed");
-      } else if (scan) {
-        const candidates = Array.isArray(result.candidates) ? result.candidates : [];
+      if (scan) {
+        const candidates = await scanLocalProxies(request.signal);
+        if (request.signal.aborted) return;
         setChoices(candidates);
         if (candidates.length === 0) setNotice("No local proxy found");
       } else {
+        const result = await saveGateway({
+          revision: saved.revision,
+          mode,
+          onboarding: "done",
+          ...(usesAddress ? { local_proxy_url: address.trim() } : {}),
+          smart_domestic_direct: mode === "smart_domestic_direct",
+        }, request.signal);
+        if (request.signal.aborted) return;
         sync(result);
+        setChoices([]);
         setNotice("Change saved");
       }
-    } catch {
-      if (!request.signal.aborted) setError("Setup request failed");
+    } catch (error) {
+      if (!request.signal.aborted) {
+        setError(error instanceof Error ? error.message : "Setup request failed");
+      }
     } finally {
       if (!request.signal.aborted) setBusy(false);
     }
@@ -136,7 +140,7 @@ export default function NetworkGatewaySettings() {
             {mode === "smart_domestic_direct" ? (
               <p className="text-sm text-muted-foreground">{copy("Smart domestic direct help")}</p>
             ) : null}
-            {mode === "local_proxy" || mode === "smart_domestic_direct" ? (
+            {usesAddress ? (
               <>
                 <label className="block text-sm">
                   {copy("Local proxy address")}
@@ -144,8 +148,8 @@ export default function NetworkGatewaySettings() {
                     className={inputClass}
                     type="url"
                     value={address}
-                    placeholder="http://127.0.0.1:7897"
-                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder={proxyExample}
+                    onChange={(event) => editAddress(event.target.value)}
                   />
                 </label>
                 <button type="button" className={registryButton} onClick={() => void update(true)}>
@@ -157,7 +161,7 @@ export default function NetworkGatewaySettings() {
                     className={registryButton}
                     key={candidate.proxy_url}
                     onClick={() => {
-                      setAddress(candidate.proxy_url);
+                      editAddress(candidate.proxy_url);
                       setChoices([]);
                     }}
                   >
@@ -166,14 +170,16 @@ export default function NetworkGatewaySettings() {
                 ))}
               </>
             ) : null}
-            <button
-              type="button"
-              className={registryPrimary}
-              disabled={mode === "local_proxy" && !address.trim()}
-              onClick={() => void update(false)}
-            >
-              {copy("Use selected connection")}
-            </button>
+            {changed || saved.needs_setup ? (
+              <button
+                type="button"
+                className={registryPrimary}
+                disabled={mode === "local_proxy" && !address.trim()}
+                onClick={() => void update(false)}
+              >
+                {copy(changed ? "Use selected connection" : "Confirm current connection")}
+              </button>
+            ) : null}
           </fieldset>
         </>
       ) : null}
