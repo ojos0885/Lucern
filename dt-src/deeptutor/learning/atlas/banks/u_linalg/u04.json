@@ -8847,8 +8847,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u04.t08.s1",
+          "answer_type": "choice",
+          "prompt_zh": "令 $A=(u,2u)$，列向量 $u\\ne0$。要用 $A$ 的列向量表出 $5u$，所有系数对是什么？",
+          "action_zh": "把两个系数的作用都换算成对同一个非零向量的倍数。",
+          "why_zh": "例如用 $u,2u$ 表示 $5u$，其中 $u$ 非零。系数满足 $s+2t=5$，故全部解为 $(5-2t,t)$。列有关时，目标向量可表出也未必有唯一系数。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(t,5-2t),\\ t\\in\\mathbb R$",
+            "B": "$(5-t,t),\\ t\\in\\mathbb R$",
+            "C": "$(5-2t,t),\\ t\\in\\mathbb R$",
+            "D": "只有 $(5,0)$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_vec_rep_unique_vs_exist",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把两个系数的作用都换算成对同一个非零向量的倍数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对系数列 $c=(s,t)^T$，乘积 $Ac$ 满足什么等式？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$Ac=(s+2t)u$",
+                "$Ac=(2s+t)u$"
+              ],
+              "sub_expected": "$Ac=(s+2t)u$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "系数满足 $s+2t=5$，故全部解为 $(5-2t,t)$。列有关时，目标向量可表出也未必有唯一系数。 本步应选“$(5-2t,t),\\ t\\in\\mathbb R$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u04.t08.s1",
           "answer_type": "choice",
           "prompt_zh": "围绕「向量组矩阵表出与唯一性辨析」，分析情境「{sc}」。哪一项成立？",

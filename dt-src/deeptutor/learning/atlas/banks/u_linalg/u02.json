@@ -744,7 +744,7 @@
           "w3": "-(k**n) * da"
         }
       },
-      "stem_zh_template": "设 $A$ 为 ${n}$ 阶方阵且 $\\det(A)={da}$。求 $\\det(({k})A)$。",
+      "stem_zh_template": "设 $A$ 为 {n} 阶方阵且 $\\det(A)={da}$。求 $\\det(({k})A)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -4623,7 +4623,7 @@
           "kc_id": "u_linalg.u02.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求使 $AB=BA$ 成立的 $k$。",
-          "action_zh": "由 ${a}({b}-k)=0$ 和 ${a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。",
+          "action_zh": "由 $({a})({b}-k)=0$ 且系数 $a={a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。",
           "why_zh": "其余三个位置的值已经对应相等。这里的 $A$ 是特征值为一、非对角元非零的上三角阵。 乘积右上角中的相同加项应抵消，不能把它留在等式一端。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{k_val}",
@@ -4655,8 +4655,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "由 ${a}({b}-k)=0$ 和 ${a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。",
-              "prompt_zh": "由 ${a}({b}-k)=0$ 和 ${a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。"
+              "text_zh": "由 $({a})({b}-k)=0$ 且系数 $a={a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。",
+              "prompt_zh": "由 $({a})({b}-k)=0$ 且系数 $a={a}\\ne0$ 得 $k={k_val}$。代回可知 $B$ 的两个对角元相同，两个乘积相等。"
             }
           ]
         }
@@ -4887,7 +4887,7 @@
           "step_index": 1,
           "kc_id": "u_linalg.u02.t04.s4",
           "answer_type": "symbolic",
-          "prompt_zh": "整体数乘 ${k}$ 会使 $\\det(A^TB)$ 变为原来的多少倍？",
+          "prompt_zh": "整体乘以标量 $k={k}$ 会使 $\\det(A^TB)$ 变为原来的多少倍？",
           "action_zh": "$3$ 阶方阵提出标量 $\\textstyle {k}$ 得 $\\textstyle {k}^3$。",
           "why_zh": "先提标量幂 $\\textstyle {k}^n$，再拆乘积行列式。",
           "checker": "check_det_exact_symbolic",
@@ -4922,8 +4922,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t04.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A,B$ 都是二阶可逆矩阵，$\\det A=3,\\det B=-5$。求 $\\det(A^TB+A^TB)$。",
+          "action_zh": "区分和的整体数乘与乘积的行列式。",
+          "why_zh": "例如二阶 $A,B$ 的行列式分别为三和负五，把 $A^TB$ 与自身相加。乘积的行列式为负十五，二阶矩阵整体乘二后再乘上因子四，故结果为负六十。乘积公式不能直接推广到加法。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$-30$",
+            "B": "$60$",
+            "C": "$-15$",
+            "D": "$-60$"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_det_sum_linear_split",
+            "C": "formula_misapplied",
+            "B": "ul_det_perm_inv_sign"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "区分和的整体数乘与乘积的行列式。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "先只算 $\\det(A^TB)$，应取哪种组合？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$3\\cdot(-5)$",
+                "$3+(-5)$"
+              ],
+              "sub_expected": "$3\\cdot(-5)$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "乘积的行列式为负十五，二阶矩阵整体乘二后再乘上因子四，故结果为负六十。乘积公式不能直接推广到加法。 本步应选“$-60$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t04.s4",
           "answer_type": "symbolic",
           "prompt_zh": "利用 $\\det(A^T B) = \\det(A^T)\\det(B) = \\det(A)\\det(B)$ 计算 $\\det({k} A^T B)$。",
@@ -6992,8 +7041,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t06.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(1,0),B=\\operatorname{diag}(0,3)$。下列对 $A+B$ 的判断哪一项正确？",
+          "action_zh": "将候选逆阵分别从左右乘回和矩阵。",
+          "why_zh": "例如将 $\\operatorname{diag}(1,0)$ 和 $\\operatorname{diag}(0,3)$ 相加。两个加数都奇异，和却在两个坐标方向分别缩放一倍与三倍，逆变换在第二个方向缩放到三分之一。判断可逆性要检查和本身。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "可逆且等于自己的逆阵",
+            "B": "可逆，逆阵为 $\\operatorname{diag}(1,1/3)$",
+            "C": "行列式为两个零之和，故不可逆",
+            "D": "只有两个加数都可逆，和才可能可逆"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_det_sum_linear_split",
+            "D": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "将候选逆阵分别从左右乘回和矩阵。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "两个加数的零空间是否有非零公共向量？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "有，均包含第二个基向量",
+                "没有，分别沿不同坐标轴"
+              ],
+              "sub_expected": "没有，分别沿不同坐标轴",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两个加数都奇异，和却在两个坐标方向分别缩放一倍与三倍，逆变换在第二个方向缩放到三分之一。判断可逆性要检查和本身。 本步应选“可逆，逆阵为 $\\operatorname{diag}(1,1/3)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t06.s3",
           "answer_type": "choice",
           "prompt_zh": "在实数域讨论「{sc}」，下列哪项正确？",
@@ -10152,8 +10250,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "方程 $Ax=b$ 中 $A=\\operatorname{diag}(1,0), b=(2,0)^T$。解的情况如何？",
+          "action_zh": "写出两条标量方程，检查每一行能否限制未知数。",
+          "why_zh": "例如取 $A=\\operatorname{diag}(1,0), b=(2,0)^T$。第一行给出 $x_1=2$，第二行是恒等式，故有一个自由参数。系数阵不可逆时不能写逆阵公式，方程仍可能相容。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "首分量任意，第二分量固定为二",
+            "B": "无解，因为系数阵不可逆",
+            "C": "解为 $x=(2,t)^T$，$t$ 取任意实数",
+            "D": "仅有 $x=(2,0)^T$"
+          },
+          "distractor_misconceptions": {
+            "B": "converse_confusion",
+            "D": "domain_boundary_omitted",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "写出两条标量方程，检查每一行能否限制未知数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若只把右端第二个分量改成一，第二行会变为什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$0=1$",
+                "$x_2=1$"
+              ],
+              "sub_expected": "$0=1$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第一行给出 $x_1=2$，第二行是恒等式，故有一个自由参数。系数阵不可逆时不能写逆阵公式，方程仍可能相容。 本步应选“解为 $x=(2,t)^T$，$t$ 取任意实数”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 可逆，题中各矩阵形状满足所写方程。关于「{sc}」，哪项一般成立？",
@@ -10578,8 +10725,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t09.s2",
+          "answer_type": "choice",
+          "prompt_zh": "在 $AXB=I_2$ 中，$A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix},B=\\operatorname{diag}(1,3)$。求 $X$ 的右上元。",
+          "action_zh": "先消去左侧矩阵，再观察右乘对角阵影响哪一列。",
+          "why_zh": "在 $AXB=I_2$ 中让 $A$ 为对角元和右上元均为一的二阶上三角阵，$B=\\operatorname{diag}(1,3)$。两端的阵均可逆，故 $X=A^{-1}B^{-1}$。前者右上元为负一，后者右乘使第二列变为原来的三分之一，结果为 $-1/3$。交换两个逆阵就会得到另一结果。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$-1/3$",
+            "B": "$-3$",
+            "C": "$1/3$",
+            "D": "$-1$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_mat_eq_side_swap",
+            "C": "sign_inversion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先消去左侧矩阵，再观察右乘对角阵影响哪一列。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对任意二阶矩阵 $Y$，右乘 $B^{-1}$ 如何改变它？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "第二行变为原来的三分之一，第一行不变",
+                "第二列变为原来的三分之一，第一列不变"
+              ],
+              "sub_expected": "第二列变为原来的三分之一，第一列不变",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两端的阵均可逆，故 $X=A^{-1}B^{-1}$。前者右上元为负一，后者右乘使第二列变为原来的三分之一，结果为 $-1/3$。交换两个逆阵就会得到另一结果。 本步应选“$-1/3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "解矩阵方程 $XA=B$。",
@@ -10852,8 +11048,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t09.s3",
+          "answer_type": "choice",
+          "prompt_zh": "行向量 $x=(s,t)$ 满足 $xA-x=(0,12)$，其中 $A=\\operatorname{diag}(1,3)$。哪一项给出全部实解？",
+          "action_zh": "在右侧合并作用于行向量的矩阵，按列比较结果。",
+          "why_zh": "令行向量 $x=(s,t)$ 满足 $x\\operatorname{diag}(1,3)-x=(0,12)$。提取左侧的 $x$ 后，右因子为 $\\operatorname{diag}(0,2)$。逐分量得 $2t=12$，而 $s$ 没有约束。能否求逆要看移项后的矩阵。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "系数矩阵奇异，故无解",
+            "B": "第一分量任意，第二分量为六",
+            "C": "第一分量必须为零，第二分量为六",
+            "D": "第一分量任意，第二分量为四"
+          },
+          "distractor_misconceptions": {
+            "D": "formula_misapplied",
+            "A": "converse_confusion",
+            "C": "domain_boundary_omitted"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "在右侧合并作用于行向量的矩阵，按列比较结果。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "合并后的第一个对角元是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$1+1=2$",
+                "$1-1=0$"
+              ],
+              "sub_expected": "$1-1=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "提取左侧的 $x$ 后，右因子为 $\\operatorname{diag}(0,2)$。逐分量得 $2t=12$，而 $s$ 没有约束。能否求逆要看移项后的矩阵。 本步应选“第一分量任意，第二分量为六”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t09.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A,B,C,X$ 为同阶实方阵，$E$ 为单位阵。关于「{sc}」，哪一项是通用结论？",
@@ -11247,8 +11492,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t09.s4",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(2,0)$，$A^*$ 是经典伴随矩阵。若 $A^*x=(0,6)^T$，哪个判断正确？",
+          "action_zh": "先按代数余子式的定义求伴随矩阵。",
+          "why_zh": "以 $A=\\operatorname{diag}(2,0)$ 和 $A^*x=(0,6)^T$ 为例。即使 $A$ 奇异，也可由余子式求出 $A^*=\\operatorname{diag}(0,2)$。于是 $x_2=3$，第一分量自由。若先左乘 $A$，只得到恒等式，不能用它替代原方程。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "第二分量等于三，第一分量任意",
+            "B": "第一分量等于三，第二分量任意",
+            "C": "两边左乘 $A$ 后可直接读出零解",
+            "D": "伴随矩阵不存在，故方程无意义"
+          },
+          "distractor_misconceptions": {
+            "D": "converse_confusion",
+            "B": "formula_misapplied",
+            "C": "ul_mat_eq_side_swap"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先按代数余子式的定义求伴随矩阵。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "计算 $A$ 的代数余子式 $A_{22}$ 时保留了哪个元素？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "保留右下元零",
+                "保留左上元二"
+              ],
+              "sub_expected": "保留左上元二",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "即使 $A$ 奇异，也可由余子式求出 $A^*=\\operatorname{diag}(0,2)$。于是 $x_2=3$，第一分量自由。若先左乘 $A$，只得到恒等式，不能用它替代原方程。 本步应选“第二分量等于三，第一分量任意”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t09.s4",
           "answer_type": "choice",
           "prompt_zh": "记 $A^*$ 为经典伴随矩阵。关于「{sc}」，哪一项成立？",
@@ -12376,7 +12670,7 @@
           "kc_id": "u_linalg.u02.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "再右乘一次 $M$，求 $M^3$ 的右上角元素。",
-          "action_zh": "代入一阶块，右上元为 ${b}({a}^2+{ad}+{d}^2)={ans}$。",
+          "action_zh": "代入一阶块，右上元为 $(M^3)_{12}={b}({a}^2+{ad}+{d}^2)={ans}$。",
           "why_zh": "先算 $A^2B+(AB+BD)D$，中间只有一项 $ABD$。",
           "checker": "check_matmul_dims",
           "expected_answer": "{ans}",
@@ -12408,8 +12702,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "代入一阶块，右上元为 ${b}({a}^2+{ad}+{d}^2)={ans}$。",
-              "prompt_zh": "代入一阶块，右上元为 ${b}({a}^2+{ad}+{d}^2)={ans}$。"
+              "text_zh": "代入一阶块，右上元为 $(M^3)_{12}={b}({a}^2+{ad}+{d}^2)={ans}$。",
+              "prompt_zh": "代入一阶块，右上元为 $(M^3)_{12}={b}({a}^2+{ad}+{d}^2)={ans}$。"
             }
           ]
         }
@@ -13372,8 +13666,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t11.s3",
+          "answer_type": "choice",
+          "prompt_zh": "分块阵 $M=\\begin{pmatrix}2&v\\\\0&3I_2\\end{pmatrix}$ 中 $v=(6,-3)$ 为行向量。$M^{-1}$ 的右上块是什么？",
+          "action_zh": "把未知的右上块留作行向量，用分块乘积的右上块列方程。",
+          "why_zh": "对角块为 $2,3I_2$、右上块为 $v=(6,-3)$，左下块为零。两对角块可逆。乘回时右上块为 $2Y+v/3$，必须等于零。因此 $Y=-v/6=(-1,1/2)$，仍是行向量。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "列向量 $(-1,1/2)^T$",
+            "B": "$(1,-1/2)$",
+            "C": "$(-1,1/2)$",
+            "D": "$(-3,3/2)$"
+          },
+          "distractor_misconceptions": {
+            "B": "sign_inversion",
+            "A": "domain_boundary_omitted",
+            "D": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把未知的右上块留作行向量，用分块乘积的右上块列方程。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若该块为 $Y$，由 $MM^{-1}=I_3$ 可以得到哪条等式？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2Y+v/3=0$",
+                "$2Y+3v=0$"
+              ],
+              "sub_expected": "$2Y+v/3=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "两对角块可逆。乘回时右上块为 $2Y+v/3$，必须等于零。因此 $Y=-v/6=(-1,1/2)$，仍是行向量。 本步应选“$(-1,1/2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t11.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求 $M^{-1}$ 的右上块 $X$。",
@@ -14436,8 +14779,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u02.t12.s3",
+          "answer_type": "choice",
+          "prompt_zh": "矩阵 $M=\\begin{pmatrix}0&1\\\\1&2\\end{pmatrix}$ 的左上元为零。用右下元作主块，求它在左上方产生的舒尔补。",
+          "action_zh": "写出上、下两行，考虑用下面一行消去第一行的末项。",
+          "why_zh": "考察 $M=\\begin{pmatrix}0&1\\\\1&2\\end{pmatrix}$，改用右下元消元。第一行减去第二行的一半，左上得到 $0-1\\cdot(1/2)\\cdot1=-1/2$。原行列式为负一，左上块不可逆并不妨碍使用右下块。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$-1/2$",
+            "B": "$1/2$",
+            "C": "$-2$",
+            "D": "左上元为零，不能作任何消元"
+          },
+          "distractor_misconceptions": {
+            "B": "sign_inversion",
+            "D": "converse_confusion",
+            "C": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "写出上、下两行，考虑用下面一行消去第一行的末项。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "记两行为 $R_1,R_2$，哪个行变换会让首行末项变成零？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$R_1\\leftarrow R_1-\\frac12 R_2$",
+                "$R_1\\leftarrow R_1-2R_2$"
+              ],
+              "sub_expected": "$R_1\\leftarrow R_1-\\frac12 R_2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "第一行减去第二行的一半，左上得到 $0-1\\cdot(1/2)\\cdot1=-1/2$。原行列式为负一，左上块不可逆并不妨碍使用右下块。 本步应选“$-1/2$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u02.t12.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A,B$ 分别是 $m,n$ 阶可逆阵，零块及其他块大小相容。针对「{sc}」，哪组结论恒成立？",

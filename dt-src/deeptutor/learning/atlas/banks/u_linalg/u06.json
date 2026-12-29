@@ -2023,7 +2023,7 @@
           "kc_id": "u_linalg.u06.t02.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求线性函数的最大值。",
-          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
+          "action_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\|\\alpha\\|\\|\\beta\\|={norm_c}\\cdot{r}={maxv}$。",
           "why_zh": "内积的绝对值至多等于范数之积。要使带符号的内积最大，应让两个非零向量同向。",
           "checker": "check_gram_schmidt_step",
           "expected_answer": "{maxv}",
@@ -2055,8 +2055,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。",
-              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 ${norm_c}\\cdot{r}={maxv}$。"
+              "text_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\|\\alpha\\|\\|\\beta\\|={norm_c}\\cdot{r}={maxv}$。",
+              "prompt_zh": "取 $(x,y)=\\frac{{r}}{{norm_c}}({a},{b})$，符合圆的约束，且内积恰为上界 $\\|\\alpha\\|\\|\\beta\\|={norm_c}\\cdot{r}={maxv}$。"
             }
           ]
         }

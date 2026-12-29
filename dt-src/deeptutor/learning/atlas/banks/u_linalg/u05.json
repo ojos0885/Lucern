@@ -1581,7 +1581,7 @@
           "kc_id": "u_linalg.u05.t02.s2",
           "answer_type": "symbolic",
           "prompt_zh": "化为行最简形时，矩阵 $A$ 有多少个主元列？",
-          "action_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。",
+          "action_zh": "$r(A)={r}$，所以有 {r} 个主元列。",
           "why_zh": "每个非零行恰有一个主元，主元列总数等于矩阵的秩。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{r}",
@@ -1609,8 +1609,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。",
-              "prompt_zh": "$r(A)={r}$，所以有 ${r}$ 个主元列。"
+              "text_zh": "$r(A)={r}$，所以有 {r} 个主元列。",
+              "prompt_zh": "$r(A)={r}$，所以有 {r} 个主元列。"
             }
           ]
         },
@@ -1620,7 +1620,7 @@
           "kc_id": "u_linalg.u05.t02.s2",
           "answer_type": "symbolic",
           "prompt_zh": "写出基础解系必须含有的向量个数 $s$。",
-          "action_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
+          "action_zh": "未知数有 {n} 个，故自由变量有 $n-r(A)={n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
           "why_zh": "每一列对应一个未知数。解向量线性无关且个数达到解空间维数，才能构成一组基。",
           "checker": "check_det_exact_symbolic",
           "expected_answer": "{dim}",
@@ -1652,8 +1652,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
-              "prompt_zh": "未知数有 ${n}$ 个，故自由变量有 ${n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。"
+              "text_zh": "未知数有 {n} 个，故自由变量有 $n-r(A)={n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。",
+              "prompt_zh": "未知数有 {n} 个，故自由变量有 $n-r(A)={n}-{r}={dim}$ 个。基础解系恰有 $s={dim}$ 个向量。"
             }
           ]
         }
@@ -12696,8 +12696,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u05.t11.s1",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(3,0)$，考虑 $AX=B$，其中 $B$ 为二阶实方阵。它有解的充要条件是什么？",
+          "action_zh": "用未知阵的两行表示乘积，观察哪些位置能自由指定。",
+          "why_zh": "以 $A=\\operatorname{diag}(3,0)$ 左乘二阶矩阵为例。上行放大三倍，下行变为零，因此 $AX=B$ 恰在 $B$ 的第二行全零时相容。秩至多一只是必要条件，列空间还须匹配。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$A$ 奇异，不存在使方程有解的右端",
+            "B": "$B$ 的第二行全为零",
+            "C": "只需 $B$ 的秩不超过一",
+            "D": "$B$ 的第二列全为零"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_nonhomog_compat_rank",
+            "D": "domain_boundary_omitted",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用未知阵的两行表示乘积，观察哪些位置能自由指定。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $B$ 只有右上角元素非零，是否可以构造解？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "可以，把第一行除以三放入解阵的第一行",
+                "不可以，因为右列有非零元"
+              ],
+              "sub_expected": "可以，把第一行除以三放入解阵的第一行",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "上行放大三倍，下行变为零，因此 $AX=B$ 恰在 $B$ 的第二行全零时相容。秩至多一只是必要条件，列空间还须匹配。 本步应选“$B$ 的第二行全为零”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u05.t11.s1",
           "answer_type": "choice",
           "prompt_zh": "对实矩阵方程，记 $(A,B)$ 为横向拼接，各矩阵尺寸满足题设乘法。关于「{sc}」，哪项给出一般成立的结论？",
@@ -13123,8 +13172,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u05.t11.s2",
+          "answer_type": "choice",
+          "prompt_zh": "系数阵 $A$ 有三列、秩为一。若 $AX=B$ 相容，且 $B$ 有五列，解集的仿射维数是多少？",
+          "action_zh": "先数一个未知列向量可以自由选择的维数，再判断各列之间有没有额外约束。",
+          "why_zh": "系数阵有三列且秩为一，考虑相容的五列右端方程 $AX=B$。每个未知列可以在特解列上加任意核向量。核维数为二，五列各自独立选择，故仿射维数为十，不能强迫它们共用同一组系数。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "B",
+          "options": {
+            "A": "$5$",
+            "B": "$10$",
+            "C": "$0$",
+            "D": "$2$"
+          },
+          "distractor_misconceptions": {
+            "D": "domain_boundary_omitted",
+            "A": "formula_misapplied",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先数一个未知列向量可以自由选择的维数，再判断各列之间有没有额外约束。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $X_0$ 是特解，另一个解与它的差满足什么条件？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$A(X-X_0)=0$",
+                "$A(X-X_0)=B,\\ B\\ne0$"
+              ],
+              "sub_expected": "$A(X-X_0)=0$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "每个未知列可以在特解列上加任意核向量。核维数为二，五列各自独立选择，故仿射维数为十，不能强迫它们共用同一组系数。 本步应选“$10$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u05.t11.s2",
           "answer_type": "symbolic",
           "prompt_zh": "由第一行 $x_{11} + x_{21} = {a},\\ x_{12} + x_{22} = {b}$ 令自由变量 $x_{21} = x_{22} = 0$，写出特解矩阵 $X^*$。",

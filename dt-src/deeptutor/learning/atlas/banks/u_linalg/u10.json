@@ -2002,7 +2002,7 @@
           "w3": "k-(n+1)"
         }
       },
-      "stem_zh_template": "记 $P_{{n}}[x]$ 为次数不超过 ${n}$ 的实多项式空间。求子空间 $S=\\{p\\in P_{{n}}[x]\\mid p(j)=0,\\ 1\\le j\\le {k},\\ j\\in\\mathbb Z\\}$ 的维数。",
+      "stem_zh_template": "记 $P_{{n}}[x]$ 为次数不超过 {n} 的实多项式空间。求子空间 $S=\\{p\\in P_{{n}}[x]\\mid p(j)=0,\\ 1\\le j\\le {k},\\ j\\in\\mathbb Z\\}$ 的维数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2099,7 +2099,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $\\dim S$。",
           "action_zh": "$\\dim S=({n}+1)-{k}={ans}$。",
-          "why_zh": "不同节点的取值条件独立，系数阵的前 ${k}$ 列构成可逆的范德蒙德阵。也可写 $p(x)=\\prod_{j=1}^{{k}}(x-j)\\,q(x)$，其中 $\\deg q\\le {n}-{k}$，另外还包括零多项式。 维数公式中要用定义域维数减秩。",
+          "why_zh": "不同节点的取值条件独立，系数阵的前 {k} 列构成可逆的范德蒙德阵。也可写 $p(x)=\\prod_{j=1}^{{k}}(x-j)\\,q(x)$，其中 $\\deg q\\le {n}-{k}$，另外还包括零多项式。 维数公式中要用定义域维数减秩。",
           "checker": "check_lin_map_and_svd_equiv",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6046,7 +6046,7 @@
           "kc_id": "u_linalg.u10.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求像空间的维数，并找出可作基的原矩阵各列。本步只交维数。",
-          "action_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。",
+          "action_zh": "{im_reason}，原矩阵的第{basis_cols}列构成像空间的一组基，故维数为 $\\dim\\operatorname{Im}T={im_d}$。",
           "why_zh": "行变换保持列间的依赖关系，但可能改变列空间。保留原矩阵中的相应列。",
           "checker": "check_subspace_affine_equiv",
           "expected_answer": "{im_d}",
@@ -6074,8 +6074,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。",
-              "prompt_zh": "{im_reason}，原矩阵的第 {basis_cols} 列构成像空间的一组基，故维数为 ${im_d}$。"
+              "text_zh": "{im_reason}，原矩阵的第{basis_cols}列构成像空间的一组基，故维数为 $\\dim\\operatorname{Im}T={im_d}$。",
+              "prompt_zh": "{im_reason}，原矩阵的第{basis_cols}列构成像空间的一组基，故维数为 $\\dim\\operatorname{Im}T={im_d}$。"
             }
           ]
         },
@@ -6085,7 +6085,7 @@
           "kc_id": "u_linalg.u10.t06.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求 $\\dim\\ker T$。",
-          "action_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。",
+          "action_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\dim\\ker T={ker_d}$。",
           "why_zh": "主元列和自由变量共用完四个坐标，不能用陪域维数作被减数，也不能把定义域与陪域的维数相加。",
           "checker": "check_subspace_affine_equiv",
           "expected_answer": "{ker_d}",
@@ -6117,8 +6117,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。",
-              "prompt_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 ${ker_d}$。"
+              "text_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\dim\\ker T={ker_d}$。",
+              "prompt_zh": "$Ax=0$ 的自由变量有 $4-{im_d}={ker_d}$ 个，故核的维数为 $\\dim\\ker T={ker_d}$。"
             }
           ]
         }
@@ -7461,8 +7461,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t07.s3",
+          "answer_type": "choice",
+          "prompt_zh": "在一组实特征基中，变换矩阵为 $\\operatorname{diag}(-2,0,1/3)$。哪个判断正确？",
+          "action_zh": "对每个基向量单独看标量的符号和绝对值。",
+          "why_zh": "沿三条特征直线的比例因子分别为负二、零、三分之一。首方向反向且加倍，第二个分量消失，第三个分量缩为三分之一。坐标 $(1,2,3)^T$ 因此变成 $(-2,0,1)^T$。结论对各条特征直线成立，不要求基相互正交。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "首方向反向且长度加倍，第二方向压到原点",
+            "B": "第三方向长度增加三倍",
+            "C": "第一方向上的向量不能是特征向量，因为方向反了",
+            "D": "第二方向上的向量保持不变"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_eigen_char_sign",
+            "C": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "对每个基向量单独看标量的符号和绝对值。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "该变换在这个基下把坐标 $(1,2,3)^T$ 变成什么？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$(-2,2,1)^T$",
+                "$(-2,0,1)^T$"
+              ],
+              "sub_expected": "$(-2,0,1)^T$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "首方向反向且加倍，第二个分量消失，第三个分量缩为三分之一。坐标 $(1,2,3)^T$ 因此变成 $(-2,0,1)^T$。结论对各条特征直线成立，不要求基相互正交。 本步应选“首方向反向且长度加倍，第二方向压到原点”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t07.s3",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 是实线性算子的旧基矩阵，$P$ 按列排放新基在旧基下的坐标。针对「{sc}」，哪项成立？",
@@ -9033,8 +9082,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t09.s1",
+          "answer_type": "choice",
+          "prompt_zh": "将实向量逆时针旋转九十度，矩阵为 $J=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$。比较奇异值与复特征值的模。",
+          "action_zh": "一边算 $J^TJ$，另一边求 $\\det(tI-J)$。",
+          "why_zh": "平面旋转九十度的矩阵不是对称矩阵。它保长且 $J^TJ=I_2$，奇异值全为一。特征方程 $t^2+1=0$ 给出两个复根 $\\pm i$，模也均为一。非对称不能推出两组数必然不同。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "奇异值是一和负一",
+            "B": "特征值为零，故奇异值也为零",
+            "C": "非对称，故两组数一定不同",
+            "D": "两组数都为一和一"
+          },
+          "distractor_misconceptions": {
+            "A": "ul_svd_singular_vs_eigval",
+            "C": "converse_confusion",
+            "B": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "一边算 $J^TJ$，另一边求 $\\det(tI-J)$。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "$J^2$ 和 $J^TJ$ 依次是什么矩阵？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$-I_2,\\ I_2$",
+                "$I_2,\\ -I_2$"
+              ],
+              "sub_expected": "$-I_2,\\ I_2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "它保长且 $J^TJ=I_2$，奇异值全为一。特征方程 $t^2+1=0$ 给出两个复根 $\\pm i$，模也均为一。非对称不能推出两组数必然不同。 本步应选“两组数都为一和一”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t09.s1",
           "answer_type": "choice",
           "prompt_zh": "实 $m\\times n$ 矩阵 $A$ 的完整奇异值分解记作 $A=U\\Sigma V^T$，奇异值按非增序排列。针对「{sc}」，哪项成立？",
@@ -9426,8 +9524,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t09.s2",
+          "answer_type": "choice",
+          "prompt_zh": "实矩阵 $A$ 有三行五列，秩为二。按长度取行列数最小值的约定，奇异值表中的零个数和 $A^TA$ 的零特征值重数依次是多少？",
+          "action_zh": "分别列出奇异值表的长度和右侧格拉姆矩阵的阶数。",
+          "why_zh": "三行五列的实矩阵秩为二。三个奇异值中有两个为正，所以表中一个零。由 $x^TA^TAx=\\|Ax\\|^2$ 可知两核相同，五阶格拉姆矩阵有三个零特征值。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$(1,3)$",
+            "B": "宽矩阵没有奇异值表",
+            "C": "$(3,3)$",
+            "D": "$(1,1)$"
+          },
+          "distractor_misconceptions": {
+            "C": "ul_rank_nullity_miss",
+            "D": "formula_misapplied",
+            "B": "ul_svd_singular_vs_eigval"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别列出奇异值表的长度和右侧格拉姆矩阵的阶数。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "对 $A^TA$，应从哪一个维数减去秩来得到核维数？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "从输入空间的五维减去二",
+                "从输出空间的三维减去二"
+              ],
+              "sub_expected": "从输入空间的五维减去二",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "三个奇异值中有两个为正，所以表中一个零。由 $x^TA^TAx=\\|Ax\\|^2$ 可知两核相同，五阶格拉姆矩阵有三个零特征值。 本步应选“$(1,3)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t09.s2",
           "answer_type": "choice",
           "prompt_zh": "令 $A$ 为实 $m\\times n$ 矩阵，约定奇异值总数为 $\\min(m,n)$，按非增序计重数。关于「{sc}」，下列哪个判断普遍成立？",
@@ -10242,8 +10389,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t10.s1",
+          "answer_type": "choice",
+          "prompt_zh": "给定 $A=\\begin{pmatrix}2&0&0\\\\0&2&0\\end{pmatrix}$。记 $e_i$ 为三维标准基向量。完整奇异值分解中，哪组向量可以依次作为 $V$ 的三列，奇异值按降序排列？",
+          "action_zh": "先检查它们是否为单位正交列，再检查零特征值所在的位置。",
+          "why_zh": "两行三列的矩阵将前两个坐标乘二，丢弃第三个坐标。右侧格拉姆矩阵为 $\\operatorname{diag}(4,4,0)$。前两列可以在重特征空间内正交旋转，第三列沿核方向。对正奇异值二须取 $u=Av/2$ 来匹配左列。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$2e_1,\\ 2e_2,\\ e_3$",
+            "B": "$e_1,\\ (e_1+e_2)/\\sqrt2,\\ e_3$",
+            "C": "$(e_1+e_2)/\\sqrt2,\\ (e_1-e_2)/\\sqrt2,\\ e_3$",
+            "D": "$e_3,\\ e_1,\\ e_2$"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_orthog_vec_norm_not_unit",
+            "D": "formula_misapplied",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先检查它们是否为单位正交列，再检查零特征值所在的位置。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "第一列若为 $v=(e_1+e_2)/\\sqrt2$，相应单位左奇异向量怎样求？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$2Av$",
+                "$Av/2$"
+              ],
+              "sub_expected": "$Av/2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "右侧格拉姆矩阵为 $\\operatorname{diag}(4,4,0)$。前两列可以在重特征空间内正交旋转，第三列沿核方向。对正奇异值二须取 $u=Av/2$ 来匹配左列。 本步应选“$(e_1+e_2)/\\sqrt2,\\ (e_1-e_2)/\\sqrt2,\\ e_3$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t10.s1",
           "answer_type": "symbolic",
           "prompt_zh": "根据 $A^T A$ 的谱写出降序奇异值矩阵 $\\Sigma$。",
@@ -10907,8 +11103,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t10.s3",
+          "answer_type": "choice",
+          "prompt_zh": "设 $A=\\operatorname{diag}(-5,2)$，取奇异值降序。用标准基列固定 $V=I_2$ 时，完整奇异值分解的 $U$ 等于什么？",
+          "action_zh": "固定右列后，比较 $Av_i$ 和 $\\sigma_i u_i$。",
+          "why_zh": "把特征值为负五和正二的二阶对角阵写成奇异值分解，并固定右矩阵为单位阵。奇异值为五和二，故第一左列必须是 $-e_1$，第二左列为 $e_2$。若把一对左右列同时取反，两个负号相消，原矩阵不变。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "D",
+          "options": {
+            "A": "$\\operatorname{diag}(1,-1)$",
+            "B": "$\\operatorname{diag}(-5,2)$",
+            "C": "$I_2$",
+            "D": "$\\operatorname{diag}(-1,1)$"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_svd_singular_vs_eigval",
+            "C": "converse_confusion",
+            "A": "formula_misapplied"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "固定右列后，比较 $Av_i$ 和 $\\sigma_i u_i$。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若允许调整 $V$，把第一对左右奇异向量同时取反会怎样？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "秩一外积项保持不变",
+                "第一个外积项反号"
+              ],
+              "sub_expected": "秩一外积项保持不变",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "奇异值为五和二，故第一左列必须是 $-e_1$，第二左列为 $e_2$。若把一对左右列同时取反，两个负号相消，原矩阵不变。 本步应选“$\\operatorname{diag}(-1,1)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t10.s3",
           "answer_type": "choice",
           "prompt_zh": "比较实矩阵的奇异值分解与实数域上的相似对角化。对于「{sc}」，哪项成立？",
@@ -11300,8 +11545,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t11.s1",
+          "answer_type": "choice",
+          "prompt_zh": "实矩阵的正奇异值为 $6,3,2$。截断后只保留最大奇异值对应的外积项，保留的弗罗贝尼乌斯能量占比是多少？",
+          "action_zh": "能量按矩阵各项的平方和计算，注意与范数本身区分。",
+          "why_zh": "原矩阵有三个正奇异值六、三、二。不同的奇异向量外积项按弗罗贝尼乌斯内积相互正交。总能量为 $36+9+4=49$，留下三十六，丢掉十三。六除以七是范数比，能量比还需平方。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "A",
+          "options": {
+            "A": "$36/49$",
+            "B": "$13/49$",
+            "C": "$6/7$",
+            "D": "$6/11$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_svd_singular_vs_eigval",
+            "B": "formula_misapplied",
+            "C": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "能量按矩阵各项的平方和计算，注意与范数本身区分。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若 $u,v$ 都是单位向量，$6uv^T$ 的弗罗贝尼乌斯范数平方是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "$6^2$",
+                "$6$"
+              ],
+              "sub_expected": "$6^2$",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "不同的奇异向量外积项按弗罗贝尼乌斯内积相互正交。总能量为 $36+9+4=49$，留下三十六，丢掉十三。六除以七是范数比，能量比还需平方。 本步应选“$36/49$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t11.s1",
           "answer_type": "choice",
           "prompt_zh": "设 $A$ 是秩为 $r>0$ 的实矩阵，按奇异值非增序作完整分解，能量指弗罗贝尼乌斯范数的平方。关于「{sc}」，哪个判断成立？",
@@ -11693,8 +11987,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t11.s2",
+          "answer_type": "choice",
+          "prompt_zh": "矩阵 $A=\\operatorname{diag}(9,4,4)$，用截断 SVD 只保留第一项。依次求残差的矩阵二范数与弗罗贝尼乌斯范数。",
+          "action_zh": "把残差作用于单位球，分辨最大伸缩率和所有系数的平方和开根号。",
+          "why_zh": "对角元为九、四、四，先截断到秩一。残差为 $\\operatorname{diag}(0,4,4)$，最大伸缩率为四，元素平方和为三十二。改做秩二时截断点落在重奇异值中，分别保留第二或第三方向都达到最小误差四。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$(4\\sqrt2,4)$",
+            "B": "$(8,4\\sqrt2)$",
+            "C": "$(4,4\\sqrt2)$",
+            "D": "$(4,32)$"
+          },
+          "distractor_misconceptions": {
+            "B": "ul_svd_singular_vs_eigval",
+            "D": "formula_misapplied",
+            "A": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把残差作用于单位球，分辨最大伸缩率和所有系数的平方和开根号。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "若改为只丢弃一个最小奇异值，最佳秩二逼近在这两个范数下都唯一吗？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "都不唯一，可任选后两个坐标轴之一保留",
+                "都唯一，因为零残差方向是固定的"
+              ],
+              "sub_expected": "都不唯一，可任选后两个坐标轴之一保留",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "残差为 $\\operatorname{diag}(0,4,4)$，最大伸缩率为四，元素平方和为三十二。改做秩二时截断点落在重奇异值中，分别保留第二或第三方向都达到最小误差四。 本步应选“$(4,4\\sqrt2)$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t11.s2",
           "answer_type": "choice",
           "prompt_zh": "矩阵 $A$ 的正奇异值为 $\\sigma_1\\ge\\cdots\\ge\\sigma_r>0$，$A_k$ 保留前 $k$ 项，$1\\le k<r$。关于「{sc}」，哪一项成立？",
@@ -12086,8 +12429,57 @@
           ]
         },
         {
-          "step_id": "s2",
+          "step_id": "s1b",
           "step_index": 2,
+          "kc_id": "u_linalg.u10.t11.s3",
+          "answer_type": "choice",
+          "prompt_zh": "五个样本按行排列，两列实变量分别中心化。数据矩阵的奇异值是 $6,2$。按 $n-1$ 作分母，所有单位方向上的最大样本方差是多少？",
+          "action_zh": "沿单位向量投影后，先求中心化投影样本的平方和，再除以自由度。",
+          "why_zh": "五行两列的中心化矩阵，最大奇异值是六。沿第一右奇异向量及其反向，投影平方和都等于三十六。样本方差除以四，最大值为九。中心化只保证投影的均值为零，不保证方差为零。",
+          "checker": "choice.exact_with_misconception",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "C",
+          "options": {
+            "A": "$36/5$",
+            "B": "$0$",
+            "C": "$9$",
+            "D": "$3/2$"
+          },
+          "distractor_misconceptions": {
+            "D": "ul_svd_singular_vs_eigval",
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "沿单位向量投影后，先求中心化投影样本的平方和，再除以自由度。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "在第一主成分方向及其反向，投影样本的平方和各是多少？",
+              "sub_answer_type": "choice",
+              "sub_options": [
+                "一个为三十六，另一个为负三十六",
+                "两个方向都是三十六"
+              ],
+              "sub_expected": "两个方向都是三十六",
+              "sub_checker": "check_closed_choice"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "沿第一右奇异向量及其反向，投影平方和都等于三十六。样本方差除以四，最大值为九。中心化只保证投影的均值为零，不保证方差为零。 本步应选“$9$”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s2",
+          "step_index": 3,
           "kc_id": "u_linalg.u10.t11.s3",
           "answer_type": "choice",
           "prompt_zh": "采用实数矩阵，图像存储按相同精度的标量个数估算，数据矩阵以样本为行且按列中心化。针对「{sc}」，哪项成立？",
