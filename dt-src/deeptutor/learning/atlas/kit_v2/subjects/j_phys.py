@@ -10,7 +10,6 @@ from ..shell import (
     _defs_4layer,
     _defs_4layer_extra,
     _doc,
-    _js_str,
     _safe_float,
     _safe_int,
     _safe_str,
@@ -20,9 +19,11 @@ from ..shell import (
 )
 from .j_phys_g6 import (
     _build_phys_measure_thermal_lab as _build_phys_measure_thermal_lab,
-    _build_phys_optics_wave_bench as _build_phys_optics_wave_bench,
-    _lab_document,
 )
+from .j_phys_g6 import (
+    _build_phys_optics_wave_bench as _build_phys_optics_wave_bench,
+)
+from .j_phys_g6 import _lab_document
 
 _LAB_TERMS = {
     # phys_mech_fbd_lever_v1
@@ -102,17 +103,15 @@ _LAB_TERMS = {
     "斜面长为高度的两倍。沿斜面向上匀速拉动时，输入功等于物体增加的重力势能和克服摩擦做的功之和。摩擦很大时未必省力。": "The slope length is twice the rise. At constant uphill speed, input work equals the gain in gravitational potential energy plus work against friction. With high friction the pull may exceed the weight.",
     "滚摆从静止开始下降，最低点为零势能面。指定减少的势能中有一部分转化为内能，其余转化为平动与转动动能。改变损耗比例，比较三项之和。": "The wheel starts at rest. Potential energy is zero at the bottom. Part of the decrease becomes internal energy and the rest goes into translation and rotation. Change the loss fraction and check the sum.",
     # phys_j_em_motor_generator_v1
-    "选择电磁转换与焦耳定律实验": "Select a motor, a generator or the heating test",
-    "旋转矩形线圈角度 theta": "Rotate the rectangular coil through angle θ",
-    "反转电源极性或发电机转向": "Reverse supply polarity or generator rotation",
-    "调整右侧焦耳热瓶电阻 R2": "Change resistance R2 in the right flask",
-    "电动机通电转动、发电机电磁感应与焦耳定律实验台": "Motor forces, generator induction and Joule heating",
+    "选择电磁转换、焦耳热或串联分压实验": "Select a motor, a generator, Joule heating or voltage division",
+    "串联分压": "Voltage division", "接入电阻:": "Rheostat:", "改变变阻器接入的阻值": "Adjust rheostat resistance",
+    "旋转矩形线圈角度 theta": "Rotate the rectangular coil through angle θ", "反转电源极性或发电机转向": "Reverse supply polarity or generator rotation",
+    "调整右侧焦耳热瓶电阻 R2": "Change resistance R2 in the right flask", "电动机通电转动、发电机电磁感应与焦耳定律实验台": "Motor forces, generator induction and Joule heating",
     "电动机、发电机与焦耳热": "Motors, generators and Joule heating",
     "改变转角，核对磁场、线圈电流和受力。切换到双瓶实验比较电热量。": "Turn the coil to compare the field, current and force. Switch to the two flasks to compare heat transfer.",
     "电动机·通电受力": "Motor force", "发电机·电磁感应": "Generator induction", "焦耳定律双瓶对比": "Joule heating", "线圈转角 θ:": "Coil angle θ",
     "反转:": "Reverse", "正向": "Forward", "电阻": "Resistance", "模式: 电动机 (电能→机械能)": "Motor (electrical → mechanical)",
-    "外电路: 直流电源供电": "DC supply", "转角 θ = 45°": "Angle θ = 45°", "橙色边受力向上": "Orange side pushed up",
-    "电动机与发电机结构对比及焦耳定律产热实验台": "Motor, generator and Joule heating",
+    "外电路: 直流电源供电": "DC supply", "转角 θ = 45°": "Angle θ = 45°", "橙色边受力向上": "Orange side pushed up", "电动机与发电机结构对比及焦耳定律产热实验台": "Motor, generator and Joule heating",
     "对比有电源电动机与无电源发电机外电路差异，转动线圈观察受力与电流方向周期变化": "Compare a motor fed by a supply with an externally driven generator. Rotate the coil to track current and force.",
     "沿转轴观察 · 箭头示受力": "End view · Force arrows", "点向外，叉向内，空圈无电流": "Dot out, cross in, ring off", "直流电源": "DC supply",
     "橙色边的相对电流": "Orange side · relative current", "电能 → 机械能": "Electrical → mechanical", "左瓶 R": "Left R", "右瓶 R": "Right R",
@@ -123,17 +122,14 @@ _LAB_TERMS = {
     "焦耳热模式下两电阻串联，电流恒为 1 A，通电 10 s。比较等时间的电热量，不把柱高当成实际温度。": "In heating mode the series current is 1 A for 10 s. Bar height shows heat produced, not temperature.",
     # phys_j_thermal_engine_v1
     "切换四冲程循环与热机效率分析": "Choose the four-stroke cycle or efficiency", "切换四冲程": "Select a stroke",
-    "调节热机效率百分比": "Adjust the efficiency as a percentage", "内燃机四冲程与热机效率能流图": "Four-stroke cycle and energy flow",
-    "汽油机的四个冲程与效率": "Gasoline engine cycle and efficiency",
+    "调节热机效率百分比": "Adjust the efficiency as a percentage", "内燃机四冲程与热机效率能流图": "Four-stroke cycle and energy flow", "汽油机的四个冲程与效率": "Gasoline engine cycle and efficiency",
     "观察气门、活塞和曲轴，再把燃料放热量分为有用功和其他能量。": "Watch the valves, piston and crankshaft. Trace fuel energy into useful work and other forms.",
     "四冲程气缸": "Four strokes", "热机效率 η": "Efficiency η", "冲程步进:": "Stroke", "3-做功(内→机)": "3 – Power",
     "热机效率 η:": "Efficiency η", "当前冲程": "Stroke", "冲程特点": "Energy or gas flow", "内能 → 机械能": "Internal → mechanical",
-    "循环换算": "Cycle", "4冲程 = 飞轮2转 = 做功1次": "4 strokes, 2 turns, 1 power stroke",
-    "内燃机四冲程原理与热机效率实验台": "Four-stroke cycle and efficiency",
+    "循环换算": "Cycle", "4冲程 = 飞轮2转 = 做功1次": "4 strokes, 2 turns, 1 power stroke", "内燃机四冲程原理与热机效率实验台": "Four-stroke cycle and efficiency",
     "观察单缸四冲程汽油机各冲程的活塞运动方向、气门开闭和同一循环的能量分配": "Track piston motion, valve positions and energy transfers during one cycle of a single-cylinder gasoline engine.",
     "进气门": "Intake", "排气门": "Exhaust", "做功 · 活塞下行": "Power · piston down", "热机总燃料放热 Q": "Fuel energy Q", "放": "in",
-    "有用机械功 W=35%": "Useful work 35%", "其他能量占比 65%": "Other energy 65%",
-    "每缸每循环有一次做功冲程": "One power stroke per cylinder per cycle",
+    "有用机械功 W=35%": "Useful work 35%", "其他能量占比 65%": "Other energy 65%", "每缸每循环有一次做功冲程": "One power stroke per cylinder per cycle",
     "理想化的单缸四冲程汽油机。箭头表示活塞运动方向，进、排气门下移表示开启。右图按燃料完全燃烧放出的热量计算效率。": "A simplified single-cylinder engine. The arrow indicates piston motion. A lowered valve is open. Efficiency uses the energy released by complete combustion.",
     "吸气时进气门开，活塞下行。压缩时两门关，活塞上行，混合气体内能增大。压缩末期点火。": "The intake valve opens as the piston moves down. Both valves close during compression. The piston rises, increasing the internal energy of the mixture. Ignition occurs near the end of compression.",
     "做功时两门关，高温燃气推动活塞下行，亮色表示高温燃气。排气时排气门开，活塞上行。": "Hot gases drive the piston down with both valves closed. Bright shading marks hot gas. The exhaust valve opens as the piston rises.",
@@ -835,10 +831,11 @@ def _build_phys_j_em_motor_generator(
     rev_v = _safe_int(params.get("rev"), 0, 0, 1)
     r_v = _safe_int(params.get("r_ohm"), 6, 2, 12)
     body = f"""<section class="ctrl-bar">
-  {_seg_group_extra("pje-mode", "选择电磁转换与焦耳定律实验", [("motor", "电动机·通电受力"), ("generator", "发电机·电磁感应"), ("joule", "焦耳定律双瓶对比")], mode)}
+  {_seg_group_extra("pje-mode", "选择电磁转换、焦耳热或串联分压实验", [("motor", "电动机·通电受力"), ("generator", "发电机·电磁感应"), ("joule", "焦耳定律双瓶对比"), ("divider", "串联分压")], mode)}
   {_slider("pje-theta", "线圈转角 &theta;", "pje-tv", f"{theta_v}°", 0, 360, theta_v, "旋转矩形线圈角度 theta")}
   {_slider("pje-rev", "反转", "pje-rv", "正向" if rev_v == 0 else "反向", 0, 1, rev_v, "反转电源极性或发电机转向")}
   {_slider("pje-r", "电阻 <i>R</i><sub>2</sub>", "pje-r2v", f"{r_v} Ω", 2, 12, r_v, "调整右侧焦耳热瓶电阻 R2")}
+  {_slider("pje-rh", "接入电阻", "pje-rhv", "10 Ω", 0, 20, 10, "改变变阻器接入的阻值")}
   <button type="button" id="pje-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="readout lk-kpi-bar">
@@ -894,6 +891,19 @@ def _build_phys_j_em_motor_generator(
         <text class="t" id="pje-jr2" x="479" y="346" text-anchor="middle">右瓶 R<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em"> = 6 Ω</tspan></text>
         <text class="ve-el lk-halo" id="pje-jq" x="320" y="385" text-anchor="middle">串联电阻的产热比</text>
       </g>
+      <g id="pje-divider" data-s="3" style="display:none">
+        <path d="M305 88H54V222H123M263 222H355M335 88H586V145M305 62V114M335 75V101" fill="none" stroke="var(--text)" stroke-width="3"/>
+        <text class="th" x="274" y="75">+</text><text class="th" x="351" y="75">−</text><text class="th" x="320" y="159" text-anchor="middle">6 V</text>
+        <path d="M45 148H63L54 166Z" fill="var(--text)"/><text class="th" x="79" y="162">I</text>
+        <rect x="123" y="201" width="140" height="42" fill="url(#pje-wash-i)" stroke="var(--info)" stroke-width="3"/>
+        <rect x="355" y="201" width="180" height="42" fill="none" stroke="var(--accent)" stroke-width="3"/>
+        <path id="pje-used" stroke="var(--accent)" stroke-width="20" opacity=".65"/>
+        <path id="pje-tap" fill="none" stroke="var(--text)" stroke-width="3"/>
+        <g class="th" text-anchor="middle"><text x="193" y="271">R₀ = 10 Ω</text><text id="pje-rr" x="445" y="271">R₁ = 10 Ω</text>
+          <text id="pje-u0" x="193" y="296"></text><text id="pje-ur" x="445" y="296"></text>
+          <text id="pje-q0" x="190" y="367"></text><text id="pje-qr" x="450" y="367"></text></g>
+        <rect id="pje-bar0" x="60" y="306" height="18" fill="var(--info)"/><rect id="pje-barr" y="306" height="18" fill="var(--accent)"/>
+      </g>
       <text class="th lk-halo" id="pje-top" x="320" y="30" text-anchor="middle">直流电动机 · 换向器</text>
     </svg>
   </div>
@@ -911,11 +921,26 @@ def _build_phys_j_em_motor_generator(
   function show(k,b){el(k).style.display=b?'inline':'none';}
   function set(k,a,v){el(k).setAttribute(a,v);}
   function upd(){
-    var mode=_gs('pje-mode','motor'),motor=mode==='motor',joule=mode==='joule';
+    var mode=_gs('pje-mode','motor'),motor=mode==='motor',joule=mode==='joule',divider=mode==='divider';
     var th=+el('theta').value,rev=+el('rev').value>=0.5,r=+el('r').value;
-    el('theta').disabled=el('rev').disabled=joule;el('r').disabled=!joule;
+    el('theta').disabled=el('rev').disabled=joule||divider;el('r').disabled=!joule;
     txt('tv',th+'°');txt('rv',joule?labText('不适用', 'N/A'):motor?(rev?labText('反接电源', 'Reversed supply'):labText('正接电源', 'Normal supply')):(rev?labText('顺时针', 'Clockwise'):labText('逆时针', 'Counterclockwise')));
-    txt('r2v',r+' Ω');show('em-grp',!joule);show('j-grp',joule);
+    txt('r2v',r+' Ω');
+    el('rh').parentElement.style.display=divider?'':'none';el('rh').disabled=!divider;
+    ['theta','rev','r'].forEach(function(k){el(k).parentElement.style.display=divider?'none':'';});
+    show('divider',divider);show('em-grp',!joule&&!divider);show('j-grp',joule);
+    var rh=+el('rh').value,x=355+9*rh,i=6/(10+rh),u=i*10,v=i*rh,portion=520*u/6;
+    txt('rhv',rh+' Ω');txt('rr','R₁ = '+rh+' Ω');set('used','d','M355 222H'+x);
+    set('tap','d','M586 145H'+x+'V200m-8 -12l8 12 8 -12');
+    txt('u0','U₀ = '+u.toFixed(3)+' V');txt('ur','U₁ = '+v.toFixed(3)+' V');
+    set('bar0','width',portion);set('barr','x',60+portion);set('barr','width',520-portion);
+    txt('q0','Q₀ = '+(u*i*10).toFixed(3)+' J');txt('qr','Q₁ = '+(v*i*10).toFixed(3)+' J');
+    if(divider){
+      txt('top',labText('串联分压 · 通电十秒','Series circuit · 10 s'));
+      txt('k1','I = '+i.toFixed(3)+' A');txt('k2','U₀ = '+u.toFixed(3)+' V');
+      txt('k3','U₁ = '+v.toFixed(3)+' V');txt('k4',labText('总功率 ','Input ')+(6*i).toFixed(3)+' W');
+      txt('note',labText('条带表示两只电阻的发热占比。电源与导线理想。求电流时，用定值电阻两端的电压除以它的电阻，或用电源电压除以总电阻。','The bar shows shares of heat. With ideal source and wires, divide the voltage across the fixed resistor by its resistance, or the supply voltage by total resistance.'));return;
+    }
     if(joule){
       txt('top',labText('焦耳定律 · 相同电流与通电时间', 'Joule heating · Same current and time'));txt('jq',labText('右瓶与左瓶产热比 ', 'Heat ratio, right to left ')+(r/4).toFixed(2));
       set('t2','y',300-15*r);set('t2','height',15*r);txt('jr2',labText('右瓶 ', 'Right ')+r+' Ω');
@@ -942,17 +967,21 @@ def _build_phys_j_em_motor_generator(
     txt('k3',zero?(motor?labText('换向瞬间断流', 'Open at commutation'):labText('正过中性面，电流为零', 'Zero current at neutral')):(current>0?labText('橙色边受力向上', 'Orange side pushed up'):labText('橙色边受力向下', 'Orange side pushed down')));
     txt('k4',zero?labText('转动效果为零', 'Zero torque'):(motor?labText('驱动方向 ', 'Drive '):labText('阻碍转动，作用方向 ', 'Opposing torque '))+(current*c>0?labText('逆时针', 'Counterclockwise'):labText('顺时针', 'Clockwise')));
   }
-  _bs('pje-mode',upd);['pje-theta','pje-rev','pje-r'].forEach(function(id){
+  _bs('pje-mode',upd);['pje-theta','pje-rev','pje-r','pje-rh'].forEach(function(id){
     var input=document.getElementById(id);input.addEventListener('input',upd);input.addEventListener('change',upd);
   });
-  document.getElementById('pje-reset').addEventListener('click',function(){_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
+  window.__lkSetParams=function(p){
+    if(!p||!Number.isInteger(p.r_rh)||p.r_rh<0||p.r_rh>20||p.fault!=='normal')return;
+    _ss('pje-mode','divider');el('rh').value=p.r_rh;el('rh').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  document.getElementById('pje-reset').addEventListener('click',function(){el('rh').value=10;_ss('pje-mode','""" + mode + """');el('theta').value='""" + str(theta_v) + """';el('rev').value='""" + str(rev_v) + """';el('r').value='""" + str(r_v) + """';upd();});upd();
 })();"""
     return _lab_document(
         doc_fn, _LAB_TERMS, params, register="blueprint",
         title="电动机、发电机与焦耳热",
         subtitle="改变转角，核对磁场、线圈电流和受力。切换到双瓶实验比较电热量。",
         body_html=body,
-        script_js=js,
+        script_js=js + _PRESET_READY,
     )
 
 
