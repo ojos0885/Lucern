@@ -7973,6 +7973,93 @@ def test_senior_edition_combined_problems(edition):
     assert "光电效应" in photon["section_title_zh"] and "光电效应" in metal["section_title_zh"]
 
 
+# In the 320 px edition panel, the label has 183 CSS px at 13 px per
+# ideograph. Check the meaning of the leading text. This estimate cannot
+# replace measuring the rendered glyphs and links in Chrome.
+def _leading_label(title, cue):
+    span = title.partition(cue)
+    assert span[1], (title, cue)
+    # In these headings the digits and section numbers use proportional
+    # Latin type. Count them approximately, not as full ideographs.
+    return sum(1 if c.isascii() or c in "·§–" else 2 for c in span[0] + span[1]) <= 28
+
+
+def _edition_topic_label(subject, edition, topic):
+    suffix = f"u{topic[:2]}.t{topic[2:]}.s1"
+    return _edition_location(subject, edition, suffix)["section_title_zh"]
+
+
+@pytest.mark.parametrize("edition", ["pep_2024", "huke_2024", "suke_2024"])
+def test_junior_mobile_edition_evaporation(edition):
+    name = get_atlas_registry().get_kc(J + ".u03.t04.s1").name_zh
+    assert all(c in name for c in ("温度", "面积", "空气流动", "湿度"))
+    title = _edition_topic_label(J, edition, "0304")
+    assert "蒸发" in title and "吸热" in title
+    assert not re.search(r"(?:三|3)(?:大|个)?因素", title) or re.search(
+        "湿度(?:相同|不变|一定)", title
+    )
+
+
+@pytest.mark.parametrize("edition", ["pep_2024", "huke_2024", "suke_2024"])
+def test_junior_mobile_edition_level_and_activity_cues(edition):
+    for cue, topics in [
+        ("拓展", "0104 0107 0108 0410 0507 0611 0712 0806 0811 0905 1012 1106"),
+        ("跨学科实践", "0206 0308 0412 0706 0713 0808 0908 1008 1101 1110 1204"),
+        ("实验", "0106 0505 0506 0605 0610 0704 0807 0903 1004 1006 1009 1105 1108 1202"),
+    ]:
+        for topic in topics.split():
+            title = _edition_topic_label(J, edition, topic)
+            assert _leading_label(title, cue), (edition, topic, title)
+
+
+def test_junior_mobile_edition_reading_order():
+    for edition, topic, need in [
+        ("pep_2024", "1111", "家庭电路"),
+        ("suke_2024", "0201", "第五章"),
+        ("suke_2024", "0205", "第五章"),
+        ("suke_2024", "0401", "第五章"),
+        ("suke_2024", "0404", "反射"),
+        ("suke_2024", "0609", "二力平衡"),
+        ("suke_2024", "0901", "第十章"),
+        ("suke_2024", "1001", "第十章"),
+    ]:
+        title = _edition_topic_label(J, edition, topic)
+        assert _leading_label(title, need), (edition, topic, title)
+
+
+@pytest.mark.parametrize("edition", ["pep_2019", "huke_2019", "luke_2019"])
+def test_senior_mobile_edition_scope(edition):
+    # PEP distinguishes extension-only tasks from mixed sections. Topic
+    # 07.12 is explicitly a mixed section in the Shanghai edition only.
+    mixed = "0104 0108 0202 0401 0403 0404 0408 0411 0502 0601 0602 0607 0703 0709 0802 0806 0808 0903 0908 0911 1001 1005 1009 1102 1105 1303 1304"
+    extensions = (
+        "0106 0209 0210 0308 0309 0310 0412 0606 0610 0711 0807 0905 1004 1006 1013 1103 1206"
+    )
+    for topic in (mixed + " " + extensions).split() + (
+        {"pep_2019": ["0507"], "huke_2019": ["0712"]}.get(edition, [])
+    ):
+        title = _edition_topic_label(H, edition, topic)
+        cue = "拓展" if edition == "pep_2019" else "含拓展"
+        assert _leading_label(title, cue), (edition, topic, title)
+        if edition == "pep_2019" and topic in mixed.split():
+            assert "与拓展" in title or "含拓展" in title
+    for topic in "0107 0109 0110 0208 0307 0407 0410 0508 0509 0704 1010 1012 1205 1302".split():
+        title = _edition_topic_label(H, edition, topic)
+        assert _leading_label(title, "综合"), (edition, topic, title)
+
+
+@pytest.mark.parametrize("edition", ["luke_2019", "huke_2019"])
+def test_senior_mobile_edition_reading_order(edition):
+    for topic, cue in [
+        ("0504", "第3章"),
+        ("0507", "速度投影"),
+        ("0507", "定轴转动"),
+        ("1305", "光电效应"),
+    ]:
+        title = _edition_topic_label(H, edition, topic)
+        assert _leading_label(title, cue), (edition, topic, title)
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
