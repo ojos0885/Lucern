@@ -348,15 +348,15 @@ def _uc_m4_k3(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 def _uc_m4_k5(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((2, 3, 4))
-        answers = (rf"$-{a}^3/6$", rf"${a}^3/6$", rf"$-{a}/6$", "$0$")
+        answers = (rf"$-{a}^3/6$", rf"${a}^3/6$", rf"$-{a}/6$", rf"$-{a}^3$")
         return kc_spec(
             stem_zh=rf"求 $\sin({a} x)$ 在零点三阶麦克劳林多项式中 $x^3$ 的系数。",
             stem_en=rf"Find the coefficient of $x^3$ in the third-order Maclaurin polynomial for $\sin({a} x)$.",
             correct_zh=answers[0], correct_en=answers[0],
             distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('uc_taylor_remainder_order', 'coefficient_dropped', 'trig_function_swap'),
-            explanation_zh=rf"三阶导数在零点为 $-{a}^3$，再除以 $3!$。",
-            explanation_en=rf"The third derivative at zero is $-{a}^3$. Divide by $3!$.",
+            misc_codes=('sign_inversion', 'chain_rule_missing_inner', 'coefficient_dropped'),
+            explanation_zh=rf"三次求导各带出一个 ${a}$。零点的三阶导数为 $-{a}^3$，求三次项系数还需除以 $3!$。",
+            explanation_en=rf"Each differentiation contributes a factor of ${a}$. Divide the third derivative at zero, $-{a}^3$, by $3!$ for the cubic coefficient.",
         )
     return kc_spec(stem_zh='函数 $\\cos x$ 在 $x = 0$ 处的 $2$ 阶麦克劳林展开式（带佩亚诺余项）为：', stem_en='Write the 2nd-order Maclaurin expansion of $\\cos x$ with Peano remainder:', correct_zh='$1 - \\frac{x^2}{2} + o(x^2)$', correct_en='$1 - \\frac{x^2}{2} + o(x^2)$', distractors_zh=['$1 + \\frac{x^2}{2} + o(x^2)$', '$x - \\frac{x^3}{6} + o(x^3)$', '$1 - x^2 + o(x^2)$'], distractors_en=['$1 + \\frac{x^2}{2} + o(x^2)$', '$x - \\frac{x^3}{6} + o(x^3)$', '$1 - x^2 + o(x^2)$'], explanation_zh="$\\cos(0)=1, \\cos'(0)=0, \\cos''(0)=-1$，故二阶展开为 $1 - \\frac{x^2}{2!} + o(x^2)$。", explanation_en="$\\cos(0)=1, \\cos'(0)=0, \\cos''(0)=-1$ give $1 - x^2/2 + o(x^2)$.", misc_codes=('uc_taylor_remainder_order', 'uc_equiv_inf_in_sum', 'uc_lhopital_not_indet'))
 
@@ -667,15 +667,15 @@ def _uc_m8_k1(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
 def _uc_m8_k2(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((2, 3, 5, 6))
-        answers = (rf"$4+{a}$", rf"$8+{a}$", "$4$", rf"${a}$")
+        answers = (rf"$4+{a}$", rf"$\sqrt{{{16+(4+a)**2}}}$", "$4$", rf"${a}$")
         return kc_spec(
             stem_zh=rf"已知 $z=x^2y+{a} y$，求 $z_y(2,1)$。",
             stem_en=rf"For $z=x^2y+{a} y$, find $z_y(2,1)$.",
             correct_zh=answers[0], correct_en=answers[0],
             distractors_zh=answers[1:], distractors_en=answers[1:],
-            misc_codes=('uc_partial_var_not_fixed', 'chain_rule_missing_inner', 'coefficient_dropped'),
-            explanation_zh=rf"固定 $x$，得 $z_y=x^2+{a}$，再代入 $x=2$。",
-            explanation_en=rf"Hold $x$ fixed to get $z_y=x^2+{a}$, then substitute $x=2$.",
+            misc_codes=('uc_grad_dir_deriv_unit', 'uc_partial_var_not_fixed', 'coefficient_dropped'),
+            explanation_zh=rf"固定 $x$，保留变量 $y$ 求导得到 $z_y=x^2+{a}$，再代入 $(2,1)$。梯度长度还包含 $x$ 方向的变化，给出的是最大方向导数。",
+            explanation_en=rf"Hold $x$ fixed and differentiate in $y$ to get $z_y=x^2+{a}$. Then evaluate at $(2,1)$. The gradient norm also involves the partial in $x$ and gives the maximum directional derivative.",
         )
     a = rng.choice([2, 3])
     b = rng.choice([4, 5])
@@ -816,16 +816,15 @@ def _uc_m9_k6(rng: random.Random, *, unseen: bool=False) -> KcTemplateSpec:
     if unseen:
         a = rng.choice((2, 3, 4))
         b = a*a
-        c = 2*b
-        answers = (rf"${b}\pi$", "$0$", rf"$-{b}\pi$", rf"${c}\pi$")
+        answers = (rf"${b}\pi$", "$0$", rf"$-{b}\pi$", r"$\pi$")
         return kc_spec(
             stem_zh=rf"求常向量场 $(0,0,1)$ 穿过上半球面 $x^2+y^2+z^2={b},\ z\ge0$ 外侧的通量。",
             stem_en=rf"Find the outward flux of $(0,0,1)$ across the curved upper hemisphere $x^2+y^2+z^2={b},\ z\ge0$.",
             correct_zh=answers[0], correct_en=answers[0],
             distractors_zh=answers[1:], distractors_en=answers[1:],
             misc_codes=('uc_gauss_open_surf_no_cap', 'uc_surf_int2_side_sign_err', 'uc_triple_cyl_sph_jacobian'),
-            explanation_zh=rf"补底面后总通量由散度为零得零，外法向朝下的底面通量为 $-{b}\pi$，相减即得。",
-            explanation_en=rf"The divergence is zero. Subtract the downward flux $-{b}\pi$ of the closing disk from zero.",
+            explanation_zh=rf"补底面后总通量由散度为零得零，外法向朝下的底面通量为 $-{b}\pi$，相减即得。底面半径为 ${a}$，面积要计入半径的平方。",
+            explanation_en=rf"The divergence is zero. Subtract the downward flux $-{b}\pi$ of the closing disk from zero. Its area scales with the square of the radius ${a}$.",
         )
     R = rng.choice([2, 4])
     flux_coeff = 4 * R ** 3
