@@ -694,7 +694,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "固体压强 $p=F/S$ 计算、有效接触面积识别与 $\\text{cm}^2\\to\\text{m}^2$（$10^{-4}$）换算",
+      "name_zh": "受力面积、面积单位换算与平均压强",
       "problem_id": "bank_j_phys_u07_t01_s2",
       "atlas_kc_id": "j_phys.u07.t01.s2",
       "supports_unseen_transfer": true,
@@ -1409,7 +1409,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "均匀直柱体对水平面压强推导 $p=\\rho gh$ 适用前提（实心均匀直柱+水平放置）",
+      "name_zh": "均匀直柱体对水平面的压强及公式适用条件",
       "problem_id": "bank_j_phys_u07_t02_s1",
       "atlas_kc_id": "j_phys.u07.t02.s1",
       "supports_unseen_transfer": true,
@@ -4706,7 +4706,7 @@
           "misconception_code": "jp_pressure_gauge_u_conn"
         }
       ],
-      "name_zh": "控制变量探究液体压强与深度、方向（同深各向相等）、液体密度关系"
+      "name_zh": "静止液体压强与深度、方向和密度的实验探究"
     },
     {
       "sub_kc_id": "j_phys.u07.t04.s3",
@@ -7275,7 +7275,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "管内混入少量空气测值偏小、气压随海拔升高降低与自制气压计上山液柱上升分析",
+      "name_zh": "大气压测量中残留空气及海拔变化的影响",
       "problem_id": "bank_j_phys_u07_t06_s3",
       "atlas_kc_id": "j_phys.u07.t06.s3",
       "supports_unseen_transfer": true,
@@ -10585,7 +10585,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t09",
-      "name_zh": "溢水杯验证阿基米德原理实验规范（液面齐溢水口、先测空桶防挂水误差）",
+      "name_zh": "用溢水杯检验阿基米德原理的实验条件与误差",
       "kp_type": "design",
       "tier": "A",
       "symbolic_proof_mode": "rubric_and_audit",
@@ -13444,7 +13444,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "轮船空心增 $V_\\text{排}$、排水量换算及从江河驶入大海浮力不变吃水变浅分析",
+      "name_zh": "轮船排水量与驶入海水后的浮力和吃水深度",
       "problem_id": "bank_j_phys_u07_t11_s1",
       "atlas_kc_id": "j_phys.u07.t11.s1",
       "supports_unseen_transfer": true,
@@ -14519,7 +14519,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "容器内放入/捞出物体或剪断细线（沉底/上浮）引起液面变化 $\\Delta h=\\Delta V_\\text{排}/S_\\text{容}$ 与 $\\Delta p$ 计算",
+      "name_zh": "排开体积改变时的液面高度与液体压强",
       "problem_id": "bank_j_phys_u07_t12_s1",
       "atlas_kc_id": "j_phys.u07.t12.s1",
       "supports_unseen_transfer": true,
@@ -14877,7 +14877,7 @@
       ],
       "atlas_kc_id": "j_phys.u07.t12.s2",
       "problem_id": "bank_j_phys_u07_t12_s2",
-      "name_zh": "冰块在纯水（不变）、盐水（上升）、含石块冰（下降）、含木块冰（不变）融化液面升降统一证明",
+      "name_zh": "浮冰熔化时的液面变化与盐水、冰中夹物的影响",
       "template_quality": "dedicated_verified",
       "difficulty_b": 0.0,
       "supports_unseen_transfer": true,
@@ -16549,7 +16549,7 @@
           "misconception_code": "jp_si_area_vol_unit_err"
         }
       ],
-      "name_zh": "跨学科实践：用吸管+配重制作微型密度计（漂浮直立稳度配重与灵敏度增大选细吸管）"
+      "name_zh": "跨学科实践·自制密度计的稳定性与灵敏度"
     },
     {
       "sub_kc_id": "j_phys.u07.t13.s3",

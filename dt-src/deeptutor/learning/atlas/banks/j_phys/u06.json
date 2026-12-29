@@ -3751,7 +3751,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "测力计两端各受 $F$ 拉力示数仍为 $F$ 及倒挂测力计外壳自重偏差计算",
+      "name_zh": "两端受拉时的测力计示数与倒挂偏差",
       "problem_id": "bank_j_phys_u06_t03_s4",
       "atlas_kc_id": "j_phys.u06.t03.s4",
       "supports_unseen_transfer": true,
@@ -4510,7 +4510,7 @@
       "verified_round": 3,
       "variants_count": 24,
       "unique_stems": 24,
-      "name_zh": "重力大小 $G=mg$ 规范计算（$g=9.8\\text{或}10\\text{ N/kg}$）与因果表述（“重力与质量成正比”）",
+      "name_zh": "重力与质量的关系及不同地点的重力计算",
       "problem_id": "bank_j_phys_u06_t04_s2",
       "atlas_kc_id": "j_phys.u06.t04.s2",
       "supports_unseen_transfer": true,
@@ -7722,7 +7722,7 @@
       "verified_round": 0,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "平衡状态（静止或匀速直线运动）与二力平衡四条件（同体、等大、反向、共线）探究",
+      "name_zh": "平衡状态与二力平衡条件的实验探究",
       "problem_id": "bank_j_phys_u06_t07_s1",
       "atlas_kc_id": "j_phys.u06.t07.s1",
       "supports_unseen_transfer": true,
@@ -10333,7 +10333,7 @@
           "misconception_code": "formula_misapplied"
         }
       ],
-      "name_zh": "静摩擦力由二力平衡反求（推箱未动 $f_\\text{静}=F_\\text{推}$、握瓶/爬杆 $f_\\text{静}=G$）"
+      "name_zh": "平衡时的静摩擦力与开始滑动后的摩擦力"
     },
     {
       "sub_kc_id": "j_phys.u06.t09.s3",
@@ -11934,7 +11934,7 @@
       "verified_round": 3,
       "variants_count": 25,
       "unique_stems": 25,
-      "name_zh": "实验改良装置：拉动下方长木板免匀速操作且测力计静止易读原因分析",
+      "name_zh": "抽动木板测滑动摩擦力的条件与读数",
       "problem_id": "bank_j_phys_u06_t10_s3",
       "atlas_kc_id": "j_phys.u06.t10.s3",
       "supports_unseen_transfer": true,
