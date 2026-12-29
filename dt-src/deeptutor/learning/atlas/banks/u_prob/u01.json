@@ -429,7 +429,7 @@
             2
           ]
         },
-        "constraint": "pa > pb and pab < pb and pa + pb - pab < 10 and 10 - pa - pb != pa - pab and 10 - pa - pb > 0 and 10 - (pa + pb - pab) != pa - pab and 10 - pab != pa - pab",
+        "constraint": "pa > pb and pab < pb and pa + pb < 10 and 10*pab != pa*pb",
         "derived": {
           "a": "Fraction(pa, 10)",
           "b": "Fraction(pb, 10)",
@@ -787,7 +787,7 @@
             2
           ]
         },
-        "constraint": "pa > pb and pab < pb and pa + pb - 2*pab > 0 and pa + pb - pab != 5 and pa + pb - 2*pab != pa - pb and pa + pb - 2*pab != 10 - pa - pb + pab and pa - pb != 10 - pa - pb + pab",
+        "constraint": "pa > pb and pab < pb and pa + pb - pab < 10 and pa + pb - 2*pab > 0",
         "derived": {
           "a": "Fraction(pa, 10)",
           "b": "Fraction(pb, 10)",
@@ -1587,7 +1587,7 @@
             8
           ]
         },
-        "constraint": "pa < pb and pb - pa != 10 - pb and pb - pa != 10 - pa and 10 - pb != pb and 10 - pa != pb",
+        "constraint": "pa < pb and pb - pa != 10 - pb and pb - pa != 10 - pa",
         "derived": {
           "a": "Fraction(pa, 10)",
           "b": "Fraction(pb, 10)",
@@ -2308,7 +2308,7 @@
             9
           ]
         },
-        "constraint": "pa + pb > pu and pu > pa and pu > pb and pu - pb != pa - pb and pu - pb != pa + pb - pu and pu - pb != 10 - pu and pa - pb != pa + pb - pu and pa - pb != 10 - pu and pa + pb - pu != 10 - pu",
+        "constraint": "pa + pb > pu and pu > pa and pu > pb and pu - pb != pa + pb - pu and pa*(10-pb) != 10*(pu - pb) and pa*(10-pb) != 10*(pa + pb - pu)",
         "derived": {
           "a": "Fraction(pa, 10)",
           "b": "Fraction(pb, 10)",
@@ -2317,7 +2317,7 @@
           "ans": "Fraction(pu - pb, 10)",
           "w1": "Fraction(pa*(10-pb),100)",
           "w2": "Fraction(pa + pb - pu, 10)",
-          "w3": "Fraction(10 - pu, 10)"
+          "w3": "Fraction(pu,10)"
         }
       },
       "stem_zh_template": "已知 $P(A)={a},\\ P(B)={b},\\ P(A\\cup B)={u}$。求只发生 $A$ 的概率。",
@@ -2661,7 +2661,7 @@
             2
           ]
         },
-        "constraint": "p > q and 3*p - 2*q < 10 and 3*p - 3*q > 0 and 3*p - 2*q != 5",
+        "constraint": "p >= 2*q and 3*p - 2*q <= 10 and 3*p - 2*q != 5",
         "derived": {
           "pv": "Fraction(p, 10)",
           "qv": "Fraction(q, 10)",
@@ -7853,7 +7853,7 @@
             3
           ]
         },
-        "constraint": "pa >= pb and pab < pb and pa + pb - pab < 10 and pa + pb - pab != 5 and 10 - pa - pb + pab != pa - pab and pa + pb - pab != pa - pab",
+        "constraint": "pa >= pb and pab < pb and pa + pb - pab <= 10 and pa + pb - pab != 5 and 10 - pa - pb + pab != pa - pab",
         "derived": {
           "a": "Fraction(pa, 10)",
           "b": "Fraction(pb, 10)",
@@ -9265,7 +9265,7 @@
             3
           ]
         },
-        "constraint": "r1 != w1 and r2 != w2 and r1*(r2 + w2) != r2*(r1 + w1) and (r2 + 1)*(r1 + w1 + r2 + w2) != (r1 + r2)*(r2 + w2 + 1)",
+        "constraint": "r1 != w1 and r1*(r2 + w2) != r2*(r1 + w1) and (r2 + 1)*(r1 + w1 + r2 + w2) != (r1 + r2)*(r2 + w2 + 1)",
         "derived": {
           "n1": "r1 + w1",
           "n2": "r2 + w2",
@@ -9968,7 +9968,7 @@
             4
           ]
         },
-        "constraint": "p1n < p2n and w1n*(p1n + p2n) != 10*p1n",
+        "constraint": "p1n < p2n",
         "derived": {
           "w1": "Fraction(w1n, 10)",
           "w2": "Fraction(10 - w1n, 10)",
@@ -14847,14 +14847,15 @@
             4
           ]
         },
-        "constraint": "pn < pd and 3*(pd - pn) != pd and not (pn == 2 and pd == 4)",
+        "constraint": "0 < pn < pd and not (pn == 2 and pd == 4)",
         "derived": {
           "p": "Fraction(pn, pd)",
           "q": "Fraction(pd - pn, pd)",
           "ans": "3 * Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
           "w1": "4 * Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
           "w2": "Fraction(pn, pd)**3 * Fraction(pd - pn, pd)",
-          "w3": "Fraction(pn,pd)**3*(1+Fraction(pd-pn,pd)*3)"
+          "w3": "Fraction(pn,pd)**3*(1+Fraction(pd-pn,pd)*3)",
+          "sweep": "Fraction(pn,pd)**3"
         }
       },
       "stem_zh_template": "甲乙进行五局三胜制比赛，各局独立且无平局，每局甲胜的概率为 $p={p}$。求比赛恰在第 4 局结束且甲获胜的概率。",
@@ -15003,7 +15004,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计入最后一局的结果，求甲恰在第四局获胜的概率。",
           "action_zh": "$3({p})^3({q}) = {ans}$。",
-          "why_zh": "精确分步锁定末局。",
+          "why_zh": "第四局必须由甲获胜，前三局恰有两胜一负。三局全胜会提前结束比赛，不能计入本题。",
           "checker": "check_binom_poisson",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -15025,17 +15026,17 @@
               "prompt_zh": "在同一赛制下，甲以 $3:0$ 直接在第 $3$ 局结束并获胜的概率是？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$p^3 = {w3}$",
+                "$p^3 = {sweep}$",
                 "$3p^3$"
               ],
-              "sub_expected": "$p^3 = {w3}$",
+              "sub_expected": "$p^3 = {sweep}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "$3({p})^3({q}) = {ans}$。",
-              "prompt_zh": "$3({p})^3({q}) = {ans}$。"
+              "text_zh": "前三局中负的一局有三种位置。每种顺序再接一胜都对应三胜一负，合计概率为 $3p^3(1-p)=3({p})^3({q})={ans}$。",
+              "prompt_zh": "前三局中负的一局有三种位置。每种顺序再接一胜都对应三胜一负，合计概率为 $3p^3(1-p)=3({p})^3({q})={ans}$。"
             }
           ]
         }

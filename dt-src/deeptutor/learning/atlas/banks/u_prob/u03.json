@@ -2568,7 +2568,7 @@
             4
           ]
         },
-        "constraint": "r0 > p00 and c0 > p00 and r0 + c0 - p00 < 10 and r0 != c0 and 10 - r0 - c0 + p00 != r0 - p00 and 10 - r0 - c0 + p00 != c0 - p00 and 10 - r0 - c0 != r0 - p00 and 10 - r0 - c0 != c0 - p00",
+        "constraint": "r0 > p00 and c0 > p00 and r0 + c0 - p00 < 10 and r0 != c0 and r0*c0 != 10*p00",
         "derived": {
           "a": "Fraction(p00, 10)",
           "mr0": "Fraction(r0, 10)",
@@ -3621,7 +3621,7 @@
             5
           ]
         },
-        "constraint": "a < b and 2*a != b and 3*a != b",
+        "constraint": "a < b and 2*a != b",
         "derived": {
           "ans": "Fraction(a, 2 * b)",
           "w1": "Fraction(1, 2)",

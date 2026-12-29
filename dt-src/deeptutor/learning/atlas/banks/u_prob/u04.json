@@ -2562,7 +2562,7 @@
             5
           ]
         },
-        "constraint": "l1 != l2 and 2*l1 != l2",
+        "constraint": "l1 != l2",
         "derived": {
           "ans": "Fraction(l1, l1 + l2)",
           "w1": "Fraction(l2, l1 + l2)",
@@ -3264,7 +3264,7 @@
             4
           ]
         },
-        "constraint": "v1 < v2 and a*v1 + v2 != a*a*v1 - v2 and a*a*v1 + v2 != a*v1 + v2*v2 and a*a*v1 - v2 != a*v1 + v2*v2",
+        "constraint": "v1 < v2 and a*v1 + v2 != a*a*v1 - v2",
         "derived": {
           "ans": "a*a*v1 + v2",
           "w1": "a*v1 + v2",
