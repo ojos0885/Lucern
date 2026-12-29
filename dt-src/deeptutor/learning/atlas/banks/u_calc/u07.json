@@ -508,8 +508,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "验证 $y(x)$ 是某 ODE 的解需要确认什么？",
-              "prompt_zh": "验证 $y(x)$ 是某 ODE 的解需要确认什么？",
+              "text_zh": "验证一个可导函数在给定区间上满足本题的一阶微分方程，需要确认什么？",
+              "prompt_zh": "验证一个可导函数在给定区间上满足本题的一阶微分方程，需要确认什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "代入原方程后左右两端恒等成立",
@@ -551,14 +551,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "对正规 $n$ 阶线性微分方程，若系数及右端连续，怎样用同一点处的初值唯一确定解？",
-              "prompt_zh": "对正规 $n$ 阶线性微分方程，若系数及右端连续，怎样用同一点处的初值唯一确定解？",
+              "text_zh": "正规 $n$ 阶线性微分方程的系数及右端连续。一般要给定怎样的初值才能唯一确定解？",
+              "prompt_zh": "正规 $n$ 阶线性微分方程的系数及右端连续。一般要给定怎样的初值才能唯一确定解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "给定函数值和一至 $n-1$ 阶导数值",
+                "在同一点指定从零阶到 $n-1$ 阶的全部导数值，零阶指函数值",
                 "无论阶数如何，只指定一个函数值即可"
               ],
-              "sub_expected": "给定函数值和一至 $n-1$ 阶导数值",
+              "sub_expected": "在同一点指定从零阶到 $n-1$ 阶的全部导数值，零阶指函数值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6330,8 +6330,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "一般地，$y^{(n)} = 0$ 的通解是什么？",
-                "prompt_zh": "一般地，$y^{(n)} = 0$ 的通解是什么？",
+                "text_zh": "对整数 $n\\ge2$，在一个区间上，方程 $y^{(n)}=0$ 的通解是什么？",
+                "prompt_zh": "对整数 $n\\ge2$，在一个区间上，方程 $y^{(n)}=0$ 的通解是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "次数不超过 $n-1$ 的任意多项式 $C_0 + C_1 x + \\cdots + C_{n-1}x^{n-1}$",
@@ -12572,14 +12572,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "二重根 $r=2$ 对应的 $x>0$ 通解形式是？",
-                "prompt_zh": "二重根 $r=2$ 对应的 $x>0$ 通解形式是？",
+                "text_zh": "不展开判别式，如何由首一二次方程的一次项系数求二重实根？",
+                "prompt_zh": "不展开判别式，如何由首一二次方程的一次项系数求二重实根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y = (C_1 + C_2\\ln x)x^2$",
-                  "$y = (C_1 + C_2 x)x^2$"
+                  "将一次项系数取相反数再除以二",
+                  "直接取一次项系数的相反数"
                 ],
-                "sub_expected": "$y = (C_1 + C_2\\ln x)x^2$",
+                "sub_expected": "将一次项系数取相反数再除以二",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12615,14 +12615,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "如果 $x$ 取负值，通解应改为？",
-                "prompt_zh": "如果 $x$ 取负值，通解应改为？",
+                "text_zh": "若在负半轴上研究同一欧拉方程的通解，重根项中怎样写实对数？",
+                "prompt_zh": "若在负半轴上研究同一欧拉方程的通解，重根项中怎样写实对数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(C_1 + C_2\\ln|x|)x^2$",
-                  "无需绝对值"
+                  "用 $\\ln|x|$，因为此时 $|x|=-x>0$",
+                  "直接用实函数 $\\ln x$，它在负数处也有定义"
                 ],
-                "sub_expected": "$(C_1 + C_2\\ln|x|)x^2$",
+                "sub_expected": "用 $\\ln|x|$，因为此时 $|x|=-x>0$",
                 "sub_checker": "check_closed_choice"
               },
               {

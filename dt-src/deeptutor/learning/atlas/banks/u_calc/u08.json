@@ -1510,12 +1510,12 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "求 $\\vec{a}$ 在 $\\vec{b}$ 上的数量投影时，分母应除以哪一个模长？",
-              "prompt_zh": "求 $\\vec{a}$ 在 $\\vec{b}$ 上的数量投影时，分母应除以哪一个模长？",
+              "text_zh": "在非零向量的带符号数量投影通式中，用 $\\vec a\\cdot\\vec b$ 除以什么得到 $\\vec a$ 沿 $\\vec b$ 的投影？",
+              "prompt_zh": "在非零向量的带符号数量投影通式中，用 $\\vec a\\cdot\\vec b$ 除以什么得到 $\\vec a$ 沿 $\\vec b$ 的投影？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "除以被投影目标向量 $\\vec{b}$ 的模长 $|\\vec{b}|$",
-                "除以 $|\\vec{b}|^2$ 或 $|\\vec{a}|$"
+                "统一除以 $|\\vec b|^2$，无需判断投影的类型"
               ],
               "sub_expected": "除以被投影目标向量 $\\vec{b}$ 的模长 $|\\vec{b}|$",
               "sub_checker": "check_closed_choice"
@@ -1680,14 +1680,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "两向量夹角 $\\theta$ 等于多少弧度？",
-                "prompt_zh": "两向量夹角 $\\theta$ 等于多少弧度？",
+                "text_zh": "两个向量的长度都不变。若把其中一个换成反向量，夹角余弦如何变化？",
+                "prompt_zh": "两个向量的长度都不变。若把其中一个换成反向量，夹角余弦如何变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\frac{\\pi}{3}$",
-                  "$\\frac{\\pi}{4}$"
+                  "取相反数，点积的符号反转",
+                  "总是不变，夹角余弦只取决于模长"
                 ],
-                "sub_expected": "$\\frac{\\pi}{3}$",
+                "sub_expected": "取相反数，点积的符号反转",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2641,8 +2641,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若漏掉 $\\vec{j}$ 分量负号写成 $({cx}, {w1_y}, {cz})$，它与 $\\vec{v}$ 的点积等于多少？",
-              "prompt_zh": "若漏掉 $\\vec{j}$ 分量负号写成 $({cx}, {w1_y}, {cz})$，它与 $\\vec{v}$ 的点积等于多少？",
+              "text_zh": "若只把叉积的第二分量改成相反数，错误向量与 $\\vec{v}$ 的点积会怎样？",
+              "prompt_zh": "若只把叉积的第二分量改成相反数，错误向量与 $\\vec{v}$ 的点积会怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$2\\cdot {a}\\cdot {b} \\neq 0$，不再垂直于 $\\vec{v}$",
@@ -7110,8 +7110,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "直线方向为 $(1,2,1)$，平面法向为 $(1,1,1)$，能把这个交点直接当成直线上任一点到该平面的垂足吗？",
-              "prompt_zh": "直线方向为 $(1,2,1)$，平面法向为 $(1,1,1)$，能把这个交点直接当成直线上任一点到该平面的垂足吗？",
+              "text_zh": "直线方向为 $(1,2,1)$，平面法向为 $(1,1,1)$。取直线上平面外的一点，它到该平面的垂足就是原直线与平面的交点吗？",
+              "prompt_zh": "直线方向为 $(1,2,1)$，平面法向为 $(1,1,1)$。取直线上平面外的一点，它到该平面的垂足就是原直线与平面的交点吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不能，两向量不平行，原直线斜交平面",
@@ -10870,14 +10870,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "截痕面积 $S(z) = {a}\\cdot {b}\\pi z$ 表明该抛物面在 $0 \\le z \\le {c}$ 间围成的体积是同底等高柱体体积的？",
-              "prompt_zh": "截痕面积 $S(z) = {a}\\cdot {b}\\pi z$ 表明该抛物面在 $0 \\le z \\le {c}$ 间围成的体积是同底等高柱体体积的？",
+              "text_zh": "将截面高度乘以四，所得椭圆的两条半轴怎样变化？",
+              "prompt_zh": "将截面高度乘以四，所得椭圆的两条半轴怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}\\cdot {a}\\cdot {b}\\pi {c}^2$）",
-                "$1/3$"
+                "两条半轴各扩大到原来的两倍，因为标准式中分母是半轴的平方",
+                "两条半轴都扩大到原来的四倍，因为高度变为原来的四倍"
               ],
-              "sub_expected": "$1/2$（$\\int_0^{{c}} {a}\\cdot {b}\\pi z\\,dz = \\frac{1}{2}\\cdot {a}\\cdot {b}\\pi {c}^2$）",
+              "sub_expected": "两条半轴各扩大到原来的两倍，因为标准式中分母是半轴的平方",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11304,14 +11304,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "球面所有点正投影到 $xOy$ 平面后得到怎样的区域？",
-                "prompt_zh": "球面所有点正投影到 $xOy$ 平面后得到怎样的区域？",
+                "text_zh": "球面正投影到过球心的水平面上，投影是否包括圆周内部？",
+                "prompt_zh": "球面正投影到过球心的水平面上，投影是否包括圆周内部？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "圆盘 $(x-2)^2+(y+3)^2\\le9$",
-                  "仅有边界圆周 $(x-2)^2+(y+3)^2=9$"
+                  "包括，圆周内部的每条竖直线都与球面相交两次",
+                  "不包括，球面只能投影为一条圆周"
                 ],
-                "sub_expected": "圆盘 $(x-2)^2+(y+3)^2\\le9$",
+                "sub_expected": "包括，圆周内部的每条竖直线都与球面相交两次",
                 "sub_checker": "check_closed_choice"
               },
               {

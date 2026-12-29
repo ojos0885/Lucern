@@ -1899,8 +1899,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "按 $Y$-型区域求面积时被积函数应写成？",
-                "prompt_zh": "按 $Y$-型区域求面积时被积函数应写成？",
+                "text_zh": "在两条曲线围成的区域内取水平窄条，条长应怎样计算？",
+                "prompt_zh": "在两条曲线围成的区域内取水平窄条，条长应怎样计算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "右边界减去左边界：$(y + 2) - y^2$",
@@ -2935,14 +2935,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若是四叶玫瑰线 $r = 2\\sin(2\\theta)$（偶数因子 $2$），它有几片叶瓣？总面积是？",
-                "prompt_zh": "若是四叶玫瑰线 $r = 2\\sin(2\\theta)$（偶数因子 $2$），它有几片叶瓣？总面积是？",
+                "text_zh": "换成玫瑰线 $r=2\\sin(2\\theta)$，怎样用一片花瓣的面积得到总面积？",
+                "prompt_zh": "换成玫瑰线 $r=2\\sin(2\\theta)$，怎样用一片花瓣的面积得到总面积？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "共 $4$ 片叶瓣，在 $[0, 2\\pi]$ 上刚好无重复描完一遍，总面积 $= \\frac{1}{2}\\int_0^{2\\pi} 4\\sin^2(2\\theta)\\,d\\theta = 2\\pi$！",
-                  "$2$ 片叶瓣"
+                  "乘四。相邻零点间画一片，整周内四片互不重叠，只有原点公共",
+                  "乘二。负极径的两段正好沿原曲线返回"
                 ],
-                "sub_expected": "共 $4$ 片叶瓣，在 $[0, 2\\pi]$ 上刚好无重复描完一遍，总面积 $= \\frac{1}{2}\\int_0^{2\\pi} 4\\sin^2(2\\theta)\\,d\\theta = 2\\pi$！",
+                "sub_expected": "乘四。相邻零点间画一片，整周内四片互不重叠，只有原点公共",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6527,12 +6527,12 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "直角坐标显式曲线 $y = f(x)$ 的弧长微元 $ds$ 为何是 $\\sqrt{1 + (y')^2}\\,dx$？",
-              "prompt_zh": "直角坐标显式曲线 $y = f(x)$ 的弧长微元 $ds$ 为何是 $\\sqrt{1 + (y')^2}\\,dx$？",
+              "text_zh": "沿 $x$ 递增方向，显式曲线 $y=f(x)$ 的弧长微元为何写成 $ds=\\sqrt{1+(y')^2}\\,dx$？",
+              "prompt_zh": "沿 $x$ 递增方向，显式曲线 $y=f(x)$ 的弧长微元为何写成 $ds=\\sqrt{1+(y')^2}\\,dx$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "它是参数化 $x=t,\\ y=f(t)$ 时 $x'=1$ 的特例",
-                "与极坐标 $\\sqrt{r^2+(r')^2}$ 毫无关系"
+                "因为水平方向的位移可以忽略"
               ],
               "sub_expected": "它是参数化 $x=t,\\ y=f(t)$ 时 $x'=1$ 的特例",
               "sub_checker": "check_closed_choice"
@@ -7672,14 +7672,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么不能直接算最大拉力乘总位移 $W = ({k}\\cdot {L})\\cdot{L}$？",
-              "prompt_zh": "为什么不能直接算最大拉力乘总位移 $W = ({k}\\cdot {L})\\cdot{L}$？",
+              "text_zh": "为什么不能直接用最大拉力乘总位移 $W=({k}\\cdot {L})\\cdot {L}$？",
+              "prompt_zh": "为什么不能直接用最大拉力乘总位移 $W=({k}\\cdot {L})\\cdot {L}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "拉力从 $0$ 线性增至 $\\textstyle {k}\\cdot {L}$，并非恒力，必须积分求面积",
-                "可以，弹力做功与是否恒力无关"
+                "拉力从零线性增大，应取力与伸长量关系图线下的面积",
+                "可以直接相乘，拉力的最大值等于全程平均拉力"
               ],
-              "sub_expected": "拉力从 $0$ 线性增至 $\\textstyle {k}\\cdot {L}$，并非恒力，必须积分求面积",
+              "sub_expected": "拉力从零线性增大，应取力与伸长量关系图线下的面积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9203,8 +9203,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "如果质点位于棒的中垂线上，如何处理引力方向？",
-              "prompt_zh": "如果质点位于棒的中垂线上，如何处理引力方向？",
+              "text_zh": "如果把质点移到均匀细棒的中垂线上且不在棒上，怎样处理引力方向？",
+              "prompt_zh": "如果把质点移到均匀细棒的中垂线上且不在棒上，怎样处理引力方向？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "沿棒方向的分量成对抵消，只积分垂直于棒的分量",

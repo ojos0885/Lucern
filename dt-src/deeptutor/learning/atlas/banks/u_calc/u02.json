@@ -548,8 +548,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若某分段函数在 $x_0$ 处不连续但左右导数公式形式上相等，它在 $x_0$ 处可导吗？",
-              "prompt_zh": "若某分段函数在 $x_0$ 处不连续但左右导数公式形式上相等，它在 $x_0$ 处可导吗？",
+              "text_zh": "分段函数在 $x_0$ 不连续，但两支延拓后在此处的导数相等，能否判定原函数在此处可导？",
+              "prompt_zh": "分段函数在 $x_0$ 不连续，但两支延拓后在此处的导数相等，能否判定原函数在此处可导？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不可导，可导必连续",
@@ -2455,14 +2455,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若问“过曲线外一点 $P$ 作切线”，设切点 $(t, f(t))$ 后与“在点 $P$ 处作切线”的区别是什么？",
-              "prompt_zh": "若问“过曲线外一点 $P$ 作切线”，设切点 $(t, f(t))$ 后与“在点 $P$ 处作切线”的区别是什么？",
+              "text_zh": "若右支直线只通过接缝点，斜率可任取。再加可导条件后，怎样比较两支？",
+              "prompt_zh": "若右支直线只通过接缝点，斜率可任取。再加可导条件后，怎样比较两支？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "“过点 $P$”中 $P$ 未必是切点，须先设切点 $t$ 再把 $P$ 代入切线方程解出 $t$",
-                "二者完全等价，都直接取 $f'(x_P)$ 为斜率"
+                "在接缝点比较左右差商的极限",
+                "只需让两支函数在接缝点的极限相等"
               ],
-              "sub_expected": "“过点 $P$”中 $P$ 未必是切点，须先设切点 $t$ 再把 $P$ 代入切线方程解出 $t$",
+              "sub_expected": "在接缝点比较左右差商的极限",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2582,14 +2582,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
-                "prompt_zh": "过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
+                "text_zh": "若暂时去掉第一象限限制，过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
+                "prompt_zh": "若暂时去掉第一象限限制，过 $(0,-4)$ 共有几条 $y=x^2$ 的切线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条，切点横坐标分别为 $2$ 和 $-2$",
+                  "两条，两个切点关于纵轴对称",
                   "一条，只有横坐标为 $2$ 的切点"
                 ],
-                "sub_expected": "两条，切点横坐标分别为 $2$ 和 $-2$",
+                "sub_expected": "两条，两个切点关于纵轴对称",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8670,8 +8670,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若在某点处 $F_y(x_0, y_0) = 0$ 而 $F_x \\neq 0$，切线呈什么形态？",
-                "prompt_zh": "若在某点处 $F_y(x_0, y_0) = 0$ 而 $F_x \\neq 0$，切线呈什么形态？",
+                "text_zh": "设 $F$ 在曲线 $F=0$ 上一点的邻域内连续可微。若该点 $F_y=0$ 而 $F_x\\ne0$，切线怎样？",
+                "prompt_zh": "设 $F$ 在曲线 $F=0$ 上一点的邻域内连续可微。若该点 $F_y=0$ 而 $F_x\\ne0$，切线怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "竖直切线，$dy/dx$ 不存在",
@@ -8931,14 +8931,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $y' - 1 = yy'$ 再次对 $x$ 求导得什么？",
-                "prompt_zh": "对 $y' - 1 = yy'$ 再次对 $x$ 求导得什么？",
+                "text_zh": "由 $y'-1=yy'$ 整理含导数的项时，应提出什么公因子？",
+                "prompt_zh": "由 $y'-1=yy'$ 整理含导数的项时，应提出什么公因子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y'' = (y')^2 + yy''$",
-                  "$y'' = yy''$"
+                  "$y'$，因为一次求导后两项都含它",
+                  "$y$，因为左边两项都含它"
                 ],
-                "sub_expected": "$y'' = (y')^2 + yy''$",
+                "sub_expected": "$y'$，因为一次求导后两项都含它",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8974,14 +8974,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $(1-y)y'=1$ 再求导时，乘积法则中的 $(y')^2$ 在原点有何贡献？",
-                "prompt_zh": "对 $(1-y)y'=1$ 再求导时，乘积法则中的 $(y')^2$ 在原点有何贡献？",
+                "text_zh": "对 $(1-y)y'=1$ 再求导，等式左边由 $1-y$ 求导产生的项是什么？",
+                "prompt_zh": "对 $(1-y)y'=1$ 再求导，等式左边由 $1-y$ 求导产生的项是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "贡献为一，因为 $y'(0)=1$",
-                  "贡献为零，因为 $y(0)=0$"
+                  "$-(y')^2$，要保留负号和两个导数因子",
+                  "$-yy'$，只需保留一个导数因子"
                 ],
-                "sub_expected": "贡献为一，因为 $y'(0)=1$",
+                "sub_expected": "$-(y')^2$，要保留负号和两个导数因子",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11151,14 +11151,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "计算 $t=\\pi/2$ 处二阶导数时，能否把 $t=\\pi/2$ 先代入 $y'_x$ 得常数 $1$ 再求导得 $0$？",
-                "prompt_zh": "计算 $t=\\pi/2$ 处二阶导数时，能否把 $t=\\pi/2$ 先代入 $y'_x$ 得常数 $1$ 再求导得 $0$？",
+                "text_zh": "求参数曲线的一阶斜率时，已知 $dx/dt\\ne0$，应如何使用两个参数导数？",
+                "prompt_zh": "求参数曲线的一阶斜率时，已知 $dx/dt\\ne0$，应如何使用两个参数导数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不能！必须先对函数 $y'_x(t)$ 求导后再代入 $t=\\pi/2$",
-                  "可以，常数导数为 $0$"
+                  "用纵坐标的导数除以横坐标的导数",
+                  "将两坐标的导数相乘"
                 ],
-                "sub_expected": "不能！必须先对函数 $y'_x(t)$ 求导后再代入 $t=\\pi/2$",
+                "sub_expected": "用纵坐标的导数除以横坐标的导数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11453,14 +11453,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "极坐标曲线的直角坐标切线斜率 $dy/dx$ 是否等于 $dr/d\\theta$？",
-                "prompt_zh": "极坐标曲线的直角坐标切线斜率 $dy/dx$ 是否等于 $dr/d\\theta$？",
+                "text_zh": "本题用 $\\theta$ 作参数，在指定角度能否直接把 $dr/d\\theta$ 当作切线斜率？",
+                "prompt_zh": "本题用 $\\theta$ 作参数，在指定角度能否直接把 $dr/d\\theta$ 当作切线斜率？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于！必须按参数方程算 $\\frac{dy/d\\theta}{dx/d\\theta}$",
-                  "等于 $dr/d\\theta$"
+                  "不能，要对两个直角坐标分别求导，再取导数之比",
+                  "可以，径向变化率就是切线斜率"
                 ],
-                "sub_expected": "不等于！必须按参数方程算 $\\frac{dy/d\\theta}{dx/d\\theta}$",
+                "sub_expected": "不能，要对两个直角坐标分别求导，再取导数之比",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -14034,14 +14034,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "本题弹性定义中为什么在价格与需求量之比前放负号？",
-              "prompt_zh": "本题弹性定义中为什么在价格与需求量之比前放负号？",
+              "text_zh": "本题在指定价格处，弹性定义中为什么在价格与需求量之比前放负号？",
+              "prompt_zh": "本题在指定价格处，弹性定义中为什么在价格与需求量之比前放负号？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "为了保证需求量不为负",
-                "在正价格处需求为正、需求曲线斜率为负，负号使弹性为正"
+                "在该处价格和需求量都为正，需求曲线斜率为负，负号使弹性为正"
               ],
-              "sub_expected": "在正价格处需求为正、需求曲线斜率为负，负号使弹性为正",
+              "sub_expected": "在该处价格和需求量都为正，需求曲线斜率为负，负号使弹性为正",
               "sub_checker": "check_closed_choice"
             },
             {

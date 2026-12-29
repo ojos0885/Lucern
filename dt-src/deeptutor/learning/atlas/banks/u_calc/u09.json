@@ -3661,14 +3661,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "求 $f_x(1, 1)$ 时能否先代 $x = 1$ 再求导？",
-              "prompt_zh": "求 $f_x(1, 1)$ 时能否先代 $x = 1$ 再求导？",
+              "text_zh": "计算 $f_x(1,1)$ 时，若先把两个变量都固定为一，再对所得常数求导，会丢掉什么？",
+              "prompt_zh": "计算 $f_x(1,1)$ 时，若先把两个变量都固定为一，再对所得常数求导，会丢掉什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "绝对不能！只能先代被固定的非求导变量 $y = 1$，求导变量 $x$ 必须求完导再代 $1$",
-                "可以同时先把 $x=1, y=1$ 都代入再求导"
+                "会丢掉沿 $x$ 方向的变化，应让 $x$ 先保持可变",
+                "没有影响，求导只需要函数在这一点的值"
               ],
-              "sub_expected": "绝对不能！只能先代被固定的非求导变量 $y = 1$，求导变量 $x$ 必须求完导再代 $1$",
+              "sub_expected": "会丢掉沿 $x$ 方向的变化，应让 $x$ 先保持可变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3788,14 +3788,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若对 $z = x^y$ 关于 $x$ 求偏导，此时 $x^y$ 是幂函数，结果是？",
-                "prompt_zh": "若对 $z = x^y$ 关于 $x$ 求偏导，此时 $x^y$ 是幂函数，结果是？",
+                "text_zh": "若固定 $x>0$，只改变 $y$，表达式 $x^y$ 应按哪类函数的求导规律处理？",
+                "prompt_zh": "若固定 $x>0$，只改变 $y$，表达式 $x^y$ 应按哪类函数的求导规律处理？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y x^{y-1}$",
-                  "$x^y \\ln x$"
+                  "固定底数的指数式，求导要乘底数的自然对数",
+                  "固定指数的幂函数，求导要把幂次减一"
                 ],
-                "sub_expected": "$y x^{y-1}$",
+                "sub_expected": "固定底数的指数式，求导要乘底数的自然对数",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6170,8 +6170,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 求偏导 $f_x$ 时，容易漏掉什么？",
-                "prompt_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 求偏导 $f_x$ 时，容易漏掉什么？",
+                "text_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 在基准点附近求 $f_x$ 时，链式法则怎样使用？",
+                "prompt_zh": "对 $f(x,y)=\\sqrt{x^2+y^2}$ 在基准点附近求 $f_x$ 时，链式法则怎样使用？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "链式法则分子 $2x$ 与分母 $2\\sqrt{x^2+y^2}$ 约去 $2$ 得 $\\frac{x}{\\sqrt{x^2+y^2}}$",
@@ -7531,14 +7531,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "$f''_{12} = f''_{21}$ 成立的充分条件（克莱罗/施瓦茨定理）是什么？",
-              "prompt_zh": "$f''_{12} = f''_{21}$ 成立的充分条件（克莱罗/施瓦茨定理）是什么？",
+              "text_zh": "在开邻域内，哪一条件足以保证 $f''_{12}=f''_{21}$？",
+              "prompt_zh": "在开邻域内，哪一条件足以保证 $f''_{12}=f''_{21}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "二阶混合偏导数连续",
+                "两个二阶混合偏导数在邻域内存在且连续",
                 "只需一阶偏导存在即可"
               ],
-              "sub_expected": "二阶混合偏导数连续",
+              "sub_expected": "两个二阶混合偏导数在邻域内存在且连续",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9720,14 +9720,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "由此全微分方程直接读出 $\\frac{\\partial z}{\\partial x}$ 与 $\\frac{\\partial z}{\\partial y}$ 分别是？",
-              "prompt_zh": "由此全微分方程直接读出 $\\frac{\\partial z}{\\partial x}$ 与 $\\frac{\\partial z}{\\partial y}$ 分别是？",
+              "text_zh": "对 $F(x-{a}z,y-{b}z)$ 取全微分时，两个内层的微分分别是什么？",
+              "prompt_zh": "对 $F(x-{a}z,y-{b}z)$ 取全微分时，两个内层的微分分别是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z_x = \\frac{F'_1}{{a}F'_1 + {b}F'_2},\\ z_y = \\frac{F'_2}{{a}F'_1 + {b}F'_2}$",
-                "$z_x = \\frac{F'_1}{F'_2},\\ z_y = \\frac{F'_2}{F'_1}$"
+                "$dx-{a}\\,dz$ 与 $dy-{b}\\,dz$",
+                "$dx+{a}\\,dz$ 与 $dy+{b}\\,dz$"
               ],
-              "sub_expected": "$z_x = \\frac{F'_1}{{a}F'_1 + {b}F'_2},\\ z_y = \\frac{F'_2}{{a}F'_1 + {b}F'_2}$",
+              "sub_expected": "$dx-{a}\\,dz$ 与 $dy-{b}\\,dz$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10560,14 +10560,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "在 $u = v$ 的点上雅可比行列式 $2(v-u) = 0$，这意味着？",
-                "prompt_zh": "在 $u = v$ 的点上雅可比行列式 $2(v-u) = 0$，这意味着？",
+                "text_zh": "在方程组的另一处若 $u=v$，正变换的雅可比矩阵两列相同，能否在该点附近建立可微的局部逆？",
+                "prompt_zh": "在方程组的另一处若 $u=v$，正变换的雅可比矩阵两列相同，能否在该点附近建立可微的局部逆？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "隐函数组存在定理条件失效，无法唯一反解出光滑的 $u(x,y), v(x,y)$",
-                  "依然可以任意套用公式"
+                  "不能，若有可微逆，链式法则要求两个导数矩阵相乘得到单位阵",
+                  "可以，原式是多项式就一定有可微逆"
                 ],
-                "sub_expected": "隐函数组存在定理条件失效，无法唯一反解出光滑的 $u(x,y), v(x,y)$",
+                "sub_expected": "不能，若有可微逆，链式法则要求两个导数矩阵相乘得到单位阵",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10777,8 +10777,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "极坐标变换 $x = r\\cos\\theta,\\ y = r\\sin\\theta$ 的反变换雅可比 $\\frac{\\partial(r,\\theta)}{\\partial(x,y)}$（$r>0$）等于？",
-              "prompt_zh": "极坐标变换 $x = r\\cos\\theta,\\ y = r\\sin\\theta$ 的反变换雅可比 $\\frac{\\partial(r,\\theta)}{\\partial(x,y)}$（$r>0$）等于？",
+              "text_zh": "在 $r>0$、极角取局部连续分支时，极坐标变换的逆雅可比行列式通式是什么？",
+              "prompt_zh": "在 $r>0$、极角取局部连续分支时，极坐标变换的逆雅可比行列式通式是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\frac{1}{r}$",
@@ -11966,14 +11966,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
-              "prompt_zh": "在点 $P({a}, {b}, 1)$ 处该曲线的法平面方程是什么？",
+              "text_zh": "球面与水平面相交成圆。交线在给定点的切向量，沿竖直方向的分量应怎样判断？",
+              "prompt_zh": "球面与水平面相交成圆。交线在给定点的切向量，沿竖直方向的分量应怎样判断？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
-                "$2\\cdot {a}(x-{a}) + 2\\cdot {b}(y-{b}) + 2(z-1) = 0$"
+                "应为零，因为曲线上每一点的高度相同",
+                "应非零，因为球面的法向量有竖直分量"
               ],
-              "sub_expected": "$2\\cdot {b}(x-{a}) - 2\\cdot {a}(y-{b}) = 0$",
+              "sub_expected": "应为零，因为曲线上每一点的高度相同",
               "sub_checker": "check_closed_choice"
             },
             {

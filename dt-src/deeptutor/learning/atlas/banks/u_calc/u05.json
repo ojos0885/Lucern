@@ -1341,10 +1341,10 @@
               "prompt_zh": "为什么不能先对每一项令 $n\\to\\infty$ 得 $0$ 再求和？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "项数 $n$ 趋于无穷，极限加法法则仅对有限项成立",
+                "项数与 $n$ 一起增长，不能直接使用固定有限项和的极限加法法则",
                 "因为单一项极限不为 $0$"
               ],
-              "sub_expected": "项数 $n$ 趋于无穷，极限加法法则仅对有限项成立",
+              "sub_expected": "项数与 $n$ 一起增长，不能直接使用固定有限项和的极限加法法则",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2069,14 +2069,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "也可用变上限积分求导加洛必达法则验证，分子求导得什么？",
-                "prompt_zh": "也可用变上限积分求导加洛必达法则验证，分子求导得什么？",
+                "text_zh": "设 $I(x)=\\int_0^x\\cos(t^2)\\,dt$。若想用洛必达法则复核，应怎样给分子求导？",
+                "prompt_zh": "设 $I(x)=\\int_0^x\\cos(t^2)\\,dt$。若想用洛必达法则复核，应怎样给分子求导？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\cos(x^2)$，在 $x=0$ 处值为 $1$",
-                  "$-2x\\sin(x^2)$"
+                  "由变上限积分求导得 $I'(x)=\\cos(x^2)$",
+                  "先求被积函数的导数，得到 $I'(x)=-2x\\sin(x^2)$"
                 ],
-                "sub_expected": "$\\cos(x^2)$，在 $x=0$ 处值为 $1$",
+                "sub_expected": "由变上限积分求导得 $I'(x)=\\cos(x^2)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -5601,8 +5601,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "牛顿-莱布尼茨公式中 $F(b) - F(a)$ 若不小心写成 $F(a) - F(b)$ 会造成什么后果？",
-              "prompt_zh": "牛顿-莱布尼茨公式中 $F(b) - F(a)$ 若不小心写成 $F(a) - F(b)$ 会造成什么后果？",
+              "text_zh": "对 $a<b$ 且积分非零的情形，若将牛顿–莱布尼茨公式的端点差写成 $F(a)-F(b)$，会对从 $a$ 到 $b$ 的结果产生什么影响？",
+              "prompt_zh": "对 $a<b$ 且积分非零的情形，若将牛顿–莱布尼茨公式的端点差写成 $F(a)-F(b)$，会对从 $a$ 到 $b$ 的结果产生什么影响？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "结果反号",
@@ -5685,14 +5685,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "计算 $F(e) - F(1)$ 时下限值 $F(1)$ 等于多少？",
-                "prompt_zh": "计算 $F(e) - F(1)$ 时下限值 $F(1)$ 等于多少？",
+                "text_zh": "在正半轴上，为什么对 $3/x$ 求原函数时可以写不带绝对值的对数？",
+                "prompt_zh": "在正半轴上，为什么对 $3/x$ 求原函数时可以写不带绝对值的对数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$3\\ln 1+1^2=1$",
-                  "$3\\ln 1=0$"
+                  "因为对正的 $x$，有 $\\ln|x|=\\ln x$",
+                  "因为实对数在整个实数轴上都有定义"
                 ],
-                "sub_expected": "$3\\ln 1+1^2=1$",
+                "sub_expected": "因为对正的 $x$，有 $\\ln|x|=\\ln x$",
                 "sub_checker": "check_closed_choice"
               },
               {

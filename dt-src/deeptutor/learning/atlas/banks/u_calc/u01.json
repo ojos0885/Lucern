@@ -7485,14 +7485,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么不能把每项的极限 $0$ 相加得到总极限 $0$？",
-                "prompt_zh": "为什么不能把每项的极限 $0$ 相加得到总极限 $0$？",
+                "text_zh": "为什么不能逐项取极限再相加，得到总极限为零？",
+                "prompt_zh": "为什么不能逐项取极限再相加，得到总极限为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "项数 $n$ 趋于无穷，极限运算法则只适用于有限项和",
-                  "因为每一项的极限并不为 $0$"
+                  "项数随 $n$ 增加，不能直接套用固定有限项和的极限法则",
+                  "每项的极限都非零"
                 ],
-                "sub_expected": "项数 $n$ 趋于无穷，极限运算法则只适用于有限项和",
+                "sub_expected": "项数随 $n$ 增加，不能直接套用固定有限项和的极限法则",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12961,14 +12961,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "计算 $x \\to {c}^+$ 时的极限应代入哪一个分支？",
-              "prompt_zh": "计算 $x \\to {c}^+$ 时的极限应代入哪一个分支？",
+              "text_zh": "求右极限时，靠近分界点的自变量应满足哪个严格不等式？",
+              "prompt_zh": "求右极限时，靠近分界点的自变量应满足哪个严格不等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x \\ge {c}$ 分支 $\\textstyle {a}x + {b}$",
-                "$x < {c}$ 分支 $x^2 + {b}$"
+                "$x>{c}$，取分界点右侧的点",
+                "$x<{c}$，取分界点左侧的点"
               ],
-              "sub_expected": "$x \\ge {c}$ 分支 $\\textstyle {a}x + {b}$",
+              "sub_expected": "$x>{c}$，取分界点右侧的点",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13088,14 +13088,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "求 $x \\to 2^-$ 时是否受 $g(2)=2^2+4=8$ 影响？",
-                "prompt_zh": "求 $x \\to 2^-$ 时是否受 $g(2)=2^2+4=8$ 影响？",
+                "text_zh": "若只改变 $g(2)$，对左极限有何影响？",
+                "prompt_zh": "若只改变 $g(2)$，对左极限有何影响？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不受影响，只用 $x < 2$ 段的 $3x-1$",
-                  "受影响，直接取 $g(2)=8$"
+                  "没有影响，左极限只看分界点左侧的去心邻域",
+                  "左极限必须随 $g(2)$ 一起改变"
                 ],
-                "sub_expected": "不受影响，只用 $x < 2$ 段的 $3x-1$",
+                "sub_expected": "没有影响，左极限只看分界点左侧的去心邻域",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -15752,8 +15752,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若分子在 $x={a}$ 处不为 $0$，则 $x={a}$ 是什么间断点？",
-              "prompt_zh": "若分子在 $x={a}$ 处不为 $0$，则 $x={a}$ 是什么间断点？",
+              "text_zh": "本题分母在 $x={a}$ 有单零点。若分子在该点非零，会发生什么？",
+              "prompt_zh": "本题分母在 $x={a}$ 有单零点。若分子在该点非零，会发生什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "第二类无穷间断点",

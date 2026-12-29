@@ -898,14 +898,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "次数恰为 $m$ 的非零实多项式能有多少个不同实根？",
-              "prompt_zh": "次数恰为 $m$ 的非零实多项式能有多少个不同实根？",
+              "text_zh": "次数恰为 $m$ 的非零实多项式，不同实根个数的最小通用上界是多少？",
+              "prompt_zh": "次数恰为 $m$ 的非零实多项式，不同实根个数的最小通用上界是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "至多 $m$ 个，每个不同实根对应一个一次因子",
-                "至多 $m+1$ 个，每个系数都对应一个不同实根"
+                "$m$，每个不同实根对应一个一次因子",
+                "$m+1$，每个系数都对应一个不同实根"
               ],
-              "sub_expected": "至多 $m$ 个，每个不同实根对应一个一次因子",
+              "sub_expected": "$m$，每个不同实根对应一个一次因子",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -941,14 +941,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "为什么能断定是“精确”个数而非“至少”个数？",
-              "prompt_zh": "为什么能断定是“精确”个数而非“至少”个数？",
+              "text_zh": "如何由反复使用罗尔定理得到的下界确认实根个数已经确定？",
+              "prompt_zh": "如何由反复使用罗尔定理得到的下界确认实根个数已经确定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "因为 $({n}-{k})$ 次多项式至多有 $({n}-{k})$ 个实根，与罗尔下界重合",
+                "将该下界与相应阶导多项式的次数比较，两者相等即可确定",
                 "因为罗尔定理本身就断言唯一实根"
               ],
-              "sub_expected": "因为 $({n}-{k})$ 次多项式至多有 $({n}-{k})$ 个实根，与罗尔下界重合",
+              "sub_expected": "将该下界与相应阶导多项式的次数比较，两者相等即可确定",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2162,8 +2162,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "若极大值 $f(-1)$ 与极小值 $f(1)$ 同号，则三次方程有几个实根？",
-                "prompt_zh": "若极大值 $f(-1)$ 与极小值 $f(1)$ 同号，则三次方程有几个实根？",
+                "text_zh": "若只改变三次多项式的常数项，使极大值与极小值严格同号，新方程在实数轴上有几个不同实根？",
+                "prompt_zh": "若只改变三次多项式的常数项，使极大值与极小值严格同号，新方程在实数轴上有几个不同实根？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "仅有 1 个实根",
@@ -3574,10 +3574,10 @@
               "prompt_zh": "能否直接写成 $\\lim ({a}x) \\cdot \\lim [\\ln(x+{b}) - \\ln x]$ 分别算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不能，这是 $\\infty\\cdot 0$ 未定式，极限乘法法则要求各因子极限存在",
+                "不能，$\\infty\\cdot0$ 是未定式，不能套用两个有限极限相乘的法则",
                 "可以，结果直接为 $0$"
               ],
-              "sub_expected": "不能，这是 $\\infty\\cdot 0$ 未定式，极限乘法法则要求各因子极限存在",
+              "sub_expected": "不能，$\\infty\\cdot0$ 是未定式，不能套用两个有限极限相乘的法则",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5787,10 +5787,10 @@
               "prompt_zh": "为什么本题不可在原式分子中直接用 $e^{{a}x}-1 \\sim {a}x$ 替换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
+                "一次项相消，替换会丢失决定极限的高阶项",
                 "因为 $e^{{a}x}-1$ 与 $\\textstyle {a}x$ 不等价"
               ],
-              "sub_expected": "加减法中替换会相消得 $0$，损失了二阶主部 $\\frac{1}{2}\\cdot {a}^2 x^2$",
+              "sub_expected": "一次项相消，替换会丢失决定极限的高阶项",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12301,14 +12301,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "为什么区间不能跨越 $x = 0$？",
-                "prompt_zh": "为什么区间不能跨越 $x = 0$？",
+                "text_zh": "能否把本题正半轴上的单调区间延伸到零点或负半轴？",
+                "prompt_zh": "能否把本题正半轴上的单调区间延伸到零点或负半轴？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x = 0$ 是间断点，必须隔离",
+                  "不能，$x=0$ 时分母为零，且题设将定义域限为正半轴",
                   "因为 $g'(0) = 0$"
                 ],
-                "sub_expected": "$x = 0$ 是间断点，必须隔离",
+                "sub_expected": "不能，$x=0$ 时分母为零，且题设将定义域限为正半轴",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12472,8 +12472,8 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若只证出 $h'(x) > 0$（$x>0$）而忘记验证 $h(0) \\ge 0$，能推出 $h(x) > 0$ 吗？",
-              "prompt_zh": "若只证出 $h'(x) > 0$（$x>0$）而忘记验证 $h(0) \\ge 0$，能推出 $h(x) > 0$ 吗？",
+              "text_zh": "对一般在 $[0,+\\infty)$ 上连续、在内部可导的函数，只证出 $h'(x)>0$ 就能推出所有 $x>0$ 上 $h(x)>0$ 吗？",
+              "prompt_zh": "对一般在 $[0,+\\infty)$ 上连续、在内部可导的函数，只证出 $h'(x)>0$ 就能推出所有 $x>0$ 上 $h(x)>0$ 吗？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "不能！例如 $h(x) = x - 10$ 恒增但 $h(0) = -10 < 0$",
