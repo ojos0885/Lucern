@@ -52,6 +52,7 @@ const fixture = vi.hoisted(() => ({
     setCourseId: vi.fn(),
   },
   deferLlmOptions: true,
+  setOnboarding: vi.fn(),
   isServerRender: false,
   apiFetch: vi.fn(),
   viewer: {
@@ -150,7 +151,7 @@ vi.mock("@/features/capabilities/useCapabilityCatalog", () => ({
 vi.mock("@/context/AppShellContext", () => ({
   useAppShell: () => ({
     setActiveSessionId: vi.fn(),
-    setFullscreenOnboarding: vi.fn(),
+    setFullscreenOnboarding: fixture.setOnboarding,
     language: "en",
   }),
 }));
@@ -308,6 +309,12 @@ describe("P2.6 /chat instant home paint & beige/capsule removal", () => {
       screen.getByRole("heading", { level: 1, name: "Start with a book" }),
     ).toBeInTheDocument();
     expect(view.container.querySelector(".dt-starters")).toBeInTheDocument();
+    expect(fixture.setOnboarding).toHaveBeenLastCalledWith(null);
+    // The static actions must paint immediately. Do not start a background read
+    // that an empty model catalog will cancel when the first-run wizard mounts.
+    expect(fixture.apiFetch.mock.calls.some(([url]) =>
+      String(url).includes("/api/dashboard/suggestions"),
+    )).toBe(false);
     expect(
       view.container.querySelector('[aria-busy="true"] .h-\\[44px\\].w-48'),
     ).toBeNull();

@@ -12,7 +12,7 @@ function desktopSources() {
       if (!/\.[jt]sx?$/.test(rel) || /\.(?:spec|test|d)\.tsx?$/.test(rel)) continue;
       const file = path.join(root, rel);
       const text = readFileSync(file, "utf8");
-      if (/session\??\.title|readReadingAloudAudio|useReadAloudSpeech|mathPresetId|onSaveReply|leader_healthy/.test(text)) {
+      if (/session\??\.title|readReadingAloudAudio|useReadAloudSpeech|mathPresetId|onSaveReply|leader_healthy|StarterSuggestions|TopbarSyncStatusPill/.test(text)) {
         sources.set(file, text);
       }
     }
@@ -77,4 +77,24 @@ it("exposes a search page and clips only a visible answer from message actions",
     expect(code, file).not.toMatch(/\bonSaveReply\(\s*(?:msg|message)\.(?:content|reasoning)/);
     expect(code, file).toMatch(/\bonSaveReply\(\s*visibleAnswer\s*,\s*\w+\.id/);
   }
+});
+
+it("defers cancellable chat reads while full-screen onboarding is undecided", () => {
+  let homes = 0;
+  let badges = 0;
+  for (const [file, source] of sources) {
+    if (/\bsetFullscreenOnboarding\(/.test(source)) {
+      for (const [panel] of source.matchAll(/<StarterSuggestions\b[^>]*>/g)) {
+        homes++;
+        expect(panel, file).toMatch(/\bdeferLoad=\{[^}]*[lL]oading\b/);
+      }
+    }
+    if (/\bTopbarSyncStatusPill\b/.test(source) && /\bgetWebDavConfig\(/.test(source)) {
+      badges++;
+      expect(source, file).toMatch(/fullscreenOnboarding\b/);
+      expect(source, file).toMatch(/===\s*null[^;]*return null/);
+    }
+  }
+  expect(homes).toBeGreaterThan(0);
+  expect(badges).toBeGreaterThan(0);
 });

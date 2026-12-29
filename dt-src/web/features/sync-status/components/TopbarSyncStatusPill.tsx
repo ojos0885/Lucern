@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useOptionalAppShellPrefs } from "@/context/AppShellContext";
 import { activeWorkspaceId, workspaceIdOf } from "@/lib/workspace-scope";
 import { AUTH_STATUS_UPDATED_EVENT, cachedAuthStatusSnapshot } from "@/lib/auth";
 import Tooltip from "@/shared/ui/Tooltip";
@@ -28,6 +29,11 @@ function ScopedStatus() {
   const auth = useAuthStatus();
   const sequence = useRef(0);
   const query = useSearchParams();
+  const pathname = usePathname();
+  const onboarding = useOptionalAppShellPrefs()?.fullscreenOnboarding;
+  // The first-run wizard removes the top bar. Wait for that decision before
+  // requesting the sync configuration on a fresh chat home.
+  if (pathname === "/chat" && (onboarding === null || onboarding === true)) return null;
   const workspace = (query && workspaceIdOf(query)) ?? activeWorkspaceId();
   if (!auth.statusAvailable || auth.loading || (auth.enabled && !(auth.authenticated && auth.isAdmin))) {
     return null;

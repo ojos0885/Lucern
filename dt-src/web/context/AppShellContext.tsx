@@ -84,8 +84,9 @@ export interface AppShellPrefsContextValue {
   sidebarCollapsed: boolean;
   sidebarCollapsedPreference: boolean | null;
   setSidebarCollapsed: (collapsed: boolean) => void;
-  fullscreenOnboarding: boolean;
-  setFullscreenOnboarding: (active: boolean) => void;
+  // null until the chat home knows whether it needs the full-screen wizard.
+  fullscreenOnboarding: boolean | null;
+  setFullscreenOnboarding: (active: boolean | null) => void;
   zenPracticeMode: boolean;
   setZenPracticeMode: (enabled: boolean) => void;
   codeBlockTheme: string;
@@ -127,7 +128,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   const [viewportCompact, setViewportCompact] = useState<boolean>(false);
   const sidebarCollapsed = sidebarCollapsedPreference ?? viewportCompact;
   // Standalone first-run onboarding hides sidebar & top workspace chrome until setup completes or is skipped.
-  const [fullscreenOnboarding, setFullscreenOnboarding] = useState<boolean>(false);
+  const [fullscreenOnboarding, setFullscreenOnboarding] = useState<boolean | null>(null);
   // Zen Practice mode unmounts sidebar & workspace chrome cleanly (0px) while practicing.
   const [zenPracticeMode, setZenPracticeMode] = useState<boolean>(false);
   // Code block settings - start with defaults, hydrate from localStorage after mount

@@ -32,6 +32,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/context/AppShellContext", () => ({
+  useOptionalAppShellPrefs: () => ({ fullscreenOnboarding: false }),
   useAppShell: () => ({
     theme: nav.theme,
     setTheme: vi.fn(),
