@@ -42,13 +42,13 @@ process.on('message', async message => {
         const owner = runtime?.services.backend;
         if (message.operation !== 'vault-unlock' || !owner ||
             owner.generation !== message.recoveryGeneration || !runtime.instanceProof ||
-            !await runtime.ownedBackendReady({ retryTimeout: true }) ||
+            !await runtime.ownedBackendReady({ retryTimeoutMs: 7000, requestSignal: controller.signal }) ||
             owner.generation !== message.recoveryGeneration || runtime.state.phase !== 'ready' || stopping) {
           throw new Error('Recovered backend is no longer available.');
         }
       }
       const value = message.operation === 'runtime-health'
-        ? await runtime.runtimeHealth()
+        ? await runtime.runtimeHealth(controller.signal)
         : await maintenanceRequest(runtime?.settlement, message.operation, message.payload, controller.signal);
       if (message.operation === 'vault-unlock' && value?.status === 'unlocked' &&
           /^[a-f0-9]{8}$/.test(value.kid)) {

@@ -2131,7 +2131,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "加上常数项 $+5$，写出 $E({a}X - {b}Y + 5)$。",
           "action_zh": "$\\textstyle {a}({ex}) - {b}({ey}) + 5 = {ans}$。",
-          "why_zh": "注意常数在期望中直接保留 $+5$（而在方差中常数平移会消失变 $0$）。",
+          "why_zh": "注意常数在期望中直接保留 $+5$（而在方差中常数平移会消失变 $0$）。 数据与均值一起平移，每个离均差保持不变。",
           "checker": "check_expect_var",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -2153,10 +2153,10 @@
               "prompt_zh": "若把常数 $+5$ 放在方差 $D({a}X - {b}Y + 5)$ 中，它会被保留还是消去？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全消去（平移不改变方差）",
+                "完全消去",
                 "加上 $25$"
               ],
-              "sub_expected": "完全消去（平移不改变方差）",
+              "sub_expected": "完全消去",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3530,7 +3530,7 @@
           "w3": "Fraction(n * M, N - 1)"
         }
       },
-      "stem_zh_template": "一批 ${N}$ 件产品中含 ${M}$ 件次品。等可能、不放回地依次抽取 ${n}$ 件，以 $I_k$ 表示第 $k$ 件是否为次品。求抽到的次品总数 $X$ 的期望。",
+      "stem_zh_template": "一批 $\\textstyle {N}$ 件产品中含 $\\textstyle {M}$ 件次品。等可能、不放回地依次抽取 $\\textstyle {n}$ 件，以 $I_k$ 表示第 $k$ 件是否为次品。求抽到的次品总数 $X$ 的期望。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -3588,7 +3588,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求单个指示变量 $I_k$ 的期望 $E(I_k) = P(\\text{第 } k \\text{ 次抽到次品})$。",
           "action_zh": "由抽签对称性，每一次抽到次品的无条件概率均为 $\\frac{{M}}{{N}} = {w1}$。",
-          "why_zh": "等可能的抽样次序使每个位置具有相同的边缘分布。",
+          "why_zh": "等可能的抽样次序使每个位置具有相同的边缘分布。 期望可以逐项相加。若改求方差，还需要考虑协方差。",
           "checker": "check_expect_var",
           "expected_answer": "{w1}",
           "distractor_misconceptions": {},
@@ -3606,10 +3606,10 @@
               "prompt_zh": "各指示变量 $I_1, \\dots, I_n$ 不独立，会影响用 $E(\\sum I_k) = \\sum E(I_k)$ 求期望吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响。期望线性性完全不需要独立性（但求方差时必须计入两两负协方差）",
-                "不能直接相加，必须用独立性"
+                "可以利用期望的线性性",
+                "需要先验证相互独立"
               ],
-              "sub_expected": "毫无影响。期望线性性完全不需要独立性（但求方差时必须计入两两负协方差）",
+              "sub_expected": "可以利用期望的线性性",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5431,7 +5431,7 @@
           "w3": "Fraction((a + b)**2, 4)"
         }
       },
-      "stem_zh_template": "离散随机变量 $X$ 等可能取 ${a}$ 和 ${b}$。求 $D(X)$。",
+      "stem_zh_template": "离散随机变量 $X$ 等可能取 $\\textstyle {a}$ 和 $\\textstyle {b}$。求 $D(X)$。",
       "final_answer_template": "{varv}",
       "final_options": [
         {
@@ -5489,7 +5489,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求二阶原点矩 $E(X^2)$。",
           "action_zh": "按概率对两个平方值加权，$E(X^2)=({a}^2+{b}^2)/2={ex2}$。",
-          "why_zh": "方差计算公式 $D(X) = E(X^2) - [E(X)]^2$ 绝不能忘记减去 $[E(X)]^2$（也不能把 $E(X^2)$ 错算成 $[E(X)]^2$）。",
+          "why_zh": "方差计算公式 $D(X) = E(X^2) - [E(X)]^2$ 绝不能忘记减去 $[E(X)]^2$（也不能把 $E(X^2)$ 错算成 $[E(X)]^2$）。 用二阶原点矩减去均值的平方，平方要在相减之前完成。",
           "checker": "check_expect_var",
           "expected_answer": "{ex2}",
           "distractor_misconceptions": {},
@@ -5507,10 +5507,10 @@
               "prompt_zh": "已知某随机变量 $E(X) = 3,\\ E(X^2) = 13$，那么它的方差 $D(X)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$13 - 3^2 = 4$（而非 $13 - 3 = 10$）",
+                "$13 - 3^2 = 4$",
                 "$13 - 3 = 10$"
               ],
-              "sub_expected": "$13 - 3^2 = 4$（而非 $13 - 3 = 10$）",
+              "sub_expected": "$13 - 3^2 = 4$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5528,7 +5528,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算 $D(X) = E(X^2) - [E(X)]^2$。",
           "action_zh": "扣除均值的平方，$D(X)={ex2}-({ex})^2={varv}$。",
-          "why_zh": "也可利用两个取值到均值的距离相等来计算方差。",
+          "why_zh": "也可利用两个取值到均值的距离相等来计算方差。 将方差写成二阶矩减均值平方，再利用方差非负即可。等号对应几乎处处为常数。",
           "checker": "check_expect_var",
           "expected_answer": "{varv}",
           "distractor_misconceptions": {
@@ -5550,10 +5550,10 @@
               "prompt_zh": "方差恒满足非负性 $D(X) \\ge 0$，由此反过来可立得二阶矩不等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号）",
+                "$E(X^2) \\ge [E(X)]^2$",
                 "$E(X^2) \\le [E(X)]^2$"
               ],
-              "sub_expected": "$E(X^2) \\ge [E(X)]^2$（仅当 $X$ 几乎必然为常数时取等号）",
+              "sub_expected": "$E(X^2) \\ge [E(X)]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6589,7 +6589,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先计算二项分布 $X \\sim B({n}, 1/2)$ 的方差 $D(X) = np(1-p)$。",
           "action_zh": "$D(X) = {n} \\cdot \\frac{1}{4} = {var_x}$。",
-          "why_zh": "把二项变量写成独立指示变量的和，每项方差相同。",
+          "why_zh": "把二项变量写成独立指示变量的和，每项方差相同。 平移量也加在均值上，在计算离均差时恰好抵消。",
           "checker": "check_var_linear_scale",
           "expected_answer": "{var_x}",
           "distractor_misconceptions": {},
@@ -6607,10 +6607,10 @@
               "prompt_zh": "在 $D({a}X + {b})$ 中，加上的平移常数 $+{b}$ 对方差有何影响？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "毫无影响（直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消）",
+                "方差保持不变",
                 "方差增加 $\\textstyle {b}^2$"
               ],
-              "sub_expected": "毫无影响（直接消去。因为均值同步平移了 $+{b}$，每个偏差 $(Y - E(Y)) = {a}(X - E(X))$ 中 $\\textstyle {b}$ 精确相消）",
+              "sub_expected": "方差保持不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6628,7 +6628,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将方差的缩放规律用于 $Y$，求 $D(Y)$。",
           "action_zh": "$\\textstyle {a}^2 \\cdot ({var_x}) = {ans}$。",
-          "why_zh": "切勿漏平方错得 $\\textstyle {w1}$，也切勿加 $\\textstyle {b}$ 或 $\\textstyle {b}^2$。",
+          "why_zh": "切勿漏平方错得 $\\textstyle {w1}$，也切勿加 $\\textstyle {b}$ 或 $\\textstyle {b}^2$。 方差随系数的平方变化，开平方得到标准差时要对系数取绝对值。",
           "checker": "check_var_linear_scale",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6650,10 +6650,10 @@
               "prompt_zh": "相应地，标准差 $\\sigma(Y) = \\sqrt{D(Y)}$ 等于 $|{a}|\\sigma(X)$ 还是 $\\textstyle {a}^2\\sigma(X)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次）",
+                "$|{a}|\\sigma(X)$",
                 "$\\textstyle {a}^2\\sigma(X)$"
               ],
-              "sub_expected": "$|{a}|\\sigma(X)$（标准差是一次齐次，方差是二次齐次）",
+              "sub_expected": "$|{a}|\\sigma(X)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6716,7 +6716,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出常数 $10$ 的方差 $D(10)$。",
             "action_zh": "$0$（确定常数值无任何随机波动）。",
-            "why_zh": "区分 $E(10) = 10$ 与 $D(10) = 0$。",
+            "why_zh": "区分 $E(10) = 10$ 与 $D(10) = 0$。 将变量乘以 $1/2$ 后，方差变成原来的 $(1/2)^2$。",
             "checker": "check_var_linear_scale",
             "expected_answer": "$0$",
             "distractor_misconceptions": {},
@@ -6734,10 +6734,10 @@
                 "prompt_zh": "将 $X$ 整体缩小为 $\\frac{X}{2}$ 时，方差 $D(X/2)$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $(1/2)^2 D(X)$）",
+                  "$1/4$",
                   "$1/2$"
                 ],
-                "sub_expected": "$1/4$（即 $(1/2)^2 D(X)$）",
+                "sub_expected": "$1/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7327,7 +7327,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求变换后的方差。",
           "action_zh": "平移不影响方差，缩放系数要平方，故 $D(Y)=(-{a})^2\\cdot {vx}={vy}$。",
-          "why_zh": "核验方差严格大于 $0$。",
+          "why_zh": "核验方差严格大于 $0$。 完全线性关系下相关系数的绝对值是 $1$，符号取决于斜率。",
           "checker": "check_var_linear_scale",
           "expected_answer": "{vy}",
           "distractor_misconceptions": {
@@ -7349,10 +7349,10 @@
               "prompt_zh": "对于 $Y = -{a}X + 9$，它与原变量 $X$ 的相关系数 $\\rho_{XY}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-1$（因斜率 $-{a} < 0$，完全负线性相关）",
+                "$-1$",
                 "$+1$"
               ],
-              "sub_expected": "$-1$（因斜率 $-{a} < 0$，完全负线性相关）",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8727,7 +8727,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "利用联合正态性及独立条件求出方差。",
           "action_zh": "$\\sigma_Y^2 = {a}^2({vx}) = {vy}$。",
-          "why_zh": "因为 $(U, V)$ 联合服从二维正态分布，$\\mathrm{Cov}(U, V) = 0$ 充要等价于 $U$ 与 $V$ 相互独立。",
+          "why_zh": "因为 $(U, V)$ 联合服从二维正态分布，$\\mathrm{Cov}(U, V) = 0$ 充要等价于 $U$ 与 $V$ 相互独立。 和与差仍联合正态，协方差为 $D(X)-D(Y)=0$，因此独立。",
           "checker": "check_var_sum_cov",
           "expected_answer": "{vy}",
           "distractor_misconceptions": {
@@ -8749,10 +8749,10 @@
               "prompt_zh": "若 $X, Y$ 同分布（$D(X) = D(Y)$）且独立正态，则 $X + Y$ 与 $X - Y$ 必定？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立。（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型）",
+                "相互独立",
                 "一定相关"
               ],
-              "sub_expected": "相互独立。（这正是样本均值 $\\bar{X}$ 与样本方差 $S^2$ 独立性在 $n=2$ 时的原型）",
+              "sub_expected": "相互独立",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8854,7 +8854,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "由双线性算出和与差的协方差。",
             "action_zh": "$\\mathrm{Cov}(X+Y,X-Y)=7-(2+5)=0$。",
-            "why_zh": "两个原变量的协方差因对称性相消。",
+            "why_zh": "两个原变量的协方差因对称性相消。 展开协方差时，两个交叉项相消。再利用联合正态性，就可从不相关推出独立。",
             "checker": "check_var_sum_cov",
             "expected_answer": "$0$",
             "distractor_misconceptions": {
@@ -8876,10 +8876,10 @@
                 "prompt_zh": "若 $(X, Y)$ 联合服从二维正态且 $D(X) = D(Y)$，即使 $\\rho_{XY} = 0.8$，$X+Y$ 与 $X-Y$ 也相互独立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是的。（只要联合正态且协方差为 $0$ 即独立）",
+                  "相互独立",
                   "不独立"
                 ],
-                "sub_expected": "是的。（只要联合正态且协方差为 $0$ 即独立）",
+                "sub_expected": "相互独立",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9010,7 +9010,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "在差的方差中，协方差项的带符号贡献是多少？",
           "action_zh": "$-2({cxy})$。",
-          "why_zh": "切忌在 $X, Y$ 相关时漏掉 $\\pm 2\\mathrm{Cov}(X, Y)$ 项，也切忌漏掉系数 $2$。",
+          "why_zh": "切忌在 $X, Y$ 相关时漏掉 $\\pm 2\\mathrm{Cov}(X, Y)$ 项，也切忌漏掉系数 $2$。 展开 $D(X-Y)$ 后负号出现在 $-2\\mathrm{Cov}(X,Y)$，而 $D(Y)$ 的系数为 $(-1)^2$。",
           "checker": "check_var_sum_cov",
           "expected_answer": "-2*({cxy})",
           "distractor_misconceptions": {},
@@ -9028,10 +9028,10 @@
               "prompt_zh": "在 $D(X - Y)$ 中，$D(Y)$ 前面的符号是加号还是减号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "加号（$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中）",
-                "减号（$-D(Y)$）"
+                "加号",
+                "减号"
               ],
-              "sub_expected": "加号（$+D(Y)$。减号只出现在交叉项 $-2\\mathrm{Cov}(X, Y)$ 中）",
+              "sub_expected": "加号",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9314,7 +9314,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "写出展开公式 $D(2X - 3Y + 7) = 4D(X) + 9D(Y) + m\\,\\mathrm{Cov}(X, Y)$ 中协方差前面的完整带符号系数 $m$。",
           "action_zh": "$2 \\times 2 \\times (-3) = -12$。",
-          "why_zh": "通用公式 $D(aX + bY + c) = a^2 D(X) + b^2 D(Y) + 2ab\\,\\mathrm{Cov}(X, Y)$，交叉系数 $2ab$ 切忌漏 $2$ 或忘带负号。",
+          "why_zh": "通用公式 $D(aX + bY + c) = a^2 D(X) + b^2 D(Y) + 2ab\\,\\mathrm{Cov}(X, Y)$，交叉系数 $2ab$ 切忌漏 $2$ 或忘带负号。 常数倍进入方差时要平方，所以系数 $-3$ 变为 $9$。",
           "checker": "check_var_sum_cov",
           "expected_answer": "$-12$",
           "distractor_misconceptions": {},
@@ -9332,10 +9332,10 @@
               "prompt_zh": "展开式中 $D(Y)$ 前面的系数是 $+9$ 还是 $-9$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数）",
+                "$+9$",
                 "$-9$"
               ],
-              "sub_expected": "$+9$（$(-3)^2 = +9$，每个单变量方差前永远是正平方系数）",
+              "sub_expected": "$+9$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9559,7 +9559,7 @@
           "w3": "sd * sd * n"
         }
       },
-      "stem_zh_template": "总体标准差为 ${sd}$，从中独立同分布地抽取 $n = {n}$ 个观测值。不假定总体为正态，求样本均值 $\\bar X$ 的方差。",
+      "stem_zh_template": "总体标准差为 $\\textstyle {sd}$，从中独立同分布地抽取 $n = {n}$ 个观测值。不假定总体为正态，求样本均值 $\\bar X$ 的方差。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9656,7 +9656,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "把样本和换成样本均值，求其方差。",
           "action_zh": "$D(\\bar X)=D(S_n)/{n}^2=\\frac{{var}}{{n}}={ans}$。",
-          "why_zh": "除以样本量后，方差要除以样本量的平方。",
+          "why_zh": "除以样本量后，方差要除以样本量的平方。 标准误随 $1/\\sqrt{n}$ 变化，样本量变为四倍，标准误变为一半。",
           "checker": "check_var_linear_scale",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -9678,10 +9678,10 @@
               "prompt_zh": "对比方差与标准差：样本量 $n$ 扩大到原来的 $4$ 倍时，$D(\\bar{X})$ 变为原来的 $1/4$，而标准误 $\\sqrt{D(\\bar{X})}$ 变为原来的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减）",
+                "$1/2$",
                 "$1/4$"
               ],
-              "sub_expected": "$1/2$（标准误按 $1/\\sqrt{n}$ 缩减）",
+              "sub_expected": "$1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9744,7 +9744,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求所给样本均值的方差。",
             "action_zh": "$D(\\bar{X}) = 9/25$。",
-            "why_zh": "先求 $D(\\bar{X})$，再施加线性变换 $D(a\\bar{X} + b) = a^2 D(\\bar{X})$。",
+            "why_zh": "先求 $D(\\bar{X})$，再施加线性变换 $D(a\\bar{X} + b) = a^2 D(\\bar{X})$。 增加常数只平移随机变量，离均差保持不变。",
             "checker": "check_var_linear_scale",
             "expected_answer": "$9/25$",
             "distractor_misconceptions": {},
@@ -9762,10 +9762,10 @@
                 "prompt_zh": "常数平移项 $+5$ 对方差 $D(2\\bar{X} + 5)$ 的贡献是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差）",
+                  "$0$",
                   "$+5$ 或 $+25$"
                 ],
-                "sub_expected": "$0$（平移仅改变均值 $E(Y) = 25$，完全不改变离散程度方差）",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10487,7 +10487,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求相关系数。",
             "action_zh": "$E(XY)=E(X^3)=0$ 且 $E(X)=0$，协方差为零，故 $\\rho_{XY}=0$。",
-            "why_zh": "两者方差均为正，但 $Y$ 由 $X$ 确定且非常数，不能由相关系数为零推断独立。",
+            "why_zh": "两者方差均为正，但 $Y$ 由 $X$ 确定且非常数，不能由相关系数为零推断独立。 在 $(0,1)$ 上，$x^2$ 随 $x$ 增大而增大，两者正相关。",
             "checker": "check_var_sum_cov",
             "expected_answer": "$0$",
             "distractor_misconceptions": {
@@ -10509,10 +10509,10 @@
                 "prompt_zh": "如果把 $X$ 的区间改为 $U(0, 1)$（不再关于原点对称），$Y = X^2$ 与 $X$ 的相关系数还等于 $0$ 吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不等于 $0$。（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$）",
+                  "不等于 $0$",
                   "仍等于 $0$"
                 ],
-                "sub_expected": "不等于 $0$。（在 $(0, 1)$ 上 $Y = X^2$ 单调递增，正相关 $\\rho > 0$）",
+                "sub_expected": "不等于 $0$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10627,7 +10627,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "计算缩放系数乘积的符号 $\\mathrm{sgn}(({a})({c}))$（写出 $+1$ 或 $-1$）。",
           "action_zh": "因为 $\\textstyle {a} > 0$、$\\textstyle {c} < 0$ 异号，乘积为负，故 $\\mathrm{sgn}(ac) = -1$。",
-          "why_zh": "分子 $\\mathrm{Cov}(aX+b, cY+d) = ac\\,\\mathrm{Cov}(X,Y)$，分母标准差提 $|a|\\cdot |c|$，比值 $\\frac{ac}{|ac|} = \\mathrm{sgn}(ac) \\in \\{+1, -1\\}$。",
+          "why_zh": "分子 $\\mathrm{Cov}(aX+b, cY+d) = ac\\,\\mathrm{Cov}(X,Y)$，分母标准差提 $|a|\\cdot |c|$，比值 $\\frac{ac}{|ac|} = \\mathrm{sgn}(ac) \\in \\{+1, -1\\}$。 两个变量同时乘正数时，协方差和标准差乘积按相同的比例放大。",
           "checker": "check_var_sum_cov",
           "expected_answer": "$-1$",
           "distractor_misconceptions": {},
@@ -10645,10 +10645,10 @@
               "prompt_zh": "若把变量 $X, Y$ 的计量单位从“米”换算成“厘米”（乘以 $+100$），相关系数 $\\rho_{XY}$ 会改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全不变。（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力）",
+                "不变",
                 "放大 $10000$ 倍"
               ],
-              "sub_expected": "完全不变。（同号正缩放 $\\mathrm{sgn}(100\\times 100) = +1$，这正是无量纲化的威力）",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10666,7 +10666,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求变换后的相关系数。",
           "action_zh": "标准差吸收缩放系数的绝对值，保留负号，故 $\\rho_{UV}=-({rho})={ans}$。",
-          "why_zh": "协方差保留缩放系数乘积的符号，标准差只保留绝对值。",
+          "why_zh": "协方差保留缩放系数乘积的符号，标准差只保留绝对值。 两个负比例系数相乘为正，相关系数的符号保持不变。",
           "checker": "check_var_sum_cov",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -10688,10 +10688,10 @@
               "prompt_zh": "若 $a$ 与 $c$ 同时为负数（如 $U = -2X + 1,\\ V = -5Y + 3$），则 $\\rho_{UV}$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$+\\rho_{XY} = {rho}$（负负得正）",
+                "$+\\rho_{XY} = {rho}$",
                 "$-\\rho_{XY}$"
               ],
-              "sub_expected": "$+\\rho_{XY} = {rho}$（负负得正）",
+              "sub_expected": "$+\\rho_{XY} = {rho}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10754,7 +10754,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "计算协方差 $\\mathrm{Cov}(X, -3X + 5) = -3 D(X)$。",
             "action_zh": "$-3 \\times 4 = -12$。",
-            "why_zh": "先算分子协方差保留负号。",
+            "why_zh": "先算分子协方差保留负号。 分母是两个标准差的乘积，取正平方根。",
             "checker": "check_var_sum_cov",
             "expected_answer": "$-12$",
             "distractor_misconceptions": {},
@@ -10772,10 +10772,10 @@
                 "prompt_zh": "分母 $\\sqrt{D(X)D(-3X+5)} = \\sqrt{4 \\times 36}$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$12$（恒正）",
+                  "$12$",
                   "$-12$"
                 ],
-                "sub_expected": "$12$（恒正）",
+                "sub_expected": "$12$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10793,7 +10793,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "利用两者的标准差求相关系数。",
             "action_zh": "$D(Y)=9\\cdot4=36$，所以 $\\rho_{XY}=-12/(2\\cdot6)=-1$。",
-            "why_zh": "负斜率直线关系恒得 $\\rho = -1$。",
+            "why_zh": "负斜率直线关系恒得 $\\rho = -1$。 对于非恒定的线性关系，斜率的符号决定相关系数的符号。",
             "checker": "check_var_sum_cov",
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
@@ -10815,10 +10815,10 @@
                 "prompt_zh": "如果把 $Y = -3X + 5$ 改成 $Y = 100X - 999$，相关系数为？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$+1$（与斜率大小无关，只看斜率正负）",
+                  "$+1$",
                   "$100$"
                 ],
-                "sub_expected": "$+1$（与斜率大小无关，只看斜率正负）",
+                "sub_expected": "$+1$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11366,7 +11366,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "用三阶中心矩与原点矩的关系求 $E(X^3)$。",
           "action_zh": "$E(X^3)=3\\cdot{mu}\\cdot E(X^2)-2\\cdot{mu}^3={a3}$。",
-          "why_zh": "正态分布的各阶绝对矩有限，关于均值对称使奇数阶中心矩为零。",
+          "why_zh": "正态分布的各阶绝对矩有限，关于均值对称使奇数阶中心矩为零。 标准正态的四阶矩是 $3$，还原尺度时要乘标准差的四次方。",
           "checker": "check_expect_var",
           "expected_answer": "{a3}",
           "distractor_misconceptions": {
@@ -11388,10 +11388,10 @@
               "prompt_zh": "同理标准正态 $Z \\sim N(0, 1)$ 的四阶中心矩 $E(Z^4)$ 等于？（记住正态峰度常数）",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$）",
+                "$3$",
                 "$1$"
               ],
-              "sub_expected": "$3$（从而一般正态四阶中心矩 $B_4 = 3\\sigma^4$）",
+              "sub_expected": "$3$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13175,7 +13175,7 @@
           "w3": 320
         }
       ],
-      "stem_zh_template": "从均值为 $\\mu$、标准差为 ${sd}$ 的总体独立同分布抽样。为保证 $P(|\\bar X-\\mu|\\ge {eps})\\le {alpha}$，求使切比雪夫上界达到要求的最小正整数样本量。",
+      "stem_zh_template": "从均值为 $\\mu$、标准差为 $\\textstyle {sd}$ 的总体独立同分布抽样。为保证 $P(|\\bar X-\\mu|\\ge {eps})\\le {alpha}$，求使切比雪夫上界达到要求的最小正整数样本量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {

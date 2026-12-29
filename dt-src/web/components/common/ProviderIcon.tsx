@@ -1,3 +1,4 @@
+import { IconImage } from "@/components/common/IconImage";
 import { Bot } from "lucide-react";
 import { providerIconSpec } from "@/lib/provider-branding";
 
@@ -12,7 +13,9 @@ export default function ProviderIcon({
   className?: string;
 }) {
   const spec = providerIconSpec(provider);
-  if (!spec) {
+  const file = spec?.file.trim();
+  const darkFile = spec?.darkFile?.trim();
+  if (!file) {
     return <Bot size={size} strokeWidth={1.7} aria-hidden className={`shrink-0 ${className}`.trim()} />;
   }
   return (
@@ -21,20 +24,18 @@ export default function ProviderIcon({
       className={`inline-flex shrink-0 items-center justify-center ${className}`.trim()}
       style={{ width: size, height: size }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/provider-icons/${spec.file}`}
-        alt=""
+      <IconImage
+        src={`/provider-icons/${file}`}
+        fallback={<Bot size={size} strokeWidth={1.7} className={darkFile ? "dark:hidden" : ""} />}
         width={size}
         height={size}
         draggable={false}
-        className={`h-full w-full select-none object-contain ${spec.darkFile ? "dark:hidden" : spec.mono ? "dark:invert" : ""}`}
+        className={`h-full w-full select-none object-contain ${darkFile ? "dark:hidden" : spec?.mono ? "dark:invert" : ""}`}
       />
-      {spec.darkFile && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={`/provider-icons/${spec.darkFile}`}
-          alt=""
+      {darkFile && (
+        <IconImage
+          src={`/provider-icons/${darkFile}`}
+          fallback={<Bot size={size} strokeWidth={1.7} className="hidden dark:block" />}
           width={size}
           height={size}
           draggable={false}

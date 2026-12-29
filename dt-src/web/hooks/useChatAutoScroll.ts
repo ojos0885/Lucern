@@ -9,10 +9,7 @@ interface AutoScrollOptions {
   messageCount: number;
   lastMessageContent?: string;
   lastEventCount?: number;
-  /** Opt-in for the main transcript; history loads must not count as completion. */
-  completionSessionId?: string | null;
-  completionMessageId?: string;
-  focusCompletedAnswer?: boolean;
+  sessionId?: string | null;
 }
 
 const SCROLLED_AWAY_THRESHOLD = 160;
@@ -25,16 +22,15 @@ const SCROLLED_AWAY_THRESHOLD = 160;
 export function useChatAutoScroll({
   hasMessages, isStreaming, composerHeight, messageCount,
   lastMessageContent, lastEventCount,
-  completionSessionId, completionMessageId, focusCompletedAnswer = false,
+  sessionId,
 }: AutoScrollOptions) {
   const containerRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
   const scrolledAwayRef = useRef(false);
   const [isScrolledAway, setIsScrolledAway] = useState(false);
-  const positionRef = useRef({ top: 0, height: 0, viewport: 0 });
-  const answerAnchorRef = useRef<HTMLElement | null>(null);
-  const previousTurnRef = useRef({ isStreaming, sessionId: completionSessionId });
+  const lastTop = useRef(0);
+  const lastSession = useRef(sessionId);
 
   const syncScrolledAway = useCallback((container: HTMLDivElement | null, following = shouldAutoScrollRef.current) => {
     if (!container) return;
@@ -46,75 +42,53 @@ export function useChatAutoScroll({
     }
   }, []);
 
-  const rememberPosition = useCallback((container: HTMLDivElement) => {
-    positionRef.current = {
-      top: container.scrollTop,
-      height: container.scrollHeight,
-      viewport: container.clientHeight,
-    };
-  }, []);
+  // Layout can clamp scrollTop to a smaller maximum. Only movement above
+  // that clamped position indicates a deliberate upward scroll.
+  const expectedTop = useCallback((container: HTMLDivElement) =>
+    Math.min(lastTop.current, Math.max(0, container.scrollHeight - container.clientHeight)), []);
 
   const pinToBottom = useCallback(() => {
-    answerAnchorRef.current = null;
     const container = containerRef.current;
     if (!container) return;
     container.scrollTop = container.scrollHeight;
-    rememberPosition(container);
+    lastTop.current = container.scrollTop;
     syncScrolledAway(container, true);
-  }, [rememberPosition, syncScrolledAway]);
+  }, [syncScrolledAway]);
 
-  const pinToAnswer = useCallback(() => {
+  const followLayout = useCallback(() => {
     const container = containerRef.current;
-    const anchor = answerAnchorRef.current;
-    if (!container || !anchor || !container.contains(anchor)) {
-      answerAnchorRef.current = null;
-      return;
+    if (!container) return;
+    // A scrollbar drag can have moved the viewport before its scroll event
+    // runs. Never overwrite that movement with a streaming or resize update.
+    if (container.scrollTop < expectedTop(container) - 4) {
+      shouldAutoScrollRef.current = false;
     }
-    // Clear the transcript's top fade. Keep the same line visible while late
-    // images/formulas settle, until the reader scrolls or opens a citation.
-    container.scrollTop += anchor.getBoundingClientRect().top - container.getBoundingClientRect().top - 56;
-    rememberPosition(container);
-    syncScrolledAway(container, false);
-  }, [rememberPosition, syncScrolledAway]);
+    if (shouldAutoScrollRef.current) pinToBottom();
+    else {
+      lastTop.current = container.scrollTop;
+      syncScrolledAway(container);
+    }
+  }, [expectedTop, pinToBottom, syncScrolledAway]);
 
   useLayoutEffect(() => {
-    const previous = previousTurnRef.current;
-    const sameSession = previous.sessionId === completionSessionId;
-    previousTurnRef.current = { isStreaming, sessionId: completionSessionId };
-    if (!sameSession || isStreaming) answerAnchorRef.current = null;
-    if (sameSession && previous.isStreaming && !isStreaming && focusCompletedAnswer &&
-        completionMessageId && shouldAutoScrollRef.current) {
-      const rows = containerRef.current?.querySelectorAll<HTMLElement>("[data-chat-message-id]");
-      const row = Array.from(rows ?? []).find(element => element.dataset.chatMessageId === completionMessageId);
-      answerAnchorRef.current = row?.querySelector<HTMLElement>("[data-chat-final-answer] [data-chat-answer-text]") ?? null;
-      if (answerAnchorRef.current) shouldAutoScrollRef.current = false;
+    if (lastSession.current !== sessionId || !hasMessages) {
+      lastTop.current = 0;
+      lastSession.current = sessionId;
     }
-    if (answerAnchorRef.current) pinToAnswer();
-    else if (hasMessages && shouldAutoScrollRef.current) pinToBottom();
-  }, [pinToBottom, pinToAnswer, hasMessages, isStreaming, messageCount,
-    lastMessageContent, lastEventCount, composerHeight, completionSessionId,
-    completionMessageId, focusCompletedAnswer]);
+    if (hasMessages) followLayout();
+  }, [followLayout, hasMessages, isStreaming, messageCount,
+    lastMessageContent, lastEventCount, composerHeight, sessionId]);
 
   const handleScroll = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
-    const previous = positionRef.current;
-    // The browser clamps scrollTop when content shrinks. That is not a user
-    // gesture. Growth never moves it (overflow-anchor: none), so whatever the
-    // layout did, the position without the reader is at most the new maximum.
-    // Comparing against that keeps a scrollbar drag during streaming, when the
-    // reply grows between the drag and its scroll event, a gesture (#2072).
-    const max = Math.max(0, container.scrollHeight - container.clientHeight);
-    const expected = Math.min(previous.top, max);
-    if (Math.abs(container.scrollTop - expected) > 4) answerAnchorRef.current = null;
+    const expected = expectedTop(container);
     const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
-    if (remaining < 80 && (shouldAutoScrollRef.current || container.scrollTop > expected + 4)) {
-      shouldAutoScrollRef.current = true;
-    }
-    else if (container.scrollTop < expected - 4) shouldAutoScrollRef.current = false;
-    rememberPosition(container);
+    if (container.scrollTop < expected - 4) shouldAutoScrollRef.current = false;
+    else if (remaining < 80 && container.scrollTop > expected + 4) shouldAutoScrollRef.current = true;
+    lastTop.current = container.scrollTop;
     syncScrolledAway(container);
-  }, [rememberPosition, syncScrolledAway]);
+  }, [expectedTop, syncScrolledAway]);
 
   useEffect(() => {
     if (!hasMessages) return;
@@ -125,12 +99,7 @@ export function useChatAutoScroll({
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = 0;
-        if (shouldAutoScrollRef.current) pinToBottom();
-        else if (answerAnchorRef.current) pinToAnswer();
-        else {
-          rememberPosition(container);
-          syncScrolledAway(container);
-        }
+        followLayout();
       });
     };
     // A scrollport's own box does not grow with scrollHeight. Observe its
@@ -153,26 +122,22 @@ export function useChatAutoScroll({
     observeContent();
 
     const release = () => {
-      answerAnchorRef.current = null;
       shouldAutoScrollRef.current = false;
       syncScrolledAway(container, false);
     };
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY !== 0) answerAnchorRef.current = null;
       if (event.deltaY < 0) release();
     };
     let touchY = 0;
     const onTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
     const onTouchMove = (event: TouchEvent) => {
       const y = event.touches[0]?.clientY ?? 0;
-      if (Math.abs(y - touchY) > 4) answerAnchorRef.current = null;
       if (y - touchY > 4) release();
       touchY = y;
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof Element && target.closest("input,textarea,[contenteditable='true']")) return;
-      if (["ArrowDown", "PageDown", "End", " "].includes(event.key)) answerAnchorRef.current = null;
       if (["ArrowUp", "PageUp", "Home"].includes(event.key) || (event.key === " " && event.shiftKey)) release();
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -196,7 +161,7 @@ export function useChatAutoScroll({
       container.removeEventListener("pointerdown", onPointerDown, true);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [hasMessages, pinToBottom, pinToAnswer, rememberPosition, syncScrolledAway]);
+  }, [hasMessages, followLayout, syncScrolledAway]);
 
   const scrollToBottom = useCallback((_behavior: ScrollBehavior) => {
     void _behavior;

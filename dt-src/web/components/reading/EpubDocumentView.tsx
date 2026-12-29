@@ -1,5 +1,6 @@
 "use client";
 
+import { observeReadingSize } from "./observeReadingSize";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -554,10 +555,13 @@ export function EpubDocumentView({
   useEffect(() => {
     const host = hostRef.current;
     if (loading || !host || !renditionRef.current) return;
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => scheduleRelayout());
-    observer.observe(host);
-    return () => observer.disconnect();
+    let size = "";
+    return observeReadingSize([host], () => {
+      const next = host.clientWidth + "x" + host.clientHeight;
+      if (next === size) return;
+      size = next;
+      scheduleRelayout();
+    });
   }, [loading, scheduleRelayout]);
 
   useEffect(() => {

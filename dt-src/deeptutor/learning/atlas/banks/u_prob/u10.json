@@ -6895,10 +6895,10 @@
               "prompt_zh": "若预设显著性水平取 $\\alpha = 0.05$，当且仅当 $\\alpha_{\\min}$ 与 $0.05$ 满足什么关系时拒绝 $H_0$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\alpha_{\\min} \\le 0.05$（即 $p \\le \\alpha$）",
+                "$\\alpha_{\\min} \\le 0.05$",
                 "$\\alpha_{\\min} > 0.05$"
               ],
-              "sub_expected": "$\\alpha_{\\min} \\le 0.05$（即 $p \\le \\alpha$）",
+              "sub_expected": "$\\alpha_{\\min} \\le 0.05$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7493,7 +7493,7 @@
           "w3": "60"
         }
       ],
-      "stem_zh_template": "共有 ${n}$ 次相互独立、成功概率相同的伯努利试验，观察到成功 ${x}$ 次。检验 $H_0:p={p0}$，用原假设下的标准误求单比例得分统计量 $Z$。",
+      "stem_zh_template": "共有 $\\textstyle {n}$ 次相互独立、成功概率相同的伯努利试验，观察到成功 $\\textstyle {x}$ 次。检验 $H_0:p={p0}$，用原假设下的标准误求单比例得分统计量 $Z$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -7678,7 +7678,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "在原假设边界处求样本比例的标准误。",
             "action_zh": "$0.3 / 30 = 0.01$。",
-            "why_zh": "精准使用 $p_0 = 0.1$ 而非 $\\hat{p} = 0.12$。",
+            "why_zh": "精准使用 $p_0 = 0.1$ 而非 $\\hat{p} = 0.12$。 右尾检验将显著性水平全部分配在右端。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$0.01$",
             "distractor_misconceptions": {},
@@ -7696,10 +7696,10 @@
                 "prompt_zh": "因为备择假设 $H_1: p > 0.1$ 是右尾单侧检验，在 $\\alpha = 0.05$ 下的临界值是 $1.645$ 还是 $1.96$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z_{0.05}\\approx 1.645$（单侧全部 $5\\%$ 放在右尾）",
+                  "$z_{0.05}\\approx 1.645$",
                   "$z_{0.025}\\approx 1.96$"
                 ],
-                "sub_expected": "$z_{0.05}\\approx 1.645$（单侧全部 $5\\%$ 放在右尾）",
+                "sub_expected": "$z_{0.05}\\approx 1.645$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8376,7 +8376,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "先求两样本均值之差的方差。",
             "action_zh": "$36/9+80/16=9$。",
-            "why_zh": "独立性使两个均值的协方差为零。",
+            "why_zh": "独立性使两个均值的协方差为零。 先求样本均值之差，再减去原假设规定的差值，得到 $(82-70)-3=9$。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$9$",
             "distractor_misconceptions": {},
@@ -8394,10 +8394,10 @@
                 "prompt_zh": "分子 $(\\bar{x} - \\bar{y}) - \\delta_0$ 等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(82 - 70) - 3 = 9$（切勿漏减 $\\delta_0 = 3$）",
+                  "$9$",
                   "$12$"
                 ],
-                "sub_expected": "$(82 - 70) - 3 = 9$（切勿漏减 $\\delta_0 = 3$）",
+                "sub_expected": "$9$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8696,7 +8696,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求合并样本方差，给出精确值。",
             "action_zh": "$158 / 14 = 79 / 7$（约 $11.286$，绝不是算术平均 $9$）。",
-            "why_zh": "自由度分别是 $3$ 与 $11$，总自由度 $14$。",
+            "why_zh": "自由度分别是 $3$ 与 $11$，总自由度 $14$。 统计量偏大会使拒绝原假设更容易，即使它为真也可能被拒绝。",
             "checker": "check_hypothesis_decision",
             "expected_answer": "$79/7$",
             "distractor_misconceptions": {},
@@ -8714,10 +8714,10 @@
                 "prompt_zh": "若误取算术平均 $(5 + 13)/2 = 9$，算出的 $t$ 值会虚高成 $2.309$，导致什么风险？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "夸大显著性，增加犯第一类错误（假阳性弃真）的风险。",
-                  "没有影响"
+                  "第一类错误风险增大",
+                  "第一类错误风险减小"
                 ],
-                "sub_expected": "夸大显著性，增加犯第一类错误（假阳性弃真）的风险。",
+                "sub_expected": "第一类错误风险增大",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -8825,7 +8825,7 @@
           "w3": "5"
         }
       ],
-      "stem_zh_template": "A、B 两组均为独立伯努利试验，两组相互独立。A 组 ${n1}$ 次中成功 ${x1}$ 次，B 组 ${n2}$ 次中成功 ${x2}$ 次。在 $H_0:p_1=p_2$ 下用合并比率求两比例得分检验的 $Z$ 统计量，按 A 组减 B 组，不作连续性修正，保留四位小数。",
+      "stem_zh_template": "A、B 两组均为独立伯努利试验，两组相互独立。A 组 $\\textstyle {n1}$ 次中成功 $\\textstyle {x1}$ 次，B 组 $\\textstyle {n2}$ 次中成功 $\\textstyle {x2}$ 次。在 $H_0:p_1=p_2$ 下用合并比率求两比例得分检验的 $Z$ 统计量，按 A 组减 B 组，不作连续性修正，保留四位小数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9525,7 +9525,7 @@
           "w3": "Fraction(dbar, sd_d * sd_d)"
         }
       },
-      "stem_zh_template": "${n}$ 对匹配观测逐对作差。假定差值独立同服从方差未知的正态分布。已知差值均值 ${dbar}$，按方差分母 $n-1$ 得到的差值样本标准差为 ${sd_d}$。检验 $H_0:\\mu_D=0$，求配对 $t$ 统计量。",
+      "stem_zh_template": "$\\textstyle {n}$ 对匹配观测逐对作差。假定差值独立同服从方差未知的正态分布。已知差值均值 $\\textstyle {dbar}$，按方差分母 $n-1$ 得到的差值样本标准差为 $\\textstyle {sd_d}$。检验 $H_0:\\mu_D=0$，求配对 $t$ 统计量。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -9644,10 +9644,10 @@
               "prompt_zh": "若备择假设为双侧 $H_1: \\mu_D \\neq 0$，决策规则是将 $|t|$ 与哪一分位数比较？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t_{\\alpha/2}({df})$（$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$）",
+                "$t_{\\alpha/2}({df})$",
                 "$t_{\\alpha}({df})$"
               ],
-              "sub_expected": "$t_{\\alpha/2}({df})$（$|t| > t_{\\alpha/2}({df})$ 时拒绝 $H_0$）",
+              "sub_expected": "$t_{\\alpha/2}({df})$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12159,7 +12159,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求检验的自由度。",
           "action_zh": "$4 - 1 = 3$。",
-          "why_zh": "因各理论频数总和受 $\\sum E_i = n$ 约束，失去 $1$ 个自由度，故自由度为 $k - 1$（而非 $k$）。",
+          "why_zh": "因各理论频数总和受 $\\sum E_i = n$ 约束，失去 $1$ 个自由度，故自由度为 $k - 1$（而非 $k$）。 拟合优度统计量越大，观测频数与理论频数偏离越大，拒绝域位于右尾。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "$3$",
           "distractor_misconceptions": {},
@@ -12177,10 +12177,10 @@
               "prompt_zh": "拟合优度检验的拒绝域是严格右尾 $\\chi^2 > \\chi^2_{\\alpha}(k-1)$ 还是双侧？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "严格单侧右尾。（$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$）",
+                "严格单侧右尾",
                 "双侧拒绝域"
               ],
-              "sub_expected": "严格单侧右尾。（$\\chi^2$ 越小说明观测与理论拟合得越好，只有过大时才拒绝 $H_0$）",
+              "sub_expected": "严格单侧右尾",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12286,7 +12286,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "按 $9 : 3 : 3 : 1$ 分配总样本量 $n = 160$，写出第一类的理论期望频数 $E_1$。",
             "action_zh": "$160 \\times \\frac{9}{16} = 90$（其余依次为 $30, 30, 10$）。",
-            "why_zh": "确认 $90 + 30 + 30 + 10 = 160$。",
+            "why_zh": "确认 $90 + 30 + 30 + 10 = 160$。 每项的平方离差要除以对应的理论期望频数。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$90$",
             "distractor_misconceptions": {},
@@ -12304,10 +12304,10 @@
                 "prompt_zh": "逐格计算 $(O_i - E_i)^2 / E_i$ 时，分母是观测频数 $O_i$ 还是理论期望频数 $E_i$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "理论期望频数 $E_i$（切忌错除 $O_i$）",
+                  "理论期望频数 $E_i$",
                   "观测频数 $O_i$"
                 ],
-                "sub_expected": "理论期望频数 $E_i$（切忌错除 $O_i$）",
+                "sub_expected": "理论期望频数 $E_i$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12400,7 +12400,7 @@
           "w3": "k"
         }
       },
-      "stem_zh_template": "大样本皮尔逊拟合优度检验中，最终有 ${k}$ 个固定类别。拟合模型满足通常的正则条件，各格概率为正。用分组频数作多项分布极大似然估计，估计 ${r}$ 个局部可识别的独立参数。求渐近卡方分布的自由度。",
+      "stem_zh_template": "大样本皮尔逊拟合优度检验中，最终有 $\\textstyle {k}$ 个固定类别。拟合模型满足通常的正则条件，各格概率为正。用分组频数作多项分布极大似然估计，估计 $\\textstyle {r}$ 个局部可识别的独立参数。求渐近卡方分布的自由度。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -12458,7 +12458,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "总频数固定和模型拟合合计扣除几个自由度？",
           "action_zh": "共扣除 $1 + {r}$ 个自由度：$-1$ 来自总频数归一约束 $\\sum E_i = n$，$-{r}$ 来自用样本估计了 $\\textstyle {r}$ 个未知总体参数。",
-          "why_zh": "切忌漏减估计参数个数 $r$（错用 $k-1$ 会使临界值偏大、检验功效下降）。",
+          "why_zh": "切忌漏减估计参数个数 $r$（错用 $k-1$ 会使临界值偏大、检验功效下降）。 合并后按实际用于计算统计量的组数确定自由度。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "1 + ({r})",
           "distractor_misconceptions": {},
@@ -12476,10 +12476,10 @@
               "prompt_zh": "若原分了 $10$ 组但有 $3$ 个尾部小分组期望频数 $< 5$ 而合并成 $1$ 组（最终剩余有效组数 $k = 8$），公式中的 $k$ 应取合并前的 $10$ 还是合并后的 $8$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "合并后的有效组数 $k = 8$。（始终按合并后的最终组数计）",
+                "合并后的有效组数 $k = 8$",
                 "合并前的 $10$"
               ],
-              "sub_expected": "合并后的有效组数 $k = 8$。（始终按合并后的最终组数计）",
+              "sub_expected": "合并后的有效组数 $k = 8$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12496,7 +12496,7 @@
           "kc_id": "u_prob.u10.t10.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求估计参数后的渐近自由度。",
-          "action_zh": "${k}-1-{r}={ans}$。",
+          "action_zh": "$\\textstyle {k}-1-{r}={ans}$。",
           "why_zh": "由所有格子的维数减去独立约束数，得到用于检验的残差维数。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "{ans}",
@@ -12528,8 +12528,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "${k}-1-{r}={ans}$。",
-              "prompt_zh": "${k}-1-{r}={ans}$。"
+              "text_zh": "$\\textstyle {k}-1-{r}={ans}$。",
+              "prompt_zh": "$\\textstyle {k}-1-{r}={ans}$。"
             }
           ]
         }
@@ -12585,7 +12585,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "合并最后两组（$5$ 与 $\\ge 6$ 合并为 $\\ge 5$）后，确定有效分组数 $k$。",
             "action_zh": "$7 - 1 = 6$ 组。",
-            "why_zh": "合并 2 组为 1 组总组数减少 1。",
+            "why_zh": "合并 2 组为 1 组总组数减少 1。 泊松分布只有一个待估参数 $\\lambda$。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$6$",
             "distractor_misconceptions": {},
@@ -12603,10 +12603,10 @@
                 "prompt_zh": "泊松分布 $\\text{Poisson}(\\lambda)$ 需要由样本估计几个未知参数 $r$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$r = 1$ 个（参数 $\\lambda$）",
+                  "$r = 1$ 个",
                   "$r = 2$ 个"
                 ],
-                "sub_expected": "$r = 1$ 个（参数 $\\lambda$）",
+                "sub_expected": "$r = 1$ 个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -12701,7 +12701,7 @@
           "w3": "Fraction(R1 * C1, 100)"
         }
       },
-      "stem_zh_template": "对总样本量为 ${n}$ 的二行二列表作独立性检验。已知第一行合计 ${R1}$，第一列合计 ${C1}$。求独立性原假设下第一行第一列的拟合期望频数。",
+      "stem_zh_template": "对总样本量为 $\\textstyle {n}$ 的二行二列表作独立性检验。已知第一行合计 $\\textstyle {R1}$，第一列合计 $\\textstyle {C1}$。求独立性原假设下第一行第一列的拟合期望频数。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -12759,7 +12759,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先由两个边际频率求第一行第一列的联合概率估计值。",
           "action_zh": "$\\frac{{R1}}{{n}} \\cdot \\frac{{C1}}{{n}}$。",
-          "why_zh": "再乘以总样本量 $n$ 即自然导出 $E_{11} = n \\cdot \\frac{R_1}{n}\\frac{C_1}{n} = \\frac{R_1 C_1}{n}$。",
+          "why_zh": "再乘以总样本量 $n$ 即自然导出 $E_{11} = n \\cdot \\frac{R_1}{n}\\frac{C_1}{n} = \\frac{R_1 C_1}{n}$。 按行对理论期望频数求和时，各列所占比例相加为一，因此得到实际行合计。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "({R1}*{C1})/({n}**2)",
           "distractor_misconceptions": {},
@@ -12777,10 +12777,10 @@
               "prompt_zh": "若把所有单元格的理论期望频数 $E_{ij}$ 按第 $1$ 行相加 $E_{11} + E_{12}$，结果必然严格等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "第 $1$ 行真实合计 $R_1 = {R1}$（期望频数严格保持全部行和与列和不变）",
-                "$n / 2$"
+                "$R_1={R1}$",
+                "$n/2$"
               ],
-              "sub_expected": "第 $1$ 行真实合计 $R_1 = {R1}$（期望频数严格保持全部行和与列和不变）",
+              "sub_expected": "$R_1={R1}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12798,7 +12798,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求该单元格的拟合期望频数。",
           "action_zh": "$\\widehat E_{11}=({R1}\\cdot {C1})/{n}={ans}$。",
-          "why_zh": "将拟合的格点概率乘以总样本量得到拟合频数。",
+          "why_zh": "将拟合的格点概率乘以总样本量得到拟合频数。 二行二列表中，期望频数的行和、列和已知。求出一个格子后，沿所在行、列依次相减就能得到其余三个。",
           "checker": "check_chi2_gof_conting",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -12816,14 +12816,14 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "其余三个单元格的期望频数 $E_{12}, E_{21}, E_{22}$ 只要算出 $E_{11}$ 后，能否直接由行和、列和做减法秒出？",
-              "prompt_zh": "其余三个单元格的期望频数 $E_{12}, E_{21}, E_{22}$ 只要算出 $E_{11}$ 后，能否直接由行和、列和做减法秒出？",
+              "text_zh": "二行二列的列联表中，已知边际合计及期望频数 $E_{11}$，其余三个期望频数能否直接算出？",
+              "prompt_zh": "二行二列的列联表中，已知边际合计及期望频数 $E_{11}$，其余三个期望频数能否直接算出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "完全可以。（这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源）",
-                "不能，每个都要独立估算"
+                "可以由行列合计推出",
+                "需要分别重新拟合"
               ],
-              "sub_expected": "完全可以。（这正是 $2\\times 2$ 列联表仅有 $(2-1)(2-1) = 1$ 个自由度的直观来源）",
+              "sub_expected": "可以由行列合计推出",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13224,7 +13224,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "利用交叉乘积之差与行列合计计算检验统计量。",
             "action_zh": "$50/3$（远超 $\\chi^2_{0.01}(1)\\approx 6.635$，极显著拒绝独立）。",
-            "why_zh": "快捷公式使用四个边缘合计的乘积作分母。",
+            "why_zh": "快捷公式使用四个边缘合计的乘积作分母。 固定行列合计后，单元格计数服从超几何分布，可以直接算尾概率。",
             "checker": "check_chi2_gof_conting",
             "expected_answer": "$50/3$",
             "distractor_misconceptions": {
@@ -13246,10 +13246,10 @@
                 "prompt_zh": "若 $2\\times 2$ 样本量极小且有格子期望频数 $E_{ij} < 5$，应改用哪一种精确检验代替渐近 $\\chi^2$ 检验？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "Fisher 精确检验（基于超几何分布）",
+                  "Fisher 精确检验",
                   "普通 $Z$ 检验"
                 ],
-                "sub_expected": "Fisher 精确检验（基于超几何分布）",
+                "sub_expected": "Fisher 精确检验",
                 "sub_checker": "check_closed_choice"
               },
               {

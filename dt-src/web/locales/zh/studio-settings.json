@@ -30,6 +30,6 @@
   "study_style_progress_switch_partner": "切换至澄灯引导模式查看摘要",
   "study_style_timed_short": "限时 20s",
   "study_style_blind_short": "盲测",
-  "labs_extensions_title": "在侧栏显示扩展与实验室",
-  "labs_extensions_desc": "默认关闭，使侧栏聚焦于「研读与答疑 / 复习与刷题 / 掌握图谱」三个主阶段。开启后将显示互动实验室等可选扩展面板。"
+  "labs_extensions_title": "显示更多学习入口",
+  "labs_extensions_desc": "在侧栏和命令菜单中显示可用的扩展入口。主导航中的互动实验室始终保留。"
 }

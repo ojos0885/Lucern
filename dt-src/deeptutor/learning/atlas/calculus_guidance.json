@@ -299,5 +299,92 @@
         ]
       }
     }
+  },
+  "mvt_chart": {
+    "original": {
+      "chart_type": "causal_dependency_tree",
+      "title_zh": "拉格朗日中值定理的应用",
+      "subtitle_zh": "闭区间连续且开区间可导时，某内点的导数等于函数增量除以区间长度",
+      "data": {
+        "nodes": [
+          {
+            "id": "node1",
+            "label": "导数 $f'(\\xi)$",
+            "parent": null
+          },
+          {
+            "id": "node2",
+            "label": "函数增量 $f(b) - f(a)$",
+            "parent": "node1"
+          },
+          {
+            "id": "node3",
+            "label": "区间长度 $b - a$",
+            "parent": "node1"
+          }
+        ],
+        "edges": [
+          {
+            "from": "node1",
+            "to": "node2"
+          },
+          {
+            "from": "node1",
+            "to": "node3"
+          }
+        ]
+      }
+    },
+    "corrected": {
+      "chart_type": "causal_dependency_tree",
+      "title_zh": "拉格朗日中值定理的应用",
+      "subtitle_zh": "闭区间连续且开区间可导时，某内点的导数等于函数增量除以区间长度",
+      "data": {
+        "nodes": [
+          {
+            "id": "node1",
+            "label": "闭区间连续且内部可导"
+          },
+          {
+            "id": "node2",
+            "label": "求函数增量 $f(b) - f(a)$"
+          },
+          {
+            "id": "node3",
+            "label": "求正的区间长度 $b - a$"
+          },
+          {
+            "id": "node4",
+            "label": "作商得到割线斜率"
+          },
+          {
+            "id": "node5",
+            "label": "某内点导数 $f'(\\xi)$ 等于割线斜率"
+          }
+        ],
+        "edges": [
+          {
+            "from": "node1",
+            "to": "node2"
+          },
+          {
+            "from": "node1",
+            "to": "node3"
+          },
+          {
+            "from": "node2",
+            "to": "node4"
+          },
+          {
+            "from": "node3",
+            "to": "node4"
+          },
+          {
+            "from": "node4",
+            "to": "node5"
+          }
+        ]
+      }
+    }
   }
 }

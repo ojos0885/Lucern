@@ -1,5 +1,6 @@
 'use client'
 
+import { observeReadingSize } from '../observeReadingSize'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { browserStorage } from '@/shared/storage'
 
@@ -114,15 +115,15 @@ export function useReadingPanelLayout({
   // Measure before paint to eliminate the 420px -> 380px initial column jump (CLS).
   useLayoutEffect(() => {
     if (!element) return
-    const measure = () => setFrame(element.clientWidth)
-    measure()
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
-    observer?.observe(element)
-    if (!observer) window.addEventListener("resize", measure)
-    return () => {
-      observer?.disconnect()
-      if (!observer) window.removeEventListener("resize", measure)
+    let width = -1
+    const measure = () => {
+      const next = element.clientWidth
+      if (next === width) return
+      width = next
+      setFrame(next)
     }
+    measure()
+    return observeReadingSize([element], measure)
   }, [element])
 
   const bounds = readingPanelBounds(

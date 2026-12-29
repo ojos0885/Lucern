@@ -99760,6 +99760,17 @@
             "title": "Question Zh",
             "type": "string"
           },
+          "solution_markdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution Markdown"
+          },
           "sympy_expr": {
             "anyOf": [
               {

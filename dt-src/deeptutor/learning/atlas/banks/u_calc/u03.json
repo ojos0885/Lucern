@@ -4616,7 +4616,7 @@
           "step_index": 2,
           "kc_id": "u_calc.u03.t04.s2",
           "answer_type": "choice",
-          "prompt_zh": "在 $[0,1]$ 上取参数曲线 $(g(t),f(t))=(2t+1,t^2)$。求切线斜率等于两端点所连弦的斜率时的参数。",
+          "prompt_zh": "在 $[0,1]$ 上，给定参数曲线 $(g(t),f(t))=(2t+1,t^2)$。求切线斜率等于两端点所连弦的斜率时的参数。",
           "action_zh": "按纵坐标增量与横坐标增量的比值列方程。",
           "why_zh": "对参数曲线 $(g(t),f(t))=(2t+1,t^2)$，取 $0\\le t\\le1$。弦斜率为 $1/2$，在同一内点的切线斜率为 $f'(t)/g'(t)=t$。故参数为 $1/2$，不必另找两个中值点再假设它们相等。",
           "checker": "choice.exact_with_misconception",
@@ -12562,7 +12562,7 @@
             "misconception_code": ""
           },
           {
-            "text": "$1$",
+            "text": "$\\ln 3$",
             "is_correct": "false",
             "misconception_code": "uc_ineq_mono_endpt_sign"
           },
@@ -12628,7 +12628,7 @@
             "checker": "univ_stem.check_calc_equiv",
             "expected_answer": "$2$",
             "distractor_misconceptions": {
-              "$1$": "uc_ineq_mono_endpt_sign",
+              "$\\ln 3$": "uc_ineq_mono_endpt_sign",
               "$1/2$": "uc_ivt_rolle_endpt_miss",
               "$-2$": "uc_one_sided_lim_sign"
             },

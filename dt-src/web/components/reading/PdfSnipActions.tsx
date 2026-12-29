@@ -1,5 +1,6 @@
 "use client";
 
+import { observeReadingSize } from "./observeReadingSize";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -713,19 +714,11 @@ export function PdfSnipActions({
       );
     };
     updatePosition();
-    const observer =
-      typeof ResizeObserver !== "undefined" && barRef.current
-        ? new ResizeObserver(updatePosition)
-        : undefined;
-    if (observer && barRef.current) {
-      observer.observe(barRef.current);
-      if (scrollRef?.current) observer.observe(scrollRef.current);
-    }
-    window.addEventListener("resize", updatePosition);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", updatePosition);
-    };
+    return observeReadingSize(
+      [barRef.current, scrollRef?.current],
+      updatePosition,
+      { watchWindow: true },
+    );
   }, [capture, harvestPreview, visionRequired, ocrResult, materialKind, hasSaveExcerpt, i18n.language, followUpOpen, scrollRef]);
 
   const actionBtnClass =

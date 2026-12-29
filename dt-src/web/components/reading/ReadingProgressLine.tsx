@@ -32,7 +32,9 @@ export default function ReadingProgressLine() {
     let observedChild: Element | null = null;
     let maxScroll = 0;
     let measuredFallback = false;
-    let frame = 0;
+    let frame: number | null = null;
+    let rangeDirty = false;
+    let lastRatio = -1;
 
     const measureMax = () => {
       maxScroll = scroller
@@ -54,22 +56,28 @@ export default function ReadingProgressLine() {
     const syncObservedChild = () => {
       if (!resize || !scroller) return;
       const child = scroller.firstElementChild;
-      if (child && child !== observedChild) {
+      if (child !== observedChild) {
         resize.disconnect();
         resize.observe(scroller);
         observedChild = child;
-        resize.observe(child);
+        if (child) resize.observe(child);
       }
     };
 
     const paint = () => {
-      frame = 0;
+      frame = null;
       if (!scroller) {
-        bar.style.opacity = "0";
+        if (lastRatio !== -1) bar.style.opacity = "0";
+        lastRatio = -1;
         return;
       }
       const scrollTop = scroller.scrollTop;
-      if (maxScroll <= 0 && (scrollTop > 0 || !measuredFallback)) {
+      if (rangeDirty) {
+        rangeDirty = false;
+        measuredFallback = false;
+        measureMax();
+        syncObservedChild();
+      } else if (maxScroll <= 0 && (scrollTop > 0 || !measuredFallback)) {
         measuredFallback = true;
         measureMax();
         if (maxScroll > 0) syncObservedChild();
@@ -77,25 +85,24 @@ export default function ReadingProgressLine() {
       const max = maxScroll;
       const ratio =
         max > 0 ? Math.min(1, Math.max(0, scrollTop / max)) : 0;
+      if (ratio === lastRatio) return;
+      lastRatio = ratio;
       bar.style.transform = `scaleX(${ratio})`;
       // At the very top there is nothing to report; at the end the line is full.
       bar.style.opacity = max > 0 && ratio > 0.002 ? "1" : "0";
     };
 
     const schedule = () => {
-      if (frame) return;
+      if (frame !== null) return;
       frame = window.requestAnimationFrame(paint);
     };
 
-    resize =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(() => {
-            measuredFallback = false;
-            measureMax();
-            syncObservedChild();
-            schedule();
-          });
+    // Scroll and resize share a single paint, even when the first child changes.
+    const scheduleMeasure = () => {
+      rangeDirty = true;
+      schedule();
+    };
+    resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleMeasure);
     const bind = (candidate?: HTMLElement) => {
       const next = candidate ?? resolve();
       if (next !== scroller) {
@@ -109,12 +116,8 @@ export default function ReadingProgressLine() {
             resize?.observe(observedChild);
           }
         }
-      } else {
-        syncObservedChild();
       }
-      measuredFallback = false;
-      measureMax();
-      schedule();
+      scheduleMeasure();
     };
     const onScroll = (event: Event) => {
       const node = event.target;
@@ -146,7 +149,7 @@ export default function ReadingProgressLine() {
     });
     window.addEventListener("resize", onResize);
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame !== null) window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(ownerFrame);
       unsubscribe();
       document.removeEventListener("scroll", onScroll, true);

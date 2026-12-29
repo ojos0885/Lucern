@@ -23,6 +23,31 @@ import type {
 const MICROCARD_CITATION_LINK_RE =
   /\[([^\]]+)\]\((#dt-(?:material-[^)\s]+-locator-\d+|locator-\d+|media-time-\d+))\)/g;
 
+// Run only on prose left by InlineMathText. Keep explicit TeX, code,
+// references and URLs intact. Script normalization is limited to matched
+// operands so Unicode in the surrounding language or units is unchanged.
+const SCRIPT_MATH =
+  /`+[^`\n]*`+|https?:\/\/[^\s，。；]+|∫([₀-₉ₐₑᵢₖₘₙₒₚₛₜₓ]+)([⁰¹²³⁴-⁹ᵃᵇᶜⁱᵏᵐⁿᵗˣʸᶻ]+)|(?<![A-Za-z0-9_])([a-zA-Z])([⁰¹²³⁴-⁹]+)(?:\/(\d+(?:\.\d+)?)(?![.\da-zA-Z]))?(?![a-zA-Z0-9_])/gu;
+
+function renderCardProse(text: string) {
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(SCRIPT_MATH)) {
+    const [token, lower, upper, base, exponent, denominator] = match;
+    if (!base && !lower) continue;
+    const power = base && base + "^{" + exponent.normalize("NFKC") + "}";
+    const tex = lower
+      ? "\\int_{" + lower.normalize("NFKC") + "}^{" + upper.normalize("NFKC") + "}"
+      : denominator ? "\\frac{" + power + "}{" + denominator + "}" : power;
+    parts.push(text.slice(start, match.index));
+    parts.push(<InlineMathText key={match.index} text={"$" + tex + "$"} inlineDisplayMath />);
+    start = match.index + token.length;
+  }
+  if (!start) return text;
+  parts.push(text.slice(start));
+  return parts;
+}
+
 function MicrocardInlineText({
   text,
   linkifyText,
@@ -32,7 +57,7 @@ function MicrocardInlineText({
 }) {
   const linked = linkifyText ? linkifyText(text) : text;
   if (!linked.includes("](#dt-")) {
-    return <InlineMathText text={linked} inlineDisplayMath />;
+    return <InlineMathText text={linked} inlineDisplayMath renderPlain={renderCardProse} />;
   }
   const parts: Array<
     { kind: "text"; value: string } | { kind: "link"; label: string; href: string }
@@ -58,7 +83,7 @@ function MicrocardInlineText({
           </a>
         ) : (
           <Fragment key={`txt-${idx}`}>
-            <InlineMathText text={part.value} inlineDisplayMath />
+            <InlineMathText text={part.value} inlineDisplayMath renderPlain={renderCardProse} />
           </Fragment>
         ),
       )}
@@ -93,7 +118,7 @@ function CommonMisconceptionCard({
         </span>
         {card.title ? (
           <span className="min-w-0 truncate text-[12.5px] font-medium text-[var(--muted-foreground)]">
-            <InlineMathText text={card.title} inlineDisplayMath />
+            <InlineMathText text={card.title} inlineDisplayMath renderPlain={renderCardProse} />
           </span>
         ) : null}
       </div>
@@ -162,7 +187,7 @@ function StopAndThinkCard({
         </span>
         {card.title ? (
           <span className="min-w-0 truncate text-[12.5px] font-medium text-[var(--accent-foreground)]">
-            <InlineMathText text={card.title} inlineDisplayMath />
+            <InlineMathText text={card.title} inlineDisplayMath renderPlain={renderCardProse} />
           </span>
         ) : null}
       </div>
@@ -274,7 +299,7 @@ function QuickCheckCard({
           </button>
         ) : card.title ? (
           <span className="min-w-0 truncate text-[12.5px] font-medium text-[var(--muted-foreground)]">
-            <InlineMathText text={card.title} inlineDisplayMath />
+            <InlineMathText text={card.title} inlineDisplayMath renderPlain={renderCardProse} />
           </span>
         ) : null}
       </div>

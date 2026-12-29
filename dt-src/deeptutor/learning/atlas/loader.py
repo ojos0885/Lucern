@@ -2246,6 +2246,15 @@ class AtlasRegistry:
                 return {}
 
             indexed = self._index_unit_bank_payload(raw)
+            if (
+                sid in {"u_calc", "u_linalg", "u_prob", "h_phys"}
+                and bank_path.parent.parent in self._mounted_banks_roots
+            ):
+                from .published_bank_guidance import match_published_question
+
+                indexed = {
+                    kid: match_published_question(kid, spec) for kid, spec in indexed.items()
+                }
             self._unit_bank_cache[cache_key] = indexed
             return indexed
 
@@ -2802,6 +2811,10 @@ class AtlasRegistry:
                 from .calculus_variants import prepare_calculus_variant
 
                 prepare_calculus_variant(spec)
+            elif spec.subject_id == "h_phys":
+                from .physics_variants import prepare_physics_variant
+
+                prepare_physics_variant(spec)
             return spec
         except (ValidationError, ValueError, TypeError):
             return None

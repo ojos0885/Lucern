@@ -401,6 +401,10 @@ def _load_diagrams_v2_subject(subject_id: str) -> dict[str, list[dict[str, Any]]
 def _load_whiteboard_frames_subject(subject_id: str) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for row in _read_subject_shards("whiteboard_frames", subject_id):
+        if row.get("topic_id") == "u_calc.u03.t03":
+            chart = _load_calculus_guidance()["mvt_chart"]
+            if row.get("declarative_micro_chart") == chart["original"]:
+                row = {**row, "declarative_micro_chart": chart["corrected"]}
         single = str(row.get("sub_kc_id") or row.get("kp_id") or row.get("kc_id") or "").strip()
         if single:
             out[single] = row
@@ -509,6 +513,7 @@ def clear_caches() -> None:
     _pack_generation += 1
     _load_feynman_subject.cache_clear()
     _load_calculus_guidance.cache_clear()
+    _installed_step_repairs.cache_clear()
     _load_trees_subject.cache_clear()
     _load_boss_subject.cache_clear()
     _load_bridges.cache_clear()
@@ -1104,6 +1109,57 @@ def _load_calculus_guidance() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def _installed_step_repairs() -> dict[str, Any]:
+    path = Path(__file__).with_name("tutor_steps_1_2_13.json")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _match_installed_steps(row: dict[str, Any]) -> dict[str, Any]:
+    """Repair the exact published lists in memory, leaving later course edits alone."""
+    repair = _installed_step_repairs().get(row.get("sub_kc_id"))
+    if not repair:
+        return row
+    original = repair["steps"]
+    if row.get("step_branches") != original or row.get("step_branch_index") != {
+        item["step_id"]: item for item in original
+    }:
+        return row
+    rows = repair.get("replace") or [*original, repair["append"]]
+    branches = [dict(branch) for branch in rows]
+    fixed = {
+        **row,
+        "step_branches": branches,
+        "step_branch_index": {branch["step_id"]: branch for branch in branches},
+    }
+    prompts = repair.get("questions")
+    questions = row.get("misconception_socratic_branches")
+    index = row.get("misconception_index")
+    if not prompts or not isinstance(questions, list) or not isinstance(index, dict):
+        return fixed
+    updates = {}
+    for item in questions:
+        if not isinstance(item, dict):
+            continue
+        code = item.get("code")
+        if (
+            code in prompts
+            and index.get(code) == item
+            and item.get("socratic_zh") == prompts[code][0]
+        ):
+            updates[code] = {**item, "socratic_zh": prompts[code][1]}
+    if updates:
+        fixed["misconception_socratic_branches"] = [
+            updates.get(item.get("code"), item) if isinstance(item, dict) else item
+            for item in questions
+        ]
+        fixed["misconception_index"] = {**index, **updates}
+    return fixed
+
+
 def match_step_guidance(row: dict[str, Any]) -> dict[str, Any]:
     """Keep the step list and its lookup index consistent without editing the cache."""
     changes = _load_calculus_guidance()["branches"].get(row.get("sub_kc_id"))
@@ -1145,8 +1201,10 @@ def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str
     row = _lookup_tutor_card(_load_trees_subject(sid), kc_id)
     if not include_quarantined and _is_quarantined_row(row):
         return None
-    if sid == "u_calc" and row is not None:
-        return match_step_guidance(row)
+    if row is not None:
+        row = _match_installed_steps(row)
+        if sid == "u_calc":
+            return match_step_guidance(row)
     return row
 
 

@@ -24,9 +24,22 @@ class ReadAloudExtension:
     def run_action(self, action: str, context: ReadingContext) -> ReadingExtensionResult:
         if action != "read":
             raise ValueError(f"Unsupported read-aloud action: {action}")
+        # Resolve only the explicit catalog choice, without probing voices or
+        # invoking a provider. The client already needs this verified passage.
+        from deeptutor.services.config.provider_runtime import resolve_tts_runtime_config
+
+        try:
+            resolve_tts_runtime_config(allow_offline_fallback=False)
+            configured = True
+        except ValueError:
+            configured = False
         return ReadingExtensionResult(
             type="browser_speech",
-            payload={"text": context.visible_text, "locale": context.locale},
+            payload={
+                "text": context.visible_text,
+                "locale": context.locale,
+                "tts_configured": configured,
+            },
         )
 
 

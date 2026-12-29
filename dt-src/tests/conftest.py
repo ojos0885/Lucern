@@ -417,6 +417,33 @@ def _isolate_beta_telemetry(monkeypatch, tmp_path):
     )
 
 
+@pytest.fixture
+def backup_loopback_ports(monkeypatch):
+    """Route the two restore tests' service probes to their own loopback sockets.
+
+    A developer may be running Lucern on any of its standard ports. Keep the
+    production lock, connection, HTTP identity and restore checks in the path.
+    """
+    import socket
+
+    connect = socket.socket.connect
+    connect_ex = socket.socket.connect_ex
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as offline:
+        offline.bind(("127.0.0.1", 0))
+        # Bound but not listening, so a different process cannot claim the port.
+        reserved = offline.getsockname()[1]
+        ports = dict.fromkeys((8001, 3782, *range(18801, 18811)), reserved)
+
+        def route(addr):
+            if isinstance(addr, tuple) and len(addr) == 2 and addr[0] == "127.0.0.1":
+                return addr[0], ports.get(addr[1], addr[1])
+            return addr
+
+        monkeypatch.setattr(socket.socket, "connect", lambda sock, a: connect(sock, route(a)))
+        monkeypatch.setattr(socket.socket, "connect_ex", lambda sock, a: connect_ex(sock, route(a)))
+        yield ports
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
         "--full-symbolic",

@@ -528,18 +528,20 @@ export class SourceRuntime extends EventEmitter {
     await this.group.stop();
   }
 
-  async ownedBackendReady({ retryTimeout = false, timeoutMs = 2500 } = {}) {
+  async ownedBackendReady({ retryTimeoutMs = 0, timeoutMs = 2500, requestSignal } = {}) {
     const owner = this.settlement;
     const child = this.backend;
-    if (!owner || !this.group.alive(child)) return false;
+    if (!owner || !this.group.alive(child) || requestSignal?.aborted || this.controller.signal.aborted) return false;
     try {
       const nonce = randomUUID();
       const url = `http://127.0.0.1:${owner.port}/health/ready`;
-      const signal = AbortSignal.any([this.controller.signal, AbortSignal.timeout(timeoutMs)]);
+      const signals = [this.controller.signal, AbortSignal.timeout(timeoutMs)];
+      if (requestSignal) signals.push(requestSignal);
+      const signal = AbortSignal.any(signals);
       const response = await fetch(url, {
         headers: { 'x-lucern-health-challenge': nonce }, redirect: 'error', signal,
       });
-      if (!response.ok || (await response.json()).status !== 'ready') return false;
+      if (!response.ok || (await response.json()).status !== 'ready' || signal.aborted) return false;
       const proof = response.headers.get('x-lucern-health-proof');
       if (proof) {
         const expected = createHmac('sha256', owner.instance).update('lucern-health-v1:' + nonce).digest('hex');
@@ -554,26 +556,31 @@ export class SourceRuntime extends EventEmitter {
         });
         if (!legacy.ok || typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
       }
-      return this.settlement === owner && child === this.backend && this.group.alive(child);
+      return !signal.aborted && this.settlement === owner && child === this.backend && this.group.alive(child);
     } catch (error) {
       // The first view can be loading a large course when handoff probes the
       // loopback server. Allow one fresh challenge for a timeout only. A bad
       // proof, HTTP failure, cancellation or worker replacement always fails.
-      if (retryTimeout && error?.name === 'TimeoutError' && !this.controller.signal.aborted &&
+      if (retryTimeoutMs && error?.name === 'TimeoutError' && !requestSignal?.aborted &&
+          !this.controller.signal.aborted &&
           this.state.phase === 'ready' && this.settlement === owner && child === this.backend &&
           !this.services.backend.recovering && this.group.alive(child)) {
-        // A repaint under memory pressure can outlast a second ordinary poll.
-        // Keep one retry and the outer handoff deadline. Never reuse a response.
         this.group.log('Desktop readiness check timed out. Retrying once.\n');
-        return this.ownedBackendReady({ timeoutMs: 7000 });
+        return this.ownedBackendReady({ timeoutMs: retryTimeoutMs, requestSignal });
+      }
+      if (timeoutMs > 2500 && error?.name === 'TimeoutError' && !requestSignal?.aborted) {
+        this.group.log('Desktop readiness retry timed out.\n');
       }
       return false;
     }
   }
 
-  async runtimeHealth() {
+  async runtimeHealth(requestSignal) {
     const frontend = this.frontend;
-    const healthy = await this.ownedBackendReady({ retryTimeout: true }) && this.state.phase === 'ready' &&
+    // A cold start can keep the first signed response queued for over 10s.
+    // 2.5s + 16s leaves 3.5s inside the 22s RPC. Monitoring stays single-shot.
+    const ready = await this.ownedBackendReady({ retryTimeoutMs: 16000, requestSignal });
+    const healthy = ready && !requestSignal?.aborted && this.state.phase === 'ready' &&
       frontend === this.frontend && this.group.alive(frontend);
     return { healthy, runtimeId: this.config.runtimeId };
   }

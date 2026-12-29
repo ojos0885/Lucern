@@ -1,4 +1,6 @@
-import { bootOutcome, spawnInstaller, updateOutcome, verifyHandoff } from './update-handoff.mjs';
+import {
+  bootOutcome, finishUpgradeRecovery, prepareRuntimeTrial, spawnInstaller, updateOutcome, verifyHandoff,
+} from './update-handoff.mjs';
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
 import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
@@ -37,7 +39,7 @@ import { RangeDownloadError } from './range-downloader.mjs';
 import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
-import { resolveLanguage, translate } from './i18n.mjs';
+import { resolveLanguage, startupProblem, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
 import {
   STORE_UPDATES_URI,
@@ -214,12 +216,14 @@ function coreVersion() {
 
 /** What the shell page shows, already in the user's language. */
 function snapshot() {
-  const failed = state.phase === 'error';
+  const copy = state.phase === 'error' ? startupProblem(ui.language, state) : {
+    title: state.phase === 'stopped' ? t('stoppedTitle') : '',
+    message: state.step ? t(state.step) : '',
+    detail: '',
+  };
   return {
     phase: state.phase, theme: ui.theme, language: ui.language,
-    title: failed ? t('errorTitle') : state.phase === 'stopped' ? t('stoppedTitle') : '',
-    message: failed ? t('errorBody') : state.step ? t(state.step) : '',
-    detail: failed ? state.message ?? '' : '',
+    ...copy,
     tagline: t('tagline'), retry: t('retry'), logs: t('logs'),
     edition: `${EDITION.full} v${coreVersion()}`,
   };
@@ -825,13 +829,7 @@ async function recoverInterruptedUpgrade() {
       },
     });
   }
-  await writeJSON(activeFile, transaction.previous);
-  await writeJSON(transactionFile, {
-    ...transaction, phase: 'recovered', expectedRuntimeId: transaction.candidate.runtimeId,
-    actualRuntimeId: '', fallbackReason: transaction.failed ? 'runtime_rollback' : 'interrupted_upgrade',
-    quarantinedRuntimeId: transaction.candidate.runtimeId,
-  });
-  await rm(stagingFile, { force: true }).catch(() => {});
+  await finishUpgradeRecovery(transaction, { transactionFile, activeFile, stagingFile, writeJSON });
 }
 
 async function logStartupFailure(error) {
@@ -862,6 +860,11 @@ function backupForUpgrade(installed) {
   return createSafeUpgradeBackup({ runtimeHome, userRoot, runtimeId, pythonPath, sourcePath });
 }
 
+// Include cold interpreter startup, file scanning and possible SQLite repair.
+const SQLITE_PREFLIGHT_TIMEOUT_MS = 120_000;
+
+class StartupDataCheckError extends Error {}
+
 async function runStartupSqlitePreflight(installed) {
   const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
   try {
@@ -869,7 +872,7 @@ async function runStartupSqlitePreflight(installed) {
       pythonPath,
       ['-X', 'utf8', '-m', 'deeptutor.services.diagnostics.sqlite_preflight', '--home', runtimeHome, '--user-root', userRoot, '--json'],
       {
-        timeout: 30000,
+        timeout: SQLITE_PREFLIGHT_TIMEOUT_MS,
         windowsHide: true,
         maxBuffer: 4 * 1024 * 1024,
         env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }),
@@ -878,7 +881,10 @@ async function runStartupSqlitePreflight(installed) {
     const { validatePreflightReport } = await import('./runtime.mjs');
     return validatePreflightReport(JSON.parse(stdout));
   } catch (error) {
-    throw new Error('SQLite preflight failed. Please retry startup.', { cause: error });
+    // Never log child arguments, database paths, report bodies or stderr.
+    const reason = error?.killed ? 'timeout' : error instanceof SyntaxError ? 'invalid JSON'
+      : Number.isInteger(error?.code) ? 'process exit ' + error.code : 'incomplete';
+    throw new StartupDataCheckError('SQLite preflight failed (' + reason + '). Please retry startup.', { cause: error });
   }
 }
 
@@ -916,7 +922,7 @@ async function resolveSafeModePreflight(installed, report) {
         const { stdout } = await execFileAsync(
           pythonPath,
           ['-X', 'utf8', '-m', 'deeptutor.services.diagnostics.sqlite_preflight', '--home', runtimeHome, '--apply-recovery', incidentDir, bestTier.path],
-          { timeout: 30000, windowsHide: true, env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }) },
+          { timeout: SQLITE_PREFLIGHT_TIMEOUT_MS, windowsHide: true, env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }) },
         );
         const result = JSON.parse(stdout);
         if (result.applied !== true || targetKey(result.original_path) !== targetKey(incident.original_path)) {
@@ -1011,6 +1017,7 @@ async function boot(confirmedManifest) {
   if (busy || quitting || (restartReserved && !confirmedManifest)) return;
   busy = true;
   let transaction;
+  let trialStarted = false;
   let promotedFromStaging = false;
   let autoRollbackBoot = false;
   try {
@@ -1114,23 +1121,23 @@ async function boot(confirmedManifest) {
         shellVersion: app.getVersion(),
         ...identity,
       };
-      await writeJSON(transactionFile, transaction);
     }
     if (quitting) return;
     const cleanShutdownFile = path.join(runtimeHome, 'data', 'user', '.runtime', 'clean-shutdown.json');
     const cleanShutdown = await readJSON(cleanShutdownFile).catch(() => null);
-    const forceSubprocessPreflight = process.env.OPEN_DEEPTUTOR_FORCE_SUBPROCESS_PREFLIGHT === '1';
-    let launchOptions;
-    if (cleanShutdown?.clean === true && !forceSubprocessPreflight &&
-        !existsSync(path.join(runtimeHome, 'data', '.quarantine'))) {
-      launchOptions = {};
-    } else {
-      const preflightReport = await runStartupSqlitePreflight(active);
-      const resolved = await resolveSafeModePreflight(active, preflightReport);
-      if (!resolved || quitting) return;
-      launchOptions = { ...resolved, preflightDone: true };
-    }
-    if (quitting) return;
+    const needsPreflight = cleanShutdown?.clean !== true || process.env.OPEN_DEEPTUTOR_FORCE_SUBPROCESS_PREFLIGHT === '1' ||
+      existsSync(path.join(runtimeHome, 'data', '.quarantine'));
+    const launchOptions = await prepareRuntimeTrial({
+      transaction, previousTransaction,
+      persist: record => writeJSON(transactionFile, record),
+      preflight: needsPreflight ? async () => {
+        const report = await runStartupSqlitePreflight(active);
+        const resolved = await resolveSafeModePreflight(active, report);
+        return resolved && !quitting ? { ...resolved, preflightDone: true } : null;
+      } : null,
+    });
+    if (!launchOptions || quitting) return;
+    trialStarted = true;
     const ready = await launchRuntime(active, launchOptions);
     if (quitting) return;
     const saveActive = !builtIn || builtIn.runtimeId !== active.manifest.runtimeId ||
@@ -1179,15 +1186,16 @@ async function boot(confirmedManifest) {
     if (transaction) {
       await stopWorker();
       try {
-        await writeJSON(transactionFile, { ...transaction, failed: true });
+        if (trialStarted) await writeJSON(transactionFile, { ...transaction, failed: true });
         await recoverInterruptedUpgrade();
-        if (promotedFromStaging && (transaction.previous || app.isPackaged)) {
+        if (trialStarted && promotedFromStaging && (transaction.previous || app.isPackaged)) {
           autoRollbackBoot = true;
         }
       } catch (recoveryError) { await logStartupFailure(recoveryError); }
     }
     if (!autoRollbackBoot) {
-      status({ phase: 'error', step: null, message: redactText(error.message) });
+      const step = error instanceof StartupDataCheckError ? 'dataCheckFailed' : null;
+      status({ phase: 'error', step, message: redactText(error.message) });
       await stopWorker();
     }
   } finally {

@@ -19,6 +19,7 @@ import { notify } from "@/lib/notifications";
 import { randomUuid } from "@/lib/random-uuid";
 import { errorUsageReceipt } from "@/lib/operation-usage";
 import { builtInActionLabel } from "./reading-extension-labels";
+import { useReadAloudRequest } from "./use-read-aloud-request";
 import { useReadAloudSpeech } from "./use-read-aloud-speech";
 import {
   ReadingActionsContext,
@@ -82,12 +83,12 @@ export function ReadingActionsProvider({
     return () => { requestGeneration.current += 1; };
   }, [scope]);
   const { speak, speaking, stop } = useReadAloudSpeech();
-  const speechGeneration = useRef(0);
+  const { begin, complete, cancel, waiting } = useReadAloudRequest();
   const stopSpeaking = useCallback(() => {
-    speechGeneration.current += 1;
+    cancel();
     stop();
     setBusy((current) => current?.key === "read_aloud:read" ? null : current);
-  }, [stop]);
+  }, [cancel, stop]);
   const onStartRef = useRef(onStart);
   onStartRef.current = onStart;
   const locatorRef = useRef(locator);
@@ -193,10 +194,10 @@ export function ReadingActionsProvider({
       const speech = entry.key === "read_aloud:read";
       const cardId = randomUuid();
       const generation = requestGeneration.current;
-      const speechId = speech ? ++speechGeneration.current : null;
+      const signal = speech ? begin() : undefined;
       const isCurrent = () =>
         generation === requestGeneration.current &&
-        (!speech || speechId === speechGeneration.current);
+        !signal?.aborted;
       const card: ReadingActionCard = {
         id: cardId,
         key: entry.key,
@@ -248,6 +249,7 @@ export function ReadingActionsProvider({
             locale: i18n.language,
             session_id: sessionId || "",
           },
+          ...(signal ? [signal] : []),
         );
         if (!isCurrent()) return;
         if (next.type === "browser_speech") {
@@ -266,6 +268,7 @@ export function ReadingActionsProvider({
             locator: requestedLocator,
             locale: String(next.payload.locale || i18n.language),
             fallbackText: text,
+            ttsConfigured: next.payload.tts_configured !== false,
             onPlaybackError: () => {
               playbackFailed(t("reading.readAloudFailed"));
             },
@@ -288,10 +291,11 @@ export function ReadingActionsProvider({
           usageReceipt: errorUsageReceipt(error),
         });
       } finally {
+        if (signal) complete(signal);
         if (isCurrent()) setBusy((current) => current?.id === cardId ? null : current);
       }
     },
-    [i18n.language, materialId, sessionId, speak, t],
+    [begin, complete, i18n.language, materialId, sessionId, speak, t],
   );
 
   const dismiss = useCallback((cardId: string) => {
@@ -303,13 +307,13 @@ export function ReadingActionsProvider({
       ageMode,
       actions,
       cards,
-      speaking,
+      speaking: waiting || speaking,
       busyKey,
       run,
       stopSpeaking,
       dismiss,
     }),
-    [actions, ageMode, busyKey, cards, dismiss, run, speaking, stopSpeaking],
+    [actions, ageMode, busyKey, cards, dismiss, run, speaking, stopSpeaking, waiting],
   );
 
   return (

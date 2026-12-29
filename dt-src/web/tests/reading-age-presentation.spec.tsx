@@ -159,7 +159,13 @@ describe("host-owned Reading age presentation", () => {
       selection: "",
       locale: "en",
       session_id: "",
-    });
+    }, expect.any(AbortSignal));
+    const signal = vi.mocked(runReadingExtension).mock.lastCall?.[4];
+    expect(readButton).toBeEnabled();
+    expect(readButton).toHaveAccessibleName("Stop reading aloud");
+    fireEvent.click(readButton);
+    expect(signal?.aborted).toBe(true);
+    expect(readButton).toHaveAccessibleName(/Listen.*Read aloud/);
   });
 
   it("only animates under motion-safe, including the early entrance", () => {

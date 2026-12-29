@@ -1031,12 +1031,13 @@ export default function ChatWorkspace() {
     (returningStudent && wizardReopenSignal === 0);
   const wizardActive = !hasMessages && needsModelSetup && !wizardDismissed;
 
+  const onboarding = !hasMessages && !wizardDismissed && llmOptionsLoading ? null : wizardActive;
   useIsomorphicLayoutEffect(() => {
-    setFullscreenOnboarding(wizardActive);
+    setFullscreenOnboarding(onboarding);
     return () => {
-      setFullscreenOnboarding(false);
+      setFullscreenOnboarding(null);
     };
-  }, [setFullscreenOnboarding, wizardActive]);
+  }, [setFullscreenOnboarding, onboarding]);
   // The stage bar reads the *last assistant turn's* event log. `currentStage`
   // only names the stage being worked on right now (and is cleared on
   // stage_end), so the finished stages and their timings have to come from the
@@ -1443,9 +1444,7 @@ export default function ChatWorkspace() {
     messageCount: state.messages.length,
     lastMessageContent: lastMessage?.content,
     lastEventCount: lastMessage?.events?.length,
-    completionSessionId: state.sessionId,
-    completionMessageId: lastMessage?.role === "assistant" ? String(lastMessage.id) : undefined,
-    focusCompletedAnswer: !hasPendingUserCard(lastMessage?.events) && !hasPendingAskUser(lastMessage?.events),
+    sessionId: state.sessionId,
   });
 
   // ─── Turn navigator ───
@@ -3406,7 +3405,7 @@ export default function ChatWorkspace() {
               className="flex w-full flex-1 min-h-0 flex-col"
               data-chat-home={!hasMessages && !sessionLoading && !sessionLoadFailed ? "true" : undefined}
               data-llm-setup-pending={!hasMessages && llmOptionsLoading ? "true" : undefined}
-              data-onboarding-chrome-pending={wizardActive && fullscreenOnboarding === false ? "true" : undefined}
+              data-onboarding-chrome-pending={wizardActive && !fullscreenOnboarding ? "true" : undefined}
             >
               {sessionLoading || sessionLoadFailed ? (
                 <div className="flex w-full flex-1 min-h-0 justify-center px-6">
@@ -3752,6 +3751,7 @@ export default function ChatWorkspace() {
               )}
               {!hasMessages && !sessionLoading && !sessionLoadFailed && !needsModelSetup ? (
                 <StarterSuggestions
+                  deferLoad={llmOptionsLoading}
                   workspaceId={state.workspaceId || ""}
                   onPick={handlePrefillComposer}
                   disabled={state.isStreaming}

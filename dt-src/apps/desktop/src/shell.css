@@ -218,6 +218,18 @@ body {
   color: var(--muted);
 }
 
+/* The fixed Windows splash needs room for diagnostics and both actions. */
+@media (max-height: 480px) {
+  :root[data-platform="win32"]:is([data-phase="error"], [data-phase="stopped"]) {
+    .splash-canvas { padding-bottom: 0; }
+    .problem p { text-wrap: balance; }
+    .brand { flex-direction: row; gap: 12px; }
+    .mark-stage, .mark { width: 52px; height: 52px; }
+    .brand-lockup { margin-top: 0; }
+    .brand-sub, .orbit, .ambient-glow { display: none; }
+  }
+}
+
 /* Fatal recovery panel: strictly hidden during normal boot */
 .problem {
   position: relative; z-index: 2;

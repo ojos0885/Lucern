@@ -583,8 +583,9 @@ export function ReadingWorkspacePage() {
       onStart={() => toggleCompanion(true)}
     >
     <WorkspaceMenuContext.Provider value={menuHost}>
-    <main
+    <section
       ref={mainRef}
+      aria-label={t("Reading")}
       data-learning={learning ? "true" : undefined}
       data-reading-workspace=""
       className="reading-v2 flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground"
@@ -889,7 +890,7 @@ export function ReadingWorkspacePage() {
         range={scopePageRange} locator={activeLocator} studyId={requestedStudy} prefill={prefillInputRef}
         onOpenCompanion={() => toggleCompanion(true)} onClose={closeChapterStudy} />)}</ReadingRangeRegion>}
       {btwState.open ? <BtwOverlay open onClose={() => setBtwState({ open: false })} initialQuestion={btwState.initialQuestion} contextExcerpt={btwState.contextExcerpt ?? selection?.quote} parentSessionId={state.sessionId ?? sessionIdParam} materialId={material?.material_id} locator={locator.get()} /> : null}
-    </main>
+    </section>
     </WorkspaceMenuContext.Provider>
     </LocatedReadingActions>
   );

@@ -282,7 +282,7 @@ function makeHistoryResponse(): workbenchApi.PracticeHistoryPageResponse {
       kc_label: "Signed Addition",
       question_preview: "Compute $-3 + 5$",
       user_answer_preview: "2",
-      verdict_badge: "Correct",
+      verdict_badge: "independent",
       rating: "good",
       is_correct: true,
       hint_level_used: 0,
@@ -890,6 +890,7 @@ describe("ReviewSubjectDiagnosisPanel Confidence & Primary CTA (P1-6 & P1-8)", (
     const entryBtn = chain.querySelector("button");
     expect(entryBtn).not.toBeNull();
     expect(entryBtn).toHaveTextContent("#11");
+    expect(entryBtn).toHaveTextContent("Independent");
     fireEvent.click(entryBtn!);
     expect(onInspectEntry).toHaveBeenCalledWith(11);
   });

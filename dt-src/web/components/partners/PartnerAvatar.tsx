@@ -1,5 +1,6 @@
 "use client";
 
+import { IconImage } from "@/components/common/IconImage";
 import { EditorialPartnerAvatar } from "@/components/partners/EditorialPartnerAvatar";
 import type { AvatarVariant } from "@/lib/feedback-experience";
 
@@ -60,19 +61,21 @@ export default function PartnerAvatar({
   size?: number;
   className?: string;
 }) {
-  if (image) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={image}
-        alt=""
-        aria-hidden
-        className={`shrink-0 select-none rounded-full object-cover ${className}`}
-        style={{ width: size, height: size }}
-      />
-    );
-  }
+  return (
+    <IconImage
+      src={image}
+      className={`shrink-0 select-none rounded-full object-cover ${className}`}
+      style={{ width: size, height: size }}
+      fallback={
+        <PartnerFallback name={name} mood={mood} emoji={emoji} color={color} size={size} className={className} />
+      }
+    />
+  );
+}
 
+function PartnerFallback({
+  name, mood, emoji, color, size = 40, className = "",
+}: Parameters<typeof PartnerAvatar>[0]) {
   const canonical = resolveCanonicalVariant(name);
   if (canonical) {
     return (
@@ -85,7 +88,7 @@ export default function PartnerAvatar({
     );
   }
 
-  const initial = (name || "?").trim().charAt(0).toUpperCase();
+  const initial = name?.trim().charAt(0).toUpperCase() || "?";
   // Emoji discs default to a soft neutral so an un-colored emoji keeps the
   // familiar look; a chosen color becomes the disc behind the emoji.
   const background = color || (emoji ? "var(--muted)" : PARTNER_COLORS[0]);

@@ -1098,7 +1098,7 @@ describe("M8-Review Workbench Frontend", () => {
           kc_label: "Signed Addition",
           question_preview: "Placement check $2+(-3)$",
           user_answer_preview: "-1",
-          verdict_badge: "Correct",
+          verdict_badge: "independent",
           rating: "good",
           is_correct: true,
           hint_level_used: 0,
@@ -1130,6 +1130,7 @@ describe("M8-Review Workbench Frontend", () => {
     );
 
     const celRow = await screen.findByTestId("history-attempt-row-cel_900");
+    expect(celRow).toHaveTextContent("Independent");
     expect(celRow).toBeDisabled();
     fireEvent.click(celRow);
     expect(onOpenEntry).not.toHaveBeenCalled();

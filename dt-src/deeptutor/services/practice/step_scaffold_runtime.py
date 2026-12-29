@@ -3818,8 +3818,14 @@ class StepScaffoldRuntime:
             if s.answer_type == "choice" and _same_worked_text(action_txt, answer_text):
                 action_txt = ""
             if index == len(spec.steps) - 1 and formatted_ans and final_text:
-                if _same_worked_text(final_text, answer_text) or _same_worked_text(
-                    final_text, step_ans
+                if (
+                    _same_worked_text(final_text, answer_text)
+                    or _same_worked_text(final_text, step_ans)
+                    or (
+                        s.answer_type == "choice"
+                        and s.unit_suffix
+                        and answer_text == f"{final_text} {s.unit_suffix}"
+                    )
                 ):
                     final_answer_md = formatted_ans
                     formatted_ans = ""

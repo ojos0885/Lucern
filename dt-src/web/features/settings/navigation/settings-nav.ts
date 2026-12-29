@@ -117,7 +117,7 @@ const MODEL_CHILDREN: SettingsLeaf[] = [
     label: { en: "Voice", zh: "语音" },
     blurb: {
       en: "Speech synthesis and transcription models with saved providers.",
-      zh: "使用已配置的提供方管理语音合成与语音识别模型。",
+      zh: "使用已配置的服务商管理语音合成与语音识别模型。",
     },
     icon: AudioLines,
     tile: "",
@@ -128,7 +128,7 @@ const MODEL_CHILDREN: SettingsLeaf[] = [
     label: { en: "Multimodal generation", zh: "多模态生成" },
     blurb: {
       en: "Image and video generation models with saved providers.",
-      zh: "使用已配置的提供方管理图片与视频生成模型。",
+      zh: "使用已配置的服务商管理图片与视频生成模型。",
     },
     icon: ImageIcon,
     tile: "",

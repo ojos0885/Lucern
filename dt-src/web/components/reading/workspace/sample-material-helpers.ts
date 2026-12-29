@@ -319,67 +319,35 @@ export function isExperienceChapterKind(kind: SampleKind | null): kind is Experi
   return kind === "calculus_mvt" || kind === "linalg_eigen" || kind === "prob_clt";
 }
 
+// Bind only shipped workbooks (including their original filenames). Uploaded
+// exercises can share a prefix without sharing the example's questions.
+const sampleFiles = new Map<string, SampleKind>([
+  ["Contemporary_Calculus_3_2_Mean_Value_Theorem.pdf", "calculus_mvt"],
+  ["Kuttler_Linear_Algebra_Ch7_Eigenvalues_Diagonalization.pdf", "linalg_eigen"],
+  ["Favero_Statistics_6_2_Central_Limit_Theorem.pdf", "prob_clt"],
+  ["Lucern_Sample_Calculus_Lagrange_MVT.pdf", "calculus_mvt"],
+  ["Lucern_Sample_Linalg_Eigen_Diag.pdf", "linalg_eigen"],
+  ["Lucern_Sample_Prob_CLT.pdf", "prob_clt"],
+  ["Lucern_Sample_Bayesian_Inference.pdf", "stem"],
+  ["Lucern_Sample_Causal_Inference.pdf", "humanities"],
+  ["Lucern_Sample_Marginal_Decisions.pdf", "business"],
+]);
+
 export function detectSampleMaterialKind(
   filename?: string | null,
   title?: string | null,
 ): SampleKind | null {
-  const fn = filename || "";
-  const ti = title || "";
-  const isSample =
-    fn.startsWith("Lucern_Sample_") ||
-    fn.startsWith("Contemporary_Calculus_") ||
-    fn.startsWith("Kuttler_Linear_Algebra_") ||
-    fn.startsWith("Favero_Statistics_") ||
-    ti.startsWith("【体验包】") ||
-    ti.startsWith("【体验章节】") ||
-    ti.startsWith("[Sample]");
-  if (!isSample) return null;
-  if (
-    fn.includes("Lagrange") ||
-    fn.includes("Calculus") ||
-    ti.includes("拉格朗日") ||
-    ti.includes("Lagrange") ||
-    ti.includes("中值定理")
-  ) {
-    return "calculus_mvt";
-  }
-  if (
-    fn.includes("Eigen") ||
-    fn.includes("Linalg") ||
-    ti.includes("特征值") ||
-    ti.includes("对角化") ||
-    ti.includes("Eigenvalues")
-  ) {
-    return "linalg_eigen";
-  }
-  if (
-    fn.includes("Prob_CLT") ||
-    fn.includes("CLT") ||
-    ti.includes("中心极限定理") ||
-    ti.includes("Central Limit")
-  ) {
-    return "prob_clt";
-  }
-  if (
-    fn.includes("Causal") ||
-    fn.includes("Humanities") ||
-    ti.includes("因果") ||
-    ti.includes("Causal") ||
-    ti.includes("历史") ||
-    ti.includes("History")
-  ) {
-    return "humanities";
-  }
-  if (
-    fn.includes("Marginal") ||
-    fn.includes("Business") ||
-    fn.includes("ExamCert") ||
-    ti.includes("边际") ||
-    ti.includes("Marginal") ||
-    ti.includes("商业") ||
-    ti.includes("Business")
-  ) {
-    return "business";
-  }
-  return "stem";
+  const workbook = sampleFiles.get(filename ?? "");
+  if (workbook) return workbook;
+
+  // Snips and older library entries can have just a localized sample title.
+  const label = title?.trim() || "";
+  if (!/^(?:【体验包】|【体验章节】|\[Sample\])/.test(label)) return null;
+  if (/拉格朗日|中值定理|Lagrange|Mean Value Theorem|^\[Sample\] Calculus$/.test(label)) return "calculus_mvt";
+  if (/特征值|对角化|Eigenvalues/.test(label)) return "linalg_eigen";
+  if (/中心极限定理|Central Limit/.test(label)) return "prob_clt";
+  if (/因果|Causal|历史|History/.test(label)) return "humanities";
+  if (/边际|Marginal|商业|Business/.test(label)) return "business";
+  if (/贝叶斯|Bayes/.test(label)) return "stem";
+  return null;
 }

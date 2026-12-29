@@ -3183,10 +3183,10 @@
             "unit_suffix": null,
             "expected_answer": "B",
             "options": {
-              "A": "$\\frac1{h^2}\\int_{a+h}^a f(t)\\,dt$",
-              "B": "$\\frac1{|h|}\\int_{a+h}^a f(t)\\,dt$",
+              "A": "$\\frac{1}{h^2}\\int_{a+h}^a f(t)\\,dt$",
+              "B": "$\\frac{1}{|h|}\\int_{a+h}^a f(t)\\,dt$",
               "C": "$\\frac1h\\int_{a+h}^a f(t)\\,dt$",
-              "D": "$\\frac1{|h|}\\int_a^{a+|h|} f(t)\\,dt$"
+              "D": "$\\frac{1}{|h|}\\int_a^{a+|h|} f(t)\\,dt$"
             },
             "distractor_misconceptions": {
               "A": "uc_squeeze_mono_bound_miss",
@@ -3214,7 +3214,7 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "交换积分限产生负号，恰与负增量的符号相消。区间仍在固定点左侧。 对应结论为“$\\frac1{|h|}\\int_{a+h}^a f(t)\\,dt$”。"
+                "prompt_zh": "交换积分限产生负号，恰与负增量的符号相消。区间仍在固定点左侧。 对应结论为“$\\frac{1}{|h|}\\int_{a+h}^a f(t)\\,dt$”。"
               }
             ]
           },

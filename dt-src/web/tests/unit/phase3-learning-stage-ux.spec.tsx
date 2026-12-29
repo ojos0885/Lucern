@@ -353,6 +353,42 @@ afterEach(() => {
 });
 
 describe("Phase 3 Track 3B Learning Stage UX Redesign", () => {
+  it.each([
+    ["all choices", 527, 826, 536, 302],
+    ["a tall question starting at its prompt", 245, 906, 536, 143],
+    ["choices already in view", 115, 477, 536, 0],
+    ["a reader below the current prompt", -40, 561, 536, 0],
+  ] as const)("keeps %s in view when expanding the tutor", async (_, top, bottom, viewportBottom, delta) => {
+    const session = makeScaffoldSession();
+    session.steps[0] = {
+      ...session.steps[0],
+      answer_type: "choice",
+      options: { A: "A", B: "B", C: "C", D: "D" },
+    };
+    mocks.startStepScaffoldSession.mockResolvedValueOnce(session);
+    const { container } = render(<MasteryStudy pathId="path_h_phys" />);
+    fireEvent.click(await screen.findByTestId("launch-step-scaffold-btn"));
+    const step = await screen.findByTestId("step-active-panel-1");
+    const choices = within(step).getByRole("radiogroup");
+    const scroll = container.querySelector<HTMLElement>("[data-chat-scroll-root]")!;
+    const rect = (y: number, end: number) => new DOMRect(405, y, 780, end - y);
+    vi.spyOn(scroll, "getBoundingClientRect").mockReturnValue(rect(90, viewportBottom));
+    vi.spyOn(step, "getBoundingClientRect").mockReturnValue(rect(top, bottom + 156));
+    vi.spyOn(choices, "getBoundingClientRect").mockReturnValue(rect(top + 99, bottom));
+    scroll.scrollTop = 30;
+
+    fireEvent.click(screen.getByTestId("mastery-composer-expand-pill"));
+    await waitFor(() => expect(mocks.focusComposer).toHaveBeenCalled());
+    expect(scroll.scrollTop).toBe(30 + delta);
+
+    // Opening attachments should not move the exercise or snap back to the choices.
+    fireEvent.click(screen.getByTestId("mastery-composer-collapse-btn"));
+    scroll.scrollTop = 18;
+    fireEvent.click(screen.getByTestId("mastery-composer-textbook-pill"));
+    await waitFor(() => expect(mocks.openTextbook).toHaveBeenCalled());
+    expect(scroll.scrollTop).toBe(18);
+  });
+
   it("Item 1 & 2: defaults composer to 40px capsule in STEM study mode, expands on / or pill click, collapses cleanly, and suppresses ghost empty state + duplicate ModeSwitch", async () => {
     mocks.startStepScaffoldSession.mockResolvedValueOnce(makeScaffoldSession());
 

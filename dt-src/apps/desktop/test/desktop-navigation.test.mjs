@@ -6,6 +6,7 @@ import {
   captureControlPixels,
   handoffDesktopPage,
   isAbortedNavigationError,
+  paintAttachedDesktopPage,
   prepareDesktopPage,
   safeLoadDesktopURL,
   waitForLearningPage,
@@ -20,7 +21,7 @@ test('a prepared renderer waits for an admitted service and its own painted fram
   let listener, nonce;
   contents.id = 19;
   contents.mainFrame = { url: origin + '/chat' };
-  contents.session = { webRequest: { onBeforeRequest(filter, fn) { listener = fn; } } };
+  contents.session = { webRequest: { onErrorOccurred() {}, onBeforeRequest(filter, fn) { listener = fn; } } };
   contents.send = (_channel, id) => { nonce = id; };
   contents.isDestroyed = () => false;
   contents.loadURL = async () => { contents.emit('dom-ready'); };
@@ -68,7 +69,7 @@ test('only background reads for the initial chat wait for handoff, and cancellat
     let listener, nonce;
     const contents = Object.assign(new EventEmitter(), {
       id: 1, mainFrame: { url: origin + entry },
-      session: { webRequest: { onBeforeRequest(_filter, fn) { listener = fn; } } },
+      session: { webRequest: { onErrorOccurred() {}, onBeforeRequest(_filter, fn) { listener = fn; } } },
       send: (_channel, id) => { nonce = id; }, isDestroyed: () => false,
       loadURL: async () => { contents.emit('dom-ready'); },
     });
@@ -146,7 +147,7 @@ test('cancelled API reads force a clean same-URL navigation even after loaded or
     const calls = [];
     const contents = Object.assign(new EventEmitter(), {
       id: 19, mainFrame: { url }, getURL: () => url, isDestroyed: () => false,
-      session: { webRequest: { onBeforeRequest(_filter, fn) { listener = fn; } } },
+      session: { webRequest: { onErrorOccurred() {}, onBeforeRequest(_filter, fn) { listener = fn; } } },
       send: (_channel, id) => { nonce = id; },
       loadURL: async next => { assert.equal(next, url); calls.push('load'); contents.emit('dom-ready'); },
     });
@@ -177,8 +178,8 @@ test('cancelled API reads force a clean same-URL navigation even after loaded or
   }
 });
 
-test('cancellation during paint or the identity check cannot authorize a stale mount', async () => {
-  for (const cancelAt of ['paint', 'health']) {
+test('cancellation during paint, identity check or window resize cannot authorize a stale mount', async () => {
+  for (const cancelAt of ['paint', 'health', 'resize']) {
     const calls = [];
     let cancel;
     let usable = true;
@@ -200,10 +201,17 @@ test('cancellation during paint or the identity check cannot authorize a stale m
         if (usable && cancelAt === 'health') cancel();
         return { healthy: true, runtimeId: 'new' };
       },
-      mount: () => { calls.push('mount'); },
+      mount: async check => {
+        if (usable && cancelAt === 'resize') {
+          await Promise.resolve();
+          cancel();
+        }
+        check(); // revealMainWindow checks its lease just before showing.
+        calls.push('mount');
+      },
     });
     assert.equal(result, true);
-    const prior = cancelAt === 'health' ? ['paint', 'health'] : ['paint'];
+    const prior = cancelAt === 'paint' ? ['paint'] : ['paint', 'health'];
     assert.deepEqual(calls, [...prior, 'load', 'paint', 'health', 'mount']);
   }
 });
@@ -246,7 +254,7 @@ test('the compositor confirms a painted control while a parked renderer has no R
   const contents = new EventEmitter();
   const controller = new AbortController();
   contents.mainFrame = { url: origin + '/chat' };
-  contents.session = { webRequest: { onBeforeRequest() {} } };
+  contents.session = { webRequest: { onErrorOccurred() {}, onBeforeRequest() {} } };
   contents.isDestroyed = () => false;
   contents.loadURL = async () => { contents.emit('dom-ready'); };
   let nonce, image = Buffer.alloc(16, 255);
@@ -306,7 +314,7 @@ test('prepareDesktopPage returns loaded true when loadURL rejects with ERR_ABORT
   const contents = new EventEmitter();
   contents.id = 31;
   contents.mainFrame = { url: origin + '/chat?dt_workspace=ws1' };
-  contents.session = { webRequest: { onBeforeRequest() {} } };
+  contents.session = { webRequest: { onErrorOccurred() {}, onBeforeRequest() {} } };
   contents.send = () => {};
   contents.isDestroyed = () => false;
   contents.getURL = () => origin + '/chat?dt_workspace=ws1';
@@ -430,4 +438,100 @@ test('safeLoadDesktopURL rethrows non-(-3) immediately and rethrows -3 fail-clos
     /ERR_ABORTED/,
   );
   assert.equal(abortCalls, 3);
+});
+
+test('a renderer abort poisons only its queued preview and keeps the backend gate closed', { timeout: 6000 }, async t => {
+  const server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const url = origin + '/chat';
+  for (const phase of ['queued', 'background', 'shutdown']) {
+    let intercept, failed, sent = false;
+    const calls = [];
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, mainFrame: { url }, getURL: () => url, isDestroyed: () => false,
+      session: { webRequest: {
+        onBeforeRequest(_filter, fn) { intercept = fn; },
+        onErrorOccurred(_filter, fn) { failed = fn; },
+      } },
+      send() {},
+      loadURL: async target => { assert.equal(target, url); calls.push('load'); contents.emit('dom-ready'); },
+    });
+    const lifetime = new AbortController();
+    const page = prepareDesktopPage(contents, url, 'http://127.0.0.1:18801', new EventEmitter(), lifetime.signal);
+    assert.equal(await page.loaded, true);
+    const request = (id, path, webContentsId = 1) => new Promise(resolve =>
+      intercept({ id, url: origin + path, method: 'GET', webContentsId }, resolve));
+    const abort = id => failed({ id, webContentsId: 1, error: 'net::ERR_ABORTED' });
+    assert.equal(typeof failed, 'function');
+    assert.equal((await request(2, '/api/sessions', 2)).cancel, false);
+    assert.equal((await request(3, '/_next/static/app.js')).cancel, false);
+    abort(2);
+    abort(3);
+    assert.equal(page.usable(), true);
+    const background = phase === 'background';
+    const cancelled = request(4, background ? '/api/sessions' : '/api/modules?view=navigation');
+    if (background) {
+      const admitted = request(5, '/api/auth/status');
+      page.release(true);
+      assert.equal((await admitted).cancel, false);
+      abort(5); // Past the preview gate, no longer a queued request.
+      assert.equal(page.usable(), true);
+    }
+    abort(4);
+    assert.equal(page.usable(), false);
+    assert.equal(await page.invalidated, false);
+    const later = request(6, '/api/question-notebook/practice/today-queue').then(result => {
+      sent = true;
+      return result;
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(sent, false, 'a cancelled fetch must not release the next request');
+    if (phase === 'shutdown') lifetime.abort();
+    else page.release(true);
+    assert.equal((await cancelled).cancel, true);
+    assert.equal((await later).cancel, true);
+    assert.equal(intercept, undefined);
+    assert.equal(failed, undefined);
+    if (phase === 'shutdown') continue;
+    await handoffDesktopPage({
+      preload: page, current: () => true, runtimeId: 'new',
+      navigate: options => safeLoadDesktopURL(contents, url, options),
+      paint: async () => { calls.push('paint'); return true; },
+      health: async () => { calls.push('health'); return { healthy: true, runtimeId: 'new' }; },
+      mount: () => { calls.push('mount'); },
+    });
+    assert.deepEqual(calls, ['load', 'load', 'paint', 'health', 'mount']);
+  }
+});
+
+test('the attached launcher rechecks an interrupted preview before revealing the same URL', async () => {
+  const entry = 'http://127.0.0.1:9000/chat';
+  for (const mode of ['clean', 'invalidated', 'timeout']) {
+    const calls = [];
+    const contents = { getURL: () => entry, loadURL: async target => {
+      assert.equal(target, entry);
+      calls.push('load');
+    } };
+    let cancel;
+    let current = mode !== 'timeout';
+    const prepared = {
+      loaded: Promise.resolve(true), frame: new Promise(() => {}),
+      invalidated: new Promise(resolve => { cancel = () => { current = false; resolve(false); }; }),
+      usable: () => current, release: allowed => { if (!allowed) cancel(); },
+      dispose: () => calls.push('dispose'),
+    };
+    const paint = async () => {
+      calls.push('paint');
+      if (mode === 'invalidated' && current) {
+        cancel();
+        return new Promise(() => {});
+      }
+      return true;
+    };
+    assert.equal(await paintAttachedDesktopPage(contents, entry, prepared, paint), true);
+    assert.deepEqual(calls, mode === 'clean' ? ['paint', 'dispose'] :
+      mode === 'timeout' ? ['load', 'paint', 'dispose'] : ['paint', 'load', 'paint', 'dispose']);
+  }
 });

@@ -10,6 +10,8 @@ initI18n("en");
 const captured = vi.hoisted(() => ({
   sendMessage: vi.fn(),
   props: null as {
+    hideTextbookEntry?: boolean;
+    openTextbookRef?: { current: (() => void) | null };
     onSubmit?: (submission: { content: string; config?: Record<string, unknown> }) => void;
     resourceCatalog?: ComposerResourceCatalog;
     resourceSelection?: ResourceSelection;
@@ -84,6 +86,14 @@ describe("MasteryComposer resource wiring", () => {
     captured.props = null;
     captured.sendMessage.mockClear();
     captured.setResourceSelection.mockClear();
+  });
+
+  it("hides the introductory textbook row but keeps the explicit picker available", () => {
+    const picker = { current: null };
+    render(<MasteryComposer placeholder="Ask" compact openTextbookRef={picker} />);
+    expect(captured.props?.hideTextbookEntry).toBe(true);
+    expect(captured.props?.openTextbookRef).toBe(picker);
+    expect(captured.props?.resourceCatalog).toBe(captured.catalog);
   });
 
   it("attaches step evidence without changing the visible message or the next free turn", () => {

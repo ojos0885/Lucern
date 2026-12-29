@@ -8,6 +8,7 @@
   "Keep existing connection": "沿用现有连接",
   "Direct connection": "直接连接",
   "Choose connection": "选择连接方式",
+  "Confirm current connection": "确认沿用当前连接",
   "Use selected connection": "应用连接方式",
   "Change saved": "连接设置已保存。",
   "Setup request failed": "操作未完成，请刷新状态后重试。",
@@ -18,12 +19,12 @@
   "Advanced server settings": "高级：服务地址与部署",
   "Advanced server explanation": "局域网、Docker 和多进程部署需要时再调整。",
   "Network connections": "网络连接",
-  "Local proxy mode": "本机已有代理（推荐）",
+  "Local proxy mode": "本机已有代理",
   "Scan local proxy": "一键扫描本机代理",
   "Local proxy address": "本机 HTTP / 混合代理地址",
   "No local proxy found": "未检测到系统配置的本机 HTTP 代理。请先开启本机代理并启用 HTTP/混合端口，或手动填入地址（如 http://127.0.0.1:7897）。",
-  "Smart domestic direct": "智能国内直连分流（推荐）",
-  "Smart domestic direct help": "DeepSeek、硅基流动、智谱、通义、B 站等国内服务自动走直连不绕代理，海外模型与 YouTube 自动走所选代理。",
+  "Smart domestic direct": "智能国内直连分流",
+  "Smart domestic direct help": "DeepSeek、硅基流动等国内服务直连。其他服务使用下方的本机代理，留空时沿用现有连接。",
   "invalid_local_proxy_url": "请填写有效的本机 HTTP 代理地址（例如 http://127.0.0.1:7897）。",
   "Reload settings": "重新加载设置"
 }

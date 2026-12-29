@@ -14,7 +14,17 @@ vi.mock("@/hooks/useAuthStatus", () => ({
     statusAvailable: true, loading: false,
   }),
 }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams({ dt_workspace: state.workspace }) }));
+const chrome = vi.hoisted(() => ({
+  path: "/chat",
+  onboarding: false as boolean | null,
+}));
+vi.mock("@/context/AppShellContext", () => ({
+  useOptionalAppShellPrefs: () => ({ fullscreenOnboarding: chrome.onboarding }),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => chrome.path,
+  useSearchParams: () => new URLSearchParams({ dt_workspace: state.workspace }),
+}));
 vi.mock("@/lib/workspace-scope", () => ({
   activeWorkspaceId: () => state.workspace,
   workspaceIdOf: (query: URLSearchParams) => query.get("dt_workspace"),
@@ -51,6 +61,8 @@ function later() {
 
 const events = vi.fn();
 beforeEach(() => {
+  chrome.path = "/chat";
+  chrome.onboarding = false;
   state.owner = "alice";
   state.workspace = "";
   state.fetch.mockReset();
@@ -171,4 +183,26 @@ describe("WebDAV scope, round receipt and visible outcome", () => {
     await waitFor(() => expect(screen.getByTestId(pill)).toHaveTextContent("syncStatus.syncFailed"));
     expect(events).not.toHaveBeenCalled();
   });
+});
+
+it("only loads the chat sync badge after onboarding has ruled out full-screen setup", async () => {
+  chrome.onboarding = null;
+  state.fetch.mockResolvedValueOnce(config());
+  const view = render(<TopbarSyncStatusPill />);
+  expect(state.fetch).not.toHaveBeenCalled();
+  chrome.onboarding = true;
+  view.rerender(<TopbarSyncStatusPill />);
+  expect(state.fetch).not.toHaveBeenCalled();
+  chrome.onboarding = false;
+  view.rerender(<TopbarSyncStatusPill />);
+  expect(await screen.findByTestId(pill)).toBeInTheDocument();
+  expect(state.fetch).toHaveBeenCalledTimes(1);
+});
+
+it("keeps sync status available outside chat when onboarding has not run", async () => {
+  chrome.path = "/reading";
+  chrome.onboarding = null;
+  state.fetch.mockResolvedValueOnce(config());
+  render(<TopbarSyncStatusPill />);
+  expect(await screen.findByTestId(pill)).toBeInTheDocument();
 });

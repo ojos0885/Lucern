@@ -446,7 +446,7 @@
           "w3": "3/4"
         }
       ],
-      "stem_zh_template": "袋中有 ${r}$ 个红球和 ${b}$ 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
+      "stem_zh_template": "袋中有 $\\textstyle {r}$ 个红球和 $\\textstyle {b}$ 个蓝球。每次等可能摸出一球，看过颜色后放回并混匀，连续摸两次。用 $X,Y$ 依次表示两次是否摸到红球（红为 $1$，蓝为 $0$）。求联合分布表中 $P(X=1,Y=1)$。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -504,7 +504,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求第一次摸到红球的概率。",
           "action_zh": "红球在全部球中占 $\\frac{{r}}{{r}+{b}}$。",
-          "why_zh": "每个球被选中的机会相同。",
+          "why_zh": "每个球被选中的机会相同。 已取出一个红球，剩余红球数和总球数都要减一。",
           "checker": "check_joint_pdf",
           "expected_answer": "({r}) / (({r}) + ({b}))",
           "distractor_misconceptions": {},
@@ -522,10 +522,10 @@
               "prompt_zh": "若题目改为不放回抽样，则第二次在第一次摸到红球条件下摸到红球的概率变为？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$）",
+                "$\\frac{{r} - 1}{{r} + {b} - 1}$",
                 "仍是 $\\frac{{r}}{{r} + {b}}$"
               ],
-              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$（总数与红球数均减 $1$）",
+              "sub_expected": "$\\frac{{r} - 1}{{r} + {b} - 1}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -830,7 +830,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求 $P(X+Y=1)$。",
           "action_zh": "两格互斥，故 $P(X+Y=1)={b}+{c}={w2}$。",
-          "why_zh": "两个坐标的和为一时，恰有一个坐标等于一。",
+          "why_zh": "两个坐标的和为一时，恰有一个坐标等于一。 将全部互斥的联合取值列全后，概率之和为 $1$。",
           "checker": "check_joint_pdf",
           "expected_answer": "{w2}",
           "distractor_misconceptions": {},
@@ -848,10 +848,10 @@
               "prompt_zh": "四个单元格概率之和 $\\textstyle {a}+{b}+{c}+{d}$ 必须恒等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$（联合分布律规范性）",
+                "$1$",
                 "不确定"
               ],
-              "sub_expected": "$1$（联合分布律规范性）",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2329,7 +2329,7 @@
           "kc_id": "u_prob.u03.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求第一列对应的边缘概率 $P(Y=0)$。",
-          "action_zh": "第一列之和为 ${a}+{c}={w1}$。",
+          "action_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。",
           "why_zh": "列固定时，对所有可能的行指标求和。",
           "checker": "check_marginal_pdf",
           "expected_answer": "{w1}",
@@ -2357,8 +2357,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第一列之和为 ${a}+{c}={w1}$。",
-              "prompt_zh": "第一列之和为 ${a}+{c}={w1}$。"
+              "text_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。",
+              "prompt_zh": "第一列之和为 $\\textstyle {a}+{c}={w1}$。"
             }
           ]
         },
@@ -2496,7 +2496,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将列中两项相加得 $P(Y = 1)$。",
             "action_zh": "将该列的两项相加，$P(Y=1)=0.18+0.27=0.45$。",
-            "why_zh": "按列汇总能消去行指标，保留 $Y=1$。",
+            "why_zh": "按列汇总能消去行指标，保留 $Y=1$。 边缘分布只给出行和与列和。若另有独立条件，才能直接用边缘概率的乘积填表。",
             "checker": "check_marginal_pdf",
             "expected_answer": "$0.45$",
             "distractor_misconceptions": {
@@ -2518,10 +2518,10 @@
                 "prompt_zh": "仅凭两个边缘分布 $P_X, P_Y$，能否唯一反推出联合分布表 $P_{XY}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一般不能。（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$）",
-                  "总能唯一反推"
+                  "通常不能确定",
+                  "可以唯一确定"
                 ],
-                "sub_expected": "一般不能。（除非额外已知 $X, Y$ 相互独立，此时 $p_{ij} = p_{i\\cdot}p_{\\cdot j}$）",
+                "sub_expected": "通常不能确定",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3376,7 +3376,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求归一化常数 $c$。",
           "action_zh": "将上一步积分取倒数，得 $c={ans}$。",
-          "why_zh": "总概率为一，故常数与上一步积分的乘积应为一。",
+          "why_zh": "总概率为一，故常数与上一步积分的乘积应为一。 这里的支撑域是矩形，联合密度还能分解为只含 $x$ 与只含 $y$ 的两个因子。",
           "checker": "check_joint_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -3398,10 +3398,10 @@
               "prompt_zh": "在此矩形域联合密度 $f(x,y) = cxy$ 下，$X$ 与 $Y$ 相互独立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相互独立。（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$）",
+                "相互独立",
                 "不独立"
               ],
-              "sub_expected": "相互独立。（矩形支撑域 + 密度可因子分解为 $g(x)h(y)$）",
+              "sub_expected": "相互独立",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3446,7 +3446,7 @@
             "misconception_code": "up_joint_pdf_region_lim"
           },
           {
-            "text": "$4$",
+            "text": "$1/2$",
             "is_correct": "false",
             "misconception_code": "up_pmf_pdf_norm_const"
           },
@@ -3508,7 +3508,7 @@
             "expected_answer": "$2$",
             "distractor_misconceptions": {
               "$1$": "up_joint_pdf_region_lim",
-              "$4$": "up_pmf_pdf_norm_const",
+              "$1/2$": "up_pmf_pdf_norm_const",
               "$3$": "domain_boundary_omitted"
             },
             "hints": [
@@ -3638,8 +3638,8 @@
           "kc_id": "u_prob.u03.t04.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求事件 $Y<X$ 在矩形内所占的面积。",
-          "action_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
-          "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。",
+          "action_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+          "why_zh": "判定直线与哪两条边相交，可以避免直接把矩形面积平分。 矩形的两条边长不同，直线 $y=x$ 切出的两块面积也不同。",
           "checker": "check_joint_pdf",
           "expected_answer": "({a}**2)/2",
           "distractor_misconceptions": {},
@@ -3657,17 +3657,17 @@
               "prompt_zh": "为何此处 $P(Y < X)$ 不等于 $1/2$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积）",
-                "因为算错了积分限"
+                "区域关于直线 $y=x$ 不对称",
+                "区域关于直线 $y=x$ 对称"
               ],
-              "sub_expected": "矩形不是正方形（$Y$ 的上界 $\\textstyle {b}$ 大于 $X$ 的上界 $\\textstyle {a}$，因此 $Y > X$ 占更大面积）",
+              "sub_expected": "区域关于直线 $y=x$ 不对称",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
-              "prompt_zh": "因为 ${a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
+              "text_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。",
+              "prompt_zh": "因为 $\\textstyle {a}<{b}$，交集面积为 $\\int_0^{a} x\\,dx=\\frac{{a}^2}{2}$。"
             }
           ]
         },
@@ -3939,8 +3939,8 @@
           "kc_id": "u_prob.u03.t04.s3",
           "answer_type": "symbolic",
           "prompt_zh": "求小圆盘面积除以 $\\pi$ 后的数值。",
-          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。",
-          "why_zh": "均匀分布在圆盘内，面积与半径的平方成正比。",
+          "action_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。",
+          "why_zh": "均匀分布在圆盘内，面积与半径的平方成正比。 点在圆盘内均匀分布时，面积随半径的平方变化。",
           "checker": "check_joint_pdf",
           "expected_answer": "{r}**2",
           "distractor_misconceptions": {},
@@ -3954,21 +3954,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "若把点落入小圆的概率误算成半径比 $\\textstyle {r}/{R} = {w1}$，犯了什么维度错觉？",
-              "prompt_zh": "若把点落入小圆的概率误算成半径比 $\\textstyle {r}/{R} = {w1}$，犯了什么维度错觉？",
+              "text_zh": "若把小圆的半径比当成落入小圆的概率，这相当于做了什么替换？",
+              "prompt_zh": "若把小圆的半径比当成落入小圆的概率，这相当于做了什么替换？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把二维面积比错当成了一维长度比（二维几何概型必须按面积度量）",
-                "半径比与面积比等价"
+                "用长度比替代了面积比",
+                "用面积比替代了长度比"
               ],
-              "sub_expected": "把二维面积比错当成了一维长度比（二维几何概型必须按面积度量）",
+              "sub_expected": "用长度比替代了面积比",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。",
-              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 ${r}^2$。"
+              "text_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。",
+              "prompt_zh": "小圆盘面积为 $\\pi\\cdot {r}^2$，故除以 $\\pi$ 后得到 $\\textstyle {r}^2$。"
             }
           ]
         },
@@ -4405,7 +4405,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "将角向积分与径向积分合并，求归一化常数。",
             "action_zh": "$c = 8/\\pi$。",
-            "why_zh": "圆域积分换极坐标一步直出。",
+            "why_zh": "圆域积分换极坐标一步直出。 对称的四个象限贡献相等，区域扩展为整圆后，归一化常数缩为原来的四分之一。",
             "checker": "check_joint_pdf",
             "expected_answer": "$8/\\pi$",
             "distractor_misconceptions": {
@@ -4427,10 +4427,10 @@
                 "prompt_zh": "如果区域是整个单位圆盘 $x^2 + y^2 \\le 1$，则常数 $c$ 变为原来的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/4$（即 $c = 2/\\pi$）",
+                  "$1/4$",
                   "$4$ 倍"
                 ],
-                "sub_expected": "$1/4$（即 $c = 2/\\pi$）",
+                "sub_expected": "$1/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4972,7 +4972,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将 $x = {a}/2$ 代入 $f_X(x)$ 求值。",
           "action_zh": "$\\frac{2({a}/2)}{{a}^2} = \\frac{1}{{a}} = {ans}$。",
-          "why_zh": "注意虽 $(X, Y)$ 联合均匀，但 $X$ 与 $Y$ 的边缘分布都不是均匀分布（而是三角形线性分布）。",
+          "why_zh": "注意虽 $(X, Y)$ 联合均匀，但 $X$ 与 $Y$ 的边缘分布都不是均匀分布（而是三角形线性分布）。 固定 $y$ 后，先看水平方向可取的区间长度如何随 $y$ 变化。",
           "checker": "check_marginal_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -4994,10 +4994,10 @@
               "prompt_zh": "同理对固定 $y \\in (0, {a})$ 水平切片求 $f_Y(y) = \\int_0^y \\frac{2}{{a}^2}\\,dx$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减）",
+                "$\\frac{2y}{{a}^2}$",
                 "$\\frac{2({a}-y)}{{a}^2}$"
               ],
-              "sub_expected": "$\\frac{2y}{{a}^2}$（随 $y$ 递增，而 $f_X(x)$ 随 $x$ 递减）",
+              "sub_expected": "$\\frac{2y}{{a}^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6075,7 +6075,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "补出缺项，再求 $P(Y=1\\mid X=0)$。",
           "action_zh": "$p_{01}={row0}-{a}={b}$，故所求概率为 $\\frac{({b})}{({row0})}={ans}$。",
-          "why_zh": "条件行的总概率严格为正，可以把这一行重新归一化。",
+          "why_zh": "条件行的总概率严格为正，可以把这一行重新归一化。 条件概率的分母取竖线右边所给事件的概率。",
           "checker": "check_cond_pdf",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -6097,10 +6097,10 @@
               "prompt_zh": "若题目改成求 $P(X = 0 \\mid Y = 1)$，分母应改为哪一个边缘概率？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率）",
+                "列边缘 $P(Y = 1)$",
                 "仍是行边缘 $P(X = 0)$"
               ],
-              "sub_expected": "列边缘 $P(Y = 1)$（谁在竖线后面作条件，就除以谁的边缘概率）",
+              "sub_expected": "列边缘 $P(Y = 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7924,8 +7924,8 @@
           "kc_id": "u_prob.u03.t07.s3",
           "answer_type": "symbolic",
           "prompt_zh": "计算该竖向切片内条件密度的常数值。",
-          "action_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。",
-          "why_zh": "切片上的条件密度积分为一。",
+          "action_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。",
+          "why_zh": "切片上的条件密度积分为一。 在 $x<y<{a}$ 中代入 $x={a}/2$，只剩下大于该值的部分。",
           "checker": "check_cond_pdf",
           "expected_answer": "2/({a})",
           "distractor_misconceptions": {},
@@ -7939,21 +7939,21 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
-              "prompt_zh": "给定 $X = {a}/2$ 时，$Y$ 的合法取值区间（支撑域）还是 $(0, {a})$ 吗？",
+              "text_zh": "给定 $X={a}/2$，$Y$ 的取值区间是什么？",
+              "prompt_zh": "给定 $X={a}/2$，$Y$ 的取值区间是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$）",
-                "仍是 $(0, {a})$"
+                "$({a}/2,\\ {a})$",
+                "$(0,\\ {a})$"
               ],
-              "sub_expected": "不是。受 $x < y < {a}$ 约束，缩窄为 $({a}/2,\\ {a})$（切忌下限错写 $0$）",
+              "sub_expected": "$({a}/2,\\ {a})$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。",
-              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 ${a}/2$，故区间内条件密度为 $2/{a}$。"
+              "text_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。",
+              "prompt_zh": "切片是 $({a}/2,{a})$，长度为 $\\textstyle {a}/2$，故区间内条件密度为 $2/{a}$。"
             }
           ]
         },
@@ -8052,7 +8052,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求 $Y=1/2$ 时开区间 $0<x<1/2$ 内的条件密度，用 $x$ 表示。",
             "action_zh": "$8x\\ (0 < x < 1/2)$。",
-            "why_zh": "除以边缘密度 $f_Y(1/2) = 3/4$ 完成条件重归一。",
+            "why_zh": "除以边缘密度 $f_Y(1/2) = 3/4$ 完成条件重归一。 固定 $y=1/2$ 后，仍需满足 $0<x<y$。",
             "checker": "check_cond_pdf",
             "expected_answer": "$8*x$",
             "distractor_misconceptions": {},
@@ -8070,10 +8070,10 @@
                 "prompt_zh": "该条件密度的自变量支撑区间是？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                  "$0 < x < 1/2$",
                   "$0 < x < 1$"
                 ],
-                "sub_expected": "$0 < x < 1/2$（因为 $0 < x < y = 1/2$）",
+                "sub_expected": "$0 < x < 1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -9076,7 +9076,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "由交叉项计算相关系数。",
           "action_zh": "$\\rho=-B/(2\\sqrt{AD})=-({c12})/(2\\sqrt{{c1}\\cdot {c2}})={rho}$。",
-          "why_zh": "精度矩阵取逆得协方差矩阵，非对角元的符号反转。",
+          "why_zh": "精度矩阵取逆得协方差矩阵，非对角元的符号反转。 比较二次项系数时，别漏掉指数外面的 $1/(1-\\rho^2)$。",
           "checker": "check_joint_pdf",
           "expected_answer": "{rho}",
           "distractor_misconceptions": {
@@ -9098,10 +9098,10 @@
               "prompt_zh": "由此可知该二维正态分布的 $\\sigma_1^2$ 等于 $\\frac{1}{{c1}}$ 还是 $\\frac{1}{{c1}(1 - \\rho^2)}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$）",
+                "$\\frac{1}{{c1}(1 - \\rho^2)}$",
                 "$\\frac{1}{{c1}}$"
               ],
-              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$（绝不能漏掉外面的因子 $\\frac{1}{1-\\rho^2}$）",
+              "sub_expected": "$\\frac{1}{{c1}(1 - \\rho^2)}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10079,7 +10079,7 @@
           "w3": "Fraction(4 * s2, 5)"
         }
       },
-      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 ${var1},{var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
+      "stem_zh_template": "$(X,Y)$ 服从二维正态分布，两个均值均为零，方差依次为 $\\textstyle {var1},{var2}$，相关系数为 $0.6$。按通常的正态条件密度，求给定 $X={x0}$ 时 $Y$ 的条件方差。",
       "final_answer_template": "{cvar}",
       "final_options": [
         {
@@ -10175,8 +10175,8 @@
           "kc_id": "u_prob.u03.t09.s2",
           "answer_type": "symbolic",
           "prompt_zh": "求上述条件下 $Y$ 的方差。",
-          "action_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。",
-          "why_zh": "在这个正态模型中，观测值影响条件均值，残差方差与观测值无关。",
+          "action_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。",
+          "why_zh": "在这个正态模型中，观测值影响条件均值，残差方差与观测值无关。 条件方差含有因子 $1-\\rho^2$，因此相关系数的绝对值趋于 $1$ 时，剩余方差趋于零。",
           "checker": "check_cond_pdf",
           "expected_answer": "{cvar}",
           "distractor_misconceptions": {
@@ -10198,17 +10198,17 @@
               "prompt_zh": "当 $|\\rho| \\to 1$ 时，条件方差趋于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（$Y$ 几乎完全被 $X$ 线性决定）",
+                "$0$",
                 "$\\textstyle {var2}$"
               ],
-              "sub_expected": "$0$（$Y$ 几乎完全被 $X$ 线性决定）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。",
-              "prompt_zh": "条件方差为 ${var2}\\cdot(1-0.6^2)={cvar}$。"
+              "text_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。",
+              "prompt_zh": "条件方差为 $\\textstyle {var2}\\cdot(1-0.6^2)={cvar}$。"
             }
           ]
         }
@@ -10303,7 +10303,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "代入观测值求条件期望。",
             "action_zh": "$E(Y\\mid X=5)=2+(3/4)(5-1)=5$。",
-            "why_zh": "中心化后的回归直线通过原点，换回原尺度需加上 $Y$ 的均值。",
+            "why_zh": "中心化后的回归直线通过原点，换回原尺度需加上 $Y$ 的均值。 对于二维正态分布，零相关意味着独立，给定 $X$ 后 $Y$ 的均值不变。",
             "checker": "check_cond_pdf",
             "expected_answer": "$5$",
             "distractor_misconceptions": {
@@ -10325,10 +10325,10 @@
                 "prompt_zh": "若已知 $X$ 与 $Y$ 不相关（$\\rho = 0$），则条件期望 $E(Y \\mid X = 5)$ 恒等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立）",
+                  "$2$",
                   "$5$"
                 ],
-                "sub_expected": "$\\mu_2 = 2$（在二维正态下 $\\rho = 0 \\Leftrightarrow$ 独立）",
+                "sub_expected": "$2$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -10775,7 +10775,7 @@
           "w3": "Fraction(3, 8)"
         }
       },
-      "stem_zh_template": "以概率 ${p}$ 和 ${q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
+      "stem_zh_template": "以概率 $\\textstyle {p}$ 和 $\\textstyle {q}$ 分别选中型号一和二。两种型号下的寿命 $Y$ 分别服从 $U(0,2)$ 和 $U(0,4)$。对混合分布函数求导，计算 $y=1$ 处的密度。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -10833,7 +10833,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求型号一对该点混合密度的贡献。",
           "action_zh": "第一分支对导数的贡献为 $({p})\\cdot(1/2)$。",
-          "why_zh": "该点在两个均匀分布区间的内部。",
+          "why_zh": "该点在两个均匀分布区间的内部。 $3$ 不在第一种型号的支撑区间 $(0,2)$ 内，所以只有第二个分支贡献密度。",
           "checker": "check_cond_pdf",
           "expected_answer": "({p})/2",
           "distractor_misconceptions": {},
@@ -10851,10 +10851,10 @@
               "prompt_zh": "如果改问 $y = 3$ 处的混合密度 $f_Y(3)$，型号一分支的密度值 $f_{Y\\mid 1}(3)$ 是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$。（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$）",
+                "$0$",
                 "$1/2$"
               ],
-              "sub_expected": "$0$。（因 $3 \\notin (0, 2)$，仅型号二有贡献 $f_Y(3) = {q}\\cdot\\frac{1}{4}$）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10895,7 +10895,7 @@
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1$，只有型号二可以超过该时长",
-                "${q}$，仍用先验权重"
+                "$\\textstyle {q}$，仍用先验权重"
               ],
               "sub_expected": "$1$，只有型号二可以超过该时长",
               "sub_checker": "check_closed_choice"
@@ -11067,7 +11067,7 @@
           "ok": "四",
           "w1": "六",
           "w2": "八",
-          "w3": "十二",
+          "w3": "二",
           "reason": "由全期望公式得 $10/4+2\\cdot3/4=4$，权重由分支概率给出。"
         },
         {

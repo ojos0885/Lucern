@@ -14,7 +14,11 @@ import threading
 import time
 from typing import Any
 
-from deeptutor.runtime.memory_reclaim import active_turn_count, release_unused_memory
+from deeptutor.runtime.memory_reclaim import (
+    active_turn_count,
+    get_rss_high_water_mb,
+    release_unused_memory,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -344,7 +348,7 @@ class ResourceGuard:
                     self._pending_level = target
                     self._pending_since = ts
                 elif self._pending_since is not None and (ts - self._pending_since) >= self.enter_hold_s:
-                    self._set_level_locked(target)
+                    self._set_level_locked(target, sample=sample)
                 return self._level
 
             # De-escalation path (strict step-wise hysteresis >= 25s)
@@ -376,7 +380,7 @@ class ResourceGuard:
             self._pending_since = None
             return self._level
 
-    def _set_level_locked(self, next_level: str) -> None:
+    def _set_level_locked(self, next_level: str, *, sample: HostMemorySample | None = None) -> None:
         prev = self._level
         if prev == next_level:
             return
@@ -388,12 +392,14 @@ class ResourceGuard:
         callbacks = tuple(self._critical_callbacks)
         # Execute side effects outside lock? We trigger lightweight sweeps safely.
         logger.info("ResourceGuard level transition: %s -> %s", prev, next_level)
-        self._apply_transition_actions(next_level, callbacks)
+        self._apply_transition_actions(next_level, callbacks, sample=sample)
 
     def _apply_transition_actions(
         self,
         level: str,
         callbacks: tuple[Callable[[str], None], ...],
+        *,
+        sample: HostMemorySample | None = None,
     ) -> None:
         if level == PRESSURE:
             try:
@@ -418,7 +424,16 @@ class ResourceGuard:
                     clear_cache()
             except Exception:
                 pass
-            release_unused_memory(aggressive=True)
+            # On Windows host-wide pressure can be unrelated to this small process.
+            # A full GC followed by EmptyWorkingSet then faults the hot API back in.
+            # Keep cache eviction and the critical pause. A renderer OOM (no sample),
+            # an unknown RSS or our own high-water event still need the full reclaim.
+            light_reclaim = (
+                sys.platform == "win32"
+                and sample is not None
+                and 0 < sample.python_rss_bytes < get_rss_high_water_mb() * MB
+            )
+            release_unused_memory(aggressive=not light_reclaim)
         for cb in callbacks:
             try:
                 cb(level)

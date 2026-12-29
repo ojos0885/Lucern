@@ -2023,7 +2023,7 @@
           "w3": "Fraction(5*f1 + 15*f2 + 25*(10 - f1 - f2), 30)"
         }
       },
-      "stem_zh_template": "频率直方图分三组 $[0,10),[10,20),[20,30]$，各组频率依次为 ${p1},{p2},{p3}$。以组中值为代表估算样本均值。",
+      "stem_zh_template": "频率直方图分三组 $[0,10),[10,20),[20,30]$，各组频率依次为 $\\textstyle {p1},{p2},{p3}$。以组中值为代表估算样本均值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -2081,7 +2081,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求最后一组直方柱的频率密度。",
           "action_zh": "$\\textstyle ({p3}) / 10$。",
-          "why_zh": "牢记直方图铁律：频率 $=$ 矩形面积 $=$ 纵轴高度 $\\times$ 组距（不等距直方图绝不可拿纵轴高度直接当频率）。",
+          "why_zh": "牢记直方图铁律：频率 $=$ 矩形面积 $=$ 纵轴高度 $\\times$ 组距（不等距直方图绝不可拿纵轴高度直接当频率）。 每个矩形的面积等于高度乘组距，组距不同时尤其要区分高度和面积。",
           "checker": "check_desc_stats",
           "expected_answer": "({p3})/10",
           "distractor_misconceptions": {},
@@ -2099,10 +2099,10 @@
               "prompt_zh": "在不等距直方图中，决定某一组频率大小的是矩形的高度还是面积？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "面积（高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$）",
+                "面积",
                 "高度"
               ],
-              "sub_expected": "面积（高度 $\\times$ 组宽。所有矩形面积总和恒等于 $1$）",
+              "sub_expected": "面积",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2795,7 +2795,7 @@
           "kc_id": "u_prob.u07.t03.s1",
           "answer_type": "symbolic",
           "prompt_zh": "求整组有序数据的中位数。",
-          "action_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。",
+          "action_zh": "第 $4$、$5$ 个观测的均值为 $\\textstyle {med}$。",
           "why_zh": "五数概括由 $\\min,\\ Q_1,\\ \\mathrm{Median},\\ Q_3,\\ \\max$ 构成，箱线图中间箱体的上下沿正是 $Q_3$ 与 $Q_1$，箱内横线是中位数（绝非均值）。",
           "checker": "check_desc_stats",
           "expected_answer": "{med}",
@@ -2823,8 +2823,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。",
-              "prompt_zh": "第 $4$、$5$ 个观测的均值为 ${med}$。"
+              "text_zh": "第 $4$、$5$ 个观测的均值为 $\\textstyle {med}$。",
+              "prompt_zh": "第 $4$、$5$ 个观测的均值为 $\\textstyle {med}$。"
             }
           ]
         },
@@ -2923,7 +2923,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "求上四分位数。",
             "action_zh": "后五个观测的中间值为 $30$，故 $Q_3=30$。",
-            "why_zh": "对奇数个观测（5 个），中位数直接取第 $3$ 个数。",
+            "why_zh": "对奇数个观测（5 个），中位数直接取第 $3$ 个数。 样本数为偶数时，将排序后居中的两个观测值相加再除以二。",
             "checker": "check_desc_stats",
             "expected_answer": "$30$",
             "distractor_misconceptions": {},
@@ -2941,10 +2941,10 @@
                 "prompt_zh": "这 $10$ 个观测值的整体中位数 $\\mathrm{Median}$ 是第 $5$ 个数 $22$ 与第 $6$ 个数 $25$ 的平均，等于？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$23.5$（绝不是 $22.5$）",
+                  "$23.5$",
                   "$22.5$"
                 ],
-                "sub_expected": "$23.5$（绝不是 $22.5$）",
+                "sub_expected": "$23.5$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3057,7 +3057,7 @@
           "w3": "q1 + iqr + Fraction(3 * (q1 + Fraction(iqr, 2)), 2)"
         }
       },
-      "stem_zh_template": "一组观测值的下四分位数为 ${q1}$，中位数为 ${med}$，上四分位数为 ${q3}$。按 Tukey 箱线图 $1.5\\,\\mathrm{IQR}$ 规则，求上侧离群围栏。",
+      "stem_zh_template": "一组观测值的下四分位数为 $\\textstyle {q1}$，中位数为 $\\textstyle {med}$，上四分位数为 $\\textstyle {q3}$。按 Tukey 箱线图 $1.5\\,\\mathrm{IQR}$ 规则，求上侧离群围栏。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -3115,7 +3115,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "先计算四分位距的 $1.5$ 倍。",
           "action_zh": "$1.5 \\times {iqr}$。",
-          "why_zh": "标准 Tukey 箱线图双侧围栏：$L = Q_1 - 1.5\\,\\mathrm{IQR}$、$U = Q_3 + 1.5\\,\\mathrm{IQR}$，落在 $[L, U]$ 之外的观测点标为离群点（outliers）。",
+          "why_zh": "标准 Tukey 箱线图双侧围栏：$L = Q_1 - 1.5\\,\\mathrm{IQR}$、$U = Q_3 + 1.5\\,\\mathrm{IQR}$，落在 $[L, U]$ 之外的观测点标为离群点（outliers）。 围栏给出允许的范围，须线的端点要落在范围内的实际观测值上。",
           "checker": "check_desc_stats",
           "expected_answer": "3 * ({iqr}) / 2",
           "distractor_misconceptions": {},
@@ -3133,10 +3133,10 @@
               "prompt_zh": "箱线图上下两条须线（whiskers）的末端应画到哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身）",
+                "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值",
                 "总是直接连到包含离群点在内的全部样本最小值与最大值"
               ],
-              "sub_expected": "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值（而非直接画到包含离群值的全局 $\\min/\\max$，也非硬画到围栏线本身）",
+              "sub_expected": "截断于落在 $[L, U]$ 正常围栏内部的实际最小观测值与实际最大观测值",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3154,7 +3154,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "按题设规则写出上侧离群围栏。",
           "action_zh": "$\\textstyle {q3} + 1.5({iqr}) = {ans}$。",
-          "why_zh": "从上四分位数向上延伸规定距离得到上围栏，恰等于围栏的值无需标为离群点。",
+          "why_zh": "从上四分位数向上延伸规定距离得到上围栏，恰等于围栏的值无需标为离群点。 箱体的上下边界分别表示上下四分位数，中间的线才是中位数。",
           "checker": "check_desc_stats",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -3176,10 +3176,10 @@
               "prompt_zh": "箱线图矩形箱体内部的那条粗横线代表样本中位数还是样本均值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "样本中位数（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$）",
+                "样本中位数",
                 "样本均值"
               ],
-              "sub_expected": "样本中位数（箱体上沿 $Q_3$，下沿 $Q_1$，中线 $\\mathrm{Median}$）",
+              "sub_expected": "样本中位数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7047,10 +7047,10 @@
               "prompt_zh": "若独立卡方相减 $X - Y$，它还服从卡方分布吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不服从。（卡方仅取非负值，且可加性仅对加法成立）",
-                "服从 $\\chi^2(|{n1}-{n2}|)$"
+                "不服从卡方分布",
+                "服从卡方分布"
               ],
-              "sub_expected": "不服从。（卡方仅取非负值，且可加性仅对加法成立）",
+              "sub_expected": "不服从卡方分布",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7152,7 +7152,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "由此写出系数 $c$。",
             "action_zh": "$c = 1/4$。",
-            "why_zh": "此时 $E(\\sum X_i^2) = 4 \\times 4 = 16$，乘 $1/4$ 恰得 $E(\\chi^2(4)) = 4$。",
+            "why_zh": "此时 $E(\\sum X_i^2) = 4 \\times 4 = 16$，乘 $1/4$ 恰得 $E(\\chi^2(4)) = 4$。 估计样本均值后，离均差之和为零，因此少一个自由度。",
             "checker": "check_sampling_dist",
             "expected_answer": "$1/4$",
             "distractor_misconceptions": {
@@ -7174,10 +7174,10 @@
                 "prompt_zh": "若样本改为 $N(1, 4)$（均值非零），则 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - 1)^2$ 才服从 $\\chi^2(4)$，而 $\\frac{1}{4}\\sum_{i=1}^4 (X_i - \\bar{X})^2$ 服从？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度）",
+                  "$\\chi^2(3)$",
                   "$\\chi^2(4)$"
                 ],
-                "sub_expected": "$\\chi^2(3)$（样本均值 $\\bar{X}$ 消耗了 $1$ 个自由度）",
+                "sub_expected": "$\\chi^2(3)$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -7720,7 +7720,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "由方差和期望求二阶原点矩。",
           "action_zh": "$E(X^2)=2\\cdot {n}+{n}^2={ans}$。",
-          "why_zh": "自由度为一时，变量可表示为标准正态变量的平方，此结果给出标准正态分布的四阶矩 $3$。",
+          "why_zh": "自由度为一时，变量可表示为标准正态变量的平方，此结果给出标准正态分布的四阶矩 $3$。 卡方变量可写成独立标准正态变量平方的和，每项的均值为一、方差为二。",
           "checker": "check_sampling_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -7742,10 +7742,10 @@
               "prompt_zh": "当自由度 $n$ 很大时（如 $n = 50$），由中心极限定理 $\\chi^2(n)$ 可近似为哪一正态分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和）",
+                "$N(n,\\ 2n)$",
                 "$N(n,\\ n)$"
               ],
-              "sub_expected": "$N(n,\\ 2n)$（因 $\\chi^2(n)$ 是 $n$ 个 i.i.d. $\\chi^2(1)$ 之和）",
+              "sub_expected": "$N(n,\\ 2n)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8811,7 +8811,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "按标准正态量除以归一化卡方量平方根的定义，求正乘数。",
           "action_zh": "$c = \\sqrt{{k}} = {ans}$。",
-          "why_zh": "切勿漏开方错写成 $c = {k}$ 或把根号放错分母写成 $1/\\sqrt{{k}}$。",
+          "why_zh": "切勿漏开方错写成 $c = {k}$ 或把根号放错分母写成 $1/\\sqrt{{k}}$。 关于零对称还不够。这里自由度大于一，期望存在，所以均值为零。",
           "checker": "check_sampling_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -8833,10 +8833,10 @@
               "prompt_zh": "此 $t({k})$ 分布在 $\\textstyle {k} \\ge 2$ 时的数学期望 $E(T)$ 等于？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在）",
+                "$0$",
                 "不存在"
               ],
-              "sub_expected": "$0$（关于原点对称，且 $k > 1$ 时绝对收敛；$t(1)$ 即柯西分布期望不存在）",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9466,7 +9466,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求倒数平方所对应的第一自由度 $m_1$。",
           "action_zh": "原来分母中的卡方变量转到分子，故 $m_1={n}$。",
-          "why_zh": "把 $T$ 表为标准正态量与独立的归一化卡方量平方根之比。",
+          "why_zh": "把 $T$ 表为标准正态量与独立的归一化卡方量平方根之比。 取倒数时分子、分母交换，自由度也要交换。",
           "checker": "check_sampling_dist",
           "expected_answer": "{n}",
           "distractor_misconceptions": {},
@@ -9484,10 +9484,10 @@
               "prompt_zh": "如果 $X \\sim F(3, 8)$，那么 $1/X$ 服从哪一个 $F$ 分布？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F(8, 3)$（分子分母自由度必须对调）",
+                "$F(8, 3)$",
                 "仍服从 $F(3, 8)$"
               ],
-              "sub_expected": "$F(8, 3)$（分子分母自由度必须对调）",
+              "sub_expected": "$F(8, 3)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9505,7 +9505,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求两个自由度之和。",
           "action_zh": "$\\textstyle {n} + 1 = {ans}$。",
-          "why_zh": "此 $t^2(n) = F(1, n)$ 恒等式在回归显著性与 $r=2$ 水平 ANOVA 中反复出现。",
+          "why_zh": "此 $t^2(n) = F(1, n)$ 恒等式在回归显著性与 $r=2$ 水平 ANOVA 中反复出现。 平方后两个对称尾部合并，每一侧各承担原尾概率的一半。",
           "checker": "check_sampling_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -9527,10 +9527,10 @@
               "prompt_zh": "利用 $T^2 \\sim F(1, {n})$，上 $\\alpha$ 分位数 $F_{\\alpha}(1, {n})$ 与 $t$ 分布双侧上 $\\alpha/2$ 分位数 $t_{\\alpha/2}({n})$ 满足什么精确关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$）",
+                "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$",
                 "$F_{\\alpha}(1, {n}) = [t_{\\alpha}({n})]^2$"
               ],
-              "sub_expected": "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$（切忌把下标 $\\alpha/2$ 写成 $\\alpha$）",
+              "sub_expected": "$F_{\\alpha}(1, {n}) = [t_{\\alpha/2}({n})]^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10614,7 +10614,7 @@
             "answer_type": "symbolic",
             "prompt_zh": "写出上 $0.975$ 分位数 $t_{0.975}(15)$ 左侧的累积概率 $P(T \\le t_{0.975}(15))$。",
             "action_zh": "$1 - 0.975 = 0.025$（即左尾面积 $2.5\\%$）。",
-            "why_zh": "先画钟形对称曲线标出左尾面积 $0.025$。",
+            "why_zh": "先画钟形对称曲线标出左尾面积 $0.025$。 左尾面积小于一半时，分位点落在对称中心零的左边。",
             "checker": "check_sampling_dist",
             "expected_answer": "$0.025$",
             "distractor_misconceptions": {},
@@ -10628,14 +10628,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "因为 $t(15)$ 关于 $0$ 轴对称，左尾面积 $0.025$ 的分位点必落在 $0$ 的左侧还是右侧？",
-                "prompt_zh": "因为 $t(15)$ 关于 $0$ 轴对称，左尾面积 $0.025$ 的分位点必落在 $0$ 的左侧还是右侧？",
+                "text_zh": "自由度为 $15$ 的 $t$ 分布中，左尾面积为 $0.025$ 的分位点在零的哪一侧？",
+                "prompt_zh": "自由度为 $15$ 的 $t$ 分布中，左尾面积为 $0.025$ 的分位点在零的哪一侧？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "左侧（负数 $-t_{0.025}(15)$）",
-                  "右侧（正数）"
+                  "左侧",
+                  "右侧"
                 ],
-                "sub_expected": "左侧（负数 $-t_{0.025}(15)$）",
+                "sub_expected": "左侧",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -11623,7 +11623,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "将 $W$ 的方差转换为样本方差自身的方差。",
           "action_zh": "$D(S^2)=({var}/{nm1})^2\\cdot 2\\cdot{nm1}={ans}$。",
-          "why_zh": "注意分子是 $2\\sigma^4$（方差的平方）而分母是自由度 $n - 1$。",
+          "why_zh": "注意分子是 $2\\sigma^4$（方差的平方）而分母是自由度 $n - 1$。 样本均值由同一批观测估计，计算样本方差时剩下 $n-1$ 个自由度。",
           "checker": "check_sampling_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -11645,10 +11645,10 @@
               "prompt_zh": "因为 $\\bar{X} \\perp S^2$，将 $\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}} \\sim N(0,1)$ 除以 $\\sqrt{\\frac{(n-1)S^2/\\sigma^2}{n-1}}$ 消去未知 $\\sigma$ 得到的枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n - 1)$（自由度为 $n - 1$，而非 $n$）",
+                "$t(n - 1)$",
                 "$t(n)$"
               ],
-              "sub_expected": "$t(n - 1)$（自由度为 $n - 1$，而非 $n$）",
+              "sub_expected": "$t(n - 1)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12938,7 +12938,7 @@
           "w3": "Fraction((n1 - 1)*s1sq + (n2 - 1)*s2sq, n1 + n2)"
         }
       },
-      "stem_zh_template": "两独立正态总体的方差相同。样本量分别为 ${n1},{n2}$，无偏样本方差分别为 ${s1sq},{s2sq}$。求总体方差的合并估计值。",
+      "stem_zh_template": "两独立正态总体的方差相同。样本量分别为 $\\textstyle {n1},{n2}$，无偏样本方差分别为 $\\textstyle {s1sq},{s2sq}$。求总体方差的合并估计值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {
@@ -13035,7 +13035,7 @@
           "answer_type": "symbolic",
           "prompt_zh": "求按自由度加权的合并样本方差。",
           "action_zh": "$S_w^2=[({n1}-1){s1sq}+({n2}-1){s2sq}]/{df}={ans}$。",
-          "why_zh": "按自由度加权的结果位于两个样本方差之间。样本量相等时，权重各为二分之一。",
+          "why_zh": "按自由度加权的结果位于两个样本方差之间。样本量相等时，权重各为二分之一。 两组各估计一个均值，合并后的自由度为 $(n_1-1)+(n_2-1)$。",
           "checker": "check_sampling_dist",
           "expected_answer": "{ans}",
           "distractor_misconceptions": {
@@ -13057,10 +13057,10 @@
               "prompt_zh": "随后拼装的双样本等方差 $t$ 枢轴量 $\\frac{(\\bar{X}-\\bar{Y}) - (\\mu_1-\\mu_2)}{S_w \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}$ 精确服从？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$）",
+                "$t(n_1 + n_2 - 2)$",
                 "$t(n_1 + n_2)$"
               ],
-              "sub_expected": "$t(n_1 + n_2 - 2)$（自由度为 $\\textstyle {df}$）",
+              "sub_expected": "$t(n_1 + n_2 - 2)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13244,7 +13244,7 @@
           "w3": "Fraction(d * d, 2 * sw2)"
         }
       },
-      "stem_zh_template": "两个等方差正态总体分别独立抽取 ${m}$ 个样本，样本均值相差的绝对值为 ${d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
+      "stem_zh_template": "两个等方差正态总体分别独立抽取 $\\textstyle {m}$ 个样本，样本均值相差的绝对值为 $\\textstyle {d}$，组内均方 $\\mathrm{MS}_E={sw2}$。在两总体均值相等的假设下，用均值差平方和组内均方构造 $F$ 统计量，求观测值。",
       "final_answer_template": "{ans}",
       "final_options": [
         {

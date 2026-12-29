@@ -95,11 +95,13 @@ const GUIDES: readonly { id: StarterGroup; icon: StarterIcon }[] = [
 export default function StarterSuggestions({
   onPick,
   disabled = false,
+  deferLoad = false,
   workspaceId = activeWorkspaceId(),
 }: {
   /** Put this text in the composer for the learner to send. */
   onPick: (prompt: string) => void;
   disabled?: boolean;
+  deferLoad?: boolean;
   workspaceId?: string;
 }) {
   const { t } = useTranslation();
@@ -133,8 +135,11 @@ export default function StarterSuggestions({
 
   useEffect(() => {
     const generation = ++generationRef.current;
-    const controller = new AbortController();
     setView({ kind: "loading" });
+    // Static actions stay interactive. An empty catalog replaces this panel;
+    // aborting a queued suggestion fetch would also invalidate desktop preload.
+    if (deferLoad) return;
+    const controller = new AbortController();
     const deadline = setTimeout(() => {
       if (generation !== generationRef.current) return;
       controller.abort();
@@ -179,7 +184,7 @@ export default function StarterSuggestions({
       refreshRef.current?.abort();
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [load]);
+  }, [deferLoad, load]);
 
   const generate = useCallback(async () => {
     if (timerRef.current) clearTimeout(timerRef.current);

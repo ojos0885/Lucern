@@ -8224,7 +8224,7 @@
           },
           {
             "key": "B",
-            "text": "$6$",
+            "text": "$8/7$",
             "misconception_code": "uc_local_sign_rev_strict",
             "is_correct": "false"
           },
@@ -8325,7 +8325,7 @@
             "expected_answer": "D",
             "options": {
               "A": "$4$",
-              "B": "$6$",
+              "B": "$8/7$",
               "C": "$2$",
               "D": "$8$"
             },

@@ -18,48 +18,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
-from .u_prob import _DISTRIBUTION_JS, _bilingual_script, _lab
-
-
-def _stats_lab(script: str) -> str:
-    """Keep statistical calculations separate from chart scaling."""
-    return _lab(
-        _DISTRIBUTION_JS
-        + r"""
-// Inactive modes are drawn lazily. Restore their original, translated
-// layers as well, so a reset cannot retain a previous sample or path.
-function bindViews(reset,draw,ids){
-  const layers=ids.map(id=>el(id).cloneNode(true));
-  bind(reset,draw,null,()=>{
-    for (const layer of layers) el(layer.id).replaceWith(layer.cloneNode(true));
-  });
-}
-function add(id,type,attrs){
-  const g=el(id),node=document.createElementNS(g.namespaceURI,type);
-  for (const key in attrs) node.setAttribute(key,String(attrs[key]));
-  g.appendChild(node);
-  return node;
-}
-function clear(id){
-  const g=el(id);
-  while (g.firstChild) g.removeChild(g.firstChild);
-}
-function show(id,on){ el(id).style.display=on?'inline':'none'; }
-function bar(id,y,h){ set(id,{y:y-h,height:h}); }
-function segment(id,x1,y1,x2,y2){ set(id,{x1,y1,x2,y2}); }
-const sum=a=>a.reduce((x,y)=>x+y,0);
-const mean=a=>sum(a)/a.length;
-const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-function plot(n,a,b,x,y){
-  return seq(n+1,i=>{
-    const u=a+(b-a)*i/n;
-    return (i?'L':'M')+fmt(x(u),4)+' '+fmt(y(u),4);
-  }).join('');
-}
-"""
-        + script
-    )
-
+from .u_prob_common import _bilingual_script, _stats_lab
 
 U_PROB_G2_TEMPLATE_IDS: tuple[str, ...] = (
     "prob_expectation_variance_balance_v1",

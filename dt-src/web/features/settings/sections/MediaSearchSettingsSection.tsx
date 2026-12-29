@@ -7,7 +7,7 @@ import { SettingsPageHeader, subPanelClass } from "@/components/settings/shared"
 const sections = [
   { href: "/settings/voice", en: "Speech synthesis and transcription", zh: "语音合成与转写" },
   { href: "/settings/multimodal", en: "Image and video models", zh: "图像与视频模型" },
-  { href: "/settings/search", en: "Web search providers", zh: "网络搜索提供方" },
+  { href: "/settings/search", en: "Web search providers", zh: "网络搜索服务商" },
   { href: "/settings/video-learning", en: "Video learning", zh: "视频学习" },
 ];
 export default function MediaSearchSettingsSection() {

@@ -371,10 +371,10 @@ describe("P0-B: Subtitle display vs TTS spoken text separation", () => {
     expect(caption.querySelector(".katex")).not.toBeNull();
     expect(caption.textContent).not.toContain("b - a分之");
     expect(caption.textContent).not.toContain("$");
-    // Must clip horizontally while staying vertically visible so tall KaTeX \frac never clips top/bottom
-    expect(caption.className).toContain("overflow-x-clip");
-    expect(caption.className).toContain("overflow-y-visible");
-    expect(caption.className).not.toContain("truncate");
+    // Scroll the complete inline box. Clipping its paragraph can cut the last bracket.
+    expect(caption).not.toHaveClass("overflow-x-clip");
+    expect(caption).toHaveClass("overflow-visible");
+    expect(screen.getByTestId("wb-subtitle-bar")).toHaveClass("gap-x-5");
     // The qualifier after a formula must wrap instead of disappearing behind an ellipsis.
     expect(caption).not.toHaveClass("whitespace-nowrap");
     expect(caption).not.toHaveClass("text-ellipsis");

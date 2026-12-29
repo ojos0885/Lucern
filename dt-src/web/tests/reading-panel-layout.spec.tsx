@@ -108,7 +108,10 @@ beforeEach(() => {
     releasePointerCapture: { configurable: true, value: vi.fn() },
   })
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 function measure() {
   act(() => observers.at(-1)?.resize())
@@ -149,6 +152,7 @@ describe('reading panel layout', () => {
   })
 
   it('observes a grid appearing after loading and disconnects on removal', () => {
+    vi.useFakeTimers()
     const view = render(<Harness loading />)
     expect(observers).toHaveLength(0)
     view.rerender(<Harness />)
@@ -158,13 +162,16 @@ describe('reading panel layout', () => {
       'aria-valuenow',
       '380'
     )
+    frame = 990
+    measure()
     frame = 900
     measure()
-    expect(screen.getByRole('separator', { name: 'Companion' })).toHaveAttribute(
-      'aria-valuenow',
-      '320'
-    )
+    expect(screen.getByRole('separator', { name: 'Companion' })).toHaveAttribute('aria-valuenow', '380')
+    act(() => { vi.advanceTimersToNextFrame() })
+    expect(screen.getByRole('separator', { name: 'Companion' })).toHaveAttribute('aria-valuenow', '320')
+    measure()
     view.rerender(<Harness loading />)
+    expect(vi.getTimerCount()).toBe(0)
     expect(observers[0].disconnect).toHaveBeenCalledOnce()
   })
 

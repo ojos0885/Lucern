@@ -43365,6 +43365,8 @@ export interface components {
       readonly praise_zh?: string;
       /** Question Zh */
       readonly question_zh: string;
+      /** Solution Markdown */
+      readonly solution_markdown?: string | null;
       /** Sympy Expr */
       readonly sympy_expr?: string | null;
       /** Trap Patterns */

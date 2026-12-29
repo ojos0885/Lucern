@@ -47,6 +47,7 @@ def test_photoelectric_worked_steps_show_powers_of_ten_and_keep_si_grading():
             assert factor and int(factor[2]) == exponent, tail
             assert math.isclose(float(factor[1]) * 10**exponent, value, rel_tol=1e-8)
             assert not re.search(r"\d[eE][+-]\d", step.action_zh)
+            assert not re.search(r"\d[eE][+-]\d", step.hints[-1].prompt_zh)
     assert len(seen) >= 4
 
 
@@ -103,24 +104,48 @@ def test_conveyor_shows_the_unit_of_the_target_without_changing_the_numeric_resu
         assert all(text.endswith(" " + unit) for text in step.options.values())
         assert step.options[step.expected_answer] == f"{lesson.final_answer} {unit}"
         assert step.options[step.expected_answer] in step.action_zh
+        assert step.unit_suffix == unit
+        assert not step.hints[-1].prompt_zh.endswith(f"因此，{lesson.final_answer}。")
     assert seen == {("s", "1"), ("s", "2"), ("s", "3"), ("m", "4"), ("m", "9")}
 
 
 def test_unseen_polarizer_uses_intensity_not_the_amplitude_ratio():
+    import gzip
     import json
     from pathlib import Path
 
     unit = Path(__file__).resolve().parents[2] / "deeptutor/learning/atlas/banks/h_phys/u09.json"
     rows = json.loads(unit.read_text(encoding="utf-8"))["specs"]
-    case = next(r for r in rows if r["sub_kc_id"] == "h_phys.u09.t11.s3")["unseen_transfer"]
-    assert "32 个单位" in case["stem_zh"] and "60°" in case["stem_zh"]
-    power = 32 * math.cos(math.radians(60)) ** 2
-    step = case["steps"][-1]
-    assert math.isclose(power, float(case["final_answer"]))
-    assert step["options"][step["expected_answer"]] == case["final_answer"]
-    for option in case["final_options"]:
-        assert step["options"][option["key"]] == option["text"]
-        assert (option.get("is_correct") == "true") == (option["text"] == case["final_answer"])
+    kid = "h_phys.u09.t11.s3"
+    cases = [next(r for r in rows if r["sub_kc_id"] == kid)["unseen_transfer"]]
+    variants = unit.parents[2] / "offline_packs" / "variants"
+    for path in sorted(variants.glob("h_phys*.jsonl.gz")):
+        with gzip.open(path, "rt", encoding="utf8") as stream:
+            cases.extend(
+                record["spec"]["unseen_transfer"]
+                for record in map(json.loads, stream)
+                if record["sub_kc_id"] == kid
+            )
+    tested = set()
+    for case in cases:
+        stem = case["stem_zh"]
+        incident = int(re.search(r"(\d+)\s*个单位", stem)[1])
+        angles = [int(a) for a in re.findall(r"(\d+)°", stem)]
+        if "完全消光" in stem:
+            angles[0] += 90
+        projection = math.prod(math.cos(math.radians(angle)) for angle in angles)
+        power = incident * projection**2
+        tested.add((incident, tuple(angles), round(power, 9)))
+        assert math.isclose(power, float(case["final_answer"]))
+        if 0 < abs(projection) < 1:
+            assert not math.isclose(float(case["final_answer"]), incident * abs(projection))
+        step = case["steps"][-1]
+        assert step["options"][step["expected_answer"]] == case["final_answer"]
+        assert len(set(step["options"].values())) == len(case["final_options"]) == 4
+        for option in case["final_options"]:
+            assert step["options"][option["key"]] == option["text"]
+            assert (option.get("is_correct") == "true") == (option["text"] == case["final_answer"])
+    assert tested == {(8, (180,), 8), (8, (45,), 4), (8, (60, 45), 1)}
 
 
 def _displayed_result(kid, seed, replacement=None):
@@ -190,3 +215,12 @@ def test_displayed_result_never_typesets_numeric_exponents_as_e_minus_a_number()
     other = "另算 $2e-3$，不要改写式中的常数。"
     _, steps, result = _displayed_result("h_phys.u13.t01.s3", 0, other)
     assert result == other and r"\times 10^{-7}" in steps[-1]["derivation_markdown"]
+
+
+def test_shuffled_conveyor_conclusions_include_the_unit_and_keep_numeric_grading():
+    for seed in (0, 1, 4, 5, 26):
+        shown, steps, result = _displayed_result("h_phys.u03.t09.s3", seed)
+        last = shown.steps[-1]
+        assert shown.final_answer.isdigit()
+        assert result == f"{last.expected_answer}. {shown.final_answer} {last.unit_suffix}"
+        assert "参考结果" not in steps[-1]["derivation_markdown"]

@@ -1150,7 +1150,7 @@
           },
           {
             "key": "D",
-            "text": "$2/3$",
+            "text": "$1/5$",
             "misconception_code": "uc_eps_delta_quantifier",
             "is_correct": "false"
           }
@@ -1241,7 +1241,7 @@
               "A": "$1/3$",
               "B": "$0$",
               "C": "$1/2$",
-              "D": "$2/3$"
+              "D": "$1/5$"
             },
             "distractor_misconceptions": {
               "B": "uc_multivar_limit_path",
@@ -14301,7 +14301,7 @@
             "misconception_code": "uc_hessian_ac_b2_sign_err"
           },
           {
-            "text": "$1$",
+            "text": "$-5$",
             "is_correct": "false",
             "misconception_code": "uc_partial_var_not_fixed"
           },
@@ -14363,7 +14363,7 @@
             "expected_answer": "$-1$",
             "distractor_misconceptions": {
               "$0$": "uc_hessian_ac_b2_sign_err",
-              "$1$": "uc_partial_var_not_fixed",
+              "$-5$": "uc_partial_var_not_fixed",
               "$-3$": "coefficient_dropped"
             },
             "hints": [

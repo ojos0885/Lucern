@@ -1,5 +1,6 @@
 "use client";
 
+import { observeReadingSize } from "./observeReadingSize";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
 type Line = { target: Range | Element; offset: number };
@@ -48,32 +49,38 @@ export function useReadingLineAnchor(
     const article = articleRef.current;
     if (!ready || !article || !viewport || typeof ResizeObserver === "undefined") return;
     let line: Line | null = null;
-    let frame = 0;
+    let frame: number | null = null;
     const remember = () => {
-      frame = 0;
       line = readingLine(viewport, article);
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(remember);
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        remember();
+      });
     };
     const restore = () => {
-      if (!line) return;
+      // A scroll between delivery and paint wins over the previous anchor.
+      if (!line || frame !== null) return;
       const { target, offset } = line;
       if (!article.contains(target instanceof Range ? target.startContainer : target)) return;
       const next = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
       if (Math.abs(next - offset) >= 1) viewport.scrollTop += next - offset;
     };
-    const observer = new ResizeObserver(restore);
-    observer.observe(article);
-    observer.observe(viewport);
+    const disconnect = observeReadingSize([article, viewport], restore);
     viewport.addEventListener("scroll", schedule, { passive: true });
-    capture.current = remember;
+    capture.current = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      remember();
+    };
     remember();
     return () => {
       capture.current = () => {};
       viewport.removeEventListener("scroll", schedule);
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+      disconnect();
     };
   }, [viewportRef, articleRef, section, ready]);
   return capture;

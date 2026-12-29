@@ -1,5 +1,5 @@
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
-import { prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
+import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
@@ -328,15 +328,9 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
     window.showInactive();
     splashWindow.moveTop();
   }
-  const samePage = entry === url && prepared;
-  prepared?.release(Boolean(samePage));
+  if (entry !== url) prepared?.release(false);
   const contents = window.webContents;
-  const afterLoad = async () => {
-    if (!samePage || !await prepared.loaded) await safeLoadDesktopURL(contents, entry);
-    return afterDesktopContentPaint(contents, 8000);
-  };
-  const painted = samePage ? await Promise.race([prepared.frame, afterLoad()]) : await afterLoad();
-  prepared?.dispose();
+  const painted = await paintAttachedDesktopPage(contents, entry, prepared, () => afterDesktopContentPaint(contents, 8000));
   if (painted) void markStartup('paint').catch(() => {});
   else void afterDesktopContentPaint(contents, 120000).then(ready => {
     if (ready && window?.webContents === contents && !quitting) return markStartup('paint');

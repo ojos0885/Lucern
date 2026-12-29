@@ -49,9 +49,7 @@ export function ReadAloudButton({ disabled }: { disabled?: boolean }) {
             : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
         }`}
       >
-        {busy ? (
-          <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
-        ) : shared.speaking ? (
+        {shared.speaking ? (
           <Square size={11} fill="currentColor" />
         ) : (
           <Volume2 size={14} />
