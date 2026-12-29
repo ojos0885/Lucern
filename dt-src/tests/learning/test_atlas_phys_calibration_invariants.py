@@ -6409,6 +6409,422 @@ def test_actual_switch_off_compares_lamp_power_to_its_previous_value():
     assert ratios == {Fraction(1, 4), 1, 4}
 
 
+@pytest.mark.parametrize("subject", SUBJECTS)
+def test_all_retained_misconception_codes_route_from_each_indexed_step(subject):
+    # Older tutor sessions may still refer to codes not used in today's options.
+    for tree in records(subject, "trees"):
+        kid = tree["sub_kc_id"]
+        for code, entry in tree["misconception_index"].items():
+            for sid in tree["step_branch_index"]:
+                reply = _followup(kid, sid, code)
+                assert reply == _plain(entry["socratic_zh"]), (kid, sid, code)
+                assert not re.search(r"应选[ABCD]|正确选项是|答案是[ABCD]", reply), (kid, sid, code)
+
+
+@pytest.mark.parametrize(
+    "boss,transfer,number,kid,code,first,second",
+    [
+        (
+            "j_phys.u01.boss01",
+            False,
+            3,
+            "j_phys.u01.t03.s1",
+            "jp_rel_motion_ref_swap",
+            "载体",
+            "地面",
+        ),
+        (
+            "j_phys.u02.boss03",
+            True,
+            1,
+            "j_phys.u02.t03.s1",
+            "jp_echo_roundtrip_half_miss",
+            "直达声",
+            "反射声",
+        ),
+        (
+            "j_phys.u03.boss04",
+            False,
+            1,
+            "j_phys.u03.t04.s3",
+            "jp_phase_change_heat_dir",
+            "蒸气",
+            "能量",
+        ),
+        ("j_phys.u04.boss06", True, 2, "j_phys.u04.t08.s1", "jp_color_ir_uv_mix", "光屏", "颜色"),
+        (
+            "j_phys.u04.boss08",
+            False,
+            2,
+            "j_phys.u04.t08.s2",
+            "jp_lens_dynamic_dir_err",
+            "光心",
+            "左右",
+        ),
+        (
+            "j_phys.u06.boss05",
+            False,
+            1,
+            "j_phys.u06.t07.s1",
+            "jp_inertia_force_miscon",
+            "两个拉力",
+            "合力",
+        ),
+        (
+            "j_phys.u07.boss06",
+            False,
+            2,
+            "j_phys.u07.t06.s3",
+            "jp_bernoulli_flow_p_invert",
+            "气流",
+            "静压",
+        ),
+        (
+            "j_phys.u07.boss06",
+            False,
+            3,
+            "j_phys.u07.t08.s1",
+            "jp_liquid_depth_from_bottom",
+            "上下表面",
+            "水面",
+        ),
+        (
+            "j_phys.u08.boss02",
+            False,
+            3,
+            "j_phys.u08.t02.s1",
+            "jp_mech_energy_conserv_fric",
+            "动能",
+            "势能",
+        ),
+        (
+            "j_phys.u08.boss08",
+            False,
+            3,
+            "j_phys.u08.t10.s1",
+            "jp_pulley_rope_n_count",
+            "轮架",
+            "自由端",
+        ),
+        (
+            "j_phys.u09.boss03",
+            False,
+            2,
+            "j_phys.u09.t03.s1",
+            "jp_specific_heat_dt_err",
+            "温度",
+            "吸热",
+        ),
+        (
+            "j_phys.u10.boss05",
+            False,
+            1,
+            "j_phys.u10.t04.s3",
+            "jp_meter_range_5x_read_err",
+            "干路",
+            "每格",
+        ),
+        (
+            "j_phys.u11.boss05",
+            False,
+            1,
+            "j_phys.u11.t05.s3",
+            "jp_short_open_state_mix",
+            "接线柱",
+            "电阻丝",
+        ),
+        (
+            "j_phys.u12.boss03",
+            False,
+            2,
+            "j_phys.u12.t02.s4",
+            "jp_reading_parallax_div_err",
+            "磁体间距",
+            "校零",
+        ),
+        (
+            "j_phys.u12.boss03",
+            False,
+            2,
+            "j_phys.u12.t03.s1",
+            "jp_reading_parallax_div_err",
+            "电流",
+            "零点",
+        ),
+        (
+            "h_phys.u01.boss04",
+            False,
+            2,
+            "h_phys.u01.t04.s1",
+            "hp_kinematics_avg_v_err",
+            "时间中点",
+            "位移中点",
+        ),
+        (
+            "h_phys.u02.boss03",
+            False,
+            3,
+            "h_phys.u02.t04.s1",
+            "hp_vector_sign_unassigned",
+            "平衡",
+            "摩擦力",
+        ),
+        (
+            "h_phys.u03.boss10",
+            False,
+            2,
+            "h_phys.u03.t08.s4",
+            "hp_conveyor_crit_fric_err",
+            "同速",
+            "静摩擦",
+        ),
+        (
+            "h_phys.u04.boss09",
+            False,
+            3,
+            "h_phys.u04.t09.s2",
+            "hp_over_under_weight_v_a",
+            "极点",
+            "自转轴",
+        ),
+        (
+            "h_phys.u05.boss06",
+            True,
+            1,
+            "h_phys.u05.t05.s3",
+            "hp_rope_proj_vel_decomp",
+            "绳长",
+            "速率",
+        ),
+        (
+            "h_phys.u06.boss01",
+            False,
+            3,
+            "h_phys.u06.t01.s1",
+            "hp_force_parallelogram_err",
+            "电性",
+            "感应电荷",
+        ),
+        (
+            "h_phys.u06.boss09",
+            False,
+            2,
+            "h_phys.u06.t08.s2",
+            "hp_coulomb_field_dir_err",
+            "电子",
+            "电性",
+        ),
+        (
+            "h_phys.u07.boss05",
+            False,
+            1,
+            "h_phys.u07.t04.s3",
+            "hp_ohmmeter_zero_recal_miss",
+            "电池",
+            "表笔",
+        ),
+        (
+            "h_phys.u08.boss01",
+            False,
+            3,
+            "h_phys.u08.t01.s1",
+            "hp_impulse_thm_net_force",
+            "竖直动量",
+            "重力冲量",
+        ),
+        (
+            "h_phys.u09.boss05",
+            False,
+            3,
+            "h_phys.u09.t05.s2",
+            "hp_wave_interf_path_diff_err",
+            "缝宽",
+            "暗纹",
+        ),
+        (
+            "h_phys.u10.boss01",
+            False,
+            2,
+            "h_phys.u10.t01.s1",
+            "hp_lorentz_work_nonzero",
+            "磁场方向",
+            "电性",
+        ),
+        (
+            "h_phys.u10.boss07",
+            False,
+            1,
+            "h_phys.u10.t07.s1",
+            "hp_lenz_induce_b_dir_err",
+            "试触",
+            "流入端子",
+        ),
+        (
+            "h_phys.u10.boss11",
+            False,
+            2,
+            "h_phys.u10.t09.s1",
+            "hp_internal_res_omitted",
+            "引线",
+            "电压降",
+        ),
+        (
+            "h_phys.u11.boss01",
+            False,
+            3,
+            "h_phys.u11.t01.s1",
+            "hp_ac_rms_non_sine_root2",
+            "周期",
+            "发热",
+        ),
+        (
+            "h_phys.u12.boss06",
+            True,
+            2,
+            "h_phys.u12.t05.s2",
+            "hp_disp_vs_dist_scalar_err",
+            "曝光",
+            "路径",
+        ),
+        (
+            "h_phys.u13.boss01",
+            False,
+            3,
+            "h_phys.u13.t01.s1",
+            "hp_wave_interf_path_diff_err",
+            "频率",
+            "路径",
+        ),
+    ],
+)
+def test_fusion_errors_reach_the_relevant_physical_questions(
+    boss,
+    transfer,
+    number,
+    kid,
+    code,
+    first,
+    second,
+):
+    subject = boss.split(".")[0]
+    (spec,) = [r["spec"] for r in records(subject, "boss") if r["boss_id"] == boss]
+    touched = set()
+    for i, row, _ in _cases(spec):
+        if (i < 0) != transfer:
+            continue
+        step = row["steps"][number - 1]
+        assert kid in {spec["sub_kc_id"], step["kc_id"]}
+        options = step.get("options") or {}
+        matched = [key for key, c in step["distractor_misconceptions"].items() if c == code]
+        assert matched, (boss, i, number, code)
+        for key in matched:
+            wrong = options.get(key, key)
+            result = _grade(step, subject, wrong)
+            assert not result.is_correct and result.misconception_code == code
+            q = _followup(kid, step["step_id"], result.misconception_code)
+            assert first in q and second in q and "？" in q, (boss, i, wrong, q)
+            assert _plain(_response(step)) not in q, (boss, i, q)
+            touched.add(i)
+        assert _grade(step, subject, _response(step)).is_correct
+    assert touched
+
+
+def test_electron_exchange_reverses_force_and_drift_but_not_speed():
+    cases = {}
+    for row in _boss_cases(H, "u06.boss09"):
+        stem = row["stem_zh_template"]
+        cap, area, gap, t1, t2, m, transferred = _given_numbers(row)
+        assert all(
+            u in stem for u in ["μF", "μC", "mg", "−1 nC", "先向右", "再等强向左", "中点静止"]
+        )
+        assert m > 0 and gap > 0 and t1 == t2 > 0
+        q = transferred if "小珠失去" in stem else -transferred
+        assert ("小珠得到" in stem) == (q < 0)
+        speed_mm = q * (area / cap) * t1 / (gap * m)  # nC, mg, m/s² to mm/s
+        dx_mm = speed_mm * (t1 + t2) / 2
+        assert 0 < abs(dx_mm) < 500 * gap
+        voltage, force, speed, end = _values(row)
+        assert _magnitude(voltage, "V") * cap == area
+        charge, which = force.split("，")
+        side = "向右" if q > 0 else "向左"
+        assert _magnitude(charge, "nC") == q and which == "电场力" + side
+        assert _magnitude(speed.split("，")[0], "mm/s") == abs(speed_mm) and "动能增大" in speed
+        state, path = end.split("，")
+        assert state == "速度为零" and path.startswith(side)
+        assert _magnitude(path.removeprefix(side), "mm") == abs(dx_mm)
+        cases.setdefault(area, set()).add(dx_mm)
+    assert len(cases) == 4 and all(len(pair) == 2 and sum(pair) == 0 for pair in cases.values())
+
+
+def test_magnetic_force_and_centre_reverse_together_for_opposite_ions():
+    cases = {}
+    for row in _boss_cases(H, "u10.boss01"):
+        stem = row["stem_zh_template"]
+        length, current, push, scale, base, speed = _given_numbers(row)
+        assert "向右" in stem and "受向上的安培力" in stem and "水平向右射入" in stem
+        assert base == 10 and "10⁶ C/kg" in stem
+        positive = "正离子的" in stem
+        assert ("负离子的" in stem) != positive
+        field, force, centre = _values(row)
+        B = push / (current * length)
+        side = "上" if positive else "下"
+        assert _magnitude(field.split("，")[0], "T") == B and "向里" in field
+        assert force == "纸面内向" + side
+        position, distance = centre.split("，")
+        radius = _magnitude(distance, "m")
+        assert position == side + "方" and radius * scale * base**6 * B == speed
+        cases.setdefault(B, {})[positive] = radius
+    assert len(cases) == 4 and all(r[True] == r[False] for r in cases.values())
+
+
+def test_hypothetical_current_and_actual_induction_use_the_same_calibration():
+    seen = set()
+    for row in _boss_cases(H, "u10.boss07"):
+        stem = row["stem_zh_template"]
+        turns, area, dt, start, end, resistance, limit = _given_numbers(row)
+        assert "正法线向纸外" in stem and "外磁场垂直纸面向外" in stem
+        assert "顺时针电流从甲端流入" in stem
+        assert "若线圈中产生逆时针电流" in row["steps"][0]["prompt_zh"]
+        trial = re.search("从甲端流入时指针向([左右])", stem)[1]
+        opposite = "左" if trial == "右" else "右"
+        change = 1000 * area * (end - start)
+        # With the positive normal pointing out, a flux increase induces clockwise current.
+        real = trial if change > 0 else opposite
+        hypothetical, flux, actual = _values(row)
+        voltage, direction = actual.split("，")
+        assert hypothetical == "向" + opposite + "偏"
+        assert _magnitude(flux, "mWb") == change and change != 0
+        emf = _magnitude(voltage, "mV")
+        assert emf * dt == turns * abs(change) and direction == "向" + real
+        assert emf * 1000 <= limit * resistance
+        seen.add((change > 0, trial))
+    assert seen == {(True, "右"), (False, "右"), (False, "左")}
+
+
+def test_voltmeter_lead_path_selects_the_segment_but_not_total_ring_heat():
+    by_flux = {}
+    for row in _boss_cases(H, "u10.boss11"):
+        stem = row["stem_zh_template"]
+        short, long, dt, change = _given_numbers(row)
+        assert "mWb" in stem and 0 < short < long and "不包围变化磁通" in stem
+        via_short = "表线紧贴短段" in stem
+        assert via_short != ("表线紧贴长段" in stem)
+        emf, reading, after = _values(row)
+        current_ma = change / (dt * (short + long))
+        mV = _magnitude(reading, "mV")
+        assert mV == current_ma * (short if via_short else long)
+        assert _magnitude(emf, "mV") == change / dt
+        heat, state = after.split("，")
+        microJ = _magnitude(heat, "μJ")
+        assert microJ == current_ma**2 * (short + long) * dt and state == "降为零"
+        by_flux.setdefault(change, {})[via_short] = (mV, microJ, dt)
+    assert len(by_flux) == 4
+    for change, results in by_flux.items():
+        a, heat1, t1 = results[True]
+        b, heat2, t2 = results[False]
+        assert t1 == t2 and (a + b) * t1 == change and heat1 == heat2
+
+
 @pytest.mark.parametrize(
     "subject,n,editions",
     [
