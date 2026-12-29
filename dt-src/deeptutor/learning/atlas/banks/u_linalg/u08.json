@@ -1128,8 +1128,8 @@
         "derived": {
           "ans": "a + 4*b + 4*c",
           "w1": "a + 2*b + 4*c",
-          "w2": "a + 4*b + 2*c",
-          "w3": "a-4*b-4*c"
+          "w2": "4*c-a",
+          "w3": "(a+2*b)**2+(b+2*c)**2"
         }
       },
       "stem_zh_template": "设 $A=\\begin{pmatrix}{a}&{b}\\\\{b}&{c}\\end{pmatrix}$，$f(x_1,x_2)=x^TAx$。展开二次型后计算 $f(1,2)$。",
