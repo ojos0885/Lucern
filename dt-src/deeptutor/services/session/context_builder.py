@@ -129,9 +129,9 @@ def count_tokens(text: str) -> int:
     if not text:
         return 0
     try:
-        import tiktoken
+        from deeptutor.runtime.chat_tokenizer import chat_encoding
 
-        encoding = tiktoken.get_encoding("cl100k_base")
+        encoding = chat_encoding(text)
         return len(encoding.encode(text))
     except Exception:
         return max(1, len(text) // 4)
@@ -279,8 +279,8 @@ def fit_request_output(window: int, used: int, requested: int, language: str = "
         raise RequestContextExceeded(
             f"当前问题、必需材料和工具约需 {used} 个词元，模型窗口为 {window}，"
             "无法留出回答空间。请缩短输入、减少附件或选择更大上下文的模型。"
-            if language.lower().startswith("zh") else
-            f"The request needs about {used} input tokens and leaves too little room for an "
+            if language.lower().startswith("zh")
+            else f"The request needs about {used} input tokens and leaves too little room for an "
             f"answer in the {window}-token context window. Shorten the input, remove attachments "
             "or select a model with a larger context window."
         )

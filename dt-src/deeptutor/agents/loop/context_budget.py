@@ -32,7 +32,8 @@ TokenCounter = Callable[[str], int]
 
 
 def historical_exchanges(
-    messages: list[dict[str, Any]], boundary: int,
+    messages: list[dict[str, Any]],
+    boundary: int,
 ) -> Iterator[range]:
     """Only complete past exchanges. Protect system and runtime constraints."""
     start = None
@@ -45,6 +46,7 @@ def historical_exchanges(
         elif role == "assistant" and not message.get("tool_calls") and start is not None:
             yield range(start, i + 1)
             start = None
+
 
 #: ``PromptBlock.name`` -> segment key. The standing foundation is
 #: the loop's fixed preamble and reads as one line to a user; every other named
@@ -131,9 +133,9 @@ def detect_counter_name() -> str:
     claiming an accuracy the numbers do not have.
     """
     try:
-        import tiktoken
+        from deeptutor.runtime.chat_tokenizer import chat_encoding
 
-        tiktoken.get_encoding("cl100k_base")
+        chat_encoding()
     except Exception:
         return "heuristic"
     return "cl100k_base"
