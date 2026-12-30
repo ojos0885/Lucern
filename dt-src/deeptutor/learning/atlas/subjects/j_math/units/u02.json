@@ -23,7 +23,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_solid_face_edge_mix",
-        "jm_net_opposite_face_err"
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -63,8 +64,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_solid_face_edge_mix",
         "jm_net_opposite_face_err",
-        "jm_solid_face_edge_mix"
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -104,8 +106,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_solid_face_edge_mix",
         "jm_net_opposite_face_err",
-        "jm_solid_face_edge_mix"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",

@@ -2276,3 +2276,94 @@ def test_number_line_inequalities_show_both_rays_even_if_the_intersection_is_emp
             assert int(dot["cx"]) == 320 + x * 30 and dot["fill"] == paint
             assert dot["cy"] == _kit_attrs(html, f"nl-seg{num}")["y1"]
         assert "x > " in html and "x ≤ " in html
+
+
+def test_junior_u02_prism_edges_and_cube_nets_match_the_folding_lab():
+    lab = render_visualizer_template("math_solid_net_view_v1")
+    nets, _ = json.JSONDecoder().raw_decode(lab.split("var nets=", 1)[1])
+    shapes = {
+        _canonical_shape(
+            {(x, y) for y, row in enumerate(grid) for x, c in enumerate(row) if c.strip()}
+        )
+        for grid in itertools.chain.from_iterable(nets.values())
+    }
+    assert len(shapes) == 11
+    assert _canonical_shape(set(itertools.product(range(3), range(2)))) not in shapes
+    seen = set()
+    for spec in _bank(_J):
+        if not spec["sub_kc_id"].startswith("j_math.u02.t01."):
+            continue
+        topic = spec["sub_kc_id"][-2:]
+        ut = spec["unseen_transfer"]
+        _assert_no_length_cue(ut)
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            n = env["val_v"]
+            if topic == "s1":
+                assert int(item["final_answer"]) == 3 * n
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(n + 2): "jm_solid_face_edge_mix",
+                        str(2 * n): "domain_boundary_omitted",
+                        str(n): "formula_misapplied",
+                    },
+                )
+            elif topic == "s2":
+                stem = item["stem_zh"]
+                i, j = map(int, re.findall(r"第 \$(\d)\$ 格", stem))
+                seen.add((i, j))
+                points = {(k, 0) for k in range(4)} | {(i - 1, 1), (j - 1, -1)}
+                assert _canonical_shape(points) in shapes
+                invalid_first = stem.index("两行三列") < stem.index("横排四格")
+                assert item["final_answer"] == ("甲不能，乙能" if invalid_first else "甲能，乙不能")
+                assert {o["text"] for o in item["final_options"]} == {
+                    f"甲{a}，乙{b}" for a, b in itertools.product(("能", "不能"), repeat=2)
+                }
+                assert "三个面" in item["steps"][-1]["action_zh"]
+            else:
+                assert topic == "s3"
+                assert int(item["final_answer"]) == n + 2
+                _assert_numeric_diagnoses(
+                    item,
+                    {
+                        n + 4: "jm_solid_face_edge_mix",
+                        n + 1: "jm_net_opposite_face_err",
+                        n + 3: "domain_boundary_omitted",
+                    },
+                )
+        if topic == "s2":
+            assert ut["final_answer"] == "第 $4$ 格和第 $6$ 格"
+            assert all("格和第" in opt["text"] for opt in ut["final_options"])
+        if topic == "s3":
+            assert "4,5,6,7" in ut["stem_zh"] and "最下" in ut["stem_zh"]
+            assert ut["final_answer"] == "3"
+    assert seen == set(itertools.product(range(1, 5), repeat=2))
+
+
+def test_junior_u02_cube_boss_uses_adjacent_and_opposite_faces():
+    boss = next(
+        row["spec"] for row in _pack(_J, "boss") if row["spec"]["problem_id"] == "j_math.u02.boss01"
+    )
+    for item in (boss, boss["unseen_transfer"]):
+        for step in item["steps"]:
+            assert "jm_seg_point_order_omit" not in step["distractor_misconceptions"].values()
+            assert not re.search("圆锥|圆柱|球有", str(step["hints"]))
+    for params, env in _instances(boss):
+        item = _render_problem(boss, params, env)
+        a, b = env["val_v"], env["val_w"]
+        assert int(item["final_answer"]) == sum((a, b, a + b, 2 * b))
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(a + 3 * b): "formula_misapplied",
+                str(2 * a + 3 * b): "domain_boundary_omitted",
+                str(3 * a + 4 * b): "jm_net_opposite_face_err",
+            },
+        )
+    ut = boss["unseen_transfer"]
+    assert "桌面" in ut["stem_zh"]
+    assert "32-26=6" in ut["steps"][-1]["action_zh"] and "抵消" not in str(ut["concept_rubric"])
+    _assert_choice_diagnoses(
+        ut, {"-6": "sign_inversion", "58": "formula_misapplied", "10": "jm_net_opposite_face_err"}
+    )
