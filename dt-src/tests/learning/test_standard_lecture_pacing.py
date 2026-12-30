@@ -596,3 +596,127 @@ def test_a_review_without_a_safe_sentence_falls_back_to_only_its_own_key():
     assert "239" not in early.praise_zh
     assert early.solution_markdown == "137"
     assert deck.frames[-1].quick_check.expected_answer_canonical == "239"
+
+
+@pytest.mark.parametrize(
+    "key,leak",
+    [
+        ("37", "结论是三十七。"),
+        ("0", "分母不能为零，所以结果就是零。"),
+        ("0", "若分母不等于零，那么极限为零。"),
+        ("6", "所以 $3! = 6$。"),
+        ("37", "The answer is thirty-seven."),
+        ("37", "The result is thirty seven."),
+        ("137", "The answer is one hundred and thirty-seven."),
+        ("-37", "The answer is negative thirty-seven."),
+        ("2", "The answer is two."),
+        ("2", r"结论为 \$2。"),
+        ("37", r"The answer is \$37."),
+        ("2", r"最终结果是 $2~\text{A}$。"),
+        ("37", r"结果为 $F=37\ \mathrm{N}$。"),
+        ("37", r"结果为 $F=37N$。"),
+        ("37", r"因此电压为 $U=37 V$。"),
+        ("37", r"加速度为 $37\,\mathrm{m/s^2}$。"),
+        ("-1/2", r"$x=-0.5\,\text{m}$。"),
+        ("37", "所以得三十七。"),
+        ("37", "一共 37 千克。"),
+        ("37", "结果是 3.7×10¹。"),
+        ("37", r"答案为 $3.7\cdot 10^{1}$。"),
+        ("1/2", r"所以 $u=5\times10^{-1}$。"),
+        ("37", r"代入后 $x\simeq 37$。"),
+        ("37", r"答案为 \[37\]。"),
+        ("37", r"算得 \(37\)。"),
+        ("37", r"故 $37$。"),
+        ("37", r"$\therefore 37$。"),
+        ("37", r"因此 37。"),
+        ("37", r"最终结果为（37）。"),
+        ("37", r"答案 $x=37$ kg。"),
+        ("37 kg", r"所以 $x=37\,\mathrm{kg}$。"),
+        ("37", r"结果是 $37~\mathrm{kg}$。"),
+        ("37", r"This gives \(37\)."),
+        ("37", r"Hence $\mathbf{37}$."),
+        ("37", r"The solution is $\textcolor{red}{37}$."),
+        ("137", "算得一百三十七。"),
+        ("137", "所以为一三七。"),
+        ("1/2", r"结果是 \(\frac12\)。"),
+        ("1/2", "答案是零点五。"),
+        ("1/2", "答案为½。"),
+        ("1/2", r"所以 $u=50\%$。"),
+        ("1/2", r"于是 $1\div 2$。"),
+        ("-1/2", "答案为负的二分之一。"),
+        ("-1/2", "结果是负零点五。"),
+        ("-1/2", "Here the answer is " + r"\(-0.5\)."),
+        ("-1/2", r"答案是 $\mathbf{-\frac12}$。"),
+        ("-1/2", r"最终结果为（-0.5）。"),
+    ],
+)
+def test_spoken_numbers_delimiters_and_unit_labels_cannot_disclose_a_pending_key(key, leak):
+    first = dict(
+        keypoint="比较",
+        board_markdown="先列出关系式。\n" + leak,
+        spoken_narration="先核对符号。" + leak,
+    )
+    step = dict(keypoint="移项", board_markdown="等式两端做同样的变换。")
+    check = dict(question="求 $u$ 的值？", expected_answer=key, nudge=leak)
+    deck = _director_deck(
+        [first, step, step, dict(step, quick_check=check)], feynman_intuition=leak
+    )
+    assert deck
+    shown = deck.frames[0]
+    assert [b.markdown for b in shown.blocks if b.kind == "board_markdown"] == ["先列出关系式。"]
+    assert shown.narration.subtitle_zh == "先核对符号。"
+    assert deck.frames[-1].quick_check.expected_answer_canonical == key
+    assert deck.frames[-1].quick_check.gentle_nudge_zh == ""
+    assert leak not in _visible_until(deck, 3)
+
+
+@pytest.mark.parametrize(
+    "key,text",
+    [
+        ("1", "先把同类项移到一边。"),
+        ("0", "先检查分母的导数不为零。"),
+        ("0", "分母不能为零。"),
+        ("0", "分母不应等于零。"),
+        ("0", "分母导数不一定为零。"),
+        ("0", r"若分母不等于 $0$，再除以分母。"),
+        ("0", r"若 $x != 0$，先约分。"),
+        ("0", "判断分母的导数是否为零。"),
+        ("0", "检查分母是否等于零。"),
+        ("0", "这个值不是零。"),
+        ("1", "This is one step toward the goal."),
+        ("2", "There are two options."),
+        ("37", r"已知票价为 \$37，求总价。"),
+        ("37", r"Budget \$37, then compare $x^2$."),
+        ("2", r"第二区间的值是 $20$。"),
+        ("1", "结果是一 次函数。"),
+        ("2", r"得到 $x=2n+1$ 和 $y=2a-1$。"),
+        ("2", r"求 $x=2n$ 的形式。"),
+        ("2", r"转为 $x=2m$ 和 $y=2a$。"),
+        ("2", r"算出 $E=2v^2$。"),
+        ("23", r"代入后 $u=2\cdot 3$。"),
+        ("23", r"代入后 $u=2 \times 3$。"),
+        ("1", "判断它是否为一次函数。"),
+        ("2", "判断它是否为二次函数。"),
+        ("2", r"设 $x=2$，求 $x^2-2$ 的值。"),
+        ("2", r"考虑 $x=2m+1$ 和 $x=2x_1$。"),
+        ("2", r"先化为 $f(2)=2x$。"),
+        ("2", r"代入 $x=(2)+5$。"),
+        ("37", "先看第三十七项的符号。"),
+        ("37", r"若 $x=37$，代入原式。"),
+        ("37", r"$x=37.1$ 与 $x=370$。"),
+        ("37", r"得到 $P=37\%$。"),
+        ("1/2", "已知增长率为百分之五。"),
+        ("1/2", r"取 $x=-\frac12$，观察 $0.55$ 的位置。"),
+    ],
+)
+def test_result_redaction_keeps_words_targets_and_other_quantities(key, text):
+    check = lecture.WhiteboardQuickCheckSpec(
+        check_id="q",
+        kc_id="k",
+        anchor_frame_id="f",
+        anchor_block_id="b",
+        question_zh="结果是多少？",
+        expected_answer_canonical=key,
+    )
+    pending = lecture.PendingQuickChecks([check])
+    assert pending.visible(text) == text

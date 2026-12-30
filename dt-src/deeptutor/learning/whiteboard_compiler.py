@@ -2337,45 +2337,112 @@ class WhiteboardQuickCheckSpec(StrictWhiteboardModel):
     anchor_block_id: str
 
 
-_SPOKEN_DIGITS = str.maketrans("负零一二三四五六七八九", "-0123456789")
+_SPOKEN_DIGITS = str.maketrans("零〇一二两三四五六七八九", "001223456789")
+_SPOKEN_UNITS = {"十": 10, "百": 100, "千": 1000}
+_SPOKEN_NUMBER = re.compile(
+    r"([负正]的?)?([零〇一二两三四五六七八九十百千]{1,12})(?:点([零〇一二三四五六七八九]{1,12}))?"
+    r"(?=\s*(?:分之|千克|[，。！？；：,.!?;:）)$]|$))"
+)
 _RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝", "0123456789./--=")
+
+
+_EN_SMALL_NUMBERS = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen"
+).split()
+_EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def _spoken_integer_forms(value: Fraction) -> set[str]:
+    """Generate English variants from the verified value only."""
+    if value.denominator != 1 or abs(value) >= 1000:
+        return set()
+    hundreds, rest = divmod(abs(value.numerator), 100)
+    prefixes = ("minus", "negative") if value < 0 else ("",)
+    lead = _EN_SMALL_NUMBERS[hundreds] + "hundred" if hundreds else ""
+    joins = ("", "and") if hundreds and rest else ("",)
+    if rest < 20:
+        tails = (_EN_SMALL_NUMBERS[rest] if rest or not hundreds else "",)
+    else:
+        tens, ones = divmod(rest, 10)
+        word = _EN_TENS[tens - 2]
+        suffix = _EN_SMALL_NUMBERS[ones]
+        tails = (word + suffix, word + "-" + suffix) if ones else (word,)
+    return {prefix + lead + join + tail for prefix in prefixes for join in joins for tail in tails}
+
+
+def _spoken_number(match: re.Match[str]) -> str:
+    sign, whole, decimal = match.groups("")
+    digits = whole.translate(_SPOKEN_DIGITS)
+    if not digits.isdigit():
+        total = pending = 0
+        for ch in digits:
+            if ch in _SPOKEN_UNITS:
+                total += (pending or 1) * _SPOKEN_UNITS[ch]
+                pending = 0
+            else:
+                pending = int(ch)
+        digits = str(total + pending)
+    suffix = "." + decimal.translate(_SPOKEN_DIGITS) if decimal else ""
+    return ("-" if sign.startswith("负") else "") + digits + suffix
 
 
 def _answer_form(text: str) -> str:
     """Comparable spellings for the board, captions and spoken numbers."""
-    s = expand_compact_commands(restore_decoded_commands(text)).casefold()
+    s = expand_compact_commands(restore_decoded_commands(text))
+    # Preserve the distinction between a unit label and the variable in 2n.
+    s = re.sub(
+        r"(?<=\d)(?:\s|~|\\[,;! ])*(?:\\(?:mathrm|text)\{([mNAV])\}|([NAV]))(?![a-zA-Z])",
+        lambda m: "·" + (m[1] or m[2]),
+        s,
+    ).casefold()
     # SymPy prints signed roots such as "- \sqrt{2}" with a space.
     s = re.sub(r"(?m)^[ \t]*(?:\d+[.)][ \t]+|[-+*][ \t]+(?=[$*]))", "", s)
     s = s.translate(_RESULT_CHARS).replace("除以", "/").replace("等于", "=")
-    s = re.sub(
-        r"负?[零一二三四五六七八九]分之[零一二三四五六七八九]",
-        lambda m: m[0].translate(_SPOKEN_DIGITS),
-        s,
-    )
+    s = re.sub(r"\\[()[\]]|\\(?:text)?color\s*{[^{}]+}", "", s)
+    s = _SPOKEN_NUMBER.sub(_spoken_number, s)
+    s = s.replace(r"\div", "/").replace(r"\%", "%").replace("½", "1/2")
+    # Joining factors turns 2·3 into a spurious 23. Retain numeric products
+    # and compare scientific notation using the exact decimal exponent.
+    s = re.sub(r"(?<=\d)\s*(?:\\times|\\cdot|×|\*)\s*(?=\d)", "×", s)
+    s = _UNICODE_SUP_RUN_RE.sub(lambda m: "^" + m[0].translate(_UNICODE_SUP_MAP), s)
     s = re.sub(r"\\[dtc]?frac\s*{([+-]?\d+)}\s*{(\d+)}", r"\1/\2", s)
     s = re.sub(r"(\d+)\s*分之\s*(\d+)", r"\2/\1", s)
     s = re.sub(r"\\lim\s*_\s*{[^{}]*}", r"\\lim", s)
-    s = re.sub(r"\\(?:boxed|fbox|approx|rightarrow|to)(?![a-z])", "=", s)
     s = re.sub(
-        r"\\(?:left|right|cdot|times|quad|qquad|displaystyle|textstyle|text)\b|\\[,;! ]", "", s
+        r"\\(?:boxed|fbox|approx|simeq|therefore|longrightarrow|rightarrow|to)(?![a-z])", "=", s
+    )
+    s = re.sub(
+        r"\\(?:left|right|cdot|times|quad|qquad|displaystyle|textstyle|text|mathrm|mathbf|textbf)\b|\\[,;! ]|~",
+        "",
+        s,
     )
     s = re.sub(r"(?<=[a-z0-9)])\*\*(?=[\d(])", "^", s)
-    return re.sub(r"[\s{}$*]", "", s)
+    s = re.sub(r"[\s{}*]", "", s)
+    s = re.sub(
+        r"(?:(?:答案|结果|结论)[是为]?|(?:answer|result)(?:is|equals)?)[:：]?\\\$(?=\d)",
+        "=",
+        s,
+    ).replace("$", "")
+    return re.sub(r"(?<=\d)×10\^([+-]?\d+)", r"e\1", s)
 
 
 _RESULT_START = re.compile(
-    r"^|=>|[=≈⇒→:：]|(?:答案|结果|结论|得出|得到|算得|解得|算出|所以|可得|为|是|趋于)|"
-    r"(?:answer|result|solution|value|limit)(?:is|equals)?|equals"
+    r"^|=>|[=≈⇒→:：]|(?:答案|结果|结论|得出|得到|算得|解得|算出|所以得?|可得|为|是|趋于|一共)|"
+    r"(?:answer|result|solution|value|limit)(?:is|equals)?|equals|therefore|hence|thisgives|weget|因此|于是|故"
 )
 _RESULT_END = re.compile(
-    r"$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d)|(?:m/s|[navω°])(?:$|\W)"
+    r"(?:m/s(?:\^2)?|kg|cm|km|mm|·[mnav]|[ω°])?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
     r"|[(（](?:δ|\\delta|discriminant|判别式)="
 )
+_NON_RESULT_PREFIX = re.compile(r"(?:是否|能否|[不未](?:能|可|应|应当|得|恒|一定|可能)?)$")
 _GIVEN_ASSIGNMENT = re.compile(
-    r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?$"
+    r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?!?$"
     r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
 )
-_SCALAR_ANSWER = re.compile(r"[+-]?\d{1,24}(?:/\d{1,24}|\.\d{1,24})?", re.ASCII)
+_SCALAR_ANSWER = re.compile(
+    r"[+-]?\d{1,24}(?:/\d{1,24}|(?:\.\d{1,24})?(?:e[+-]?\d{1,2})?)", re.ASCII
+)
 _POLYNOMIAL_LHS = re.compile(r"[+^()\-][^=,，;；。：:]*$")
 
 
@@ -2414,6 +2481,8 @@ class PendingQuickChecks:
             for a in self._answers
             if _SCALAR_ANSWER.fullmatch(a) and not re.search(r"/0+$", a)
         }
+        for number in self._numbers:
+            self._answers.update(_spoken_integer_forms(number))
 
     def discloses(self, text: str) -> bool:
         if not text or not self._answers:
@@ -2424,6 +2493,12 @@ class PendingQuickChecks:
         # Match a complete result. A coefficient, exponent, target of \lim or
         # the prefix of a longer number is not an answer to the pending check.
         for marker in _RESULT_START.finditer(s):
+            # A nonzero denominator or a question about it is a condition.
+            # Continue scanning for an actual result in the same sentence.
+            if marker[0] in {"为", "是", "=", "趋于"} and _NON_RESULT_PREFIX.search(
+                s, max(0, marker.start() - 3), marker.start()
+            ):
+                continue
             if marker[0] == "=" and _GIVEN_ASSIGNMENT.search(
                 s, max(0, marker.start() - 40), marker.start()
             ):
@@ -2443,10 +2518,24 @@ class PendingQuickChecks:
                 for a in self._answers
             ):
                 return True
-            if self._numbers and (number := _SCALAR_ANSWER.match(s, start)):
-                if _RESULT_END.match(s, number.end()) and not re.search(r"/0+$", number[0]):
-                    if Fraction(number[0]) in self._numbers:
-                        return True
+            if not self._numbers:
+                continue
+            wrapped = s.startswith(("(", "（"), start)
+            number = _SCALAR_ANSWER.match(s, start + int(wrapped))
+            if not number or re.search(r"/0+$", number[0]):
+                continue
+            end = number.end()
+            percent = s.startswith("%", end)
+            end += int(percent)
+            if wrapped:
+                if not s.startswith((")", "）"), end):
+                    continue
+                end += 1
+            if (
+                _RESULT_END.match(s, end)
+                and Fraction(number[0]) / (100 if percent else 1) in self._numbers
+            ):
+                return True
         return False
 
     def visible(self, text: str) -> str:
