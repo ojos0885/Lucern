@@ -322,8 +322,18 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
       }
     }
   };
-  try { return await Promise.race([handoff(), deadline]); }
-  finally { expired = true; clearTimeout(timer); preload?.dispose(); }
+  try {
+    return await Promise.race([handoff(), deadline]);
+  } catch (error) {
+    // Normal disposal admits deferred reads. A failed identity check,
+    // timeout or superseded window must instead cancel the old queue.
+    preload?.release?.(false);
+    throw error;
+  } finally {
+    expired = true;
+    clearTimeout(timer);
+    preload?.dispose();
+  }
 }
 
 // The attached launcher has already established the service identity. It still

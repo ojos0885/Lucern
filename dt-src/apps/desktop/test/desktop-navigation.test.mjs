@@ -571,3 +571,45 @@ for (const broken of ['desktop:observe-content', 'desktop:end-content-observatio
     page.dispose();
   });
 }
+
+for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success']) {
+  test(`handoff (${failure}) releases deferred reads only after verified mount`, async t => {
+    const server = createServer();
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const ipc = new EventEmitter();
+    let intercept, nonce, active = true, mounted = false;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 7, mainFrame: { url: origin + '/chat' }, isDestroyed: () => false,
+      session: { webRequest: {
+        onBeforeRequest(_filter, fn) { intercept = fn; },
+        onErrorOccurred() {},
+      } },
+      send(_name, id) { nonce = id; },
+      loadURL: async () => { contents.emit('dom-ready'); },
+    });
+    const preload = prepareDesktopPage(contents, origin + '/chat', origin, ipc);
+    assert.equal(await preload.loaded, true);
+    const read = new Promise(resolve =>
+      intercept({ id: 3, method: 'GET', url: origin + '/api/sessions', webContentsId: 7 }, resolve));
+    preload.release(true);
+    ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
+    const result = handoffDesktopPage({
+      preload, runtimeId: 'local', current: () => active, timeout: 200,
+      navigate: () => assert.fail('unexpected navigation'), paint: async () => true,
+      health: async () => {
+        if (failure === 'offline') throw new Error('offline');
+        if (failure === 'timeout') return new Promise(() => {});
+        if (failure === 'superseded') active = false;
+        return { healthy: true, runtimeId: failure === 'identity' ? 'foreign' : 'local' };
+      },
+      mount: async check => { check(); mounted = true; },
+    });
+    if (failure === 'success') assert.equal(await result, true);
+    else await assert.rejects(result, /identity mismatch|offline|timed out|superseded/);
+    assert.equal(mounted, failure === 'success');
+    assert.deepEqual(await read, { cancel: failure !== 'success' });
+    assert.equal(intercept, undefined);
+  });
+}
