@@ -114,13 +114,12 @@ class BackgroundLeaderSupervisor:
                     await self._while_leader(self.recovery_callback())
                     next_recovery = now + self.recovery_interval_seconds
                 try:
-                    await asyncio.wait_for(
-                        self._leadership_lost.wait(),
-                        timeout=min(
-                            self.election_interval_seconds,
-                            self.renew_interval_seconds / 2,
-                        ),
-                    )
+                    # Do not lose close() cancellation when the heartbeat fails
+                    # in the same loop iteration (Python 3.11 wait_for).
+                    async with asyncio.timeout(
+                        min(self.election_interval_seconds, self.renew_interval_seconds / 2)
+                    ):
+                        await self._leadership_lost.wait()
                     raise _LeadershipLost
                 except TimeoutError:
                     pass

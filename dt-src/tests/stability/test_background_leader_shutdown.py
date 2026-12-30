@@ -70,6 +70,63 @@ async def test_failure_while_cancelling_does_not_resume_election_or_leak_the_los
 
 
 @pytest.mark.asyncio
+async def test_lease_loss_racing_shutdown_does_not_restart_the_leader():
+    coordinator = MemoryCoordinator()
+    sleeping = asyncio.Event()
+    restarted = asyncio.Event()
+    steps = []
+
+    class ObservedLoss(asyncio.Event):
+        async def wait(self):
+            if leader._services_running:
+                sleeping.set()
+            return await super().wait()
+
+    async def start():
+        steps.append("start")
+        if len(steps) > 1:
+            restarted.set()
+        await asyncio.sleep(0)
+
+    async def stop():
+        steps.append("stop")
+
+    leader = BackgroundLeaderSupervisor(
+        coordinator, "desktop", start_callbacks=[start], stop_callbacks=[stop]
+    )
+    leader._leadership_lost = ObservedLoss()
+    await leader.start()
+    owner = leader._task
+    assert owner is not None
+    again = asyncio.create_task(restarted.wait())
+    closing = None
+    try:
+        async with asyncio.timeout(2):
+            await sleeping.wait()
+        closing = asyncio.create_task(leader.close())
+        # Queue the supervisor's shutdown and the failed lease notification
+        # before the election loop can resume.
+        await asyncio.sleep(0)
+        leader._leadership_lost.set()
+        done, _ = await asyncio.wait(
+            {closing, again}, timeout=2, return_when=asyncio.FIRST_COMPLETED
+        )
+        assert closing in done and not restarted.is_set(), steps
+        await closing
+        assert steps == ["start", "stop"]
+        assert owner.done() and leader._heartbeat_task is None
+        assert await coordinator.leader_id() is None
+    finally:
+        again.cancel()
+        owner.cancel()
+        await asyncio.gather(owner, again, return_exceptions=True)
+        if closing is not None:
+            await closing
+        await leader.close()
+        await coordinator.close()
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("single_worker", [True, False])
 async def test_cancelled_service_child_does_not_skip_other_shutdown_callbacks(single_worker):
     coordinator = MemoryCoordinator()
