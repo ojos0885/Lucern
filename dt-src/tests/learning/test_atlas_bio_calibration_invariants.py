@@ -3151,6 +3151,29 @@ def test_biology_combination_choices_balance_each_component():
     assert counts == Counter(banks=5358, variants=32396, boss=3780)
 
 
+def test_auxin_effect_uses_the_concurrent_control_even_below_peak():
+    facts, alternatives, why = _scenario_choices()
+    prompts = [q for q in facts if "未加生长素的溶剂对照组平均伸长" in q]
+    assert len(prompts) == 2
+    for q in prompts:
+        assert all(
+            key in q for key in ("随机分组", "溶剂用量", "其他条件相同", "相同时间", "差异可靠")
+        )
+        mm = [int(n) for n in re.findall(r"(\d+) mm", q)]
+        if len(mm) == 2:
+            treated, control = mm
+            assert 0 < treated < control and facts[q] == "抑制" and alternatives[q] == {"促进"}
+            assert f"少{control-treated} mm" in why[q]
+        else:
+            control, peak, treated = mm
+            assert control < treated < peak and facts[q] == "不能" and alternatives[q] == {"能"}
+            assert f"多{treated-control} mm" in why[q] and "促进程度减弱" in why[q]
+    question = offline_tutor_store.get_misconception_branch(
+        "h_bio.u09.t06.s2", "hb_auxin_high_inhib_vs_low_prom"
+    )["socratic_zh"]
+    assert "溶剂对照" in question and "峰值" in question
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4690,8 +4713,8 @@ def test_fixed_immune_cells_and_auxin():
             "仅依据一段幼茎在空间中高低位置，能否唯一判断生长素的极性运输方向？": "不能",
             "一段倒置幼茎的形态学上端位于空间下方，下端位于空间上方。仅考虑极性运输，哪项描述正确？": "空间向上运输且需要能量",
             "按教材典型生长素浓度反应曲线，根、芽、茎对生长素的敏感程度由高到低怎样排列？": "根、芽、茎",
-            "某浓度下伸长量低于不加生长素的对照组，按本次比较属于促进还是抑制？": "抑制",
-            "某浓度下生长量虽低于峰值却高于空白对照，能否判断该浓度已经抑制生长？": "不能",
+            "同批幼苗随机分组，只改变外加生长素浓度，溶剂用量及其他条件相同。相同时间内，处理组平均伸长4 mm，未加生长素的溶剂对照组平均伸长6 mm。差异可靠，该浓度表现为促进还是抑制？": "抑制",
+            "同批幼苗随机分组，溶剂用量及其他条件相同，仅外加生长素浓度不同。相同时间内，未加生长素的溶剂对照组平均伸长6 mm，伸长最多的组为10 mm，较高浓度组为8 mm。差异可靠，能否判断较高浓度已抑制生长？": "不能",
             "水平根的近地侧生长素过高而受抑，远地侧伸长更快，根将向何处弯曲？": "向地弯曲",
             "水平茎的近地侧生长素更多，且两侧均处在生长素浓度越高、促进作用越强的区间，哪一侧伸长较快？": "近地侧",
             "胚芽鞘两侧均受促进而背光侧更快，能否单凭向光弯曲证明出现了高浓度抑制？": "不能",
