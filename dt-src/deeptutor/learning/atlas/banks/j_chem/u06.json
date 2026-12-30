@@ -3622,7 +3622,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。氧气不足时碳燃烧生成一氧化碳，可写为$\\ce{ 2C + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO }$。",
+            "point_zh": "氧气足量时，碳点燃后完全燃烧生成二氧化碳。反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
             "required": true
           },
           {
@@ -3644,7 +3644,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。氧气不足时碳燃烧生成一氧化碳，可写为$\\ce{ 2C + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO }$。",
+          "point_zh": "氧气足量时，碳点燃后完全燃烧生成二氧化碳。反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
           "required": true
         },
         {

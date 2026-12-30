@@ -1888,6 +1888,31 @@ def test_two_decimal_answers_and_distractors_retain_trailing_zeros():
     assert sum(reached.values()) == 1139
 
 
+def test_required_equation_rubrics_match_the_assigned_reaction_and_conditions():
+    checked = Counter()
+    for subject in JUNIOR, HIGH:
+        for spec in _banks(subject):
+            k = spec["sub_kc_id"]
+            for part in (spec, spec["unseen_transfer"]):
+                for step in part["steps"]:
+                    if step["answer_type"] != "equation":
+                        continue
+                    (rubric,) = [r for r in part["concept_rubric"] if r["id"] == "r1"]
+                    key = step["expected_answer"]
+                    reactions = [
+                        r
+                        for r in re.findall(r"\$[^$]+\$", rubric["point_zh"])
+                        if _MATH_REACTION.search(r)
+                    ]
+                    assert rubric["required"] and reactions == [key], (k, key, reactions)
+                    if k == "j_chem.u06.t02.s1":
+                        left, right, _, _, _, condition = _verify_reaction(key)
+                        assert set(left) == {"C", "O2"} and set(right) == {"CO2"}
+                        assert condition == "点燃" and "完全燃烧" in rubric["point_zh"]
+                    checked[subject] += 1
+    assert checked == {JUNIOR: 38, HIGH: 88}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
