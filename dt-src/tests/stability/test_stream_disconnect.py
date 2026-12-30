@@ -1,0 +1,283 @@
+"""ASGI transport failures must synchronously release each router's streaming resources."""
+
+import ast
+import asyncio
+from contextvars import ContextVar
+from importlib import import_module
+from pathlib import Path
+
+from anyio import CancelScope
+import pytest
+from starlette.background import BackgroundTask
+from starlette.requests import ClientDisconnect
+from starlette.websockets import WebSocketDisconnect
+from uvicorn.protocols.utils import ClientDisconnected
+
+
+def _stream_routers():
+    root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
+    for path in sorted(root.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        if "StreamingResponse" not in source:
+            continue
+        tree = ast.parse(source)
+        if any(
+            isinstance(node, ast.Call)
+            and ast.unparse(node.func).split(".")[-1] == "StreamingResponse"
+            for node in ast.walk(tree)
+        ):
+            yield ".".join(path.relative_to(root).with_suffix("").parts)
+
+
+def _scope(version):
+    return {"type": "http", "asgi": {"spec_version": version}}
+
+
+async def _idle():
+    await asyncio.Event().wait()
+
+
+async def _accept(message):
+    pass
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("router", list(_stream_routers()))
+@pytest.mark.parametrize("version", ["2.3", "2.4"])
+async def test_failed_send_finalizes_stream_in_its_original_context(router, version):
+    module = import_module(f"deeptutor.api.routers.{router}")
+    context = ContextVar("subscriber")
+    events = []
+
+    async def body():
+        token = context.set("reader")
+        try:
+            yield "data: one\n\n"
+            pytest.fail("producer resumed after a lost peer")
+        finally:
+            await asyncio.sleep(0)
+            context.reset(token)
+            events.append("unsubscribed")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            raise ClientDisconnected()
+
+    async def release():
+        events.append("released")
+
+    # Keep the response alive. A GC finalizer may run later and in the wrong Context.
+    response = module.StreamingResponse(body(), background=BackgroundTask(release))
+    await asyncio.wait_for(response(_scope(version), _idle, send), 1)
+    assert events == ["unsubscribed", "released"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version", ["2.3", "2.4"])
+@pytest.mark.parametrize("failure", [None, ClientDisconnect(), TimeoutError("receive")])
+async def test_idle_producer_stops_on_disconnect_even_without_a_heartbeat(version, failure):
+    from deeptutor.api.routers.memory import StreamingResponse
+
+    started = asyncio.Event()
+    stopped = asyncio.Event()
+
+    async def body():
+        try:
+            started.set()
+            await _idle()
+            yield "late"
+        finally:
+            await asyncio.sleep(0)
+            stopped.set()
+
+    async def receive():
+        await started.wait()
+        if failure:
+            raise failure
+        return {"type": "http.disconnect"}
+
+    response = StreamingResponse(body())
+    await asyncio.wait_for(response(_scope(version), receive, _accept), 1)
+    assert stopped.is_set()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "failure", [BrokenPipeError(), TimeoutError(), ClientDisconnect(), WebSocketDisconnect()]
+)
+async def test_header_failure_always_runs_resource_cleanup(failure):
+    from deeptutor.api.routers.video_learning import StreamingResponse
+
+    events = []
+
+    async def body():
+        pytest.fail("body started after a header failure")
+        yield b""
+
+    async def release():
+        await asyncio.sleep(0)
+        events.append("closed")
+
+    async def send(message):
+        assert message["type"] == "http.response.start"
+        raise failure
+
+    response = StreamingResponse(body(), background=BackgroundTask(release))
+    await asyncio.wait_for(response(_scope("2.4"), _idle, send), 1)
+    assert events == ["closed"]
+
+
+@pytest.mark.asyncio
+async def test_shutdown_cancels_blocked_send_and_awaits_both_cleanup_steps():
+    from deeptutor.api.routers.memory import StreamingResponse
+
+    sending = asyncio.Event()
+    events = []
+
+    async def body():
+        try:
+            yield b"first"
+        finally:
+            await asyncio.sleep(0)
+            events.append("unsubscribed")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            sending.set()
+            await _idle()
+
+    async def receive():
+        try:
+            await _idle()
+        finally:
+            events.append("listener stopped")
+
+    async def release():
+        await asyncio.sleep(0)
+        events.append("closed")
+
+    response = StreamingResponse(body(), background=BackgroundTask(release))
+    task = asyncio.create_task(response(_scope("2.3"), receive, send))
+    await asyncio.wait_for(sending.wait(), 1)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(task, 1)
+    assert sorted(events[:2]) == ["listener stopped", "unsubscribed"]
+    assert events[2:] == ["closed"]
+
+
+@pytest.mark.asyncio
+async def test_disconnect_during_generator_cleanup_does_not_interrupt_it():
+    from deeptutor.api.routers.memory import StreamingResponse
+
+    closing = asyncio.Event()
+    events = []
+
+    async def body():
+        try:
+            yield b"chunk"
+        finally:
+            closing.set()
+            for _ in range(5):
+                await asyncio.sleep(0)
+            events.append("closed")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            raise BrokenPipeError()
+
+    async def receive():
+        await closing.wait()
+        return {"type": "http.disconnect"}
+
+    await asyncio.wait_for(StreamingResponse(body())(_scope("2.4"), receive, send), 1)
+    assert events == ["closed"]
+
+
+@pytest.mark.asyncio
+async def test_parent_cancel_scope_does_not_skip_async_cleanup():
+    from deeptutor.api.routers.memory import StreamingResponse
+
+    events = []
+
+    async def body():
+        try:
+            yield b"chunk"
+        finally:
+            await asyncio.sleep(0)
+            events.append("unsubscribed")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            scope.cancel()
+            await _idle()
+
+    async def release():
+        await asyncio.sleep(0)
+        events.append("closed")
+
+    with CancelScope() as scope:
+        await StreamingResponse(body(), background=BackgroundTask(release))(
+            _scope("2.4"), _idle, send
+        )
+    assert scope.cancelled_caught
+    assert events == ["unsubscribed", "closed"]
+
+
+@pytest.mark.asyncio
+async def test_storage_failure_in_producer_is_not_a_disconnect():
+    from deeptutor.api.routers.memory import StreamingResponse
+
+    async def body():
+        yield b"first"
+        raise OSError("disk full")
+
+    with pytest.raises(OSError, match="disk full"):
+        await StreamingResponse(body())(_scope("2.4"), _idle, _accept)
+
+
+@pytest.mark.asyncio
+async def test_zip_bytes_headers_and_end_of_stream_are_unchanged():
+    from deeptutor.api.routers.settings_domains.diagnostics import StreamingResponse
+
+    messages = []
+
+    async def send(message):
+        messages.append(message)
+
+    response = StreamingResponse(iter([b"archive"]), status_code=206, media_type="application/zip")
+    await asyncio.wait_for(response(_scope("2.4"), _idle, send), 1)
+    assert messages == [
+        {
+            "type": "http.response.start",
+            "status": 206,
+            "headers": [(b"content-type", b"application/zip")],
+        },
+        {"type": "http.response.body", "body": b"archive", "more_body": True},
+        {"type": "http.response.body", "body": b"", "more_body": False},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_task_log_disconnect_drops_only_the_failed_subscription(monkeypatch):
+    from deeptutor.api.routers.knowledge import files
+    from deeptutor.api.utils.task_log_stream import KnowledgeTaskStreamManager
+
+    manager = KnowledgeTaskStreamManager()
+    monkeypatch.setattr(files, "get_task_stream_manager", lambda: manager)
+    manager.emit("kb", "progress", {"percent": 1})
+    queue, _, loop = manager.subscribe("kb")
+    response = await files.stream_task_logs("kb")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            assert len(manager._subscribers["kb"]) == 2
+            raise TimeoutError("slow subscriber")
+
+    try:
+        await asyncio.wait_for(response(_scope("2.4"), _idle, send), 1)
+        assert manager._subscribers["kb"] == [(queue, loop)]
+        manager.emit("kb", "progress", {"percent": 2})
+        assert (await asyncio.wait_for(queue.get(), 1))["payload"] == {"percent": 2}
+    finally:
+        manager.unsubscribe("kb", queue, loop)

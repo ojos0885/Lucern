@@ -19,9 +19,9 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import StreamingResponse
 
 from deeptutor.api.contracts.media import WireResponse, media_response
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.learning.custom_lecture_compiler import (
     CustomLectureCompiler,
     CustomLectureRequest,

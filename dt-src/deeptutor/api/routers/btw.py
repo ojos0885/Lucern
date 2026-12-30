@@ -7,7 +7,6 @@ import json
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from deeptutor.api.contracts.media import WireResponse, media_response
@@ -16,6 +15,7 @@ from deeptutor.api.contracts.responses.btw import (
     BtwResponse,
     BtwStreamRequest,
 )
+from deeptutor.api.routers._streaming import StreamingResponse
 
 router = APIRouter()
 
@@ -145,7 +145,9 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
                     if event_name == "done" and isinstance(data.get("answer"), str):
                         data["answer"] = balance_math_delimiters(data["answer"])
                     elif event_name == "error" and emitted_visible_parts:
-                        preserved = str(data.get("preserved_answer") or "".join(emitted_visible_parts))
+                        preserved = str(
+                            data.get("preserved_answer") or "".join(emitted_visible_parts)
+                        )
                         data["partial_preserved"] = True
                         data["preserved_answer"] = balance_math_delimiters(preserved)
                 yield _format_sse_event(event_name, data)

@@ -15,10 +15,10 @@ import time as _time
 from typing import Any, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import library as library_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.core.document_boundary import wrap_untrusted_document
 from deeptutor.multi_user.learning_access import assert_learning_surface
 from deeptutor.reading import MaterialNotFound, ReadingError
@@ -32,13 +32,12 @@ from deeptutor.video_learning.canonical_url import (
     LectureIdentityError,
     bilibili_identity,
     canonicalize_lecture_url,
-    legacy_disk_root,
-    require_resolved_lecture,
     delete_lecture_checkpoint,
+    legacy_disk_root,
     list_lecture_checkpoints,
+    require_resolved_lecture,
     upsert_lecture_checkpoint,
 )
-
 from deeptutor.video_learning.lecture_workbench import (
     SIDECAR_MESSAGES,
     SIDECAR_NOTES,
@@ -142,7 +141,9 @@ class LectureDigestRequest(BaseModel):
     material_id: str = Field(default="", max_length=160)
     segments: list[LectureSegmentPayload] = Field(default_factory=list, max_length=1500)
     raw_transcript: str = Field(default="", max_length=200000)
-    blackboard_notes: list[LectureBlackboardNotePayload] = Field(default_factory=list, max_length=60)
+    blackboard_notes: list[LectureBlackboardNotePayload] = Field(
+        default_factory=list, max_length=60
+    )
     board_timestamps: list[float] = Field(default_factory=list, max_length=80)
     window_seconds: int = Field(default=180, ge=30, le=900)
     language: str = Field(default="zh", max_length=16)
@@ -157,7 +158,9 @@ class LectureGenerateCardsRequest(BaseModel):
     chapters: list[dict[str, Any]] = Field(default_factory=list, max_length=40)
     segments: list[LectureSegmentPayload] = Field(default_factory=list, max_length=1500)
     raw_transcript: str = Field(default="", max_length=200000)
-    blackboard_notes: list[LectureBlackboardNotePayload] = Field(default_factory=list, max_length=60)
+    blackboard_notes: list[LectureBlackboardNotePayload] = Field(
+        default_factory=list, max_length=60
+    )
     limit: int = Field(default=8, ge=1, le=20)
     language: str = Field(default="zh", max_length=16)
     use_llm: bool = True
@@ -186,7 +189,9 @@ class LectureSaveToLibraryRequest(BaseModel):
     chapters: list[dict[str, Any]] = Field(default_factory=list, max_length=40)
     segments: list[LectureSegmentPayload] = Field(default_factory=list, max_length=1500)
     raw_transcript: str = Field(default="", max_length=200000)
-    blackboard_notes: list[LectureBlackboardNotePayload] = Field(default_factory=list, max_length=60)
+    blackboard_notes: list[LectureBlackboardNotePayload] = Field(
+        default_factory=list, max_length=60
+    )
     concept_map: dict[str, Any] | None = None
     language: str = Field(default="zh", max_length=16)
 
@@ -224,7 +229,8 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
         bvid = ""
         if payload.provider == "bilibili":
             bvid, ep, canonical_url = bilibili_identity(
-                payload.url, bvid=payload.bvid,
+                payload.url,
+                bvid=payload.bvid,
                 episode=payload.episode if "episode" in payload.model_fields_set else None,
                 material_id=payload.source_material_id,
             )
@@ -507,15 +513,28 @@ def _retrieval_progress(mode: str, stats: dict, hits: list[str], zh: bool) -> di
     if mode == "off":
         return {"status": "skipped", "detail": "检索已关闭" if zh else "Retrieval disabled"}
     if stats.get("timed_out"):
-        detail = "检索超时，已降级为仅使用当前上下文" if zh else "Retrieval timed out. Using current context only."
+        detail = (
+            "检索超时，已降级为仅使用当前上下文"
+            if zh
+            else "Retrieval timed out. Using current context only."
+        )
     elif stats.get("degraded") == "busy":
-        detail = "检索繁忙，已降级为仅使用当前上下文" if zh else "Retrieval busy. Using current context only."
+        detail = (
+            "检索繁忙，已降级为仅使用当前上下文"
+            if zh
+            else "Retrieval busy. Using current context only."
+        )
     else:
-        for key, label in (("transcript_hits", "字幕" if zh else "transcript"),
-                           ("margin_note_hits", "批注" if zh else "notes")):
+        for key, label in (
+            ("transcript_hits", "字幕" if zh else "transcript"),
+            ("margin_note_hits", "批注" if zh else "notes"),
+        ):
             if stats.get(key):
                 hits.append(f"{stats[key]} {label}")
-        return {"status": "done", "detail": " · ".join(hits) or ("无匹配资料" if zh else "No matching sources")}
+        return {
+            "status": "done",
+            "detail": " · ".join(hits) or ("无匹配资料" if zh else "No matching sources"),
+        }
     return {"status": "skipped", "detail": detail}
 
 
@@ -589,7 +608,11 @@ async def ask_browser_sidecar_stream(
                 store = reading_mod._store()
                 listing = await asyncio.to_thread(list_video_keyframes, store, payload.material_id)
                 kf = next(
-                    (item for item in listing.get("items") or [] if item.get("id") == payload.keyframe_id),
+                    (
+                        item
+                        for item in listing.get("items") or []
+                        if item.get("id") == payload.keyframe_id
+                    ),
                     None,
                 )
                 if kf:
@@ -597,7 +620,9 @@ async def ask_browser_sidecar_stream(
                     fname = url.rsplit("/", 1)[-1] if "/" in url else ""
                     p = _keyframes_dir(store, payload.material_id) / fname
                     if fname and p.is_file():
-                        img = "data:image/jpeg;base64," + _b64.b64encode(p.read_bytes()).decode("ascii")
+                        img = "data:image/jpeg;base64," + _b64.b64encode(p.read_bytes()).decode(
+                            "ascii"
+                        )
             except Exception:
                 img = ""
 
@@ -646,7 +671,9 @@ async def ask_browser_sidecar_stream(
                     else:
                         vision_required = True
                         steps[1]["status"] = "failed"
-                        steps[1]["detail"] = "未绑定视觉模型" if zh else "No vision model configured"
+                        steps[1]["detail"] = (
+                            "未绑定视觉模型" if zh else "No vision model configured"
+                        )
                 except Exception:
                     vision_required = True
                     steps[1]["status"] = "failed"
@@ -682,11 +709,15 @@ async def ask_browser_sidecar_stream(
         detail_bits: list[str] = []
         if rag_stats.get("textbook_hits"):
             detail_bits.append(
-                f"{rag_stats['textbook_hits']} 处教材" if zh else f"{rag_stats['textbook_hits']} textbook hits"
+                f"{rag_stats['textbook_hits']} 处教材"
+                if zh
+                else f"{rag_stats['textbook_hits']} textbook hits"
             )
         if rag_stats.get("weakness_hits"):
             detail_bits.append(
-                f"{rag_stats['weakness_hits']} 条薄弱项" if zh else f"{rag_stats['weakness_hits']} weak KCs"
+                f"{rag_stats['weakness_hits']} 条薄弱项"
+                if zh
+                else f"{rag_stats['weakness_hits']} weak KCs"
             )
         steps[2].update(_retrieval_progress(payload.rag_mode, rag_stats, detail_bits, zh))
         steps[3]["status"] = "in_progress"
@@ -753,7 +784,9 @@ async def ask_browser_sidecar_stream(
 
         emitted_any = False
         try:
-            async for chunk in llm_stream("", messages=wire_messages, temperature=0.3, max_tokens=1400):
+            async for chunk in llm_stream(
+                "", messages=wire_messages, temperature=0.3, max_tokens=1400
+            ):
                 if await request.is_disconnected():
                     return
                 if chunk:
@@ -777,7 +810,8 @@ async def ask_browser_sidecar_stream(
                 "error",
                 {
                     "code": "model_stream_failed",
-                    "message": str(exc) or ("模型流式响应中断。" if zh else "Model stream interrupted."),
+                    "message": str(exc)
+                    or ("模型流式响应中断。" if zh else "Model stream interrupted."),
                     "retryable": True,
                     "partial_preserved": emitted_any,
                 },
@@ -818,12 +852,16 @@ async def transcribe_browser_sidecar_chunk(
 
 
 def _lecture_inputs(
-    payload: LectureDigestRequest | LectureSaveToLibraryRequest, material_id: str,
+    payload: LectureDigestRequest | LectureSaveToLibraryRequest,
+    material_id: str,
 ) -> dict[str, Any]:
     """Freeze the authorized note revision and read all cue pages in one SQLite snapshot."""
     from deeptutor.services.session import get_sqlite_session_store
     from deeptutor.services.storage.sqlite_conn import open_sqlite
-    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import (
+        SidecarReadError,
+        load_lecture_sidecar_state,
+    )
     from deeptutor.video_learning.workbench.transcript_store import TRANSCRIPTS_DB_FILENAME
 
     segments = [s.model_dump() for s in payload.segments]
@@ -832,23 +870,31 @@ def _lecture_inputs(
     if not payload.include_saved:
         return {"segments": segments, "blackboard_notes": notes, "raw_transcript": raw}
     if not material_id:
-        raise HTTPException(status_code=422, detail="A material is required for saved lecture data.")
+        raise HTTPException(
+            status_code=422, detail="A material is required for saved lecture data."
+        )
     reading = _reading()
     reading.assert_learning_material(material_id)
     if payload.workspace_id:
         workspace = reading._ingestion().catalog.get_workspace(payload.workspace_id)
-        if not workspace or not any(tab.material.material_id == material_id for tab in workspace.tabs):
+        if not workspace or not any(
+            tab.material.material_id == material_id for tab in workspace.tabs
+        ):
             raise HTTPException(status_code=403, detail="Lecture workspace mismatch.")
         try:
             saved = load_lecture_sidecar_state(
                 get_sqlite_session_store().db_path,
-                workspace_id=payload.workspace_id, material_id=material_id,
+                workspace_id=payload.workspace_id,
+                material_id=material_id,
             )
         except SidecarReadError as exc:
             raise HTTPException(status_code=503, detail="Could not read saved lecture.") from exc
-        if (payload.expected_updated_at is not None
-                and payload.expected_updated_at != (saved["updated_at"] or 0)):
-            raise HTTPException(status_code=409, detail="Lecture changed. Reload before continuing.")
+        if payload.expected_updated_at is not None and payload.expected_updated_at != (
+            saved["updated_at"] or 0
+        ):
+            raise HTTPException(
+                status_code=409, detail="Lecture changed. Reload before continuing."
+            )
         raw = raw or saved["raw_transcript"]
         stored = [
             {**note, "timestamp_seconds": note.get("seconds", note.get("timestamp_seconds", 0))}
@@ -857,7 +903,11 @@ def _lecture_inputs(
         known = {(n["timestamp_seconds"], n.get("text", "")) for n in stored}
         notes = stored + [n for n in notes if (n["timestamp_seconds"], n["text"]) not in known]
         segments.extend(
-            {"start": row.get("seconds", 0), "text": row.get("text", ""), "source": row.get("source")}
+            {
+                "start": row.get("seconds", 0),
+                "text": row.get("text", ""),
+                "source": row.get("source"),
+            }
             for row in saved["subtitles"]
         )
 
@@ -868,10 +918,13 @@ def _lecture_inputs(
     except FileNotFoundError:
         pass
     else:
-        with open_sqlite(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=5) as conn:
+        with open_sqlite(
+            path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=5
+        ) as conn:
             cursor = conn.execute(
                 "SELECT start_ms, end_ms, text, source FROM media_transcript_cues "
-                "WHERE material_id=? ORDER BY start_ms, seq", (material_id,),
+                "WHERE material_id=? ORDER BY start_ms, seq",
+                (material_id,),
             )
             while page := cursor.fetchmany(1000):
                 frozen.extend(
@@ -906,7 +959,9 @@ async def build_browser_sidecar_digest(payload: LectureDigestRequest) -> dict[st
             try:
                 from deeptutor.reading.video_keyframes import list_video_keyframes
 
-                kf = await asyncio.to_thread(list_video_keyframes, reading_mod._store(), payload.material_id)
+                kf = await asyncio.to_thread(
+                    list_video_keyframes, reading_mod._store(), payload.material_id
+                )
                 board_ts = [float(it.get("timestamp") or 0.0) for it in kf.get("items") or []]
             except Exception:
                 board_ts = []
@@ -1019,7 +1074,8 @@ async def save_browser_sidecar_to_library(
             chapters=payload.chapters,
             **inputs,
             concept_map=payload.concept_map,
-            reading_store=getattr(service, "reading_store", None) or getattr(service, "store", None),
+            reading_store=getattr(service, "reading_store", None)
+            or getattr(service, "store", None),
             catalog=service.catalog,
             workspace_id=payload.workspace_id,
             language=payload.language,
@@ -1029,10 +1085,15 @@ async def save_browser_sidecar_to_library(
     except HTTPException:
         raise
     except GuideArchiveError as exc:
-        raise HTTPException(status_code=503, detail={
-            "stage": exc.stage, "guide_id": exc.guide_id,
-            "workspace_id": exc.workspace_id, "retryable": True,
-        }) from exc
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "stage": exc.stage,
+                "guide_id": exc.guide_id,
+                "workspace_id": exc.workspace_id,
+                "retryable": True,
+            },
+        ) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -1056,7 +1117,9 @@ def link_sidecar_to_workspace(
             raise MaterialNotFound("Target reading workspace not found.")
         service.catalog.add_material(payload.target_workspace_id, payload.material_id)
         linked = service.catalog.get_workspace(payload.target_workspace_id)
-        if not linked or not any(tab.material.material_id == payload.material_id for tab in linked.tabs):
+        if not linked or not any(
+            tab.material.material_id == payload.material_id for tab in linked.tabs
+        ):
             raise ReadingError("Workspace membership was not confirmed.")
         return {
             "ok": True,
@@ -1081,7 +1144,10 @@ async def get_browser_sidecar_state(
 ) -> dict[str, Any]:
     """R78 Batch 78.3: Restore persisted notes, subtitles, Q&A, and digest for an episode."""
     from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import (
+        SidecarReadError,
+        load_lecture_sidecar_state,
+    )
 
     reading_mod = _reading()
     try:
@@ -1110,7 +1176,9 @@ async def put_browser_sidecar_state(
     """R78 Batch 78.3: Persist sidecar notes, subtitles, Q&A, and digest to SQLite."""
     from deeptutor.services.session import get_sqlite_session_store
     from deeptutor.video_learning.lecture_workbench import (
-        SidecarConflict, SidecarReadError, save_lecture_sidecar_state,
+        SidecarConflict,
+        SidecarReadError,
+        save_lecture_sidecar_state,
     )
 
     reading_mod = _reading()
@@ -1125,7 +1193,8 @@ async def put_browser_sidecar_state(
             material_id=payload.material_id,
             expected_updated_at=(
                 payload.expected_updated_at or 0.0
-                if "expected_updated_at" in payload.model_fields_set else None
+                if "expected_updated_at" in payload.model_fields_set
+                else None
             ),
             state={
                 "notes": payload.notes,
@@ -1136,7 +1205,9 @@ async def put_browser_sidecar_state(
             },
         )
     except SidecarQuotaError as exc:
-        raise HTTPException(status_code=413, detail={"code": "sidecar_quota", "limit": str(exc)}) from exc
+        raise HTTPException(
+            status_code=413, detail={"code": "sidecar_quota", "limit": str(exc)}
+        ) from exc
     except (SidecarConflict, LectureIdentityError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except SidecarReadError as exc:
@@ -1376,7 +1447,12 @@ async def transcribe_browser_sidecar_wav(
             language=language,
             initial_prompt=initial_prompt,
         )
-        if material_id and result.get("ok") and result.get("segments") and reading_store is not None:
+        if (
+            material_id
+            and result.get("ok")
+            and result.get("segments")
+            and reading_store is not None
+        ):
             import hashlib
 
             digest = await asyncio.to_thread(hashlib.sha256, raw)
@@ -1412,7 +1488,9 @@ async def browser_diagnostics(
     from deeptutor.services.browser_connection import diagnose_browser_connection
 
     if get_lan_companion_device() is not None or not get_current_user().is_admin:
-        raise HTTPException(status_code=403, detail="Host network diagnostics require administrator privileges.")
+        raise HTTPException(
+            status_code=403, detail="Host network diagnostics require administrator privileges."
+        )
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material("", upload=True)
@@ -1434,7 +1512,9 @@ async def browser_repair(payload: BrowserRepairRequest | None = None) -> Browser
 
     reading_mod = _reading()
     if get_lan_companion_device() is not None or not get_current_user().is_admin:
-        raise HTTPException(status_code=403, detail="Network configuration is managed by an administrator.")
+        raise HTTPException(
+            status_code=403, detail="Network configuration is managed by an administrator."
+        )
     try:
         reading_mod.assert_learning_material("", upload=True)
         req = payload or BrowserRepairRequest()

@@ -11,10 +11,10 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response, status
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import workspace as workspace_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.services.lan_pairing import (
     DEVICE_TOKEN_PREFIX,
     LanCompanionDevice,

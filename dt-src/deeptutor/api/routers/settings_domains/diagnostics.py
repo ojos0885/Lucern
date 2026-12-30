@@ -7,11 +7,12 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import settings as settings_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.services.config import restore_catalog_secrets
 from deeptutor.services.session.usage_statistics import UsageStatistics
@@ -242,9 +243,7 @@ async def preview_service(service: str, payload: ServicePreviewPayload):
             if isinstance(saved, dict)
             else payload.catalog
         )
-        catalog = catalog_service.resolve_connections(
-            restore_catalog_secrets(catalog, current)
-        )
+        catalog = catalog_service.resolve_connections(restore_catalog_secrets(catalog, current))
         selected_catalog(catalog, service, payload.profile_id, payload.model_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

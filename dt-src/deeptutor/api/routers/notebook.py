@@ -7,12 +7,13 @@ import json
 from typing import AsyncGenerator, Literal
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
 from deeptutor.agents.notebook import NotebookSummarizeAgent
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import notebook as notebook_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.services.llm import clean_thinking_tags
 from deeptutor.services.llm.error_mapping import http_status
 from deeptutor.services.llm.exceptions import LLMAuthenticationError

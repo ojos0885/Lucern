@@ -7,7 +7,7 @@ from typing import Any
 from urllib.parse import urljoin, urlparse
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 import httpx
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
@@ -15,6 +15,7 @@ from starlette.background import BackgroundTask
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
 from deeptutor.api.contracts.responses import settings as settings_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.multi_user.learning_access import assert_learning_material
 from deeptutor.multi_user.paths import current_owner_id
 from deeptutor.services.notebook.service import NotebookCorruptedError
@@ -110,9 +111,13 @@ class VideoLearningSettingsRequest(BaseModel):
 
 def _http_error(exc: Exception) -> HTTPException:
     if isinstance(exc, invidious_account.AccountUnavailable):
-        return HTTPException(status_code=503, detail={
-            "code": "invidious_account_unavailable", "retryable": True,
-        })
+        return HTTPException(
+            status_code=503,
+            detail={
+                "code": "invidious_account_unavailable",
+                "retryable": True,
+            },
+        )
     if isinstance(exc, HTTPException):
         return exc
     if isinstance(exc, PermissionError):
@@ -432,9 +437,7 @@ def create_video_mark(material_id: str, payload: MarkCreateRequest) -> dict[str,
     response_model=reading_responses.UpdateVideoMarkResponse,
     response_model_exclude_unset=True,
 )
-def update_video_mark(
-    material_id: str, mark_id: str, payload: MarkPatchRequest
-) -> dict[str, Any]:
+def update_video_mark(material_id: str, mark_id: str, payload: MarkPatchRequest) -> dict[str, Any]:
     try:
         assert_learning_material(material_id)
         store = get_timed_media_store()
@@ -644,8 +647,19 @@ async def stream_video(material_id: str, format_id: str, request: Request):
             raise HTTPException(
                 status_code=502, detail="Upstream video stream returned an invalid status."
             )
-        upstream_ct = (response.headers.get("content-type") or mime or "application/octet-stream").split(";")[0].strip().lower()
-        safe_ct = upstream_ct if upstream_ct.startswith(("video/", "audio/")) else (mime if str(mime).startswith(("video/", "audio/")) else "application/octet-stream")
+        upstream_ct = (
+            (response.headers.get("content-type") or mime or "application/octet-stream")
+            .split(";")[0]
+            .strip()
+            .lower()
+        )
+        safe_ct = (
+            upstream_ct
+            if upstream_ct.startswith(("video/", "audio/"))
+            else (
+                mime if str(mime).startswith(("video/", "audio/")) else "application/octet-stream"
+            )
+        )
         headers = {
             "Content-Type": safe_ct,
             "Accept-Ranges": "bytes",

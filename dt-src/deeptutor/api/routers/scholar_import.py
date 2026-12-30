@@ -20,9 +20,9 @@ from typing import Any
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.services.web_source.scholar_url_importer import (
     ScholarImportError,
     ScholarSSRFBlockedError,
@@ -44,21 +44,31 @@ def get_scholar_importer() -> ScholarUrlImporter:
 class ScholarResolveRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    url: str = Field(..., min_length=1, max_length=2048, description="arXiv, OpenReview, DOI, or PubMed URL/ID")
-    fetch_metadata: bool = Field(default=True, description="Whether to fetch upstream bibliographic metadata")
+    url: str = Field(
+        ..., min_length=1, max_length=2048, description="arXiv, OpenReview, DOI, or PubMed URL/ID"
+    )
+    fetch_metadata: bool = Field(
+        default=True, description="Whether to fetch upstream bibliographic metadata"
+    )
 
 
 class ScholarImportRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    url: str = Field(..., min_length=1, max_length=2048, description="arXiv, OpenReview, DOI, or PubMed URL/ID")
-    subject_id: str | None = Field(default=None, max_length=64, description="Target single-subject workspace scope")
+    url: str = Field(
+        ..., min_length=1, max_length=2048, description="arXiv, OpenReview, DOI, or PubMed URL/ID"
+    )
+    subject_id: str | None = Field(
+        default=None, max_length=64, description="Target single-subject workspace scope"
+    )
     workspace_id: str | None = Field(default=None, max_length=128)
     fetch_metadata: bool = Field(default=True)
     stream: bool = Field(default=False, description="When true, stream SSE stage progress events")
 
 
-def _stage_event(stage: str, status_label: str, progress_pct: int, message: str, **extra: Any) -> dict[str, Any]:
+def _stage_event(
+    stage: str, status_label: str, progress_pct: int, message: str, **extra: Any
+) -> dict[str, Any]:
     return {
         "stage": stage,
         "status": status_label,
@@ -80,7 +90,12 @@ async def resolve_scholar_url(
 ) -> dict[str, Any]:
     """Validate SSRF safety, recognize provider, and extract structured paper metadata."""
     stages: list[dict[str, Any]] = [
-        _stage_event("validating_url", "completed", 20, "Input received; checking scholarly URL format and SSRF safety.")
+        _stage_event(
+            "validating_url",
+            "completed",
+            20,
+            "Input received; checking scholarly URL format and SSRF safety.",
+        )
     ]
     try:
         ref, metadata = await importer.resolve(body.url, fetch_metadata=body.fetch_metadata)
@@ -183,6 +198,7 @@ async def import_scholar_paper(
         ) from exc
 
     if body.stream:
+
         async def _event_stream() -> AsyncIterator[str]:
             yield _sse_line(
                 "stage",
@@ -305,7 +321,9 @@ async def import_scholar_paper(
         ) from exc
 
     stages.append(
-        _stage_event("resolving_metadata", "completed", 70, f"Resolved metadata for {metadata.title}.")
+        _stage_event(
+            "resolving_metadata", "completed", 70, f"Resolved metadata for {metadata.title}."
+        )
     )
     stages.append(
         _stage_event(
