@@ -2455,6 +2455,15 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     )
 
 
+def _is_requested_step(prompt: str, policy: str | None, requested_step: bool) -> bool:
+    """Keep the session's hint scope for replay and callers without turn metadata."""
+    if requested_step or policy != "guided_flexible" or not prompt:
+        return requested_step
+    from deeptutor.services.cognition.response_scope import turn_reply_scope
+
+    return turn_reply_scope(prompt) == "hint"
+
+
 def detect_runtime_answer_leakage(
     response_text: str,
     *,
@@ -2483,13 +2492,12 @@ def detect_runtime_answer_leakage(
     clean_exp = (expected_answer or "").strip()
     from deeptutor.services.cognition.response_scope import declines_quiz
 
-    scoped_hint = (
-        guidance_policy == "guided_flexible"
-        and not clean_exp
-        and (requested_step or declines_quiz(user_prompt))
+    scoped_hint = guidance_policy == "guided_flexible" and (
+        _is_requested_step(user_prompt, guidance_policy, requested_step)
+        or (not clean_exp and declines_quiz(user_prompt))
     )
     text = _mask_scaffolding(visible)
-    if scoped_hint:
+    if scoped_hint and not clean_exp:
         text = _mask_dismissed_zero(text)
     lowered = text.casefold()
     leaked = False
@@ -2942,7 +2950,7 @@ class StreamingSpoilerGate:
         self.hold_chars = max(0, int(hold_chars))
         self.strip_think = bool(strip_think)
         self.guidance_policy = guidance_policy
-        self.requested_step = requested_step
+        self.requested_step = _is_requested_step(self.user_prompt, guidance_policy, requested_step)
         from deeptutor.services.cognition.response_scope import declines_quiz, review_only
 
         self._hold_scope = guidance_policy in {"guided_flexible", "strict_lock"} and (
@@ -3261,6 +3269,7 @@ async def finalize_turn_tutor_guard(
         )
 
     final_ans = str(ref_sol.get("final_answer") or "").strip()
+    requested_step = _is_requested_step(user_prompt, guidance_policy, requested_step)
     audit = detect_runtime_answer_leakage(
         assistant_answer,
         expected_answer=final_ans,

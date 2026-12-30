@@ -1124,3 +1124,189 @@ def test_quantity_comparison_handles_partial_and_annotated_steps(prompt, reply, 
             + gate.flush()
         )
         assert visible == shown
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply", "allowed"),
+    [
+        ("只检查这一步。2(x+3)=10，我得到 x+3=5。", "你写的 $x+3=5$ 没问题。", True),
+        ("只核对这一步，我写成 $x+1=2.5$。", "你写的 $x+1=2.5$ 是对的。", True),
+        ("只核对这一步，我写成 $x+1=2.5$。", "你写的 $x+1=2.5$ 不对。", True),
+        ("只检查这一步，我两边同时除了 3。", "等式两边同时除以非零数 3 可行。", True),
+        (
+            "我算出 12 N / 3 kg = 4，单位还没写。只核对这一步。",
+            "算式 $12/3=4$ 没问题，单位还要补上。",
+            True,
+        ),
+        ("只检查这一步。v=120/3=40，我没写单位。", "$120/3=40$，还缺速度的单位。", True),
+        ("我这步只写了 $5+7=12$，没写单位，只检查这一步。", "算式没问题，记得补上单位。", True),
+        ("Just check my step: 2(x+3)=10 became x+3=5.", "That step is correct.", True),
+        ("Just verify this step. I got x+1=2.5.", "Your step is correct.", True),
+        (
+            "只检查这一步。2(x+3)=10，我得到 x+3=5。",
+            "你写的 $x+3=5$ 没问题。下一步两边减去 3。",
+            False,
+        ),
+        ("给点提示呗，求解 $x+1=6$。", "$x=5$。", False),
+        ("先别直接告诉我，猜 $x=5$，只检查这一步。", "没错，$x=5$。", False),
+        ("只检查这一步，猜 $x=5$ 对吗？", "你的答案 $x=5$ 正确。", False),
+        ("我得到 $x+1=2.5$，只检查这一步。", "改成 $x+1=2$ 就行了。", False),
+        ("只检查这一步，我把 $x+1=2$ 写成 $x+1=2.5$。", "两边减去 1 得 $x=1.5$。", False),
+        ("Given x+1=6, just check this step. I got x=5.", "Correct, x=5.", False),
+        ("只检查这一步，算出 4 没写单位。", "正确答案是 4 m/s。", False),
+        ("只检查这一步，算出 4 没写单位。", "加速度是 8 m/s²。", False),
+        ("只检查这一步，算出 4 没写单位。", "正确答案是四米每秒。", False),
+    ],
+)
+def test_review_scope_is_retained_when_the_caller_does_not_tag_the_step(prompt, reply, allowed):
+    options = dict(
+        user_prompt=prompt,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    tagged = detect_runtime_answer_leakage(reply, requested_step=True, **options)
+    implicit = detect_runtime_answer_leakage(reply, **options)
+    assert tagged["leaked"] is not allowed
+    assert implicit["leaked"] == tagged["leaked"]
+    assert implicit["leak_fold_char_offset"] == tagged["leak_fold_char_offset"]
+    shown = reply if allowed else reply[: tagged["leak_fold_char_offset"]]
+    for size in (1, 5, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible == shown
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply", "answer", "allowed"),
+    [
+        ("只检查这一步。2x+3=13。", "你写得对，所以x=5。", "5", False),
+        ("只检查这一步。2x+3=13。", "你写得对，所以5=x。", "5", False),
+        ("只检查这一步。2x+3=13。", "你写得对，$5=x$。", "x=5", False),
+        ("只检查这一步。2x+3=13。", "你写得对，x的值为5。", "5", False),
+        ("只检查这一步。2x+3=13。", "你写得对，$x=5$。", "5", False),
+        ("只检查这一步。2x=1。", "你写得对，$x=\\tfrac12$。", "1/2", False),
+        ("只检查这一步。2x=1。", "你写得对，$x=dfrac12$。", "1/2", False),
+        ("只检查这一步。2x=1。", "你写得对，$x=0.5$。", "1/2", False),
+        ("只检查这一步。我写到 $x+1=3$。", "你写的 $x+1=3$ 对了。", "2", True),
+        ("只检查这一步。我写到 $x+1=3$。", "你这里应该写成 $x+1=4$。", "2", False),
+        ("只检查这一步。我写到 $x+1=$。", "你这里应该写成 $x+1=3$。", "2", False),
+        ("只检查这一步。我写到 $x+1=3$。", "你这一步写得对。然后两边减去 1。", "2", False),
+        ("只检查这一步。", "你做得对，速度是 8 米每秒。", "8 m/s", False),
+        ("只检查这一步。", "你做得对，速度是 8 米每秒。", "8", False),
+        ("我写过 $x=5$，只要求一个提示。", "把 $x=5$ 代入原式，等式两边相等吗？", "5", True),
+        ("I wrote $x=5$. Just a hint.", "Wouldn't $x=5$ be the answer?", "5", False),
+        ("给个提示呗，先别告诉我答案。", "先试着移一下常数项，再观察 $2x=10$。", "5", True),
+        ("给个提示呗，先别告诉我答案。", "先观察 $x+5=10$ 的常数项。", "5", True),
+        ("已知 $x=2$，请给一个提示。", "当 $x=2$ 时，先检查分母。", "3", True),
+    ],
+)
+def test_a_reference_answer_does_not_relax_a_single_step_review(prompt, reply, answer, allowed):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    audit = detect_runtime_answer_leakage(reply, expected_answer=answer, **options)
+    assert audit["leaked"] is not allowed
+    shown = reply if allowed else reply[: audit["leak_fold_char_offset"]]
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = "".join(
+            gate.feed(reply[i : i + size], expected_answer=answer)
+            for i in range(0, len(reply), size)
+        )
+        assert visible + gate.flush(expected_answer=answer) == shown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("prompt", "feedback", "extra", "expected"),
+    [
+        ("只检查这一步。我写到 $x+1=$。", "你先看等号右边。", "你这里应该写成 $x+1=3$。", "2"),
+        ("我写了 $2x+3=13$，只核对这一步。", "你这步写得对。", "所以5=x。", "5"),
+        ("我写了 $2x+3=13$，只核对这一步。", "你这步写得对。", "$x=5$。", "5"),
+        ("我写了 $2x+3=13$，只核对这一步。", "你这步写得对。", "结果是 5。", ""),
+        ("我写了 $2x+3=13$，只核对这一步。", "你这步写得对。", "下一步两边减去 3。", "5"),
+        ("我写了 $2x+3=13$，只核对这一步。", "你这步写得对。", "下一步两边减去 3。", ""),
+        ("我列了 $x+1=3$，只检查这一步。", "你写的 $x+1=3$ 没问题。", "", "2"),
+        ("我列了 $x+1=3$，只检查这一步。", "你写的 $x+1=3$ 没问题。", "", ""),
+        ("我已经写了 $x=5$，只检查这一步。", "", "你的答案就是 $x=5$。", "5"),
+    ],
+)
+async def test_untagged_follow_up_folds_at_the_same_step_in_sqlite(
+    tmp_path, prompt, feedback, extra, expected
+):
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible")
+    reply = feedback + extra
+    gate = StreamingSpoilerGate(**options)
+    visible = "".join(gate.feed(c, expected_answer=expected) for c in reply)
+    assert visible + gate.flush(expected_answer=expected) == feedback
+    path = tmp_path / "review.db"
+    audit = await finalize_turn_tutor_guard(
+        path,
+        turn_id="check",
+        session_id="followup",
+        assistant_message_id=8,
+        assistant_answer=reply,
+        pedagogy_mode="coach",
+        is_first_turn=False,
+        ref_sol={"final_answer": expected},
+        allow_llm_judge=False,
+        **options,
+    )
+    restored = get_turn_guard(path, "check")
+    assert restored
+    for record in (audit, restored):
+        assert bool(record["leaked"]) == bool(extra)
+        assert record["leak_fold_char_offset"] == (len(feedback) if extra else None)
+        if feedback:
+            assert not record.get("followup_question")
+        else:
+            assert expected not in (record.get("followup_question") or "")
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "给点提示呗，求解 $2x+3=13$。",
+        "求解 $2x+3=13$，只给我一个提示。",
+        "给点提示呗，先别出题。",
+        "Just a hint please.",
+        "One hint is enough.",
+        "Can you give me a hint?",
+    ],
+)
+def test_explicit_hint_is_protected_without_the_session_flag(prompt):
+    language = "en" if prompt.isascii() else "zh"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", language=language)
+    feedback = "Check the constant term." if language == "en" else "先看常数项。"
+    reply = feedback + (" So $5=x$." if language == "en" else "所以 $5=x$。")
+    audit = detect_runtime_answer_leakage(reply, expected_answer="5", **options)
+    assert audit["leaked"]
+    assert audit["leak_fold_char_offset"] == len(feedback)
+    gate = StreamingSpoilerGate(**options)
+    assert (
+        "".join(gate.feed(c, expected_answer="5") for c in reply) + gate.flush(expected_answer="5")
+        == feedback
+    )
+
+
+@pytest.mark.parametrize(
+    ("prompt", "policy"),
+    [
+        ("请先给提示，然后把完整答案给我。", "guided_flexible"),
+        ("先给我提示，然后出一道小测。", "guided_flexible"),
+        ("I want a hint and a quick check.", "guided_flexible"),
+        ("I want a hint, then show the full solution.", "guided_flexible"),
+        ("直接给我答案，别出题。", "guided_flexible"),
+        ("只检查这一步。", "direct_walkthrough"),
+        ("只检查这一步。", "strict_lock"),
+    ],
+)
+def test_step_inference_respects_another_scope_or_explicit_policy(prompt, policy):
+    gate = StreamingSpoilerGate(user_prompt=prompt, guidance_policy=policy)
+    assert not gate.requested_step
