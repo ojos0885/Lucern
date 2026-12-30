@@ -41,6 +41,9 @@ export function hasMarkdownMath(content: string): boolean {
   if (hasInlineMathCandidate(value)) return true;
   if (hasBareLatexTrigger(value)) return true;
   if (hasBareAsciiMathTrigger(value)) return true;
+  // Route the first live expression through the same buffering path even
+  // when no earlier formula has loaded the math renderer yet.
+  if (value.includes("$") && bufferStreamingInlineMath(value) !== value) return true;
   return wrapBareScriptMath(value) !== value;
 }
 
@@ -445,11 +448,11 @@ export function processMarkdownContent(
   result = convertEditorMdFences(result);
   result = injectEditorMdTableOfContents(result);
   result = resolveDocumentEquationRefs(result);
-  if (options?.isStreaming) result = bufferStreamingInlineMath(result);
-  result = normalizeMathMarkup(result);
   if (options?.isStreaming) {
     result = maskStreamingUnclosedMath(result);
+    result = bufferStreamingInlineMath(result);
   }
+  result = normalizeMathMarkup(result);
   result = mapMarkdownProse(result, (text) => text.replace(/\n{3,}/g, "\n\n"));
 
   return result;

@@ -214,3 +214,151 @@ describe("a price before a real inline formula", () => {
     },
   );
 });
+
+
+describe("streaming formula boundaries", () => {
+  const expressions = [
+    "x^{n+1}",
+    "x_{i_j}^{k+1}",
+    "-\\frac12\\times\\sqrt2",
+    "\\$100",
+    "\\frac{x_{i}}{\\sqrt[3]{1+x}}",
+    "dfrac13×sqrt2",
+    "tfrac12",
+    "\\sqrt[3]{x}",
+    "2+3",
+    "x<2",
+    "x>y",
+    "sin(x)",
+    "x!",
+    "πr^2",
+    "x−y",
+    "a×b",
+    "x²",
+    "x\\cdot y",
+    "\\begin{aligned}x+1&=2\\\\y&=0\\end{aligned}",
+    "2+\\frac{1}{3}",
+    "2/3",
+    "2*\\frac12",
+    "f'(x)",
+    "α^2",
+    "(x+1)",
+    "\\text{cost \\$100}",
+    "1.2x - y^2",
+    "x = \\sqrt{y}",
+    "-\frac12\times\\sqrt2",
+  ];
+  it.each([
+    "",
+    "已知 $y$，再算 ",
+    "Cost $100. x=",
+    "示例 `a$b`。再算 ",
+    "~~~\na $x\n~~~\n",
+    "前面是 $$\nx+y\n$$\n",
+    "价格 $100-$200，另算 ",
+    "已知 $a$，示例 `x$y`，代入 ",
+  ])("never reopens the prior line or renders partial TeX after %s", (before) => {
+    const failures: string[] = [];
+    const live = (text: string) => processMarkdownContent(text, { isStreaming: true });
+    const prefix = live(before).replaceAll("\n", "").trim();
+    for (const [open, close] of [
+      ["$", "$"],
+      ["$$", "$$"],
+      ["\\(", "\\)"],
+      ["\\[", "\\]"],
+    ]) {
+      for (const body of expressions) {
+        const expression = open + body + close;
+        for (let end = 2; end < expression.length; end++) {
+          const partial = expression.slice(0, end);
+          const source = before + partial;
+          const normalized = normalizeMathMarkup(source);
+          const rendered = live(source).replaceAll("\n", "").trimEnd();
+          const amount = /^\$\d+(?:\.\d*)?$/.test(partial);
+          if (
+            normalizeMathMarkup(normalized) !== normalized ||
+            (amount
+              ? !rendered.endsWith(partial)
+              : !rendered.endsWith("…") || rendered.slice(0, -1).trim() !== prefix)
+          ) {
+            failures.push(JSON.stringify({ source, normalized, rendered }));
+          }
+        }
+      }
+    }
+    expect(failures.slice(0, 3)).toEqual([]);
+  });
+
+  it("renders only completed equations while replacing a live partial formula", async () => {
+    const prefix = "已知 $z=1$。价格 \\$100，再算 ";
+    const formula = "$-\\frac12\\times\\sqrt2$";
+    const { container, rerender } = render(
+      <RichMarkdownRenderer content={prefix} isStreaming enableMath />,
+    );
+    const tex = () =>
+      [...container.querySelectorAll(".katex annotation")].map((node) => node.textContent);
+    await waitFor(() => expect(tex()).toEqual(["z=1"]));
+    for (let i = 2; i < formula.length; i++) {
+      rerender(<RichMarkdownRenderer content={prefix + formula.slice(0, i)} isStreaming enableMath />);
+      expect(tex()).toEqual(["z=1"]);
+      expect(container).toHaveTextContent("价格 $100");
+      expect(container).not.toHaveTextContent("\\frac");
+      expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+    }
+    rerender(<RichMarkdownRenderer content={prefix + formula} isStreaming enableMath />);
+    expect(tex()).toEqual(["z=1", "-\\frac{1}{2}\\times\\sqrt{2}"]);
+  });
+
+  it.each(["$x^", "$\\frac1", "$\\$100", "$dfrac1", "$2+3", "$-\\sqrt2", "\\(x_{i}", "\\[\\frac12"])(
+    "masks only a live tail %s in the loading preview",
+    (partial) => {
+      expect(hasMarkdownMath(partial)).toBe(true);
+      const source = "总计 $100，先看 $z=1$。再算 " + partial;
+      expect(normalizeMathMarkup(source, { inline: "…", display: "…" })).toBe(
+        "总计 $100，先看 …。再算 …",
+      );
+    },
+  );
+
+  it.each([
+    ["$ \\frac12$", "$\\frac{1}{2}$"],
+    ["$\\frac12 $", "$\\frac{1}{2}$"],
+    ["$ -\\sqrt2 $", "$-\\sqrt{2}$"],
+    ["$ dfrac13 $", "$\\dfrac{1}{3}$"],
+    ["$ x=2 $", "$x=2$"],
+  ])("holds %s until the closing dollar, even with padding", (raw, expected) => {
+    const source = "算 " + raw;
+    const partial = source.slice(0, -1);
+    expect(normalizeMathMarkup(normalizeMathMarkup(partial))).toBe(normalizeMathMarkup(partial));
+    expect(processMarkdownContent(partial, { isStreaming: true })).toBe("算 …");
+    expect(processMarkdownContent(source, { isStreaming: true })).toBe("算 " + expected);
+    expect(normalizeMathMarkup(source)).toBe("算 " + expected);
+  });
+
+  it("does not buffer plain prices, escaped dollars or unfinished code fences", () => {
+    for (const text of [
+      "Cost $100",
+      "Shipping $3.50",
+      "Ticket $-30",
+      "Paid $10+shipping",
+      "费用 $50+税费",
+      "$5/件",
+      "$10/year",
+      "Cost $10-20 per user",
+      "价格为 $5 × 2 元",
+      "Use $HOME",
+      "Set $max price",
+      "Median $48k per year",
+      "Use ${HOME} here",
+      "Use $fractional",
+      "$100-\\$200",
+      "Pay \\$12",
+      "Use $PATH",
+      "~~~md\n$-\\frac1",
+      "`$\\frac1`",
+    ]) {
+      if (!text.includes("\\frac")) expect(hasMarkdownMath(text)).toBe(false);
+      expect(processMarkdownContent(text, { isStreaming: true })).toBe(text);
+    }
+  });
+});

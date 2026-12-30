@@ -34,7 +34,7 @@ const INLINE_CODE_SPAN_RE = /(?<!`)(`+)(?!`)((?:(?!\1)[^\n])+?)\1(?!`)/g;
 // not delimiters; an unclosed `$$` must also never let its second `$` pair
 // with a later inline `$...$`.
 const MATH_SPAN_RE =
-  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
+  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^\\$\n])+?(?<!\s)\$/g;
 const CJK_RE =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[，。、；：？！（）《》「」【】…—]/u;
 const LATEX_STRUCTURE_RE = /\\[a-zA-Z]+|[\^_]|\\\\/;
@@ -565,6 +565,11 @@ function blockedFragmentStarts(line: string): Uint8Array {
 function wrapBareLatexInLine(line: string): string {
   if (!line.includes("\\")) return line;
 
+  // Closed spans are masked already. Never synthesize a second delimiter
+  // around the partial command in a still-open formula.
+  const tail = pendingFormulaTail(line);
+  if (tail) line = line.slice(0, -tail.length);
+
   const blocked = blockedFragmentStarts(line);
   const stopAtPipe = /^\s*\|/.test(line);
   let out = "";
@@ -612,7 +617,7 @@ function wrapBareLatexInLine(line: string): string {
     i = end;
   }
 
-  return out;
+  return out + tail;
 }
 
 const KATEX_MATH_ENVIRONMENTS = new Set([
@@ -656,8 +661,9 @@ const KATEX_MATH_ENVIRONMENTS = new Set([
 function wrapBareEnvironments(text: string): string {
   return text.replace(
     /\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g,
-    (match, envName: string) =>
-      KATEX_MATH_ENVIRONMENTS.has(envName) && commandsAreKnown(match)
+    (match, envName: string, offset: number) =>
+      KATEX_MATH_ENVIRONMENTS.has(envName) && commandsAreKnown(match) &&
+      !pendingFormulaTail(text.slice(text.lastIndexOf("\n", offset) + 1, offset + 1))
         ? `\n$$\n${match.trim()}\n$$\n`
         : match,
   );
@@ -838,6 +844,11 @@ function scanAsciiMathBounds(
 }
 
 function hasUnclosedDollarBefore(line: string, index: number): boolean {
+  const before = line.slice(0, index);
+  if (
+    before.lastIndexOf("\\(") > before.lastIndexOf("\\)") ||
+    before.lastIndexOf("\\[") > before.lastIndexOf("\\]")
+  ) return true;
   let open: "" | "$" | "$$" = "";
   for (let i = 0; i < index; i += 1) {
     if (line[i] === "\\") {
@@ -1004,25 +1015,76 @@ function maskUnclosedDisplayFences(text: string): Mask {
  */
 type MathPlaceholders = { inline: string; display: string };
 
+/** Called with complete math and code masked, so their closers cannot start a new span. */
+function pendingFormulaTail(line: string): string {
+  for (const [open, close] of [["\\(", "\\)"], ["\\[", "\\]"]]) {
+    const start = line.lastIndexOf(open);
+    if (start > line.lastIndexOf(close)) return line.slice(start);
+  }
+  const match = /(?<![\\$])(\${1,2})(?!\$)((?:[^\\$\n]|\\[^\n])*\\?)(\$?)$/.exec(line);
+  if (!match) return "";
+  if (match[1] === "$$") return match[0];
+  const body = match[2].replace(/^ +/, "");
+  if (!body || match[3]) return "";
+
+  // A number alone can still be a price. Wait for evidence of math, and
+  // keep ranges, per-item costs and fees like "$10+shipping" readable.
+  const amount = /^[-−+]?\d+(?:,\d{3})*(?:\.\d+)?/.exec(body);
+  if (amount) {
+    const rest = body.slice(amount[0].length).trimStart();
+    if (/^[kKmMbB](?:$|[\s.,，。;；])/.test(rest)) return "";
+    if (!rest || /^(?:[-+–—−×÷*/=]\s*)?(?:\\?\$|\p{Script=Han}|[a-zA-Z]{2,})/u.test(rest)) return "";
+    if (/^[-–—−]\s*\d+(?:\.\d+)?(?:$|\s+\p{L})/u.test(rest)) return "";
+    if (/^[-+×÷*/−]\s*[\d,.]+\s+\p{L}/u.test(rest)) return "";
+    if (/^[-+−×÷*/^_=<>\\]|^[a-zA-Z](?![a-zA-Z])/.test(rest)) return match[0];
+    return "";
+  }
+
+  const unsigned = body.replace(/^[-−+]/, "");
+  if (/^\{[A-Z_][A-Z_0-9]*\}/.test(unsigned)) return "";
+  if (!unsigned || /^[\\([{α-ωΑ-Ω∑∫√∞]/.test(unsigned)) return match[0];
+  if (/^[a-zA-Z]\s+[a-zA-Z]{2,}/.test(unsigned) && !wordsAreMath(unsigned, 2)) return "";
+  if (/^[a-zA-Z](?=$|[-\s^_=+*/('′{\\<>×−÷,:!²³])/.test(unsigned)) return match[0];
+  if ("\t\f\b\r".includes(unsigned[0])) return match[0];
+  const word = /^[a-z]+/.exec(unsigned)?.[0];
+  if (word) {
+    if (
+      (MATH_WORDS.has(word) || /^[dt]?frac$/.test(word)) &&
+      /^(?:$|[0-9_^{([])/.test(unsigned.slice(word.length))
+    ) return match[0];
+    if (
+      word === unsigned &&
+      ["dfrac", "tfrac", "frac", "sqrt", "sin", "cos", "tan"].some((cmd) => cmd.startsWith(word))
+    ) {
+      return match[0];
+    }
+  }
+  const slash = body.indexOf("\\");
+  if (slash >= 0 && !/\p{L}{2}/u.test(body.slice(0, slash)) && hasTriggerCommand(body)) {
+    return match[0];
+  }
+  return "";
+}
+
 /**
  * Hold the active inline expression before bare-TeX recovery can turn one
  * unfinished equation into several spans. A plain price like $5 stays visible.
  */
-export function bufferStreamingInlineMath(content: string): string {
+export function bufferStreamingInlineMath(
+  content: string,
+  placeholders: MathPlaceholders = { inline: "…", display: "…" },
+): string {
   const last = content.slice(content.lastIndexOf("\n") + 1);
-  if (!last.includes("$") || !last.includes("\\") || last.includes("`")) return content;
-  const pending = /(?<![\\$])\$(?![\s$])((?:[^\\$\n]|\\[^\n])*\\?)$/.exec(last);
-  if (!pending) return content;
-  const body = pending[1];
-  const firstSlash = body.indexOf("\\");
-  if (firstSlash < 0) return content;
-  const beforeCommand = body.slice(0, firstSlash);
-  if (!body.startsWith("\\$") && (/\p{L}{2}/u.test(beforeCommand) || !hasTriggerCommand(body))) {
-    return content;
-  }
-  return mapMarkdownProse(content, (text) =>
-    text.endsWith(last) ? text.slice(0, -pending[0].length) + "…" : text,
-  );
+  if (!last.includes("$")) return content;
+  return mapMarkdownProse(content, (text) => {
+    if (!content.endsWith(text)) return text;
+    const code = maskSpans(text, INLINE_CODE_SPAN_RE, "CODE");
+    const math = maskSpans(escapeStrayDollars(code.masked), MATH_SPAN_RE, "MATH");
+    const tail = pendingFormulaTail(math.masked.slice(math.masked.lastIndexOf("\n") + 1));
+    if (!tail) return text;
+    const replacement = tail.startsWith("$$") ? placeholders.display : placeholders.inline;
+    return text.slice(0, -code.restore(math.restore(tail)).length) + replacement;
+  });
 }
 
 /**
@@ -1265,7 +1327,7 @@ export function wrapBareScriptMath(content: string): string {
   let proseIndex = 0;
   let protectedIndex = 0;
   const unfinished: [number, number][] = [];
-  for (const match of content.matchAll(/(?<!\\)\$/g)) {
+  for (const match of content.matchAll(/(?<!\\)(?:\$|\\[([])/g)) {
     const offset = match.index;
     while (proseIndex < prose.length && prose[proseIndex][1] <= offset) proseIndex++;
     while (
@@ -1353,7 +1415,7 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
 
   // A price paired with a real opener would hide only half of that formula
   // from the bare-command pass. Disambiguate before masking either span.
-  if (/\$\d/.test(result)) result = escapeStrayDollars(result, placeholders);
+  if (/\$[\d \t]|[ \t]\$/.test(result)) result = escapeStrayDollars(result, placeholders);
 
   result = result.replace(MATH_SPAN_RE, (span) => {
     if (/\\begin\b|\\end\b|&/.test(span)) return span;
@@ -1421,7 +1483,7 @@ export function maskStreamingUnclosedMath(
  */
 export function normalizeMathMarkup(content: string, placeholders?: MathPlaceholders): string {
   if (!content) return content;
-  const value = String(content);
+  const value = placeholders ? bufferStreamingInlineMath(String(content), placeholders) : String(content);
   // Decided once for the whole document, not per paragraph: the evidence that
   // a page is about maths is usually in a different paragraph from the
   // undecorated expression that needs the benefit of the doubt.
