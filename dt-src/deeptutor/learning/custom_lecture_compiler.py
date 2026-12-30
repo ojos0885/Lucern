@@ -80,6 +80,7 @@ from deeptutor.learning.whiteboard_compiler import (
     normalize_chem_board_text,
 )
 from deeptutor.services.practice.math_verifier import latex_to_python_expr
+from deeptutor.utils.latex.balanced import read_group
 from deeptutor.utils.latex.compact_commands import restore_decoded_commands
 
 logger = logging.getLogger(__name__)
@@ -3678,6 +3679,48 @@ def _preview_step(
     )
 
 
+_LIMIT_BOUNDARY = re.compile(
+    r"\\(?:begin|end)\{[^{}]+\}|\\[{},;]|[{}]|\\\\|(?:&\s*)?[=＝≈，,;；]"
+    r"|\\(?:stackrel|overset|underset|sim|approx|equiv|xrightarrow|Rightarrow|longrightarrow|rightarrow|to)\b"
+    r"|\\text(?=\s*\{(?:答案|解得|所以|结果|answer|result))"
+)
+
+
+def _limit_check_stem(formula: str) -> str:
+    """Keep operations around a limit but stop at the first worked relation."""
+    width = 1 if formula.startswith("$") and not formula.startswith("$$") else 2
+    body = formula[width:-width].strip()
+    body = re.sub(
+        r"^\\begin\{(?:aligned|align\*?|gathered|equation\*?)\}|\\end\{(?:aligned|align\*?|gathered|equation\*?)\}$",
+        "",
+        body,
+    ).strip()
+    if body.startswith(r"\boxed{"):
+        box = read_group(body, len(r"\boxed"))
+        if box and r"\lim" in box[0] and "=" in box[0]:
+            body = box[0]
+
+    # The arrow in x\to0, conditions in subscripts and cases inside
+    # the operand are not steps of the worked solution.
+    start = depth = 0
+    for token in _LIMIT_BOUNDARY.finditer(body):
+        if token[0].startswith(("{", r"\begin")):
+            depth += 1
+        elif token[0].startswith(("}", r"\end")):
+            depth -= 1
+        elif not depth and token[0] not in (r"\{", r"\}", r"\,", r"\;"):
+            if r"\lim" in body[start : token.start()]:
+                body = body[: token.start()]
+                break
+            if token[0] != r"\text":
+                start = token.end()
+    stem = re.sub(r"^(?:(?:\\text\{[^{}]*\}|\\q?quad)\s*)+", "", body[start:].strip())
+    stem = re.sub(r"(?:\\(?:q?quad|[,;! ])\s*)+$", "", stem)
+    if not re.search(r"\\lim(?![a-zA-Z])", stem) or has_incomplete_board_math("$" + stem + "$"):
+        return ""
+    return stem
+
+
 def _protect_custom_checks(
     frames: list[WhiteboardLessonFrame],
     facts: VerifiedFactSheet,
@@ -3721,23 +3764,19 @@ def _protect_custom_checks(
         question = pending.visible(qc.question_zh)
         # Older directors put the exercise on the board, then ask only "this limit?".
         # Keep the entire left operand, never the steps to the right of a relation.
-        if r"\lim" not in question and re.search(r"极限|\blimit\b", question, re.I):
+        refers_to_limit = re.search(r"极限|\blimit\b", question, re.I) or (
+            facts.computed_values.get("kind") == "power_limit"
+            and re.search(
+                r"原式(?:的值|等于|是|为)|\boriginal (?:expression|quotient)\b", question, re.I
+            )
+        )
+        if r"\lim" not in question and refers_to_limit:
             stem = ""
             for formula in _MATH_SEGMENT_STRIP_RE.findall(board):
                 if r"\lim" not in formula:
                     continue
-                expr = (
-                    formula[formula.index(r"\lim") :]
-                    .rstrip("$")
-                    .removesuffix(r"\]")
-                    .removesuffix(r"\)")
-                )
-                stem = re.split(
-                    r"\\(?:stackrel|overset|sim|approx|equiv|xrightarrow|Rightarrow)\b|[=＝≈]",
-                    expr,
-                    1,
-                )[0].strip()
-                if stem.count("{") != stem.count("}") or stem.endswith("\\"):
+                stem = _limit_check_stem(formula)
+                if pending.discloses(stem):
                     stem = ""
                 break
             if (

@@ -632,3 +632,81 @@ def test_false_limit_claims_do_not_survive_in_optional_fields(field, wrong):
         assert qc and qc.expected_answer_canonical == "2"
     if field == "suggested_questions":
         assert deck.suggested_questions_zh == ["怎样比较次数？"]
+
+
+_OTHER_LIMIT = r"\lim_{t\to0}\frac{\sin t}{t}"
+
+
+@pytest.mark.parametrize(
+    "factor,suffix,key",
+    [
+        ("-", "", "-1/2"),
+        ("2", "", "1"),
+        (r"2\,", "", "1"),
+        (r"2\cdot", "", "1"),
+        (r"\frac{1}{2}\times", "", "1/4"),
+        ("3-", "", "5/2"),
+        ("", "+1", "3/2"),
+        (r"-\left(", r"\right)^2", "-1/4"),
+        (r"\frac{", "}{2}", "1/4"),
+        (r"\sqrt{", "}", r"\frac{\sqrt{2}}{2}"),
+    ],
+)
+def test_limit_stem_keeps_the_entire_quantity_being_graded(factor, suffix, key):
+    target = factor + _HALF_TARGET + suffix
+    check = {"question": "这个极限等于多少？", "expected_answer": key}
+    for lhs in (target, "L=" + target, r"\begin{aligned}L&=" + target):
+        board = (
+            "$$" + lhs + "=" + key + (r"\end{aligned}" if lhs.startswith(r"\begin") else "") + "$$"
+        )
+        deck = _half_limit_deck(check, board)
+        assert deck, board
+        frame = deck.frames[-1]
+        qc = frame.quick_check
+        expected = "$" + target + "$\n" + check["question"]
+        assert qc and qc.question_zh == expected, board
+        assert qc.expected_answer_canonical == key
+        assert qc.solution_markdown and "=" + key in qc.solution_markdown
+        assert frame.blocks[0].markdown == expected
+        assert frame.blocks[1].prompt == expected
+        assert "=" + key not in frame.model_dump_json(exclude={"quick_check"})
+        assert not lecture.has_incomplete_board_math(qc.question_zh)
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        r"\stackrel{\text{洛}}{=}1",
+        r"\approx 1",
+        r"\rightarrow 1",
+        r"\to 1",
+        r"\Rightarrow 1",
+        r"\quad\text{答案为 }1",
+        r"\;\text{解得 }1",
+    ],
+)
+def test_limit_stem_stops_at_the_derivation_of_a_new_example(tail):
+    for question in ["这个极限等于多少？", "What is this limit?", "求原式的值。"]:
+        check = dict(question=question, expected_answer="1")
+        deck = _half_limit_deck(check, "$$" + _OTHER_LIMIT + tail + "$$")
+        assert deck, tail
+        expected = "$" + _OTHER_LIMIT + "$\n" + question
+        frame = deck.frames[-1]
+        assert frame.quick_check and frame.quick_check.question_zh == expected
+        assert frame.blocks[0].markdown == expected
+
+
+def test_limit_stem_distinguishes_conditions_and_cases_from_worked_relations():
+    for target, key in [
+        (r"\lim_{\substack{x\to0\\y=x}}\frac{\sin x}{x}", "1"),
+        (r"\lim_{x\to0}\begin{cases}x, & x>0\\ -x, & x\le 0\end{cases}", "0"),
+        ("2-" + _HALF_TARGET, "3/2"),
+    ]:
+        for expr in [target + "=" + key, r"\boxed{" + target + "=" + key + "}"]:
+            question = "这个极限的结果是几？"
+            deck = _half_limit_deck(
+                dict(question=question, expected_answer=key), "$$" + expr + "$$"
+            )
+            assert deck, expr
+            check = deck.frames[-1].quick_check
+            assert check and check.question_zh == "$" + target + "$\n" + question
