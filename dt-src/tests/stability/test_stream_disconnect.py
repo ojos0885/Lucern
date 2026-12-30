@@ -44,7 +44,7 @@ async def _accept(message):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("router", list(_stream_routers()))
 @pytest.mark.parametrize("version", ["2.3", "2.4"])
-async def test_failed_send_finalizes_stream_in_its_original_context(router, version):
+async def test_failed_send_finalizes_stream_in_its_original_context(router, version, monkeypatch):
     module = import_module(f"deeptutor.api.routers.{router}")
     context = ContextVar("subscriber")
     events = []
@@ -67,7 +67,25 @@ async def test_failed_send_finalizes_stream_in_its_original_context(router, vers
         events.append("released")
 
     # Keep the response alive. A GC finalizer may run later and in the wrong Context.
-    response = module.StreamingResponse(body(), background=BackgroundTask(release))
+    if router == "family_proxy":
+        # This router is also mounted during lazy startup. Exercise its local
+        # cleanup import through the actual streaming branch.
+        monkeypatch.setattr(
+            module, "prepare_family_proxy_stream", lambda *_: ("local", "", [], 1, 0, 1)
+        )
+        monkeypatch.setattr(module, "stream_prepared_family_proxy_sse", lambda *_, **__: body())
+        response = await module.create_family_proxy_chat_completion(
+            module.FamilyProxyChatCompletionRequest(
+                model="local", messages=[{"role": "user", "content": "test"}], stream=True
+            ),
+            module.Response(),
+            device=object(),
+        )
+        assert response.media_type == "text/event-stream"
+        assert response.headers["Cache-Control"] == "no-store"
+        response.background = BackgroundTask(release)
+    else:
+        response = module.StreamingResponse(body(), background=BackgroundTask(release))
     await asyncio.wait_for(response(_scope(version), _idle, send), 1)
     assert events == ["unsubscribed", "released"]
 

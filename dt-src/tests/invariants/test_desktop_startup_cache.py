@@ -176,6 +176,49 @@ def test_packaged_math_workers_use_an_independent_relocatable_cache(tmp_path, mo
             finder.archive.stream.close()
 
 
+def test_lazy_desktop_import_defers_stream_cleanup_and_heavy_providers(tmp_path):
+    """The always-mounted family proxy must defer SSE machinery until the first stream."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[2]
+    env = {
+        **os.environ,
+        "DEEPTUTOR_HOME": str(tmp_path),
+        "DEEPTUTOR_DATA_DIR": str(tmp_path / "data"),
+        "DEEPTUTOR_DESKTOP_LAZY_ROUTERS": "1",
+        "DEEPTUTOR_DESKTOP_WARM_AFTER_HOME": "1",
+        "DEEPTUTOR_DESKTOP_INSTANCE": "startup-test",
+        "PYTHONPATH": str(root),
+    }
+    probe = """
+import sys
+import deeptutor.api.main
+
+cold = {
+    "deeptutor.api.routers._streaming", "deeptutor.api.routers._websocket",
+    "deeptutor.api.routers.unified_ws", "deeptutor.api.routers.mastery_path",
+    "jsonschema", "numpy", "scipy", "pandas", "torch", "onnxruntime",
+    "transformers", "sentence_transformers", "litellm",
+}
+loaded = sorted(cold.intersection(sys.modules))
+if loaded:
+    raise RuntimeError(f"Unexpected cold-start imports: {loaded}")
+"""
+    result = subprocess.run(
+        [sys.executable, "-B", "-c", probe],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_desktop_checks_the_staged_router_index_before_compilation():
     # Check the payload after pruning, including --assemble. The checkout
     # and a previously staged runtime can have different router sources.

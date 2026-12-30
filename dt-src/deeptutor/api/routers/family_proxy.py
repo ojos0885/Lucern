@@ -14,7 +14,6 @@ from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response,
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import workspace as workspace_responses
-from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.services.lan_pairing import (
     DEVICE_TOKEN_PREFIX,
     LanCompanionDevice,
@@ -130,6 +129,8 @@ async def create_family_proxy_chat_completion(
     response.headers["Cache-Control"] = "no-store"
     body = payload.model_dump(exclude_none=True)
     if payload.stream:
+        from deeptutor.api.routers._streaming import StreamingResponse
+
         try:
             model, system_prompt, messages, prompt_tokens, temperature, max_tokens = (
                 prepare_family_proxy_stream(device, body)
