@@ -2208,6 +2208,51 @@ def _log_power_integral(
     return (False, scale * (primitive(hi) - primitive(lo)))
 
 
+def _algebraic_tail_power(expr: Any, var: Any) -> Any:
+    """An eventual nonzero multiple of |x|**p. Tied leading powers can cancel."""
+    if expr == var:
+        return 1
+    if not expr.has(var):
+        return 0 if expr.is_zero is False and expr.is_finite else None
+    if expr.is_Pow and expr.exp.is_Rational:
+        order = _algebraic_tail_power(expr.base, var)
+        return order * expr.exp if order is not None else None
+    if expr.is_Mul or expr.is_Add:
+        orders = [_algebraic_tail_power(arg, var) for arg in expr.args]
+        if None in orders:
+            return None
+        if expr.is_Mul:
+            return sum(orders)
+        largest = max(orders)
+        if orders.count(largest) == 1:
+            return largest
+    return None
+
+
+def _divergent_tail(core: Any, var: Any, side: int, sp: Any) -> bool:
+    """Certify a divergent algebraic, growing exponential or periodic tail."""
+    power = _algebraic_tail_power(core, var)
+    if power is not None:
+        return bool(power >= -1)
+    for term in sp.Mul.make_args(core):
+        if term.func == sp.exp and term.args[0].is_polynomial(var):
+            phase = sp.Poly(term.args[0], var)
+            if phase.degree() > 0 and (side ** phase.degree() * phase.LC()).is_positive:
+                return _algebraic_tail_power(core / term, var) is not None
+    # A nonzero continuous periodic function cannot have a convergent
+    # one-sided integral. Restrict this shortcut to one affine harmonic.
+    _, wave = core.as_independent(var, as_Add=True)
+    _, wave = wave.as_independent(var, as_Add=False)
+    if wave.func == sp.Abs:
+        wave = wave.args[0]
+    if wave.is_Pow and wave.exp.is_Integer and wave.exp > 0:
+        wave = wave.base
+    if wave.func not in {sp.sin, sp.cos}:
+        return False
+    phase = wave.args[0]
+    return phase.is_polynomial(var) and sp.degree(phase, var) == 1
+
+
 def _check_integral_poles(
     integrand: Any, var: Any, lo: Any, hi: Any, deadline: float
 ) -> bool | None:
@@ -2226,17 +2271,11 @@ def _check_integral_poles(
     if lo == hi:
         return None if not integrand.subs(var, lo).is_finite else False
     scale, core = integrand.as_independent(var, as_Add=False)
-    if (
-        hi == sp.oo
-        and lo >= 0
-        and core.is_Pow
-        and core.base == var
-        and core.exp.is_Rational
-        and scale.is_zero is False
-        and scale.is_real
-        and core.exp >= -1
-    ):
-        return True
+    if scale.is_zero is False and scale.is_real:
+        if hi == sp.oo and _divergent_tail(core, var, 1, sp):
+            return True
+        if lo == -sp.oo and _divergent_tail(core, var, -1, sp):
+            return True
     candidates = set()
 
     remaining = 32
@@ -2395,6 +2434,32 @@ def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any, deadline: float) 
             return None
         value = _elementary_integral(pre, var, hi, lo, deadline)
         return -value if value is not None else None
+    if lo == -sp.oo or hi == sp.oo:
+        # Dirichlet's integral, over either half-line or both, with no phase shift.
+        wave = kernel * var
+        if wave.func == sp.sin and lo in (0, -sp.oo) and hi in (0, sp.oo):
+            frequency = wave.args[0] / var
+            if not frequency.has(var) and frequency.is_real and frequency.is_zero is False:
+                return (
+                    scale * sp.pi * sp.sign(frequency) / (1 if lo == -sp.oo and hi == sp.oo else 2)
+                )
+        if kernel.is_Mul and len(kernel.args) == 2:
+            damp, wave = kernel.args
+            if wave.func == sp.exp:
+                damp, wave = wave, damp
+            if damp.func == sp.exp and wave.func in {sp.sin, sp.cos}:
+                exponent, phase = damp.args[0], wave.args[0]
+                if (
+                    exponent.is_polynomial(var)
+                    and phase.is_polynomial(var)
+                    and sp.degree(exponent, var) == sp.degree(phase, var) == 1
+                ):
+                    a, b = exponent.diff(var), phase.diff(var)
+                    if (lo == -sp.oo and not a.is_positive) or (hi == sp.oo and not a.is_negative):
+                        return None
+                    derivative = b * sp.cos(phase) if wave.func == sp.sin else -b * sp.sin(phase)
+                    primitive = scale * damp * (a * wave - derivative) / (a**2 + b**2)
+                    return primitive.subs(var, hi) if lo == -sp.oo else -primitive.subs(var, lo)
     if hi == sp.oo and lo in (sp.S.Zero, -sp.oo):
         exponentials = kernel.atoms(sp.exp)
         if len(exponentials) == 1:
