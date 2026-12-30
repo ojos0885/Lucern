@@ -1,0 +1,50 @@
+{
+  "zoom": {
+    "open": "Enlarge diagram",
+    "close": "Fit to width",
+    "region": "Enlarged diagram. Scroll horizontally to see the whole figure."
+  },
+  "common": {
+    "[data-go=reset]": "Reset",
+    ".ve-notes summary": "Key ideas"
+  },
+  "templates": {
+    "math_numline_abs_v1": {
+      "labels": [
+        "Point x"
+      ],
+      "texts": {
+        "head title, h1": "Distance on a number line",
+        ".kit-sub": "Compare the sum of two distances with the solution of a pair of inequalities.",
+        "svg.ve-svg title": "Absolute values as distances",
+        "svg.ve-svg desc": "The upper number line shows the two distances and the solution interval. The lower graph shows their sum.",
+        "figcaption": "Move x to read the sum of distances on the graph. Switch to inequalities and look for an overlap between the two rays.",
+        ".ve-cap li": [
+          "The inequalities x > a and x ≤ b give (a, b] if a < b. If a ≥ b, no point satisfies both.",
+          "The distance from x to a is |x − a|. The second segment measures |x − b|. In inequality mode an open dot excludes the endpoint and a filled dot includes it.",
+          "The minimum sum is |b − a|, attained between the two fixed points, including both endpoints. If they coincide, only that point attains the minimum."
+        ],
+        ".lk-seg button": [
+          "Distances",
+          "Inequalities"
+        ],
+        "#nl-head": "Distances and intervals"
+      },
+      "aria": {
+        "svg.ve-svg": "Distances and intervals on a number line",
+        "#nl-mode": "Choose distances or inequalities",
+        "#nl-x": "Move x along the number line"
+      },
+      "terms": {
+        "empty": "a ≥ b, so the intersection is empty",
+        "inside": "a < x ≤ b holds",
+        "outside": "a < x ≤ b does not hold",
+        "minimum": "Minimum sum = |b − a|",
+        "approach": "The sum falls as x approaches the nearer endpoint.",
+        "none": "Solution set ∅",
+        "solution": "Solution",
+        "sum": "Minimum sum"
+      }
+    }
+  }
+}

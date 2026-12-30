@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from functools import cache
+import json
+from pathlib import Path
 from typing import Any
 
 from ..shell import (
@@ -13,6 +16,75 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
+
+
+@cache
+def _kit_english(subject: str) -> dict[str, Any]:
+    """Use authored labels from the packaged math subjects, independent of user parameters."""
+    path = Path(__file__).resolve().parents[2] / "subjects" / subject / "kit_en.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _math_script(template_id: str, script: str) -> str:
+    """Localize the current figure before its first draw and retain live readout labels."""
+    subject = "h_math" if template_id.startswith("hmath_") else "j_math"
+    book = _kit_english(subject)
+    view = book["templates"][template_id]
+    payload = {**view, "texts": {**book["common"], **view["texts"]}, "zoom": book["zoom"]}
+    values = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return (
+        """(function(){
+var en=null;
+if (document.documentElement && document.documentElement.lang === 'en') {
+  var copy = """
+        + values
+        + """;
+  en=copy.terms;
+  function apply(group, update) {
+    Object.keys(group).forEach(function(selector) {
+      document.querySelectorAll(selector).forEach(function(node, index) {
+        var values=group[selector];
+        var text=Array.isArray(values)?values[index]:values;
+        if (text) update(node,text);
+      });
+    });
+  }
+  apply({'.ctrl-bar label':copy.labels},function(label,text){
+    Array.from(label.childNodes).forEach(function(child) {
+      if (child.nodeType===3 || (child.nodeType===1 && child.matches('i,sub,sup'))) child.remove();
+    });
+    if (label.querySelector('input[type=checkbox]')) label.append(' '+text);
+    else label.prepend(text+' ');
+  });
+  apply(copy.texts, function(node,text) {
+    var number=node.querySelector('.fig-n');
+    node.textContent=text;
+    if (number) node.prepend(number);
+  });
+  apply(copy.aria, function(node,text) { node.setAttribute('aria-label',text); });
+  document.querySelectorAll('[data-go=reset]').forEach(function(button) {
+    button.setAttribute('aria-label',button.textContent);
+  });
+  // The shared shell attaches the zoom control after the lab starts.
+  document.addEventListener('DOMContentLoaded',function() {
+    document.querySelectorAll('.lk-zoom').forEach(function(button) {
+      var frame=document.getElementById(button.getAttribute('aria-controls'));
+      function translateZoom() {
+        var open=button.getAttribute('aria-pressed')==='true';
+        button.textContent=open?copy.zoom.close:copy.zoom.open;
+        if(open && frame && !frame.querySelector('[data-zoom-view]')) {
+          frame.setAttribute('aria-label',copy.zoom.region);
+        }
+      }
+      translateZoom();
+      new MutationObserver(translateZoom).observe(button,{attributes:true,attributeFilter:['aria-pressed']});
+    });
+  },{once:true});
+}
+"""
+        + script
+        + "\n})();"
+    )
 
 
 def _build_math_geom_svg(params: dict[str, Any]) -> str:
@@ -170,7 +242,7 @@ def _build_math_geom_svg(params: dict[str, Any]) -> str:
 
 
 def _build_math_numline_abs(params: dict[str, Any]) -> str:
-    x_val = _safe_float(params.get("x", 1), 1.0, lo=-8.0, hi=8.0)
+    x_val = round(_safe_float(params.get("x", 1), 1.0, lo=-8.0, hi=8.0), 1) or 0.0
     a_val = _safe_int(params.get("a", -2), -2, lo=-6, hi=6)
     b_val = _safe_int(params.get("b", 3), 3, lo=-6, hi=6)
     mode = _safe_str(params.get("mode"), "abs")
@@ -182,6 +254,17 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
     px = 320 + x_val * 30
     d_init = abs(x_val - a_val) + abs(x_val - b_val)
     d_min = hi_ab - lo_ab
+    py = 350 - 4.5 * d_init
+    # Separate coincident and neighbouring labels even when the plot scales down.
+    inset = (6 if ax <= bx else -6) if abs(ax - bx) < 72 else 0
+    anchor_a = ("end" if inset > 0 else "start") if inset else "middle"
+    anchor_b = ("start" if inset > 0 else "end") if inset else "middle"
+    narrow = """<style>
+@media(max-width:520px){
+  .frame:not(.lk-expanded) .ve-svg text{font-size:22px}
+  .frame:not(.lk-expanded) .ve-svg .nl-tick{font-size:20px}
+}
+</style>"""
     seg_bar = _seg_group(
         "nl-mode",
         "切换绝对值或不等式组模式",
@@ -191,7 +274,7 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
     ticks = "".join(
         f'<line x1="{320 + t * 30}" y1="123" x2="{320 + t * 30}" y2="133" stroke="var(--border-bright)" stroke-width="1.2"/>'
         + (
-            f'<text class="ts" x="{320 + t * 30}" y="158" text-anchor="middle">{t}</text>'
+            f'<text class="ts nl-tick" x="{320 + t * 30}" y="158" text-anchor="middle">{t}</text>'
             if t % 2 == 0
             else ""
         )
@@ -207,30 +290,32 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
 <div class="lk-kpi-bar">
   <span class="lk-kpi" id="nl-out">|x-a|+|x-b| = {d_init:.1f}</span>
   <span class="lk-kpi" id="nl-kpi-seg">|x-a|={abs(x_val - a_val):.1f} · |x-b|={abs(x_val - b_val):.1f}</span>
-  <span class="lk-kpi" id="nl-kpi-min">谷底最小和 = {d_min:.1f}</span>
+  <span class="lk-kpi" id="nl-kpi-min">最小距离和 = {d_min:.1f}</span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="数轴绝对值距离与不等式交集">
-      <title>数轴与绝对值几何意义引擎</title>
+      <title>数轴上的距离与区间</title>
       <desc>同步展示数轴两点距离与 y=|x-a|+|x-b| 折线的最低处及不等式组交集</desc>
       {_defs_4layer("mna")}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <rect width="640" height="400" rx="10" fill="url(#mna-dots)"/>
-      <text class="ts" x="30" y="28">数轴几何距离与区间交集</text>
+      <text class="ts" id="nl-head" x="30" y="28">距离和与区间交集</text>
       <rect id="nl-ineq-band" x="{min(ax, bx)}" y="114" width="{abs(bx - ax)}" height="28" rx="4" fill="url(#mna-g-ok)" stroke="var(--ok)" stroke-width="1.2" opacity="0"/>
       <line x1="60" y1="128" x2="585" y2="128" stroke="var(--text)" stroke-width="2" marker-end="url(#mna-ah-txt)"/>
       {ticks}
       <g data-s="1">
         <circle id="nl-a-dot" cx="{ax}" cy="128" r="5.5" fill="var(--surface)" stroke="var(--info)" stroke-width="2.2"/>
-        <text class="t lk-var lk-halo" x="{ax}" y="176" text-anchor="middle">a={a_val}</text>
+        <text class="t lk-var lk-halo" id="nl-a-lbl" x="{ax - inset}" y="188" text-anchor="{anchor_a}">a={a_val}</text>
         <circle id="nl-b-dot" cx="{bx}" cy="128" r="5.5" fill="var(--info)" stroke="var(--info)" stroke-width="2.2"/>
-        <text class="t lk-var lk-halo" x="{bx}" y="{192 if abs(bx - ax) < 50 else 176}" text-anchor="middle">b={b_val}</text>
+        <text class="t lk-var lk-halo" id="nl-b-lbl" x="{bx + inset}" y="188" text-anchor="{anchor_b}">b={b_val}</text>
       </g>
       <g data-s="2">
-        <line id="nl-seg1" x1="{ax}" y1="92" x2="{px}" y2="92" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#mna-ah-acc)"/>
-        <line id="nl-seg2" x1="{px}" y1="68" x2="{bx}" y2="68" stroke="var(--info)" stroke-width="2.6" marker-end="url(#mna-ah-info)"/>
-        <text id="nl-seg1-lbl" class="ts lk-halo" x="{(ax + px) / 2:.1f}" y="84" text-anchor="middle">|x-a|</text>
+        <line id="nl-seg1" x1="{ax}" y1="100" x2="{px}" y2="100" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#mna-ah-acc)"/>
+        <line id="nl-seg2" x1="{bx}" y1="68" x2="{px}" y2="68" stroke="var(--info)" stroke-width="2.6" marker-end="url(#mna-ah-info)"/>
+        <circle id="nl-end1" cx="{ax}" cy="100" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" opacity="0"/>
+        <circle id="nl-end2" cx="{bx}" cy="68" r="5" fill="var(--info)" stroke="var(--info)" stroke-width="2.5" opacity="0"/>
+        <text id="nl-seg1-lbl" class="ts lk-halo" x="{(ax + px) / 2:.1f}" y="92" text-anchor="middle">|x-a|</text>
         <text id="nl-seg2-lbl" class="ts lk-halo" x="{(bx + px) / 2:.1f}" y="60" text-anchor="middle">|x-b|</text>
       </g>
       <g data-s="3">
@@ -239,20 +324,20 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
         <line x1="320" y1="356" x2="320" y2="214" stroke="var(--border-bright)" stroke-width="1.2" stroke-dasharray="3 3"/>
         <polygon id="mna-varea" points="" fill="url(#mna-g-info)" opacity="0.65"/>
         <polyline id="mna-vcurve" points="" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
-        <line id="mna-drop" x1="{px}" y1="128" x2="{px}" y2="290" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line id="mna-drop" x1="{px}" y1="128" x2="{px}" y2="{py}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
         <circle id="nl-pt-halo" cx="{px}" cy="128" r="16" fill="url(#mna-halo)"/>
         <circle id="nl-pt" cx="{px}" cy="128" r="6.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/>
-        <circle id="mna-vpt" cx="{px}" cy="290" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-        <text class="th lk-halo" id="mna-formula" x="148" y="206" text-anchor="middle">y = |x-a| + |x-b|</text>
+        <circle id="mna-vpt" cx="{px}" cy="{py}" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+        <text class="th lk-halo" id="mna-formula" x="484" y="28" text-anchor="middle">y = |x-a| + |x-b|</text>
         <text id="mna-ineq-txt" class="ts lk-halo" x="320" y="378" text-anchor="middle">距离和的最小值为 |b−a|</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>拖动滑块观察 <i class="lk-var">x</i> 移动时，上方两段距离的和如何决定下方折线上的点。</figcaption>
+  <figcaption><span class="fig-n"></span>移动 <i class="lk-var">x</i>，从折线上读出距离和。切换到不等式，观察两条射线在哪一段重叠。</figcaption>
   <ol class="ve-cap">
     <li>标出两个定点 <i class="lk-var">a</i>={a_val} 与 <i class="lk-var">b</i>={b_val}；不等式组为 <i>x</i>&gt;<i>a</i> 且 <i>x</i>≤<i>b</i>。当 <i>a</i>≥<i>b</i> 时无解。</li>
-    <li>绝对值 |<i class="lk-var">x</i> - <i class="lk-var">a</i>| 表示 <i class="lk-var">x</i> 到 <i class="lk-var">a</i> 的非负距离，双线段实时随 <i class="lk-var">x</i> 伸缩。</li>
-    <li>当 <i class="lk-var">x</i> 落入 [min(<i class="lk-var">a</i>,<i class="lk-var">b</i>), max(<i class="lk-var">a</i>,<i class="lk-var">b</i>)] 时，距离和恒为 |<i class="lk-var">b</i> - <i class="lk-var">a</i>|。若两定点重合，只在该点取到最小值。</li>
+    <li>绝对值 |<i class="lk-var">x</i> - <i class="lk-var">a</i>| 表示 <i class="lk-var">x</i> 到 <i class="lk-var">a</i> 的非负距离，两段的长度随 <i class="lk-var">x</i> 变化。切换到不等式时，空心点表示不含端点，实心点表示包含端点。</li>
+    <li>当 <i class="lk-var">x</i> 落入 [min(<i class="lk-var">a</i>,<i class="lk-var">b</i>), max(<i class="lk-var">a</i>,<i class="lk-var">b</i>)] 时，距离和恒为 |<i class="lk-var">b</i> - <i class="lk-var">a</i>|。当两定点重合时，只在该点取到最小值。</li>
   </ol>
 </figure>"""
     js = (
@@ -277,41 +362,42 @@ def _build_math_numline_abs(params: dict[str, Any]) -> str:
         "var dx=x,ineq=mode==='ineq',inside=target>a&&target<=b;"
         "if(xv)xv.textContent=target.toFixed(1);"
         "var cx=320+dx*30,py=vy(dx),d1=Math.abs(target-a),d2=Math.abs(target-b),tot=d1+d2,inBand=(target>=lo&&target<=hi);"
-        "pt.setAttribute('cy',ineq?'106':'128');pth.setAttribute('cy',ineq?'106':'128');dr.setAttribute('y1',ineq?'106':'128');if(pt)pt.setAttribute('cx',cx.toFixed(1));"
+        "pt.setAttribute('cy',ineq?'114':'128');pth.setAttribute('cy',ineq?'114':'128');dr.setAttribute('y1',ineq?'114':'128');if(pt)pt.setAttribute('cx',cx.toFixed(1));"
         "if(pth){pth.setAttribute('cx',cx.toFixed(1));pth.setAttribute('opacity',(ineq?inside:inBand)?'1':'0.35');}"
-        "if(s1){s1.setAttribute('x1',String(ax));s1.setAttribute('x2',cx.toFixed(1));s1.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
-        "if(s2){s2.setAttribute('x1',cx.toFixed(1));s2.setAttribute('x2',String(bx));s2.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
-        "if(s1l){s1l.setAttribute('x',((ax+cx)/2).toFixed(1));s1l.textContent='|x-a|='+d1.toFixed(1);s1l.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
-        "if(s2l){s2l.setAttribute('x',((bx+cx)/2).toFixed(1));s2l.textContent='|x-b|='+d2.toFixed(1);s2l.setAttribute('opacity',mode==='abs'?'1':'0.22');}"
-        "document.getElementById('mna-formula').setAttribute('x',cx<235?480:148);"
+        "var right=ineq?572:cx,left=ineq?68:cx;"
+        "s1.setAttribute('x2',right.toFixed(1));s2.setAttribute('x2',left.toFixed(1));"
+        "s1.setAttribute('marker-end',ineq?'url(#mna-ah-acc)':'none');"
+        "s2.setAttribute('marker-end',ineq?'url(#mna-ah-info)':'none');"
+        "document.getElementById('nl-end1').setAttribute('opacity',ineq?'1':'0');"
+        "document.getElementById('nl-end2').setAttribute('opacity',ineq?'1':'0');"
+        "s1l.setAttribute('x',((ax+right)/2).toFixed(1));s1l.textContent=ineq?'x > '+a:'|x-a|='+d1.toFixed(1);"
+        "s2l.setAttribute('x',((bx+left)/2).toFixed(1));s2l.textContent=ineq?'x ≤ '+b:'|x-b|='+d2.toFixed(1);"
         "if(dr){dr.setAttribute('x1',cx.toFixed(1));dr.setAttribute('x2',cx.toFixed(1));dr.setAttribute('y2',py.toFixed(1));}"
         "if(vp){vp.setAttribute('cx',cx.toFixed(1));vp.setAttribute('cy',py.toFixed(1));}"
         "if(ib)ib.setAttribute('opacity',ineq&&a<b?'0.95':'0');"
         "if(fb)fb.setAttribute('opacity',ineq?'0':(inBand?'0.95':'0.45'));ad.style.display=bd.style.display=ineq&&a>=b?'none':'inline';"
         "if(ad)ad.setAttribute('fill',mode==='ineq'?'var(--surface)':'var(--info)');"
         "if(bd)bd.setAttribute('fill',mode==='ineq'?'var(--ok)':'var(--info)');"
-        "if(it)it.textContent=ineq?(a>=b?'a≥b，没有公共解':(inside?'满足 a < x ≤ b':'不满足 a < x ≤ b')):"
-        "(inBand?'距离和达到最小值 |b−a|':'点向外移动时距离和增大');"
+        "if(it)it.textContent=ineq?(a>=b?(en?en.empty:'a≥b，没有公共解'):(inside?(en?en.inside:'满足 a < x ≤ b'):(en?en.outside:'不满足 a < x ≤ b'))):"
+        "(inBand?(en?en.minimum:'距离和达到最小值 |b−a|'):(en?en.approach:'点移向最近的端点时，距离和减小'));"
         "if(out)out.textContent='|x-a|+|x-b| = '+tot.toFixed(1);"
         "if(ks)ks.textContent='|x-a|='+d1.toFixed(1)+' · |x-b|='+d2.toFixed(1);"
-        "if(km)km.textContent=ineq?(a>=b?'交集为空集':'解集为 ('+a+', '+b+']'):'最小距离和 = '+(hi-lo).toFixed(1);}"
+        "if(km)km.textContent=ineq?(a>=b?(en?en.none:'交集为空集'):(en?en.solution:'解集为')+' ('+a+', '+b+']'):(en?en.sum:'最小距离和')+' = '+(hi-lo).toFixed(1);}"
         "function upd(){if(sl)draw(+sl.value,+sl.value);}"
         "if(seg){var btns=seg.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){mode=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"
         "if(sl){sl.addEventListener('input',upd);sl.addEventListener('change',upd);}"
         "if(btn)btn.addEventListener('click',function(){mode='"
         + mode
-        + "';if(sl)sl.value='"
-        + f"{x_val:.1f}"
-        + "';"
+        + "';if(sl)sl.value=sl.defaultValue;"
         "if(seg){var btns=seg.querySelectorAll('button');for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j].getAttribute('data-val')===mode?'true':'false');}}upd();});"
         "buildV();curX=sl?+sl.value:" + str(x_val) + ";draw(curX,curX);})();"
     )
     return _doc(
         register="instrument",
-        title="数轴距离、绝对值与不等式组交集器",
+        title="数轴上的距离与区间",
         subtitle="在数轴上比较距离和与不等式组的解集",
-        body_html=body,
-        script_js=js,
+        body_html=narrow + body,
+        script_js=_math_script("math_numline_abs_v1", js),
     )
 
 

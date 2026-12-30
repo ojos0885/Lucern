@@ -2199,3 +2199,80 @@ def test_school_math_kit_size_and_explicit_svg_text_paint(subject):
                 check_text(render_visualizer_template(key, lang=language), key)
     for diagram in _pack(subject, "diagrams_v2"):
         check_text(diagram["diagram_svg"], diagram["target_id"])
+
+
+def _check_kit_copy(subject, template, english_html):
+    book = json.loads((_ATLAS / "subjects" / subject / "kit_en.json").read_text(encoding="utf-8"))
+    view = book["templates"][template]
+    assert "document.documentElement.lang === 'en'" in english_html
+    for value in _walk_kit_copy(view):
+        assert value.strip() and not re.search(r"[\u4e00-\u9fff]", value)
+        assert value.replace("<", r"\u003c") in english_html, (template, value)
+    assert len(view["texts"][".ve-cap li"]) == len(re.findall(r"<li\b", english_html))
+    assert len(view["labels"]) == len(re.findall(r"<label\b", english_html))
+    return view
+
+
+def _walk_kit_copy(obj):
+    if isinstance(obj, dict):
+        for field in obj.values():
+            yield from _walk_kit_copy(field)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from _walk_kit_copy(value)
+    else:
+        yield obj
+
+
+def _kit_attrs(markup, element_id):
+    tag = re.search(rf'<[^<>]+\bid="{re.escape(element_id)}"[^<>]*>', markup)
+    assert tag, element_id
+    return dict(re.findall(r'([\w:-]+)="([^"]*)"', tag.group()))
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "raw", "x"), [(3, 3, 1.24, 1.2), (4, -3, -4.67, -4.7), (-3, 5, 7.76, 7.8)]
+)
+def test_junior_number_line_uses_one_grid_for_distance_and_reset(a, b, raw, x):
+    template = "math_numline_abs_v1"
+    params = {"x": raw, "a": a, "b": b, "mode": "ineq"}
+    html = render_visualizer_template(template, params=params)
+    slider = _kit_attrs(html, "nl-x")
+    assert float(slider["value"]) == x and slider["step"] == "0.1"
+    total = abs(x - a) + abs(x - b)
+    assert f"|x-a|+|x-b| = {total:.1f}</span>" in html
+    assert float(_kit_attrs(html, "mna-vpt")["cx"]) == pytest.approx(320 + x * 30)
+    assert float(_kit_attrs(html, "mna-vpt")["cy"]) == pytest.approx(350 - 4.5 * total)
+    assert "sl.value=sl.defaultValue" in html
+    assert "a>=b" in html and "target>a&&target<=b" in html
+    assert "当两定点重合" in html
+    en = render_visualizer_template(template, params=params, lang="en")
+    view = _check_kit_copy(_J, template, en)
+    assert "a < x ≤ b" in view["terms"]["inside"]
+    assert "empty" in view["terms"]["empty"]
+
+
+def test_number_line_narrow_plot_and_english_zoom_labels():
+    html = render_visualizer_template("math_numline_abs_v1", params={"a": -5, "b": -5}, lang="en")
+    assert ".frame:not(.lk-expanded)" in html and "font-size:22px" in html
+    left = _kit_attrs(html, "nl-a-lbl")
+    right = _kit_attrs(html, "nl-b-lbl")
+    assert left["text-anchor"] == "end" and right["text-anchor"] == "start"
+    assert float(left["x"]) < float(right["x"])
+    assert _kit_attrs(html, "mna-formula")["y"] == _kit_attrs(html, "nl-head")["y"]
+    for label in ("Enlarge diagram", "Fit to width", "Scroll horizontally"):
+        assert label in html
+
+
+def test_number_line_inequalities_show_both_rays_even_if_the_intersection_is_empty():
+    for a, b in [(2, -3), (-6, -6), (-2, 4)]:
+        html = render_visualizer_template(
+            "math_numline_abs_v1", params={"mode": "ineq", "a": a, "b": b}
+        )
+        rows = [_kit_attrs(html, f"nl-seg{i}-lbl") for i in [1, 2]]
+        assert int(rows[0]["y"]) - int(rows[1]["y"]) >= 32
+        for num, x, paint in ((1, a, "var(--surface)"), (2, b, "var(--info)")):
+            dot = _kit_attrs(html, f"nl-end{num}")
+            assert int(dot["cx"]) == 320 + x * 30 and dot["fill"] == paint
+            assert dot["cy"] == _kit_attrs(html, f"nl-seg{num}")["y1"]
+        assert "x > " in html and "x ≤ " in html
