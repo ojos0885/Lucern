@@ -4225,3 +4225,90 @@ def test_senior_u03_base_change_checkpoints_require_the_exponent_and_its_sign():
                     assert wrong["hm_log_change_base_err"] == Fraction(factor * p, q)
             if not unseen or key.endswith("t04.s2"):
                 assert signs == {True, False}
+
+
+def test_junior_u03_parallel_angles_fold_and_reverse_direction():
+    angles = Counter()
+    for item in _unit_questions(_J, 3, "t05.s3"):
+        if ".boss" in item["problem_id"]:
+            continue
+        choices = {int(o) for o in item["steps"][-1]["options"].values()}
+        assert len(choices) == 4 and all(0 < angle < 90 for angle in choices), choices
+        n = int(re.search(r"(\d+)\^\\circ", item["stem_zh"])[1])
+        assert choices == {n, 90 - n, n // 2, (180 - n) // 2} and n % 2 == 0
+    for item in _unit_questions(_J, 3, "t05.s1", "t05.s2", "t05.s3", "t06.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, answer = item["stem_zh"], item["final_answer"]
+        if ".boss05" in item["problem_id"]:
+            n = int(re.search(r"\$(\d+)\^\\circ", st)[1])
+            assert "内角平分线" in st and 0 < n < 90
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == n
+            assert int(b["options"][b["expected_answer"]]) * 2 == n
+            if "邻补角" in st:
+                assert int(answer) == 180 - 2 * n and int(answer) != n
+            else:
+                assert int(answer) == 90 - n // 2
+                assert all(0 < int(opt) < 90 for opt in c["options"].values())
+        elif item["sub_kc_id"].endswith("t05.s1"):
+            kind = re.search(r"同旁内角|同位角|内错角", st)
+            if "同旁的另一个内角" in st:
+                pair = "同旁内角"
+            else:
+                assert kind, st
+                pair = kind[0]
+            n = int(re.search(r"(\d+)\^", st)[1])
+            other = 180 - n if pair == "同旁内角" else n
+            assert 0 < n < 180
+            assert (
+                sum((n == other, n + other == 180, n + other == 90, abs(n - other) == 90)) == 1
+            ), (st, other)
+            assert answer == ("互补" if pair == "同旁内角" else "相等")
+            assert all(len(o) <= 5 for o in item["steps"][1]["options"].values())
+            angles[pair] += 1
+        else:
+            a = int(re.search(r"(\d+)\^\\circ", st)[1])
+            if "折痕" in st:
+                assert "交点" in st and "端点" in st
+                assert 0 < a < 90 and int(answer) == 2 * a
+            elif "同旁内角" in st:
+                assert int(answer) == 180 - a
+            elif "两边分别平行" in st:
+                assert "平面" in st
+                assert 0 < a < 90
+                if "均反向" in st:
+                    assert "和" in st and int(answer) == 2 * a
+                else:
+                    assert "一组对应射线同向，另一组反向" in st and int(answer) == 180 - 2 * a
+                assert "反向" in item["steps"][1]["why_zh"]
+            else:
+                assert "所在直线" in st or "垂线" in st
+                assert 0 < a < 90 and int(answer) == 90 - a
+    assert angles == {"同旁内角": 8, "内错角": 8, "同位角": 9}
+
+
+def test_junior_u03_parallel_angles_fold_diagnoses_focus_on_the_geometry():
+    # The feedback displayed for each error must be available at the KC, too.
+    book = _load(_ATLAS / "subjects" / _J / "units" / "u03.json")
+    declared = {r["sub_kc_id"]: set(r["misconception_codes"]) for r in book["sub_kcs"]}
+    for item in _unit_questions(_J, 3, "t05.s1", "t05.s2", "t05.s3", "t06.s3"):
+        if ".boss" in item["problem_id"]:
+            continue
+        kc = item["sub_kc_id"]
+        if kc.endswith("t05.s1"):
+            st = item["stem_zh"]
+            n = int(re.search(r"(\d+)\^", st)[1])
+            other = 180 - n if "同旁内角" in st else n
+            assert max(n, other) != 2 * min(n, other) and n != 90
+            assert {"成二倍关系", "都是直角"} <= set(item["steps"][-1]["options"].values())
+        for step in item["steps"]:
+            assert set(step["distractor_misconceptions"].values()) <= declared[kc]
+        if kc.endswith("t06.s3"):
+            n = int(re.search(r"(\d+)\^", item["stem_zh"])[1])
+            if "均反向" in item["stem_zh"]:
+                assert {str(2 * n), "180", str(n), "0"} == set(item["steps"][1]["options"].values())
+            else:
+                assert {str(180 - 2 * n), "0", str(180 - n), "180"} == set(
+                    item["steps"][1]["options"].values()
+                )
