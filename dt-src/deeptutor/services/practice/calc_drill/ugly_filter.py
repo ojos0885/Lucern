@@ -123,22 +123,23 @@ def generate_with_filter(
     ugly_filter: UglyNumberFilter | None = None,
     max_retries: int = 8,
 ) -> CalcProblem:
-    """Invoke a reverse-construction builder, retrying up to 8 times before falling back to canonical_seed."""
+    """Try the requested sequence, then the level's usual filtered canonical sequence."""
     flt = ugly_filter or DEFAULT_UGLY_FILTER
-    base_seed = abs(int(seed))
-    for attempt in range(max_retries):
-        cand_seed = (base_seed + attempt * 1009) % 2_147_483_647
-        problem, exprs = builder(cand_seed)
-        if flt.is_clean_problem(
-            expressions=exprs,
-            prompt_latex=problem.prompt_latex,
-            expected_latex=problem.expected_latex,
-        ):
-            # Preserve the caller-requested seed on the returned problem so grading is deterministic.
-            problem.seed = int(seed)
-            return problem
-
-    # Deterministic fallback to canonical_seed (guaranteed clean)
-    problem, _ = builder(int(level.canonical_seed))
-    problem.seed = int(seed)
-    return problem
+    seen: set[int] = set()
+    # A raw canonical draw can itself be rejected (e.g. level 92 yields 2916).
+    # Always apply the caller's filter, including on the fallback path.
+    for base, count in ((abs(int(seed)), max_retries), (level.canonical_seed, 8)):
+        for attempt in range(count):
+            candidate = (base + attempt * 1009) % 2_147_483_647
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            problem, exprs = builder(candidate)
+            if flt.is_clean_problem(
+                expressions=exprs,
+                prompt_latex=problem.prompt_latex,
+                expected_latex=problem.expected_latex,
+            ):
+                problem.seed = int(seed)
+                return problem
+    raise ValueError(f"No clean problem for {level.code} after {len(seen)} candidates")
