@@ -7,7 +7,6 @@ import logging
 from pathlib import Path
 from typing import Annotated, Any
 
-from anyio import CancelScope
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -21,6 +20,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from deeptutor.api.contracts.responses import knowledge as knowledge_responses
+from deeptutor.api.routers._stream_cleanup import wait_for_cleanup
 from deeptutor.api.routers._websocket import websocket_io
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
@@ -858,13 +858,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     logger.debug("Failed to close progress WS: %s", close_error)
 
         try:
-            with CancelScope(shield=True):
-                cleanup = asyncio.create_task(detach())
-                try:
-                    await asyncio.shield(cleanup)
-                except asyncio.CancelledError:
-                    await cleanup
-                    raise
+            await wait_for_cleanup(detach())
         finally:
             # Context tokens must be reset in the task that authenticated the socket.
             if user_token is not None:

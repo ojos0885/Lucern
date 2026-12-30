@@ -95,7 +95,7 @@ async def test_failed_forward_wakes_idle_reader_and_closes_all_replays(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("shutdown", [False, True])
+@pytest.mark.parametrize("shutdown", [False, True, "repeated"])
 async def test_blocked_replay_send_closes_its_iterator_before_identity_reset(
     monkeypatch, caplog, shutdown
 ):
@@ -103,6 +103,7 @@ async def test_blocked_replay_send_closes_its_iterator_before_identity_reset(
     from deeptutor.multi_user import context
 
     sending = asyncio.Event()
+    closing, release = asyncio.Event(), asyncio.Event()
     events = []
     identity = object()
 
@@ -113,6 +114,9 @@ async def test_blocked_replay_send_closes_its_iterator_before_identity_reset(
         try:
             yield {"type": "replay"}
         finally:
+            if shutdown == "repeated":
+                closing.set()
+                await release.wait()
             await asyncio.sleep(0)
             events.append("closed")
 
@@ -149,6 +153,11 @@ async def test_blocked_replay_send_closes_its_iterator_before_identity_reset(
         await asyncio.wait_for(sending.wait(), 1)
         if shutdown:
             task.cancel()
+            if shutdown == "repeated":
+                await asyncio.wait_for(closing.wait(), 1)
+                task.cancel()
+                await asyncio.sleep(0)
+                release.set()
             with pytest.raises(asyncio.CancelledError):
                 await asyncio.wait_for(task, 1)
         else:
@@ -156,6 +165,7 @@ async def test_blocked_replay_send_closes_its_iterator_before_identity_reset(
         assert events == ["closed", identity]
         assert not [record for record in caplog.records if record.exc_info]
     finally:
+        release.set()
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
         await stream.aclose()

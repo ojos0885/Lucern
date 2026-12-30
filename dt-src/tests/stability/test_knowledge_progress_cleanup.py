@@ -80,8 +80,9 @@ async def test_disconnect_during_snapshot_replay_does_not_retry_with_error_frame
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("cancellations", [1, 3])
 async def test_shutdown_during_unsubscribe_waits_for_lock_and_resets_identity(
-    progress, monkeypatch
+    progress, monkeypatch, cancellations
 ):
     endpoint, broadcaster, _ = progress
     peer = Peer()
@@ -97,8 +98,9 @@ async def test_shutdown_during_unsubscribe_waits_for_lock_and_resets_identity(
     monkeypatch.setattr(broadcaster, "disconnect", blocked)
     task = asyncio.create_task(endpoint(peer, "kb"))
     await asyncio.wait_for(detaching.wait(), 1)
-    task.cancel()
-    await asyncio.sleep(0)
+    for _ in range(cancellations):
+        task.cancel()
+        await asyncio.sleep(0)
     allow.set()
     with pytest.raises(asyncio.CancelledError):
         await asyncio.wait_for(task, 1)

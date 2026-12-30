@@ -9,10 +9,11 @@ import re
 import sys
 import traceback
 
-from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.requests import ClientDisconnect
 
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain
 from deeptutor.api.routers._websocket import run_until_disconnect, websocket_io
 from deeptutor.api.utils.task_id_manager import TaskIDManager
 from deeptutor.logging import (
@@ -379,9 +380,7 @@ async def websocket_mimic_generate(websocket: WebSocket):
     finally:
         try:
             if pusher_task is not None:
-                pusher_task.cancel()
-                with CancelScope(shield=True):
-                    await asyncio.gather(pusher_task, return_exceptions=True)
+                await cancel_and_drain(pusher_task)
             with suppress(Exception):
                 await websocket.close()
         finally:
@@ -422,10 +421,7 @@ async def _generate_with_progress(websocket: WebSocket, queue: asyncio.Queue, ge
         await writer
         return result
     finally:
-        producer.cancel()
-        writer.cancel()
-        with CancelScope(shield=True):
-            await asyncio.gather(producer, writer, return_exceptions=True)
+        await cancel_and_drain(producer, writer)
 
 
 # The task manager reuses active IDs. Only the last connected owner can retire one.

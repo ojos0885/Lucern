@@ -1694,6 +1694,7 @@ async def get_topic_ask_hint(path_id: str, session_id: str = ""):
 async def mastery_topic_websocket(ws: WebSocket) -> None:
     """Subscribe to one living topic with durable revision replay."""
 
+    from deeptutor.api.routers._stream_cleanup import cancel_and_drain
     from deeptutor.api.routers._websocket import websocket_io
     from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.learning.event_hub import mastery_topic_event_hub
@@ -1727,8 +1728,7 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
                 raise WebSocketDisconnect()
             return reader.result()
         finally:
-            reader.cancel()
-            await asyncio.gather(reader, return_exceptions=True)
+            await cancel_and_drain(reader)
 
     async def stop_forwarding() -> None:
         nonlocal subscription, forward_task
@@ -1736,9 +1736,9 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
             subscription.close()
             subscription = None
         if forward_task is not None:
-            forward_task.cancel()
+            await cancel_and_drain(forward_task)
             with suppress(asyncio.CancelledError, WebSocketDisconnect):
-                await forward_task
+                forward_task.result()
             forward_task = None
 
     async def forward(path_id: str, store: LearningStore) -> None:

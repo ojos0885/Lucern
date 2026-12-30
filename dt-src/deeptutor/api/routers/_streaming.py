@@ -2,11 +2,13 @@
 
 import asyncio
 
-from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 from starlette.requests import ClientDisconnect
 from starlette.responses import StreamingResponse as StarletteStreamingResponse
 from starlette.types import Message, Receive, Scope, Send
 from starlette.websockets import WebSocketDisconnect
+
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain, wait_for_cleanup
 
 
 class StreamingResponse(StarletteStreamingResponse):
@@ -56,15 +58,11 @@ class StreamingResponse(StarletteStreamingResponse):
         try:
             await asyncio.wait((writer, listener), return_when=asyncio.FIRST_COMPLETED)
         finally:
-            if not closing:
-                writer.cancel()
-            listener.cancel()
-            with CancelScope(shield=True):
-                try:
-                    await asyncio.gather(writer, listener, return_exceptions=True)
-                    for task in (writer, listener):
-                        if not task.cancelled():
-                            task.result()
-                finally:
-                    if self.background is not None:
-                        await self.background()
+            try:
+                await cancel_and_drain(writer, listener, finishing=writer if closing else None)
+                for task in (writer, listener):
+                    if not task.cancelled():
+                        task.result()
+            finally:
+                if self.background is not None:
+                    await wait_for_cleanup(self.background())

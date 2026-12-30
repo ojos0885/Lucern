@@ -43,6 +43,7 @@ def _clean_answers(value: Any) -> list[dict[str, Any]] | None:
 
 @router.websocket("/ws")
 async def unified_websocket(ws: WebSocket) -> None:
+    from deeptutor.api.routers._stream_cleanup import cancel_and_drain
     from deeptutor.api.routers._websocket import websocket_io
     from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.app.container import get_application_container
@@ -72,8 +73,7 @@ async def unified_websocket(ws: WebSocket) -> None:
                     raise WebSocketDisconnect()
                 return reader.result()
             finally:
-                reader.cancel()
-                await asyncio.gather(reader, return_exceptions=True)
+                await cancel_and_drain(reader)
 
     async def safe_send(data: dict[str, Any]) -> None:
         if closed.done():
@@ -145,8 +145,7 @@ async def unified_websocket(ws: WebSocket) -> None:
         task = subscription_tasks.pop(key, None)
         if task is None:
             return
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        await cancel_and_drain(task)
 
     async def forward(events) -> None:
         async with aclosing(events):
@@ -418,11 +417,7 @@ async def unified_websocket(ws: WebSocket) -> None:
     finally:
         mark_closed()
         try:
-            tasks = list(subscription_tasks.values())
-            for task in tasks:
-                task.cancel()
-            if tasks:
-                await asyncio.gather(*tasks, return_exceptions=True)
+            await cancel_and_drain(*subscription_tasks.values())
         finally:
             if user_token is not None:
                 reset_current_user(user_token)

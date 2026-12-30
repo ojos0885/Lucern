@@ -5,9 +5,11 @@ from collections.abc import Coroutine
 from contextlib import contextmanager
 from typing import Any, TypeVar
 
-from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 from starlette.requests import ClientDisconnect
 from starlette.websockets import WebSocket, WebSocketDisconnect
+
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain
 
 T = TypeVar("T")
 
@@ -73,7 +75,4 @@ async def run_until_disconnect(
                 raise WebSocketDisconnect(code=1006)
         return request.result()
     finally:
-        for task in tasks:
-            task.cancel()
-        with CancelScope(shield=True):
-            await asyncio.gather(*tasks, return_exceptions=True)
+        await cancel_and_drain(*tasks)
