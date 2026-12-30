@@ -5,8 +5,62 @@ from __future__ import annotations
 import pytest
 
 from deeptutor.learning import custom_lecture_compiler as lecture
+from deeptutor.learning import lecture_limits
 
 INTEGRAL = r"求极限 $\lim_{x \to 0} \frac{\int_0^x (e^{t^2}-1)\sin t\,dt}{x^4}$。请陪我拆题，先别直接给答案。"
+
+
+@pytest.mark.parametrize(
+    ("line", "invalid"),
+    [
+        ("分母的导数在去心邻域内恒为零，故可用洛必达法则。", True),
+        ("分母导数不存在，仍可使用洛必达法则。", True),
+        ("The denominator derivative is zero, so apply L'Hôpital.", True),
+        ("分母导数在零点为零，但在去心邻域内非零，可用洛必达。", False),
+        ("若分母的导数为零，就不能直接用洛必达。", False),
+        ("The denominator derivative is nonzero, so apply L'Hôpital.", False),
+        ("求导一次后仍为 $0/0$ 型。", True),
+        (r"求导后还是 $\frac{0}{0}$。", True),
+        ("After differentiating once, we still get $0/0$.", True),
+        ("代入得 $0/0$，求导后不再是 $0/0$。", False),
+        ("求导后是否仍为 $0/0$？", False),
+    ],
+)
+def test_linear_denominator_cannot_still_give_zero_over_zero(line, invalid):
+    # lim sin(x)/x has denominator derivative 1, including at x=0.
+    values = {
+        "kind": "power_limit",
+        "integral": False,
+        "final_answer": "1",
+        "derivative_zero_over_zero": False,
+    }
+    assert lecture_limits.contradicts(line, values) is invalid
+
+
+@pytest.mark.parametrize(
+    ("line", "invalid"),
+    [
+        ("左极限为 1，右极限为 -1。", True),
+        (r"右极限等于 $\dfrac{1}{2}$。", True),
+        ("The left-hand limit is -1.", True),
+        ("左右极限不相等。", True),
+        ("这里不能说左右极限不相等。", False),
+        ("若左右极限不相等，则极限不存在。", False),
+        ("左极限与右极限是否相等？", False),
+        ("The right-hand limit is 1.", False),
+        ("求导一次后仍为 $0/0$ 型。", False),
+    ],
+)
+def test_one_sided_claims_must_agree_with_the_verified_limits(line, invalid):
+    values = {
+        "kind": "power_limit",
+        "integral": False,
+        "final_answer": "1",
+        "left": "1",
+        "right": "1",
+        "derivative_zero_over_zero": True,
+    }
+    assert lecture_limits.contradicts(line, values) is invalid
 
 
 @pytest.mark.asyncio
@@ -195,8 +249,6 @@ async def test_only_the_intended_whole_limit_can_be_credited(question):
 
 @pytest.mark.parametrize("power", ["x^{2+x}", "x^{2x}", "x^2^3", "x^2^{3}", "e^x^2", "x^{-1}"])
 def test_variable_or_ambiguous_powers_do_not_reach_the_worker(power):
-    from deeptutor.learning import lecture_limits
-
     def unexpected(*_):
         pytest.fail("ambiguous power reached the compiler")
 

@@ -205,16 +205,30 @@ _WRONG_FORM = re.compile(
     r"(?:not|nolonger)(?:of(?:the)?form)?0/0",
     re.I,
 )
+_STILL_ZERO_OVER_ZERO = re.compile(
+    r"(?:(?:求导(?:一次)?后|导数比)[，,]?(?:仍然?|依然|还)(?:是|为|得到)|"
+    r"after(?:differentiating(?:once)?|onedifferentiation),?(?:we)?still(?:get|have|gives?))"
+    r"(?:0/0|零比零|\\[dt]?frac00)",
+    re.I,
+)
 # A nonzero divisor alone does not justify applying L’Hôpital’s rule.
 _WRONG_HOPITAL = re.compile(
-    r"分母(?:在[^。；，,导]{0,22})?(?:不(?:等于|为)|非|≠|\\neq?)(?:0|零)"
-    r"[，,]?(?:所以|因此|故)?(?:即|就)?(?:可|能|可以)?(?:使用|应用|用)?洛[必比]达"
-    r"|denominator(?:is)?(?:nonzero|notzero|≠0)[,]?(?:so|thus|hence|therefore)"
+    r"(?:分母(?:在[^。；，,导]{0,22})?(?:不(?:等于|为)|非|≠|\\neq?)(?:0|零)"
+    r"|分母的?导数(?:在[^。；，,]{0,22}内)?(?:不存在|恒?(?:等于|为|=)(?:0|零)))"
+    r"[，,]?(?:所以|因此|故|仍)?(?:即|就)?(?:可以|可|能)?(?:使用|应用|用)?洛[必比]达"
+    r"|denominator(?:(?:is)?(?:nonzero|notzero|≠0)|derivative(?:iszero|=0|doesnotexist))"
+    r"[,]?(?:so|thus|hence|therefore)"
     r"(?:we)?(?:can|may)?(?:apply|use)?l['’]?h[oô]pital",
     re.I,
 )
+_DISAGREE = re.compile(
+    r"(?:^|[。；，,;]|所以|因此|故)(?:左(?:右|极限与右)极限(?:不相等|不同|不等)|"
+    r"(?:the)?(?:one-sided|leftandright)limits(?:differ|areunequal))(?=$|[。；，,;.!！])",
+    re.I,
+)
 _VALUE = re.compile(
-    r"(?:原式(?:的极限)?|所求极限|最终(?:的)?(?:值|答案|结果|极限)|the(?:original)?limit)"
+    r"(?:原式(?:的极限)?|所求极限|最终(?:的)?(?:值|答案|结果|极限)|the(?:original)?limit"
+    r"|(?:^|[。；，,;]|所以|因此|故)(?:[左右]极限|(?:the)?(?:left|right)(?:-?hand)?limit))"
     r"(?:就?是|为|等于|趋于|[=＝]|is|equals)"
     r"(?P<value>[-+]?(?:\\[dt]?frac\{[-+]?\d{1,8}\}\{\d{1,8}\}|\d{1,8}(?:[./]\d{1,8})?))"
     r"(?=$|[.。；;，,！!])",
@@ -229,9 +243,10 @@ def contradicts(text: str, values: dict[str, Any], target: str = "") -> bool:
     compact = re.sub(r"[\s$*]", "", text).replace("−", "-")
     if _WRONG_HOPITAL.search(compact) or re.search(r"\\ne\^|≠\^|\\int_\{?0\}?\^\{?0\}?=0", compact):
         return True
-    if values["derivative_zero_over_zero"] and _WRONG_FORM.search(
-        compact.replace("{", "").replace("}", "")
-    ):
+    wrong_form = _WRONG_FORM if values["derivative_zero_over_zero"] else _STILL_ZERO_OVER_ZERO
+    if wrong_form.search(compact.replace("{", "").replace("}", "")):
+        return True
+    if _DISAGREE.search(compact):
         return True
     if values["integral"] and r"\begin{cases}" in compact:
         # For an integrand of order m, divide x^(m+1) by x^n.
