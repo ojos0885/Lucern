@@ -232,77 +232,60 @@ def _verify_ode_general_solution(
 
     ctx = problem.problem_context or {}
     ode_kind = str(ctx.get("ode_kind") or "")
-    ans_rhs = _strip_ode_lhs(answer)
-    exp_rhs = _strip_ode_lhs(problem.expected_answer)
-    sa = _parse_calc_sympy(ans_rhs)
-    se = _parse_calc_sympy(exp_rhs)
-    if sa is None or se is None:
+    solution = _parse_calc_sympy(_strip_ode_lhs(answer))
+    if solution is None or solution.has(sp.I, sp.zoo, sp.oo, -sp.oo, sp.nan):
         return False, problem.primary_misconception_code
 
     x = sp.Symbol("x", real=True)
-    if ode_kind in ("first_linear", "bernoulli"):
-        c_syms = [s for s in sa.free_symbols if s.name in ("C", "C_1", "c")]
-        if not c_syms:
-            return False, "uc_indef_const_c_missing"
-        c_sym = c_syms[0]
-        if sp.simplify(sp.diff(sa, c_sym)) == 0:
-            return False, "uc_indef_const_c_missing"
+    constants = sorted(solution.free_symbols - {x}, key=lambda s: s.name)
+    missing = "uc_indef_const_c_missing"
+    failure = problem.primary_misconception_code
+    try:
+        if ode_kind in ("first_linear", "bernoulli"):
+            if len(constants) != 1 or constants[0].name not in ("C", "c", "C1", "C_1"):
+                return False, missing
+            p = _parse_calc_sympy(str(ctx.get("P", "0")))
+            q = _parse_calc_sympy(str(ctx.get("Q", "0")))
+            if p is None or q is None:
+                return False, failure
 
-        P_expr = _parse_calc_sympy(str(ctx.get("P", "0")))
-        Q_expr = _parse_calc_sympy(str(ctx.get("Q", "0")))
-        if P_expr is not None and Q_expr is not None:
-            if ode_kind == "first_linear":
-                resid = sp.diff(sa, x) + P_expr * sa - Q_expr
-            else:
-                n_pow = int(ctx.get("n", 2))
-                resid = sp.diff(sa, x) + P_expr * sa - Q_expr * (sa**n_pow)
-            try:
-                if sp.simplify(resid) == 0:
-                    return True, None
-            except Exception:
-                pass
-            # Multi-point numeric residual check (for fractional powers in Bernoulli)
-            try:
-                hits = 0
-                for c_val in (1.5, 2.3):
-                    r_c = resid.subs(c_sym, c_val)
-                    for x_val in (0.3, 0.7, 1.1):
-                        val = complex(r_c.subs(x, x_val).evalf(15))
-                        if val.real == val.real and abs(val.imag) < 1e-6 and abs(val.real) < 1e-5:
-                            hits += 1
-                if hits >= 4:
-                    return True, None
-            except Exception:
-                pass
-        return False, "uc_ode_homog_only"
-
-    if ode_kind == "second_const":
-        c_syms_a = sorted(
-            [s for s in sa.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda s: s.name
-        )
-        if len(c_syms_a) < 2:
-            return False, "uc_indef_const_c_missing"
-        basis_a = [sp.simplify(sp.diff(sa, cs)) for cs in c_syms_a]
-        n_b = len(basis_a)
-        W = sp.Matrix([[sp.diff(basis_a[j], x, i) for j in range(n_b)] for i in range(n_b)])
-        try:
-            if sp.simplify(W.det()) == 0:
-                return False, "uc_ode_char_root_mult"
-        except Exception:
-            pass
-        p_val = int(ctx.get("p", 0))
-        q_val = int(ctx.get("q", 0))
-        rhs_expr = _parse_calc_sympy(str(ctx.get("rhs", "0")))
-        if rhs_expr is not None:
-            resid = sp.diff(sa, x, 2) + p_val * sp.diff(sa, x) + q_val * sa - rhs_expr
-            try:
-                if sp.simplify(resid) == 0 or sp.trigsimp(resid) == 0:
-                    return True, None
-            except Exception:
-                pass
-        return False, "uc_ode_char_root_mult"
-
-    return False, problem.primary_misconception_code
+            # Bernoulli's nonzero solutions become linear in z = y**(1-n).
+            # This also works for either sign of a square-root branch.
+            power = 1 if ode_kind == "first_linear" else 1 - int(ctx["n"])
+            z = sp.simplify(solution**power) if power != 1 else solution
+            coefficient = sp.simplify(sp.diff(z, constants[0]))
+            if coefficient == 0 or coefficient.has(*constants):
+                return False, missing
+            failure = "uc_ode_homog_only"
+            residual = sp.diff(z, x) + power * (p * z - q)
+        elif ode_kind == "second_const":
+            if len(constants) != 2 or not all(re.fullmatch(r"C_?\d+", c.name) for c in constants):
+                return False, missing
+            if len({int(c.name.lstrip("C_")) for c in constants}) != 2:
+                return False, missing
+            failure = "uc_ode_char_root_mult"
+            # The two arbitrary coefficients must span the homogeneous space.
+            basis = [sp.simplify(sp.diff(solution, c)) for c in constants]
+            if any(term.has(*constants) for term in basis):
+                return False, failure
+            if sp.simplify(sp.wronskian(basis, x)) == 0:
+                return False, failure
+            rhs = _parse_calc_sympy(str(ctx.get("rhs", "0")))
+            if rhs is None:
+                return False, failure
+            residual = (
+                sp.diff(solution, x, 2)
+                + int(ctx["p"]) * sp.diff(solution, x)
+                + int(ctx["q"]) * solution
+                - rhs
+            )
+        else:
+            return False, failure
+        if sp.simplify(residual) == 0:
+            return True, None
+    except (ArithmeticError, TypeError, ValueError, KeyError, NotImplementedError, RecursionError):
+        pass
+    return False, failure
 
 
 def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str | None]:
