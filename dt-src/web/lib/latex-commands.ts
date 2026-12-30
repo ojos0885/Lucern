@@ -200,6 +200,105 @@ export function isKnownLatexCommand(name: string): boolean {
   );
 }
 
+export const KATEX_MATH_ENVIRONMENTS: ReadonlySet<string> = new Set([
+  "aligned",
+  "alignedat",
+  "align",
+  "align*",
+  "alignat",
+  "alignat*",
+  "array",
+  "bmatrix",
+  "Bmatrix",
+  "cases",
+  "dcases",
+  "rcases",
+  "equation",
+  "equation*",
+  "gather",
+  "gather*",
+  "gathered",
+  "matrix",
+  "multline",
+  "multline*",
+  "pmatrix",
+  "smallmatrix",
+  "split",
+  "subarray",
+  "vmatrix",
+  "Vmatrix",
+  "CD",
+  "eqnarray",
+  "eqnarray*",
+  "flalign",
+  "flalign*",
+]);
+
+/** Check whether a live expression can be delimited without splitting a TeX operand. */
+export function hasCompleteMathOperands(body: string, bracket = false): boolean {
+  const text = repairCompactLatex(body).trim();
+  // A partial command can have balanced braces ("\\frac{1}") and still
+  // cause KaTeX to fail if we synthesize a closing fence.
+  if (!text || /[\\$^_+=−×÷*/-]$|\\[a-zA-Z]+$/.test(text)) return false;
+  // Bracketed reference numbers are literal in the final normalizer.
+  // Only synthesize a close if it can actually route to the renderer.
+  if (bracket && !/\\[a-zA-Z]+|[_^=+*/<>-]/.test(text)) return false;
+  if (/(?:^|[^a-zA-Z\\])(?:[dt]?frac\d?|sqrt)$/.test(text)) return false;
+  if (/[_^]\s*\{\s*\}/.test(text)) return false;
+  // Each group must finish its own arguments and scripts before we
+  // can resume the enclosing fraction, radical, or scripted symbol.
+  const stack: Array<{ close: string; remaining: number; scripts: string }> = [];
+  const tokens = /\\(begin|end)\s*\{([^{}]+)\}|\\sqrt\s*\[|\\[a-zA-Z]+|\\.|[^\s]/g;
+  let remaining = 0;
+  let scripts = "";
+  for (const [token, env, name] of text.matchAll(tokens)) {
+    if (
+      token === "}" ||
+      token === "\\right" ||
+      env === "end" ||
+      (token === "]" && stack.at(-1)?.close === "]")
+    ) {
+      const parent = stack.pop();
+      if (remaining || !parent || parent.close !== (env ? "\\end" + name : token)) return false;
+      remaining = parent.remaining;
+      scripts = parent.scripts;
+      continue;
+    }
+    if (token === "^" || token === "_") {
+      if (remaining || scripts.includes(token)) return false;
+      scripts += token;
+      remaining = 1;
+      continue;
+    }
+
+    if (token === "$" || (env && !KATEX_MATH_ENVIRONMENTS.has(name))) return false;
+    if (remaining && token.startsWith("\\sqrt")) return false;
+    if (remaining) remaining--;
+    else scripts = "";
+    if (token === "{" || token === "\\left" || env === "begin") {
+      const close = env ? "\\end" + name : token === "{" ? "}" : "\\right";
+      stack.push({ close, remaining, scripts });
+      scripts = "";
+      remaining = 0;
+    } else if (token.endsWith("[") && token.startsWith("\\sqrt")) {
+      stack.push({ close: "]", remaining: 1, scripts });
+      scripts = "";
+      remaining = 0;
+    } else if (/^\\(?:[dtc]?frac|[dt]?binom|overset|underset|textcolor|colorbox)$/.test(token)) {
+      remaining += 2;
+    } else if (token === "\\sqrt") {
+      remaining++;
+    } else if (
+      token === "\\begin" ||
+      token === "\\end" ||
+      (/^\\[a-zA-Z]+$/.test(token) && !isKnownLatexCommand(token.slice(1)))
+    ) {
+      return false;
+    }
+  }
+  return remaining === 0 && stack.length === 0;
+}
+
 // JSON can turn a control word's first two characters into a single byte.
 // Only restore a known suffix with a valid boundary or operand.
 const DECODED_PREFIX: Record<string, string> = { "\f": "f", "\t": "t", "\b": "b", "\r": "r" };

@@ -14,7 +14,11 @@ import {
   normalizeMathMarkup,
   protectMathDollarsForRemark,
 } from "@/lib/latex-normalize";
-import { normalizeMarkdownForDisplay, stabilizeStreamingMarkdown } from "@/lib/markdown-display";
+import {
+  normalizeMarkdownForDisplay,
+  stabilizeStreamingMarkdown,
+  STREAMING_MATH_PLACEHOLDER,
+} from "@/lib/markdown-display";
 
 initI18n("en");
 afterEach(cleanup);
@@ -562,4 +566,87 @@ it.each([
     expect(normalizeMathMarkup(partial, { inline: "…", display: "…" })).toBe("Fee …. Cost …");
   }
   expect(processMarkdownContent(prefix + expr, { isStreaming: true })).toBe(prefix + expr);
+});
+
+describe("display math in a live response", () => {
+  const pending = [
+    "\\frac1",
+    "\\tfrac{1}",
+    "\\dfrac{x_i}",
+    "\\sqrt",
+    "\\sqrt[3]",
+    "\\fra",
+    "\\binom{n}",
+    "\\left(x+1",
+    "\\left(x\\right",
+    "\\right)",
+    "\\begin{cases}x&y\\end{matrix}",
+    "\\begin{aligned}a&=1\\\\\nb&=2",
+    "x=\\frac{1}{2} +",
+    "a=\\frac{1}{2}\\times",
+    "\\frac{1}{2}\n$",
+    "x_{i}^",
+    "\\textcolor{red}",
+    "\\sqrt[3]{\\frac1}",
+    "tfrac1",
+    "x_i_j",
+    "x_i^{}",
+    "x^{n+1}_{j^2}^2",
+    "\\frac{1}\\sqrt{2}",
+    "\\begin{notmath}x\\end{notmath}",
+  ];
+  it.each(["$$", "\\["])("does not close %s over a missing operand or a mismatched pair", (open) => {
+    for (const expr of pending) {
+      const source = "先看 $z=1$，再算 " + open + "\n" + expr;
+      const stable = stabilizeStreamingMarkdown(source);
+      expect(stable, expr).toContain("$z=1$");
+      expect(stable.trimEnd().endsWith(STREAMING_MATH_PLACEHOLDER), expr).toBe(true);
+      expect(stable, expr).not.toContain(expr);
+      const raw = processMarkdownContent(source, { isStreaming: true });
+      expect(raw.replaceAll("\n", "").trim(), expr).toBe("先看 $z=1$，再算 …");
+    }
+  });
+  it.each([
+    "x^2 + y^2 = r^2",
+    "x_{i_j}^{n^{k+1}}",
+    "\\frac12 \\times \\sqrt2",
+    "\\sqrt[3]{\\frac{8}{27}}",
+    "\\begin{aligned}x&=1\\\\y&=2\\end{aligned}",
+    "\\left(x+1\\right)^2",
+    "\\frac{x_{i_j}}{\\sqrt{y}}",
+  ])("only closes renderable prefixes of %s", (body) => {
+    for (let i = 0; i <= body.length; i++) {
+      const stable = stabilizeStreamingMarkdown("结果\n$$\n" + body.slice(0, i));
+      if (stable.includes(STREAMING_MATH_PLACEHOLDER)) {
+        expect(i).toBeLessThan(body.length);
+        continue;
+      }
+      expect(stable.endsWith("\n$$")).toBe(true);
+      const rendered = processMarkdownContent(stable, { isStreaming: true });
+      const tex = rendered.split("$$")[1]?.trim() ?? "";
+      expect(tex).toBeTruthy();
+      expect(() =>
+        katex.renderToString(tex, { throwOnError: true, displayMode: true, strict: "ignore" }),
+      ).not.toThrow();
+    }
+  });
+  it.each(["$$", "\\["])("keeps paragraphs and code after an interrupted %s block", async (open) => {
+    const prefix = "推导 $z=1$。\n" + open + "\n\\frac1";
+    const suffix = "\n\n另算 $x^2$。\n\n~~~~tex\n$$\\frac1\n~~~\n~~~~";
+    const source = prefix + suffix;
+    for (const text of [source, stabilizeStreamingMarkdown(source)]) {
+      const processed = processMarkdownContent(text, { isStreaming: true });
+      expect(processed).toContain("另算 $x^2$。");
+      expect(processed.split("另算")[0]).not.toContain("\\frac1");
+      expect(processed).toContain("~~~~tex\n$$\\frac1\n~~~\n~~~~");
+    }
+    const { container } = render(<RichMarkdownRenderer content={source} isStreaming enableMath />);
+    await waitFor(() =>
+      expect(
+        Array.from(container.querySelectorAll(".katex annotation"), (node) => node.textContent),
+      ).toEqual(["z=1", "x^2"]),
+    );
+    expect(container.querySelector("pre code")).toHaveTextContent("$$\\frac1");
+    expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+  });
 });

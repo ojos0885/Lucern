@@ -23,7 +23,12 @@
 
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Nodes } from "mdast";
-import { isKnownLatexCommand, isMathTriggerCommand, repairCompactLatex } from "./latex-commands";
+import {
+  isKnownLatexCommand,
+  isMathTriggerCommand,
+  KATEX_MATH_ENVIRONMENTS,
+  repairCompactLatex,
+} from "./latex-commands";
 import { displayFenceLine, DOLLAR_MATH_SPAN_RE as MATH_SPAN_RE, mapMarkdownProse } from "./markdown-fences";
 
 export { mapMarkdownProse };
@@ -615,40 +620,6 @@ function wrapBareLatexInLine(line: string): string {
   return out + tail;
 }
 
-const KATEX_MATH_ENVIRONMENTS = new Set([
-  "aligned",
-  "alignedat",
-  "align",
-  "align*",
-  "alignat",
-  "alignat*",
-  "array",
-  "bmatrix",
-  "Bmatrix",
-  "cases",
-  "dcases",
-  "rcases",
-  "equation",
-  "equation*",
-  "gather",
-  "gather*",
-  "gathered",
-  "matrix",
-  "multline",
-  "multline*",
-  "pmatrix",
-  "smallmatrix",
-  "split",
-  "subarray",
-  "vmatrix",
-  "Vmatrix",
-  "CD",
-  "eqnarray",
-  "eqnarray*",
-  "flalign",
-  "flalign*",
-]);
-
 /**
  * `\begin{aligned} ... \end{aligned}` written with no delimiters around it —
  * common from models that assume the host renders full LaTeX.
@@ -1081,11 +1052,19 @@ export function bufferStreamingInlineMath(
   placeholders: MathPlaceholders = { inline: "…", display: "…" },
 ): string {
   const last = content.slice(content.lastIndexOf("\n") + 1);
-  if (!last.includes("$")) return content;
+  if (!last.includes("$") && !content.includes("$$")) return content;
   return mapMarkdownProse(content, (text) => {
-    if (!content.endsWith(text)) return text;
     const code = maskSpans(text, INLINE_CODE_SPAN_RE, "CODE");
     const math = maskSpans(escapeStrayDollars(code.masked), MATH_SPAN_RE, "MATH");
+    const display = math.masked.lastIndexOf("$$");
+    if (display >= 0 && math.masked[display - 1] !== "\\") {
+      const tail = code.restore(math.restore(math.masked.slice(display)));
+      // An abandoned display must not swallow a later paragraph or fence.
+      const boundary = tail.search(/\r?\n[ \t]*\r?\n/);
+      return text.slice(0, -tail.length) + placeholders.display +
+        (boundary < 0 ? "" : tail.slice(boundary));
+    }
+    if (!content.endsWith(text)) return text;
     const tail = pendingFormulaTail(math.masked.slice(math.masked.lastIndexOf("\n") + 1));
     if (!tail) return text;
     const replacement = tail.startsWith("$$") ? placeholders.display : placeholders.inline;
@@ -1486,7 +1465,9 @@ function maskStreamingUnclosedMathInProse(
   if (lastOpenBracket !== -1) {
     const afterBracket = out.slice(lastOpenBracket + 2);
     if (!afterBracket.includes("\\]")) {
-      out = out.slice(0, lastOpenBracket) + placeholders.display;
+      const boundary = afterBracket.search(/\r?\n[ \t]*\r?\n/);
+      out = out.slice(0, lastOpenBracket) + placeholders.display +
+        (boundary < 0 ? "" : afterBracket.slice(boundary));
     }
   }
   const lastOpenParen = out.lastIndexOf("\\(");
