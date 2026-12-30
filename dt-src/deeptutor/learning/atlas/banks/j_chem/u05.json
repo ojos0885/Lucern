@@ -8766,7 +8766,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_missing_cond_arrow"
+            "$\\ce{ Zn + H2SO4 -> ZnSO4 + 2H2 }\\uparrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -8871,7 +8871,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_missing_cond_arrow"
+              "$\\ce{ Zn + H2SO4 -> ZnSO4 + 2H2 }\\uparrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -9071,7 +9071,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_atom_unbalanced"
+            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -9305,7 +9306,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_atom_unbalanced"
+              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -10943,7 +10945,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced"
+            "$\\ce{ 4NH3 + 4O2 } \\xrightarrow{\\text{催化剂、加热}} \\ce{ 4NO + 6H2O }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 4NH3 + 5O2 } \\rightarrow \\ce{ 4NO + 6H2O }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -11048,7 +11051,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced"
+              "$\\ce{ 4NH3 + 4O2 } \\xrightarrow{\\text{催化剂、加热}} \\ce{ 4NO + 6H2O }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 4NH3 + 5O2 } \\rightarrow \\ce{ 4NO + 6H2O }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -12382,7 +12386,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\ce{ CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2CO + O2 } \\rightarrow \\ce{ 2CO2 }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -12487,7 +12492,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\ce{ CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2CO + O2 } \\rightarrow \\ce{ 2CO2 }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -14866,7 +14872,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2H2 + O2 } \\rightarrow \\ce{ 2H2O }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -14971,7 +14978,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2H2 + O2 } \\rightarrow \\ce{ 2H2O }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -15205,7 +15213,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ 2CaO + CO2 }\\uparrow$": "jc_eq_atom_unbalanced",
+            "$\\mathrm{CaCO_{3}} \\rightarrow \\ce{ CaO + CO2 }\\uparrow$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -15310,7 +15319,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ 2CaO + CO2 }\\uparrow$": "jc_eq_atom_unbalanced",
+              "$\\mathrm{CaCO_{3}} \\rightarrow \\ce{ CaO + CO2 }\\uparrow$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -16213,7 +16223,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_mass_conserv_open_gas"
+            "$\\ce{ CaCO3 + HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -16318,7 +16328,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_mass_conserv_open_gas"
+              "$\\ce{ CaCO3 + HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {

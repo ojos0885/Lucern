@@ -1508,6 +1508,118 @@ def test_english_lab_subtitles_follow_the_chemistry_binding(subject, count):
         )
 
 
+def _grade_written_equation(subject, step, response):
+    return _grade_step_answer(
+        expected_answer=step["expected_answer"],
+        user_answer=response,
+        answer_type="equation",
+        options=[],
+        distractor_misconceptions=step["distractor_misconceptions"],
+        step_checker=step["checker"],
+        kc_default_checker=step["checker"],
+        kc_default_plugin="chemistry",
+        subject_id=subject,
+        prompt_zh=step["prompt_zh"],
+        language="zh",
+    )
+
+
+def _one_coefficient_error(correct, bad):
+    a, b, ca, cb, direction, condition = _verify_reaction(correct)
+    left, right, la, lb, arrow, setting = _parse_reaction(bad)
+    assert a.keys() == left.keys() and b.keys() == right.keys()
+    assert ca == cb and la != lb
+    assert (direction, condition) == (arrow, setting)
+    differences = 0
+    for before, after in ((a, left), (b, right)):
+        for term, (count, phase, marker) in before.items():
+            other = after[term]
+            assert other[1:] == (phase, marker)
+            differences += int(count != other[0])
+    assert differences == 1
+
+
+def _written_equations(subject):
+    for spec in _banks(subject):
+        for part in (spec, spec["unseen_transfer"]):
+            for st in part["steps"]:
+                if st["answer_type"] == "equation":
+                    yield spec["sub_kc_id"], st
+
+
+@lru_cache(maxsize=512)
+def _verify_written_error(key, wrong, code):
+    """A negative grading example must exhibit its named defect, with other notation intact."""
+    _verify_notation(key)
+    reactants, products, _, _, arrow, condition = _verify_reaction(key)
+    assert key != wrong
+    if code == "jc_eq_atom_unbalanced":
+        _one_coefficient_error(key, wrong)
+    elif code == "jc_eq_missing_cond_arrow":
+        # A marker-only distractor would also match the correct formula
+        # in the shared normalizer. Leave those to the domain checker.
+        a, b, _, _, arrow2, missing = _verify_reaction(wrong)
+        assert (a, b, arrow2) == (reactants, products, arrow)
+        assert condition and not missing
+    else:
+        _verify_notation(wrong)
+        if code == "jc_metal_fe_fe3_in_acid":
+            a, b, *_ = _verify_reaction(wrong)
+            assert a.keys() == reactants.keys() and "Fe" in a
+            assert set(b) & {"FeCl3", "Fe2(SO4)3"} and set(products) & {"FeCl2", "FeSO4"}
+
+
+def test_junior_written_equation_errors_keep_the_reaction_and_fail_for_the_right_reason():
+    counts = Counter()
+    trees = {x["sub_kc_id"]: x for x in _pack(JUNIOR, "trees")}
+    for k, step in _written_equations(JUNIOR):
+        key = step["expected_answer"]
+        grade = _grade_written_equation(JUNIOR, step, key)
+        assert grade.is_correct and not grade.misconception_code, (k, key, grade)
+        reactants, *_ = _verify_reaction(key)
+        errors = step["distractor_misconceptions"]
+        assert "jc_eq_atom_unbalanced" in errors.values()
+        for wrong, code in errors.items():
+            _verify_written_error(key, wrong, code)
+            grade = _grade_written_equation(JUNIOR, step, wrong)
+            assert not grade.is_correct and grade.misconception_code == code, (k, wrong, grade)
+            counts[code] += 1
+        branches = trees[k]["misconception_index"]
+        for code in set(errors.values()) | {"jc_eq_missing_cond_arrow"}:
+            assert branches[code]["socratic_zh"].endswith("？")
+        if "Fe" in reactants and "HCl" in reactants:
+            assert "亚铁" in branches["jc_metal_fe_fe3_in_acid"]["socratic_zh"]
+    assert counts == Counter(
+        jc_eq_atom_unbalanced=38, jc_eq_missing_cond_arrow=18, jc_metal_fe_fe3_in_acid=4
+    )
+
+
+def test_review_checks_the_intended_error_without_treating_it_as_a_model_solution():
+    correct = r"$\ce{ Zn + H2SO4 -> ZnSO4 + H2 }\uparrow$"
+    bad = correct.replace(" + H2 }", " + 2H2 }")
+    sample = {
+        "answer_type": "equation",
+        "expected_answer": correct,
+        "distractor_misconceptions": {bad: "jc_eq_atom_unbalanced"},
+    }
+    review = _Review(JUNIOR)
+    review.visit(3, "zinc", sample, claim=False)
+    assert bad[1:-1] in review.math
+    assert review.owned == {(correct[1:-1], False)}
+    for misplaced in [correct, bad.replace("2H2", "2He"), bad.replace(r"\uparrow", "")]:
+        with pytest.raises(AssertionError):
+            review.visit(
+                3,
+                "zinc",
+                dict(sample, distractor_misconceptions={misplaced: "jc_eq_atom_unbalanced"}),
+                claim=False,
+            )
+    review.visit(3, "zinc", {"expected_answer": bad}, claim=False)
+    assert (bad[1:-1], False) in review.owned
+    with pytest.raises(AssertionError):
+        _verify_notation(bad)
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -1519,6 +1631,12 @@ def _visible_labels(raw):
 def _fields(obj, key=""):
     if isinstance(obj, dict):
         for name, v in obj.items():
+            if name == "distractor_misconceptions" and obj.get("answer_type") == "equation":
+                for response, code in v.items():
+                    _verify_written_error(obj["expected_answer"], response, code)
+                    yield "verified_wrong_equation", response
+                    yield "misconception_code", code
+                continue
             if isinstance(name, str) and ("$" in name or "\\" in name):
                 yield "key", name
             yield from _fields(v, name)
@@ -1611,7 +1729,7 @@ class _Review:
                 for tex in _spans(t, latex):
                     assert tex, (where, field, t)
                     self.math[tex] += 1
-                    if _MATH_REACTION.search(tex):
+                    if _MATH_REACTION.search(tex) and field != "verified_wrong_equation":
                         # A, B and C here are arbitrary substances, not element symbols.
                         if fallback and tex.startswith(r"\text{A}") and r"\text{B}" in tex:
                             continue

@@ -5675,7 +5675,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_mass_conserv_open_gas"
+            "$\\ce{ Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -5780,7 +5781,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_mass_conserv_open_gas"
+              "$\\ce{ Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -7121,7 +7123,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_metal_fe_fe3_in_acid"
+            "$\\ce{ Fe + HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Fe + 6HCl -> 2FeCl3 + 3H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
           },
           "hints": [
             {
@@ -7226,7 +7229,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_metal_fe_fe3_in_acid"
+              "$\\ce{ Fe + HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Fe + 6HCl -> 2FeCl3 + 3H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
             },
             "hints": [
               {
@@ -10809,7 +10813,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_k_ca_na_salt_trap"
+            "$\\ce{ 2Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Fe + 3CuSO4 -> Fe2(SO4)3 + 3Cu }$": "jc_metal_fe_fe3_in_acid"
           },
           "hints": [
             {
@@ -10914,7 +10919,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_k_ca_na_salt_trap"
+              "$\\ce{ 2Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Fe + 3CuSO4 -> Fe2(SO4)3 + 3Cu }$": "jc_metal_fe_fe3_in_acid"
             },
             "hints": [
               {
@@ -18843,7 +18849,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_metal_filtrate_order_err"
+            "$\\ce{ 2Zn + CuSO4 -> ZnSO4 + Cu }$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -18948,7 +18954,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_metal_filtrate_order_err"
+              "$\\ce{ 2Zn + CuSO4 -> ZnSO4 + Cu }$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -19491,7 +19497,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_co_reduction_order_tail"
+            "$\\ce{ Fe2O3 + CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ Fe2O3 + 3CO } \\rightarrow \\ce{ 2Fe + 3CO2 }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -19596,7 +19603,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_co_reduction_order_tail"
+              "$\\ce{ Fe2O3 + CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ Fe2O3 + 3CO } \\rightarrow \\ce{ 2Fe + 3CO2 }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {

@@ -7107,7 +7107,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
+            "$\\ce{ Fe2O3 + 3HCl -> 2FeCl3 + 3H2O }$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -7212,7 +7212,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
+              "$\\ce{ Fe2O3 + 3HCl -> 2FeCl3 + 3H2O }$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -10792,7 +10792,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_missing_cond_arrow"
+            "$\\ce{ NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -10897,7 +10897,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_missing_cond_arrow"
+              "$\\ce{ NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -22322,7 +22322,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_double_disp_no_driving"
+            "$\\ce{ NaCl + AgNO3 -> NaNO3 + 2AgCl }\\downarrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -22427,7 +22427,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_double_disp_no_driving"
+              "$\\ce{ NaCl + AgNO3 -> NaNO3 + 2AgCl }\\downarrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {

@@ -6338,7 +6338,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Na2CO3 + CaCl2 -> 2NaCl + CaCO3 }\\downarrow$": "jc_impurity_intro_new_ion"
+            "$\\ce{ Na2CO3 + Ca(OH)2 -> NaOH + CaCO3 }\\downarrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -6443,7 +6443,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Na2CO3 + CaCl2 -> 2NaCl + CaCO3 }\\downarrow$": "jc_impurity_intro_new_ion"
+              "$\\ce{ Na2CO3 + Ca(OH)2 -> NaOH + CaCO3 }\\downarrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {

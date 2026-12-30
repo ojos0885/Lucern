@@ -9045,7 +9045,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_electrolysis_h2_o2_pole"
+            "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2H2O } \\rightarrow \\ce{ 2H2↑ + O2 }\\uparrow$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -9150,7 +9151,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_electrolysis_h2_o2_pole"
+              "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2H2O } \\rightarrow \\ce{ 2H2↑ + O2 }\\uparrow$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {

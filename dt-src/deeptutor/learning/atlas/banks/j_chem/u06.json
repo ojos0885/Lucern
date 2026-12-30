@@ -3433,7 +3433,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_o2_combust_vs_support"
+            "$\\ce{ 2C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$": "jc_eq_atom_unbalanced",
+            "$\\ce{ C + O2 } \\rightarrow \\mathrm{CO_{2}}$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -3538,7 +3539,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_o2_combust_vs_support"
+              "$\\ce{ 2C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$": "jc_eq_atom_unbalanced",
+              "$\\ce{ C + O2 } \\rightarrow \\mathrm{CO_{2}}$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -11616,7 +11618,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_co2_collect_water_err"
+            "$\\ce{ CaCO3 + 2HCl -> CaCl2 + 2H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -11721,7 +11723,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_co2_collect_water_err"
+              "$\\ce{ CaCO3 + 2HCl -> CaCl2 + 2H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
