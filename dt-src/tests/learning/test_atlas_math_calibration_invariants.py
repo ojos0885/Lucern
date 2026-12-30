@@ -3679,3 +3679,52 @@ def test_boss_preview_and_prompts_follow_the_actual_scenarios(subject):
                     spec["problem_id"],
                     key,
                 )
+
+
+def test_junior_u03_vertical_angles_need_opposite_rays():
+    from fractions import Fraction
+
+    targets = set()
+    for item in _unit_questions(_J, 3, "t01.s1", "t01.s2", "t01.s3"):
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        numbers = list(map(int, re.findall(r"\d+", st)))
+        if "交于" in st and "条不同直线" not in st:
+            assert "内部" in st and "不共线的线段" in st
+            if ".boss01" in item["problem_id"]:
+                small = Fraction(180 - numbers[0], 2)
+                a, b, c = item["steps"]
+                assert "内角平分线" in st
+                assert a["options"][a["expected_answer"]] == "180"
+                assert _rational_option(b["options"][b["expected_answer"]]) == small
+                if "transfer" in item["problem_id"]:
+                    assert _rational_option(ans) == 180 - small / 2
+                else:
+                    assert {_rational_option(t) for t in c["options"].values()} == {
+                        small / 2,
+                        small,
+                        (180 - small) / 2,
+                        90 - small,
+                    }
+                    assert _rational_option(ans) == small / 2
+            elif "对顶角" in st:
+                left, vertex, right = re.search(r"\\angle ([AB])([A-Z])([CD])", st).groups()
+                target = (left + vertex + right).translate(str.maketrans("ABCD", "BADC"))
+                assert ans == r"$\angle " + target + "$"
+                targets.add((left, right))
+            else:
+                assert _rational_option(ans) == Fraction(180 - numbers[0], 2)
+        elif "条不同直线" in st:
+            n = numbers[0]
+            assert int(ans) == n * (n - 1)
+            pool = {_rational_option(o["text_zh"]) for o in item["eedi_choices"]}
+            assert pool == {n * (n - 1), n * (n - 1) // 2, 2 * n * (n - 1), n * (2 * n - 1)}
+            _assert_margin(_J, item)
+        elif "公共边" in st:
+            assert ans == "两角有公共边"
+        elif "平分线" in st:
+            assert int(ans) == 90
+        else:
+            assert "对顶角之和" in st
+            assert int(ans) == 180 - numbers[0] // 2
+    assert len(targets) == 4

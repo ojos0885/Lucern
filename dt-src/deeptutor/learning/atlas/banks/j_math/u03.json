@@ -22,147 +22,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=2^\\circ$。哪个角是它的对顶角？",
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。哪个角与 $\\angle AOC$ 互为对顶角？",
           "ok": "$\\angle BOD$",
           "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
+          "w2": "$\\angle COA$",
           "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "reason": "将射线 $OA$ 和 $OC$ 分别换成反向射线 $OB$ 和 $OD$，得到 $\\angle BOD$。"
         },
         {
           "val_v": 3,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=3^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。哪个角与 $\\angle BOC$ 互为对顶角？",
+          "ok": "$\\angle AOD$",
+          "w1": "$\\angle BOD$",
+          "w2": "$\\angle COB$",
           "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "reason": "将射线 $OB$ 和 $OC$ 分别换成反向射线 $OA$ 和 $OD$，得到 $\\angle AOD$。"
         },
         {
           "val_v": 4,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=4^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。哪个角与 $\\angle AOD$ 互为对顶角？",
+          "ok": "$\\angle BOC$",
+          "w1": "$\\angle AOC$",
+          "w2": "$\\angle DOA$",
           "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "reason": "将射线 $OA$ 和 $OD$ 分别换成反向射线 $OB$ 和 $OC$，得到 $\\angle BOC$。"
         },
         {
           "val_v": 5,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=5^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。哪个角与 $\\angle BOD$ 互为对顶角？",
+          "ok": "$\\angle AOC$",
+          "w1": "$\\angle BOC$",
+          "w2": "$\\angle DOB$",
           "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "reason": "将射线 $OB$ 和 $OD$ 分别换成反向射线 $OA$ 和 $OC$，得到 $\\angle AOC$。"
         },
         {
           "val_v": 6,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=6^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $M$，交点在两条线段的内部。哪个角与 $\\angle AMC$ 互为对顶角？",
+          "ok": "$\\angle BMD$",
+          "w1": "$\\angle AMD$",
+          "w2": "$\\angle CMA$",
+          "w3": "$\\angle AMB$",
+          "reason": "将射线 $MA$ 和 $MC$ 分别换成反向射线 $MB$ 和 $MD$，得到 $\\angle BMD$。"
         },
         {
           "val_v": 7,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=7^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $M$，交点在两条线段的内部。哪个角与 $\\angle BMC$ 互为对顶角？",
+          "ok": "$\\angle AMD$",
+          "w1": "$\\angle BMD$",
+          "w2": "$\\angle CMB$",
+          "w3": "$\\angle AMB$",
+          "reason": "将射线 $MB$ 和 $MC$ 分别换成反向射线 $MA$ 和 $MD$，得到 $\\angle AMD$。"
         },
         {
           "val_v": 8,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=8^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $M$，交点在两条线段的内部。哪个角与 $\\angle AMD$ 互为对顶角？",
+          "ok": "$\\angle BMC$",
+          "w1": "$\\angle AMC$",
+          "w2": "$\\angle DMA$",
+          "w3": "$\\angle AMB$",
+          "reason": "将射线 $MA$ 和 $MD$ 分别换成反向射线 $MB$ 和 $MC$，得到 $\\angle BMC$。"
         },
         {
           "val_v": 9,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=9^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $M$，交点在两条线段的内部。哪个角与 $\\angle BMD$ 互为对顶角？",
+          "ok": "$\\angle AMC$",
+          "w1": "$\\angle BMC$",
+          "w2": "$\\angle DMB$",
+          "w3": "$\\angle AMB$",
+          "reason": "将射线 $MB$ 和 $MD$ 分别换成反向射线 $MA$ 和 $MC$，得到 $\\angle AMC$。"
         },
         {
           "val_v": 10,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=10^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $N$，交点在两条线段的内部。哪个角与 $\\angle ANC$ 互为对顶角？",
+          "ok": "$\\angle BND$",
+          "w1": "$\\angle AND$",
+          "w2": "$\\angle CNA$",
+          "w3": "$\\angle ANB$",
+          "reason": "将射线 $NA$ 和 $NC$ 分别换成反向射线 $NB$ 和 $ND$，得到 $\\angle BND$。"
         },
         {
           "val_v": 11,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=11^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $N$，交点在两条线段的内部。哪个角与 $\\angle BNC$ 互为对顶角？",
+          "ok": "$\\angle AND$",
+          "w1": "$\\angle BND$",
+          "w2": "$\\angle CNB$",
+          "w3": "$\\angle ANB$",
+          "reason": "将射线 $NB$ 和 $NC$ 分别换成反向射线 $NA$ 和 $ND$，得到 $\\angle AND$。"
         },
         {
           "val_v": 12,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=12^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $N$，交点在两条线段的内部。哪个角与 $\\angle AND$ 互为对顶角？",
+          "ok": "$\\angle BNC$",
+          "w1": "$\\angle ANC$",
+          "w2": "$\\angle DNA$",
+          "w3": "$\\angle ANB$",
+          "reason": "将射线 $NA$ 和 $ND$ 分别换成反向射线 $NB$ 和 $NC$，得到 $\\angle BNC$。"
         },
         {
           "val_v": 13,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=13^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $N$，交点在两条线段的内部。哪个角与 $\\angle BND$ 互为对顶角？",
+          "ok": "$\\angle ANC$",
+          "w1": "$\\angle BNC$",
+          "w2": "$\\angle DNB$",
+          "w3": "$\\angle ANB$",
+          "reason": "将射线 $NB$ 和 $ND$ 分别换成反向射线 $NA$ 和 $NC$，得到 $\\angle ANC$。"
         },
         {
           "val_v": 14,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=14^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $P$，交点在两条线段的内部。哪个角与 $\\angle APC$ 互为对顶角？",
+          "ok": "$\\angle BPD$",
+          "w1": "$\\angle APD$",
+          "w2": "$\\angle CPA$",
+          "w3": "$\\angle APB$",
+          "reason": "将射线 $PA$ 和 $PC$ 分别换成反向射线 $PB$ 和 $PD$，得到 $\\angle BPD$。"
         },
         {
           "val_v": 15,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=15^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $P$，交点在两条线段的内部。哪个角与 $\\angle BPC$ 互为对顶角？",
+          "ok": "$\\angle APD$",
+          "w1": "$\\angle BPD$",
+          "w2": "$\\angle CPB$",
+          "w3": "$\\angle APB$",
+          "reason": "将射线 $PB$ 和 $PC$ 分别换成反向射线 $PA$ 和 $PD$，得到 $\\angle APD$。"
         },
         {
           "val_v": 16,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=16^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $P$，交点在两条线段的内部。哪个角与 $\\angle APD$ 互为对顶角？",
+          "ok": "$\\angle BPC$",
+          "w1": "$\\angle APC$",
+          "w2": "$\\angle DPA$",
+          "w3": "$\\angle APB$",
+          "reason": "将射线 $PA$ 和 $PD$ 分别换成反向射线 $PB$ 和 $PC$，得到 $\\angle BPC$。"
         },
         {
           "val_v": 17,
-          "sc": "直线 $AB,CD$ 相交于 $O$，$\\angle AOC=17^\\circ$。哪个角是它的对顶角？",
-          "ok": "$\\angle BOD$",
-          "w1": "$\\angle AOD$",
-          "w2": "$\\angle BOC$",
-          "w3": "$\\angle AOB$",
-          "reason": "把 $OA,OC$ 分别换成反向射线 $OB,OD$，得到对顶角。"
+          "sc": "两条不共线的线段 $AB,CD$ 交于点 $P$，交点在两条线段的内部。哪个角与 $\\angle BPD$ 互为对顶角？",
+          "ok": "$\\angle APC$",
+          "w1": "$\\angle BPC$",
+          "w2": "$\\angle DPB$",
+          "w3": "$\\angle APB$",
+          "reason": "将射线 $PB$ 和 $PD$ 分别换成反向射线 $PA$ 和 $PC$，得到 $\\angle APC$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -172,46 +172,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t01.s1",
-          "prompt_zh": "有公共边的两个角成为邻补角，还需要什么？",
+          "prompt_zh": "两个非零且小于平角的角有公共边，还需什么条件才是邻补角？",
           "action_zh": "另两边互为反向射线。",
-          "why_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
+          "why_zh": "邻补角的两条非公共边组成平角。两角度数相等不保证它们的位置。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "另两边互为反向射线",
             "B": "另两边互相垂直",
-            "C": "两角度数相等即可"
+            "C": "两角度数相等"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_vertical_angle_nonline",
-            "C": "jm_comp_supp_swap"
+            "B": "jm_comp_supp_swap",
+            "C": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "相交直线产生一对锐对顶角时，每个锐角都与两个钝角相邻。",
-              "text_zh": "相交直线产生一对锐对顶角时，每个锐角都与两个钝角相邻。"
+              "prompt_zh": "把两条非公共边拼在一起观察。",
+              "text_zh": "把两条非公共边拼在一起观察。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "度数相同的两个角一定是对顶角吗？",
-              "text_zh": "度数相同的两个角一定是对顶角吗？",
+              "prompt_zh": "两个相等的角一定互为对顶角吗？",
+              "text_zh": "两个相等的角一定互为对顶角吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "另两边互为反向射线。对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
-              "text_zh": "另两边互为反向射线。对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。"
+              "prompt_zh": "另两边互为反向射线。邻补角的两条非公共边组成平角。两角度数相等不保证它们的位置。",
+              "text_zh": "另两边互为反向射线。邻补角的两条非公共边组成平角。两角度数相等不保证它们的位置。"
             }
           ]
         },
@@ -232,9 +232,9 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_angle_ray_in_out_omit",
+            "A": "domain_boundary_omitted",
             "C": "jm_vertical_angle_nonline",
-            "D": "jm_comp_supp_swap"
+            "D": "converse_confusion"
           },
           "hints": [
             {
@@ -246,13 +246,13 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "有公共边的两个角成为邻补角，还需要什么？",
-              "text_zh": "有公共边的两个角成为邻补角，还需要什么？",
+              "prompt_zh": "两个非零且小于平角的角有公共边，还需什么条件才是邻补角？",
+              "text_zh": "两个非零且小于平角的角有公共边，还需什么条件才是邻补角？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "另两边互为反向射线",
                 "另两边互相垂直",
-                "两角度数相等即可"
+                "两角度数相等"
               ],
               "sub_expected": "另两边互为反向射线",
               "sub_checker": "check_closed_choice"
@@ -270,7 +270,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -285,7 +285,7 @@
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -293,7 +293,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -311,7 +311,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
@@ -344,31 +344,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "两角都有 $2^\\circ$，共顶点且有一条公共边，内部不重叠。它们为何不是对顶角？",
-        "expected_answer": "对顶角的边应分别反向，不能有公共边",
-        "final_answer": "对顶角的边应分别反向，不能有公共边",
-        "action_zh": "相等只是一个数量关系，还要看两组边是否分别构成反向射线。",
-        "why_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
+        "stem_zh": "两个角各为 $25^\\circ$，共顶点，有一条公共边且内部不重叠。哪一项直接说明它们不是对顶角？",
+        "expected_answer": "两角有公共边",
+        "final_answer": "两角有公共边",
+        "action_zh": "对顶角必须有共同的顶点，且两边分别互为反向射线，不能共用一条边。",
+        "why_zh": "检查两组边的方向关系，相等只说明大小相同。",
         "final_options": [
           {
             "key": "A",
-            "text": "对顶角不能有公共顶点",
-            "misconception_code": "jm_comp_supp_swap"
+            "text": "两角顶点相同",
+            "misconception_code": "jm_vertical_angle_nonline"
           },
           {
             "key": "B",
-            "text": "对顶角的边应分别反向，不能有公共边",
+            "text": "两角有公共边",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "两角度数应不同",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "两角度数相等",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
-            "text": "对顶角之和必须为平角",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "text": "两角都是锐角",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -376,36 +376,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t01.s1",
-            "prompt_zh": "度数相同的两个角一定是对顶角吗？",
-            "action_zh": "否。对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
-            "why_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
+            "prompt_zh": "两个相等的角一定互为对顶角吗？",
+            "action_zh": "不一定。",
+            "why_zh": "两个相等的角可以在不同的顶点，或在同一顶点有公共边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不一定",
+              "B": "一定"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_vertical_angle_nonline"
+              "B": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相交直线产生一对锐对顶角时，每个锐角都与两个钝角相邻",
-                "text_zh": "相交直线产生一对锐对顶角时，每个锐角都与两个钝角相邻"
+                "prompt_zh": "相等限制的是大小还是位置？",
+                "text_zh": "相等限制的是大小还是位置？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有公共边的两个角成为邻补角，还需要什么？",
-                "text_zh": "有公共边的两个角成为邻补角，还需要什么？",
+                "prompt_zh": "两个非零且小于平角的角有公共边，还需什么条件才是邻补角？",
+                "text_zh": "两个非零且小于平角的角有公共边，还需什么条件才是邻补角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "另两边互为反向射线",
                   "另两边互相垂直",
-                  "两角度数相等即可",
-                  "另两边互为反向射线"
+                  "两角度数相等"
                 ],
                 "sub_expected": "另两边互为反向射线",
                 "sub_checker": "check_closed_choice"
@@ -413,8 +413,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
-                "text_zh": "否。对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。"
+                "prompt_zh": "不一定。两个相等的角可以在不同的顶点，或在同一顶点有公共边。",
+                "text_zh": "不一定。两个相等的角可以在不同的顶点，或在同一顶点有公共边。"
               }
             ]
           },
@@ -422,48 +422,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t01.s1",
-            "prompt_zh": "两角都有 $2^\\circ$，共顶点且有一条公共边，内部不重叠。它们为何不是对顶角？",
-            "action_zh": "相等只是一个数量关系，还要看两组边是否分别构成反向射线。",
-            "why_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
+            "prompt_zh": "两个角各为 $25^\\circ$，共顶点，有一条公共边且内部不重叠。哪一项直接说明它们不是对顶角？",
+            "action_zh": "对顶角必须有共同的顶点，且两边分别互为反向射线，不能共用一条边。",
+            "why_zh": "检查两组边的方向关系，相等只说明大小相同。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "对顶角不能有公共顶点",
-              "B": "对顶角的边应分别反向，不能有公共边",
-              "C": "两角度数应不同",
-              "D": "对顶角之和必须为平角"
+              "A": "两角顶点相同",
+              "B": "两角有公共边",
+              "C": "两角度数相等",
+              "D": "两角都是锐角"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_comp_supp_swap",
-              "C": "jm_vertical_angle_nonline",
-              "D": "jm_angle_ray_in_out_omit"
+              "A": "jm_vertical_angle_nonline",
+              "C": "converse_confusion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
-                "text_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。"
+                "prompt_zh": "画出题中两个角，观察是否每一条边都换成了反向射线。",
+                "text_zh": "画出题中两个角，观察是否每一条边都换成了反向射线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "度数相同的两个角一定是对顶角吗？",
-                "text_zh": "度数相同的两个角一定是对顶角吗？",
+                "prompt_zh": "两个相等的角一定互为对顶角吗？",
+                "text_zh": "两个相等的角一定互为对顶角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相等只是一个数量关系，还要看两组边是否分别构成反向射线。因此，答案为对顶角的边应分别反向，不能有公共边。",
-                "text_zh": "相等只是一个数量关系，还要看两组边是否分别构成反向射线。因此，答案为对顶角的边应分别反向，不能有公共边。"
+                "prompt_zh": "对顶角必须有共同的顶点，且两边分别互为反向射线，不能共用一条边。所以选 两角有公共边。",
+                "text_zh": "对顶角必须有共同的顶点，且两边分别互为反向射线，不能共用一条边。所以选 两角有公共边。"
               }
             ]
           }
@@ -471,17 +471,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对顶角的两边分别互为反向射线，邻补角有一条公共边且另两边反向。",
+            "point_zh": "检查两组边的方向关系，相等只说明大小相同。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "相等只是一个数量关系，还要看两组边是否分别构成反向射线。",
+            "point_zh": "对顶角必须有共同的顶点，且两边分别互为反向射线，不能共用一条边。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "相交直线产生一对锐对顶角时，每个锐角都与两个钝角相邻。",
+            "point_zh": "画出题中两个角，观察是否每一条边都换成了反向射线。",
             "required": false
           }
         ]
@@ -545,34 +545,34 @@
           "w3": "val_v"
         }
       },
-      "stem_zh_template": "$AB,CD$ 两直线相交于 $O$，$\\angle AOC$ 比 $\\angle BOC$ 小 ${part_1}^\\circ$，求 $\\angle BOD$ 的度数。",
+      "stem_zh_template": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。$\\angle AOC$ 比 $\\angle BOC$ 小 ${part_1}^\\circ$，求 $\\angle BOD$ 的度数。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t01.s2",
-          "prompt_zh": "$AB,CD$ 相交于 $O$，$\\angle AOC+\\angle COB$ 等于多少？",
+          "prompt_zh": "$OA,OB$ 互为反向射线，射线 $OC$ 与它们不共线。$\\angle AOC+\\angle COB$ 等于多少？",
           "action_zh": "$180^\\circ$。",
-          "why_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
+          "why_zh": "两角是邻补角，和为一个平角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$360^\\circ$",
-            "B": "$90^\\circ$",
+            "A": "$90^\\circ$",
+            "B": "$360^\\circ$",
             "C": "$180^\\circ$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_transposition_no_flip",
-            "B": "jm_vertical_angle_nonline"
+            "A": "jm_comp_supp_swap",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若一个角为 $35^\\circ$，则对顶角为 $35^\\circ$，邻补角为 $145^\\circ$。",
-              "text_zh": "若一个角为 $35^\\circ$，则对顶角为 $35^\\circ$，邻补角为 $145^\\circ$。"
+              "prompt_zh": "去掉公共边，剩下的两条边是什么关系？",
+              "text_zh": "去掉公共边，剩下的两条边是什么关系？"
             },
             {
               "level": 2,
@@ -581,8 +581,8 @@
               "text_zh": "一对对顶角若还互补，是否均为直角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "否",
+                "是"
               ],
               "sub_expected": "是",
               "sub_checker": "check_closed_choice"
@@ -590,8 +590,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$180^\\circ$。相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
-              "text_zh": "$180^\\circ$。相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。"
+              "prompt_zh": "$180^\\circ$。两角是邻补角，和为一个平角。",
+              "text_zh": "$180^\\circ$。两角是邻补角，和为一个平角。"
             }
           ]
         },
@@ -599,7 +599,7 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u03.t01.s2",
-          "prompt_zh": "$AB,CD$ 两直线相交于 $O$，$\\angle AOC$ 比 $\\angle BOC$ 小 ${part_1}^\\circ$，求 $\\angle BOD$ 的度数。",
+          "prompt_zh": "两条不共线的线段 $AB,CD$ 交于点 $O$，交点在两条线段的内部。$\\angle AOC$ 比 $\\angle BOC$ 小 ${part_1}^\\circ$，求 $\\angle BOD$ 的度数。",
           "action_zh": "邻补角和为 $180^\\circ$，小角为 $(180-{part_1})/2$ 度，所求为它的对顶角。",
           "why_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
           "answer_type": "numeric",
@@ -608,8 +608,8 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_vertical_angle_nonline",
-            "{w2}": "jm_transposition_no_flip",
-            "{w3}": "jm_paren_minus_partial"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
@@ -621,12 +621,12 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "$AB,CD$ 相交于 $O$，$\\angle AOC+\\angle COB$ 等于多少？",
-              "text_zh": "$AB,CD$ 相交于 $O$，$\\angle AOC+\\angle COB$ 等于多少？",
+              "prompt_zh": "$OA,OB$ 互为反向射线，射线 $OC$ 与它们不共线。$\\angle AOC+\\angle COB$ 等于多少？",
+              "text_zh": "$OA,OB$ 互为反向射线，射线 $OC$ 与它们不共线。$\\angle AOC+\\angle COB$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$360^\\circ$",
                 "$90^\\circ$",
+                "$360^\\circ$",
                 "$180^\\circ$"
               ],
               "sub_expected": "$180^\\circ$",
@@ -653,13 +653,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -702,8 +702,8 @@
         "stem_zh": "两条直线相交，一对对顶角之和为 $4^\\circ$，与其中一角相邻的角是多少度？",
         "expected_answer": "178",
         "final_answer": "178",
-        "action_zh": "先将和除以二求出一个角，再用平角减它。",
-        "why_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
+        "action_zh": "一对对顶角各为 $4^\\circ/2=2^\\circ$，故与其中一角相邻的角为 $180^\\circ-2^\\circ=178^\\circ$。",
+        "why_zh": "先用对顶角相等求出一个角，再由邻补角互补求解。",
         "final_options": [],
         "steps": [
           {
@@ -711,8 +711,8 @@
             "step_index": 1,
             "kc_id": "j_math.u03.t01.s2",
             "prompt_zh": "一对对顶角若还互补，是否均为直角？",
-            "action_zh": "是。相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
-            "why_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
+            "action_zh": "是。",
+            "why_zh": "两个角相等，和是平角，因此每个都是直角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -727,18 +727,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若一个角为 $35^\\circ$，则对顶角为 $35^\\circ$，邻补角为 $145^\\circ$",
-                "text_zh": "若一个角为 $35^\\circ$，则对顶角为 $35^\\circ$，邻补角为 $145^\\circ$"
+                "prompt_zh": "先写出对顶角的大小关系。",
+                "text_zh": "先写出对顶角的大小关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "$AB,CD$ 相交于 $O$，$\\angle AOC+\\angle COB$ 等于多少？",
-                "text_zh": "$AB,CD$ 相交于 $O$，$\\angle AOC+\\angle COB$ 等于多少？",
+                "prompt_zh": "$OA,OB$ 互为反向射线，射线 $OC$ 与它们不共线。$\\angle AOC+\\angle COB$ 等于多少？",
+                "text_zh": "$OA,OB$ 互为反向射线，射线 $OC$ 与它们不共线。$\\angle AOC+\\angle COB$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$360^\\circ$",
                   "$90^\\circ$",
+                  "$360^\\circ$",
                   "$180^\\circ$"
                 ],
                 "sub_expected": "$180^\\circ$",
@@ -747,8 +747,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
-                "text_zh": "是。相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。"
+                "prompt_zh": "是。两个角相等，和是平角，因此每个都是直角。",
+                "text_zh": "是。两个角相等，和是平角，因此每个都是直角。"
               }
             ]
           },
@@ -757,23 +757,23 @@
             "step_index": 2,
             "kc_id": "j_math.u03.t01.s2",
             "prompt_zh": "两条直线相交，一对对顶角之和为 $4^\\circ$，与其中一角相邻的角是多少度？",
-            "action_zh": "先将和除以二求出一个角，再用平角减它。",
-            "why_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
+            "action_zh": "一对对顶角各为 $4^\\circ/2=2^\\circ$，故与其中一角相邻的角为 $180^\\circ-2^\\circ=178^\\circ$。",
+            "why_zh": "先用对顶角相等求出一个角，再由邻补角互补求解。",
             "answer_type": "numeric",
             "checker": "check_linear_solve",
             "options": [],
             "expected_answer": "178",
             "distractor_misconceptions": {
               "2": "jm_vertical_angle_nonline",
-              "88": "jm_transposition_no_flip",
-              "176": "jm_paren_minus_partial"
+              "88": "jm_comp_supp_swap",
+              "176": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
-                "text_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。"
+                "prompt_zh": "给出的是两个角的和，怎样求单个角的度数？",
+                "text_zh": "给出的是两个角的和，怎样求单个角的度数？"
               },
               {
                 "level": 2,
@@ -782,8 +782,8 @@
                 "text_zh": "一对对顶角若还互补，是否均为直角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "否",
+                  "是"
                 ],
                 "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
@@ -791,8 +791,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先将和除以二求出一个角，再用平角减它。因此，答案为$178$。",
-                "text_zh": "先将和除以二求出一个角，再用平角减它。因此，答案为$178$。"
+                "prompt_zh": "一对对顶角各为 $4^\\circ/2=2^\\circ$，故与其中一角相邻的角为 $180^\\circ-2^\\circ=178^\\circ$。因此，答案为$178$。",
+                "text_zh": "一对对顶角各为 $4^\\circ/2=2^\\circ$，故与其中一角相邻的角为 $180^\\circ-2^\\circ=178^\\circ$。因此，答案为$178$。"
               }
             ]
           }
@@ -800,17 +800,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "相交直线的对顶角相等，邻补角之和为平角，结合题设的和差可以列方程。",
+            "point_zh": "先用对顶角相等求出一个角，再由邻补角互补求解。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先将和除以二求出一个角，再用平角减它。",
+            "point_zh": "一对对顶角各为 $4^\\circ/2=2^\\circ$，故与其中一角相邻的角为 $180^\\circ-2^\\circ=178^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若一个角为 $35^\\circ$，则对顶角为 $35^\\circ$，邻补角为 $145^\\circ$。",
+            "point_zh": "给出的是两个角的和，怎样求单个角的度数？",
             "required": false
           }
         ],
@@ -863,11 +863,11 @@
           "ok": "val_v*(val_v-1)",
           "part_1": "val_v-1",
           "w1": "2*val_v*(val_v-1)",
-          "w2": "ok+1",
-          "w3": "ok-1"
+          "w2": "val_v*(val_v-1)/2",
+          "w3": "val_v*(2*val_v-1)"
         }
       },
-      "stem_zh_template": "平面内 ${val_v}$ 条不同直线交于同一点，由这些直线组成的对顶角共有多少对？",
+      "stem_zh_template": "平面内 ${val_v}$ 条不同直线交于同一点，任选两条直线都计入，共有多少对不同的对顶角？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -876,7 +876,7 @@
           "kc_id": "j_math.u03.t01.s3",
           "prompt_zh": "两条不同的相交直线能形成几对对顶角？",
           "action_zh": "两对。",
-          "why_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
+          "why_zh": "四个角分别与正对的角配对，同一对不能计数两次。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -886,34 +886,34 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "C": "jm_comp_supp_swap"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三线共点时可选三组直线，共有六对对顶角。",
-              "text_zh": "三线共点时可选三组直线，共有六对对顶角。"
+              "prompt_zh": "从一个角出发找到正对的角，再看剩下的两个角。",
+              "text_zh": "从一个角出发找到正对的角，再看剩下的两个角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "多线共点时只数彼此相邻的最小角就能数全对顶角吗？",
-              "text_zh": "多线共点时只数彼此相邻的最小角就能数全对顶角吗？",
+              "prompt_zh": "三条不同直线共点，只数相邻射线间的最小分区，能数全对顶角吗？",
+              "text_zh": "三条不同直线共点，只数相邻射线间的最小分区，能数全对顶角吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两对。按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
-              "text_zh": "两对。按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。"
+              "prompt_zh": "两对。四个角分别与正对的角配对，同一对不能计数两次。",
+              "text_zh": "两对。四个角分别与正对的角配对，同一对不能计数两次。"
             }
           ]
         },
@@ -921,7 +921,7 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u03.t01.s3",
-          "prompt_zh": "平面内 ${val_v}$ 条不同直线交于同一点，由这些直线组成的对顶角共有多少对？",
+          "prompt_zh": "平面内 ${val_v}$ 条不同直线交于同一点，任选两条直线都计入，共有多少对不同的对顶角？",
           "action_zh": "任选两条直线可产生两对对顶角，直线的选法有 ${val_v}\\times{part_1}/2$ 种。",
           "why_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
           "answer_type": "numeric",
@@ -929,9 +929,9 @@
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_vertical_angle_nonline",
-            "{w2}": "jm_comp_supp_swap",
-            "{w3}": "jm_angle_ray_in_out_omit"
+            "{w1}": "formula_misapplied",
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "jm_vertical_angle_nonline"
           },
           "hints": [
             {
@@ -975,19 +975,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_vertical_angle_nonline"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
@@ -1021,36 +1021,36 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "两个相邻角是邻补角，其中一个为 $2^\\circ$，求两条内角平分线所成角的度数。",
+        "stem_zh": "一对邻补角中有一个为 $2^\\circ$，求它们的两条内角平分线所成角的度数。",
         "expected_answer": "90",
         "final_answer": "90",
-        "action_zh": "两平分线间的角等于两个邻补角之和的一半。",
-        "why_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
+        "action_zh": "两角的和为 $180^\\circ$，故两条平分线的夹角为 $\\frac12\\times180^\\circ=90^\\circ$。",
+        "why_zh": "两条内角平分线在公共边两侧，夹角为两个邻补角的一半之和。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t01.s3",
-            "prompt_zh": "多线共点时只数彼此相邻的最小角就能数全对顶角吗？",
-            "action_zh": "否。按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
-            "why_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
+            "prompt_zh": "三条不同直线共点，只数相邻射线间的最小分区，能数全对顶角吗？",
+            "action_zh": "不能。",
+            "why_zh": "一个角内即使还有其他射线，仍可与其对顶角配成一对。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_vertical_angle_nonline"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三线共点时可选三组直线，共有六对对顶角",
-                "text_zh": "三线共点时可选三组直线，共有六对对顶角"
+                "prompt_zh": "暂时遮住其中一条直线，观察余下两条构成的角。",
+                "text_zh": "暂时遮住其中一条直线，观察余下两条构成的角。"
               },
               {
                 "level": 2,
@@ -1059,9 +1059,9 @@
                 "text_zh": "两条不同的相交直线能形成几对对顶角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "一对",
                   "两对",
-                  "四对",
-                  "一对"
+                  "四对"
                 ],
                 "sub_expected": "两对",
                 "sub_checker": "check_closed_choice"
@@ -1069,8 +1069,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
-                "text_zh": "否。按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。"
+                "prompt_zh": "不能。一个角内即使还有其他射线，仍可与其对顶角配成一对。",
+                "text_zh": "不能。一个角内即使还有其他射线，仍可与其对顶角配成一对。"
               }
             ]
           },
@@ -1078,43 +1078,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t01.s3",
-            "prompt_zh": "两个相邻角是邻补角，其中一个为 $2^\\circ$，求两条内角平分线所成角的度数。",
-            "action_zh": "两平分线间的角等于两个邻补角之和的一半。",
-            "why_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
+            "prompt_zh": "一对邻补角中有一个为 $2^\\circ$，求它们的两条内角平分线所成角的度数。",
+            "action_zh": "两角的和为 $180^\\circ$，故两条平分线的夹角为 $\\frac12\\times180^\\circ=90^\\circ$。",
+            "why_zh": "两条内角平分线在公共边两侧，夹角为两个邻补角的一半之和。",
             "answer_type": "numeric",
             "checker": "check_angle_dms_calc",
             "options": [],
             "expected_answer": "90",
             "distractor_misconceptions": {
-              "180": "jm_vertical_angle_nonline",
-              "2": "jm_comp_supp_swap",
-              "178": "jm_angle_ray_in_out_omit"
+              "180": "formula_misapplied",
+              "2": "domain_boundary_omitted",
+              "178": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
-                "text_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。"
+                "prompt_zh": "公共边把所求角分成哪两个部分？",
+                "text_zh": "公共边把所求角分成哪两个部分？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "多线共点时只数彼此相邻的最小角就能数全对顶角吗？",
-                "text_zh": "多线共点时只数彼此相邻的最小角就能数全对顶角吗？",
+                "prompt_zh": "三条不同直线共点，只数相邻射线间的最小分区，能数全对顶角吗？",
+                "text_zh": "三条不同直线共点，只数相邻射线间的最小分区，能数全对顶角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两平分线间的角等于两个邻补角之和的一半。因此，答案为$90$。",
-                "text_zh": "两平分线间的角等于两个邻补角之和的一半。因此，答案为$90$。"
+                "prompt_zh": "两角的和为 $180^\\circ$，故两条平分线的夹角为 $\\frac12\\times180^\\circ=90^\\circ$。因此，答案为$90$。",
+                "text_zh": "两角的和为 $180^\\circ$，故两条平分线的夹角为 $\\frac12\\times180^\\circ=90^\\circ$。因此，答案为$90$。"
               }
             ]
           }
@@ -1122,17 +1122,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "按每两条不同直线分组，每组产生两对对顶角，邻补角的两条平分线互相垂直。",
+            "point_zh": "两条内角平分线在公共边两侧，夹角为两个邻补角的一半之和。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两平分线间的角等于两个邻补角之和的一半。",
+            "point_zh": "两角的和为 $180^\\circ$，故两条平分线的夹角为 $\\frac12\\times180^\\circ=90^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三线共点时可选三组直线，共有六对对顶角。",
+            "point_zh": "公共边把所求角分成哪两个部分？",
             "required": false
           }
         ],
