@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import threading
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 
@@ -48,3 +49,49 @@ async def test_pdf_pipe_failure_stops_and_reaps_child_before_propagation(
     process.wait.assert_awaited_once()
     if sys.platform == "win32":
         job.close.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["sync", "async"])
+@pytest.mark.parametrize("error_type", [ConnectionResetError, MemoryError])
+async def test_isolated_pipe_failure_keeps_slot_until_join(monkeypatch, mode, error_type):
+    from deeptutor.runtime import isolated_worker as worker
+
+    fault = error_type("reader failed")
+    order = []
+
+    def join(*args, **kwargs):
+        assert not slots.acquire(blocking=False), "worker capacity advertised before exit"
+        order.append("join")
+        return 1
+
+    def exit_and_join(*args):
+        join()
+        return False
+
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(worker, "_WORKER_SLOTS", slots)
+    if mode == "sync":
+        process = MagicMock(returncode=None)
+        process.__enter__.return_value = process
+        process.__exit__.side_effect = exit_and_join
+        process.communicate.side_effect = fault
+        process.kill.side_effect = lambda: order.append("stop")
+        process.wait.side_effect = join
+        monkeypatch.setattr(worker.subprocess, "Popen", Mock(return_value=process))
+        with pytest.raises(error_type) as caught:
+            worker.run_in_isolated_process_sync("time:sleep", 10)
+    else:
+        process = SimpleNamespace(
+            returncode=None,
+            communicate=AsyncMock(side_effect=fault),
+            terminate=lambda: order.append("stop"),
+            wait=AsyncMock(side_effect=join),
+        )
+        monkeypatch.setattr(asyncio, "create_subprocess_exec", AsyncMock(return_value=process))
+        with pytest.raises(error_type) as caught:
+            await worker.run_in_isolated_process("time:sleep", 10)
+
+    assert caught.value is fault
+    assert order == ["stop", "join"]
+    assert slots.acquire(blocking=False)

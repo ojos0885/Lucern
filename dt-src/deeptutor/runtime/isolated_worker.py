@@ -110,22 +110,27 @@ def run_in_isolated_process_sync(
     with _WORKER_SLOTS:
         key = secrets.token_bytes(worker_ipc.KEY_SIZE)
         request = _request(key, callable_path, args, kwargs)
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [sys.executable, "-I", "-B", str(_WORKER_SCRIPT)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             shell=False,
             env=build_sanitized_env(),
-        )
-        try:
-            response, _ = process.communicate(input=request, timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            process.kill()
-            process.communicate()
-            raise IsolatedWorkerTimeout(
-                f"Isolated call {callable_path!r} exceeded {timeout:g} seconds"
-            ) from exc
+        ) as process:
+            try:
+                response, _ = process.communicate(input=request, timeout=timeout)
+            except subprocess.TimeoutExpired as exc:
+                process.kill()
+                process.communicate()
+                raise IsolatedWorkerTimeout(
+                    f"Isolated call {callable_path!r} exceeded {timeout:g} seconds"
+                ) from exc
+            except BaseException:
+                # Popen closes the pipes and joins the child before the slot is free.
+                with contextlib.suppress(ProcessLookupError):
+                    process.kill()
+                raise
         return _read_envelope(key, response, callable_path)
 
 
@@ -183,7 +188,7 @@ async def run_in_isolated_process(
             raise IsolatedWorkerTimeout(
                 f"Isolated call {callable_path!r} exceeded {timeout:g} seconds"
             ) from exc
-        except asyncio.CancelledError:
+        except BaseException:
             await asyncio.shield(_stop_async_process(process))
             raise
         return _read_envelope(key, response, callable_path)
