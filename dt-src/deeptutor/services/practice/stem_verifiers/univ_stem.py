@@ -5627,6 +5627,41 @@ def _mat_zero(mat: Any) -> bool:
         return mat.is_zero_matrix
 
 
+def _symmetric_inertia(mat: Any) -> tuple[int, int, int] | None:
+    """Count positive, negative and zero eigenvalues using exact signs only."""
+    if (
+        mat.rows != mat.cols
+        or mat.free_symbols
+        or not _mat_all_real(mat)
+        or not _mat_zero(mat.T - mat)
+    ):
+        return None
+    # A real symmetric matrix has only real eigenvalues. For a real-rooted
+    # polynomial Descartes' sign rule is exact. The trailing zero coefficients
+    # give the multiplicity at zero, separately from the sign changes.
+    try:
+        coeffs = mat.charpoly().all_coeffs()
+        positive = zero = 0
+        previous = 1
+        for coeff in coeffs[1:]:
+            if coeff.is_zero:
+                zero += 1
+                continue
+            zero = 0
+            if coeff.is_positive:
+                sign = 1
+            elif coeff.is_negative:
+                sign = -1
+            else:
+                return None
+            if sign != previous:
+                positive += 1
+            previous = sign
+        return positive, mat.rows - positive - zero, zero
+    except Exception:
+        return None
+
+
 def _verify_linalg_json(
     exp_obj: dict[str, Any],
     ans_raw: str,
@@ -6298,35 +6333,6 @@ def _verify_linalg_json(
             Ba = _get_mat(ans_obj, "B")
             if Aa is not None and Ba is not None and Aa.shape == Ba.shape and Aa.rows == Aa.cols:
 
-                def _symm_inertia(mat: Any) -> tuple[int, int, int] | None:
-                    if (
-                        mat.rows != mat.cols
-                        or mat.free_symbols
-                        or not _mat_all_real(mat)
-                        or not _mat_zero(mat.T - mat)
-                    ):
-                        return None
-                    pos = neg = zero = 0
-                    try:
-                        for ev, mult in mat.eigenvals().items():
-                            if ev == 0 or (
-                                not isinstance(ev, sp.CRootOf) and _simplify_checked(ev) == 0
-                            ):
-                                zero += int(mult)
-                                continue
-                            cv = complex(ev.evalf(30))
-                            if abs(cv.imag) > 1e-8:
-                                return None
-                            if cv.real > 1e-11:
-                                pos += int(mult)
-                            elif cv.real < -1e-11:
-                                neg += int(mult)
-                            else:
-                                zero += int(mult)
-                        return (pos, neg, zero)
-                    except Exception:
-                        return None
-
                 def _matrices_similar(m1: Any, m2: Any) -> bool:
                     if m1.shape != m2.shape or m1.rows != m1.cols:
                         return False
@@ -6389,11 +6395,11 @@ def _verify_linalg_json(
                     if sym1 != sym2:
                         return True
                     if sym1 and sym2:
-                        in1 = _symm_inertia(m1)
-                        in2 = _symm_inertia(m2)
+                        in1 = _symmetric_inertia(m1)
+                        in2 = _symmetric_inertia(m2)
                         return in1 is not None and in2 is not None and in1 != in2
-                    in_s1 = _symm_inertia(m1 + m1.T)
-                    in_s2 = _symm_inertia(m2 + m2.T)
+                    in_s1 = _symmetric_inertia(m1 + m1.T)
+                    in_s2 = _symmetric_inertia(m2 + m2.T)
                     if in_s1 is not None and in_s2 is not None and in_s1 != in_s2:
                         return True
                     if (m1 - m1.T).rank() != (m2 - m2.T).rank():
@@ -6416,8 +6422,8 @@ def _verify_linalg_json(
                     or ""
                 ).lower()
                 if target_rel == "congruent_not_similar":
-                    in_a = _symm_inertia(Aa)
-                    in_b = _symm_inertia(Ba)
+                    in_a = _symmetric_inertia(Aa)
+                    in_b = _symmetric_inertia(Ba)
                     t_cp = sp.Symbol("_cp_t")
                     diff_eigs = (
                         _simplify_checked(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr())
