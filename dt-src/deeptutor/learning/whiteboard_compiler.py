@@ -2295,7 +2295,8 @@ _RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝", "
 def _answer_form(text: str) -> str:
     """Comparable spellings for the board, captions and spoken numbers."""
     s = expand_compact_commands(restore_decoded_commands(text)).casefold()
-    s = re.sub(r"(?m)^[ \t]*(?:\d+[.)]|[-+*])[ \t]+", "", s)
+    # SymPy prints signed roots such as "- \sqrt{2}" with a space.
+    s = re.sub(r"(?m)^[ \t]*(?:\d+[.)][ \t]+|[-+*][ \t]+(?=[$*]))", "", s)
     s = s.translate(_RESULT_CHARS).replace("除以", "/").replace("等于", "=")
     s = re.sub(
         r"负?[零一二三四五六七八九]分之[零一二三四五六七八九]",
@@ -2319,12 +2320,14 @@ _RESULT_START = re.compile(
 )
 _RESULT_END = re.compile(
     r"$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d)|(?:m/s|[navω°])(?:$|\W)"
+    r"|[(（](?:δ|\\delta|discriminant|判别式)="
 )
 _GIVEN_ASSIGNMENT = re.compile(
     r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?$"
     r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
 )
 _SCALAR_ANSWER = re.compile(r"[+-]?\d{1,24}(?:/\d{1,24}|\.\d{1,24})?", re.ASCII)
+_POLYNOMIAL_LHS = re.compile(r"[+^()\-][^=,，;；。：:]*$")
 
 
 class PendingQuickChecks:
@@ -2337,6 +2340,17 @@ class PendingQuickChecks:
             for value in [check.expected_answer_canonical, *check.accepted_variants]
             if (form := _answer_form(value))
         }
+        # A single disclosed root still spoils the exercise, even though the
+        # grader must never accept it as a complete solution set.
+        roots = [c for c in checks if c.check_id.endswith("_qc_roots")]
+        self._checking_roots = bool(roots)
+        self._answers.update(
+            form
+            for check in roots
+            for solution in [check.expected_answer_canonical, *check.accepted_variants]
+            for root in solution.split(",")
+            if (form := _answer_form(root))
+        )
         # Older decks copy the prompt or just the key into the review field.
         # Only a distinct worked solution is safe to match as a substring.
         self._solutions = {
@@ -2366,6 +2380,15 @@ class PendingQuickChecks:
             ):
                 continue
             start = marker.end()
+            # Preserve the standard and factored equations P(x)=0 when zero
+            # is itself a root. A later standalone x=0 is a result.
+            if (
+                self._checking_roots
+                and marker[0] == "="
+                and s.startswith("0", start)
+                and _POLYNOMIAL_LHS.search(s, max(0, start - 120), marker.start())
+            ):
+                continue
             if any(
                 s.startswith(a, start) and _RESULT_END.match(s, start + len(a))
                 for a in self._answers

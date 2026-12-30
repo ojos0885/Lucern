@@ -237,6 +237,89 @@ async def test_verified_boards_defer_values_including_chart_labels(stem, leaks, 
                 assert any("一阶导数" in getattr(b, "markdown", "") for b in deck.frames[2].blocks)
 
 
+@pytest.mark.asyncio
+async def test_a_single_correct_root_cannot_pass_a_whole_solution_set(tmp_path):
+    req = lecture.CustomLectureRequest(question_text="解方程 2x^2-5x-3=0。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    compiled = lecture._compile_deterministic_custom_deck(
+        req,
+        facts,
+        degraded=True,
+        degraded_reason="no_llm_configured",
+        reasoning_effort_applied="medium",
+    )
+    deck = compiled.to_whiteboard_deck().model_copy(update={"path_id": "equations"})
+    issued = deck.frames[-1].quick_check
+    assert issued and issued.expected_answer_canonical == "-1/2, 3"
+    store = LearningStore(tmp_path)
+    store.save(LearningProgress(book_id=deck.path_id))
+    grader.remember_whiteboard_deck(store, deck)
+
+    async def submit(answer):
+        return await grader.grade_quick_check(
+            path_id=deck.path_id,
+            kp_id=deck.kp_id,
+            deck_id=deck.deck_id,
+            check_id=issued.check_id,
+            frame_id=issued.anchor_frame_id,
+            learner_answer=answer,
+            guidance_policy="guided_flexible",
+            learning_store=store,
+        )
+
+    for answer in ("3", "{3}", "-1/2", "-0.5", "3,3", "-1/2, 3, 8", "1/2, 3", "y=3,y=-1/2"):
+        result = await submit(answer)
+        assert result.verdict != "correct", answer
+        assert result.familiar_progress == 0
+        assert not store.load(deck.path_id).quick_check_passed_ids.get(deck.kp_id)
+    for answer in (
+        "3，-1/2",
+        "-1/2, 3",
+        "3,-0.5",
+        "x=3, x=-1/2",
+        r"$x_1=3, x_2=-\frac12$",
+        "{3, -0.5}",
+        r"$\{3,-\frac12\}$",
+    ):
+        assert (await submit(answer)).verdict == "correct", answer
+    progress = store.load(deck.path_id)
+    assert progress.quick_check_passed_ids[deck.kp_id] == [issued.check_id]
+    # Single roots are still spoilers even though they no longer pass the check.
+    pending = lecture.PendingQuickChecks([issued])
+    assert pending.discloses("其中一个根是 $x=3$。")
+    assert pending.discloses(r"另一根为 $x=-\frac{1}{2}$。")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("equation", "spoilers"),
+    [
+        ("x^2-2=0", ("sqrt", "根号 2", "根号2")),
+        ("x^2+2x-1=0", ("sqrt", "根号 2", "根号2")),
+        ("x^2+3x+1=0", ("sqrt", "根号 5", "根号5")),
+        ("x^2-2x+1=0", ("x = 1", "x=1", "根 x=1")),
+        ("x^2-3x=0", ("根 x=0", "x = 0,", "x = 3", "x=3")),
+    ],
+)
+async def test_roots_hide_complete_symbolic_solutions_without_erasing_equations(equation, spoilers):
+    req = lecture.CustomLectureRequest(question_text=f"解方程 {equation}。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    deck = lecture._compile_deterministic_custom_deck(
+        req,
+        facts,
+        degraded=True,
+        degraded_reason="no_llm_configured",
+        reasoning_effort_applied="medium",
+    )
+    assert deck.frames[-1].quick_check
+    visible = _visible_until(deck, 3)
+    assert equation in visible and "因式分解" in visible and "根号，必须检验" in visible
+    for spoiler in spoilers:
+        assert spoiler not in visible
+
+
 def test_simultaneous_submissions_commit_the_same_issued_check_once(tmp_path):
     step = dict(keypoint="分拆", board_markdown="先算十位，再看个位。")
     check = dict(question="$23+14$ 是多少？", expected_answer="37", worked_solution="$23+14=37$")

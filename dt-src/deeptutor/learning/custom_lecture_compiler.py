@@ -2960,7 +2960,15 @@ def _build_quick_check_from_facts(
                 if r.get("float") is not None
             ]
             canon = ", ".join(exacts)
-            variants = [canon, *exacts]
+            # Every grading variant must name the entire solution set. The
+            # labelled form lets the verifier check x₁, x₂ as well as plain values.
+            var = cv.get("variable", "x")
+            variants = [
+                canon,
+                "{" + canon + "}",
+                ", ".join(f"{var}={x}" for x in exacts),
+                ", ".join(str(r.get("latex") or r["exact"]) for r in roots),
+            ]
             if len(exacts) == 2:
                 variants.append(f"{exacts[1]}, {exacts[0]}")
             if len(floats) == len(exacts) and floats:
