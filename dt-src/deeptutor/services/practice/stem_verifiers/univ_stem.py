@@ -5837,7 +5837,7 @@ def _parameterized_columns_ok(matrix: Any) -> bool:
 
 def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
     """Reject oversized and ragged vector collections before stacking or reducing."""
-    if not isinstance(raw, list) or len(raw) > _MATRIX_MAX_DIM:
+    if not isinstance(raw, list) or len(raw) > _MATRIX_MAX_DIM or len(raw) ** 2 > _MATRIX_MAX_CELLS:
         return None
     deadline = time.monotonic() + _CALC_PARSE_SECONDS
     vectors = []
@@ -5845,7 +5845,12 @@ def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
         if time.monotonic() >= deadline:
             return None
         v = parse_vector_or_multiset_literal(value, sp)
-        if v is None or v.rows < len(raw) or (vectors and v.rows != vectors[0].rows):
+        if (
+            v is None
+            or v.rows < len(raw)
+            or v.rows * len(raw) > _MATRIX_MAX_CELLS
+            or (vectors and v.rows != vectors[0].rows)
+        ):
             return None
         vectors.append(v)
     if vectors:
