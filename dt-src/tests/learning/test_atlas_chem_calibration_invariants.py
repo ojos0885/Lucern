@@ -980,6 +980,56 @@ def test_standard_gas_checkpoint_in_both_languages():
                     assert "22.4 L" in stem
 
 
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH, "h_bio"])
+def test_science_svg_text_declares_ink(subject):
+    """Individual SVG labels must survive embedding without their parent styles."""
+    tag = re.compile(r"<text\b[^>]*>", re.I)
+    ink = re.compile(r"""\s(?:class|fill)\s*=\s*["']\s*[^'"\s]+""", re.I)
+
+    def check(source, svg):
+        for label in tag.findall(svg):
+            assert ink.search(label), (source, label)
+
+    for root in ("banks", "subjects", "edition_views"):
+        for path in (ATLAS / root / subject).rglob("*.json"):
+            for key, value in _fields(_read(path)):
+                if "<text" in value:
+                    check((path.name, key), value)
+    for layer in ("variants", "boss", "trees", "feynman", "diagrams_v2", "scenes_v1"):
+        for row in _pack(subject, layer):
+            for key, value in _fields(row):
+                if "<text" in value:
+                    check((layer, row.get("sub_kc_id"), key), value)
+    registry = get_atlas_registry()
+    defaults = set()
+    for kc in registry.iter_subject_kcs(subject):
+        tpl = kc.visualizer_binding["template_id"]
+        if tpl not in defaults:
+            check(tpl, render_visualizer_template(tpl).split("<script", 1)[0])
+            defaults.add(tpl)
+        doc = render_visualizer_template(tpl, kc_id=kc.atlas_kc_id)
+        check(kc.atlas_kc_id, doc.split("<script", 1)[0])
+    assert defaults
+
+
+def test_inline_titration_curves_preserve_both_directions_at_25_c():
+    item = next(s for s in _banks(JUNIOR) if s["sub_kc_id"] == "j_chem.u09.t05.s3")
+    svg = item["diagram_svg"]
+    assert "25 °C" in svg and "0.01 mol/L" in svg
+    assert svg.count("<text ") == 12
+    curves = re.findall(r'<path d="(M44,[^"]+)"', svg)
+    # V = (x - 44)/14 in mL. For strong acid/base at 25 °C the exact
+    # charge balance is [OH-] - [H+] = excess, [H+][OH-] = 1e-14.
+    for sign, path in zip((1, -1), curves, strict=True):
+        points = re.findall(r"[ML]([\d.]+),([\d.]+)", path)
+        assert len(points) >= 37 and ("184", "135.00") in points
+        for x, y in points:
+            volume = (float(x) - 44) / 14
+            excess = sign * 0.01 * (10 - volume) / (10 + volume)
+            ph = 7 + math.asinh(excess / 2e-7) / math.log(10)
+            assert float(y) == pytest.approx(219 - 12 * ph, abs=0.0051), (x, y, ph)
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
