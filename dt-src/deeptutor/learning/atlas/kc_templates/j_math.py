@@ -2628,40 +2628,27 @@ def _jm_u02_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 def _jm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        # Parallel line property deduction (given a // b, co-interior angles sum to 180)!
-        ang1 = rng.choice([55, 65, 72])
+        a = rng.choice([55, 65, 72])
         return kc_spec(
-            stem_zh=f"直线 $a \\parallel b$ 被直线 $c$ 所截，若测得同旁内角中的一角 $\\angle 1 = {ang1}^\\circ$，则另一个同旁内角 $\\angle 2$ 的度数及推理依据是：",
-            stem_en=f"Parallel lines $a \\parallel b$ are cut by transversal $c$ with co-interior $\\angle 1 = {ang1}^\\circ$. Find co-interior $\\angle 2$ and reason:",
-            correct_zh=f"${180 - ang1}^\\circ$，依据为平行线的性质",
-            correct_en=f"${180 - ang1}^\\circ$, by parallel-line property",
-            distractors_zh=[
-                f"${ang1}^\\circ$，依据为同旁内角相等",
-                f"${180 - ang1}^\\circ$，依据为平行线的判定",
-                f"${90 - ang1}^\\circ$，依据为同旁内角互余",
-            ],
-            distractors_en=[
-                f"${ang1}^\\circ$, co-interior equal",
-                f"${180 - ang1}^\\circ$, by parallel-line converse test",
-                f"${90 - ang1}^\\circ$, complementary",
-            ],
-            misc_codes=(
-                "jm_parallel_prop_vs_judge",
-                "jm_parallel_transversal_mix",
-                "jm_comp_supp_swap",
-            ),
-            explanation_zh=f"由线推角应使用平行线性质“两直线平行，同旁内角互补”，得 $180^\\circ - {ang1}^\\circ = {180 - ang1}^\\circ$。",
-            explanation_en=f"Using parallel property, co-interior angles sum to $180^\\circ$, giving ${180 - ang1}^\\circ$.",
+            stem_zh=rf"直线 $a\parallel b$，截线 $c$ 与它们相交。一对同旁内角中，一个角为 ${a}^\circ$，求另一个角的度数。",
+            stem_en=rf"A transversal $c$ cuts parallel lines $a$ and $b$. One of two same-side interior angles measures ${a}^\circ$. Find the other angle.",
+            correct_zh=rf"${180 - a}^\circ$",
+            correct_en=rf"${180 - a}^\circ$",
+            distractors_zh=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
+            distractors_en=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
+            misc_codes=("jm_parallel_transversal_mix", "jm_comp_supp_swap", "formula_misapplied"),
+            explanation_zh=rf"平行是已知条件，用平行线的性质。两个同旁内角互补，另一个角为 $180^\circ-{a}^\circ={180 - a}^\circ$。",
+            explanation_en=rf"The lines are parallel, so the same-side interior angles are supplementary. Subtract ${a}^\circ$ from $180^\circ$ to get ${180 - a}^\circ$.",
             steps_zh=(
-                "识别已知平行求角度，选用平行线“性质”",
-                "同旁内角互补",
-                f"得 ${180 - ang1}^\\circ$",
+                "确认两条直线平行。",
+                "找出同一条截线形成的一对同旁内角。",
+                rf"用 $180^\circ$ 减去 ${a}^\circ$。",
             ),
         )
     a = rng.choice([55, 65, 72])
     return kc_spec(
-        stem_zh=rf"两条直线被第三条直线所截。若一个内角为 ${a}^\circ$，它的同旁内角为多少度，就能判定这两条直线平行？",
-        stem_en=rf"Two lines are cut by a transversal. One interior angle measures ${a}^\circ$. Which measure of the same-side interior angle proves that the lines are parallel?",
+        stem_zh=rf"在同一平面内，两条不同直线被第三条直线所截。若一个内角为 ${a}^\circ$，它的同旁内角为多少度，就能判定这两条直线平行？",
+        stem_en=rf"Two distinct lines in a plane are cut by a transversal. One interior angle measures ${a}^\circ$. Which measure of the same-side interior angle proves that the lines are parallel?",
         correct_zh=rf"${180 - a}^\circ$",
         correct_en=rf"${180 - a}^\circ$",
         distractors_zh=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
@@ -2669,9 +2656,9 @@ def _jm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         misc_codes=(
             "jm_parallel_transversal_mix",
             "jm_comp_supp_swap",
-            "jm_parallel_prop_vs_judge",
+            "formula_misapplied",
         ),
-        explanation_zh=rf"同旁内角互补，两直线平行。用平角减去已知角，得 $180^\circ-{a}^\circ={180 - a}^\circ$。",
+        explanation_zh=rf"同旁内角互补，可以判定两直线平行。用平角减去已知角，得 $180^\circ-{a}^\circ={180 - a}^\circ$。",
         explanation_en=rf"Supplementary same-side interior angles imply parallel lines, so the required angle is $180^\circ-{a}^\circ={180 - a}^\circ$.",
         steps_zh=(
             "先确认两角是同旁内角。",
@@ -2682,56 +2669,46 @@ def _jm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u03_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    ang = rng.choice([52, 64, 70])
-    ans = 180 - ang
+    angle = rng.choice([52, 64, 70])
+    other = angle + 8
+    supplement = 180 - other
+    options = [
+        rf"${angle}^\circ$",
+        rf"${90 - other}^\circ$",
+        rf"${supplement if unseen else other}^\circ$",
+    ]
+    codes = ("jm_parallel_transversal_mix", "jm_comp_supp_swap", "formula_misapplied")
     if unseen:
-        # Angle -> parallel -> corresponding/alternate angle! Given co-interior sum 180 -> parallel -> corresponding angle = ang!
         return kc_spec(
-            stem_zh=rf"直线 $a,b$ 被另一条直线所截。同旁内角 $\angle 1={ang}^\circ$ 和 $\angle 2={ans}^\circ$ 互补，可推出 $a\parallel b$。由此又推出同位角 $\angle 4=\angle 1$。两次推理依次用了什么？",
-            stem_en=rf"A transversal cuts lines $a$ and $b$. Same-side interior angles of ${ang}^\circ$ and ${ans}^\circ$ establish $a\parallel b$. Then corresponding angles are equal. Which two reasons are used, in order?",
-            correct_zh="先判定，后用性质",
-            correct_en="Test then property",
-            distractors_zh=["先用性质，后判定", "两次都用判定", "两次都用性质"],
-            distractors_en=["Property then test", "Two tests", "Two properties"],
-            misc_codes=(
-                "jm_parallel_prop_vs_judge",
-                "converse_confusion",
-                "jm_parallel_prop_vs_judge",
-            ),
-            explanation_zh="由角相等/互补推平行称为“判定”；由已知平行推角相等/互补称为“性质”。",
-            explanation_en="Angles -> parallel is a test; parallel -> angles is a property.",
+            stem_zh=rf"在同一平面内，不同直线 $a,b$ 被截线 $c$ 所截，一对同旁内角分别为 ${angle}^\circ$ 和 ${180 - angle}^\circ$。另一条截线 $d$ 与 $a,b$ 所成的一对内错角中，一个为 ${other}^\circ$，另一个是多少度？",
+            stem_en=rf"In a plane, a transversal $c$ cuts distinct lines $a,b$ and forms same-side interior angles of ${angle}^\circ$ and ${180 - angle}^\circ$. Another transversal $d$ cuts $a,b$. One of its alternate interior angles measures ${other}^\circ$. Find the other.",
+            correct_zh=rf"${other}^\circ$",
+            correct_en=rf"${other}^\circ$",
+            distractors_zh=options,
+            distractors_en=options.copy(),
+            misc_codes=codes,
+            explanation_zh=rf"截线 $c$ 上的同旁内角互补，可判定 $a\parallel b$。对截线 $d$ 用平行线的性质，内错角相等，所求角为 ${other}^\circ$。",
+            explanation_en=rf"Supplementary same-side interior angles on $c$ establish that $a$ and $b$ are parallel. Alternate interior angles on $d$ are therefore equal, so the missing angle measures ${other}^\circ$.",
             steps_zh=(
-                "第一步由同旁内角互补推平行→判定",
-                "第二步由平行推同位角相等→性质",
-                "确认顺序：先判定后性质",
+                "由第一组同旁内角互补判定平行。",
+                "转到第二条截线找内错角。",
+                rf"由内错角相等得到 ${other}^\circ$。",
             ),
         )
     return kc_spec(
-        stem_zh=rf"直线 $AB,CD$ 被直线 $EF$ 所截。已知内错角 $\angle 1=\angle 2={ang}^\circ$，由此判定 $AB\parallel CD$。若 $\angle 3$ 与 $\angle 1$ 是同旁内角，则 $\angle 3$ 的度数与这一步的依据分别是什么？",
-        stem_en=rf"Lines $AB,CD$ are cut by $EF$. Equal alternate interior angles $\angle 1=\angle 2={ang}^\circ$ establish $AB\parallel CD$. If $\angle 3$ and $\angle 1$ are same-side interior angles, find $\angle 3$ and give the reason.",
-        correct_zh=f"${ans}^\\circ$；两直线平行，同旁内角互补",
-        correct_en=f"${ans}^\\circ$; parallel lines imply supplementary co-interior angles",
-        distractors_zh=[
-            f"${ans}^\\circ$；同旁内角互补，两直线平行",
-            f"${ang}^\\circ$；两直线平行，同旁内角相等",
-            f"${90 - ang}^\\circ$；两直线平行，内错角相等",
-        ],
-        distractors_en=[
-            f"${ans}^\\circ$; supplementary co-interior implies parallel",
-            f"${ang}^\\circ$; parallel lines imply co-interior equal",
-            f"${90 - ang}^\\circ$; parallel lines imply alternate interior equal",
-        ],
-        misc_codes=(
-            "jm_parallel_prop_vs_judge",
-            "jm_parallel_transversal_mix",
-            "jm_vertical_angle_nonline",
-        ),
-        explanation_zh=f"前半段用判定“内错角相等，两直线平行”；后半段已知平行求角，必须用性质“两直线平行，同旁内角互补”，得 $180^\\circ - {ang}^\\circ = {ans}^\\circ$。",
-        explanation_en=f"Second step derives angle from parallel lines (property), giving $180^\\circ - {ang}^\\circ = {ans}^\\circ$.",
+        stem_zh=rf"在同一平面内，不同直线 $a,b$ 被截线 $c$ 所截，一对内错角均为 ${angle}^\circ$。另一条截线 $d$ 与 $a,b$ 所成的一对同旁内角中，一个为 ${other}^\circ$，另一个是多少度？",
+        stem_en=rf"In a plane, a transversal $c$ cuts distinct lines $a,b$ and forms a pair of alternate interior angles each measuring ${angle}^\circ$. Another transversal $d$ cuts $a,b$. One same-side interior angle on $d$ measures ${other}^\circ$. Find the other.",
+        correct_zh=rf"${supplement}^\circ$",
+        correct_en=rf"${supplement}^\circ$",
+        distractors_zh=options,
+        distractors_en=options.copy(),
+        misc_codes=codes,
+        explanation_zh=rf"截线 $c$ 上的内错角相等，可判定 $a\parallel b$。对截线 $d$ 用平行线的性质，同旁内角互补，所求角为 $180^\circ-{other}^\circ={supplement}^\circ$。",
+        explanation_en=rf"Equal alternate interior angles on $c$ establish that $a$ and $b$ are parallel. The same-side interior angles on $d$ are supplementary, giving $180^\circ-{other}^\circ={supplement}^\circ$.",
         steps_zh=(
-            "前段由角相等用“判定”证平行",
-            "后段由平行用“性质”求同旁内角",
-            f"计算 $180^\\circ - {ang}^\\circ = {ans}^\\circ$",
+            "用内错角相等判定平行。",
+            "转到第二条截线找同旁内角。",
+            rf"用 $180^\circ$ 减去 ${other}^\circ$。",
         ),
     )
 

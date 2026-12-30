@@ -4018,3 +4018,90 @@ def test_senior_u03_logarithms_keep_each_original_argument_positive():
             for h in step["hints"]:
                 assert all("对所有" not in v for v in h.get("sub_options", []))
     assert orders == {False, True}
+
+
+def test_junior_u03_parallel_tests_precede_parallel_properties():
+    from fractions import Fraction
+
+    for spec in _unit_specs_for_review(_J, 3, ("t04.s2",)):
+        for _, env in _instances(spec):
+            kind = re.search("同位角|同旁内角|内错角", env["sc"])[0]
+            assert env["val_w"] == {"同位角": 1, "同旁内角": 2, "内错角": 3}[kind]
+
+    tests, proofs, bridge = set(), set(), set()
+    for item in _unit_questions(_J, 3, "t04.s1", "t04.s2", "t04.s3", "t06.s1", "t06.s2", "t03.s1"):
+        st, answer = item["stem_zh"], item["final_answer"]
+        ident = item["problem_id"]
+        if ".boss02" in ident or (".boss04" not in ident and item["sub_kc_id"].endswith("t03.s1")):
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        values = list(map(int, re.findall(r"\d+", st)))
+        if ".boss04" in ident:
+            assert "在 $b$ 上" in st
+            _, offset, angle = values[:3]
+            a, b, c = item["steps"]
+            assert "平行" not in b["prompt_zh"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == angle
+            assert _rational_option(b["options"][b["expected_answer"]]) == Fraction(
+                angle - offset, 2
+            )
+            assert _rational_option(answer) == (Fraction(angle, 2) if "平分" in st else 180 - angle)
+            for step in item["steps"]:
+                assert len({_rational_option(o) for o in step["options"].values()}) == 4
+        elif "共有多少个不同的交点" in st:
+            assert int(answer) == 2 * values[0]
+        elif "距离两两不同" in st:
+            assert int(answer) == values[0]
+        elif "作图" in st or "判定两直线平行" in st and "另一角" in st:
+            kind = re.search("同旁内角|同位角|内错角", st)[0]
+            tests.add(kind)
+            assert int(answer) == (180 - values[0] if kind == "同旁内角" else values[0])
+        elif "平分" in st:
+            assert answer == "平行"
+        elif r"\angle 3" in st:
+            bridge.add(answer)
+            if "对顶" in st:
+                assert answer == r"$\angle 1=\angle 3$"
+            else:
+                assert "邻补" in st and answer == r"$\angle 1+\angle 3=180^\circ$"
+            assert all("由" not in v for v in item["steps"][-1]["options"].values())
+        elif "推理" in st:
+            from_parallel = "已知平行" in st
+            assert ("性质" in answer) == from_parallel
+            assert ("判定" in answer) != from_parallel
+            proofs.add(answer)
+        elif "另一条截线" in st:
+            if "之和" in st:
+                assert values[0] + values[1] == 180 and int(answer) * 2 == values[-1]
+            else:
+                assert int(answer) == 180 - values[1]
+                assert abs(values[0] - values[1]) >= 10
+        else:
+            raise AssertionError(st)
+    assert tests == {"同旁内角", "内错角", "同位角"}
+    assert len(proofs) == 6 and len(bridge) == 2
+
+
+def test_junior_u03_parallel_tests_in_both_checkpoint_languages():
+    for unseen in (False, True):
+        for name in ("t04.s2", "t06.s2"):
+            cards = list(_checkpoints("j_math.u03." + name, unseen))
+            assert len(cards) >= 3
+            for card in cards:
+                choices = (card.correct_zh, *(zh for zh, _, _ in card.distractors))
+                assert all(re.fullmatch(r"\$\d+\^\\circ\$", v) for v in choices)
+                assert choices == (card.correct_en, *(en for _, en, _ in card.distractors))
+                values = [int(re.search(r"\d+", v)[0]) for v in choices]
+                assert len(set(values)) == 4 and all(0 < v < 180 for v in values)
+                assert len({code for _, _, code in card.distractors}) == 3
+                zh = [int(n) for n in re.findall(r"(\d+)\^\\circ", card.stem_zh)]
+                assert zh == [int(n) for n in re.findall(r"(\d+)\^\\circ", card.stem_en)]
+                if name == "t04.s2":
+                    assert len(zh) == 1 and values[0] == 180 - zh[0]
+                    assert ("性质" if unseen else "判定") in card.explanation_zh
+                else:
+                    assert "截线 $d$" in card.stem_zh
+                    assert "判定" in card.explanation_zh and "性质" in card.explanation_zh
+                    assert zh[-1] != zh[0]
+                    assert values[0] == (zh[-1] if unseen else 180 - zh[-1])

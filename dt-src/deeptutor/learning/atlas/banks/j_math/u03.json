@@ -4228,7 +4228,6 @@
         "mode": "cartesian",
         "params": {
           "val_v": [
-            2,
             3,
             4,
             5,
@@ -4251,26 +4250,27 @@
             22,
             23,
             24,
-            25
+            25,
+            26
           ]
         },
         "derived": {
           "ok": "2*val_v",
           "w1": "val_v",
           "w2": "3*val_v",
-          "w3": "val_v+1"
+          "w3": "2"
         }
       },
-      "stem_zh_template": "平面内 $a,b,c$ 是三条不同直线，$a\\parallel c,b\\parallel c$，在 $a$ 上取 ${val_v}$ 个不同点，从每点向 $b$ 画一条垂线。这些垂线与 $b,c$ 共有多少个不同的交点？",
+      "stem_zh_template": "平面内 $a,b,c$ 是三条不同直线，$a\\parallel c,b\\parallel c$，在 $a$ 上取 ${val_v}$ 个不同点，从每点作一条垂直于 $b$ 的直线。这些垂线与 $b,c$ 共有多少个不同的交点？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t04.s1",
-          "prompt_zh": "平面内过直线外一点，与已知直线平行的直线有几条？",
+          "prompt_zh": "在同一平面内，过直线外一点能画几条与它平行的直线？",
           "action_zh": "一条。",
-          "why_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+          "why_zh": "平行公理保证这条直线存在且唯一。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4280,34 +4280,34 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_parallel_prop_vs_judge",
-            "C": "jm_parallel_transversal_mix"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾。",
-              "text_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾。"
+              "prompt_zh": "过一点可以画许多直线，加上平行条件后呢？",
+              "text_zh": "过一点可以画许多直线，加上平行条件后呢？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "去掉“直线外”这一条件后，平行公理的结论仍对任意点成立吗？",
-              "text_zh": "去掉“直线外”这一条件后，平行公理的结论仍对任意点成立吗？",
+              "prompt_zh": "如果点就在已知直线上，能否过该点作一条与已知直线平行的不同直线？",
+              "text_zh": "如果点就在已知直线上，能否过该点作一条与已知直线平行的不同直线？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "一条。经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
-              "text_zh": "一条。经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。"
+              "prompt_zh": "一条。平行公理保证这条直线存在且唯一。",
+              "text_zh": "一条。平行公理保证这条直线存在且唯一。"
             }
           ]
         },
@@ -4315,9 +4315,9 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u03.t04.s1",
-          "prompt_zh": "平面内 $a,b,c$ 是三条不同直线，$a\\parallel c,b\\parallel c$，在 $a$ 上取 ${val_v}$ 个不同点，从每点向 $b$ 画一条垂线。这些垂线与 $b,c$ 共有多少个不同的交点？",
-          "action_zh": "由平行公理推论知 $a\\parallel b$，各条垂线互相平行且不重合，每条在 $b,c$ 上各交出一点。",
-          "why_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+          "prompt_zh": "平面内 $a,b,c$ 是三条不同直线，$a\\parallel c,b\\parallel c$，在 $a$ 上取 ${val_v}$ 个不同点，从每点作一条垂直于 $b$ 的直线。这些垂线与 $b,c$ 共有多少个不同的交点？",
+          "action_zh": "由平行公理的推论知 $a\\parallel b$。两条不同的垂线都垂直于 $b$，故互相平行。它们也不能重合，否则同一条垂线与 $a$ 有两个交点。每条分别与 $b,c$ 各交一次。",
+          "why_zh": "平行线上的不同点向同一直线作垂线，须确认垂线不会重合，再按每条线分别计数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4328,22 +4328,22 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "B": "jm_parallel_transversal_mix",
-            "C": "jm_parallel_prop_vs_judge"
+            "A": "jm_parallel_prop_vs_judge",
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
-              "text_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。"
+              "prompt_zh": "先判断三条线的位置关系，再数一条垂线与指定两条直线的交点。",
+              "text_zh": "先判断三条线的位置关系，再数一条垂线与指定两条直线的交点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平面内过直线外一点，与已知直线平行的直线有几条？",
-              "text_zh": "平面内过直线外一点，与已知直线平行的直线有几条？",
+              "prompt_zh": "在同一平面内，过直线外一点能画几条与它平行的直线？",
+              "text_zh": "在同一平面内，过直线外一点能画几条与它平行的直线？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "一条",
@@ -4356,8 +4356,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "由平行公理推论知 $a\\parallel b$，各条垂线互相平行且不重合，每条在 $b,c$ 上各交出一点。因此，答案为${ok}$。",
-              "text_zh": "由平行公理推论知 $a\\parallel b$，各条垂线互相平行且不重合，每条在 $b,c$ 上各交出一点。因此，答案为${ok}$。"
+              "prompt_zh": "由平行公理的推论知 $a\\parallel b$。两条不同的垂线都垂直于 $b$，故互相平行。它们也不能重合，否则同一条垂线与 $a$ 有两个交点。每条分别与 $b,c$ 各交一次。因此，答案为{ok}。",
+              "text_zh": "由平行公理的推论知 $a\\parallel b$。两条不同的垂线都垂直于 $b$，故互相平行。它们也不能重合，否则同一条垂线与 $a$ 有两个交点。每条分别与 $b,c$ 各交一次。因此，答案为{ok}。"
             }
           ]
         }
@@ -4366,17 +4366,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_parallel_prop_vs_judge"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -4389,19 +4389,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_parallel_prop_vs_judge"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -4413,17 +4413,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+          "point_zh": "平行线上的不同点向同一直线作垂线，须确认垂线不会重合，再按每条线分别计数。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "由平行公理推论知 $a\\parallel b$，各条垂线互相平行且不重合，每条在 $b,c$ 上各交出一点。",
+          "point_zh": "由平行公理的推论知 $a\\parallel b$。两条不同的垂线都垂直于 $b$，故互相平行。它们也不能重合，否则同一条垂线与 $a$ 有两个交点。每条分别与 $b,c$ 各交一次。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾。",
+          "point_zh": "先判断三条线的位置关系，再数一条垂线与指定两条直线的交点。",
           "required": false
         }
       ],
@@ -4444,18 +4444,18 @@
         "stem_zh": "平面内有 $2$ 个不在直线 $l$ 上的点，它们到 $l$ 的距离两两不同。分别过这些点作 $l$ 的平行线，共有多少条不同的平行线？",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "每点能作且只能作一条，距离不同保证所作直线不重合。",
-        "why_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+        "action_zh": "每点都恰好确定一条平行线。同一条平行线上各点到原直线的距离相等，所以两个距离不同的点确定了两条不同的平行线。",
+        "why_zh": "唯一性针对一个点。多点作图还要判断所作的直线会不会重合。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "1",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
-            "text": "无穷多条",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "text": "0",
+            "misconception_code": "jm_parallel_prop_vs_judge"
           },
           {
             "key": "C",
@@ -4464,8 +4464,8 @@
           },
           {
             "key": "D",
-            "text": "1",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -4473,36 +4473,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t04.s1",
-            "prompt_zh": "去掉“直线外”这一条件后，平行公理的结论仍对任意点成立吗？",
-            "action_zh": "否。经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
-            "why_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+            "prompt_zh": "如果点就在已知直线上，能否过该点作一条与已知直线平行的不同直线？",
+            "action_zh": "不能。",
+            "why_zh": "两条不同直线经过同一点就相交，不可能平行。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_parallel_prop_vs_judge"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾",
-                "text_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾"
+                "prompt_zh": "把两条直线的公共点标出来。",
+                "text_zh": "把两条直线的公共点标出来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面内过直线外一点，与已知直线平行的直线有几条？",
-                "text_zh": "平面内过直线外一点，与已知直线平行的直线有几条？",
+                "prompt_zh": "在同一平面内，过直线外一点能画几条与它平行的直线？",
+                "text_zh": "在同一平面内，过直线外一点能画几条与它平行的直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "一条",
                   "零条",
-                  "无数条",
-                  "一条"
+                  "无数条"
                 ],
                 "sub_expected": "一条",
                 "sub_checker": "check_closed_choice"
@@ -4510,8 +4510,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
-                "text_zh": "否。经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。"
+                "prompt_zh": "不能。两条不同直线经过同一点就相交，不可能平行。",
+                "text_zh": "不能。两条不同直线经过同一点就相交，不可能平行。"
               }
             ]
           },
@@ -4520,47 +4520,47 @@
             "step_index": 2,
             "kc_id": "j_math.u03.t04.s1",
             "prompt_zh": "平面内有 $2$ 个不在直线 $l$ 上的点，它们到 $l$ 的距离两两不同。分别过这些点作 $l$ 的平行线，共有多少条不同的平行线？",
-            "action_zh": "每点能作且只能作一条，距离不同保证所作直线不重合。",
-            "why_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+            "action_zh": "每点都恰好确定一条平行线。同一条平行线上各点到原直线的距离相等，所以两个距离不同的点确定了两条不同的平行线。",
+            "why_zh": "唯一性针对一个点。多点作图还要判断所作的直线会不会重合。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
-              "B": "无穷多条",
+              "A": "1",
+              "B": "0",
               "C": "2",
-              "D": "1"
+              "D": "3"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_vertical_angle_nonline",
-              "B": "jm_parallel_transversal_mix",
-              "D": "jm_parallel_prop_vs_judge"
+              "A": "domain_boundary_omitted",
+              "B": "jm_parallel_prop_vs_judge",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
-                "text_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。"
+                "prompt_zh": "若两个点在同一条平行线上，它们到原直线的距离怎样？",
+                "text_zh": "若两个点在同一条平行线上，它们到原直线的距离怎样？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "去掉“直线外”这一条件后，平行公理的结论仍对任意点成立吗？",
-                "text_zh": "去掉“直线外”这一条件后，平行公理的结论仍对任意点成立吗？",
+                "prompt_zh": "如果点就在已知直线上，能否过该点作一条与已知直线平行的不同直线？",
+                "text_zh": "如果点就在已知直线上，能否过该点作一条与已知直线平行的不同直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每点能作且只能作一条，距离不同保证所作直线不重合。因此，答案为$2$。",
-                "text_zh": "每点能作且只能作一条，距离不同保证所作直线不重合。因此，答案为$2$。"
+                "prompt_zh": "每点都恰好确定一条平行线。同一条平行线上各点到原直线的距离相等，所以两个距离不同的点确定了两条不同的平行线。所以选 2。",
+                "text_zh": "每点都恰好确定一条平行线。同一条平行线上各点到原直线的距离相等，所以两个距离不同的点确定了两条不同的平行线。所以选 2。"
               }
             ]
           }
@@ -4568,17 +4568,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "经过直线外一点有且只有一条直线与已知直线平行，由此可知平行于同一直线的两条不同直线平行。",
+            "point_zh": "唯一性针对一个点。多点作图还要判断所作的直线会不会重合。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "每点能作且只能作一条，距离不同保证所作直线不重合。",
+            "point_zh": "每点都恰好确定一条平行线。同一条平行线上各点到原直线的距离相等，所以两个距离不同的点确定了两条不同的平行线。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若两条不同直线都平行于第三条直线又相交，过交点便出现两条平行线，产生矛盾。",
+            "point_zh": "若两个点在同一条平行线上，它们到原直线的距离怎样？",
             "required": false
           }
         ],
@@ -4603,151 +4603,167 @@
       "supports_unseen_transfer": true,
       "diagram_svg": "<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"两直线被截形成的一对同位角\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M40 63H321 M40 157H321\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>\n<path d=\"M120 200 L240 20\" stroke=\"#13837f\" stroke-width=\"2\" fill=\"none\"/>\n<path d=\"M237.33 63 A26 26 0 0 0 225.75 41.37\" stroke=\"#cd662d\" stroke-width=\"2\" fill=\"none\"/>\n<path d=\"M174.67 157 A26 26 0 0 0 163.09 135.37\" stroke=\"#cd662d\" stroke-width=\"2\" fill=\"none\"/>\n<text x=\"248\" y=\"48\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"15\">α</text><text x=\"184\" y=\"143\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"15\">β</text>\n</svg>",
       "verifier_checker": "check_geom_proof_chain",
-      "symbolic_proof_mode": "rubric_and_audit",
+      "symbolic_proof_mode": "sympy_proved",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $2^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 24,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $24^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "24",
+          "w1": "156",
+          "w2": "66",
+          "w3": "114",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $24^\\circ$。",
+          "val_w": 1
         },
         {
-          "val_v": 3,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $3^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 25,
+          "sc": "作图时，用一条截线截两条不同直线。一对同旁内角中的一个角为 $25^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "155",
+          "w1": "25",
+          "w2": "65",
+          "w3": "115",
+          "reason": "两直线平行时，同旁内角互补。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $155^\\circ$。",
+          "val_w": 2
         },
         {
-          "val_v": 4,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $4^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 26,
+          "sc": "作图时，用一条截线截两条不同直线。一对内错角中的一个角为 $26^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "26",
+          "w1": "154",
+          "w2": "64",
+          "w3": "116",
+          "reason": "两直线平行时，内错角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $26^\\circ$。",
+          "val_w": 3
         },
         {
-          "val_v": 5,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $5^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 27,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $27^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "27",
+          "w1": "153",
+          "w2": "63",
+          "w3": "117",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $27^\\circ$。",
+          "val_w": 1
         },
         {
-          "val_v": 6,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $6^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 28,
+          "sc": "作图时，用一条截线截两条不同直线。一对同旁内角中的一个角为 $28^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "152",
+          "w1": "28",
+          "w2": "62",
+          "w3": "118",
+          "reason": "两直线平行时，同旁内角互补。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $152^\\circ$。",
+          "val_w": 2
         },
         {
-          "val_v": 7,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $7^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 29,
+          "sc": "作图时，用一条截线截两条不同直线。一对内错角中的一个角为 $29^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "29",
+          "w1": "151",
+          "w2": "61",
+          "w3": "119",
+          "reason": "两直线平行时，内错角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $29^\\circ$。",
+          "val_w": 3
         },
         {
-          "val_v": 8,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $8^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 30,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $30^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "30",
+          "w1": "150",
+          "w2": "60",
+          "w3": "120",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $30^\\circ$。",
+          "val_w": 1
         },
         {
-          "val_v": 9,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $9^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 31,
+          "sc": "作图时，用一条截线截两条不同直线。一对同旁内角中的一个角为 $31^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "149",
+          "w1": "31",
+          "w2": "59",
+          "w3": "121",
+          "reason": "两直线平行时，同旁内角互补。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $149^\\circ$。",
+          "val_w": 2
         },
         {
-          "val_v": 10,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $10^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 32,
+          "sc": "作图时，用一条截线截两条不同直线。一对内错角中的一个角为 $32^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "32",
+          "w1": "148",
+          "w2": "58",
+          "w3": "122",
+          "reason": "两直线平行时，内错角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $32^\\circ$。",
+          "val_w": 3
         },
         {
-          "val_v": 11,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $11^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 33,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $33^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "33",
+          "w1": "147",
+          "w2": "57",
+          "w3": "123",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $33^\\circ$。",
+          "val_w": 1
         },
         {
-          "val_v": 12,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $12^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 34,
+          "sc": "作图时，用一条截线截两条不同直线。一对同旁内角中的一个角为 $34^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "146",
+          "w1": "34",
+          "w2": "56",
+          "w3": "124",
+          "reason": "两直线平行时，同旁内角互补。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $146^\\circ$。",
+          "val_w": 2
         },
         {
-          "val_v": 13,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $13^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 35,
+          "sc": "作图时，用一条截线截两条不同直线。一对内错角中的一个角为 $35^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "35",
+          "w1": "145",
+          "w2": "55",
+          "w3": "125",
+          "reason": "两直线平行时，内错角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $35^\\circ$。",
+          "val_w": 3
         },
         {
-          "val_v": 14,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $14^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 36,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $36^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "36",
+          "w1": "144",
+          "w2": "54",
+          "w3": "126",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $36^\\circ$。",
+          "val_w": 1
         },
         {
-          "val_v": 15,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $15^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 37,
+          "sc": "作图时，用一条截线截两条不同直线。一对同旁内角中的一个角为 $37^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "143",
+          "w1": "37",
+          "w2": "53",
+          "w3": "127",
+          "reason": "两直线平行时，同旁内角互补。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $143^\\circ$。",
+          "val_w": 2
         },
         {
-          "val_v": 16,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $16^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 38,
+          "sc": "作图时，用一条截线截两条不同直线。一对内错角中的一个角为 $38^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "38",
+          "w1": "142",
+          "w2": "52",
+          "w3": "128",
+          "reason": "两直线平行时，内错角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $38^\\circ$。",
+          "val_w": 3
         },
         {
-          "val_v": 17,
-          "sc": "两条不同直线被第三条直线所截，一对同位角都为 $17^\\circ$。可以用哪条依据判定两直线平行？",
-          "ok": "同位角相等，两直线平行",
-          "w1": "同旁内角相等，两直线平行",
-          "w2": "内错角互补，两直线平行",
-          "w3": "对顶角相等，两直线平行",
-          "reason": "已知角是同位角且相等，符合平行线判定的条件。"
+          "val_v": 39,
+          "sc": "作图时，用一条截线截两条不同直线。一对同位角中的一个角为 $39^\\circ$。只用这对角判定两直线平行，另一角应是多少度？",
+          "ok": "39",
+          "w1": "141",
+          "w2": "51",
+          "w3": "129",
+          "reason": "两直线平行时，同位角相等。反过来，作出满足这一关系的角，就能判定两条直线平行。所需角为 $39^\\circ$。",
+          "val_w": 1
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4757,46 +4773,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t04.s2",
-          "prompt_zh": "过线外一点复制同位角作平行线，作图后直接用什么判定？",
+          "prompt_zh": "过线外一点复制同位角作平行线，作图后要核对哪条关系？",
           "action_zh": "同位角相等。",
-          "why_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+          "why_zh": "相等的同位角可以判定两条被截线平行。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "同旁内角相等",
+            "A": "同位角互补",
             "B": "同位角相等",
-            "C": "内错角之和为平角"
+            "C": "同旁内角相等"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_parallel_transversal_mix",
-            "C": "jm_parallel_prop_vs_judge"
+            "A": "jm_comp_supp_swap",
+            "C": "jm_parallel_transversal_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行。",
-              "text_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行。"
+              "prompt_zh": "复制一个角时保持了它的大小还是改变了它的大小？",
+              "text_zh": "复制一个角时保持了它的大小还是改变了它的大小？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一对内错角相等可以判定被截线平行吗？",
-              "text_zh": "一对内错角相等可以判定被截线平行吗？",
+              "prompt_zh": "一对内错角相等，能否判定两条被截线平行？",
+              "text_zh": "一对内错角相等，能否判定两条被截线平行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "同位角相等。同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
-              "text_zh": "同位角相等。同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。"
+              "prompt_zh": "同位角相等。相等的同位角可以判定两条被截线平行。",
+              "text_zh": "同位角相等。相等的同位角可以判定两条被截线平行。"
             }
           ]
         },
@@ -4806,7 +4822,7 @@
           "kc_id": "j_math.u03.t04.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+          "why_zh": "已知角的位置决定了要检查相等还是互补。满足对应条件才能据此判定平行。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4817,27 +4833,27 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_parallel_prop_vs_judge",
-            "B": "jm_comp_supp_swap",
+            "A": "jm_comp_supp_swap",
+            "B": "formula_misapplied",
             "C": "jm_parallel_transversal_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
-              "text_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。"
+              "prompt_zh": "先写出已知两角的位置关系，选出相应的判定方法。",
+              "text_zh": "先写出已知两角的位置关系，选出相应的判定方法。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "过线外一点复制同位角作平行线，作图后直接用什么判定？",
-              "text_zh": "过线外一点复制同位角作平行线，作图后直接用什么判定？",
+              "prompt_zh": "过线外一点复制同位角作平行线，作图后要核对哪条关系？",
+              "text_zh": "过线外一点复制同位角作平行线，作图后要核对哪条关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同旁内角相等",
+                "同位角互补",
                 "同位角相等",
-                "内错角之和为平角"
+                "同旁内角相等"
               ],
               "sub_expected": "同位角相等",
               "sub_checker": "check_closed_choice"
@@ -4855,12 +4871,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -4878,13 +4894,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -4902,7 +4918,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+          "point_zh": "已知角的位置决定了要检查相等还是互补。满足对应条件才能据此判定平行。",
           "required": true
         },
         {
@@ -4912,7 +4928,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行。",
+          "point_zh": "先写出已知两角的位置关系，选出相应的判定方法。",
           "required": false
         }
       ],
@@ -4929,11 +4945,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "要通过同旁内角判定两直线平行，已作出一角为 $2^\\circ$，配对的角应是多少度？",
+        "stem_zh": "一对同旁内角中一个角为 $2^\\circ$。要用它们判定两直线平行，另一角应是多少度？",
         "expected_answer": "178",
         "final_answer": "178",
-        "action_zh": "同旁内角互补才能用这一判定，另一角为平角减已知角。",
-        "why_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+        "action_zh": "要使同旁内角互补，另一角应为 $180^\\circ-2^\\circ=178^\\circ$。",
+        "why_zh": "同旁内角的和为平角时，两条被截线平行。",
         "final_options": [
           {
             "key": "A",
@@ -4947,13 +4963,13 @@
           },
           {
             "key": "C",
-            "text": "182",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "text": "88",
+            "misconception_code": "jm_comp_supp_swap"
           },
           {
             "key": "D",
             "text": "92",
-            "misconception_code": "jm_comp_supp_swap"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -4961,35 +4977,35 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t04.s2",
-            "prompt_zh": "一对内错角相等可以判定被截线平行吗？",
-            "action_zh": "是。同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
-            "why_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+            "prompt_zh": "一对内错角相等，能否判定两条被截线平行？",
+            "action_zh": "能。",
+            "why_zh": "这是由角的关系推出直线平行的判定方法。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_parallel_transversal_mix"
+              "B": "jm_parallel_prop_vs_judge"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行",
-                "text_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行"
+                "prompt_zh": "已知的是角的关系，还是直线平行？",
+                "text_zh": "已知的是角的关系，还是直线平行？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过线外一点复制同位角作平行线，作图后直接用什么判定？",
-                "text_zh": "过线外一点复制同位角作平行线，作图后直接用什么判定？",
+                "prompt_zh": "过线外一点复制同位角作平行线，作图后要核对哪条关系？",
+                "text_zh": "过线外一点复制同位角作平行线，作图后要核对哪条关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "同位角互补",
                   "同位角相等",
-                  "内错角之和为平角",
                   "同旁内角相等"
                 ],
                 "sub_expected": "同位角相等",
@@ -4998,8 +5014,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
-                "text_zh": "是。同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。"
+                "prompt_zh": "能。这是由角的关系推出直线平行的判定方法。",
+                "text_zh": "能。这是由角的关系推出直线平行的判定方法。"
               }
             ]
           },
@@ -5007,48 +5023,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t04.s2",
-            "prompt_zh": "要通过同旁内角判定两直线平行，已作出一角为 $2^\\circ$，配对的角应是多少度？",
-            "action_zh": "同旁内角互补才能用这一判定，另一角为平角减已知角。",
-            "why_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+            "prompt_zh": "一对同旁内角中一个角为 $2^\\circ$。要用它们判定两直线平行，另一角应是多少度？",
+            "action_zh": "要使同旁内角互补，另一角应为 $180^\\circ-2^\\circ=178^\\circ$。",
+            "why_zh": "同旁内角的和为平角时，两条被截线平行。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "178",
               "B": "2",
-              "C": "182",
+              "C": "88",
               "D": "92"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jm_parallel_transversal_mix",
-              "C": "jm_parallel_prop_vs_judge",
-              "D": "jm_comp_supp_swap"
+              "C": "jm_comp_supp_swap",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
-                "text_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。"
+                "prompt_zh": "应当比较这两个角的差还是和？",
+                "text_zh": "应当比较这两个角的差还是和？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一对内错角相等可以判定被截线平行吗？",
-                "text_zh": "一对内错角相等可以判定被截线平行吗？",
+                "prompt_zh": "一对内错角相等，能否判定两条被截线平行？",
+                "text_zh": "一对内错角相等，能否判定两条被截线平行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "同旁内角互补才能用这一判定，另一角为平角减已知角。因此，答案为$178$。",
-                "text_zh": "同旁内角互补才能用这一判定，另一角为平角减已知角。因此，答案为$178$。"
+                "prompt_zh": "要使同旁内角互补，另一角应为 $180^\\circ-2^\\circ=178^\\circ$。所以选 178。",
+                "text_zh": "要使同旁内角互补，另一角应为 $180^\\circ-2^\\circ=178^\\circ$。所以选 178。"
               }
             ]
           }
@@ -5056,17 +5072,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "同位角相等、内错角相等或同旁内角互补，分别可判定两被截线平行，先核实角的位置。",
+            "point_zh": "同旁内角的和为平角时，两条被截线平行。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "同旁内角互补才能用这一判定，另一角为平角减已知角。",
+            "point_zh": "要使同旁内角互补，另一角应为 $180^\\circ-2^\\circ=178^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "同旁内角若都是 $60^\\circ$，和只有 $120^\\circ$，两被截线不平行。",
+            "point_zh": "应当比较这两个角的差还是和？",
             "required": false
           }
         ],
@@ -5075,7 +5091,8 @@
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 16,
-      "name_zh": "由角等/互补判定指定两直线平行与尺规作平行线"
+      "name_zh": "由角等/互补判定指定两直线平行与尺规作平行线",
+      "reference_solver": "sympy:Piecewise((180-val_v,Eq(val_w,2)),(val_v,True))"
     },
     {
       "problem_id": "bank_j_math_u03_t04_s3",
@@ -5096,148 +5113,148 @@
       "symbolic_proof_mode": "rubric_and_audit",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=2^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 20,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=20^\\circ$，$\\angle 2=20^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=20^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 3,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=3^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 21,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=21^\\circ$，$\\angle 2=159^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=159^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 4,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=4^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 22,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=22^\\circ$，$\\angle 2=22^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=22^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 5,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=5^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 23,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=23^\\circ$，$\\angle 2=157^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=157^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 6,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=6^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 24,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=24^\\circ$，$\\angle 2=24^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=24^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 7,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=7^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 25,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=25^\\circ$，$\\angle 2=155^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=155^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 8,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=8^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 26,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=26^\\circ$，$\\angle 2=26^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=26^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 9,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=9^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 27,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=27^\\circ$，$\\angle 2=153^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=153^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 10,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=10^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 28,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=28^\\circ$，$\\angle 2=28^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=28^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 11,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=11^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 29,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=29^\\circ$，$\\angle 2=151^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=151^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 12,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=12^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 30,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=30^\\circ$，$\\angle 2=30^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=30^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 13,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=13^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 31,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=31^\\circ$，$\\angle 2=149^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=149^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 14,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=14^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 32,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=32^\\circ$，$\\angle 2=32^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=32^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 15,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=15^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 33,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=33^\\circ$，$\\angle 2=147^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=147^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 16,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=16^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 34,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为对顶角。已知 $\\angle 3=34^\\circ$，$\\angle 2=34^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1=\\angle 3$",
+          "w1": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "对顶角相等，所以 $\\angle 1=34^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         },
         {
-          "val_v": 17,
-          "sc": "两直线被一条截线所截，$\\angle1,\\angle2$ 为同位角，$\\angle3$ 与 $\\angle1$ 对顶。若 $\\angle2=\\angle3=17^\\circ$，判定平行前应补哪一步？",
-          "ok": "由对顶角相等得 $\\angle1=\\angle3$",
-          "w1": "由对顶角互补得 $\\angle1+\\angle3=180^\\circ$",
-          "w2": "由同旁内角相等得 $\\angle1=\\angle2$",
-          "w3": "由邻补角相等得 $\\angle1=\\angle3$",
-          "reason": "先用对顶角推出同位角相等，再判定两直线平行。"
+          "val_v": 35,
+          "sc": "一条截线截两条不同直线，$\\angle 1$ 和 $\\angle 2$ 为同位角，$\\angle 1$ 与 $\\angle 3$ 互为邻补角。已知 $\\angle 3=35^\\circ$，$\\angle 2=145^\\circ$。为判定两直线平行，求 $\\angle 1$ 时应先用哪个关系？",
+          "ok": "$\\angle 1+\\angle 3=180^\\circ$",
+          "w1": "$\\angle 1=\\angle 3$",
+          "w2": "$\\angle 1+\\angle 3=90^\\circ$",
+          "w3": "$\\angle 1=2\\angle 3$",
+          "reason": "邻补角互补，所以 $\\angle 1=145^\\circ=\\angle 2$，由同位角相等可判定两条直线平行。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5247,9 +5264,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t04.s3",
-          "prompt_zh": "平面内两条不同直线都垂直于第三条直线，两者是什么关系？",
+          "prompt_zh": "平面内，两条不同直线都垂直于第三条直线，它们有什么关系？",
           "action_zh": "平行。",
-          "why_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+          "why_zh": "以第三条直线为截线，两条直线与它所成的同位角都是直角，因此平行。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5260,33 +5277,33 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "jm_parallel_prop_vs_judge",
-            "C": "jm_parallel_transversal_mix"
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行。",
-              "text_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行。"
+              "prompt_zh": "垂直关系提供了怎样的一对同位角？",
+              "text_zh": "垂直关系提供了怎样的一对同位角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "可以将垂直关系先转化为两个同位角都是直角吗？",
-              "text_zh": "可以将垂直关系先转化为两个同位角都是直角吗？",
+              "prompt_zh": "只知道一对对顶角相等，能否据此判定两条被截线平行？",
+              "text_zh": "只知道一对对顶角相等，能否据此判定两条被截线平行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "平行。间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
-              "text_zh": "平行。间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。"
+              "prompt_zh": "平行。以第三条直线为截线，两条直线与它所成的同位角都是直角，因此平行。",
+              "text_zh": "平行。以第三条直线为截线，两条直线与它所成的同位角都是直角，因此平行。"
             }
           ]
         },
@@ -5296,7 +5313,7 @@
           "kc_id": "j_math.u03.t04.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+          "why_zh": "先在同一交点求出所需的角，再比较不同交点处的同位角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5307,22 +5324,22 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_parallel_transversal_mix",
-            "C": "jm_parallel_prop_vs_judge",
-            "D": "jm_vertical_angle_nonline"
+            "A": "jm_comp_supp_swap",
+            "C": "jm_vertical_angle_nonline",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
-              "text_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。"
+              "prompt_zh": "先看第一、第三个角是否共用一条边。",
+              "text_zh": "先看第一、第三个角是否共用一条边。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平面内两条不同直线都垂直于第三条直线，两者是什么关系？",
-              "text_zh": "平面内两条不同直线都垂直于第三条直线，两者是什么关系？",
+              "prompt_zh": "平面内，两条不同直线都垂直于第三条直线，它们有什么关系？",
+              "text_zh": "平面内，两条不同直线都垂直于第三条直线，它们有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "垂直",
@@ -5345,7 +5362,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "B",
@@ -5355,12 +5372,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "jm_vertical_angle_nonline"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5368,7 +5385,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": true,
@@ -5380,19 +5397,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "jm_vertical_angle_nonline"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+          "point_zh": "先在同一交点求出所需的角，再比较不同交点处的同位角。",
           "required": true
         },
         {
@@ -5402,7 +5419,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行。",
+          "point_zh": "先看第一、第三个角是否共用一条边。",
           "required": false
         }
       ],
@@ -5419,11 +5436,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "一条截线与两条直线分别构成同位角，其中一个为 $2^\\circ$，另一个是 $4^\\circ$ 角的一半。两被截线有什么关系？",
+        "stem_zh": "两条不同直线被第三条直线所截，一对同位角中一个为 $30^\\circ$，另一个是平分 $60^\\circ$ 的角所得的角。两条被截线有什么关系？",
         "expected_answer": "平行",
         "final_answer": "平行",
-        "action_zh": "由角平分关系知同位角大小相等，从而两直线平行。",
-        "why_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+        "action_zh": "另一个角等于六十度的一半，两个同位角都是三十度，故两直线平行。",
+        "why_zh": "同位角相等可以判定被截线平行。",
         "final_options": [
           {
             "key": "A",
@@ -5432,18 +5449,18 @@
           },
           {
             "key": "B",
-            "text": "相交成 $4^\\circ$",
-            "misconception_code": "jm_vertical_angle_nonline"
-          },
-          {
-            "key": "C",
             "text": "垂直",
             "misconception_code": "jm_parallel_prop_vs_judge"
           },
           {
+            "key": "C",
+            "text": "成 $30^\\circ$ 角",
+            "misconception_code": "formula_misapplied"
+          },
+          {
             "key": "D",
-            "text": "相交成 $2^\\circ$",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "text": "成 $60^\\circ$ 角",
+            "misconception_code": "jm_vertical_angle_nonline"
           }
         ],
         "steps": [
@@ -5451,36 +5468,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t04.s3",
-            "prompt_zh": "可以将垂直关系先转化为两个同位角都是直角吗？",
-            "action_zh": "是。间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
-            "why_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+            "prompt_zh": "只知道一对对顶角相等，能否据此判定两条被截线平行？",
+            "action_zh": "不能。",
+            "why_zh": "对顶角相等只用到一个交点，未提供两个交点之间的角度联系。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_parallel_prop_vs_judge"
+              "A": "jm_vertical_angle_nonline"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行",
-                "text_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行"
+                "prompt_zh": "这两个角的顶点是一个点还是两个点？",
+                "text_zh": "这两个角的顶点是一个点还是两个点？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面内两条不同直线都垂直于第三条直线，两者是什么关系？",
-                "text_zh": "平面内两条不同直线都垂直于第三条直线，两者是什么关系？",
+                "prompt_zh": "平面内，两条不同直线都垂直于第三条直线，它们有什么关系？",
+                "text_zh": "平面内，两条不同直线都垂直于第三条直线，它们有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "垂直",
-                  "重合",
-                  "平行"
+                  "平行",
+                  "重合"
                 ],
                 "sub_expected": "平行",
                 "sub_checker": "check_closed_choice"
@@ -5488,8 +5505,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
-                "text_zh": "是。间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。"
+                "prompt_zh": "不能。对顶角相等只用到一个交点，未提供两个交点之间的角度联系。",
+                "text_zh": "不能。对顶角相等只用到一个交点，未提供两个交点之间的角度联系。"
               }
             ]
           },
@@ -5497,48 +5514,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t04.s3",
-            "prompt_zh": "一条截线与两条直线分别构成同位角，其中一个为 $2^\\circ$，另一个是 $4^\\circ$ 角的一半。两被截线有什么关系？",
-            "action_zh": "由角平分关系知同位角大小相等，从而两直线平行。",
-            "why_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+            "prompt_zh": "两条不同直线被第三条直线所截，一对同位角中一个为 $30^\\circ$，另一个是平分 $60^\\circ$ 的角所得的角。两条被截线有什么关系？",
+            "action_zh": "另一个角等于六十度的一半，两个同位角都是三十度，故两直线平行。",
+            "why_zh": "同位角相等可以判定被截线平行。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "平行",
-              "B": "相交成 $4^\\circ$",
-              "C": "垂直",
-              "D": "相交成 $2^\\circ$"
+              "B": "垂直",
+              "C": "成 $30^\\circ$ 角",
+              "D": "成 $60^\\circ$ 角"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_vertical_angle_nonline",
-              "C": "jm_parallel_prop_vs_judge",
-              "D": "jm_parallel_transversal_mix"
+              "B": "jm_parallel_prop_vs_judge",
+              "C": "formula_misapplied",
+              "D": "jm_vertical_angle_nonline"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
-                "text_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。"
+                "prompt_zh": "先算出平分所得的角，再比较一对同位角。",
+                "text_zh": "先算出平分所得的角，再比较一对同位角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "可以将垂直关系先转化为两个同位角都是直角吗？",
-                "text_zh": "可以将垂直关系先转化为两个同位角都是直角吗？",
+                "prompt_zh": "只知道一对对顶角相等，能否据此判定两条被截线平行？",
+                "text_zh": "只知道一对对顶角相等，能否据此判定两条被截线平行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由角平分关系知同位角大小相等，从而两直线平行。因此，答案为平行。",
-                "text_zh": "由角平分关系知同位角大小相等，从而两直线平行。因此，答案为平行。"
+                "prompt_zh": "另一个角等于六十度的一半，两个同位角都是三十度，故两直线平行。所以选 平行。",
+                "text_zh": "另一个角等于六十度的一半，两个同位角都是三十度，故两直线平行。所以选 平行。"
               }
             ]
           }
@@ -5546,17 +5563,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "间接判定时先用垂直、对顶角或角平分线得到所需角的数量关系，再核实角的位置。",
+            "point_zh": "同位角相等可以判定被截线平行。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由角平分关系知同位角大小相等，从而两直线平行。",
+            "point_zh": "另一个角等于六十度的一半，两个同位角都是三十度，故两直线平行。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若同位角中一个为 $35^\\circ$，另一个是 $70^\\circ$ 角的一半，则两直线平行。",
+            "point_zh": "先算出平分所得的角，再比较一对同位角。",
             "required": false
           }
         ]
@@ -6966,292 +6983,292 @@
       "symbolic_proof_mode": "rubric_and_audit",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $2^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 3,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $3^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 4,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $4^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 5,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $5^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 6,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $6^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 7,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $7^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 8,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $8^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 9,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $9^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 10,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $10^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 11,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $11^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 12,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $12^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 13,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $13^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 14,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $14^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 15,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $15^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 16,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $16^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 17,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $17^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 18,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $18^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 19,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $19^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 20,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $20^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 21,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $21^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
-          "val_v": 22,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $22^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
-        },
-        {
           "val_v": 23,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $23^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $23^\\circ$ 和 $23^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
         },
         {
           "val_v": 24,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $24^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $24^\\circ$，由此推出另一个角为 $24^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
         },
         {
           "val_v": 25,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $25^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对同旁内角分别为 $25^\\circ$ 和 $155^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的判定",
+          "w1": "同旁内角互补的性质",
+          "w2": "同位角相等的判定",
+          "w3": "同旁内角相等的判定",
+          "reason": "由两个角的度数可知同旁内角互补，所以能判定两条被截线平行。"
         },
         {
           "val_v": 26,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $26^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "已知平行的两条直线被第三条直线所截，一对同位角中的一个角为 $26^\\circ$，由此推出另一个角为 $26^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的性质",
+          "w1": "同位角相等的判定",
+          "w2": "内错角相等的性质",
+          "w3": "同位角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同位角相等。"
         },
         {
           "val_v": 27,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $27^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对内错角分别为 $27^\\circ$ 和 $27^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的判定",
+          "w1": "内错角相等的性质",
+          "w2": "同旁内角互补的判定",
+          "w3": "内错角互补的判定",
+          "reason": "由两个角的度数可知内错角相等，所以能判定两条被截线平行。"
         },
         {
           "val_v": 28,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $28^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "已知平行的两条直线被第三条直线所截，一对同旁内角中的一个角为 $28^\\circ$，由此推出另一个角为 $152^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的性质",
+          "w1": "同旁内角互补的判定",
+          "w2": "同位角相等的性质",
+          "w3": "同旁内角相等的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同旁内角互补。"
         },
         {
           "val_v": 29,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $29^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $29^\\circ$ 和 $29^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
         },
         {
           "val_v": 30,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $30^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $30^\\circ$，由此推出另一个角为 $30^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
         },
         {
           "val_v": 31,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $31^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对同旁内角分别为 $31^\\circ$ 和 $149^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的判定",
+          "w1": "同旁内角互补的性质",
+          "w2": "同位角相等的判定",
+          "w3": "同旁内角相等的判定",
+          "reason": "由两个角的度数可知同旁内角互补，所以能判定两条被截线平行。"
         },
         {
           "val_v": 32,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $32^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "已知平行的两条直线被第三条直线所截，一对同位角中的一个角为 $32^\\circ$，由此推出另一个角为 $32^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的性质",
+          "w1": "同位角相等的判定",
+          "w2": "内错角相等的性质",
+          "w3": "同位角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同位角相等。"
         },
         {
           "val_v": 33,
-          "sc": "两条直线被第三条直线所截，内错角 $\\angle1,\\angle2$ 都是 $33^\\circ$。从这一步得出被截线平行，用的依据是什么？",
-          "ok": "内错角相等，两直线平行",
-          "w1": "内错角互补，两直线平行",
-          "w2": "内错角相等，两直线垂直",
-          "w3": "同旁内角相等，两直线平行",
-          "reason": "把内错角相等放在已知一侧，平行关系放在结论一侧。"
+          "sc": "两条不同直线被第三条直线所截，一对内错角分别为 $33^\\circ$ 和 $33^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的判定",
+          "w1": "内错角相等的性质",
+          "w2": "同旁内角互补的判定",
+          "w3": "内错角互补的判定",
+          "reason": "由两个角的度数可知内错角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 34,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同旁内角中的一个角为 $34^\\circ$，由此推出另一个角为 $146^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的性质",
+          "w1": "同旁内角互补的判定",
+          "w2": "同位角相等的性质",
+          "w3": "同旁内角相等的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同旁内角互补。"
+        },
+        {
+          "val_v": 35,
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $35^\\circ$ 和 $35^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 36,
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $36^\\circ$，由此推出另一个角为 $36^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
+        },
+        {
+          "val_v": 37,
+          "sc": "两条不同直线被第三条直线所截，一对同旁内角分别为 $37^\\circ$ 和 $143^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的判定",
+          "w1": "同旁内角互补的性质",
+          "w2": "同位角相等的判定",
+          "w3": "同旁内角相等的判定",
+          "reason": "由两个角的度数可知同旁内角互补，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 38,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同位角中的一个角为 $38^\\circ$，由此推出另一个角为 $38^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的性质",
+          "w1": "同位角相等的判定",
+          "w2": "内错角相等的性质",
+          "w3": "同位角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同位角相等。"
+        },
+        {
+          "val_v": 39,
+          "sc": "两条不同直线被第三条直线所截，一对内错角分别为 $39^\\circ$ 和 $39^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的判定",
+          "w1": "内错角相等的性质",
+          "w2": "同旁内角互补的判定",
+          "w3": "内错角互补的判定",
+          "reason": "由两个角的度数可知内错角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 40,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同旁内角中的一个角为 $40^\\circ$，由此推出另一个角为 $140^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的性质",
+          "w1": "同旁内角互补的判定",
+          "w2": "同位角相等的性质",
+          "w3": "同旁内角相等的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同旁内角互补。"
+        },
+        {
+          "val_v": 41,
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $41^\\circ$ 和 $41^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 42,
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $42^\\circ$，由此推出另一个角为 $42^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
+        },
+        {
+          "val_v": 43,
+          "sc": "两条不同直线被第三条直线所截，一对同旁内角分别为 $43^\\circ$ 和 $137^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的判定",
+          "w1": "同旁内角互补的性质",
+          "w2": "同位角相等的判定",
+          "w3": "同旁内角相等的判定",
+          "reason": "由两个角的度数可知同旁内角互补，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 44,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同位角中的一个角为 $44^\\circ$，由此推出另一个角为 $44^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的性质",
+          "w1": "同位角相等的判定",
+          "w2": "内错角相等的性质",
+          "w3": "同位角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同位角相等。"
+        },
+        {
+          "val_v": 45,
+          "sc": "两条不同直线被第三条直线所截，一对内错角分别为 $45^\\circ$ 和 $45^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的判定",
+          "w1": "内错角相等的性质",
+          "w2": "同旁内角互补的判定",
+          "w3": "内错角互补的判定",
+          "reason": "由两个角的度数可知内错角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 46,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同旁内角中的一个角为 $46^\\circ$，由此推出另一个角为 $134^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的性质",
+          "w1": "同旁内角互补的判定",
+          "w2": "同位角相等的性质",
+          "w3": "同旁内角相等的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同旁内角互补。"
+        },
+        {
+          "val_v": 47,
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $47^\\circ$ 和 $47^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 48,
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $48^\\circ$，由此推出另一个角为 $48^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
+        },
+        {
+          "val_v": 49,
+          "sc": "两条不同直线被第三条直线所截，一对同旁内角分别为 $49^\\circ$ 和 $131^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的判定",
+          "w1": "同旁内角互补的性质",
+          "w2": "同位角相等的判定",
+          "w3": "同旁内角相等的判定",
+          "reason": "由两个角的度数可知同旁内角互补，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 50,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同位角中的一个角为 $50^\\circ$，由此推出另一个角为 $50^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的性质",
+          "w1": "同位角相等的判定",
+          "w2": "内错角相等的性质",
+          "w3": "同位角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同位角相等。"
+        },
+        {
+          "val_v": 51,
+          "sc": "两条不同直线被第三条直线所截，一对内错角分别为 $51^\\circ$ 和 $51^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的判定",
+          "w1": "内错角相等的性质",
+          "w2": "同旁内角互补的判定",
+          "w3": "内错角互补的判定",
+          "reason": "由两个角的度数可知内错角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 52,
+          "sc": "已知平行的两条直线被第三条直线所截，一对同旁内角中的一个角为 $52^\\circ$，由此推出另一个角为 $128^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "同旁内角互补的性质",
+          "w1": "同旁内角互补的判定",
+          "w2": "同位角相等的性质",
+          "w3": "同旁内角相等的性质",
+          "reason": "已知两直线平行，用平行线的性质推出同旁内角互补。"
+        },
+        {
+          "val_v": 53,
+          "sc": "两条不同直线被第三条直线所截，一对同位角分别为 $53^\\circ$ 和 $53^\\circ$，由此推出被截线平行。这一步推理用的是哪条依据？",
+          "ok": "同位角相等的判定",
+          "w1": "同位角相等的性质",
+          "w2": "内错角相等的判定",
+          "w3": "同位角互补的判定",
+          "reason": "由两个角的度数可知同位角相等，所以能判定两条被截线平行。"
+        },
+        {
+          "val_v": 54,
+          "sc": "已知平行的两条直线被第三条直线所截，一对内错角中的一个角为 $54^\\circ$，由此推出另一个角为 $54^\\circ$。这一步推理用的是哪条依据？",
+          "ok": "内错角相等的性质",
+          "w1": "内错角相等的判定",
+          "w2": "同旁内角互补的性质",
+          "w3": "内错角互补的性质",
+          "reason": "已知两直线平行，用平行线的性质推出内错角相等。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7261,46 +7278,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t06.s1",
-          "prompt_zh": "书写证明，放在“因为”之后的一般是什么？",
-          "action_zh": "已知条件或已证事实。",
-          "why_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+          "prompt_zh": "证明的第一步应从什么出发？",
+          "action_zh": "题设或已证事实。",
+          "why_zh": "每一步的依据都要已经成立。图形有助于猜想，不能代替证明。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "仅靠图形外观作出的猜测",
-            "B": "正在证明且尚未得到的结论",
-            "C": "已知条件或已证事实"
+            "A": "尚未证明的结论",
+            "B": "只看图得出的猜想",
+            "C": "题设或已证事实"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_parallel_transversal_mix",
-            "B": "jm_parallel_prop_vs_judge"
+            "A": "converse_confusion",
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换。",
-              "text_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换。"
+              "prompt_zh": "这条信息是给出的、已证的，还是正要证明的？",
+              "text_zh": "这条信息是给出的、已证的，还是正要证明的？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能把待证结论当作已知，再用它推出自身完成证明吗？",
-              "text_zh": "能把待证结论当作已知，再用它推出自身完成证明吗？",
+              "prompt_zh": "把待证结论当作已知，再用它推出自身，这样能完成证明吗？",
+              "text_zh": "把待证结论当作已知，再用它推出自身，这样能完成证明吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "已知条件或已证事实。证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
-              "text_zh": "已知条件或已证事实。证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。"
+              "prompt_zh": "题设或已证事实。每一步的依据都要已经成立。图形有助于猜想，不能代替证明。",
+              "text_zh": "题设或已证事实。每一步的依据都要已经成立。图形有助于猜想，不能代替证明。"
             }
           ]
         },
@@ -7310,7 +7327,7 @@
           "kc_id": "j_math.u03.t06.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+          "why_zh": "角的位置决定使用哪一组关系。已知与结论的方向决定使用性质还是判定。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7321,7 +7338,7 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
+            "A": "jm_comp_supp_swap",
             "B": "jm_parallel_prop_vs_judge",
             "C": "jm_parallel_transversal_mix"
           },
@@ -7329,21 +7346,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
-              "text_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。"
+              "prompt_zh": "把推理左边的已知条件和右边的结论分别写下来。",
+              "text_zh": "把推理左边的已知条件和右边的结论分别写下来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "书写证明，放在“因为”之后的一般是什么？",
-              "text_zh": "书写证明，放在“因为”之后的一般是什么？",
+              "prompt_zh": "证明的第一步应从什么出发？",
+              "text_zh": "证明的第一步应从什么出发？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅靠图形外观作出的猜测",
-                "正在证明且尚未得到的结论",
-                "已知条件或已证事实"
+                "尚未证明的结论",
+                "只看图得出的猜想",
+                "题设或已证事实"
               ],
-              "sub_expected": "已知条件或已证事实",
+              "sub_expected": "题设或已证事实",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7359,7 +7376,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "B",
@@ -7382,7 +7399,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
@@ -7406,7 +7423,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+          "point_zh": "角的位置决定使用哪一组关系。已知与结论的方向决定使用性质还是判定。",
           "required": true
         },
         {
@@ -7416,7 +7433,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换。",
+          "point_zh": "把推理左边的已知条件和右边的结论分别写下来。",
           "required": false
         }
       ],
@@ -7433,31 +7450,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "两条平行直线被同一条直线所截，已知一个同位角为 $2^\\circ$，另一个也为 $2^\\circ$。写证明时，支持这一步的是什么？",
-        "expected_answer": "两直线平行，同位角相等",
-        "final_answer": "两直线平行，同位角相等",
-        "action_zh": "从已知平行导出角相等，用平行线的性质。",
-        "why_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+        "stem_zh": "已知平行的两条直线被一条直线所截。一对同位角中的一个角为 $72^\\circ$，所以另一个也为 $72^\\circ$。这一步推理用的是哪条依据？",
+        "expected_answer": "同位角相等的性质",
+        "final_answer": "同位角相等的性质",
+        "action_zh": "这里从两直线平行推出同位角相等，使用平行线的性质。",
+        "why_zh": "平行关系是已知条件，角的相等关系是要推得的结论。",
         "final_options": [
           {
             "key": "A",
-            "text": "两直线平行，同位角互余",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "text": "同位角相等的判定",
+            "misconception_code": "jm_parallel_prop_vs_judge"
           },
           {
             "key": "B",
-            "text": "两直线平行，同位角相等",
+            "text": "同位角相等的性质",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "两直线平行，同位角互补",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "text": "同旁内角互补的性质",
+            "misconception_code": "jm_parallel_transversal_mix"
           },
           {
             "key": "D",
-            "text": "两直线平行，同位角均为直角",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "同位角互补的性质",
+            "misconception_code": "jm_comp_supp_swap"
           }
         ],
         "steps": [
@@ -7465,45 +7482,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t06.s1",
-            "prompt_zh": "能把待证结论当作已知，再用它推出自身完成证明吗？",
-            "action_zh": "否。证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
-            "why_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+            "prompt_zh": "把待证结论当作已知，再用它推出自身，这样能完成证明吗？",
+            "action_zh": "不能。",
+            "why_zh": "循环推理没有从独立的已知条件推出结论。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_parallel_prop_vs_judge"
+              "B": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换",
-                "text_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换"
+                "prompt_zh": "去掉所要证明的结论后，推理还能从哪里开始？",
+                "text_zh": "去掉所要证明的结论后，推理还能从哪里开始？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "书写证明，放在“因为”之后的一般是什么？",
-                "text_zh": "书写证明，放在“因为”之后的一般是什么？",
+                "prompt_zh": "证明的第一步应从什么出发？",
+                "text_zh": "证明的第一步应从什么出发？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "已知条件或已证事实",
-                  "正在证明且尚未得到的结论",
-                  "仅靠图形外观作出的猜测"
+                  "尚未证明的结论",
+                  "只看图得出的猜想",
+                  "题设或已证事实"
                 ],
-                "sub_expected": "已知条件或已证事实",
+                "sub_expected": "题设或已证事实",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
-                "text_zh": "否。证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。"
+                "prompt_zh": "不能。循环推理没有从独立的已知条件推出结论。",
+                "text_zh": "不能。循环推理没有从独立的已知条件推出结论。"
               }
             ]
           },
@@ -7511,48 +7528,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t06.s1",
-            "prompt_zh": "两条平行直线被同一条直线所截，已知一个同位角为 $2^\\circ$，另一个也为 $2^\\circ$。写证明时，支持这一步的是什么？",
-            "action_zh": "从已知平行导出角相等，用平行线的性质。",
-            "why_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+            "prompt_zh": "已知平行的两条直线被一条直线所截。一对同位角中的一个角为 $72^\\circ$，所以另一个也为 $72^\\circ$。这一步推理用的是哪条依据？",
+            "action_zh": "这里从两直线平行推出同位角相等，使用平行线的性质。",
+            "why_zh": "平行关系是已知条件，角的相等关系是要推得的结论。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "两直线平行，同位角互余",
-              "B": "两直线平行，同位角相等",
-              "C": "两直线平行，同位角互补",
-              "D": "两直线平行，同位角均为直角"
+              "A": "同位角相等的判定",
+              "B": "同位角相等的性质",
+              "C": "同旁内角互补的性质",
+              "D": "同位角互补的性质"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_parallel_transversal_mix",
-              "C": "jm_parallel_prop_vs_judge",
-              "D": "jm_vertical_angle_nonline"
+              "A": "jm_parallel_prop_vs_judge",
+              "C": "jm_parallel_transversal_mix",
+              "D": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
-                "text_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。"
+                "prompt_zh": "推理前已经知道什么，推理后又知道什么？",
+                "text_zh": "推理前已经知道什么，推理后又知道什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能把待证结论当作已知，再用它推出自身完成证明吗？",
-                "text_zh": "能把待证结论当作已知，再用它推出自身完成证明吗？",
+                "prompt_zh": "把待证结论当作已知，再用它推出自身，这样能完成证明吗？",
+                "text_zh": "把待证结论当作已知，再用它推出自身，这样能完成证明吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从已知平行导出角相等，用平行线的性质。因此，答案为两直线平行，同位角相等。",
-                "text_zh": "从已知平行导出角相等，用平行线的性质。因此，答案为两直线平行，同位角相等。"
+                "prompt_zh": "这里从两直线平行推出同位角相等，使用平行线的性质。所以选 同位角相等的性质。",
+                "text_zh": "这里从两直线平行推出同位角相等，使用平行线的性质。所以选 同位角相等的性质。"
               }
             ]
           }
@@ -7560,17 +7577,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "证明要按已知事实、推理依据、所得结论依次推进，每一步的前提都要能从已有条件中找到。",
+            "point_zh": "平行关系是已知条件，角的相等关系是要推得的结论。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "从已知平行导出角相等，用平行线的性质。",
+            "point_zh": "这里从两直线平行推出同位角相等，使用平行线的性质。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "由 $a=b,b=c$ 推出 $a=c$，依据是等量代换。",
+            "point_zh": "推理前已经知道什么，推理后又知道什么？",
             "required": false
           }
         ]
@@ -7597,164 +7614,164 @@
       "symbolic_proof_mode": "sympy_proved",
       "variant_pool": [
         {
-          "val_v": 2,
-          "val_w": 3,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $2^\\circ$，另一截线截它们所得同旁内角一个是 $3^\\circ$，求另一个的度数。",
-          "ok": "177",
-          "w1": "3",
-          "w2": "178",
-          "w3": "87",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 21,
+          "val_w": 51,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $21^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $51^\\circ$。求另一个角的度数。",
+          "ok": "129",
+          "w1": "51",
+          "w2": "159",
+          "w3": "39",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-51^\\circ=129^\\circ$。"
         },
         {
-          "val_v": 3,
-          "val_w": 4,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $3^\\circ$，另一截线截它们所得同旁内角一个是 $4^\\circ$，求另一个的度数。",
-          "ok": "176",
-          "w1": "4",
-          "w2": "177",
-          "w3": "86",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 22,
+          "val_w": 52,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $22^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $52^\\circ$。求另一个角的度数。",
+          "ok": "128",
+          "w1": "52",
+          "w2": "158",
+          "w3": "38",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-52^\\circ=128^\\circ$。"
         },
         {
-          "val_v": 4,
-          "val_w": 5,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $4^\\circ$，另一截线截它们所得同旁内角一个是 $5^\\circ$，求另一个的度数。",
-          "ok": "175",
-          "w1": "5",
-          "w2": "176",
-          "w3": "85",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 23,
+          "val_w": 53,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $23^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $53^\\circ$。求另一个角的度数。",
+          "ok": "127",
+          "w1": "53",
+          "w2": "157",
+          "w3": "37",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-53^\\circ=127^\\circ$。"
         },
         {
-          "val_v": 5,
-          "val_w": 6,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $5^\\circ$，另一截线截它们所得同旁内角一个是 $6^\\circ$，求另一个的度数。",
-          "ok": "174",
-          "w1": "6",
-          "w2": "175",
-          "w3": "84",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 24,
+          "val_w": 54,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $24^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $54^\\circ$。求另一个角的度数。",
+          "ok": "126",
+          "w1": "54",
+          "w2": "156",
+          "w3": "36",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-54^\\circ=126^\\circ$。"
         },
         {
-          "val_v": 6,
-          "val_w": 7,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $6^\\circ$，另一截线截它们所得同旁内角一个是 $7^\\circ$，求另一个的度数。",
-          "ok": "173",
-          "w1": "7",
-          "w2": "174",
-          "w3": "83",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 25,
+          "val_w": 55,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $25^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $55^\\circ$。求另一个角的度数。",
+          "ok": "125",
+          "w1": "55",
+          "w2": "155",
+          "w3": "35",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-55^\\circ=125^\\circ$。"
         },
         {
-          "val_v": 7,
-          "val_w": 8,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $7^\\circ$，另一截线截它们所得同旁内角一个是 $8^\\circ$，求另一个的度数。",
-          "ok": "172",
-          "w1": "8",
-          "w2": "173",
-          "w3": "82",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 26,
+          "val_w": 56,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $26^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $56^\\circ$。求另一个角的度数。",
+          "ok": "124",
+          "w1": "56",
+          "w2": "154",
+          "w3": "34",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-56^\\circ=124^\\circ$。"
         },
         {
-          "val_v": 8,
-          "val_w": 9,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $8^\\circ$，另一截线截它们所得同旁内角一个是 $9^\\circ$，求另一个的度数。",
-          "ok": "171",
-          "w1": "9",
-          "w2": "172",
-          "w3": "81",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 27,
+          "val_w": 57,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $27^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $57^\\circ$。求另一个角的度数。",
+          "ok": "123",
+          "w1": "57",
+          "w2": "153",
+          "w3": "33",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-57^\\circ=123^\\circ$。"
         },
         {
-          "val_v": 9,
-          "val_w": 10,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $9^\\circ$，另一截线截它们所得同旁内角一个是 $10^\\circ$，求另一个的度数。",
-          "ok": "170",
-          "w1": "10",
-          "w2": "171",
-          "w3": "80",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 28,
+          "val_w": 58,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $28^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $58^\\circ$。求另一个角的度数。",
+          "ok": "122",
+          "w1": "58",
+          "w2": "152",
+          "w3": "32",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-58^\\circ=122^\\circ$。"
         },
         {
-          "val_v": 10,
-          "val_w": 11,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $10^\\circ$，另一截线截它们所得同旁内角一个是 $11^\\circ$，求另一个的度数。",
-          "ok": "169",
-          "w1": "11",
-          "w2": "170",
-          "w3": "79",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 29,
+          "val_w": 59,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $29^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $59^\\circ$。求另一个角的度数。",
+          "ok": "121",
+          "w1": "59",
+          "w2": "151",
+          "w3": "31",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-59^\\circ=121^\\circ$。"
         },
         {
-          "val_v": 11,
-          "val_w": 12,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $11^\\circ$，另一截线截它们所得同旁内角一个是 $12^\\circ$，求另一个的度数。",
-          "ok": "168",
-          "w1": "12",
-          "w2": "169",
-          "w3": "78",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 30,
+          "val_w": 60,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $30^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $60^\\circ$。求另一个角的度数。",
+          "ok": "120",
+          "w1": "60",
+          "w2": "150",
+          "w3": "30",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-60^\\circ=120^\\circ$。"
         },
         {
-          "val_v": 12,
-          "val_w": 13,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $12^\\circ$，另一截线截它们所得同旁内角一个是 $13^\\circ$，求另一个的度数。",
-          "ok": "167",
-          "w1": "13",
-          "w2": "168",
-          "w3": "77",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 31,
+          "val_w": 61,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $31^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $61^\\circ$。求另一个角的度数。",
+          "ok": "119",
+          "w1": "61",
+          "w2": "149",
+          "w3": "29",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-61^\\circ=119^\\circ$。"
         },
         {
-          "val_v": 13,
-          "val_w": 14,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $13^\\circ$，另一截线截它们所得同旁内角一个是 $14^\\circ$，求另一个的度数。",
-          "ok": "166",
-          "w1": "14",
-          "w2": "167",
-          "w3": "76",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 32,
+          "val_w": 62,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $32^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $62^\\circ$。求另一个角的度数。",
+          "ok": "118",
+          "w1": "62",
+          "w2": "148",
+          "w3": "28",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-62^\\circ=118^\\circ$。"
         },
         {
-          "val_v": 2,
-          "val_w": 4,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $2^\\circ$，另一截线截它们所得同旁内角一个是 $4^\\circ$，求另一个的度数。",
-          "ok": "176",
-          "w1": "4",
-          "w2": "178",
-          "w3": "86",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 33,
+          "val_w": 63,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $33^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $63^\\circ$。求另一个角的度数。",
+          "ok": "117",
+          "w1": "63",
+          "w2": "147",
+          "w3": "27",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-63^\\circ=117^\\circ$。"
         },
         {
-          "val_v": 3,
-          "val_w": 5,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $3^\\circ$，另一截线截它们所得同旁内角一个是 $5^\\circ$，求另一个的度数。",
-          "ok": "175",
-          "w1": "5",
-          "w2": "177",
-          "w3": "85",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 34,
+          "val_w": 64,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $34^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $64^\\circ$。求另一个角的度数。",
+          "ok": "116",
+          "w1": "64",
+          "w2": "146",
+          "w3": "26",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-64^\\circ=116^\\circ$。"
         },
         {
-          "val_v": 4,
-          "val_w": 6,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $4^\\circ$，另一截线截它们所得同旁内角一个是 $6^\\circ$，求另一个的度数。",
-          "ok": "174",
-          "w1": "6",
-          "w2": "176",
-          "w3": "84",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 35,
+          "val_w": 65,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $35^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $65^\\circ$。求另一个角的度数。",
+          "ok": "115",
+          "w1": "65",
+          "w2": "145",
+          "w3": "25",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-65^\\circ=115^\\circ$。"
         },
         {
-          "val_v": 5,
-          "val_w": 7,
-          "sc": "一条截线截 $a,b$ 所得同位角均为 $5^\\circ$，另一截线截它们所得同旁内角一个是 $7^\\circ$，求另一个的度数。",
-          "ok": "173",
-          "w1": "7",
-          "w2": "175",
-          "w3": "83",
-          "reason": "先由第一组同位角相等判定 $a\\parallel b$，再由同旁内角互补求角。"
+          "val_v": 36,
+          "val_w": 66,
+          "sc": "平面内，直线 $a,b$ 被第一条截线截出一对同位角，均为 $36^\\circ$。另一条截线截 $a,b$ 所得的一对同旁内角中，一个是 $66^\\circ$。求另一个角的度数。",
+          "ok": "114",
+          "w1": "66",
+          "w2": "144",
+          "w3": "24",
+          "reason": "第一对同位角相等，可判定 $a\\parallel b$。第二条截线下的同旁内角互补，另一角为 $180^\\circ-66^\\circ=114^\\circ$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7764,27 +7781,27 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t06.s2",
-          "prompt_zh": "利用一组角的关系推得另一组角的关系时，常用什么作中间结论？",
-          "action_zh": "被截线平行。",
-          "why_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
+          "prompt_zh": "要用第一条截线下的角关系求第二条截线下的角，常先证明什么？",
+          "action_zh": "两被截线平行。",
+          "why_zh": "两条被截线的平行关系是两组角之间可以共用的条件。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "所有角都是直角",
-            "B": "所有不同直线都相交",
-            "C": "被截线平行"
+            "A": "两截线必平行",
+            "B": "各角都是直角",
+            "C": "两被截线平行"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_parallel_prop_vs_judge",
-            "B": "jm_parallel_transversal_mix"
+            "A": "jm_parallel_transversal_mix",
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一对内错角都是 $50^\\circ$ 时能证平行，另一截线下的一对同旁内角即互补。",
-              "text_zh": "一对内错角都是 $50^\\circ$ 时能证平行，另一截线下的一对同旁内角即互补。"
+              "prompt_zh": "这两组角涉及哪两条共同的直线？",
+              "text_zh": "这两组角涉及哪两条共同的直线？"
             },
             {
               "level": 2,
@@ -7793,17 +7810,17 @@
               "text_zh": "由同位角相等证得平行后，可对另一条截线使用平行线性质吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "可以",
+                "不可以"
               ],
-              "sub_expected": "是",
+              "sub_expected": "可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "被截线平行。先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
-              "text_zh": "被截线平行。先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。"
+              "prompt_zh": "两被截线平行。两条被截线的平行关系是两组角之间可以共用的条件。",
+              "text_zh": "两被截线平行。两条被截线的平行关系是两组角之间可以共用的条件。"
             }
           ]
         },
@@ -7821,7 +7838,7 @@
           "distractor_misconceptions": {
             "{w1}": "jm_parallel_prop_vs_judge",
             "{w2}": "jm_parallel_transversal_mix",
-            "{w3}": "jm_vertical_angle_nonline"
+            "{w3}": "jm_comp_supp_swap"
           },
           "hints": [
             {
@@ -7833,15 +7850,15 @@
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "利用一组角的关系推得另一组角的关系时，常用什么作中间结论？",
-              "text_zh": "利用一组角的关系推得另一组角的关系时，常用什么作中间结论？",
+              "prompt_zh": "要用第一条截线下的角关系求第二条截线下的角，常先证明什么？",
+              "text_zh": "要用第一条截线下的角关系求第二条截线下的角，常先证明什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "所有角都是直角",
-                "所有不同直线都相交",
-                "被截线平行"
+                "两截线必平行",
+                "各角都是直角",
+                "两被截线平行"
               ],
-              "sub_expected": "被截线平行",
+              "sub_expected": "两被截线平行",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7871,7 +7888,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
@@ -7911,11 +7928,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "两条直线被一条截线截出的同旁内角分别为 $2^\\circ,178^\\circ$，另一截线截出的两个内错角之和为 $6^\\circ$，求其中一个的度数。",
+        "stem_zh": "两条不同直线被一条截线截出一对同旁内角，分别为 $2^\\circ,178^\\circ$。另一条截线截这两条直线所得的一对内错角之和为 $6^\\circ$，求其中一个角的度数。",
         "expected_answer": "3",
         "final_answer": "3",
-        "action_zh": "第一对角互补，故被截线平行，第二对角相等，所以各占一半。",
-        "why_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
+        "action_zh": "第一组同旁内角之和为 $180^\\circ$，据此可判定两条被截线平行。第二组内错角相等，每个为 $6^\\circ/2=3^\\circ$。",
+        "why_zh": "先根据第一条截线判定两直线平行，再用平行线的性质求第二组角。",
         "final_options": [],
         "steps": [
           {
@@ -7923,13 +7940,13 @@
             "step_index": 1,
             "kc_id": "j_math.u03.t06.s2",
             "prompt_zh": "由同位角相等证得平行后，可对另一条截线使用平行线性质吗？",
-            "action_zh": "是。先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
-            "why_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
+            "action_zh": "可以。",
+            "why_zh": "一旦判定这两条直线平行，任一截线截它们都可以使用对应的平行线性质。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "可以",
+              "B": "不可以"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -7939,28 +7956,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一对内错角都是 $50^\\circ$ 时能证平行，另一截线下的一对同旁内角即互补",
-                "text_zh": "一对内错角都是 $50^\\circ$ 时能证平行，另一截线下的一对同旁内角即互补"
+                "prompt_zh": "另一条截线截的是同一组被截线吗？",
+                "text_zh": "另一条截线截的是同一组被截线吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "利用一组角的关系推得另一组角的关系时，常用什么作中间结论？",
-                "text_zh": "利用一组角的关系推得另一组角的关系时，常用什么作中间结论？",
+                "prompt_zh": "要用第一条截线下的角关系求第二条截线下的角，常先证明什么？",
+                "text_zh": "要用第一条截线下的角关系求第二条截线下的角，常先证明什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有角都是直角",
-                  "被截线平行",
-                  "所有不同直线都相交"
+                  "两截线必平行",
+                  "各角都是直角",
+                  "两被截线平行"
                 ],
-                "sub_expected": "被截线平行",
+                "sub_expected": "两被截线平行",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
-                "text_zh": "是。先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。"
+                "prompt_zh": "可以。一旦判定这两条直线平行，任一截线截它们都可以使用对应的平行线性质。",
+                "text_zh": "可以。一旦判定这两条直线平行，任一截线截它们都可以使用对应的平行线性质。"
               }
             ]
           },
@@ -7968,24 +7985,24 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u03.t06.s2",
-            "prompt_zh": "两条直线被一条截线截出的同旁内角分别为 $2^\\circ,178^\\circ$，另一截线截出的两个内错角之和为 $6^\\circ$，求其中一个的度数。",
-            "action_zh": "第一对角互补，故被截线平行，第二对角相等，所以各占一半。",
-            "why_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
+            "prompt_zh": "两条不同直线被一条截线截出一对同旁内角，分别为 $2^\\circ,178^\\circ$。另一条截线截这两条直线所得的一对内错角之和为 $6^\\circ$，求其中一个角的度数。",
+            "action_zh": "第一组同旁内角之和为 $180^\\circ$，据此可判定两条被截线平行。第二组内错角相等，每个为 $6^\\circ/2=3^\\circ$。",
+            "why_zh": "先根据第一条截线判定两直线平行，再用平行线的性质求第二组角。",
             "answer_type": "numeric",
             "checker": "check_geom_proof_chain",
             "options": [],
             "expected_answer": "3",
             "distractor_misconceptions": {
-              "6": "jm_parallel_prop_vs_judge",
+              "6": "formula_misapplied",
               "2": "jm_parallel_transversal_mix",
-              "177": "jm_vertical_angle_nonline"
+              "177": "jm_parallel_prop_vs_judge"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
-                "text_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。"
+                "prompt_zh": "第一对角的和能证明什么？第二对角有什么关系？",
+                "text_zh": "第一对角的和能证明什么？第二对角有什么关系？"
               },
               {
                 "level": 2,
@@ -7994,17 +8011,17 @@
                 "text_zh": "由同位角相等证得平行后，可对另一条截线使用平行线性质吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一对角互补，故被截线平行，第二对角相等，所以各占一半。因此，答案为$3$。",
-                "text_zh": "第一对角互补，故被截线平行，第二对角相等，所以各占一半。因此，答案为$3$。"
+                "prompt_zh": "第一组同旁内角之和为 $180^\\circ$，据此可判定两条被截线平行。第二组内错角相等，每个为 $6^\\circ/2=3^\\circ$。因此，答案为$3$。",
+                "text_zh": "第一组同旁内角之和为 $180^\\circ$，据此可判定两条被截线平行。第二组内错角相等，每个为 $6^\\circ/2=3^\\circ$。因此，答案为$3$。"
               }
             ]
           }
@@ -8012,17 +8029,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先用一条截线构成的角判定平行，再对需要研究的截线应用性质，不能颠倒逻辑顺序。",
+            "point_zh": "先根据第一条截线判定两直线平行，再用平行线的性质求第二组角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "第一对角互补，故被截线平行，第二对角相等，所以各占一半。",
+            "point_zh": "第一组同旁内角之和为 $180^\\circ$，据此可判定两条被截线平行。第二组内错角相等，每个为 $6^\\circ/2=3^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "一对内错角都是 $50^\\circ$ 时能证平行，另一截线下的一对同旁内角即互补。",
+            "point_zh": "第一对角的和能证明什么？第二对角有什么关系？",
             "required": false
           }
         ],
