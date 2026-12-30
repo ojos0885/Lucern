@@ -3029,7 +3029,7 @@
           "sc": "求 $\\sqrt[3]{-8}$。",
           "ok": "-2",
           "w1": "2",
-          "w2": "8",
+          "w2": "-8",
           "w3": "-4",
           "reason": "$(-2)^3=-8$，负数的实立方根只有一个且为负。"
         },
@@ -3038,7 +3038,7 @@
           "sc": "求 $\\sqrt[3]{-27}$。",
           "ok": "-3",
           "w1": "3",
-          "w2": "27",
+          "w2": "-27",
           "w3": "-9",
           "reason": "$(-3)^3=-27$，负数的实立方根只有一个且为负。"
         },
@@ -3047,7 +3047,7 @@
           "sc": "求 $\\sqrt[3]{-64}$。",
           "ok": "-4",
           "w1": "4",
-          "w2": "64",
+          "w2": "-64",
           "w3": "-16",
           "reason": "$(-4)^3=-64$，负数的实立方根只有一个且为负。"
         },
@@ -3056,7 +3056,7 @@
           "sc": "求 $\\sqrt[3]{-125}$。",
           "ok": "-5",
           "w1": "5",
-          "w2": "125",
+          "w2": "-125",
           "w3": "-25",
           "reason": "$(-5)^3=-125$，负数的实立方根只有一个且为负。"
         },
@@ -3065,7 +3065,7 @@
           "sc": "求 $\\sqrt[3]{-216}$。",
           "ok": "-6",
           "w1": "6",
-          "w2": "216",
+          "w2": "-216",
           "w3": "-36",
           "reason": "$(-6)^3=-216$，负数的实立方根只有一个且为负。"
         },
@@ -3074,7 +3074,7 @@
           "sc": "求 $\\sqrt[3]{-343}$。",
           "ok": "-7",
           "w1": "7",
-          "w2": "343",
+          "w2": "-343",
           "w3": "-49",
           "reason": "$(-7)^3=-343$，负数的实立方根只有一个且为负。"
         },
@@ -3083,7 +3083,7 @@
           "sc": "求 $\\sqrt[3]{-512}$。",
           "ok": "-8",
           "w1": "8",
-          "w2": "512",
+          "w2": "-512",
           "w3": "-64",
           "reason": "$(-8)^3=-512$，负数的实立方根只有一个且为负。"
         },
@@ -3092,7 +3092,7 @@
           "sc": "求 $\\sqrt[3]{-729}$。",
           "ok": "-9",
           "w1": "9",
-          "w2": "729",
+          "w2": "-729",
           "w3": "-81",
           "reason": "$(-9)^3=-729$，负数的实立方根只有一个且为负。"
         },
@@ -3101,7 +3101,7 @@
           "sc": "求 $\\sqrt[3]{-1000}$。",
           "ok": "-10",
           "w1": "10",
-          "w2": "1000",
+          "w2": "-1000",
           "w3": "-100",
           "reason": "$(-10)^3=-1000$，负数的实立方根只有一个且为负。"
         },
@@ -3110,7 +3110,7 @@
           "sc": "求 $\\sqrt[3]{-1331}$。",
           "ok": "-11",
           "w1": "11",
-          "w2": "1331",
+          "w2": "-1331",
           "w3": "-121",
           "reason": "$(-11)^3=-1331$，负数的实立方根只有一个且为负。"
         },
@@ -3119,7 +3119,7 @@
           "sc": "求 $\\sqrt[3]{-1728}$。",
           "ok": "-12",
           "w1": "12",
-          "w2": "1728",
+          "w2": "-1728",
           "w3": "-144",
           "reason": "$(-12)^3=-1728$，负数的实立方根只有一个且为负。"
         },
@@ -3128,7 +3128,7 @@
           "sc": "求 $\\sqrt[3]{-2197}$。",
           "ok": "-13",
           "w1": "13",
-          "w2": "2197",
+          "w2": "-2197",
           "w3": "-169",
           "reason": "$(-13)^3=-2197$，负数的实立方根只有一个且为负。"
         },
@@ -3137,7 +3137,7 @@
           "sc": "求 $\\sqrt[3]{-2744}$。",
           "ok": "-14",
           "w1": "14",
-          "w2": "2744",
+          "w2": "-2744",
           "w3": "-196",
           "reason": "$(-14)^3=-2744$，负数的实立方根只有一个且为负。"
         },
@@ -3146,7 +3146,7 @@
           "sc": "求 $\\sqrt[3]{-3375}$。",
           "ok": "-15",
           "w1": "15",
-          "w2": "3375",
+          "w2": "-3375",
           "w3": "-225",
           "reason": "$(-15)^3=-3375$，负数的实立方根只有一个且为负。"
         },
@@ -3155,7 +3155,7 @@
           "sc": "求 $\\sqrt[3]{-4096}$。",
           "ok": "-16",
           "w1": "16",
-          "w2": "4096",
+          "w2": "-4096",
           "w3": "-256",
           "reason": "$(-16)^3=-4096$，负数的实立方根只有一个且为负。"
         },
@@ -3164,7 +3164,7 @@
           "sc": "求 $\\sqrt[3]{-4913}$。",
           "ok": "-17",
           "w1": "17",
-          "w2": "4913",
+          "w2": "-4913",
           "w3": "-289",
           "reason": "$(-17)^3=-4913$，负数的实立方根只有一个且为负。"
         },
@@ -3173,7 +3173,7 @@
           "sc": "求 $\\sqrt[3]{-5832}$。",
           "ok": "-18",
           "w1": "18",
-          "w2": "5832",
+          "w2": "-5832",
           "w3": "-324",
           "reason": "$(-18)^3=-5832$，负数的实立方根只有一个且为负。"
         },
@@ -3182,7 +3182,7 @@
           "sc": "求 $\\sqrt[3]{-6859}$。",
           "ok": "-19",
           "w1": "19",
-          "w2": "6859",
+          "w2": "-6859",
           "w3": "-361",
           "reason": "$(-19)^3=-6859$，负数的实立方根只有一个且为负。"
         },
@@ -3191,7 +3191,7 @@
           "sc": "求 $\\sqrt[3]{-8000}$。",
           "ok": "-20",
           "w1": "20",
-          "w2": "8000",
+          "w2": "-8000",
           "w3": "-400",
           "reason": "$(-20)^3=-8000$，负数的实立方根只有一个且为负。"
         },
@@ -3200,7 +3200,7 @@
           "sc": "求 $\\sqrt[3]{-9261}$。",
           "ok": "-21",
           "w1": "21",
-          "w2": "9261",
+          "w2": "-9261",
           "w3": "-441",
           "reason": "$(-21)^3=-9261$，负数的实立方根只有一个且为负。"
         },
@@ -3209,7 +3209,7 @@
           "sc": "求 $\\sqrt[3]{-10648}$。",
           "ok": "-22",
           "w1": "22",
-          "w2": "10648",
+          "w2": "-10648",
           "w3": "-484",
           "reason": "$(-22)^3=-10648$，负数的实立方根只有一个且为负。"
         },
@@ -3218,7 +3218,7 @@
           "sc": "求 $\\sqrt[3]{-12167}$。",
           "ok": "-23",
           "w1": "23",
-          "w2": "12167",
+          "w2": "-12167",
           "w3": "-529",
           "reason": "$(-23)^3=-12167$，负数的实立方根只有一个且为负。"
         },
@@ -3227,7 +3227,7 @@
           "sc": "求 $\\sqrt[3]{-13824}$。",
           "ok": "-24",
           "w1": "24",
-          "w2": "13824",
+          "w2": "-13824",
           "w3": "-576",
           "reason": "$(-24)^3=-13824$，负数的实立方根只有一个且为负。"
         },
@@ -3236,7 +3236,7 @@
           "sc": "求 $\\sqrt[3]{-15625}$。",
           "ok": "-25",
           "w1": "25",
-          "w2": "15625",
+          "w2": "-15625",
           "w3": "-625",
           "reason": "$(-25)^3=-15625$，负数的实立方根只有一个且为负。"
         },
@@ -3245,7 +3245,7 @@
           "sc": "求 $\\sqrt[3]{-17576}$。",
           "ok": "-26",
           "w1": "26",
-          "w2": "17576",
+          "w2": "-17576",
           "w3": "-676",
           "reason": "$(-26)^3=-17576$，负数的实立方根只有一个且为负。"
         }
@@ -3257,15 +3257,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u04.t03.s1",
-          "prompt_zh": "负数在实数范围内有几个立方根？",
-          "action_zh": "一个且为负。",
-          "why_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
+          "prompt_zh": "负数的实立方根是什么情况？",
+          "action_zh": "只有一个负根。",
+          "why_zh": "负数的三次方是负数，且立方运算在实数范围严格递增，每个实数恰有一个实立方根。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两个且互为相反数",
-            "B": "没有",
-            "C": "一个且为负"
+            "A": "没有实数根",
+            "B": "有正负两个根",
+            "C": "只有一个负根"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
@@ -3276,27 +3276,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sqrt[3]{-8}=-2$，而 $\\sqrt{-8}$ 在实数范围内无意义。",
-              "text_zh": "$\\sqrt[3]{-8}=-2$，而 $\\sqrt{-8}$ 在实数范围内无意义。"
+              "prompt_zh": "把负数连乘三次，结果是什么符号？",
+              "text_zh": "把负数连乘三次，结果是什么符号？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零的立方根也是零吗？",
-              "text_zh": "零的立方根也是零吗？",
+              "prompt_zh": "零的实立方根有几个？",
+              "text_zh": "零的实立方根有几个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一个",
+                "两个"
               ],
-              "sub_expected": "是",
+              "sub_expected": "一个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "一个且为负。每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
-              "text_zh": "一个且为负。每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。"
+              "prompt_zh": "只有一个负根。负数的三次方是负数，且立方运算在实数范围严格递增，每个实数恰有一个实立方根。",
+              "text_zh": "只有一个负根。负数的三次方是负数，且立方运算在实数范围严格递增，每个实数恰有一个实立方根。"
             }
           ]
         },
@@ -3317,29 +3317,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_sqrt_vs_arith_sqrt_sign",
+            "B": "formula_misapplied",
             "C": "jm_cube_root_neg_forbid",
-            "D": "sign_inversion"
+            "D": "jm_sqrt_vs_arith_sqrt_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
-              "text_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。"
+              "prompt_zh": "把候选数立方，能还原根号里的数吗？",
+              "text_zh": "把候选数立方，能还原根号里的数吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负数在实数范围内有几个立方根？",
-              "text_zh": "负数在实数范围内有几个立方根？",
+              "prompt_zh": "负数的实立方根是什么情况？",
+              "text_zh": "负数的实立方根是什么情况？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两个且互为相反数",
-                "没有",
-                "一个且为负"
+                "没有实数根",
+                "有正负两个根",
+                "只有一个负根"
               ],
-              "sub_expected": "一个且为负",
+              "sub_expected": "只有一个负根",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3360,7 +3360,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -3370,7 +3370,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
         }
       ],
       "eedi_choices": [
@@ -3384,7 +3384,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -3396,7 +3396,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
         }
       ],
       "concept_rubric": [
@@ -3454,7 +3454,7 @@
           {
             "key": "D",
             "text": "-2",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -3462,45 +3462,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u04.t03.s1",
-            "prompt_zh": "零的立方根也是零吗？",
-            "action_zh": "是。每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
-            "why_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
+            "prompt_zh": "零的实立方根有几个？",
+            "action_zh": "一个。",
+            "why_zh": "只有零的三次方等于零，所以零的实立方根也只有一个。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "一个",
+              "B": "两个"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_cube_root_neg_forbid"
+              "B": "jm_sqrt_vs_arith_sqrt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sqrt[3]{-8}=-2$，而 $\\sqrt{-8}$ 在实数范围内无意义",
-                "text_zh": "$\\sqrt[3]{-8}=-2$，而 $\\sqrt{-8}$ 在实数范围内无意义"
+                "prompt_zh": "一个非零数的立方可以是零吗？",
+                "text_zh": "一个非零数的立方可以是零吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负数在实数范围内有几个立方根？",
-                "text_zh": "负数在实数范围内有几个立方根？",
+                "prompt_zh": "负数的实立方根是什么情况？",
+                "text_zh": "负数的实立方根是什么情况？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一个且为负",
-                  "两个且互为相反数",
-                  "没有"
+                  "没有实数根",
+                  "有正负两个根",
+                  "只有一个负根"
                 ],
-                "sub_expected": "一个且为负",
+                "sub_expected": "只有一个负根",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
-                "text_zh": "是。每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。"
+                "prompt_zh": "一个。只有零的三次方等于零，所以零的实立方根也只有一个。",
+                "text_zh": "一个。只有零的三次方等于零，所以零的实立方根也只有一个。"
               }
             ]
           },
@@ -3523,26 +3523,26 @@
             "distractor_misconceptions": {
               "A": "jm_sqrt_vs_arith_sqrt_sign",
               "C": "jm_cube_root_neg_forbid",
-              "D": "sign_inversion"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。",
-                "text_zh": "每个实数都有唯一的实立方根，正数取正，负数取负，零的立方根为零。"
+                "prompt_zh": "已知的是立方根。要还原原数，应做什么运算？",
+                "text_zh": "已知的是立方根。要还原原数，应做什么运算？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零的立方根也是零吗？",
-                "text_zh": "零的立方根也是零吗？",
+                "prompt_zh": "零的实立方根有几个？",
+                "text_zh": "零的实立方根有几个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一个",
+                  "两个"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "一个",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3852,46 +3852,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u04.t03.s2",
-          "prompt_zh": "方程 $(x-a)^3=b$ 在实数范围内怎样开方？",
-          "action_zh": "$x-a=\\sqrt[3]b$。",
-          "why_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。",
+          "prompt_zh": "设 $u^3=b$，其中 $b$ 是任意实数。如何表示 $u$？",
+          "action_zh": "$u=\\sqrt[3]{b}$。",
+          "why_zh": "开立方与立方互为逆运算，负数也能在实数范围内开立方。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$x-a=\\sqrt{b}$",
-            "B": "$x-a=b^3$",
-            "C": "$x-a=\\sqrt[3]b$"
+            "A": "$u=\\sqrt b$",
+            "B": "$u=b^3$",
+            "C": "$u=\\sqrt[3]{b}$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_transposition_no_flip",
-            "B": "jm_cube_root_neg_forbid"
+            "A": "jm_sqrt_vs_arith_sqrt_sign",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(x+1)^3=-27$ 变成 $x+1=-3$，解为 $-4$。",
-              "text_zh": "$(x+1)^3=-27$ 变成 $x+1=-3$，解为 $-4$。"
+              "prompt_zh": "哪个式子立方后一定等于原来的数？",
+              "text_zh": "哪个式子立方后一定等于原来的数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求一个正数的实立方根需要写正负两支吗？",
-              "text_zh": "求一个正数的实立方根需要写正负两支吗？",
+              "prompt_zh": "求正数的实立方根时，需要写正负两个值吗？",
+              "text_zh": "求正数的实立方根时，需要写正负两个值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "需要",
+                "不需要"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不需要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$x-a=\\sqrt[3]b$。将括号视为整体取实立方根，再解所得的一元一次方程。",
-              "text_zh": "$x-a=\\sqrt[3]b$。将括号视为整体取实立方根，再解所得的一元一次方程。"
+              "prompt_zh": "$u=\\sqrt[3]{b}$。开立方与立方互为逆运算，负数也能在实数范围内开立方。",
+              "text_zh": "$u=\\sqrt[3]{b}$。开立方与立方互为逆运算，负数也能在实数范围内开立方。"
             }
           ]
         },
@@ -3920,21 +3920,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。",
-              "text_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。"
+              "prompt_zh": "先不拆括号，找出括号内整个式子的值。",
+              "text_zh": "先不拆括号，找出括号内整个式子的值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "方程 $(x-a)^3=b$ 在实数范围内怎样开方？",
-              "text_zh": "方程 $(x-a)^3=b$ 在实数范围内怎样开方？",
+              "prompt_zh": "设 $u^3=b$，其中 $b$ 是任意实数。如何表示 $u$？",
+              "text_zh": "设 $u^3=b$，其中 $b$ 是任意实数。如何表示 $u$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x-a=\\sqrt{b}$",
-                "$x-a=b^3$",
-                "$x-a=\\sqrt[3]b$"
+                "$u=\\sqrt b$",
+                "$u=b^3$",
+                "$u=\\sqrt[3]{b}$"
               ],
-              "sub_expected": "$x-a=\\sqrt[3]b$",
+              "sub_expected": "$u=\\sqrt[3]{b}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4033,18 +4033,18 @@
         "final_options": [
           {
             "key": "A",
-            "text": "1",
-            "misconception_code": "jm_transposition_no_flip"
+            "text": "-1/2",
+            "misconception_code": "jm_cube_root_neg_forbid"
           },
           {
             "key": "B",
             "text": "5",
-            "misconception_code": "jm_cube_root_neg_forbid"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "1/2",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "jm_transposition_no_flip"
           },
           {
             "key": "D",
@@ -4057,45 +4057,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u04.t03.s2",
-            "prompt_zh": "求一个正数的实立方根需要写正负两支吗？",
-            "action_zh": "否。将括号视为整体取实立方根，再解所得的一元一次方程。",
-            "why_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。",
+            "prompt_zh": "求正数的实立方根时，需要写正负两个值吗？",
+            "action_zh": "不需要。",
+            "why_zh": "正数的实立方根只有一个正值。负数的立方不可能为正。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "需要",
+              "B": "不需要"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_cube_root_neg_forbid"
+              "A": "jm_sqrt_vs_arith_sqrt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(x+1)^3=-27$ 变成 $x+1=-3$，解为 $-4$",
-                "text_zh": "$(x+1)^3=-27$ 变成 $x+1=-3$，解为 $-4$"
+                "prompt_zh": "比较正数和负数的立方符号。",
+                "text_zh": "比较正数和负数的立方符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "方程 $(x-a)^3=b$ 在实数范围内怎样开方？",
-                "text_zh": "方程 $(x-a)^3=b$ 在实数范围内怎样开方？",
+                "prompt_zh": "设 $u^3=b$，其中 $b$ 是任意实数。如何表示 $u$？",
+                "text_zh": "设 $u^3=b$，其中 $b$ 是任意实数。如何表示 $u$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x-a=\\sqrt[3]b$",
-                  "$x-a=b^3$",
-                  "$x-a=\\sqrt{b}$"
+                  "$u=\\sqrt b$",
+                  "$u=b^3$",
+                  "$u=\\sqrt[3]{b}$"
                 ],
-                "sub_expected": "$x-a=\\sqrt[3]b$",
+                "sub_expected": "$u=\\sqrt[3]{b}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。将括号视为整体取实立方根，再解所得的一元一次方程。",
-                "text_zh": "否。将括号视为整体取实立方根，再解所得的一元一次方程。"
+                "prompt_zh": "不需要。正数的实立方根只有一个正值。负数的立方不可能为正。",
+                "text_zh": "不需要。正数的实立方根只有一个正值。负数的立方不可能为正。"
               }
             ]
           },
@@ -4109,35 +4109,35 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "-1/2",
               "B": "5",
               "C": "1/2",
               "D": "5/2"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_transposition_no_flip",
-              "B": "jm_cube_root_neg_forbid",
-              "C": "sign_inversion"
+              "A": "jm_cube_root_neg_forbid",
+              "B": "formula_misapplied",
+              "C": "jm_transposition_no_flip"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。",
-                "text_zh": "将括号视为整体取实立方根，再解所得的一元一次方程。"
+                "prompt_zh": "开完立方后，未知数的系数是多少？",
+                "text_zh": "开完立方后，未知数的系数是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求一个正数的实立方根需要写正负两支吗？",
-                "text_zh": "求一个正数的实立方根需要写正负两支吗？",
+                "prompt_zh": "求正数的实立方根时，需要写正负两个值吗？",
+                "text_zh": "求正数的实立方根时，需要写正负两个值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "需要",
+                  "不需要"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不需要",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -4224,7 +4224,7 @@
           "part_2": "100*val_v*val_v",
           "w1": "100*val_v",
           "w2": "val_v",
-          "w3": "ok+1"
+          "w3": "-10*val_v"
         }
       },
       "stem_zh_template": "已知 $\\sqrt{{part_1}}={val_v}$，求 $\\sqrt{{part_2}}$。",
@@ -4234,46 +4234,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u04.t03.s3",
-          "prompt_zh": "被开方的正数扩大为原来的多少倍，会使立方根扩大为十倍？",
-          "action_zh": "一千倍。",
-          "why_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
+          "prompt_zh": "一个正数的算术平方根扩大为原来的三倍，原数扩大为原来的多少倍？",
+          "action_zh": "九倍。",
+          "why_zh": "还原被开方数要把倍数平方，三的平方等于九。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "一百倍",
-            "B": "一千倍",
-            "C": "十倍"
+            "A": "三倍",
+            "B": "九倍",
+            "C": "二十七倍"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_sci_notation_mantissa",
-            "C": "jm_cube_root_neg_forbid"
+            "A": "formula_misapplied",
+            "C": "jm_sci_notation_mantissa"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sqrt{0.04}=0.2$，$\\sqrt[3]{0.008}=0.2$。",
-              "text_zh": "$\\sqrt{0.04}=0.2$，$\\sqrt[3]{0.008}=0.2$。"
+              "prompt_zh": "要把这个倍数连乘几次？",
+              "text_zh": "要把这个倍数连乘几次？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "算术平方根的小数点右移一位，对应被开方数的小数点右移两位吗？",
-              "text_zh": "算术平方根的小数点右移一位，对应被开方数的小数点右移两位吗？",
+              "prompt_zh": "把正数的立方根变为原来的一半，被开方数会变为原来的八分之一吗？",
+              "text_zh": "把正数的立方根变为原来的一半，被开方数会变为原来的八分之一吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "会",
+                "不会"
               ],
-              "sub_expected": "是",
+              "sub_expected": "会",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "一千倍。平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
-              "text_zh": "一千倍。平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。"
+              "prompt_zh": "九倍。还原被开方数要把倍数平方，三的平方等于九。",
+              "text_zh": "九倍。还原被开方数要把倍数平方，三的平方等于九。"
             }
           ]
         },
@@ -4290,28 +4290,28 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_sci_notation_mantissa",
-            "{w2}": "jm_cube_root_neg_forbid",
+            "{w2}": "formula_misapplied",
             "{w3}": "jm_sqrt_vs_arith_sqrt_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
-              "text_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。"
+              "prompt_zh": "前后两个被开方数相差多少倍？",
+              "text_zh": "前后两个被开方数相差多少倍？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "被开方的正数扩大为原来的多少倍，会使立方根扩大为十倍？",
-              "text_zh": "被开方的正数扩大为原来的多少倍，会使立方根扩大为十倍？",
+              "prompt_zh": "一个正数的算术平方根扩大为原来的三倍，原数扩大为原来的多少倍？",
+              "text_zh": "一个正数的算术平方根扩大为原来的三倍，原数扩大为原来的多少倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一百倍",
-                "一千倍",
-                "十倍"
+                "三倍",
+                "九倍",
+                "二十七倍"
               ],
-              "sub_expected": "一千倍",
+              "sub_expected": "九倍",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -4341,7 +4341,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_cube_root_neg_forbid"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -4395,17 +4395,17 @@
           {
             "key": "B",
             "text": "1/500",
-            "misconception_code": "jm_sci_notation_mantissa"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "1/50",
-            "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+            "misconception_code": "jm_sci_notation_mantissa"
           },
           {
             "key": "D",
             "text": "20",
-            "misconception_code": "jm_cube_root_neg_forbid"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -4413,14 +4413,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u04.t03.s3",
-            "prompt_zh": "算术平方根的小数点右移一位，对应被开方数的小数点右移两位吗？",
-            "action_zh": "是。平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
-            "why_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
+            "prompt_zh": "把正数的立方根变为原来的一半，被开方数会变为原来的八分之一吗？",
+            "action_zh": "会。",
+            "why_zh": "还原被开方数要连乘三个二分之一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "会",
+              "B": "不会"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -4430,28 +4430,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sqrt{0.04}=0.2$，$\\sqrt[3]{0.008}=0.2$",
-                "text_zh": "$\\sqrt{0.04}=0.2$，$\\sqrt[3]{0.008}=0.2$"
+                "prompt_zh": "检验立方根时要乘几个相同的因数？",
+                "text_zh": "检验立方根时要乘几个相同的因数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "被开方的正数扩大为原来的多少倍，会使立方根扩大为十倍？",
-                "text_zh": "被开方的正数扩大为原来的多少倍，会使立方根扩大为十倍？",
+                "prompt_zh": "一个正数的算术平方根扩大为原来的三倍，原数扩大为原来的多少倍？",
+                "text_zh": "一个正数的算术平方根扩大为原来的三倍，原数扩大为原来的多少倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一千倍",
-                  "一百倍",
-                  "十倍"
+                  "三倍",
+                  "九倍",
+                  "二十七倍"
                 ],
-                "sub_expected": "一千倍",
+                "sub_expected": "九倍",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
-                "text_zh": "是。平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。"
+                "prompt_zh": "会。还原被开方数要连乘三个二分之一。",
+                "text_zh": "会。还原被开方数要连乘三个二分之一。"
               }
             ]
           },
@@ -4472,28 +4472,28 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_sci_notation_mantissa",
-              "C": "jm_sqrt_vs_arith_sqrt_sign",
-              "D": "jm_cube_root_neg_forbid"
+              "B": "formula_misapplied",
+              "C": "jm_sci_notation_mantissa",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。",
-                "text_zh": "平方对应两位，立方对应三位，将根的变化倍数平方或立方即可还原被开方数的变化倍数。"
+                "prompt_zh": "求出的立方根再立方，应当得到原来数的几分之几？",
+                "text_zh": "求出的立方根再立方，应当得到原来数的几分之几？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "算术平方根的小数点右移一位，对应被开方数的小数点右移两位吗？",
-                "text_zh": "算术平方根的小数点右移一位，对应被开方数的小数点右移两位吗？",
+                "prompt_zh": "把正数的立方根变为原来的一半，被开方数会变为原来的八分之一吗？",
+                "text_zh": "把正数的立方根变为原来的一半，被开方数会变为原来的八分之一吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "会",
+                  "不会"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "会",
                 "sub_checker": "check_closed_choice"
               },
               {

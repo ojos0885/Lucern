@@ -279,7 +279,7 @@
       "misconception_codes": [
         "jm_cube_root_neg_forbid",
         "jm_sqrt_vs_arith_sqrt_sign",
-        "sign_inversion"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -319,6 +319,7 @@
       "misconception_codes": [
         "jm_cube_root_neg_forbid",
         "jm_transposition_no_flip",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -360,8 +361,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_sci_notation_mantissa",
-        "jm_cube_root_neg_forbid",
-        "jm_sqrt_vs_arith_sqrt_sign"
+        "formula_misapplied",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_cube_root_neg_forbid"
       ],
       "verifier_binding": {
         "plugin": "math_school",

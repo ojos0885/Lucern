@@ -5137,3 +5137,50 @@ def test_senior_u04_sector_checkpoints_vary_angle_and_preserve_the_chosen_arc():
             )
             angles.add(theta)
         assert min(angles) < pi < max(angles) and len(angles) >= 4
+
+
+def test_junior_u04_real_cube_root_signs_and_scaling():
+    from fractions import Fraction
+    from math import isqrt
+
+    seen = Counter()
+    for item in _unit_questions(_J, 4, "t03.s1", "t03.s2", "t03.s3"):
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        if ".boss03" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            root = int(a["options"][a["expected_answer"]])
+            assert root < 0 and root**3 == -ns[0]
+            small = _rational_option(b["options"][b["expected_answer"]])
+            assert small < 0 and small * 10 == root
+            assert answer == (root - small if "新解" in st else small - ns[2])
+            assert "v/2" in b["hints"][1]["sub_expected"]
+            seen["boss"] += 1
+        elif "8/1000" in st:
+            assert answer**3 == Fraction(8, 1000)
+        elif "已知" in st:
+            n = isqrt(ns[0])
+            assert ns == [n * n, n, 100 * n * n] and answer == 10 * n
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    100 * n: "jm_sci_notation_mantissa",
+                    n: "formula_misapplied",
+                    -10 * n: "jm_sqrt_vs_arith_sqrt_sign",
+                },
+            )
+            seen["scaled"] += 1
+        elif "解方程" in st:
+            assert (answer + ns[0]) ** 3 == -ns[-1]
+        elif "2x-2" in st:
+            assert (2 * answer - 2) ** 3 == ns[-1]
+        elif "立方根是" in st:
+            assert answer == (-ns[0]) ** 3
+        else:
+            assert answer < 0 and answer**3 == -ns[-1]
+            assert str(-ns[-1]) in item["steps"][-1]["options"].values()
+            seen["negative"] += 1
+    assert seen == {"negative": 25, "scaled": 24, "boss": 41}
