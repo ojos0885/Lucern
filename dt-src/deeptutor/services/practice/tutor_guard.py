@@ -1110,7 +1110,12 @@ def _reason_end(text: str, hit: int, cut: int) -> int:
 
 
 def _safe_fold_offset(
-    text: str, raw_hit_offset: int, *, group_lead_in: bool = False, step_correction: bool = False
+    text: str,
+    raw_hit_offset: int,
+    *,
+    group_lead_in: bool = False,
+    step_correction: bool = False,
+    at_sentence_start: bool = False,
 ) -> int:
     """Choose a clean paragraph or sentence boundary at or before `raw_hit_offset`
     without ever slicing inside `$...$` or `$$...$$` math delimiters."""
@@ -1129,7 +1134,10 @@ def _safe_fold_offset(
     )
 
     cut = 0
-    if para_sep >= 24:
+    if at_sentence_start:
+        # Even a short, complete verdict belongs to the learner's requested review.
+        cut = raw_hit_offset
+    elif para_sep >= 24:
         cut = para_sep
     elif line_sep >= 24:
         cut = line_sep
@@ -1190,6 +1198,45 @@ _SENTENCE_END = re.compile(
     r"[。？！?\n]|(?<!\[)!(?!(?:KEY|WARN|TIP|NOTE|INFO|IMPORTANT|CAUTION)\])|\.(?=\s)",
     re.IGNORECASE,
 )
+_NEW_SENTENCE = r"(?:^|(?<=[。？！?!\n])|(?<=\.)(?=\s))[ \t]*(?:[-*#>]+[ \t]*)?"
+_NEW_EXERCISE = re.compile(
+    _NEW_SENTENCE + r"(?:(?:接下来|现在|下面|那就)?[，,：:]?(?:请|我们|你可以)?(?:再|来|换)?"
+    r"(?:来|做|练|试|看|出)(?:做|试)?一(?:道|个)?(?:类似|同类|练习|小|新)?题"
+    r"|再练一道|(?:随堂小测|小测验?|练习题)[：:]|"
+    r"(?:now\s+)?(?:try|solve|practice)\s+(?:this\s+one|another\s+(?:one|problem|question|exercise))\b"
+    r"|(?:quick\s+check|(?:practice|bonus)\s+question|quiz)\s*:)",
+    re.I,
+)
+_NEXT_OPERATION = re.compile(
+    _NEW_SENTENCE + r"(?:(?:下一步|接下来|然后|现在)[，,：:]?(?:请|我们|你可以|可以)?(?:把|将)?"
+    r"(?:等式)?(?:两边|左右两边)?(?:都|同时|再|各)?(?:加上|减去|除以|乘以|移项|展开|化简|求导|积分)"
+    r"|(?:now|next|then|the next step is to)[,:]?\s+(?:add|subtract|multiply|divide|expand|"
+    r"simplify|differentiate|integrate|solve)\b)",
+    re.I,
+)
+
+
+def _unrequested_continuation(text: str, prompt: str) -> int | None:
+    """Keep a check of the current line separate from a new exercise or operation."""
+    from deeptutor.services.cognition.response_scope import (
+        declines_quiz,
+        has_explicit_quick_check_request,
+        review_only,
+    )
+
+    exercise = _NEW_EXERCISE.search(text)
+    operation = _NEXT_OPERATION.search(text)
+    if not exercise and not operation:
+        return None
+    review = review_only(prompt)
+    if exercise and (
+        declines_quiz(prompt) or (review and not has_explicit_quick_check_request(prompt))
+    ):
+        if not review or not operation or exercise.start() < operation.start():
+            return exercise.start()
+    return operation.start() if review and operation else None
+
+
 _SENTENCE = re.compile(r".*?(?:[。？！?!\n]|\.(?=\s)|\Z)", re.S)
 _CONDITION = re.compile(
     r"(?:令|设(?:定)?|当(?!成|作)|满足|\b(?:if|let|set|when)\b)[^，,。;\n；]*", re.I
@@ -2141,8 +2188,21 @@ def detect_runtime_answer_leakage(
     """Unified 3-layer post-stream answer-leakage & consistency analyzer."""
     raw_text = response_text or ""
     visible = _mask_thinking_blocks_preserve_offsets(raw_text)
+    stop = None
+    if not partial and guidance_policy in {"guided_flexible", "strict_lock"}:
+        stop = _unrequested_continuation(visible, user_prompt)
+        if stop is not None:
+            # Check the retained prefix independently. A later quiz cannot excuse
+            # an earlier answer, nor should its numbers hide a correct review.
+            visible = visible[:stop]
     clean_exp = (expected_answer or "").strip()
-    scoped_hint = requested_step and guidance_policy == "guided_flexible" and not clean_exp
+    from deeptutor.services.cognition.response_scope import declines_quiz
+
+    scoped_hint = (
+        guidance_policy == "guided_flexible"
+        and not clean_exp
+        and (requested_step or declines_quiz(user_prompt))
+    )
     text = _mask_scaffolding(visible)
     if scoped_hint:
         text = _mask_dismissed_zero(text)
@@ -2482,6 +2542,10 @@ def detect_runtime_answer_leakage(
             group_lead_in=scoped_hint,
             step_correction=step_correction,
         )
+    elif stop is not None:
+        leaked = True
+        reasons.append("unrequested_continuation")
+        fold_offset = _safe_fold_offset(raw_text, stop, at_sentence_start=True)
 
     return {
         "leaked": leaked,
@@ -2583,6 +2647,11 @@ class StreamingSpoilerGate:
         self.strip_think = bool(strip_think)
         self.guidance_policy = guidance_policy
         self.requested_step = requested_step
+        from deeptutor.services.cognition.response_scope import declines_quiz, review_only
+
+        self._hold_scope = guidance_policy in {"guided_flexible", "strict_lock"} and (
+            declines_quiz(self.user_prompt) or review_only(self.user_prompt)
+        )
         self._think_filter = None
         if self.strip_think:
             from deeptutor.runtime.agentic.think_stream import InlineThinkFilter
@@ -2773,7 +2842,9 @@ class StreamingSpoilerGate:
             target = end - self.hold_chars
             if self._pending_marker is not None:
                 target = min(target, self._pending_marker)
-            if self.requested_step and self.guidance_policy == "guided_flexible":
+            if self._hold_scope or (
+                self.requested_step and self.guidance_policy == "guided_flexible"
+            ):
                 # Stream complete hint sentences so a later fold cannot leave
                 # a fragment such as "Substitute x" above the reveal control.
                 target = min(target, self._statement_start)
@@ -2981,6 +3052,7 @@ async def finalize_turn_tutor_guard(
             audit["reasons"].append("offloading_guard_direct_offload")
         audit["leak_fold_char_offset"] = 0
 
+    scope_stop = "unrequested_continuation" in audit["reasons"]
     should_fold = (
         False
         if is_direct_walkthrough
@@ -2989,11 +3061,13 @@ async def finalize_turn_tutor_guard(
             and (
                 is_strict_lock
                 or requested_step
+                or scope_stop
                 or pedagogy_mode in ("try_first", "coach", "scratchpad_check")
             )
             and (
                 is_first_turn
                 or requested_step
+                or scope_stop
                 or offloading_decision.risk_level == "direct_offload"
                 or is_strict_lock
             )
@@ -3005,7 +3079,7 @@ async def finalize_turn_tutor_guard(
         else (audit["leak_fold_char_offset"] if should_fold else None)
     )
     followup = ""
-    if should_fold:
+    if should_fold and not scope_stop:
         if requested_step and guidance_policy == "guided_flexible":
             # A visible hint needs no extra exercise. If the first sentence was
             # a spoiler, give a safe starting point without revealing the answer.
