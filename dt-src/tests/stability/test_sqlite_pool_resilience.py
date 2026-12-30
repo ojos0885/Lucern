@@ -55,3 +55,46 @@ def test_pool_rechecks_memory_mapping_after_pressure_and_recovery(
     assert settings() == (normal, -16000)
     monkeypatch.setenv(db.SQLITE_MMAP_SIZE_ENV, "0")
     assert settings() == (0, -16000)
+
+
+def test_checkpoint_owns_handle_until_an_overlapping_pool_drain_finishes(existing_db):
+    from concurrent.futures import ThreadPoolExecutor
+
+    # Drain from a second thread just before dispatching the SQL. No SQLite
+    # functions run concurrently on the same handle, even with the old code.
+    observed = []
+
+    class DuringCheckpoint:
+        def __init__(self, raw):
+            self.raw = raw
+
+        def __getattr__(self, name):
+            return getattr(self.raw, name)
+
+        def execute(self, sql, *args):
+            if sql == "PRAGMA wal_checkpoint(PASSIVE)":
+                future = pool.submit(db.close_thread_local_connections, existing_db)
+                observed.append(("drained", future.result(timeout=5)))
+            return self.raw.execute(sql, *args)
+
+        def close(self):
+            observed.append(("closed", self.raw.in_transaction))
+            self.raw.close()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with db.open_sqlite(existing_db) as lease:
+            lease.executemany(
+                "INSERT INTO legacy(body) VALUES (?)", [(str(i),) for i in range(100)]
+            )
+            raw = lease._entry.raw_conn
+            lease._entry.raw_conn = DuringCheckpoint(raw)
+
+    assert observed == [("drained", 0), ("closed", False)]
+    with pytest.raises(sqlite3.ProgrammingError):
+        raw.execute("SELECT 1")
+    with closing(sqlite3.connect(existing_db)) as check:
+        assert check.execute("SELECT body FROM legacy ORDER BY id").fetchall() == [
+            ("kept",),
+            *((str(i),) for i in range(100)),
+        ]
+        assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)

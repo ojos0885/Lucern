@@ -342,6 +342,17 @@ class _PooledSqliteConnection:
         except sqlite3.Error:
             entry.retired = True
 
+        # Keep exclusive ownership until all SQLite calls finish. A concurrent
+        # pool drain may retire an active lease but can close an idle one.
+        checkpoint_attempted = False
+        if not entry.readonly and not entry.retired:
+            try:
+                if (raw.total_changes - self._start_total_changes) >= 100:
+                    checkpoint_attempted = True
+                    raw.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            except sqlite3.Error:
+                pass
+
         with _POOL_REGISTRY_LOCK:
             should_close = (
                 entry.retired
@@ -356,13 +367,7 @@ class _PooledSqliteConnection:
                 self._bucket.idle[entry.key] = entry
 
         if should_close:
-            _close_raw_entry(entry, checkpoint=True)
-        elif not entry.readonly:
-            try:
-                if (raw.total_changes - self._start_total_changes) >= 100:
-                    raw.execute("PRAGMA wal_checkpoint(PASSIVE)")
-            except sqlite3.Error:
-                pass
+            _close_raw_entry(entry, checkpoint=not checkpoint_attempted)
 
     def __del__(self) -> None:
         if getattr(self, "_closed", True) or sys.is_finalizing():
