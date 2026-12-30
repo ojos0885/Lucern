@@ -18,7 +18,7 @@ from starlette.background import BackgroundTask
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
 from deeptutor.api.contracts.responses import settings as settings_responses
-from deeptutor.api.routers._stream_cleanup import cancel_and_drain
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain, wait_for_cleanup
 from deeptutor.api.routers._streaming import StreamingResponse, listen_for_peer_loss
 from deeptutor.multi_user.learning_access import assert_learning_material
 from deeptutor.multi_user.paths import current_owner_id
@@ -623,14 +623,16 @@ async def _open_upstream(
             if not response.is_redirect:
                 return client, response
             location = response.headers.get("location")
-            await response.aclose()
+            await wait_for_cleanup(response.aclose())
+            # Deliver a cancelled outer scope before following the redirect.
+            await asyncio.sleep(0)
             if not location:
                 break
             current = _allowed_stream_url(urljoin(current, location), base, public_base)
         raise TimedMediaError("Video stream returned too many redirects.")
     except BaseException:
         # Cancellation before hand-off is also an unsuccessful open.
-        await _close_upstream(client)
+        await wait_for_cleanup(_close_upstream(client))
         raise
 
 
@@ -733,7 +735,7 @@ async def stream_video(material_id: str, format_id: str, request: Request):
         raise _http_error(exc) from exc
     finally:
         if upstream is not None:
-            await _close_upstream(*upstream)
+            await wait_for_cleanup(_close_upstream(*upstream))
 
 
 __all__ = ["router", "settings_router"]

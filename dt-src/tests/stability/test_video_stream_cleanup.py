@@ -183,3 +183,74 @@ async def test_video_disconnection_releases_response_then_client(monkeypatch, st
         await asyncio.wait_for(response(scope, _pending, send), 1)
 
     assert events == (["iterator"] if stage == "body" else []) + ["response", "client"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("where", ["redirect", "handoff_response", "handoff_client"])
+async def test_video_shutdown_waits_for_an_in_progress_upstream_close(monkeypatch, where):
+    from starlette.requests import Request
+
+    from deeptutor.api.routers import video_learning as video
+
+    opened = asyncio.Event()
+    closing = asyncio.Event()
+    release = asyncio.Event()
+    events = []
+    base = "https://media.invalid"
+    settings = {"invidious": {"api_base_url": base, "public_base_url": base}}
+
+    async def close_response():
+        if where != "handoff_client":
+            closing.set()
+            await release.wait()
+        events.append("response")
+
+    async def close_client():
+        if where == "handoff_client":
+            closing.set()
+            await release.wait()
+        events.append("client")
+
+    async def send(request, *, stream):
+        assert stream
+        events.append("open")
+        opened.set()
+        if where != "redirect":
+            try:
+                await _pending()
+            except asyncio.CancelledError:
+                pass  # The transport delivered handles just as the browser left.
+        return SimpleNamespace(
+            is_redirect=where == "redirect", headers={"location": "/next"}, aclose=close_response
+        )
+
+    async def receive():
+        await opened.wait()
+        return {"type": "http.disconnect"}
+
+    async def live_url(*args):
+        return base + "/file", "video/mp4"
+
+    client = SimpleNamespace(
+        build_request=lambda *a, **kw: object(), send=send, aclose=close_client
+    )
+    monkeypatch.setattr(video, "load_video_learning_settings", lambda: settings)
+    monkeypatch.setattr(video, "assert_learning_material", lambda mid: None)
+    monkeypatch.setattr(video, "_live_stream_url", live_url)
+    monkeypatch.setattr(video.httpx, "AsyncClient", lambda **kwargs: client)
+    request = Request({"type": "http", "method": "GET", "headers": []}, receive)
+    owner = asyncio.create_task(video.stream_video("mat", "18", request))
+    try:
+        await asyncio.wait_for(closing.wait(), 2)
+        for _ in range(8):
+            await asyncio.sleep(0)
+        if not owner.done():
+            owner.cancel("shutdown")
+        for _ in range(8):
+            await asyncio.sleep(0)
+        assert not owner.done(), events
+    finally:
+        release.set()
+        result = await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
+    assert isinstance(result[0], asyncio.CancelledError)
+    assert events == ["open", "response", "client"]
