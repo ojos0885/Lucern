@@ -65,11 +65,11 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="亲核取代、乙醇脱水与乙酸乙酯合成">
       <title>有机反应中的断键与成键</title>
       <desc>上方四个位置是读图线索。下方显示取代反应势能示意、乙醇两种脱水方式或标记氧原子的去向。</desc>
-      {_defs_4layer_extra("orm",640,400)}
+      {_defs_4layer_extra("orm", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <g data-s="1">
         <path d="M86 52 H554" stroke="var(--border-bright)" stroke-width="2"/>
-        {''.join(f'<rect x="{24+156*i}" y="30" width="124" height="44" rx="6" fill="var(--bg)" stroke="var(--border-bright)"/><text class="th" id="orm-box{i}" x="{86+156*i}" y="57" text-anchor="middle"></text>' for i in range(4))}
+        {"".join(f'<rect x="{24 + 156 * i}" y="30" width="124" height="44" rx="6" fill="var(--bg)" stroke="var(--border-bright)"/><text class="th" id="orm-box{i}" x="{86 + 156 * i}" y="57" text-anchor="middle"></text>' for i in range(4))}
         <rect id="orm-hl" x="24" y="30" width="124" height="44" rx="6" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
         <text class="th" id="orm-tit" x="320" y="110" text-anchor="middle"></text>
       </g>
@@ -248,8 +248,8 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
         y = 103 + 43 * i
         rows.append(f"""
         <g id="icm-row{i}">
-          <line x1="40" x2="600" y1="{y+16}" y2="{y+16}" stroke="var(--border)"/>
-          <circle id="icm-status{i}" cx="193" cy="{y-5}" r="5" fill="var(--ok)"/>
+          <line x1="40" x2="600" y1="{y + 16}" y2="{y + 16}" stroke="var(--border)"/>
+          <circle id="icm-status{i}" cx="193" cy="{y - 5}" r="5" fill="var(--ok)"/>
           <text id="icm-set{i}" x="105" y="{y}" text-anchor="middle" class="th"></text>
           <text id="icm-result{i}" x="250" y="{y}" text-anchor="middle" class="th"></text>
           <text id="icm-why{i}" x="455" y="{y}" text-anchor="middle" class="ts"></text>
@@ -274,7 +274,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="离子大量共存与气体摩尔体积的适用条件">
       <title>离子大量共存与气体摩尔体积</title>
       <desc>每一行都是一次独立的离子共存判断。分子数视图对照同样物质的量在不同温度或物态下的体积计算。</desc>
-      {_defs_4layer_extra("icm",640,400)}
+      {_defs_4layer_extra("icm", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <text class="th" id="icm-title" x="320" y="34" text-anchor="middle"></text>
       <g id="icm-g-coex" data-s="1">
@@ -475,7 +475,7 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="粗盐除杂、硫酸根检验与阳离子鉴别">
       <title>从目的和前一步产物选择试剂</title>
       <desc>左侧为四步流程，右侧标出当前步骤的目的、现象与反应依据。</desc>
-      {_defs_4layer_extra("csp",640,400)}
+      {_defs_4layer_extra("csp", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <g data-s="1">
         <path d="M68 77 V320" stroke="var(--border-bright)" stroke-width="2"/>
@@ -587,7 +587,7 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     body = f"""<section class="ctrl-bar">
   {seg_acid}
   {seg_metal}
-  <button type="button" id="cca-heat" aria-label="切换加热或常温" aria-pressed="{'true' if heated else 'false'}">{'加热' if heated else '常温'}</button>
+  <button type="button" id="cca-heat" aria-label="切换加热或常温" aria-pressed="{"true" if heated else "false"}">{"加热" if heated else "常温"}</button>
   <button type="button" id="cca-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -600,7 +600,7 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="定量比较铜、铁和碳在不同酸中的反应">
       <title>硫酸和硝酸的浓度与还原产物</title>
       <desc>上方比较哪些元素的价态升降，下方按方程式系数区分酸中硫或氮的去向。无明显反应时不作计量。</desc>
-      {_defs_4layer_extra("cca",640,400)}
+      {_defs_4layer_extra("cca", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <rect width="640" height="400" rx="10" fill="url(#cca-dots)"/>
       <g data-s="1">

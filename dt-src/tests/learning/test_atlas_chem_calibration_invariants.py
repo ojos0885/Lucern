@@ -275,9 +275,9 @@ def _verify_notation(text, *, fuel_cell=False):
     if lhs == "C2H5Br/NaOH":
         need = "乙醇、加热" if "C2H4" in b else "水、加热"
     if lhs in {"C2H5OH", "CH3CH2OH"}:
-        assert (
-            "浓硫酸" in condition and ("140" if "CH3CH2OCH2CH3" in b else "170") in condition
-        ), text
+        assert "浓硫酸" in condition and ("140" if "CH3CH2OCH2CH3" in b else "170") in condition, (
+            text
+        )
     if need:
         assert condition == need, (text, condition, need)
 
@@ -892,12 +892,12 @@ def test_standard_gas_examples_observe_phase_and_precision():
         "11.2 L 氢气": ("物质的量", f"{11.2 / vm:.3f} mol"),
         "5.60 L": ("71.0 g/mol", f"{5.60 / vm * 71:.1f} g"),
         "摩尔氯原子": ("11.2 L", f"{11.2 / vm * 2:.2f} mol"),
-        "2.24 L 氯化氢": ("0.500 L", f"{2.24 / vm / .500:.3f} mol/L"),
+        "2.24 L 氯化氢": ("0.500 L", f"{2.24 / vm / 0.500:.3f} mol/L"),
         "4.48 L 氯化氢": ("1.00 L", f"{4.48 / vm / 2:.3f} mol/L"),
         "1.12 L 干燥氢气": ("锌", f"{1.12 / vm * 2:.3f} mol"),
-        "1.00 mol/L": ("0.100 L", f"{.100 * 1 / 2 * vm:.2f} L"),
-        "等体积的氮气和氧气": ("平均摩尔质量", f"{(28+32)/2:.1f} g/mol"),
-        "体积比为 3∶1": ("平均摩尔质量", f"{(3*28+32)/4:.1f} g/mol"),
+        "1.00 mol/L": ("0.100 L", f"{0.100 * 1 / 2 * vm:.2f} L"),
+        "等体积的氮气和氧气": ("平均摩尔质量", f"{(28 + 32) / 2:.1f} g/mol"),
+        "体积比为 3∶1": ("平均摩尔质量", f"{(3 * 28 + 32) / 4:.1f} g/mol"),
     }
     seen = set()
 
@@ -4051,7 +4051,7 @@ def test_sequential_silver_copper_displacement_and_water_electrolysis():
         ),
         1,
     ):
-        assert s["wel-k2"] == f"H₂ {4*q} mL | O₂ {2*q} mL"
+        assert s["wel-k2"] == f"H₂ {4 * q} mL | O₂ {2 * q} mL"
         assert "1 : 8" in s["wel-k3"]
 
 

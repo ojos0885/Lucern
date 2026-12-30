@@ -1,4 +1,4 @@
-import { repairCompactLatex } from "./latex-commands";
+import { repairCompactLatex } from "./latex-compact";
 
 /**
  * Convert short LaTeX-annotated curriculum labels (e.g. `"条件概率 $P(A\\mid B)$"`)

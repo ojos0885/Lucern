@@ -263,7 +263,7 @@ const nextConfig = {
         sessionTitles: {
           name: "session-titles",
           chunks: "all",
-          test: /[\\/]lib[\\/](?:math-plain-text|session-title)\.ts$/,
+          test: /[\\/]lib[\\/](?:math-plain-text|session-title|latex-compact)\.ts$/,
           minChunks: 2,
           minSize: 0,
           priority: 25,

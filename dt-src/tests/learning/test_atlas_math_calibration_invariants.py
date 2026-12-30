@@ -1433,9 +1433,12 @@ def test_l9_every_topic_compiles_without_rewriting_or_leaking_the_check(subject)
             assert voice.strip() and "\\" not in voice and "$" not in voice
             assert voice == live.narration.spoken_narration_zh
             board = frame["board_markdown_zh"]
+            from deeptutor.utils.latex.compact_commands import expand_compact_commands
+
+            norm_board = expand_compact_commands(board)
             assert board.strip() and [
                 b.markdown for b in live.blocks if b.kind == "board_markdown"
-            ] == [board]
+            ] == [norm_board]
             for block in live.blocks:
                 if block.kind != "micro_chart":
                     continue
@@ -1444,7 +1447,9 @@ def test_l9_every_topic_compiles_without_rewriting_or_leaking_the_check(subject)
                 charts.append(norm.kind)
                 if norm.kind == "formula_anatomy_card":
                     assert norm.hero_formula_latex == formula["hero_formula_latex"]
-                    assert norm.top_trap.counterexample_zh == trap["counterexample_zh"]
+                    assert norm.top_trap.counterexample_zh == expand_compact_commands(
+                        trap["counterexample_zh"]
+                    )
             qc = live.quick_check
             if "quick_check" not in frame:
                 assert qc is None
@@ -1452,7 +1457,10 @@ def test_l9_every_topic_compiles_without_rewriting_or_leaking_the_check(subject)
             check = frame["quick_check"]
             assert qc and qc.check_id not in checks
             checks.add(qc.check_id)
-            assert qc.question_zh == check["question_zh"] and qc.question_zh not in board
+            assert (
+                qc.question_zh == expand_compact_commands(check["question_zh"])
+                and qc.question_zh not in norm_board
+            )
             assert qc.expected_answer_canonical == check["expected_answer_canonical"]
             assert qc.expected_answer_canonical in qc.accepted_variants
             assert qc.anchor_frame_id == live.frame_id and qc.anchor_block_id in {

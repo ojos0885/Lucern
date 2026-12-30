@@ -421,10 +421,10 @@ def _build_chem_redox_stepper(params: dict[str, Any]) -> str:
         y = 100 + (i + 0.5) * 180 / max(1, len(info["rows"]))
         rows.append(f"""
         <g id="rx-row-{i}" data-s="2" data-ref="ebridge">
-          <text id="rx-src-{i}" class="th lk-halo" x="139" y="{y+5:g}" text-anchor="middle"></text>
-          <path id="rx-arc{i+1}" d="M244 {y+8:g} H396" stroke="var(--accent)" stroke-width="2" marker-end="url(#crx-ah-acc)"/>
-          <text id="rx-delta-{i}" class="ts lk-halo" x="320" y="{y-6:g}" text-anchor="middle"></text>
-          <text id="rx-dest-{i}" class="th lk-halo" x="501" y="{y+5:g}" text-anchor="middle"></text>
+          <text id="rx-src-{i}" class="th lk-halo" x="139" y="{y + 5:g}" text-anchor="middle"></text>
+          <path id="rx-arc{i + 1}" d="M244 {y + 8:g} H396" stroke="var(--accent)" stroke-width="2" marker-end="url(#crx-ah-acc)"/>
+          <text id="rx-delta-{i}" class="ts lk-halo" x="320" y="{y - 6:g}" text-anchor="middle"></text>
+          <text id="rx-dest-{i}" class="th lk-halo" x="501" y="{y + 5:g}" text-anchor="middle"></text>
         </g>""")
     body = f"""<section class="ctrl-bar">
   <span class="pill" id="rx-eq-pill" aria-label="{html_lib.escape(equation, quote=True)}">{html_lib.escape(shown)}</span>
@@ -573,7 +573,7 @@ def _build_chem_aqueous_delta_ph(params: dict[str, Any]) -> str:
       <text class="ts" x="152" y="328">甲基橙 3.1～4.4</text>
       <rect x="361" y="294" width="62" height="14" rx="4" fill="url(#dp-g-acc)" stroke="var(--accent)"></rect>
       <text class="ts" x="352" y="328">酚酞 8.2～10.0</text>
-      {''.join(f'<text class="ts" x="{80+i*480/14:.1f}" y="292" text-anchor="middle">{i}</text>' for i in range(0,15,2))}
+      {"".join(f'<text class="ts" x="{80 + i * 480 / 14:.1f}" y="292" text-anchor="middle">{i}</text>' for i in range(0, 15, 2))}
       <line x1="80" y1="278" x2="572" y2="278" stroke="var(--text)" stroke-width="2" marker-end="url(#dp-ah-txt)"></line>
       <line x1="80" y1="278" x2="80" y2="48" stroke="var(--text)" stroke-width="2" marker-end="url(#dp-ah-txt)"></line>
       <text class="ts" x="42" y="65">δ=1</text>

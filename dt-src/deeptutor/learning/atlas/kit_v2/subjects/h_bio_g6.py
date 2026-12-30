@@ -247,17 +247,17 @@ def _topic_view(params: dict[str, Any], register: str) -> str | None:
         ]
         drawing.append(f"""<g data-s="2">
 <path id="bc-link-{i}" d="M320 64 Q320 88 {x} 114" fill="none" stroke="var(--border-bright)" stroke-width="2"/>
-<rect id="bc-cell-{i}" x="{x-w/2}" y="115" width="{w}" height="100" rx="10" stroke="var(--info)" fill="url(#bc-g-info)"/>
-<text class="th" x="{x}" y="141" text-anchor="middle">{i+1:02d}</text>""")
+<rect id="bc-cell-{i}" x="{x - w / 2}" y="115" width="{w}" height="100" rx="10" stroke="var(--info)" fill="url(#bc-g-info)"/>
+<text class="th" x="{x}" y="141" text-anchor="middle">{i + 1:02d}</text>""")
         for j, row in enumerate(rows):
             drawing.append(
-                f'<text class="{"ts" if j else "t"} lk-halo" x="{x}" y="{166+26*j}" text-anchor="middle">{escape(row)}</text>'
+                f'<text class="{"ts" if j else "t"} lk-halo" x="{x}" y="{166 + 26 * j}" text-anchor="middle">{escape(row)}</text>'
             )
         drawing.append("</g>")
     svg = f"""<g data-s="1">
 <rect x="136" y="12" width="368" height="52" rx="12" fill="url(#bc-g-acc)" stroke="var(--accent)"/>
 <text id="bc-view" class="th lk-halo" x="320" y="45" text-anchor="middle">本节知识点</text>
-</g>{''.join(drawing)}
+</g>{"".join(drawing)}
 <g data-s="3"><rect id="bc-focus" x="30" y="225" width="80" height="5" rx="2" fill="var(--accent)"/></g>"""
     data = []
     for record in records:
@@ -359,8 +359,8 @@ def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
     lines = "".join(
         f"""
 <g id="bte-series-{i}">
-<line x1="{68+185*i}" y1="30" x2="{96+185*i}" y2="30" stroke="var(--{tone})" stroke-width="3"/>
-<text id="bte-legend-{i}" class="t" x="{106+185*i}" y="35">{label}</text>
+<line x1="{68 + 185 * i}" y1="30" x2="{96 + 185 * i}" y2="30" stroke="var(--{tone})" stroke-width="3"/>
+<text id="bte-legend-{i}" class="t" x="{106 + 185 * i}" y="35">{label}</text>
 <polyline id="bte-curve-{i}" fill="none" stroke="var(--{tone})" stroke-width="2.7" stroke-linejoin="round" points="60,260 61,260"/>
 <circle id="bte-dot-{i}" cx="60" cy="260" r="5" stroke="var(--surface)" stroke-width="1.6" fill="var(--{tone})"/>
 </g>"""
@@ -488,9 +488,9 @@ def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
     )
     levels = "".join(
         f"""<g>
-<rect id="pef-bar-{i}" x="118" y="{249-65*i}" width="330" height="50" rx="6" fill="url(#pef-g-{tone})" stroke="var(--{color})"/>
-<text x="24" y="{279-65*i}" class="t">{name}</text>
-<text id="pef-j-{i}" x="605" y="{279-65*i}" class="ts" text-anchor="end">同化量</text>
+<rect id="pef-bar-{i}" x="118" y="{249 - 65 * i}" width="330" height="50" rx="6" fill="url(#pef-g-{tone})" stroke="var(--{color})"/>
+<text x="24" y="{279 - 65 * i}" class="t">{name}</text>
+<text id="pef-j-{i}" x="605" y="{279 - 65 * i}" class="ts" text-anchor="end">同化量</text>
 </g>"""
         for i, (name, tone, color) in enumerate(
             [
@@ -503,8 +503,8 @@ def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
     )
     carbon = "".join(
         f"""<g>
-<rect x="{x-72}" y="{y-23}" width="144" height="46" rx="9" fill="url(#pef-g-info)" stroke="var(--info)"/>
-<text class="th lk-halo" x="{x}" y="{y+5}">{name}</text></g>"""
+<rect x="{x - 72}" y="{y - 23}" width="144" height="46" rx="9" fill="url(#pef-g-info)" stroke="var(--info)"/>
+<text class="th lk-halo" x="{x}" y="{y + 5}">{name}</text></g>"""
         for x, y, name in [
             (320, 48, "大气 CO₂"),
             (115, 160, "生产者"),

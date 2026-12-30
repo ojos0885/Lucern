@@ -49,13 +49,13 @@ def _hc_m1_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     sub, mass, atoms = (r"$\ce{ SO3 }$", 80, 3) if unseen else (r"$\ce{ CO2 }$", 44, 2)
     return _question(
         (
-            f"纯净的 {sub} 样品质量为 {mass*n:g} g，摩尔质量为 {mass} g/mol。氧原子的物质的量是多少？",
-            f"Find the amount of oxygen atoms in {mass*n:g} g of pure {sub} (molar mass {mass} g/mol).",
+            f"纯净的 {sub} 样品质量为 {mass * n:g} g，摩尔质量为 {mass} g/mol。氧原子的物质的量是多少？",
+            f"Find the amount of oxygen atoms in {mass * n:g} g of pure {sub} (molar mass {mass} g/mol).",
         ),
         _amounts(atoms * n, n, (atoms + 1) * n, 2 * atoms * n),
         (
-            rf"由 $n=m/M$ 得样品为 {n:g} mol，按氧的下标换算，氧原子为 ${n:g}\times {atoms}={n*atoms:g}$ mol。",
-            f"The sample contains {n:g} mol. The oxygen subscript is {atoms}, giving {n*atoms:g} mol of O atoms.",
+            rf"由 $n=m/M$ 得样品为 {n:g} mol，按氧的下标换算，氧原子为 ${n:g}\times {atoms}={n * atoms:g}$ mol。",
+            f"The sample contains {n:g} mol. The oxygen subscript is {atoms}, giving {n * atoms:g} mol of O atoms.",
         ),
         ("hc_mole_micro_scope_err", "hc_atom_not_balanced", "hc_molar_mass_na_unit"),
     )
@@ -164,8 +164,8 @@ def _hc_m1_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ),
         _amounts(limit, max(h, 2 * oxygen), limit / 2, h + 2 * oxygen),
         (
-            f"氢气和氧气分别允许生成 {h} mol、{2*oxygen} mol 水。先耗尽的反应物决定上限，故为 {limit} mol。",
-            f"Hydrogen allows {h} mol of water and oxygen allows {2*oxygen} mol. The smaller value, {limit} mol, is the upper limit.",
+            f"氢气和氧气分别允许生成 {h} mol、{2 * oxygen} mol 水。先耗尽的反应物决定上限，故为 {limit} mol。",
+            f"Hydrogen allows {h} mol of water and oxygen allows {2 * oxygen} mol. The smaller value, {limit} mol, is the upper limit.",
         ),
         ("hc_limiting_reagent_miss", "hc_atom_not_balanced", "hc_mole_micro_scope_err"),
     )
@@ -415,8 +415,8 @@ def _hc_m3_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ),
         _amounts(n * e, 2 * n, 3 * n, 7 * n),
         (
-            f"每摩尔 {ox} 得 {e} mol 电子，每摩尔亚铁离子失 1 mol 电子。按电子守恒，需 {n*e} mol 亚铁离子。",
-            f"One mole of {ox} accepts {e} mol of electrons. Each iron(II) ion loses one electron, so {n*e} mol of iron(II) are oxidized.",
+            f"每摩尔 {ox} 得 {e} mol 电子，每摩尔亚铁离子失 1 mol 电子。按电子守恒，需 {n * e} mol 亚铁离子。",
+            f"One mole of {ox} accepts {e} mol of electrons. Each iron(II) ion loses one electron, so {n * e} mol of iron(II) are oxidized.",
         ),
         ("hc_charge_not_balanced", "hc_atom_not_balanced", "hc_ox_state_assign_err"),
     )
@@ -618,13 +618,13 @@ def _hc_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     a, b, u, v = ("H2", "N2", 3, 1) if unseen else ("N2", "NH3", 1, 2)
     return _question(
         (
-            rf"在恒容合成氨反应 {eq} 中，一段时间内 $\ce{{ {a} }}$ 的平均消耗速率为 {rate*u:g} {unit}。用 $\ce{{ {b} }}$ 表示的平均速率是多少？",
-            rf"In {eq} at fixed volume, the average consumption rate of $\ce{{ {a} }}$ is {rate*u:g} {unit}. Find the corresponding average rate for $\ce{{ {b} }}$.",
+            rf"在恒容合成氨反应 {eq} 中，一段时间内 $\ce{{ {a} }}$ 的平均消耗速率为 {rate * u:g} {unit}。用 $\ce{{ {b} }}$ 表示的平均速率是多少？",
+            rf"In {eq} at fixed volume, the average consumption rate of $\ce{{ {a} }}$ is {rate * u:g} {unit}. Find the corresponding average rate for $\ce{{ {b} }}$.",
         ),
-        [f"${rate*x:g}$ {unit}" for x in (v, u, 6, 0.5)],
+        [f"${rate * x:g}$ {unit}" for x in (v, u, 6, 0.5)],
         (
-            f"同一时段各物质的浓度变化量绝对值之比等于系数比。已知速率除以 {u} 再乘 {v}，得到 {rate*v:g} {unit}。",
-            f"Rates for individual species scale with stoichiometric coefficients. Divide by {u} and multiply by {v} to obtain {rate*v:g} {unit}.",
+            f"同一时段各物质的浓度变化量绝对值之比等于系数比。已知速率除以 {u} 再乘 {v}，得到 {rate * v:g} {unit}。",
+            f"Rates for individual species scale with stoichiometric coefficients. Divide by {u} and multiply by {v} to obtain {rate * v:g} {unit}.",
         ),
         ("hc_rate_stoich_var_err", "hc_atom_not_balanced", "hc_eq_flag_const_var_err"),
     )
@@ -724,8 +724,8 @@ def _hc_m6_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         )
     return _question(
         (
-            rf"25 °C、$K_w=10^{{-14}}$ 时，将 10 mL pH 为 {x} 的盐酸和 {10*v} mL pH 为 {y} 的氢氧化钠溶液混合。体积可加，混合后 pH 约为多少？",
-            rf"At 25 °C ($K_w=10^{{-14}}$), mix 10 mL of hydrochloric acid at pH {x} with {10*v} mL of NaOH at pH {y}. Assuming additive volumes, find the approximate pH.",
+            rf"25 °C、$K_w=10^{{-14}}$ 时，将 10 mL pH 为 {x} 的盐酸和 {10 * v} mL pH 为 {y} 的氢氧化钠溶液混合。体积可加，混合后 pH 约为多少？",
+            rf"At 25 °C ($K_w=10^{{-14}}$), mix 10 mL of hydrochloric acid at pH {x} with {10 * v} mL of NaOH at pH {y}. Assuming additive volumes, find the approximate pH.",
         ),
         [f"${answer:.2f}$", f"${y}.00$", "$7.00$" if unseen else "$6.00$", f"${x}.00$"],
         (
@@ -852,8 +852,8 @@ def _hc_m7_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ),
         [f"$({a:g}, {b:g})$ mol" for a, b in pairs],
         (
-            f"每消耗 2 mol 过氧化钠生成 1 mol 氧气。由 −1 价升到 0 价的两个氧原子共失两个电子，因此生成 {n/2:g} mol 氧气，转移 {n} mol 电子。",
-            f"Two moles of peroxide give one mole of oxygen gas. The two oxygen atoms oxidized from −1 to 0 lose two electrons. The amounts are {n/2:g} and {n} mol.",
+            f"每消耗 2 mol 过氧化钠生成 1 mol 氧气。由 −1 价升到 0 价的两个氧原子共失两个电子，因此生成 {n / 2:g} mol 氧气，转移 {n} mol 电子。",
+            f"Two moles of peroxide give one mole of oxygen gas. The two oxygen atoms oxidized from −1 to 0 lose two electrons. The amounts are {n / 2:g} and {n} mol.",
         ),
         ("hc_na2o2_fe_al_stoich", "hc_disprop_e_count_err", "hc_redox_e_not_balanced"),
     )
@@ -1011,8 +1011,8 @@ def _hc_m8_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         stem,
         [f"${a}$" for a in choices],
         (
-            f"含 {c} 个碳原子的烷烃有 {2*c+2} 个氢原子。每少 2 个氢，不饱和度增大 1。{formula} 少 {2*degree} 个氢。",
-            f"The acyclic saturated hydrocarbon has {2*c+2} H atoms. Each missing pair adds one unit of unsaturation. {formula} lacks {2*degree} H atoms.",
+            f"含 {c} 个碳原子的烷烃有 {2 * c + 2} 个氢原子。每少 2 个氢，不饱和度增大 1。{formula} 少 {2 * degree} 个氢。",
+            f"The acyclic saturated hydrocarbon has {2 * c + 2} H atoms. Each missing pair adds one unit of unsaturation. {formula} lacks {2 * degree} H atoms.",
         ),
         ("hc_organic_valence_over", "hc_organic_isomer_count", "hc_sigma_pi_count_err"),
     )
@@ -1564,8 +1564,8 @@ def _hc_u02_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
         s_zh = rf"在反应 $\ce{{ 2Na2O2 + 2CO2 -> 2Na2CO3 + O2 }}$ 中，若有 ${n_na2o2}\text{{ mol Na}}_2\text{{O}}_2$ 完全反应，则转移的电子数为："
         s_en = rf"In $\ce{{ 2Na2O2 + 2CO2 -> 2Na2CO3 + O2 }}$, how many electrons transfer when ${n_na2o2}\text{{ mol Na}}_2\text{{O}}_2$ reacts?"
         c_zh, c_en = rf"${e_ans}N_A$", rf"${e_ans}N_A$"
-        d_zh = [rf"${2*e_ans}N_A$", rf"${4*e_ans}N_A$", rf"${0.5*e_ans:g}N_A$"]
-        d_en = [rf"${2*e_ans}N_A$", rf"${4*e_ans}N_A$", rf"${0.5*e_ans:g}N_A$"]
+        d_zh = [rf"${2 * e_ans}N_A$", rf"${4 * e_ans}N_A$", rf"${0.5 * e_ans:g}N_A$"]
+        d_en = [rf"${2 * e_ans}N_A$", rf"${4 * e_ans}N_A$", rf"${0.5 * e_ans:g}N_A$"]
         ex_zh = rf"$\text{{Na}}_2\text{{O}}_2$ 中氧为 $-1$ 价，发生自身歧化：一半升至 $0$ 价生成 $\text{{O}}_2$，一半降至 $-2$ 价进入 $\text{{Na}}_2\text{{CO}}_3$，故 $1\text{{ mol Na}}_2\text{{O}}_2$ 转移 $1\text{{ mol}}$ 电子，${n_na2o2}\text{{ mol}}$ 转移 ${e_ans}N_A$。"
         ex_en = r"Peroxide oxygens (-1) disproportionate to 0 and -2; each mol of $\text{Na}_2\text{O}_2$ transfers 1 mol $e^-$."
     else:
@@ -1578,13 +1578,13 @@ def _hc_u02_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             rf"Produces ${n_o2:g}\text{{ mol O}}_2$ and transfers ${n_na2o2}N_A$ electrons",
         )
         d_zh = [
-            rf"生成 ${n_o2:g}\text{{ mol O}}_2$，转移电子数为 ${2*n_na2o2}N_A$",
-            rf"生成 ${n_na2o2}\text{{ mol O}}_2$，转移电子数为 ${2*n_na2o2}N_A$",
+            rf"生成 ${n_o2:g}\text{{ mol O}}_2$，转移电子数为 ${2 * n_na2o2}N_A$",
+            rf"生成 ${n_na2o2}\text{{ mol O}}_2$，转移电子数为 ${2 * n_na2o2}N_A$",
             rf"生成 ${n_o2:g}\text{{ mol O}}_2$，其中水作还原剂",
         ]
         d_en = [
-            rf"Produces ${n_o2:g}\text{{ mol O}}_2$ and transfers ${2*n_na2o2}N_A$ electrons",
-            rf"Produces ${n_na2o2}\text{{ mol O}}_2$ and transfers ${2*n_na2o2}N_A$ electrons",
+            rf"Produces ${n_o2:g}\text{{ mol O}}_2$ and transfers ${2 * n_na2o2}N_A$ electrons",
+            rf"Produces ${n_na2o2}\text{{ mol O}}_2$ and transfers ${2 * n_na2o2}N_A$ electrons",
             rf"Produces ${n_o2:g}\text{{ mol O}}_2$ with water acting as the reductant",
         ]
         ex_zh = rf"$\ce{{ 2Na2O2 + 2H2O -> 4NaOH + O2 }}\uparrow$ 中，$\text{{Na}}_2\text{{O}}_2$ 既是氧化剂又是还原剂，每生成 $1\text{{ mol O}}_2$ 转移 $2\text{{ mol}}$ 电子，${n_na2o2}\text{{ mol Na}}_2\text{{O}}_2$ 生成 ${n_o2:g}\text{{ mol O}}_2$ 并转移 ${n_na2o2}N_A$。"
@@ -1625,14 +1625,14 @@ def _hc_u02_t06_s1(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             rf"$n = {n_val}\text{{ mol}}$, $N = {n_val}N_A$",
         )
         d_zh = [
-            rf"$n = {n_val*10:g}\text{{ mol}}$，$N = {n_val*10:g}N_A$",
+            rf"$n = {n_val * 10:g}\text{{ mol}}$，$N = {n_val * 10:g}N_A$",
             rf"$n = {mass}\text{{ mol}}$，$N = {mass}N_A$",
-            rf"$n = {n_val}\text{{ mol}}$，$N = {n_val*2:g}N_A$",
+            rf"$n = {n_val}\text{{ mol}}$，$N = {n_val * 2:g}N_A$",
         ]
         d_en = [
-            rf"$n = {n_val*10:g}\text{{ mol}}$, $N = {n_val*10:g}N_A$",
+            rf"$n = {n_val * 10:g}\text{{ mol}}$, $N = {n_val * 10:g}N_A$",
             rf"$n = {mass}\text{{ mol}}$, $N = {mass}N_A$",
-            rf"$n = {n_val}\text{{ mol}}$, $N = {n_val*2:g}N_A$",
+            rf"$n = {n_val}\text{{ mol}}$, $N = {n_val * 2:g}N_A$",
         ]
         ex_zh = rf"由 $n = \frac{{m}}{{M}} = \frac{{{mass}}}{{{m_val}}} = {n_val}\text{{ mol}}$，再由 $N = nN_A$ 得分子数为 ${n_val}N_A$。"
         ex_en = rf"$n = m/M = {mass}/{m_val} = {n_val}\text{{ mol}}$ and $N = nN_A = {n_val}N_A$."
@@ -1954,7 +1954,7 @@ def _hc_u03_t08_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             f"书写 {substance} 的电子式。{location}一个 {atom} 原子周围的共用电子对、孤电子对各有几对？",
             f"In the Lewis structure of {substance}, how many shared pairs and lone pairs surround one {atom} atom {location_en}, respectively?",
         ),
-        [f"$({v}, {4-v})$" for v in range(1, 5)],
+        [f"$({v}, {4 - v})$" for v in range(1, 5)],
         (
             f"看 {group} 的连接方式。每个 {atom} 原子由 {shared} 对共用电子和 {lone} 对孤电子满足八电子结构。",
             f"Consider {group}. Each {atom} has {shared} shared pair(s) and {lone} lone pair(s), completing an octet.",
@@ -1983,9 +1983,9 @@ def _hc_u04_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
                 f"含硫物质转化中，{n:g} mol 碳被足量热浓硫酸完全氧化为二氧化碳，硫酸只还原为二氧化硫。生成二氧化硫和转移电子的物质的量依次是多少？",
                 f"Hot concentrated sulfuric acid oxidizes {n:g} mol of carbon fully to carbon dioxide. The only reduction product is sulfur dioxide. Find the amounts of sulfur dioxide and electrons transferred.",
             ),
-            [f"$({a*n:g}, {b*n:g})$ mol" for a, b in [(2, 4), (1, 4), (2, 8), (4, 2)]],
+            [f"$({a * n:g}, {b * n:g})$ mol" for a, b in [(2, 4), (1, 4), (2, 8), (4, 2)]],
             (
-                f"反应为 {eq}。碳从 0 价升至 +4 价，硫从 +6 价降至 +4 价。故生成 {2*n:g} mol 二氧化硫，转移 {4*n:g} mol 电子。",
+                f"反应为 {eq}。碳从 0 价升至 +4 价，硫从 +6 价降至 +4 价。故生成 {2 * n:g} mol 二氧化硫，转移 {4 * n:g} mol 电子。",
                 "Carbon goes from 0 to +4 and sulfur from +6 to +4. Each mole of carbon therefore gives two moles of sulfur dioxide and transfers four moles of electrons.",
             ),
             ("hc_n_s_cl_redox_prod", "hc_redox_e_not_balanced", "hc_ox_state_assign_err"),
@@ -2054,14 +2054,14 @@ def _hc_u04_t05_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             rf"${n_hno3}\text{{ mol HNO}}_3$, ${n_no}\text{{ mol NO}}$",
         )
         d_zh = [
-            rf"${round(n_cu*2, 2)}\text{{ mol HNO}}_3$，${round(n_cu*2, 2)}\text{{ mol NO}}$",
+            rf"${round(n_cu * 2, 2)}\text{{ mol HNO}}_3$，${round(n_cu * 2, 2)}\text{{ mol NO}}$",
             rf"${n_no}\text{{ mol HNO}}_3$，${n_no}\text{{ mol NO}}$",
-            rf"${round(n_cu*4, 2)}\text{{ mol HNO}}_3$，${round(n_cu*2, 2)}\text{{ mol NO}}$",
+            rf"${round(n_cu * 4, 2)}\text{{ mol HNO}}_3$，${round(n_cu * 2, 2)}\text{{ mol NO}}$",
         ]
         d_en = [
-            rf"${round(n_cu*2, 2)}\text{{ mol HNO}}_3$, ${round(n_cu*2, 2)}\text{{ mol NO}}$",
+            rf"${round(n_cu * 2, 2)}\text{{ mol HNO}}_3$, ${round(n_cu * 2, 2)}\text{{ mol NO}}$",
             rf"${n_no}\text{{ mol HNO}}_3$, ${n_no}\text{{ mol NO}}$",
-            rf"${round(n_cu*4, 2)}\text{{ mol HNO}}_3$, ${round(n_cu*2, 2)}\text{{ mol NO}}$",
+            rf"${round(n_cu * 4, 2)}\text{{ mol HNO}}_3$, ${round(n_cu * 2, 2)}\text{{ mol NO}}$",
         ]
         ex_zh = rf"电子守恒：$2n(\text{{Cu}}) = 3n(\text{{NO}}) \Rightarrow n(\text{{NO}})={n_no}\text{{ mol}}$；氮原子守恒：$n(\text{{HNO}}_3)=2n(\text{{Cu(NO}}_3)_2)+n(\text{{NO}})=2\times{n_cu}+{n_no}={n_hno3}\text{{ mol}}$。"
         ex_en = rf"$2n(\text{{Cu}})=3n(\text{{NO}})$ gives ${n_no}\text{{ mol NO}}$; N conservation gives ${n_hno3}\text{{ mol HNO}}_3$."
@@ -2387,10 +2387,8 @@ def _hc_u06_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
     h = 180.6 if unseen else -393.5
     data = rf"① {other} $\Delta H_1={h:+g}\,\mathrm{{kJ/mol}}$ ② {co} $\Delta H_2=-566.0\,\mathrm{{kJ/mol}}$"
     if unseen:
-        target = f"用 {2*n} mol 一氧化碳恰好将一氧化氮还原成氮气，自身转化为二氧化碳"
-        en = (
-            f"{2*n} mol of CO reacts stoichiometrically with NO to give nitrogen and carbon dioxide"
-        )
+        target = f"用 {2 * n} mol 一氧化碳恰好将一氧化氮还原成氮气，自身转化为二氧化碳"
+        en = f"{2 * n} mol of CO reacts stoichiometrically with NO to give nitrogen and carbon dioxide"
         calc, ans, wrong = r"$\Delta H_2-\Delta H_1$", -746.6, -385.4
     else:
         target = f"石墨与氧气只生成 {n} mol 一氧化碳气体"
@@ -2403,8 +2401,8 @@ def _hc_u06_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
         ),
         _amounts(n * ans, -n * ans, n * wrong, -n * wrong, unit="kJ"),
         (
-            f"按盖斯定律，对热化学方程式反写时焓变变号。先由 {calc} 得 {ans:g} kJ/mol，再乘 {n} mol，得到 {n*ans:g} kJ。",
-            f"Reversing a thermochemical equation changes the sign of its enthalpy. {calc} gives {ans:g} kJ/mol. Scaling gives {n*ans:g} kJ.",
+            f"按盖斯定律，对热化学方程式反写时焓变变号。先由 {calc} 得 {ans:g} kJ/mol，再乘 {n} mol，得到 {n * ans:g} kJ。",
+            f"Reversing a thermochemical equation changes the sign of its enthalpy. {calc} gives {ans:g} kJ/mol. Scaling gives {n * ans:g} kJ.",
         ),
         ("hc_hess_law_rev_sign", "hc_thermochem_state_coef", "hc_endo_exo_cond_mix"),
         (
@@ -3364,8 +3362,8 @@ def _hc_u07_t09_s3(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             r"随着 $\text{NaOH}$ 不断滴入，弱酸电离常数 $K_a$ 沿直线同步增大",
         ]
         d_en = [
-            rf"Slope $-1$, intercept at $\text{{pH}}={round(14-pka, 2)}$",
-            rf"At $\text{{pH}}={round(pka+1, 2)}$, $[\text{{HA}}]=10[\text{{A}}^-]$",
+            rf"Slope $-1$, intercept at $\text{{pH}}={round(14 - pka, 2)}$",
+            rf"At $\text{{pH}}={round(pka + 1, 2)}$, $[\text{{HA}}]=10[\text{{A}}^-]$",
             r"$K_a$ increases along the line",
         ]
         ex_zh = rf"由 $K_a = \frac{{c(\text{{H}}^+)c(\text{{A}}^-)}}{{c(\text{{HA}})}}$ 两边取负对数得 $\lg\frac{{c(\text{{A}}^-)}}{{c(\text{{HA}})}} = \text{{pH}} - \text{{p}}K_a$，斜率为 $+1$，且 $\lg = 0$（即 $c(\text{{A}}^-)=c(\text{{HA}})$）时 $\text{{pH}}=\text{{p}}K_a={pka}$。"
@@ -3389,7 +3387,7 @@ def _hc_u07_t09_s3(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             r"$\text{NaHA}$ is basic",
             rf"Neutral at $\text{{pH}}={ph_mid}$",
         ]
-        ex_zh = rf"由 $-\lg\frac{{c(\text{{H}}_2\text{{A}})}}{{c(\text{{HA}}^-)}}=\text{{pH}}-\text{{p}}K_{{a1}}$ 知 $\text{{p}}K_{{a1}}={pka1}$、$\text{{p}}K_{{a2}}={pka2}$；对于 $\text{{NaHA}}$，$K_{{a2}}=10^{{-{pka2}}} > K_h = \frac{{K_w}}{{K_{{a1}}}}=10^{{-{round(14-pka1, 1)}}}$，电离占主导故显酸性。"
+        ex_zh = rf"由 $-\lg\frac{{c(\text{{H}}_2\text{{A}})}}{{c(\text{{HA}}^-)}}=\text{{pH}}-\text{{p}}K_{{a1}}$ 知 $\text{{p}}K_{{a1}}={pka1}$、$\text{{p}}K_{{a2}}={pka2}$；对于 $\text{{NaHA}}$，$K_{{a2}}=10^{{-{pka2}}} > K_h = \frac{{K_w}}{{K_{{a1}}}}=10^{{-{round(14 - pka1, 1)}}}$，电离占主导故显酸性。"
         ex_en = rf"Zero crossings give $\text{{p}}K_{{a1}}={pka1}$ and $\text{{p}}K_{{a2}}={pka2}$; $K_{{a2}} > K_w/K_{{a1}}$ makes $\text{{NaHA}}$ acidic."
     return kc_spec(
         stem_zh=s_zh,
@@ -3765,7 +3763,7 @@ def _hc_u08_t07_s3(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
             f"用双极膜电渗析将氯化钠转化为盐酸和氢氧化钠。按单个重复单元和 100% 电流效率计，转移 {n} mol 电子时，双极膜解离的水和碱室得到的氢氧化钠依次为多少？",
             f"A bipolar membrane unit splits sodium chloride into hydrochloric acid and sodium hydroxide at 100% current efficiency. For {n} mol of electrons, find the water dissociated and NaOH formed per unit.",
         ),
-        [f"$({x*n:g}, {y*n:g})$ mol" for x, y in [(1, 1), (0.5, 1), (1, 0.5), (2, 2)]],
+        [f"$({x * n:g}, {y * n:g})$ mol" for x, y in [(1, 1), (0.5, 1), (1, 0.5), (2, 2)]],
         (
             f"每通过 1 mol 电子对应的电荷，一个单元有 1 mol 水解离，向碱室提供 1 mol 氢氧根。因此两者各为 {n} mol。",
             f"Each unit dissociates one water molecule per elementary charge, supplying one hydroxide ion. Both amounts are {n} mol.",
@@ -3902,8 +3900,8 @@ def _hc_u09_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
         ),
         [config(d, s), config(d + s - (3 - s), 3 - s), config(d - 1, s), config(d, 3 - s)],
         (
-            f"氩内核代表 18 个电子。{sym} 的其余 {z-18} 个电子分布在 3d 和 4s 亚层，基态排布为 {config(d,s)}。",
-            f"The argon core accounts for 18 electrons. The remaining {z-18} electrons give {config(d,s)} in the ground state.",
+            f"氩内核代表 18 个电子。{sym} 的其余 {z - 18} 个电子分布在 3d 和 4s 亚层，基态排布为 {config(d, s)}。",
+            f"The argon core accounts for 18 electrons. The remaining {z - 18} electrons give {config(d, s)} in the ground state.",
         ),
         ("hc_cr_cu_hund_exception", "hc_unpaired_e_count_err", "hc_ion_lose_4s_first_err"),
         steps,
@@ -4209,8 +4207,8 @@ def _hc_u11_t02_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
         s_zh = rf"运用等效氢法，不考虑立体异构，分子式为 ${formula}$ 的同分异构体共有："
         s_en = rf"Using the alkyl-group counting method, how many constitutional isomers does ${formula}$ have?"
         c_zh, c_en = f"{ans_cnt} 种", f"{ans_cnt}"
-        d_zh = [f"{ans_cnt//2} 种", f"{ans_cnt+2} 种", f"{ans_cnt+1} 种"]
-        d_en = [f"{ans_cnt//2}", f"{ans_cnt+2}", f"{ans_cnt+1}"]
+        d_zh = [f"{ans_cnt // 2} 种", f"{ans_cnt + 2} 种", f"{ans_cnt + 1} 种"]
+        d_en = [f"{ans_cnt // 2}", f"{ans_cnt + 2}", f"{ans_cnt + 1}"]
         ex_zh = rf"把不同碳骨架上的等效氢分组。{group_name}在各碳骨架上的连接位置数为 {positions}，共 {ans_cnt} 种，每种接一个氯原子。"
         ex_en = rf"Distinct sites on the carbon skeletons give {positions}, a total of {ans_cnt} monochloro isomers."
     else:

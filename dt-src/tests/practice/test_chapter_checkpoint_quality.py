@@ -517,8 +517,8 @@ def test_all_363_stem_templates_50_seeds_distinct_options_exact_math_and_clean_t
     # Exact IVT endpoint check for _hm_m2_k7 (strictly f(lo) < 0 and f(hi) > 0, never 0)
     for seed in range(30):
         ivt = stem_checkpoint_bank._hm_m2_k7(random.Random(seed), "k", "k", False, False)
-        cm = re.search(r"2\^x \+ x - (\d+)", ivt["question"])
-        im = re.match(r"^\$\((\d+), (\d+)\)\$$", ivt["options"][ivt["expected_answer"]])
+        cm = re.search(r"2\^x\s*\+\s*x\s*-\s*(\d+)", ivt["question"])
+        im = re.match(r"^\$\((\d+),\s*(\d+)\)\$$", ivt["options"][ivt["expected_answer"]])
         assert cm is not None and im is not None, ivt
         c_val, lo, hi = int(cm.group(1)), int(im.group(1)), int(im.group(2))
         assert (2**lo + lo - c_val) < 0

@@ -52,9 +52,9 @@ def _build_bio_punnett_pedigree(params: dict[str, Any]) -> str:
         params.get("epi"),
     )
     cells = "".join(
-        f"""<rect id="pun-box-{i}{j}" x="{86+117*j}" y="{92+75*i}" width="110" height="68" rx="9" fill="url(#pun-g-info)" stroke="var(--info)"/>
-<text id="cell-{i}{j}" class="t lk-halo" x="{141+117*j}" y="{120+75*i}" text-anchor="middle">合子</text>
-<text id="pun-p-{i}{j}" class="ts" x="{141+117*j}" y="{144+75*i}" text-anchor="middle">1/4</text>"""
+        f"""<rect id="pun-box-{i}{j}" x="{86 + 117 * j}" y="{92 + 75 * i}" width="110" height="68" rx="9" fill="url(#pun-g-info)" stroke="var(--info)"/>
+<text id="cell-{i}{j}" class="t lk-halo" x="{141 + 117 * j}" y="{120 + 75 * i}" text-anchor="middle">合子</text>
+<text id="pun-p-{i}{j}" class="ts" x="{141 + 117 * j}" y="{144 + 75 * i}" text-anchor="middle">1/4</text>"""
         for i in range(2)
         for j in range(2)
     )
@@ -366,10 +366,10 @@ def _build_bio_cell_division_sync(params: dict[str, Any]) -> str:
     )
     axes = "".join(
         f"""<g>
-<text class="ts" x="301" y="{82+86*i}" style="text-anchor:end">{name}</text>
-<path d="M308 {y-56} V{y} H606" fill="none" stroke="var(--border-bright)"/>
-<path d="M308 {y-28} H606" stroke="var(--border)" stroke-dasharray="4 3"/>
-<text class="ts" x="296" y="{y-50}">8</text><text class="ts" x="296" y="{y+3}">0</text>
+<text class="ts" x="301" y="{82 + 86 * i}" style="text-anchor:end">{name}</text>
+<path d="M308 {y - 56} V{y} H606" fill="none" stroke="var(--border-bright)"/>
+<path d="M308 {y - 28} H606" stroke="var(--border)" stroke-dasharray="4 3"/>
+<text class="ts" x="296" y="{y - 50}">8</text><text class="ts" x="296" y="{y + 3}">0</text>
 <polyline id="cd-l-{key}" points="308,{y} 330,{y}" fill="none" stroke="var(--{color})" stroke-width="2.5"/>
 <circle id="cd-dot-{i}" cx="308" cy="{y}" r="5" fill="var(--{color})" stroke="var(--surface)" stroke-width="1.2"/>
 </g>"""
@@ -382,7 +382,7 @@ def _build_bio_cell_division_sync(params: dict[str, Any]) -> str:
         )
     )
     ticks = "".join(
-        f'<text x="{312+i*36}" y="294" class="ts" text-anchor="middle">{i+1}</text>'
+        f'<text x="{312 + i * 36}" y="294" class="ts" text-anchor="middle">{i + 1}</text>'
         for i in range(9)
     )
     svg = (
@@ -499,8 +499,8 @@ def _build_bio_dna_pcr_sim(params: dict[str, Any]) -> str:
     )
     units = "".join(
         f"""<g id="dp-unit-{i}">
-<path id="dp-u-{i}" stroke-width="3.5" stroke-linecap="round" d="M{49+i%8*70} {89+i//8*38} h47" stroke="var(--info)"/>
-<path id="dp-v-{i}" stroke-width="3.5" stroke-linecap="round" d="M{49+i%8*70} {97+i//8*38} h47" stroke="var(--info)"/></g>"""
+<path id="dp-u-{i}" stroke-width="3.5" stroke-linecap="round" d="M{49 + i % 8 * 70} {89 + i // 8 * 38} h47" stroke="var(--info)"/>
+<path id="dp-v-{i}" stroke-width="3.5" stroke-linecap="round" d="M{49 + i % 8 * 70} {97 + i // 8 * 38} h47" stroke="var(--info)"/></g>"""
         for i in range(32)
     )
     svg = (
@@ -590,7 +590,7 @@ def _build_bio_homeostasis_loop(params: dict[str, Any]) -> str:
     )
     nodes = "".join(
         f"""<g>
-<rect id="hs-box-{i}" x="{x-87}" y="98" width="174" height="122" rx="13" fill="url(#hs-g-info)" stroke="var(--info)"/>
+<rect id="hs-box-{i}" x="{x - 87}" y="98" width="174" height="122" rx="13" fill="url(#hs-g-info)" stroke="var(--info)"/>
 <text id="hs-site-{i}" class="t" x="{x}" y="139" text-anchor="middle">调节环节</text>
 <text id="hs-msg-{i}" class="th lk-halo" x="{x}" y="172">信号</text>
 <text id="hs-res-{i}" class="ts" x="{x}" y="201" text-anchor="middle">变化</text></g>"""
@@ -695,7 +695,7 @@ def _build_bio_plasmid_digest_gel(params: dict[str, Any]) -> str:
     )
     marks = "".join(
         f"""<line x1="369" x2="413" y1="{y}" y2="{y}" stroke="var(--text-2)" stroke-width="3"/>
-<text class="ts" x="355" y="{y+4}" text-anchor="end">{bp}</text>"""
+<text class="ts" x="355" y="{y + 4}" text-anchor="end">{bp}</text>"""
         for bp, y in [(4800, 80), (3600, 114), (3000, 136), (2400, 162), (1800, 196), (1200, 244)]
     )
     svg = (

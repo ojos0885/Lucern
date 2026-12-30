@@ -225,14 +225,14 @@ def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
   <label for="if-ph">溶液 pH = <strong id="if-phv">{ph:.2f}</strong>
     <input class="lk-slider" id="if-ph" type="range" min="1" max="9" step="0.01" value="{ph:.2f}" aria-label="调节流程除杂 pH 值">
   </label>
-  <button type="button" id="if-ox" class="tab-btn{' is-on' if oxidize else ''}" aria-pressed="{'true' if oxidize else 'false'}" aria-label="切换是否先将二价铁氧化为三价铁">
-    {'预先氧化亚铁离子' if oxidize else '未氧化 (保留 Fe²⁺)'}
+  <button type="button" id="if-ox" class="tab-btn{" is-on" if oxidize else ""}" aria-pressed="{"true" if oxidize else "false"}" aria-label="切换是否先将二价铁氧化为三价铁">
+    {"预先氧化亚铁离子" if oxidize else "未氧化 (保留 Fe²⁺)"}
   </button>
   <button type="button" id="if-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
   <div class="lk-kpi"><span>当前调控 pH</span><strong id="if-k-ph">{ph:.2f}</strong></div>
-  <div class="lk-kpi"><span>氧化预处理</span><strong id="if-k-ox">{'转为 Fe³⁺' if oxidize else '保留 Fe²⁺'}</strong></div>
+  <div class="lk-kpi"><span>氧化预处理</span><strong id="if-k-ox">{"转为 Fe³⁺" if oxidize else "保留 Fe²⁺"}</strong></div>
   <div class="lk-kpi"><span>选择性沉淀区间</span><strong id="if-k-win">比较两条曲线</strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
@@ -266,8 +266,8 @@ def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
         <rect id="if-win" x="212" y="108" width="90" height="200" fill="url(#if-g-ok)" stroke="var(--ok)" stroke-dasharray="4 3"/>
         <path d="M80 108 V308 H568" stroke="var(--text)" stroke-width="2" fill="none"/>
         <text class="ts" x="582" y="312">pH</text>
-        {''.join(f'<text class="ts" x="{80+60*i}" y="327" text-anchor="middle">{i+1}</text>' for i in range(9))}
-        {''.join(f'<text class="ts" x="67" y="{112+20*i}" text-anchor="end">{-i}</text><line x1="80" x2="560" y1="{108+20*i}" y2="{108+20*i}" stroke="var(--border-bright)" stroke-dasharray="3 4"/>' for i in (0,1,2,5,8,10))}
+        {"".join(f'<text class="ts" x="{80 + 60 * i}" y="327" text-anchor="middle">{i + 1}</text>' for i in range(9))}
+        {"".join(f'<text class="ts" x="67" y="{112 + 20 * i}" text-anchor="end">{-i}</text><line x1="80" x2="560" y1="{108 + 20 * i}" y2="{108 + 20 * i}" stroke="var(--border-bright)" stroke-dasharray="3 4"/>' for i in (0, 1, 2, 5, 8, 10))}
         <line x1="80" x2="560" y1="208" y2="208" stroke="var(--ok)" stroke-dasharray="6 4" stroke-width="1.6"/>
         <text class="ts lk-halo" x="554" y="199" text-anchor="end">除铁标准</text>
         <path id="if-fe" d="" stroke="var(--accent)" stroke-width="3" fill="none"/>
@@ -386,11 +386,13 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
         ("F", 1681),
         ("Ne", 2081),
     )
-    points = " ".join(f"{320+40*i},{295-v/10:.1f}" for i, (_, v) in enumerate(second_period))
+    points = " ".join(
+        f"{320 + 40 * i},{295 - v / 10:.1f}" for i, (_, v) in enumerate(second_period)
+    )
     labels = "".join(
-        f'<circle cx="{320+40*i}" cy="{295-v/10:.1f}" r="4" fill="var(--info)"/>'
-        f'<text class="ts" x="{320+40*i}" y="{283-v/10:.1f}" text-anchor="middle">{v}</text>'
-        f'<text class="ts" x="{320+40*i}" y="316" text-anchor="middle">{sym}</text>'
+        f'<circle cx="{320 + 40 * i}" cy="{295 - v / 10:.1f}" r="4" fill="var(--info)"/>'
+        f'<text class="ts" x="{320 + 40 * i}" y="{283 - v / 10:.1f}" text-anchor="middle">{v}</text>'
+        f'<text class="ts" x="{320 + 40 * i}" y="316" text-anchor="middle">{sym}</text>'
         for i, (sym, v) in enumerate(second_period)
     )
     body = f"""<section class="ctrl-bar">
@@ -438,7 +440,7 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
         <path d="M80 100 H560 M80 198 H560" stroke="var(--border-bright)" stroke-dasharray="3 3"/>
         <path id="pa-fill" d="" fill="url(#pa-g-acc)"/>
         <path id="pa-line" d="" fill="none" stroke="var(--accent)" stroke-width="3"/>
-        {''.join(f'<text class="ts" id="pa-tick{i}" x="{80+i*96}" y="317" text-anchor="middle">{i}</text>' for i in range(6))}
+        {"".join(f'<text class="ts" id="pa-tick{i}" x="{80 + i * 96}" y="317" text-anchor="middle">{i}</text>' for i in range(6))}
         <text id="pa-axis" x="320" y="343" class="ts" text-anchor="middle"></text>
         <line id="pa-cur" x1="272" y1="92" x2="272" y2="304" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="4 3"/>
         <circle id="pa-dot" cx="272" cy="165" r="6" fill="var(--info)" stroke="var(--surface)" stroke-width="1.5"/>
@@ -582,12 +584,12 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
         </g>
         <g id="or-hydrogen" data-s="2">
           <path id="or-axis" d="M130 117 V317" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
-          {''.join(f'<text class="th lk-halo" id="or-h{i}" x="{x}" y="{y}" text-anchor="middle"></text>' for i,(x,y) in enumerate(((223,164),(223,265),(130,312),(39,265),(39,164))))}
+          {"".join(f'<text class="th lk-halo" id="or-h{i}" x="{x}" y="{y}" text-anchor="middle"></text>' for i, (x, y) in enumerate(((223, 164), (223, 265), (130, 312), (39, 265), (39, 164))))}
         </g>
       </g>
       <g id="or-lipid" data-s="1">
         <path d="M80 126 V189 M80 208 V271" fill="none" stroke="var(--text)" stroke-width="2.4"/>
-        {''.join(f'<text class="th" x="75" y="{y}" style="text-anchor:start">{s}</text><text class="th" x="103" y="{y}" style="text-anchor:start">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i,(s,y) in enumerate((('CH₂',121),('CH',203),('CH₂',285))))}
+        {"".join(f'<text class="th" x="75" y="{y}" style="text-anchor:start">{s}</text><text class="th" x="103" y="{y}" style="text-anchor:start">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i, (s, y) in enumerate((("CH₂", 121), ("CH", 203), ("CH₂", 285))))}
         <text class="ts" x="157" y="319" text-anchor="middle">R 为 (CH₂)₇CH=CH(CH₂)₇CH₃</text>
       </g>
       <text class="th" id="or-formula" x="156" y="361" text-anchor="middle"></text>

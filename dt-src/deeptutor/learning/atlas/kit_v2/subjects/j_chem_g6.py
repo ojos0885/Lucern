@@ -43,8 +43,8 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     )
     water = "".join(
         f'<circle data-atom="O" cx="{x}" cy="129" r="15" fill="var(--accent)"/>'
-        f'<circle data-atom="H" cx="{x-18}" cy="144" r="9" fill="var(--info)"/>'
-        f'<circle data-atom="H" cx="{x+18}" cy="144" r="9" fill="var(--info)"/>'
+        f'<circle data-atom="H" cx="{x - 18}" cy="144" r="9" fill="var(--info)"/>'
+        f'<circle data-atom="H" cx="{x + 18}" cy="144" r="9" fill="var(--info)"/>'
         for x in (419, 524)
     )
     products = "".join(
@@ -55,8 +55,8 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
-  <div id="wel-charge">{_slider("wel-q","通电量","wel-qv",f"{charge_q} 份",1,6,charge_q,"按相同份数调节通过的电荷量")}</div>
-  <div id="wel-stage">{_slider("wel-st","净水环节","wel-sv",f"第 {stage} 项",1,4,stage,"查看各净水环节的作用")}</div>
+  <div id="wel-charge">{_slider("wel-q", "通电量", "wel-qv", f"{charge_q} 份", 1, 6, charge_q, "按相同份数调节通过的电荷量")}</div>
+  <div id="wel-stage">{_slider("wel-st", "净水环节", "wel-sv", f"第 {stage} 项", 1, 4, stage, "查看各净水环节的作用")}</div>
   <button type="button" id="wel-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -69,7 +69,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="电解水的气体体积与分子数、净水方法和硬水鉴别">
       <title>电解水、水的净化与硬水鉴别</title>
       <desc>电解水视图中，两管截面相等，氢气体积是氧气的两倍。右图用两个水分子表示氢、氧原子如何重新组合。</desc>
-      {_defs_4layer_extra("wel",640,400)}
+      {_defs_4layer_extra("wel", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <text class="th" id="wel-title" x="320" y="35" text-anchor="middle"></text>
       <g id="wel-g-el" data-s="1">
@@ -83,7 +83,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
         <rect id="wel-o2-liq" x="209" y="134" width="48" height="126" fill="var(--info)" fill-opacity=".24"/>
         <line id="wel-h2-mark" x1="78" x2="126" y1="170" y2="170" stroke="var(--info)" stroke-width="2"/>
         <line id="wel-o2-mark" x1="209" x2="257" y1="134" y2="134" stroke="var(--accent)" stroke-width="2"/>
-        {''.join(f'<path d="M68 {98+6*i} H80 M255 {98+6*i} H267" stroke="var(--text)"/><text x="60" y="{102+6*i}" class="ts" text-anchor="end">{i}</text><text x="275" y="{102+6*i}" class="ts">{i}</text>' for i in range(0,25,4))}
+        {"".join(f'<path d="M68 {98 + 6 * i} H80 M255 {98 + 6 * i} H267" stroke="var(--text)"/><text x="60" y="{102 + 6 * i}" class="ts" text-anchor="end">{i}</text><text x="275" y="{102 + 6 * i}" class="ts">{i}</text>' for i in range(0, 25, 4))}
         <text class="ts" x="168" y="86" text-anchor="middle">mL</text>
         <rect x="98" y="264" width="8" height="32" fill="var(--text)"/>
         <rect x="229" y="264" width="8" height="32" fill="var(--text)"/>
@@ -100,7 +100,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
         <text x="472" y="335" class="ts" text-anchor="middle">蓝色为氢原子，橙色为氧原子</text>
       </g>
       <g id="wel-g-pur" data-s="2" style="display:none">
-        {''.join(f'<rect x="{42+i*142}" y="94" width="130" height="85" rx="8" fill="url(#wel-wash-i)" stroke="var(--border-bright)"/><text class="th" x="{107+i*142}" y="142" text-anchor="middle">{name}</text>' for i,name in enumerate(('絮凝沉降','过滤','活性炭吸附','蒸馏')))}
+        {"".join(f'<rect x="{42 + i * 142}" y="94" width="130" height="85" rx="8" fill="url(#wel-wash-i)" stroke="var(--border-bright)"/><text class="th" x="{107 + i * 142}" y="142" text-anchor="middle">{name}</text>' for i, name in enumerate(("絮凝沉降", "过滤", "活性炭吸附", "蒸馏")))}
         <rect id="wel-pur-hl" x="42" y="94" width="130" height="85" rx="8" stroke="var(--accent)" fill="none" stroke-width="2.8"/>
         <text id="wel-pur-what" x="320" y="236" text-anchor="middle" class="th"></text>
         <text id="wel-pur-how" x="320" y="285" text-anchor="middle" class="th"></text>
@@ -110,7 +110,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
         <path d="M113 99 V286 H257 V99 M383 99 V286 H527 V99" fill="none" stroke="var(--text)" stroke-width="2"/>
         <path d="M115 179 H255 V284 H115 Z M385 179 H525 V284 H385 Z" fill="url(#wel-wash-i)"/>
         <g id="wel-foam-soft" stroke="var(--info)" fill="var(--surface)">
-          {''.join(f'<circle cx="{126+i*19+(row%2)*5}" cy="{171-row*16}" r="9"/>' for row in range(3) for i in range(7))}
+          {"".join(f'<circle cx="{126 + i * 19 + (row % 2) * 5}" cy="{171 - row * 16}" r="9"/>' for row in range(3) for i in range(7))}
         </g>
         <g id="wel-scum-hard" stroke="var(--info)" fill="var(--surface)">
           <circle cx="406" cy="173" r="7"/><circle cx="426" cy="172" r="8"/><circle cx="490" cy="174" r="6"/>
@@ -419,7 +419,7 @@ def _build_jchem_atom_ion_valence(
         <rect x="350" y="94" width="220" height="198" rx="8" fill="url(#jca-wash-i)" stroke="var(--info)"/>
         <path d="M258 197 H342" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#jca-ah-a)"/>
         <text id="jca-transfer" class="th" x="300" y="181" text-anchor="middle"></text>
-        {''.join(f'<text class="th" id="jca-{side}{i}" x="{x}" y="{132+43*i}" text-anchor="middle"></text>' for x,side in ((140,'donor'),(460,'accept')) for i in range(4))}
+        {"".join(f'<text class="th" id="jca-{side}{i}" x="{x}" y="{132 + 43 * i}" text-anchor="middle"></text>' for x, side in ((140, "donor"), (460, "accept")) for i in range(4))}
         <text class="th" id="jca-ires" x="300" y="350" text-anchor="middle"></text>
         <text class="ts" x="300" y="398" text-anchor="middle">按一个化学式单位计数</text>
       </g>
@@ -561,9 +561,9 @@ def _build_jchem_combustion_carbon_cycle(
     fuel_v = _safe_int(params.get("fuel"), 1, 0, 1)
     body = f"""<section class="ctrl-bar">
   {_seg_group_extra("jcc-mode", "选择燃烧与碳转化主题", [("fire", "燃烧条件"), ("carbon", "碳的转化"), ("o2", "测氧与误差")], mode)}
-  <div id="jcc-thermal">{_slider("jcc-temp","样品温度","jcc-tv",f"{temp_v} ℃",20,300,temp_v,"调节模型中样品的温度")}</div>
-  <div id="jcc-atmosphere">{_slider("jcc-o2","氧气体积分数","jcc-ov",f"{o2_v}%",0,25,o2_v,"选择气体样本的氧气体积分数")}</div>
-  <div id="jcc-material">{_slider("jcc-fuel","<span id='jcc-mat'>可燃物</span>","jcc-fv","有" if fuel_v else "无",0,1,fuel_v,"改变可燃物有无或耗氧剂用量")}</div>
+  <div id="jcc-thermal">{_slider("jcc-temp", "样品温度", "jcc-tv", f"{temp_v} ℃", 20, 300, temp_v, "调节模型中样品的温度")}</div>
+  <div id="jcc-atmosphere">{_slider("jcc-o2", "氧气体积分数", "jcc-ov", f"{o2_v}%", 0, 25, o2_v, "选择气体样本的氧气体积分数")}</div>
+  <div id="jcc-material">{_slider("jcc-fuel", "<span id='jcc-mat'>可燃物</span>", "jcc-fv", "有" if fuel_v else "无", 0, 1, fuel_v, "改变可燃物有无或耗氧剂用量")}</div>
   <button type="button" id="jcc-cool" aria-pressed="true">已冷却到初温</button>
   <button type="button" id="jcc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -578,7 +578,7 @@ def _build_jchem_combustion_carbon_cycle(
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="燃烧条件对照、碳元素转化和耗氧法测氧">
       <title>燃烧条件、含碳物质转化和氧气含量测定</title>
       <desc>三个视图分别比较燃烧条件、追踪含碳物质的变化以及分析气体体积的减少量。</desc>
-      {_defs_4layer_extra("jcc",640,400)}
+      {_defs_4layer_extra("jcc", 640, 400)}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <text class="th" id="jcc-top" x="320" y="37" text-anchor="middle"></text>
       <g id="jcc-fire-g" data-s="1">

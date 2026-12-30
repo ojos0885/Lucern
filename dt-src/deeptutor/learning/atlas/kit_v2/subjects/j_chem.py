@@ -77,7 +77,7 @@ def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
         <path d="M30 109 H610 M30 188 H610 M30 267 H610 M30 346 H610" stroke="var(--border)"/>
       </g>
       <g id="mb-counts" data-s="2">
-        {''.join(f'<g id="mb-row{i}"><text id="mb-el{i}" x="320" y="{y-9}" class="th" text-anchor="middle"></text><text id="mb-match{i}" x="320" y="{y+17}" class="th" text-anchor="middle"></text><text id="mb-l{i}" x="264" y="{y+5}" class="th" text-anchor="middle"></text><text id="mb-r{i}" x="376" y="{y+5}" class="th" text-anchor="middle"></text></g>' for i,y in enumerate((149,228,307)))}
+        {"".join(f'<g id="mb-row{i}"><text id="mb-el{i}" x="320" y="{y - 9}" class="th" text-anchor="middle"></text><text id="mb-match{i}" x="320" y="{y + 17}" class="th" text-anchor="middle"></text><text id="mb-l{i}" x="264" y="{y + 5}" class="th" text-anchor="middle"></text><text id="mb-r{i}" x="376" y="{y + 5}" class="th" text-anchor="middle"></text></g>' for i, y in enumerate((149, 228, 307)))}
         <g id="mb-atoms"></g>
       </g>
       <text id="mb-svg-st" class="th" x="320" y="379" text-anchor="middle" data-s="3"></text>
@@ -195,8 +195,8 @@ def _build_jchem_solubility_curve(params: dict[str, Any]) -> str:
     )
     body = f"""<section class="ctrl-bar">
   {seg_sol}
-  {_slider("sc-t","温度","sc-tv",f"{temp_c} ℃",0,80,temp_c,"调节水温")}
-  {_slider("sc-m","向 100 g 水中加固体","sc-mv",f"{solute_g:g} g",0,170,solute_g,"调节加入的固体质量",step=0.00001)}
+  {_slider("sc-t", "温度", "sc-tv", f"{temp_c} ℃", 0, 80, temp_c, "调节水温")}
+  {_slider("sc-m", "向 100 g 水中加固体", "sc-mv", f"{solute_g:g} g", 0, 170, solute_g, "调节加入的固体质量", step=0.00001)}
   <button type="button" id="sc-sat">取当前温度的饱和量</button>
   <button type="button" id="sc-small">取 0.10 g</button>
   <button type="button" id="sc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
@@ -217,8 +217,8 @@ def _build_jchem_solubility_curve(params: dict[str, Any]) -> str:
         <text class="th" x="54" y="42">S / g</text>
         <text class="th" id="sc-title" x="221" y="42" text-anchor="middle"></text>
         <path d="M65 65 V297 H375" fill="none" stroke="var(--text)" stroke-width="1.8"/>
-        {''.join(f'<text class="ts" id="sc-y{i}" x="54" y="{301-i*54}" text-anchor="end"></text><path d="M65 {297-i*54} H365" stroke="var(--border)" stroke-dasharray="3 3"/>' for i in range(5))}
-        {''.join(f'<text class="ts" x="{65+75*i}" y="316" text-anchor="middle">{20*i}</text>' for i in range(5))}
+        {"".join(f'<text class="ts" id="sc-y{i}" x="54" y="{301 - i * 54}" text-anchor="end"></text><path d="M65 {297 - i * 54} H365" stroke="var(--border)" stroke-dasharray="3 3"/>' for i in range(5))}
+        {"".join(f'<text class="ts" x="{65 + 75 * i}" y="316" text-anchor="middle">{20 * i}</text>' for i in range(5))}
         <text class="ts" x="215" y="345" text-anchor="middle">温度 / ℃</text>
         <path id="sc-curve" fill="none" stroke="var(--info)" stroke-width="2.6" d=""/>
         <line id="sc-vx" x1="215" y1="297" x2="215" y2="90" stroke="var(--text)" stroke-width="1.4" stroke-dasharray="4 3"/>
@@ -501,7 +501,7 @@ def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
     )
     body = f"""<section class="ctrl-bar">
   <div>左图混合的溶液 {seg_pair}</div>
-  {_slider("ab-v","右图滴加稀盐酸","ab-vv",f"{drop_v} mL",0,30,drop_v,"向氢氧化钠溶液滴加稀盐酸的体积",step=0.1)}
+  {_slider("ab-v", "右图滴加稀盐酸", "ab-vv", f"{drop_v} mL", 0, 30, drop_v, "向氢氧化钠溶液滴加稀盐酸的体积", step=0.1)}
   <button type="button" id="ab-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
@@ -531,8 +531,8 @@ def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
         <text class="ts" x="460" y="71" text-anchor="middle">25 ℃，碱液初始体积 15 mL</text>
         <path d="M346 100 V282 H611" stroke="var(--text)" fill="none" stroke-width="1.8"/>
         <text class="ts" x="328" y="78" text-anchor="middle">pH</text>
-        {''.join(f'<text x="332" y="{286-13*i}" class="ts" text-anchor="end">{i}</text>' for i in (0,7,14))}
-        {''.join(f'<text x="{346+8.5*i}" y="302" text-anchor="middle" class="ts">{i}</text>' for i in (0,5,10,15,20,25,30))}
+        {"".join(f'<text x="332" y="{286 - 13 * i}" class="ts" text-anchor="end">{i}</text>' for i in (0, 7, 14))}
+        {"".join(f'<text x="{346 + 8.5 * i}" y="302" text-anchor="middle" class="ts">{i}</text>' for i in (0, 5, 10, 15, 20, 25, 30))}
         <path d="M346 191 H601 M473.5 191 V282" fill="none" stroke="var(--ok)" stroke-dasharray="4 3"/>
         <path d="" id="ab-curve" stroke="var(--accent)" stroke-width="2.8" fill="none"/>
         <line id="ab-cur" x1="346" x2="346" y1="100" y2="282" stroke="var(--text)" stroke-dasharray="4 3"/>
@@ -617,7 +617,7 @@ def _build_jchem_metal_activity_rack(params: dict[str, Any]) -> str:
     )
     body = f"""<section class="ctrl-bar">
   {seg_m}
-  {_slider("mr-z","加入金属的质量","mr-zv",f"第 {mass_step} 档",1,5,mass_step,"改变加入混合盐溶液的金属质量")}
+  {_slider("mr-z", "加入金属的质量", "mr-zv", f"第 {mass_step} 档", 1, 5, mass_step, "改变加入混合盐溶液的金属质量")}
   <button type="button" id="mr-acid" aria-pressed="false">换成足量稀盐酸</button>
   <button type="button" id="mr-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
@@ -639,7 +639,7 @@ def _build_jchem_metal_activity_rack(params: dict[str, Any]) -> str:
         <path d="M72 92 V299 H369" fill="none" stroke="var(--text)" stroke-width="2"/>
         <text class="ts" x="65" y="317" text-anchor="end">0</text>
         <text class="ts" x="210" y="345" text-anchor="middle">投入金属质量 / g</text>
-        {''.join(f'<text class="ts" x="{72+56*i}" y="317" text-anchor="middle" id="mr-x{i}"></text>' for i in range(1,6))}
+        {"".join(f'<text class="ts" x="{72 + 56 * i}" y="317" text-anchor="middle" id="mr-x{i}"></text>' for i in range(1, 6))}
         <line id="mr-grid1" x1="72" y1="111" x2="352" y2="111" stroke="var(--border-bright)" stroke-dasharray="3 3"/>
         <line id="mr-grid2" x1="72" y1="243" x2="352" y2="243" stroke="var(--border-bright)" stroke-dasharray="3 3"/>
         <text class="ts" x="61" y="115" text-anchor="end" id="mr-y1"></text>
