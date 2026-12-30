@@ -173,12 +173,10 @@ class BackgroundLeaderSupervisor:
         finally:
             if not operation_task.done():
                 operation_task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await operation_task
             lost_task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await lost_task
-
+            # Drain both children without letting a cleanup error replace the
+            # supervisor's cancellation and restart the election loop.
+            await asyncio.gather(operation_task, lost_task, return_exceptions=True)
 
     async def _start_services(self) -> None:
         if self._services_running:
