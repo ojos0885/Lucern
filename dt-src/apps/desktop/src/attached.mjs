@@ -67,6 +67,10 @@ const workspaceFileGuard = createWorkspaceFileGuard({
 let watchAppearance = () => {};
 let quitting = false, exitAllowed = false, handoffDone = false, revealing = false, pendingMaximize = false, hiddenToTrayAt = 0, language = 'zh';
 const allowedOrigins = new Set();
+// Scope page probes and background notifications to this shell. The service
+// owner and shutdown helper still need to run after quit begins.
+const shellRequests = new AbortController();
+const untilQuit = ms => AbortSignal.any([shellRequests.signal, AbortSignal.timeout(ms)]);
 const label = key => translate(language, key);
 let privateLog;
 const restoreLog = path.join(profile, 'restore.log');
@@ -86,13 +90,13 @@ function sendAttachedPowerEvent(state) {
   if (quitting) return;
   const target = restoreServices?.warmup;
   if (target?.instance && Number.isInteger(target.port)) {
-    void maintenanceRequest(target, 'power-event', { state }).catch(() => {});
+    void maintenanceRequest(target, 'power-event', { state }, shellRequests.signal).catch(() => {});
     return;
   }
   if (!admission) return;
   void admission.then(resolved => {
     if (quitting || !resolved?.warmup?.instance || !Number.isInteger(resolved?.warmup?.port)) return;
-    return maintenanceRequest(resolved.warmup, 'power-event', { state });
+    return maintenanceRequest(resolved.warmup, 'power-event', { state }, shellRequests.signal);
   }).catch(() => {});
 }
 function endServiceOwnerStdin() {
@@ -306,7 +310,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
   if (authEnabled !== false) {
     try {
       const response = await session.defaultSession.fetch(new URL('/api/auth/status', url).href, {
-        credentials: 'include', redirect: 'error', signal: AbortSignal.timeout(2000),
+        credentials: 'include', redirect: 'error', signal: untilQuit(2000),
       });
       if (response.ok) {
         const state = await response.json();
@@ -353,7 +357,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
     // The owning native process sends this once, after the page has loaded.
     // The instance credential never enters a URL or the renderer.
     void fetch(`http://127.0.0.1:${warmup.port}/health/desktop-home-ready`, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+      method: 'POST', redirect: 'error', signal: untilQuit(8000),
       headers: { 'x-deeptutor-instance': warmup.instance },
     }).then(response => {
       void discardResponse(response);
@@ -409,14 +413,15 @@ async function waitForBackendHealth(port, instance) {
   while (!quitting && Date.now() < deadline) {
     try {
       const response = await fetch("http://127.0.0.1:" + port + "/health/ready", {
-        redirect: "error", signal: AbortSignal.timeout(350),
+        redirect: "error", signal: untilQuit(350),
         headers: instance ? { "x-deeptutor-instance": instance } : {},
       });
       if (response.ok) {
         const state = await response.json();
-        if (state.status === "ready") return state;
+        if (!quitting && state.status === "ready") return state;
       } else void discardResponse(response);
     } catch { /* The process may still be initializing. */ }
+    if (quitting) return false;
     attempt += 1;
     const delayMs = attempt <= 15 ? 20 : (attempt <= 30 ? 40 : 70);
     await new Promise(resolve => setTimeout(resolve, delayMs));
@@ -446,10 +451,10 @@ async function boot() {
     // Use the same ready API and real chat HTML as the browser startup page.
     // Older cores and long/failing boots still open the existing diagnostic page.
     if (state.native_probe && state.warmup?.instance && !handoffDone) {
-      prepared = prepareDesktopPage(window.webContents, chat, 'http://127.0.0.1:' + state.backend, ipcMain);
+      prepared = prepareDesktopPage(window.webContents, chat, 'http://127.0.0.1:' + state.backend, ipcMain, untilQuit(240000));
     }
     const [ownedHealth, front] = state.native_probe ? await Promise.all([
-      backendReady, prepared?.available ?? waitForLearningPage(chat),
+      backendReady, prepared?.available ?? waitForLearningPage(chat, untilQuit(12000)),
     ]) : [];
     const directlyReady = Boolean(ownedHealth && front);
     if (state.url === chat || directlyReady) {
@@ -460,7 +465,7 @@ async function boot() {
       let entryReady = false;
       try {
         const probe = await fetch(new URL('/api/entry-state', state.url).href, {
-          cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(200),
+          cache: 'no-store', redirect: 'error', signal: untilQuit(200),
         });
         if (probe.ok) {
           const s = await probe.json();
@@ -566,6 +571,7 @@ if (!app.requestSingleInstanceLock()) {
     event.preventDefault();
     if (quitting) return;
     quitting = true;
+    shellRequests.abort();
     handoffDone = true;
     disposeOnQuit(
       () => choices?.dispose(),

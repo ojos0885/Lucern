@@ -79,7 +79,12 @@ const session = {
   defaultSession: {
     setPermissionCheckHandler() {},
     setPermissionRequestHandler() {},
-    fetch: async () => ({ ok: false }),
+    fetch: async (url, options) => {
+      if (process.env.MOCK_STALL === '/api/auth/status' && url.endsWith('/api/auth/status')) {
+        return globalThis.fetch(url, options);
+      }
+      return { ok: false };
+    },
     flushStorageData() {
       events.push('flushStorageData.start');
       if (process.env.MOCK_FLUSH === 'throw') throw new Error('session closed');
@@ -159,7 +164,7 @@ export function spawn(cmd, args) {
 `;
 
 async function runAttachedQuitScenario(tmpRoot, {
-  stopFails = false, flush = '', broken = '', expire = false, power = [],
+  stopFails = false, flush = '', broken = '', expire = false, power = [], stall = '',
 } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
@@ -189,9 +194,21 @@ async function runAttachedQuitScenario(tmpRoot, {
     [
       `import { register } from 'node:module';`,
       `register(${JSON.stringify(pathToFileURL(loaderPath).href)});`,
+      `const started = Promise.withResolvers();`,
       `globalThis.fetch = async (url, options) => {`,
       `  if (url.endsWith('/power-event')) {`,
       `    globalThis.__mockElectron.events.push('power:' + JSON.parse(options.body).state);`,
+      `  }`,
+      `  const path = new URL(url).pathname;`,
+      `  const stall = process.env.MOCK_STALL;`,
+      `  if (stall && (path.endsWith('/power-event') || path === stall)) {`,
+      `    const { events } = globalThis.__mockElectron;`,
+      `    events.push('pending:' + path);`,
+      `    if (path !== '/internal/maintenance/power-event') started.resolve();`,
+      `    return new Promise((_, reject) => options.signal.addEventListener('abort', () => {`,
+      `      events.push(options.signal.reason.name + ':' + path);`,
+      `      reject(options.signal.reason);`,
+      `    }, { once: true }));`,
       `  }`,
       `  return Response.json({ status: 'ready', auth_enabled: false });`,
       `};`,
@@ -214,6 +231,7 @@ async function runAttachedQuitScenario(tmpRoot, {
       `    return schedule(callback, ms, ...args);`,
       `  };`,
       `}`,
+      `if (process.env.MOCK_STALL) await started.promise;`,
       `const t0 = Date.now();`,
       `globalThis.__mockElectron.app.quit();`,
       `const syncCount = globalThis.__mockElectron.events.length;`,
@@ -232,6 +250,7 @@ async function runAttachedQuitScenario(tmpRoot, {
       MOCK_STOP_FAILS: stopFails ? '1' : '0',
       MOCK_BROKEN: broken,
       MOCK_FLUSH: flush,
+      MOCK_STALL: stall,
     },
     timeout: 15000,
   });
@@ -310,6 +329,22 @@ for (const [first, second, early, final] of [
       events.join(', ') + ' ' + restoreLog);
     assert.ok(events.indexOf('power:suspend') < events.indexOf('os:' + second));
     assert.ok(events.indexOf('power:resume') > events.indexOf('os:' + final));
+  });
+}
+
+for (const [stall, endpoint] of [
+  ['warmup', '/health/desktop-home-ready'], ['auth', '/api/auth/status'], ['ready', '/health/ready'],
+]) {
+  test(`attached quit aborts pending power and ${stall} traffic before the service stop`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-fetch-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { power: ['suspend'], stall: endpoint });
+    for (const expected of [endpoint, '/internal/maintenance/power-event']) {
+      assert.ok(events.includes('pending:' + expected), events.join(', '));
+      const aborted = events.indexOf('AbortError:' + expected);
+      assert.ok(aborted > events.indexOf('app.quit') && aborted < events.indexOf('spawn:--stop'), events.join(', '));
+    }
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
   });
 }
 
