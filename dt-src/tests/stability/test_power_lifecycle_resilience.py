@@ -162,6 +162,74 @@ async def test_resume_burst_drains_replaced_work_and_suspend_stops_the_last(simu
 
 
 @pytest.mark.asyncio
+async def test_suspend_waiting_for_writer_does_not_close_a_resumed_heartbeat(
+    tmp_path, simulated_power, monkeypatch
+):
+    from contextlib import contextmanager
+    from threading import Event
+    import time
+
+    from deeptutor.services.focus_ledger import service as ledger
+    from deeptutor.services.storage.sqlite_conn import SQLITE_POOL_ENV
+
+    monkeypatch.setenv(SQLITE_POOL_ENV, "0")
+    env = simulated_power
+    db = tmp_path / "data" / "user" / "learning_profile" / "focus_ledger.sqlite3"
+    before = time.time() - 5
+    cutoff = before + 1
+    monkeypatch.setattr(
+        env.power, "time", SimpleNamespace(time=lambda: cutoff, monotonic=time.monotonic)
+    )
+    for label in ("inactive", "at-cutoff", "resumed"):
+        ledger.record_heartbeat(
+            client_event_id=label,
+            surface_kind="reading",
+            delta_sec=2,
+            observed_at=cutoff if label == "at-cutoff" else before,
+            workspace_id=label,
+            db_path=db,
+        )
+    waiting = Event()
+    original = ledger.open_sqlite
+
+    @contextmanager
+    def observe(*args, **kwargs):
+        with original(*args, **kwargs) as conn:
+            conn.set_trace_callback(lambda sql: waiting.set() if sql == "BEGIN IMMEDIATE" else None)
+            yield conn
+
+    monkeypatch.setattr(ledger, "open_sqlite", observe)
+    with closing(sqlite3.connect(db)) as writer:
+        writer.execute("BEGIN IMMEDIATE")
+        stale = asyncio.create_task(env.emit("suspend"))
+        try:
+            assert await asyncio.to_thread(waiting.wait, 3)
+            await env.emit("resume", 8000)
+            assert await asyncio.wait_for(env.seen.get(), 2) == 8000
+            writer.execute(
+                "UPDATE focus_duration_segments SET last_heartbeat_at = ? WHERE workspace_id = ?",
+                (cutoff + 1, "resumed"),
+            )
+            writer.commit()
+            result = await asyncio.wait_for(stale, 3)
+            assert dict(
+                writer.execute("SELECT workspace_id, status FROM focus_duration_segments")
+            ) == {
+                "inactive": "truncated_suspend",
+                "at-cutoff": "truncated_suspend",
+                "resumed": "open",
+            }
+            assert result["truncated_focus_segments"] == 2
+            assert writer.execute("PRAGMA quick_check").fetchone() == ("ok",)
+        finally:
+            writer.rollback()
+            tasks = {stale, getattr(env.state, "power_resume_task", None)} - {None}
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+
+@pytest.mark.asyncio
 async def test_resume_work_pending_at_shutdown_releases_its_reference(simulated_power, monkeypatch):
     env = simulated_power
     hooks = []

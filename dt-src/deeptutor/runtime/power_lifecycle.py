@@ -277,6 +277,9 @@ async def handle_power_event(
     owner = getattr(app, "state", _STANDALONE_STATE)
 
     if normalized == "suspend":
+        # The ledger uses wall time, while sleep duration uses the monotonic
+        # clock. Capture the cutoff before hooks or a busy writer can delay us.
+        cutoff = time.time()
         with _STATE_LOCK:
             _SUSPENDED = True
             _SUSPENDED_AT = time.monotonic()
@@ -289,7 +292,7 @@ async def handle_power_event(
         def finish_suspend() -> tuple[int, int]:
             # Recheck on the worker too. It may have waited in the executor
             # while a new foreground session opened a focus segment.
-            truncated = _truncate_focus_ledger_on_suspend(home) if still_suspended() else 0
+            truncated = _truncate_focus_ledger_on_suspend(home, cutoff) if still_suspended() else 0
             checkpoints = _passive_wal_checkpoints(home) if still_suspended() else 0
             return truncated, checkpoints
 

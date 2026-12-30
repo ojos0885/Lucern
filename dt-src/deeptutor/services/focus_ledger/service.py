@@ -76,7 +76,10 @@ def record_heartbeat(
     obs_ts = _resolve_observed_at(observed_at)
     zone = _resolve_zone(timezone)
     user_id = current_account_id()
-    ws_id = str(workspace_id if workspace_id is not None else (current_workspace_id() or "")).strip() or "default"
+    ws_id = (
+        str(workspace_id if workspace_id is not None else (current_workspace_id() or "")).strip()
+        or "default"
+    )
     subj_id = str(subject_id or "").strip()
     p_id = str(path_id or "").strip()
     k_id = str(kc_id or "").strip()
@@ -259,7 +262,17 @@ def record_heartbeat(
                 END,
                 updated_at = excluded.updated_at
             """,
-            (user_id, ws_id, subj_id, iso_week, local_date, surface_kind, accepted_sec, seg_inc, obs_ts),
+            (
+                user_id,
+                ws_id,
+                subj_id,
+                iso_week,
+                local_date,
+                surface_kind,
+                accepted_sec,
+                seg_inc,
+                obs_ts,
+            ),
         )
 
     return {
@@ -384,7 +397,9 @@ def truncate_open_focus_segments(home: Path, *, suspend_at: float | None = None)
         ]
         users_dir = root / "data" / "users"
         if users_dir.is_dir():
-            candidates.extend(sorted(users_dir.glob("*/user/learning_profile/focus_ledger.sqlite3")))
+            candidates.extend(
+                sorted(users_dir.glob("*/user/learning_profile/focus_ledger.sqlite3"))
+            )
 
         seen: set[Path] = set()
         total_truncated = 0
@@ -403,7 +418,9 @@ def truncate_open_focus_segments(home: Path, *, suspend_at: float | None = None)
                     if not conn.in_transaction:
                         conn.execute("BEGIN IMMEDIATE")
                     open_rows = conn.execute(
-                        "SELECT COUNT(*) FROM focus_duration_segments WHERE status = 'open'"
+                        "SELECT COUNT(*) FROM focus_duration_segments "
+                        "WHERE status = 'open' AND last_heartbeat_at <= ?",
+                        (suspend_ts,),
                     ).fetchone()
                     open_count = int(open_rows[0] or 0) if open_rows else 0
                     if open_count <= 0:
@@ -414,13 +431,15 @@ def truncate_open_focus_segments(home: Path, *, suspend_at: float | None = None)
                         SET status = 'truncated_suspend',
                             end_reason = 'suspend',
                             ended_at = MIN(?, last_heartbeat_at + ?)
-                        WHERE status = 'open'
+                        WHERE status = 'open' AND last_heartbeat_at <= ?
                         """,
-                        (suspend_ts, MAX_HEARTBEAT_DELTA_SEC),
+                        (suspend_ts, MAX_HEARTBEAT_DELTA_SEC, suspend_ts),
                     )
                     total_truncated += open_count
             except Exception:
-                logger.debug("Focus ledger suspend truncation failed for %s", candidate, exc_info=True)
+                logger.debug(
+                    "Focus ledger suspend truncation failed for %s", candidate, exc_info=True
+                )
                 continue
         return total_truncated
     except Exception:
@@ -452,9 +471,7 @@ def get_weekly_summary(
     user_id = current_account_id()
     target_db = (db_path or focus_ledger_db_path()).resolve()
 
-    day_secs: dict[str, float] = {
-        (start_d + timedelta(days=i)).isoformat(): 0.0 for i in range(7)
-    }
+    day_secs: dict[str, float] = {(start_d + timedelta(days=i)).isoformat(): 0.0 for i in range(7)}
     subj_secs: dict[str, float] = {}
     surface_secs: dict[str, float] = {}
     prev_sec = 0.0
