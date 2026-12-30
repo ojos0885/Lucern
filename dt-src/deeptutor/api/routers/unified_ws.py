@@ -8,7 +8,6 @@ when the owner worker has disappeared and leader recovery is still pending.
 from __future__ import annotations
 
 import asyncio
-from contextlib import aclosing
 import json
 import logging
 from typing import Any
@@ -55,6 +54,7 @@ async def unified_websocket(ws: WebSocket) -> None:
 
     closed = asyncio.get_running_loop().create_future()
     subscription_tasks: dict[str, asyncio.Task[None]] = {}
+    closing: set[asyncio.Future[Any]] = set()
 
     def mark_closed() -> None:
         if not closed.done():
@@ -145,14 +145,25 @@ async def unified_websocket(ws: WebSocket) -> None:
         task = subscription_tasks.pop(key, None)
         if task is None:
             return
-        await cancel_and_drain(task)
+        await cancel_and_drain(task, finishing=closing)
 
     async def forward(events) -> None:
-        async with aclosing(events):
+        try:
             async for event in events:
                 await safe_send(event)
                 if closed.done():
                     break
+        finally:
+            # A failed write wakes the reader before this iterator has
+            # finished releasing its resources. Drain it in the owning task.
+            task = asyncio.current_task()
+            if task is not None:
+                closing.add(task)
+            try:
+                await events.aclose()
+            finally:
+                if task is not None:
+                    closing.discard(task)
 
     async def subscribe_turn(turn_id: str, after_seq: int = 0) -> None:
         async def _forward() -> None:
@@ -417,7 +428,7 @@ async def unified_websocket(ws: WebSocket) -> None:
     finally:
         mark_closed()
         try:
-            await cancel_and_drain(*subscription_tasks.values())
+            await cancel_and_drain(*subscription_tasks.values(), finishing=closing)
         finally:
             if user_token is not None:
                 reset_current_user(user_token)

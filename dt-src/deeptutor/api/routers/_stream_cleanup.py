@@ -1,7 +1,7 @@
 """Drain request-owned tasks without cancelling their async finalizers twice."""
 
 import asyncio
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Container
 from typing import Any
 
 from anyio import CancelScope
@@ -25,10 +25,10 @@ async def wait_for_cleanup(cleanup: Awaitable[Any]) -> None:
 
 
 async def cancel_and_drain(
-    *tasks: asyncio.Future[Any], finishing: asyncio.Task[Any] | None = None
+    *tasks: asyncio.Future[Any], finishing: Container[asyncio.Future[Any]] = ()
 ) -> None:
     for task in tasks:
-        if task is finishing or (isinstance(task, asyncio.Task) and task.cancelling()):
+        if task in finishing or (isinstance(task, asyncio.Task) and task.cancelling()):
             continue
         task.cancel()
     if tasks:

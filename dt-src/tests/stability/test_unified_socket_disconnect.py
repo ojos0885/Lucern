@@ -33,12 +33,14 @@ async def test_failed_forward_wakes_idle_reader_and_closes_all_replays(
     live = set()
     reading = asyncio.Event()
     both_subscribed = asyncio.Event()
+    peer_released = asyncio.Event()
 
     async def authenticate(_ws):
         return identity
 
     async def subscribe(key, after_seq):
         assert after_seq == 4
+        owner = asyncio.current_task()
         live.add(key)
         if len(live) == 2:
             both_subscribed.set()
@@ -50,7 +52,14 @@ async def test_failed_forward_wakes_idle_reader_and_closes_all_replays(
                 events.append("replay continued after disconnect")
             await asyncio.Event().wait()
         finally:
+            # The failed writer may already be closing while the idle
+            # subscription is still holding a shared resource.
+            if key == sender:
+                await peer_released.wait()
+            else:
+                peer_released.set()
             await asyncio.sleep(0)
+            assert asyncio.current_task() is owner
             live.remove(key)
             events.append(key)
 

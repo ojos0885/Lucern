@@ -95,7 +95,7 @@ class StreamingResponse(StarletteStreamingResponse):
             await asyncio.wait((writer, listener), return_when=asyncio.FIRST_COMPLETED)
         finally:
             try:
-                await cancel_and_drain(writer, listener, finishing=writer if closing else None)
+                await cancel_and_drain(writer, listener, finishing=(writer,) if closing else ())
                 for task in (writer, listener):
                     if not task.cancelled():
                         task.result()
