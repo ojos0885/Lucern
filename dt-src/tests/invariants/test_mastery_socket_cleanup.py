@@ -6,6 +6,7 @@ from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 import pytest
 from starlette.requests import ClientDisconnect
 from starlette.websockets import WebSocketDisconnect
@@ -30,7 +31,16 @@ def _websocket_endpoints():
 @pytest.mark.asyncio
 @pytest.mark.parametrize(("module", "name"), _websocket_endpoints())
 @pytest.mark.parametrize(
-    "failure", [WebSocketDisconnect, ClientDisconnected, ClientDisconnect, asyncio.CancelledError]
+    "failure",
+    [
+        WebSocketDisconnect,
+        ClientDisconnected,
+        ClientDisconnect,
+        asyncio.CancelledError,
+        BrokenResourceError,
+        ClosedResourceError,
+        EndOfStream,
+    ],
 )
 async def test_authenticated_handshake_releases_identity_on_disconnect_or_shutdown(
     monkeypatch, caplog, module, name, failure
@@ -154,7 +164,16 @@ def stream(monkeypatch):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("boundary", ["accept", "receive_json", "send_json", "forward"])
-@pytest.mark.parametrize("exception", [WebSocketDisconnect, ClientDisconnected])
+@pytest.mark.parametrize(
+    "exception",
+    [
+        WebSocketDisconnect,
+        ClientDisconnected,
+        BrokenResourceError,
+        ClosedResourceError,
+        EndOfStream,
+    ],
+)
 async def test_close_at_any_boundary_does_not_require_another_incoming_message(
     stream, boundary, exception
 ):

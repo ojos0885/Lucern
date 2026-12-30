@@ -2,7 +2,7 @@
 
 import asyncio
 
-from anyio import BrokenResourceError, CancelScope, EndOfStream
+from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
 from starlette.requests import ClientDisconnect
 from starlette.responses import StreamingResponse as StarletteStreamingResponse
 from starlette.types import Message, Receive, Scope, Send
@@ -19,7 +19,7 @@ class StreamingResponse(StarletteStreamingResponse):
         async def write(message: Message) -> None:
             try:
                 await send(message)
-            except (OSError, BrokenResourceError, EndOfStream) as exc:
+            except (OSError, BrokenResourceError, ClosedResourceError, EndOfStream) as exc:
                 # A producer's own OSError (e.g. a failed disk read) must still surface.
                 raise ClientDisconnect() from exc
 
@@ -45,6 +45,7 @@ class StreamingResponse(StarletteStreamingResponse):
                 WebSocketDisconnect,
                 OSError,
                 BrokenResourceError,
+                ClosedResourceError,
                 EndOfStream,
             ):
                 pass

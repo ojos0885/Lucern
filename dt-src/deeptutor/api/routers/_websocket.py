@@ -5,7 +5,7 @@ from collections.abc import Coroutine
 from contextlib import contextmanager
 from typing import Any, TypeVar
 
-from anyio import CancelScope
+from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
 from starlette.requests import ClientDisconnect
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
@@ -17,7 +17,13 @@ def websocket_io():
     """Normalize a lost peer only around socket I/O, never around storage or model work."""
     try:
         yield
-    except (ClientDisconnect, OSError) as exc:
+    except (
+        ClientDisconnect,
+        OSError,
+        BrokenResourceError,
+        ClosedResourceError,
+        EndOfStream,
+    ) as exc:
         raise WebSocketDisconnect(code=1006) from exc
     except RuntimeError as exc:
         if not str(exc).startswith(

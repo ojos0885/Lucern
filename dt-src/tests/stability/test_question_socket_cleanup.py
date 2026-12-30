@@ -4,6 +4,7 @@ import asyncio
 from contextlib import nullcontext
 from types import SimpleNamespace
 
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 import pytest
 from starlette.requests import ClientDisconnect
 from starlette.websockets import WebSocketDisconnect
@@ -277,15 +278,18 @@ async def test_one_request_socket_drains_idle_work_on_peer_loss(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("route", ["generate", "mimic", "judge"])
+@pytest.mark.parametrize(
+    "failure", [ClientDisconnect, BrokenResourceError, ClosedResourceError, EndOfStream]
+)
 async def test_transport_failure_reading_config_never_sends_an_error_frame(
-    generation, route, caplog
+    generation, route, caplog, failure
 ):
     from deeptutor.api.routers import question, quiz_judge
 
     socket = Socket()
 
     async def lost_request():
-        raise ClientDisconnect()
+        raise failure()
 
     socket.receive_json = lost_request
     endpoint = {
@@ -298,3 +302,20 @@ async def test_transport_failure_reading_config_never_sends_an_error_frame(
     assert socket.closed == 1
     assert len(generation.reset) == 1
     assert not [record for record in caplog.records if record.levelno >= 40]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [BrokenResourceError, ClosedResourceError, EndOfStream])
+async def test_mimic_channel_closes_during_error_delivery(generation, caplog, failure):
+    from deeptutor.api.routers import question
+
+    socket = Socket("error", failure())
+
+    async def bad_payload():
+        raise ValueError("invalid config")
+
+    socket.receive_json = bad_payload
+    await question.websocket_mimic_generate(socket)
+    assert socket.closed == 1
+    assert len(generation.reset) == 1
+    assert [r.getMessage() for r in caplog.records if r.exc_info] == ["Mimic generation error"]

@@ -9,7 +9,7 @@ import re
 import sys
 import traceback
 
-from anyio import CancelScope
+from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.requests import ClientDisconnect
 
@@ -363,7 +363,14 @@ async def websocket_mimic_generate(websocket: WebSocket):
         error_msg = format_exception_message(e)
         try:
             await websocket.send_json({"type": "error", "content": error_msg})
-        except (RuntimeError, WebSocketDisconnect, ClientDisconnect):
+        except (
+            RuntimeError,
+            WebSocketDisconnect,
+            ClientDisconnect,
+            BrokenResourceError,
+            ClosedResourceError,
+            EndOfStream,
+        ):
             logger.debug("WebSocket closed, cannot send error event")
         except OSError as send_error:
             logger.warning("Failed to send error event to client: %s", send_error)

@@ -6,7 +6,7 @@ from contextvars import ContextVar
 from importlib import import_module
 from pathlib import Path
 
-from anyio import CancelScope
+from anyio import BrokenResourceError, CancelScope, ClosedResourceError, EndOfStream
 import pytest
 from starlette.background import BackgroundTask
 from starlette.requests import ClientDisconnect
@@ -92,7 +92,17 @@ async def test_failed_send_finalizes_stream_in_its_original_context(router, vers
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("version", ["2.3", "2.4"])
-@pytest.mark.parametrize("failure", [None, ClientDisconnect(), TimeoutError("receive")])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        None,
+        ClientDisconnect(),
+        TimeoutError("receive"),
+        BrokenResourceError(),
+        ClosedResourceError(),
+        EndOfStream(),
+    ],
+)
 async def test_idle_producer_stops_on_disconnect_even_without_a_heartbeat(version, failure):
     from deeptutor.api.routers.memory import StreamingResponse
 
@@ -121,7 +131,16 @@ async def test_idle_producer_stops_on_disconnect_even_without_a_heartbeat(versio
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "failure", [BrokenPipeError(), TimeoutError(), ClientDisconnect(), WebSocketDisconnect()]
+    "failure",
+    [
+        BrokenPipeError(),
+        TimeoutError(),
+        ClientDisconnect(),
+        WebSocketDisconnect(),
+        BrokenResourceError(),
+        ClosedResourceError(),
+        EndOfStream(),
+    ],
 )
 async def test_header_failure_always_runs_resource_cleanup(failure):
     from deeptutor.api.routers.video_learning import StreamingResponse
