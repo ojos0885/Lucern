@@ -156,6 +156,43 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+for (const timing of ['window-close', 'clear', 'destroyed']) {
+  test(`a missing study webContents releases its view on ${timing}`, async t => {
+    const guest = studySession();
+    const { open, run, window } = await fixture(t, guest);
+    let child, removed = 0, cleared = 0;
+    window.contentView.addChildView = view => { child = view; };
+    window.contentView.removeChildView = view => { assert.equal(view, child); ++removed; };
+    guest.clearStorageData = async () => { ++cleared; };
+    guest.clearCache = async () => {};
+    assert.equal((await open()).ok, true);
+    const previous = child;
+    const wc = guest.contents;
+    // Electron removes this property once the native contents have gone away.
+    previous.webContents = undefined;
+    try {
+      if (timing === 'window-close') {
+        const count = ipcMain.listenerCount('lucern-guest:telemetry');
+        window.emit('closed');
+        assert.equal(ipcMain.listenerCount('lucern-guest:telemetry'), count - 1);
+        assert.throws(() => run('state'), TypeError);
+      } else if (timing === 'clear') {
+        assert.equal((await run('clear')).ok, true);
+        assert.equal(cleared, 1);
+      } else {
+        wc.emit('destroyed');
+        guest.contents = studySession().contents;
+        assert.equal((await open()).ok, true);
+        assert.notEqual(child, previous);
+        assert.deepEqual(proxyChallenge(wc), []);
+      }
+      assert.equal(removed, 1);
+    } finally {
+      previous.webContents = wc;
+    }
+  });
+}
+
 test('a destroyed study renderer cannot block OOM teardown by losing its URL', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const guest = studySession();
@@ -283,6 +320,7 @@ test('late login callbacks from a retired view cannot use the next account proxy
   first.route = { mode: 'proxy', proxy_url: 'http://second:fixture@proxy.invalid:3128' };
   assert.equal((await open()).ok, true);
   assert.deepEqual(proxyChallenge(first.contents), []);
+  first.contents.emit('destroyed');
   assert.deepEqual(proxyChallenge(second.contents), ['second', 'fixture']);
   for (const change of [{ isProxy: false }, { host: 'other.invalid' }, { port: 8123 }]) {
     assert.deepEqual(proxyChallenge(second.contents, change), []);

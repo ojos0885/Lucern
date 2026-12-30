@@ -747,15 +747,23 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     pendingSsoHost = '';
     pendingSsoUrl = '';
     closeQrWindow();
-    if (view) {
-      if (!window.isDestroyed()) window.contentView.removeChildView(view);
-      if (!view.webContents.isDestroyed()) view.webContents.close();
-      view = undefined;
-    }
     proxyAuth = undefined;
     routeKey = undefined;
     requestedURL = '';
     failedURL = '';
+    if (view) {
+      const retiring = view;
+      if (!window.isDestroyed()) window.contentView.removeChildView(retiring);
+      const contents = retiring.webContents;
+      // The native child may already be gone, or close synchronously below.
+      view = undefined;
+      try {
+        if (contents && !contents.isDestroyed()) contents.close();
+      } catch (error) {
+        view ??= retiring;
+        throw error;
+      }
+    }
   }
 
   const reclaimCache = () => runPressureCleanup(() => session.fromPartition('persist:learning-video-' + account).clearCache());
@@ -786,7 +794,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     rect = null;
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);
-    if (view && !view.webContents.isDestroyed()) {
+    if (view?.webContents && !view.webContents.isDestroyed()) {
       view.setVisible(false);
       setVisibilityMute(view.webContents, true);
       void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
@@ -1199,6 +1207,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       view.setVisible(false);
       window.contentView.addChildView(view);
       const wc = view.webContents;
+      const attached = view;
+      wc.once('destroyed', () => {
+        if (view === attached) disposeView();
+      });
       onWebContents?.(wc);
       wc.setUserAgent(cleanChromeUserAgent(wc.getUserAgent()));
       wc.on('will-attach-webview', (event) => event.preventDefault());
