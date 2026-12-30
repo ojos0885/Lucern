@@ -535,3 +535,39 @@ test('the attached launcher rechecks an interrupted preview before revealing the
       mode === 'timeout' ? ['load', 'paint', 'dispose'] : ['paint', 'load', 'paint', 'dispose']);
   }
 });
+
+for (const broken of ['desktop:observe-content', 'desktop:end-content-observation']) {
+  test(`a renderer disappearing on ${broken} releases queued preview requests and observers`, async t => {
+    const server = createServer();
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const ipc = new EventEmitter();
+    let intercept, failed;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, mainFrame: { url: origin + '/chat' }, isDestroyed: () => false,
+      session: { webRequest: {
+        onBeforeRequest(_filter, fn) { intercept = fn; },
+        onErrorOccurred(_filter, fn) { failed = fn; },
+      } },
+      send(channel) { if (channel === broken) throw new Error('renderer disconnected'); },
+      loadURL: async () => { contents.emit('dom-ready'); },
+    });
+    const page = prepareDesktopPage(contents, contents.mainFrame.url, origin, ipc);
+    assert.equal(await page.loaded, true);
+    const replies = [];
+    for (const path of ['/api/auth/status', '/api/sessions']) {
+      intercept({ id: path, url: origin + path, method: 'GET', webContentsId: 1 }, r => replies.push(r));
+    }
+    assert.doesNotThrow(() => page.release(broken === 'desktop:observe-content'));
+    assert.equal(await page.frame, false);
+    assert.equal(page.usable(), false);
+    assert.deepEqual(replies, [{ cancel: true }, { cancel: true }]);
+    assert.equal(ipc.listenerCount('desktop:usable-frame'), 0);
+    assert.equal(ipc.listenerCount('desktop:visible-control'), 0);
+    assert.equal(contents.listenerCount('dom-ready'), 0);
+    assert.equal(intercept, undefined);
+    assert.equal(failed, undefined);
+    page.dispose();
+  });
+}

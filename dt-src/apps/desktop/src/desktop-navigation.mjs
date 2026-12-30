@@ -121,7 +121,10 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const watch = () => {
     domReady = true;
     // The renderer has its own observation timeout. Start it only on admission.
-    if (!pending && observing && usable()) contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR);
+    if (!pending && observing && usable()) {
+      try { contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR); }
+      catch { release(false); }
+    }
   };
   const trusted = (event, nonce) => observing && !pending && nonce === id && !contents.isDestroyed() &&
     event.sender === contents && event.senderFrame === contents.mainFrame &&
@@ -155,11 +158,14 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   function stopObserving() {
     if (!observing) return;
     painted(false);
-    if (observing && !contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
     observing = false;
     ipc.removeListener('desktop:visible-control', verifyControl);
     contents.removeListener('dom-ready', watch);
     ipc.removeListener('desktop:usable-frame', observe);
+    // The renderer can disappear after isDestroyed() but before IPC delivery.
+    try {
+      if (!contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
+    } catch { /* The host still has to release queued requests. */ }
   }
   contents.on('dom-ready', watch);
   ipc.on('desktop:usable-frame', observe);
