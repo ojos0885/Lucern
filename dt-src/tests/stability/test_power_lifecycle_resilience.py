@@ -1,7 +1,9 @@
 """Offline suspend/resume faults using synthetic workspaces and local SQLite only."""
 
+import asyncio
 from contextlib import closing
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -87,3 +89,128 @@ def test_suspend_does_not_pin_a_new_handle_or_advance_a_live_reader(tmp_path, mo
             assert reader.execute("PRAGMA quick_check").fetchone()[0] == "ok"
     finally:
         sqlite_conn.close_thread_local_connections(db)
+
+
+@pytest.fixture
+def simulated_power(tmp_path, monkeypatch):
+    from deeptutor.runtime import power_lifecycle as power
+
+    app = SimpleNamespace(state=SimpleNamespace(ready=True))
+    events = []
+    seen = asyncio.Queue()
+
+    async def catchup(ms, **kwargs):
+        events.append(("start", ms))
+        seen.put_nowait(ms)
+        try:
+            await asyncio.Event().wait()
+        finally:
+            await asyncio.sleep(0)
+            events.append(("stop", ms))
+
+    async def notify(*args, **kwargs):
+        return None
+
+    guard = SimpleNamespace(
+        level="NORMAL", on_power_suspend=lambda: None, on_power_resume=lambda: "NORMAL"
+    )
+    monkeypatch.setattr(power, "get_resource_guard", lambda: guard)
+    monkeypatch.setattr(power, "_SUSPEND_HOOKS", [])
+    monkeypatch.setattr(power, "_RESUME_HOOKS", [])
+    for name in ("_SUSPENDED", "_SUSPENDED_AT", "_LAST_RESUME_AT", "_RESUME_COUNT"):
+        monkeypatch.setattr(power, name, getattr(power, name))
+    monkeypatch.setattr(power, "_reset_outbound_pools", lambda: True)
+    monkeypatch.setattr(power, "_renew_coordinator_leases", lambda *args: 0)
+    monkeypatch.setattr(power, "_renew_web_source_leases", lambda *args: 0)
+    monkeypatch.setattr(power, "_notify_llama_supervisor", notify)
+    monkeypatch.setattr(power, "_truncate_focus_ledger_on_suspend", lambda home: 0)
+    original_catchup = power._post_resume_catchup
+    monkeypatch.setattr(power, "_post_resume_catchup", catchup)
+
+    async def emit(state, ms=0):
+        return await power.handle_power_event(app, tmp_path, state=state, sleep_duration_ms=ms)
+
+    return SimpleNamespace(
+        state=app.state,
+        emit=emit,
+        seen=seen,
+        power=power,
+        events=events,
+        original_catchup=original_catchup,
+    )
+
+
+@pytest.mark.asyncio
+async def test_resume_burst_drains_replaced_work_and_suspend_stops_the_last(simulated_power):
+    env = simulated_power
+    tasks = []
+    try:
+        for delay in (5000, 10000):
+            await env.emit("resume", delay)
+            tasks.append(env.state.power_resume_task)
+            assert await asyncio.wait_for(env.seen.get(), 1) == delay
+        assert tasks[0].done()
+        assert env.events == [("start", 5000), ("stop", 5000), ("start", 10000)]
+        await env.emit("suspend")
+        assert tasks[1].done()
+        assert env.events[-1] == ("stop", 10000)
+        assert env.state.power_resume_task is None
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+async def test_resume_work_pending_at_shutdown_releases_its_reference(simulated_power, monkeypatch):
+    env = simulated_power
+    hooks = []
+    env.power.register_power_resume_hook(hooks.append)
+
+    async def catchup(ms, **kwargs):
+        await env.original_catchup(ms, retry_delays=(0,), **kwargs)
+
+    monkeypatch.setattr(env.power, "_post_resume_catchup", catchup)
+    await env.emit("resume", 10000)
+    task = env.state.power_resume_task
+    env.state.ready = False
+    await asyncio.wait_for(task, 2)
+    assert not hooks
+    assert env.state.power_resume_task is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("interruption", ["suspend", "resume", "shutdown"])
+async def test_late_resume_ack_cannot_resurrect_stale_network_work(
+    simulated_power, interruption, monkeypatch
+):
+    env = simulated_power
+    first_resume = asyncio.Event()
+    release = asyncio.Event()
+
+    async def notify(state):
+        if state == "resume" and not first_resume.is_set():
+            first_resume.set()
+            await release.wait()
+
+    monkeypatch.setattr(env.power, "_notify_llama_supervisor", notify)
+    slow = asyncio.create_task(env.emit("resume", 3000))
+    latest = None
+    try:
+        await asyncio.wait_for(first_resume.wait(), 1)
+        if interruption == "shutdown":
+            env.state.ready = False
+        else:
+            await env.emit(interruption, 7000)
+        latest = getattr(env.state, "power_resume_task", None)
+        release.set()
+        await asyncio.wait_for(slow, 1)
+        await asyncio.sleep(0)
+        assert getattr(env.state, "power_resume_task", None) is latest
+        assert env.events == ([("start", 7000)] if interruption == "resume" else [])
+    finally:
+        release.set()
+        tasks = {slow, latest, getattr(env.state, "power_resume_task", None)} - {None}
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
