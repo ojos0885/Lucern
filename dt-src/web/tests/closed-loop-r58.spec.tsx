@@ -50,6 +50,17 @@ describe("R58 Core Learning Closed-Loop Components", () => {
     vi.unstubAllGlobals();
   });
 
+  it("retains the document parsing destination when import requires a vision model", async () => {
+    apiMocks.apiFetch.mockResolvedValueOnce(Response.json({
+      token: "", target: "bank", total: 0, items: [], vision_required: true,
+    }));
+    render(<PracticeImport onClose={vi.fn()} onImported={vi.fn()} initialTarget="bank" />);
+    fireEvent.change(screen.getByTestId("smart-import-textarea"), { target: { value: "Q1. x = ?" } });
+    fireEvent.click(screen.getByTestId("smart-import-extract-btn"));
+    const link = await screen.findByRole("link", { name: /snip_configure_vision_cta/ });
+    expect(link).toHaveAttribute("href", "/settings/document-parsing");
+  });
+
   it("switches pedagogy mode between Direct Explain and Guided Coach", async () => {
     apiMocks.apiFetch.mockImplementation(async (_url: string, init?: RequestInit) => {
       if (init?.method === "PUT") {
