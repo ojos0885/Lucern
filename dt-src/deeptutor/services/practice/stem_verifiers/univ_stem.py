@@ -7420,31 +7420,67 @@ def _exact_normal_sf(x: float | str) -> Any:
     return _normal_tail(_probability_input(x, mp), mp)
 
 
-def _exact_normal_quantile(alpha: float | str) -> Any:
-    """Upper-tail z_alpha such that P(Z > z_alpha) = alpha via doubling bracket + pure real bisection."""
-    import mpmath as mp
+def _tail_alpha(raw: Any, mp: Any) -> Any:
+    a = _probability_input(raw, mp)
+    if not mp.mpf("1e-300") <= a < 1:
+        raise ValueError("Upper-tail probability is outside the supported range")
+    return a
 
-    with mp.workdps(30):
-        a = mp.mpf(alpha)
-        if not (0 < a < 1):
-            raise ValueError("alpha out of (0, 1)")
-        if a == mp.mpf("0.5"):
-            return mp.mpf("0")
-        if a > mp.mpf("0.5"):
-            return -_exact_normal_quantile(1 - a)
-        lo, hi = mp.mpf("0"), mp.mpf("2")
-        while _normal_tail(hi, mp.mp) > a:
-            lo = hi
-            hi *= 2
-        for _ in range(140):
-            mid = (lo + hi) / 2
-            if _normal_tail(mid, mp.mp) > a:
-                lo = mid
-            else:
-                hi = mid
-            if hi - lo <= mp.mpf("1e-18") * max(hi, mp.mpf("1e-30")):
+
+def _quantile_by_tail(tail: Any, alpha: Any, mp: Any, *, symmetric: bool = False) -> Any:
+    """Bracket positive quantiles by squaring, then bisect on the log scale."""
+    deadline = time.perf_counter() + 0.25
+    sign = 1
+    if symmetric:
+        if alpha == mp.mpf("0.5"):
+            return mp.zero
+        if alpha > mp.mpf("0.5"):
+            alpha = 1 - alpha
+            sign = -1
+
+    def above(x: Any) -> bool:
+        if time.perf_counter() >= deadline:
+            raise TimeoutError("Quantile time limit")
+        probability = tail(x)
+        if time.perf_counter() >= deadline or not mp.isfinite(probability):
+            raise ValueError("Quantile evaluation unavailable")
+        return bool(probability > alpha)
+
+    # Ordinary bisection on a beta variate in [0,1] loses the first
+    # significant digit when the probability is far below 2**(-iterations).
+    if above(mp.one):
+        lo, hi = mp.one, mp.mpf(2)
+        for _ in range(12):
+            if not above(hi):
                 break
-        return (lo + hi) / 2
+            lo, hi = hi, hi * hi
+        else:
+            raise ValueError("Quantile outside supported range")
+    else:
+        lo, hi = mp.mpf("0.5"), mp.one
+        for _ in range(12):
+            if above(lo):
+                break
+            lo, hi = lo * lo, lo
+        else:
+            raise ValueError("Quantile outside supported range")
+    tolerance = mp.mpf("1e-19")
+    for _ in range(90):
+        mid = mp.sqrt(lo * hi)
+        if above(mid):
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo <= hi * tolerance:
+            return sign * (lo + hi) / 2
+    raise ValueError("Quantile did not converge within the iteration budget")
+
+
+def _exact_normal_quantile(alpha: float | str) -> Any:
+    mp = _probability_context()
+    return _quantile_by_tail(
+        lambda x: _normal_tail(x, mp), _tail_alpha(alpha, mp), mp, symmetric=True
+    )
 
 
 def _chi2_tail(x: Any, df: Any, mp: Any) -> Any:
@@ -7457,26 +7493,9 @@ def _exact_chi2_sf(x: float | str, df: int | float) -> Any:
 
 
 def _exact_chi2_quantile(alpha: float | str, df: int | float) -> Any:
-    """Upper-tail chi2_alpha(df) via doubling bracket + pure real bisection."""
-    import mpmath as mp
-
-    with mp.workdps(30):
-        a = mp.mpf(alpha)
-        if not (0 < a < 1):
-            raise ValueError("alpha out of (0, 1)")
-        lo, hi = mp.mpf("0"), max(mp.mpf(df), mp.mpf("1"))
-        while _chi2_tail(hi, mp.mpf(df), mp.mp) > a:
-            lo = hi
-            hi *= 2
-        for _ in range(160):
-            mid = (lo + hi) / 2
-            if _chi2_tail(mid, mp.mpf(df), mp.mp) > a:
-                lo = mid
-            else:
-                hi = mid
-            if hi - lo <= mp.mpf("1e-18") * max(hi, mp.mpf("1e-30")):
-                break
-        return (lo + hi) / 2
+    mp = _probability_context()
+    d = _probability_input(df, mp, degrees=True)
+    return _quantile_by_tail(lambda x: _chi2_tail(x, d, mp), _tail_alpha(alpha, mp), mp)
 
 
 def _student_tail(t: Any, df: Any, mp: Any) -> Any:
@@ -7503,29 +7522,11 @@ def _exact_t_sf(t: float | str, df: int | float) -> Any:
 
 
 def _exact_t_quantile(alpha: float | str, df: int | float) -> Any:
-    """Upper-tail t_alpha(df) via pure real monotone bisection on u = df/(df+t^2)."""
-    import mpmath as mp
-
-    with mp.workdps(30):
-        a = mp.mpf(alpha)
-        if not (0 < a < 1):
-            raise ValueError("alpha out of (0, 1)")
-        if a == mp.mpf("0.5"):
-            return mp.mpf("0")
-        if a > mp.mpf("0.5"):
-            return -_exact_t_quantile(1 - a, df)
-        dv, target = mp.mpf(df), 2 * a
-        lo, hi = mp.mpf("1e-300"), mp.mpf("1")
-        for _ in range(180):
-            mid = (lo + hi) / 2
-            if mp.betainc(dv / 2, mp.mpf("0.5"), 0, mid, regularized=True) < target:
-                lo = mid
-            else:
-                hi = mid
-            if hi - lo <= mp.mpf("1e-18") * max(hi, mp.mpf("1e-300")):
-                break
-        u = (lo + hi) / 2
-        return mp.sqrt(dv * (1 - u) / u)
+    mp = _probability_context()
+    d = _probability_input(df, mp, degrees=True)
+    return _quantile_by_tail(
+        lambda x: _student_tail(x, d, mp), _tail_alpha(alpha, mp), mp, symmetric=True
+    )
 
 
 def _f_tail(f: Any, d1: Any, d2: Any, mp: Any) -> Any:
@@ -7546,25 +7547,13 @@ def _exact_f_sf(f: float | str, d1: int | float, d2: int | float) -> Any:
 
 
 def _exact_f_quantile(alpha: float | str, d1: int | float, d2: int | float) -> Any:
-    """Upper-tail F_alpha(d1, d2) via pure real monotone bisection on u = d2/(d2+d1*f)."""
-    import mpmath as mp
-
-    with mp.workdps(30):
-        a = mp.mpf(alpha)
-        if not (0 < a < 1):
-            raise ValueError("alpha out of (0, 1)")
-        d1m, d2m = mp.mpf(d1), mp.mpf(d2)
-        lo, hi = mp.mpf("1e-300"), mp.mpf("1") - mp.mpf("1e-30")
-        for _ in range(180):
-            mid = (lo + hi) / 2
-            if mp.betainc(d2m / 2, d1m / 2, 0, mid, regularized=True) < a:
-                lo = mid
-            else:
-                hi = mid
-            if hi - lo <= mp.mpf("1e-18") * max(hi, mp.mpf("1e-300")):
-                break
-        u = (lo + hi) / 2
-        return (d2m * (1 - u)) / (d1m * u)
+    mp = _probability_context()
+    a = _tail_alpha(alpha, mp)
+    m = _probability_input(d1, mp, degrees=True)
+    n = _probability_input(d2, mp, degrees=True)
+    if a > mp.mpf("0.5"):
+        return 1 / _quantile_by_tail(lambda x: _f_tail(x, n, m, mp), 1 - a, mp)
+    return _quantile_by_tail(lambda x: _f_tail(x, m, n, mp), a, mp)
 
 
 # Public aliases for convenience & backward compatibility
