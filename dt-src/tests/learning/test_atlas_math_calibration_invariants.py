@@ -3968,3 +3968,53 @@ def test_junior_u03_find_the_transversal_before_naming_angle_pairs():
             assert int(ans) == (180 - n if "同旁内角" in st else n // 2)
     assert kinds == {"同位角": 8, "内错角": 8, "同旁内角": 8}
     assert len(cuts) >= 8
+
+
+def test_senior_u03_logarithms_keep_each_original_argument_positive():
+    from fractions import Fraction
+
+    orders = set()
+    for item in _unit_questions(_H, 3, "t03.s1", "t03.s2", "t03.s3"):
+        st = item["stem_zh"]
+        if ".boss09" in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        answer = item["final_answer"]
+        if ".boss03" in item["problem_id"]:
+            center, radius = map(int, re.search(r"x-(\d+).*?=2\\log_\{2\}(\d+)", st).groups())
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == center
+            assert int(b["options"][b["expected_answer"]]) == radius**2
+            assert center < radius
+            assert int(answer) == (center - radius if "较小" in st else center**2 - radius**2)
+            assert "两解" in c["action_zh"] and "真数" in c["action_zh"]
+        elif "N=" in st:
+            base, exponent = map(int, re.search(r"\{(\d+)\}N=(-?\d+)", st).groups())
+            assert _rational_option(answer) == Fraction(base) ** exponent
+        elif r"\ln y" in st:
+            a, b = map(int, re.findall(r"\d+", st))
+            assert a > 0 and b > 0 and int(answer) == a * b
+        elif "e^" in st:
+            assert int(answer) == sum(map(int, re.findall(r"\d+", st)))
+        elif "x<0" in st:
+            n = int(re.search(r"x\^\{(\d+)\}", st)[1])
+            assert n % 2 == 0 and answer == rf"${n}\ln(-x)$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"${n}\ln x$": "hm_log_arg_domain_drop",
+                    rf"$\ln(-{n}x)$": "hm_log_sum_as_prod_err",
+                    rf"$-{n}\ln(-x)$": "sign_inversion",
+                },
+            )
+        elif "x=-" in st:
+            assert int(answer) == (0 if r"\ln" in st else 2)
+        else:
+            base, left, other, right = map(int, re.findall(r"\d+", st))
+            assert base == other > 1 and left > 0 and right > 0
+            assert Fraction(left, right) == Fraction(base) ** int(answer)
+            orders.add(left < right)
+        for step in item["steps"]:
+            for h in step["hints"]:
+                assert all("对所有" not in v for v in h.get("sub_options", []))
+    assert orders == {False, True}

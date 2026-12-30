@@ -319,8 +319,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_log_arg_domain_drop",
-        "hm_exp_base_mono_swap",
-        "hm_log_sum_as_prod_err"
+        "formula_misapplied",
+        "hm_log_sum_as_prod_err",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -364,8 +365,9 @@
       ],
       "misconception_codes": [
         "hm_log_sum_as_prod_err",
-        "hm_log_arg_domain_drop",
-        "hm_even_root_abs_drop"
+        "sign_inversion",
+        "hm_log_change_base_err",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -408,8 +410,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_log_arg_domain_drop",
-        "hm_even_root_abs_drop",
-        "hm_log_sum_as_prod_err"
+        "hm_log_sum_as_prod_err",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

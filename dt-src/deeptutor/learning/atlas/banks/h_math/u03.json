@@ -2634,144 +2634,144 @@
           "sc": "已知 $\\log_{2}N=2$，求正数 $N$。",
           "ok": "4",
           "w1": "1/4",
-          "w2": "5",
-          "w3": "3",
-          "reason": "按定义改写为 $N=2^2$。"
+          "w2": "-4",
+          "w3": "2",
+          "reason": "真数 $N$ 是以 $2$ 为底、指数为 $2$ 的幂，即 $2^2=4$。所得值为正。"
         },
         {
           "val_v": 3,
           "sc": "已知 $\\log_{3}N=2$，求正数 $N$。",
           "ok": "9",
-          "w1": "6",
-          "w2": "1/9",
-          "w3": "5",
-          "reason": "按定义改写为 $N=3^2$。"
+          "w1": "1/9",
+          "w2": "-9",
+          "w3": "3",
+          "reason": "真数 $N$ 是以 $3$ 为底、指数为 $2$ 的幂，即 $3^2=9$。所得值为正。"
         },
         {
           "val_v": 4,
           "sc": "已知 $\\log_{4}N=2$，求正数 $N$。",
           "ok": "16",
-          "w1": "8",
-          "w2": "1/16",
-          "w3": "6",
-          "reason": "按定义改写为 $N=4^2$。"
+          "w1": "1/16",
+          "w2": "-16",
+          "w3": "4",
+          "reason": "真数 $N$ 是以 $4$ 为底、指数为 $2$ 的幂，即 $4^2=16$。所得值为正。"
         },
         {
           "val_v": 5,
           "sc": "已知 $\\log_{5}N=2$，求正数 $N$。",
           "ok": "25",
-          "w1": "10",
-          "w2": "1/25",
-          "w3": "7",
-          "reason": "按定义改写为 $N=5^2$。"
+          "w1": "1/25",
+          "w2": "-25",
+          "w3": "5",
+          "reason": "真数 $N$ 是以 $5$ 为底、指数为 $2$ 的幂，即 $5^2=25$。所得值为正。"
         },
         {
           "val_v": 6,
           "sc": "已知 $\\log_{6}N=2$，求正数 $N$。",
           "ok": "36",
-          "w1": "12",
-          "w2": "1/36",
-          "w3": "8",
-          "reason": "按定义改写为 $N=6^2$。"
+          "w1": "1/36",
+          "w2": "-36",
+          "w3": "6",
+          "reason": "真数 $N$ 是以 $6$ 为底、指数为 $2$ 的幂，即 $6^2=36$。所得值为正。"
         },
         {
           "val_v": 7,
           "sc": "已知 $\\log_{7}N=2$，求正数 $N$。",
           "ok": "49",
-          "w1": "14",
-          "w2": "1/49",
-          "w3": "9",
-          "reason": "按定义改写为 $N=7^2$。"
+          "w1": "1/49",
+          "w2": "-49",
+          "w3": "7",
+          "reason": "真数 $N$ 是以 $7$ 为底、指数为 $2$ 的幂，即 $7^2=49$。所得值为正。"
         },
         {
           "val_v": 8,
           "sc": "已知 $\\log_{8}N=2$，求正数 $N$。",
           "ok": "64",
-          "w1": "16",
-          "w2": "1/64",
-          "w3": "10",
-          "reason": "按定义改写为 $N=8^2$。"
+          "w1": "1/64",
+          "w2": "-64",
+          "w3": "8",
+          "reason": "真数 $N$ 是以 $8$ 为底、指数为 $2$ 的幂，即 $8^2=64$。所得值为正。"
         },
         {
           "val_v": 9,
           "sc": "已知 $\\log_{9}N=2$，求正数 $N$。",
           "ok": "81",
-          "w1": "18",
-          "w2": "1/81",
-          "w3": "11",
-          "reason": "按定义改写为 $N=9^2$。"
+          "w1": "1/81",
+          "w2": "-81",
+          "w3": "9",
+          "reason": "真数 $N$ 是以 $9$ 为底、指数为 $2$ 的幂，即 $9^2=81$。所得值为正。"
         },
         {
           "val_v": 10,
           "sc": "已知 $\\log_{10}N=2$，求正数 $N$。",
           "ok": "100",
-          "w1": "20",
-          "w2": "1/100",
-          "w3": "12",
-          "reason": "按定义改写为 $N=10^2$。"
+          "w1": "1/100",
+          "w2": "-100",
+          "w3": "10",
+          "reason": "真数 $N$ 是以 $10$ 为底、指数为 $2$ 的幂，即 $10^2=100$。所得值为正。"
         },
         {
           "val_v": 11,
           "sc": "已知 $\\log_{11}N=2$，求正数 $N$。",
           "ok": "121",
-          "w1": "22",
-          "w2": "1/121",
-          "w3": "13",
-          "reason": "按定义改写为 $N=11^2$。"
+          "w1": "1/121",
+          "w2": "-121",
+          "w3": "11",
+          "reason": "真数 $N$ 是以 $11$ 为底、指数为 $2$ 的幂，即 $11^2=121$。所得值为正。"
         },
         {
           "val_v": 12,
           "sc": "已知 $\\log_{12}N=2$，求正数 $N$。",
           "ok": "144",
-          "w1": "24",
-          "w2": "1/144",
-          "w3": "14",
-          "reason": "按定义改写为 $N=12^2$。"
+          "w1": "1/144",
+          "w2": "-144",
+          "w3": "12",
+          "reason": "真数 $N$ 是以 $12$ 为底、指数为 $2$ 的幂，即 $12^2=144$。所得值为正。"
         },
         {
           "val_v": 13,
           "sc": "已知 $\\log_{13}N=2$，求正数 $N$。",
           "ok": "169",
-          "w1": "26",
-          "w2": "1/169",
-          "w3": "15",
-          "reason": "按定义改写为 $N=13^2$。"
+          "w1": "1/169",
+          "w2": "-169",
+          "w3": "13",
+          "reason": "真数 $N$ 是以 $13$ 为底、指数为 $2$ 的幂，即 $13^2=169$。所得值为正。"
         },
         {
           "val_v": 14,
           "sc": "已知 $\\log_{14}N=2$，求正数 $N$。",
           "ok": "196",
-          "w1": "28",
-          "w2": "1/196",
-          "w3": "16",
-          "reason": "按定义改写为 $N=14^2$。"
+          "w1": "1/196",
+          "w2": "-196",
+          "w3": "14",
+          "reason": "真数 $N$ 是以 $14$ 为底、指数为 $2$ 的幂，即 $14^2=196$。所得值为正。"
         },
         {
           "val_v": 15,
           "sc": "已知 $\\log_{15}N=2$，求正数 $N$。",
           "ok": "225",
-          "w1": "30",
-          "w2": "1/225",
-          "w3": "17",
-          "reason": "按定义改写为 $N=15^2$。"
+          "w1": "1/225",
+          "w2": "-225",
+          "w3": "15",
+          "reason": "真数 $N$ 是以 $15$ 为底、指数为 $2$ 的幂，即 $15^2=225$。所得值为正。"
         },
         {
           "val_v": 16,
           "sc": "已知 $\\log_{16}N=2$，求正数 $N$。",
           "ok": "256",
-          "w1": "32",
-          "w2": "1/256",
-          "w3": "18",
-          "reason": "按定义改写为 $N=16^2$。"
+          "w1": "1/256",
+          "w2": "-256",
+          "w3": "16",
+          "reason": "真数 $N$ 是以 $16$ 为底、指数为 $2$ 的幂，即 $16^2=256$。所得值为正。"
         },
         {
           "val_v": 17,
           "sc": "已知 $\\log_{17}N=2$，求正数 $N$。",
           "ok": "289",
-          "w1": "34",
-          "w2": "1/289",
-          "w3": "19",
-          "reason": "按定义改写为 $N=17^2$。"
+          "w1": "1/289",
+          "w2": "-289",
+          "w3": "17",
+          "reason": "真数 $N$ 是以 $17$ 为底、指数为 $2$ 的幂，即 $17^2=289$。所得值为正。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -2781,46 +2781,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t03.s1",
-          "prompt_zh": "等式 $\\log_a N=b$ 中，$b$ 表示什么？",
-          "action_zh": "使 $a^b=N$ 的指数。",
-          "why_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+          "prompt_zh": "已知 $a>0$ 且 $a\\ne1$，$N>0$。$\\log_a N=b$ 等价于哪个等式？",
+          "action_zh": "$a^b=N$。",
+          "why_zh": "对数表示底数需要取的指数，真数就是对应的幂。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a$ 与 $N$ 的商",
-            "B": "使 $a^b=N$ 的指数",
-            "C": "使 $b^a=N$ 的底数"
+            "A": "$b^a=N$",
+            "B": "$a^b=N$",
+            "C": "$a^N=b$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "C": "hm_log_arg_domain_drop"
+            "A": "formula_misapplied",
+            "C": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负。",
-              "text_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负。"
+              "prompt_zh": "确定谁是底数，再找谁处在指数位置。",
+              "text_zh": "确定谁是底数，再找谁处在指数位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "真数等于一时，对数等于零吗？",
-              "text_zh": "真数等于一时，对数等于零吗？",
+              "prompt_zh": "正数 $N$ 满足 $\\ln N<0$，则 $N$ 在哪个区间？",
+              "text_zh": "正数 $N$ 满足 $\\ln N<0$，则 $N$ 在哪个区间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$(1,+\\infty)$",
+                "$(0,1)$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$(0,1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "使 $a^b=N$ 的指数。对数回答的是给定底数要取多少次幂才能得到正的真数。",
-              "text_zh": "使 $a^b=N$ 的指数。对数回答的是给定底数要取多少次幂才能得到正的真数。"
+              "prompt_zh": "$a^b=N$。对数表示底数需要取的指数，真数就是对应的幂。",
+              "text_zh": "$a^b=N$。对数表示底数需要取的指数，真数就是对应的幂。"
             }
           ]
         },
@@ -2830,7 +2830,7 @@
           "kc_id": "h_math.u03.t03.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+          "why_zh": "底数为正且不等于一，真数必须为正。把对数等式还原成指数等式。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2841,36 +2841,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "B": "hm_log_sum_as_prod_err",
-            "D": "hm_log_arg_domain_drop"
+            "A": "hm_log_arg_domain_drop",
+            "B": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
-              "text_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。"
+              "prompt_zh": "找出底数、指数和幂。哪个量必须为正？",
+              "text_zh": "找出底数、指数和幂。哪个量必须为正？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "等式 $\\log_a N=b$ 中，$b$ 表示什么？",
-              "text_zh": "等式 $\\log_a N=b$ 中，$b$ 表示什么？",
+              "prompt_zh": "已知 $a>0$ 且 $a\\ne1$，$N>0$。$\\log_a N=b$ 等价于哪个等式？",
+              "text_zh": "已知 $a>0$ 且 $a\\ne1$，$N>0$。$\\log_a N=b$ 等价于哪个等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a$ 与 $N$ 的商",
-                "使 $a^b=N$ 的指数",
-                "使 $b^a=N$ 的底数"
+                "$b^a=N$",
+                "$a^b=N$",
+                "$a^N=b$"
               ],
-              "sub_expected": "使 $a^b=N$ 的指数",
+              "sub_expected": "$a^b=N$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -2879,12 +2879,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -2894,7 +2894,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -2902,13 +2902,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2920,13 +2920,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+          "point_zh": "底数为正且不等于一，真数必须为正。把对数等式还原成指数等式。",
           "required": true
         },
         {
@@ -2936,7 +2936,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负。",
+          "point_zh": "找出底数、指数和幂。哪个量必须为正？",
           "required": false
         }
       ],
@@ -2957,23 +2957,23 @@
         "stem_zh": "若 $\\ln y=\\ln 2+\\ln 3$，求 $y$。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "两项合并为 $\\ln(2\\times 3)$，自然对数在正半轴上一一对应。",
-        "why_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+        "action_zh": "原式要求 $y>0$。两项合并为 $\\ln(2\\times 3)$。自然对数在正数上严格递增，故 $y=6$。",
+        "why_zh": "底数为正且不等于一，真数必须为正。把对数等式还原成指数等式。",
         "final_options": [
           {
             "key": "A",
-            "text": "3/2",
-            "misconception_code": "hm_exp_base_mono_swap"
+            "text": "5",
+            "misconception_code": "hm_log_sum_as_prod_err"
           },
           {
             "key": "B",
-            "text": "5",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "3/2",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "1",
-            "misconception_code": "hm_log_sum_as_prod_err"
+            "text": "-1",
+            "misconception_code": "hm_log_arg_domain_drop"
           },
           {
             "key": "D",
@@ -2986,45 +2986,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t03.s1",
-            "prompt_zh": "真数等于一时，对数等于零吗？",
-            "action_zh": "是。对数回答的是给定底数要取多少次幂才能得到正的真数。",
-            "why_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+            "prompt_zh": "正数 $N$ 满足 $\\ln N<0$，则 $N$ 在哪个区间？",
+            "action_zh": "$(0,1)$。",
+            "why_zh": "自然对数是增函数，在一处等于零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$(1,+\\infty)$",
+              "B": "$(0,1)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_arg_domain_drop"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负",
-                "text_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负"
+                "prompt_zh": "比较已知的对数与一的自然对数。",
+                "text_zh": "比较已知的对数与一的自然对数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等式 $\\log_a N=b$ 中，$b$ 表示什么？",
-                "text_zh": "等式 $\\log_a N=b$ 中，$b$ 表示什么？",
+                "prompt_zh": "已知 $a>0$ 且 $a\\ne1$，$N>0$。$\\log_a N=b$ 等价于哪个等式？",
+                "text_zh": "已知 $a>0$ 且 $a\\ne1$，$N>0$。$\\log_a N=b$ 等价于哪个等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "使 $b^a=N$ 的底数",
-                  "$a$ 与 $N$ 的商",
-                  "使 $a^b=N$ 的指数"
+                  "$b^a=N$",
+                  "$a^b=N$",
+                  "$a^N=b$"
                 ],
-                "sub_expected": "使 $a^b=N$ 的指数",
+                "sub_expected": "$a^b=N$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。对数回答的是给定底数要取多少次幂才能得到正的真数。",
-                "text_zh": "是。对数回答的是给定底数要取多少次幂才能得到正的真数。"
+                "prompt_zh": "$(0,1)$。自然对数是增函数，在一处等于零。",
+                "text_zh": "$(0,1)$。自然对数是增函数，在一处等于零。"
               }
             ]
           },
@@ -3033,47 +3033,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t03.s1",
             "prompt_zh": "若 $\\ln y=\\ln 2+\\ln 3$，求 $y$。",
-            "action_zh": "两项合并为 $\\ln(2\\times 3)$，自然对数在正半轴上一一对应。",
-            "why_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+            "action_zh": "原式要求 $y>0$。两项合并为 $\\ln(2\\times 3)$。自然对数在正数上严格递增，故 $y=6$。",
+            "why_zh": "底数为正且不等于一，真数必须为正。把对数等式还原成指数等式。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3/2",
-              "B": "5",
-              "C": "1",
+              "A": "5",
+              "B": "3/2",
+              "C": "-1",
               "D": "6"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_exp_base_mono_swap",
-              "B": "hm_log_arg_domain_drop",
-              "C": "hm_log_sum_as_prod_err"
+              "A": "hm_log_sum_as_prod_err",
+              "B": "formula_misapplied",
+              "C": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
-                "text_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。"
+                "prompt_zh": "找出底数、指数和幂。哪个量必须为正？",
+                "text_zh": "找出底数、指数和幂。哪个量必须为正？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "真数等于一时，对数等于零吗？",
-                "text_zh": "真数等于一时，对数等于零吗？",
+                "prompt_zh": "正数 $N$ 满足 $\\ln N<0$，则 $N$ 在哪个区间？",
+                "text_zh": "正数 $N$ 满足 $\\ln N<0$，则 $N$ 在哪个区间？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$(1,+\\infty)$",
+                  "$(0,1)$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$(0,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两项合并为 $\\ln(2\\times 3)$，自然对数在正半轴上一一对应。因此，答案为$6$。",
-                "text_zh": "两项合并为 $\\ln(2\\times 3)$，自然对数在正半轴上一一对应。因此，答案为$6$。"
+                "prompt_zh": "原式要求 $y>0$。两项合并为 $\\ln(2\\times 3)$。自然对数在正数上严格递增，故 $y=6$。所以选 6。",
+                "text_zh": "原式要求 $y>0$。两项合并为 $\\ln(2\\times 3)$。自然对数在正数上严格递增，故 $y=6$。所以选 6。"
               }
             ]
           }
@@ -3081,17 +3081,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对数回答的是给定底数要取多少次幂才能得到正的真数。",
+            "point_zh": "底数为正且不等于一，真数必须为正。把对数等式还原成指数等式。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两项合并为 $\\ln(2\\times 3)$，自然对数在正半轴上一一对应。",
+            "point_zh": "原式要求 $y>0$。两项合并为 $\\ln(2\\times 3)$。自然对数在正数上严格递增，故 $y=6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2(1/4)=-2$，真数必须为正，对数值却可为负。",
+            "point_zh": "找出底数、指数和幂。哪个量必须为正？",
             "required": false
           }
         ],
@@ -3123,160 +3123,160 @@
           "val_w": 3,
           "sc": "计算 $\\log_{2}(12)-\\log_{2}3$。",
           "ok": "2",
-          "w1": "1",
+          "w1": "-2",
           "w2": "4",
-          "w3": "16",
-          "reason": "同底对数相减，真数相除，商是 $2^2$。"
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $12/3=4=2^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "计算 $\\log_{3}(36)-\\log_{3}4$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "3",
-          "reason": "同底对数相减，真数相除，商是 $3^2$。"
+          "w1": "-2",
+          "w2": "9",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $36/4=9=3^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "计算 $\\log_{4}(80)-\\log_{4}5$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "16",
-          "reason": "同底对数相减，真数相除，商是 $4^2$。"
+          "w1": "-2",
+          "w2": "16",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $80/5=16=4^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "计算 $\\log_{5}(150)-\\log_{5}6$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "5",
-          "reason": "同底对数相减，真数相除，商是 $5^2$。"
+          "w1": "-2",
+          "w2": "25",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $150/6=25=5^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "计算 $\\log_{6}(252)-\\log_{6}7$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "6",
-          "reason": "同底对数相减，真数相除，商是 $6^2$。"
+          "w1": "-2",
+          "w2": "36",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $252/7=36=6^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "计算 $\\log_{7}(392)-\\log_{7}8$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "7",
-          "reason": "同底对数相减，真数相除，商是 $7^2$。"
+          "w1": "-2",
+          "w2": "49",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $392/8=49=7^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "计算 $\\log_{8}(576)-\\log_{8}9$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "8",
-          "reason": "同底对数相减，真数相除，商是 $8^2$。"
+          "w1": "-2",
+          "w2": "64",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $576/9=64=8^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "计算 $\\log_{9}(810)-\\log_{9}10$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "9",
-          "reason": "同底对数相减，真数相除，商是 $9^2$。"
+          "w1": "-2",
+          "w2": "81",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $810/10=81=9^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "计算 $\\log_{10}(1100)-\\log_{10}11$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "10",
-          "reason": "同底对数相减，真数相除，商是 $10^2$。"
+          "w1": "-2",
+          "w2": "100",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $1100/11=100=10^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "计算 $\\log_{11}(1452)-\\log_{11}12$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "11",
-          "reason": "同底对数相减，真数相除，商是 $11^2$。"
+          "w1": "-2",
+          "w2": "121",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $1452/12=121=11^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "计算 $\\log_{12}(1872)-\\log_{12}13$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "12",
-          "reason": "同底对数相减，真数相除，商是 $12^2$。"
+          "w1": "-2",
+          "w2": "144",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $1872/13=144=12^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "计算 $\\log_{13}(2366)-\\log_{13}14$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "13",
-          "reason": "同底对数相减，真数相除，商是 $13^2$。"
+          "w1": "-2",
+          "w2": "169",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $2366/14=169=13^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "计算 $\\log_{2}(16)-\\log_{2}4$。",
           "ok": "2",
-          "w1": "1",
+          "w1": "-2",
           "w2": "4",
-          "w3": "16",
-          "reason": "同底对数相减，真数相除，商是 $2^2$。"
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $16/4=4=2^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "计算 $\\log_{3}(45)-\\log_{3}5$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "3",
-          "reason": "同底对数相减，真数相除，商是 $3^2$。"
+          "w1": "-2",
+          "w2": "9",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $45/5=9=3^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "计算 $\\log_{4}(96)-\\log_{4}6$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "16",
-          "reason": "同底对数相减，真数相除，商是 $4^2$。"
+          "w1": "-2",
+          "w2": "16",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $96/6=16=4^2$，再由定义得到 $2$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "计算 $\\log_{5}(175)-\\log_{5}7$。",
           "ok": "2",
-          "w1": "1",
-          "w2": "4",
-          "w3": "5",
-          "reason": "同底对数相减，真数相除，商是 $5^2$。"
+          "w1": "-2",
+          "w2": "25",
+          "w3": "1/2",
+          "reason": "两个真数均为正。将差合成商的对数，商为 $175/7=25=5^2$，再由定义得到 $2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3286,46 +3286,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t03.s2",
-          "prompt_zh": "正数 $M,N$ 的同底对数之差应如何合并？",
+          "prompt_zh": "若 $M,N>0$ 且 $a>0,a\\ne1$，$\\log_a M-\\log_a N$ 等于哪一个式子？",
           "action_zh": "$\\log_a(M/N)$。",
-          "why_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+          "why_zh": "商的指数等于分子与分母指数的差，次序不能颠倒。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\log_a(MN)$",
-            "B": "$\\log_a(M-N)$",
+            "A": "$\\log_a(N/M)$",
+            "B": "$\\log_a(MN)$",
             "C": "$\\log_a(M/N)$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_log_arg_domain_drop",
+            "A": "sign_inversion",
             "B": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$。",
-              "text_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$。"
+              "prompt_zh": "先把两个真数写成同底数的幂。",
+              "text_zh": "先把两个真数写成同底数的幂。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "先合并再求解时，原来每个真数的正值限制仍要保留吗？",
-              "text_zh": "先合并再求解时，原来每个真数的正值限制仍要保留吗？",
+              "prompt_zh": "若 $M,N$ 同为负数，实数范围内 $\\ln M+\\ln N$ 有意义吗？",
+              "text_zh": "若 $M,N$ 同为负数，实数范围内 $\\ln M+\\ln N$ 有意义吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "有",
+                "没有"
               ],
-              "sub_expected": "是",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\log_a(M/N)$。对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
-              "text_zh": "$\\log_a(M/N)$。对数把乘除化成加减，真数之间的加减不能用同一规则拆开。"
+              "prompt_zh": "$\\log_a(M/N)$。商的指数等于分子与分母指数的差，次序不能颠倒。",
+              "text_zh": "$\\log_a(M/N)$。商的指数等于分子与分母指数的差，次序不能颠倒。"
             }
           ]
         },
@@ -3335,7 +3335,7 @@
           "kc_id": "h_math.u03.t03.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+          "why_zh": "先确认各真数为正。同底对数相加，真数相乘。相减时，前一个真数除以后一个真数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3346,26 +3346,26 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_log_arg_domain_drop",
-            "C": "hm_even_root_abs_drop",
-            "D": "hm_log_sum_as_prod_err"
+            "A": "formula_misapplied",
+            "C": "hm_log_change_base_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
-              "text_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。"
+              "prompt_zh": "先写出底数与各真数，检查运算符号和先后顺序。",
+              "text_zh": "先写出底数与各真数，检查运算符号和先后顺序。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正数 $M,N$ 的同底对数之差应如何合并？",
-              "text_zh": "正数 $M,N$ 的同底对数之差应如何合并？",
+              "prompt_zh": "若 $M,N>0$ 且 $a>0,a\\ne1$，$\\log_a M-\\log_a N$ 等于哪一个式子？",
+              "text_zh": "若 $M,N>0$ 且 $a>0,a\\ne1$，$\\log_a M-\\log_a N$ 等于哪一个式子？",
               "sub_answer_type": "choice",
               "sub_options": [
+                "$\\log_a(N/M)$",
                 "$\\log_a(MN)$",
-                "$\\log_a(M-N)$",
                 "$\\log_a(M/N)$"
               ],
               "sub_expected": "$\\log_a(M/N)$",
@@ -3374,8 +3374,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -3384,7 +3384,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -3394,12 +3394,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "hm_log_change_base_err"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -3407,7 +3407,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -3419,19 +3419,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "hm_log_change_base_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+          "point_zh": "先确认各真数为正。同底对数相加，真数相乘。相减时，前一个真数除以后一个真数。",
           "required": true
         },
         {
@@ -3441,7 +3441,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$。",
+          "point_zh": "先写出底数与各真数，检查运算符号和先后顺序。",
           "required": false
         }
       ],
@@ -3462,23 +3462,23 @@
         "stem_zh": "计算 $\\ln(e^{2})+\\ln(e^{3})$。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "积的对数等于两个对数的和，两个指数相加。",
-        "why_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+        "action_zh": "两项真数都为正。由 $\\ln(e^u)=u$，两项之和为 $2+3=5$。",
+        "why_zh": "先确认各真数为正。同底对数相加，真数相乘。相减时，前一个真数除以后一个真数。",
         "final_options": [
           {
             "key": "A",
-            "text": "ln(6)",
-            "misconception_code": "hm_even_root_abs_drop"
-          },
-          {
-            "key": "B",
             "text": "6",
             "misconception_code": "hm_log_sum_as_prod_err"
           },
           {
+            "key": "B",
+            "text": "-1",
+            "misconception_code": "sign_inversion"
+          },
+          {
             "key": "C",
-            "text": "1",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -3491,35 +3491,35 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t03.s2",
-            "prompt_zh": "先合并再求解时，原来每个真数的正值限制仍要保留吗？",
-            "action_zh": "是。对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
-            "why_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+            "prompt_zh": "若 $M,N$ 同为负数，实数范围内 $\\ln M+\\ln N$ 有意义吗？",
+            "action_zh": "没有。",
+            "why_zh": "即使两者相乘为正，单独的两个自然对数也都没有定义。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "有",
+              "B": "没有"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_sum_as_prod_err"
+              "A": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$",
-                "text_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$"
+                "prompt_zh": "合并之前，各项是否都有意义？",
+                "text_zh": "合并之前，各项是否都有意义？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正数 $M,N$ 的同底对数之差应如何合并？",
-                "text_zh": "正数 $M,N$ 的同底对数之差应如何合并？",
+                "prompt_zh": "若 $M,N>0$ 且 $a>0,a\\ne1$，$\\log_a M-\\log_a N$ 等于哪一个式子？",
+                "text_zh": "若 $M,N>0$ 且 $a>0,a\\ne1$，$\\log_a M-\\log_a N$ 等于哪一个式子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "$\\log_a(N/M)$",
                   "$\\log_a(MN)$",
-                  "$\\log_a(M-N)$",
                   "$\\log_a(M/N)$"
                 ],
                 "sub_expected": "$\\log_a(M/N)$",
@@ -3528,8 +3528,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
-                "text_zh": "是。对数把乘除化成加减，真数之间的加减不能用同一规则拆开。"
+                "prompt_zh": "没有。即使两者相乘为正，单独的两个自然对数也都没有定义。",
+                "text_zh": "没有。即使两者相乘为正，单独的两个自然对数也都没有定义。"
               }
             ]
           },
@@ -3538,47 +3538,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t03.s2",
             "prompt_zh": "计算 $\\ln(e^{2})+\\ln(e^{3})$。",
-            "action_zh": "积的对数等于两个对数的和，两个指数相加。",
-            "why_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+            "action_zh": "两项真数都为正。由 $\\ln(e^u)=u$，两项之和为 $2+3=5$。",
+            "why_zh": "先确认各真数为正。同底对数相加，真数相乘。相减时，前一个真数除以后一个真数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "ln(6)",
-              "B": "6",
-              "C": "1",
+              "A": "6",
+              "B": "-1",
+              "C": "3",
               "D": "5"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_even_root_abs_drop",
-              "B": "hm_log_sum_as_prod_err",
-              "C": "hm_log_arg_domain_drop"
+              "A": "hm_log_sum_as_prod_err",
+              "B": "sign_inversion",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
-                "text_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。"
+                "prompt_zh": "先写出底数与各真数，检查运算符号和先后顺序。",
+                "text_zh": "先写出底数与各真数，检查运算符号和先后顺序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "先合并再求解时，原来每个真数的正值限制仍要保留吗？",
-                "text_zh": "先合并再求解时，原来每个真数的正值限制仍要保留吗？",
+                "prompt_zh": "若 $M,N$ 同为负数，实数范围内 $\\ln M+\\ln N$ 有意义吗？",
+                "text_zh": "若 $M,N$ 同为负数，实数范围内 $\\ln M+\\ln N$ 有意义吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "有",
+                  "没有"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "积的对数等于两个对数的和，两个指数相加。因此，答案为$5$。",
-                "text_zh": "积的对数等于两个对数的和，两个指数相加。因此，答案为$5$。"
+                "prompt_zh": "两项真数都为正。由 $\\ln(e^u)=u$，两项之和为 $2+3=5$。所以选 5。",
+                "text_zh": "两项真数都为正。由 $\\ln(e^u)=u$，两项之和为 $2+3=5$。所以选 5。"
               }
             ]
           }
@@ -3586,17 +3586,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对数把乘除化成加减，真数之间的加减不能用同一规则拆开。",
+            "point_zh": "先确认各真数为正。同底对数相加，真数相乘。相减时，前一个真数除以后一个真数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "积的对数等于两个对数的和，两个指数相加。",
+            "point_zh": "两项真数都为正。由 $\\ln(e^u)=u$，两项之和为 $2+3=5$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2(8/2)=2$，而 $\\log_2(8-2)$ 不等于 $2$。",
+            "point_zh": "先写出底数与各真数，检查运算符号和先后顺序。",
             "required": false
           }
         ],
@@ -3627,145 +3627,145 @@
           "val_v": 2,
           "sc": "设 $x=-2$，计算 $\\log_{2}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $2^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{2}(2^2)=2$，真数确实为正。"
         },
         {
           "val_v": 3,
           "sc": "设 $x=-3$，计算 $\\log_{3}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $3^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{3}(3^2)=2$，真数确实为正。"
         },
         {
           "val_v": 4,
           "sc": "设 $x=-4$，计算 $\\log_{4}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $4^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{4}(4^2)=2$，真数确实为正。"
         },
         {
           "val_v": 5,
           "sc": "设 $x=-5$，计算 $\\log_{5}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $5^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{5}(5^2)=2$，真数确实为正。"
         },
         {
           "val_v": 6,
           "sc": "设 $x=-6$，计算 $\\log_{6}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $6^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{6}(6^2)=2$，真数确实为正。"
         },
         {
           "val_v": 7,
           "sc": "设 $x=-7$，计算 $\\log_{7}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $7^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{7}(7^2)=2$，真数确实为正。"
         },
         {
           "val_v": 8,
           "sc": "设 $x=-8$，计算 $\\log_{8}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $8^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{8}(8^2)=2$，真数确实为正。"
         },
         {
           "val_v": 9,
           "sc": "设 $x=-9$，计算 $\\log_{9}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $9^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{9}(9^2)=2$，真数确实为正。"
         },
         {
           "val_v": 10,
           "sc": "设 $x=-10$，计算 $\\log_{10}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $10^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{10}(10^2)=2$，真数确实为正。"
         },
         {
           "val_v": 11,
           "sc": "设 $x=-11$，计算 $\\log_{11}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $11^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{11}(11^2)=2$，真数确实为正。"
         },
         {
           "val_v": 12,
           "sc": "设 $x=-12$，计算 $\\log_{12}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $12^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{12}(12^2)=2$，真数确实为正。"
         },
         {
           "val_v": 13,
           "sc": "设 $x=-13$，计算 $\\log_{13}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $13^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{13}(13^2)=2$，真数确实为正。"
         },
         {
           "val_v": 14,
           "sc": "设 $x=-14$，计算 $\\log_{14}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $14^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{14}(14^2)=2$，真数确实为正。"
         },
         {
           "val_v": 15,
           "sc": "设 $x=-15$，计算 $\\log_{15}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $15^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{15}(15^2)=2$，真数确实为正。"
         },
         {
           "val_v": 16,
           "sc": "设 $x=-16$，计算 $\\log_{16}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $16^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{16}(16^2)=2$，真数确实为正。"
         },
         {
           "val_v": 17,
           "sc": "设 $x=-17$，计算 $\\log_{17}(x^2)$。",
           "ok": "2",
-          "w1": "0",
-          "w2": "-2",
-          "w3": "1",
-          "reason": "$x$ 虽是负数，$x^2$ 却为 $17^2$，所以对数有意义。"
+          "w1": "-2",
+          "w2": "1",
+          "w3": "无定义",
+          "reason": "真数是平方而非负数 $x$ 本身。代入后得到 $\\log_{17}(17^2)=2$，真数确实为正。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3775,46 +3775,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t03.s3",
-          "prompt_zh": "当 $x\\ne0$ 时，$\\ln(x^2)$ 的等价形式是哪一个？",
-          "action_zh": "$2\\ln\\lvert x\\rvert$。",
-          "why_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+          "prompt_zh": "若 $x\\ne0$，与 $\\ln(x^2)$ 恒等的是哪一项？",
+          "action_zh": "$2\\ln|x|$。",
+          "why_zh": "在全体非零实数上，绝对值为正且平方不变。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$(\\ln x)^2$ 对所有非零实数成立",
-            "B": "$2\\ln x$ 对所有非零实数成立",
-            "C": "$2\\ln\\lvert x\\rvert$"
+            "A": "$2\\ln x$",
+            "B": "$(\\ln x)^2$",
+            "C": "$2\\ln|x|$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_even_root_abs_drop",
-            "B": "hm_log_arg_domain_drop"
+            "A": "hm_log_arg_domain_drop",
+            "B": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值。",
-              "text_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值。"
+              "prompt_zh": "当自变量为负数时，三个式子都能计算吗？",
+              "text_zh": "当自变量为负数时，三个式子都能计算吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $\\ln(x^2)$ 有意义能推出 $x>0$ 吗？",
-              "text_zh": "从 $\\ln(x^2)$ 有意义能推出 $x>0$ 吗？",
+              "prompt_zh": "把 $x=-1$ 代入 $\\ln(x^2)$，所得表达式有意义吗？",
+              "text_zh": "把 $x=-1$ 代入 $\\ln(x^2)$，所得表达式有意义吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "没有",
+                "有"
               ],
-              "sub_expected": "否",
+              "sub_expected": "有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2\\ln\\lvert x\\rvert$。偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
-              "text_zh": "$2\\ln\\lvert x\\rvert$。偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。"
+              "prompt_zh": "$2\\ln|x|$。在全体非零实数上，绝对值为正且平方不变。",
+              "text_zh": "$2\\ln|x|$。在全体非零实数上，绝对值为正且平方不变。"
             }
           ]
         },
@@ -3824,7 +3824,7 @@
           "kc_id": "h_math.u03.t03.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+          "why_zh": "偶次幂作为真数时，原变量可以为负，但不能为零。提出偶次幂的指数时需保留绝对值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3835,36 +3835,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_log_sum_as_prod_err",
-            "C": "hm_log_arg_domain_drop",
-            "D": "hm_even_root_abs_drop"
+            "A": "hm_log_arg_domain_drop",
+            "C": "sign_inversion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
-              "text_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。"
+              "prompt_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。",
+              "text_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当 $x\\ne0$ 时，$\\ln(x^2)$ 的等价形式是哪一个？",
-              "text_zh": "当 $x\\ne0$ 时，$\\ln(x^2)$ 的等价形式是哪一个？",
+              "prompt_zh": "若 $x\\ne0$，与 $\\ln(x^2)$ 恒等的是哪一项？",
+              "text_zh": "若 $x\\ne0$，与 $\\ln(x^2)$ 恒等的是哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(\\ln x)^2$ 对所有非零实数成立",
-                "$2\\ln x$ 对所有非零实数成立",
-                "$2\\ln\\lvert x\\rvert$"
+                "$2\\ln x$",
+                "$(\\ln x)^2$",
+                "$2\\ln|x|$"
               ],
-              "sub_expected": "$2\\ln\\lvert x\\rvert$",
+              "sub_expected": "$2\\ln|x|$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -3873,7 +3873,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "key": "B",
@@ -3883,12 +3883,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -3896,7 +3896,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "is_correct": true,
@@ -3908,19 +3908,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+          "point_zh": "偶次幂作为真数时，原变量可以为负，但不能为零。提出偶次幂的指数时需保留绝对值。",
           "required": true
         },
         {
@@ -3930,7 +3930,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值。",
+          "point_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。",
           "required": false
         }
       ],
@@ -3951,8 +3951,8 @@
         "stem_zh": "在 $x<0$ 时，哪一项与 $\\ln(x^{4})$ 恒等？",
         "expected_answer": "$4\\ln(-x)$",
         "final_answer": "$4\\ln(-x)$",
-        "action_zh": "因 $-x>0$，先把偶次幂的底数换成 $-x$，再把指数提出。",
-        "why_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+        "action_zh": "因 $-x>0$ 且指数是偶数，$x^{4}=(-x)^{4}$。对正数 $-x$ 用幂的对数公式，得 $4\\ln(-x)$。",
+        "why_zh": "偶次幂作为真数时，原变量可以为负，但不能为零。提出偶次幂的指数时需保留绝对值。",
         "final_options": [
           {
             "key": "A",
@@ -3961,13 +3961,13 @@
           },
           {
             "key": "B",
-            "text": "$\\ln(4x)$",
-            "misconception_code": "hm_even_root_abs_drop"
+            "text": "$\\ln(-4x)$",
+            "misconception_code": "hm_log_sum_as_prod_err"
           },
           {
             "key": "C",
             "text": "$-4\\ln(-x)$",
-            "misconception_code": "hm_log_sum_as_prod_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -3980,14 +3980,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t03.s3",
-            "prompt_zh": "从 $\\ln(x^2)$ 有意义能推出 $x>0$ 吗？",
-            "action_zh": "否。偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
-            "why_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+            "prompt_zh": "把 $x=-1$ 代入 $\\ln(x^2)$，所得表达式有意义吗？",
+            "action_zh": "有。",
+            "why_zh": "先算平方，此时真数等于一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "没有",
+              "B": "有"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -3997,28 +3997,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值",
-                "text_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值"
+                "prompt_zh": "平方运算位于对数符号的里面还是外面？",
+                "text_zh": "平方运算位于对数符号的里面还是外面？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当 $x\\ne0$ 时，$\\ln(x^2)$ 的等价形式是哪一个？",
-                "text_zh": "当 $x\\ne0$ 时，$\\ln(x^2)$ 的等价形式是哪一个？",
+                "prompt_zh": "若 $x\\ne0$，与 $\\ln(x^2)$ 恒等的是哪一项？",
+                "text_zh": "若 $x\\ne0$，与 $\\ln(x^2)$ 恒等的是哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(\\ln x)^2$ 对所有非零实数成立",
-                  "$2\\ln x$ 对所有非零实数成立",
-                  "$2\\ln\\lvert x\\rvert$"
+                  "$2\\ln x$",
+                  "$(\\ln x)^2$",
+                  "$2\\ln|x|$"
                 ],
-                "sub_expected": "$2\\ln\\lvert x\\rvert$",
+                "sub_expected": "$2\\ln|x|$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
-                "text_zh": "否。偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。"
+                "prompt_zh": "有。先算平方，此时真数等于一。",
+                "text_zh": "有。先算平方，此时真数等于一。"
               }
             ]
           },
@@ -4027,47 +4027,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t03.s3",
             "prompt_zh": "在 $x<0$ 时，哪一项与 $\\ln(x^{4})$ 恒等？",
-            "action_zh": "因 $-x>0$，先把偶次幂的底数换成 $-x$，再把指数提出。",
-            "why_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+            "action_zh": "因 $-x>0$ 且指数是偶数，$x^{4}=(-x)^{4}$。对正数 $-x$ 用幂的对数公式，得 $4\\ln(-x)$。",
+            "why_zh": "偶次幂作为真数时，原变量可以为负，但不能为零。提出偶次幂的指数时需保留绝对值。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$4\\ln x$",
-              "B": "$\\ln(4x)$",
+              "B": "$\\ln(-4x)$",
               "C": "$-4\\ln(-x)$",
               "D": "$4\\ln(-x)$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "hm_log_arg_domain_drop",
-              "B": "hm_even_root_abs_drop",
-              "C": "hm_log_sum_as_prod_err"
+              "B": "hm_log_sum_as_prod_err",
+              "C": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
-                "text_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。"
+                "prompt_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。",
+                "text_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 $\\ln(x^2)$ 有意义能推出 $x>0$ 吗？",
-                "text_zh": "从 $\\ln(x^2)$ 有意义能推出 $x>0$ 吗？",
+                "prompt_zh": "把 $x=-1$ 代入 $\\ln(x^2)$，所得表达式有意义吗？",
+                "text_zh": "把 $x=-1$ 代入 $\\ln(x^2)$，所得表达式有意义吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因 $-x>0$，先把偶次幂的底数换成 $-x$，再把指数提出。因此，答案为$4\\ln(-x)$。",
-                "text_zh": "因 $-x>0$，先把偶次幂的底数换成 $-x$，再把指数提出。因此，答案为$4\\ln(-x)$。"
+                "prompt_zh": "因 $-x>0$ 且指数是偶数，$x^{4}=(-x)^{4}$。对正数 $-x$ 用幂的对数公式，得 $4\\ln(-x)$。所以选 $4\\ln(-x)$。",
+                "text_zh": "因 $-x>0$ 且指数是偶数，$x^{4}=(-x)^{4}$。对正数 $-x$ 用幂的对数公式，得 $4\\ln(-x)$。所以选 $4\\ln(-x)$。"
               }
             ]
           }
@@ -4075,17 +4075,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "偶次幂掩盖了底数的正负，提出偶数指数时要让新真数保持为正。",
+            "point_zh": "偶次幂作为真数时，原变量可以为负，但不能为零。提出偶次幂的指数时需保留绝对值。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "因 $-x>0$，先把偶次幂的底数换成 $-x$，再把指数提出。",
+            "point_zh": "因 $-x>0$ 且指数是偶数，$x^{4}=(-x)^{4}$。对正数 $-x$ 用幂的对数公式，得 $4\\ln(-x)$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取 $x=-1$，$\\ln(x^2)=0$，但 $\\ln x$ 无实数值。",
+            "point_zh": "先圈出整个真数，再判断可以对哪个正数使用幂的对数公式。",
             "required": false
           }
         ],
