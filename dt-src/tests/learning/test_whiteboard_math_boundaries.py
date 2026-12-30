@@ -612,3 +612,84 @@ def test_binary_operators_and_real_charges_can_coexist(source, expected):
     assert actual == "$" + expected + "$"
     assert board.normalize_chem_board_text(actual) == actual
     assert not board.has_incomplete_board_math(actual)
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "Compare",
+        "compare",
+        "Compute",
+        "Solve",
+        "Find",
+        "Show",
+        "Use",
+        "Given",
+        "Now",
+        "Let",
+        "Do",
+        "How",
+        "one",
+        "add",
+        "get",
+        "set",
+        "ask",
+        "two",
+        "tax",
+        "Then",
+        "No",
+        "So",
+        "Price",
+        "USD",
+        "Value",
+        "Evaluate",
+        "Answer",
+        "Proof",
+        "Python",
+        "JSON",
+        "KaTeX",
+    ],
+)
+def test_english_words_do_not_become_factors_next_to_math(word):
+    for expr, tex in [
+        ("x^2", "x^2"),
+        ("x_i", "x_i"),
+        ("x_{i_j}^2", "x_{i_j}^2"),
+        ("x^2=4", "x^2=4"),
+        (r"-\frac12", r"-\frac{1}{2}"),
+        ("dfrac13", r"\dfrac{1}{3}"),
+        (r"\sqrt2", r"\sqrt{2}"),
+        (r"\lim_{x\to0}x", r"\lim_{x\to0}x"),
+    ]:
+        for template in (
+            "{word} {expr}",
+            "{word} {expr}.",
+            "{expr} {word}!",
+            "先看 {word} {expr}。",
+        ):
+            src = template.format(word=word, expr=expr)
+            result = board._normalize_board_katex(src)
+            assert result == template.format(word=word, expr="$" + tex + "$"), src
+            assert board._normalize_board_katex(result) == result
+
+
+@pytest.mark.parametrize(
+    "formula",
+    [
+        r"\int_L Pdx + Qdy + Rdz",
+        r"\oint_L Pdx + Qdy = \iint_D dxdy",
+        r"\iint_R f(x,y) \, dxdy = \iint_S f(g(u,v), h(u,v)) \left| \frac{\partial(x,y)}{\partial(u,v)} \right| \, dudv",
+        r"dxdy = r\,dr\,d\theta",
+        r"\frac{a}{b}\div\frac{c}{d}=\frac{ad}{bc},\quad bcd\ne0",
+        r"sin x + cos x = 1",
+        r"ABC + DEF = GHI",
+        r"NaCl + H_2O = NaOH + HCl",
+        r"mgh = \frac{1}{2} mv^2",
+        r"2 mol \times 3",
+    ],
+)
+def test_differentials_products_functions_and_units_stay_in_one_display(formula):
+    actual = board._normalize_board_katex(formula)
+    assert actual == "$$" + formula + "$$"
+    assert board._normalize_board_katex(actual) == actual
+    assert not board.has_incomplete_board_math(actual)

@@ -367,6 +367,14 @@ _STOP_PROSE_WORDS = frozenset(
         "both",
         "each",
         "only",
+        "json",
+        "katex",
+        "latex",
+        "html",
+        "usd",
+        "do",
+        "my",
+        "go",
     }
 )
 _MATH_FUNC_WORDS = frozenset(
@@ -671,6 +679,26 @@ def _is_markdown_table_line(stripped: str) -> bool:
     return False
 
 
+def _is_prose_atom(word: str, *, beside_operator: bool = False) -> bool:
+    # A sentence-initial "Compare" is just as much prose as "compare".
+    # Keep functions, point names (ABC) and element runs (NaCl) available.
+    lower = word.lower()
+    if (
+        lower in _MATH_FUNC_WORDS
+        or word == "mol"
+        or re.fullmatch(r"(?:[a-zA-Z]?d[xyztuvrs])+", word)
+    ):
+        return False
+    if lower in _STOP_PROSE_WORDS or word in {"No", "no", "So", "so"}:
+        return True
+    # A single short lowercase factor (mgh, bcd) may start an equation.
+    if beside_operator and len(word) == 3 and word.islower():
+        return False
+    return bool(
+        len(word) >= 3 and word.isascii() and word.isalpha() and re.search("[a-z]{2}", word)
+    )
+
+
 def _is_standalone_bare_math_line(stripped: str) -> bool:
     if not stripped or "@@KM_" in stripped or "$" in stripped or "`" in stripped:
         return False
@@ -692,9 +720,13 @@ def _is_standalone_bare_math_line(stripped: str) -> bool:
     if _PROSE_WORDS_RE.search(probe):
         return False
     probe_no_cmds = _TEX_CMD_RE.sub(" ", probe)
-    lowercase_words = [
-        w for w in re.findall(r"\b[a-z]{3,}\b", probe_no_cmds) if w not in _MATH_FUNC_WORDS
-    ]
+    for word in re.finditer(r"(?<!\S)[a-zA-Z]{2,}(?=[\s,;.!?]|$)", probe):
+        before = probe[max(0, word.start() - 12) : word.start()]
+        after = probe[word.end() : word.end() + 12]
+        factor = re.search(r"[=+*/-]\s*$", before) or re.match(r"\s*(?:[=*/]|[+-]\s)", after)
+        if _is_prose_atom(word[0], beside_operator=bool(factor)):
+            return False
+    lowercase_words = [w for w in re.findall(r"\b[a-z]{3,}\b", probe_no_cmds) if _is_prose_atom(w)]
     if len(lowercase_words) >= 2:
         return False
 
@@ -1042,9 +1074,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
 
             # Plain identifier, Greek letter, or number
             base_clean = base.rstrip("'′")
-            if re.fullmatch(r"[a-z]{3,}", base_clean) and base_clean not in _MATH_FUNC_WORDS:
-                tokens.append(("PROSE_WORD", base, False))
-            elif base_clean.lower() in _STOP_PROSE_WORDS and len(base_clean) >= 2:
+            if _is_prose_atom(base_clean):
                 tokens.append(("PROSE_WORD", base, False))
             else:
                 tokens.append(("MATH_ATOM", base, False))
