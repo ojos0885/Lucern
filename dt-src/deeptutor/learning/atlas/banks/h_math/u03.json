@@ -14520,7 +14520,7 @@
           "w1": "9",
           "w2": "0",
           "w3": "-6",
-          "reason": "分别在左右两段解出 $x=-3$ 和 $x=3$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-3$。当 $x>0$ 时得 $-x=-3$，即 $x=3$。两根都在对应分段内，乘积为 $(-3)\\times3$。"
         },
         {
           "val_v": 3,
@@ -14530,7 +14530,7 @@
           "w1": "16",
           "w2": "0",
           "w3": "-8",
-          "reason": "分别在左右两段解出 $x=-4$ 和 $x=4$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-4$。当 $x>0$ 时得 $-x=-4$，即 $x=4$。两根都在对应分段内，乘积为 $(-4)\\times4$。"
         },
         {
           "val_v": 4,
@@ -14540,7 +14540,7 @@
           "w1": "25",
           "w2": "0",
           "w3": "-10",
-          "reason": "分别在左右两段解出 $x=-5$ 和 $x=5$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-5$。当 $x>0$ 时得 $-x=-5$，即 $x=5$。两根都在对应分段内，乘积为 $(-5)\\times5$。"
         },
         {
           "val_v": 5,
@@ -14550,7 +14550,7 @@
           "w1": "36",
           "w2": "0",
           "w3": "-12",
-          "reason": "分别在左右两段解出 $x=-6$ 和 $x=6$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-6$。当 $x>0$ 时得 $-x=-6$，即 $x=6$。两根都在对应分段内，乘积为 $(-6)\\times6$。"
         },
         {
           "val_v": 6,
@@ -14560,7 +14560,7 @@
           "w1": "49",
           "w2": "0",
           "w3": "-14",
-          "reason": "分别在左右两段解出 $x=-7$ 和 $x=7$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-7$。当 $x>0$ 时得 $-x=-7$，即 $x=7$。两根都在对应分段内，乘积为 $(-7)\\times7$。"
         },
         {
           "val_v": 7,
@@ -14570,7 +14570,7 @@
           "w1": "64",
           "w2": "0",
           "w3": "-16",
-          "reason": "分别在左右两段解出 $x=-8$ 和 $x=8$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-8$。当 $x>0$ 时得 $-x=-8$，即 $x=8$。两根都在对应分段内，乘积为 $(-8)\\times8$。"
         },
         {
           "val_v": 8,
@@ -14580,7 +14580,7 @@
           "w1": "81",
           "w2": "0",
           "w3": "-18",
-          "reason": "分别在左右两段解出 $x=-9$ 和 $x=9$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-9$。当 $x>0$ 时得 $-x=-9$，即 $x=9$。两根都在对应分段内，乘积为 $(-9)\\times9$。"
         },
         {
           "val_v": 9,
@@ -14590,7 +14590,7 @@
           "w1": "100",
           "w2": "0",
           "w3": "-20",
-          "reason": "分别在左右两段解出 $x=-10$ 和 $x=10$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-10$。当 $x>0$ 时得 $-x=-10$，即 $x=10$。两根都在对应分段内，乘积为 $(-10)\\times10$。"
         },
         {
           "val_v": 10,
@@ -14600,7 +14600,7 @@
           "w1": "121",
           "w2": "0",
           "w3": "-22",
-          "reason": "分别在左右两段解出 $x=-11$ 和 $x=11$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-11$。当 $x>0$ 时得 $-x=-11$，即 $x=11$。两根都在对应分段内，乘积为 $(-11)\\times11$。"
         },
         {
           "val_v": 11,
@@ -14610,7 +14610,7 @@
           "w1": "144",
           "w2": "0",
           "w3": "-24",
-          "reason": "分别在左右两段解出 $x=-12$ 和 $x=12$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-12$。当 $x>0$ 时得 $-x=-12$，即 $x=12$。两根都在对应分段内，乘积为 $(-12)\\times12$。"
         },
         {
           "val_v": 12,
@@ -14620,7 +14620,7 @@
           "w1": "169",
           "w2": "0",
           "w3": "-26",
-          "reason": "分别在左右两段解出 $x=-13$ 和 $x=13$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-13$。当 $x>0$ 时得 $-x=-13$，即 $x=13$。两根都在对应分段内，乘积为 $(-13)\\times13$。"
         },
         {
           "val_v": 13,
@@ -14630,7 +14630,7 @@
           "w1": "196",
           "w2": "0",
           "w3": "-28",
-          "reason": "分别在左右两段解出 $x=-14$ 和 $x=14$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-14$。当 $x>0$ 时得 $-x=-14$，即 $x=14$。两根都在对应分段内，乘积为 $(-14)\\times14$。"
         },
         {
           "val_v": 2,
@@ -14640,7 +14640,7 @@
           "w1": "16",
           "w2": "0",
           "w3": "-8",
-          "reason": "分别在左右两段解出 $x=-4$ 和 $x=4$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-4$。当 $x>0$ 时得 $-x=-4$，即 $x=4$。两根都在对应分段内，乘积为 $(-4)\\times4$。"
         },
         {
           "val_v": 3,
@@ -14650,7 +14650,7 @@
           "w1": "25",
           "w2": "0",
           "w3": "-10",
-          "reason": "分别在左右两段解出 $x=-5$ 和 $x=5$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-5$。当 $x>0$ 时得 $-x=-5$，即 $x=5$。两根都在对应分段内，乘积为 $(-5)\\times5$。"
         },
         {
           "val_v": 4,
@@ -14660,7 +14660,7 @@
           "w1": "36",
           "w2": "0",
           "w3": "-12",
-          "reason": "分别在左右两段解出 $x=-6$ 和 $x=6$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-6$。当 $x>0$ 时得 $-x=-6$，即 $x=6$。两根都在对应分段内，乘积为 $(-6)\\times6$。"
         },
         {
           "val_v": 5,
@@ -14670,7 +14670,7 @@
           "w1": "49",
           "w2": "0",
           "w3": "-14",
-          "reason": "分别在左右两段解出 $x=-7$ 和 $x=7$，均符合限制，积为负。"
+          "reason": "当 $x\\le0$ 时由同底幂相等得 $x=-7$。当 $x>0$ 时得 $-x=-7$，即 $x=7$。两根都在对应分段内，乘积为 $(-7)\\times7$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -14680,46 +14680,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t10.s2",
-          "prompt_zh": "分段函数的两支关于 $x=a$ 对称，某条水平线与两支各交于一点。两横坐标之和是多少？",
-          "action_zh": "$2a$。",
-          "why_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+          "prompt_zh": "若 $a>1$，令 $t=a^x$。当 $x$ 取遍实数时，$t$ 的范围是什么？",
+          "action_zh": "$(0,+\\infty)$。",
+          "why_zh": "正底数的幂恒正，且每个正数都可表示成该底数的某个实数次幂。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$2a$",
-            "B": "$a$ 对任意对称轴都成立",
-            "C": "$0$ 与对称轴位置无关"
+            "A": "$(0,+\\infty)$",
+            "B": "$[0,+\\infty)$",
+            "C": "$\\mathbb R$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_piecewise_branch_err",
-            "C": "hm_log_arg_domain_drop"
+            "B": "domain_boundary_omitted",
+            "C": "hm_composite_inner_dom"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次。",
-              "text_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次。"
+              "prompt_zh": "指数为负时，幂仍然是正数吗？",
+              "text_zh": "指数为负时，幂仍然是正数吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求出每支方程的解后，还要按该支的输入范围筛选吗？",
-              "text_zh": "求出每支方程的解后，还要按该支的输入范围筛选吗？",
+              "prompt_zh": "分段求解时，一个根不属于求出它的那一段，能直接保留这个根吗？",
+              "text_zh": "分段求解时，一个根不属于求出它的那一段，能直接保留这个根吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2a$。先分段求根并验根，再利用对称或代数关系消去中间参数。",
-              "text_zh": "$2a$。先分段求根并验根，再利用对称或代数关系消去中间参数。"
+              "prompt_zh": "$(0,+\\infty)$。正底数的幂恒正，且每个正数都可表示成该底数的某个实数次幂。",
+              "text_zh": "$(0,+\\infty)$。正底数的幂恒正，且每个正数都可表示成该底数的某个实数次幂。"
             }
           ]
         },
@@ -14729,7 +14729,7 @@
           "kc_id": "h_math.u03.t10.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+          "why_zh": "分段列方程后，要检查每个解是否属于对应分段。用指数换元时，每个正的中间值才有唯一的实数原像。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -14740,36 +14740,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_piecewise_branch_err",
-            "B": "hm_log_arg_domain_drop",
-            "C": "hm_zero_thm_endpt_miss"
+            "A": "sign_inversion",
+            "B": "hm_composite_inner_dom",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
-              "text_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。"
+              "prompt_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。",
+              "text_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分段函数的两支关于 $x=a$ 对称，某条水平线与两支各交于一点。两横坐标之和是多少？",
-              "text_zh": "分段函数的两支关于 $x=a$ 对称，某条水平线与两支各交于一点。两横坐标之和是多少？",
+              "prompt_zh": "若 $a>1$，令 $t=a^x$。当 $x$ 取遍实数时，$t$ 的范围是什么？",
+              "text_zh": "若 $a>1$，令 $t=a^x$。当 $x$ 取遍实数时，$t$ 的范围是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2a$",
-                "$a$ 对任意对称轴都成立",
-                "$0$ 与对称轴位置无关"
+                "$(0,+\\infty)$",
+                "$[0,+\\infty)$",
+                "$\\mathbb R$"
               ],
-              "sub_expected": "$2a$",
+              "sub_expected": "$(0,+\\infty)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -14778,17 +14778,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_piecewise_branch_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_composite_inner_dom"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_zero_thm_endpt_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -14801,19 +14801,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_piecewise_branch_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_composite_inner_dom"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_zero_thm_endpt_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -14825,7 +14825,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+          "point_zh": "分段列方程后，要检查每个解是否属于对应分段。用指数换元时，每个正的中间值才有唯一的实数原像。",
           "required": true
         },
         {
@@ -14835,7 +14835,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次。",
+          "point_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。",
           "required": false
         }
       ],
@@ -14856,18 +14856,18 @@
         "stem_zh": "函数 $g(x)=2^{-\\lvert x-2\\rvert}$ 的图像与直线 $y=2^{-3}$ 相交。求两交点的横坐标之和。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "同底指数相等给出 $\\lvert x-2\\rvert=3$，两交点关于 $x=2$ 对称。",
-        "why_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+        "action_zh": "由同底幂相等得 $\\lvert x-2\\rvert=3>0$。两根为 $2-3$ 和 $2+3$，都合法。相加时偏移量抵消，和为 $4$。",
+        "why_zh": "分段列方程后，要检查每个解是否属于对应分段。用指数换元时，每个正的中间值才有唯一的实数原像。",
         "final_options": [
           {
             "key": "A",
-            "text": "1",
-            "misconception_code": "hm_zero_thm_endpt_miss"
+            "text": "5",
+            "misconception_code": "hm_abs_neg_branch_drop"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "misconception_code": "hm_composite_inner_dom"
           },
           {
             "key": "C",
@@ -14876,8 +14876,8 @@
           },
           {
             "key": "D",
-            "text": "-2",
-            "misconception_code": "hm_piecewise_branch_err"
+            "text": "6",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -14885,14 +14885,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t10.s2",
-            "prompt_zh": "求出每支方程的解后，还要按该支的输入范围筛选吗？",
-            "action_zh": "是。先分段求根并验根，再利用对称或代数关系消去中间参数。",
-            "why_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+            "prompt_zh": "分段求解时，一个根不属于求出它的那一段，能直接保留这个根吗？",
+            "action_zh": "不能。",
+            "why_zh": "该段表达式只对对应的输入成立，需用这个根实际所在的分段检验。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -14902,28 +14902,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次",
-                "text_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次"
+                "prompt_zh": "分段条件有没有包含这个输入？",
+                "text_zh": "分段条件有没有包含这个输入？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分段函数的两支关于 $x=a$ 对称，某条水平线与两支各交于一点。两横坐标之和是多少？",
-                "text_zh": "分段函数的两支关于 $x=a$ 对称，某条水平线与两支各交于一点。两横坐标之和是多少？",
+                "prompt_zh": "若 $a>1$，令 $t=a^x$。当 $x$ 取遍实数时，$t$ 的范围是什么？",
+                "text_zh": "若 $a>1$，令 $t=a^x$。当 $x$ 取遍实数时，$t$ 的范围是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$ 与对称轴位置无关",
-                  "$a$ 对任意对称轴都成立",
-                  "$2a$"
+                  "$(0,+\\infty)$",
+                  "$[0,+\\infty)$",
+                  "$\\mathbb R$"
                 ],
-                "sub_expected": "$2a$",
+                "sub_expected": "$(0,+\\infty)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先分段求根并验根，再利用对称或代数关系消去中间参数。",
-                "text_zh": "是。先分段求根并验根，再利用对称或代数关系消去中间参数。"
+                "prompt_zh": "不能。该段表达式只对对应的输入成立，需用这个根实际所在的分段检验。",
+                "text_zh": "不能。该段表达式只对对应的输入成立，需用这个根实际所在的分段检验。"
               }
             ]
           },
@@ -14932,47 +14932,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t10.s2",
             "prompt_zh": "函数 $g(x)=2^{-\\lvert x-2\\rvert}$ 的图像与直线 $y=2^{-3}$ 相交。求两交点的横坐标之和。",
-            "action_zh": "同底指数相等给出 $\\lvert x-2\\rvert=3$，两交点关于 $x=2$ 对称。",
-            "why_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+            "action_zh": "由同底幂相等得 $\\lvert x-2\\rvert=3>0$。两根为 $2-3$ 和 $2+3$，都合法。相加时偏移量抵消，和为 $4$。",
+            "why_zh": "分段列方程后，要检查每个解是否属于对应分段。用指数换元时，每个正的中间值才有唯一的实数原像。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "5",
               "B": "2",
               "C": "4",
-              "D": "-2"
+              "D": "6"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_zero_thm_endpt_miss",
-              "B": "hm_log_arg_domain_drop",
-              "D": "hm_piecewise_branch_err"
+              "A": "hm_abs_neg_branch_drop",
+              "B": "hm_composite_inner_dom",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
-                "text_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。"
+                "prompt_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。",
+                "text_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求出每支方程的解后，还要按该支的输入范围筛选吗？",
-                "text_zh": "求出每支方程的解后，还要按该支的输入范围筛选吗？",
+                "prompt_zh": "分段求解时，一个根不属于求出它的那一段，能直接保留这个根吗？",
+                "text_zh": "分段求解时，一个根不属于求出它的那一段，能直接保留这个根吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "同底指数相等给出 $\\lvert x-2\\rvert=3$，两交点关于 $x=2$ 对称。因此，答案为$4$。",
-                "text_zh": "同底指数相等给出 $\\lvert x-2\\rvert=3$，两交点关于 $x=2$ 对称。因此，答案为$4$。"
+                "prompt_zh": "由同底幂相等得 $\\lvert x-2\\rvert=3>0$。两根为 $2-3$ 和 $2+3$，都合法。相加时偏移量抵消，和为 $4$。所以选 4。",
+                "text_zh": "由同底幂相等得 $\\lvert x-2\\rvert=3>0$。两根为 $2-3$ 和 $2+3$，都合法。相加时偏移量抵消，和为 $4$。所以选 4。"
               }
             ]
           }
@@ -14980,17 +14980,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先分段求根并验根，再利用对称或代数关系消去中间参数。",
+            "point_zh": "分段列方程后，要检查每个解是否属于对应分段。用指数换元时，每个正的中间值才有唯一的实数原像。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "同底指数相等给出 $\\lvert x-2\\rvert=3$，两交点关于 $x=2$ 对称。",
+            "point_zh": "由同底幂相等得 $\\lvert x-2\\rvert=3>0$。两根为 $2-3$ 和 $2+3$，都合法。相加时偏移量抵消，和为 $4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "直线 $y=1$ 只在 $x=0$ 处与 $2^{-\\lvert x\\rvert}$ 相交，不能把分界点数两次。",
+            "point_zh": "先确定每一支允许的输入或换元后的允许范围，再去重计数。",
             "required": false
           }
         ],
@@ -15019,147 +15019,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{2}+2$，求 $x$。",
-          "ok": "2",
-          "w1": "-2",
-          "w2": "1",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{2}+2$，求 $x$。",
+          "ok": "1",
+          "w1": "2",
+          "w2": "4",
+          "w3": "-1",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(2)$ 知 $2x=2$，故唯一解为 $x=1$。"
         },
         {
           "val_v": 3,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{3}+3$，求 $x$。",
-          "ok": "3",
-          "w1": "-3",
-          "w2": "2",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{3}+3$，求 $x$。",
+          "ok": "3/2",
+          "w1": "3",
+          "w2": "6",
+          "w3": "-3/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(3)$ 知 $2x=3$，故唯一解为 $x=3/2$。"
         },
         {
           "val_v": 4,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{4}+4$，求 $x$。",
-          "ok": "4",
-          "w1": "-4",
-          "w2": "3",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{4}+4$，求 $x$。",
+          "ok": "2",
+          "w1": "4",
+          "w2": "8",
+          "w3": "-2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(4)$ 知 $2x=4$，故唯一解为 $x=2$。"
         },
         {
           "val_v": 5,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{5}+5$，求 $x$。",
-          "ok": "5",
-          "w1": "-5",
-          "w2": "4",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{5}+5$，求 $x$。",
+          "ok": "5/2",
+          "w1": "5",
+          "w2": "10",
+          "w3": "-5/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(5)$ 知 $2x=5$，故唯一解为 $x=5/2$。"
         },
         {
           "val_v": 6,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{6}+6$，求 $x$。",
-          "ok": "6",
-          "w1": "-6",
-          "w2": "5",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{6}+6$，求 $x$。",
+          "ok": "3",
+          "w1": "6",
+          "w2": "12",
+          "w3": "-3",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(6)$ 知 $2x=6$，故唯一解为 $x=3$。"
         },
         {
           "val_v": 7,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{7}+7$，求 $x$。",
-          "ok": "7",
-          "w1": "-7",
-          "w2": "6",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{7}+7$，求 $x$。",
+          "ok": "7/2",
+          "w1": "7",
+          "w2": "14",
+          "w3": "-7/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(7)$ 知 $2x=7$，故唯一解为 $x=7/2$。"
         },
         {
           "val_v": 8,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{8}+8$，求 $x$。",
-          "ok": "8",
-          "w1": "-8",
-          "w2": "7",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{8}+8$，求 $x$。",
+          "ok": "4",
+          "w1": "8",
+          "w2": "16",
+          "w3": "-4",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(8)$ 知 $2x=8$，故唯一解为 $x=4$。"
         },
         {
           "val_v": 9,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{9}+9$，求 $x$。",
-          "ok": "9",
-          "w1": "-9",
-          "w2": "8",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{9}+9$，求 $x$。",
+          "ok": "9/2",
+          "w1": "9",
+          "w2": "18",
+          "w3": "-9/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(9)$ 知 $2x=9$，故唯一解为 $x=9/2$。"
         },
         {
           "val_v": 10,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{10}+10$，求 $x$。",
-          "ok": "10",
-          "w1": "-10",
-          "w2": "9",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{10}+10$，求 $x$。",
+          "ok": "5",
+          "w1": "10",
+          "w2": "20",
+          "w3": "-5",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(10)$ 知 $2x=10$，故唯一解为 $x=5$。"
         },
         {
           "val_v": 11,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{11}+11$，求 $x$。",
-          "ok": "11",
-          "w1": "-11",
-          "w2": "10",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{11}+11$，求 $x$。",
+          "ok": "11/2",
+          "w1": "11",
+          "w2": "22",
+          "w3": "-11/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(11)$ 知 $2x=11$，故唯一解为 $x=11/2$。"
         },
         {
           "val_v": 12,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{12}+12$，求 $x$。",
-          "ok": "12",
-          "w1": "-12",
-          "w2": "1",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{12}+12$，求 $x$。",
+          "ok": "6",
+          "w1": "12",
+          "w2": "24",
+          "w3": "-6",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(12)$ 知 $2x=12$，故唯一解为 $x=6$。"
         },
         {
           "val_v": 13,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{13}+13$，求 $x$。",
-          "ok": "13",
-          "w1": "-13",
-          "w2": "12",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{13}+13$，求 $x$。",
+          "ok": "13/2",
+          "w1": "13",
+          "w2": "26",
+          "w3": "-13/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(13)$ 知 $2x=13$，故唯一解为 $x=13/2$。"
         },
         {
           "val_v": 14,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{14}+14$，求 $x$。",
-          "ok": "14",
-          "w1": "-14",
-          "w2": "13",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{14}+14$，求 $x$。",
+          "ok": "7",
+          "w1": "14",
+          "w2": "28",
+          "w3": "-7",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(14)$ 知 $2x=14$，故唯一解为 $x=7$。"
         },
         {
           "val_v": 15,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{15}+15$，求 $x$。",
-          "ok": "15",
-          "w1": "-15",
-          "w2": "14",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{15}+15$，求 $x$。",
+          "ok": "15/2",
+          "w1": "15",
+          "w2": "30",
+          "w3": "-15/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(15)$ 知 $2x=15$，故唯一解为 $x=15/2$。"
         },
         {
           "val_v": 16,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{16}+16$，求 $x$。",
-          "ok": "16",
-          "w1": "-16",
-          "w2": "15",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{16}+16$，求 $x$。",
+          "ok": "8",
+          "w1": "16",
+          "w2": "32",
+          "w3": "-8",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(16)$ 知 $2x=16$，故唯一解为 $x=8$。"
         },
         {
           "val_v": 17,
-          "sc": "实数 $x$ 满足 $e^x+x=e^{17}+17$，求 $x$。",
-          "ok": "17",
-          "w1": "-17",
-          "w2": "16",
-          "w3": "0",
-          "reason": "函数 $e^x+x$ 在实数集上严格递增，故两输入相同，代回可得等式成立。"
+          "sc": "实数 $x$ 满足 $e^{2x}+2x=e^{17}+17$，求 $x$。",
+          "ok": "17/2",
+          "w1": "17",
+          "w2": "34",
+          "w3": "-17/2",
+          "reason": "令 $F(u)=e^u+u$，它在实数集上严格递增。由 $F(2x)=F(17)$ 知 $2x=17$，故唯一解为 $x=17/2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -15169,46 +15169,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t10.s3",
-          "prompt_zh": "由 $F(u)=F(v)$ 判断 $u=v$，下列哪个条件足够？",
-          "action_zh": "$F$ 在包含两输入的区间内严格单调。",
-          "why_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+          "prompt_zh": "已知 $F(u)=F(v)$。下列哪一条足以保证 $u=v$？",
+          "action_zh": "在定义域内严格递增。",
+          "why_zh": "严格递增时两个不同输入给出的值一定不同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$F$ 在包含两输入的区间内严格单调",
-            "B": "$F$ 连续",
-            "C": "$F$ 恒为正"
+            "A": "在定义域内严格递增",
+            "B": "在定义域内处处连续",
+            "C": "在定义域内始终为正"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_exp_log_inv_sym_err",
-            "C": "hm_log_arg_domain_drop"
+            "B": "converse_confusion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等。",
-              "text_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等。"
+              "prompt_zh": "能否找出连续且恒正，却会在两个输入处取同一值的函数？",
+              "text_zh": "能否找出连续且恒正，却会在两个输入处取同一值的函数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实数范围内恒等式 $x=e^{\\ln x}$ 对 $x=0$ 成立吗？",
-              "text_zh": "实数范围内恒等式 $x=e^{\\ln x}$ 对 $x=0$ 成立吗？",
+              "prompt_zh": "等式 $e^{\\ln x}=x$ 在哪个范围内成立？",
+              "text_zh": "等式 $e^{\\ln x}=x$ 在哪个范围内成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$[0,+\\infty)$",
+                "$(0,+\\infty)$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$(0,+\\infty)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$F$ 在包含两输入的区间内严格单调。把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
-              "text_zh": "$F$ 在包含两输入的区间内严格单调。把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。"
+              "prompt_zh": "在定义域内严格递增。严格递增时两个不同输入给出的值一定不同。",
+              "text_zh": "在定义域内严格递增。严格递增时两个不同输入给出的值一定不同。"
             }
           ]
         },
@@ -15218,7 +15218,7 @@
           "kc_id": "h_math.u03.t10.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+          "why_zh": "把两端写成同一个严格单调函数的输出。先检查两个输入是否都在它的定义域内，再利用一一对应。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15229,36 +15229,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_log_arg_domain_drop",
-            "C": "hm_exp_log_inv_sym_err",
-            "D": "hm_composite_inner_dom"
+            "B": "formula_misapplied",
+            "C": "hm_composite_inner_dom",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
-              "text_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。"
+              "prompt_zh": "观察两边重复出现的量，并确认对数的输入为正。",
+              "text_zh": "观察两边重复出现的量，并确认对数的输入为正。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "由 $F(u)=F(v)$ 判断 $u=v$，下列哪个条件足够？",
-              "text_zh": "由 $F(u)=F(v)$ 判断 $u=v$，下列哪个条件足够？",
+              "prompt_zh": "已知 $F(u)=F(v)$。下列哪一条足以保证 $u=v$？",
+              "text_zh": "已知 $F(u)=F(v)$。下列哪一条足以保证 $u=v$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$F$ 在包含两输入的区间内严格单调",
-                "$F$ 连续",
-                "$F$ 恒为正"
+                "在定义域内严格递增",
+                "在定义域内处处连续",
+                "在定义域内始终为正"
               ],
-              "sub_expected": "$F$ 在包含两输入的区间内严格单调",
+              "sub_expected": "在定义域内严格递增",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -15272,17 +15272,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_exp_log_inv_sym_err"
+          "misconception_code": "hm_composite_inner_dom"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_composite_inner_dom"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -15296,25 +15296,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_exp_log_inv_sym_err"
+          "misconception_code": "hm_composite_inner_dom"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_composite_inner_dom"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+          "point_zh": "把两端写成同一个严格单调函数的输出。先检查两个输入是否都在它的定义域内，再利用一一对应。",
           "required": true
         },
         {
@@ -15324,11 +15324,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等。",
+          "point_zh": "观察两边重复出现的量，并确认对数的输入为正。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:log(exp(val_v))",
+      "reference_solver": "sympy:solve(2*x-log(exp(val_v)),x)[0]",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u03.t10.s3",
         "atlas_kc_id": "h_math.u03.t10.s3",
@@ -15342,31 +15342,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "正数 $t$ 满足 $\\ln t+t=\\ln(3)+3$，求 $t$。",
-        "expected_answer": "3",
-        "final_answer": "3",
-        "action_zh": "在正半轴上 $\\ln t+t$ 严格递增，右端等于该函数在 $3$ 处的值。",
-        "why_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+        "stem_zh": "已知 $\\ln(t+1)+t=\\ln(3)+2$，求实数 $t$。",
+        "expected_answer": "2",
+        "final_answer": "2",
+        "action_zh": "真数为正要求 $t>-1$。两边加一后，同为 $F(u)=\\ln u+u$ 的函数值。它在正数上严格递增，故 $t+1=3$，唯一解为 $t=2$。",
+        "why_zh": "把两端写成同一个严格单调函数的输出。先检查两个输入是否都在它的定义域内，再利用一一对应。",
         "final_options": [
           {
             "key": "A",
-            "text": "1",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "3",
+            "misconception_code": "hm_composite_inner_dom"
           },
           {
             "key": "B",
-            "text": "3",
+            "text": "2",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "ln(3)",
-            "misconception_code": "hm_composite_inner_dom"
+            "text": "4",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "2",
-            "misconception_code": "hm_exp_log_inv_sym_err"
+            "text": "-4",
+            "misconception_code": "hm_log_arg_domain_drop"
           }
         ],
         "steps": [
@@ -15374,45 +15374,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t10.s3",
-            "prompt_zh": "实数范围内恒等式 $x=e^{\\ln x}$ 对 $x=0$ 成立吗？",
-            "action_zh": "否。把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
-            "why_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+            "prompt_zh": "等式 $e^{\\ln x}=x$ 在哪个范围内成立？",
+            "action_zh": "$(0,+\\infty)$。",
+            "why_zh": "先要保证自然对数可以计算。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$[0,+\\infty)$",
+              "B": "$(0,+\\infty)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_exp_log_inv_sym_err"
+              "A": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等",
-                "text_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等"
+                "prompt_zh": "零有自然对数吗？",
+                "text_zh": "零有自然对数吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由 $F(u)=F(v)$ 判断 $u=v$，下列哪个条件足够？",
-                "text_zh": "由 $F(u)=F(v)$ 判断 $u=v$，下列哪个条件足够？",
+                "prompt_zh": "已知 $F(u)=F(v)$。下列哪一条足以保证 $u=v$？",
+                "text_zh": "已知 $F(u)=F(v)$。下列哪一条足以保证 $u=v$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$F$ 在包含两输入的区间内严格单调",
-                  "$F$ 恒为正",
-                  "$F$ 连续"
+                  "在定义域内严格递增",
+                  "在定义域内处处连续",
+                  "在定义域内始终为正"
                 ],
-                "sub_expected": "$F$ 在包含两输入的区间内严格单调",
+                "sub_expected": "在定义域内严格递增",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
-                "text_zh": "否。把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。"
+                "prompt_zh": "$(0,+\\infty)$。先要保证自然对数可以计算。",
+                "text_zh": "$(0,+\\infty)$。先要保证自然对数可以计算。"
               }
             ]
           },
@@ -15420,48 +15420,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u03.t10.s3",
-            "prompt_zh": "正数 $t$ 满足 $\\ln t+t=\\ln(3)+3$，求 $t$。",
-            "action_zh": "在正半轴上 $\\ln t+t$ 严格递增，右端等于该函数在 $3$ 处的值。",
-            "why_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+            "prompt_zh": "已知 $\\ln(t+1)+t=\\ln(3)+2$，求实数 $t$。",
+            "action_zh": "真数为正要求 $t>-1$。两边加一后，同为 $F(u)=\\ln u+u$ 的函数值。它在正数上严格递增，故 $t+1=3$，唯一解为 $t=2$。",
+            "why_zh": "把两端写成同一个严格单调函数的输出。先检查两个输入是否都在它的定义域内，再利用一一对应。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
-              "B": "3",
-              "C": "ln(3)",
-              "D": "2"
+              "A": "3",
+              "B": "2",
+              "C": "4",
+              "D": "-4"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_arg_domain_drop",
-              "C": "hm_composite_inner_dom",
-              "D": "hm_exp_log_inv_sym_err"
+              "A": "hm_composite_inner_dom",
+              "C": "sign_inversion",
+              "D": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
-                "text_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。"
+                "prompt_zh": "观察两边重复出现的量，并确认对数的输入为正。",
+                "text_zh": "观察两边重复出现的量，并确认对数的输入为正。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实数范围内恒等式 $x=e^{\\ln x}$ 对 $x=0$ 成立吗？",
-                "text_zh": "实数范围内恒等式 $x=e^{\\ln x}$ 对 $x=0$ 成立吗？",
+                "prompt_zh": "等式 $e^{\\ln x}=x$ 在哪个范围内成立？",
+                "text_zh": "等式 $e^{\\ln x}=x$ 在哪个范围内成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$[0,+\\infty)$",
+                  "$(0,+\\infty)$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$(0,+\\infty)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "在正半轴上 $\\ln t+t$ 严格递增，右端等于该函数在 $3$ 处的值。因此，答案为$3$。",
-                "text_zh": "在正半轴上 $\\ln t+t$ 严格递增，右端等于该函数在 $3$ 处的值。因此，答案为$3$。"
+                "prompt_zh": "真数为正要求 $t>-1$。两边加一后，同为 $F(u)=\\ln u+u$ 的函数值。它在正数上严格递增，故 $t+1=3$，唯一解为 $t=2$。所以选 2。",
+                "text_zh": "真数为正要求 $t>-1$。两边加一后，同为 $F(u)=\\ln u+u$ 的函数值。它在正数上严格递增，故 $t+1=3$，唯一解为 $t=2$。所以选 2。"
               }
             ]
           }
@@ -15469,21 +15469,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把两边写成同一函数的值，先确认两个输入都合法，再借助一一对应还原输入。",
+            "point_zh": "把两端写成同一个严格单调函数的输出。先检查两个输入是否都在它的定义域内，再利用一一对应。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "在正半轴上 $\\ln t+t$ 严格递增，右端等于该函数在 $3$ 处的值。",
+            "point_zh": "真数为正要求 $t>-1$。两边加一后，同为 $F(u)=\\ln u+u$ 的函数值。它在正数上严格递增，故 $t+1=3$，唯一解为 $t=2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$F(x)=x^2$ 在整个实数集上连续，$F(-1)=F(1)$ 却不能推出输入相等。",
+            "point_zh": "观察两边重复出现的量，并确认对数的输入为正。",
             "required": false
           }
         ],
-        "reference_solver": "sympy:exp(log(2+1))"
+        "reference_solver": "sympy:solve(x+1-exp(log(3)),x)[0]"
       },
       "variants_count": 16,
       "verified_50_seeds": true,

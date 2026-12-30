@@ -4826,3 +4826,50 @@ def test_senior_u03_proportions_start_at_time_zero_and_check_previous_period():
             cycle = int(re.search(r"\d+", st)[0])
             assert int(ans) == 3 * cycle
             assert "连续三个" not in item["steps"][0]["prompt_zh"]
+
+
+def test_senior_u03_exponential_substitutions_recover_all_legal_roots():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t10.s2", "t10.s3", "t03.s1"):
+        if "t03.s1" in item["sub_kc_id"] and ".boss09" not in item["problem_id"]:
+            continue
+        st = item["stem_zh"]
+        ans = _rational_option(item["final_answer"])
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if ".boss09" in item["problem_id"]:
+            p, q = map(int, re.search(r"4\^x-(\d+)\\cdot2\^x\+(\d+)", st).groups())
+            a, b, c = item["steps"]
+            m = int(a["options"][a["expected_answer"]])
+            n = p - m
+            assert 0 < m < n and m * n == q and int(b["options"][b["expected_answer"]]) == 2
+            u, v = m.bit_length() - 1, n.bit_length() - 1
+            assert 2**u == m and 2**v == n
+            assert ans == (u + v if "之和" in st else v - u)
+            assert "正" in b["action_zh"] and "唯一" in b["action_zh"]
+            assert "hm_zero_thm_endpt_miss" not in str(c)
+        elif "cases" in st:
+            k = int(re.search(r"\^\{-(\d+)\}", st)[1])
+            assert k > 0 and ans == -k * k
+            assert r"x\le0" in work and "x>0" in work
+        elif "lvert" in st:
+            center, radius = map(int, re.search(r"x-(\d+).*?2\^\{-(\d+)\}", st).groups())
+            assert radius > 0 and ans == (center - radius) + (center + radius)
+            assert "两" in work
+        elif "x_1" in st:
+            p, q = map(int, re.search(r"\^.*?-(\d+)e\^x\+(\d+)", st).groups())
+            assert p * p > 4 * q and p > 0 and q > 0 and ans == q
+            assert "正" in work and "不同" in work
+        else:
+            assert "唯一" in work and "严格递增" in work
+            if "2x" in st:
+                n = int(re.search(r"=e\^\{(\d+)\}", st)[1])
+                assert ans == Fraction(n, 2)
+            elif "t+1" in st:
+                n = int(re.search(r"=\\ln\((\d+)\)", st)[1])
+                assert ans == n - 1 and "t>-1" in work
+            else:
+                assert r"e^{\ln x}" in st and "x>0" in st
+                n = int(re.search(r"x\}.*?=(\d+)", st)[1])
+                assert ans == n * n

@@ -1372,9 +1372,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hm_composite_inner_dom",
         "hm_piecewise_branch_err",
-        "hm_log_arg_domain_drop",
-        "hm_zero_thm_endpt_miss"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1416,9 +1417,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_exp_log_inv_sym_err",
+        "hm_composite_inner_dom",
         "hm_log_arg_domain_drop",
-        "hm_composite_inner_dom"
+        "sign_inversion",
+        "hm_exp_log_inv_sym_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
