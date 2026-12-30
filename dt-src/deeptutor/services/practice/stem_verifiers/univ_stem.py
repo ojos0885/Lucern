@@ -5854,6 +5854,83 @@ def _named_basis(obj: dict[str, Any], sp: Any) -> list[Any] | None:
     return columns
 
 
+def _eigenpair_error(reference: Any, submitted: Any, matrix: Any, sp: Any) -> str | None:
+    """Check nonzero independent directions per eigenvalue, in any order."""
+    mismatch = "ul_eigvec_col_lambda_misalign"
+    if (
+        not isinstance(reference, list)
+        or not isinstance(submitted, list)
+        or not (1 <= len(reference) == len(submitted) <= _MATRIX_MAX_DIM)
+        # Independent columns require at least as many rows as vectors.
+        or len(reference) ** 2 > _MATRIX_MAX_CELLS
+    ):
+        return mismatch
+    if matrix is not None and (
+        matrix.rows != matrix.cols or matrix.free_symbols or not _matrix_elimination_ok(matrix)
+    ):
+        return mismatch
+
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    size = matrix.rows if matrix is not None else None
+    groups: dict[Any, tuple[list[Any], list[Any]]] = {}
+    for side, items in enumerate((reference, submitted)):
+        for pair in items:
+            if time.monotonic() >= deadline or not isinstance(pair, dict) or "lambda" not in pair:
+                return mismatch
+            lam = _parse_checked_scalar(str(pair["lambda"]))
+            if lam is None:
+                return mismatch
+            if lam.free_symbols:
+                lam = _simplify_checked(lam)
+            if lam.is_finite is not True or lam.free_symbols:
+                return mismatch
+            if lam not in groups:
+                root = next((key for key in groups if _sym_equal(key, lam)), None)
+                if root is not None:
+                    lam = root
+                elif side:
+                    return mismatch
+                else:
+                    groups[lam] = ([], [])
+            columns = groups[lam][side]
+            # A known operator can specify just the required eigenvalues.
+            if not side and matrix is not None and "v" not in pair:
+                columns.append(None)
+                continue
+            v = parse_vector_or_multiset_literal(pair.get("v"), sp)
+            if v is None or (size is not None and v.rows != size):
+                return mismatch
+            size = v.rows
+            if size < len(items) or size * len(items) > _MATRIX_MAX_CELLS:
+                return mismatch
+            if v.free_symbols:
+                v = v.applyfunc(_simplify_checked)
+            if v.free_symbols or _mat_zero(v) is not False:
+                return "ul_eigvec_zero_accepted"
+            if matrix is not None and not _mat_zero(matrix * v - lam * v):
+                return mismatch
+            columns.append(v)
+
+    for expected, actual in groups.values():
+        if not actual or len(expected) != len(actual) or time.monotonic() >= deadline:
+            return mismatch
+        basis = sp.Matrix.hstack(*actual)
+        if not _matrix_elimination_ok(basis) or basis.rank() != len(actual):
+            return mismatch
+        if matrix is None:
+            # Without A, require the same reference span. A basis change
+            # inside a repeated eigenspace is as valid as a column rescaling.
+            target = sp.Matrix.hstack(*expected)
+            both = sp.Matrix.hstack(target, basis)
+            if (
+                not _matrix_elimination_ok(both)
+                or target.rank() != len(expected)
+                or both.rank() != len(actual)
+            ):
+                return mismatch
+    return None if time.monotonic() < deadline else mismatch
+
+
 def _verify_linalg_json(
     exp_obj: dict[str, Any],
     ans_raw: str,
@@ -6187,78 +6264,21 @@ def _verify_linalg_json(
         )
 
     if kind == "eigenvector_list":
-        if isinstance(ans_obj, dict) and isinstance(ans_obj.get("pairs"), list):
-            A_mat = _get_ctx_mat("A")
-            exp_pairs = exp_obj.get("pairs", [])
-            ans_pairs = ans_obj.get("pairs", [])
-            if len(exp_pairs) == len(ans_pairs) and ans_pairs:
-                for p in ans_pairs:
-                    va = parse_vector_or_multiset_literal(p.get("v"), sp)
-                    if va is None or _mat_zero(va):
-                        return _sv_fail(
-                            "ul_eigvec_zero_accepted",
-                            details="特征向量不能为零向量。",
-                            tier="stem_univ_linalg",
-                            zh=zh,
-                        )
-                if A_mat is not None:
-                    # Verify each (lambda, v) satisfies A*v == lambda*v and count per lambda
-                    exp_lams = Counter(_parse_calc_sympy(str(p.get("lambda"))) for p in exp_pairs)
-                    ans_lams = Counter(_parse_calc_sympy(str(p.get("lambda"))) for p in ans_pairs)
-                    if exp_lams == ans_lams:
-                        all_ev_ok = True
-                        for p in ans_pairs:
-                            lam_v = _parse_calc_sympy(str(p.get("lambda")))
-                            va = parse_vector_or_multiset_literal(p.get("v"), sp)
-                            if (
-                                lam_v is None
-                                or va is None
-                                or not _mat_zero(A_mat * va - lam_v * va)
-                            ):
-                                all_ev_ok = False
-                                break
-                        if all_ev_ok:
-                            return _sv_ok(
-                                "stem_univ_linalg",
-                                "特征向量列表（允许非零标量缩放）验证通过。",
-                                str(exp_obj),
-                                ans_raw,
-                            )
-                else:
-                    # Match each pair up to non-zero scalar multiple (same lambda)
-                    used = [False] * len(ans_pairs)
-                    all_ok = True
-                    for pe in exp_pairs:
-                        le = _parse_calc_sympy(str(pe.get("lambda")))
-                        ve = parse_vector_or_multiset_literal(pe.get("v"), sp)
-                        hit = False
-                        for j, pa in enumerate(ans_pairs):
-                            if used[j]:
-                                continue
-                            la = _parse_calc_sympy(str(pa.get("lambda")))
-                            va = parse_vector_or_multiset_literal(pa.get("v"), sp)
-                            if (
-                                le is not None
-                                and la is not None
-                                and _sym_equal(le, la)
-                                and ve is not None
-                                and va is not None
-                                and ve.rows == va.rows
-                            ):
-                                if sp.Matrix.hstack(ve, va).rank() == 1 and not _mat_zero(va):
-                                    used[j] = True
-                                    hit = True
-                                    break
-                        if not hit:
-                            all_ok = False
-                            break
-                    if all_ok:
-                        return _sv_ok(
-                            "stem_univ_linalg", "特征值-特征向量对匹配。", str(exp_obj), ans_raw
-                        )
+        operator = _get_ctx_mat("A")
+        error = "ul_eigvec_col_lambda_misalign"
+        if isinstance(ans_obj, dict) and (
+            operator is not None or not any("A" in obj for obj in (exp_obj, ctx))
+        ):
+            error = _eigenpair_error(exp_obj.get("pairs"), ans_obj.get("pairs"), operator, sp)
+            if error is None:
+                return _sv_ok(
+                    "stem_univ_linalg", "特征值及对应特征子空间验证通过。", str(exp_obj), ans_raw
+                )
         return _sv_fail(
-            "ul_eigvec_col_lambda_misalign",
-            details="特征向量列表与特征值不匹配。",
+            error,
+            details="特征向量必须是非零向量。"
+            if error == "ul_eigvec_zero_accepted"
+            else "特征值、特征向量或线性无关性不匹配。",
             tier="stem_univ_linalg",
             zh=zh,
         )
