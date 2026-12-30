@@ -7,7 +7,7 @@ import { startupMetrics } from './startup-metrics.mjs';
 import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
-import { resetConnectionsOnResume } from './response-cleanup.mjs';
+import { resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -486,8 +486,8 @@ function createContent(url) {
     void logStartupFailure(new Error(`Main renderer gone (${reason})`));
     const lastUrl = content.getURL() || state.entryURL || state.url;
     if (reason === 'oom') {
-      void session.fromPartition('persist:deeptutor').clearCache().catch(() => {});
-      void learningBrowserControl?.handleMemoryCritical?.();
+      void runPressureCleanup(() => session.fromPartition('persist:deeptutor').clearCache());
+      void runPressureCleanup(() => learningBrowserControl?.handleMemoryCritical?.());
       if (worker?.connected) void supervisorRequest(worker, 'memory-pressure', { level: 'CRITICAL' }).catch(() => {});
     }
     const decision = rendererBreaker.recordFailure();

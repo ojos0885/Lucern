@@ -14,7 +14,7 @@ export async function resetConnectionsOnResume(getSession) {
 
 // A disappearing partition or a busy disk cache must not block OOM teardown.
 // User-requested data clearing and proxy resets still surface their own errors.
-export async function clearCacheOnMemoryPressure(getSession) {
-  try { await getSession().clearCache(); }
-  catch { /* Automatic cache eviction is best effort. */ }
+export async function runPressureCleanup(reclaim) {
+  try { await reclaim(); }
+  catch { /* Automatic reclamation is best effort. */ }
 }

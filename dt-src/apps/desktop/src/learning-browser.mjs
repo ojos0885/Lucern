@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureVideoAudio } from './learning-audio.mjs';
-import { clearCacheOnMemoryPressure, discardResponse, resetConnectionsOnResume } from './response-cleanup.mjs';
+import { discardResponse, resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
 import { applyFocusMode } from './learning-focus-css.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
@@ -758,7 +758,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     failedURL = '';
   }
 
-  const reclaimCache = () => clearCacheOnMemoryPressure(() => session.fromPartition('persist:learning-video-' + account));
+  const reclaimCache = () => runPressureCleanup(() => session.fromPartition('persist:learning-video-' + account).clearCache());
 
   function scheduleRetentionDispose() {
     clearTimeout(suspendTimer);
