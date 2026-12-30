@@ -87,6 +87,11 @@ class StreamingResponse(StarletteStreamingResponse):
         async def watch() -> None:
             await listen_for_peer_loss(receive)
             lost.set()
+            # Cancel in the same loop turn. Otherwise a buffered producer may
+            # see the flag, enter its own aclose(), and only then get cancelled
+            # by the parent waking from wait(). The drain skips pending cancels.
+            if not closing and not writer.cancelling():
+                writer.cancel()
 
         # Even ASGI 2.4 needs a reader: an idle producer may never attempt another send.
         writer = asyncio.create_task(stream())

@@ -499,3 +499,52 @@ async def test_cancel_during_background_disconnect_still_reaches_the_server():
         finish.set()
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version", ["2.3", "2.4"])
+@pytest.mark.parametrize("reason", ["disconnect", "timeout"])
+async def test_buffered_lecture_closes_provider_when_peer_lost_at_poll(version, reason):
+    from types import SimpleNamespace
+
+    from starlette.requests import Request
+
+    from deeptutor.api.routers.custom_lecture import stream_custom_lecture_endpoint
+
+    ready = asyncio.Event()
+    steps = []
+    scope = _scope(version)
+
+    async def frames():
+        owner = asyncio.current_task()
+        try:
+            ready.set()
+            yield {"event": "frame_ready", "data": {}}
+        finally:
+            steps.append("closing")
+            for _ in range(8):
+                await asyncio.sleep(0)
+            assert asyncio.current_task() is owner
+            steps.append("closed")
+
+    async def receive():
+        await ready.wait()
+        if reason == "timeout":
+            raise TimeoutError("peer timeout")
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        if message.get("body"):
+            steps.append("sent")
+
+    source = frames()
+    response = await stream_custom_lecture_endpoint(
+        SimpleNamespace(language="en"),
+        Request(scope, receive),
+        SimpleNamespace(stream=lambda _: source),
+    )
+    try:
+        await asyncio.wait_for(response(scope, receive, send), 2)
+        assert steps == ["closing", "closed"]
+    finally:
+        await source.aclose()
