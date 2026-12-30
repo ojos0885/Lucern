@@ -2561,24 +2561,55 @@ def _declared_sign(name: str, question: str, problem_context: dict[str, Any] | N
     if re.search(r"或|∪|\\cup|\\begin\{cases\}|\bor\b", text, re.I):
         return None
     var = re.escape(name)
-    interval = r"(?:\(\s*0|[\[(]\s*[1-9]\d*)\s*,\s*\+?(?:(?:∞|oo)\s*\)|[1-9]\d*\s*[\])])"
-    if declared and re.fullmatch(interval, text.strip()):
+    # Only short constant bounds in an explicit declaration can confer a sign.
+    # Parsing the interval also rejects empty or reversed ranges, e.g. [2,1].
+    text = re.sub(r"\\le(?:qslant|q)?(?![A-Za-z])|≤", "<=", text)
+    text = re.sub(r"\\ge(?:qslant|q)?(?![A-Za-z])|≥", ">=", text)
+    text = " ".join(text.replace("−", "-").split())
+    atom = r"(?:\d{1,12}(?:\.\d{1,12})?|\.\d{1,12}|\\?pi|π|e)"
+    bound = rf"[+-]?\s*(?:{atom}(?:\s*/\s*[1-9]\d{{0,11}})?|\\[dt]?frac\{{\d{{1,12}}\}}\{{[1-9]\d{{0,11}}\}}|∞|oo)"
+    span = rf"[\[(]\s*{bound}\s*,\s*{bound}\s*[\])]"
+    named = rf"{var}\s*∈\s*{span}"
+    chain = rf"(?:{bound}\s*[<>]=?\s*)?{var}\s*[<>]=?\s*{bound}|{bound}\s*[<>]=?\s*{var}"
+    excluded = rf"{var}\s*(?:!=|≠|\\neq?)\s*0"
+    signature = rf"{named}|{chain}|{excluded}"
+    if declared:
+        match = re.fullmatch(rf"(?:{signature}|{span})", text.strip())
+        if not match:
+            return None
+        condition = match[0]
+    else:
+        matches = list(
+            re.finditer(
+                rf"(?:^|[\s(,;；:：$]|已知|其中|在|当|若|假设)({signature})(?=\s*(?:$|[),;；。:：$]|时|上|内|求))",
+                text,
+            )
+        )
+        if len(matches) != 1:
+            return None
+        match = matches[0]
+        if text[: match.start(1)].rstrip().endswith(("+", "-", "*", "/", "^", "=", "<", ">")):
+            return None
+        condition = match[1]
+    if re.fullmatch(excluded, condition):
+        return "nonzero"
+    if "∈" in condition:
+        condition = condition.partition("∈")[2].strip()
+    elif not condition.startswith(("(", "[")):
+        condition = re.sub(rf"(?<![A-Za-z_]){var}(?![A-Za-z_])", "x", condition)
+    import sympy as sp
+
+    interval = parse_interval_set(condition)
+    if not isinstance(interval, sp.Interval):
+        return None
+    if interval.start.is_positive or (interval.start.is_zero and interval.left_open):
         return "positive"
-    patterns = {
-        "positive": rf"(?:{var}\s*>\s*0|0\s*<\s*{var}(?:\s*<\s*[1-9]\d*)?|{var}\s*∈\s*{interval})",
-        "negative": rf"(?:{var}\s*<\s*0|0\s*>\s*{var})",
-        "nonzero": rf"{var}\s*(?:!=|≠|\\neq?)\s*0",
-        "nonnegative": rf"{var}\s*(?:>=|≥|\\geq?)\s*0",
-    }
-    for sign, pattern in patterns.items():
-        if declared:
-            if re.fullmatch(pattern, text.strip()):
-                return sign
-        elif re.search(
-            rf"(?:^|[\s(,;；:：$]|已知|其中|在|当|若|假设){pattern}(?=\s*(?:$|[),;；。:：$]|时|上|内|求))",
-            text,
-        ):
-            return sign
+    if interval.end.is_negative or (interval.end.is_zero and interval.right_open):
+        return "negative"
+    if interval.start.is_zero:
+        return "nonnegative"
+    if interval.end.is_zero:
+        return "nonpositive"
     return None
 
 
@@ -2795,11 +2826,12 @@ def _verify_antideriv_family(
                 zh=zh,
             )
 
-    if _declared_sign(var.name, question, problem_context) == "positive":
-        positive = sp.Symbol(var.name, positive=True)
-        F_e_core = F_e_core.xreplace({var: positive})
-        F_a_core = F_a_core.xreplace({var: positive})
-        var = positive
+    sign = _declared_sign(var.name, question, problem_context)
+    if sign in {"positive", "negative"}:
+        restricted = sp.Symbol(var.name, **{sign: True})
+        F_e_core = F_e_core.xreplace({var: restricted})
+        F_a_core = F_a_core.xreplace({var: restricted})
+        var = restricted
     if F_a_core.free_symbols - F_e_core.free_symbols or F_a_core.has(
         sp.I, sp.zoo, sp.nan, sp.oo, -sp.oo
     ):
