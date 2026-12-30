@@ -114,11 +114,21 @@ class StreamBus:
             current_loop = asyncio.get_running_loop()
         except RuntimeError:
             current_loop = None
-        for q, loop in list(self._subscribers):
+        for subscriber in list(self._subscribers):
+            q, loop = subscriber
             if loop is current_loop:
                 q.put_nowait(event)
-            elif not loop.is_closed():
-                loop.call_soon_threadsafe(q.put_nowait, event)
+                continue
+            if not loop.is_closed():
+                try:
+                    loop.call_soon_threadsafe(q.put_nowait, event)
+                    continue
+                except RuntimeError:
+                    if not loop.is_closed():
+                        raise
+            # A retiring WS loop cannot run its generator's finally block.
+            # Drop its queue without interrupting delivery to other clients.
+            self._subscribers.remove(subscriber)
 
     def _flush_pending(self) -> None:
         if self._timer is not None:
@@ -211,6 +221,7 @@ class StreamBus:
                 return
             self._closed = True
             subscribers = tuple(self._subscribers)
+            self._subscribers.clear()
         for q, loop in subscribers:
             try:
                 if loop.is_running():

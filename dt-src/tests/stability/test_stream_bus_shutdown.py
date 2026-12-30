@@ -1,0 +1,69 @@
+"""Cross-loop stream fan-out must survive desktop clients disappearing mid-delivery."""
+
+import asyncio
+
+import pytest
+
+from deeptutor.runtime.stream_bus import StreamBus
+
+
+@pytest.mark.parametrize("closing", ["before_emit", "during_post", "at_shutdown"])
+def test_retired_subscriber_does_not_block_other_clients_or_retain_its_loop(monkeypatch, closing):
+    bus = StreamBus(assign_seq=True)
+    old_loop = asyncio.new_event_loop()
+    current = asyncio.new_event_loop()
+    stale = bus.subscribe()
+    live = bus.subscribe()
+    try:
+        old_loop.run_until_complete(bus.progress("replay"))
+        assert old_loop.run_until_complete(anext(stale)).seq == 1
+        assert current.run_until_complete(anext(live)).seq == 1
+        if closing == "before_emit":
+            old_loop.close()
+        elif closing == "during_post":
+            post = old_loop.call_soon_threadsafe
+
+            def close_before_post(*args):
+                old_loop.close()
+                return post(*args)
+
+            monkeypatch.setattr(old_loop, "call_soon_threadsafe", close_before_post)
+
+        current.run_until_complete(bus.progress("final"))
+        if closing == "at_shutdown":
+            old_loop.close()
+        else:
+            assert [loop for _, loop in bus._subscribers] == [current]
+        bus.mark_closed()
+        assert not bus._subscribers
+        assert current.run_until_complete(anext(live)).seq == 2
+        with pytest.raises(StopAsyncIteration):
+            current.run_until_complete(asyncio.wait_for(anext(live), timeout=1))
+        assert bus.latest_seq == 2
+    finally:
+        current.run_until_complete(stale.aclose())
+        current.run_until_complete(live.aclose())
+        current.close()
+        old_loop.close()
+
+
+def test_post_failure_on_a_live_loop_is_not_mistaken_for_disconnect(monkeypatch):
+    bus = StreamBus()
+    producer = asyncio.new_event_loop()
+    consumer = asyncio.new_event_loop()
+    stream = bus.subscribe()
+
+    def reject_post(*args):
+        raise RuntimeError("unexpected scheduling error")
+
+    try:
+        consumer.run_until_complete(bus.progress("initial"))
+        consumer.run_until_complete(anext(stream))
+        monkeypatch.setattr(consumer, "call_soon_threadsafe", reject_post)
+        with pytest.raises(RuntimeError, match="unexpected scheduling"):
+            producer.run_until_complete(bus.progress("next"))
+        assert len(bus._subscribers) == 1
+    finally:
+        consumer.run_until_complete(stream.aclose())
+        producer.close()
+        consumer.close()
