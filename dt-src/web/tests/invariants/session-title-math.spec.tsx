@@ -4,6 +4,14 @@ import { expect, it, vi } from "vitest";
 import OrganizedSessionList from "@/components/sessions/OrganizedSessionList";
 import { displaySessionTitle } from "@/lib/session-title";
 
+it.each([
+  ["$-dfrac13×sqrt2$", "-1/3×√(2)"],
+  ["$-\frac12\times\\sqrt2$", "-1/2 × √(2)"],
+  ["$\\sqrt2$", "√(2)"],
+])("retains the meaning of compact commands in the title %s", (formula, expected) => {
+  expect(displaySessionTitle(formula, "New")).toBe(expected);
+});
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "zh" } }),
 }));

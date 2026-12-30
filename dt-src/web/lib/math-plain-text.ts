@@ -1,3 +1,5 @@
+import { repairCompactLatex } from "./latex-commands";
+
 /**
  * Convert short LaTeX-annotated curriculum labels (e.g. `"条件概率 $P(A\\mid B)$"`)
  * into clean plain text for HTML `<input>`/`<textarea>` placeholders, `<option>`
@@ -245,7 +247,7 @@ export function stripMathDelimitersToPlainText(
   options?: StripMathPlainTextOptions,
 ): string {
   if (!label) return "";
-  let out = label;
+  let out = repairCompactLatex(label);
 
   // Flatten matrix/cases environments cleanly before single-backslash stripping.
   out = out.replace(MATRIX_ENV_RE, (_m, env: string, body: string) => {

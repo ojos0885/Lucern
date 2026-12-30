@@ -35,3 +35,40 @@ export function mapMarkdownProse(
   }
   return result.join("\n");
 }
+
+// A display span takes precedence over inline spans. Consume touching
+// inline equations together without letting the second dollar of an
+// unfinished display fence open an inline span. Escaped dollars are TeX.
+export const DOLLAR_MATH_SPAN_RE =
+  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)(?:\$(?!\s|\$)(?:\\.|[^\\$\n])+?(?<!\s)\$)+/g;
+
+/**
+ * Locate display fences without counting the join in $x$$y$ or dollars
+ * in code. Preserve offsets so callers still slice the original Markdown.
+ */
+export function displayFenceLine(line: string): string {
+  if (!line.includes("$$")) return line;
+  const prose = line.replace(
+    /(?<!`)(`+)(?!`)(?:(?!\1)[^\n])+?\1(?!`)/g,
+    (code) => " ".repeat(code.length),
+  );
+  const tokens = /\\\$|\$\$|\$(?!\s|\$)(?:\\.|[^\\$\n])+?(?<!\s)\$/g;
+  let cursor = 0;
+  let out = "";
+  let match: RegExpExecArray | null;
+  while ((match = tokens.exec(prose))) {
+    const span = match[0];
+    if (span === "$$") continue;
+    // A price gap ends with the next opener. Reconsider that dollar.
+    if (
+      /^\$\d/.test(span) &&
+      (/[，。；：]|[-+=:]\$$|\d\s+[a-zA-Z]{2,}\s/.test(span) || /\d/.test(prose[tokens.lastIndex] ?? ""))
+    ) {
+      tokens.lastIndex--;
+      continue;
+    }
+    out += prose.slice(cursor, match.index) + " ".repeat(span.length);
+    cursor = tokens.lastIndex;
+  }
+  return out + prose.slice(cursor);
+}

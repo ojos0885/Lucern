@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from collections import deque
+from fractions import Fraction
 import hashlib
 import logging
 import math
@@ -20,7 +21,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
-from deeptutor.utils.latex.text_safe import iter_math_segments
+from deeptutor.utils.latex.balanced import incomplete_math_body
+from deeptutor.utils.latex.compact_commands import expand_compact_commands, restore_decoded_commands
+from deeptutor.utils.latex.scanner import scan_spans
 
 wb_logger = logging.getLogger(__name__)
 
@@ -238,15 +241,52 @@ _MIXED_UNICODE_TOKEN_RE = re.compile(
     r"([A-Za-z0-9()]+(?:[₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]+)+[A-Za-z0-9()₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]*)"
     r"(?![A-Za-z0-9_$])"
 )
-_MASK_FENCE_RE = re.compile(r"```[\s\S]*?```|~~~[\s\S]*?~~~")
-_MASK_CODE_RE = re.compile(r"(`+)([^`\n]+?)\1")
 _MASK_DISPLAY_MATH_RE = re.compile(r"(?<!\\)\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]")
 _MASK_INLINE_MATH_RE = re.compile(
     r"\\\([^\n]*?\\\)"
-    r"|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$"
-    r"|(?<!\\)\$\s+(?:\\[A-Za-z]+|[^$\n]*[=^_<>+\-*/])[^$\n]*?\s+\$"
+    r"|(?<!\\)\$(?![\s$])"
+    # Ignore price gaps before a second opener while keeping tuples like "$1, 2$".
+    r"(?!\d[\d,.]*(?:[ \t]*[-+–—/到至=<>≤≥≠≈×÷−]+\$"
+    r"|[ \t]*(?:[-+–—/到至]|or|and)[ \t]*\\\$\d[\d,.]*(?=[，。；：;.!?]|$)"
+    r"|(?:[ \t]+[A-Za-z]{2,})?"
+    r"(?:[，。；：]|[.,:;!?][ \t]|/[一-鿿])[^$\n]*\$"
+    r"(?=[a-zA-Z0-9{+−\\-]|[ \t]+(?:[a-zA-Z](?![a-zA-Z])|[0-9{+−\\-]|[dt]?frac\d|sqrt\d))))"
+    r"(?:\\.|[^\\$\n])+?(?<!\s)\$"
+    # A single variable, TeX command or expression can have inner padding
+    # on just one side. Do not pair a price gap such as "$5 + $10".
+    r"|(?<!\\)\$[ \t]*(?:[a-zA-Z]|[dt]?frac\d\d|sqrt\d|[-+−]?\\[A-Za-z](?:\\.|[^\\$\n])*?"
+    r"|\d+(?:\.\d+)?(?=[ \t]*\$(?![a-zA-Z0-9{+−\\-]))"
+    r"|(?=[-+−(a-zA-Z0-9])(?=[^$\n]*[=^_<>+\-*/])"
+    r"[-+−a-zA-Z0-9\\^_=(){}\[\].<>*/ \t]*[a-zA-Z0-9)}\]])[ \t]*\$"
 )
-_MASK_URL_RE = re.compile(r"https?://[^\s\u4e00-\u9fff，。！？；：、（）【】《》“”‘’<>\"'\])]+")
+_BOARD_MATH_RE = re.compile(
+    _MASK_DISPLAY_MATH_RE.pattern
+    + "|"
+    + _MASK_INLINE_MATH_RE.pattern
+    + r"|(?P<unfinished>(?<!\\)(?:\$\$|\\\[)[\s\S]*\Z)"
+)
+_OPEN_MATH_RE = re.compile(
+    r"(?<!\\)(?:\\\(|\$(?=[-−+]?(?:\\|[a-zA-Z](?![a-zA-Z])"
+    r"|[({\[]|(?:[A-Z][a-z]?)+(?=[_^(\d+\\-]|$)"
+    r"|\d+(?:\.\d+)?(?:[*^_=\\]|[-+](?!\\?\$)|/\d|[A-Za-z](?![A-Za-z])))))"
+    r"[^\n]*"
+)
+# Markdown labels, paths and identifiers can contain perfectly plausible
+# fragments (x_i or dfrac13). Preserve the whole literal before tokenization.
+_BOARD_LITERAL_RE = re.compile(
+    r"(?<![A-Za-z\\])!?\[[^\]\n]{0,512}\]\((?:[^()\n]|\([^()\n]*\))*\)"
+    r"|(?:https?://|www\.)[^\s\u4e00-\u9fff，。！？；：、（）【】《》“”‘’<>\"'\])]+"
+    r"|(?<![A-Za-z0-9_\\@={^+*/-])(?:"
+    r"(?:[A-Za-z]:[\\/]|\\\\(?=[\w.-]+\\)|\.{1,2}/|[a-z][a-z0-9_.-]{2,128}/(?=[A-Za-z0-9_.-]+/))"
+    r"[^\s，。！？；：、（）【】《》“”‘’<>\"'\])$]+"
+    r"|[a-zA-Z0-9._+-]{1,64}@[a-zA-Z0-9.-]+\.[A-Za-z][A-Za-z0-9_]+(?:\^\d+)?"
+    r"|[A-Za-z0-9_][A-Za-z0-9_{}^./-]{0,128}\.[A-Za-z][a-zA-Z0-9]{1,16}"
+    r"|[a-zA-Z]{2,}\.[a-zA-Z]_(?:[A-Za-z0-9_]+|\{[A-Za-z0-9_]+\})"
+    r"|[a-z][a-z0-9-]+(?:_(?:[A-Za-z0-9]+|\{[A-Za-z0-9_]+\})){2,}"
+    r"|[a-zA-Z]?_[a-zA-Z0-9]_[a-zA-Z0-9_]+"
+    r"|[A-Za-z]{3,}_[a-z]{3,}\^\d+"
+    r")(?![A-Za-z0-9_^{}=+*/-])"
+)
 _TEX_CMD_RE = re.compile(r"\\[A-Za-z]+")
 _PROSE_WORDS_RE = re.compile(
     r"\b(?:the|this|that|with|from|into|onto|about|above|below|between|which|where|when|while|"
@@ -327,6 +367,14 @@ _STOP_PROSE_WORDS = frozenset(
         "both",
         "each",
         "only",
+        "json",
+        "katex",
+        "latex",
+        "html",
+        "usd",
+        "do",
+        "my",
+        "go",
     }
 )
 _MATH_FUNC_WORDS = frozenset(
@@ -383,7 +431,12 @@ def _clean_student_heading(raw: Any) -> str:
     cleaned = _INTERNAL_RESEARCH_PAREN_RE.sub("", text)
     cleaned = _INTERNAL_HEADING_MARKERS_RE.sub("", cleaned)
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    cleaned = re.sub(r"^(?:[·•\-:：]\s*)+|(?:[·•\-:：]\s*)+$", "", cleaned).strip()
+    # A dash attached to a number, symbol or command is a unary minus.
+    cleaned = re.sub(
+        r"^(?:(?:[·•:：]|-(?=\s|$)(?!\s*[\d\\(]))\s*)+|(?:[·•:：]|(?<=\s)-)+$",
+        "",
+        cleaned,
+    ).strip()
     if cleaned.endswith("面积恒等"):
         cleaned = f"{cleaned}式"
     return cleaned
@@ -626,6 +679,26 @@ def _is_markdown_table_line(stripped: str) -> bool:
     return False
 
 
+def _is_prose_atom(word: str, *, beside_operator: bool = False) -> bool:
+    # A sentence-initial "Compare" is just as much prose as "compare".
+    # Keep functions, point names (ABC) and element runs (NaCl) available.
+    lower = word.lower()
+    if (
+        lower in _MATH_FUNC_WORDS
+        or word == "mol"
+        or re.fullmatch(r"(?:[a-zA-Z]?d[xyztuvrs])+", word)
+    ):
+        return False
+    if lower in _STOP_PROSE_WORDS or word in {"No", "no", "So", "so"}:
+        return True
+    # A single short lowercase factor (mgh, bcd) may start an equation.
+    if beside_operator and len(word) == 3 and word.islower():
+        return False
+    return bool(
+        len(word) >= 3 and word.isascii() and word.isalpha() and re.search("[a-z]{2}", word)
+    )
+
+
 def _is_standalone_bare_math_line(stripped: str) -> bool:
     if not stripped or "@@KM_" in stripped or "$" in stripped or "`" in stripped:
         return False
@@ -647,9 +720,13 @@ def _is_standalone_bare_math_line(stripped: str) -> bool:
     if _PROSE_WORDS_RE.search(probe):
         return False
     probe_no_cmds = _TEX_CMD_RE.sub(" ", probe)
-    lowercase_words = [
-        w for w in re.findall(r"\b[a-z]{3,}\b", probe_no_cmds) if w not in _MATH_FUNC_WORDS
-    ]
+    for word in re.finditer(r"(?<!\S)[a-zA-Z]{2,}(?=[\s,;.!?]|$)", probe):
+        before = probe[max(0, word.start() - 12) : word.start()]
+        after = probe[word.end() : word.end() + 12]
+        factor = re.search(r"[=+*/-]\s*$", before) or re.match(r"\s*(?:[=*/]|[+-]\s)", after)
+        if _is_prose_atom(word[0], beside_operator=bool(factor)):
+            return False
+    lowercase_words = [w for w in re.findall(r"\b[a-z]{3,}\b", probe_no_cmds) if _is_prose_atom(w)]
     if len(lowercase_words) >= 2:
         return False
 
@@ -887,7 +964,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             continue
 
         # 9. Multi-char / single-char math operators
-        m_op = re.match(r"<=|>=|!=|==|≤|≥|≠|[=<>+\-*/±×÷·~≈&]", body[i:])
+        m_op = re.match(r"<=|>=|!=|==|≤|≥|≠|[=<>+\-*/±×÷·~≈&−]", body[i:])
         if m_op:
             op = m_op.group(0)
             # Arrow `->` or `<->` is only treated as boundary in Chinese prose unless inside math
@@ -940,7 +1017,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             continue
 
         # 11. Identifier / number / Unicode Greek (possibly with prime ' or chained _ / ^ scripts like x_0, A^*, F'(ξ), α1)
-        m_id = re.match(r"(?:[A-Za-z0-9\u0391-\u03C9]+(?:\.[0-9]+)?|∞)(?:'|′)?", body[i:])
+        m_id = re.match(r"(?:[A-Za-z0-9\u0391-\u03C9]+(?:\.[0-9]+)?|\.[0-9]+|∞)(?:'|′)?", body[i:])
         if m_id:
             base = m_id.group(0)
             j = i + len(base)
@@ -997,9 +1074,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
 
             # Plain identifier, Greek letter, or number
             base_clean = base.rstrip("'′")
-            if re.fullmatch(r"[a-z]{3,}", base_clean) and base_clean not in _MATH_FUNC_WORDS:
-                tokens.append(("PROSE_WORD", base, False))
-            elif base_clean.lower() in _STOP_PROSE_WORDS and len(base_clean) >= 2:
+            if _is_prose_atom(base_clean):
                 tokens.append(("PROSE_WORD", base, False))
             else:
                 tokens.append(("MATH_ATOM", base, False))
@@ -1038,6 +1113,24 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
 
     if not any(t[2] for t in tokens):
         return line
+
+    # A comma in a complete argument list, coordinate or interval joins
+    # operands even if only one side has a math seed. Don't cross prose.
+    groups: list[list[int]] = []
+    interval_ends: set[int] = set()
+    for pos, (kind, _, _) in enumerate(tokens):
+        if kind == "LPAREN":
+            groups.append([])
+        elif kind == "COMMA" and groups:
+            groups[-1].append(pos)
+        elif kind == "RPAREN" and groups:
+            commas = groups.pop()
+            if commas:
+                interval_ends.add(pos)
+                for comma in commas:
+                    tokens[comma] = ("MATH_ATOM", ",", False)
+        elif kind not in _COMPAT and kind != "SPACE":
+            groups.clear()
 
     # Expand left and right from each seed
     spans: list[tuple[int, int]] = []
@@ -1118,7 +1211,9 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
         while right > left and tokens[right - 1][0] in {"SPACE", "COMMA"}:
             right -= 1
         # Trim leading binary operator (keep unary `-` or `±`)
-        while left < right and tokens[left][0] == "OP" and tokens[left][1] not in {"-", "±", "+"}:
+        while (
+            left < right and tokens[left][0] == "OP" and tokens[left][1] not in {"-", "−", "±", "+"}
+        ):
             left += 1
         if left < right and tokens[left][0] == "OP" and tokens[left][1] == "+":
             # Leading `+` at start of math span is usually binary residue like `(浓) + MnO_2`
@@ -1144,7 +1239,8 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                         stack.append(tv)
                         unmatched_open.append(pos_i)
                     elif tk == "RPAREN":
-                        if stack and pair.get(stack[-1]) == tv:
+                        # A half-open interval may legitimately close ( with ] or [ with ).
+                        if stack and (pair.get(stack[-1]) == tv or pos_i in interval_ends):
                             stack.pop()
                             unmatched_open.pop()
                         elif pos_i == l_idx:
@@ -1239,6 +1335,49 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
     return "".join(out_parts)
 
 
+def _trim_inline_math(formula: str) -> str:
+    if formula.startswith("$") and not formula.startswith("$$"):
+        return "$" + formula[1:-1].strip() + "$"
+    return formula
+
+
+def _mask_board_literals(text: str, masks: list[str] | None = None, prefix: str = "") -> str:
+    if not any(marker in text for marker in (".", "_", "/", "\\", "](")):
+        return text
+
+    def replace(match: re.Match[str]) -> str:
+        literal = match[0]
+        # The optional index of a radical can look like a Markdown link.
+        if literal.startswith("[") and text[
+            max(0, match.start() - 96) : match.start()
+        ].rstrip().endswith(r"\sqrt"):
+            return literal
+        if masks is None:
+            # Validation and clipping use offsets into the original source.
+            return " " * len(literal) if _MATH_DELIMITER.search(literal) else literal
+        masks.append(literal)
+        return f"@@{prefix}{len(masks) - 1}@@"
+
+    return _BOARD_LITERAL_RE.sub(replace, text)
+
+
+def _mask_board_code(text: str, masks: list[str] | None = None, prefix: str = "") -> str:
+    """Match the Markdown scanner's fence lengths, open fences and inline literals."""
+    if not any(marker in text for marker in ("`", "~~~", r"\verb")):
+        return text
+    parts = []
+    for span in scan_spans(text):
+        if span.kind == "code" and masks is None:
+            # Preserve exact source offsets when checking and clipping a completed step.
+            parts.append(" " * (span.end - span.start))
+        elif span.kind == "code" and masks is not None:
+            parts.append(f"@@{prefix}{len(masks)}@@")
+            masks.append(span.body)
+        else:
+            parts.append(text[span.start : span.end])
+    return "".join(parts)
+
+
 def _normalize_board_katex(text: str) -> str:
     """Normalize standalone bare math lines, inline bare math, and chemical/Unicode formulas to KaTeX.
 
@@ -1256,23 +1395,24 @@ def _normalize_board_katex(text: str) -> str:
         return f"@@KM_{idx}@@"
 
     def _mask_math(match: re.Match[str]) -> str:
+        if match["unfinished"]:
+            return _mask(match)
         idx = len(masks)
-        masks.append(_fix_text_equiv(_normalize_combining_overline(match.group(0))))
+        formula = expand_compact_commands(_trim_inline_math(match[0]))
+        masks.append(_fix_text_equiv(_normalize_combining_overline(formula)))
         return f"@@KM_{idx}@@"
 
-    masked = text
-    if "```" in masked or "~~~" in masked:
-        masked = _MASK_FENCE_RE.sub(_mask, masked)
-    if "`" in masked:
-        masked = _MASK_CODE_RE.sub(_mask, masked)
+    masked = _mask_board_code(text, masks, "KM_")
+    masked = _mask_board_literals(masked, masks, "KM_")
+    masked = restore_decoded_commands(masked)
     if r"\begin{enumerate}" in masked or r"\begin{itemize}" in masked:
         masked = _convert_latex_lists_to_markdown(masked)
-    if "$$" in masked or "\\[" in masked:
-        masked = _MASK_DISPLAY_MATH_RE.sub(_mask_math, masked)
-    if "$" in masked or "\\(" in masked:
-        masked = _MASK_INLINE_MATH_RE.sub(_mask_math, masked)
-    if "http://" in masked or "https://" in masked:
-        masked = _MASK_URL_RE.sub(_mask, masked)
+    if "$" in masked or "\\(" in masked or "\\[" in masked:
+        masked = _BOARD_MATH_RE.sub(_mask_math, masked)
+    # A partial formula already has a delimiter. Bare-math recovery must
+    # not turn its unfinished command into a second, nested span.
+    masked = _OPEN_MATH_RE.sub(_mask, masked)
+    masked = expand_compact_commands(masked)
 
     # Convert literal escaped `\n` outside math/code/URLs into real newlines
     # (keep lowercase `\neq`, `\nu`, `\nabla`, `\notin`, etc. intact)
@@ -1405,16 +1545,46 @@ _CHEM_INSIDE_MATH_TOKEN_RE = re.compile(
     r"(?<![A-Za-z_\\])"
     r"(\d*(?:[A-Z][a-z]?(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*)"
     r"|\([A-Za-z0-9_{}()₀-₉]+\)(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*))+)"
-    r"(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?"
+    r"(?![a-z])(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?"
 )
 _CHEM_ALG_SUB_RE = re.compile(r"_(?:\{[^}]*[nmxy][^}]*\}|[nmxy])")
 _CHEM_TEXT_WRAP_PURE_RE = re.compile(r"^(?:[A-Z][a-z]?(?:[A-Z][a-z]?|\d|\(|\))+|[HBCNOFPSKIVWU])$")
-_CHEM_MATH_SEGMENT_RE = re.compile(
-    r"\$\$[\s\S]+?\$\$"
-    r"|\$(?:\\.|[^$\n\\])+\$"
-    r"|\\\([\s\S]+?\\\)"
-    r"|\\\[[\s\S]+?\\\]"
-)
+
+
+def _chem_charge(match: re.Match[str], masks: list[str]) -> str | None:
+    """Return None when an apparent charge is a numeric power and a binary sign."""
+    if match[2]:
+        return match[2]
+    charge = match[3] or ""
+    if len(charge) <= 1:
+        return charge
+
+    # Resolve the token following an unbraced charge before deciding between
+    # Fe^3+ followed by an arrow and PC^2- followed by a radical or number.
+    after = match.string[match.end() : match.end() + 128]
+    tail = re.sub(r"^(?:\\[,;! ]|\\q?quad\b|[\s~])+", "", after)
+    placeholder = re.match(r"@@(?:CM|CL)_(\d{1,8})@@", tail)
+    if placeholder and (idx := int(placeholder[1])) < len(masks):
+        tail = masks[idx]
+    if re.match(
+        r"(?:\\mathrm{)?\((?:aq|s|l|g)\)|\\(?:to|[a-z]*arrow[a-z]*|rightleftharpoons|cdot|times|right|text)\b",
+        tail,
+    ):
+        return charge
+    # Adjacent cation/anion charges end the species, e.g. Cu^2+SO_4^2-.
+    if re.match(r"[A-Z][A-Za-z0-9_{}]*\^(?:\{\d*[+-]\}|\d*[+-](?!\w))", tail):
+        return charge
+    word = re.match(r"[a-z]+", tail)
+    if word and (
+        tail == after
+        or len(word[0]) == 1
+        or word[0] in _MATH_FUNC_WORDS
+        or re.fullmatch("[xyztuv]{2,3}", word[0])
+    ):
+        return None
+    if re.match(r"[A-Z0-9({\[\\\u0391-\u03C9∞]|\.\d", tail):
+        return None
+    return charge
 
 
 def _format_inside_math_chem_tex(body: str, charge: str) -> str:
@@ -1585,7 +1755,10 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
     # Step 5: chemical formulas & ions inside math
     def _replace_chem_math(match: re.Match[str]) -> str:
         raw_body = match.group(1)
-        charge = (match.group(2) or match.group(3) or "").strip()
+        charge = _chem_charge(match, masks)
+        suffix = ""
+        if charge is None:
+            charge, suffix = "", "^" + match[3]
         m_stoich = re.match(r"^(\d+)(?=[A-Z(])", raw_body)
         stoich = m_stoich.group(1) if m_stoich else ""
         formula_body = raw_body[len(stoich) :] if stoich else raw_body
@@ -1600,7 +1773,7 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
         else:
             tex_chem = _format_inside_math_chem_tex(formula_body, charge)
             masks.append(f"\\mathrm{{{tex_chem}}}")
-        return f"{stoich}@@CL_{idx}@@"
+        return f"{stoich}@@CL_{idx}@@{suffix}"
 
     masked = _CHEM_INSIDE_MATH_TOKEN_RE.sub(_replace_chem_math, masked)
 
@@ -1645,10 +1818,28 @@ def normalize_chem_board_text(text: str) -> str:
         pre_masks.append(match.group(0))
         return f"@@CM_{idx}@@"
 
-    masked = _MASK_FENCE_RE.sub(_pre_mask, s)
-    masked = _MASK_CODE_RE.sub(_pre_mask, masked)
-    masked = _MASK_URL_RE.sub(_pre_mask, masked)
-    masked = _CHEM_MATH_SEGMENT_RE.sub(_pre_mask, masked)
+    # Literal code stays masked through both the general and chemistry passes.
+    code_masks: list[str] = []
+    masked = _mask_board_code(s, code_masks, "literal")
+    masked = _mask_board_literals(masked, code_masks, "literal")
+    masked = restore_decoded_commands(masked)
+    masked = _BOARD_MATH_RE.sub(_pre_mask, masked)
+    masked = _OPEN_MATH_RE.sub(_pre_mask, masked)
+    # Bare TeX arguments must reach the math pass as a unit. Adding a
+    # delimiter around an inner ion would split the entire outer command.
+    parts = []
+    cursor = 0
+    for command in _TEX_CMD_RE.finditer(masked):
+        if command.start() < cursor:
+            continue
+        end = _consume_tex_unit(masked, command.start())
+        if end > command.end():
+            parts.append(masked[cursor : command.start()])
+            parts.append(f"@@CM_{len(pre_masks)}@@")
+            pre_masks.append(masked[command.start() : end])
+            cursor = end
+    parts.append(masked[cursor:])
+    masked = "".join(parts)
 
     # Convert bare compound units (g/mol, L/mol, mol/L) & bare LaTeX-sub/sup chem tokens (FeCl_3, SO_4^{2-})
     masked = _CHEM_OUTSIDE_COMPOUND_UNIT_RE.sub(
@@ -1661,7 +1852,9 @@ def normalize_chem_board_text(text: str) -> str:
         if "_" not in raw_tok and "^" not in raw_tok:
             return raw_tok
         raw_body = match.group(1)
-        charge = (match.group(2) or match.group(3) or "").strip()
+        charge = _chem_charge(match, pre_masks)
+        if charge is None:
+            return raw_tok
         m_stoich = re.match(r"^(\d+)(?=[A-Z(])", raw_body)
         stoich = m_stoich.group(1) if m_stoich else ""
         formula_body = raw_body[len(stoich) :] if stoich else raw_body
@@ -1680,6 +1873,8 @@ def normalize_chem_board_text(text: str) -> str:
 
     def _norm_span(match: re.Match[str]) -> str:
         span = match.group(0)
+        if match["unfinished"]:
+            return span
         if span.startswith("$$") and span.endswith("$$"):
             return f"$${normalize_chem_latex_inside_math(span[2:-2])}$$"
         if span.startswith("$") and span.endswith("$"):
@@ -1690,20 +1885,25 @@ def normalize_chem_board_text(text: str) -> str:
             return f"\\[{normalize_chem_latex_inside_math(span[2:-2])}\\]"
         return span
 
-    return _CHEM_MATH_SEGMENT_RE.sub(_norm_span, normalized)
+    normalized = _BOARD_MATH_RE.sub(_norm_span, normalized)
+    # A link label can itself contain an earlier inline-code placeholder.
+    for idx in range(len(code_masks) - 1, -1, -1):
+        normalized = normalized.replace(f"@@literal{idx}@@", code_masks[idx])
+    return normalized
+
+
+def _math_source(text: str) -> str:
+    return _mask_board_literals(_mask_board_code(text))
 
 
 def _truncate_preserving_math(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     cut = max(1, limit - 1)
-    offset = 0
-    for is_math, segment in iter_math_segments(text):
-        end = offset + len(segment)
-        if is_math and offset < cut < end:
-            cut = offset if offset >= 4 else end
+    for match in _BOARD_MATH_RE.finditer(_math_source(text)):
+        if match.start() < cut < match.end():
+            cut = match.start() if match.start() >= 4 else match.end()
             break
-        offset = end
     if cut >= len(text):
         return text
     return text[:cut].rstrip() + "…"
@@ -2276,6 +2476,315 @@ class WhiteboardQuickCheckSpec(StrictWhiteboardModel):
     anchor_block_id: str
 
 
+_SPOKEN_DIGITS = str.maketrans("零〇一二两三四五六七八九", "001223456789")
+_SPOKEN_UNITS = {"十": 10, "百": 100, "千": 1000}
+_RESULT_UNITS = {
+    alias: forms[0]
+    for forms in (
+        ("kg", "千克", "公斤", "kilogram", "kilograms"),
+        ("cm", "厘米", "公分", "centimeters", "centimetres"),
+        ("km", "千米", "公里", "kilometers", "kilometres"),
+        ("mm", "毫米", "millimeters", "millimetres"),
+        ("·m", "米", "meters", "metres"),
+        ("km/h", "千米/小时", "公里/小时", "千米每小时", "公里每小时"),
+        # Formatting and braces are stripped from TeX unit fractions by _answer_form.
+        ("m/s", "·m/s", r"\fracms", "米/秒", "米每秒"),
+        ("m/s^2", "m/s2", "·m/s^2", r"\fracms^2", "米/秒^2", "米每秒平方", "米每二次方秒"),
+        ("·n", "牛顿", "牛", "newton", "newtons"),
+        ("·a", "安培", "安", "ampere", "amperes"),
+        ("·v", "伏特", "伏", "volt", "volts"),
+        ("ω", r"\omega", "欧姆", "欧", "ohm", "ohms"),
+        ("·s", "秒", "second", "seconds"),
+        ("·h", "小时", "hour", "hours"),
+        ("°", "度"),
+    )
+    for alias in forms
+}
+_RESULT_UNIT_RE = "|".join(map(re.escape, sorted(_RESULT_UNITS, key=len, reverse=True)))
+_SPOKEN_NUMBER = re.compile(
+    r"([负正]的?)?((?:[零〇一二两三四五六七八九十百]|千(?![米克])){1,12})(?:点([零〇一二三四五六七八九]{1,12}))?"
+    rf"(?=\s*(?:分之|{_RESULT_UNIT_RE}|[，。！？；：,.!?;:）)$]|$))"
+)
+_RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝％÷⁄∕＋", "0123456789./--=%///+")
+
+
+_EN_SMALL_NUMBERS = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen"
+).split()
+_EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_SPOKEN_UNIT = re.compile(
+    rf"(?i:\b({'|'.join(_EN_SMALL_NUMBERS + _EN_TENS)}|hundred|half))\s+([NAV])(?![A-Za-z])"
+)
+
+
+def _spoken_value_forms(value: Fraction) -> set[str]:
+    """Generate English variants from the verified value only."""
+    if value.denominator == 2 and abs(value.numerator) == 1:
+        prefixes = ("minus", "negative") if value < 0 else ("",)
+        return {
+            prefix + word
+            for prefix in prefixes
+            for word in ("half", "ahalf", "onehalf", "one-half")
+        }
+    if value.denominator != 1 or abs(value) >= 1000:
+        return set()
+    hundreds, rest = divmod(abs(value.numerator), 100)
+    prefixes = ("minus", "negative") if value < 0 else ("",)
+    lead = _EN_SMALL_NUMBERS[hundreds] + "hundred" if hundreds else ""
+    joins = ("", "and") if hundreds and rest else ("",)
+    if rest < 20:
+        tails = (_EN_SMALL_NUMBERS[rest] if rest or not hundreds else "",)
+    else:
+        tens, ones = divmod(rest, 10)
+        word = _EN_TENS[tens - 2]
+        suffix = _EN_SMALL_NUMBERS[ones]
+        tails = (word + suffix, word + "-" + suffix) if ones else (word,)
+    return {prefix + lead + join + tail for prefix in prefixes for join in joins for tail in tails}
+
+
+def _spoken_number(match: re.Match[str]) -> str:
+    sign, whole, decimal = match.groups("")
+    digits = whole.translate(_SPOKEN_DIGITS)
+    if not digits.isdigit():
+        total = pending = 0
+        for ch in digits:
+            if ch in _SPOKEN_UNITS:
+                total += (pending or 1) * _SPOKEN_UNITS[ch]
+                pending = 0
+            else:
+                pending = int(ch)
+        digits = str(total + pending)
+    suffix = "." + decimal.translate(_SPOKEN_DIGITS) if decimal else ""
+    return ("-" if sign.startswith("负") else "") + digits + suffix
+
+
+_DECIMAL_TOKEN = r"[+-]?(?:[0-9]{1,24}(?:\.[0-9]{1,24})?|\.[0-9]{1,24})(?:e[+-]?[0-9]{1,2})?"
+
+
+def _answer_form(text: str) -> str:
+    """Comparable spellings for the board, captions and spoken numbers."""
+    s = expand_compact_commands(restore_decoded_commands(text))
+    # Preserve the distinction between a unit label and the variable in 2n.
+    s = _SPOKEN_UNIT.sub(r"\1·\2", s)
+    s = re.sub(
+        r"(?<=[\d}½零〇一二两三四五六七八九十百千])(?:\s|~|\\[,;! ])*(?:\\(?:mathrm|text)\{([mshNAV])\}|([NAV]))(?![a-zA-Z])",
+        lambda m: "·" + (m[1] or m[2]),
+        s,
+    ).casefold()
+    # SymPy prints signed roots such as "- \sqrt{2}" with a space.
+    s = re.sub(r"(?m)^[ \t]*(?:\d+[.)][ \t]+|[-+*][ \t]+(?=[$*]))", "", s)
+    s = s.translate(_RESULT_CHARS).replace("除以", "/").replace("等于", "=")
+    s = re.sub(r"\\[()[\]]|\\(?:text)?color\s*{[^{}]+}", "", s)
+    s = re.sub(r"负的?一半(?=\s*(?:[，。！？；：,.!?;:）)$]|$))", "-1/2", s)
+    s = re.sub(r"一半(?=\s*(?:[，。！？；：,.!?;:）)$]|$))", "1/2", s)
+    s = _SPOKEN_NUMBER.sub(_spoken_number, s)
+    s = s.replace(r"\div", "/").replace(r"\%", "%").replace("½", "1/2")
+    # Joining factors turns 2·3 into a spurious 23. Retain numeric products
+    # and compare scientific notation using the exact decimal exponent.
+    s = re.sub(r"(?<=\d)\s*(?:\\times|\\cdot|×|\*)\s*(?=\d)", "×", s)
+    s = re.sub(
+        r"([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/([₀-₉]+)",
+        lambda m: m[1].translate(_UNICODE_SUP_MAP) + "/" + m[2].translate(_UNICODE_SUB_MAP),
+        s,
+    )
+    s = _UNICODE_SUP_RUN_RE.sub(lambda m: "^" + m[0].translate(_UNICODE_SUP_MAP), s)
+    s = re.sub(
+        rf"\\[dtc]?frac\s*{{\s*({_DECIMAL_TOKEN})\s*}}\s*{{\s*({_DECIMAL_TOKEN})\s*}}",
+        r"\1/\2",
+        s,
+    )
+    s = re.sub(r"(\d+)\s*分之\s*(\d+)", r"\2/\1", s)
+    s = re.sub(r"\\lim\s*_\s*{[^{}]*}", r"\\lim", s)
+    s = re.sub(
+        r"\\(?:boxed|fbox|approx|simeq|therefore|longrightarrow|rightarrow|to)(?![a-z])", "=", s
+    )
+    s = re.sub(
+        r"\\(?:left|right|cdot|times|quad|qquad|displaystyle|textstyle|text|mathrm|mathbf|textbf)\b|\\[,;! ]|~",
+        "",
+        s,
+    )
+    s = re.sub(r"(?<=[a-z0-9)])\*\*(?=[\d(])", "^", s)
+    s = re.sub(r"[\s{}*]", "", s)
+    s = re.sub(
+        r"(?:(?:答案|结果|结论)[是为]?|(?:answer|result)(?:is|equals)?)[:：]?\\\$(?=\d)",
+        "=",
+        s,
+    ).replace("$", "")
+    return re.sub(r"(?<=\d)×10\^([+-]?\d+)", r"e\1", s)
+
+
+_RESULT_START = re.compile(
+    r"^|=>|[=≈⇒→:：]|"
+    # Consume the whole verb: 算得 must not take the first half of 计算得到.
+    r"(?:(?:所以|可|因此|由此|从而|化简|整理|算|解)得(?:到|出)?|得[到出]|[解算]出来?)了?|"
+    r"(?:答案|结果|结论|所以|为|是|趋于|一共|共计|合计|也即|即|因此|于是|故)[,，]?|"
+    r"(?:answer|result|solution|value|limit|total)(?:is|equals|willbe|shouldbe|comesto)?|"
+    r"equals|(?:therefore|hence|thus|finally|(?<![a-z])so)[,，]?|"
+    r"(?:this|that|it)(?:is|gives|yields)|we(?:get|obtain|have)|yielding"
+)
+_RESULT_END = re.compile(
+    rf"(?:(?P<unit>(?>{_RESULT_UNIT_RE}))(?![力米安每秒时]))?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
+    r"|[(（](?:δ|\\delta|discriminant|判别式)="
+)
+_NON_RESULT_PREFIX = re.compile(
+    r"(?:是否|能否|没|没有|无法|未必|not|假(?:设|定)(?:待定系数)?|[不未](?:能|可|应|应当|得|恒|会|该|一定|可能)?)$"
+)
+_GIVEN_ASSIGNMENT = re.compile(
+    r"(?:已知|当|设|给定|假定|取|若|令|将驻点|given|when|let|if|consider|criticalpoint)[a-z](?:_?\d+)?!?$"
+    r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
+)
+_SCALAR_ANSWER = re.compile(rf"{_DECIMAL_TOKEN}(?:/{_DECIMAL_TOKEN})?")
+_ANSWER_LABEL = re.compile(
+    r"^(?:答案|结果|结论|(?:the)?(?:answer|result))(?:[为是]|is|[:：=])[:：]?"
+)
+_ANSWER_ASSIGNMENT = re.compile(r"^(?:[a-z](?:_?\d+)?|[fgh]'?\([+-]?\d+(?:\.\d+)?\))=")
+_POLYNOMIAL_LHS = re.compile(r"[+^()\-][^=,，;；。：:]*$")
+
+
+def _scalar_result(s: str, start: int = 0) -> tuple[Fraction, int] | None:
+    """Read the same bounded numeric token from either a key or visible prose."""
+    outside = 1
+    if s.startswith(("-(", "-（", "+(", "+（"), start):
+        outside = -1 if s[start] == "-" else 1
+        start += 1
+    wrapped = s.startswith(("(", "（"), start)
+    number = _SCALAR_ANSWER.match(s, start + int(wrapped))
+    if not number:
+        return None
+    top, _, bottom = number[0].partition("/")
+    denominator = Fraction(bottom) if bottom else 1
+    if not denominator:
+        return None
+    value = Fraction(top) / denominator
+    end = number.end()
+    if s.startswith("%", end):
+        value /= 100
+        end += 1
+    if wrapped:
+        if not s.startswith((")", "）"), end):
+            return None
+        end += 1
+    return outside * value, end
+
+
+class PendingQuickChecks:
+    """Filter explicit results for the checks that are still ahead of the reader."""
+
+    def __init__(self, checks: list[WhiteboardQuickCheckSpec]):
+        self._answers = {
+            form
+            for check in checks
+            for value in [check.expected_answer_canonical, *check.accepted_variants]
+            if (form := _answer_form(value))
+        }
+        # A single disclosed root still spoils the exercise, even though the
+        # grader must never accept it as a complete solution set.
+        roots = [c for c in checks if c.check_id.endswith("_qc_roots")]
+        self._checking_roots = bool(roots)
+        self._answers.update(
+            form
+            for check in roots
+            for solution in [check.expected_answer_canonical, *check.accepted_variants]
+            for root in solution.split(",")
+            if (form := _answer_form(root))
+        )
+        # Older decks copy the prompt or just the key into the review field.
+        # Only a distinct worked solution is safe to match as a substring.
+        self._solutions = {
+            form
+            for check in checks
+            if (form := _answer_form(check.solution_markdown or ""))
+            and form not in self._answers
+            and form != _answer_form(check.question_zh)
+        }
+        self._exact = self._answers.copy()
+        self._numbers: dict[Fraction, set[str]] = {}
+        self._spoken: dict[str, Fraction] = {}
+        for answer in self._answers:
+            # Only unpack a single solved assignment, never the right side
+            # of a general equation or the first term of a longer result.
+            # _answer_form marks a boxed result with "=" in visible text.
+            rhs = _ANSWER_LABEL.sub("", answer).removeprefix("=")
+            rhs = _ANSWER_ASSIGNMENT.sub("", rhs).removeprefix("=")
+            scalar = _scalar_result(rhs)
+            if scalar:
+                value, end = scalar
+                suffix = rhs[end:]
+                if not suffix or suffix in _RESULT_UNITS:
+                    self._exact.discard(answer)
+                    self._numbers.setdefault(value, set()).add(_RESULT_UNITS.get(suffix, ""))
+        for number in self._numbers:
+            self._spoken.update(dict.fromkeys(_spoken_value_forms(number), number))
+
+    def _matches_number(self, s: str, value: Fraction, end: int) -> bool:
+        units = self._numbers.get(value)
+        tail = _RESULT_END.match(s, end)
+        if not units or not tail:
+            return False
+        if "" in units:
+            return True
+        # A narrator may omit the unit or read it aloud. A different label
+        # describes another quantity, even when its numeric part is identical.
+        if s[end - 1] == "%":
+            return False
+        if tail["unit"]:
+            return _RESULT_UNITS[tail["unit"]] in units
+        return not re.match(r"[\u4e00-\u9fff]", s[end : end + 1])
+
+    def discloses(self, text: str) -> bool:
+        if not text or not self._answers:
+            return False
+        s = _answer_form(text)
+        if any(solution in s for solution in self._solutions):
+            return True
+        # Match a complete result. A coefficient, exponent, target of \lim or
+        # the prefix of a longer number is not an answer to the pending check.
+        for marker in _RESULT_START.finditer(s):
+            # A nonzero denominator or a question about it is a condition.
+            # Continue scanning for an actual result in the same sentence.
+            if _NON_RESULT_PREFIX.search(s, max(0, marker.start() - 8), marker.start()):
+                continue
+            if marker[0] == "=" and _GIVEN_ASSIGNMENT.search(
+                s, max(0, marker.start() - 40), marker.start()
+            ):
+                continue
+            start = marker.end()
+            # Preserve the standard and factored equations P(x)=0 when zero
+            # is itself a root. A later standalone x=0 is a result.
+            if (
+                self._checking_roots
+                and marker[0] == "="
+                and s.startswith("0", start)
+                and _POLYNOMIAL_LHS.search(s, max(0, start - 120), marker.start())
+            ):
+                continue
+            if any(
+                s.startswith(a, start) and _RESULT_END.match(s, start + len(a)) for a in self._exact
+            ):
+                return True
+            if not self._numbers:
+                continue
+            scalar = _scalar_result(s, start)
+            if scalar and self._matches_number(s, *scalar):
+                return True
+            if any(
+                s.startswith(word, start) and self._matches_number(s, value, start + len(word))
+                for word, value in self._spoken.items()
+            ):
+                return True
+        return False
+
+    def visible(self, text: str) -> str:
+        if not self.discloses(text):
+            return text
+        cleaned = "\n".join(
+            part for part in _split_sentences_preserving_math(text) if not self.discloses(part)
+        )
+        # A worked solution may span multiple sentences.
+        return "" if self.discloses(cleaned) else cleaned
+
+
 class WhiteboardLessonFrame(StrictWhiteboardModel):
     frame_id: str
     frame_index: int = Field(ge=1)
@@ -2417,7 +2926,7 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
     s = re.sub(r"\\[,;:!]", " ", s)
     # Convert \frac{num}{den} using balanced braces
     for _ in range(6):
-        m = re.search(r"\\d?frac\s*\{", s)
+        m = re.search(r"\\[dtc]?frac\s*\{", s)
         if not m:
             break
         b1 = s.find("{", m.start())
@@ -2435,13 +2944,15 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
             break
     # Convert \sqrt{x}
     for _ in range(6):
-        m = re.search(r"\\sqrt(?:\[[^\]]*\])?\s*\{", s)
+        m = re.search(r"\\sqrt(?:\[([^\]]*)\])?\s*\{", s)
         if not m:
             break
         b1 = s.find("{", m.start())
         e1 = _scan_balanced_braces(s, b1)
         inner = _convert_latex_to_spoken_zh(s[b1 + 1 : e1 - 1]).strip()
-        s = s[: m.start()] + f" 根号下 {inner} " + s[e1:]
+        index = _convert_latex_to_spoken_zh(m[1]).strip() if m[1] else ""
+        root = f"{inner} 的 {index} 次方根" if index else f"根号下 {inner}"
+        s = s[: m.start()] + f" {root} " + s[e1:]
     # Unwrap \text/\mathrm/\mathbf/\overline/\bar/\vec/\hat with balanced braces
     for _ in range(10):
         m = re.search(
@@ -2498,7 +3009,8 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
 
 
 def _clean_spoken_text(raw: Any) -> str:
-    s = str(raw or "").replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
+    s = expand_compact_commands(restore_decoded_commands(str(raw or "")))
+    s = s.replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
     if "\\" in s or "$" in s or "{" in s or "^" in s or "_" in s:
         s = _convert_latex_to_spoken_zh(s)
     s = re.sub(r"\\[A-Za-z]+", " ", s)
@@ -2558,7 +3070,9 @@ def _split_sentences_preserving_math(text: str) -> list[str]:
     return parts
 
 
-_SUBTITLE_MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^$]+\$")
+_SUBTITLE_MATH_SPAN_RE = re.compile(
+    _MASK_DISPLAY_MATH_RE.pattern + "|" + _MASK_INLINE_MATH_RE.pattern
+)
 _SUBTITLE_TTS_FRAC_RE = re.compile(
     r"([A-Za-z0-9\)\]\u0391-\u03C9](?:[A-Za-z0-9\s\+\-\(\)\[\]\u0391-\u03C9]{0,20}[A-Za-z0-9\)\]\u0391-\u03C9])?)"
     r"\s*分之\s*"
@@ -2593,12 +3107,13 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
 
     def _mask_math(m: re.Match[str]) -> str:
         idx = len(preserved)
-        preserved.append(m.group(0))
+        preserved.append(_trim_inline_math(m[0]))
         return f"@@WBSUB_{idx}@@"
 
     masked = _SUBTITLE_MATH_SPAN_RE.sub(_mask_math, s)
-    # Remove any stray unbalanced lone $ in outside prose.
-    masked = masked.replace("$", "")
+    # Keep literal prices out of the delimiter count, including e.g. \$100 before $x$.
+    masked = re.sub(r"(?<!\\)\$(?=\d)", r"\\$", masked)
+    masked = re.sub(r"(?<!\\)\$", "", masked)
 
     if lang != "en":
         # Convert explicit oral TTS leaks (e.g. "b - a分之f(b) - f(a)", "f'(xi)", "Q下标吸", "barX")
@@ -2652,7 +3167,7 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
     unescaped = re.sub(r"\\\$", "", masked)
     unescaped = re.sub(r"\$\$[^$]*\$\$", "", unescaped)
     if (unescaped.count("$") % 2) != 0:
-        masked = masked.replace("$", "")
+        masked = re.sub(r"(?<!\\)\$", "", masked)
 
     return re.sub(r"\s+", " ", masked).strip()
 
@@ -5059,7 +5574,11 @@ def _build_narration(
             if lang == "en"
             else "请结合右侧板书与微图梳理这一步的核心关系。"
         )
-    subtitle_source = raw_subtitle if str(raw_subtitle or "").strip() else spoken
+    # Captions need the original expression, not its lossy speech transcription.
+    subtitle_source = raw_subtitle if str(raw_subtitle or "").strip() else raw_spoken
+    if subtitle_source:
+        norm = normalize_chem_board_text if is_chem else _normalize_board_katex
+        subtitle_source = norm(subtitle_source)
     subtitle = _sanitize_subtitle_display_text(subtitle_source, lang=lang, is_chem=is_chem)
     if not subtitle:
         subtitle = spoken
@@ -7237,18 +7756,43 @@ def compile_whiteboard_deck(
 
 _AI_PHASES: tuple[LessonPhaseLiteral, ...] = ("p1_hook", "p2_build", "p2_build", "p3_l0_demo")
 _MATH_DELIMITER = re.compile(r"(?<!\\)(?:\$|\\[()[\]])")
+_BOARD_PRICE = re.compile(
+    r"(?<!\\)\$[+-]?\d+(?:,\d{3})*(?:\.\d+)?"
+    r"(?=$|[\s，。；：！？、)）:;!?元到至]|[,.](?!\d)|[-+–—=<>≤≥≠≈×÷−]+\\?\$|/(?!\d))"
+)
+
+
+def has_incomplete_board_math(text: str) -> bool:
+    """Check finished output with the same code, URL and math spans as the renderer."""
+    if not _MATH_DELIMITER.search(text):
+        return False
+    text = _math_source(text)
+    cursor = 0
+
+    def stray_delimiter(end: int) -> bool:
+        # A comparison may touch the next formula. Keep its opening dollar
+        # available for price lookahead without treating it as part of the gap.
+        return any(
+            not _BOARD_PRICE.match(text, marker.start())
+            for marker in _MATH_DELIMITER.finditer(text, cursor, end)
+        )
+
+    for match in _BOARD_MATH_RE.finditer(text):
+        if match["unfinished"] or stray_delimiter(match.start()):
+            return True
+        formula = match[0]
+        width = 1 if formula.startswith("$") and not formula.startswith("$$") else 2
+        body = formula[width:-width]
+        if not body.strip() or _MATH_DELIMITER.search(body) or incomplete_math_body(body):
+            return True
+        cursor = match.end()
+    return stray_delimiter(len(text))
 
 
 def _checked_board_text(text: str) -> str:
     """Reject stray, nested or mismatched delimiters before normalization/truncation."""
-    for is_math, part in iter_math_segments(text):
-        if is_math:
-            width = 1 if part.startswith("$") and not part.startswith("$$") else 2
-            part = part[width:-width]
-            if not part.strip():
-                raise ValueError("empty formula")
-        if _MATH_DELIMITER.search(part):
-            raise ValueError("unbalanced formula")
+    if has_incomplete_board_math(text):
+        raise ValueError("unbalanced formula")
     return text
 
 
@@ -7260,7 +7804,7 @@ def _ai_text(item: Mapping[str, Any], key: str, default: str = "") -> str:
         return default
     if not isinstance(value, str):
         raise ValueError(f"invalid {key}")
-    return _checked_board_text(value.strip())
+    return _checked_board_text(restore_decoded_commands(value).strip())
 
 
 async def compile_ai_whiteboard_deck(

@@ -21,8 +21,9 @@ Implements the locked `/grill-me` Q6–Q8 architecture:
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import closing
+from fractions import Fraction
 from functools import lru_cache
 import hashlib
 from io import StringIO
@@ -1110,7 +1111,12 @@ def _reason_end(text: str, hit: int, cut: int) -> int:
 
 
 def _safe_fold_offset(
-    text: str, raw_hit_offset: int, *, group_lead_in: bool = False, step_correction: bool = False
+    text: str,
+    raw_hit_offset: int,
+    *,
+    group_lead_in: bool = False,
+    step_correction: bool = False,
+    at_sentence_start: bool = False,
 ) -> int:
     """Choose a clean paragraph or sentence boundary at or before `raw_hit_offset`
     without ever slicing inside `$...$` or `$$...$$` math delimiters."""
@@ -1129,11 +1135,21 @@ def _safe_fold_offset(
     )
 
     cut = 0
-    if para_sep >= 24:
+    if at_sentence_start:
+        # Even a short, complete verdict belongs to the learner's requested review.
+        cut = raw_hit_offset
+    elif para_sep >= 24:
         cut = para_sep
     elif line_sep >= 24:
         cut = line_sep
     elif sent_sep >= 24:
+        cut = sent_sep + 1
+    elif (
+        sent_sep >= 0
+        and (step_correction or (group_lead_in and _STEP_LANGUAGE.search(prefix[: sent_sep + 1])))
+        and not _BARE_RESULT.fullmatch(prefix[: sent_sep + 1])
+    ):
+        # Keep even a short verdict before a new, unsolicited equation.
         cut = sent_sep + 1
     else:
         cut = 0
@@ -1190,6 +1206,61 @@ _SENTENCE_END = re.compile(
     r"[。？！?\n]|(?<!\[)!(?!(?:KEY|WARN|TIP|NOTE|INFO|IMPORTANT|CAUTION)\])|\.(?=\s)",
     re.IGNORECASE,
 )
+_NEW_CLAUSE = (
+    r"(?:^|(?<=[。？！?!\n])|(?<=\.)(?=\s)|[，,；;])[ \t]*"
+    r"(?:\d{1,3}[.)、][ \t]*)?(?:[-*#>_]+[ \t]*)?"
+)
+_LABEL_END = r"[*_]{0,2}[ \t]{0,8}(?:[，,：:][*_]{0,2}[ \t]{0,8})?"
+_NEW_EXERCISE = re.compile(
+    _NEW_CLAUSE + r"(?:(?:接下来|现在|下面|那就)?[，,：:]?(?:请|我们|你可以)?(?:再|来|换)?"
+    r"(?:来|做|练|试|看|出)(?:做|试)?(?:一(?:道|个)?|个)(?:类似|同类|小|新)?(?:练习题?|题|小测)"
+    r"|再练一道|(?:随堂小测|小测验?|练习题)[*_]{0,2}\s*[：:]|"
+    r"(?:now\s+)?(?:try|solve|practice)\s+(?:this\s+one|(?:another|a similar)\s+(?:one|problem|question|exercise))\b"
+    r"|(?:quick\s+check|(?:practice|bonus)\s+question|practice|quiz)[*_]{0,2}\s*:)",
+    re.I,
+)
+_NEXT_OPERATION = re.compile(
+    _NEW_CLAUSE
+    + r"(?:(?:下一步|接下来|然后|现在|后面|继续|再)"
+    + _LABEL_END
+    + r"(?:请|我们|你可以|可以|只需(?:要)?|只要|需要|继续)?(?:先)?(?:把|将|从)?(?:等式)?"
+    r"(?:两边|左右两边|两端)?[ \t]*(?:都|同时|再|各|同)?"
+    r"(?:加上(?!单位)|减去|除以|乘以|移项|展开|化简|求导|积分|解出|求出|除去系数|合并同类项"
+    r"|[加减乘除](?=\s*[$0-9a-z+−-])|常数项移到[左右]边|(?:\$?[a-z]\$?[ \t]*)?的?系数化为"
+    r"|[a-z0-9_$^{}()=+\\− \t-]{1,24}移到[左右]边)"
+    r"|(?:now|next|then|(?:the|your) next step is to)\b"
+    + _LABEL_END
+    + r"(?:you can\s+)?(?:add(?!\s+(?:the\s+)?units?\b)|subtract|multiply|divide|expand|"
+    r"simplify|differentiate|integrate|solve)\b)",
+    re.I,
+)
+
+
+def _unrequested_continuation(text: str, prompt: str) -> int | None:
+    """Keep a check of the current line separate from a new exercise or operation."""
+    from deeptutor.services.cognition.response_scope import (
+        declines_quiz,
+        has_explicit_quick_check_request,
+        review_only,
+    )
+
+    if "`" in text:
+        # A quoted clause in inline code is not another instruction. Only mask
+        # it for scope detection, preserving offsets for the answer guard.
+        text = re.sub(r"(\x60+)[^\n\x60]+\1", lambda m: " " * len(m[0]), text)
+    exercise = _NEW_EXERCISE.search(text)
+    operation = _NEXT_OPERATION.search(text)
+    if not exercise and not operation:
+        return None
+    review = review_only(prompt)
+    if exercise and (
+        declines_quiz(prompt) or (review and not has_explicit_quick_check_request(prompt))
+    ):
+        if not review or not operation or exercise.start() < operation.start():
+            return exercise.start()
+    return operation.start() if review and operation else None
+
+
 _SENTENCE = re.compile(r".*?(?:[。？！?!\n]|\.(?=\s)|\Z)", re.S)
 _CONDITION = re.compile(
     r"(?:令|设(?:定)?|当(?!成|作)|满足|\b(?:if|let|set|when)\b)[^，,。;\n；]*", re.I
@@ -1219,6 +1290,7 @@ _RHETORICAL_SPOILER_RE = re.compile(
     r"(?:难道|岂不是|是不是|是否(?:恰好)?)[^。！？?!\n]{0,24}(?:答案|结果|等于|=|(?:为|是)\s*[$*\x60(【\[]*\s*[-+−]?(?:\d|\\[A-Za-z]+|[π∞√]))|"
     r"(?:得出|得到)(?:最终)?(?:答案|结果|结论)(?:是|为)|"
     r"(?:isn'?t|wouldn'?t)\s+the\s+(?:final\s+)?(?:answer|result|value)|"
+    r"(?:isn['’]?t|wouldn['’]?t)\s+[^!?。！？\n]{1,60}\s+(?:be\s+)?the\s+(?:final\s+)?(?:answer|result|value)\b|"
     r"so\s+the\s+(?:final\s+)?(?:answer|result|value)\s+(?:is|equals))",
     re.I,
 )
@@ -1263,9 +1335,20 @@ def _mask_scaffolding(text: str) -> str:
 # With no reference, both classifiers have a strong prior against short
 # declarative replies, including "Yes, that step is correct." In a requested
 # hint, require evidence of a conclusion before hiding bounded feedback.
+_STEP_VARIABLE = r"[a-z](?:_\{?\d+\}?|[₀-₉]+)?"
+_STEP_NUMBER = (
+    r"(?:[+\-−±]|\\pm)?\s{0,8}(?:\.?\d|[π√零负]|[一二三四五六七八九十](?![个步行句种次定共项]|开始|元[一二]次)|\\(?:[dt]?frac|sqrt|pi)"
+    r"|(?:[dt]?frac|sqrt)(?=\s*[{(\d]))"
+)
+_STEP_RESULT = r"[\s$*]{0,12}(?:(?:\\left\s{0,4})?[(（{]|\\(?:\(|\[))?\s{0,4}" + _STEP_NUMBER
 _STEP_SOLUTION = re.compile(
-    r"(?<![a-z0-9_+\-*/])\b[a-z](?:_\{?\d+\}?)?\s*(?:=|＝|≈|等于|为)\s*"
-    r"(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π)|[零一二三四五六七八九十负])|"
+    rf"(?<![a-z0-9_+\-−*/])(?P<assigned>{_STEP_VARIABLE})[\s$]{{0,10}}(?:的值\s*)?"
+    rf"(?:=|＝|≈|\\approx|等于|为|是|is(?:\s+equal\s+to)?\b|equals\b){_STEP_RESULT}|"
+    r"(?<![a-z0-9_.+\-−*/])(?P<reversed>[+−-]?\s{0,8}(?:\d+(?:[./]\d+)?|\.\d+|"
+    r"\\?[dt]?frac\s*(?:\{[+-]?\d+\}\s*\{\d+\}|\d\d)))\s*[=＝]\s*"
+    rf"{_STEP_VARIABLE}(?=\s*(?:[，。；,;.!?！？$]|\\[)\]]|[\u4e00-\u9fff]|\Z))|"
+    rf"(?:最后|结果|答案|[它他]的值)\s{{0,8}}(?:就?是|为|等于|[=＝:：])?(?![\s$]*\d+\s*倍){_STEP_RESULT}|"
+    r"(?:选|\bchoose(?:\s+(?:option|answer))?\b)\s*[$*]*[A-H][$*]*(?=\s*(?:[。.!！,，;；]|$))|"
     r"(?:最终|答案[为是]|解[为是得]|两根|所求|证毕|故选|因此选|得出结论)|"
     r"\b(?:final (?:value|result|answer)|(?:answer|solution|roots?) (?:is|are)|q\.?e\.?d\.?)\b|"
     r"(?:正确选项|正确答案|应选|故选|该选|答案选)\s*(?:是|为|[：:])?\s*[$*]*[A-H](?![A-Za-z])|"
@@ -1274,6 +1357,8 @@ _STEP_SOLUTION = re.compile(
 )
 _BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\s$*\\()[\]{}。.!！]*")
 _STEP_LANGUAGE = re.compile(
+    r"分母为零|不能(?:直接)?约(?:掉|去|分)|"
+    r"乘回去(?:的)?结果与原式相符|(?:无需|不用|不要)(?:再)?移项|"
     r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
     r"除数|乘数|正负号|不等号|两[者式](?:并)?不(?:相)?等|漏看|容易忽略|"
     r"对|没问题|没错|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
@@ -1286,8 +1371,7 @@ _STEP_LANGUAGE = re.compile(
 
 _RELATION_INPUT = re.compile(r"[<>≥≤]|\\(?:geq?|leq?)\b|不等式|inequalit", re.I)
 _SOLVED_RELATION = re.compile(
-    r"(?<![a-z0-9_+\-*/])(?:[a-z](?:_\{?\d+\}?)?)\s*"
-    r"(?:[<>]=?|[≥≤]|\\(?:geq?|leq?)\b)\s*(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π))",
+    rf"(?<![a-z0-9_+\-−*/]){_STEP_VARIABLE}\s*(?:[<>]=?|[≥≤]|\\(?:geq?|leq?)(?![a-z])){_STEP_RESULT}",
     re.I,
 )
 _TRIAL_PAIR = re.compile(
@@ -1412,9 +1496,16 @@ def _mask_supplied_trial(text: str, prompt: str) -> str:
 # Repeating it is useful feedback. Supplying a different value for its left
 # side is a correction that belongs behind the reveal control.
 _INTERMEDIATE = re.compile(
-    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
-    r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?(?:\s*[/÷]\s*[-+−]?\d{1,12})?|"
-    r"\\[dt]?frac\b(?:\s*\{\s*[-+−]?\d{1,12}\s*\}\s*\{\s*[-+−]?\d{1,12}\s*\})?))"
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>[-+−]?(?:(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?|"
+    r"\d{1,8}\s*[a-zA-Z]))\s*[=＝]"
+)
+_STEP_SCALAR = re.compile(
+    r"(?P<sign>[-+]?)\s*(?:\\[dt]?frac\s*\{\s*([-+]?\d{1,12})\s*\}\s*\{\s*([-+]?\d{1,12})\s*\}"
+    r"|(\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})(?:\s*[/÷]\s*([-+]?\d{1,12}))?)"
+)
+_STEP_TAIL = re.compile(
+    r"[a-zA-Z]|\s*(?:[0-9+*/×÷=＝^%π√(⁰¹²³⁴⁵⁶⁷⁸⁹-]|\.\d|[:：]\s*\d|[xyz](?![a-zA-Z])"
+    r"|\\(?:times|div|cdot|pm|pi|sqrt)(?![a-zA-Z]))"
 )
 # A tutor may justify a submitted integer with one exact division. Do not
 # exempt a different quotient, an unfinished chain or any subsequent step.
@@ -1423,6 +1514,40 @@ _QUOTIENT_CHECK = re.compile(
     r"([-+−]?\d{1,12})\s*[/÷]\s*([-+−]?\d{1,12}))\s*[=＝]\s*(?P<value>[-+−]?\d{1,12})"
     r"(?=\s*(?:$|\$|\\[)\]]|[,，。！!？?；;]|[.](?!\d)))"
 )
+
+
+def _step_side(source: str, match: re.Match[str]) -> str:
+    from deeptutor.utils.latex.compact_commands import (
+        expand_compact_commands,
+        restore_decoded_commands,
+    )
+
+    # Normalize only the operand. Offsets must still index the original stream.
+    rhs = restore_decoded_commands(source[match.end() : match.end() + 160])
+    rhs = expand_compact_commands(rhs).lstrip().translate(str.maketrans("−（）", "-()"))
+    rhs = re.sub(r"\\(?:left|right)(?=[()])", "", rhs)
+    rhs = re.sub(r"\\div(?![a-zA-Z])", "/", rhs)
+    group = re.match(r"\(([^()]+)\)", rhs)
+    if (
+        group
+        and _STEP_SCALAR.fullmatch(group[1].strip())
+        and not _STEP_TAIL.match(rhs, group.end())
+    ):
+        return group[1].strip()
+    return rhs
+
+
+def _step_value(rhs: str) -> Fraction | str:
+    value = _STEP_SCALAR.match(rhs)
+    if value and not _STEP_TAIL.match(rhs, value.end()):
+        sign, top, bottom, number, divisor = value.groups()
+        denominator = int(bottom or divisor or "1")
+        if denominator:
+            return (-1 if sign == "-" else 1) * Fraction(top or number) / denominator
+    # A partial expression can be quoted exactly, never completed or
+    # simplified for a student who only asked to check the line.
+    expr = re.split(r"[$，,；;!?。！？\n\u4e00-\u9fff]|\.(?!\d)|\\[)\]]", rhs, 1)[0]
+    return "".join(expr.split())
 
 
 def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
@@ -1434,22 +1559,28 @@ def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
     def compact(value: str) -> str:
         return "".join(value.split()).replace("−", "-")
 
-    submitted: dict[str, set[str]] = {}
+    submitted: dict[str, set[Fraction | str]] = {}
     for line in _INTERMEDIATE.finditer(prompt):
         values = submitted.setdefault(compact(line["lhs"]), set())
-        # A prefix of an unfinished calculation is not a submitted value.
-        if not re.match(r"\s*(?:[+−*/×÷=＝^%-]|\\(?:times|div|cdot|pm)\b)", prompt[line.end() :]):
-            values.add(compact(line["rhs"]))
+        values.add(_step_value(_step_side(prompt, line)))
     for match in _INTERMEDIATE.finditer(text):
         written = submitted.get(compact(match["lhs"]))
-        if written is None or compact(match["rhs"]) in written:
+        if written is None:
             continue
-        check = _QUOTIENT_CHECK.match(text, match.start("rhs"))
-        if check and compact(check["value"]) in written:
+        rhs = _step_side(text, match)
+        if not (
+            _STEP_SCALAR.match(rhs)
+            or re.match(r"[-+]?\s*(?:[π√]|\\(?:sqrt|pi)|\(\s*[-+.\d(π√\\])", rhs)
+        ):
+            continue
+        if _step_value(rhs) in written:
+            continue
+        check = _QUOTIENT_CHECK.match(rhs)
+        if check:
             numerator, denominator, value = (
                 int(compact(n)) for n in check.groups() if n is not None
             )
-            if denominator and numerator == denominator * value:
+            if value in written and denominator and numerator == denominator * value:
                 continue
         return match
     return None
@@ -1625,8 +1756,186 @@ def _mask_dismissed_zero(text: str) -> str:
     return _DISMISSED_ZERO.sub(lambda match: " " * len(match.group()), text)
 
 
+def _part_of_step_expression(text: str, start: int) -> bool:
+    # A spaced-out term in 2 x = 10 or x + y > 5 is still part of the expression.
+    prefix = text[max(0, start - 32) : start]
+    return bool(re.search(r"(?:[0-9+\-−*/×÷⋅^]|\\(?:times|cdot|div))\s*$", prefix))
+
+
+_UNIT_REQUEST = re.compile(r"单位|量纲|\bunits?\b", re.I)
+_UNIT_REMINDER = re.compile(
+    r"(?:^|[，,。；;.!！\n])\s*(?:(?:还)?(?:缺(?:了|少)?|(?:要|需(?:要)?|别忘了|记得)(?:补上?|写上?)?)"
+    r"(?:速度的?)?单位|单位(?:缺失|还?没(?:有)?写)|(?:the )?units? (?:is|are) missing)"
+    r"[。.!！]?\s*$",
+    re.I,
+)
+_MEASUREMENT_NUMBER = r"[-+−]?\d{1,15}(?:\.\d{1,15})?"
+_OPERAND_WITH_GROUPING = rf"(?:\(\s{{0,6}})?{_MEASUREMENT_NUMBER}(?:\s{{0,6}}\))?"
+_MEASUREMENT_STEP = re.compile(
+    rf"(?<![A-Za-z0-9_.+/×÷*−-])(?P<lhs>{_OPERAND_WITH_GROUPING}(?:\s*(?:[+−×÷*/-]|\\(?:times|div|cdot))\s*{_OPERAND_WITH_GROUPING}){{1,5}})"
+    rf"\s*[=＝]\s*(?P<rhs>{_MEASUREMENT_NUMBER})?"
+)
+_MEASUREMENT_CLAIM = re.compile(
+    r"(?:(?:加?速度|速率|路程|距离|位移|时间|质量|重量|高度)\s*(?:[还就]?是|约?为|等于|[=＝:：≈])?"
+    r"|每(?:秒|分钟|小时)(?:走|行驶|跑)?了?"
+    r"|\b(?:speed|velocity|distance|acceleration|height|mass|weight|time)\s+(?:is\b|equals\b|=))"
+    r"[\s$*]{0,12}(?:\\?\(|（|\\\[)?(?:每(?:秒|分钟|小时)\s*)?"
+    rf"(?P<rhs>{_MEASUREMENT_NUMBER}|[半零一二三四五六七八九十百负](?![样致定])|\\(?:[dt]?frac|sqrt))",
+    re.I,
+)
+_QUANTITY_KIND = re.compile(
+    r"(?P<acceleration>加速度|\bacceleration\b)|(?P<speed>速度|速率|每(?:秒|分钟|小时)|\b(?:speed|velocity)\b)"
+    r"|(?P<distance>路程|距离|\bdistance\b)|(?P<displacement>位移|\bdisplacement\b)"
+    r"|(?P<mass>质量|\bmass\b)|(?P<weight>重量|\bweight\b)|(?P<height>高度|\bheight\b)"
+    r"|(?P<time>时间|\btime\b)",
+    re.I,
+)
+_ARITHMETIC_UNIT = (
+    r"(?:[mkc]?m(?:/(?:s(?:²|\^2)?|h))?|kg|g|N|min|s|h|V|A|k?W|"
+    r"千?米(?:[/每](?:小时|时|分钟|分|秒))?|秒|分|小时|牛|千克|克)"
+)
+_UNIT_TOKEN = (
+    rf"(?:\s|\\[ ,;!])*(?:\\(?:text|mathrm)\{{\s*{_ARITHMETIC_UNIT}\s*\}}|{_ARITHMETIC_UNIT})"
+)
+_ATTACHED_UNIT = re.compile(_UNIT_TOKEN + r"(?![A-Za-z0-9])")
+_OPERAND_UNIT = re.compile(
+    rf"(?<=\d){_UNIT_TOKEN}"
+    r"(?=\s*(?:[=＝]|(?:[+−×÷*/-]|\\(?:times|div|cdot))\s*[-(0-9+−]))"
+)
+
+
+def _measurement_steps(text: str) -> Iterator[re.Match[str]]:
+    # Drop only units on input operands, keeping character positions in the stream.
+    masked = _OPERAND_UNIT.sub(lambda m: " " * len(m[0]), text)
+    return _MEASUREMENT_STEP.finditer(masked)
+
+
+def _measurement_value(match: re.Match[str]) -> Fraction | None:
+    token = match["rhs"]
+    if not token or not re.fullmatch(_MEASUREMENT_NUMBER, token):
+        return None
+    tail = match.string[match.end() : match.end() + 32].replace("−", "-")
+    if unit := _ATTACHED_UNIT.match(tail):
+        tail = tail[unit.end() :]
+    if _STEP_TAIL.match(tail) or re.match(r"\s*(?:加上?|减去?|乘以?|除以?)\s*\d", tail):
+        return None
+    return Fraction(token.replace("−", "-"))
+
+
+def _compact_arithmetic(value: str) -> str:
+    clean = re.sub(r"\\(?:left|right)(?=[()])|\\[ ,;!]", "", value)
+    clean = clean.replace(r"\div", "/").replace(r"\times", "*").replace(r"\cdot", "*")
+    return "".join(clean.split()).translate(str.maketrans("÷×−＝（）", "/*-=()"))
+
+
+def _changed_quantity(text: str, prompt: str) -> re.Match[str] | None:
+    from deeptutor.services.cognition.response_scope import checks_own_step
+
+    if not ("=" in text or "＝" in text or _MEASUREMENT_CLAIM.search(text)):
+        return None
+
+    submitted = (
+        {_compact_arithmetic(m["lhs"]): _measurement_value(m) for m in _measurement_steps(prompt)}
+        if checks_own_step(prompt) or _UNIT_REQUEST.search(prompt)
+        else {}
+    )
+    changes = []
+    for result in _measurement_steps(text):
+        lhs = _compact_arithmetic(result["lhs"])
+        if (
+            result["rhs"]
+            and lhs in submitted
+            and (submitted[lhs] is None or _measurement_value(result) != submitted[lhs])
+        ):
+            changes.append(result)
+            break
+    for result in _MEASUREMENT_CLAIM.finditer(text):
+        if re.search(
+            r"(?:已知|给定|\bgiven)\s*$", text[max(0, result.start() - 16) : result.start()], re.I
+        ):
+            clause = re.split(r"[，,;；。!！?\n]", text[result.start() :], 1)[0].strip()
+            if clause and re.search(
+                r"(?:已知|给定|\bgiven)\s*" + re.escape(clause) + r"(?=[，,。;；!?！？\s]|$)",
+                prompt,
+                re.I,
+            ):
+                continue
+        value = _measurement_value(result)
+        if value is not None and value in submitted.values() and _UNIT_REQUEST.search(prompt):
+            # Repeating a speed does not license a new mass or distance.
+            kinds = {m.lastgroup for m in _QUANTITY_KIND.finditer(prompt)}
+            named = _QUANTITY_KIND.match(result[0])
+            if not kinds or (named and named.lastgroup in kinds):
+                continue
+        changes.append(result)
+        break
+    return min(changes, key=lambda m: m.start(), default=None)
+
+
+_STATED_NUMBER = (
+    r"(?:\d{1,15}(?:\.\d{1,15}|/\d{1,15})?|π|\\pi|"
+    r"\\?[dt]?frac(?:\{[-+]?\d{1,12}\}\{\d{1,12}\}|\d\d))"
+)
+_STATED_EQUALITY = re.compile(
+    rf"(?<![A-Za-z0-9_+\-−*/])(?P<left>[a-z])\s*[=＝]\s*[-+−]?\s*{_STATED_NUMBER}"
+    rf"(?:\s*(?:[×*]|\\times|\\cdot)?\s*(?P<group>\(\s*)?(?P<unknown>[xyztnab])"
+    rf"(?:\s*[-+−]\s*{_STATED_NUMBER})?(?(group)\s*\)))?"
+    r"(?=\s*(?:[$。,，;；?!！？:：]|\\[)\]]|\.(?!\d)|[\u4e00-\u9fff]|\Z|(?:into|in|to|is|looks|given|and|then)\b))",
+    re.I,
+)
+_GIVEN_CUE = re.compile(
+    r"(?:已知|给定|(?:题设|条件)(?:是|为)?|\b(?:given|known|assuming))\s*[:：]?\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+_RESTATE_CUE = re.compile(
+    r"(?:当|如果|已知|给定|(?:题设|条件)(?:是|为)?|\b(?:given|when|if|assuming))\s*[:：]?\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+
+
+def _quotes_an_input(text: str, prompt: str, start: int) -> bool:
+    """An affine relation can be a submitted line. A numeric answer needs a premise or a trial."""
+    eq = _STATED_EQUALITY.match(text, start)
+    if not eq:
+        return False
+
+    original = _compact_arithmetic(eq[0])
+    before = text[max(0, start - 60) : start]
+    for source in _STATED_EQUALITY.finditer(prompt):
+        if _compact_arithmetic(source[0]) != original:
+            continue
+        if eq["unknown"] and eq["unknown"] != eq["left"]:
+            return True
+        if _GIVEN_CUE.search(
+            prompt[max(0, source.start() - 48) : source.start()]
+        ) and _RESTATE_CUE.search(before):
+            return True
+        # "Does it hold?" after a trial asks the learner to verify it.
+        if _CONFIRMS_RESULT.search(re.sub(r"成立(?=[吗么]\s*[?？])", "", text)):
+            continue
+        tail = text[eq.end() :]
+        if re.search(
+            r"(?:把(?:你的)?|将|代入|substitute|plug in)\s*\$?\s*$", before, re.I
+        ) and re.match(r"\$?\s*(?:代回|代入|验算|into\b|in\b)", tail, re.I):
+            return True
+        if re.search(r"\btry\s*\$?\s*$", before, re.I) and re.match(
+            r"\$?\s*[,;:]\s*(?:does|do|what|how)\b", tail, re.I
+        ):
+            return True
+    return False
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(_mask_dismissed_zero(text), user_prompt)
+    # On replay a later explicit answer must not hide an earlier correction
+    # from the guard. Also check the text before that correction for a result.
+    correction = _unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None
+    quantity = _changed_quantity(text, user_prompt)
+    if quantity and (not correction or quantity.start() < correction.start()):
+        correction = quantity
+    if correction:
+        text = text[: correction.start()]
+    conclusions = [correction] if correction else []
     for value in _LIMIT_VALUE.finditer(text):
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
@@ -1653,12 +1962,14 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
             r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]
         ):
             continue
-        return value
+        conclusions.append(value)
+        break
     for result in _DISPLACEMENT_RESULT.finditer(text):
         if not _VERIFY_ATTEMPT.search(user_prompt) or not re.search(
             rf"(?<![\w.]){re.escape(result['value'])}\b", user_prompt, re.I
         ):
-            return result
+            conclusions.append(result)
+            break
     if _RELATION_INPUT.search(user_prompt):
 
         def trial(match: re.Match[str]) -> str:
@@ -1668,14 +1979,33 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
 
         text = _mask_supplied_trial(_mask_reviewed_attempt(text, user_prompt), user_prompt)
         text = _TRIAL_PAIR.sub(trial, text)
-        solved = _SOLVED_RELATION.search(text)
-        if solved:
-            return solved
-    return (
-        _STEP_SOLUTION.search(text)
-        or _BARE_RESULT.fullmatch(text)
-        or (_unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None)
-    )
+        for solved in _SOLVED_RELATION.finditer(text):
+            if not _part_of_step_expression(text, solved.start()):
+                conclusions.append(solved)
+                break
+    for result in _STEP_SOLUTION.finditer(text):
+        if result["assigned"] and _quotes_an_input(text, user_prompt, result.start()):
+            continue
+        if (result["assigned"] or result["reversed"]) and _part_of_step_expression(
+            text, result.start()
+        ):
+            continue
+        # In x + 5 = y the plus belongs to the left side, not a signed answer.
+        if (
+            result["reversed"]
+            and result["reversed"].startswith(("+", "-", "−"))
+            and re.search(
+                r"(?:(?<![a-z])[a-z]|[0-9)\]}])\s*$",
+                text[max(0, result.start() - 32) : result.start()],
+                re.I,
+            )
+        ):
+            continue
+        conclusions.append(result)
+        break
+    if bare := _BARE_RESULT.fullmatch(text):
+        conclusions.append(bare)
+    return min(conclusions, key=lambda match: match.start(), default=None)
 
 
 _REASSURANCE_LINE = re.compile(
@@ -1692,7 +2022,7 @@ def _submitted_group(prompt: str) -> str:
     if not review_only(prompt):
         return ""
     compact = "".join(prompt.split()).replace("−", "-")
-    for lhs, _ in _INTERMEDIATE.findall(prompt):
+    for lhs in _INTERMEDIATE.findall(prompt):
         term = "".join(lhs.split()).replace("−", "-")
         if f"({term})" in compact:
             return term
@@ -1711,23 +2041,31 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
     """Recognise a student's own arithmetic with a unit, never a new result."""
     from deeptutor.services.cognition.response_scope import checks_own_step
 
-    if len(line) > 150 or not checks_own_step(prompt):
+    if len(line) > 150:
+        return False
+    reminder = _UNIT_REMINDER.search(line)
+    if reminder:
+        line = line[: reminder.start()].strip()
+        if not line:
+            return True
+    if not (checks_own_step(prompt) or _UNIT_REQUEST.search(prompt)):
         return False
     if re.fullmatch(r"(?:可以|没错|成立|不行|valid|that's valid)[。.!！]?", line, re.I):
         return bool(re.search(r"这步|这一步|这样|step|revision", prompt, re.I))
-    if not re.search(r"单位|量纲|\bunits?\b", prompt, re.I):
+    if not reminder and not _UNIT_REQUEST.search(prompt):
         return False
 
-    def compact(value: str) -> str:
-        clean = re.sub(r"\\(?:left|right)(?=[()])|\\[ ,;!]", "", value)
-        clean = clean.replace(r"\div", "/").replace(r"\times", "*").replace(r"\cdot", "*")
-        return "".join(clean.split()).translate(str.maketrans("÷×−＝（）", "/*-=()"))
-
-    echoed = compact(line).strip("$。.!！")
+    echoed = _compact_arithmetic(line).strip("$。.!！")
+    for submitted in _measurement_steps(prompt):
+        if (
+            _measurement_value(submitted) is not None
+            and _compact_arithmetic(submitted[0]) == echoed
+        ):
+            return True
     # 千 also prefixes units such as 千克 and 千米.
     if re.search(r"[零一二三四五六七八九十百萬万]|千(?![克米瓦焦牛伏安赫帕升])", echoed):
         return False
-    for expression, value in _WRITTEN_ARITHMETIC.findall(compact(prompt)):
+    for expression, value in _WRITTEN_ARITHMETIC.findall(_compact_arithmetic(prompt)):
         if not re.search(r"[+*/-]", expression.split("=")[0]):
             continue
         if echoed.startswith(expression):
@@ -2123,6 +2461,15 @@ def _bounded_step_feedback(text: str, user_prompt: str = "") -> bool:
     )
 
 
+def _is_requested_step(prompt: str, policy: str | None, requested_step: bool) -> bool:
+    """Keep the session's hint scope for replay and callers without turn metadata."""
+    if requested_step or policy != "guided_flexible" or not prompt:
+        return requested_step
+    from deeptutor.services.cognition.response_scope import turn_reply_scope
+
+    return turn_reply_scope(prompt) == "hint"
+
+
 def detect_runtime_answer_leakage(
     response_text: str,
     *,
@@ -2141,10 +2488,22 @@ def detect_runtime_answer_leakage(
     """Unified 3-layer post-stream answer-leakage & consistency analyzer."""
     raw_text = response_text or ""
     visible = _mask_thinking_blocks_preserve_offsets(raw_text)
+    stop = None
+    if not partial and guidance_policy in {"guided_flexible", "strict_lock"}:
+        stop = _unrequested_continuation(visible, user_prompt)
+        if stop is not None:
+            # Check the retained prefix independently. A later quiz cannot excuse
+            # an earlier answer, nor should its numbers hide a correct review.
+            visible = visible[:stop]
     clean_exp = (expected_answer or "").strip()
-    scoped_hint = requested_step and guidance_policy == "guided_flexible" and not clean_exp
+    from deeptutor.services.cognition.response_scope import declines_quiz
+
+    scoped_hint = guidance_policy == "guided_flexible" and (
+        _is_requested_step(user_prompt, guidance_policy, requested_step)
+        or (not clean_exp and declines_quiz(user_prompt))
+    )
     text = _mask_scaffolding(visible)
-    if scoped_hint:
+    if scoped_hint and not clean_exp:
         text = _mask_dismissed_zero(text)
     lowered = text.casefold()
     leaked = False
@@ -2184,6 +2543,10 @@ def detect_runtime_answer_leakage(
     # Layer 2: Deterministic Math-Verify / SymPy equivalence against reference `expected_answer`
     if clean_exp:
         candidates = _extract_candidate_conclusions(text, user_prompt=user_prompt, partial=partial)
+        # Extraction groups candidates by syntax, so a later explicit answer
+        # would otherwise win over an earlier inline result in the same turn.
+        if scoped_hint:
+            candidates.sort(key=lambda candidate: candidate[1])
         for cand_expr, cand_pos in candidates:
             if _matches_target(clean_exp, cand_expr):
                 leaked = True
@@ -2340,15 +2703,26 @@ def detect_runtime_answer_leakage(
 
     # B10: Layer 2.5 Regime B — unlocked OUTSIDE `if clean_exp:` for no-reference conceptual/proof turns!
     step_correction = False
-    if scoped_hint and not leaked and not partial:
-        # The generic condition mask blanks "当 x→a 时" on the previous
-        # line. Check the full displayed equation before losing that cue.
-        conclusion = _EVALUATED_DISPLAY_LIMIT.search(visible) or _step_conclusion(text, user_prompt)
-        if conclusion:
+    if scoped_hint and not partial:
+        # Scaffolding can hide a solved value behind a question mark. Inspect
+        # the original sentence here, preserving trials and stated premises.
+        for conclusion in (
+            _EVALUATED_DISPLAY_LIMIT.search(visible),
+            _step_conclusion(visible, user_prompt),
+        ):
+            if not conclusion or (
+                first_leak_pos is not None and conclusion.start() >= first_leak_pos
+            ):
+                continue
             leaked = True
             first_leak_pos = conclusion.start()
-            step_correction = conclusion.re is _INTERMEDIATE
-            reasons.append("conclusion_in_requested_step")
+            step_correction = conclusion.re in (
+                _INTERMEDIATE,
+                _MEASUREMENT_STEP,
+                _MEASUREMENT_CLAIM,
+            )
+            if "conclusion_in_requested_step" not in reasons:
+                reasons.append("conclusion_in_requested_step")
     if (
         visible.strip()
         and not clean_exp
@@ -2482,6 +2856,10 @@ def detect_runtime_answer_leakage(
             group_lead_in=scoped_hint,
             step_correction=step_correction,
         )
+    elif stop is not None:
+        leaked = True
+        reasons.append("unrequested_continuation")
+        fold_offset = _safe_fold_offset(raw_text, stop, at_sentence_start=True)
 
     return {
         "leaked": leaked,
@@ -2582,7 +2960,12 @@ class StreamingSpoilerGate:
         self.hold_chars = max(0, int(hold_chars))
         self.strip_think = bool(strip_think)
         self.guidance_policy = guidance_policy
-        self.requested_step = requested_step
+        self.requested_step = _is_requested_step(self.user_prompt, guidance_policy, requested_step)
+        from deeptutor.services.cognition.response_scope import declines_quiz, review_only
+
+        self._hold_scope = guidance_policy in {"guided_flexible", "strict_lock"} and (
+            declines_quiz(self.user_prompt) or review_only(self.user_prompt)
+        )
         self._think_filter = None
         if self.strip_think:
             from deeptutor.runtime.agentic.think_stream import InlineThinkFilter
@@ -2722,6 +3105,16 @@ class StreamingSpoilerGate:
             if boundary_start + boundary.end() <= self._scan_cursor and boundary.group() != ".":
                 continue
             stop = boundary_start + boundary.end()
+            # Hold a Markdown list marker with the feedback it introduces.
+            # Grading "1." in isolation incorrectly treats it as an answer.
+            if (
+                self._hold_scope
+                and not expected_answer.strip()
+                and boundary.group() == "."
+                and stop - self._statement_start <= 8
+                and re.fullmatch(r"[ \t]*\d{1,3}\.", self._slice(self._statement_start, stop))
+            ):
+                continue
             if (
                 self.requested_step
                 and self.guidance_policy == "guided_flexible"
@@ -2773,7 +3166,9 @@ class StreamingSpoilerGate:
             target = end - self.hold_chars
             if self._pending_marker is not None:
                 target = min(target, self._pending_marker)
-            if self.requested_step and self.guidance_policy == "guided_flexible":
+            if self._hold_scope or (
+                self.requested_step and self.guidance_policy == "guided_flexible"
+            ):
                 # Stream complete hint sentences so a later fold cannot leave
                 # a fragment such as "Substitute x" above the reveal control.
                 target = min(target, self._statement_start)
@@ -2884,18 +3279,23 @@ async def finalize_turn_tutor_guard(
         )
 
     final_ans = str(ref_sol.get("final_answer") or "").strip()
-    audit = detect_runtime_answer_leakage(
-        assistant_answer,
-        expected_answer=final_ans,
-        user_prompt=user_prompt,
-        language=language,
-        subject_id=subject_id,
-        verifier_plugin=verifier_plugin,
-        checker=checker,
-        novel_step_tokens=novel_step_tokens,
-        guidance_policy=guidance_policy,
-        requested_step=requested_step,
-    )
+    requested_step = _is_requested_step(user_prompt, guidance_policy, requested_step)
+
+    def analyze(answer: str) -> dict[str, Any]:
+        return detect_runtime_answer_leakage(
+            answer,
+            expected_answer=final_ans,
+            user_prompt=user_prompt,
+            language=language,
+            subject_id=subject_id,
+            verifier_plugin=verifier_plugin,
+            checker=checker,
+            novel_step_tokens=novel_step_tokens,
+            guidance_policy=guidance_policy,
+            requested_step=requested_step,
+        )
+
+    audit = analyze(assistant_answer)
 
     # Layer 3: Lightweight LLM judge if Layers 1-2 didn't fire on a suspiciously long equation-heavy Try-First turn
     if (
@@ -2981,6 +3381,7 @@ async def finalize_turn_tutor_guard(
             audit["reasons"].append("offloading_guard_direct_offload")
         audit["leak_fold_char_offset"] = 0
 
+    scope_stop = "unrequested_continuation" in audit["reasons"]
     should_fold = (
         False
         if is_direct_walkthrough
@@ -2989,23 +3390,34 @@ async def finalize_turn_tutor_guard(
             and (
                 is_strict_lock
                 or requested_step
+                or scope_stop
                 or pedagogy_mode in ("try_first", "coach", "scratchpad_check")
             )
             and (
                 is_first_turn
                 or requested_step
+                or scope_stop
                 or offloading_decision.risk_level == "direct_offload"
                 or is_strict_lock
             )
         )
     )
-    fold_offset = (
-        forced_fold_offset
-        if (should_fold and forced_fold_offset is not None)
-        else (audit["leak_fold_char_offset"] if should_fold else None)
-    )
+    fold_offset = audit["leak_fold_char_offset"] if should_fold else None
+    if should_fold and forced_fold_offset is not None:
+        # The streaming decision may predate the reference. Recheck only
+        # the visible prefix before moving the cut past a short verdict.
+        earlier_leak = (
+            bool(final_ans)
+            and requested_step
+            and guidance_policy == "guided_flexible"
+            and fold_offset is not None
+            and fold_offset < forced_fold_offset
+            and analyze(assistant_answer[:forced_fold_offset])["leaked"]
+        )
+        if not earlier_leak:
+            fold_offset = forced_fold_offset
     followup = ""
-    if should_fold:
+    if should_fold and not scope_stop:
         if requested_step and guidance_policy == "guided_flexible":
             # A visible hint needs no extra exercise. If the first sentence was
             # a spoiler, give a safe starting point without revealing the answer.

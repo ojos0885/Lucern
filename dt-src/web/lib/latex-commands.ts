@@ -199,3 +199,158 @@ export function isKnownLatexCommand(name: string): boolean {
     EXTENDED_ACADEMIC_COMMANDS.has(name)
   );
 }
+
+export const KATEX_MATH_ENVIRONMENTS: ReadonlySet<string> = new Set([
+  "aligned",
+  "alignedat",
+  "align",
+  "align*",
+  "alignat",
+  "alignat*",
+  "array",
+  "bmatrix",
+  "Bmatrix",
+  "cases",
+  "dcases",
+  "rcases",
+  "equation",
+  "equation*",
+  "gather",
+  "gather*",
+  "gathered",
+  "matrix",
+  "multline",
+  "multline*",
+  "pmatrix",
+  "smallmatrix",
+  "split",
+  "subarray",
+  "vmatrix",
+  "Vmatrix",
+  "CD",
+  "eqnarray",
+  "eqnarray*",
+  "flalign",
+  "flalign*",
+]);
+
+/** Check whether a live expression can be delimited without splitting a TeX operand. */
+export function hasCompleteMathOperands(body: string, bracket = false): boolean {
+  const text = repairCompactLatex(body).trim();
+  // A partial command can have balanced braces ("\\frac{1}") and still
+  // cause KaTeX to fail if we synthesize a closing fence.
+  if (!text || /[\\$^_+=−×÷*/-]$/.test(text)) return false;
+  // A Greek letter or named constant is a complete operand, even at the
+  // end of a fragment. Other trailing commands may still be arriving.
+  if (
+    /\\[a-zA-Z]+$/.test(text) &&
+    !/\\(?:alpha|beta|gamma|delta|(?:var)?epsilon|zeta|eta|(?:var)?theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|(?:var)?rho|(?:var)?sigma|tau|upsilon|(?:var)?phi|chi|psi|omega|infty|ell|hbar|partial)$/i.test(text)
+  ) return false;
+  // Bracketed reference numbers are literal in the final normalizer.
+  // Only synthesize a close if it can actually route to the renderer.
+  if (bracket && !/\\[a-zA-Z]+|[_^=+*/<>-]/.test(text)) return false;
+  if (/(?:^|[^a-zA-Z\\])(?:[dt]?frac\d?|sqrt)$/.test(text)) return false;
+  if (/[_^]\s*\{\s*\}/.test(text)) return false;
+  // Each group must finish its own arguments and scripts before we
+  // can resume the enclosing fraction, radical, or scripted symbol.
+  const stack: Array<{ close: string; remaining: number; scripts: string }> = [];
+  const tokens = /\\(begin|end)\s*\{([^{}]+)\}|\\sqrt\s*\[|\\[a-zA-Z]+|\\.|[^\s]/g;
+  let remaining = 0;
+  let scripts = "";
+  for (const [token, env, name] of text.matchAll(tokens)) {
+    if (
+      token === "}" ||
+      token === "\\right" ||
+      env === "end" ||
+      (token === "]" && stack.at(-1)?.close === "]")
+    ) {
+      const parent = stack.pop();
+      if (remaining || !parent || parent.close !== (env ? "\\end" + name : token)) return false;
+      remaining = parent.remaining;
+      scripts = parent.scripts;
+      continue;
+    }
+    if (token === "^" || token === "_") {
+      if (remaining || scripts.includes(token)) return false;
+      scripts += token;
+      remaining = 1;
+      continue;
+    }
+
+    if (token === "$" || (env && !KATEX_MATH_ENVIRONMENTS.has(name))) return false;
+    if (remaining && token.startsWith("\\sqrt")) return false;
+    if (remaining) remaining--;
+    else scripts = "";
+    if (token === "{" || token === "\\left" || env === "begin") {
+      const close = env ? "\\end" + name : token === "{" ? "}" : "\\right";
+      stack.push({ close, remaining, scripts });
+      scripts = "";
+      remaining = 0;
+    } else if (token.endsWith("[") && token.startsWith("\\sqrt")) {
+      stack.push({ close: "]", remaining: 1, scripts });
+      scripts = "";
+      remaining = 0;
+    } else if (/^\\(?:[dtc]?frac|[dt]?binom|overset|underset|textcolor|colorbox)$/.test(token)) {
+      remaining += 2;
+    } else if (token === "\\sqrt") {
+      remaining++;
+    } else if (
+      token === "\\begin" ||
+      token === "\\end" ||
+      (/^\\[a-zA-Z]+$/.test(token) && !isKnownLatexCommand(token.slice(1)))
+    ) {
+      return false;
+    }
+  }
+  return remaining === 0 && stack.length === 0;
+}
+
+// JSON can turn a control word's first two characters into a single byte.
+// Only restore a known suffix with a valid boundary or operand.
+const DECODED_PREFIX: Record<string, string> = { "\f": "f", "\t": "t", "\b": "b", "\r": "r" };
+const DECODED_COMMAND =
+  /(?:\frac|\tfrac)(?=[ \t]*[{\d])|\x08(?:eta(?![a-zA-Z])|(?:oxed|egin|ar)(?=[ \t]*\{))|\t(?:imes(?![a-zA-Z])|heta(?![a-zA-Z])|ext(?=[ \t]*\{))|\r(?:ightarrow(?![a-zA-Z])|ight(?=[ \t]*[)\]}|.\\]))/g;
+const JOINED_PRODUCT =
+  /(?<=[0-9})])(\\times|\\cdot|\times)(?:(sqrt(?=\d)|[dt]?frac(?=\d\d))|(?=[xyznt](?![A-Za-z])))/g;
+const SHORT_COMMAND =
+  /(?<![a-zA-Z0-9_\\])(?:[dt]?frac(?=\d{2}(?![a-zA-Z0-9_]))|sqrt(?=\d(?![a-zA-Z0-9_])))/g;
+const SHORT_FRACTION =
+  /(?<!\\)(\\[dt]?frac)(?![a-zA-Z])[ \t]*(\{[^{}$\n]*\}|[0-9a-zA-Z])[ \t]*(\{[^{}$\n]*\}|[0-9a-zA-Z])/g;
+
+function expandMathTokens(text: string): string {
+  return text
+    .replace(JOINED_PRODUCT, (_, op: string, command?: string) =>
+      (op === "\times" ? "\\times" : op) + (command ? "\\" + command : " "),
+    )
+    .replace(SHORT_COMMAND, "\\$&")
+    .replace(SHORT_FRACTION, (match, name: string, top: string, bottom: string) => {
+      if (top.startsWith("{") && bottom.startsWith("{")) return match;
+      return name + [top, bottom].map((v) => v.startsWith("{") ? v : "{" + v + "}").join("");
+    })
+    .replace(/(?<!\\)(\\sqrt(?:\[\d+\])?)[ \t]*(\d)/g, "$1{$2}");
+}
+
+/** Repair compact TeX tokens outside code, URLs, and textual command arguments. */
+export function repairCompactLatex(source: string): string {
+  if (!/[\t\f\x08\r]|frac|sqrt|\\(?:times|cdot)/.test(source)) return source;
+  const text = source.replace(DECODED_COMMAND, (cmd) => "\\" + DECODED_PREFIX[cmd[0]] + cmd.slice(1));
+  const literal = /https?:\/\/[^\s<>]+|\]\([^\n)]*\)|\\(?:text(?:sf|tt|bf|it|rm|normal)?|operatorname|mbox)\s*\{/g;
+  let cursor = 0;
+  let out = "";
+  for (let match; (match = literal.exec(text)); ) {
+    out += expandMathTokens(text.slice(cursor, match.index));
+    cursor = literal.lastIndex;
+    if (match[0].startsWith("\\")) {
+      let depth = 1;
+      while (depth && cursor < text.length) {
+        const ch = text[cursor++];
+        if (ch === "\\") cursor++;
+        else if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+      }
+      literal.lastIndex = cursor;
+    }
+    out += text.slice(match.index, cursor);
+  }
+  return out + expandMathTokens(text.slice(cursor));
+}

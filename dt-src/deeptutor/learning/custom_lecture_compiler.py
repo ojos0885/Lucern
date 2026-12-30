@@ -63,6 +63,7 @@ from deeptutor.learning.whiteboard_compiler import (
     LessonPhaseLiteral,
     MatrixGridTransformSpec,
     MicroChartBlock,
+    PendingQuickChecks,
     QuickCheckAnchorBlock,
     VectorAngleItem,
     VectorArrowItem,
@@ -75,9 +76,12 @@ from deeptutor.learning.whiteboard_compiler import (
     _clean_student_heading,
     _normalize_board_katex,
     _truncate_preserving_math,
+    has_incomplete_board_math,
     normalize_chem_board_text,
 )
 from deeptutor.services.practice.math_verifier import latex_to_python_expr
+from deeptutor.utils.latex.balanced import read_group
+from deeptutor.utils.latex.compact_commands import restore_decoded_commands
 
 logger = logging.getLogger(__name__)
 
@@ -494,7 +498,9 @@ def _insert_implicit_multiplication(expr: str) -> str:
     return s
 
 
-def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | None:
+def _compile_safe_sympy_expr(
+    raw_expr: str, allowed_vars: set[str], *, domain_terms: list[tuple[str, str]] | None = None
+) -> str | None:
     """Convert a math/LaTeX string into an AST-verified SymPy Python expression string.
 
     NEVER uses ``sympify`` or ``eval``. Returns ``None`` if any token or AST node
@@ -580,6 +586,9 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
             if isinstance(node.op, ast.Mult):
                 return f"({left} * {right})"
             if isinstance(node.op, ast.Div):
+                # The denominator may disappear even before simplify(), e.g. x/x.
+                if domain_terms is not None:
+                    domain_terms.append((right, "nonzero"))
                 return f"({left} / {right})"
             if isinstance(node.op, ast.Pow):
                 if isinstance(node.right, ast.Constant) and isinstance(
@@ -587,7 +596,12 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
                 ):
                     if abs(float(node.right.value)) > _MAX_EXPR_EXPONENT:
                         return None
-                return f"({left} ** {right})"
+                power = f"({left} ** {right})"
+                if domain_terms is not None and not (
+                    isinstance(node.right, ast.Constant) and isinstance(node.right.value, int)
+                ):
+                    domain_terms.append((power, "interior"))
+                return power
             return None
         if isinstance(node, ast.Call):
             if not isinstance(node.func, ast.Name) or node.keywords:
@@ -601,7 +615,13 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
                 if emitted is None:
                     return None
                 compiled_args.append(emitted)
-            return f"{fn}({', '.join(compiled_args)})"
+            call = f"{fn}({', '.join(compiled_args)})"
+            if domain_terms is not None:
+                if fn in {"sp.sqrt", "sp.asin", "sp.acos"}:
+                    domain_terms.append((call, "interior"))
+                elif fn in {"sp.log", "sp.tan", "sp.Abs"}:
+                    domain_terms.append((call, "finite"))
+            return call
         return None
 
     return _emit(tree)
@@ -1046,38 +1066,56 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
         return None
 
     for var, raw_rhs in candidates:
-        compiled = _compile_safe_sympy_expr(raw_rhs, {var})
+        domain_terms: list[tuple[str, str]] = []
+        compiled = _compile_safe_sympy_expr(raw_rhs, {var}, domain_terms=domain_terms)
         if not compiled:
             continue
-        # Detect optional closed interval [a, b] (supports numeric & symbolic endpoints like [0, \pi])
+        # Keep a malformed closed interval from silently becoming a problem on R.
         interval: tuple[str, str] | None = None
-        for m_int in re.finditer(r"\[\s*([^,\[\]]{1,30}?)\s*,\s*([^,\[\]]{1,30}?)\s*\]", text):
-            lo_raw = m_int.group(1).strip()
-            hi_raw = m_int.group(2).strip()
-            lo = _compile_safe_sympy_expr(lo_raw, set())
-            hi = _compile_safe_sympy_expr(hi_raw, set())
-            if lo and hi:
-                interval = (lo, hi)
-                break
-        if interval is None:
-            for m_int in re.finditer(r"\[\s*([^,\[\]]{1,30}?)\s*,\s*([^,\[\]]{1,30}?)\s*\]", norm):
-                lo = _compile_safe_sympy_expr(m_int.group(1).strip(), set())
-                hi = _compile_safe_sympy_expr(m_int.group(2).strip(), set())
-                if lo and hi:
-                    interval = (lo, hi)
-                    break
+        cue = re.search(
+            r"(?:在(?:闭?区间)?|闭区间|\bon\b|\bclosed interval\b|∈|\\in\b)\s*"
+            r"(?:\${1,2}|\\\(|\\\[)?\s*(?:\\left\s*)?(?=\[)",
+            norm,
+            re.I,
+        )
+        bounds = re.compile(r"(?<!\\)\[([^,\[\]\n]{1,48}),([^,\[\]\n]{1,48})\]")
+        match = bounds.match(norm, cue.end()) if cue else bounds.search(norm)
+        if match:
+            lo = _compile_safe_sympy_expr(match[1], set(), domain_terms=domain_terms)
+            hi = _compile_safe_sympy_expr(match[2], set(), domain_terms=domain_terms)
+            if not lo or not hi:
+                return None
+            interval = lo, hi
+        elif cue:
+            return None
 
-        # Detect optional evaluation point x = x0 (supports plain and LaTeX-delimited `$x = 2$` / `$x = \frac{\pi}{3}$`)
+        # Capture the entire point before compiling it. A match of just the
+        # number in x=1+2 or the pi in x=\pi/3 gives a different tangent.
         eval_at: str | None = None
-        eval_pt_pat = (
-            rf"(?:在|at)\s*(?:点\s*)?(?:\$|\\\(|\\\[)?\s*{var}\s*=\s*"
-            r"([-+]?\d+(?:\.\d+)?(?:/\d+)?|\\frac\{[^{}]+\}\{[^{}]+\}|\\pi|pi)"
+        point = re.search(
+            rf"(?:在|\bat\b)\s*(?:点|(?:the\s+)?point\b)?\s*(?P<open>\${{1,2}}|\\\(|\\\[)?"
+            rf"\s*{var}\s*=\s*(?P<tail>[^\n]*)",
+            norm,
+            re.I,
         )
-        m_pt = re.search(eval_pt_pat, text, re.IGNORECASE) or re.search(
-            eval_pt_pat, norm, re.IGNORECASE
-        )
-        if m_pt:
-            eval_at = _compile_safe_sympy_expr(m_pt.group(1), set())
+        if point:
+            tail = point["tail"]
+            opener = point["open"]
+            if opener:
+                closing = {r"\(": r"\)", r"\[": r"\]"}.get(opener, opener)
+                value, closed, _ = tail.partition(closing)
+                if not closed:
+                    return None
+            else:
+                value = re.split(
+                    r"[\u4e00-\u9fff,;:。！？!?]|\.(?=\s|$)|\s+(?:and|for|to|using|where|with|is|in|on)\b",
+                    tail,
+                    maxsplit=1,
+                    flags=re.I,
+                )[0]
+            eval_at = _compile_safe_sympy_expr(value, set(), domain_terms=domain_terms)
+            if not eval_at:
+                return None
 
         return {
             "kind": "calculus_function",
@@ -1086,6 +1124,7 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
             "sympy_expr": compiled,
             "interval": interval,
             "eval_at": eval_at,
+            "domain_terms": list(dict.fromkeys(domain_terms)),
         }
     return None
 
@@ -1254,76 +1293,122 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "import sympy as sp",
             f"{var} = sp.Symbol({var!r}, real=True)",
             f"expr = sp.simplify({expr_code})",
+            f"polynomial = expr.is_polynomial({var})",
             f"d1_raw = sp.diff(expr, {var})",
-            f"d1 = sp.expand(d1_raw) if expr.is_polynomial({var}) else sp.simplify(d1_raw)",
-            f"d1_fac = sp.factor(d1) if expr.is_polynomial({var}) else d1",
-            f"d2 = sp.expand(sp.diff(d1, {var})) if expr.is_polynomial({var}) else sp.simplify(sp.diff(d1, {var}))",
-            f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})",
-            "crit_pts = []",
-            "for r in raw_crit:",
-            "    if r.is_real is True and r.is_finite is True:",
-            "        y_val = sp.simplify(expr.subs(" + var + ", r))",
-            "        d2_val = sp.simplify(d2.subs(" + var + ", r))",
-            "        if y_val.is_real is True and y_val.is_finite is True and d2_val.is_real is True and d2_val.is_finite is True:",
-            "            rx_f = float(sp.N(r))",
-            "            ry_f = float(sp.N(y_val))",
-            "            d2_num = float(sp.N(d2_val))",
-            "            if math.isfinite(rx_f) and math.isfinite(ry_f) and math.isfinite(d2_num):",
-            "                nature = 'local_min' if d2_num > 1e-9 else ('local_max' if d2_num < -1e-9 else 'stationary')",
-            "                crit_pts.append({",
-            "                    'x': str(r),",
-            "                    'x_latex': sp.latex(r),",
-            "                    'x_float': round(rx_f, 6),",
-            "                    'y': str(y_val),",
-            "                    'y_latex': sp.latex(y_val),",
-            "                    'y_float': round(ry_f, 6),",
-            "                    'd2_at_x': str(d2_val),",
-            "                    'nature': nature,",
-            "                })",
-            "crit_pts.sort(key=lambda item: item['x_float'])",
-            "xs = [p['x_float'] for p in crit_pts]",
-            "x_min = (min(xs) - 2.0) if xs else -3.0",
-            "x_max = (max(xs) + 2.0) if xs else 3.0",
+            "d1 = sp.expand(d1_raw) if polynomial else sp.simplify(d1_raw)",
+            "d1_fac = sp.factor(d1) if polynomial else d1",
+            f"d2_raw = sp.diff(d1, {var})",
+            "d2 = sp.expand(d2_raw) if polynomial else sp.simplify(d2_raw)",
+            "global_min = global_max = None",
+            "x_min, x_max = -3.0, 3.0",
         ]
+        if interval or eval_at:
+            # Terms come only from the expression whitelist, before cancellation.
+            terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
+            lines.append(f"domain_terms = [{terms}]")
         if interval:
             lo_code, hi_code = interval
             lines.extend(
                 [
                     f"lo_v = sp.simplify({lo_code})",
                     f"hi_v = sp.simplify({hi_code})",
-                    "lo_f = float(sp.N(lo_v)) if (lo_v.is_real is True and lo_v.is_finite is True) else None",
-                    "hi_f = float(sp.N(hi_v)) if (hi_v.is_real is True and hi_v.is_finite is True) else None",
-                    "global_max = None",
-                    "global_min = None",
-                    "if lo_f is not None and hi_f is not None and math.isfinite(lo_f) and math.isfinite(hi_f) and lo_f < hi_f:",
-                    "    x_min = lo_f",
-                    "    x_max = hi_f",
-                    "    crit_in_interval = [p for p in crit_pts if lo_f - 1e-9 <= p['x_float'] <= hi_f + 1e-9]",
-                    "    crit_pts = crit_in_interval",
-                    f"    y_lo = sp.simplify(expr.subs({var}, lo_v))",
-                    f"    y_hi = sp.simplify(expr.subs({var}, hi_v))",
-                    "    interval_candidates = []",
-                    "    if y_lo.is_real is True and y_lo.is_finite is True:",
-                    "        interval_candidates.append({'x': str(lo_v), 'x_float': round(lo_f, 6), 'y': str(y_lo), 'y_float': round(float(sp.N(y_lo)), 6), 'source': 'endpoint'})",
-                    "    if y_hi.is_real is True and y_hi.is_finite is True:",
-                    "        interval_candidates.append({'x': str(hi_v), 'x_float': round(hi_f, 6), 'y': str(y_hi), 'y_float': round(float(sp.N(y_hi)), 6), 'source': 'endpoint'})",
-                    "    for p in crit_pts:",
-                    "        interval_candidates.append({'x': p['x'], 'x_float': p['x_float'], 'y': p['y'], 'y_float': p['y_float'], 'source': p['nature']})",
-                    "    if interval_candidates:",
-                    "        global_max = max(interval_candidates, key=lambda c: c['y_float'])",
-                    "        global_min = min(interval_candidates, key=lambda c: c['y_float'])",
+                    "interval_ok = all(v.is_real is True and v.is_finite is True for v in (lo_v, hi_v)) and lo_v <= hi_v",
+                    "if interval_ok:",
+                    "    closed = sp.Interval(lo_v, hi_v)",
+                    "    for term, rule in domain_terms:",
+                    "        part = 1/term if rule == 'nonzero' else term",
+                    f"        if part.subs({var}, lo_v).is_real is not True or sp.calculus.util.continuous_domain(part, {var}, closed) != closed:",
+                    "            interval_ok = False",
+                    "            break",
+                    # Solve on the requested interval, including translated periods.
+                    # Points where the derivative is undefined can also be extrema.
+                    f"raw_crit = sp.solveset(d1, {var}, closed) if interval_ok and d1 != 0 else sp.S.EmptySet",
+                    f"edges = closed - sp.calculus.util.continuous_domain(d1, {var}, closed) if interval_ok and not polynomial else sp.S.EmptySet",
+                    "if raw_crit.is_finite_set is not True or edges.is_finite_set is not True:",
+                    "    interval_ok = False",
+                    "    raw_crit = []",
                 ]
             )
         else:
-            lines.extend(["global_max = None", "global_min = None"])
+            lines.append(f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})")
+        lines.extend(
+            [
+                "crit_pts = []",
+                "for r in raw_crit:",
+                "    if r.is_real is True and r.is_finite is True:",
+                "        y_val = sp.simplify(expr.subs(" + var + ", r))",
+                "        d2_val = sp.simplify(d2.subs(" + var + ", r))",
+                "        if y_val.is_real is True and y_val.is_finite is True and d2_val.is_real is True and d2_val.is_finite is True:",
+                "            rx_f = float(sp.N(r))",
+                "            ry_f = float(sp.N(y_val))",
+                "            d2_num = float(sp.N(d2_val))",
+                "            if math.isfinite(rx_f) and math.isfinite(ry_f) and math.isfinite(d2_num):",
+                "                nature = 'local_min' if d2_num > 1e-9 else ('local_max' if d2_num < -1e-9 else 'stationary')",
+                "                crit_pts.append({",
+                "                    'x': str(r),",
+                "                    'x_latex': sp.latex(r),",
+                "                    'x_float': rx_f,"
+                if interval
+                else "                    'x_float': round(rx_f, 6),",
+                "                    'y': str(y_val),",
+                "                    'y_latex': sp.latex(y_val),",
+                "                    'y_float': ry_f,"
+                if interval
+                else "                    'y_float': round(ry_f, 6),",
+                "                    'd2_at_x': str(d2_val),",
+                "                    'nature': nature,",
+                "                })",
+                "crit_pts.sort(key=lambda item: item['x_float'])",
+            ]
+        )
+        if interval:
+            # Compare exact ordinates. Floats for plotting can tie or even fall
+            # outside a short interval after rounding.
+            lines.extend(
+                [
+                    "if interval_ok:",
+                    "    x_min, x_max = float(lo_v), float(hi_v)",
+                    "    locations = [lo_v, hi_v] + list(raw_crit) + list(edges)",
+                    f"    candidates = [(r, sp.simplify(expr.subs({var}, r))) for r in locations]",
+                    "    if all(v.is_real is True and v.is_finite is True for r, v in candidates):",
+                    "        sources = {p['x']: p['nature'] for p in crit_pts}",
+                    "        extrema = []",
+                    "        for r, v in (min(candidates, key=lambda item: item[1]), max(candidates, key=lambda item: item[1])):",
+                    "            src = 'endpoint' if r in (lo_v, hi_v) else sources.get(str(r), 'critical')",
+                    "            extrema.append({'x': str(r), 'x_float': float(r), 'y': str(v), 'y_float': float(v), 'source': src})",
+                    "        global_min, global_max = extrema",
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "if crit_pts:",
+                    "    x_min = crit_pts[0]['x_float'] - 2.0",
+                    "    x_max = crit_pts[-1]['x_float'] + 2.0",
+                ]
+            )
 
         if eval_at:
+            # Check the original real domain before trusting a simplified slope.
             lines.extend(
                 [
                     f"pt_x = {eval_at}",
                     f"pt_y = sp.simplify(expr.subs({var}, pt_x))",
                     f"pt_slope = sp.simplify(d1.subs({var}, pt_x))",
-                    "eval_point = {'x': str(pt_x), 'y': str(pt_y), 'slope': str(pt_slope)}",
+                    "pt_ok = all(v.is_real is True and v.is_finite is True for v in (pt_x, pt_y, pt_slope))",
+                    "for term, rule in domain_terms:",
+                    f"    val = term.subs({var}, pt_x)",
+                    "    pt_ok = pt_ok and val.is_real is True and val.is_finite is True",
+                    "    if rule == 'nonzero':",
+                    "        pt_ok = pt_ok and val.is_zero is False",
+                    "    if pt_ok and rule == 'interior':",
+                    f"        pt_ok = pt_x in sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
+                    "if pt_ok and not polynomial:",
+                    "    h = sp.Symbol('h', positive=True)",
+                    f"    left = sp.limit((pt_y - expr.subs({var}, pt_x - h))/h, h, 0)",
+                    f"    right = sp.limit((expr.subs({var}, pt_x + h) - pt_y)/h, h, 0)",
+                    "    pt_ok = sp.simplify(left - pt_slope) == 0 and sp.simplify(right - pt_slope) == 0",
+                    "eval_point = {'x': str(pt_x), 'y': str(pt_y), 'slope': str(pt_slope)} if pt_ok else None",
                 ]
             )
         else:
@@ -1331,16 +1416,18 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
 
         lines.extend(
             [
-                "span = max(2.0, x_max - x_min)",
+                "span = x_max - x_min",
                 "steps = 24",
                 "curve_pts = []",
-                "for idx in range(steps + 1):",
-                "    xv = x_min + span * idx / steps",
+                "for idx in range(steps + 1 if span > 0 else 0):",
+                "    xv = x_max if idx == steps else x_min + span * idx / steps",
                 f"    yv_raw = sp.N(expr.subs({var}, sp.Float(xv)))",
                 "    if yv_raw.is_real is True:",
                 "        yv = float(yv_raw)",
                 "        if abs(yv) < 1e6:",
-                "            curve_pts.append([round(xv, 4), round(yv, 4)])",
+                "            curve_pts.append([xv, yv])"
+                if interval
+                else "            curve_pts.append([round(xv, 4), round(yv, 4)])",
                 "out = {",
                 "    'domain': 'calculus',",
                 f"    'variable': {var!r},",
@@ -1357,8 +1444,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 "    'global_min': global_min,",
                 "    'eval_point': eval_point,",
                 "    'curve_points': curve_pts,",
-                "    'x_range': [round(x_min, 3), round(x_max, 3)],",
-                "}",
+                "    'x_range': [x_min, x_max],}",
                 f"print({_FACT_PREFIX!r} + repr(out))",
             ]
         )
@@ -2292,12 +2378,19 @@ async def compute_verified_fact_sheet(
         )
 
     computed = _parse_fact_stdout(outcome.stdout) if outcome.exit_code == 0 else None
-    if not isinstance(computed, dict):
-        logger.warning(
-            "CustomLecture Stage-1 SymPy worker failed (exit=%s): %s",
-            outcome.exit_code,
-            (outcome.error or outcome.stderr)[:240],
+    if (
+        not isinstance(computed, dict)
+        or (spec.get("eval_at") and not computed.get("eval_point"))
+        or (
+            spec.get("interval") and not (computed.get("global_min") and computed.get("global_max"))
         )
+    ):
+        if not isinstance(computed, dict):
+            logger.warning(
+                "CustomLecture Stage-1 SymPy worker failed (exit=%s): %s",
+                outcome.exit_code,
+                (outcome.error or outcome.stderr)[:240],
+            )
         return (
             VerifiedFactSheet(
                 sympy_verified=False,
@@ -2684,6 +2777,13 @@ def _classify_llm_exception(exc: BaseException) -> str:
     return "llm_error"
 
 
+def _short_heading(text: str, limit: int) -> str:
+    # Body text can keep a long initial formula intact. In a heading use a
+    # shorter topic instead of displaying a clipped or overflowing equation.
+    heading = _truncate_preserving_math(text, limit)
+    return heading if len(heading) <= limit else ""
+
+
 def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -> str:
     is_en = req.language == "en"
     if facts.computed_values.get("kind") == "power_limit":
@@ -2697,8 +2797,8 @@ def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -
         or (req.pdf_context.excerpt_text.strip() if req.pdf_context else "")
     )
     first_line = _strip_cot_and_internal_ids(raw_source.splitlines()[0] if raw_source else "")
-    if first_line:
-        return _truncate_preserving_math(first_line, 28)
+    if heading := _short_heading(first_line, 28):
+        return heading
     domain_titles = {
         "calculus": ("Calculus Extrema & Analysis", "微积分求导与极值精讲"),
         "algebra": ("Equation Solving Walkthrough", "方程求解与根的分析"),
@@ -2959,7 +3059,15 @@ def _build_quick_check_from_facts(
                 if r.get("float") is not None
             ]
             canon = ", ".join(exacts)
-            variants = [canon, *exacts]
+            # Every grading variant must name the entire solution set. The
+            # labelled form lets the verifier check x₁, x₂ as well as plain values.
+            var = cv.get("variable", "x")
+            variants = [
+                canon,
+                "{" + canon + "}",
+                ", ".join(f"{var}={x}" for x in exacts),
+                ", ".join(str(r.get("latex") or r["exact"]) for r in roots),
+            ]
             if len(exacts) == 2:
                 variants.append(f"{exacts[1]}, {exacts[0]}")
             if len(floats) == len(exacts) and floats:
@@ -3559,52 +3667,222 @@ def _source_context_intro_md(req: CustomLectureRequest) -> str:
     return "\n".join(lines)
 
 
+def _preview_chart(chart: MicroChartBlock, pending: PendingQuickChecks) -> MicroChartBlock:
+    """Preserve the plot and givens, deferring annotations that solve the exercise."""
+    spec = chart.normalized_spec
+    if isinstance(spec, FunctionMicroElementSpec):
+        shade = spec.shaded_area
+        if shade:
+            shade = shade.model_copy(update={"label": pending.visible(shade.label)})
+        spec = spec.model_copy(
+            update={
+                "annotations": [
+                    a
+                    for a in spec.annotations
+                    if not pending.discloses(a.text) and not pending.discloses(str(a.y))
+                ],
+                "process_steps": [
+                    step for step in spec.process_steps if not pending.discloses(step.description)
+                ],
+                "shaded_area": shade,
+            }
+        )
+    elif isinstance(spec, FormulaAnatomyCardSpec):
+        spec = spec.model_copy(
+            update={
+                "intuition_one_liner_zh": pending.visible(spec.intuition_one_liner_zh),
+                "hero_formula_latex": pending.visible(spec.hero_formula_latex),
+                "symbol_breakdowns": [
+                    item.model_copy(update={"explanation_zh": pending.visible(item.explanation_zh)})
+                    for item in spec.symbol_breakdowns
+                    if not pending.discloses(item.symbol_latex)
+                ],
+            }
+        )
+    elif isinstance(spec, KpiComparisonBarSpec):
+        spec = spec.model_copy(
+            update={
+                "subtitle_zh": pending.visible(spec.subtitle_zh),
+                "callout": None
+                if spec.callout and pending.discloses(spec.callout.value)
+                else spec.callout,
+            }
+        )
+    elif isinstance(spec, VectorForceDiagramSpec):
+        spec = spec.model_copy(
+            update={
+                "vectors": [
+                    v.model_copy(update={"label": pending.visible(v.label)}) for v in spec.vectors
+                ]
+            }
+        )
+    return chart.model_copy(
+        update={"normalized_spec": spec, "subtitle_zh": pending.visible(chart.subtitle_zh)}
+    )
+
+
+def _preview_step(
+    frame: WhiteboardLessonFrame, pending: PendingQuickChecks, language: CustomLectureLanguage
+) -> WhiteboardLessonFrame:
+    keypoint = pending.visible(frame.keypoint_zh) or ("Check" if language == "en" else "核对")
+    blocks: list[WhiteboardBlock] = []
+    for block in frame.blocks:
+        if isinstance(block, ConceptHeadingBlock):
+            block = block.model_copy(
+                update={"title": keypoint, "subtitle": pending.visible(block.subtitle)}
+            )
+        elif isinstance(block, BoardMarkdownBlock):
+            text = pending.visible(block.markdown)
+            if not text and block.id.endswith("_verified_fact_note"):
+                continue
+            block = block.model_copy(update={"markdown": text or keypoint})
+        elif isinstance(block, MicroChartBlock):
+            block = _preview_chart(block, pending)
+        elif isinstance(block, QuickCheckAnchorBlock):
+            continue
+        blocks.append(block)
+    narration = frame.narration
+    if any(
+        pending.discloses(s)
+        for s in (
+            narration.spoken_narration_zh,
+            narration.subtitle_zh,
+            *(c.text for c in narration.captions),
+        )
+    ):
+        # A stale audio URL or timed cue would still read out the removed result.
+        narration = _build_narration(
+            pending.visible(narration.subtitle_zh) or keypoint,
+            frame_id=frame.frame_id,
+            block_id=f"{frame.frame_id}_board",
+            raw_duration_ms=narration.duration_ms,
+            lang=language,
+        )
+    return frame.model_copy(
+        update={
+            "keypoint_zh": keypoint,
+            "blocks": blocks,
+            "narration": narration,
+            "quick_check": None,
+        }
+    )
+
+
+_LIMIT_BOUNDARY = re.compile(
+    r"\\(?:begin|end)\{[^{}]+\}|\\[{},;]|[{}]|\\\\|(?:&\s*)?[=＝≈，,;；]"
+    r"|\\(?:stackrel|overset|underset|sim|approx|equiv|xrightarrow|Rightarrow|longrightarrow|rightarrow|to)\b"
+    r"|\\text(?=\s*\{(?:答案|解得|所以|结果|answer|result))"
+)
+
+
+def _limit_check_stem(formula: str) -> str:
+    """Keep operations around a limit but stop at the first worked relation."""
+    width = 1 if formula.startswith("$") and not formula.startswith("$$") else 2
+    body = formula[width:-width].strip()
+    body = re.sub(
+        r"^\\begin\{(?:aligned|align\*?|gathered|equation\*?)\}|\\end\{(?:aligned|align\*?|gathered|equation\*?)\}$",
+        "",
+        body,
+    ).strip()
+    if body.startswith(r"\boxed{"):
+        box = read_group(body, len(r"\boxed"))
+        if box and r"\lim" in box[0] and "=" in box[0]:
+            body = box[0]
+
+    # The arrow in x\to0, conditions in subscripts and cases inside
+    # the operand are not steps of the worked solution.
+    start = depth = 0
+    for token in _LIMIT_BOUNDARY.finditer(body):
+        if token[0].startswith(("{", r"\begin")):
+            depth += 1
+        elif token[0].startswith(("}", r"\end")):
+            depth -= 1
+        elif not depth and token[0] not in (r"\{", r"\}", r"\,", r"\;"):
+            if r"\lim" in body[start : token.start()]:
+                body = body[: token.start()]
+                break
+            if token[0] != r"\text":
+                start = token.end()
+    stem = re.sub(r"^(?:(?:\\text\{[^{}]*\}|\\q?quad)\s*)+", "", body[start:].strip())
+    stem = re.sub(r"(?:\\(?:q?quad|[,;! ])\s*)+$", "", stem)
+    if not re.search(r"\\lim(?![a-zA-Z])", stem) or has_incomplete_board_math("$" + stem + "$"):
+        return ""
+    return stem
+
+
 def _protect_custom_checks(
     frames: list[WhiteboardLessonFrame],
     facts: VerifiedFactSheet,
     language: CustomLectureLanguage,
     pace_mode: CustomLecturePaceMode,
-) -> list[WhiteboardLessonFrame]:
+) -> tuple[list[WhiteboardLessonFrame], PendingQuickChecks]:
     """Expose the question, never a worked board or audio, before a custom check."""
     is_en = language == "en"
+    candidates = {i: check for i, f in enumerate(frames) if (check := f.quick_check)}
+    slots = list(candidates)
+    pause = None
+    if pace_mode == "socratic" and slots:
+        # Keep the director's inflection and closing exercise on their original
+        # boards. If every frame is marked, give the opening example room first.
+        # Grading an early check exposes its key. Keep equivalent answers
+        # (including a repeated definite integral) for the closing check only.
+        closing = PendingQuickChecks([candidates[slots[-1]]])
+        early = [
+            i
+            for i in slots[:-1]
+            if not any(
+                closing.discloses(key)
+                for key in (
+                    candidates[i].expected_answer_canonical,
+                    *candidates[i].accepted_variants,
+                )
+            )
+        ]
+        pause_pattern = re.compile(r"微停顿|拐点|micro[- ]?pause", re.I)
+        pause = next(
+            (i for i in early if pause_pattern.search(frames[i].keypoint_zh)),
+            next((i for i in early if i > 0), early[0] if early else None),
+        )
+        # A non-blocking inflection frame remains a pause, even if its
+        # redundant quiz was removed. Otherwise label the sole active check.
+        keep = {slots[-1]}
+        if pause is not None:
+            keep.add(pause)
+        elif not any(pause_pattern.search(f.keypoint_zh) for f in frames[:-1]):
+            pause = slots[-1]
+    elif pace_mode == "standard":
+        keep = {len(frames) - 1}
+    else:
+        keep = set()
+    checks = {i: check for i, check in candidates.items() if i in keep}
+    pending = initial = PendingQuickChecks(list(checks.values()))
     protected = []
     for index, frame in enumerate(frames):
-        qc = frame.quick_check
-        if pace_mode == "standard" and index < len(frames) - 1 and qc is not None:
-            # An overeager director can attach a quiz to every worked step.
-            # Keep the original board, charts and voice. Do not move a quiz
-            # to an unrelated step or leave an interactive anchor behind.
-            blocks = [b for b in frame.blocks if not isinstance(b, QuickCheckAnchorBlock)]
-            protected.append(frame.model_copy(update={"blocks": blocks, "quick_check": None}))
-            continue
+        qc = checks.get(index)
         if qc is None:
-            protected.append(frame)
+            protected.append(_preview_step(frame, pending, language))
             continue
         board = "\n\n".join(
             b.markdown
             for b in frame.blocks
             if b.kind == "board_markdown" and b.id == qc.anchor_block_id
         )
-        question = qc.question_zh
+        question = pending.visible(qc.question_zh)
         # Older directors put the exercise on the board, then ask only "this limit?".
         # Keep the entire left operand, never the steps to the right of a relation.
-        if r"\lim" not in question and re.search(r"极限|\blimit\b", question, re.I):
+        refers_to_limit = re.search(r"极限|\blimit\b", question, re.I) or (
+            facts.computed_values.get("kind") == "power_limit"
+            and re.search(
+                r"原式(?:的值|等于|是|为)|\boriginal (?:expression|quotient)\b", question, re.I
+            )
+        )
+        if r"\lim" not in question and refers_to_limit:
             stem = ""
             for formula in _MATH_SEGMENT_STRIP_RE.findall(board):
                 if r"\lim" not in formula:
                     continue
-                expr = (
-                    formula[formula.index(r"\lim") :]
-                    .rstrip("$")
-                    .removesuffix(r"\]")
-                    .removesuffix(r"\)")
-                )
-                stem = re.split(
-                    r"\\(?:stackrel|overset|sim|approx|equiv|xrightarrow|Rightarrow)\b|[=＝≈]",
-                    expr,
-                    1,
-                )[0].strip()
-                if stem.count("{") != stem.count("}") or stem.endswith("\\"):
+                stem = _limit_check_stem(formula)
+                if pending.discloses(stem):
                     stem = ""
                 break
             if (
@@ -3617,11 +3895,21 @@ def _protect_custom_checks(
                 question = "$" + stem + "$\n" + question
         label = (
             ("Pause and try" if is_en else "拐点微停顿")
-            if "微停顿" in frame.keypoint_zh or "Micro-Pause" in frame.keypoint_zh
+            if index == pause
             else ("Quick check" if is_en else "10 秒快检")
         )
-        solution = qc.solution_markdown or board or qc.expected_answer_canonical
-        check = qc.model_copy(update={"question_zh": question, "solution_markdown": solution})
+        # Grading unlocks this check only. The review (including a board
+        # reused as the solution) must still withhold later answers.
+        later = PendingQuickChecks([q for i, q in checks.items() if i > index])
+        solution = later.visible(qc.solution_markdown or board) or qc.expected_answer_canonical
+        check = qc.model_copy(
+            update={
+                "question_zh": question,
+                "solution_markdown": solution,
+                "praise_zh": later.visible(qc.praise_zh),
+                "gentle_nudge_zh": pending.visible(qc.gentle_nudge_zh),
+            }
+        )
         blocks: list[WhiteboardBlock] = [
             BoardMarkdownBlock(id=qc.anchor_block_id, markdown=question),
             QuickCheckAnchorBlock(
@@ -3641,11 +3929,15 @@ def _protect_custom_checks(
                     "blocks": blocks,
                     "narration": narration,
                     "keypoint_zh": label,
+                    "lesson_phase": "p3_l0_demo"
+                    if index == len(frames) - 1
+                    else frame.lesson_phase,
                     "quick_check": check,
                 }
             )
         )
-    return protected
+        pending = later
+    return protected, initial
 
 
 def _compile_deterministic_custom_deck(
@@ -3679,7 +3971,7 @@ def _compile_deterministic_custom_deck(
 
     intro_md = norm_fn(_source_context_intro_md(req))
     step_md, pitfall_md = _format_verified_derivation_markdown(
-        facts, req.language, defer_limit_value=req.pace_mode == "standard"
+        facts, req.language, defer_limit_value=req.pace_mode != "fast_45s"
     )
     step_md = norm_fn(step_md)
     pitfall_md = norm_fn(pitfall_md)
@@ -4015,7 +4307,7 @@ def _compile_deterministic_custom_deck(
             )
         )
 
-    frames = _protect_custom_checks(frames, facts, req.language, req.pace_mode)
+    frames, pending = _protect_custom_checks(frames, facts, req.language, req.pace_mode)
     total_ms = sum(f.narration.duration_ms for f in frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
@@ -4047,9 +4339,9 @@ def _compile_deterministic_custom_deck(
         total_frames=len(frames),
         frames=frames,
         estimated_minutes=estimated_minutes,
-        persistent_visual=None if req.data_saver_mode else sympy_chart,
+        persistent_visual=_preview_chart(sympy_chart, pending) if sympy_chart else None,
         pinned_lab=None,
-        feynman_intuition_zh=facts.verification_summary or title,
+        feynman_intuition_zh=pending.visible(facts.verification_summary) or pending.visible(title),
         suggested_questions_zh=suggested_qs,
         custom_meta=CustomLectureMeta(
             source_kind=req.source_kind,
@@ -4079,9 +4371,9 @@ def _build_director_prompts(
     )
     pace_guide = {
         "fast_45s": (
-            f"Exactly {default_f} frames (fast 45-second express walkthrough: framing -> core verified step -> final takeaway)."
+            f"Exactly {default_f} frames (fast 45-second express walkthrough: framing -> core verified step -> final takeaway). Set quick_check to null in every frame."
             if is_en
-            else f"严格输出 {default_f} 幕（45 秒速通：破题锁条件 → 核心一步推导 → 结论与避坑速记），每幕精炼直击重点。"
+            else f"严格输出 {default_f} 幕（45 秒速通：破题锁条件 → 核心一步推导 → 结论与避坑速记），每幕精炼直击重点，quick_check 均为 null。"
         ),
         "standard": (
             f"{min_f}-{max_f} frames (default {default_f}): full derivation covering framing, main steps, pitfall verification, and synthesis. "
@@ -4092,7 +4384,7 @@ def _build_director_prompts(
             "仅最后一幕可设一道迁移快检。此前各幕的 quick_check 必须为 null，板书和口播都要保留完整推导。"
         ),
         "socratic": (
-            f"{min_f}-{max_f} frames (default {default_f}): include an inflection micro-pause frame and at least one 10-second quick_check anchor."
+            f"{min_f}-{max_f} frames (default {default_f}): include an inflection micro-pause frame and one or two 10-second quick_check anchors."
             if is_en
             else f"输出 {min_f}–{max_f} 幕（推荐 {default_f} 幕）：包含至少 1 处拐点微停顿引导与 1–2 个 10 秒 quick_check 小测锚点。"
         ),
@@ -4148,6 +4440,38 @@ def _build_director_prompts(
     return sys_prompt, user_prompt
 
 
+_DIRECTOR_ECHO = re.compile(
+    r"^[ \t>*#-]*(?:"
+    r"(?:\[(?:system|developer|user)\]|(?:system|developer|user|系统(?:指令|提示词)?|用户)[ \t]*[:：]).*"
+    r"|(?:先别出题|只(?:检查|核对)这一步)(?:[，,].*)?"
+    r"|(?:请|你能|能不能)?再?(?:(?:讲|解释)(?:一下|一遍)|给(?:我)?(?:一)?个提示)[吗呗吧]?"
+    r"|(?:can you explain (?:this|that) again|just give me a hint)"
+    r")[.。！？?! \t\r]*$",
+    re.I | re.M,
+)
+
+
+def _director_text(value: object) -> str:
+    """Keep authored content separate from request echoes and placeholder markup."""
+    if not isinstance(value, str):
+        return ""
+    text = restore_decoded_commands(value)
+    # Truncated reasoning must end at this JSON field, not in a later frame.
+    text = re.split(
+        r"<(?:think|thought|reasoning|analysis)\b[^>]*>",
+        _THINK_TAG_RE.sub("", text),
+        maxsplit=1,
+        flags=re.I,
+    )[0]
+    text = _strip_cot_and_internal_ids(_DIRECTOR_ECHO.sub("", text))
+    visible = re.sub(r"</?(?:details|summary|br)\b[^>]*>|&nbsp;", "", text, flags=re.I)
+    return "" if re.fullmatch(r"[\s#>*_~\x60-]*", visible) else text
+
+
+def _text_fields(item: Mapping, *keys: str) -> bool:
+    return all(item.get(k) is None or isinstance(item[k], str) for k in keys)
+
+
 def _parse_and_validate_llm_lecture(
     raw_output: str,
     req: CustomLectureRequest,
@@ -4185,10 +4509,10 @@ def _parse_and_validate_llm_lecture(
     kp_id = f"custom:{req.source_kind}:{short_hash}"
     deck_id = f"deck:custom:{short_hash}"
 
-    title_raw = _strip_cot_and_internal_ids(str(parsed.get("title") or ""))
-    title = (
-        _truncate_preserving_math(title_raw, 32) if title_raw else _derive_lecture_title(req, facts)
-    )
+    title_raw = norm_fn(_director_text(parsed.get("title")))
+    if has_incomplete_board_math(title_raw):
+        title_raw = ""
+    title = _short_heading(title_raw, 32) or _short_heading(_derive_lecture_title(req, facts), 32)
     if not is_en and _looks_like_degraded_english_prose(title):
         return None
 
@@ -4209,6 +4533,15 @@ def _parse_and_validate_llm_lecture(
     built_frames: list[WhiteboardLessonFrame] = []
     combined_student_text: list[str] = []
 
+    def contradicts_limit(text: str) -> bool:
+        return lecture_limits.contradicts(
+            text, facts.computed_values, facts.expressions[0] if facts.expressions else ""
+        )
+
+    def consistent_text(value: object) -> str:
+        text = _director_text(value)
+        return "" if contradicts_limit(text) else text
+
     for idx, item in enumerate(raw_frames, start=1):
         if not isinstance(item, Mapping):
             return None
@@ -4224,20 +4557,30 @@ def _parse_and_validate_llm_lecture(
         else:
             phase = "p2_build"
 
-        kp_raw = _strip_cot_and_internal_ids(
-            str(item.get("keypoint") or item.get("keypoint_zh") or "")
-        )
-        md_raw = _strip_cot_and_internal_ids(str(item.get("board_markdown") or ""))
-        spoken_raw = _strip_cot_and_internal_ids(
-            str(item.get("spoken_narration") or item.get("spoken_narration_zh") or kp_raw)
+        if not _text_fields(
+            item, "keypoint", "keypoint_zh", "spoken_narration", "spoken_narration_zh"
+        ):
+            return None
+        kp_raw = _director_text(item.get("keypoint") or item.get("keypoint_zh"))
+        md_raw = _director_text(item.get("board_markdown"))
+        spoken_raw = (
+            _director_text(item.get("spoken_narration") or item.get("spoken_narration_zh"))
+            or kp_raw
         )
         if not kp_raw or not md_raw:
             return None
 
         combined_student_text.extend([kp_raw, md_raw, spoken_raw])
 
-        kp_clean = _truncate_preserving_math(norm_fn(kp_raw), 28)
-        md_clean = _truncate_preserving_math(norm_fn(md_raw), 2400)
+        # Validate before shortening. A clipped heading or an optional ellipsis
+        # must not conceal broken source math from the director fallback.
+        kp_math, md_math = norm_fn(kp_raw), norm_fn(md_raw)
+        if any(has_incomplete_board_math(s) for s in (kp_math, md_math, norm_fn(spoken_raw))):
+            return None
+        kp_clean = _short_heading(kp_math, 28) or _short_heading(title, 28)
+        md_clean = _truncate_preserving_math(md_math, 2400)
+        if not kp_clean or not md_clean:
+            return None
 
         blocks: list[WhiteboardBlock] = [
             ConceptHeadingBlock(
@@ -4253,39 +4596,40 @@ def _parse_and_validate_llm_lecture(
 
         qc_spec: WhiteboardQuickCheckSpec | None = None
         raw_qc = item.get("quick_check")
-        if isinstance(raw_qc, Mapping):
-            q_txt = _strip_cot_and_internal_ids(str(raw_qc.get("question") or ""))
+        if isinstance(raw_qc, Mapping) and _text_fields(
+            raw_qc, "question", "worked_solution", "nudge", "praise"
+        ):
+            q_txt, solution, praise, nudge = (
+                norm_fn(consistent_text(raw_qc.get(key)))
+                for key in ("question", "worked_solution", "praise", "nudge")
+            )
             ans_raw = raw_qc.get("expected_answer")
-            if q_txt and ans_raw is not None and str(ans_raw).strip():
+            if isinstance(ans_raw, int) or (isinstance(ans_raw, float) and math.isfinite(ans_raw)):
+                ans_raw = str(ans_raw)
+            # A single minus sign is a valid key, not a Markdown bullet.
+            answer = restore_decoded_commands(ans_raw).strip() if isinstance(ans_raw, str) else ""
+            if (
+                q_txt
+                and answer
+                and not contradicts_limit(answer)
+                and not any(
+                    has_incomplete_board_math(s)
+                    for s in (q_txt, solution, praise, nudge, norm_fn(answer))
+                )
+            ):
                 check_id = f"{fid}_qc"
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
-                    question_zh=norm_fn(q_txt),
-                    expected_answer_canonical=str(ans_raw).strip(),
-                    solution_markdown=_truncate_preserving_math(
-                        norm_fn(
-                            _strip_cot_and_internal_ids(str(raw_qc.get("worked_solution") or ""))
-                        ),
-                        2400,
-                    )
-                    or None,
-                    praise_zh=norm_fn(
-                        _strip_cot_and_internal_ids(
-                            str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!"))
-                        )
-                    ),
-                    gentle_nudge_zh=norm_fn(
-                        _strip_cot_and_internal_ids(
-                            str(
-                                raw_qc.get("nudge")
-                                or (
-                                    "结合板书关键式再核对一遍。"
-                                    if not is_en
-                                    else "Check the board derivation again."
-                                )
-                            )
-                        )
+                    question_zh=q_txt,
+                    expected_answer_canonical=answer,
+                    solution_markdown=_truncate_preserving_math(solution, 2400) or None,
+                    praise_zh=praise or ("回答正确！" if not is_en else "Correct!"),
+                    gentle_nudge_zh=nudge
+                    or (
+                        "结合板书关键式再核对一遍。"
+                        if not is_en
+                        else "Check the board derivation again."
                     ),
                     anchor_frame_id=fid,
                     anchor_block_id=board_id,
@@ -4316,12 +4660,7 @@ def _parse_and_validate_llm_lecture(
             )
         )
 
-    if any(
-        lecture_limits.contradicts(
-            block, facts.computed_values, facts.expressions[0] if facts.expressions else ""
-        )
-        for block in [title, *combined_student_text]
-    ):
+    if any(contradicts_limit(block) for block in [title, *combined_student_text]):
         logger.warning("CustomLecture rejected an inconsistent limit explanation")
         return None
 
@@ -4383,18 +4722,30 @@ def _parse_and_validate_llm_lecture(
                 update={"blocks": [*sol_frame.blocks, verified_note]}
             )
 
+    def optional_text(value: object) -> str:
+        text = consistent_text(value)
+        return "" if has_incomplete_board_math(norm_fn(text)) else text
+
     intuition = (
-        _strip_cot_and_internal_ids(str(parsed.get("feynman_intuition") or ""))
-        or facts.verification_summary
-        or title
+        optional_text(parsed.get("feynman_intuition")) or facts.verification_summary or title
     )
     raw_sq = parsed.get("suggested_questions")
     suggested = (
-        [_strip_cot_and_internal_ids(str(q)) for q in raw_sq if str(q).strip()][:3]
-        if isinstance(raw_sq, list)
-        else []
+        [text for q in raw_sq if (text := optional_text(q))][:3] if isinstance(raw_sq, list) else []
     )
-    built_frames = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
+    built_frames, pending = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
+    for frame in built_frames:
+        check = frame.quick_check
+        if check and (
+            not check.question_zh.strip()
+            or lecture_limits.contradicts_check(
+                check.question_zh,
+                check.expected_answer_canonical,
+                facts.computed_values,
+                facts.expressions[0] if facts.expressions else "",
+            )
+        ):
+            return None
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
@@ -4413,10 +4764,10 @@ def _parse_and_validate_llm_lecture(
         total_frames=len(built_frames),
         frames=built_frames,
         estimated_minutes=estimated_minutes,
-        persistent_visual=None if req.data_saver_mode else sympy_chart,
+        persistent_visual=_preview_chart(sympy_chart, pending) if sympy_chart else None,
         pinned_lab=None,
-        feynman_intuition_zh=norm_fn(intuition),
-        suggested_questions_zh=suggested,
+        feynman_intuition_zh=pending.visible(norm_fn(intuition)) or pending.visible(title),
+        suggested_questions_zh=[q for q in suggested if not pending.discloses(q)],
         custom_meta=CustomLectureMeta(
             source_kind=req.source_kind,
             pace_mode=req.pace_mode,

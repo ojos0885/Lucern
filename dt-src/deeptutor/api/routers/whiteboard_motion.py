@@ -42,6 +42,7 @@ from deeptutor.learning.whiteboard_compiler import (
     FormulaAnatomyCardSpec,
     KitLabBlock,
     MicroChartBlock,
+    PendingQuickChecks,
     QuickCheckAnchorBlock,
     WhiteboardLessonDeck,
 )
@@ -75,7 +76,9 @@ _POSIX_LOCAL_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_:/])(?:/(?:Users|home|var|tmp|private|etc|opt|mnt)/[^\s\"'<>()]+|file://[^\s\"'<>()]+)",
     re.IGNORECASE,
 )
-_SCRIPT_TAG_RE = re.compile(r"<\s*script\b[^>]*>[\s\S]*?<\s*/\s*script\s*>|<\s*/?\s*script\b[^>]*>", re.IGNORECASE)
+_SCRIPT_TAG_RE = re.compile(
+    r"<\s*script\b[^>]*>[\s\S]*?<\s*/\s*script\s*>|<\s*/?\s*script\b[^>]*>", re.IGNORECASE
+)
 _FILENAME_SAFE_RE = re.compile(r"[^a-zA-Z0-9_-]+")
 
 _SVG_ALLOWED_TAGS = frozenset(
@@ -240,7 +243,7 @@ def _scrub_sensitive_text(raw: Any) -> str:
     return text
 
 
-def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
+def _sanitize_svg_for_offline_html(raw_svg: str, pending: PendingQuickChecks) -> str:
     """Strictly allowlist safe SVG geometry tags and attributes with zero external refs/scripts."""
     cleaned = str(raw_svg or "").strip()
     if not cleaned or "<svg" not in cleaned.lower():
@@ -261,6 +264,10 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
     def _rebuild(node: Any) -> StdET.Element | None:
         nonlocal uses_xlink
         tag = _local(node.tag)
+        if tag in {"text", "tspan", "title", "desc"} and pending.discloses(
+            "".join(node.itertext())
+        ):
+            return None
         if tag == "a":
             # Unwrap <a> into neutral <g> so safe nested geometry survives while links are stripped
             safe_el = StdET.Element("g")
@@ -301,7 +308,9 @@ def _sanitize_svg_for_offline_html(raw_svg: str) -> str:
                 else:
                     safe_el.set("href", val_str)
                 continue
-            if "url(" in low_val and not re.fullmatch(r"url\(\s*['\"]?#[\w.:-]+['\"]?\s*\)", val_str, re.IGNORECASE):
+            if "url(" in low_val and not re.fullmatch(
+                r"url\(\s*['\"]?#[\w.:-]+['\"]?\s*\)", val_str, re.IGNORECASE
+            ):
                 continue
             # Restore canonical camelCase for viewBox/marker/gradient/clipPath attributes
             canon_attr = _SVG_CANONICAL_ATTRS.get(low_attr, low_attr)
@@ -337,28 +346,31 @@ def _safe_json_for_script_tag(payload: Any) -> str:
     )
 
 
-def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
+def _render_block_to_offline_payload(block: Any, pending: PendingQuickChecks) -> dict[str, Any]:
+    def visible(text: str) -> str:
+        return pending.visible(_scrub_sensitive_text(text))
+
     safe_id = _scrub_sensitive_text(getattr(block, "id", "blk"))
     if isinstance(block, ConceptHeadingBlock):
         return {
             "id": safe_id,
             "kind": "concept_heading",
-            "title": _scrub_sensitive_text(block.title),
-            "subtitle": _scrub_sensitive_text(block.subtitle),
+            "title": visible(block.title),
+            "subtitle": visible(block.subtitle),
         }
     if isinstance(block, BoardMarkdownBlock):
         return {
             "id": safe_id,
             "kind": "board_markdown",
             "tone": block.tone,
-            "markdown": _scrub_sensitive_text(block.markdown),
+            "markdown": visible(block.markdown),
         }
     if isinstance(block, DiagramSvgBlock):
         return {
             "id": safe_id,
             "kind": "diagram_svg",
-            "caption": _scrub_sensitive_text(block.caption),
-            "svg": _sanitize_svg_for_offline_html(block.svg),
+            "caption": visible(block.caption),
+            "svg": _sanitize_svg_for_offline_html(block.svg, pending),
         }
     if isinstance(block, MicroChartBlock):
         spec = block.normalized_spec
@@ -366,25 +378,25 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
         hero_formula = ""
         trap_zh = ""
         if isinstance(spec, FormulaAnatomyCardSpec):
-            hero_formula = _scrub_sensitive_text(spec.hero_formula_latex)
+            hero_formula = visible(spec.hero_formula_latex)
             for idx, item in enumerate(spec.symbol_breakdowns):
                 formula_items.append(
                     {
                         "token_id": _scrub_sensitive_text(
                             item.byrne_ref.strip() or f"{safe_id}:sym:{idx}"
                         ),
-                        "symbol": _scrub_sensitive_text(item.symbol_latex),
-                        "role": _scrub_sensitive_text(item.role_label_zh),
-                        "explanation": _scrub_sensitive_text(item.explanation_zh),
+                        "symbol": visible(item.symbol_latex),
+                        "role": visible(item.role_label_zh),
+                        "explanation": visible(item.explanation_zh),
                     }
                 )
             if spec.top_trap:
-                trap_zh = _scrub_sensitive_text(spec.top_trap.trap_zh)
+                trap_zh = visible(spec.top_trap.trap_zh)
         return {
             "id": safe_id,
             "kind": "micro_chart",
-            "title": _scrub_sensitive_text(block.title_zh),
-            "subtitle": _scrub_sensitive_text(block.subtitle_zh),
+            "title": visible(block.title_zh),
+            "subtitle": visible(block.subtitle_zh),
             "hero_formula": hero_formula,
             "formula_items": formula_items,
             "trap_zh": trap_zh,
@@ -393,11 +405,11 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
         return {
             "id": safe_id,
             "kind": "kit_lab",
-            "title": _scrub_sensitive_text(block.title or block.template_id),
+            "title": visible(block.title or block.template_id),
             "scene_id": _scrub_sensitive_text(block.scene_id),
             "template_id": _scrub_sensitive_text(block.template_id),
             "params": {
-                _scrub_sensitive_text(str(k)): _scrub_sensitive_text(v) if isinstance(v, str) else v
+                _scrub_sensitive_text(str(k)): visible(v) if isinstance(v, str) else v
                 for k, v in (block.params or {}).items()
             },
         }
@@ -405,7 +417,7 @@ def _render_block_to_offline_payload(block: Any) -> dict[str, Any]:
         return {
             "id": safe_id,
             "kind": "quick_check_anchor",
-            "prompt": _scrub_sensitive_text(block.prompt),
+            "prompt": visible(block.prompt),
         }
     return {"id": safe_id, "kind": "unknown"}
 
@@ -435,7 +447,10 @@ def build_offline_interactive_html(
         or (scene.frames[0].keypoint_zh if scene.frames else "")
         or ("Lucern Offline Whiteboard" if is_en else "Lucern 离线白板精讲")
     )
-    safe_title = _scrub_sensitive_text(raw_title).strip() or "Lucern Whiteboard"
+    # This export has no grading state. The entire document, including later
+    # frames and the embedded JSON, is readable regardless of the eye toggle.
+    pending = PendingQuickChecks([f.quick_check for f in scene.frames if f.quick_check])
+    safe_title = pending.visible(_scrub_sensitive_text(raw_title)).strip() or "Lucern Whiteboard"
     safe_title_html = html.escape(safe_title)
 
     export_frames: list[dict[str, Any]] = []
@@ -443,27 +458,34 @@ def build_offline_interactive_html(
         qc_payload = None
         if frame.quick_check is not None:
             qc_payload = {
-                "question": _scrub_sensitive_text(frame.quick_check.question_zh),
-                "answer": _scrub_sensitive_text(frame.quick_check.expected_answer_canonical),
-                "nudge": _scrub_sensitive_text(frame.quick_check.gentle_nudge_zh),
+                "question": pending.visible(_scrub_sensitive_text(frame.quick_check.question_zh)),
             }
+        spoken = _scrub_sensitive_text(frame.narration.spoken_narration_zh)
+        subtitle = _scrub_sensitive_text(frame.narration.subtitle_zh)
+        timings = frame.word_timings
+        if any(pending.discloses(s) for s in (spoken, subtitle, "".join(w.word for w in timings))):
+            # Token-by-token filtering could reassemble a split answer or keep
+            # stale highlighting after a sentence was removed.
+            timings = []
         export_frames.append(
             {
                 "frame_id": _scrub_sensitive_text(frame.frame_id),
                 "frame_index": frame.frame_index,
-                "keypoint": _scrub_sensitive_text(frame.keypoint_zh),
+                "keypoint": pending.visible(_scrub_sensitive_text(frame.keypoint_zh)),
                 "duration_ms": frame.duration_ms,
-                "spoken": _scrub_sensitive_text(frame.narration.spoken_narration_zh),
-                "subtitle": _scrub_sensitive_text(frame.narration.subtitle_zh),
-                "blocks": [_render_block_to_offline_payload(b) for b in frame.blocks],
+                "spoken": pending.visible(spoken),
+                "subtitle": pending.visible(subtitle),
+                "blocks": [_render_block_to_offline_payload(b, pending) for b in frame.blocks],
                 "word_timings": [
                     {
                         "word": _scrub_sensitive_text(w.word),
                         "start_ms": w.start_ms,
                         "end_ms": w.end_ms,
-                        "formula_token_id": _scrub_sensitive_text(w.formula_token_id) if w.formula_token_id else None,
+                        "formula_token_id": _scrub_sensitive_text(w.formula_token_id)
+                        if w.formula_token_id
+                        else None,
                     }
-                    for w in frame.word_timings
+                    for w in timings
                 ],
                 "svg_stroke_reveals": [
                     {
@@ -496,7 +518,7 @@ def build_offline_interactive_html(
         "paper_theme": paper_theme,
         "include_answer_mask": include_answer_mask,
         "language": language,
-        "feynman_intuition": _scrub_sensitive_text(scene.feynman_intuition_zh),
+        "feynman_intuition": pending.visible(_scrub_sensitive_text(scene.feynman_intuition_zh)),
         "frames": export_frames,
     }
     json_blob = _safe_json_for_script_tag(export_payload)
@@ -513,7 +535,6 @@ def build_offline_interactive_html(
         "grid": "Warm Grid" if is_en else "细方格本",
         "dark": "Dark Study" if is_en else "护眼深灰格",
         "offline_badge": "Offline Self-Contained Board" if is_en else "离线自包含板书",
-        "answer_label": "Reference Answer / Derivation" if is_en else "参考答案与推导",
         "pitfall_label": "Pitfall Note" if is_en else "避坑便签",
     }
     labels_json = _safe_json_for_script_tag(labels)
@@ -910,16 +931,6 @@ input[type="range"] {{ flex: 1; min-width: 140px; accent-color: var(--primary); 
       var q = document.createElement("p");
       q.textContent = f.quick_check.question || "";
       qc.appendChild(q);
-      var div = document.createElement("div");
-      div.className = "divider";
-      var lbl = document.createElement("strong");
-      lbl.textContent = labels.answer_label + ": ";
-      var ans = document.createElement("span");
-      ans.className = "answer-body";
-      ans.textContent = f.quick_check.answer || "";
-      div.appendChild(lbl);
-      div.appendChild(ans);
-      qc.appendChild(div);
       stage.appendChild(qc);
     }}
     (f.word_timings || []).forEach(function(wt) {{
@@ -1075,7 +1086,10 @@ async def export_whiteboard_offline_html_endpoint(
         include_answer_mask=payload.include_answer_mask,
         language=payload.language,
     )
-    safe_stem = _FILENAME_SAFE_RE.sub("-", str(payload.deck.deck_id or "lucern-board")).strip("-") or "lucern-board"
+    safe_stem = (
+        _FILENAME_SAFE_RE.sub("-", str(payload.deck.deck_id or "lucern-board")).strip("-")
+        or "lucern-board"
+    )
     return HTMLResponse(
         content=html_doc,
         media_type="text/html; charset=utf-8",

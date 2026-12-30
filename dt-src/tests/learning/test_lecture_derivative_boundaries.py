@@ -1,0 +1,270 @@
+"""Pointwise derivative verification must concern the entire requested expression."""
+
+import pytest
+
+from deeptutor.learning import custom_lecture_compiler as lecture
+
+
+@pytest.mark.parametrize(
+    "location, expected",
+    [
+        ("在 $x=\\pi/3$ 处", r"\pi/3"),
+        ("在 $x=1+2$ 处", "1+2"),
+        ("在 $x=\\frac{1}{3}+2$ 处", r"\frac{1}{3}+2"),
+        (r"在 \(x=\sqrt{2}\) 处", r"\sqrt{2}"),
+        (r"在 \[x=1-\sqrt2\] 处", r"1-\sqrt2"),
+        ("在 $$x=-\\frac{\\pi}{3}$$ 处", r"-\frac{\pi}{3}"),
+        ("在 $x=\\dfrac12$ 处", r"\dfrac12"),
+        ("在 $x=\\tfrac13$ 处", r"\tfrac13"),
+        ("在 x＝3π/4 处", "3π/4"),
+        ("在点 x=1/2 处", "1/2"),
+        ("在 x = -2.5 处", "-2.5"),
+        ("at x=2.", "2"),
+        ("at x=1.25/3.", "1.25/3"),
+        ("at x=(1 + 2)/3.", "(1+2)/3"),
+        ("at x=pi/3 and report its slope.", "pi/3"),
+        ("at the point $x=0.2$.", "0.2"),
+        ("在 x=1+ 处", None),
+        ("在 x=1/ 处", None),
+        ("在 $x=1+$ 处", None),
+        ("在 $x=2+y$ 处", None),
+        ("在 $x=1/2", None),
+        ("在 $x=2+\\sqrt{$ 处", None),
+        ("在 $x=1, 2$ 处", None),
+        ("在 $x=\\pi/0.5$ 处", r"\pi/0.5"),
+    ],
+)
+def test_tangent_point_is_never_a_numeric_prefix(location, expected):
+    for variable in ("x", "t"):
+        fn = f"f({variable})={variable}^2"
+        text = "求函数 $" + fn + "$ " + location.replace("x", variable)
+        spec = lecture._extract_calculus_extrema_spec(text)
+        if expected is None:
+            assert spec is None
+        else:
+            assert spec and spec["eval_at"]
+            assert spec["eval_at"] == lecture._compile_safe_sympy_expr(expected, set())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "point,expected,slope",
+    [
+        (r"\pi/3", "pi/3", "2*pi/3"),
+        ("1+2", "3", "6"),
+        (r"\sqrt{2}", "sqrt(2)", "2*sqrt(2)"),
+        (r"\frac{1}{2}", "1/2", "1"),
+    ],
+)
+async def test_verified_slope_uses_the_point_in_the_question(point, expected, slope):
+    req = lecture.CustomLectureRequest(
+        question_text="求函数 $f(x)=x^2$ 在 $x=" + point + "$ 处的切线斜率。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    evaluated = facts.computed_values["eval_point"]
+    assert evaluated and evaluated["x"] == expected and evaluated["slope"] == slope
+    assert "f'(" + expected + ")=" + slope in facts.verification_summary
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("point", ["1+", "1/", "2+y", r"\pi/", "2,3"])
+async def test_unfinished_or_unsupported_point_cannot_earn_a_function_badge(point):
+    req = lecture.CustomLectureRequest(
+        question_text="求函数 $f(x)=x^2$ 在 $x=" + point + "$ 处的切线斜率。"
+    )
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified and spec is None
+    assert not facts.computed_values
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,point",
+    [
+        ("1/x", "0"),
+        ("x/x", "0"),
+        (r"\frac{x^2-1}{x-1}", "1"),
+        (r"\frac{1}{1/x}", "0"),
+        (r"\ln x", "-1"),
+        (r"\sqrt{x}", "-1"),
+        (r"\sqrt{x}", "0"),
+        (r"\sqrt{x}^2", "0"),
+        (r"\sqrt{x}\cdot\sqrt{x}", "0"),
+        (r"\sqrt{x}^2", "-1"),
+        (r"\sqrt{x^2}", "0"),
+        ("x^2", "1/0"),
+        ("x^2", r"\sqrt{-1}"),
+        (r"\tan x", r"\pi/2"),
+        ("x^2+log(x)-log(x)", "0"),
+        ("x^2+sqrt(x)-sqrt(x)", "-1"),
+    ],
+)
+async def test_tangent_requires_a_finite_two_sided_derivative_of_the_original_function(expr, point):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在 $x={point}$ 处的切线斜率。"
+    )
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified, facts.verification_summary
+    assert spec is None and not facts.computed_values
+    assert not any(term in facts.verification_summary for term in ("zoo", "nan", "I*pi"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,point,value,slope",
+    [
+        (r"\sqrt{x}", "4", "2", "1/4"),
+        (r"\frac{x^2-1}{x-1}", "2", "3", "1"),
+        ("x/x", "-1", "1", "0"),
+        (r"\sqrt{x}^2", "9", "9", "1"),
+        (r"\ln x", "1", "0", "1"),
+        (r"\tan x", "0", "0", "1"),
+        ("1/(1/x)", "2", "2", "1"),
+        ("x^2+sqrt(x)-sqrt(x)", "2", "4", "4"),
+    ],
+)
+async def test_regular_tangent_survives_domain_checks(expr, point, value, slope):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the tangent slope of $f(t)={expr.replace('x', 't')}$ at $t={point}$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["eval_point"] == {"x": point, "y": value, "slope": slope}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds",
+    [
+        ("1/x", "-1,1"),
+        ("(x-1)^2/x", "0,2"),
+        (r"\frac{x^2-1}{x-1}", "0,2"),
+        ("1/(1/x)", "-1,1"),
+        (r"\sqrt{x}", "-1,1"),
+        (r"\sqrt{x}^2", "-1,1"),
+        (r"\ln x", "0,1"),
+        (r"\tan x", r"0,\pi"),
+        ("x^2", "2,-1"),
+        ("x^2", "-1,1/0"),
+        ("x^2", "0,a"),
+        ("x^2", "0,1+"),
+    ],
+)
+async def test_extrema_require_the_whole_closed_interval_in_the_original_domain(expr, bounds):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在闭区间 $[{bounds}]$ 上的最大值与最小值。"
+    )
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified, facts.verification_summary
+    assert not facts.computed_values and spec is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds,minimum,maximum",
+    [
+        ("1/x", "1,2", "1/2", "1"),
+        (r"\frac{x^2-1}{x-1}", "-1,0", "0", "1"),
+        (r"\sqrt{x}", "0,1", "0", "1"),
+        (r"\sqrt{x}^2", "0,4", "0", "4"),
+        ("x^2", "1,1", "1", "1"),
+        ("x^2", "-1,1+2", "0", "9"),
+        ("x^2", "−2，1", "0", "4"),
+        (r"\tan x", r"-\pi/4,\pi/4", "-1", "1"),
+    ],
+)
+async def test_valid_closed_intervals_keep_real_extrema_including_endpoints(
+    expr, bounds, minimum, maximum
+):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the extrema of $f(x)={expr}$ on $[{bounds}]$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["global_min"]["y"] == minimum
+    assert facts.computed_values["global_max"]["y"] == maximum
+
+
+@pytest.mark.parametrize("bounds", ["[0,2", "[0,]", "[0,1,2]", "[0,1)"])
+def test_incomplete_closed_interval_does_not_become_an_unrestricted_problem(bounds):
+    for label in ("在闭区间", "on the closed interval"):
+        question = f"求 $f(x)=x^2$ {label} {bounds} 的最值。"
+        assert lecture._extract_calculus_extrema_spec(question) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr, slope, low, high",
+    [
+        ("x^3-3x", "24", "2", "52"),
+        (r"\frac{x^2-1}{x-1}", "1", "3", "5"),
+        (r"\sqrt{x}^2", "1", "2", "4"),
+    ],
+)
+async def test_combined_interval_and_tangent_still_fit_the_math_sandbox(expr, slope, low, high):
+    question = f"求函数 $f(x)={expr}$ 在闭区间 $[2,4]$ 上的最值及在 $x=3$ 处的切线斜率。"
+    spec = lecture._extract_calculus_extrema_spec(question)
+    script = lecture._build_sympy_script(spec)
+    assert lecture.inspect_pure_math_python(script).is_pure_math
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert values["eval_point"]["slope"] == slope
+    assert (values["global_min"]["y"], values["global_max"]["y"]) == (low, high)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds,xmin,ymin,xmax,ymax",
+    [
+        (r"\sin x", r"2\pi,4\pi", "7*pi/2", "-1", "5*pi/2", "1"),
+        (r"\cos x", r"2\pi,7\pi/2", "3*pi", "-1", "2*pi", "1"),
+        ("x^2", "0,1/1000000000", "0", "0", "1/1000000000", "1/1000000000000000000"),
+        ("x^2", "-0.000001,0.000002", "0", "0", "1/500000", "1/250000000000"),
+        (
+            "x^2",
+            "0.0000000001,0.0000000002",
+            "1/10000000000",
+            "1/100000000000000000000",
+            "1/5000000000",
+            "1/25000000000000000000",
+        ),
+        ("(x-0.0000002)^2", "0,0.0000003", "1/5000000", "0", "0", "1/25000000000000"),
+        (r"\sqrt{x^2-2x+1}", "0,2", "1", "0", "0", "1"),
+    ],
+)
+async def test_verified_extrema_use_exact_bounds_and_all_stationary_points(
+    expr, bounds, xmin, ymin, xmax, ymax
+):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在 $[{bounds}]$ 上的最大值和最小值。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert (values["global_min"]["x"], values["global_min"]["y"]) == (xmin, ymin)
+    assert (values["global_max"]["x"], values["global_max"]["y"]) == (xmax, ymax)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lo, hi", [(0, 1), (1, 1), (0.000002, 0.000003), (-1.123456, -1.123451)])
+async def test_closed_interval_chart_and_stationary_points_respect_exact_bounds(lo, hi):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the extrema of $f(x)=x^2$ on $[{lo:.6f},{hi:.6f}]$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    data = facts.computed_values
+    assert data["x_range"] == [lo, hi]
+    points = data["curve_points"]
+    if lo == hi:
+        assert len(points) < 4
+    else:
+        assert len(points) >= 4
+        assert points[0][0] == lo and points[-1][0] == hi
+        assert all(lo <= x <= hi for x, _ in points)
+    if lo > 0 or hi < 0:
+        assert not data["critical_points"]

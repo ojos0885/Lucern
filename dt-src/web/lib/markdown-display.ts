@@ -1,6 +1,7 @@
 "use client";
 
-import { mapMarkdownProse } from "./markdown-fences";
+import { hasCompleteMathOperands } from "./latex-commands";
+import { displayFenceLine, DOLLAR_MATH_SPAN_RE, mapMarkdownProse } from "./markdown-fences";
 
 const INVISIBLE_CONTROL_REGEX =
   /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
@@ -144,8 +145,10 @@ const INLINE_CODE_SPAN_REGEX = /(?<!`)(`+)(?!`)(?:(?!\1)[^\n])+?\1(?!`)/g;
 // The inline form mirrors remark-math's "tight" rule — no space just inside the
 // delimiters — so prose currency like "$5 and $10" is not swallowed, while real
 // inline math ($x = [1, 5, 9]$) is protected from citation linkification.
-const MATH_SPAN_REGEX =
-  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
+const MATH_SPAN_REGEX = new RegExp(
+  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/.source + "|" + DOLLAR_MATH_SPAN_RE.source,
+  "g",
+);
 
 /** Look only at tags in prose. Literal examples inside code and math are inert. */
 export function hasAllowedHtmlTag(source: string): boolean {
@@ -1064,37 +1067,6 @@ export function stripArtifactAnnotations(content: string): string {
 const STREAM_DIAGRAM_FENCE_LANG_RE = /^(mermaid|flow|seq|sequence)\b/i;
 export const STREAMING_MATH_PLACEHOLDER = "\uFFFC";
 
-function isBalancedStreamingMath(body: string): boolean {
-  const trimmed = body.trim();
-  if (!trimmed) return false;
-  if (/[\\^_]$/.test(trimmed)) return false;
-
-  let braceDepth = 0;
-  for (let i = 0; i < trimmed.length; i += 1) {
-    const ch = trimmed[i];
-    if (ch === "\\" && i + 1 < trimmed.length) {
-      i += 1;
-      continue;
-    }
-    if (ch === "{") braceDepth += 1;
-    else if (ch === "}") {
-      braceDepth -= 1;
-      if (braceDepth < 0) return false;
-    }
-  }
-  if (braceDepth !== 0) return false;
-
-  const leftCount = (trimmed.match(/\\left\b/g) ?? []).length;
-  const rightCount = (trimmed.match(/\\right\b/g) ?? []).length;
-  if (leftCount > rightCount) return false;
-
-  const beginEnvs = Array.from(trimmed.matchAll(/\\begin\{([^}]+)\}/g)).map(m => m[1]);
-  const endEnvs = Array.from(trimmed.matchAll(/\\end\{([^}]+)\}/g)).map(m => m[1]);
-  if (beginEnvs.length !== endEnvs.length) return false;
-
-  return true;
-}
-
 /**
  * Stabilize incomplete trailing code fences and display math blocks during
  * live token streaming so unclosed syntax does not flash raw delimiters,
@@ -1140,6 +1112,7 @@ export function stabilizeStreamingMarkdown(content: string): string {
     }
 
     // Track display math delimiters outside fenced code and inline backtick spans.
+    const markers = mathOpenToken ? line : displayFenceLine(line);
     let idx = 0;
     while (idx < line.length) {
       if (!mathOpenToken && line[idx] === "`") {
@@ -1174,7 +1147,7 @@ export function stabilizeStreamingMarkdown(content: string): string {
         idx += 2;
         continue;
       }
-      if (line[idx] === "$" && line[idx + 1] === "$") {
+      if (markers[idx] === "$" && markers[idx + 1] === "$") {
         if (!mathOpenToken) {
           mathOpenToken = "$$";
           mathOpenLine = i;
@@ -1205,13 +1178,14 @@ export function stabilizeStreamingMarkdown(content: string): string {
     const beforeOpen = openLine.slice(0, mathOpenCol);
     const firstAfterOpen = openLine.slice(mathOpenCol + mathOpenToken.length);
     const body = [firstAfterOpen, ...lines.slice(mathOpenLine + 1)].join("\n");
-    if (isBalancedStreamingMath(body)) {
+    const boundary = body.search(/\r?\n[ \t]*\r?\n/);
+    if (boundary < 0 && hasCompleteMathOperands(body, mathOpenToken === "\\[")) {
       return `${content}\n${mathOpenToken === "\\[" ? "\\]" : "$$"}`;
     }
     const prefix = lines.slice(0, mathOpenLine);
     if (beforeOpen.trim()) prefix.push(beforeOpen);
     prefix.push("", STREAMING_MATH_PLACEHOLDER);
-    return prefix.join("\n");
+    return prefix.join("\n") + (boundary < 0 ? "" : body.slice(boundary));
   }
 
   return content;
