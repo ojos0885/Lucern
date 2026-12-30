@@ -4412,3 +4412,45 @@ def test_senior_u03_log_checkpoints_keep_base_and_argument_separate():
                     k = int(re.search(r"\(x-(\d+)\)", st)[1])
                     assert answer == rf"$D=({k},+\infty),\ P=({k + 1},{2 if unseen else 0})$"
     assert offsets == {1, 2, 3}
+
+
+def test_junior_u03_propositions_reverse_conditions_and_test_boundaries():
+    tasks = Counter()
+    for item in _unit_questions(_J, 3, "t07.s1", "t07.s2", "t07.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        if "反例" in st and "锐角" in st:
+            assert "大于" in st and "小于" in st, st
+            n, bound = map(int, re.findall(r"\d+", st))
+            choices = {int(re.search(r"\d+", o["text"])[0]) for o in item["final_options"]}
+            assert 0 < n < bound < 90
+            eligible = {v for v in choices if n < v < 90}
+            assert len(eligible) >= 2
+            assert {v for v in eligible if v >= bound} == {bound}
+            assert int(re.search(r"\d+", ans)[0]) == bound
+            tasks["boundary"] += 1
+        elif "正整数" in st:
+            assert ans == "$2.5$"
+            assert "$1.5$" in item["steps"][-1]["options"].values()
+        elif "逆命题中" in st:
+            n, power = map(int, re.search(r"x=(\d+).*?x\^2=(\d+)", st).groups())
+            assert power == n**2
+            if "题设" in st:
+                assert ans == f"$x^2={power}$"
+                tasks["converse hypothesis"] += 1
+            else:
+                assert ans == f"$x={n}$"
+                tasks["converse conclusion"] += 1
+        elif "否定" in st:
+            assert int(ans) == -2
+        elif "结论" in st and "锐角" in st:
+            assert ans == "这个角是锐角"
+        else:
+            n = int(re.search(r"\d+", st)[0])
+            if "题设" in st:
+                assert ans == rf"两个角各为 ${n}^\circ$"
+                tasks["hypothesis"] += 1
+            else:
+                assert ans == "这两个角相等"
+                tasks["conclusion"] += 1
+    assert sorted(tasks.values()) == [8, 8, 8, 8, 16]

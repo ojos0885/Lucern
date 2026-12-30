@@ -8449,148 +8449,148 @@
       "symbolic_proof_mode": "rubric_and_audit",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "把“等于 $2^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $2^\\circ$",
-          "w1": "两个角之和为 $2^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $2^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 32,
+          "sc": "把“各为 $32^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $32^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $32^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $32^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 3,
-          "sc": "把“等于 $3^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $3^\\circ$",
-          "w1": "两个角之和为 $3^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $3^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 33,
+          "sc": "把“各为 $33^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $33^\\circ$",
+          "w2": "两角之和为 $33^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $33^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 4,
-          "sc": "把“等于 $4^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $4^\\circ$",
-          "w1": "两个角之和为 $4^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $4^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 34,
+          "sc": "把“各为 $34^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $34^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $34^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $34^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 5,
-          "sc": "把“等于 $5^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $5^\\circ$",
-          "w1": "两个角之和为 $5^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $5^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 35,
+          "sc": "把“各为 $35^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $35^\\circ$",
+          "w2": "两角之和为 $35^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $35^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 6,
-          "sc": "把“等于 $6^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $6^\\circ$",
-          "w1": "两个角之和为 $6^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $6^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 36,
+          "sc": "把“各为 $36^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $36^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $36^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $36^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 7,
-          "sc": "把“等于 $7^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $7^\\circ$",
-          "w1": "两个角之和为 $7^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $7^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 37,
+          "sc": "把“各为 $37^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $37^\\circ$",
+          "w2": "两角之和为 $37^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $37^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 8,
-          "sc": "把“等于 $8^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $8^\\circ$",
-          "w1": "两个角之和为 $8^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $8^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 38,
+          "sc": "把“各为 $38^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $38^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $38^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $38^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 9,
-          "sc": "把“等于 $9^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $9^\\circ$",
-          "w1": "两个角之和为 $9^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $9^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 39,
+          "sc": "把“各为 $39^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $39^\\circ$",
+          "w2": "两角之和为 $39^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $39^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 10,
-          "sc": "把“等于 $10^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $10^\\circ$",
-          "w1": "两个角之和为 $10^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $10^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 40,
+          "sc": "把“各为 $40^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $40^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $40^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $40^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 11,
-          "sc": "把“等于 $11^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $11^\\circ$",
-          "w1": "两个角之和为 $11^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $11^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 41,
+          "sc": "把“各为 $41^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $41^\\circ$",
+          "w2": "两角之和为 $41^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $41^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 12,
-          "sc": "把“等于 $12^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $12^\\circ$",
-          "w1": "两个角之和为 $12^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $12^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 42,
+          "sc": "把“各为 $42^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $42^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $42^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $42^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 13,
-          "sc": "把“等于 $13^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $13^\\circ$",
-          "w1": "两个角之和为 $13^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $13^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 43,
+          "sc": "把“各为 $43^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $43^\\circ$",
+          "w2": "两角之和为 $43^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $43^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 14,
-          "sc": "把“等于 $14^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $14^\\circ$",
-          "w1": "两个角之和为 $14^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $14^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 44,
+          "sc": "把“各为 $44^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $44^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $44^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $44^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 15,
-          "sc": "把“等于 $15^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $15^\\circ$",
-          "w1": "两个角之和为 $15^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $15^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 45,
+          "sc": "把“各为 $45^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $45^\\circ$",
+          "w2": "两角之和为 $45^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $45^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 16,
-          "sc": "把“等于 $16^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $16^\\circ$",
-          "w1": "两个角之和为 $16^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $16^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 46,
+          "sc": "把“各为 $46^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的题设？",
+          "ok": "两个角各为 $46^\\circ$",
+          "w1": "这两个角相等",
+          "w2": "两角之和为 $46^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $46^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         },
         {
-          "val_v": 17,
-          "sc": "把“等于 $17^\\circ$ 的两个角相等”改写为条件句，题设是哪一部分？",
-          "ok": "两个角各为 $17^\\circ$",
-          "w1": "两个角之和为 $17^\\circ$",
-          "w2": "两角互补",
-          "w3": "两角均为直角",
-          "reason": "在“如果两个角都等于 $17^\\circ$，那么这两个角相等”中，前半句给出条件。"
+          "val_v": 47,
+          "sc": "把“各为 $47^\\circ$ 的两个角相等”写成“如果……那么……”的形式，哪一项是原命题的结论？",
+          "ok": "这两个角相等",
+          "w1": "两个角各为 $47^\\circ$",
+          "w2": "两角之和为 $47^\\circ$",
+          "w3": "这两个角互补",
+          "reason": "如果两个角各为 $47^\\circ$，那么这两个角相等。“如果”后给出题设，“那么”后给出结论。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -8600,37 +8600,37 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t07.s1",
-          "prompt_zh": "下列语句中哪一句为命题？",
-          "action_zh": "直角的度数是 $90^\\circ$。",
-          "why_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+          "prompt_zh": "下列语句中哪一句是命题？",
+          "action_zh": "直角都是锐角。",
+          "why_zh": "“直角都是锐角”作出了可以判断真假的陈述。即使这个判断是错的，它仍是命题。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两条线是否相交？",
-            "B": "请画一条直线",
-            "C": "直角的度数是 $90^\\circ$"
+            "A": "直角是锐角吗？",
+            "B": "请作一个直角",
+            "C": "直角都是锐角"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_parallel_prop_vs_judge",
-            "B": "jm_prop_converse_false_assump"
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断。",
-              "text_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断。"
+              "prompt_zh": "先区分陈述、疑问与要求。",
+              "text_zh": "先区分陈述、疑问与要求。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "能作出真假判断的陈述句即便为假也可以是命题吗？",
-              "text_zh": "能作出真假判断的陈述句即便为假也可以是命题吗？",
+              "prompt_zh": "能判断真假的陈述句即便为假，仍是命题吗？",
+              "text_zh": "能判断真假的陈述句即便为假，仍是命题吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "否",
+                "是"
               ],
               "sub_expected": "是",
               "sub_checker": "check_closed_choice"
@@ -8638,8 +8638,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "直角的度数是 $90^\\circ$。命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
-              "text_zh": "直角的度数是 $90^\\circ$。命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。"
+              "prompt_zh": "直角都是锐角。“直角都是锐角”作出了可以判断真假的陈述。即使这个判断是错的，它仍是命题。",
+              "text_zh": "直角都是锐角。“直角都是锐角”作出了可以判断真假的陈述。即使这个判断是错的，它仍是命题。"
             }
           ]
         },
@@ -8649,7 +8649,7 @@
           "kc_id": "j_math.u03.t07.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+          "why_zh": "保持原意不变，分清假定成立的条件和由它推出的判断。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -8660,29 +8660,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "C": "jm_prop_converse_false_assump",
-            "D": "jm_parallel_prop_vs_judge"
+            "A": "domain_boundary_omitted",
+            "C": "converse_confusion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
-              "text_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。"
+              "prompt_zh": "同一个角度是给每个角的，还是给它们的和的？",
+              "text_zh": "同一个角度是给每个角的，还是给它们的和的？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "下列语句中哪一句为命题？",
-              "text_zh": "下列语句中哪一句为命题？",
+              "prompt_zh": "下列语句中哪一句是命题？",
+              "text_zh": "下列语句中哪一句是命题？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两条线是否相交？",
-                "请画一条直线",
-                "直角的度数是 $90^\\circ$"
+                "直角是锐角吗？",
+                "请作一个直角",
+                "直角都是锐角"
               ],
-              "sub_expected": "直角的度数是 $90^\\circ$",
+              "sub_expected": "直角都是锐角",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -8698,7 +8698,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -8708,12 +8708,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -8721,7 +8721,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -8733,19 +8733,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+          "point_zh": "保持原意不变，分清假定成立的条件和由它推出的判断。",
           "required": true
         },
         {
@@ -8755,7 +8755,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断。",
+          "point_zh": "同一个角度是给每个角的，还是给它们的和的？",
           "required": false
         }
       ],
@@ -8775,13 +8775,13 @@
         "stem_zh": "命题“如果一个角为 $2^\\circ$，那么它是锐角”中，哪句是结论？",
         "expected_answer": "这个角是锐角",
         "final_answer": "这个角是锐角",
-        "action_zh": "结论是由条件作出的判断，位于“那么”之后。",
-        "why_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+        "action_zh": "“如果”后面说的是角的大小，结论是“那么”后面对这个角所属类别的判断。",
+        "why_zh": "把条件和由它推出的判断分开。",
         "final_options": [
           {
             "key": "A",
             "text": "这个角是平角",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -8791,12 +8791,12 @@
           {
             "key": "C",
             "text": "这个角是钝角",
-            "misconception_code": "jm_prop_converse_false_assump"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "这个角的补角是锐角",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "text": "这个角为 $2^\\circ$",
+            "misconception_code": "converse_confusion"
           }
         ],
         "steps": [
@@ -8804,9 +8804,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t07.s1",
-            "prompt_zh": "能作出真假判断的陈述句即便为假也可以是命题吗？",
-            "action_zh": "是。命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
-            "why_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+            "prompt_zh": "能判断真假的陈述句即便为假，仍是命题吗？",
+            "action_zh": "是。",
+            "why_zh": "真假是命题的属性，能判断真假才是这里需要的条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -8815,34 +8815,34 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_prop_converse_false_assump"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断",
-                "text_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断"
+                "prompt_zh": "“所有偶数都是奇数”可以判断真假吗？",
+                "text_zh": "“所有偶数都是奇数”可以判断真假吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "下列语句中哪一句为命题？",
-                "text_zh": "下列语句中哪一句为命题？",
+                "prompt_zh": "下列语句中哪一句是命题？",
+                "text_zh": "下列语句中哪一句是命题？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两条线是否相交？",
-                  "直角的度数是 $90^\\circ$",
-                  "请画一条直线"
+                  "直角是锐角吗？",
+                  "请作一个直角",
+                  "直角都是锐角"
                 ],
-                "sub_expected": "直角的度数是 $90^\\circ$",
+                "sub_expected": "直角都是锐角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
-                "text_zh": "是。命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。"
+                "prompt_zh": "是。真假是命题的属性，能判断真假才是这里需要的条件。",
+                "text_zh": "是。真假是命题的属性，能判断真假才是这里需要的条件。"
               }
             ]
           },
@@ -8851,38 +8851,38 @@
             "step_index": 2,
             "kc_id": "j_math.u03.t07.s1",
             "prompt_zh": "命题“如果一个角为 $2^\\circ$，那么它是锐角”中，哪句是结论？",
-            "action_zh": "结论是由条件作出的判断，位于“那么”之后。",
-            "why_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+            "action_zh": "“如果”后面说的是角的大小，结论是“那么”后面对这个角所属类别的判断。",
+            "why_zh": "把条件和由它推出的判断分开。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "这个角是平角",
               "B": "这个角是锐角",
               "C": "这个角是钝角",
-              "D": "这个角的补角是锐角"
+              "D": "这个角为 $2^\\circ$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_vertical_angle_nonline",
-              "C": "jm_prop_converse_false_assump",
-              "D": "jm_parallel_prop_vs_judge"
+              "A": "domain_boundary_omitted",
+              "C": "formula_misapplied",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
-                "text_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。"
+                "prompt_zh": "哪一句是在作出判断？",
+                "text_zh": "哪一句是在作出判断？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能作出真假判断的陈述句即便为假也可以是命题吗？",
-                "text_zh": "能作出真假判断的陈述句即便为假也可以是命题吗？",
+                "prompt_zh": "能判断真假的陈述句即便为假，仍是命题吗？",
+                "text_zh": "能判断真假的陈述句即便为假，仍是命题吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "否",
+                  "是"
                 ],
                 "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
@@ -8890,8 +8890,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "结论是由条件作出的判断，位于“那么”之后。因此，答案为这个角是锐角。",
-                "text_zh": "结论是由条件作出的判断，位于“那么”之后。因此，答案为这个角是锐角。"
+                "prompt_zh": "“如果”后面说的是角的大小，结论是“那么”后面对这个角所属类别的判断。所以选 这个角是锐角。",
+                "text_zh": "“如果”后面说的是角的大小，结论是“那么”后面对这个角所属类别的判断。所以选 这个角是锐角。"
               }
             ]
           }
@@ -8899,17 +8899,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "命题是判断一件事情的语句，改写成条件句后，“如果”后面是题设，“那么”后面是结论。",
+            "point_zh": "把条件和由它推出的判断分开。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "结论是由条件作出的判断，位于“那么”之后。",
+            "point_zh": "“如果”后面说的是角的大小，结论是“那么”后面对这个角所属类别的判断。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "“两个锐角一定相等”是假命题，画一个锐角的要求则不作真假判断。",
+            "point_zh": "哪一句是在作出判断？",
             "required": false
           }
         ]
@@ -8936,148 +8936,148 @@
       "symbolic_proof_mode": "sympy_proved",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "要否定“所有锐角都等于 $2^\\circ$”，选哪一个角可作反例？",
-          "ok": "$3^\\circ$",
-          "w1": "$2^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$3^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 3,
-          "sc": "要否定“所有锐角都等于 $3^\\circ$”，选哪一个角可作反例？",
-          "ok": "$4^\\circ$",
-          "w1": "$3^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$4^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 4,
-          "sc": "要否定“所有锐角都等于 $4^\\circ$”，选哪一个角可作反例？",
-          "ok": "$5^\\circ$",
-          "w1": "$4^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$5^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 5,
-          "sc": "要否定“所有锐角都等于 $5^\\circ$”，选哪一个角可作反例？",
-          "ok": "$6^\\circ$",
-          "w1": "$5^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$6^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 6,
-          "sc": "要否定“所有锐角都等于 $6^\\circ$”，选哪一个角可作反例？",
-          "ok": "$7^\\circ$",
-          "w1": "$6^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$7^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 7,
-          "sc": "要否定“所有锐角都等于 $7^\\circ$”，选哪一个角可作反例？",
-          "ok": "$8^\\circ$",
-          "w1": "$7^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$8^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 8,
-          "sc": "要否定“所有锐角都等于 $8^\\circ$”，选哪一个角可作反例？",
-          "ok": "$9^\\circ$",
-          "w1": "$8^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$9^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 9,
-          "sc": "要否定“所有锐角都等于 $9^\\circ$”，选哪一个角可作反例？",
-          "ok": "$10^\\circ$",
-          "w1": "$9^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$10^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 10,
-          "sc": "要否定“所有锐角都等于 $10^\\circ$”，选哪一个角可作反例？",
-          "ok": "$11^\\circ$",
-          "w1": "$10^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$11^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 11,
-          "sc": "要否定“所有锐角都等于 $11^\\circ$”，选哪一个角可作反例？",
-          "ok": "$12^\\circ$",
-          "w1": "$11^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$12^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 12,
-          "sc": "要否定“所有锐角都等于 $12^\\circ$”，选哪一个角可作反例？",
-          "ok": "$13^\\circ$",
-          "w1": "$12^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$13^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 13,
-          "sc": "要否定“所有锐角都等于 $13^\\circ$”，选哪一个角可作反例？",
-          "ok": "$14^\\circ$",
-          "w1": "$13^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$14^\\circ$ 满足两个要求。"
-        },
-        {
-          "val_v": 14,
-          "sc": "要否定“所有锐角都等于 $14^\\circ$”，选哪一个角可作反例？",
-          "ok": "$15^\\circ$",
-          "w1": "$14^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$15^\\circ$ 满足两个要求。"
-        },
-        {
           "val_v": 15,
-          "sc": "要否定“所有锐角都等于 $15^\\circ$”，选哪一个角可作反例？",
-          "ok": "$16^\\circ$",
+          "sc": "有人说“所有大于 $15^\\circ$ 的锐角都小于 $30^\\circ$”。下列哪个角是反例？",
+          "ok": "$30^\\circ$",
           "w1": "$15^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$16^\\circ$ 满足两个要求。"
+          "w2": "$29^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$30^\\circ$ 是大于 $15^\\circ$ 的锐角，却不满足严格小于 $30^\\circ$ 的结论，等于上界就能构成反例。"
         },
         {
           "val_v": 16,
-          "sc": "要否定“所有锐角都等于 $16^\\circ$”，选哪一个角可作反例？",
-          "ok": "$17^\\circ$",
+          "sc": "有人说“所有大于 $16^\\circ$ 的锐角都小于 $32^\\circ$”。下列哪个角是反例？",
+          "ok": "$32^\\circ$",
           "w1": "$16^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$17^\\circ$ 满足两个要求。"
+          "w2": "$31^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$32^\\circ$ 是大于 $16^\\circ$ 的锐角，却不满足严格小于 $32^\\circ$ 的结论，等于上界就能构成反例。"
         },
         {
           "val_v": 17,
-          "sc": "要否定“所有锐角都等于 $17^\\circ$”，选哪一个角可作反例？",
-          "ok": "$18^\\circ$",
+          "sc": "有人说“所有大于 $17^\\circ$ 的锐角都小于 $34^\\circ$”。下列哪个角是反例？",
+          "ok": "$34^\\circ$",
           "w1": "$17^\\circ$",
-          "w2": "$90^\\circ$",
-          "w3": "$120^\\circ$",
-          "reason": "反例应仍是锐角且大小不同，$18^\\circ$ 满足两个要求。"
+          "w2": "$33^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$34^\\circ$ 是大于 $17^\\circ$ 的锐角，却不满足严格小于 $34^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 18,
+          "sc": "有人说“所有大于 $18^\\circ$ 的锐角都小于 $36^\\circ$”。下列哪个角是反例？",
+          "ok": "$36^\\circ$",
+          "w1": "$18^\\circ$",
+          "w2": "$35^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$36^\\circ$ 是大于 $18^\\circ$ 的锐角，却不满足严格小于 $36^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 19,
+          "sc": "有人说“所有大于 $19^\\circ$ 的锐角都小于 $38^\\circ$”。下列哪个角是反例？",
+          "ok": "$38^\\circ$",
+          "w1": "$19^\\circ$",
+          "w2": "$37^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$38^\\circ$ 是大于 $19^\\circ$ 的锐角，却不满足严格小于 $38^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 20,
+          "sc": "有人说“所有大于 $20^\\circ$ 的锐角都小于 $40^\\circ$”。下列哪个角是反例？",
+          "ok": "$40^\\circ$",
+          "w1": "$20^\\circ$",
+          "w2": "$39^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$40^\\circ$ 是大于 $20^\\circ$ 的锐角，却不满足严格小于 $40^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 21,
+          "sc": "有人说“所有大于 $21^\\circ$ 的锐角都小于 $42^\\circ$”。下列哪个角是反例？",
+          "ok": "$42^\\circ$",
+          "w1": "$21^\\circ$",
+          "w2": "$41^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$42^\\circ$ 是大于 $21^\\circ$ 的锐角，却不满足严格小于 $42^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 22,
+          "sc": "有人说“所有大于 $22^\\circ$ 的锐角都小于 $44^\\circ$”。下列哪个角是反例？",
+          "ok": "$44^\\circ$",
+          "w1": "$22^\\circ$",
+          "w2": "$43^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$44^\\circ$ 是大于 $22^\\circ$ 的锐角，却不满足严格小于 $44^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 23,
+          "sc": "有人说“所有大于 $23^\\circ$ 的锐角都小于 $46^\\circ$”。下列哪个角是反例？",
+          "ok": "$46^\\circ$",
+          "w1": "$23^\\circ$",
+          "w2": "$45^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$46^\\circ$ 是大于 $23^\\circ$ 的锐角，却不满足严格小于 $46^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 24,
+          "sc": "有人说“所有大于 $24^\\circ$ 的锐角都小于 $48^\\circ$”。下列哪个角是反例？",
+          "ok": "$48^\\circ$",
+          "w1": "$24^\\circ$",
+          "w2": "$47^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$48^\\circ$ 是大于 $24^\\circ$ 的锐角，却不满足严格小于 $48^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 25,
+          "sc": "有人说“所有大于 $25^\\circ$ 的锐角都小于 $50^\\circ$”。下列哪个角是反例？",
+          "ok": "$50^\\circ$",
+          "w1": "$25^\\circ$",
+          "w2": "$49^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$50^\\circ$ 是大于 $25^\\circ$ 的锐角，却不满足严格小于 $50^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 26,
+          "sc": "有人说“所有大于 $26^\\circ$ 的锐角都小于 $52^\\circ$”。下列哪个角是反例？",
+          "ok": "$52^\\circ$",
+          "w1": "$26^\\circ$",
+          "w2": "$51^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$52^\\circ$ 是大于 $26^\\circ$ 的锐角，却不满足严格小于 $52^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 27,
+          "sc": "有人说“所有大于 $27^\\circ$ 的锐角都小于 $54^\\circ$”。下列哪个角是反例？",
+          "ok": "$54^\\circ$",
+          "w1": "$27^\\circ$",
+          "w2": "$53^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$54^\\circ$ 是大于 $27^\\circ$ 的锐角，却不满足严格小于 $54^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 28,
+          "sc": "有人说“所有大于 $28^\\circ$ 的锐角都小于 $56^\\circ$”。下列哪个角是反例？",
+          "ok": "$56^\\circ$",
+          "w1": "$28^\\circ$",
+          "w2": "$55^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$56^\\circ$ 是大于 $28^\\circ$ 的锐角，却不满足严格小于 $56^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 29,
+          "sc": "有人说“所有大于 $29^\\circ$ 的锐角都小于 $58^\\circ$”。下列哪个角是反例？",
+          "ok": "$58^\\circ$",
+          "w1": "$29^\\circ$",
+          "w2": "$57^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$58^\\circ$ 是大于 $29^\\circ$ 的锐角，却不满足严格小于 $58^\\circ$ 的结论，等于上界就能构成反例。"
+        },
+        {
+          "val_v": 30,
+          "sc": "有人说“所有大于 $30^\\circ$ 的锐角都小于 $60^\\circ$”。下列哪个角是反例？",
+          "ok": "$60^\\circ$",
+          "w1": "$30^\\circ$",
+          "w2": "$59^\\circ$",
+          "w3": "$90^\\circ$",
+          "reason": "$60^\\circ$ 是大于 $30^\\circ$ 的锐角，却不满足严格小于 $60^\\circ$ 的结论，等于上界就能构成反例。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9087,46 +9087,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t07.s2",
-          "prompt_zh": "反例需要具有什么特点？",
-          "action_zh": "满足题设且违背结论。",
-          "why_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+          "prompt_zh": "要否定“如果条件成立，那么结论成立”，反例必须怎样？",
+          "action_zh": "条件成立，结论不成立。",
+          "why_zh": "反例必须落在题设范围内，还必须让结论失败。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "违背题设且符合结论",
-            "B": "同时满足题设和结论",
-            "C": "满足题设且违背结论"
+            "A": "条件不成立，结论成立",
+            "B": "条件成立，结论也成立",
+            "C": "条件成立，结论不成立"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_prop_converse_false_assump",
-            "B": "jm_vertical_angle_nonline"
+            "A": "domain_boundary_omitted",
+            "B": "jm_prop_converse_false_assump"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用 $0$ 可否定“每个实数的平方都是正数”。",
-              "text_zh": "用 $0$ 可否定“每个实数的平方都是正数”。"
+              "prompt_zh": "先检查选出的对象属于讨论范围吗？",
+              "text_zh": "先检查选出的对象属于讨论范围吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "举出若干个支持的例子就能证明关于所有实数的命题吗？",
-              "text_zh": "举出若干个支持的例子就能证明关于所有实数的命题吗？",
+              "prompt_zh": "举出几个支持的例子，就能证明关于所有实数的命题吗？",
+              "text_zh": "举出几个支持的例子，就能证明关于所有实数的命题吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "满足题设且违背结论。否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
-              "text_zh": "满足题设且违背结论。否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。"
+              "prompt_zh": "条件成立，结论不成立。反例必须落在题设范围内，还必须让结论失败。",
+              "text_zh": "条件成立，结论不成立。反例必须落在题设范围内，还必须让结论失败。"
             }
           ]
         },
@@ -9136,7 +9136,7 @@
           "kc_id": "j_math.u03.t07.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+          "why_zh": "先筛出同时满足两个条件的角，再找不满足严格不等式的那个。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9147,29 +9147,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_parallel_prop_vs_judge",
-            "C": "jm_vertical_angle_nonline",
-            "D": "jm_prop_converse_false_assump"
+            "B": "domain_boundary_omitted",
+            "C": "jm_prop_converse_false_assump",
+            "D": "jm_ineq_endpt_open_closed"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
-              "text_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。"
+              "prompt_zh": "先看角的类型和下界，再检查等于上界时结论还成立吗？",
+              "text_zh": "先看角的类型和下界，再检查等于上界时结论还成立吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "反例需要具有什么特点？",
-              "text_zh": "反例需要具有什么特点？",
+              "prompt_zh": "要否定“如果条件成立，那么结论成立”，反例必须怎样？",
+              "text_zh": "要否定“如果条件成立，那么结论成立”，反例必须怎样？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "违背题设且符合结论",
-                "同时满足题设和结论",
-                "满足题设且违背结论"
+                "条件不成立，结论成立",
+                "条件成立，结论也成立",
+                "条件成立，结论不成立"
               ],
-              "sub_expected": "满足题设且违背结论",
+              "sub_expected": "条件成立，结论不成立",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9190,17 +9190,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_prop_converse_false_assump"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         }
       ],
       "eedi_choices": [
@@ -9214,25 +9214,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_prop_converse_false_assump"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+          "point_zh": "先筛出同时满足两个条件的角，再找不满足严格不等式的那个。",
           "required": true
         },
         {
@@ -9242,7 +9242,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "用 $0$ 可否定“每个实数的平方都是正数”。",
+          "point_zh": "先看角的类型和下界，再检查等于上界时结论还成立吗？",
           "required": false
         }
       ],
@@ -9262,8 +9262,8 @@
         "stem_zh": "有人说“所有大于 $2$ 的数都是正整数”，哪一个数能否定这句话？",
         "expected_answer": "$2.5$",
         "final_answer": "$2.5$",
-        "action_zh": "$2.5$ 大于 $2$，但不是整数，符合题设而不符合结论。",
-        "why_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+        "action_zh": "数 $2.5$ 大于 $2$，却不是整数。数 $1.5$ 虽不是整数，但不满足题设。",
+        "why_zh": "反例要满足题设而违背结论。",
         "final_options": [
           {
             "key": "A",
@@ -9272,13 +9272,13 @@
           },
           {
             "key": "B",
-            "text": "$-2$",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "$1.5$",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "$0$",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "text": "$2$",
+            "misconception_code": "jm_ineq_endpt_open_closed"
           },
           {
             "key": "D",
@@ -9291,14 +9291,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t07.s2",
-            "prompt_zh": "举出若干个支持的例子就能证明关于所有实数的命题吗？",
-            "action_zh": "否。否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
-            "why_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+            "prompt_zh": "举出几个支持的例子，就能证明关于所有实数的命题吗？",
+            "action_zh": "不能。",
+            "why_zh": "有限个支持的例子未必覆盖所有实数。一个符合题设却违背结论的例子就足以否定原命题。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -9308,28 +9308,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用 $0$ 可否定“每个实数的平方都是正数”",
-                "text_zh": "用 $0$ 可否定“每个实数的平方都是正数”"
+                "prompt_zh": "未列出的实数是否都得到了检验？",
+                "text_zh": "未列出的实数是否都得到了检验？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反例需要具有什么特点？",
-                "text_zh": "反例需要具有什么特点？",
+                "prompt_zh": "要否定“如果条件成立，那么结论成立”，反例必须怎样？",
+                "text_zh": "要否定“如果条件成立，那么结论成立”，反例必须怎样？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同时满足题设和结论",
-                  "违背题设且符合结论",
-                  "满足题设且违背结论"
+                  "条件不成立，结论成立",
+                  "条件成立，结论也成立",
+                  "条件成立，结论不成立"
                 ],
-                "sub_expected": "满足题设且违背结论",
+                "sub_expected": "条件成立，结论不成立",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
-                "text_zh": "否。否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。"
+                "prompt_zh": "不能。有限个支持的例子未必覆盖所有实数。一个符合题设却违背结论的例子就足以否定原命题。",
+                "text_zh": "不能。有限个支持的例子未必覆盖所有实数。一个符合题设却违背结论的例子就足以否定原命题。"
               }
             ]
           },
@@ -9338,47 +9338,47 @@
             "step_index": 2,
             "kc_id": "j_math.u03.t07.s2",
             "prompt_zh": "有人说“所有大于 $2$ 的数都是正整数”，哪一个数能否定这句话？",
-            "action_zh": "$2.5$ 大于 $2$，但不是整数，符合题设而不符合结论。",
-            "why_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+            "action_zh": "数 $2.5$ 大于 $2$，却不是整数。数 $1.5$ 虽不是整数，但不满足题设。",
+            "why_zh": "反例要满足题设而违背结论。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$2.5$",
-              "B": "$-2$",
-              "C": "$0$",
+              "B": "$1.5$",
+              "C": "$2$",
               "D": "$3$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_vertical_angle_nonline",
-              "C": "jm_parallel_prop_vs_judge",
+              "B": "domain_boundary_omitted",
+              "C": "jm_ineq_endpt_open_closed",
               "D": "jm_prop_converse_false_assump"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
-                "text_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。"
+                "prompt_zh": "先圈出严格大于二的数。",
+                "text_zh": "先圈出严格大于二的数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "举出若干个支持的例子就能证明关于所有实数的命题吗？",
-                "text_zh": "举出若干个支持的例子就能证明关于所有实数的命题吗？",
+                "prompt_zh": "举出几个支持的例子，就能证明关于所有实数的命题吗？",
+                "text_zh": "举出几个支持的例子，就能证明关于所有实数的命题吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$2.5$ 大于 $2$，但不是整数，符合题设而不符合结论。因此，答案为$2.5$。",
-                "text_zh": "$2.5$ 大于 $2$，但不是整数，符合题设而不符合结论。因此，答案为$2.5$。"
+                "prompt_zh": "数 $2.5$ 大于 $2$，却不是整数。数 $1.5$ 虽不是整数，但不满足题设。所以选 $2.5$。",
+                "text_zh": "数 $2.5$ 大于 $2$，却不是整数。数 $1.5$ 虽不是整数，但不满足题设。所以选 $2.5$。"
               }
             ]
           }
@@ -9386,17 +9386,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "否定全称命题只需一个满足全部条件却不满足结论的例子，证明其成立则要覆盖所有情形。",
+            "point_zh": "反例要满足题设而违背结论。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "$2.5$ 大于 $2$，但不是整数，符合题设而不符合结论。",
+            "point_zh": "数 $2.5$ 大于 $2$，却不是整数。数 $1.5$ 虽不是整数，但不满足题设。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "用 $0$ 可否定“每个实数的平方都是正数”。",
+            "point_zh": "先圈出严格大于二的数。",
             "required": false
           }
         ],
@@ -9405,7 +9405,7 @@
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 16,
-      "reference_solver": "sympy:Symbol(r'$%s^\\circ$'%Min(*(FiniteSet(val_v,val_v+1,90,120).intersect(Interval.open(0,90))-FiniteSet(val_v))))"
+      "reference_solver": "sympy:Symbol(r'$%s^\\circ$'%Min(*(FiniteSet(val_v,2*val_v-1,2*val_v,90).intersect(Interval.open(val_v,90)).intersect(Interval(2*val_v,90)))))"
     },
     {
       "problem_id": "bank_j_math_u03_t07_s3",
@@ -9426,147 +9426,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "命题“若 $x=2$，则 $x^2=4$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=2$，则 $x^2=4$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=4$",
-          "w1": "$x=-2$",
-          "w2": "$x^2\\ne4$",
-          "w3": "$x\\ne2$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=2$",
+          "w2": "$x=-2$",
+          "w3": "$x^2\\ne4$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=4$，则 $x=2$”。写出逆命题不要求它为真。例如 $x=-2$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 3,
-          "sc": "命题“若 $x=3$，则 $x^2=9$”的逆命题中，题设是什么？",
-          "ok": "$x^2=9$",
-          "w1": "$x=-3$",
-          "w2": "$x^2\\ne9$",
-          "w3": "$x\\ne3$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=3$，则 $x^2=9$”的逆命题中，哪一项是结论？",
+          "ok": "$x=3$",
+          "w1": "$x^2=9$",
+          "w2": "$x=-3$",
+          "w3": "$x^2\\ne9$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=9$，则 $x=3$”。写出逆命题不要求它为真。例如 $x=-3$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 4,
-          "sc": "命题“若 $x=4$，则 $x^2=16$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=4$，则 $x^2=16$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=16$",
-          "w1": "$x=-4$",
-          "w2": "$x^2\\ne16$",
-          "w3": "$x\\ne4$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=4$",
+          "w2": "$x=-4$",
+          "w3": "$x^2\\ne16$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=16$，则 $x=4$”。写出逆命题不要求它为真。例如 $x=-4$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 5,
-          "sc": "命题“若 $x=5$，则 $x^2=25$”的逆命题中，题设是什么？",
-          "ok": "$x^2=25$",
-          "w1": "$x=-5$",
-          "w2": "$x^2\\ne25$",
-          "w3": "$x\\ne5$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=5$，则 $x^2=25$”的逆命题中，哪一项是结论？",
+          "ok": "$x=5$",
+          "w1": "$x^2=25$",
+          "w2": "$x=-5$",
+          "w3": "$x^2\\ne25$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=25$，则 $x=5$”。写出逆命题不要求它为真。例如 $x=-5$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 6,
-          "sc": "命题“若 $x=6$，则 $x^2=36$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=6$，则 $x^2=36$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=36$",
-          "w1": "$x=-6$",
-          "w2": "$x^2\\ne36$",
-          "w3": "$x\\ne6$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=6$",
+          "w2": "$x=-6$",
+          "w3": "$x^2\\ne36$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=36$，则 $x=6$”。写出逆命题不要求它为真。例如 $x=-6$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 7,
-          "sc": "命题“若 $x=7$，则 $x^2=49$”的逆命题中，题设是什么？",
-          "ok": "$x^2=49$",
-          "w1": "$x=-7$",
-          "w2": "$x^2\\ne49$",
-          "w3": "$x\\ne7$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=7$，则 $x^2=49$”的逆命题中，哪一项是结论？",
+          "ok": "$x=7$",
+          "w1": "$x^2=49$",
+          "w2": "$x=-7$",
+          "w3": "$x^2\\ne49$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=49$，则 $x=7$”。写出逆命题不要求它为真。例如 $x=-7$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 8,
-          "sc": "命题“若 $x=8$，则 $x^2=64$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=8$，则 $x^2=64$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=64$",
-          "w1": "$x=-8$",
-          "w2": "$x^2\\ne64$",
-          "w3": "$x\\ne8$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=8$",
+          "w2": "$x=-8$",
+          "w3": "$x^2\\ne64$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=64$，则 $x=8$”。写出逆命题不要求它为真。例如 $x=-8$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 9,
-          "sc": "命题“若 $x=9$，则 $x^2=81$”的逆命题中，题设是什么？",
-          "ok": "$x^2=81$",
-          "w1": "$x=-9$",
-          "w2": "$x^2\\ne81$",
-          "w3": "$x\\ne9$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=9$，则 $x^2=81$”的逆命题中，哪一项是结论？",
+          "ok": "$x=9$",
+          "w1": "$x^2=81$",
+          "w2": "$x=-9$",
+          "w3": "$x^2\\ne81$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=81$，则 $x=9$”。写出逆命题不要求它为真。例如 $x=-9$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 10,
-          "sc": "命题“若 $x=10$，则 $x^2=100$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=10$，则 $x^2=100$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=100$",
-          "w1": "$x=-10$",
-          "w2": "$x^2\\ne100$",
-          "w3": "$x\\ne10$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=10$",
+          "w2": "$x=-10$",
+          "w3": "$x^2\\ne100$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=100$，则 $x=10$”。写出逆命题不要求它为真。例如 $x=-10$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 11,
-          "sc": "命题“若 $x=11$，则 $x^2=121$”的逆命题中，题设是什么？",
-          "ok": "$x^2=121$",
-          "w1": "$x=-11$",
-          "w2": "$x^2\\ne121$",
-          "w3": "$x\\ne11$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=11$，则 $x^2=121$”的逆命题中，哪一项是结论？",
+          "ok": "$x=11$",
+          "w1": "$x^2=121$",
+          "w2": "$x=-11$",
+          "w3": "$x^2\\ne121$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=121$，则 $x=11$”。写出逆命题不要求它为真。例如 $x=-11$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 12,
-          "sc": "命题“若 $x=12$，则 $x^2=144$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=12$，则 $x^2=144$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=144$",
-          "w1": "$x=-12$",
-          "w2": "$x^2\\ne144$",
-          "w3": "$x\\ne12$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=12$",
+          "w2": "$x=-12$",
+          "w3": "$x^2\\ne144$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=144$，则 $x=12$”。写出逆命题不要求它为真。例如 $x=-12$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 13,
-          "sc": "命题“若 $x=13$，则 $x^2=169$”的逆命题中，题设是什么？",
-          "ok": "$x^2=169$",
-          "w1": "$x=-13$",
-          "w2": "$x^2\\ne169$",
-          "w3": "$x\\ne13$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=13$，则 $x^2=169$”的逆命题中，哪一项是结论？",
+          "ok": "$x=13$",
+          "w1": "$x^2=169$",
+          "w2": "$x=-13$",
+          "w3": "$x^2\\ne169$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=169$，则 $x=13$”。写出逆命题不要求它为真。例如 $x=-13$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 14,
-          "sc": "命题“若 $x=14$，则 $x^2=196$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=14$，则 $x^2=196$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=196$",
-          "w1": "$x=-14$",
-          "w2": "$x^2\\ne196$",
-          "w3": "$x\\ne14$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=14$",
+          "w2": "$x=-14$",
+          "w3": "$x^2\\ne196$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=196$，则 $x=14$”。写出逆命题不要求它为真。例如 $x=-14$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 15,
-          "sc": "命题“若 $x=15$，则 $x^2=225$”的逆命题中，题设是什么？",
-          "ok": "$x^2=225$",
-          "w1": "$x=-15$",
-          "w2": "$x^2\\ne225$",
-          "w3": "$x\\ne15$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=15$，则 $x^2=225$”的逆命题中，哪一项是结论？",
+          "ok": "$x=15$",
+          "w1": "$x^2=225$",
+          "w2": "$x=-15$",
+          "w3": "$x^2\\ne225$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=225$，则 $x=15$”。写出逆命题不要求它为真。例如 $x=-15$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 16,
-          "sc": "命题“若 $x=16$，则 $x^2=256$”的逆命题中，题设是什么？",
+          "sc": "实数范围内，命题“若 $x=16$，则 $x^2=256$”的逆命题中，哪一项是题设？",
           "ok": "$x^2=256$",
-          "w1": "$x=-16$",
-          "w2": "$x^2\\ne256$",
-          "w3": "$x\\ne16$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "w1": "$x=16$",
+          "w2": "$x=-16$",
+          "w3": "$x^2\\ne256$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=256$，则 $x=16$”。写出逆命题不要求它为真。例如 $x=-16$ 时这个逆命题就不成立。"
         },
         {
           "val_v": 17,
-          "sc": "命题“若 $x=17$，则 $x^2=289$”的逆命题中，题设是什么？",
-          "ok": "$x^2=289$",
-          "w1": "$x=-17$",
-          "w2": "$x^2\\ne289$",
-          "w3": "$x\\ne17$",
-          "reason": "逆命题交换原题设与结论，原来的结论现在作题设。"
+          "sc": "实数范围内，命题“若 $x=17$，则 $x^2=289$”的逆命题中，哪一项是结论？",
+          "ok": "$x=17$",
+          "w1": "$x^2=289$",
+          "w2": "$x=-17$",
+          "w3": "$x^2\\ne289$",
+          "reason": "交换原命题的条件和结论，得到“若 $x^2=289$，则 $x=17$”。写出逆命题不要求它为真。例如 $x=-17$ 时这个逆命题就不成立。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9576,46 +9576,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t07.s3",
-          "prompt_zh": "把一个命题的题设与结论交换得到什么？",
+          "prompt_zh": "交换一个命题的题设与结论，会得到什么？",
           "action_zh": "逆命题。",
-          "why_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
+          "why_zh": "交换题设与结论得到一个新命题，其真假要另行判断。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "原命题的反例",
+            "A": "反例",
             "B": "逆命题",
             "C": "原命题的证明"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_parallel_prop_vs_judge",
-            "C": "jm_prop_converse_false_assump"
+            "A": "jm_prop_converse_false_assump",
+            "C": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对顶角相等，但相等的两个角可以在不同的顶点，未必是对顶角。",
-              "text_zh": "对顶角相等，但相等的两个角可以在不同的顶点，未必是对顶角。"
+              "prompt_zh": "交换两部分并没有改变它们各自的内容。",
+              "text_zh": "交换两部分并没有改变它们各自的内容。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一个定理的逆命题一定是定理吗？",
-              "text_zh": "一个定理的逆命题一定是定理吗？",
+              "prompt_zh": "一个定理的逆命题一定成立吗？",
+              "text_zh": "一个定理的逆命题一定成立吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "逆命题。定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
-              "text_zh": "逆命题。定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。"
+              "prompt_zh": "逆命题。交换题设与结论得到一个新命题，其真假要另行判断。",
+              "text_zh": "逆命题。交换题设与结论得到一个新命题，其真假要另行判断。"
             }
           ]
         },
@@ -9625,7 +9625,7 @@
           "kc_id": "j_math.u03.t07.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
+          "why_zh": "写逆命题只需交换题设和结论，不把它们否定，也不改变符号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9636,25 +9636,25 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_prop_converse_false_assump",
-            "C": "jm_vertical_angle_nonline",
-            "D": "jm_parallel_prop_vs_judge"
+            "A": "converse_confusion",
+            "C": "jm_prop_converse_false_assump",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
-              "text_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。"
+              "prompt_zh": "先把原命题写成“如果……那么……”，再交换两部分。",
+              "text_zh": "先把原命题写成“如果……那么……”，再交换两部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把一个命题的题设与结论交换得到什么？",
-              "text_zh": "把一个命题的题设与结论交换得到什么？",
+              "prompt_zh": "交换一个命题的题设与结论，会得到什么？",
+              "text_zh": "交换一个命题的题设与结论，会得到什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原命题的反例",
+                "反例",
                 "逆命题",
                 "原命题的证明"
               ],
@@ -9674,7 +9674,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "B",
@@ -9684,12 +9684,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_prop_converse_false_assump"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -9697,7 +9697,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_prop_converse_false_assump"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -9709,19 +9709,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_prop_converse_false_assump"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_parallel_prop_vs_judge"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
+          "point_zh": "写逆命题只需交换题设和结论，不把它们否定，也不改变符号。",
           "required": true
         },
         {
@@ -9731,7 +9731,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "对顶角相等，但相等的两个角可以在不同的顶点，未必是对顶角。",
+          "point_zh": "先把原命题写成“如果……那么……”，再交换两部分。",
           "required": false
         }
       ],
@@ -9757,7 +9757,7 @@
           {
             "key": "A",
             "text": "0",
-            "misconception_code": "jm_parallel_prop_vs_judge"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -9771,8 +9771,8 @@
           },
           {
             "key": "D",
-            "text": "-3",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "4",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -9780,14 +9780,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t07.s3",
-            "prompt_zh": "一个定理的逆命题一定是定理吗？",
-            "action_zh": "否。定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
-            "why_zh": "定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
+            "prompt_zh": "一个定理的逆命题一定成立吗？",
+            "action_zh": "不一定。",
+            "why_zh": "例如对顶角相等，但相等的角不一定互为对顶角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "一定",
+              "B": "不一定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -9797,18 +9797,18 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对顶角相等，但相等的两个角可以在不同的顶点，未必是对顶角",
-                "text_zh": "对顶角相等，但相等的两个角可以在不同的顶点，未必是对顶角"
+                "prompt_zh": "能画出度数相等但顶点不同的角吗？",
+                "text_zh": "能画出度数相等但顶点不同的角吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把一个命题的题设与结论交换得到什么？",
-                "text_zh": "把一个命题的题设与结论交换得到什么？",
+                "prompt_zh": "交换一个命题的题设与结论，会得到什么？",
+                "text_zh": "交换一个命题的题设与结论，会得到什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "反例",
                   "逆命题",
-                  "原命题的反例",
                   "原命题的证明"
                 ],
                 "sub_expected": "逆命题",
@@ -9817,8 +9817,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。",
-                "text_zh": "否。定义说明概念，基本事实作为推理起点，定理经证明成立，逆命题的真假仍需单独判断。"
+                "prompt_zh": "不一定。例如对顶角相等，但相等的角不一定互为对顶角。",
+                "text_zh": "不一定。例如对顶角相等，但相等的角不一定互为对顶角。"
               }
             ]
           },
@@ -9835,13 +9835,13 @@
               "A": "0",
               "B": "-2",
               "C": "2",
-              "D": "-3"
+              "D": "4"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_parallel_prop_vs_judge",
+              "A": "domain_boundary_omitted",
               "C": "jm_prop_converse_false_assump",
-              "D": "jm_vertical_angle_nonline"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
@@ -9853,14 +9853,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个定理的逆命题一定是定理吗？",
-                "text_zh": "一个定理的逆命题一定是定理吗？",
+                "prompt_zh": "一个定理的逆命题一定成立吗？",
+                "text_zh": "一个定理的逆命题一定成立吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {

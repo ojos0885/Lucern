@@ -794,9 +794,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_prop_converse_false_assump",
-        "jm_parallel_prop_vs_judge",
-        "jm_vertical_angle_nonline"
+        "converse_confusion",
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -836,8 +836,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_prop_converse_false_assump",
-        "jm_vertical_angle_nonline",
-        "jm_parallel_prop_vs_judge"
+        "domain_boundary_omitted",
+        "jm_ineq_endpt_open_closed"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -876,9 +876,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "converse_confusion",
         "jm_prop_converse_false_assump",
-        "jm_parallel_prop_vs_judge",
-        "jm_vertical_angle_nonline"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
