@@ -1,6 +1,6 @@
 """High School Chemistry Batch G6 Kit v2 interactive template builders (2 templates).
 
-Pure headless module: imports only stdlib and ``..shell`` craft helpers.
+Uses the shared Kit shell and the science label dictionary.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 
 H_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = (
     "chem_organic_retrosyn_mech_v1",
@@ -25,6 +26,7 @@ H_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = (
 )
 
 
+@bilingual("chem_organic_retrosyn_mech_v1")
 def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "sn2_sn1")
     if mode not in ("sn2_sn1", "elim_add", "ester_retro"):
@@ -198,6 +200,7 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_ionic_coexist_mole_v1")
 def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "coexist")
     if mode not in ("coexist", "na_stp"):
@@ -425,6 +428,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_salt_purify_lab_v1")
 def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "brine_purify")
     if mode not in ("brine_purify", "sulfate_test", "cation_sep"):
@@ -554,6 +558,7 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_conc_acid_lab_v1")
 def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     acid = _safe_str(params.get("acid"), "conc_H2SO4")
     if acid not in ("conc_H2SO4", "conc_HNO3", "dilute_HNO3", "dilute_H2SO4"):

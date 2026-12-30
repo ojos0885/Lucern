@@ -12,8 +12,10 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
+from .h_chem_kit_text import bilingual
 
 
+@bilingual("chem_gas_apparatus_chain_v1")
 def _build_chem_gas_apparatus_chain(params: dict[str, Any]) -> str:
     gas = _safe_str(params.get("gas"), "Cl2")
     if gas not in ("Cl2", "NH3", "SO2", "NO", "C2H4", "CO2"):
@@ -214,6 +216,7 @@ def _build_chem_gas_apparatus_chain(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_industrial_flow_ksp_v1")
 def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
     ph = _safe_float(params.get("ph", 3.6), 3.6, lo=1.0, hi=9.0)
     oxidize = bool(params.get("oxidize_fe2", True))
@@ -352,6 +355,7 @@ def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_periodic_amphoteric_v1")
 def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
     tab = _safe_str(params.get("tab"), "radius_i1")
     if tab not in ("radius_i1", "amphoteric_al"):
@@ -524,6 +528,7 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_organic_func_isomer_v1")
 def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "func_stoich")
     if mode not in ("func_stoich", "isomer_nmr", "retrosynth"):
@@ -671,6 +676,7 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_vsepr_crystal_cell_v1")
 def _build_chem_vsepr_crystal_cell(params: dict[str, Any]) -> str:
     tab = _safe_str(params.get("tab"), "vsepr")
     if tab not in ("vsepr", "crystal"):

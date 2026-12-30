@@ -18,8 +18,10 @@ from ..shell import (
     _seg_group,
 )
 from .h_chem_b import _build_chem_vsepr_crystal_cell as _build_chem_vsepr_crystal_cell
+from .h_chem_kit_text import bilingual
 
 
+@bilingual("chem_equilibrium_v1")
 def _build_chem_equilibrium(params: dict[str, Any]) -> str:
     k_val = _safe_float(params.get("k", 4.0), 4.0, lo=0.1, hi=1000.0)
     q_init = _safe_float(params.get("q", 1.0), 1.0, lo=0.1, hi=10.0)
@@ -371,6 +373,7 @@ def _infer_chem_redox_info(eq_raw: str) -> dict[str, Any]:
     return report
 
 
+@bilingual("chem_redox_stepper_v1")
 def _build_chem_redox_stepper(params: dict[str, Any]) -> str:
     equation = _safe_str(params.get("equation"), "2FeCl3 + Cu = 2FeCl2 + CuCl2")
     bridge = _safe_str(params.get("bridge"), "double")
@@ -534,6 +537,7 @@ def _build_chem_redox_stepper(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_aqueous_delta_ph_v1")
 def _build_chem_aqueous_delta_ph(params: dict[str, Any]) -> str:
     acid = _safe_str(params.get("acid"), "H2CO3")
     if acid not in ("CH3COOH", "H2C2O4", "H2CO3"):
@@ -680,6 +684,7 @@ def _build_chem_aqueous_delta_ph(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_electrochem_membrane_v1")
 def _build_chem_electrochem_membrane(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "salt_bridge")
     if mode not in ("salt_bridge", "fuel_cell", "chlor_alkali", "bipolar"):

@@ -73,6 +73,21 @@ def _phrase(value: str, words: dict[str, str]) -> str | None:
         latin = value.translate(_PUNCTUATION)
         if latin != value:
             return latin
+    if "转移电子数" not in words:
+        return None
+    # Redox labels can contain a user-supplied equation, element or count.
+    for lead in ("原子守恒，两侧净电荷均为 ", "不守恒，"):
+        if value.startswith(lead):
+            tail = value[len(lead) :].replace("电荷", "Charge").replace("，", ", ")
+            return words[lead] + tail
+    count = re.fullmatch(
+        r"按所写系数转移 (\d+) 个电子。得、失电子数相等，计算转移总数时只计一侧。", value
+    )
+    if count:
+        return words["转移电子数"].replace("{n}", count[1])
+    kind = re.fullmatch(r"([A-Z][a-z]?) (元素发生归中|元素发生歧化|有多组价态变化)", value)
+    if kind:
+        return kind[1] + " " + words[kind[2]]
     return None
 
 
@@ -131,10 +146,25 @@ if (scienceEnglish) {
 """
 
 
+def _translated_data(value: Any, words: dict[str, str]) -> Any:
+    if isinstance(value, list):
+        return [_translated_data(x, words) for x in value]
+    if isinstance(value, dict):
+        return {k: _translated_data(x, words) for k, x in value.items()}
+    if isinstance(value, str):
+        text = _phrase(value, words)
+        if text is not None:
+            return text
+    return value
+
+
 def _script(js: str, words: dict[str, str], heads: list[str], labels: list[str]) -> str:
     def replace(m: re.Match[str]) -> str:
         value = m[0][1:-1]
         text = _phrase(value, words)
+        if js.endswith("JSON.parse(", 0, m.start()) and m[0].startswith('"'):
+            data = json.loads(json.loads(m[0]))
+            text = _js(_translated_data(data, words))
         if text is None:
             return m[0]
         return "(scienceEnglish?" + _js(text) + ":" + m[0] + ")"

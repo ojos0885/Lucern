@@ -1251,6 +1251,84 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
             "Choose two solutions",
             "Blue Cu(OH)₂ precipitate",
         ),
+        (
+            "chem_salt_purify_lab_v1",
+            "Purifying salt and identifying ions",
+            "Select salt purification or an ion test",
+            "Remove Mg²⁺",
+        ),
+        (
+            "chem_gas_apparatus_chain_v1",
+            "Gas purification and collection",
+            "Select a gas",
+            "Target gas",
+        ),
+        (
+            "chem_vsepr_crystal_cell_v1",
+            "Molecular shapes and unit-cell counts",
+            "Choose VSEPR geometry or unit-cell counting",
+            "Trigonal pyramidal",
+        ),
+        (
+            "chem_periodic_amphoteric_v1",
+            "Ionic radii, first ionization energy and amphoteric Al(OH)₃",
+            "Choose periodic trends or aluminum hydroxide precipitation",
+            "Atomic number 11",
+        ),
+        (
+            "chem_ionic_coexist_mole_v1",
+            "Ion compatibility and molar gas volume",
+            "Choose ion compatibility or molar gas volume",
+            "Excess dilute sulfuric acid",
+        ),
+        (
+            "chem_aqueous_delta_ph_v1",
+            "Weak acid fractions and three balance equations",
+            "Choose a monoprotic or diprotic acid",
+            "Largest fraction",
+        ),
+        (
+            "chem_redox_stepper_v1",
+            "Electron transfer in redox reactions",
+            "Choose a redox arrow convention",
+            "Electrons gained = electrons lost = 2",
+        ),
+        (
+            "chem_industrial_flow_ksp_v1",
+            "Selective precipitation of iron",
+            "Set the pH for selective precipitation",
+            "Selective precipitation",
+        ),
+        (
+            "chem_conc_acid_lab_v1",
+            "Elements in sulfuric and nitric acids",
+            "Choose acid and concentration",
+            "Cu oxidized",
+        ),
+        (
+            "chem_equilibrium_v1",
+            "Equilibrium, Q and K, and reaction rates",
+            "Adjust the reaction quotient",
+            "Forward (Q<K)",
+        ),
+        (
+            "chem_electrochem_membrane_v1",
+            "Galvanic cells, electrolysis and ion exchange",
+            "Choose a galvanic cell or a membrane electrolysis cell",
+            "Galvanic cell",
+        ),
+        (
+            "chem_organic_retrosyn_mech_v1",
+            "Breaking and forming bonds",
+            "Choose a reaction mechanism or work back to the reactants",
+            "One concerted step",
+        ),
+        (
+            "chem_organic_func_isomer_v1",
+            "Functional groups, equivalent hydrogens and retrosynthesis",
+            "Switch between stoichiometry, isomers and retrosynthesis",
+            "Phenyl acetate",
+        ),
     ],
 )
 def test_chem_lab_english_controls_and_results(template, heading, control, reading):
@@ -1305,6 +1383,33 @@ def test_chem_lab_english_controls_and_results(template, heading, control, readi
                 state["tag"],
                 label,
             )
+
+
+def test_english_redox_conservation_feedback_distinguishes_atoms_charge_and_parse_errors():
+    cases = {
+        "H2 + O2 → H2O": ("Unbalanced · O 2≠1", None),
+        "Fe²⁺ → Fe³⁺": ("Unbalanced · Charge 2≠3", None),
+        "invalid": ("Check the formulas and reaction arrow.", None),
+        "2H₂ + O₂ → 2H₂O": ("Atoms balanced, net charge on each side 0", 4),
+        "2Fe³⁺ + Fe → 3Fe²⁺": ("Atoms balanced, net charge on each side +6", 2),
+        "2KClO3 → 2KCl + 3O2": ("Atoms balanced, net charge on each side 0", 12),
+    }
+    # Check that the public parameter schema accepts the actual question.
+    # An unsupported string (including ASCII "->") selects the default example.
+    template = "chem_redox_stepper_v1"
+    settings = [dict(equation=eq) for eq in cases]
+    assert all(not validate_params_strict(template, p) for p in settings)
+    rows = _kit_states(template, settings, click="rx-check", lang="en")
+    for (eq, (status, electrons)), (initial, checked) in zip(cases.items(), rows, strict=True):
+        assert initial["rx-status"] == "Check atoms and charge", eq
+        assert checked["rx-status"] == status, eq
+        assert checked["rx-chg"] == (
+            "Electron count undetermined"
+            if electrons is None
+            else f"Electrons gained = electrons lost = {electrons}"
+        ), eq
+        for value in checked.values():
+            assert not re.search(r"[\u3400-\u9fff，。、；：！？（）]|[{]n[}]", value), (eq, value)
 
 
 def _visible_labels(raw):
@@ -3162,7 +3267,7 @@ def _click_actions(button):
     return [dict(type="click", id=button), dict(type="snapshot", tag=button)] if button else []
 
 
-def _kit_states(template, params, *, click=None):
+def _kit_states(template, params, *, click=None, lang="zh"):
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
         _parse_html_for_node,
         _run_node_templates,
@@ -3170,7 +3275,7 @@ def _kit_states(template, params, *, click=None):
 
     batch = []
     for i, p in enumerate(params):
-        dom, scripts, _ = _parse_html_for_node(render_visualizer_template(template, p))
+        dom, scripts, _ = _parse_html_for_node(render_visualizer_template(template, p, lang=lang))
         batch.append(
             dict(
                 id=str(i),
