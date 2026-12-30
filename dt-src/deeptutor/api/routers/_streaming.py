@@ -24,6 +24,24 @@ async def stream_disconnected(request: Request) -> bool:
     return lost.is_set()
 
 
+async def listen_for_peer_loss(receive: Receive) -> None:
+    """Consume the remaining request messages until the transport goes away."""
+    try:
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+    except (
+        ClientDisconnect,
+        WebSocketDisconnect,
+        OSError,
+        BrokenResourceError,
+        ClosedResourceError,
+        EndOfStream,
+    ):
+        return
+
+
 class StreamingResponse(StarletteStreamingResponse):
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -58,17 +76,7 @@ class StreamingResponse(StarletteStreamingResponse):
                     _peer_lost.reset(token)
 
         async def watch() -> None:
-            try:
-                await self.listen_for_disconnect(receive)
-            except (
-                ClientDisconnect,
-                WebSocketDisconnect,
-                OSError,
-                BrokenResourceError,
-                ClosedResourceError,
-                EndOfStream,
-            ):
-                pass
+            await listen_for_peer_loss(receive)
             lost.set()
 
         # Even ASGI 2.4 needs a reader: an idle producer may never attempt another send.

@@ -9,6 +9,82 @@ import httpx
 import pytest
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stage", ["metadata", "head", "media", "handoff"])
+@pytest.mark.parametrize("loss", ["event", "reset"])
+async def test_client_leaving_before_video_headers_cancels_open_and_reclaims_handles(
+    monkeypatch, stage, loss
+):
+    from starlette.requests import Request
+
+    from deeptutor.api.routers import video_learning as video
+
+    started = asyncio.Event()
+    closed = []
+    scope = {
+        "type": "http",
+        "method": "HEAD" if stage == "head" else "GET",
+        "headers": [(b"range", b"bytes=5-")],
+    }
+
+    async def receive():
+        await started.wait()
+        if loss == "reset":
+            raise ConnectionResetError()
+        return {"type": "http.disconnect"}
+
+    async def live_url(material_id, format_id):
+        if stage in {"metadata", "head"}:
+            started.set()
+            try:
+                await _pending()
+            finally:
+                await asyncio.sleep(0)
+                closed.append("metadata")
+        return "https://media.invalid/file", "video/mp4"
+
+    async def close_response():
+        await asyncio.sleep(0)
+        closed.append("response")
+
+    async def close_client():
+        await asyncio.sleep(0)
+        closed.append("client")
+
+    async def open_media(url, mime, range_header):
+        assert range_header == "bytes=5-"
+        started.set()
+        try:
+            await _pending()
+        except asyncio.CancelledError:
+            if stage == "handoff":
+                # The HTTP transport finished connecting while cancellation
+                # was in flight and hands its resources back to the caller.
+                return SimpleNamespace(aclose=close_client), SimpleNamespace(
+                    status_code=206, headers={}, aiter_bytes=lambda: iter(()), aclose=close_response
+                )
+            await close_client()
+            raise
+
+    monkeypatch.setattr(video, "assert_learning_material", lambda mid: None)
+    monkeypatch.setattr(video, "_live_stream_url", live_url)
+    monkeypatch.setattr(video, "_open_upstream", open_media)
+    response = await asyncio.wait_for(video.stream_video("mat", "18", Request(scope, receive)), 1)
+    assert response.status_code == 499
+
+    async def send(message):
+        raise BrokenPipeError("peer left before headers")
+
+    await asyncio.wait_for(response(scope, _pending, send), 1)
+    assert closed == (
+        ["metadata"]
+        if stage in {"metadata", "head"}
+        else ["response", "client"]
+        if stage == "handoff"
+        else ["client"]
+    )
+
+
 async def _pending():
     await asyncio.Event().wait()
 

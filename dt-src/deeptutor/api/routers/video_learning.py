@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import suppress
 import re
 from typing import Any
@@ -17,7 +18,8 @@ from starlette.background import BackgroundTask
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
 from deeptutor.api.contracts.responses import settings as settings_responses
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain
+from deeptutor.api.routers._streaming import StreamingResponse, listen_for_peer_loss
 from deeptutor.multi_user.learning_access import assert_learning_material
 from deeptutor.multi_user.paths import current_owner_id
 from deeptutor.services.notebook.service import NotebookCorruptedError
@@ -650,12 +652,41 @@ async def stream_video(material_id: str, format_id: str, request: Request):
         range_header = request.headers.get("range")
         if range_header and not RANGE_HEADER_RE.fullmatch(range_header.strip()):
             raise HTTPException(status_code=416, detail="Only a single byte range is supported.")
-        url, mime = await _live_stream_url(material_id, format_id)
+
+        async def prepare() -> str:
+            nonlocal upstream
+            url, mime = await _live_stream_url(material_id, format_id)
+            if request.method != "HEAD":
+                # Publish the handles to the outer finally even if the transport
+                # completes just as the caller cancels this task.
+                upstream = await _open_upstream(url, mime, range_header)
+            return mime
+
+        receive = getattr(request, "receive", None)
+        if callable(receive):
+            # GET/HEAD have no remaining body consumer. End this temporary
+            # listener before the streaming response takes ownership of receive.
+            listener = asyncio.create_task(listen_for_peer_loss(receive))
+            opening = asyncio.create_task(prepare())
+            try:
+                done, _ = await asyncio.wait(
+                    (listener, opening), return_when=asyncio.FIRST_COMPLETED
+                )
+                if listener in done:
+                    listener.result()
+                    return StreamingResponse(
+                        iter(()), status_code=499, headers={"Content-Length": "0"}
+                    )
+                mime = opening.result()
+            finally:
+                await cancel_and_drain(listener, opening)
+        else:
+            mime = await prepare()
         if request.method == "HEAD":
             return Response(
                 status_code=200, headers={"Content-Type": mime, "Accept-Ranges": "bytes"}
             )
-        upstream = await _open_upstream(url, mime, range_header)
+        assert upstream is not None
         client, response = upstream
         if response.status_code not in {200, 206}:
             status_code = response.status_code
