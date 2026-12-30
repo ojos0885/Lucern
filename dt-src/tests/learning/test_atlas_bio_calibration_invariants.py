@@ -3174,6 +3174,39 @@ def test_auxin_effect_uses_the_concurrent_control_even_below_peak():
     assert "溶剂对照" in question and "峰值" in question
 
 
+def test_glycolysis_end_and_later_fermentation_have_distinct_atp_roles():
+    facts, options, why = _scenario_choices()
+    (ethanol,) = [q for q in facts if "只看丙酮酸转成酒精和二氧化碳" in q]
+    (lactate,) = [q for q in facts if "仅把一分子丙酮酸还原为乳酸" in q]
+    (net,) = [q for q in facts if "把糖酵解记作第一阶段" in q]
+    assert facts[ethanol] == "不会" and facts[lactate] == "0分子" and facts[net] == "第一阶段"
+    assert "形成丙酮酸的同时合成ATP" in why[ethanol]
+    assert all("氧化型辅酶Ⅰ" in why[q] for q in (ethanol, lactate, net))
+    assert all("净生成2分子ATP" in why[q] or "净生成的2分子ATP" in why[q] for q in (lactate, net))
+    assert options[net] == {"第二阶段", "两个阶段都生成", "只靠原有储备"}
+    expected = {
+        "第二阶段": "hb_anaerobic_atp_stage_err",
+        "两个阶段都生成": "hb_concept_wording_causal_gap",
+        "只靠原有储备": "hb_atp_store_vs_turnover_err",
+    }
+    seen = 0
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if not sp["sub_kc_id"].startswith("h_bio.u03.t03."):
+                continue
+            assert "合成 ATP 的反应发生在丙酮酸形成之前" not in json.dumps(sp, ensure_ascii=False)
+            for part in (sp, sp["unseen_transfer"]):
+                for step in part["steps"]:
+                    if step["prompt_zh"] == net:
+                        assert {
+                            step["options"][j]: tag
+                            for j, tag in step["distractor_misconceptions"].items()
+                        } == expected
+                        seen += 1
+    assert seen == 1
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3325,9 +3358,9 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "细菌的遗传物质主要位于没有核膜包围的哪个区域？": "拟核",
             "两类单细胞生物都消耗氧，甲有核膜和线粒体，乙有拟核而无线粒体。哪项判断最符合证据？": "两者都可能进行有氧呼吸",
             "一分子葡萄糖只经乳酸型无氧呼吸，最终生成几分子乳酸？": 6 // 3,
-            "酒精型和乳酸型无氧呼吸在哪一阶段净生成ATP？": "第一阶段",
-            "丙酮酸转化成乳酸的阶段直接生成几分子ATP？": 0,
-            "酵母菌把丙酮酸转成酒精和二氧化碳时，是否还会合成ATP？": "不会",
+            "以葡萄糖为底物，把糖酵解记作第一阶段，把丙酮酸继续转化记作第二阶段。酒精发酵和乳酸发酵为细胞提供的ATP来自哪里？": "第一阶段",
+            "在人体肌细胞的乳酸发酵中，仅把一分子丙酮酸还原为乳酸的这一步直接生成几分子ATP？": 0,
+            "按教材的酒精发酵模型，只看丙酮酸转成酒精和二氧化碳的阶段，这一阶段本身会直接合成ATP吗？": "不会",
             "糖酵解产生的NADH在发酵后续反应中被氧化，再生什么？": "氧化型辅酶Ⅰ",
             "人体骨骼肌只氧化葡萄糖，完全氧化1摩尔葡萄糖消耗多少摩尔氧气？": 6,
             "肌细胞只利用葡萄糖，忽略乳酸的转移和利用，测得耗氧和释放二氧化碳均为6微摩尔，同时新增乳酸2微摩尔。共消耗多少微摩尔葡萄糖？": glucose(
