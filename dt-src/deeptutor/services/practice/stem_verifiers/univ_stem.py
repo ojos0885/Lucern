@@ -7622,10 +7622,36 @@ def _prob_inequalities_equal(iq_e: tuple[Any, ...], iq_a: tuple[Any, ...]) -> bo
     return False
 
 
-def _parse_prob_distribution(raw: str) -> tuple[str, tuple[Any, ...]] | None:
+def _valid_distribution_parameters(family: str, params: tuple[Any, ...]) -> bool:
+    """Validate numeric parameters, leaving symbolic parameters unspecified."""
+    if len(params) != (2 if family in {"N", "B", "F"} else 1):
+        return False
+    if any(v.is_real is False or v.is_finite is False for v in params):
+        return False
+    if family == "N":
+        return params[1].is_nonpositive is not True
+    if family == "B":
+        trials, p = params
+        return (
+            trials.is_integer is not False
+            and trials.is_negative is not True
+            and p.is_negative is not True
+            and (p - 1).is_positive is not True
+        )
+    if family == "P":
+        return params[0].is_negative is not True
+    return all(v.is_nonpositive is not True for v in params)
+
+
+def _parse_prob_distribution(raw: str) -> tuple[str, tuple[Any, ...], str] | None:
     """Parse `N(mu, s^2)`, `B(n, p)`, `P(lam)`, `Exp(lam)`, `chi2(df)`, `t(df)`, `F(d1, d2)`."""
-    s = _preprocess_prob_expr(raw)
-    s = re.sub(r"^(?:[A-Za-z](?:_\d+)?\s*(?:~|\\sim|服从)\s*)", "", s).strip()
+    s = _preprocess_prob_expr(raw).translate(_MATH_PUNCTUATION)
+    s = re.sub(r"^([A-Za-z])_\{([0-9]{1,4})\}", r"\1_\2", s)
+    label = re.match(r"^([A-Za-z](?:_\d{1,4})?)\s*(?:~|∼|～|\\sim|服从)\s*", s)
+    if label:
+        s = s[label.end() :].strip()
+    # Only unwrap the family token. The whitelist below still governs its name.
+    s = re.sub(r"^\\(?:operatorname|mathcal|mathrm)\s*\{([A-Za-z0-9]{1,12})\}(?=\s*\()", r"\1", s)
     s = (
         s.replace(r"\chi^2", "chi2")
         .replace(r"\chi^{2}", "chi2")
@@ -7636,7 +7662,9 @@ def _parse_prob_distribution(raw: str) -> tuple[str, tuple[Any, ...]] | None:
     m = re.fullmatch(r"(N|B|Bin|Binomial|P|Poisson|Exp|chi2|t|F)\s*\(\s*(.+)\s*\)", s, flags=re.I)
     if not m:
         return None
-    fam_raw = m.group(1).lower()
+    if m[1] == "exp" and not label:
+        return None
+    fam_raw = m[1].lower()
     fam = {
         "n": "N",
         "b": "B",
@@ -7649,11 +7677,13 @@ def _parse_prob_distribution(raw: str) -> tuple[str, tuple[Any, ...]] | None:
         "t": "t",
         "f": "F",
     }.get(fam_raw, fam_raw)
-    args_raw = _split_top_level(m.group(2), r"[,，]")
-    args = [_parse_prob_sympy(a) for a in args_raw]
+    args_raw = _split_top_level(m[2], r"[,;]", keep_empty=True)
+    if not all(args_raw) or len(args_raw) > 2:
+        return None
+    args = [_parse_checked_scalar(a) for a in args_raw]
     if not args or any(a is None for a in args):
         return None
-    return (fam, tuple(args))
+    return (fam, tuple(args), label[1] if label else "")
 
 
 def _hypothesis_fsm_verify(
@@ -8412,7 +8442,9 @@ def verify_prob_answer(
     if dist_e is not None and dist_a is not None:
         if (
             dist_e[0] == dist_a[0]
-            and len(dist_e[1]) == len(dist_a[1])
+            and (not dist_e[2] or not dist_a[2] or dist_e[2] == dist_a[2])
+            and _valid_distribution_parameters(dist_e[0], dist_e[1])
+            and _valid_distribution_parameters(dist_a[0], dist_a[1])
             and all(_sym_equal(a, b) for a, b in zip(dist_e[1], dist_a[1]))
         ):
             return _sv_ok("stem_univ_prob", "概率分布族及参数完全等价。", exp_raw, ans_raw)
