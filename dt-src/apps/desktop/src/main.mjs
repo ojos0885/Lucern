@@ -4,6 +4,7 @@ import {
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
 import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
+import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
@@ -16,7 +17,7 @@ import * as electron from 'electron';
 const { app, clipboard, crashReporter, desktopCapturer, globalShortcut, nativeImage, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } = electron;
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
-import { lstat, mkdir, readFile, writeFile, rename, rm, appendFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, rm, appendFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
@@ -197,13 +198,6 @@ const supervisorBreaker = new CrashLoopBreaker({ windowMs: 300_000, maxFailures:
 const gpuCrashTimestamps = [];
 
 const t = (key, values) => translate(ui.language, key, values);
-
-async function writeJSON(file, data, check = () => {}) {
-  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2), { mode: 0o600 });
-  check();
-  await rename(`${file}.tmp`, file);
-}
 
 async function readJSON(file) {
   try { return JSON.parse(await readFile(file, 'utf8')); }

@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { open, rename, rm } from 'node:fs/promises';
+import { mkdir, open, rename, rm } from 'node:fs/promises';
+import path from 'node:path';
 
-// Callers sync the parent directory after publication. Only a successful
-// exclusive open gives this attempt a temporary file it can safely discard.
-export async function writeAtomicRecord(file, contents) {
+// Only an exclusive open gives this attempt a temporary file it can discard.
+// Recovery journals additionally sync the parent directory after publication.
+export async function writeAtomicRecord(file, contents, check = () => {}) {
   const tmp = file + '.' + randomUUID() + '.tmp';
   const handle = await open(tmp, 'wx', 0o600);
   try {
@@ -13,9 +14,15 @@ export async function writeAtomicRecord(file, contents) {
     } finally {
       await handle.close();
     }
+    check();
     await rename(tmp, file);
   } catch (error) {
     await rm(tmp, { force: true }).catch(() => {});
     throw error;
   }
+}
+
+export async function writeAtomicJSON(file, data, check) {
+  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
+  await writeAtomicRecord(file, JSON.stringify(data, null, 2), check);
 }
