@@ -2221,10 +2221,36 @@ def _parse_symm_line_3d(raw: str) -> tuple[Any, Any] | None:
     return sp.Matrix(coords), d_vec
 
 
+def _labelled_calc_scalar(text: str) -> tuple[str, str] | None:
+    """Keep the LHS of a genuine equation. Only simple result labels are optional."""
+    text = text.strip("$ ")
+    if "=" not in text:
+        return "", text
+    if text.count("=") != 1:
+        return None
+    lhs, rhs = text.split("=", 1)
+    label = re.sub(r"\s+", "", lhs).replace("′", "'").replace(r"\prime", "'")
+    if re.fullmatch(r"[a-zA-Z]", label):
+        return label, rhs
+    derivative = re.fullmatch(r"d([a-zA-Z])/d([a-zA-Z])", label) or re.fullmatch(
+        r"\\(?:d|t)?frac\{d([a-zA-Z])\}\{d([a-zA-Z])\}", label
+    )
+    if derivative:
+        return f"{derivative[1]}'({derivative[2]})", rhs
+    if re.fullmatch(r"[fghyzFGH]'{0,3}\([a-zA-Z]\)", label):
+        return label, rhs
+    if re.fullmatch(r"[fghyzFGH]'{1,3}", label):
+        return label + "(x)", rhs
+    return None
+
+
 def _parse_implicit_eq(raw: str) -> Any:
     s = str(raw or "").strip().strip("$").strip()
     if "=" not in s or s.count("=") != 1:
         return None
+    label = _labelled_calc_scalar(s)
+    if label and "(" in label[0]:
+        return None  # Function and derivative labels are not products of coordinates.
     lhs_s, rhs_s = s.split("=", 1)
     le = _parse_calc_sympy(lhs_s)
     re_ = _parse_calc_sympy(rhs_s)
@@ -2239,7 +2265,7 @@ def _implicit_eqs_equiv(f_e: Any, f_a: Any) -> bool:
     try:
         if f_e == 0 and f_a == 0:
             return True
-        if f_e == 0 or f_a == 0:
+        if not f_e.free_symbols or not f_a.free_symbols:
             return False
         ratio = sp.simplify(f_a / f_e)
         if ratio != 0 and not ratio.free_symbols and not ratio.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
@@ -3435,7 +3461,6 @@ def verify_univ_calc_answer(
                     ans_raw,
                     extra=extra_meta,
                 )
-            # Fallthrough allows `y = expr` vs `expr` or specific diagnostics below
 
     # Standard symbolic / numeric expression comparison
     allow_uvw = bare_checker in ("check_leibniz_deriv", "check_ode_substitution")
@@ -3611,14 +3636,15 @@ def verify_univ_calc_answer(
             extra=extra_meta,
         )
 
-    # Strip single LHS like `dy/dx = ...` or `y = ...` when the other side is bare expression
+    # A label may accompany a bare expression. Two distinct equations must
+    # have been proved equivalent above, even if their right sides coincide.
     if "=" in exp_norm or "=" in ans_norm:
-        exp_rhs = exp_norm.split("=", 1)[-1].strip() if exp_norm.count("=") == 1 else exp_norm
-        ans_rhs = ans_norm.split("=", 1)[-1].strip() if ans_norm.count("=") == 1 else ans_norm
-        se_r = _parse_calc_sympy(exp_rhs, allow_abstract_uvw=allow_uvw)
-        sa_r = _parse_calc_sympy(ans_rhs, allow_abstract_uvw=allow_uvw)
-        if se_r is not None and sa_r is not None:
-            if _sym_equal(se_r, sa_r):
+        left = _labelled_calc_scalar(exp_norm)
+        right = _labelled_calc_scalar(ans_norm)
+        if left and right and (not left[0] or not right[0] or left[0] == right[0]):
+            se_r = _parse_calc_sympy(left[1], allow_abstract_uvw=allow_uvw)
+            sa_r = _parse_calc_sympy(right[1], allow_abstract_uvw=allow_uvw)
+            if se_r is not None and sa_r is not None and _sym_equal(se_r, sa_r):
                 return _sv_ok(
                     "stem_univ_calc",
                     "微积分表达式/方程符号等价。",
@@ -3626,14 +3652,6 @@ def verify_univ_calc_answer(
                     ans_raw,
                     extra=extra_meta,
                 )
-            return _sv_fail(
-                primary_code,
-                details=f"微积分作答不一致（期望 {exp_raw}，实际 {ans_raw}）。",
-                tier="stem_univ_calc",
-                expected_answer=exp_raw,
-                zh=zh,
-                extra=extra_meta,
-            )
 
     if _safe_text_match(exp_norm, ans_norm):
         return _sv_ok("stem_univ_calc", "微积分作答一致。", exp_raw, ans_raw, extra=extra_meta)
