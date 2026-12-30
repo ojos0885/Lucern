@@ -650,3 +650,140 @@ describe("display math in a live response", () => {
     expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
   });
 });
+
+describe("bare scripts after prices and beside identifiers", () => {
+  const symbols = [
+    "x_{i_j}^{n^{k+1}}",
+    "x_{i_j}",
+    "x^{n_{i_j}}",
+    "x^{\\frac12}",
+    "2x_{i_j}",
+    "xy_{i_j}",
+    "2.5x_{i_j}^2",
+    "−x_{i_j}",
+    "x_{i_j}^2 × y_{m_n}^2",
+    "x_{i_j}^2\\times y_{m_n}^2",
+    "x_{i_j}^\\frac12",
+    "x_{i_j}^\\alpha",
+    "x_\\alpha^2",
+    "x_\\alpha",
+    "x_{i_j}\\leq 2",
+    "a_{ij}",
+    "a_{i+1}",
+    "-x_{i_j}^{n+1}",
+    "x_{a_{b_c}}^2",
+    "x_i^{\\frac12}",
+    "x_{\\alpha}",
+    "x_{j-1}",
+    "x^{2}_{i_j}",
+    "x_i^2 + y_j^2",
+    "x^2",
+    "x_i",
+    "f'(2)",
+  ];
+  it.each([
+    "已知 ",
+    "价格 $100，计算 ",
+    "Price $100. Now compute ",
+    "单价 $5/件，比较 ",
+    "$100 - $200，比较 ",
+    "$100-\\$200，比较 ",
+    "Budget $5 \\$10 then ",
+    "Price $1,234.50; compare ",
+    "$-10，比较 ",
+  ])("routes and renders one complete symbol after %s", (prefix) => {
+    for (const expr of symbols) {
+      const source = prefix + expr + "。";
+      const tex = expr.replace("\\frac12", "\\frac{1}{2}");
+      const result = normalizeMathMarkup(source);
+      expect(hasMarkdownMath(source), source).toBe(true);
+      expect(result.replaceAll("\\$", "$"), source).toBe(
+        prefix.replaceAll("\\$", "$") + "$" + tex + "$。",
+      );
+      expect(normalizeMathMarkup(result), source).toBe(result);
+      expect(processMarkdownContent(source, { isStreaming: true }), source).toBe(result);
+      expect(() => katex.renderToString(tex, { throwOnError: true, strict: "ignore" })).not.toThrow();
+    }
+  });
+  it("leaves malformed scripts, files, links and identifiers alone", () => {
+    for (const token of [
+      "x_{i}^",
+      "x_{i}_",
+      "x_{i}^{n^",
+      "x_{i_}",
+      "x_{ }",
+      "x_{}",
+      "x_i^{}",
+      "x_{i}^{n^}",
+      "user^2",
+      "x_\\unknown",
+      "../x^2",
+      "tmp/src/x^2",
+      "word_x_\\unknown",
+      "x_{i_j}^_2",
+      "x_{i}_{j}",
+      "x^2^3",
+      "x_i_j",
+      "x_i^{",
+      "x_i^2_",
+      "x_{i}next",
+      "user_x^2",
+      "my_x_{1}_team",
+      "user.x_{i_j}",
+      "a@b.c_x^2",
+      "x_{i_j}.py",
+      "x^2.ts",
+      "v1.2^3.md",
+      "c:\\tmp\\x_i^2",
+      "prod/a_{i}.md",
+      "https://site.net/x_{i_j}",
+      "[x_i^2](https://example.org/)",
+      "[x_{i_j}](https://example.org/x_{i_j})",
+      "![x_{i_j}](img.png)",
+      "\x60x_{i_j}\x60",
+    ]) {
+      const source = "示例 " + token + "。";
+      expect(hasMarkdownMath(source), source).toBe(false);
+      expect(normalizeMathMarkup(source), source).toBe(source);
+    }
+  });
+  it.each(["\\(", "\\["])("does not wrap a suffix inside unfinished %s after a price range", (open) => {
+    const source = "价格 $100-$200，另算 " + open + "1.2x - y^2";
+    const result = normalizeMathMarkup(source);
+    expect(result).toContain(open + "1.2x - y^2");
+    expect(normalizeMathMarkup(result)).toBe(result);
+    expect(processMarkdownContent(source, { isStreaming: true })).not.toContain("y^2");
+  });
+  it("never adds a KaTeX error when a bare script arrives one character at a time", () => {
+    for (const expr of [
+      "x_{i_j}^2\\times y_{m_n}^2",
+      "x_i^{\\frac12}",
+      "x_\\alpha^2",
+      "x_{i_j}^{n^{k+1}}",
+    ]) {
+      for (let i = 1; i <= expr.length; i++) {
+        const source = "票价 $10，比较 " + expr.slice(0, i);
+        const result = normalizeMathMarkup(source);
+        expect(normalizeMathMarkup(result), source).toBe(result);
+        for (const text of [result, processMarkdownContent(source, { isStreaming: true })]) {
+          for (const [, tex] of text.matchAll(/(?<!\\)\$([^$\n]+)\$/g)) {
+            expect(
+              () => katex.renderToString(tex, { strict: "ignore", throwOnError: true }),
+              source,
+            ).not.toThrow();
+          }
+        }
+      }
+    }
+  });
+  it.each(Object.entries(renderers))("keeps the full exponent in %s", async (_, view) => {
+    const { container } = render(view("票价 $10，比较 -x_{i_j}^{n^{k+1}} 和 x_i^{\\frac12}。"));
+    await waitFor(() =>
+      expect(Array.from(container.querySelectorAll(".katex annotation"), (n) => n.textContent)).toEqual(
+        ["-x_{i_j}^{n^{k+1}}", "x_i^{\\frac{1}{2}}"],
+      ),
+    );
+    expect(container).toHaveTextContent("票价 $10");
+    expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+  });
+});

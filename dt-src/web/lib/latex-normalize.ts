@@ -24,6 +24,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Nodes } from "mdast";
 import {
+  hasCompleteMathOperands,
   isKnownLatexCommand,
   isMathTriggerCommand,
   KATEX_MATH_ENVIRONMENTS,
@@ -595,7 +596,14 @@ function wrapBareLatexInLine(line: string): string {
       continue;
     }
 
-    const start = scanFragmentStart(line, i);
+    let start = scanFragmentStart(line, i);
+    if (/^(?:times|cdot|div|leq?|geq?|neq?|approx|pm)$/.test(cmd[1])) {
+      const [left] = scanAsciiMathBounds(line, i, i, stopAtPipe);
+      const operand = line.slice(left, i).trimEnd();
+      if (GROUPED_SCRIPT_SEED.test(operand) && bracesBalanced(operand) && hasCompleteMathOperands(operand)) {
+        start = left;
+      }
+    }
     const end = scanFragmentEnd(line, i, stopAtPipe);
     const fragment = line.slice(start, end);
 
@@ -605,6 +613,7 @@ function wrapBareLatexInLine(line: string): string {
       fragment.includes("$") ||
       fragment.includes("`") ||
       fragment.includes(MASK_PREFIX) ||
+      /[_^]\s*$/.test(fragment) ||
       !commandsAreKnown(fragment) ||
       !bracesBalanced(fragment)
     ) {
@@ -649,8 +658,17 @@ function wrapBareLatex(text: string): string {
 // bare ASCII math (polynomials / exponents / prime derivatives without `$`)
 // ---------------------------------------------------------------------------
 
-const URL_OR_MD_LINK_DEST_RE = /https?:\/\/[^\s<>()]+|\]\([^)\n]+\)/g;
+const URL_OR_MD_LINK_DEST_RE = /!?\[[^\]\n]{0,512}\]\([^)\n]*\)|https?:\/\/[^\s<>()]+|\]\([^)\n]+\)/g;
 const BARE_ASCII_CARET_RE = /(?<!\[)[A-Za-z0-9)\]]\^(?:\{[^{}\\\n]+\}|-?[0-9A-Za-z]+)/;
+const ASCII_MATH_SEED = /[\^']|_[{\\]/;
+// Simple one-token subscripts already go through the Markdown-aware pass.
+// An isolated control word in a superscript must stay in its original group.
+const SCRIPT_BASE = /(?<![A-Za-z0-9_\\/.@'"\[{:])(?:\d+(?:\.\d+)?)?(?:[A-Za-z]|[xyzt]{2})'?/;
+const GROUPED_SUBSCRIPT = /_(?:\{(?!(?:\d+(?:\.\d+)?|[A-Za-z])\}(?![_^]))|(?=\\[a-zA-Z])|[0-9A-Za-z]\^(?:\{|(?=\\[a-zA-Z])))/;
+const NESTED_POWER = /\^\{(?=[^\\{}$\n]*(?:[_^]\{|\\(?:[dt]?frac|sqrt)\b))/;
+const GROUPED_SCRIPT_SEED = new RegExp(
+  SCRIPT_BASE.source + "(?:" + GROUPED_SUBSCRIPT.source + "|" + NESTED_POWER.source + ")",
+);
 const BARE_ASCII_PRIME_CALL_RE =
   /(?<![A-Za-z0-9_])([fghyFGHuUvVPQ])('{1,3})\(\s*[A-Za-z0-9+\-*/^_.,\s]{1,24}\s*\)/;
 
@@ -677,7 +695,7 @@ function isAsciiMathWord(word: string): boolean {
 function isAsciiMathTokenAt(line: string, index: number, direction: 1 | -1): boolean {
   const ch = line[index];
   if (!ch) return false;
-  if (/[0-9+\-*/=^_<>()']/.test(ch)) return true;
+  if (/[0-9+\-−×÷*/=^_<>()']/.test(ch)) return true;
   if (ch === "," || ch === ".") {
     const neighbor = line[index + direction];
     return Boolean(neighbor && /[A-Za-z0-9\s]/.test(neighbor));
@@ -748,6 +766,12 @@ function scanAsciiMathBounds(
   }
   while (right < line.length) {
     const ch = line[right];
+    if (ch === "\\" && (braceDepth > 0 || /[_^]/.test(line[right - 1]))) {
+      const command = /^\\([A-Za-z]+|[{}])/.exec(line.slice(right));
+      if (!command || !isKnownLatexCommand(command[1])) break;
+      right += command[0].length;
+      continue;
+    }
     if (ch === "$" || ch === "`" || ch === "@" || ch === "\\" || (stopAtPipe && ch === "|")) break;
     if (ch === "{") {
       braceDepth += 1;
@@ -776,10 +800,14 @@ function scanAsciiMathBounds(
     if (ch === "_" || ch === "^") {
       // Consume complete script atoms (`_hat`, `_ij`, `^Tb`, `^{-1}`) so scanning
       // never stops mid-script leaving a dangling trailing `_` or `^`.
-      const scriptMatch =
-        ch === "_"
-          ? /^_(?:\{[^{}\n]+\}|[A-Za-z0-9]+)/.exec(line.slice(right))
-          : /^\^(?:\{[^{}\n]+\}|-?[A-Za-z0-9]+)/.exec(line.slice(right));
+      if (line[right + 1] === "{" || line[right + 1] === "\\") {
+        // Walk the entire group with braceDepth, including nested subscripts.
+        right += 1;
+        continue;
+      }
+      const scriptMatch = ch === "_"
+        ? /^_[A-Za-z0-9]+/.exec(line.slice(right))
+        : /^\^-?[A-Za-z0-9]+/.exec(line.slice(right));
       if (scriptMatch) {
         right += scriptMatch[0].length;
         continue;
@@ -809,6 +837,14 @@ function scanAsciiMathBounds(
   return [left, right];
 }
 
+// A single price must not suppress a following unmarked symbol as if it
+// were the start of an unfinished equation. Require a prose boundary.
+function priceBeforeSymbol(text: string): boolean {
+  const boundary = /^[-+−]?\d[\d,.]*(?:[，。；：！？]|[.,:;!?]\s|\/\p{L}+|\s+(\p{L}{2,})|\s*(?:[-–—~～+]\s*)?\\?\$\d)/u.exec(text);
+  return !!boundary && (!boundary[1] || !MATH_WORDS.has(boundary[1].toLowerCase())) &&
+    /\b(?:\d+(?:\.\d+)?)?(?:[A-Za-z]|[xyzt]{2})(?:'?\s*[_^]|'\()/.test(text);
+}
+
 function hasUnclosedDollarBefore(line: string, index: number): boolean {
   const before = line.slice(0, index);
   if (
@@ -822,6 +858,7 @@ function hasUnclosedDollarBefore(line: string, index: number): boolean {
       continue;
     }
     if (line[i] === "$") {
+      if (!open && priceBeforeSymbol(line.slice(i + 1))) continue;
       if (open !== "$" && i + 1 < index && line[i + 1] === "$") {
         open = open === "$$" ? "" : "$$";
         i += 1;
@@ -834,8 +871,12 @@ function hasUnclosedDollarBefore(line: string, index: number): boolean {
 }
 
 function wrapBareAsciiMathInLine(line: string): string {
-  if (!line.includes("^") && !line.includes("'")) return line;
-  if (!BARE_ASCII_CARET_RE.test(line) && !BARE_ASCII_PRIME_CALL_RE.test(line)) {
+  if (!ASCII_MATH_SEED.test(line)) return line;
+  if (
+    !BARE_ASCII_CARET_RE.test(line) &&
+    !BARE_ASCII_PRIME_CALL_RE.test(line) &&
+    !GROUPED_SCRIPT_SEED.test(line)
+  ) {
     return line;
   }
 
@@ -856,7 +897,13 @@ function wrapBareAsciiMathInLine(line: string): string {
         frag.includes("$") ||
         frag.includes("`") ||
         frag.includes(MASK_PREFIX) ||
+        /[A-Za-z0-9_@\\]/.test(work[start - 1] ?? "") ||
+        /^\.*\//.test(frag) ||
+        /^(?:[a-zA-Z]{2,}\/\w+|\w+\/[a-zA-Z]{2,})\/\w/.test(frag) ||
+        /^[_^@]|^\.[A-Za-z]/.test(work.slice(end)) ||
+        (frag.endsWith("}") && /[a-zA-Z]/.test(work[end] ?? "")) ||
         /^[_^]|[_^]$/.test(frag) ||
+        (/[_^]/.test(frag) && !hasCompleteMathOperands(frag)) ||
         !bracesBalanced(frag) ||
         !parensBalanced(frag)
       ) {
@@ -868,6 +915,7 @@ function wrapBareAsciiMathInLine(line: string): string {
 
   collect(BARE_ASCII_CARET_RE);
   collect(BARE_ASCII_PRIME_CALL_RE);
+  collect(GROUPED_SCRIPT_SEED);
   if (ranges.length === 0) return line;
 
   ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
@@ -892,7 +940,7 @@ function wrapBareAsciiMathInLine(line: string): string {
 }
 
 function wrapBareAsciiMath(text: string): string {
-  if (!text.includes("^") && !text.includes("'")) return text;
+  if (!ASCII_MATH_SEED.test(text)) return text;
   return text.split("\n").map(wrapBareAsciiMathInLine).join("\n");
 }
 
@@ -1154,7 +1202,8 @@ function escapeStrayDollars(text: string, placeholders?: MathPlaceholders): stri
       const literal = /^(?:[-+−]?\d|[A-Z_][A-Z_0-9]+(?:[,;.]|\s+[a-z]{2,}))/.test(rest);
       const mayPair =
         (another >= 0 && !/\r?\n[ \t]*\r?\n/.test(text.slice(i + 1, another))) ||
-        rest.includes(MASK_PREFIX + "CODE");
+        rest.includes(MASK_PREFIX + "CODE") ||
+        priceBeforeSymbol(rest);
       out += literal && mayPair && !placeholders && !pendingFormulaTail(text.slice(i, limit))
         ? "\\$" : "$";
       i += 1;
@@ -1208,6 +1257,9 @@ function escapeStrayDollars(text: string, placeholders?: MathPlaceholders): stri
  * extension.
  */
 function looksLikePathToken(value: string): boolean {
+  // A decimal after an opener can look like a file extension, even if
+  // the delimiter touches an assignment (x=\(1.2x ...).
+  if (/(?:^|[^\\])\\[([]/.test(value)) return false;
   return (
     /^(?:[A-Za-z]:[\\/]|\.{1,2}[\\/]|\/)/.test(value) ||
     /:\/\//.test(value) ||
@@ -1356,7 +1408,10 @@ export function wrapBareScriptMath(content: string): string {
       (protectedRanges[protectedIndex] && protectedRanges[protectedIndex][0] <= offset)
     ) continue;
     const newline = content.indexOf("\n", offset);
-    unfinished.push([offset, newline === -1 ? content.length : newline]);
+    const end = newline === -1 ? content.length : newline;
+    if (match[0] !== "$" || !priceBeforeSymbol(content.slice(offset + 1, end))) {
+      unfinished.push([offset, end]);
+    }
   }
   protectedRanges.push(...unfinished);
   protectedRanges.sort((a, b) => a[0] - b[0]);
@@ -1433,7 +1488,7 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
 
   // A price paired with a real opener would hide only half of that formula
   // from the bare-command pass. Disambiguate before masking either span.
-  if (/\$[\d \t]|[ \t]\$/.test(result)) result = escapeStrayDollars(result, placeholders);
+  if (/\$[-+−\d \t]|[ \t]\$/.test(result)) result = escapeStrayDollars(result, placeholders);
 
   result = result.replace(MATH_SPAN_RE, (span) => {
     if (/\\begin\b|\\end\b|&/.test(span)) return span;
@@ -1571,21 +1626,13 @@ export function hasBareLatexTrigger(content: string): boolean {
  * will wrap in `$...$`?
  */
 export function hasBareAsciiMathTrigger(content: string): boolean {
-  if (!content || (!content.includes("^") && !content.includes("'"))) return false;
+  if (!content || !ASCII_MATH_SEED.test(content)) return false;
   let found = false;
   mapMarkdownProse(content, (prose) => {
     if (found) return prose;
-    const withoutCode = prose
-      .replace(INLINE_CODE_SPAN_RE, "")
-      .replace(URL_OR_MD_LINK_DEST_RE, "");
+    const withoutCode = prose.replace(INLINE_CODE_SPAN_RE, "").replace(WINDOWS_FILE_TOKEN, "");
     for (const line of withoutCode.split("\n")) {
-      const m1 = BARE_ASCII_CARET_RE.exec(line);
-      if (m1 && !hasUnclosedDollarBefore(line, m1.index)) {
-        found = true;
-        break;
-      }
-      const m2 = BARE_ASCII_PRIME_CALL_RE.exec(line);
-      if (m2 && !hasUnclosedDollarBefore(line, m2.index)) {
+      if (wrapBareAsciiMathInLine(line) !== line) {
         found = true;
         break;
       }

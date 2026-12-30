@@ -239,7 +239,12 @@ export function hasCompleteMathOperands(body: string, bracket = false): boolean 
   const text = repairCompactLatex(body).trim();
   // A partial command can have balanced braces ("\\frac{1}") and still
   // cause KaTeX to fail if we synthesize a closing fence.
-  if (!text || /[\\$^_+=−×÷*/-]$|\\[a-zA-Z]+$/.test(text)) return false;
+  if (!text || /[\\$^_+=−×÷*/-]$/.test(text)) return false;
+  // A single Greek letter is already a complete script operand, as in x_\alpha.
+  if (
+    /\\[a-zA-Z]+$/.test(text) &&
+    !/[_^]\\(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega)$/i.test(text)
+  ) return false;
   // Bracketed reference numbers are literal in the final normalizer.
   // Only synthesize a close if it can actually route to the renderer.
   if (bracket && !/\\[a-zA-Z]+|[_^=+*/<>-]/.test(text)) return false;
