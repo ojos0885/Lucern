@@ -2082,7 +2082,7 @@ def _parse_real_set(s: str, sp: Any) -> Any:
     variables: set[str] = set()
 
     def value(raw: str, *, infinite: bool = False) -> Any:
-        v = _parse_calc_sympy(raw)
+        v = _parse_checked_scalar(raw)
         if v is None or v.is_extended_real is False or v.has(sp.nan, sp.zoo):
             raise ValueError("invalid real endpoint")
         if v.has(sp.oo, -sp.oo) and not (infinite and v in (sp.oo, -sp.oo)):
@@ -2189,6 +2189,8 @@ def parse_vector_tuple(raw: str) -> Any:
     except Exception:
         return None
 
+    if not _bounded_math_text(str(raw or ""), _MAX_ANSWER_CHARS):
+        return None
     s = str(raw or "").strip().strip("$").strip()
     if not s:
         return None
@@ -2207,7 +2209,7 @@ def parse_vector_tuple(raw: str) -> Any:
             .replace("_vbasis_j", "u_2")
             .replace("_vbasis_k", "u_3")
         )
-        expr = _parse_calc_sympy(s_rep)
+        expr = _parse_checked_scalar(s_rep)
         if expr is not None:
             u1, u2, u3 = (
                 sp.Symbol("u_1", real=True),
@@ -2226,6 +2228,8 @@ def parse_vector_tuple(raw: str) -> Any:
 
 def parse_number_set(raw: str) -> list[Any] | None:
     """Parse unordered solution/root sets like `\\{-1, 2\\}`, `-1, 2`, `x=-1 或 x=2`, `x=-c/(3a) 和 x=b/(3a)`."""
+    if not _bounded_math_text(str(raw or ""), _MAX_ANSWER_CHARS):
+        return None
     s = str(raw or "").strip().strip("$").strip()
     if not s:
         return None
@@ -2235,7 +2239,7 @@ def parse_number_set(raw: str) -> list[Any] | None:
     elif s.startswith(r"\{") and s.endswith(r"\}"):
         s = s[2:-2].strip()
     parts = _split_top_level(s, _UNIV_MULTI_SEP_RE)
-    if not parts:
+    if not parts or len(parts) > _MATRIX_MAX_DIM:
         return None
     vals: list[Any] = []
     for p in parts:
@@ -2243,7 +2247,7 @@ def parse_number_set(raw: str) -> list[Any] | None:
         m_eq = re.match(r"^[a-zA-Z](?:_\{?\d+\}?)?\s*=\s*(.+)$", pc)
         if m_eq:
             pc = m_eq.group(1).strip()
-        v = _parse_calc_sympy(pc)
+        v = _parse_checked_scalar(pc)
         if v is None:
             return None
         vals.append(v)
@@ -3284,7 +3288,8 @@ def verify_univ_calc_answer(
         lo_e = _parse_calc_sympy(lower)
         hi_e = _parse_calc_sympy(upper)
         integ_e = _parse_calc_sympy(body)
-        sa_v = _parse_calc_sympy(ans_norm)
+        student_domain: _Domain = set()
+        sa_v = _parse_calc_sympy(ans_norm, conditions=student_domain)
         if (
             lo_e is not None
             and hi_e is not None
@@ -3313,8 +3318,15 @@ def verify_univ_calc_answer(
                     extra=extra_meta,
                 )
             val_int = _eval_definite_integral_bounded(integ_e, v_sym, lo_e, hi_e)
-            if val_int is not None:
-                if _sym_equal(val_int, sa_v, numeric_tol=calc_num_tol):
+            if val_int is not None and sa_v is not None:
+                assumptions = _domain_substitutions(
+                    val_int, sa_v, set(), student_domain, question, problem_context
+                )
+                if assumptions is not None and _sym_equal(
+                    val_int.xreplace(assumptions),
+                    sa_v.xreplace(assumptions),
+                    numeric_tol=calc_num_tol,
+                ):
                     return _sv_ok(
                         "stem_univ_calc",
                         "定积分计算结果精确/数值等价。",
@@ -3994,17 +4006,23 @@ _MATRIX_MAX_CELLS = 256
 _MATRIX_MAX_FACTORS = 6
 
 
-def _matrix_scalar(token: str) -> Any:
-    """A polynomial or numeric entry may have lost a domain restriction."""
+def _parse_checked_scalar(token: str) -> Any:
+    """Reject a number or polynomial that lost a domain restriction during parsing."""
+    import sympy as sp
+
     conditions: _Domain = set()
     value = _parse_calc_sympy(token, conditions=conditions)
-    if value is not None and conditions:
-        try:
+    if value is None:
+        return None
+    try:
+        if value.has(sp.sin) and value.has(sp.cos) and sp.count_ops(value) <= 12:
+            value = sp.trigsimp(value)
+        if conditions:
             if not value.free_symbols or value.is_polynomial():
                 if _real_domain_conditions(conditions, {}):
                     return None
-        except Exception:
-            return None
+    except Exception:
+        return None
     return value
 
 
@@ -4024,7 +4042,7 @@ def _matrix_from_cells(rows: list[list[str]]) -> Any:
                 token = token[1:-1]
             if not token or len(token) > 512:
                 return None
-            value = _matrix_scalar(token)
+            value = _parse_checked_scalar(token)
             if value is None or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
                 return None
             values.append(value)
@@ -4098,7 +4116,7 @@ def parse_matrix_literal(raw: str) -> Any:
     )
     if m_frac_mat:
         m_inner = parse_matrix_literal(m_frac_mat.group(1))
-        den_s = _matrix_scalar(m_frac_mat.group(2))
+        den_s = _parse_checked_scalar(m_frac_mat.group(2))
         if m_inner is not None and den_s is not None and den_s != 0:
             return m_inner / den_s
 
@@ -4148,7 +4166,7 @@ def parse_matrix_literal(raw: str) -> Any:
                         pre_clean = "-1"
                     elif pre_clean == "+":
                         pre_clean = "1"
-                    scal_pre = _matrix_scalar(pre_clean)
+                    scal_pre = _parse_checked_scalar(pre_clean)
                     if scal_pre is None:
                         return None
                     prod = scal_pre * prod
@@ -4157,12 +4175,12 @@ def parse_matrix_literal(raw: str) -> Any:
                     m_div = re.match(r"^/\s*(.+)$", post_str)
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
-                        scal_post = _matrix_scalar(m_div.group(1))
+                        scal_post = _parse_checked_scalar(m_div.group(1))
                         if scal_post is None or scal_post == 0:
                             return None
                         prod = prod / scal_post
                     elif m_mul:
-                        scal_post = _matrix_scalar(m_mul.group(1))
+                        scal_post = _parse_checked_scalar(m_mul.group(1))
                         if scal_post is None:
                             return None
                         prod = prod * scal_post
