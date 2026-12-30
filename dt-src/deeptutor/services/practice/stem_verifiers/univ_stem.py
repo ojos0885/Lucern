@@ -430,6 +430,65 @@ _CALC_NUMBER = r"(?<![A-Za-z0-9_.])(?:\d+(?:\.\d*)?|\.\d+)"
 _CALC_SCI_LITERAL_RE = re.compile(rf"{_CALC_NUMBER}[eE][+-]?\d+")
 _NUMBER_BEFORE_GROUP = re.compile(rf"({_CALC_NUMBER}(?:[eE][+-]?\d+)?)\s*(?=\()")
 _MAX_CALC_SCI_EXP = 300
+_CALC_PARSE_SECONDS = 0.25
+_MAX_SCALAR_CHARS = 1024
+_MAX_ANSWER_CHARS = 4096
+_MAX_AST_NODES = 192
+_MAX_MATH_DEPTH = 24
+_INVALID_SCALAR = re.compile(
+    r"#|__|[\x00-\x08\x0b\x0c\x0e-\x1f]|\\[\r\n]|\b(?:nan|zoo|inf|true|false|none)\b"
+    r"|(?<![A-Za-z0-9_])0[xbo][A-Fa-f0-9_]+\b|[0-9]_[0-9]",
+    re.IGNORECASE,
+)
+
+
+def _bounded_math_text(raw: str, limit: int, *, scalar: bool = False) -> bool:
+    """Bound scanning work before LaTeX rewriting, regexes or AST construction."""
+    if len(raw) > limit or "#" in raw or "\0" in raw:
+        return False
+    if scalar and (_INVALID_SCALAR.search(raw) or re.search(r"\d{101}|[+\-]{17}", raw)):
+        return False
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for char in raw:
+        if char in "([{":
+            stack.append(char)
+            if len(stack) > _MAX_MATH_DEPTH:
+                return False
+        elif char in pairs:
+            if not stack:
+                return False
+            opening = stack.pop()
+            if opening != pairs[char] and (scalar or opening == "{" or char == "}"):
+                return False
+    return not stack
+
+
+def _within_calc_ast_budget(tree: ast.AST) -> bool:
+    pending = [(tree, 0, 0)]
+    seen = 0
+    while pending:
+        node, depth, calls = pending.pop()
+        seen += 1
+        if seen > _MAX_AST_NODES or depth > _MAX_MATH_DEPTH or calls > 6:
+            return False
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            if any(isinstance(part, ast.Pow) for part in ast.walk(node.right)):
+                return False
+        pending.extend(
+            (child, depth + 1, calls + isinstance(node, ast.Call))
+            for child in ast.iter_child_nodes(node)
+        )
+    return True
+
+
+def _safe_text_match(expected: str, answer: str) -> bool:
+    """Only simple prose conclusions may match when mathematical parsing failed."""
+    if not re.fullmatch(r"[\u4e00-\u9fffA-Za-z\s，。,.、]+", expected):
+        return False
+    if _INVALID_SCALAR.search(expected):
+        return False
+    return re.sub(r"\s+", "", expected) == re.sub(r"\s+", "", answer)
 
 
 def _match_delim_token(s: str, pos: int, open_tok: str) -> int | None:
@@ -889,7 +948,7 @@ def _preprocess_calc_latex(raw: str) -> str:
 
 
 def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
-    if _has_oversized_sci_exp(raw):
+    if not _bounded_math_text(raw, _MAX_SCALAR_CHARS, scalar=True) or _has_oversized_sci_exp(raw):
         return ""
     s = _preprocess_calc_latex(raw)
     if not s:
@@ -1009,7 +1068,7 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
 
     _EXP_OPT = r"(?:\*\*\s*(?:\([^()]+\)|-?[A-Za-z0-9_]+)|\^\s*(?:\{[^{}]+\}|-?[A-Za-z0-9_]+))?"
     _NON_FN_TOK = rf"(?!(?:{_CALC_FUNC_ALT})\b)(?:(?:{_CALC_GREEK_ALT})(?:_[a-zA-Z0-9]{{1,6}}|[0-9]{{1,4}})?|pi|[a-zA-Z]{{2,3}}(?![A-Za-z0-9_])|{_CALC_IDENT_RE})"
-    _ARG_PAT = rf"(?:(?:[0-9]+(?:\.[0-9]+)?\s*)?{_NON_FN_TOK}(?:\s+{_NON_FN_TOK}(?!\s*\())*|[0-9]+(?:\.[0-9]+)?){_EXP_OPT}"
+    _ARG_PAT = rf"(?:(?:[0-9]+(?:\.[0-9]+)?\s*)?{_NON_FN_TOK}(?:\s+{_NON_FN_TOK}(?!\s*\()){{0,6}}|[0-9]+(?:\.[0-9]+)?){_EXP_OPT}"
 
     def _bare_fn_sub(m: re.Match[str]) -> str:
         fn = m.group(1) or m.group(2)
@@ -1093,7 +1152,7 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
             return m.group(0)
         if len(tok) == 1:
             return f"{tok}*("
-        return f"{'*'.join(tok)}*("
+        return m.group(0)  # unknown multi-letter calls are never implicit products
 
     s = re.sub(r"\b([a-zA-Z]{1,4})\s*\(", _paren_call_guard, s)
 
@@ -1146,10 +1205,37 @@ def _calc_ast_to_sympy(
     sp: Any,
     *,
     source: str,
+    deadline: float,
     allow_abstract_uvw: bool = False,
     i_as_imaginary: bool = False,
 ) -> Any:
     import operator as _op
+
+    def visit(child: ast.AST) -> Any:
+        if time.monotonic() >= deadline:
+            raise ValueError("Symbolic parse time budget exhausted")
+        result = _calc_ast_to_sympy(
+            child,
+            sym_cache,
+            sp,
+            source=source,
+            deadline=deadline,
+            allow_abstract_uvw=allow_abstract_uvw,
+            i_as_imaginary=i_as_imaginary,
+        )
+        # Check before folding the parent. Otherwise e.g. 1/(1/0) becomes 0.
+        if result.has(sp.zoo, sp.nan, sp.oo, -sp.oo):
+            raise ValueError("Undefined intermediate result")
+        if not i_as_imaginary and result.is_number and result.is_real is False:
+            raise ValueError("Non-real intermediate result")
+        if (
+            result.is_Rational
+            and max(int(result.p).bit_length(), int(result.q).bit_length()) > 1024
+        ):
+            raise ValueError("Oversized rational result")
+        if result.is_Pow and result.exp.is_Integer and abs(result.exp) > 100:
+            raise ValueError("Combined exponent too large")
+        return result
 
     _BINOPS = {
         ast.Add: _op.add,
@@ -1161,14 +1247,7 @@ def _calc_ast_to_sympy(
     _UNARY = {ast.UAdd: _op.pos, ast.USub: _op.neg}
 
     if isinstance(node, ast.Expression):
-        return _calc_ast_to_sympy(
-            node.body,
-            sym_cache,
-            sp,
-            source=source,
-            allow_abstract_uvw=allow_abstract_uvw,
-            i_as_imaginary=i_as_imaginary,
-        )
+        return visit(node.body)
     if (
         isinstance(node, ast.Constant)
         and isinstance(node.value, (int, float))
@@ -1206,22 +1285,10 @@ def _calc_ast_to_sympy(
             return sym_cache.setdefault(sym_name, sp.Symbol(sym_name, real=True))
         raise ValueError(f"Unsupported symbol: {node.id}")
     if isinstance(node, ast.BinOp) and type(node.op) in _BINOPS:
-        left = _calc_ast_to_sympy(
-            node.left,
-            sym_cache,
-            sp,
-            source=source,
-            allow_abstract_uvw=allow_abstract_uvw,
-            i_as_imaginary=i_as_imaginary,
-        )
-        right = _calc_ast_to_sympy(
-            node.right,
-            sym_cache,
-            sp,
-            source=source,
-            allow_abstract_uvw=allow_abstract_uvw,
-            i_as_imaginary=i_as_imaginary,
-        )
+        left = visit(node.left)
+        right = visit(node.right)
+        if isinstance(node.op, ast.Div) and right.is_zero:
+            raise ValueError("Zero divisor")
         if isinstance(node.op, (ast.Mult, ast.Div)) and (left.has(sp.Add) or right.has(sp.Add)):
             lt = _est_calc_terms(left, _MUL_TERM_CAP)
             rt = _est_calc_terms(right, _MUL_TERM_CAP)
@@ -1234,6 +1301,8 @@ def _calc_ast_to_sympy(
             ):
                 raise ValueError("Expression expansion too large")
         if isinstance(node.op, ast.Pow) and right.is_number:
+            if left.is_zero and right.is_nonpositive:
+                raise ValueError("Undefined zero power")
             _UNIT_BASES = (sp.Integer(0), sp.Integer(1), sp.Integer(-1), sp.I, -sp.I)
             try:
                 exponent = float(right)
@@ -1266,29 +1335,10 @@ def _calc_ast_to_sympy(
                     raise ValueError("Exponent too large")
         return _BINOPS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
-        return _UNARY[type(node.op)](
-            _calc_ast_to_sympy(
-                node.operand,
-                sym_cache,
-                sp,
-                source=source,
-                allow_abstract_uvw=allow_abstract_uvw,
-                i_as_imaginary=i_as_imaginary,
-            )
-        )
+        return _UNARY[type(node.op)](visit(node.operand))
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         fn = node.func.id
-        args = [
-            _calc_ast_to_sympy(
-                a,
-                sym_cache,
-                sp,
-                source=source,
-                allow_abstract_uvw=allow_abstract_uvw,
-                i_as_imaginary=i_as_imaginary,
-            )
-            for a in node.args
-        ]
+        args = [visit(a) for a in node.args]
         if len(args) == 1:
             sp_funcs = {
                 "sin": sp.sin,
@@ -1316,6 +1366,12 @@ def _calc_ast_to_sympy(
                 "abs": sp.Abs,
                 "erf": sp.erf,
             }
+            if (
+                fn in {"exp", "sinh", "cosh", "tanh"}
+                and args[0].is_number
+                and abs(float(args[0])) > 300
+            ):
+                raise ValueError("Exponential argument too large")
             if fn in sp_funcs:
                 return sp_funcs[fn](args[0])
             if re.fullmatch(r"[fghpqFGH]", fn) or (allow_abstract_uvw and fn in {"u", "v", "w"}):
@@ -1324,16 +1380,18 @@ def _calc_ast_to_sympy(
                 return sym_cache.setdefault(fn, sp.Symbol(fn, real=True)) * args[0]
         if len(args) == 2:
             if fn == "real_root":
+                if not args[1].is_Integer or not 1 <= args[1] <= 100:
+                    raise ValueError("Invalid root index")
                 return sp.real_root(args[0], args[1])
             if fn in {"binomial", "comb"}:
-                if (
-                    args[0].is_integer
-                    and args[1].is_integer
-                    and (abs(int(args[0])) > 1000 or abs(int(args[1])) > 1000)
+                if any(
+                    not arg.is_Symbol and (not arg.is_Integer or abs(arg) > 1000) for arg in args
                 ):
-                    raise ValueError("Binomial arguments too large")
+                    raise ValueError("Invalid binomial arguments")
                 return sp.binomial(args[0], args[1])
             if fn == "log":
+                if args[1] == 1 or args[1].is_positive is False:
+                    raise ValueError("Invalid log base")
                 return sp.log(args[0], args[1])
             if fn == "max":
                 return sp.Max(args[0], args[1])
@@ -1367,6 +1425,8 @@ def _parse_calc_sympy(
     allow_abstract_uvw: bool = False,
     i_as_imaginary: bool = False,
 ) -> Any:
+    if not isinstance(raw, str) or len(raw) > _MAX_SCALAR_CHARS:
+        return None
     spec = _classify_special_calc_value(raw)
     if spec == "DNE" or spec == "CONVERGENT":
         return None
@@ -1378,20 +1438,24 @@ def _parse_calc_sympy(
         return sp.oo
     if spec == "NEG_INF":
         return -sp.oo
-    py_s = _calc_latex_to_python(raw, allow_abstract_uvw=allow_abstract_uvw)
-    if not py_s:
-        return None
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     try:
+        py_s = _calc_latex_to_python(raw, allow_abstract_uvw=allow_abstract_uvw)
+        if not py_s or len(py_s) > 2 * _MAX_SCALAR_CHARS or time.monotonic() >= deadline:
+            return None
         tree = ast.parse(py_s, mode="eval")
-        sym_cache: dict[str, Any] = {}
-        return _calc_ast_to_sympy(
-            tree.body,
-            sym_cache,
+        if not _within_calc_ast_budget(tree):
+            return None
+        result = _calc_ast_to_sympy(
+            tree,
+            {},
             sp,
             source=py_s,
+            deadline=deadline,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
+        return result if time.monotonic() < deadline else None
     except Exception:
         return None
 
@@ -2789,6 +2853,16 @@ def verify_univ_calc_answer(
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
+    if not _bounded_math_text(ans_raw, _MAX_ANSWER_CHARS) or not _bounded_math_text(
+        exp_raw, _MAX_ANSWER_CHARS
+    ):
+        return _sv_fail(
+            primary_code,
+            details="表达式过长或格式不合法。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw[:256],
+            zh=zh,
+        )
     if not ans_raw:
         return _sv_fail(
             primary_code,
@@ -3561,7 +3635,7 @@ def verify_univ_calc_answer(
                 extra=extra_meta,
             )
 
-    if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
+    if _safe_text_match(exp_norm, ans_norm):
         return _sv_ok("stem_univ_calc", "微积分作答一致。", exp_raw, ans_raw, extra=extra_meta)
 
     return _sv_fail(
@@ -5394,6 +5468,16 @@ def verify_linalg_answer(
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
+    if not _bounded_math_text(ans_raw, _MAX_ANSWER_CHARS) or not _bounded_math_text(
+        exp_raw, _MAX_ANSWER_CHARS
+    ):
+        return _sv_fail(
+            primary_code,
+            details="表达式过长或格式不合法。",
+            tier="stem_univ_linalg",
+            expected_answer=exp_raw[:256],
+            zh=zh,
+        )
     if not ans_raw:
         return _sv_fail(
             primary_code,
@@ -5852,7 +5936,7 @@ def verify_linalg_answer(
         if fe is not None and fa is not None and _implicit_eqs_equiv(fe, fa):
             return _sv_ok("stem_univ_linalg", "线性代数方程等价。", exp_raw, ans_raw)
 
-    if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
+    if _safe_text_match(exp_norm, ans_norm):
         return _sv_ok("stem_univ_linalg", "线代结论一致。", exp_raw, ans_raw)
 
     return _sv_fail(
@@ -6822,6 +6906,16 @@ def verify_prob_answer(
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
+    if not _bounded_math_text(ans_raw, _MAX_ANSWER_CHARS) or not _bounded_math_text(
+        exp_raw, _MAX_ANSWER_CHARS
+    ):
+        return _sv_fail(
+            primary_code,
+            details="表达式过长或格式不合法。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw[:256],
+            zh=zh,
+        )
     if not ans_raw:
         return _sv_fail(
             primary_code,
@@ -7002,7 +7096,7 @@ def verify_prob_answer(
             zh=zh,
         )
 
-    if re.sub(r"[\s$]+", "", exp_norm) == re.sub(r"[\s$]+", "", ans_norm):
+    if _safe_text_match(exp_norm, ans_norm):
         return _sv_ok("stem_univ_prob", "概率统计表述一致。", exp_raw, ans_raw)
 
     return _sv_fail(
@@ -7083,6 +7177,10 @@ def verify_univ_steps(
     errors: list[dict[str, Any]] = []
     q = question or ""
     bare_checker = checker.split(".")[-1] if "." in checker else checker
+    if len(steps) > 64 or any(
+        not _bounded_math_text(str(step or ""), _MAX_ANSWER_CHARS) for step in steps
+    ):
+        return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
 
