@@ -2038,15 +2038,8 @@ def parse_vector_tuple(raw: str) -> Any:
             if rem == 0:
                 return sp.Matrix([c1, c2, c3])
 
-    s_ang = s.replace(r"\langle", "<").replace(r"\rangle", ">").strip()
-    m_tup = re.fullmatch(r"(?:[\[(<])\s*(.+)\s*(?:[\])>])", s_ang)
-    if m_tup and not re.search(r"\\begin\{", s_ang):
-        parts = _split_top_level(m_tup.group(1), r"[,，]")
-        if len(parts) in (2, 3, 4):
-            vals = [_parse_calc_sympy(p) for p in parts]
-            if all(v is not None for v in vals):
-                return sp.Matrix(vals)
-    return None
+    vector = parse_vector_or_multiset_literal(s, sp)
+    return vector if vector is not None and vector.rows in (2, 3, 4) else None
 
 
 def parse_number_set(raw: str) -> list[Any] | None:
@@ -3699,28 +3692,48 @@ def parse_matrix_literal(raw: str) -> Any:
     return _parse_bracket_matrix(s)
 
 
+def _parse_coordinate_list(raw: str, *, spectrum: bool = False) -> list[Any] | None:
+    """Read each coordinate once, including empty fields when checking syntax."""
+    s = raw.strip().strip("$").strip().translate(_MATH_PUNCTUATION)
+    if not s or len(s) > 4096:
+        return None
+    s = (
+        s.replace(r"\left", "")
+        .replace(r"\right", "")
+        .replace(r"\langle", "<")
+        .replace(r"\rangle", ">")
+        .strip()
+    )
+    pairs = {"(": ")", "[": "]", "〈": "〉", "<": ">"}
+    if spectrum:
+        pairs["{"] = "}"
+        s = s.replace(r"\{", "{").replace(r"\}", "}")
+    if s and s[0] in pairs:
+        if s[-1] != pairs[s[0]]:
+            return None
+        s = s[1:-1]
+    elif not spectrum:
+        return None
+    fields = _split_top_level(s, r"[,;、]", keep_empty=True)
+    if len(fields) < 2 or any(f.startswith("[") for f in fields):
+        return None
+    row = _matrix_from_cells([fields])
+    return list(row) if row is not None else None
+
+
 def parse_vector_or_multiset_literal(raw: str | list[Any], sp: Any = None) -> Any:
-    """Parse 1D/2D vector into canonical `n x 1` column `sp.Matrix`, unquoting `'1/2'` entries and rejecting >1x>1 matrices."""
+    """Canonicalize a vector to one column. Never flatten a matrix."""
     if sp is None:
         import sympy as sp
     if isinstance(raw, list):
-        if not raw:
+        if not raw or len(raw) > _MATRIX_MAX_DIM:
             return None
         if all(not isinstance(el, list) for el in raw):
-            vals = [_parse_calc_sympy(str(el)) for el in raw]
-            if all(v is not None for v in vals):
-                return sp.Matrix([[v] for v in vals])
-            return None
+            return _matrix_from_cells([[str(el)] for el in raw])
         if all(isinstance(el, list) and len(el) == 1 for el in raw):
-            vals = [_parse_calc_sympy(str(el[0])) for el in raw]
-            if all(v is not None for v in vals):
-                return sp.Matrix([[v] for v in vals])
-            return None
-        if len(raw) == 1 and isinstance(raw[0], list):
-            vals = [_parse_calc_sympy(str(el)) for el in raw[0]]
-            if vals and all(v is not None for v in vals):
-                return sp.Matrix([[v] for v in vals])
-            return None
+            return _matrix_from_cells([[str(el[0])] for el in raw])
+        if len(raw) == 1 and isinstance(raw[0], list) and len(raw[0]) <= _MATRIX_MAX_DIM:
+            return _matrix_from_cells([[str(el)] for el in raw[0]])
         return None
     mat = parse_matrix_literal(str(raw))
     if mat is not None:
@@ -3729,52 +3742,19 @@ def parse_vector_or_multiset_literal(raw: str | list[Any], sp: Any = None) -> An
         if mat.rows == 1:
             return mat.T
         return None
-    s = str(raw or "").strip().strip("$").strip()
-    m_par = re.fullmatch(r"[\[(]\s*([^\]()]+)\s*[\])]", s)
-    if m_par:
-        parts = [p.strip().strip("'\"") for p in m_par.group(1).split(",") if p.strip()]
-        vals = [_parse_calc_sympy(p) for p in parts]
-        if vals and all(v is not None for v in vals):
-            return sp.Matrix([[v] for v in vals])
-    return None
+    values = _parse_coordinate_list(str(raw or ""))
+    return sp.Matrix(values) if values else None
 
 
 def _parse_multiset_list(raw: str | list[Any], sp: Any) -> list[Any] | None:
-    """Parse a 1D list/tuple/set of eigenvalues/numbers for unordered Counter comparison."""
+    """Keep multiplicities while allowing the eigenvalues to be reordered."""
     if isinstance(raw, list):
-        if any(isinstance(el, list) for el in raw):
+        if len(raw) > _MATRIX_MAX_DIM or any(isinstance(el, list) for el in raw):
             return None
-        vals = [_parse_calc_sympy(str(el)) for el in raw]
-        return [sp.simplify(v) for v in vals] if vals and all(v is not None for v in vals) else None
-    s = str(raw or "").strip().strip("$").strip()
-    if not s:
-        return None
-    if s.startswith("[") and s.endswith("]"):
-        try:
-            node = ast.parse(s, mode="eval").body
-            if isinstance(node, ast.List) and not any(isinstance(el, ast.List) for el in node.elts):
-                vals = [
-                    _parse_calc_sympy(
-                        el.value
-                        if isinstance(el, ast.Constant) and isinstance(el.value, str)
-                        else ast.unparse(el)
-                    )
-                    for el in node.elts
-                ]
-                return (
-                    [sp.simplify(v) for v in vals]
-                    if vals and all(v is not None for v in vals)
-                    else None
-                )
-        except Exception:
-            return None
-    m_tup = re.fullmatch(r"(?:\{|\\{|\[|\()\s*(.+?)\s*(?:\}|\\}|\]|\))", s)
-    inner = m_tup.group(1) if m_tup else s
-    if "," in inner or "，" in inner:
-        parts = [p.strip().strip("'\"") for p in re.split(r"[,，]", inner) if p.strip()]
-        vals = [_parse_calc_sympy(p) for p in parts]
-        return [sp.simplify(v) for v in vals] if vals and all(v is not None for v in vals) else None
-    return None
+        vals = _matrix_from_cells([[str(el) for el in raw]])
+    else:
+        vals = _parse_coordinate_list(str(raw or ""), spectrum=True)
+    return [sp.simplify(v) for v in vals] if vals else None
 
 
 _MAT_TOKEN_RE = re.compile(
@@ -5403,8 +5383,8 @@ def verify_linalg_answer(
     if bare_checker == "check_eigen_trace_det":
         ms_e = _parse_multiset_list(exp_norm, sp)
         ms_a = _parse_multiset_list(ans_norm, sp)
-        if ms_e is not None and ms_a is not None:
-            if Counter(ms_e) == Counter(ms_a):
+        if ms_e is not None:
+            if ms_a is not None and Counter(ms_e) == Counter(ms_a):
                 return _sv_ok("stem_univ_linalg", "特征值多重集匹配。", exp_raw, ans_raw)
             return _sv_fail(
                 "ul_eigen_char_sign",
@@ -5624,6 +5604,8 @@ def verify_linalg_answer(
     # Generic Matrix Literal Comparison (incl. 1D === 2D column vector check when appropriate)
     me = parse_matrix_literal(exp_norm)
     ma = parse_matrix_literal(ans_norm)
+    if me is not None and me.cols == 1 and ma is None and bare_checker == "check_rref_solution":
+        ma = parse_vector_or_multiset_literal(ans_norm, sp)
     if me is not None and ma is not None:
         if me.shape != ma.shape:
             return _sv_fail(
