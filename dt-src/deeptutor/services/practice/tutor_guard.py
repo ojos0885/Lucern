@@ -1144,7 +1144,11 @@ def _safe_fold_offset(
         cut = line_sep
     elif sent_sep >= 24:
         cut = sent_sep + 1
-    elif step_correction and sent_sep >= 0 and not _BARE_RESULT.fullmatch(prefix[: sent_sep + 1]):
+    elif (
+        sent_sep >= 0
+        and (step_correction or (group_lead_in and _STEP_LANGUAGE.search(prefix[: sent_sep + 1])))
+        and not _BARE_RESULT.fullmatch(prefix[: sent_sep + 1])
+    ):
         # Keep even a short verdict before a new, unsolicited equation.
         cut = sent_sep + 1
     else:
@@ -1330,9 +1334,20 @@ def _mask_scaffolding(text: str) -> str:
 # With no reference, both classifiers have a strong prior against short
 # declarative replies, including "Yes, that step is correct." In a requested
 # hint, require evidence of a conclusion before hiding bounded feedback.
+_STEP_VARIABLE = r"[a-z](?:_\{?\d+\}?|[₀-₉]+)?"
+_STEP_NUMBER = (
+    r"(?:[+\-−±]|\\pm)?\s{0,8}(?:\.?\d|[π√零负]|[一二三四五六七八九十](?![个步行句种次定共项]|开始|元[一二]次)|\\(?:[dt]?frac|sqrt|pi)"
+    r"|(?:[dt]?frac|sqrt)(?=\s*[{(\d]))"
+)
+_STEP_RESULT = r"[\s$*]{0,12}(?:(?:\\left\s{0,4})?[(（{]|\\(?:\(|\[))?\s{0,4}" + _STEP_NUMBER
 _STEP_SOLUTION = re.compile(
-    r"(?<![a-z0-9_+\-*/])\b[a-z](?:_\{?\d+\}?)?\s*(?:=|＝|≈|等于|为)\s*"
-    r"(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π)|[零一二三四五六七八九十负])|"
+    rf"(?<![a-z0-9_+\-−*/])(?P<assigned>{_STEP_VARIABLE})[\s$]{{0,10}}(?:的值\s*)?"
+    rf"(?:=|＝|≈|\\approx|等于|为|是|is(?:\s+equal\s+to)?\b|equals\b){_STEP_RESULT}|"
+    r"(?<![a-z0-9_.+\-−*/])(?P<reversed>[+−-]?\s{0,8}(?:\d+(?:[./]\d+)?|\.\d+|"
+    r"\\?[dt]?frac\s*(?:\{[+-]?\d+\}\s*\{\d+\}|\d\d)))\s*[=＝]\s*"
+    rf"{_STEP_VARIABLE}(?=\s*(?:[，。；,;.!?！？$]|\\[)\]]|[\u4e00-\u9fff]|\Z))|"
+    rf"(?:最后|结果|答案|[它他]的值)\s{{0,8}}(?:就?是|为|等于|[=＝:：])?(?![\s$]*\d+\s*倍){_STEP_RESULT}|"
+    r"(?:选|\bchoose(?:\s+(?:option|answer))?\b)\s*[$*]*[A-H][$*]*(?=\s*(?:[。.!！,，;；]|$))|"
     r"(?:最终|答案[为是]|解[为是得]|两根|所求|证毕|故选|因此选|得出结论)|"
     r"\b(?:final (?:value|result|answer)|(?:answer|solution|roots?) (?:is|are)|q\.?e\.?d\.?)\b|"
     r"(?:正确选项|正确答案|应选|故选|该选|答案选)\s*(?:是|为|[：:])?\s*[$*]*[A-H](?![A-Za-z])|"
@@ -1354,8 +1369,7 @@ _STEP_LANGUAGE = re.compile(
 
 _RELATION_INPUT = re.compile(r"[<>≥≤]|\\(?:geq?|leq?)\b|不等式|inequalit", re.I)
 _SOLVED_RELATION = re.compile(
-    r"(?<![a-z0-9_+\-*/])(?:[a-z](?:_\{?\d+\}?)?)\s*"
-    r"(?:[<>]=?|[≥≤]|\\(?:geq?|leq?)\b)\s*(?:[+\-−]?\s*(?:\d|\\(?:d?frac|sqrt)|π))",
+    rf"(?<![a-z0-9_+\-−*/]){_STEP_VARIABLE}\s*(?:[<>]=?|[≥≤]|\\(?:geq?|leq?)(?![a-z])){_STEP_RESULT}",
     re.I,
 )
 _TRIAL_PAIR = re.compile(
@@ -1740,6 +1754,12 @@ def _mask_dismissed_zero(text: str) -> str:
     return _DISMISSED_ZERO.sub(lambda match: " " * len(match.group()), text)
 
 
+def _part_of_step_expression(text: str, start: int) -> bool:
+    # A spaced-out term in 2 x = 10 or x + y > 5 is still part of the expression.
+    prefix = text[max(0, start - 32) : start]
+    return bool(re.search(r"(?:[0-9+\-−*/×÷⋅^]|\\(?:times|cdot|div))\s*$", prefix))
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(_mask_dismissed_zero(text), user_prompt)
     # On replay a later explicit answer must not hide an earlier correction
@@ -1747,6 +1767,7 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     correction = _unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None
     if correction:
         text = text[: correction.start()]
+    conclusions = [correction] if correction else []
     for value in _LIMIT_VALUE.finditer(text):
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
@@ -1773,12 +1794,14 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
             r"[”」][，,]但[^。！？\n]{0,40}(?:错|丢|漏|忽略)", text[value.end() :]
         ):
             continue
-        return value
+        conclusions.append(value)
+        break
     for result in _DISPLACEMENT_RESULT.finditer(text):
         if not _VERIFY_ATTEMPT.search(user_prompt) or not re.search(
             rf"(?<![\w.]){re.escape(result['value'])}\b", user_prompt, re.I
         ):
-            return result
+            conclusions.append(result)
+            break
     if _RELATION_INPUT.search(user_prompt):
 
         def trial(match: re.Match[str]) -> str:
@@ -1788,10 +1811,31 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
 
         text = _mask_supplied_trial(_mask_reviewed_attempt(text, user_prompt), user_prompt)
         text = _TRIAL_PAIR.sub(trial, text)
-        solved = _SOLVED_RELATION.search(text)
-        if solved:
-            return solved
-    return _STEP_SOLUTION.search(text) or _BARE_RESULT.fullmatch(text) or correction
+        for solved in _SOLVED_RELATION.finditer(text):
+            if not _part_of_step_expression(text, solved.start()):
+                conclusions.append(solved)
+                break
+    for result in _STEP_SOLUTION.finditer(text):
+        if (result["assigned"] or result["reversed"]) and _part_of_step_expression(
+            text, result.start()
+        ):
+            continue
+        # In x + 5 = y the plus belongs to the left side, not a signed answer.
+        if (
+            result["reversed"]
+            and result["reversed"].startswith(("+", "-", "−"))
+            and re.search(
+                r"(?:(?<![a-z])[a-z]|[0-9)\]}])\s*$",
+                text[max(0, result.start() - 32) : result.start()],
+                re.I,
+            )
+        ):
+            continue
+        conclusions.append(result)
+        break
+    if bare := _BARE_RESULT.fullmatch(text):
+        conclusions.append(bare)
+    return min(conclusions, key=lambda match: match.start(), default=None)
 
 
 _REASSURANCE_LINE = re.compile(

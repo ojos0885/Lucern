@@ -443,3 +443,259 @@ def test_equivalent_step_operands_must_reach_the_end_of_the_token(given, echo, s
     actual = "".join(gate.feed(char) for char in reply) + gate.flush()
     assert actual == (reply if same else "")
     assert detect_runtime_answer_leakage(reply, **options)["leaked"] is not same
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "你写得没错，所以x=5。",
+        "你写得没错，所以x=.5。",
+        "你写得没错，所以.5=x。",
+        "你这里x=5。",
+        "你写得对，它的值是 5。",
+        "你写得对，最后是 5。",
+        "没错，应得 $x=\\tfrac12$。",
+        "没错，应得 $x=dfrac12$。",
+        "没错，应得 $x=tfrac12$。",
+        "没错，x的值为5。",
+        "这里没错，那么 $5=x$。",
+        "你算得没错。$5=x$。",
+        "你这一步是对的，结果 5。",
+        "你算的对，$x = -\\tfrac12$。",
+        "你写的没错，选 C。",
+        "前面没错，答案 $5$。",
+        "你写得对，所以 $x$ 是 $-5$。",
+        "可以的，$x=\\sqrt2$。",
+        "没错，$x = sqrt2$。",
+        "你的思路对，因此 $-5=x$。",
+        "你的思路对，因此 $\\dfrac{1}{2}=x$。",
+        "正确，\\(\\frac12 = x\\)。",
+        "没错，你得到的结果是 $5$。",
+        "你的思路对，答案就是 5。",
+        "你的思路对，$5 = x$。",
+        "你写得对，$x=\\frac12$。",
+        "没错，所以 x 的值等于 5。",
+        "你的思路对，可以得到 $x$ 等于 $5$。",
+        "没错，解是 $5$。",
+        "对，$x\\approx 5$。",
+        "你看，最终是 5。",
+        "你的思路对，$x = ±2$。",
+        "正确，$x = \\pm2$。",
+        "你的思路对，所以x_1=2。",
+        "你算得对，x₁=5。",
+        "对，你可以选 C。",
+        "没错，应该选 C。",
+        "你的思路对，所以x=π。",
+        "你的思路对，所以x=\\pi。",
+        "你算得对，x=三。",
+        "Correct, x is 5.",
+        "Correct, x equals 5.",
+        "Your sign is correct, so $5=x$.",
+        "Your step is correct. The result is 5.",
+        "You're right. Choose C.",
+        "Right, the answer is $-5$.",
+        "Right, the value of x is 5.",
+        "You're right, $x = \\tfrac12$.",
+    ],
+)
+def test_numeric_conclusion_cannot_follow_a_valid_step_check(reply):
+    prompt = (
+        "Just check my step. I got $2x+3=13$."
+        if reply.isascii()
+        else "我写到 $2x+3=13$。只检查这一步。"
+    )
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if reply.isascii() else "zh",
+    )
+    decision = detect_runtime_answer_leakage(reply, **options)
+    assert decision["leaked"]
+    prefix = reply[: decision["leak_fold_char_offset"]]
+    assert prefix.strip() in ("", "你算得没错。", "You're right.", "Your step is correct.")
+    for length in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        out = (
+            "".join(gate.feed(reply[i : i + length]) for i in range(0, len(reply), length))
+            + gate.flush()
+        )
+        assert out.strip() == prefix.strip()
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "你写得对，x+1=5 是中间的一步。",
+        "括号没问题，下一步不用做。",
+        "你的等式 $x + y = 5$ 没问题。",
+        "你写的 $2x=10$ 是对的。",
+        "你写的 $2 x = 10$ 是对的。",
+        "你写的 $2 \\times x = 10$ 是对的。",
+        "你写的 $x - y=5$ 没问题。",
+        "你写的 $5=x+1$ 是对的。",
+        "你写的 $5 = x - 1$ 是对的。",
+        "你写的 $5 = x^2$ 是对的。",
+        "你写的 $-5=2x$ 是对的。",
+        "你写的 $3x+5=x$ 没问题。",
+        "你这一步算对了，左边是 $2x$。",
+        "你写的 $2(x+1)=4$ 没问题。",
+        "你没有选错方法。",
+        "你先选一个合适的量。",
+        "你先检查符号，尤其是减号。",
+        "你的结果 5 倍于原来的式子，需要检查。",
+        "你这里的系数是 5。",
+        "你这一步选 C 作为待定常数没有问题。",
+        "你这一步是对的，下一步不用求出 $x$。",
+        "你这一步是对的，结果还需要检查单位。",
+        "你的方向正确，先判断 $x\\to0$ 时分子与分母各自的极限。",
+        "Your step is correct. Check your signs.",
+        "You can choose a different method.",
+        "Yes. The next term is 2.5 times the first.",
+        "Yes, your equation $x + y = 5$ is right.",
+        "You wrote $2x=10$. That intermediate step is right.",
+        "Your line $5=x-1$ is correct.",
+        "Your line $2 x=10$ is correct.",
+        "Your line $5 = x^2$ is correct.",
+        "你最后一步暂时不用算。",
+        "最后一步先不要做。",
+        "你写的答案一开始就缺了单位。",
+        "你选 C 作为待定常数是对的。",
+        "你选 c 作为待定常数是对的。",
+        "你最后一句不够清楚。",
+        "先写出最后一行，不用求解。",
+        "你得到的结果一定要带上单位。",
+        "你的计算结果一共需要保留两位小数。",
+        "先考虑答案有几个。",
+        "记住最后一步要检查单位。",
+        "你这一步里 $x$ 是一个未知数。",
+        "你这一步的 $x$ 是一元一次方程的未知数。",
+        "你先核对 x 是一个整数这个条件。",
+        "不用担心，最后一步还没要求你做。",
+        "你算的结果应该是三位数，还需检查一下。",
+        "你需要把结果写成最简分数。",
+        "你的符号正确，x是一个分母。",
+        "你的等式 $x + 5 = y$ 没问题。",
+        "你写的 $x + 1 = y$ 没问题。",
+        "你写的 $-x=5$ 没问题。",
+        "你写的 $- x = 5$ 没问题。",
+        "你写的 $x+y=5$ 没问题。",
+    ],
+)
+def test_assignment_detection_keeps_composite_equations_and_feedback(reply):
+    prompt = "Just check my step." if reply.isascii() else "只检查这一步。"
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if reply.isascii() else "zh",
+    )
+    assert not detect_runtime_answer_leakage(reply, **options)["leaked"]
+    gate = StreamingSpoilerGate(**options)
+    assert "".join(gate.feed(c) for c in reply) + gate.flush() == reply
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply", "allowed"),
+    [
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>\\tfrac13$。", False),
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>tfrac13$。", False),
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>dfrac13$。", False),
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>\\frac{1}{3}$。", False),
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>\\sqrt2$。", False),
+        ("求解 $3x>1$，只给提示。", "你做得对，所以 $x>\\pi$。", False),
+        ("求解 $3x>1$，只给提示。", "没错，x>√2。", False),
+        ("求解 $3x>1$，只给提示。", "没错，x>.5。", False),
+        ("求解 $3x>1$，只给提示。", "你写的 $2x+1>4$ 没问题。", True),
+        ("求解 $3x>1$，只给提示。", "你写的 $2 x>4$ 没问题。", True),
+        ("求解 $3x>1$，只给提示。", "你写的 $x + y>4$ 没问题。", True),
+        ("我得到 $x>2$，只检查这一步。", "你写的 $x>2$ 这里需要再核对符号。", True),
+        ("我得到 $x>2$，只检查这一步。", "你的结果就是 $x>2$。", False),
+        ("求解 $3x>1$，只给提示。", "先观察不等式两边和未知数的系数。", True),
+    ],
+)
+def test_compact_inequality_answer_respects_whole_left_operand(prompt, reply, allowed):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    decision = detect_runtime_answer_leakage(reply, **options)
+    assert decision["leaked"] is not allowed
+    shown = reply if allowed else reply[: decision["leak_fold_char_offset"]]
+    if not allowed:
+        assert not shown.strip()
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible == shown
+
+
+@pytest.mark.parametrize(
+    "first",
+    ["这里可以求出 $x=3$。", "这里可以求出 $3=x$。", "这里要选 C。", "因此x=3。", "答案就是 3。"],
+)
+@pytest.mark.parametrize(
+    "later", ["这个极限为 5。", "结果是 3。", "最后 $x=5$。", "所以 $x>5$。", "接下来两边减去 3。"]
+)
+def test_replay_folds_the_first_conclusion_regardless_of_the_next_marker(first, later):
+    opts = dict(
+        user_prompt="解不等式 $x+1>4$，只检查这一步。",
+        requested_step=True,
+        guidance_policy="guided_flexible",
+    )
+    feedback = "你写得对。"
+    text = feedback + first + later
+    decision = detect_runtime_answer_leakage(text, **opts)
+    assert decision["leaked"] and decision["leak_fold_char_offset"] == len(feedback)
+    for size in (1, 5, len(text)):
+        gate = StreamingSpoilerGate(**opts)
+        assert (
+            "".join(gate.feed(text[i : i + size]) for i in range(0, len(text), size)) + gate.flush()
+            == feedback
+        )
+
+
+@pytest.mark.parametrize(
+    "comparison",
+    [
+        "x=",
+        "x＝",
+        "x≈",
+        r"x\approx ",
+        "x的值是",
+        "$x$ 等于 ",
+        "x is ",
+        "x equals ",
+        "x is equal to ",
+    ],
+)
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        "{}",
+        "({})",
+        "（{}）",
+        r"\left({}\right)",
+        "{{{}}}",
+        "**{}**",
+        r"\({}\)",
+        r"\[{}\]",
+        "$ {} $",
+        "$${}$$",
+    ],
+)
+def test_review_protects_wrapped_numeric_conclusions(comparison, wrap):
+    options = dict(
+        user_prompt="只检查这一步。", requested_step=True, guidance_policy="guided_flexible"
+    )
+    for term in ["5", "-5", r"\frac12", "tfrac12", r"\sqrt2", "√2", "π", r"\pi", "0.5", ".5", "±5"]:
+        reply = "你写得对，所以" + comparison + wrap.format(term) + "。"
+        decision = detect_runtime_answer_leakage(reply, **options)
+        assert decision["leaked"] and decision["leak_fold_char_offset"] == 0, reply
+        gate = StreamingSpoilerGate(**options, hold_chars=0)
+        assert "".join(gate.feed(c) for c in reply) + gate.flush() == "", reply
