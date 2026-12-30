@@ -2445,7 +2445,11 @@ def _check_integral_poles(
             if factor.is_zero is not False:
                 return
             target = -constant / factor
-            if fn.func == sp.exp and target.is_positive:
+            if fn.func == sp.Abs and target.is_nonnegative:
+                zeros(fn.args[0] - target)
+                if target.is_positive:
+                    zeros(fn.args[0] + target)
+            elif fn.func == sp.exp and target.is_positive:
                 zeros(fn.args[0] - sp.log(target))
             elif fn.func == sp.log:
                 if abs(target) <= 100:
@@ -2481,15 +2485,24 @@ def _check_integral_poles(
             sides.append(-1)
         for side in sides:
             local = integrand
-            if integrand.is_Add and integrand.has(sp.Abs):
+            if integrand.has(sp.Abs):
+                # Fix the sign on each side before taking the local order.
+                # At +1, |x|-1 behaves like x-1. At -1 it behaves like -x-1.
                 replacements = {}
-                for node in integrand.atoms(sp.Abs):
-                    arg = node.args[0]
-                    if arg.subs(var, point).is_zero and arg.is_polynomial(var):
+                for node in sorted(integrand.atoms(sp.Abs), key=sp.count_ops):
+                    if time.perf_counter() >= deadline:
+                        raise TimeoutError("One-sided sign check exceeded its budget")
+                    arg = node.args[0].xreplace(replacements)
+                    value = arg.subs(var, point)
+                    if value.is_positive or value.is_negative:
+                        replacements[node] = arg if value.is_positive else -arg
+                    elif value.is_zero and arg.is_polynomial(var):
                         slope = sp.diff(arg, var).subs(var, point)
                         if slope.is_positive or slope.is_negative:
                             replacements[node] = side * sp.sign(slope) * arg
                 local = integrand.xreplace(replacements)
+                if local.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+                    return None
             if local.is_zero:
                 continue
             order = _integrand_order(local, var, point, sp, deadline)
