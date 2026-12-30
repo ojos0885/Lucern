@@ -260,6 +260,7 @@ class ResourceGuard:
         self._pending_level: str | None = None
         self._pending_since: float | None = None
         self._last_sample: HostMemorySample | None = None
+        self._sampling: object | None = None
         self._host_tree_private_bytes: int | None = None
         self._host_metrics_at: float = 0.0
         self._transitions = 0
@@ -389,6 +390,13 @@ class ResourceGuard:
             return False
         return True
 
+    def _collect_sample(self, tree: int | None) -> HostMemorySample | None:
+        try:
+            return self._sampler(tree)
+        except OSError:
+            logger.debug("Memory sample unavailable", exc_info=True)
+            return None
+
     def evaluate(
         self,
         sample: HostMemorySample | None = None,
@@ -397,19 +405,24 @@ class ResourceGuard:
     ) -> str:
         """Evaluate one memory telemetry sample with 3s enter / 25s exit hysteresis."""
         ts = self._clock() if now is None else float(now)
+        # OS probes (including first-time imports) may block. Keep the state
+        # readable and discard the result if a newer poll or power event wins.
+        with self._lock:
+            if self._level == SUSPENDED or self._stop_event.is_set():
+                return self._level
+            token = self._sampling = object()
+            tree = self._fresh_host_tree_bytes(ts)
+        if sample is None:
+            sample = self._collect_sample(tree)
         with self._transition():
-            if sample is None:
-                try:
-                    sample = self._sampler(self._fresh_host_tree_bytes(ts))
-                except OSError:
-                    logger.debug("Memory sample unavailable", exc_info=True)
-                    self._last_sample = None
-                    self._pending_level = None
-                    self._pending_since = None
-                    return self._level
+            if token is not self._sampling:
+                return self._level
+            self._sampling = None
             self._last_sample = sample
-            if self._level == SUSPENDED:
-                return SUSPENDED
+            if sample is None:
+                self._pending_level = None
+                self._pending_since = None
+                return self._level
 
             instant = self._classify_instant(sample)
             current = self._level
@@ -544,33 +557,42 @@ class ResourceGuard:
             raise ValueError(f"Unsupported pressure level: {level}")
         with self._transition():
             if self._level != SUSPENDED:
+                self._sampling = None
                 self._set_level_locked(normalized)
         return self.level
 
     def on_power_suspend(self) -> str:
         with self._transition():
+            self._sampling = None
             self._set_level_locked(SUSPENDED)
         return self.level
 
     def on_power_resume(self, sample: HostMemorySample | None = None) -> str:
-        with self._transition():
+        with self._lock:
+            if self._stop_event.is_set():
+                return self._level
             suspended = self._level == SUSPENDED
             if suspended:
                 # A short sleep can leave the pre-suspend process tree inside
                 # its TTL. Do not admit background work before sampling afresh.
                 self._host_tree_private_bytes = None
-                try:
-                    if sample is None:
-                        sample = self._sampler(None)
-                    next_level = self._classify_instant(sample)
-                    if next_level == NORMAL and not _has_capacity_reading(sample):
-                        next_level = PRESSURE
-                except OSError:
-                    logger.debug("Memory sample unavailable on resume", exc_info=True)
+                token = self._sampling = object()
+        if not suspended:
+            return self.evaluate(sample)
+        if sample is None:
+            sample = self._collect_sample(None)
+        with self._transition():
+            if token is not self._sampling:
+                return self._level
+            self._sampling = None
+            next_level = PRESSURE
+            if sample is not None:
+                next_level = self._classify_instant(sample)
+                if next_level == NORMAL and not _has_capacity_reading(sample):
                     next_level = PRESSURE
-                self._last_sample = sample
-                self._set_level_locked(next_level, sample=sample)
-        return self.level if suspended else self.evaluate(sample)
+            self._last_sample = sample
+            self._set_level_locked(next_level, sample=sample)
+        return self.level
 
     def reject_if_critical(self) -> None:
         if self.level == CRITICAL:
@@ -674,6 +696,7 @@ class ResourceGuard:
 
     def stop(self) -> None:
         with self._cond:
+            self._sampling = None
             self._stop_event.set()
             self._wake_waiters_locked()
             thread, self._thread = self._thread, None

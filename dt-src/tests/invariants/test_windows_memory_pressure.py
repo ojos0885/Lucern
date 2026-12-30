@@ -487,3 +487,80 @@ def test_host_metrics_use_working_set_when_private_bytes_unavailable(private):
     assert memory.record_host_metrics(fields)["tree_private_bytes"] == 3 * guard.GB
     fields["total_private_bytes"] = 4096.0
     assert memory.record_host_metrics(fields)["tree_private_bytes"] == 4096
+
+
+@pytest.mark.parametrize("operation", ["poll", "wake"])
+@pytest.mark.parametrize("failed", [False, True])
+def test_slow_memory_sample_cannot_block_suspend_or_replace_newer_readings(
+    monkeypatch, operation, failed
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    started = Event()
+    release = Event()
+    healthy = replace(_host_pressure(190), avail_phys_bytes=8 * guard.GB)
+
+    def sample(_):
+        started.set()
+        assert release.wait(10)
+        if failed:
+            raise OSError("stale telemetry")
+        return healthy
+
+    memory = guard.ResourceGuard(sampler=sample)
+    if operation == "wake":
+        memory.on_power_suspend()
+    levels = []
+    memory.add_transition_callback(levels.append)
+    fresh = _host_pressure(220)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        old = pool.submit(memory.evaluate if operation == "poll" else memory.on_power_resume)
+        try:
+            assert started.wait(3)
+            assert pool.submit(memory.on_power_suspend).result(timeout=1) == guard.SUSPENDED
+            assert pool.submit(memory.status_snapshot).result(timeout=1)["level"] == guard.SUSPENDED
+            assert memory.on_power_resume(fresh) == guard.CRITICAL
+        finally:
+            release.set()
+        assert old.result(timeout=3) == guard.CRITICAL
+    assert memory.last_sample is fresh
+    assert levels == ([guard.SUSPENDED] if operation == "poll" else []) + [guard.CRITICAL]
+
+
+@pytest.mark.parametrize("interrupt", ["stop", "reading", "pressure"])
+def test_pending_sample_does_not_overwrite_a_newer_decision(monkeypatch, interrupt):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    entered = Event()
+    release = Event()
+
+    def sample(_):
+        entered.set()
+        assert release.wait(10)
+        return _host_pressure(256)
+
+    memory = guard.ResourceGuard(sampler=sample)
+    newer = replace(_host_pressure(180), avail_phys_bytes=6 * guard.GB)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        old = pool.submit(memory.evaluate, now=0)
+        try:
+            assert entered.wait(3)
+            if interrupt == "stop":
+                pool.submit(memory.stop).result(timeout=1)
+            elif interrupt == "reading":
+                assert pool.submit(memory.evaluate, newer, now=1).result(timeout=1) == guard.NORMAL
+            else:
+                pressure = pool.submit(memory.trigger_external_pressure, guard.CRITICAL)
+                assert pressure.result(timeout=1) == guard.CRITICAL
+        finally:
+            release.set()
+        assert old.result(timeout=3) == memory.level
+    assert memory.last_sample is (newer if interrupt == "reading" else None)
