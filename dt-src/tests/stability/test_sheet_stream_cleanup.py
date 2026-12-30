@@ -49,11 +49,11 @@ def sheet_stream(monkeypatch, tmp_path):
     ):
         monkeypatch.setattr(sheets, check, lambda key: None)
 
-    async def subscribe():
+    async def subscribe(request=None):
         return await sheets.stream_knowledge_sheet_endpoint(
             "mat_1234567890abcdef",
             sheets.StreamKnowledgeSheetRequest(),
-            SimpleNamespace(is_disconnected=connected),
+            request if request is not None else SimpleNamespace(is_disconnected=connected),
             x_idempotency_key="subscriber",
         )
 
@@ -77,6 +77,43 @@ async def test_sheet_does_not_register_or_start_a_producer_before_headers(sheet_
         for flight in list(flights.values()):
             flight.cancel_event.set()
             await asyncio.wait_for(flight.task, 1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("spec", ["2.3", "2.4"])
+async def test_shutdown_as_first_sheet_event_arrives_drains_the_last_reader(sheet_stream, spec):
+    from starlette.requests import Request
+
+    subscribe, flights, started = sheet_stream
+    scope = {"type": "http", "asgi": {"spec_version": spec}, "headers": []}
+    response = await subscribe(Request(scope, _idle))
+    bodies = []
+
+    async def send(message):
+        if message.get("body"):
+            bodies.append(message["body"])
+
+    owner = asyncio.create_task(response(scope, _idle, send))
+    try:
+        async with asyncio.timeout(2):
+            while not started:
+                await asyncio.sleep(0)
+        # On Python 3.11 wait_for(queue.get()) can return its completed item
+        # while the response task is being cancelled by server shutdown.
+        before_shutdown = list(bodies)
+        owner.cancel()
+        done, _ = await asyncio.wait([owner], timeout=1)
+        assert done and owner.cancelled()
+        assert bodies == before_shutdown
+        assert not started[0].subscribers
+        await asyncio.wait_for(started[0].task, 1)
+        assert not flights
+    finally:
+        for flight in list(flights.values()):
+            flight.cancel_event.set()
+            await asyncio.wait_for(flight.task, 1)
+        owner.cancel()
+        await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
 
 
 @pytest.mark.asyncio

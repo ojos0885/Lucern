@@ -60,11 +60,17 @@ class StreamingResponse(StarletteStreamingResponse):
         lost = asyncio.Event()
 
         async def write(message: Message) -> None:
+            # A producer or send can deliver a buffered result despite task
+            # cancellation. Never send that result or request another chunk.
+            if lost.is_set():
+                raise ClientDisconnect()
             try:
                 await send(message)
             except (OSError, BrokenResourceError, ClosedResourceError, EndOfStream) as exc:
                 # A producer's own OSError (e.g. a failed disk read) must still surface.
                 raise ClientDisconnect() from exc
+            if lost.is_set():
+                raise ClientDisconnect()
 
         async def stream() -> None:
             nonlocal closing
@@ -99,6 +105,8 @@ class StreamingResponse(StarletteStreamingResponse):
         try:
             await asyncio.wait((writer, listener), return_when=asyncio.FIRST_COMPLETED)
         finally:
+            if not writer.done():
+                lost.set()  # Server shutdown can arrive without http.disconnect.
             try:
                 await cancel_and_drain(writer, listener, finishing=(writer,) if closing else ())
                 for task in (writer, listener):

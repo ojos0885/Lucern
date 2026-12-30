@@ -548,3 +548,64 @@ async def test_buffered_lecture_closes_provider_when_peer_lost_at_poll(version, 
         assert steps == ["closing", "closed"]
     finally:
         await source.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("late", ["producer", "sender"])
+@pytest.mark.parametrize("stop", ["disconnect", "shutdown"])
+async def test_cancelled_stream_does_not_resume_after_a_buffered_result(late, stop):
+    from deeptutor.api.routers._streaming import StreamingResponse
+
+    waiting = asyncio.Event()
+    leave = asyncio.Event()
+    unblock = asyncio.Event()
+    closed = []
+    sent = []
+
+    async def race():
+        waiting.set()
+        try:
+            await _idle()
+        except asyncio.CancelledError:
+            # Match a wait implementation that delivers an already queued item
+            # instead of raising when completion races with cancellation.
+            return
+
+    async def body():
+        try:
+            if late == "producer":
+                await race()
+            yield b"data"
+            await unblock.wait()
+        finally:
+            await asyncio.sleep(0)
+            closed.append(True)
+
+    async def send(message):
+        if message.get("body"):
+            sent.append(message["body"])
+            if late == "sender":
+                await race()
+
+    async def receive():
+        await leave.wait()
+        return {"type": "http.disconnect"}
+
+    owner = asyncio.create_task(StreamingResponse(body())(_scope("2.4"), receive, send))
+    try:
+        await asyncio.wait_for(waiting.wait(), 2)
+        if stop == "shutdown":
+            owner.cancel()
+        else:
+            leave.set()
+        done, _ = await asyncio.wait([owner], timeout=1)
+        assert done
+        if stop == "shutdown":
+            assert owner.cancelled()
+        else:
+            owner.result()
+        assert sent == ([] if late == "producer" else [b"data"])
+        assert closed == [True]
+    finally:
+        unblock.set()
+        await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
