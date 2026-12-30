@@ -3266,21 +3266,21 @@ def test_fixed_independent_loci_and_epistasis():
     assert len(pure) == 4
     _expect_claims(
         {
-            "两对基因独立遗传，各自完全显性且无互作，AaBb自交时两性状均为隐性的概率是多少？": F(
+            "两对基因独立遗传，各自完全显性且无互作。AaBb自交，随机受精且无选择，子代两性状均表现隐性的概率是多少？": F(
                 neither, total
             ),
             "AaBb两位点独立遗传，自交产生几种基因型？": len(set(same)),
-            "AaBb与aabb测交，两位点独立，子代双杂合子的概率是多少？": F(
+            "AaBb与aabb测交，两位点独立遗传，配子随机结合且无选择。子代为双杂合子的概率是多少？": F(
                 test.count("AaBb"), len(test)
             ),
-            "两对基因独立遗传，各自完全显性且无互作，AaBb自交两项均表现显性的概率是多少？": F(
+            "两对基因独立遗传，各自完全显性且无互作。AaBb自交，随机受精且无选择，子代两性状均表现显性的概率是多少？": F(
                 both, total
             ),
-            "三对独立的杂合基因自交，所有位点均为杂合的概率是多少？": F(
+            "三个杂合位点独立遗传，AaBbCc个体自交。随机受精且无选择时，子代三个基因座均为杂合的概率是多少？": F(
                 tri.count("AaBbCc"), len(tri)
             ),
             "AaBBCc的三对基因独立分配，个体理论上可产生几种配子？": len(_gametes("Aa", "BB", "Cc")),
-            "AaBb与Aabb杂交，两对独立且完全显性、无选择。第一性状显性而第二性状隐性的子代理论占多少？": F(
+            "AaBb与Aabb杂交，两位点独立遗传、各自完全显性且无互作。随机受精且无选择，第一性状显性而第二性状隐性的子代占多少？": F(
                 _phenotypes(split)[True, False], len(split)
             ),
             "子代按双显、甲显乙隐、甲隐乙显、双隐排序为3比1比3比1。甲性状的显性与隐性比为多少？": _ratio(
@@ -3295,15 +3295,19 @@ def test_fixed_independent_loci_and_epistasis():
             if len(set(_phenotypes(test).values())) == 1
             else "不等量",
             "两对基因独立且完全显性，无致死。按双显、仅A显、仅B显、双隐排序为3比1比3比1，一方为AaBb，另一方是什么？": "A位点隐性纯合、B位点杂合",
-            "AaBb自交，两位点独立，同时含A和B显色，其余无色。有色后代占多少？": F(both, total),
-            "AaBb自交且两位点独立，有A或B就有色，双隐性无色。无色占多少？": F(neither, total),
+            "AaBb自交，两位点独立遗传，随机受精且无选择。同时含A和B显色，其余无色。有色后代占多少？": F(
+                both, total
+            ),
+            "AaBb自交，两位点独立遗传，随机受精且无选择。含A或B即有色，仅aabb无色。无色子代占多少？": F(
+                neither, total
+            ),
             "双杂合子自交的两类单显性表型合并，原9比3比3比1变为哪种三类比？": _ratio(
                 both, only_a + only_b, neither
             ),
-            "两对独立基因中，若所有含A的基因型均显同色，另外两类各异，AaBb自交中该颜色占多少？": F(
+            "两位点独立遗传，含A的个体都开紫花，无A但含B的开红花，aabb开白花。AaBb自交，随机受精且无选择，子代中紫花占多少？": F(
                 both + only_a, total
             ),
-            "两对独立基因中只有A和B同时存在才有色，AaBb自交的白花比例是多少？": F(
+            "两对基因独立遗传，须同时含A和B才有色，其余均为白花。AaBb自交，随机受精且无选择，白花比例是多少？": F(
                 len(white), total
             ),
             "两位点独立且显性等位基因按拷贝数等效累加，AaBb自交最多有几档拷贝数？": len(
@@ -3315,11 +3319,15 @@ def test_fixed_independent_loci_and_epistasis():
             "双杂合子AaBb与aabb测交，两位点独立遗传，各类配子受精机会相同，子代均存活。双杂合子占子代的比例是多少？": F(
                 test.count("AaBb"), len(test)
             ),
-            "两位点独立，AaBb测交，仅同时含A与B可显色，显色比例是多少？": F(tb, len(test)),
-            "AaBb测交，两位点独立，含任一显性基因即可显色，显色比例是多少？": F(
+            "两位点独立遗传，AaBb与aabb测交，随机受精且无选择。仅同时含A与B可显色，显色子代占多少？": F(
+                tb, len(test)
+            ),
+            "AaBb与aabb测交，两位点独立遗传，随机受精且无选择。含任一显性基因即可显色，显色子代占多少？": F(
                 len(test) - tn, len(test)
             ),
-            "独立位点的双杂合子测交，两个单显性类别合并后占总数多少？": F(ta + tb_only, len(test)),
+            "两位点独立遗传，各自完全显性且无互作。AaBb与aabb测交，随机受精且无选择，仅一项显性的两类子代合计占多少？": F(
+                ta + tb_only, len(test)
+            ),
             "独立遗传的AaBb与aabb杂交，双隐性子代占多少？": F(tn, len(test)),
             "两对基因独立，含A一律为白色，无A但含B为黄色，其余为绿色。AaBb与aabb测交，白、黄、绿的比例是多少？": _ratio(
                 tb + ta, tb_only, tn
@@ -3330,29 +3338,29 @@ def test_fixed_independent_loci_and_epistasis():
             "两对基因独立，双杂合子自交，白花为缺A或缺B者。白花中有几种双位点纯合基因型？": len(
                 pure.intersection(white)
             ),
-            "双杂合子独立自交，某一个指定双纯合基因型在全部子代中占多少？": F(
+            "AaBb自交，两位点独立遗传，随机受精且无选择。一个指定的双纯合基因型占全部子代的多少？": F(
                 same.count("AAbb"), total
             ),
             "只有A与B同时存在才有色，Aabb自交，后代能否出现有色花？": "不能"
             if not any(_present(gt) for gt in _both_loci("Aabb", "Aabb"))
             else "能",
-            "AaBb独立自交，仅双显有色。有色花中的双纯合子比例是多少？": F(
+            "AaBb自交，两位点独立遗传，随机受精且无选择。仅同时含A和B的子代有色。在有色子代中，双纯合子占多少？": F(
                 len(pure.intersection(purple)), len(purple)
             ),
             "只有A和B同时存在才有色。AaBb自交时两位点独立遗传且各种配子和合子的存活率相同。从白花子代中，随机抽一株再自交，后代仍全为白花的概率是多少？": F(
                 stable, len(white)
             ),
-            "三对独立基因的杂合子自交，三种显性基因缺一不可才有色。有色子代占多少？": F(
+            "AaBbCc自交，三个位点独立遗传，随机受精且无选择。子代须同时含A、B和C才有色，有色子代占多少？": F(
                 sum(_present(gt) and "C" in gt for gt in tri), len(tri)
             ),
             "三对独立杂合基因的个体理论上产生多少种配子？": len(_gametes("Aa", "Bb", "Cc")),
-            "两种显性基因决定串联的两步，独立遗传的双杂合子自交，通路完整者占多少？": F(
+            "通路两步依次需要显性基因A和B，两位点独立遗传。AaBb自交，随机受精且无选择，通路完整的子代占多少？": F(
                 len(purple), total
             ),
-            "三对独立杂合位点自交，三个基因座都隐性纯合的概率是多少？": F(
+            "AaBbCc自交，三个位点独立遗传，配子随机结合且无选择。子代为aabbcc的概率是多少？": F(
                 tri.count("aabbcc"), len(tri)
             ),
-            "A控制无色底物变黄，B控制黄色中间体变紫，显性基因存在即有酶。独立遗传的AaBb自交，黄色子代占多少？": F(
+            "A控制无色底物变黄，B控制黄色中间体变紫，显性基因存在即有相应酶。AaBb自交，两位点独立遗传，随机受精且无选择，黄色子代占多少？": F(
                 only_a, total
             ),
         }
@@ -3391,7 +3399,7 @@ def test_fixed_viability_before_and_after_fertilization():
             "两独立位点分别有四分之一合子因对应纯合而致死，存活需同时避开两种致死，存活率是多少？": F(
                 len(viable), len(both)
             ),
-            "AaBb自交且两位点独立，只要有一个位点为显性纯合，合子就死亡，其余合子均存活。双杂合子占存活个体的比例是多少？": F(
+            "AaBb自交，两位点独立遗传，配子等量且随机结合。含AA或BB的合子死亡，其余均存活。存活个体中双杂合子占多少？": F(
                 viable.count("AaBb"), len(viable)
             ),
             "存活亲本中Aa占三分之二、aa占三分之一。等位基因正常分离且各个体等量产生配子，A在配子中占多少？": 1
