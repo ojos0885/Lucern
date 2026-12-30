@@ -667,7 +667,8 @@ ws_auth_failed: _WsAuthFailed = _WsAuthFailed()
 # leaking memory when sockets disconnect normally.
 _SocketEntry = tuple[weakref.ref[WebSocket], str, asyncio.AbstractEventLoop | None]
 _ACTIVE_USER_WEBSOCKETS: dict[str, list[_SocketEntry]] = {}
-_ACTIVE_WS_LOCK = threading.Lock()
+# A final reference can disappear while another entry is being detached.
+_ACTIVE_WS_LOCK = threading.RLock()
 
 
 def _register_active_websocket(
@@ -678,8 +679,20 @@ def _register_active_websocket(
 ) -> None:
     if not user_id:
         return
+
+    def forget(dead: weakref.ref[WebSocket]) -> None:
+        # Do not retain the user's event loop until their next login. Compare
+        # registrations by identity so a stale callback cannot detach a new device.
+        with _ACTIVE_WS_LOCK:
+            entries = _ACTIVE_USER_WEBSOCKETS.get(user_id)
+            if entries is None:
+                return
+            entries[:] = [entry for entry in entries if entry[0] is not dead]
+            if not entries:
+                _ACTIVE_USER_WEBSOCKETS.pop(user_id, None)
+
     try:
-        ref = weakref.ref(ws)
+        ref = weakref.ref(ws, forget)
     except TypeError:
         return
     try:

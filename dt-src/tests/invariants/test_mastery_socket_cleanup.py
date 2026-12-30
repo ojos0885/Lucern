@@ -13,6 +13,64 @@ from starlette.websockets import WebSocketDisconnect
 from uvicorn.protocols.utils import ClientDisconnected
 
 
+def test_collected_sockets_release_registry_entries_and_event_loops(monkeypatch):
+    import gc
+    import weakref
+
+    from deeptutor.api.routers import auth
+
+    registry = {}
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", registry)
+
+    class Peer:
+        pass
+
+    async def register():
+        peers = [Peer() for _ in range(32)]
+        for index, peer in enumerate(peers):
+            auth._register_active_websocket(f"user-{index}", peer)
+        assert len(registry) == len(peers)
+        return weakref.ref(asyncio.get_running_loop()), [weakref.ref(peer) for peer in peers]
+
+    loop, sockets = asyncio.run(register())
+    gc.collect()
+    assert not any(ref() for ref in sockets)
+    assert not registry
+    assert loop() is None
+
+
+@pytest.mark.asyncio
+async def test_expired_registration_never_detaches_a_live_device_or_another_user(monkeypatch):
+    import gc
+
+    from deeptutor.api.routers import auth
+
+    registry = {}
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", registry)
+
+    class Peer:
+        def __init__(self):
+            self.closed = []
+
+        async def close(self, code, reason):
+            self.closed.append(code)
+
+    old, stay, other = Peer(), Peer(), Peer()
+    auth._register_active_websocket("owner", old, device_credential_id="expired")
+    auth._register_active_websocket("owner", stay, device_credential_id="active")
+    auth._register_active_websocket("other", other)
+    del old
+    gc.collect()
+    assert len(registry["owner"]) == 1
+    assert await auth.revoke_user_websockets("owner", device_credential_id="expired") == 0
+    assert not stay.closed and not other.closed
+    assert await auth.revoke_user_websockets("owner", device_credential_id="active") == 1
+    assert stay.closed == [4401]
+    assert not other.closed
+    assert await auth.revoke_user_websockets("other") == 1
+    assert not registry
+
+
 def _websocket_endpoints():
     root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
     endpoints = []
