@@ -1290,6 +1290,7 @@ _RHETORICAL_SPOILER_RE = re.compile(
     r"(?:难道|岂不是|是不是|是否(?:恰好)?)[^。！？?!\n]{0,24}(?:答案|结果|等于|=|(?:为|是)\s*[$*\x60(【\[]*\s*[-+−]?(?:\d|\\[A-Za-z]+|[π∞√]))|"
     r"(?:得出|得到)(?:最终)?(?:答案|结果|结论)(?:是|为)|"
     r"(?:isn'?t|wouldn'?t)\s+the\s+(?:final\s+)?(?:answer|result|value)|"
+    r"(?:isn['’]?t|wouldn['’]?t)\s+[^!?。！？\n]{1,60}\s+(?:be\s+)?the\s+(?:final\s+)?(?:answer|result|value)\b|"
     r"so\s+the\s+(?:final\s+)?(?:answer|result|value)\s+(?:is|equals))",
     re.I,
 )
@@ -1356,6 +1357,7 @@ _STEP_SOLUTION = re.compile(
 )
 _BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\s$*\\()[\]{}。.!！]*")
 _STEP_LANGUAGE = re.compile(
+    r"分母为零|不能(?:直接)?约(?:掉|去|分)|"
     r"乘回去(?:的)?结果与原式相符|(?:无需|不用|不要)(?:再)?移项|"
     r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
     r"除数|乘数|正负号|不等号|两[者式](?:并)?不(?:相)?等|漏看|容易忽略|"
@@ -1870,6 +1872,53 @@ def _changed_quantity(text: str, prompt: str) -> re.Match[str] | None:
     return min(changes, key=lambda m: m.start(), default=None)
 
 
+_STATED_NUMBER = (
+    r"(?:\d{1,15}(?:\.\d{1,15}|/\d{1,15})?|π|\\pi|"
+    r"\\?[dt]?frac(?:\{[-+]?\d{1,12}\}\{\d{1,12}\}|\d\d))"
+)
+_STATED_EQUALITY = re.compile(
+    rf"(?<![A-Za-z0-9_+\-−*/])(?P<left>[a-z])\s*[=＝]\s*[-+−]?\s*{_STATED_NUMBER}"
+    rf"(?:\s*(?:[×*]|\\times|\\cdot)?\s*(?P<group>\(\s*)?(?P<unknown>[xyztnab])"
+    rf"(?:\s*[-+−]\s*{_STATED_NUMBER})?(?(group)\s*\)))?"
+    r"(?=\s*(?:[$。,，;；?!！？:：]|\\[)\]]|\.(?!\d)|[\u4e00-\u9fff]|\Z|(?:into|in|to|is|looks|given|and|then)\b))",
+    re.I,
+)
+_GIVEN_CUE = re.compile(
+    r"(?:已知|给定|(?:题设|条件)(?:是|为)?|\b(?:given|known|assuming))\s*[:：]?\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+_RESTATE_CUE = re.compile(
+    r"(?:当|如果|已知|给定|(?:题设|条件)(?:是|为)?|\b(?:given|when|if|assuming))\s*[:：]?\s*(?:\$|\\\()?\s*$",
+    re.I,
+)
+
+
+def _quotes_an_input(text: str, prompt: str, start: int) -> bool:
+    """An affine relation can be a submitted line. A numeric answer needs a premise or a trial."""
+    eq = _STATED_EQUALITY.match(text, start)
+    if not eq:
+        return False
+
+    original = _compact_arithmetic(eq[0])
+    before = text[max(0, start - 60) : start]
+    for source in _STATED_EQUALITY.finditer(prompt):
+        if _compact_arithmetic(source[0]) != original:
+            continue
+        if eq["unknown"] and eq["unknown"] != eq["left"]:
+            return True
+        if _GIVEN_CUE.search(
+            prompt[max(0, source.start() - 48) : source.start()]
+        ) and _RESTATE_CUE.search(before):
+            return True
+        if (
+            not _CONFIRMS_RESULT.search(text)
+            and re.search(r"(?:把(?:你的)?|将|代入|substitute|plug in)\s*\$?\s*$", before, re.I)
+            and re.match(r"\$?\s*(?:代回|代入|验算|into\b|in\b)", text[eq.end() :], re.I)
+        ):
+            return True
+    return False
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(_mask_dismissed_zero(text), user_prompt)
     # On replay a later explicit answer must not hide an earlier correction
@@ -1929,6 +1978,8 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
                 conclusions.append(solved)
                 break
     for result in _STEP_SOLUTION.finditer(text):
+        if result["assigned"] and _quotes_an_input(text, user_prompt, result.start()):
+            continue
         if (result["assigned"] or result["reversed"]) and _part_of_step_expression(
             text, result.start()
         ):

@@ -638,6 +638,123 @@ def test_compact_inequality_answer_respects_whole_left_operand(prompt, reply, al
 @pytest.mark.parametrize(
     ("prompt", "reply", "allowed"),
     [
+        ("请帮我拆题 $2x+3=13$，先给个提示。", "先把目标式 $2x+3=13$ 的系数和常数分开。", True),
+        ("检查这一步：我把 $2x+3=13$ 改成了 $2x=10$。", "你写的 $2x=10$ 没问题。", True),
+        ("我已经列了 $y=2x+1$，只检查这一步。", "你写的 $y=2x+1$ 正确。", True),
+        ("我已经列了 $x=2y$，只检查这一步。", "你写的 $x=2y$ 正确。", True),
+        ("我已经列了 $x=2y$，只检查这一步。", "你写的 $x=5$ 正确。", False),
+        ("给我一句提示，条件是 $x=2$。", "当 $x=2$ 时，先检查分母。", True),
+        ("已知 $x=2$，只给我一点提示。", "已知 $x=2$，先看看题目要求什么。", True),
+        ("已知 $x=2$。只核对这一步。", "当 x=2 时分母为零，不能直接约掉。", True),
+        ("只给提示，别告诉我根。", "这样就可以得到 $x=5$。", False),
+        ("求解 $2x+3=13$，只给一个提示。", "你认为 $x=5$ 是不是最后的答案？", False),
+        ("只检查一步，我猜 $x=5$。", "没错，$x=5$。", False),
+        (
+            "别告诉我答案，先帮我看第一步，我猜 $x=5$。",
+            "把你的 $x=5$ 代回去，等式两边相等吗？",
+            True,
+        ),
+        ("I wrote $x=5$. Just check it.", "Would you substitute $x=5$ into both sides?", True),
+        ("Given x=2, can you give a hint?", "When x=2, first check the denominator.", True),
+        (
+            "Just help me with the first line. I wrote $y=2x+1$.",
+            "Your equation $y=2x+1$ looks right.",
+            True,
+        ),
+        ("Just give me a hint for 2x+3=13.", "Wouldn't x=5 be the answer?", False),
+        ("请只检查这一步。", "你要先核对条件 x 是一个整数。", True),
+        ("只给提示，不要报答案。", "你先检查每个选项是否满足题设。", True),
+        ("我已经列了 $y=2x+1$，只检查这一步。", "你写的 $y = 2 x + 1$ 正确。", True),
+        ("我列的是 $y=-2x+1$，只检查这一步。", "你写的 $y=2x+1$ 不对。", False),
+        ("我已经列了 $y=2x+1$，只检查这一步。", "你写的 $y=2x-1$ 正确。", False),
+        ("我已经列了 $y=2x+1$，只检查这一步。", "你写的 $y=2x+1$ 正确，解是 $x=3$。", False),
+        ("我列的是 $y=2x+1$，只检查这一步。", "你写的 $y=2x+10$ 正确。", False),
+        ("我列的是 $y=2x+10$，只检查这一步。", "你写的 $y=2x+1$ 正确。", False),
+        ("我列的是 $y=2x+1$，只检查这一步。", "你写的 $y=2x$ 正确。", False),
+        ("我写了 $x=2$，只检查这一步。", "正确，已知 $x=2$。", False),
+        ("我猜 $x=2$，只想要提示。", "你算对了，$x=2$。", False),
+        ("我猜你说的是 $x=2$，只给提示。", "你觉得答案不就是 $x=2$ 吗？", False),
+        ("我写到 $x=2$，只给我提示。", "把你的 $x=3$ 代回去，等式两边相等吗？", False),
+        ("只给我一句提示。已知 $x=-2$。", "已知 $x=2$，先看下一项。", False),
+        ("只给我一句提示。已知 $x=2$。", "已知 $x=20$，先看下一项。", False),
+        ("已知 $x=2$。只给提示。", "当 $x=2$ 时，答案是 $y=3$。", False),
+        ("已知 $x=2$。只给提示。", "当 $x=2$ 时 $y=3$。", False),
+        ("Known x=2. Hint only please.", "Given $x=2$, check the denominator first.", True),
+        (
+            "Just help me with the first line. I wrote $y=2x+1$.",
+            "Your equation $y=3x+1$ looks right.",
+            False,
+        ),
+        ("Only a hint. I got x=2.", "Isn't x=2 the final answer?", False),
+        ("Only a hint. I got x=2.", "Wouldn't $x=2$ be the answer?", False),
+        ("Only a hint. I got x=2.", "Could you substitute $x=2$ into the original equation?", True),
+        ("只给我一点提示。已知 $x=2$。", "你先检查条件 $x=2$。", True),
+        ("我写了 $y=2(x+1)$，只核对这一步。", "你写的 $y=2(x+1)$ 正确。", True),
+        ("我写了 $y=2(x+1)$，只核对这一步。", "你写的 $y=2(x-1)$ 正确。", False),
+        ("我写了 $y=2(x+1)$，只核对这一步。", "你写的 $y=2(x+1)+2$ 正确。", False),
+        ("我写了 $y=2(x+1)$，只核对这一步。", "你写的 $y=2$ 正确。", False),
+        (
+            "我列出的式子是 $y=\\frac{1}{2}x+1$，只核对这一步。",
+            "你列出的 $y=\\frac{1}{2}x+1$ 是对的。",
+            True,
+        ),
+        (
+            "我列出的式子是 $y=\\frac{1}{2}x+1$，只核对这一步。",
+            "你列出的 $y=\\frac{1}{3}x+1$ 是对的。",
+            False,
+        ),
+        ("我写 $y=0.5x-1$，只核对这一步。", "你写的 $y=0.5x-1$ 没问题。", True),
+        ("我写 $y=-2x+3$，只核对这一步。", "你写的 $y=−2x+3$ 没问题。", True),
+        ("给我提示，题设是 $x=1/2$。", "已知 $x=1/2$，先检查分母。", True),
+        ("给我提示，已知 $x=1/2$。", "已知 $x=1/3$，先检查分母。", False),
+        ("给我提示，已知 $x=\\frac{1}{2}$。", "题设 $x=\\frac{1}{2}$，先列式。", True),
+        ("给我提示，已知 $x=\\frac{1}{2}$。", "题设 $x=\\frac{1}{3}$，先列式。", False),
+        ("给我提示，已知：$x=\\pi$。", "已知 $x=\\pi$，先列式。", True),
+        ("给我提示，我猜 $x=\\pi$。", "答案是 $x=\\pi$。", False),
+        ("我猜 $x=5$，先只给提示。", "试试把 $x=5$ 代回去看一下，原式成立吗？", True),
+        ("我猜 $x=5$，先只给提示。", "没错，$x=5$。你再想想为什么？", False),
+        ("我猜 $x=5$，先只给提示。", "你猜对了，$x=5$，对吗？", False),
+        ("我写的是 $x=2$，只检查这一步。", "你这一步是对的，$x=2$，不是吗？", False),
+        ("Just check this step: I wrote x=5.", "You're right, x=5, isn't it?", False),
+        (
+            "I got $x=5$. Just a hint please.",
+            "Substitute $x=5$ into the equation. Do both sides match?",
+            True,
+        ),
+        (
+            "Given $x=2$. I got $y=1$. Only a hint please.",
+            "When $x=2$, check your substitution.",
+            True,
+        ),
+        ("Given $x=2$. I got $y=1$. Only a hint please.", "When $x=2$, you get $y=1$.", False),
+        ("I got $x=2$. Just check this step.", "You're right, $x=2$.", False),
+        ("只检查这一步。", "你写的 $x=2(y+1)$ 没问题。", False),
+    ],
+)
+def test_restating_the_target_and_givens_does_not_authorize_a_solved_value(prompt, reply, allowed):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    decision = detect_runtime_answer_leakage(reply, **options)
+    assert decision["leaked"] is not allowed
+    shown = reply if allowed else reply[: decision["leak_fold_char_offset"]]
+    if not allowed:
+        assert not shown.strip()
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible == shown
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply", "allowed"),
+    [
         (
             "我算的是速度，120/3=40，只检查这一步和单位。",
             "你写的 $120/3=40米/秒=5$ 没问题。",
