@@ -18482,7 +18482,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 碳酸氢根水解生成碳酸，求水解常数要用水的离子积除以哪一级电离常数？　② 碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
+        "stem_zh": "① 碳酸氢根水解生成碳酸，求水解常数要用水的离子积除以哪一级电离常数？　② 在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
         "expected_answer": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
         "final_answer": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
         "action_zh": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
@@ -18586,14 +18586,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
-                "text_zh": "碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
+                "prompt_zh": "在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
+                "text_zh": "在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
                   "A": "电离和水解的相对强弱",
-                  "B": "盐的摩尔质量"
+                  "B": "盐的摩尔质量与溶液密度"
                 }
               },
               {

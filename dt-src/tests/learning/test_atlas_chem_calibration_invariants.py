@@ -1030,6 +1030,130 @@ def test_inline_titration_curves_preserve_both_directions_at_25_c():
             assert float(y) == pytest.approx(219 - 12 * ph, abs=0.0051), (x, y, ph)
 
 
+def _all_chem_questions(subject):
+    yield from _banks(subject)
+    for layer in ("variants", "boss"):
+        yield from (row["spec"] for row in _pack(subject, layer))
+
+
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chemistry_choice_lengths_and_review_prompts(subject):
+    """Cover standalone questions and subquestions in compressed scenario pools."""
+    outliers = set()
+
+    def check(k, q, answer, wrong):
+        if "{" in answer or "①" in answer or len(answer) < 10:
+            return
+        if 5 * len(answer) > 7 * max(map(len, wrong)):
+            outliers.add((k, q, answer))
+
+    specs = _all_chem_questions(subject)
+    for spec in specs:
+        k = spec["sub_kc_id"]
+        pool = spec["variant_pool"]
+        for scenario in pool.get("scenarios", ()):
+            if "w1" in scenario:
+                check(k, scenario["sc"], scenario["ok"], [scenario[w] for w in ("w1", "w2", "w3")])
+            if "review" in scenario:
+                check(k, scenario["review"], scenario["right"], [scenario["alternative"]])
+        params = pool.get("params", {})
+        if "review_by_follow" in params:
+            for q, right, other in zip(
+                params["review_by_follow"][0],
+                params["right_by_follow"][0],
+                params["alternative_by_follow"][0],
+                strict=True,
+            ):
+                check(k, q, right, [other])
+        for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+            if st["answer_type"] != "choice":
+                continue
+            hint = st["hints"][1]
+            for q, opts, key in [
+                (st["prompt_zh"], st["options"], st["expected_answer"]),
+                (hint["prompt_zh"], hint["sub_options"], hint["sub_expected"]),
+            ]:
+                if key in opts:
+                    check(k, q, opts[key], [w for symbol, w in opts.items() if symbol != key])
+    assert not outliers, (len(outliers), sorted(outliers)[:5])
+
+
+@pytest.mark.parametrize(
+    "subject,kc,prompt,code,clues",
+    [
+        (
+            JUNIOR,
+            "u10.t02.s1",
+            "检验氯离子",
+            "jc_salt_precipitate_color_err",
+            ("AgCl", "硝酸", "沉淀"),
+        ),
+        (
+            JUNIOR,
+            "u08.t05.s2",
+            "食盐的溶解度",
+            "jc_solubility_per_100g_solution",
+            ("36.0", "136.0", "26.5%"),
+        ),
+        (HIGH, "u11.t03.s2", "单电荷分子离子峰", "hc_nmr_equiv_h_err", ("质荷比", "核磁共振")),
+        (
+            HIGH,
+            "u13.t08.s2",
+            "洗涤液中是否残留氯离子",
+            "hc_ion_test_order_interfere",
+            ("银离子", "钡离子"),
+        ),
+        (
+            HIGH,
+            "u05.t04.s1",
+            "原子在反应物与生成物之间交换",
+            "hc_eq_flag_const_var_err",
+            ("速率相等", "交换"),
+        ),
+        (HIGH, "u06.t07.s1", "只充入氮气", "hc_rate_stoich_var_err", ("氨浓度", "不变")),
+        (
+            HIGH,
+            "u06.t08.s3",
+            "恒温恒容通入氩气",
+            "hc_rate_inert_gas_err",
+            ("总压", "分压", "速率", "转化率"),
+        ),
+    ],
+)
+def test_chemistry_specific_feedback_and_offline_question(subject, kc, prompt, code, clues):
+    k = subject + "." + kc
+    tree = next(row for row in _pack(subject, "trees") if row["sub_kc_id"] == k)
+    found = 0
+    for s in _all_chem_questions(subject):
+        if s["sub_kc_id"] != k:
+            continue
+        for step in s["steps"] + s["unseen_transfer"]["steps"]:
+            if step["answer_type"] != "choice" or prompt not in step["prompt_zh"]:
+                continue
+            found += 1
+            assert code in step["distractor_misconceptions"].values()
+            assert all(x in step["why_zh"] for x in clues), step
+            assert step["why_zh"] in step["action_zh"]
+            if code == "hc_rate_inert_gas_err":
+                answer = step["options"][step["expected_answer"]]
+                assert "速率" in answer and "转化率" in answer
+            if code == "jc_solubility_per_100g_solution":
+                assert "36.0 g" in step["prompt_zh"]
+    assert found
+    question = tree["misconception_index"][code]["socratic_zh"]
+    assert question.endswith("？")
+    focus = {
+        "jc_salt_precipitate_color_err": "氯化银",
+        "jc_solubility_per_100g_solution": "分母",
+        "hc_nmr_equiv_h_err": "质荷比",
+        "hc_ion_test_order_interfere": "氯离子",
+        "hc_eq_flag_const_var_err": "交换",
+        "hc_rate_stoich_var_err": "浓度",
+        "hc_rate_inert_gas_err": "分压",
+    }
+    assert focus[code] in question
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

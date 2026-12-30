@@ -8387,8 +8387,8 @@
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "判断常见金属与稀酸反应的参照",
-                  "B": "一种金属的名称"
+                  "A": "判断金属能否从稀盐酸中置换出氢的参照",
+                  "B": "判断金属能否从任意酸中置换出氢的参照"
                 }
               },
               {

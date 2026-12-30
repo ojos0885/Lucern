@@ -17555,7 +17555,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 稀酸与稀碱初温相同，反应中忽略散热时温度上升表明什么？　② 稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
+        "stem_zh": "① 稀酸与稀碱初温相同，反应中忽略散热时温度上升表明什么？　② 稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
         "expected_answer": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
         "final_answer": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
         "action_zh": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
@@ -17659,13 +17659,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
-                "text_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
+                "prompt_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
+                "text_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "固体颗粒大小",
+                  "A": "溶液中自由移动的电子",
                   "B": "溶液中自由移动的离子"
                 }
               },

@@ -14787,7 +14787,7 @@
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
                   "A": "与氖相同的电子层结构",
-                  "B": "3s半充满结构"
+                  "B": "只有一个电子的3s亚层"
                 }
               },
               {
