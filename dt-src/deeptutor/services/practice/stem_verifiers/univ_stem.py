@@ -5662,6 +5662,82 @@ def _symmetric_inertia(mat: Any) -> tuple[int, int, int] | None:
         return None
 
 
+def _matrices_similar(m1: Any, m2: Any) -> bool | None:
+    """Exact similarity by ranks of polynomial powers, without computing Jordan roots."""
+    import sympy as sp
+
+    if m1.shape != m2.shape or m1.rows != m1.cols:
+        return False
+    if m1 == m2:
+        return True
+    deadline = time.perf_counter() + 0.25
+    try:
+        c1 = m1.charpoly().all_coeffs()
+        c2 = m2.charpoly().all_coeffs()
+        equal = [(a - b).is_zero for a, b in zip(c1, c2, strict=True)]
+        if False in equal:
+            return False
+        if None in equal:
+            return None
+        if m1.is_diagonal() and m2.is_diagonal():
+            return True
+        t = sp.Dummy("t")
+        if not all(c.is_Rational for c in c1):
+            # A square-free characteristic polynomial already fixes the
+            # similarity class, also for small non-rational matrices.
+            if m1.rows <= 3 and sp.Poly.from_list(c1, t).discriminant().is_zero is False:
+                return True
+            return None
+        char = sp.Poly.from_list(c1, t, domain=sp.QQ)
+        identity = sp.eye(m1.rows)
+
+        def apply_polynomial(poly: Any, mat: Any) -> Any:
+            coeffs = poly.all_coeffs()
+            value = coeffs[0] * identity
+            for coefficient in coeffs[1:]:
+                value = value * mat + coefficient * identity
+            return value
+
+        # For each repeated irreducible factor f, the ranks of f(A)^k
+        # determine the sizes of its blocks. The last rank follows from
+        # the common characteristic polynomial by Cayley-Hamilton.
+        for group, multiplicity in char.sqf_list()[1]:
+            if multiplicity == 1:
+                continue
+            if time.perf_counter() >= deadline:
+                return None
+            for factor, _ in group.factor_list()[1]:
+                a, b = apply_polynomial(factor, m1), apply_polynomial(factor, m2)
+                p, q = a, b
+                for k in range(1, multiplicity):
+                    if time.perf_counter() >= deadline:
+                        return None
+                    if p.rank() != q.rank():
+                        return False
+                    if k + 1 < multiplicity:
+                        p, q = p * a, q * b
+        return True if time.perf_counter() < deadline else None
+    except Exception:
+        return None
+
+
+def _construction_shape_ok(
+    a: Any, b: Any, reference: dict[str, Any], context: dict[str, Any]
+) -> bool:
+    """Check only dimensions the problem explicitly specifies."""
+    if a is None or b is None or a.shape != b.shape or a.rows != a.cols:
+        return False
+    if a.free_symbols or b.free_symbols or not (_mat_all_real(a) and _mat_all_real(b)):
+        return False
+    for source in (reference, context):
+        if source.get("n") is not None and str(source["n"]) != str(a.rows):
+            return False
+        shape = source.get("shape")
+        if isinstance(shape, (tuple, list)) and tuple(map(str, shape)) != tuple(map(str, a.shape)):
+            return False
+    return True
+
+
 def _verify_linalg_json(
     exp_obj: dict[str, Any],
     ans_raw: str,
@@ -6331,59 +6407,7 @@ def _verify_linalg_json(
         if isinstance(ans_obj, dict):
             Aa = _get_mat(ans_obj, "A")
             Ba = _get_mat(ans_obj, "B")
-            if Aa is not None and Ba is not None and Aa.shape == Ba.shape and Aa.rows == Aa.cols:
-
-                def _matrices_similar(m1: Any, m2: Any) -> bool:
-                    if m1.shape != m2.shape or m1.rows != m1.cols:
-                        return False
-                    t_cp = sp.Symbol("_cp_t")
-                    try:
-                        if (
-                            _simplify_checked(
-                                m1.charpoly(t_cp).as_expr() - m2.charpoly(t_cp).as_expr()
-                            )
-                            != 0
-                        ):
-                            return False
-                    except Exception:
-                        return False
-                    try:
-                        j1 = m1.jordan_form(calc_transform=False)
-                        j2 = m2.jordan_form(calc_transform=False)
-
-                        def _j_blocks(J: Any) -> Counter[tuple[Any, int]]:
-                            blocks: list[tuple[Any, int]] = []
-                            n_j = J.rows
-                            start = 0
-                            for idx_j in range(n_j):
-                                if idx_j == n_j - 1 or _simplify_checked(J[idx_j, idx_j + 1]) == 0:
-                                    blocks.append(
-                                        (sp.nsimplify(J[start, start]), idx_j - start + 1)
-                                    )
-                                    start = idx_j + 1
-                            return Counter(blocks)
-
-                        return _j_blocks(j1) == _j_blocks(j2)
-                    except Exception:
-                        pass
-                    try:
-                        eigs = m1.eigenvals()
-                        if any(isinstance(ev, sp.CRootOf) for ev in eigs):
-                            return False
-                        eye_n = sp.eye(m1.rows)
-                        for ev, mult in eigs.items():
-                            d1 = m1 - ev * eye_n
-                            d2 = m2 - ev * eye_n
-                            p1, p2 = d1, d2
-                            for k_pow in range(1, int(mult) + 1):
-                                if p1.rank() != p2.rank():
-                                    return False
-                                if k_pow < int(mult):
-                                    p1 = p1 * d1
-                                    p2 = p2 * d2
-                        return True
-                    except Exception:
-                        return False
+            if _construction_shape_ok(Aa, Ba, exp_obj, ctx):
 
                 def _matrices_not_congruent_real(m1: Any, m2: Any) -> bool:
                     if not (_mat_all_real(m1) and _mat_all_real(m2)):
@@ -6409,7 +6433,7 @@ def _verify_linalg_json(
                             return True
                     try:
                         if m1.det() != 0 and m2.det() != 0:
-                            if not _matrices_similar(m1.T.inv() * m1, m2.T.inv() * m2):
+                            if _matrices_similar(m1.T.inv() * m1, m2.T.inv() * m2) is False:
                                 return True
                     except Exception:
                         pass
@@ -6448,12 +6472,15 @@ def _verify_linalg_json(
                     # Fallback: check invariants differ on expected failure relation
                     Ae = _get_mat(exp_obj, "A")
                     Be = _get_mat(exp_obj, "B")
-                    if Ae is not None and Be is not None:
+                    if _construction_shape_ok(Ae, Be, exp_obj, ctx):
                         same_eq = (Ae.rank() == Be.rank()) == (Aa.rank() == Ba.rank())
-                        same_sim = (Ae.eigenvals() == Be.eigenvals()) == (
-                            Aa.eigenvals() == Ba.eigenvals()
-                        )
-                        if same_eq and same_sim:
+                        reference_relation = _matrices_similar(Ae, Be)
+                        actual_relation = _matrices_similar(Aa, Ba)
+                        if (
+                            same_eq
+                            and reference_relation is not None
+                            and reference_relation == actual_relation
+                        ):
                             return _sv_ok(
                                 "stem_univ_linalg",
                                 "反例矩阵对满足目标不变式分离性质。",
