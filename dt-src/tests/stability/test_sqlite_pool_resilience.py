@@ -173,3 +173,76 @@ def test_returned_lease_does_not_carry_request_callbacks_into_the_next_query(
         assert second.execute("PRAGMA user_version").fetchone() == (7,)
     assert not observed
     assert reference() is None
+
+
+@pytest.mark.parametrize("factory", ["execute", "cursor", "custom", "executemany", "executescript"])
+@pytest.mark.parametrize("abandoned", [False, True])
+def test_retained_cursor_cannot_pin_wal_or_read_after_lease_ends(existing_db, factory, abandoned):
+    import gc
+
+    class CustomCursor(sqlite3.Cursor):
+        __hash__ = None
+
+    with closing(sqlite3.connect(existing_db, timeout=0)) as writer:
+        writer.executemany("INSERT INTO legacy(body) VALUES (?)", [("row2",), ("row3",)])
+        writer.commit()
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        lease = db.connect_sqlite(existing_db)
+        query = "SELECT body FROM legacy ORDER BY id"
+        if factory == "execute":
+            cursor = lease.execute(query)
+        elif factory == "cursor":
+            cursor = lease.cursor().execute(query)
+        elif factory == "custom":
+            cursor = lease.cursor(CustomCursor).execute(query)
+        elif factory == "executemany":
+            cursor = lease.executemany("DELETE FROM legacy WHERE id=?", [])
+            lease.commit()
+            cursor.execute(query)
+        else:
+            cursor = lease.executescript("SELECT 1;").execute(query)
+        try:
+            assert cursor.fetchone() == ("kept",)
+            writer.execute("INSERT INTO legacy(body) VALUES ('new')")
+            writer.commit()
+            assert writer.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0] == 1
+            if abandoned:
+                del lease
+                gc.collect()
+            else:
+                lease.close()
+            assert writer.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0] == 0
+            with pytest.raises(sqlite3.ProgrammingError):
+                cursor.fetchone()
+            with db.open_sqlite(existing_db) as later:
+                assert later.execute("SELECT COUNT(*) FROM legacy").fetchone() == (4,)
+                assert later.execute("PRAGMA quick_check").fetchone() == ("ok",)
+                assert later.execute("PRAGMA user_version").fetchone() == (7,)
+        finally:
+            try:
+                cursor.close()
+            except sqlite3.ProgrammingError:
+                pass
+
+
+def test_long_sqlite_lease_releases_temporary_cursors_but_closes_live_ones(existing_db):
+    import weakref
+
+    with db.open_sqlite(existing_db) as lease:
+        raw = lease._entry.raw_conn
+        live = [lease.cursor() for _ in range(80)]
+        for index in range(1000):
+            cursor = lease.execute("SELECT ?", (index,))
+            if index == 0:
+                first = weakref.ref(cursor)
+            assert cursor.fetchone() == (index,)
+        assert first() is None
+        assert len(lease._cursors) <= 2 * (len(live) + 1)
+        assert live[0].execute("SELECT 1").fetchone() == (1,)
+
+    with db.open_sqlite(existing_db) as later:
+        assert later._entry.raw_conn is raw
+        for cursor in live:
+            with pytest.raises(sqlite3.ProgrammingError):
+                cursor.execute("SELECT 1")
+        assert later.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]

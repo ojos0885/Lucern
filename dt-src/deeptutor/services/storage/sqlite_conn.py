@@ -289,7 +289,35 @@ class _PooledSqliteConnection:
         self._bucket = bucket
         self._owner_tid = entry.owner_tid
         self._start_total_changes = entry.raw_conn.total_changes
+        self._cursors: list[weakref.ReferenceType[sqlite3.Cursor]] = []
+        self._compact_at = 32
         self._closed = False
+
+    def _track(self, cursor: sqlite3.Cursor) -> sqlite3.Cursor:
+        # Batch removal of dead references on long leases. Most statements
+        # are short-lived and need neither a callback nor a dictionary.
+        if isinstance(cursor, sqlite3.Cursor):
+            if len(self._cursors) >= self._compact_at:
+                self._cursors = [ref for ref in self._cursors if ref() is not None]
+                self._compact_at = max(32, 2 * len(self._cursors))
+            self._cursors.append(weakref.ref(cursor))
+        else:
+            # An opaque factory wrapper cannot safely share its handle.
+            self._entry.retired = True
+        return cursor
+
+    def _close_cursors(self) -> None:
+        # Even closing the physical connection can leave a partially stepped
+        # statement pinning a WAL snapshot until its cursor is collected.
+        for ref in self._cursors:
+            cursor = ref()
+            if cursor is None:
+                continue
+            try:
+                sqlite3.Cursor.close(cursor)
+            except sqlite3.Error:
+                self._entry.retired = True
+        self._cursors.clear()
 
     def _check_open_and_thread(self) -> sqlite3.Connection:
         if self._closed:
@@ -310,6 +338,7 @@ class _PooledSqliteConnection:
         self._closed = True
         entry = self._entry
         raw = entry.raw_conn
+        self._close_cursors()
         try:
             if raw.in_transaction:
                 raw.rollback()
@@ -388,6 +417,7 @@ class _PooledSqliteConnection:
         if entry is None:
             return
         try:
+            self._close_cursors()
             with _POOL_REGISTRY_LOCK:
                 entry.checked_out = False
                 entry.retired = True
@@ -407,15 +437,15 @@ class _PooledSqliteConnection:
 
     def execute(self, sql: str, parameters: Any = (), /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.execute(sql, parameters)
+        return self._track(raw.execute(sql, parameters))
 
     def executemany(self, sql: str, seq_of_parameters: Any, /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.executemany(sql, seq_of_parameters)
+        return self._track(raw.executemany(sql, seq_of_parameters))
 
     def executescript(self, sql_script: str, /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.executescript(sql_script)
+        return self._track(raw.executescript(sql_script))
 
     def commit(self) -> None:
         raw = self._check_open_and_thread()
@@ -428,8 +458,8 @@ class _PooledSqliteConnection:
     def cursor(self, factory: Any = None) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
         if factory is None:
-            return raw.cursor()
-        return raw.cursor(factory)
+            return self._track(raw.cursor())
+        return self._track(raw.cursor(factory))
 
     def backup(self, target: Any, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
