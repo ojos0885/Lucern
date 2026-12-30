@@ -2952,6 +2952,84 @@ def test_biology_choice_feedback_uses_the_selected_scenario_not_the_topic_summar
     assert counts == Counter(dynamic=970, scenarios=40220, fixed=3621, transfer=1177)
 
 
+def test_seedling_comparisons_distinguish_controlled_light_from_a_confound():
+    facts, wrong, reasons = _scenario_choices()
+
+    def unique(marker):
+        (q,) = [q for q in facts if marker in q]
+        return q
+
+    light = unique("完全营养组和仅缺镁组的光照")
+    assert facts[light] == "无关变量"
+    assert all(x in reasons[light] for x in ("供镁", "相同且适宜", "干扰"))
+    iron = unique("缺铁组的光照也较弱")
+    assert facts[iron] == "还不能单独确定铁的影响"
+    assert "供铁和光照同时变化" in reasons[iron]
+    assert "仅看缺铁组前后" in reasons[iron] and "组成元素" in reasons[iron]
+    assert wrong[iron] == {
+        "铁是叶绿素的中心元素",
+        "叶色变浅全是缺铁所致",
+        "仅看缺铁组前后就能排除光照影响",
+    }
+    design = unique("为单独检验镁的作用")
+    assert facts[design] == "是否供应镁元素"
+    assert all(x in reasons[design] for x in ("无机盐", "光照", "供能"))
+    restore = unique("同期观察，补镁组新叶转绿")
+    assert facts[restore] == "支持缺镁与失绿有关"
+    assert "不能推出" in reasons[restore] and "同期" in reasons[restore]
+    original = "缺镁幼苗出现黄化后，哪一组处理能补充因果证据？"
+    assert facts[original] == "补回适量镁" and "继续缺镁" in reasons[original]
+    assert wrong[original] == {"只增加光照"}
+    k = "h_bio.u01.t03.s3"
+    control = "hb_control_var_multi_change"
+    contrast = "hb_blank_vs_mutual_control_err"
+    nutrient = "hb_water_salt_func_mix"
+    expected = {
+        "铁是叶绿素的中心元素": nutrient,
+        "叶色变浅全是缺铁所致": control,
+        "仅看缺铁组前后就能排除光照影响": contrast,
+        "是否用糖代替镁盐": nutrient,
+        "供镁情况和光照": control,
+        "是否停供全部无机盐": contrast,
+        "自变量": control,
+        "只增加光照": control,
+    }
+    mapped = set()
+
+    def check(q, challenge, code):
+        changes = [(p, w) for p, w in _split_claims(q, challenge) if facts[p] != w]
+        if len(changes) == 1:
+            part, w = changes[0]
+            if part in (light, iron, design, original):
+                assert code == expected[w], (part, w, code)
+                mapped.add(w)
+
+    for layer in ("banks", "variants"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            if spec["sub_kc_id"] != k:
+                continue
+            for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+                if st["prompt_zh"] == "{sc}":
+                    assert st["hints"][0]["prompt_zh"] == "{cue}"
+                    for sc in spec["variant_pool"]["scenarios"]:
+                        if iron in sc["sc"]:
+                            assert "数清" in sc["cue"] and facts[iron] not in sc["cue"]
+                        for key, code in st["distractor_misconceptions"].items():
+                            w = st["options"][key].strip("{}")
+                            check(sc["sc"], sc[w], code)
+                else:
+                    for key, code in st["distractor_misconceptions"].items():
+                        check(st["prompt_zh"], st["options"][key], code)
+            for seed in range(5):
+                sample = _sample(row, seed)
+                assert all("{cue}" not in st.hints[0].prompt_zh for st in sample.steps)
+    assert mapped >= wrong[iron] | wrong[design] | {"自变量"}
+    tree = offline_tutor_store.get_tutor_tree(k)
+    assert "光照" in tree["misconception_index"][control]["socratic_zh"]
+    assert "同期" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
