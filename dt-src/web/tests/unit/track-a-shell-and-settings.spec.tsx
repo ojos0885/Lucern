@@ -298,6 +298,32 @@ describe("Track A — Shell / Sidebar / Breadcrumbs / Settings / Language Hydrat
     }
   });
 
+  it("renders math in instance choices on demand without changing selection", async () => {
+    const choice = { id: "doc-1", label: "Energy $E=mc^2$" };
+    const load = vi.fn(async () => [choice]);
+    const onSelect = vi.fn();
+    render(
+      <InstanceCrumb
+        label="Document"
+        menuLabel="Documents"
+        load={load}
+        onSelect={onSelect}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Document" });
+    expect(load).not.toHaveBeenCalled();
+
+    fireEvent.click(trigger);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const entry = await screen.findByRole("menuitem");
+    expect(entry).toHaveTextContent("Energy");
+    expect(entry.querySelector(".katex")).not.toBeNull();
+    expect(load).toHaveBeenCalledTimes(1);
+    fireEvent.click(entry);
+    expect(onSelect).toHaveBeenCalledWith(choice);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("enforces breadcrumb container min-w-0 flex-1 overflow-hidden and instance crumb min/max width guards", () => {
     hoisted.pathname = "/notebooks/nb-1";
     const { container } = render(

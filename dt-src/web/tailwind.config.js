@@ -31,7 +31,7 @@ module.exports = {
   theme: {
     extend: {
       textColor: { destructive: { DEFAULT: alpha('--danger-text'), foreground: alpha('--destructive-foreground') } },
-      zIndex: { base: '0', sticky: '20', header: '40', drawer: '60', popover: '80', modal: '100', confirm: '130', 'modal-popover': '150', toast: '200', context: '220', palette: '300', tooltip: '400' },
+      zIndex: { base: '0', sticky: '20', header: '40', drawer: '60', menu: '70', popover: '80', modal: '100', confirm: '130', 'modal-popover': '150', toast: '200', context: '220', palette: '300', tooltip: '400' },
       fontFamily: {
         // Geist and Lora are Latin-only. Without an explicit CJK face after
         // them, Chinese fell through to the browser's generic `serif`/`sans`,

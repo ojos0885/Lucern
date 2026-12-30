@@ -29,7 +29,7 @@ export function QuickWorkspacePopover({ onClose }: { onClose: () => void }) {
       role="menu"
       data-no-drag="true"
       aria-label={t("Manage workspaces")}
-      className="dt-popover left-0 right-auto top-[calc(100%+8px)] bottom-auto z-[70] w-60 origin-top-left rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+      className="dt-popover left-0 right-auto top-[calc(100%+8px)] bottom-auto z-menu w-60 origin-top-left rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
     >
       <WorkspaceChoiceList onChoose={onClose} />
     </div>
@@ -49,7 +49,7 @@ export function QuickAppearancePopover({ onClose }: { onClose: () => void }) {
       role="menu"
       data-no-drag="true"
       aria-label={t("Theme")}
-      className="dt-popover left-auto right-0 top-[calc(100%+8px)] bottom-auto z-[70] w-56 origin-top-right rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+      className="dt-popover left-auto right-0 top-[calc(100%+8px)] bottom-auto z-menu w-56 origin-top-right rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
     >
       <div className="dt-menu-label">{t("Theme")}</div>
       {THEME_OPTIONS.map((item) => {

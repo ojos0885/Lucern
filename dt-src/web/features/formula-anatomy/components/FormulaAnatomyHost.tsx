@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useId, useSyncExternalStore } from "react";
+import { PendingDialog } from "@/shared/ui/PendingDialog";
 import {
   FORMULA_ANATOMY_OPEN_EVENT,
   type OpenFormulaAnatomyDetail,
@@ -10,7 +11,7 @@ import {
 // Listen immediately, but load the renderer only for an actual request.
 const FormulaAnatomyDialog = dynamic(
   () => import("./FormulaAnatomyDialog").then((module) => module.FormulaAnatomyDialog),
-  { ssr: false },
+  { ssr: false, loading: () => <PendingDialog onClose={closeFormulaAnatomy} /> },
 );
 
 /**
