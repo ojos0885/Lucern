@@ -59,8 +59,9 @@ class _CachedSource(machinery.SourceFileLoader):
 
 
 class DesktopImports:
-    def __init__(self, archive, modules, roots):
+    def __init__(self, archive, modules, roots, *, filename=None):
         self.archive = archive
+        self.filename = filename
         self.modules = modules
         self.roots = roots
 
@@ -108,8 +109,16 @@ def enable_math(core):
     _enable_archive(core, "_desktop_math.zip")
 
 
+def _already_enabled(key):
+    return any(isinstance(f, DesktopImports) and f.filename == key for f in sys.meta_path)
+
+
 def _enable_archive(core, basename):
     filename = os.path.join(core, "deeptutor", basename)
+    key = os.path.normcase(os.path.abspath(filename))
+    if _already_enabled(key):
+        return
+    pending_stream = None
     try:
         if os.name == "nt":
             from zipfile import BadZipFile
@@ -118,19 +127,37 @@ def _enable_archive(core, basename):
                 archive = _WindowsBytecode(filename)
             except BadZipFile:
                 return
-            atexit.register(archive.stream.close)
+            pending_stream = archive.stream
         else:
             archive = zipimport.zipimporter(filename)
         index = json.loads(archive.get_data("startup-index.json"))
-        if index["magic"] != util.MAGIC_NUMBER.hex() or index["optimize"] != sys.flags.optimize:
+        if (
+            not isinstance(index, dict)
+            or index.get("magic") != util.MAGIC_NUMBER.hex()
+            or index.get("optimize") != sys.flags.optimize
+            or not isinstance(index.get("modules"), dict)
+        ):
             return
-    except (ImportError, KeyError, OSError, ValueError):
+        roots = {
+            "core": core,
+            "stdlib": sysconfig.get_path("stdlib"),
+            "site": sysconfig.get_path("purelib"),
+        }
+        finder = DesktopImports(archive, index["modules"], roots, filename=key)
+        # A concurrent activation can finish while we read the ZIP. Serialize
+        # publication with imports, keeping disk I/O outside the import lock.
+        _imp.acquire_lock()
+        try:
+            if _already_enabled(key):
+                return
+            sys.meta_path.insert(sys.meta_path.index(machinery.PathFinder), finder)
+            if pending_stream is not None:
+                atexit.register(pending_stream.close)
+                pending_stream = None
+        finally:
+            _imp.release_lock()
+    except (ImportError, KeyError, OSError, ValueError, EOFError):
         return
-    roots = {
-        "core": core,
-        "stdlib": sysconfig.get_path("stdlib"),
-        "site": sysconfig.get_path("purelib"),
-    }
-    sys.meta_path.insert(
-        sys.meta_path.index(machinery.PathFinder), DesktopImports(archive, index["modules"], roots)
-    )
+    finally:
+        if pending_stream is not None:
+            pending_stream.close()

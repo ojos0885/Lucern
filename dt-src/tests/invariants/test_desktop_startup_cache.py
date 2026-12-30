@@ -219,6 +219,117 @@ if loaded:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.fixture
+def windows_startup_archives(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from zipfile import ZipFile
+
+    from deeptutor.runtime import desktop_imports
+
+    package = tmp_path / "deeptutor"
+    package.mkdir()
+    opened, registered = [], []
+
+    def track(filename):
+        archive = _WindowsBytecode(filename)
+        opened.append(archive.stream)
+        return archive
+
+    def create(index, name="_desktop_startup.zip"):
+        path = package / name
+        with ZipFile(path, "w") as archive:
+            if index is not None:
+                archive.writestr("startup-index.json", index)
+        return path
+
+    monkeypatch.setattr(sys, "meta_path", list(sys.meta_path))
+    monkeypatch.setattr(desktop_imports, "os", SimpleNamespace(name="nt", path=os.path))
+    monkeypatch.setattr(desktop_imports, "atexit", SimpleNamespace(register=registered.append))
+    monkeypatch.setattr(desktop_imports, "_WindowsBytecode", track)
+    try:
+        yield desktop_imports, create, opened, registered
+    finally:
+        for stream in opened:
+            stream.close()
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "truncated", "array", "abi", "optimize", "modules", "shape"]
+)
+def test_rejected_windows_startup_zip_is_closed_immediately(
+    tmp_path, windows_startup_archives, fault
+):
+    desktop, create, opened, registered = windows_startup_archives
+    valid = {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize}
+    payload = {
+        "missing": None,
+        "truncated": "{",
+        "array": "[]",
+        "abi": json.dumps({**valid, "magic": "old", "modules": {}}),
+        "optimize": json.dumps({**valid, "optimize": sys.flags.optimize + 1, "modules": {}}),
+        "modules": json.dumps(valid),
+        "shape": json.dumps({**valid, "modules": []}),
+    }[fault]
+    path = create(payload)
+    before = list(sys.meta_path)
+    desktop.enable(str(tmp_path))
+    assert sys.meta_path == before
+    assert len(opened) == 1 and opened[0].fp is None
+    assert registered == []
+    # Windows must allow the next verified installation to replace the archive.
+    path.rename(path.with_suffix(".old"))
+
+
+def test_repeated_enable_owns_one_handle_per_distinct_archive(tmp_path, windows_startup_archives):
+    desktop, create, opened, registered = windows_startup_archives
+    payload = json.dumps(
+        {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize, "modules": {}}
+    )
+    create(payload)
+    create(payload, "_desktop_math.zip")
+    before = len(sys.meta_path)
+    for _ in range(3):
+        desktop.enable(str(tmp_path))
+        desktop.enable_math(str(tmp_path))
+    assert len(sys.meta_path) == before + 2
+    assert len(opened) == len(registered) == 2
+    assert all(stream.fp is not None for stream in opened)
+    for close in registered:
+        close()
+    assert all(stream.fp is None for stream in opened)
+
+
+def test_simultaneous_cache_enable_discards_the_losing_handle(
+    tmp_path, monkeypatch, windows_startup_archives
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    desktop, create, opened, registered = windows_startup_archives
+    create(
+        json.dumps(
+            {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize, "modules": {}}
+        )
+    )
+    factory = desktop._WindowsBytecode
+    barrier = Barrier(2)
+
+    def concurrent_open(filename):
+        archive = factory(filename)
+        barrier.wait(timeout=5)
+        return archive
+
+    monkeypatch.setattr(desktop, "_WindowsBytecode", concurrent_open)
+    before = len(sys.meta_path)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(desktop.enable, str(tmp_path)) for _ in range(2)]
+        for result in results:
+            result.result(timeout=10)
+    assert len(sys.meta_path) == before + 1
+    assert len(registered) == 1
+    assert sum(stream.fp is not None for stream in opened) == 1
+
+
 def test_desktop_checks_the_staged_router_index_before_compilation():
     # Check the payload after pruning, including --assemble. The checkout
     # and a previously staged runtime can have different router sources.
