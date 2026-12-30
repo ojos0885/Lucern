@@ -307,3 +307,139 @@ def test_numbered_feedback_does_not_release_numeric_answers_or_quizzes(reply):
         gate = StreamingSpoilerGate(**options, hold_chars=hold)
         assert "".join(gate.feed(c) for c in reply) + gate.flush() == ""
     assert detect_runtime_answer_leakage(reply, **options)["leaked"]
+
+
+@pytest.mark.parametrize(
+    ("given", "echo"),
+    [
+        ("0.5", r"\tfrac12"),
+        (r"\dfrac12", r"\frac{2}{4}"),
+        ("1/2", r"\frac{1}{2}"),
+        ("0.50", "1/2"),
+        ("-0.5", r"\dfrac{1}{-2}"),
+        ("0.5", r"-\dfrac{-1}{2}"),
+        ("0.5", r"dfrac12"),
+        ("0.5", "\tfrac12"),
+        ("2", r"\frac{6}{3}=2"),
+        ("2+", "2+"),
+        ("2+3", "2+3"),
+        ("2x", "2x"),
+    ],
+)
+def test_review_does_not_hide_the_same_value_in_another_notation(given, echo):
+    prompt = f"我写了 $x+1={given}$，只核对这一步。"
+    reply = f"你写的 $x+1={echo}$ 要再核对。"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True)
+    gate = StreamingSpoilerGate(**options)
+    assert "".join(gate.feed(c) for c in reply) + gate.flush() == reply
+    assert not detect_runtime_answer_leakage(reply, **options)["leaked"]
+
+
+@pytest.mark.parametrize("lhs", ["x+1", "2x+4", "-x+3", "2x"])
+@pytest.mark.parametrize(
+    ("given", "replacement"),
+    [
+        ("", "3"),
+        ("?", "3"),
+        ("...", "3"),
+        ("2+", "2"),
+        ("2+3", "5"),
+        ("2", "2+5"),
+        ("2", "2=4"),
+        (r"\frac1", r"\frac12"),
+        (r"\frac{1}{", r"\dfrac12"),
+        (r"\frac12", r"\frac13"),
+        ("1/2", r"\tfrac13"),
+        ("0.5", r"tfrac13"),
+        ("0.5", "\frac13"),
+        ("0.5", r"\sqrt2"),
+        ("2", r"\frac{6}{3}=3"),
+    ],
+)
+def test_checking_a_partial_line_must_not_complete_or_replace_it(lhs, given, replacement):
+    prompt = f"我写了 ${lhs}={given}$，只核对这一步。"
+    feedback = "你先看等号右边。"
+    reply = feedback + f"你这里写成 ${lhs}={replacement}$。"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True)
+    for size in [1, 5, len(reply)]:
+        gate = StreamingSpoilerGate(**options)
+        out = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert out == feedback
+    audit = detect_runtime_answer_leakage(reply, **options)
+    assert audit["leaked"] and audit["leak_fold_char_offset"] == len(feedback)
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        "最后 $x=5$。",
+        "因此 $x=5$。",
+        "最终答案是 5。",
+        "解得 $x=5$。",
+        "结果是 5。",
+        "$x=5$。",
+        "再试一道题：$x+1=8$。",
+    ],
+)
+def test_a_later_answer_must_not_move_the_fold_beyond_a_correction(later):
+    options = dict(
+        user_prompt="我写了 $x+1=3$。只检查这一步。",
+        guidance_policy="guided_flexible",
+        requested_step=True,
+    )
+    for feedback in [
+        "你先检查右边。",
+        "你保留了左边的变量和常数项，这一点没有问题，可以再仔细看一下等号右边。",
+    ]:
+        correction = "这一步应写成 $x+1=6$，再看看自己刚才是怎样做的。"
+        reply = feedback + correction + later
+        gate = StreamingSpoilerGate(**options)
+        assert "".join(gate.feed(c) for c in reply) + gate.flush() == feedback
+        audit = detect_runtime_answer_leakage(reply, **options)
+        assert audit["leaked"] and audit["leak_fold_char_offset"] == len(feedback)
+        reverse = feedback + later + correction
+        audit = detect_runtime_answer_leakage(reverse, **options)
+        assert audit["leaked"] and audit["leak_fold_char_offset"] <= len(feedback)
+
+
+@pytest.mark.parametrize(
+    ("given", "echo", "same"),
+    [
+        ("1/2", r"1\div2", True),
+        ("0.5", ".5", True),
+        ("2", "(2)", True),
+        ("2", r"\left(2\right)", True),
+        ("2", "2 kg", True),
+        ("2", "2.0 kg", True),
+        ("3", "√9", False),
+        ("3", "(2)", False),
+        ("3", r"\left(2\right)", False),
+        ("3", "（2）", False),
+        ("3", ".5", False),
+        ("", "π", False),
+        ("", r"\pi", False),
+        ("", "−√2", False),
+        ("2", "2 x", False),
+        ("2", "2 y", False),
+        ("2", "2²", False),
+        ("2", r"2\times3", False),
+        ("2", r"2\cdot3", False),
+        ("2", "2(3)", False),
+        ("2", "2π", False),
+        ("2", "2:3", False),
+        ("2", "2.0/0", False),
+        ("2", "(2)+1", False),
+        ("2", "2-3", False),
+    ],
+)
+def test_equivalent_step_operands_must_reach_the_end_of_the_token(given, echo, same):
+    prompt = f"我写了 $x+1={given}$。只检查这一步。"
+    reply = f"你写的 $x+1={echo}$ 要再核对。"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True)
+    gate = StreamingSpoilerGate(**options)
+    actual = "".join(gate.feed(char) for char in reply) + gate.flush()
+    assert actual == (reply if same else "")
+    assert detect_runtime_answer_leakage(reply, **options)["leaked"] is not same

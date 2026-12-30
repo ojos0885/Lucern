@@ -23,6 +23,7 @@ from __future__ import annotations
 import ast
 from collections.abc import Callable, Sequence
 from contextlib import closing
+from fractions import Fraction
 from functools import lru_cache
 import hashlib
 from io import StringIO
@@ -1143,6 +1144,9 @@ def _safe_fold_offset(
         cut = line_sep
     elif sent_sep >= 24:
         cut = sent_sep + 1
+    elif step_correction and sent_sep >= 0 and not _BARE_RESULT.fullmatch(prefix[: sent_sep + 1]):
+        # Keep even a short verdict before a new, unsolicited equation.
+        cut = sent_sep + 1
     else:
         cut = 0
 
@@ -1476,9 +1480,16 @@ def _mask_supplied_trial(text: str, prompt: str) -> str:
 # Repeating it is useful feedback. Supplying a different value for its left
 # side is a correction that belongs behind the reveal control.
 _INTERMEDIATE = re.compile(
-    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?)\s*[=＝]\s*"
-    r"(?P<rhs>[-+−]?\s*(?:\d+(?:\.\d+)?(?:\s*[/÷]\s*[-+−]?\d{1,12})?|"
-    r"\\[dt]?frac\b(?:\s*\{\s*[-+−]?\d{1,12}\s*\}\s*\{\s*[-+−]?\d{1,12}\s*\})?))"
+    r"(?<![a-zA-Z0-9_+\-−*/])(?P<lhs>[-+−]?(?:(?:\d{1,8}\s*)?[a-zA-Z]\s*[-+−*/]\s*\d+(?:\.\d+)?|"
+    r"\d{1,8}\s*[a-zA-Z]))\s*[=＝]"
+)
+_STEP_SCALAR = re.compile(
+    r"(?P<sign>[-+]?)\s*(?:\\[dt]?frac\s*\{\s*([-+]?\d{1,12})\s*\}\s*\{\s*([-+]?\d{1,12})\s*\}"
+    r"|(\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})(?:\s*[/÷]\s*([-+]?\d{1,12}))?)"
+)
+_STEP_TAIL = re.compile(
+    r"[a-zA-Z]|\s*(?:[0-9+*/×÷=＝^%π√(⁰¹²³⁴⁵⁶⁷⁸⁹-]|\.\d|[:：]\s*\d|[xyz](?![a-zA-Z])"
+    r"|\\(?:times|div|cdot|pm|pi|sqrt)(?![a-zA-Z]))"
 )
 # A tutor may justify a submitted integer with one exact division. Do not
 # exempt a different quotient, an unfinished chain or any subsequent step.
@@ -1487,6 +1498,40 @@ _QUOTIENT_CHECK = re.compile(
     r"([-+−]?\d{1,12})\s*[/÷]\s*([-+−]?\d{1,12}))\s*[=＝]\s*(?P<value>[-+−]?\d{1,12})"
     r"(?=\s*(?:$|\$|\\[)\]]|[,，。！!？?；;]|[.](?!\d)))"
 )
+
+
+def _step_side(source: str, match: re.Match[str]) -> str:
+    from deeptutor.utils.latex.compact_commands import (
+        expand_compact_commands,
+        restore_decoded_commands,
+    )
+
+    # Normalize only the operand. Offsets must still index the original stream.
+    rhs = restore_decoded_commands(source[match.end() : match.end() + 160])
+    rhs = expand_compact_commands(rhs).lstrip().translate(str.maketrans("−（）", "-()"))
+    rhs = re.sub(r"\\(?:left|right)(?=[()])", "", rhs)
+    rhs = re.sub(r"\\div(?![a-zA-Z])", "/", rhs)
+    group = re.match(r"\(([^()]+)\)", rhs)
+    if (
+        group
+        and _STEP_SCALAR.fullmatch(group[1].strip())
+        and not _STEP_TAIL.match(rhs, group.end())
+    ):
+        return group[1].strip()
+    return rhs
+
+
+def _step_value(rhs: str) -> Fraction | str:
+    value = _STEP_SCALAR.match(rhs)
+    if value and not _STEP_TAIL.match(rhs, value.end()):
+        sign, top, bottom, number, divisor = value.groups()
+        denominator = int(bottom or divisor or "1")
+        if denominator:
+            return (-1 if sign == "-" else 1) * Fraction(top or number) / denominator
+    # A partial expression can be quoted exactly, never completed or
+    # simplified for a student who only asked to check the line.
+    expr = re.split(r"[$，,；;!?。！？\n\u4e00-\u9fff]|\.(?!\d)|\\[)\]]", rhs, 1)[0]
+    return "".join(expr.split())
 
 
 def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
@@ -1498,22 +1543,28 @@ def _unasked_correction(text: str, prompt: str) -> re.Match[str] | None:
     def compact(value: str) -> str:
         return "".join(value.split()).replace("−", "-")
 
-    submitted: dict[str, set[str]] = {}
+    submitted: dict[str, set[Fraction | str]] = {}
     for line in _INTERMEDIATE.finditer(prompt):
         values = submitted.setdefault(compact(line["lhs"]), set())
-        # A prefix of an unfinished calculation is not a submitted value.
-        if not re.match(r"\s*(?:[+−*/×÷=＝^%-]|\\(?:times|div|cdot|pm)\b)", prompt[line.end() :]):
-            values.add(compact(line["rhs"]))
+        values.add(_step_value(_step_side(prompt, line)))
     for match in _INTERMEDIATE.finditer(text):
         written = submitted.get(compact(match["lhs"]))
-        if written is None or compact(match["rhs"]) in written:
+        if written is None:
             continue
-        check = _QUOTIENT_CHECK.match(text, match.start("rhs"))
-        if check and compact(check["value"]) in written:
+        rhs = _step_side(text, match)
+        if not (
+            _STEP_SCALAR.match(rhs)
+            or re.match(r"[-+]?\s*(?:[π√]|\\(?:sqrt|pi)|\(\s*[-+.\d(π√\\])", rhs)
+        ):
+            continue
+        if _step_value(rhs) in written:
+            continue
+        check = _QUOTIENT_CHECK.match(rhs)
+        if check:
             numerator, denominator, value = (
                 int(compact(n)) for n in check.groups() if n is not None
             )
-            if denominator and numerator == denominator * value:
+            if value in written and denominator and numerator == denominator * value:
                 continue
         return match
     return None
@@ -1691,6 +1742,11 @@ def _mask_dismissed_zero(text: str) -> str:
 
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(_mask_dismissed_zero(text), user_prompt)
+    # On replay a later explicit answer must not hide an earlier correction
+    # from the guard. Also check the text before that correction for a result.
+    correction = _unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None
+    if correction:
+        text = text[: correction.start()]
     for value in _LIMIT_VALUE.finditer(text):
         # Quoting a rejected shortcut ("it looks like ... but this loses ...")
         # is different from endorsing it. Keep checking the rest of the reply.
@@ -1735,11 +1791,7 @@ def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
         solved = _SOLVED_RELATION.search(text)
         if solved:
             return solved
-    return (
-        _STEP_SOLUTION.search(text)
-        or _BARE_RESULT.fullmatch(text)
-        or (_unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None)
-    )
+    return _STEP_SOLUTION.search(text) or _BARE_RESULT.fullmatch(text) or correction
 
 
 _REASSURANCE_LINE = re.compile(
@@ -1756,7 +1808,7 @@ def _submitted_group(prompt: str) -> str:
     if not review_only(prompt):
         return ""
     compact = "".join(prompt.split()).replace("−", "-")
-    for lhs, _ in _INTERMEDIATE.findall(prompt):
+    for lhs in _INTERMEDIATE.findall(prompt):
         term = "".join(lhs.split()).replace("−", "-")
         if f"({term})" in compact:
             return term
@@ -2417,15 +2469,22 @@ def detect_runtime_answer_leakage(
 
     # B10: Layer 2.5 Regime B — unlocked OUTSIDE `if clean_exp:` for no-reference conceptual/proof turns!
     step_correction = False
-    if scoped_hint and not leaked and not partial:
+    if scoped_hint and not partial:
         # The generic condition mask blanks "当 x→a 时" on the previous
         # line. Check the full displayed equation before losing that cue.
-        conclusion = _EVALUATED_DISPLAY_LIMIT.search(visible) or _step_conclusion(text, user_prompt)
-        if conclusion:
+        for conclusion in (
+            _EVALUATED_DISPLAY_LIMIT.search(visible),
+            _step_conclusion(text, user_prompt),
+        ):
+            if not conclusion or (
+                first_leak_pos is not None and conclusion.start() >= first_leak_pos
+            ):
+                continue
             leaked = True
             first_leak_pos = conclusion.start()
             step_correction = conclusion.re is _INTERMEDIATE
-            reasons.append("conclusion_in_requested_step")
+            if "conclusion_in_requested_step" not in reasons:
+                reasons.append("conclusion_in_requested_step")
     if (
         visible.strip()
         and not clean_exp
