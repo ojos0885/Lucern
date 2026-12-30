@@ -95,3 +95,76 @@ async def test_isolated_pipe_failure_keeps_slot_until_join(monkeypatch, mode, er
     assert caught.value is fault
     assert order == ["stop", "join"]
     assert slots.acquire(blocking=False)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["pdf", "isolated"])
+@pytest.mark.parametrize("first", ["disconnect", "timeout", "scope"])
+async def test_worker_shutdown_cannot_interrupt_reaping(monkeypatch, tmp_path, mode, first):
+    from anyio import CancelScope
+
+    from deeptutor.runtime import isolated_worker as worker
+
+    monkeypatch.setattr(memory_reclaim, "_metrics", memory_reclaim._ReclaimDiagnosticsState())
+    reading = asyncio.Event()
+    joining = asyncio.Event()
+    exited = asyncio.Event()
+    release = asyncio.Event()
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(worker, "_WORKER_SLOTS", slots)
+
+    async def communicate(**kwargs):
+        reading.set()
+        if first == "timeout":
+            raise TimeoutError
+        await asyncio.Event().wait()
+
+    async def wait():
+        joining.set()
+        await release.wait()
+        exited.set()
+        return 1
+
+    process, stop, job = _pdf_process(monkeypatch, communicate)
+    process.terminate = Mock()
+    process.wait.side_effect = wait
+    call = (
+        _read_pdf(tmp_path) if mode == "pdf" else worker.run_in_isolated_process("time:sleep", 10)
+    )
+    scope = CancelScope()
+
+    async def request():
+        with scope:
+            await call
+
+    owner = asyncio.create_task(request())
+    try:
+        await asyncio.wait_for(reading.wait(), timeout=2)
+        if first == "disconnect":
+            owner.cancel()
+        elif first == "scope":
+            scope.cancel()
+        await asyncio.wait_for(joining.wait(), timeout=2)
+        owner.cancel("shutdown")
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not owner.done()
+        if mode == "isolated":
+            assert not slots.acquire(blocking=False)
+        elif sys.platform == "win32":
+            job.close.assert_not_called()
+    finally:
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(owner, timeout=2)
+
+    assert exited.is_set()
+    process.wait.assert_awaited_once()
+    if mode == "isolated":
+        process.terminate.assert_called_once()
+        assert slots.acquire(blocking=False)
+    else:
+        assert memory_reclaim._metrics.isolated_worker_timeouts == int(first == "timeout")
+        stop.assert_awaited_once()
+        if sys.platform == "win32":
+            job.close.assert_called_once()

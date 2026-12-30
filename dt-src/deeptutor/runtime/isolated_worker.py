@@ -183,13 +183,14 @@ async def run_in_isolated_process(
             response, _ = await asyncio.wait_for(
                 process.communicate(input=request), timeout=timeout
             )
-        except asyncio.TimeoutError as exc:
-            await _stop_async_process(process)
-            raise IsolatedWorkerTimeout(
-                f"Isolated call {callable_path!r} exceeded {timeout:g} seconds"
-            ) from exc
-        except BaseException:
-            await asyncio.shield(_stop_async_process(process))
+        except BaseException as exc:
+            from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+            await finish_worker_cleanup(_stop_async_process(process))
+            if isinstance(exc, asyncio.TimeoutError):
+                raise IsolatedWorkerTimeout(
+                    f"Isolated call {callable_path!r} exceeded {timeout:g} seconds"
+                ) from exc
             raise
         return _read_envelope(key, response, callable_path)
     finally:

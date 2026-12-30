@@ -763,9 +763,14 @@ async def _run_pdf_batch_subprocess(
     except BaseException:
         # A pipe or allocation failure can also interrupt communicate() before
         # it joins the worker. The OS may have refused job assignment.
-        await _kill_child_tree(process, job=job)
-        with suppress(Exception):
-            await asyncio.wait_for(process.wait(), timeout=3.0)
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        async def stop() -> None:
+            await _kill_child_tree(process, job=job)
+            with suppress(Exception):
+                await asyncio.wait_for(process.wait(), timeout=3.0)
+
+        await finish_worker_cleanup(stop())
         raise
     finally:
         if job is not None:
