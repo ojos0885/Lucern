@@ -127,3 +127,29 @@ async def test_shutdown_wakes_a_waiter_without_a_timeout_or_further_input():
     finally:
         waiting.cancel()
         await asyncio.gather(waiting, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("notification", ["answer", "close"])
+async def test_timed_input_does_not_swallow_a_simultaneous_disconnect(notification):
+    bus = StreamBus()
+    reader = asyncio.create_task(bus.wait_for_input("question", timeout=30))
+    try:
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert bus._input_listeners
+        if notification == "answer":
+            bus.submit_input("yes")
+        else:
+            bus.mark_closed()
+        # Let the thread-safe post reach the queue, but cancel before the
+        # waiting capability can act on that answer or shutdown signal.
+        await asyncio.sleep(0)
+        assert reader.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await reader
+        assert not bus._input_listeners
+    finally:
+        reader.cancel()
+        await asyncio.gather(reader, return_exceptions=True)
+        await bus.close()

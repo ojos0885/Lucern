@@ -453,7 +453,8 @@ class StreamBus:
                     content=prompt,
                 )
             )
-            return await asyncio.wait_for(input_queue.get(), timeout=timeout)
+            async with asyncio.timeout(timeout):
+                return await input_queue.get()
         except asyncio.TimeoutError:
             return ""
         finally:
