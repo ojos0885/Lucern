@@ -2536,7 +2536,13 @@ def _strip_log_abs(expr: Any, sp: Any) -> Any:
     return _walk(expr)
 
 
-def _declared_sign(name: str, question: str, problem_context: dict[str, Any] | None) -> str | None:
+def _declared_sign(
+    name: str,
+    question: str,
+    problem_context: dict[str, Any] | None,
+    *,
+    ranges: dict[str, Any] | None = None,
+) -> str | None:
     """Only use an explicit sign condition on the named variable."""
     domain = problem_context.get("domain") if isinstance(problem_context, dict) else None
     if isinstance(domain, dict):
@@ -2602,6 +2608,8 @@ def _declared_sign(name: str, question: str, problem_context: dict[str, Any] | N
     interval = parse_interval_set(condition)
     if not isinstance(interval, sp.Interval):
         return None
+    if ranges is not None:
+        ranges[name] = interval
     if interval.start.is_positive or (interval.start.is_zero and interval.left_open):
         return "positive"
     if interval.end.is_negative or (interval.end.is_zero and interval.right_open):
@@ -2663,6 +2671,45 @@ def _real_domain_conditions(conditions: _Domain, symbols: dict[Any, Any]) -> _Do
     return result
 
 
+def _holds_on_interval(relation: str, expr: Any, ranges: dict[str, Any], sp: Any) -> bool:
+    """Prove a linear or quadratic guard on the full interval, including its endpoints."""
+    if len(expr.free_symbols) != 1:
+        return False
+    (var,) = expr.free_symbols
+    interval = ranges.get(var.name)
+    if interval is None or sp.count_ops(expr) > 16 or not expr.is_polynomial(var):
+        return False
+    poly = sp.Poly(expr, var)
+    if poly.degree() not in (1, 2) or not (poly.domain.is_ZZ or poly.domain.is_QQ):
+        return False
+    a, b, c = poly.nth(2), poly.nth(1), poly.nth(0)
+    if relation == "nonzero":
+        if not a:
+            return interval.contains(-c / b) is sp.S.false
+        discriminant = b * b - 4 * a * c
+        if discriminant < 0:
+            return True
+        radius = sp.sqrt(discriminant)
+        return all(interval.contains((-b + v) / (2 * a)) is sp.S.false for v in (radius, -radius))
+
+    if relation != "nonnegative":
+        return False
+    # A quadratic can be negative between two positive endpoint values.
+    # For a convex polynomial also check the stationary point.
+    if a > 0:
+        vertex = -b / (2 * a)
+        if interval.contains(vertex) is not sp.S.false and not poly.eval(vertex).is_nonnegative:
+            return False
+    for end in (interval.start, interval.end):
+        if end.is_infinite:
+            leading = a if a else (-b if end == -sp.oo else b)
+            if leading < 0:
+                return False
+        elif not poly.eval(end).is_nonnegative:
+            return False
+    return True
+
+
 def _domain_substitutions(
     expected: Any,
     answer: Any,
@@ -2675,6 +2722,7 @@ def _domain_substitutions(
     import sympy as sp
 
     assumed: dict[Any, Any] = {}
+    ranges: dict[str, Any] = {}
     try:
         if question or context:
             variables = expected.free_symbols | answer.free_symbols
@@ -2691,14 +2739,23 @@ def _domain_substitutions(
                     and var.name != sole_name
                 ):
                     continue
-                sign = _declared_sign(var.name, question, context)
+                sign = _declared_sign(var.name, question, context, ranges=ranges)
                 if sign:
                     assumed[var] = sp.Symbol(var.name, **{sign: True})
         if answer_domain - expected_domain or assumed:
             needed = _real_domain_conditions(answer_domain, assumed)
             provided = _real_domain_conditions(expected_domain, assumed)
-            if not needed <= provided:
+            if any(
+                not _holds_on_interval(mode, arg, ranges, sp) for mode, arg in needed - provided
+            ):
                 return None
+        if ranges:
+            for node in expected.atoms(sp.Abs) | answer.atoms(sp.Abs):
+                arg = node.args[0]
+                if _holds_on_interval("nonnegative", arg, ranges, sp):
+                    assumed[node] = arg.xreplace(assumed)
+                elif _holds_on_interval("nonnegative", -arg, ranges, sp):
+                    assumed[node] = -arg.xreplace(assumed)
         return assumed
     except Exception:
         return None
