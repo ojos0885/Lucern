@@ -7824,7 +7824,7 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=4^\\circ,\\angle POB=6^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=4^\\circ,\\angle POB=6^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "5",
           "w1": "1",
           "w2": "10",
@@ -7834,7 +7834,7 @@
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=6^\\circ,\\angle POB=8^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=6^\\circ,\\angle POB=8^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "7",
           "w1": "1",
           "w2": "14",
@@ -7844,7 +7844,7 @@
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=8^\\circ,\\angle POB=10^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=8^\\circ,\\angle POB=10^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "9",
           "w1": "1",
           "w2": "18",
@@ -7854,7 +7854,7 @@
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=10^\\circ,\\angle POB=12^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=10^\\circ,\\angle POB=12^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "11",
           "w1": "1",
           "w2": "22",
@@ -7864,7 +7864,7 @@
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=12^\\circ,\\angle POB=14^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=12^\\circ,\\angle POB=14^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "13",
           "w1": "1",
           "w2": "26",
@@ -7874,7 +7874,7 @@
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=14^\\circ,\\angle POB=16^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=14^\\circ,\\angle POB=16^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "15",
           "w1": "1",
           "w2": "30",
@@ -7884,7 +7884,7 @@
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=16^\\circ,\\angle POB=18^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=16^\\circ,\\angle POB=18^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "17",
           "w1": "1",
           "w2": "34",
@@ -7894,7 +7894,7 @@
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=18^\\circ,\\angle POB=20^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=18^\\circ,\\angle POB=20^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "19",
           "w1": "1",
           "w2": "38",
@@ -7904,7 +7904,7 @@
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=20^\\circ,\\angle POB=22^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=20^\\circ,\\angle POB=22^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "21",
           "w1": "1",
           "w2": "42",
@@ -7914,7 +7914,7 @@
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=22^\\circ,\\angle POB=24^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=22^\\circ,\\angle POB=24^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "23",
           "w1": "1",
           "w2": "46",
@@ -7924,7 +7924,7 @@
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=24^\\circ,\\angle POB=26^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=24^\\circ,\\angle POB=26^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "25",
           "w1": "1",
           "w2": "50",
@@ -7934,7 +7934,7 @@
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=26^\\circ,\\angle POB=28^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=26^\\circ,\\angle POB=28^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "27",
           "w1": "1",
           "w2": "54",
@@ -7944,7 +7944,7 @@
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=4^\\circ,\\angle POB=8^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=4^\\circ,\\angle POB=8^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "6",
           "w1": "2",
           "w2": "12",
@@ -7954,7 +7954,7 @@
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=6^\\circ,\\angle POB=10^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=6^\\circ,\\angle POB=10^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "8",
           "w1": "2",
           "w2": "16",
@@ -7964,7 +7964,7 @@
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=8^\\circ,\\angle POB=12^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=8^\\circ,\\angle POB=12^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "10",
           "w1": "2",
           "w2": "20",
@@ -7974,7 +7974,7 @@
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=10^\\circ,\\angle POB=14^\\circ$。两小角的平分线所成锐角为多少度？",
+          "sc": "$\\angle AOB$ 内有射线 $OP$，$\\angle AOP=10^\\circ,\\angle POB=14^\\circ$。两小角的内角平分线所成的较小角为多少度？",
           "ok": "12",
           "w1": "2",
           "w2": "24",
@@ -8049,16 +8049,16 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_paren_minus_partial",
-            "B": "jm_comp_supp_swap",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
             "C": "jm_angle_ray_in_out_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从公共边分别量出两个半角，它们的和是原角的一半，与公共边在角内的位置无关。",
-              "text_zh": "从公共边分别量出两个半角，它们的和是原角的一半，与公共边在角内的位置无关。"
+              "prompt_zh": "标出两条平分线和公共边。两条平分线是在公共边同一侧还是两侧？",
+              "text_zh": "标出两条平分线和公共边。两条平分线是在公共边同一侧还是两侧？"
             },
             {
               "level": 2,
@@ -8087,12 +8087,12 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -8110,13 +8110,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -8162,7 +8162,7 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "一条射线把一个角分为两个角，两小角的平分线夹角为 $2^\\circ$，求原角的度数。",
+        "stem_zh": "在一个小于平角的角内，从顶点作一条射线把它分成两个小角。两小角的内角平分线夹角为 $2^\\circ$，求原角的度数。",
         "expected_answer": "4",
         "final_answer": "4",
         "action_zh": "两半角相加等于整个角的一半，故原角为夹角的两倍。",
@@ -8171,12 +8171,12 @@
           {
             "key": "A",
             "text": "1",
-            "misconception_code": "jm_comp_supp_swap"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -8186,7 +8186,7 @@
           {
             "key": "D",
             "text": "178",
-            "misconception_code": "jm_paren_minus_partial"
+            "misconception_code": "jm_comp_supp_swap"
           }
         ],
         "steps": [
@@ -8240,7 +8240,7 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u02.t06.s2",
-            "prompt_zh": "一条射线把一个角分为两个角，两小角的平分线夹角为 $2^\\circ$，求原角的度数。",
+            "prompt_zh": "在一个小于平角的角内，从顶点作一条射线把它分成两个小角。两小角的内角平分线夹角为 $2^\\circ$，求原角的度数。",
             "action_zh": "两半角相加等于整个角的一半，故原角为夹角的两倍。",
             "why_zh": "从公共边分别量出两个半角，它们的和是原角的一半，与公共边在角内的位置无关。",
             "answer_type": "choice",
@@ -8253,16 +8253,16 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_comp_supp_swap",
-              "B": "jm_angle_ray_in_out_omit",
-              "D": "jm_paren_minus_partial"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "D": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从公共边分别量出两个半角，它们的和是原角的一半，与公共边在角内的位置无关。",
-                "text_zh": "从公共边分别量出两个半角，它们的和是原角的一半，与公共边在角内的位置无关。"
+                "prompt_zh": "用两个字母分别表示小角。它们各自的一半与题中给出的夹角有什么关系？",
+                "text_zh": "用两个字母分别表示小角。它们各自的一半与题中给出的夹角有什么关系？"
               },
               {
                 "level": 2,
@@ -8336,7 +8336,7 @@
             "w1": "12",
             "w2": "1",
             "w3": "13",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $12^\\circ$，时针同向转过 $1.0^\\circ$，转角之差为 $11.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 3,
@@ -8345,7 +8345,7 @@
             "w1": "18",
             "w2": "3/2",
             "w3": "39/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $18^\\circ$，时针同向转过 $1.5^\\circ$，转角之差为 $16.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 4,
@@ -8354,7 +8354,7 @@
             "w1": "24",
             "w2": "2",
             "w3": "26",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $24^\\circ$，时针同向转过 $2.0^\\circ$，转角之差为 $22.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 5,
@@ -8363,7 +8363,7 @@
             "w1": "30",
             "w2": "5/2",
             "w3": "65/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $30^\\circ$，时针同向转过 $2.5^\\circ$，转角之差为 $27.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 6,
@@ -8372,7 +8372,7 @@
             "w1": "36",
             "w2": "3",
             "w3": "39",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $36^\\circ$，时针同向转过 $3.0^\\circ$，转角之差为 $33.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 7,
@@ -8381,7 +8381,7 @@
             "w1": "42",
             "w2": "7/2",
             "w3": "91/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $42^\\circ$，时针同向转过 $3.5^\\circ$，转角之差为 $38.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 8,
@@ -8390,7 +8390,7 @@
             "w1": "48",
             "w2": "4",
             "w3": "52",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $48^\\circ$，时针同向转过 $4.0^\\circ$，转角之差为 $44.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 9,
@@ -8399,7 +8399,7 @@
             "w1": "54",
             "w2": "9/2",
             "w3": "117/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $54^\\circ$，时针同向转过 $4.5^\\circ$，转角之差为 $49.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 10,
@@ -8408,7 +8408,7 @@
             "w1": "60",
             "w2": "5",
             "w3": "65",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $60^\\circ$，时针同向转过 $5.0^\\circ$，转角之差为 $55.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 11,
@@ -8417,7 +8417,7 @@
             "w1": "66",
             "w2": "11/2",
             "w3": "143/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $66^\\circ$，时针同向转过 $5.5^\\circ$，转角之差为 $60.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 12,
@@ -8426,7 +8426,7 @@
             "w1": "72",
             "w2": "6",
             "w3": "78",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $72^\\circ$，时针同向转过 $6.0^\\circ$，转角之差为 $66.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
             "val_v": 13,
@@ -8435,115 +8435,115 @@
             "w1": "78",
             "w2": "13/2",
             "w3": "169/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "reason": "分针转过 $78^\\circ$，时针同向转过 $6.5^\\circ$，转角之差为 $71.5^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
-            "val_v": 14,
-            "sc": "从正午整点开始过 $14$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "77",
-            "w1": "84",
-            "w2": "7",
-            "w3": "91",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "val_v": 28,
+            "sc": "从正午整点开始过 $28$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "154",
+            "w1": "168",
+            "w2": "14",
+            "w3": "178",
+            "reason": "分针转过 $168^\\circ$，时针同向转过 $14.0^\\circ$，转角之差为 $154.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
-            "val_v": 15,
-            "sc": "从正午整点开始过 $15$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "165/2",
-            "w1": "90",
-            "w2": "15/2",
-            "w3": "195/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "val_v": 32,
+            "sc": "从正午整点开始过 $32$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "176",
+            "w1": "168",
+            "w2": "16",
+            "w3": "152",
+            "reason": "分针转过 $192^\\circ$，时针同向转过 $16.0^\\circ$，转角之差为 $176.0^\\circ$。这个差不超过 $180^\\circ$，就是所求的较小角。"
           },
           {
-            "val_v": 16,
-            "sc": "从正午整点开始过 $16$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "88",
-            "w1": "96",
-            "w2": "8",
-            "w3": "104",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "val_v": 33,
+            "sc": "从正午整点开始过 $33$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "357/2",
+            "w1": "162",
+            "w2": "33/2",
+            "w3": "291/2",
+            "reason": "分针转过 $198^\\circ$，时针同向转过 $16.5^\\circ$，转角之差为 $181.5^\\circ$。差大于平角，较小角为 $360^\\circ-181.5^\\circ=178.5^\\circ$。"
           },
           {
-            "val_v": 17,
-            "sc": "从正午整点开始过 $17$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "187/2",
-            "w1": "102",
-            "w2": "17/2",
-            "w3": "221/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "val_v": 34,
+            "sc": "从正午整点开始过 $34$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "173",
+            "w1": "156",
+            "w2": "17",
+            "w3": "139",
+            "reason": "分针转过 $204^\\circ$，时针同向转过 $17.0^\\circ$，转角之差为 $187.0^\\circ$。差大于平角，较小角为 $360^\\circ-187.0^\\circ=173.0^\\circ$。"
           },
           {
-            "val_v": 18,
-            "sc": "从正午整点开始过 $18$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "99",
-            "w1": "108",
-            "w2": "9",
-            "w3": "117",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 19,
-            "sc": "从正午整点开始过 $19$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "209/2",
-            "w1": "114",
-            "w2": "19/2",
-            "w3": "247/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 20,
-            "sc": "从正午整点开始过 $20$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "110",
-            "w1": "120",
-            "w2": "10",
-            "w3": "130",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 21,
-            "sc": "从正午整点开始过 $21$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "231/2",
-            "w1": "126",
-            "w2": "21/2",
-            "w3": "273/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 22,
-            "sc": "从正午整点开始过 $22$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "121",
-            "w1": "132",
-            "w2": "11",
-            "w3": "143",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 23,
-            "sc": "从正午整点开始过 $23$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "253/2",
-            "w1": "138",
-            "w2": "23/2",
-            "w3": "299/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
-          },
-          {
-            "val_v": 24,
-            "sc": "从正午整点开始过 $24$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "132",
+            "val_v": 36,
+            "sc": "从正午整点开始过 $36$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "162",
             "w1": "144",
-            "w2": "12",
-            "w3": "156",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "w2": "18",
+            "w3": "126",
+            "reason": "分针转过 $216^\\circ$，时针同向转过 $18.0^\\circ$，转角之差为 $198.0^\\circ$。差大于平角，较小角为 $360^\\circ-198.0^\\circ=162.0^\\circ$。"
           },
           {
-            "val_v": 25,
-            "sc": "从正午整点开始过 $25$ 分钟，时针与分针所成的较小角是多少度？",
-            "ok": "275/2",
-            "w1": "150",
-            "w2": "25/2",
-            "w3": "325/2",
-            "reason": "每分钟分针比时针多走 $5.5^\\circ$，此时差未超过 $180^\\circ$。"
+            "val_v": 38,
+            "sc": "从正午整点开始过 $38$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "151",
+            "w1": "132",
+            "w2": "19",
+            "w3": "113",
+            "reason": "分针转过 $228^\\circ$，时针同向转过 $19.0^\\circ$，转角之差为 $209.0^\\circ$。差大于平角，较小角为 $360^\\circ-209.0^\\circ=151.0^\\circ$。"
+          },
+          {
+            "val_v": 40,
+            "sc": "从正午整点开始过 $40$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "140",
+            "w1": "120",
+            "w2": "20",
+            "w3": "100",
+            "reason": "分针转过 $240^\\circ$，时针同向转过 $20.0^\\circ$，转角之差为 $220.0^\\circ$。差大于平角，较小角为 $360^\\circ-220.0^\\circ=140.0^\\circ$。"
+          },
+          {
+            "val_v": 44,
+            "sc": "从正午整点开始过 $44$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "118",
+            "w1": "96",
+            "w2": "22",
+            "w3": "74",
+            "reason": "分针转过 $264^\\circ$，时针同向转过 $22.0^\\circ$，转角之差为 $242.0^\\circ$。差大于平角，较小角为 $360^\\circ-242.0^\\circ=118.0^\\circ$。"
+          },
+          {
+            "val_v": 48,
+            "sc": "从正午整点开始过 $48$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "96",
+            "w1": "72",
+            "w2": "24",
+            "w3": "48",
+            "reason": "分针转过 $288^\\circ$，时针同向转过 $24.0^\\circ$，转角之差为 $264.0^\\circ$。差大于平角，较小角为 $360^\\circ-264.0^\\circ=96.0^\\circ$。"
+          },
+          {
+            "val_v": 51,
+            "sc": "从正午整点开始过 $51$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "159/2",
+            "w1": "54",
+            "w2": "51/2",
+            "w3": "57/2",
+            "reason": "分针转过 $306^\\circ$，时针同向转过 $25.5^\\circ$，转角之差为 $280.5^\\circ$。差大于平角，较小角为 $360^\\circ-280.5^\\circ=79.5^\\circ$。"
+          },
+          {
+            "val_v": 55,
+            "sc": "从正午整点开始过 $55$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "115/2",
+            "w1": "30",
+            "w2": "55/2",
+            "w3": "5/2",
+            "reason": "分针转过 $330^\\circ$，时针同向转过 $27.5^\\circ$，转角之差为 $302.5^\\circ$。差大于平角，较小角为 $360^\\circ-302.5^\\circ=57.5^\\circ$。"
+          },
+          {
+            "val_v": 59,
+            "sc": "从正午整点开始过 $59$ 分钟，时针与分针所成的较小角是多少度？",
+            "ok": "71/2",
+            "w1": "6",
+            "w2": "59/2",
+            "w3": "47/2",
+            "reason": "分针转过 $354^\\circ$，时针同向转过 $29.5^\\circ$，转角之差为 $324.5^\\circ$。差大于平角，较小角为 $360^\\circ-324.5^\\circ=35.5^\\circ$。"
           }
         ],
         "params": {}
@@ -8567,15 +8567,15 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_angle_dms_base100",
-            "C": "jm_angle_ray_in_out_omit"
+            "B": "formula_misapplied",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三点整时相差 $90^\\circ$，初次追上需 $90/5.5$ 分钟。",
-              "text_zh": "三点整时相差 $90^\\circ$，初次追上需 $90/5.5$ 分钟。"
+              "prompt_zh": "在同一分钟内，两根指针分别转了多少度？它们是否沿同一方向走？",
+              "text_zh": "在同一分钟内，两根指针分别转了多少度？它们是否沿同一方向走？"
             },
             {
               "level": 2,
@@ -8604,7 +8604,7 @@
           "kc_id": "j_math.u02.t06.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
+          "why_zh": "同向转动先求两针的转角差。在一周内，若差超过平角，还要从一周中扣除这个差。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -8615,16 +8615,16 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_angle_ray_in_out_omit",
-            "B": "jm_angle_dms_base100",
-            "C": "jm_transposition_no_flip"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
-              "text_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。"
+              "prompt_zh": "先求两针转角之差，判断它与平角的大小关系。",
+              "text_zh": "先求两针转角之差，判断它与平角的大小关系。"
             },
             {
               "level": 2,
@@ -8653,17 +8653,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -8676,19 +8676,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -8700,7 +8700,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
+          "point_zh": "同向转动先求两针的转角差。在一周内，若差超过平角，还要从一周中扣除这个差。",
           "required": true
         },
         {
@@ -8714,7 +8714,7 @@
           "required": false
         }
       ],
-      "reference_solver": "sympy:Abs(6*val_v-val_v/2)",
+      "reference_solver": "sympy:Min(Abs(6*val_v-val_v/2),360-Abs(6*val_v-val_v/2))",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u02.t06.s3",
         "atlas_kc_id": "j_math.u02.t06.s3",
@@ -8728,21 +8728,21 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "两块三角板各取一条边射线，端点重合，慢的一条初始领先 $2^\\circ$。同向每秒分别转 $5^\\circ,2^\\circ$，首次重合需几秒？",
+        "stem_zh": "两块三角板各取一条边所在的射线，绕同一固定端点同向匀速转动，快、慢射线每秒分别转 $5^\\circ,2^\\circ$。慢射线起初沿转动方向领先 $2^\\circ$，首次重合需几秒？",
         "expected_answer": "2/3",
         "final_answer": "2/3",
-        "action_zh": "快边每秒多转 $3^\\circ$，追上初始角差后首次重合。",
-        "why_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
+        "action_zh": "快射线每秒多转 $5^\\circ-2^\\circ=3^\\circ$，首次重合只需追上 $2^\\circ$ 的初始差，所以用时 $2\\div3=2/3$ 秒。",
+        "why_zh": "从同一固定顶点出发，同向转动的两射线每秒缩小的角差等于角速度之差。",
         "final_options": [
           {
             "key": "A",
             "text": "2/7",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "2",
-            "misconception_code": "jm_transposition_no_flip"
+            "text": "2/5",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -8752,7 +8752,7 @@
           {
             "key": "D",
             "text": "6",
-            "misconception_code": "jm_angle_dms_base100"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -8771,7 +8771,7 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_ray_in_out_omit"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -8806,29 +8806,29 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u02.t06.s3",
-            "prompt_zh": "两块三角板各取一条边射线，端点重合，慢的一条初始领先 $2^\\circ$。同向每秒分别转 $5^\\circ,2^\\circ$，首次重合需几秒？",
-            "action_zh": "快边每秒多转 $3^\\circ$，追上初始角差后首次重合。",
-            "why_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
+            "prompt_zh": "两块三角板各取一条边所在的射线，绕同一固定端点同向匀速转动，快、慢射线每秒分别转 $5^\\circ,2^\\circ$。慢射线起初沿转动方向领先 $2^\\circ$，首次重合需几秒？",
+            "action_zh": "快射线每秒多转 $5^\\circ-2^\\circ=3^\\circ$，首次重合只需追上 $2^\\circ$ 的初始差，所以用时 $2\\div3=2/3$ 秒。",
+            "why_zh": "从同一固定顶点出发，同向转动的两射线每秒缩小的角差等于角速度之差。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "2/7",
-              "B": "2",
+              "B": "2/5",
               "C": "2/3",
               "D": "6"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_angle_ray_in_out_omit",
-              "B": "jm_transposition_no_flip",
-              "D": "jm_angle_dms_base100"
+              "A": "sign_inversion",
+              "B": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
-                "text_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。"
+                "prompt_zh": "把两条射线看作两根指针。每秒转过的角度之差能消去多少初始领先角？",
+                "text_zh": "把两条射线看作两根指针。每秒转过的角度之差能消去多少初始领先角？"
               },
               {
                 "level": 2,
@@ -8846,8 +8846,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "快边每秒多转 $3^\\circ$，追上初始角差后首次重合。因此，答案为$2/3$。",
-                "text_zh": "快边每秒多转 $3^\\circ$，追上初始角差后首次重合。因此，答案为$2/3$。"
+                "prompt_zh": "快射线每秒多转 $5^\\circ-2^\\circ=3^\\circ$，首次重合只需追上 $2^\\circ$ 的初始差，所以用时 $2\\div3=2/3$ 秒。因此，答案为2/3。",
+                "text_zh": "快射线每秒多转 $5^\\circ-2^\\circ=3^\\circ$，首次重合只需追上 $2^\\circ$ 的初始差，所以用时 $2\\div3=2/3$ 秒。因此，答案为2/3。"
               }
             ]
           }
@@ -8855,17 +8855,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "同向转动看角速度之差，追上时要补足初始角差，连续重合相隔一周的相对转角。",
+            "point_zh": "从同一固定顶点出发，同向转动的两射线每秒缩小的角差等于角速度之差。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "快边每秒多转 $3^\\circ$，追上初始角差后首次重合。",
+            "point_zh": "快射线每秒多转 $5^\\circ-2^\\circ=3^\\circ$，首次重合只需追上 $2^\\circ$ 的初始差，所以用时 $2\\div3=2/3$ 秒。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三点整时相差 $90^\\circ$，初次追上需 $90/5.5$ 分钟。",
+            "point_zh": "把两条射线看作两根指针。每秒转过的角度之差能消去多少初始领先角？",
             "required": false
           }
         ],
@@ -9061,27 +9061,27 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u02.t06.s4",
-          "prompt_zh": "射线绕端点转动，最小的正回转角是多少？",
-          "action_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
-          "why_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
+          "prompt_zh": "射线绕端点匀速转动，首次回到原方向的转角是多少？",
+          "action_zh": "$360^\\circ$。",
+          "why_zh": "射线转半圈时方向相反，转一整圈才首次回到原方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "四分之一圈，$90^\\circ$",
-            "B": "半圈，$180^\\circ$",
-            "C": "一整圈，$360^\\circ$"
+            "A": "$90^\\circ$",
+            "B": "$180^\\circ$",
+            "C": "$360^\\circ$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_angle_dms_base100",
+            "A": "formula_misapplied",
             "B": "jm_angle_ray_in_out_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从起始方向每秒转 $30^\\circ$，第 $3$ 秒和第 $15$ 秒的方向相同。",
-              "text_zh": "从起始方向每秒转 $30^\\circ$，第 $3$ 秒和第 $15$ 秒的方向相同。"
+              "prompt_zh": "画出有箭头的指针。转过半圈以后，箭头朝哪边？",
+              "text_zh": "画出有箭头的指针。转过半圈以后，箭头朝哪边？"
             },
             {
               "level": 2,
@@ -9099,8 +9099,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。",
-              "text_zh": "回到原来的方向要转满一整圈，即 $360^\\circ$。半圈时方向相反。"
+              "prompt_zh": "$360^\\circ$。射线转半圈时方向相反，转一整圈才首次回到原方向。",
+              "text_zh": "$360^\\circ$。射线转半圈时方向相反，转一整圈才首次回到原方向。"
             }
           ]
         },
@@ -9121,22 +9121,22 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_solid_face_edge_mix",
-            "B": "jm_angle_dms_base100",
-            "D": "jm_angle_ray_in_out_omit"
+            "A": "formula_misapplied",
+            "B": "jm_word_rate_work_unit",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。",
-              "text_zh": "先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。"
+              "prompt_zh": "先从起始方向量出到内角平分线的转角，再找每秒转过多少度。",
+              "text_zh": "先从起始方向量出到内角平分线的转角，再找每秒转过多少度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "射线绕端点转动，最小的正回转角是多少？",
-              "text_zh": "射线绕端点转动，最小的正回转角是多少？",
+              "prompt_zh": "射线绕端点匀速转动，首次回到原方向的转角是多少？",
+              "text_zh": "射线绕端点匀速转动，首次回到原方向的转角是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$90^\\circ$",
@@ -9159,12 +9159,12 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "key": "C",
@@ -9174,7 +9174,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -9182,13 +9182,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "is_correct": true,
@@ -9200,7 +9200,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -9248,7 +9248,7 @@
           {
             "key": "B",
             "text": "360",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -9258,7 +9258,7 @@
           {
             "key": "D",
             "text": "720",
-            "misconception_code": "jm_angle_dms_base100"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -9289,13 +9289,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "射线绕端点转动，最小的正回转角是多少？",
-                "text_zh": "射线绕端点转动，最小的正回转角是多少？",
+                "prompt_zh": "射线绕端点匀速转动，首次回到原方向的转角是多少？",
+                "text_zh": "射线绕端点匀速转动，首次回到原方向的转角是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "$90^\\circ$",
                   "$180^\\circ$",
-                  "$360^\\circ$",
-                  "$90^\\circ$"
+                  "$360^\\circ$"
                 ],
                 "sub_expected": "$360^\\circ$",
                 "sub_checker": "check_closed_choice"
@@ -9325,16 +9325,16 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_solid_face_edge_mix",
+              "B": "domain_boundary_omitted",
               "C": "jm_angle_ray_in_out_omit",
-              "D": "jm_angle_dms_base100"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。",
-                "text_zh": "先确定角平分线的具体方向，首次到达按角差除以角速度，以后每转满一周再到达一次。"
+                "prompt_zh": "要让同一条射线再次与原射线重合，应从哪一个正转角开始考虑？",
+                "text_zh": "要让同一条射线再次与原射线重合，应从哪一个正转角开始考虑？"
               },
               {
                 "level": 2,

@@ -2961,3 +2961,57 @@ def test_senior_u02_parity_values_and_graph_witnesses():
                 p = int(re.search(r"=(\d+)x/", stem).group(1))
                 assert answer == f"关于原点对称且经过 $(1,{Fraction(p, 2)})$"
             assert all("对称且经过" in opt for opt in step["options"].values())
+
+
+def test_junior_u02_minor_clock_angle_and_rotating_rays():
+    from fractions import Fraction
+
+    observed = {}
+    for spec in _bank(_J):
+        if not spec["sub_kc_id"].startswith("j_math.u02.t06.s") or spec["sub_kc_id"].endswith(
+            ".s1"
+        ):
+            continue
+        topic = spec["sub_kc_id"][-2:]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            n = env["val_v"]
+            if topic == "s3":
+                minute, hour = 6 * n, Fraction(n, 2)
+                gap = abs(minute - hour)
+                assert 0 < gap < 360
+                observed[n] = min(gap, 360 - gap)
+                assert _rational_option(item["final_answer"]) == observed[n]
+                if gap > 180:
+                    assert "360" in item["steps"][1]["action_zh"]
+                other = (minute + hour) % 360
+                expected = {
+                    min(minute, 360 - minute): "formula_misapplied",
+                    hour: "domain_boundary_omitted",
+                    min(other, 360 - other): "sign_inversion",
+                }
+                assert {
+                    _rational_option(o["text"]): o["misconception_code"]
+                    for o in item["final_options"]
+                    if o.get("misconception_code")
+                } == expected
+            elif topic == "s2":
+                m = env["val_w"]
+                assert 0 < n + m < 90
+                assert "内角平分线" in item["stem_zh"]
+                assert _rational_option(item["final_answer"]) == n + m
+            else:
+                assert topic == "s4"
+                m = env["val_w"]
+                assert _rational_option(item["final_answer"]) == Fraction(m, n)
+                first = item["steps"][0]
+                assert all("，" not in opt for opt in first["options"].values())
+                assert "半圈" in first["why_zh"]
+            _assert_no_length_cue(item)
+        ut = spec["unseen_transfer"]
+        if topic == "s3":
+            assert "固定" in ut["stem_zh"] and "同向" in ut["stem_zh"]
+            assert _rational_option(ut["final_answer"]) == Fraction(2, 5 - 2)
+    assert len(observed) == 24
+    assert observed[32] == 176 and observed[33] == Fraction(357, 2)
+    assert observed[59] == Fraction(71, 2)
