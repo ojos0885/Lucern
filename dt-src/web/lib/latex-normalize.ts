@@ -194,6 +194,19 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
   const value = body.trim();
   if (!value || value.includes("\n\n")) return false;
   if (value.includes(MASK_PREFIX)) return false;
+  // A comparison can end immediately before the real opener, as in "$5=$x$".
+  if (/^\d[\d.,]*\s*[=<>≤≥≠≈×÷−]+$/.test(value)) return false;
+  // A mixed escape in a range, as in "$5-\$10；计算$x$".
+  if (/^\d[\d.,]*\s*[-+–—/]\s*\\\$\d[\d.,]*(?:[，。；：！？]|[.,:;!?]\s)/.test(body)) {
+    return false;
+  }
+  // The second dollar can open an adjacent equation ("Cost $5. x=$x$").
+  if (
+    /^\d[\d,]*(?:\.\d+)?(?:\s*(?:USD|CAD|AUD|HKD))?(?:[，。；！？]|[.,:;!?]\s|\/[\u4e00-\u9fff])/.test(body) &&
+    (/[=:\s，。；：]$/.test(body) || /[，。；！？][\u4e00-\u9fff]/.test(body))
+  ) {
+    return false;
+  }
 
   // Real LaTeX structure settles it: allow extended academic/MathJax commands
   // (e.g. `\mqty`, `\mathbbm`, `\cancelto`, `\intertext`) up to 2400 chars so
@@ -1338,6 +1351,10 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
   result = convertBracketDelimiters(result);
   result = convertParenDelimiters(result);
 
+  // A price paired with a real opener would hide only half of that formula
+  // from the bare-command pass. Disambiguate before masking either span.
+  if (/\$\d/.test(result)) result = escapeStrayDollars(result, placeholders);
+
   result = result.replace(MATH_SPAN_RE, (span) => {
     if (/\\begin\b|\\end\b|&/.test(span)) return span;
     const unescaped = span.replace(
@@ -1425,9 +1442,10 @@ export function normalizeMathMarkup(content: string, placeholders?: MathPlacehol
 export function hasInlineMathCandidate(content: string): boolean {
   if (!content.includes("$")) return false;
   const withoutEscaped = content.replace(/\\\$/g, "");
-  for (const match of withoutEscaped.matchAll(/\$([^$\n]{1,400})\$/g)) {
+  // Reconsider the second dollar as an opener after rejecting a price gap.
+  for (const match of withoutEscaped.matchAll(/(?=\$([^$\n]{1,400})\$)/g)) {
     const body = match[1];
-    const nextChar = withoutEscaped[(match.index ?? 0) + match[0].length] ?? "";
+    const nextChar = withoutEscaped[(match.index ?? 0) + body.length + 2] ?? "";
     if (/\d/.test(nextChar) && !LATEX_STRUCTURE_RE.test(body)) continue;
     const tight = !/^\s/.test(body) && !/\s$/.test(body);
     if (plausibleMathBody(body, tight)) return true;

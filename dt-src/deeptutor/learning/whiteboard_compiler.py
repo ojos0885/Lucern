@@ -246,9 +246,9 @@ _MASK_INLINE_MATH_RE = re.compile(
     r"\\\([^\n]*?\\\)"
     r"|(?<!\\)\$(?![\s$])"
     # Ignore price gaps before a second opener while keeping tuples like "$1, 2$".
-    r"(?!\d[\d,.]*(?:[-+–—/到至]\$"
+    r"(?!\d[\d,.]*(?:[ \t]*[-+–—/到至=<>≤≥≠≈×÷−]+\$"
     r"|[ \t]*(?:[-+–—/到至]|or|and)[ \t]*\\\$\d[\d,.]*(?=[，。；：;.!?]|$)"
-    r"|(?:[ \t]+[A-Z]{3})?"
+    r"|(?:[ \t]+[A-Za-z]{2,})?"
     r"(?:[，。；：]|[.,:;!?][ \t]|/[一-鿿])[^$\n]*\$"
     r"(?=[a-zA-Z0-9{+−\\-]|[ \t]+(?:[a-zA-Z](?![a-zA-Z])|[0-9{+−\\-]|[dt]?frac\d|sqrt\d))))"
     r"(?:\\.|[^\\$\n])+?(?<!\s)\$"
@@ -7432,7 +7432,7 @@ _AI_PHASES: tuple[LessonPhaseLiteral, ...] = ("p1_hook", "p2_build", "p2_build",
 _MATH_DELIMITER = re.compile(r"(?<!\\)(?:\$|\\[()[\]])")
 _BOARD_PRICE = re.compile(
     r"(?<!\\)\$[+-]?\d+(?:,\d{3})*(?:\.\d+)?"
-    r"(?=$|[\s，。；：！？、)）:;!?元到至]|[,.](?!\d)|[-+–—]\\?\$|/(?!\d))"
+    r"(?=$|[\s，。；：！？、)）:;!?元到至]|[,.](?!\d)|[-+–—=<>≤≥≠≈×÷−]+\\?\$|/(?!\d))"
 )
 
 
@@ -7442,10 +7442,17 @@ def has_incomplete_board_math(text: str) -> bool:
         return False
     text = _math_source(text)
     cursor = 0
+
+    def stray_delimiter(end: int) -> bool:
+        # A comparison may touch the next formula. Keep its opening dollar
+        # available for price lookahead without treating it as part of the gap.
+        return any(
+            not _BOARD_PRICE.match(text, marker.start())
+            for marker in _MATH_DELIMITER.finditer(text, cursor, end)
+        )
+
     for match in _BOARD_MATH_RE.finditer(text):
-        if match["unfinished"] or _MATH_DELIMITER.search(
-            _BOARD_PRICE.sub("", text[cursor : match.start()])
-        ):
+        if match["unfinished"] or stray_delimiter(match.start()):
             return True
         formula = match[0]
         width = 1 if formula.startswith("$") and not formula.startswith("$$") else 2
@@ -7453,7 +7460,7 @@ def has_incomplete_board_math(text: str) -> bool:
         if not body.strip() or _MATH_DELIMITER.search(body) or incomplete_math_body(body):
             return True
         cursor = match.end()
-    return bool(_MATH_DELIMITER.search(_BOARD_PRICE.sub("", text[cursor:])))
+    return stray_delimiter(len(text))
 
 
 def _checked_board_text(text: str) -> str:

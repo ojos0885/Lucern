@@ -254,3 +254,35 @@ def test_price_gaps_with_either_dollar_escaped_keep_the_following_bare_expressio
         assert board._normalize_board_katex(result) == result, raw
         voice = board._build_narration(raw, frame_id="f", block_id="b")
         assert voice.subtitle_zh == prefix.replace(r"\$", "$").replace("$", r"\$") + body, raw
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "$5-$10=",
+        "$5/$10=",
+        "Price $5>",
+        "Price $5 <",
+        "Price $5+",
+        "Price $5−",
+        "折后 $10.5×",
+        "单价 $100，减 $50.00=",
+        "Paid $100 off, x=",
+    ],
+)
+def test_comparing_a_price_with_a_formula_keeps_the_operator_in_prose(prefix):
+    raw = prefix + r"$-\frac12$"
+    expected = prefix + r"$-\frac{1}{2}$"
+    result = board._normalize_board_katex(raw)
+    assert result == expected
+    assert board._normalize_board_katex(result) == expected
+    assert not board.has_incomplete_board_math(result)
+    assert (
+        board._build_narration(raw, frame_id="f", block_id="b").subtitle_zh
+        == prefix.replace("$", r"\$") + r"$-\frac{1}{2}$"
+    )
+
+
+@pytest.mark.parametrize("text", [r"$5+", r"$5=", r"$5<", r"$2+\frac1"])
+def test_a_dangling_operator_is_not_a_price_followed_by_an_expression(text):
+    assert board.has_incomplete_board_math(text)

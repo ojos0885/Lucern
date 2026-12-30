@@ -137,3 +137,80 @@ describe("currency in math-enabled Markdown", () => {
     expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
   });
 });
+
+
+describe("a price before a real inline formula", () => {
+  const rows: Array<[string, string]> = [
+    ["花了 $100，求 ", "x"],
+    ["Budget $100 and ", "x"],
+    ["Ticket $5, now solve ", "x"],
+    ["单价$100，比较", "x^2"],
+    ["Cost $100. x=", "x"],
+    ["$5/件. x=", "y"],
+    ["$5/件，比较", "x"],
+    ["Cost $5 USD, x=", "x"],
+    ["Price $5 + $10. x=", "-\\frac12"],
+    ["$7.50 – $12.50. x=", "x_1"],
+    ["$1,000.50, x:", "x"],
+    ["$5-$10 = ", "-5"],
+    ["$5/$10 = ", "\\frac12"],
+    ["$5>", "x"],
+    ["单价 $100，减 $50.00=", "p"],
+  ];
+
+  it.each(rows)("keeps the entire equation after %s", (prefix, expression) => {
+    const source = prefix + "$" + expression + "$";
+    const body = expression.replace("\\frac12", "\\frac{1}{2}");
+    const expected = prefix.replaceAll("$", "\\$") + "$" + body + "$";
+    expect(hasMarkdownMath(source)).toBe(true);
+    expect(normalizeMathMarkup(source)).toBe(expected);
+    expect(normalizeMathMarkup(expected)).toBe(expected);
+    expect(processMarkdownContent(source)).toBe(expected);
+    expect(normalizeMathMarkup(source, { inline: "…", display: "…" })).toBe(prefix + "…");
+  });
+
+  it.each(Object.entries(renderers))("keeps every price outside KaTeX in %s", async (_, view) => {
+    const text = rows.map(([prefix, expression]) => prefix + "$" + expression + "$").join("\n\n");
+    const { container } = render(view(text));
+    const tex = () => Array.from(container.querySelectorAll(".katex annotation"), (node) => node.textContent);
+    await waitFor(() => expect(tex()).toEqual(rows.map(([, expr]) => expr.replace("\\frac12", "\\frac{1}{2}"))));
+    for (const [prefix] of rows) expect(container.textContent).toContain(prefix);
+    expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+  });
+
+  it("distinguishes explicit numeric formulas from plain amounts", () => {
+    for (const source of ["$100 + $3 = $103.", "Price $50 to $100", "$5 USD, $7 USD or $10 USD"]) {
+      expect(hasMarkdownMath(source)).toBe(false);
+    }
+    for (const source of ["$1/2$", "$0.1x^2=2$", "$5.0, x=2$", "$1,2,3$", "$5 \\times 4 = \\$20$"]) {
+      expect(hasMarkdownMath(source)).toBe(true);
+      expect(normalizeMathMarkup(source)).toBe(source);
+    }
+  });
+
+  it.each([["5", "10"], ["100", "200"], ["9.99", "200"], ["1,100.50", "200"]])(
+    "protects ranges between %s and %s with either dollar escaped",
+    (low, high) => {
+      const failures: string[] = [];
+      for (const [left, right] of [["$", "$"], ["\\$", "$"], ["$", "\\$"], ["\\$", "\\$"]]) {
+        for (const op of ["-", "–", "/", "+", "至", " or ", " + "]) {
+          for (const end of ["，另算 ", "；计算", "; then "]) {
+            const prefix = "预算 " + left + low + op + right + high + end;
+            const source = prefix + "-dfrac13×sqrt2。";
+            const expected = "预算 \\$" + low + op + "\\$" + high + end + "$-\\dfrac{1}{3}×\\sqrt{2}$。";
+            const actual = normalizeMathMarkup(source);
+            if (
+              !hasMarkdownMath(source) ||
+              actual !== expected ||
+              normalizeMathMarkup(actual) !== expected ||
+              processMarkdownContent(source) !== expected
+            ) {
+              failures.push(source + " → " + actual);
+            }
+          }
+        }
+      }
+      expect(failures.slice(0, 5)).toEqual([]);
+    },
+  );
+});
