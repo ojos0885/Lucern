@@ -29,6 +29,7 @@ from deeptutor.services.practice.stem_verifiers.univ_stem import (
     parse_matrix_literal,
     parse_vector_or_multiset_literal,
 )
+from tests.practice._sympy_timing import collect_pending_cycles
 
 _LEVELS = tuple(load_curriculum())
 _DRAWS = max(3, int(os.getenv("LUCERN_CALC300_FUZZ_SEEDS", "3")))
@@ -508,9 +509,7 @@ def _verify_draw(level, seed):
     # Full heap collection can take longer than the parser's wall-clock
     # deadline after thousands of SymPy trees. Reclaim outstanding cycles
     # between draws. No timeouts are disabled or failed parses retried.
-    threshold = gc.get_threshold()[2]
-    if threshold and gc.get_count()[2] >= threshold:
-        gc.collect(2)
+    collect_pending_cycles()
     observed = _RecordingFilter()
     problem = generate_problem(level.level_no, seed, ugly_filter=observed)
     assert observed.accepted and observed.expressions

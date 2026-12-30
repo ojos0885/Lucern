@@ -26,6 +26,7 @@ from deeptutor.services.practice.stem_verifiers.univ_stem import (
     parse_matrix_literal,
     parse_vector_or_multiset_literal,
 )
+from tests.practice._sympy_timing import collect_pending_cycles
 
 _LEVELS = tuple(load_curriculum())
 _INVALID = ("1/0", "ln(0)", "0^0", "1/(x-x)", "9**9**9", "unknown(1)", r"\frac{1}{0}", "1/sin(pi)")
@@ -92,9 +93,7 @@ def _typed_answers(problem, index):
 @pytest.mark.parametrize("level", _LEVELS, ids=lambda s: f"{s.level_no:03d}-{s.generator_id}")
 def test_equivalent_typed_answer_and_local_corruption(level):
     for i in range(_REPEATS):
-        threshold = gc.get_threshold()[2]
-        if threshold and gc.get_count()[2] >= threshold:
-            gc.collect(2)
+        collect_pending_cycles()
         seed = random.Random(59471953 * (i + 1) + level.level_no * 98227).randrange(2**31)
         problem = generate_problem(level.level_no, seed)
         correct, poisoned, wrong = _typed_answers(problem, i + level.level_no)
