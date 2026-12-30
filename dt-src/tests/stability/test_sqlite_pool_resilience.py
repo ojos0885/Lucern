@@ -98,3 +98,36 @@ def test_checkpoint_owns_handle_until_an_overlapping_pool_drain_finishes(existin
             *((str(i),) for i in range(100)),
         ]
         assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+
+
+def test_workspace_churn_bounds_idle_handles_and_keeps_hot_and_active_leases(
+    existing_db, tmp_path, monkeypatch
+):
+    import threading
+
+    # Simulate a fresh long-lived worker without touching another test's pool.
+    monkeypatch.setattr(db, "_THREAD_LOCAL", threading.local())
+    hot = tmp_path / "frequent.db"
+    cold = [tmp_path / f"workspace-{i}.db" for i in range(20)]
+    with db.open_sqlite(existing_db) as active:
+        active.execute("UPDATE legacy SET body='pending'")
+        with db.open_sqlite(hot) as frequent:
+            hot_handle = frequent._entry.raw_conn
+        for index, path in enumerate(cold):
+            with db.open_sqlite(path) as other:
+                other.execute("CREATE TABLE item(value INTEGER)")
+                other.execute("INSERT INTO item VALUES (?)", (index,))
+                if index == 0:
+                    oldest = other._entry.raw_conn
+            with db.open_sqlite(hot) as frequent:
+                assert frequent._entry.raw_conn is hot_handle
+        assert active.execute("SELECT body FROM legacy").fetchone() == ("pending",)
+        assert len(db._get_thread_bucket().idle) <= 16
+        with pytest.raises(sqlite3.ProgrammingError):
+            oldest.execute("SELECT 1")
+        moved = cold[0].rename(tmp_path / "evicted.db")
+        with closing(sqlite3.connect(moved)) as check:
+            assert check.execute("SELECT value FROM item").fetchall() == [(0,)]
+    assert db.close_thread_local_connections(tmp_path) == 16
+    with closing(sqlite3.connect(existing_db)) as check:
+        assert check.execute("SELECT body FROM legacy").fetchone() == ("pending",)

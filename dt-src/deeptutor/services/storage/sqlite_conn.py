@@ -24,6 +24,7 @@ CLOUD_SYNC_PATHS_ENV = "LUCERN_CLOUD_SYNC_PATHS"
 READONLY_SCHEMA_MODE_ENV = "DEEPTUTOR_READONLY_SCHEMA_MODE"
 SQLITE_POOL_ENV = "LUCERN_SQLITE_POOL"
 SQLITE_MMAP_SIZE_ENV = "LUCERN_SQLITE_MMAP_SIZE"
+_MAX_IDLE_PER_THREAD = 16
 
 # Capture original sqlite3.connect at import time so monkeypatching in lifetime tests
 # (e.g. test_catalog_connection_lifetime.py) bypasses pooling deterministically.
@@ -353,6 +354,7 @@ class _PooledSqliteConnection:
             except sqlite3.Error:
                 pass
 
+        evicted = None
         with _POOL_REGISTRY_LOCK:
             should_close = (
                 entry.retired
@@ -364,8 +366,17 @@ class _PooledSqliteConnection:
             if should_close:
                 _POOL_REGISTRY.pop(id(entry), None)
             else:
-                self._bucket.idle[entry.key] = entry
+                # Checkout removes the key, so insertion order is last use.
+                # Only idle handles count against this worker's cache limit.
+                idle = self._bucket.idle
+                idle[entry.key] = entry
+                if len(idle) > _MAX_IDLE_PER_THREAD:
+                    evicted = idle.pop(next(iter(idle)))
+                    evicted.retired = True
+                    _POOL_REGISTRY.pop(id(evicted), None)
 
+        if evicted is not None:
+            _close_raw_entry(evicted, checkpoint=False)
         if should_close:
             _close_raw_entry(entry, checkpoint=not checkpoint_attempted)
 
