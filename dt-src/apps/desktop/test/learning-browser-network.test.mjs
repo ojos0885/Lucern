@@ -156,6 +156,38 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+for (const stage of ['oom', 'pressure', 'retention']) {
+  for (const fault of ['partition', 'throw', 'reject']) {
+    test(`study memory cleanup survives cache ${fault} during ${stage}`, async t => {
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      const guest = studySession();
+      let closes = 0, attempts = 0;
+      guest.contents.close = () => { ++closes; };
+      guest.clearCache = async () => {};
+      const { browser, open } = await fixture(t, guest);
+      assert.equal((await open()).ok, true);
+      if (stage === 'retention') {
+        await browser.handleMemoryCritical();
+        browser.hide();
+      }
+      const fail = () => {
+        ++attempts;
+        const error = Object.assign(new Error('cache busy'), { code: 'EBUSY' });
+        if (fault === 'reject') return Promise.reject(error);
+        throw error;
+      };
+      if (fault === 'partition') session.fromPartition = fail;
+      else guest.clearCache = fail;
+
+      if (stage === 'pressure') await browser.handleMemoryCritical();
+      if (stage === 'retention') t.mock.timers.tick(15_001);
+      if (stage === 'oom') guest.contents.emit('render-process-gone', {}, { reason: 'oom' });
+      assert.equal(attempts, 1);
+      assert.equal(closes, stage === 'pressure' ? 0 : 1);
+    });
+  }
+}
+
 for (const stage of ['backend', 'reset', 'account', 'current']) {
   test(`study route repair only reopens the initiating page (${stage})`, async t => {
     const guest = studySession();

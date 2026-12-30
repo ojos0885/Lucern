@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureVideoAudio } from './learning-audio.mjs';
-import { discardResponse, resetConnectionsOnResume } from './response-cleanup.mjs';
+import { clearCacheOnMemoryPressure, discardResponse, resetConnectionsOnResume } from './response-cleanup.mjs';
 import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
 import { applyFocusMode } from './learning-focus-css.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
@@ -758,6 +758,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     failedURL = '';
   }
 
+  const reclaimCache = () => clearCacheOnMemoryPressure(() => session.fromPartition('persist:learning-video-' + account));
+
   function scheduleRetentionDispose() {
     clearTimeout(suspendTimer);
     if (!view || shown) return;
@@ -767,10 +769,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     suspendTimer = setTimeout(() => {
       if (shown) return;
       disposeView();
-      if (resourceGuardLevel === 'CRITICAL' && account) {
-        const ses = session.fromPartition('persist:learning-video-' + account);
-        void ses.clearCache().catch(() => {});
-      }
+      if (resourceGuardLevel === 'CRITICAL' && account) void reclaimCache();
     }, remaining);
     suspendTimer.unref?.();
   }
@@ -803,10 +802,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     } else if (view && !shown) {
       scheduleRetentionDispose();
     }
-    if (account) {
-      const ses = session.fromPartition('persist:learning-video-' + account);
-      await ses.clearCache().catch(() => {});
-    }
+    if (account) await reclaimCache();
     emit();
   }
 
@@ -1364,9 +1360,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         if (wc !== view?.webContents) return;
         const targetUrl = learningSite(wc.getURL(), policyOpts()) || requestedURL;
         const reason = details?.reason || 'renderer_gone';
-        if (reason === 'oom' && account) {
-          void session.fromPartition('persist:learning-video-' + account).clearCache().catch(() => {});
-        }
+        if (reason === 'oom' && account) void reclaimCache();
         const decision = videoBreaker.recordFailure();
         disposeView();
         failedURL = targetUrl;
