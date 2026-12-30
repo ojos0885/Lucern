@@ -227,6 +227,12 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
         ],
         ph_env,
     )
+    seg_color = _seg_group(
+        "icm-color",
+        "选择是否要求溶液无色",
+        [("any", "不限颜色"), ("clear", "要求无色")],
+        "any",
+    )
     seg_cond = _seg_group(
         "icm-cond",
         "选择标准状况与物质聚集态",
@@ -247,6 +253,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   {seg_ph}
+  {seg_color}
   <div id="icm-gas">
     {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=0.01)}
     {seg_cond}
@@ -269,7 +276,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
       <g id="icm-g-coex" data-s="1">
         <rect x="30" y="50" width="580" height="30" rx="5" fill="url(#icm-wash-i)"/>
         <text x="105" y="70" class="ts" text-anchor="middle">待判离子</text>
-        <text x="250" y="70" class="ts" text-anchor="middle">能否大量共存</text>
+        <text x="250" y="70" class="ts" text-anchor="middle" id="icm-criterion">能否大量共存</text>
         <text x="455" y="70" class="ts" text-anchor="middle">理由</text>
         {"".join(rows)}
       </g>
@@ -309,14 +316,14 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
                 ['OH⁻',false,'与氢离子生成水'],
                 ['HCO₃⁻',false,'酸化后放出二氧化碳'],
                 ['Ba²⁺',false,'硫酸钡沉淀'],
-                ['Fe²⁺、Na⁺',true,'隔绝空气，未加氧化剂'],
+                ['Fe²⁺、Na⁺',true,'隔绝空气，未加氧化剂','可共存，亚铁离子显浅绿色'],
                 ['Fe²⁺、NO₃⁻',false,'酸性条件下硝酸根氧化亚铁离子']
             ]],
             neutral:['以 25 ℃ 的中性水为溶剂',[
                 ['Ag⁺、Cl⁻',false,'氯化银沉淀'],
                 ['Na⁺、NO₃⁻',true,'硝酸钠易溶'],
                 ['Ba²⁺、SO₄²⁻',false,'硫酸钡沉淀'],
-                ['K⁺、Cl⁻',true,'氯化钾易溶'],
+                ['Cu²⁺、NO₃⁻',true,'硝酸铜易溶','可共存，铜离子显蓝色'],
                 ['Ca²⁺、CO₃²⁻',false,'碳酸钙沉淀'],
                 ['K⁺、SO₄²⁻',true,'没有明显反应']
             ]],
@@ -338,21 +345,30 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
             ]]
         };
         function coexist(active){
-            const [name,rows]=sets[_gs('icm-ph',env0)];
+            const env=_gs('icm-ph',env0);
+            const [name,rows]=sets[env];
+            const clear=_gs('icm-color','any')==='clear';
+            const mediumColor=env==='fe3_oxid'?'可共存，但含铁离子的介质有色':'';
+            el('criterion').textContent=clear?'是否符合题设':'能否大量共存';
             let good=0;
-            rows.forEach(([candidate,ok,why],i)=>{
+            rows.forEach(([candidate,compatible,why,ionColor],i)=>{
+                const exclusion=clear && compatible && (mediumColor || ionColor);
+                const ok=compatible && !exclusion;
                 if(ok)good++;
                 el('status'+i).setAttribute('fill',ok?'var(--ok)':'var(--risk)');
                 el('set'+i).textContent=active?candidate:'';
-                el('result'+i).textContent=active?(ok?'能':'不能'):'';
-                el('why'+i).textContent=active?why:'';
+                const result=clear?(ok?'符合':'不符'):(ok?'能':'不能');
+                el('result'+i).textContent=active?result:'';
+                el('why'+i).textContent=active?(exclusion || why):'';
             });
             if(!active)return;
             el('k1').textContent=el('title').textContent=name;
-            el('k2').textContent=good+' 组能大量共存';
-            el('k3').textContent=(rows.length-good)+' 组不能大量共存';
-            el('foot').textContent='逐行独立判断，不能跨行合并';
-            el('context').textContent='每行另取一份相同的介质，忽略不参与反应的配对离子。按中学常见溶液条件考虑，不额外引入氧化剂或还原剂。';
+            el('k2').textContent=good+(clear?' 组符合题设':' 组能大量共存');
+            el('k3').textContent=(rows.length-good)+(clear?' 组不符':' 组不能大量共存');
+            el('foot').textContent=clear?'先判大量共存，再判溶液是否无色':'逐行独立判断，不能跨行合并';
+            const premise=env==='neutral'?'中性只描述起始的水，溶解后 pH 可改变。':'';
+            el('context').textContent=premise+'各行独立，忽略无色且不参与反应的配对离子，不额外引入氧化剂或还原剂。'+
+                (clear?'按常见水溶液中大量离子的颜色判断，原有介质也须无色。':'');
         }
         function amount(active){
             const cond=_gs('icm-cond',cond0),n=+slider.value;
@@ -382,16 +398,18 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
         function update(){
             const test=_gs('icm-mode',mode0)==='coexist';
             el('ph').style.display=test?'inline-flex':'none';
+            el('color').style.display=test?'inline-flex':'none';
             document.getElementById('icm-gas').style.display=test?'none':'block';
             el('g-coex').style.display=test?'inline':'none';
             el('g-na').style.display=test?'none':'inline';
             coexist(test);
             amount(!test);
         }
-        _bs('icm-mode',update);_bs('icm-ph',update);_bs('icm-cond',update);
+        _bs('icm-mode',update);_bs('icm-ph',update);_bs('icm-color',update);_bs('icm-cond',update);
         slider.addEventListener('input',update);
         document.getElementById('icm-reset').addEventListener('click',()=>{
-            _ss('icm-mode',mode0);_ss('icm-ph',env0);_ss('icm-cond',cond0);slider.value=String(n0);update();
+            _ss('icm-mode',mode0);_ss('icm-ph',env0);_ss('icm-color','any');
+            _ss('icm-cond',cond0);slider.value=String(n0);update();
         });
         update();
         })();

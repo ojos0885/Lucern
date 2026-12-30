@@ -2612,6 +2612,58 @@ def test_chem_lab_reset_after_mode_changes(template, params, buttons):
     _assert_lab_reset(result)
 
 
+@pytest.mark.parametrize(
+    "medium,coexisting,colorless",
+    [
+        ("acid", {0, 4}, {0}),
+        ("neutral", {1, 3, 5}, {1, 5}),
+        ("alkali", {0, 5}, {0, 5}),
+        ("fe3_oxid", {2, 3}, set()),
+    ],
+)
+def test_colorless_is_an_extra_constraint_not_a_reaction(medium, coexisting, colorless):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
+
+    run = _exec_single_template(
+        "chem_ionic_coexist_mole_v1",
+        dict(mode="coexist", ph_env=medium),
+        [
+            dict(type="setSeg", segId="icm-color", value="clear"),
+            dict(type="snapshot", tag="color"),
+            dict(type="setSeg", segId="icm-mode", value="na_stp"),
+            dict(type="snapshot", tag="gas"),
+            dict(type="setSeg", segId="icm-mode", value="coexist"),
+            dict(type="snapshot", tag="back"),
+            dict(type="click", id="icm-reset"),
+            dict(type="snapshot", tag="reset"),
+        ],
+    )
+    first, clear, gas, back, _ = run["states"]
+    a, b = first["byIdText"], clear["byIdText"]
+    assert a["icm-criterion"] == "能否大量共存"
+    assert b["icm-criterion"] == "是否符合题设" and "无色" in b["icm-foot"]
+    assert gas["elements"]["icm-g-coex"]["display"] == "none"
+    assert back["byIdText"] == b
+    for i in range(6):
+        result, why = f"icm-result{i}", f"icm-why{i}"
+        assert a[result] == ("能" if i in coexisting else "不能")
+        assert b[result] == ("符合" if i in colorless else "不符")
+        if i not in coexisting - colorless:
+            assert a[why] == b[why]
+        else:
+            assert "共存" in b[why]
+            assert {"acid": "浅绿", "neutral": "蓝色", "fe3_oxid": "介质有色"}[medium] in b[why]
+    if medium == "acid":
+        assert "硝酸根" in b["icm-why5"] and "氧化" in b["icm-why5"]
+    elif medium == "neutral":
+        assert "Cu²⁺" in b["icm-set3"] and "起始" in b["icm-context"]
+    elif medium == "alkali":
+        assert "碱过量" in b["icm-why4"]
+    else:
+        assert "络合" in b["icm-why1"]
+    _assert_lab_reset(run)
+
+
 def test_liquid_volume_stays_unset_without_density():
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
 
