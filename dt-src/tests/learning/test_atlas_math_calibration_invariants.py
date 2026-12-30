@@ -1706,3 +1706,33 @@ def test_signed_mass_and_zero_boundary_diagnoses():
             "$0,2,5$": "sign_inversion",
         },
     )
+
+
+def test_u01_subset_and_fraction_scaffolds_leave_reasons_to_the_solution():
+    cases = {
+        "h_math.u01.t02.s2": ("未受限制", {"一种", "两种", "三种"}, "两种", "取或不取"),
+        "h_math.u01.t09.s3": (
+            "Q(x)=0",
+            {"一律排除", "一律保留", "同为零时保留"},
+            "一律排除",
+            "分母",
+        ),
+    }
+    covered = set()
+    for question in _h_questions(*cases):
+        kc = question["atlas_kc_id"]
+        cue, choices, correct, explanation = cases[kc]
+        for step in question["steps"]:
+            if cue in step["prompt_zh"]:
+                assert set(step["options"].values()) == choices
+                assert step["options"][step["expected_answer"]] == correct
+                assert explanation in step["hints"][-1]["prompt_zh"]
+            for hint in step["hints"]:
+                if cue in hint["prompt_zh"] and hint.get("sub_options"):
+                    assert set(hint["sub_options"]) == choices, question["problem_id"]
+                    assert hint["sub_expected"] == correct
+                    assert (
+                        explanation in step["why_zh"] or explanation in step["hints"][-1]["text_zh"]
+                    )
+                    covered.add(question["problem_id"])
+    assert len(covered) == 12
