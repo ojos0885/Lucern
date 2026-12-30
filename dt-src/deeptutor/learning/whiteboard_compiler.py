@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
+from deeptutor.utils.latex.compact_commands import expand_compact_commands, restore_decoded_commands
 from deeptutor.utils.latex.text_safe import iter_math_segments
 
 wb_logger = logging.getLogger(__name__)
@@ -887,7 +888,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             continue
 
         # 9. Multi-char / single-char math operators
-        m_op = re.match(r"<=|>=|!=|==|≤|≥|≠|[=<>+\-*/±×÷·~≈&]", body[i:])
+        m_op = re.match(r"<=|>=|!=|==|≤|≥|≠|[=<>+\-*/±×÷·~≈&−]", body[i:])
         if m_op:
             op = m_op.group(0)
             # Arrow `->` or `<->` is only treated as boundary in Chinese prose unless inside math
@@ -1118,7 +1119,9 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
         while right > left and tokens[right - 1][0] in {"SPACE", "COMMA"}:
             right -= 1
         # Trim leading binary operator (keep unary `-` or `±`)
-        while left < right and tokens[left][0] == "OP" and tokens[left][1] not in {"-", "±", "+"}:
+        while (
+            left < right and tokens[left][0] == "OP" and tokens[left][1] not in {"-", "−", "±", "+"}
+        ):
             left += 1
         if left < right and tokens[left][0] == "OP" and tokens[left][1] == "+":
             # Leading `+` at start of math span is usually binary residue like `(浓) + MnO_2`
@@ -1257,7 +1260,8 @@ def _normalize_board_katex(text: str) -> str:
 
     def _mask_math(match: re.Match[str]) -> str:
         idx = len(masks)
-        masks.append(_fix_text_equiv(_normalize_combining_overline(match.group(0))))
+        formula = expand_compact_commands(match.group(0))
+        masks.append(_fix_text_equiv(_normalize_combining_overline(formula)))
         return f"@@KM_{idx}@@"
 
     masked = text
@@ -1265,6 +1269,7 @@ def _normalize_board_katex(text: str) -> str:
         masked = _MASK_FENCE_RE.sub(_mask, masked)
     if "`" in masked:
         masked = _MASK_CODE_RE.sub(_mask, masked)
+    masked = restore_decoded_commands(masked)
     if r"\begin{enumerate}" in masked or r"\begin{itemize}" in masked:
         masked = _convert_latex_lists_to_markdown(masked)
     if "$$" in masked or "\\[" in masked:
@@ -1273,6 +1278,7 @@ def _normalize_board_katex(text: str) -> str:
         masked = _MASK_INLINE_MATH_RE.sub(_mask_math, masked)
     if "http://" in masked or "https://" in masked:
         masked = _MASK_URL_RE.sub(_mask, masked)
+    masked = expand_compact_commands(masked)
 
     # Convert literal escaped `\n` outside math/code/URLs into real newlines
     # (keep lowercase `\neq`, `\nu`, `\nabla`, `\notin`, etc. intact)
