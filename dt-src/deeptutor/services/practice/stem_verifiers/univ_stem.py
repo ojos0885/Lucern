@@ -2676,7 +2676,14 @@ def _real_domain_conditions(conditions: _Domain, symbols: dict[Any, Any]) -> _Do
             if arg.is_nonnegative is False:
                 raise ValueError("Outside real domain")
             if not arg.is_nonnegative:
-                coeff, rest = arg.as_coeff_Mul()
+                # Once the denominator is known to be nonzero, a/b and a*b
+                # have the same sign. Abs(1/u) may have unknown finiteness at
+                # u=0, which is already guarded by a separate condition.
+                num, den = arg.as_numer_denom()
+                sign_product = num * den
+                if all(f.is_extended_nonnegative for f in sp.Mul.make_args(sign_product)):
+                    continue
+                coeff, rest = sign_product.as_coeff_Mul()
                 result.add((mode, -rest if coeff < 0 else rest))
             continue
         if arg.is_zero is True:

@@ -166,3 +166,48 @@ def test_univariate_domain_on_primitives_does_not_apply_to_constants():
     assert not verify_univ_calc_answer(
         "x+C", "x+C+0/C", question=r"\int 1\,dx", problem_context={"domain": r"(0,+\infty)"}
     ).passed
+
+
+@pytest.mark.parametrize(
+    ("level", "seed"),
+    [
+        (145, 86694563),
+        (147, 292127244),
+        (148, 1403679892),
+        (150, 77228352),
+        (151, 1030643547),
+    ],
+)
+def test_expanded_absolute_reciprocal_keeps_both_exclusions(level, seed):
+    import sympy as sp
+
+    from deeptutor.services.practice.calc_drill import generate_problem
+    from deeptutor.services.practice.calc_drill.registry import _verify_problem_answer
+    from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
+
+    problem = generate_problem(level, seed)
+    primitive = _parse_calc_sympy(problem.expected_answer)
+    core = primitive.subs(sp.Symbol("C", real=True), 0)
+    alternate = sp.latex(core)
+    assert _verify_problem_answer(problem, alternate + "+C")[0]
+    assert not _verify_problem_answer(problem, alternate)[0]
+    assert not _verify_problem_answer(problem, "-(" + alternate + ") + C")[0]
+    assert not _verify_problem_answer(problem, alternate + "+1/(x-1)+C")[0]
+
+
+@pytest.mark.parametrize(
+    ("expected", "answer", "correct"),
+    [
+        ("-ln(abs(x))+C", "ln(1/abs(x))+C", True),
+        ("-ln(abs(x))+C", "ln(abs(1/x))+C", True),
+        ("-ln(abs(x))+C", "ln(1/abs(2*x))+C", True),
+        ("-ln(abs(x))+C", "ln(1/x)+C", False),
+        ("-ln(abs(x))+C", "ln(-1/abs(x))+C", False),
+        ("-ln(abs(x))+C", "ln(1/abs(x+1))+C", False),
+        ("-ln(abs(x))+C", "ln(1/abs(x))+0/(x-1)+C", False),
+        ("-ln(abs(x))+C", "ln(1/abs(x))", False),
+        ("ln(abs(x))+C", "ln(abs(x)^2)/2+C", True),
+    ],
+)
+def test_reciprocal_sign_does_not_discard_a_real_restriction(expected, answer, correct):
+    assert verify_univ_calc_answer(expected, answer).passed is correct
