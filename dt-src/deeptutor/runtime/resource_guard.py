@@ -10,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 import sys
+from sys import modules as loaded_modules
 import threading
 import time
 from typing import Any
@@ -413,24 +414,21 @@ class ResourceGuard:
         *,
         sample: HostMemorySample | None = None,
     ) -> None:
-        if level == PRESSURE:
+        # Importing unused retrieval providers to reclaim an empty cache costs
+        # memory and can block on the import lock during desktop startup.
+        if level in (PRESSURE, CRITICAL):
             try:
-                from deeptutor.services.rag.memory_governor import governor
-
-                governor.sweep(mode="half")
+                module = loaded_modules.get("deeptutor.services.rag.memory_governor")
+                governor = getattr(module, "governor", None)
+                if governor is not None:
+                    governor.sweep(mode="half" if level == PRESSURE else "clear")
             except Exception:
-                logger.debug("PRESSURE governor half sweep failed", exc_info=True)
+                logger.debug("%s governor sweep failed", level, exc_info=True)
+        if level == PRESSURE:
             release_unused_memory(aggressive=False)
         elif level == CRITICAL:
             try:
-                from deeptutor.services.rag.memory_governor import governor
-
-                governor.sweep(mode="clear")
-            except Exception:
-                logger.debug("CRITICAL governor clear sweep failed", exc_info=True)
-            try:
-                from deeptutor.services.rag.pipelines.native import rerank as rerank_mod
-
+                rerank_mod = loaded_modules.get("deeptutor.services.rag.pipelines.native.rerank")
                 clear_cache = getattr(rerank_mod, "clear_reranker_cache", None)
                 if callable(clear_cache):
                     clear_cache()
