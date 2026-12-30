@@ -2622,3 +2622,112 @@ def test_junior_u02_line_boss_counts_and_relaxes_point_order():
         else:
             assert "不再要求" in tr["stem_zh"] and tr["final_answer"] == "6"
             assert "24-18=6" in tr["action_zh"] and "24+18=42" in tr["action_zh"]
+
+
+def _unit_specs_for_review(subject, unit, prefixes):
+    unit_id = f"{subject}.u{unit:02}"
+    specs = _load(_ATLAS / "banks" / subject / f"u{unit:02}.json")["specs"]
+    if subject == _H:
+        specs = itertools.chain(specs, (z["spec"] for z in _pack("h_math_part01", "variants")))
+    for spec in specs:
+        if spec["unit_id"] == unit_id and spec["sub_kc_id"].removeprefix(unit_id + ".").startswith(
+            prefixes
+        ):
+            yield spec
+
+
+def test_senior_u02_piecewise_endpoint_and_cross_interval_order():
+    checked = Counter()
+    for spec in _unit_specs_for_review(_H, 2, ("t03.",)):
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            stem = item["stem_zh"]
+            topic = spec["sub_kc_id"][-2:]
+            n, m = env["val_v"], env["val_w"]
+            assert 0 < n < m
+            first, last = item["steps"][:2]
+            _assert_no_length_cue(item)
+            if topic == "s3":
+                decreasing = "严格递减" in stem
+                slope = 2 if "2x+t" in stem else 1
+                cut = m - (slope - 1) * n
+                if slope == 1:
+                    assert int(item["final_answer"]) == cut
+                    _assert_all_diagnoses(
+                        item,
+                        {
+                            str(n): "hm_piecewise_branch_err",
+                            str(m + 1): "hm_ineq_endpt_eq_err",
+                            str(m + n): "formula_misapplied",
+                        },
+                    )
+                else:
+                    assert item["final_answer"] == rf"$[{cut},+\infty)$"
+                assert "等号" in last["action_zh"] and "左段" in last["action_zh"]
+                assert "x_1" in first["prompt_zh"] and "x_2" in first["prompt_zh"]
+                assert (">" if decreasing else "<") in first["options"][first["expected_answer"]]
+                # Weak inequalities on every cross-pair can also imply strict order
+                # when a branch is open and strictly monotone. Use disjoint relations.
+                for choice in first["options"].values():
+                    assert re.fullmatch(r"\$[fg]\(x_1\)[<=>][fg]\(x_2\)\$", choice)
+                # At equality the unoccupied limit on the left is attained on the right only.
+                for delta in (-1, 0, 1):
+                    t = cut + delta
+                    left = t - n + 0.5 if decreasing else n - 0.5 + m
+                    right = -n + m if decreasing else slope * n + t
+                    assert (left > right if decreasing else left < right) == (delta >= 0)
+                checked[("order", decreasing, slope)] += 1
+            elif topic == "s2":
+                assert "外层总沿用" not in str(item["steps"])
+                if "仪表" in stem:
+                    assert item["final_answer"] == "$-" + str(m) + "$ 和 $" + str(n) + "$"
+                else:
+                    assert int(item["final_answer"]) == (3 * m if "3x" in stem else m)
+                    if "3x" in stem:
+                        _assert_all_diagnoses(
+                            item,
+                            {
+                                str(m): "formula_misapplied",
+                                str(2 * m): "hm_piecewise_branch_err",
+                                str(-3 * m): "sign_inversion",
+                            },
+                        )
+                    assert "内层" in first["prompt_zh"] or "外层" in first["prompt_zh"]
+            elif "最大值" in stem:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(n): "hm_ineq_endpt_eq_err",
+                        str(n + m): "formula_misapplied",
+                        "不存在": "hm_piecewise_branch_err",
+                    },
+                )
+        _assert_no_length_cue(spec["unseen_transfer"])
+    assert checked == {("order", False, 1): 53, ("order", True, 1): 30, ("order", False, 2): 30}
+
+
+def test_senior_u02_composition_boss_chooses_the_outer_branch_again():
+    boss = next(
+        row["spec"] for row in _pack(_H, "boss") if row["spec"]["problem_id"] == "h_math.u02.boss03"
+    )
+    for params, env in _instances(boss):
+        item = _render_problem(boss, params, env)
+        a, b, c = item["steps"]
+        n, m = env["val_v"], env["val_w"]
+        assert 0 < n < m
+        assert int(a["options"][a["expected_answer"]]) == n
+        assert int(b["options"][b["expected_answer"]]) == m
+        assert int(item["final_answer"]) == 2 * m - n
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(2 * m): "hm_piecewise_branch_err",
+                str(m - n): "formula_misapplied",
+                str(m): "domain_boundary_omitted",
+            },
+        )
+        assert "内层" in c["hints"][1]["prompt_zh"]
+    transfer = boss["unseen_transfer"]
+    assert int(transfer["final_answer"]) == 13
+    assert "严格递增" not in str(transfer["steps"])
+    assert "右端" in transfer["steps"][-1]["action_zh"]

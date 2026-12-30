@@ -308,8 +308,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_piecewise_branch_err",
-        "domain_boundary_omitted",
-        "hm_func_same_dom_only_rule"
+        "hm_ineq_endpt_eq_err",
+        "hm_set_rep_var_confused",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -349,8 +350,9 @@
       ],
       "misconception_codes": [
         "hm_piecewise_branch_err",
-        "domain_boundary_omitted",
-        "hm_abs_neg_branch_drop"
+        "formula_misapplied",
+        "hm_ineq_endpt_eq_err",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -394,7 +396,8 @@
       "misconception_codes": [
         "hm_piecewise_branch_err",
         "hm_ineq_endpt_eq_err",
-        "domain_boundary_omitted"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
