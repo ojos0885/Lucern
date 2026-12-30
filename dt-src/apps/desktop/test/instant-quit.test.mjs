@@ -57,7 +57,10 @@ class BrowserWindow extends EventEmitter {
   isDestroyed() { return this._destroyed; }
   loadFile() { return Promise.resolve(); }
   loadURL() { return Promise.resolve(); }
-  hide() { events.push(this._id + '.hide'); }
+  hide() {
+    events.push(this._id + '.hide');
+    if (process.env.MOCK_BROKEN === this._id + '.hide') throw new Error('renderer gone');
+  }
   show() {}
   showInactive() {}
   focus() {}
@@ -66,6 +69,7 @@ class BrowserWindow extends EventEmitter {
     if (!this._destroyed) {
       this._destroyed = true;
       events.push(this._id + '.destroy');
+      if (process.env.MOCK_BROKEN === this._id + '.destroy') throw new Error('renderer gone');
       this.emit('closed');
     }
   }
@@ -144,7 +148,7 @@ export function spawn(cmd, args) {
 }
 `;
 
-async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '' } = {}) {
+async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '', broken = '' } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
   await mkdir(desktopDir, { recursive: true });
@@ -191,6 +195,7 @@ async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '' 
       ...process.env,
       MOCK_DESKTOP_DIR: desktopDir,
       MOCK_STOP_FAILS: stopFails ? '1' : '0',
+      MOCK_BROKEN: broken,
       MOCK_FLUSH: flush,
     },
     timeout: 15000,
@@ -228,6 +233,20 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const broken of ['main.hide', 'splash.destroy', 'main.destroy']) {
+  test(`a failed ${broken} cannot prevent storage flush or leave the owner running`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-window-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { broken });
+    assert.ok(events.includes(broken), events.join(', '));
+    const flush = events.indexOf('flushStorageData.done');
+    assert.ok(flush >= 0 && events.indexOf('spawn:--stop') > flush, events.join(', '));
+    assert.equal(events.filter(event => event === 'spawn:--stop').length, 1);
+    assert.ok(events.includes('serviceOwner.stdin.end'));
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
 
 for (const flush of ['throw', 'reject', 'stall']) {
   test(`attached quits through a storage flush ${flush} and still stops services once`, async t => {

@@ -48,7 +48,7 @@ import {
   resolveUpdateCapabilities,
 } from './store-channel.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
-import { attachCloseChoices, flushStorageOnQuit } from './window-lifecycle.mjs';
+import { attachCloseChoices, disposeOnQuit, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
 import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
@@ -1393,33 +1393,28 @@ if (singleInstanceAction === 'exit-immediately') {
     clearTimeout(interfaceTimer);
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
-    trayQuickReview?.stop();
-    pdfHandoff?.dispose();
-    captureShortcut?.dispose();
-    captureManager?.dispose();
-    popoutManager?.disposeAll();
-    closeProbeAgent();
-    desktopVault?.dispose();
     handoffDone = true;
-    if (splashWindow && !splashWindow.isDestroyed()) {
-      splashWindow.destroy();
-      splashWindow = undefined;
-    }
-    closeChoices?.dispose();
-    // Hide the main window immediately so closing feels instantaneous instead of
-    // lingering on a "Stopping local services" screen while the backend drains.
-    if (window && !window.isDestroyed()) {
-      window.hide();
-    }
+    disposeOnQuit(
+      () => trayQuickReview?.stop(),
+      () => pdfHandoff?.dispose(),
+      () => captureShortcut?.dispose(),
+      () => captureManager?.dispose(),
+      () => popoutManager?.disposeAll(),
+      closeProbeAgent,
+      () => desktopVault?.dispose(),
+      () => { if (splashWindow && !splashWindow.isDestroyed()) splashWindow.destroy(); },
+      () => closeChoices?.dispose(),
+      // Hide before the backend drains, even if another window disappeared.
+      () => { if (window && !window.isDestroyed()) window.hide(); },
+    );
+    splashWindow = undefined;
     const safetyExit = setTimeout(() => { exitAllowed = true; app.quit(); }, 44000);
     safetyExit.unref?.();
     void (async () => {
       try {
         await flushStorageOnQuit(() => session.fromPartition('persist:deeptutor').flushStorageData(), zoomWrite);
-        if (window && !window.isDestroyed()) {
-          window.destroy();
-          window = undefined;
-        }
+        disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
+        window = undefined;
         await stopWorker();
       } finally {
         clearTimeout(safetyExit);

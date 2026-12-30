@@ -4,6 +4,14 @@ import { buildTrayMenuTemplate, formatTrayTooltip } from './tray-quick-review.mj
 
 export { buildTrayMenuTemplate };
 
+// Electron objects can be destroyed by another close handler. One failed
+// synchronous cleanup must not strand the others or block service shutdown.
+export function disposeOnQuit(...steps) {
+  for (const step of steps) {
+    try { step(); } catch { /* Continue teardown. */ }
+  }
+}
+
 // Leave time for service shutdown even if a closing session throws or
 // a pending preference write never settles. Restore uses its own strict flush.
 export async function flushStorageOnQuit(flush, pendingWrite) {

@@ -22,7 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
-import { attachCloseChoices, flushStorageOnQuit } from './window-lifecycle.mjs';
+import { attachCloseChoices, disposeOnQuit, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { fileURLToPath } from 'node:url';
@@ -566,25 +566,25 @@ if (!app.requestSingleInstanceLock()) {
     if (quitting) return;
     quitting = true;
     handoffDone = true;
-    choices?.dispose();
-    if (window && !window.isDestroyed()) {
-      window.hide();
-    }
-    if (splashWindow && !splashWindow.isDestroyed()) {
-      splashWindow.destroy();
-      splashWindow = undefined;
-    }
+    disposeOnQuit(
+      () => choices?.dispose(),
+      () => { if (window && !window.isDestroyed()) window.hide(); },
+      () => { if (splashWindow && !splashWindow.isDestroyed()) splashWindow.destroy(); },
+    );
+    splashWindow = undefined;
     clearTrayTrimTimer();
     clearTimeout(themeDebounce);
     themeDebounce = undefined;
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
-    trayQuickReview?.stop();
-    pdfHandoff?.dispose();
-    captureShortcut?.dispose();
-    captureManager?.dispose();
-    popoutManager?.disposeAll();
-    closeProbeAgent();
+    disposeOnQuit(
+      () => trayQuickReview?.stop(),
+      () => pdfHandoff?.dispose(),
+      () => captureShortcut?.dispose(),
+      () => captureManager?.dispose(),
+      () => popoutManager?.disposeAll(),
+      closeProbeAgent,
+    );
     // Preparation may still be launching children. Finish that admission before
     // stopping services, so closing during a cold start cannot leave a late worker.
     const safetyExit = setTimeout(() => {
@@ -596,10 +596,8 @@ if (!app.requestSingleInstanceLock()) {
       try {
         await admission?.catch(() => {});
         await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
-        if (window && !window.isDestroyed()) {
-          window.destroy();
-          window = undefined;
-        }
+        disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
+        window = undefined;
         await helper('--stop');
         endServiceOwnerStdin();
       } catch (error) {
