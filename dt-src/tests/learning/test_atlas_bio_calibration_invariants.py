@@ -2579,6 +2579,74 @@ def test_offline_examples_use_the_same_denominator_they_describe():
     assert trials[2, 2] == 2 and "两个双链的两端均已限定" in text
 
 
+def test_card_questions_work_without_the_original_choice_list():
+    # The concept map shows just the prompt until the student asks for a check.
+    questions = {
+        "h_bio.u02.t03.s3": (
+            "一种细胞结构把核内物质与细胞质分隔开，并允许部分大分子经孔道交换。它是生物膜系统的哪一部分？",
+            "核膜",
+            "核糖体",
+        ),
+        "h_bio.u04.t03.s3": (
+            "要由根尖细胞中各期所占比例估计持续时间，所选区域和细胞周期的同步性应满足什么条件？",
+            "不同步的分生区细胞",
+            "同步停在中期的细胞",
+        ),
+        "h_bio.u05.t01.s4": (
+            "两条同源染色体的标记组合为AB和ab，大写表示显性。携带A的重组型是哪一种？",
+            "含一个显性标记的Ab",
+            "含两个显性标记的AB",
+        ),
+        "h_bio.u05.t05.s2": (
+            "雌雄双方都能产生多种基因型的配子。与雌雄配子按固定方式配对相比，随机受精能直接增加什么？",
+            "合子基因型组合的多样性",
+            "雌雄配子各自的类型数",
+        ),
+        "h_bio.u06.t08.s1": (
+            "检验果蝇白眼基因位于X染色体上的假设时，记录子代眼色后，还应按个体的哪项特征分组统计？",
+            "性别",
+            "翅型",
+        ),
+        "h_bio.u07.t04.s2": (
+            "两段双链DNA的长度和四种碱基各自的含量都相同。什么差异仍能使两者携带不同的遗传信息？",
+            "碱基排列顺序",
+            "碱基组成比例",
+        ),
+        "h_bio.u10.t04.s2": (
+            "在同一片林中，不同高度的树洞和枝条适合不同鸟类筑巢。除食物分布外，这体现了哪种资源的分层？",
+            "栖息空间",
+            "活动时间",
+        ),
+        "h_bio.u10.t04.s4": (
+            "两地取样深度相同，一地每份土样覆盖的面积更大。若按每份土样所占的空间大小统一取样量，应使哪项指标一致？",
+            "土样体积",
+            "类群数量",
+        ),
+        "h_bio.u07.t12.s1": (
+            "同一环境中，种群已有可遗传的性状差异。自然选择通过影响生存和繁殖机会，直接作用于哪个层次？",
+            "作用于个体的表型",
+            "作用于等位基因频率",
+        ),
+    }
+    lessons = {r["sub_kc_id"]: r for r in _rows("feynman")}
+    facts, alternatives, explanations = _scenario_choices()
+    for kc, (question, expected, wrong) in questions.items():
+        assert facts[question] == expected
+        assert alternatives[question] == {wrong}
+        record = lessons[kc]["why_invent_zh"].partition("为例，")[-1]
+        prompt, mark, answer = record.rpartition("？")
+        assert prompt + mark == question
+        assert answer == expected + "。" + explanations[question]
+    assert (
+        explanations["叶肉细胞中用作环流参照物的绿色颗粒是什么？"]
+        == "叶绿体含叶绿素，个体大小也适合用普通光学显微镜观察。"
+    )
+    recombinants = {a + b for a in "Aa" for b in "Bb"} - {"AB", "ab"}
+    assert sorted(x for x in recombinants if x.startswith("A")) == ["Ab"]
+    reason = explanations[questions["h_bio.u05.t01.s4"][0]]
+    assert all(x in reason for x in ["Ab", "aB", "AB", "亲本型"])
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
