@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from asyncio import Queue, create_task
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -298,7 +299,7 @@ class _InflightFlight:
     key: tuple[str, ...]
     deck_id: str
     events: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    subscribers: set[asyncio.Queue[tuple[str, dict[str, Any]] | None]] = field(default_factory=set)
+    subscribers: set[Queue[tuple[str, dict[str, Any]] | None]] = field(default_factory=set)
     cancel_event: asyncio.Event = field(default_factory=asyncio.Event)
     finished: bool = False
     task: asyncio.Task[None] | None = None
@@ -791,36 +792,37 @@ async def stream_knowledge_sheet_endpoint(
                 except Exception:
                     pass
 
-    # Join existing Single-Flight or start a new one
-    sub_queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
-    async with _INFLIGHT_LOCK:
-        flight = _INFLIGHT.get(flight_key)
-        if flight is None or flight.cancel_event.is_set() or flight.finished:
-            deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
-            flight = _InflightFlight(key=flight_key, deck_id=deck_id)
-            _INFLIGHT[flight_key] = flight
-            flight.subscribers.add(sub_queue)
-            replay_snapshot: list[tuple[str, dict[str, Any]]] = []
-            flight.task = asyncio.create_task(
-                _run_flight(
-                    flight,
-                    store=store,
-                    material_id=mid,
-                    db_path=db_path,
-                    workspace_id=workspace_id,
-                    scope_hash=scope_hash,
-                    payload=payload,
-                    explicit_scope=explicit_scope,
-                    current_locator=effective_locator,
-                    resume_state=resume_state,
-                    legacy_resume_deck=legacy_resume_deck,
-                )
-            )
-        else:
-            replay_snapshot = list(flight.events)
-            flight.subscribers.add(sub_queue)
-
     async def _event_stream():
+        # Register only after headers are delivered. Closing an unstarted async
+        # generator never runs its finally block, leaving a phantom subscriber.
+        sub_queue: Queue[tuple[str, dict[str, Any]] | None] = Queue()
+        async with _INFLIGHT_LOCK:
+            flight = _INFLIGHT.get(flight_key)
+            if flight is None or flight.cancel_event.is_set() or flight.finished:
+                deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
+                flight = _InflightFlight(key=flight_key, deck_id=deck_id)
+                _INFLIGHT[flight_key] = flight
+                flight.subscribers.add(sub_queue)
+                replay_snapshot: list[tuple[str, dict[str, Any]]] = []
+                flight.task = create_task(
+                    _run_flight(
+                        flight,
+                        store=store,
+                        material_id=mid,
+                        db_path=db_path,
+                        workspace_id=workspace_id,
+                        scope_hash=scope_hash,
+                        payload=payload,
+                        explicit_scope=explicit_scope,
+                        current_locator=effective_locator,
+                        resume_state=resume_state,
+                        legacy_resume_deck=legacy_resume_deck,
+                    )
+                )
+            else:
+                replay_snapshot = list(flight.events)
+                flight.subscribers.add(sub_queue)
+
         # The producer may already have enqueued the skeleton while this subscriber
         # is resuming from a timeout. Start its heartbeat only after first delivery.
         last_sent: float | None = None
