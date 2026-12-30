@@ -2046,7 +2046,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
     assert seen == {"product": 60, "parentheses": 40}
 
 
-@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2)])
+@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2)])
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
         _assert_margin(subject, item)
@@ -2731,3 +2731,130 @@ def test_senior_u02_composition_boss_chooses_the_outer_branch_again():
     assert int(transfer["final_answer"]) == 13
     assert "严格递增" not in str(transfer["steps"])
     assert "右端" in transfer["steps"][-1]["action_zh"]
+
+
+def test_junior_u02_clock_units_and_angle_constructions():
+    from fractions import Fraction
+
+    group = {"t04.s1", "t04.s2", "t04.s3", "t04.s4", "t05.s1", "t05.s2", "t05.s3"}
+    specs = {spec["sub_kc_id"][-6:]: spec for spec in _bank(_J) if spec["unit_id"] == "j_math.u02"}
+    for topic in group:
+        spec = specs[topic]
+        _assert_no_length_cue(spec["unseen_transfer"])
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            _assert_no_length_cue(item)
+            x = env["val_v"]
+            if topic == "t04.s1":
+                assert int(item["final_answer"]) == 360 * x // 60
+                options = {
+                    _rational_option(o["text"]): o["misconception_code"]
+                    for o in item["final_options"]
+                    if o.get("misconception_code")
+                }
+                assert options == {
+                    x: "jm_word_rate_work_unit",
+                    Fraction(x, 2): "formula_misapplied",
+                    Fraction(360 * x, 100): "jm_angle_dms_base100",
+                }
+            elif topic == "t04.s2":
+                m = env["val_w"]
+                assert int(item["final_answer"]) == (60 * x + m) * 60 + 30
+                _assert_numeric_diagnoses(
+                    item,
+                    {
+                        10000 * x + 100 * m + 30: "jm_angle_dms_base100",
+                        3600 * x + m + 30: "formula_misapplied",
+                        3600 * x + 60 * (m + 30): "jm_word_rate_work_unit",
+                    },
+                )
+            elif topic == "t04.s4":
+                assert "指定" in item["stem_zh"] and "同样半径" in item["stem_zh"]
+                assert "弦" in item["final_answer"] and "弧" not in item["final_answer"]
+            elif topic == "t05.s1":
+                assert 0 < x < 90 and int(item["final_answer"]) == 270 - 2 * x
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        "90": "sign_inversion",
+                        str(180 - x): "formula_misapplied",
+                        str(180 - 2 * x): "jm_comp_supp_swap",
+                    },
+                )
+
+    _assert_numeric_diagnoses(
+        specs["t04.s2"]["unseen_transfer"],
+        {70: "jm_angle_dms_base100", 90: "sign_inversion", 60: "formula_misapplied"},
+    )
+    naming = specs["t04.s1"]["unseen_transfer"]
+    assert "顶点" in naming["steps"][0]["prompt_zh"]
+    assert "时针" not in str(naming["concept_rubric"])
+    assert "时针" not in str(naming["steps"][-1]["hints"])
+    rays = specs["t04.s3"]["unseen_transfer"]
+    assert "同侧" in rays["action_zh"] and "异侧" in rays["action_zh"]
+    assert int(rays["final_answer"]) == abs(2 - 3) + 2 + 3
+    cards = {card["sub_kc_id"]: card for card in _pack(_J, "feynman")}
+    trees = {tree["sub_kc_id"]: tree for tree in _pack(_J, "trees")}
+    for topic, word in {
+        "t04.s1": "分针",
+        "t04.s2": "秒",
+        "t04.s3": "同侧",
+        "t04.s4": "弦",
+        "t05.s1": "补角",
+        "t05.s2": "方程",
+        "t05.s3": "正北",
+    }.items():
+        kc = specs[topic]["sub_kc_id"]
+        assert word in cards[kc]["boundary_counterexample_zh"]
+        assert any(word in b["why_this_step_zh"] for b in trees[kc]["step_branches"])
+
+
+def test_junior_u02_boss_directed_clock_turns_and_interior_bisectors():
+    from fractions import Fraction
+
+    bosses = {r["spec"]["problem_id"]: r["spec"] for r in _pack(_J, "boss")}
+    directed = bosses["j_math.u02.boss04"]
+    turns = []
+    for params, env in _instances(directed):
+        item = _render_problem(directed, params, env)
+        h, m = env["val_v"], env["val_w"]
+        turn = 30 * h + Fraction(m, 2) - 6 * m
+        turns.append(turn)
+        assert 0 < turn < 360
+        assert "顺时针" in item["steps"][0]["prompt_zh"]
+        assert "借一度" not in str(item["steps"])
+        assert "jm_solid_face_edge_mix" not in str(item)
+        assert _rational_option(item["final_answer"]) == turn / Fraction(11, 2)
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(Fraction(60 * h, 11)): "domain_boundary_omitted",
+                str(turn / Fraction(13, 2)): "sign_inversion",
+                str(turn / 6): "formula_misapplied",
+            },
+        )
+    assert min(turns) < 180 < max(turns)
+    tr = directed["unseen_transfer"]
+    assert _rational_option(tr["final_answer"]) == Fraction(337, 22)
+    assert "一半" in tr["steps"][-1]["action_zh"]
+    right = bosses["j_math.u02.boss05"]
+    for params, env in _instances(right):
+        item = _render_problem(right, params, env)
+        a, b, c = item["steps"]
+        small = 45 - env["val_v"]
+        assert 0 < small < 45
+        assert b["options"][b["expected_answer"]] == str(small)
+        assert item["final_answer"] == "45"
+        assert "内角平分线" in item["stem_zh"]
+        assert "两倍" not in str(b["hints"][1]["sub_options"])
+        assert "jm_angle_dms_base100" not in str(item["steps"])
+    assert _rational_option(right["unseen_transfer"]["final_answer"]) == 43 + Fraction(47, 2)
+
+
+def test_junior_u02_supplement_transfer_diagnostic_keys():
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == "j_math.u02.t05.s1")
+    transfer = spec["unseen_transfer"]
+    assert transfer["final_answer"] == "178"
+    _assert_choice_diagnoses(
+        transfer, {"182": "sign_inversion", "2": "formula_misapplied", "88": "jm_comp_supp_swap"}
+    )

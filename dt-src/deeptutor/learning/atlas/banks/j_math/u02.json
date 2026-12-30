@@ -4276,8 +4276,8 @@
         "derived": {
           "ok": "6*val_v",
           "w1": "val_v",
-          "w2": "30*val_v",
-          "w3": "ok+1"
+          "w2": "val_v/2",
+          "w3": "18*val_v/5"
         }
       },
       "stem_zh_template": "从 $12$ 时整开始经过 ${val_v}$ 分钟，分针转过了多少度？",
@@ -4289,7 +4289,7 @@
           "kc_id": "j_math.u02.t04.s1",
           "prompt_zh": "钟表时针每分钟转过多少度？",
           "action_zh": "$0.5^\\circ$。",
-          "why_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+          "why_zh": "时针转一周需要 $12\\times60=720$ 分钟，每分钟转 $360^\\circ\\div720=0.5^\\circ$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4299,34 +4299,35 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_angle_dms_base100",
-            "B": "jm_angle_ray_in_out_omit"
+            "A": "formula_misapplied",
+            "B": "jm_word_rate_work_unit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在三点半，时针已转过 $15^\\circ$，与分针所成较小角为 $75^\\circ$。",
-              "text_zh": "在三点半，时针已转过 $15^\\circ$，与分针所成较小角为 $75^\\circ$。"
+              "prompt_zh": "时针绕钟面一周需要多少分钟？",
+              "text_zh": "时针绕钟面一周需要多少分钟？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从整点经过半小时，时针仍指向原整点刻度吗？",
-              "text_zh": "从整点经过半小时，时针仍指向原整点刻度吗？",
+              "prompt_zh": "时针转一周需要多少小时？",
+              "text_zh": "时针转一周需要多少小时？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "1 小时",
+                "12 小时",
+                "24 小时"
               ],
-              "sub_expected": "否",
+              "sub_expected": "12 小时",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$0.5^\\circ$。用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
-              "text_zh": "$0.5^\\circ$。用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。"
+              "prompt_zh": "$0.5^\\circ$。时针转一周需要 $12\\times60=720$ 分钟，每分钟转 $360^\\circ\\div720=0.5^\\circ$。",
+              "text_zh": "$0.5^\\circ$。时针转一周需要 $12\\times60=720$ 分钟，每分钟转 $360^\\circ\\div720=0.5^\\circ$。"
             }
           ]
         },
@@ -4336,7 +4337,7 @@
           "kc_id": "j_math.u02.t04.s1",
           "prompt_zh": "从 $12$ 时整开始经过 ${val_v}$ 分钟，分针转过了多少度？",
           "action_zh": "分针一小时转 $360^\\circ$，一分钟转 $6^\\circ$。",
-          "why_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+          "why_zh": "分针与时针转一周的时间不同。分针的转角等于它每分钟转过的度数乘经过的分钟数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4347,16 +4348,16 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_angle_dms_base100",
-            "C": "jm_angle_ray_in_out_omit",
-            "D": "jm_solid_face_edge_mix"
+            "B": "jm_word_rate_work_unit",
+            "C": "formula_misapplied",
+            "D": "jm_angle_dms_base100"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
-              "text_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。"
+              "prompt_zh": "看清是哪一根针。它转一周用多少分钟？",
+              "text_zh": "看清是哪一根针。它转一周用多少分钟？"
             },
             {
               "level": 2,
@@ -4375,8 +4376,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "分针一小时转 $360^\\circ$，一分钟转 $6^\\circ$。因此，答案为${ok}$。",
-              "text_zh": "分针一小时转 $360^\\circ$，一分钟转 $6^\\circ$。因此，答案为${ok}$。"
+              "prompt_zh": "分针一小时转 $360^\\circ$，一分钟转 $6^\\circ$。因此共转过 $6\\times {val_v}^\\circ={ok}^\\circ$。",
+              "text_zh": "分针一小时转 $360^\\circ$，一分钟转 $6^\\circ$。因此共转过 $6\\times {val_v}^\\circ={ok}^\\circ$。"
             }
           ]
         }
@@ -4390,17 +4391,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_angle_dms_base100"
         }
       ],
       "eedi_choices": [
@@ -4414,25 +4415,25 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_angle_dms_base100"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+          "point_zh": "分针与时针转一周的时间不同。分针的转角等于它每分钟转过的度数乘经过的分钟数。",
           "required": true
         },
         {
@@ -4464,7 +4465,7 @@
         "expected_answer": "$\\angle AOB$",
         "final_answer": "$\\angle AOB$",
         "action_zh": "顶点 $O$ 写在中间，两侧的字母分别取自射线 $OA$ 和 $OB$。射线 $OC$ 与 $OA$ 所成的是直角。",
-        "why_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+        "why_zh": "用三个字母表示角时，把顶点写在中间，其余两个字母分别取自这个角的两边。",
         "final_options": [
           {
             "key": "A",
@@ -4474,17 +4475,17 @@
           {
             "key": "B",
             "text": "$\\angle OAB$",
-            "misconception_code": "jm_angle_dms_base100"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "C",
             "text": "$\\angle AOC$",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "misconception_code": "jm_angle_ray_in_out_omit"
           },
           {
             "key": "D",
             "text": "$\\angle ABO$",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -4492,9 +4493,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u02.t04.s1",
-            "prompt_zh": "从整点经过半小时，时针仍指向原整点刻度吗？",
-            "action_zh": "否。用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
-            "why_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+            "prompt_zh": "从同一点引出三条不同的射线，只写顶点能唯一指明其中一个角吗？",
+            "action_zh": "否。",
+            "why_zh": "每两条射线就确定一个角，这几个角的顶点相同。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -4503,34 +4504,34 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_dms_base100"
+              "B": "jm_angle_ray_in_out_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在三点半，时针已转过 $15^\\circ$，与分针所成较小角为 $75^\\circ$",
-                "text_zh": "在三点半，时针已转过 $15^\\circ$，与分针所成较小角为 $75^\\circ$"
+                "prompt_zh": "先画一个角，再从它的顶点向角内画一条射线。现在图中有几个角？",
+                "text_zh": "先画一个角，再从它的顶点向角内画一条射线。现在图中有几个角？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钟表时针每分钟转过多少度？",
-                "text_zh": "钟表时针每分钟转过多少度？",
+                "prompt_zh": "用三个字母表示角时，哪一项指明两条边的公共端点？",
+                "text_zh": "用三个字母表示角时，哪一项指明两条边的公共端点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0.5^\\circ$",
-                  "$6^\\circ$",
-                  "$30^\\circ$"
+                  "第一个字母",
+                  "中间的字母",
+                  "最后的字母"
                 ],
-                "sub_expected": "$0.5^\\circ$",
+                "sub_expected": "中间的字母",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
-                "text_zh": "否。用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。"
+                "prompt_zh": "否。每两条射线就确定一个角，这几个角的顶点相同。",
+                "text_zh": "否。每两条射线就确定一个角，这几个角的顶点相同。"
               }
             ]
           },
@@ -4540,7 +4541,7 @@
             "kc_id": "j_math.u02.t04.s1",
             "prompt_zh": "从点 $O$ 引出三条不同的射线 $OA,OB,OC$。已知 $OA$ 与 $OC$ 垂直，$OA$ 与 $OB$ 的夹角为 $2^\\circ$。用三个字母怎样标记这个 $2^\\circ$ 的角？",
             "action_zh": "顶点 $O$ 写在中间，两侧的字母分别取自射线 $OA$ 和 $OB$。射线 $OC$ 与 $OA$ 所成的是直角。",
-            "why_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+            "why_zh": "用三个字母表示角时，把顶点写在中间，其余两个字母分别取自这个角的两边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -4551,22 +4552,22 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_dms_base100",
-              "C": "jm_solid_face_edge_mix",
-              "D": "jm_angle_ray_in_out_omit"
+              "B": "converse_confusion",
+              "C": "jm_angle_ray_in_out_omit",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
-                "text_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。"
+                "prompt_zh": "要标记的角由哪两条射线组成？它们的公共端点在哪里？",
+                "text_zh": "要标记的角由哪两条射线组成？它们的公共端点在哪里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从整点经过半小时，时针仍指向原整点刻度吗？",
-                "text_zh": "从整点经过半小时，时针仍指向原整点刻度吗？",
+                "prompt_zh": "从同一点引出三条不同的射线，只写顶点能唯一指明其中一个角吗？",
+                "text_zh": "从同一点引出三条不同的射线，只写顶点能唯一指明其中一个角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "是",
@@ -4587,7 +4588,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "用三个字母记角时顶点居中，单写顶点须无歧义，也可用数字或希腊字母，钟面角要计入两针各自转过的角度。",
+            "point_zh": "用三个字母表示角时，把顶点写在中间，其余两个字母分别取自这个角的两边。",
             "required": true
           },
           {
@@ -4597,7 +4598,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "在三点半，时针已转过 $15^\\circ$，与分针所成较小角为 $75^\\circ$。",
+            "point_zh": "每两条射线就确定一个角，这几个角的顶点相同。",
             "required": false
           }
         ]
@@ -4628,270 +4629,270 @@
           "val_w": 3,
           "sc": "把 $2^\\circ 3^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "7410",
-          "w1": "153",
+          "w1": "20330",
           "w2": "7233",
-          "w3": "7380",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "9180",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $2\\times60+3=123$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "把 $3^\\circ 4^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "11070",
-          "w1": "214",
+          "w1": "30430",
           "w2": "10834",
-          "w3": "11040",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "12840",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $3\\times60+4=184$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "把 $4^\\circ 5^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "14730",
-          "w1": "275",
+          "w1": "40530",
           "w2": "14435",
-          "w3": "14700",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "16500",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $4\\times60+5=245$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "把 $5^\\circ 6^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "18390",
-          "w1": "336",
+          "w1": "50630",
           "w2": "18036",
-          "w3": "18360",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "20160",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $5\\times60+6=306$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "把 $6^\\circ 7^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "22050",
-          "w1": "397",
+          "w1": "60730",
           "w2": "21637",
-          "w3": "22020",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "23820",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $6\\times60+7=367$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "把 $7^\\circ 8^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "25710",
-          "w1": "458",
+          "w1": "70830",
           "w2": "25238",
-          "w3": "25680",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "27480",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $7\\times60+8=428$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "把 $8^\\circ 9^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "29370",
-          "w1": "519",
+          "w1": "80930",
           "w2": "28839",
-          "w3": "29340",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "31140",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $8\\times60+9=489$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "把 $9^\\circ 10^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "33030",
-          "w1": "580",
+          "w1": "91030",
           "w2": "32440",
-          "w3": "33000",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "34800",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $9\\times60+10=550$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "把 $10^\\circ 11^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "36690",
-          "w1": "641",
+          "w1": "101130",
           "w2": "36041",
-          "w3": "36660",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "38460",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $10\\times60+11=611$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "把 $11^\\circ 12^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "40350",
-          "w1": "702",
+          "w1": "111230",
           "w2": "39642",
-          "w3": "40320",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "42120",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $11\\times60+12=672$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "把 $12^\\circ 13^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "44010",
-          "w1": "763",
+          "w1": "121330",
           "w2": "43243",
-          "w3": "43980",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "45780",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $12\\times60+13=733$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "把 $13^\\circ 14^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "47670",
-          "w1": "824",
+          "w1": "131430",
           "w2": "46844",
-          "w3": "47640",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "49440",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $13\\times60+14=794$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "把 $2^\\circ 4^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "7470",
-          "w1": "154",
+          "w1": "20430",
           "w2": "7234",
-          "w3": "7440",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "9240",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $2\\times60+4=124$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "把 $3^\\circ 5^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "11130",
-          "w1": "215",
+          "w1": "30530",
           "w2": "10835",
-          "w3": "11100",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "12900",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $3\\times60+5=185$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "把 $4^\\circ 6^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "14790",
-          "w1": "276",
+          "w1": "40630",
           "w2": "14436",
-          "w3": "14760",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "16560",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $4\\times60+6=246$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "把 $5^\\circ 7^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "18450",
-          "w1": "337",
+          "w1": "50730",
           "w2": "18037",
-          "w3": "18420",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "20220",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $5\\times60+7=307$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 6,
           "val_w": 8,
           "sc": "把 $6^\\circ 8^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "22110",
-          "w1": "398",
+          "w1": "60830",
           "w2": "21638",
-          "w3": "22080",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "23880",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $6\\times60+8=368$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 7,
           "val_w": 9,
           "sc": "把 $7^\\circ 9^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "25770",
-          "w1": "459",
+          "w1": "70930",
           "w2": "25239",
-          "w3": "25740",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "27540",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $7\\times60+9=429$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 8,
           "val_w": 10,
           "sc": "把 $8^\\circ 10^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "29430",
-          "w1": "520",
+          "w1": "81030",
           "w2": "28840",
-          "w3": "29400",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "31200",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $8\\times60+10=490$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 9,
           "val_w": 11,
           "sc": "把 $9^\\circ 11^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "33090",
-          "w1": "581",
+          "w1": "91130",
           "w2": "32441",
-          "w3": "33060",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "34860",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $9\\times60+11=551$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 10,
           "val_w": 12,
           "sc": "把 $10^\\circ 12^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "36750",
-          "w1": "642",
+          "w1": "101230",
           "w2": "36042",
-          "w3": "36720",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "38520",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $10\\times60+12=612$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 11,
           "val_w": 13,
           "sc": "把 $11^\\circ 13^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "40410",
-          "w1": "703",
+          "w1": "111330",
           "w2": "39643",
-          "w3": "40380",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "42180",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $11\\times60+13=673$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 12,
           "val_w": 14,
           "sc": "把 $12^\\circ 14^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "44070",
-          "w1": "764",
+          "w1": "121430",
           "w2": "43244",
-          "w3": "44040",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "45840",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $12\\times60+14=734$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 13,
           "val_w": 15,
           "sc": "把 $13^\\circ 15^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "47730",
-          "w1": "825",
+          "w1": "131530",
           "w2": "46845",
-          "w3": "47700",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "49500",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $13\\times60+15=795$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 2,
           "val_w": 5,
           "sc": "把 $2^\\circ 5^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "7530",
-          "w1": "155",
+          "w1": "20530",
           "w2": "7235",
-          "w3": "7500",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "9300",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $2\\times60+5=125$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 3,
           "val_w": 6,
           "sc": "把 $3^\\circ 6^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "11190",
-          "w1": "216",
+          "w1": "30630",
           "w2": "10836",
-          "w3": "11160",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "12960",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $3\\times60+6=186$ 分，换成秒后再加上原有的 $30$ 秒。"
         },
         {
           "val_v": 4,
           "val_w": 7,
           "sc": "把 $4^\\circ 7^\\prime 30^{\\prime\\prime}$ 化为秒，结果是多少？",
           "ok": "14850",
-          "w1": "277",
+          "w1": "40730",
           "w2": "14437",
-          "w3": "14820",
-          "reason": "每度有 $60$ 分、每分有 $60$ 秒，先将度化为分再将总分数化为秒。"
+          "w3": "16620",
+          "reason": "每度有 $60$ 分，每分有 $60$ 秒。先得 $4\\times60+7=247$ 分，换成秒后再加上原有的 $30$ 秒。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4913,15 +4914,15 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "sign_inversion",
-            "C": "jm_angle_dms_base100"
+            "A": "jm_angle_dms_base100",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1^\\circ 30^\\prime=1.5^\\circ$，小数部分应乘 $60$ 才得到分。",
-              "text_zh": "$1^\\circ 30^\\prime=1.5^\\circ$，小数部分应乘 $60$ 才得到分。"
+              "prompt_zh": "回想整整一度可以分成多少个相等的角分。",
+              "text_zh": "回想整整一度可以分成多少个相等的角分。"
             },
             {
               "level": 2,
@@ -4957,15 +4958,15 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_angle_dms_base100",
-            "{w2}": "sign_inversion",
-            "{w3}": "jm_solid_face_edge_mix"
+            "{w2}": "formula_misapplied",
+            "{w3}": "jm_word_rate_work_unit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "度、分、秒相邻单位间进率是六十，借位和进位都按六十处理。",
-              "text_zh": "度、分、秒相邻单位间进率是六十，借位和进位都按六十处理。"
+              "prompt_zh": "把度、分、秒分开写，哪一部分要连续换算两次？",
+              "text_zh": "把度、分、秒分开写，哪一部分要连续换算两次？"
             },
             {
               "level": 2,
@@ -4996,7 +4997,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "is_correct": true,
@@ -5014,7 +5015,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
@@ -5113,16 +5114,16 @@
             "options": [],
             "expected_answer": "30",
             "distractor_misconceptions": {
-              "90": "jm_angle_dms_base100",
-              "150": "sign_inversion",
-              "60": "jm_solid_face_edge_mix"
+              "70": "jm_angle_dms_base100",
+              "90": "sign_inversion",
+              "60": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "度、分、秒相邻单位间进率是六十，借位和进位都按六十处理。",
-                "text_zh": "度、分、秒相邻单位间进率是六十，借位和进位都按六十处理。"
+                "prompt_zh": "可以先把两角都化成分，或从被减数的整度中借一度。",
+                "text_zh": "可以先把两角都化成分，或从被减数的整度中借一度。"
               },
               {
                 "level": 2,
@@ -5189,146 +5190,146 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=2^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=2^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "4",
           "w1": "2",
           "w2": "1",
-          "w3": "178",
+          "w3": "356",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 3,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=3^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=3^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "6",
           "w1": "3",
           "w2": "3/2",
-          "w3": "177",
+          "w3": "354",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 4,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=4^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=4^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "8",
           "w1": "4",
           "w2": "2",
-          "w3": "176",
+          "w3": "352",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 5,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=5^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=5^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "10",
           "w1": "5",
           "w2": "5/2",
-          "w3": "175",
+          "w3": "350",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 6,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=6^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=6^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "12",
           "w1": "6",
           "w2": "3",
-          "w3": "174",
+          "w3": "348",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 7,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=7^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=7^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "14",
           "w1": "7",
           "w2": "7/2",
-          "w3": "173",
+          "w3": "346",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 8,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=8^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=8^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "16",
           "w1": "8",
           "w2": "4",
-          "w3": "172",
+          "w3": "344",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 9,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=9^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=9^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "18",
           "w1": "9",
           "w2": "9/2",
-          "w3": "171",
+          "w3": "342",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 10,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=10^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=10^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "20",
           "w1": "10",
           "w2": "5",
-          "w3": "170",
+          "w3": "340",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 11,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=11^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=11^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "22",
           "w1": "11",
           "w2": "11/2",
-          "w3": "169",
+          "w3": "338",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 12,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=12^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=12^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "24",
           "w1": "12",
           "w2": "6",
-          "w3": "168",
+          "w3": "336",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 13,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=13^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=13^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "26",
           "w1": "13",
           "w2": "13/2",
-          "w3": "167",
+          "w3": "334",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 14,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=14^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=14^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "28",
           "w1": "14",
           "w2": "7",
-          "w3": "166",
+          "w3": "332",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 15,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=15^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=15^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "30",
           "w1": "15",
           "w2": "15/2",
-          "w3": "165",
+          "w3": "330",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 16,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=16^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=16^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "32",
           "w1": "16",
           "w2": "8",
-          "w3": "164",
+          "w3": "328",
           "reason": "两半角相等，原角是一个半角的两倍。"
         },
         {
           "val_v": 17,
-          "sc": "$OC$ 平分 $\\angle AOB$，$\\angle AOC=17^\\circ$。求 $\\angle AOB$ 的度数。",
+          "sc": "射线 $OC$ 平分小于平角的 $\\angle AOB$，$\\angle AOC=17^\\circ$。求 $\\angle AOB$ 的度数。",
           "ok": "34",
           "w1": "17",
           "w2": "17/2",
-          "w3": "163",
+          "w3": "326",
           "reason": "两半角相等，原角是一个半角的两倍。"
         }
       ],
@@ -5351,15 +5352,15 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_angle_dms_base100",
-            "C": "jm_angle_ray_in_out_omit"
+            "A": "jm_angle_ray_in_out_omit",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "与同一射线分别成 $20^\\circ,50^\\circ$ 的两射线，夹角可为 $30^\\circ$ 或 $70^\\circ$。",
-              "text_zh": "与同一射线分别成 $20^\\circ,50^\\circ$ 的两射线，夹角可为 $30^\\circ$ 或 $70^\\circ$。"
+              "prompt_zh": "把角沿候选射线对折，两边何时会重合？",
+              "text_zh": "把角沿候选射线对折，两边何时会重合？"
             },
             {
               "level": 2,
@@ -5399,16 +5400,16 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_solid_face_edge_mix",
-            "B": "jm_angle_dms_base100",
-            "C": "jm_angle_ray_in_out_omit"
+            "A": "jm_angle_ray_in_out_omit",
+            "B": "converse_confusion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。",
-              "text_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。"
+              "prompt_zh": "把所给角的两部分分别标出来，已知度数对应哪一部分？",
+              "text_zh": "把所给角的两部分分别标出来，已知度数对应哪一部分？"
             },
             {
               "level": 2,
@@ -5437,17 +5438,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_angle_ray_in_out_omit"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -5460,19 +5461,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_angle_ray_in_out_omit"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -5512,30 +5513,30 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若射线 $OB,OC$ 与 $OA$ 所成的角分别为 $2^\\circ$ 和 $3^\\circ$，且分居直线 $OA$ 两侧，求较小的 $\\angle BOC$ 的度数。",
-        "expected_answer": "5",
-        "final_answer": "5",
-        "action_zh": "两条射线位于两侧，且两角和小于平角，所以把两个角相加。",
-        "why_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。",
+        "stem_zh": "射线 $OB,OC$ 分别与射线 $OA$ 成 $2^\\circ$ 和 $3^\\circ$ 的角，未说明它们在直线 $OA$ 的哪一侧。求较小的 $\\angle BOC$ 所有可能度数之和。",
+        "expected_answer": "6",
+        "final_answer": "6",
+        "action_zh": "同侧时夹角为 $3^\\circ-2^\\circ=1^\\circ$。异侧时夹角为 $3^\\circ+2^\\circ=5^\\circ$。两种度数不同，要求的是它们的和。",
+        "why_zh": "先分别画出两条射线在直线 $OA$ 同侧与异侧的情形，图中均取不超过平角的夹角。",
         "final_options": [
           {
             "key": "A",
-            "text": "6",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "text": "5",
+            "misconception_code": "jm_angle_ray_in_out_omit"
           },
           {
             "key": "B",
             "text": "1",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "355",
-            "misconception_code": "jm_angle_dms_base100"
+            "text": "2",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "5",
+            "text": "6",
             "is_correct": "true"
           }
         ],
@@ -5561,8 +5562,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "与同一射线分别成 $20^\\circ,50^\\circ$ 的两射线，夹角可为 $30^\\circ$ 或 $70^\\circ$",
-                "text_zh": "与同一射线分别成 $20^\\circ,50^\\circ$ 的两射线，夹角可为 $30^\\circ$ 或 $70^\\circ$"
+                "prompt_zh": "先固定其中两条射线，第三条射线的位置唯一吗？",
+                "text_zh": "先固定其中两条射线，第三条射线的位置唯一吗？"
               },
               {
                 "level": 2,
@@ -5590,29 +5591,29 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u02.t04.s3",
-            "prompt_zh": "若射线 $OB,OC$ 与 $OA$ 所成的角分别为 $2^\\circ$ 和 $3^\\circ$，且分居直线 $OA$ 两侧，求较小的 $\\angle BOC$ 的度数。",
-            "action_zh": "两条射线位于两侧，且两角和小于平角，所以把两个角相加。",
-            "why_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。",
+            "prompt_zh": "射线 $OB,OC$ 分别与射线 $OA$ 成 $2^\\circ$ 和 $3^\\circ$ 的角，未说明它们在直线 $OA$ 的哪一侧。求较小的 $\\angle BOC$ 所有可能度数之和。",
+            "action_zh": "同侧时夹角为 $3^\\circ-2^\\circ=1^\\circ$。异侧时夹角为 $3^\\circ+2^\\circ=5^\\circ$。两种度数不同，要求的是它们的和。",
+            "why_zh": "先分别画出两条射线在直线 $OA$ 同侧与异侧的情形，图中均取不超过平角的夹角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
+              "A": "5",
               "B": "1",
-              "C": "355",
-              "D": "5"
+              "C": "2",
+              "D": "6"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_solid_face_edge_mix",
-              "B": "jm_angle_ray_in_out_omit",
-              "C": "jm_angle_dms_base100"
+              "A": "jm_angle_ray_in_out_omit",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。",
-                "text_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。"
+                "prompt_zh": "固定射线 $OB$，分别在直线 $OA$ 的两侧画出符合条件的射线 $OC$。",
+                "text_zh": "固定射线 $OB$，分别在直线 $OA$ 的两侧画出符合条件的射线 $OC$。"
               },
               {
                 "level": 2,
@@ -5630,8 +5631,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两条射线位于两侧，且两角和小于平角，所以把两个角相加。因此，答案为$5$。",
-                "text_zh": "两条射线位于两侧，且两角和小于平角，所以把两个角相加。因此，答案为$5$。"
+                "prompt_zh": "同侧时夹角为 $3^\\circ-2^\\circ=1^\\circ$。异侧时夹角为 $3^\\circ+2^\\circ=5^\\circ$。两种度数不同，要求的是它们的和。所以 $1+5=6$。",
+                "text_zh": "同侧时夹角为 $3^\\circ-2^\\circ=1^\\circ$。异侧时夹角为 $3^\\circ+2^\\circ=5^\\circ$。两种度数不同，要求的是它们的和。所以 $1+5=6$。"
               }
             ]
           }
@@ -5639,21 +5640,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "角平分线在角的内部，把角分成两个相等的角，求夹角要先判断两射线在参照边的同侧还是异侧。",
+            "point_zh": "先分别画出两条射线在直线 $OA$ 同侧与异侧的情形，图中均取不超过平角的夹角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两条射线位于两侧，且两角和小于平角，所以把两个角相加。",
+            "point_zh": "同侧时夹角为 $3^\\circ-2^\\circ=1^\\circ$。异侧时夹角为 $3^\\circ+2^\\circ=5^\\circ$。两种度数不同，要求的是它们的和。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "与同一射线分别成 $20^\\circ,50^\\circ$ 的两射线，夹角可为 $30^\\circ$ 或 $70^\\circ$。",
+            "point_zh": "固定射线 $OB$，分别在直线 $OA$ 的两侧画出符合条件的射线 $OC$。",
             "required": false
           }
         ],
-        "reference_solver": "sympy:Abs(-2-3)"
+        "reference_solver": "sympy:Abs(3-2)+Abs(3-(-2))"
       },
       "variants_count": 16,
       "verified_50_seeds": true,
@@ -5681,219 +5682,219 @@
         "scenarios": [
           {
             "val_v": 2,
-            "sc": "用尺规复制一个 $2^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $2^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 3,
-            "sc": "用尺规复制一个 $3^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $3^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 4,
-            "sc": "用尺规复制一个 $4^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $4^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 5,
-            "sc": "用尺规复制一个 $5^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $5^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 6,
-            "sc": "用尺规复制一个 $6^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $6^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 7,
-            "sc": "用尺规复制一个 $7^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $7^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 8,
-            "sc": "用尺规复制一个 $8^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $8^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 9,
-            "sc": "用尺规复制一个 $9^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $9^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 10,
-            "sc": "用尺规复制一个 $10^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $10^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 11,
-            "sc": "用尺规复制一个 $11^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $11^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 12,
-            "sc": "用尺规复制一个 $12^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $12^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 13,
-            "sc": "用尺规复制一个 $13^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $13^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 14,
-            "sc": "用尺规复制一个 $14^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $14^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 15,
-            "sc": "用尺规复制一个 $15^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $15^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 16,
-            "sc": "用尺规复制一个 $16^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $16^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 17,
-            "sc": "用尺规复制一个 $17^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $17^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 18,
-            "sc": "用尺规复制一个 $18^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $18^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 19,
-            "sc": "用尺规复制一个 $19^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $19^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 20,
-            "sc": "用尺规复制一个 $20^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $20^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 21,
-            "sc": "用尺规复制一个 $21^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $21^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 22,
-            "sc": "用尺规复制一个 $22^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $22^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 23,
-            "sc": "用尺规复制一个 $23^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $23^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 24,
-            "sc": "用尺规复制一个 $24^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $24^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           },
           {
             "val_v": 25,
-            "sc": "用尺规复制一个 $25^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。在新顶点处已用同样半径作弧，接下来要转移哪段长度？",
+            "sc": "用尺规复制给定的 $25^\\circ$ 的角，以原顶点为圆心的弧交两边于 $P,Q$。以新顶点为圆心，用同样半径作弧交已知射线于一点。要从该点在指定侧的弧上截出另一点，圆规两脚的间距应取多少？",
             "ok": "弦 $PQ$ 的长",
             "w1": "弧 $PQ$ 的长",
             "w2": "原半径的两倍",
             "w3": "原半径的一半",
-            "reason": "在新弧上截出与原弦等长的弦，两个半径和一条弦分别相等就确定了同样的角。"
+            "reason": "圆规两脚之间量的是直线距离。两图的半径分别相等，再使两弦等长，就能按三边对应相等确定同样的角。"
           }
         ],
         "params": {}
@@ -5905,27 +5906,27 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u02.t04.s4",
-          "prompt_zh": "复制角时，如何确定新角第二边的方向？",
-          "action_zh": "从顶点经过所定弦的另一端点作射线。",
-          "why_zh": "先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。",
+          "prompt_zh": "复制角时，新顶点为 $O$，第一边为射线 $OM$，在指定侧的弧上截得点 $N$。第二边是哪条射线？",
+          "action_zh": "射线 $ON$。",
+          "why_zh": "射线要从新顶点出发，经过刚截得的点。交换两个字母会改变射线的端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "把原来的弧当作第二边",
-            "B": "只把第一边反向延长",
-            "C": "从顶点经过所定弦的另一端点作射线"
+            "A": "射线 $MN$",
+            "B": "射线 $NO$",
+            "C": "射线 $ON$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_seg_point_order_omit",
-            "B": "jm_angle_ray_in_out_omit"
+            "A": "jm_angle_ray_in_out_omit",
+            "B": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若在射线两侧各复制一个 $40^\\circ$ 角，两条新边关于原直线对称。",
-              "text_zh": "若在射线两侧各复制一个 $40^\\circ$ 角，两条新边关于原直线对称。"
+              "prompt_zh": "两条边应从同一个点出发。用两个字母表示射线时，哪个字母写在前面？",
+              "text_zh": "两条边应从同一个点出发。用两个字母表示射线时，哪个字母写在前面？"
             },
             {
               "level": 2,
@@ -5943,8 +5944,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "从顶点经过所定弦的另一端点作射线。先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。",
-              "text_zh": "从顶点经过所定弦的另一端点作射线。先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。"
+              "prompt_zh": "射线 $ON$。射线要从新顶点出发，经过刚截得的点。交换两个字母会改变射线的端点。",
+              "text_zh": "射线 $ON$。射线要从新顶点出发，经过刚截得的点。交换两个字母会改变射线的端点。"
             }
           ]
         },
@@ -5965,29 +5966,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_seg_point_order_omit",
-            "C": "jm_solid_face_edge_mix",
-            "D": "jm_angle_ray_in_out_omit"
+            "A": "formula_misapplied",
+            "C": "converse_confusion",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。",
-              "text_zh": "先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。"
+              "prompt_zh": "想一想，圆规两脚间的距离是沿曲线量的，还是沿直线量的？",
+              "text_zh": "想一想，圆规两脚间的距离是沿曲线量的，还是沿直线量的？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复制角时，如何确定新角第二边的方向？",
-              "text_zh": "复制角时，如何确定新角第二边的方向？",
+              "prompt_zh": "复制角时，新顶点为 $O$，第一边为射线 $OM$，在指定侧的弧上截得点 $N$。第二边是哪条射线？",
+              "text_zh": "复制角时，新顶点为 $O$，第一边为射线 $OM$，在指定侧的弧上截得点 $N$。第二边是哪条射线？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "把原来的弧当作第二边",
-                "只把第一边反向延长",
-                "从顶点经过所定弦的另一端点作射线"
+                "射线 $MN$",
+                "射线 $NO$",
+                "射线 $ON$"
               ],
-              "sub_expected": "从顶点经过所定弦的另一端点作射线",
+              "sub_expected": "射线 $ON$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6003,7 +6004,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -6013,12 +6014,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -6026,7 +6027,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6038,13 +6039,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -6086,17 +6087,17 @@
           {
             "key": "A",
             "text": "6",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "jm_seg_point_order_omit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "3/2",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
@@ -6132,15 +6133,15 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复制角时，如何确定新角第二边的方向？",
-                "text_zh": "复制角时，如何确定新角第二边的方向？",
+                "prompt_zh": "复制角时，新顶点为 $O$，第一边为射线 $OM$，在指定侧的弧上截得点 $N$。第二边是哪条射线？",
+                "text_zh": "复制角时，新顶点为 $O$，第一边为射线 $OM$，在指定侧的弧上截得点 $N$。第二边是哪条射线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "把原来的弧当作第二边",
-                  "从顶点经过所定弦的另一端点作射线",
-                  "只把第一边反向延长"
+                  "射线 $MN$",
+                  "射线 $NO$",
+                  "射线 $ON$"
                 ],
-                "sub_expected": "从顶点经过所定弦的另一端点作射线",
+                "sub_expected": "射线 $ON$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -6168,16 +6169,16 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_angle_ray_in_out_omit",
-              "B": "jm_seg_point_order_omit",
-              "C": "jm_solid_face_edge_mix"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。",
-                "text_zh": "先用等半径作弧，再转移两交点间的弦长，选取指定一侧的交点并由顶点作射线。"
+                "prompt_zh": "如果只固定弦长，把半径变大，对应的圆心角会怎样变化？",
+                "text_zh": "如果只固定弦长，把半径变大，对应的圆心角会怎样变化？"
               },
               {
                 "level": 2,
@@ -6274,7 +6275,7 @@
           "ok": "270-2*val_v",
           "w1": "90",
           "w2": "180-val_v",
-          "w3": "270-val_v"
+          "w3": "180-2*val_v"
         }
       },
       "stem_zh_template": "一个锐角为 ${val_v}^\\circ$，求它的余角与这个角的补角之和的度数。",
@@ -6297,7 +6298,7 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "jm_comp_supp_swap",
-            "C": "jm_angle_dms_base100"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -6344,16 +6345,16 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_comp_supp_swap",
-            "C": "jm_angle_ray_in_out_omit",
-            "D": "jm_angle_dms_base100"
+            "B": "sign_inversion",
+            "C": "jm_comp_supp_swap",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "互余看和为直角，互补看和为平角，同角或等角的余角相等，补角也相等。",
-              "text_zh": "互余看和为直角，互补看和为平角，同角或等角的余角相等，补角也相等。"
+              "prompt_zh": "把两个所求角分别写成“一个定角减去已知角”，再将结果相加。",
+              "text_zh": "把两个所求角分别写成“一个定角减去已知角”，再将结果相加。"
             },
             {
               "level": 2,
@@ -6387,17 +6388,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -6411,19 +6412,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
@@ -6471,12 +6472,12 @@
           {
             "key": "B",
             "text": "182",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "2",
-            "misconception_code": "jm_angle_dms_base100"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -6548,8 +6549,8 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_ray_in_out_omit",
-              "C": "jm_angle_dms_base100",
+              "B": "sign_inversion",
+              "C": "formula_misapplied",
               "D": "jm_comp_supp_swap"
             },
             "hints": [
@@ -6678,7 +6679,7 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_transposition_no_flip",
+            "B": "formula_misapplied",
             "C": "jm_comp_supp_swap"
           },
           "hints": [
@@ -6726,16 +6727,16 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_paren_minus_partial",
-            "B": "jm_transposition_no_flip",
-            "D": "jm_comp_supp_swap"
+            "A": "jm_comp_supp_swap",
+            "B": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用 $90-x$ 与 $180-x$ 表示余角和补角，再按给定的倍数关系或差列方程。",
-              "text_zh": "用 $90-x$ 与 $180-x$ 表示余角和补角，再按给定的倍数关系或差列方程。"
+              "prompt_zh": "把原角和余角分别表示出来。题目给出的差是哪个角减哪个角？",
+              "text_zh": "把原角和余角分别表示出来。题目给出的差是哪个角减哪个角？"
             },
             {
               "level": 2,
@@ -6764,12 +6765,12 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6779,7 +6780,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -6787,13 +6788,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6805,7 +6806,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
@@ -6904,9 +6905,9 @@
             "options": [],
             "expected_answer": "92",
             "distractor_misconceptions": {
-              "88": "jm_comp_supp_swap",
-              "176": "jm_transposition_no_flip",
-              "94": "jm_paren_minus_partial"
+              "88": "sign_inversion",
+              "184": "formula_misapplied",
+              "47": "jm_comp_supp_swap"
             },
             "hints": [
               {
@@ -6983,8 +6984,8 @@
           "sc": "甲船在港口北偏东 $2^\\circ$，乙船在港口北偏西 $3^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "5",
           "w1": "1",
-          "w2": "88",
-          "w3": "175",
+          "w2": "91",
+          "w3": "355",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -6993,8 +6994,8 @@
           "sc": "甲船在港口北偏东 $3^\\circ$，乙船在港口北偏西 $4^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "7",
           "w1": "1",
-          "w2": "87",
-          "w3": "173",
+          "w2": "91",
+          "w3": "353",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7003,8 +7004,8 @@
           "sc": "甲船在港口北偏东 $4^\\circ$，乙船在港口北偏西 $5^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "9",
           "w1": "1",
-          "w2": "86",
-          "w3": "171",
+          "w2": "91",
+          "w3": "351",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7013,8 +7014,8 @@
           "sc": "甲船在港口北偏东 $5^\\circ$，乙船在港口北偏西 $6^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "11",
           "w1": "1",
-          "w2": "85",
-          "w3": "169",
+          "w2": "91",
+          "w3": "349",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7023,8 +7024,8 @@
           "sc": "甲船在港口北偏东 $6^\\circ$，乙船在港口北偏西 $7^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "13",
           "w1": "1",
-          "w2": "84",
-          "w3": "167",
+          "w2": "91",
+          "w3": "347",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7033,8 +7034,8 @@
           "sc": "甲船在港口北偏东 $7^\\circ$，乙船在港口北偏西 $8^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "15",
           "w1": "1",
-          "w2": "83",
-          "w3": "165",
+          "w2": "91",
+          "w3": "345",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7043,8 +7044,8 @@
           "sc": "甲船在港口北偏东 $8^\\circ$，乙船在港口北偏西 $9^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "17",
           "w1": "1",
-          "w2": "82",
-          "w3": "163",
+          "w2": "91",
+          "w3": "343",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7053,8 +7054,8 @@
           "sc": "甲船在港口北偏东 $9^\\circ$，乙船在港口北偏西 $10^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "19",
           "w1": "1",
-          "w2": "81",
-          "w3": "161",
+          "w2": "91",
+          "w3": "341",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7063,8 +7064,8 @@
           "sc": "甲船在港口北偏东 $10^\\circ$，乙船在港口北偏西 $11^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "21",
           "w1": "1",
-          "w2": "80",
-          "w3": "159",
+          "w2": "91",
+          "w3": "339",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7073,8 +7074,8 @@
           "sc": "甲船在港口北偏东 $11^\\circ$，乙船在港口北偏西 $12^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "23",
           "w1": "1",
-          "w2": "79",
-          "w3": "157",
+          "w2": "91",
+          "w3": "337",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7083,8 +7084,8 @@
           "sc": "甲船在港口北偏东 $12^\\circ$，乙船在港口北偏西 $13^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "25",
           "w1": "1",
-          "w2": "78",
-          "w3": "155",
+          "w2": "91",
+          "w3": "335",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7093,8 +7094,8 @@
           "sc": "甲船在港口北偏东 $13^\\circ$，乙船在港口北偏西 $14^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "27",
           "w1": "1",
-          "w2": "77",
-          "w3": "153",
+          "w2": "91",
+          "w3": "333",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7103,8 +7104,8 @@
           "sc": "甲船在港口北偏东 $2^\\circ$，乙船在港口北偏西 $4^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "6",
           "w1": "2",
-          "w2": "88",
-          "w3": "174",
+          "w2": "92",
+          "w3": "354",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7113,8 +7114,8 @@
           "sc": "甲船在港口北偏东 $3^\\circ$，乙船在港口北偏西 $5^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "8",
           "w1": "2",
-          "w2": "87",
-          "w3": "172",
+          "w2": "92",
+          "w3": "352",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7123,8 +7124,8 @@
           "sc": "甲船在港口北偏东 $4^\\circ$，乙船在港口北偏西 $6^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "10",
           "w1": "2",
-          "w2": "86",
-          "w3": "170",
+          "w2": "92",
+          "w3": "350",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         },
         {
@@ -7133,8 +7134,8 @@
           "sc": "甲船在港口北偏东 $5^\\circ$，乙船在港口北偏西 $7^\\circ$。求从港口看两船方向的夹角度数。",
           "ok": "12",
           "w1": "2",
-          "w2": "85",
-          "w3": "168",
+          "w2": "92",
+          "w3": "348",
           "reason": "两方向分居正北两侧，两角相加且和小于 $180^\\circ$。"
         }
       ],
@@ -7157,7 +7158,7 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_angle_dms_base100",
+            "A": "converse_confusion",
             "B": "jm_comp_supp_swap"
           },
           "hints": [
@@ -7205,16 +7206,16 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_angle_dms_base100",
-            "B": "jm_comp_supp_swap",
-            "D": "jm_angle_ray_in_out_omit"
+            "A": "jm_comp_supp_swap",
+            "B": "jm_angle_ray_in_out_omit",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "方位角先找基准方向，再按偏向转动，两条视线必须移到同一观测点后再比较。",
-              "text_zh": "方位角先找基准方向，再按偏向转动，两条视线必须移到同一观测点后再比较。"
+              "prompt_zh": "从港口画出正北方向。两条视线分别落在正北的哪一侧？",
+              "text_zh": "从港口画出正北方向。两条视线分别落在正北的哪一侧？"
             },
             {
               "level": 2,
@@ -7243,12 +7244,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_angle_ray_in_out_omit"
         },
         {
           "key": "C",
@@ -7258,7 +7259,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -7266,13 +7267,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_angle_dms_base100"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_angle_ray_in_out_omit"
         },
         {
           "is_correct": true,
@@ -7284,7 +7285,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -7332,12 +7333,12 @@
           {
             "key": "B",
             "text": "北偏西 $2^\\circ$",
-            "misconception_code": "jm_angle_dms_base100"
+            "misconception_code": "jm_angle_ray_in_out_omit"
           },
           {
             "key": "C",
             "text": "南偏西 $2^\\circ$",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
@@ -7409,16 +7410,16 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_dms_base100",
-              "C": "jm_angle_ray_in_out_omit",
+              "B": "jm_angle_ray_in_out_omit",
+              "C": "converse_confusion",
               "D": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "方位角先找基准方向，再按偏向转动，两条视线必须移到同一观测点后再比较。",
-                "text_zh": "方位角先找基准方向，再按偏向转动，两条视线必须移到同一观测点后再比较。"
+                "prompt_zh": "把原来的视线反向，检查南北和东西两个方向是否都变了。",
+                "text_zh": "把原来的视线反向，检查南北和东西两个方向是否都变了。"
               },
               {
                 "level": 2,
