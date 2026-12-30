@@ -3063,6 +3063,94 @@ def test_telomere_records_support_association_not_causal_direction():
         assert marker in tree["misconception_index"][code]["socratic_zh"]
 
 
+def test_telomere_transfer_diagnostics_point_to_an_actual_wrong_component():
+    patterns = {
+        "t06.s1": {
+            "hb_apoptosis_autophagy_cancer_err": ("总数增加", "新增"),
+            "hb_concept_wording_causal_gap": ("自由水", "新增"),
+            "hb_water_salt_func_mix": ("自由水", "自由水"),
+        },
+        "t06.s2": {
+            "hb_cell_diff_totipotency": ("坏死", "恢复"),
+            "hb_concept_wording_causal_gap": ("坏死", "凋亡"),
+            "hb_apoptosis_autophagy_cancer_err": ("已经凋亡", "凋亡"),
+        },
+        "t06.s3": {
+            "hb_apoptosis_autophagy_cancer_err": ("总数增加", "只数新增"),
+            "hb_exp_conclusion_overreach": ("导致端粒", "两项指标"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "净变化"),
+        },
+        "t03.s1": {
+            "hb_root_tip_squash_step_err": ("低倍镜", "低倍镜"),
+            "hb_control_var_multi_change": ("导致端粒", "其他影响因素"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "因果方向"),
+        },
+        "t04.s3": {
+            "hb_dna_per_chrom_ratio_curve": ("后期", "核DNA总量"),
+            "hb_cell_cycle_order_and_g0": ("后期", "核膜"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "因果方向"),
+        },
+    }
+    found = set()
+    for layer in ("variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            trial = spec["unseen_transfer"]
+            if "端粒逐渐缩短" not in trial["stem_zh"]:
+                continue
+            step = trial["steps"][-1]
+            k = spec["sub_kc_id"]
+            topic = k.removeprefix("h_bio.u04.")
+            found.add(topic)
+            tags = step["distractor_misconceptions"]
+            assert set(tags.values()) == patterns[topic].keys()
+            for choice in trial["final_options"]:
+                letter = choice["key"]
+                assert choice["text"] == step["options"][letter]
+                if letter not in tags:
+                    continue
+                code = choice["misconception_code"]
+                assert code == tags[letter]
+                wrong, hint = patterns[topic][code]
+                assert wrong in choice["text"], (topic, code)
+                branch = offline_tutor_store.get_misconception_branch(k, code)
+                assert hint in branch["socratic_zh"], (topic, code)
+            # A single correct subanswer must not identify the whole combination.
+            columns = zip(
+                *(_split_claims(trial["stem_zh"], x) for x in step["options"].values()), strict=True
+            )
+            for column, (_, correct) in zip(
+                columns, _split_claims(trial["stem_zh"], trial["final_answer"]), strict=True
+            ):
+                freq = Counter(value for _, value in column)
+                assert freq[correct] == 2 and sorted(freq.values()) == [2, 2]
+    assert found == patterns.keys()
+
+
+def test_biology_combination_choices_balance_each_component():
+    counts = Counter()
+
+    def check(layer, answers):
+        parts = [re.split("[①②③④]", text)[1:] for text in answers]
+        if len(parts[0]) < 2:
+            return
+        assert len(answers) == 4
+        for column in zip(*parts, strict=True):
+            freq = Counter(value.strip() for value in column)
+            assert sorted(freq.values()) == [2, 2], (layer, column)
+        counts[layer] += 1
+
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            for sample in sp["variant_pool"].get("scenarios", ()):
+                check(layer, [sample[x] for x in ("ok", "w1", "w2", "w3")])
+            for st in sp["steps"] + sp["unseen_transfer"]["steps"]:
+                if st["answer_type"] == "choice" and st["prompt_zh"] != "{sc}":
+                    check(layer, list(st["options"].values()))
+    assert counts == Counter(banks=5358, variants=32396, boss=3780)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
