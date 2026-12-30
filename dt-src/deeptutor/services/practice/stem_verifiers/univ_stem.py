@@ -8026,24 +8026,34 @@ def _prob_verify_clt_desc_and_sampling(
     # Check mpmath exact quantile when prompt specifies alpha & df/dist family without table override
     if sa is not None and not getattr(sa, "free_symbols", set()) and ctx.get("dist"):
         try:
-            fa = float(sa.evalf(30))
+            # The ordinary comparison may have failed because simplification
+            # erased an extra denominator or logarithm restriction.
+            checked = _parse_checked_scalar(_preprocess_prob_expr(ans_raw))
+            if checked is None or not checked.is_real or not checked.is_finite:
+                return None
+            mp = _probability_context()
+            fa = mp.mpf(str(checked.evalf(mp.dps)))
             dist_t = str(ctx["dist"]).lower()
             alpha_v = ctx.get("alpha")
             if alpha_v is not None:
                 ref_q = None
                 if dist_t == "normal":
-                    ref_q = float(_exact_normal_quantile(str(alpha_v)))
+                    ref_q = _exact_normal_quantile(alpha_v)
                 elif dist_t == "chi2" and ctx.get("df") is not None:
-                    ref_q = float(_exact_chi2_quantile(str(alpha_v), int(ctx["df"])))
+                    ref_q = _exact_chi2_quantile(alpha_v, ctx["df"])
                 elif dist_t == "t" and ctx.get("df") is not None:
-                    ref_q = float(_exact_t_quantile(str(alpha_v), int(ctx["df"])))
+                    ref_q = _exact_t_quantile(alpha_v, ctx["df"])
                 elif dist_t == "f" and ctx.get("d1") is not None and ctx.get("d2") is not None:
-                    ref_q = float(_exact_f_quantile(str(alpha_v), int(ctx["d1"]), int(ctx["d2"])))
-                if ref_q is not None and abs(fa - ref_q) <= max(1e-4, 1e-3 * abs(ref_q)):
+                    ref_q = _exact_f_quantile(alpha_v, ctx["d1"], ctx["d2"])
+                if ref_q is not None and abs(fa - ref_q) <= mp.mpf("0.001") * abs(ref_q):
                     return _sv_ok(
                         "stem_univ_prob", "分位数与 mpmath 高精度真值匹配。", exp_raw, ans_raw
                     )
-                if dist_t == "normal" and ref_q is not None and abs(fa + ref_q) <= 1e-3:
+                if (
+                    dist_t == "normal"
+                    and ref_q is not None
+                    and abs(fa + ref_q) <= mp.mpf("0.001") * abs(ref_q)
+                ):
                     return _sv_fail(
                         "up_normal_sym_quantile_err",
                         details="正态分位数上下侧符号判断反了。",
