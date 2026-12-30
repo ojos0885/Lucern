@@ -572,8 +572,10 @@ for (const broken of ['desktop:observe-content', 'desktop:end-content-observatio
   });
 }
 
-for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success']) {
+for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success', 'slow-valid', 'slow-invalid']) {
   test(`handoff (${failure}) releases deferred reads only after verified mount`, async t => {
+    const slow = failure.startsWith('slow-');
+    const success = failure === 'success' || failure === 'slow-valid';
     const server = createServer();
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
@@ -591,25 +593,34 @@ for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success'
     });
     const preload = prepareDesktopPage(contents, origin + '/chat', origin, ipc);
     assert.equal(await preload.loaded, true);
+    let admittedEarly = false;
     const read = new Promise(resolve =>
-      intercept({ id: 3, method: 'GET', url: origin + '/api/sessions', webContentsId: 7 }, resolve));
+      intercept({ id: 3, method: 'GET', url: origin + '/api/sessions', webContentsId: 7 }, result => {
+        admittedEarly = !result.cancel && !mounted;
+        resolve(result);
+      }));
+    if (slow) t.mock.timers.enable({ apis: ['setTimeout'] });
     preload.release(true);
-    ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
+    // If the host proves paint first, the renderer never sends a frame IPC.
+    if (!slow) ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
     const result = handoffDesktopPage({
-      preload, runtimeId: 'local', current: () => active, timeout: 200,
+      preload, runtimeId: 'local', current: () => active, timeout: slow ? 30000 : 200,
       navigate: () => assert.fail('unexpected navigation'), paint: async () => true,
       health: async () => {
         if (failure === 'offline') throw new Error('offline');
         if (failure === 'timeout') return new Promise(() => {});
         if (failure === 'superseded') active = false;
-        return { healthy: true, runtimeId: failure === 'identity' ? 'foreign' : 'local' };
+        if (slow) t.mock.timers.tick(8000);
+        const wrong = failure === 'identity' || failure === 'slow-invalid';
+        return { healthy: true, runtimeId: wrong ? 'foreign' : 'local' };
       },
       mount: async check => { check(); mounted = true; },
     });
-    if (failure === 'success') assert.equal(await result, true);
+    if (success) assert.equal(await result, true);
     else await assert.rejects(result, /identity mismatch|offline|timed out|superseded/);
-    assert.equal(mounted, failure === 'success');
-    assert.deepEqual(await read, { cancel: failure !== 'success' });
+    assert.equal(mounted, success);
+    assert.deepEqual(await read, { cancel: !success });
+    assert.equal(admittedEarly, false);
     assert.equal(intercept, undefined);
   });
 }

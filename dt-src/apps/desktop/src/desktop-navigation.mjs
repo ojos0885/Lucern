@@ -134,10 +134,8 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     // From this point forward the only remaining dependency is the host's
     // identity challenge. Keep the background queue out of its way until
     // handoff completes or the observation signal is cancelled.
-    clearTimeout(readsTimer);
+    holdReadsUntilHandoff();
     painted(true);
-    // Keep the background reads queued until the host also completes
-    // its health check and hands the visible window to the learner.
     stopObserving();
   };
   let capturing = false;
@@ -175,6 +173,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const admission = new Promise(resolve => { settle = resolve; });
   let readsTimer, settleReads;
   const reads = new Promise(resolve => { settleReads = resolve; });
+  function holdReadsUntilHandoff() { clearTimeout(readsTimer); }
   function invalidatePreview() {
     if (poisoned) return;
     poisoned = true;
@@ -246,7 +245,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
       navigating = false;
     }
   }).catch(() => false);
-  return { available, loaded, release, frame, usable, invalidated, dispose };
+  return { available, loaded, release, frame, usable, invalidated, dispose, holdReadsUntilHandoff };
 }
 
 export async function handoffDesktopPage({ preload, navigate, paint, health, runtimeId, current, mount, timeout = 30000 }) {
@@ -286,6 +285,9 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
           const first = Promise.any([loadedFrame(), positive(preload.frame)]);
           const painted = await (preload.invalidated ? Promise.race([first, preload.invalidated]) : first);
           if (!painted || !reusable()) continue;
+          // The host's own paint check can win before the renderer IPC.
+          // Its fallback timer must not release reads during verification.
+          preload.holdReadsUntilHandoff?.();
         } else {
           preload?.release?.(false);
           if (!await navigate({ forceReload: Boolean(preload) })) throw new Error('Desktop navigation failed');
