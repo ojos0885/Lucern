@@ -808,6 +808,81 @@ def test_chem_choices_target_a_chemical_decision(subject):
                 )
 
 
+@pytest.mark.parametrize("layer", ["banks", "variants", "boss"])
+def test_sulfuric_acid_dilution_checks_local_heating(layer):
+    """Both old options poured acid into water. Distinguish dilution from redox."""
+    specs = _banks(HIGH) if layer == "banks" else (r["spec"] for r in _pack(HIGH, layer))
+    count = 0
+    single_errors = 0
+
+    def verify(question, correct, distractors, explanation):
+        assert "缓慢" in question and "搅拌" in question and "为什么" in question
+        assert "局部过热" in correct
+        assert any("二氧化硫" in wrong for wrong in distractors)
+        assert all(word in explanation for word in ("放热", "飞溅", "化合价", "二氧化硫"))
+        # Combining this check with another prompt must not concatenate
+        # unrelated summaries of the whole sulfur and nitrogen units.
+        assert "蔗糖" not in explanation or "蔗糖" in question
+        if "一氧化氮易被氧化" in question:
+            assert "排水" in explanation and "难溶" in explanation
+        if "铜与硫加热" in question:
+            assert "硫化亚铜" in explanation and "硫化亚铁" not in explanation
+        if "钝化" in question:
+            assert "膜" in explanation
+
+    for spec in specs:
+        if "稀释浓硫酸" not in json.dumps(spec, ensure_ascii=False):
+            continue
+        assert "正确的倾倒方向" not in str(spec) and "将酸一次性倒入水中" not in str(spec)
+        for part in (spec, spec["unseen_transfer"]):
+            for step in part["steps"]:
+                if "稀释浓硫酸" in step["prompt_zh"]:
+                    opts = step["options"]
+                    key = step["expected_answer"]
+                    verify(
+                        step["prompt_zh"],
+                        opts[key],
+                        [v for k, v in opts.items() if k != key],
+                        step["why_zh"],
+                    )
+                    assert step["why_zh"] in step["action_zh"]
+                    assert "化合价" in step["hints"][1]["prompt_zh"]
+                    assert set(step["distractor_misconceptions"].values()) == {
+                        "hc_n_s_cl_redox_prod"
+                    }
+                    count += 1
+        for data, _, ok, error in _enumerate_full_variant_envs(spec["variant_pool"])[0]:
+            assert ok, error
+            if "稀释浓硫酸" in data.get("sc", ""):
+                verify(
+                    data["sc"],
+                    data["ok"],
+                    [data[key] for key in ("w1", "w2", "w3")],
+                    data["reason"],
+                )
+                assert "局部过热" not in data["clue"]
+                numbers = re.findall("[①②③④]", data["sc"])
+                assert numbers == re.findall("[①②③④]", data["reason"])
+                parts = re.split("[①②③④]", data["reason"])
+                for prompt, part in zip(re.split("[①②③④]", data["sc"]), parts, strict=True):
+                    assert ("稀释浓硫酸" in prompt) == ("局部过热" in part)
+                correct = data["ok"].split("　")
+                for key in ("w1", "w2", "w3"):
+                    parts = data[key].split("　")
+                    if (
+                        sum(a != b for a, b in zip(parts, correct, strict=True)) == 1
+                        and "抑制硫被还原" in data[key]
+                    ):
+                        single_errors += 1
+                        assert data["tag_" + key] == "hc_n_s_cl_redox_prod"
+                count += 1
+            if "稀释浓硫酸" in data.get("review", ""):
+                assert "局部过热" in data["right"] and "二氧化硫" in data["alternative"]
+    assert count
+    if layer != "boss":
+        assert single_errors
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
