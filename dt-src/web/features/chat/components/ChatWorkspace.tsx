@@ -1,5 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
+import { createChatTimers } from "../model/chat-timers";
 
 import { COMMAND_CONFIRMATION_FAILED } from "@/features/chat/transport/command-delivery";
 
@@ -1093,6 +1094,26 @@ export default function ChatWorkspace() {
       }),
     [activeTurnEvents, stageSteps, state.isStreaming, state.lastTurnFailed],
   );
+  const { ref: composerRef, height: composerHeight } =
+    useMeasuredHeight<HTMLDivElement>();
+  const lastMessage = state.messages[state.messages.length - 1];
+  const {
+    containerRef: messagesContainerRef,
+    endRef: messagesEndRef,
+    shouldAutoScrollRef,
+    scrollToBottom,
+    handleScroll: handleMessagesScroll,
+    isScrolledAway,
+  } = useChatAutoScroll({
+    hasMessages,
+    isStreaming: state.isStreaming,
+    composerHeight,
+    messageCount: state.messages.length,
+    lastMessageContent: lastMessage?.content,
+    lastEventCount: lastMessage?.events?.length,
+    sessionId: state.sessionId,
+  });
+
   // Returning from a citation (`?focus=<messageId>&focusPage=<n>`) lands on the
   // message the citation came from and rings the card that started it. The
   // reader writes these two params when the return bar is clicked; they are
@@ -1105,6 +1126,12 @@ export default function ChatWorkspace() {
   const returnToQuestionId =
     searchParams.get("from") === "questions" ? searchParams.get("entry") ?? "" : "";
   const focusHandledRef = useRef("");
+  // Follow-up scrolls survive removal of the focus query, but not a session change.
+  const [focusTimers] = useState(createChatTimers);
+  useEffect(() => {
+    focusHandledRef.current = "";
+    return focusTimers.clear;
+  }, [focusTimers, state.sessionId]);
   useEffect(() => {
     if (!focusMessageId && !focusPageParam) return;
     if (!hasMessages) return;
@@ -1160,22 +1187,29 @@ export default function ChatWorkspace() {
         // one scroll right here is undone a beat later. Re-aim after the paint
         // settles instead of trusting the first frame.
         scrollToMessage();
-        window.setTimeout(scrollToMessage, 700);
-        window.setTimeout(scrollToMessage, 1500);
+        focusTimers.schedule(scrollToMessage, 700);
+        focusTimers.schedule(scrollToMessage, 1500);
       }
       if (card) {
         // Hold the ring long enough to survive the re-scroll above.
         card.classList.add("dt-citation-return");
-        window.setTimeout(() => card.classList.remove("dt-citation-return"), 3400);
+        const removeRing = () => card.classList.remove("dt-citation-return");
+        focusTimers.schedule(removeRing, 3400, removeRing);
       }
       settle();
     };
     timer = window.setTimeout(attempt, 260);
     return () => window.clearTimeout(timer);
-    // `messagesContainerRef` is a stable ref, and reading it in the dep array
-    // would also be a temporal-dead-zone read (the ref is declared further
-    // down). The effect body closes over it instead.
-  }, [focusMessageId, focusPageParam, hasMessages, state.messages.length, router]);
+  }, [
+    focusMessageId,
+    focusPageParam,
+    focusTimers,
+    hasMessages,
+    messagesContainerRef,
+    state.sessionId,
+    state.messages.length,
+    router,
+  ]);
   const attachmentProcessing = useMemo(
     () => selectAttachmentProcessing(state.messages, state.isStreaming),
     [state.isStreaming, state.messages],
@@ -1352,8 +1386,6 @@ export default function ChatWorkspace() {
     [deleteTurn],
   );
 
-  const { ref: composerRef, height: composerHeight } =
-    useMeasuredHeight<HTMLDivElement>();
   const notebookReferenceGroups = useMemo(() => {
     const groups = new Map<string, { notebookName: string; count: number }>();
     selectedNotebookRecords.forEach((record) => {
@@ -1429,24 +1461,6 @@ export default function ChatWorkspace() {
         state.sessionId,
       ],
     );
-  const lastMessage = state.messages[state.messages.length - 1];
-  const {
-    containerRef: messagesContainerRef,
-    endRef: messagesEndRef,
-    shouldAutoScrollRef,
-    scrollToBottom,
-    handleScroll: handleMessagesScroll,
-    isScrolledAway,
-  } = useChatAutoScroll({
-    hasMessages,
-    isStreaming: state.isStreaming,
-    composerHeight,
-    messageCount: state.messages.length,
-    lastMessageContent: lastMessage?.content,
-    lastEventCount: lastMessage?.events?.length,
-    sessionId: state.sessionId,
-  });
-
   // ─── Turn navigator ───
   // One tick per question the user asked, rendered in the transcript's
   // left gutter (see ``TurnNavigator``). The outline is derived from the
@@ -2857,7 +2871,6 @@ export default function ChatWorkspace() {
       selectedAgentSessions.length,
       selectedMemoryFiles.length,
       selectedBookReferences.length,
-      selectedReadingReferences.length,
       selectedReadingReferences,
       searchScope,
       selectedNotebookRecords.length,

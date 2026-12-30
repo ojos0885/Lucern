@@ -20,6 +20,7 @@ import { CognitiveBandOnboardingStrip } from "@/features/pedagogy/components/Cog
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { TurnPostActionBar } from "@/features/chat/messages/TurnPostActionBar";
 import { RuntimeTurnGuardBanner } from "@/features/chat/messages/RuntimeTurnGuardBanner";
+import { createChatTimers } from "@/features/chat/model/chat-timers";
 import { useChatTransport } from "@/features/chat/adapter/useChatTransport";
 import { hydrateSessionMessages } from "@/features/chat/adapter/hydration";
 import { createSessionEntry, initialState } from "@/features/chat/adapter/reducer";
@@ -864,7 +865,7 @@ describe("M1 TurnPostActionBar C4 Mutual Exclusion, Focus Lock, Transport & Hydr
           ],
         ]),
       },
-      retryTimersRef: { current: new Set() },
+      runtimeTimers: createChatTimers(),
       draftCounterRef: { current: 0 },
       pendingRegenerateRef: { current: new Map() },
       pendingResendRef: { current: new Map() },

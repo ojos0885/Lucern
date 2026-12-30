@@ -8,6 +8,7 @@ import {
   type PedagogyTurnWithExplanationMove,
   type TurnPedagogyActionPayload,
 } from "@/features/chat/messages/TurnPostActionBar";
+import { createChatTimers } from "@/features/chat/model/chat-timers";
 import { useChatTurnActions } from "@/features/chat/adapter/useChatTurnActions";
 import { createSessionEntry, initialState } from "@/features/chat/adapter/reducer";
 import { TraceCache } from "@/features/chat/trace/memory";
@@ -331,7 +332,7 @@ describe("Phase 4 Track 4C · M2 Explanation Refinement Chips", () => {
       },
       runtimeGeneration: { current: 1 },
       runnersRef: { current: new Map<string, RunnerRecord>() },
-      retryTimersRef: { current: new Set() },
+      runtimeTimers: createChatTimers(),
       draftCounterRef: { current: 1 },
       pendingRegenerateRef: { current: new Map() },
       pendingResendRef: { current: new Map() },

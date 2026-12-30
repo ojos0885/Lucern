@@ -46,7 +46,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
     stateRef,
     runtimeGeneration,
     runnersRef,
-    retryTimersRef,
+    runtimeTimers,
     pendingRegenerateRef,
     pendingResendRef,
     pendingSubmissionIdsRef,
@@ -61,7 +61,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
     runnersRef.current.delete(oldKey);
     runner.key = newKey;
     runnersRef.current.set(newKey, runner);
-  }, []);
+  }, [runnersRef]);
 
   const restoreCancellation = useCallback((key: string, turnId: string | null, requested = false) => {
     const runner = runnersRef.current.get(key);
@@ -87,7 +87,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
     }
     if (turnId) runner.cancellation?.bind(turnId);
     if (requested) void runner.cancellation?.request();
-  }, []);
+  }, [dispatch, runnersRef, runtimeGeneration]);
 
   const handleRunnerEvent = useCallback(
     (runnerKey: string, event: StreamEvent) => {
@@ -252,18 +252,17 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
         // synchronously on ``done`` would race that publish.
         if (runner) {
           runnersRef.current.delete(effectiveKey);
-          window.setTimeout(() => {
-            runner.client.disconnect();
-          }, POST_DONE_DISCONNECT_DELAY_MS);
+          const disconnect = () => runner.client.disconnect();
+          runtimeTimers.schedule(disconnect, POST_DONE_DISCONNECT_DELAY_MS, disconnect);
         }
         // Pick up a title written after this point — see
         // POST_DONE_TITLE_REFRESH_MS.
         const generation = runtimeGeneration.current;
-        window.setTimeout(() => {
+        runtimeTimers.schedule(() => {
           if (generation !== runtimeGeneration.current) return;
           dispatch({ type: "BUMP_SIDEBAR_REFRESH" });
         }, POST_DONE_TITLE_REFRESH_MS);
-        window.setTimeout(() => {
+        runtimeTimers.schedule(() => {
           if (generation !== runtimeGeneration.current) return;
           const settledSession = stateRef.current.sessions[effectiveKey];
           if (!settledSession || isPlaceholderSessionTitle(settledSession.sessionTitle)) {
@@ -380,7 +379,19 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
         });
       }
     },
-    [moveRunner, restoreCancellation],
+    [
+      dispatch,
+      loadSessionRef,
+      moveRunner,
+      pendingRegenerateRef,
+      pendingResendRef,
+      pendingSubmissionIdsRef,
+      restoreCancellation,
+      runnersRef,
+      runtimeGeneration,
+      runtimeTimers,
+      stateRef,
+    ],
   );
 
   const ensureRunner = useCallback(
@@ -467,7 +478,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
       if (session?.activeTurnId) restoreCancellation(key, session.activeTurnId);
       return record;
     },
-    [handleRunnerEvent, restoreCancellation],
+    [dispatch, handleRunnerEvent, restoreCancellation, runnersRef, runtimeGeneration, stateRef],
   );
 
   const sendThroughRunner = useCallback(
@@ -523,20 +534,18 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
           return Promise.resolve(false);
         }
         return new Promise<boolean>((resolve) => {
-          const timerId = setTimeout(() => {
-            retryTimersRef.current.delete(timerId);
+          runtimeTimers.schedule(() => {
             resolve(
               dispatchToRunner(key, msg, { ...options, attempt: attempt + 1 }),
             );
-          }, SUBMIT_CONNECT_RETRY_INTERVAL_MS);
-          retryTimersRef.current.add(timerId);
+          }, SUBMIT_CONNECT_RETRY_INTERVAL_MS, () => resolve(false));
         });
       }
       if (msg.type === "start_turn" || msg.type === "regenerate") runner.startDispatched = true;
       runner.client.send(msg);
       return Promise.resolve(true);
     },
-    [ensureRunner],
+    [dispatch, ensureRunner, runtimeTimers, stateRef],
   );
 
   const cancelStreamingTurn = useCallback(async () => {
@@ -558,7 +567,14 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
     // Keep the subscription and partial answer until the server's terminal
     // event. Before admission arrives, bind this intent to its eventual ID.
     restoreCancellation(key, session.activeTurnId, true);
-  }, [ensureRunner, restoreCancellation]);
+  }, [
+    dispatch,
+    ensureRunner,
+    pendingSubmissionIdsRef,
+    restoreCancellation,
+    runnersRef,
+    stateRef,
+  ]);
 
   const submitUserReply = useCallback(
     async (
@@ -608,7 +624,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
       message.command_id = commandId;
       return sendThroughRunner(key, message, { awaitAck: true });
     },
-    [ensureRunner, sendThroughRunner],
+    [ensureRunner, sendThroughRunner, stateRef],
   );
 
   // Idle recovery: if a streaming session receives no events for the
@@ -654,7 +670,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
     }, CHECK_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [sendThroughRunner]);
+  }, [dispatch, sendThroughRunner, stateRef]);
 
   // R73 P0-5: Wire browser visibility + network online/offline events into TurnRuntimeClient.
   useEffect(() => {
@@ -678,7 +694,7 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("online", onOnline);
     };
-  }, []);
+  }, [runnersRef]);
 
   return {
     moveRunner,

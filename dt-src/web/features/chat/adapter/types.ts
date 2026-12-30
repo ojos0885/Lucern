@@ -1,4 +1,5 @@
 import type { MutableRefObject, Dispatch } from "react";
+import type { createChatTimers } from "../model/chat-timers";
 import type {
   ClientCommand,
   PedagogyTurnClientConfig,
@@ -621,7 +622,7 @@ export interface AdapterRuntimeRefs {
   runtimeGeneration: MutableRefObject<number>;
   runnersRef: MutableRefObject<Map<string, RunnerRecord>>;
   draftCounterRef: MutableRefObject<number>;
-  retryTimersRef: MutableRefObject<Set<ReturnType<typeof setTimeout>>>;
+  runtimeTimers: ReturnType<typeof createChatTimers>;
   pendingRegenerateRef: MutableRefObject<Map<string, MessageItem>>;
   pendingResendRef: MutableRefObject<Map<string, MessageItem>>;
   pendingSubmissionIdsRef: MutableRefObject<Map<string, PendingSubmissionRecord>>;
