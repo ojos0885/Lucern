@@ -535,3 +535,64 @@ def test_limit_walkthrough_keeps_last_quotient_for_the_learner(
     assert not any(f"={answer}$$" in b for b in boards)
     assert rf"\to {answer}$$" in final.quick_check.solution_markdown
     assert boards[2] not in final.quick_check.solution_markdown
+
+
+@pytest.mark.parametrize("explicit_solution", [False, True])
+@pytest.mark.parametrize("language", ["zh", "en"])
+def test_reviewing_a_micro_pause_does_not_reveal_the_later_check(explicit_solution, language):
+    def step(text="比较", **kw):
+        return dict(keypoint="核对", board_markdown=text, spoken_narration=text, **kw)
+
+    leak = "下一题得到 $b=239$。" if language == "zh" else "Next, the result is $b=239$."
+    later_solution = "第二题的独立推导。" if language == "zh" else "Second derivation."
+    review = "移项得 $a=137$。" if language == "zh" else "Rearrange to get $a=137$."
+    praise = "正确。" if language == "zh" else "Correct!"
+    first = dict(
+        question="求 $a$？", expected_answer="137", praise=praise + leak, nudge="先移项。" + leak
+    )
+    later = dict(question="求 $b$？", expected_answer="239", worked_solution=later_solution)
+    early = "\n".join([review, leak, later_solution])
+    if explicit_solution:
+        first["worked_solution"] = early
+    deck = _director_deck(
+        [
+            step(),
+            step(early, quick_check=first),
+            step(),
+            step("代入。", quick_check=later),
+            step("回顾。"),
+        ],
+        pace="socratic",
+        lang=language,
+    )
+    assert deck
+    pause = deck.frames[1].quick_check
+    closing = deck.frames[3].quick_check
+    assert "137" not in _visible_until(deck, 1)
+    assert "239" not in _visible_until(deck, 3)
+    assert pause.gentle_nudge_zh == "先移项。"
+    assert pause.praise_zh == praise
+    assert pause.solution_markdown == review
+    assert pause.expected_answer_canonical == "137"
+    assert closing.expected_answer_canonical == "239"
+    assert closing.solution_markdown == later_solution
+
+
+def test_a_review_without_a_safe_sentence_falls_back_to_only_its_own_key():
+    step = dict(keypoint="设未知量", board_markdown="代入已知关系。")
+    pause = dict(
+        question="求 $a$？",
+        expected_answer="137",
+        worked_solution=r"$a=137,\ b=239$",
+        praise=r"正确，接着算出 $b=239$。",
+    )
+    later = dict(question="求 $b$？", expected_answer="239")
+    deck = _director_deck(
+        [step, dict(step, quick_check=pause), step, dict(step, quick_check=later)],
+        pace="socratic",
+    )
+    assert deck
+    early = deck.frames[1].quick_check
+    assert "239" not in early.praise_zh
+    assert early.solution_markdown == "137"
+    assert deck.frames[-1].quick_check.expected_answer_canonical == "239"

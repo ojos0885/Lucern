@@ -3753,11 +3753,15 @@ def _protect_custom_checks(
             if index == pause
             else ("Quick check" if is_en else "10 秒快检")
         )
-        solution = qc.solution_markdown or board or qc.expected_answer_canonical
+        # Grading unlocks this check only. The review (including a board
+        # reused as the solution) must still withhold later answers.
+        later = PendingQuickChecks([q for i, q in checks.items() if i > index])
+        solution = later.visible(qc.solution_markdown or board) or qc.expected_answer_canonical
         check = qc.model_copy(
             update={
                 "question_zh": question,
                 "solution_markdown": solution,
+                "praise_zh": later.visible(qc.praise_zh),
                 "gentle_nudge_zh": pending.visible(qc.gentle_nudge_zh),
             }
         )
@@ -3787,7 +3791,7 @@ def _protect_custom_checks(
                 }
             )
         )
-        pending = PendingQuickChecks([q for i, q in checks.items() if i > index])
+        pending = later
     return protected, initial
 
 
