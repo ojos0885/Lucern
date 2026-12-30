@@ -3849,3 +3849,66 @@ def test_junior_u03_perpendicular_segment_and_distance():
                 h + q,
             }
     assert seen == {"pipeline": 41, "jump": 60}
+
+
+def test_senior_u03_exponential_direction_and_attainable_endpoints():
+    signs = set()
+    for item in _unit_questions(_H, 3, "t02.s1", "t02.s2", "t02.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        if ".boss02" in item["problem_id"]:
+            n, m = map(int, re.search(r"x-(\d+).*?x\\le (\d+)", st).groups())
+            a, b, c = item["steps"]
+            assert 0 < n < m and int(a["options"][a["expected_answer"]]) == n
+            assert int(b["options"][b["expected_answer"]]) == sum(x <= n for x in range(m + 1))
+            if "之比" in st:
+                assert int(ans) == 2**m
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(2**n): "domain_boundary_omitted",
+                        str(2 ** (m + 1)): "formula_misapplied",
+                        "1/" + str(2**m): "hm_exp_base_mono_swap",
+                    },
+                )
+            else:
+                assert int(ans) == 2 ** (m - n)
+        elif "向上" in st:
+            base, shift = map(int, re.findall(r"\d+", st))
+            assert ans == f"$(0,{shift + 1})$"
+            for o in item["final_options"]:
+                x, y = map(int, re.findall(r"-?\d+", o["text"]))
+                assert (base**x + shift == y) == (o["text"] == ans)
+        elif "渐近线" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == f"$y=-{n}$"
+        elif "严格递减" in st:
+            n = int(re.search(r"t-(\d+)", st)[1])
+            assert ans == f"$({n},{n + 1})$"
+        elif "值域" in st:
+            assert ans == "$(0,1]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    "$[0,1]$": "domain_boundary_omitted",
+                    "$(0,1)$": "hm_ineq_endpt_eq_err",
+                    r"$[1,+\infty)$": "hm_exp_base_mono_swap",
+                },
+            )
+        elif "不等式" in st:
+            n = int(re.search(r"\^\{(?:x-)?(\d+)", st)[1])
+            reverse = "-x" in st
+            signs.add(reverse)
+            assert st.endswith(("<1$。" if reverse else r"\le1$。"))
+            assert ans == (rf"$(-\infty,{n})$" if reverse else rf"$[{n},+\infty)$")
+        elif "右端点" in st:
+            assert ans == "$(0,1)$"
+        elif "令 $t=" in st:
+            n = int(re.search(r"t\^2-(\d+)t", st)[1])
+            assert n > 2 and int(ans) == 1 - n
+            assert "t=1" in item["steps"][-1]["action_zh"]
+        else:
+            n = int(re.search(r"\}-(\d+)\\cdot", st)[1])
+            assert n % 2 == 0 and n > 0 and int(ans) == -((n // 2) ** 2)
+            assert "可以取到" in item["steps"][-1]["action_zh"]
+    assert signs == {True, False}

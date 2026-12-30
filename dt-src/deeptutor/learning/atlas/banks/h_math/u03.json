@@ -1312,160 +1312,160 @@
           "val_w": 3,
           "sc": "指数函数 $f(x)=2^x$ 的图像向上平移 $3$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,4)$",
-          "w1": "$(0,3)$",
-          "w2": "$(2,0)$",
-          "w3": "$(1,3)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $3$。"
+          "w1": "$(0,-2)$",
+          "w2": "$(3,1)$",
+          "w3": "$(0,3)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $2^0=1$。上移后横坐标不变，纵坐标变为 $1+3=4$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "指数函数 $f(x)=3^x$ 的图像向上平移 $4$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,5)$",
-          "w1": "$(0,4)$",
-          "w2": "$(3,0)$",
-          "w3": "$(1,4)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $4$。"
+          "w1": "$(0,-3)$",
+          "w2": "$(4,1)$",
+          "w3": "$(0,4)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $3^0=1$。上移后横坐标不变，纵坐标变为 $1+4=5$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "指数函数 $f(x)=4^x$ 的图像向上平移 $5$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,6)$",
-          "w1": "$(0,5)$",
-          "w2": "$(4,0)$",
-          "w3": "$(1,5)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $5$。"
+          "w1": "$(0,-4)$",
+          "w2": "$(5,1)$",
+          "w3": "$(0,5)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $4^0=1$。上移后横坐标不变，纵坐标变为 $1+5=6$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "指数函数 $f(x)=5^x$ 的图像向上平移 $6$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,7)$",
-          "w1": "$(0,6)$",
-          "w2": "$(5,0)$",
-          "w3": "$(1,6)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $6$。"
+          "w1": "$(0,-5)$",
+          "w2": "$(6,1)$",
+          "w3": "$(0,6)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $5^0=1$。上移后横坐标不变，纵坐标变为 $1+6=7$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "指数函数 $f(x)=6^x$ 的图像向上平移 $7$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,8)$",
-          "w1": "$(0,7)$",
-          "w2": "$(6,0)$",
-          "w3": "$(1,7)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $7$。"
+          "w1": "$(0,-6)$",
+          "w2": "$(7,1)$",
+          "w3": "$(0,7)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $6^0=1$。上移后横坐标不变，纵坐标变为 $1+7=8$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "指数函数 $f(x)=7^x$ 的图像向上平移 $8$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,9)$",
-          "w1": "$(0,8)$",
-          "w2": "$(7,0)$",
-          "w3": "$(1,8)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $8$。"
+          "w1": "$(0,-7)$",
+          "w2": "$(8,1)$",
+          "w3": "$(0,8)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $7^0=1$。上移后横坐标不变，纵坐标变为 $1+8=9$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "指数函数 $f(x)=8^x$ 的图像向上平移 $9$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,10)$",
-          "w1": "$(0,9)$",
-          "w2": "$(8,0)$",
-          "w3": "$(1,9)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $9$。"
+          "w1": "$(0,-8)$",
+          "w2": "$(9,1)$",
+          "w3": "$(0,9)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $8^0=1$。上移后横坐标不变，纵坐标变为 $1+9=10$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "指数函数 $f(x)=9^x$ 的图像向上平移 $10$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,11)$",
-          "w1": "$(0,10)$",
-          "w2": "$(9,0)$",
-          "w3": "$(1,10)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $10$。"
+          "w1": "$(0,-9)$",
+          "w2": "$(10,1)$",
+          "w3": "$(0,10)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $9^0=1$。上移后横坐标不变，纵坐标变为 $1+10=11$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "指数函数 $f(x)=10^x$ 的图像向上平移 $11$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,12)$",
-          "w1": "$(0,11)$",
-          "w2": "$(10,0)$",
-          "w3": "$(1,11)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $11$。"
+          "w1": "$(0,-10)$",
+          "w2": "$(11,1)$",
+          "w3": "$(0,11)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $10^0=1$。上移后横坐标不变，纵坐标变为 $1+11=12$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "指数函数 $f(x)=11^x$ 的图像向上平移 $12$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,13)$",
-          "w1": "$(0,12)$",
-          "w2": "$(11,0)$",
-          "w3": "$(1,12)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $12$。"
+          "w1": "$(0,-11)$",
+          "w2": "$(12,1)$",
+          "w3": "$(0,12)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $11^0=1$。上移后横坐标不变，纵坐标变为 $1+12=13$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "指数函数 $f(x)=12^x$ 的图像向上平移 $13$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,14)$",
-          "w1": "$(0,13)$",
-          "w2": "$(12,0)$",
-          "w3": "$(1,13)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $13$。"
+          "w1": "$(0,-12)$",
+          "w2": "$(13,1)$",
+          "w3": "$(0,13)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $12^0=1$。上移后横坐标不变，纵坐标变为 $1+13=14$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "指数函数 $f(x)=13^x$ 的图像向上平移 $14$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,15)$",
-          "w1": "$(0,14)$",
-          "w2": "$(13,0)$",
-          "w3": "$(1,14)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $14$。"
+          "w1": "$(0,-13)$",
+          "w2": "$(14,1)$",
+          "w3": "$(0,14)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $13^0=1$。上移后横坐标不变，纵坐标变为 $1+14=15$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "指数函数 $f(x)=2^x$ 的图像向上平移 $4$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,5)$",
-          "w1": "$(0,4)$",
-          "w2": "$(2,0)$",
-          "w3": "$(1,4)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $4$。"
+          "w1": "$(0,-3)$",
+          "w2": "$(4,1)$",
+          "w3": "$(0,4)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $2^0=1$。上移后横坐标不变，纵坐标变为 $1+4=5$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "指数函数 $f(x)=3^x$ 的图像向上平移 $5$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,6)$",
-          "w1": "$(0,5)$",
-          "w2": "$(3,0)$",
-          "w3": "$(1,5)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $5$。"
+          "w1": "$(0,-4)$",
+          "w2": "$(5,1)$",
+          "w3": "$(0,5)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $3^0=1$。上移后横坐标不变，纵坐标变为 $1+5=6$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "指数函数 $f(x)=4^x$ 的图像向上平移 $6$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,7)$",
-          "w1": "$(0,6)$",
-          "w2": "$(4,0)$",
-          "w3": "$(1,6)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $6$。"
+          "w1": "$(0,-5)$",
+          "w2": "$(6,1)$",
+          "w3": "$(0,6)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $4^0=1$。上移后横坐标不变，纵坐标变为 $1+6=7$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "指数函数 $f(x)=5^x$ 的图像向上平移 $7$ 个单位，所得图像经过哪个点？",
           "ok": "$(0,8)$",
-          "w1": "$(0,7)$",
-          "w2": "$(5,0)$",
-          "w3": "$(1,7)$",
-          "reason": "底数为正，零次幂等于 $1$。平移后横坐标不变，纵坐标加 $7$。"
+          "w1": "$(0,-6)$",
+          "w2": "$(7,1)$",
+          "w3": "$(0,7)$",
+          "reason": "原曲线在 $x=0$ 处的纵坐标是 $5^0=1$。上移后横坐标不变，纵坐标变为 $1+7=8$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1475,46 +1475,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t02.s1",
-          "prompt_zh": "标准指数函数 $y=a^x$ 的图像总经过哪个点？",
-          "action_zh": "令 $x=0$，任何允许的底数都满足 $a^0=1$，所以图像过 $(0,1)$。",
-          "why_zh": "令 $x=0$，任何允许的底数都满足 $a^0=1$，所以图像过 $(0,1)$。",
+          "prompt_zh": "设 $a>0$ 且 $a\\ne1$。图像 $y=a^x$ 一定经过哪个点？",
+          "action_zh": "$(0,1)$。",
+          "why_zh": "正底数的零次幂等于一。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$(1,0)$",
+            "A": "$(0,0)$",
             "B": "$(0,1)$",
-            "C": "$(1,1)$"
+            "C": "$(1,0)$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "C": "domain_boundary_omitted"
+            "A": "formula_misapplied",
+            "C": "hm_func_shift_reflect_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零。",
-              "text_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零。"
+              "prompt_zh": "试着把零代入指数。",
+              "text_zh": "试着把零代入指数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "底数等于 $1$ 是中学所说的指数函数允许的情况吗？",
-              "text_zh": "底数等于 $1$ 是中学所说的指数函数允许的情况吗？",
+              "prompt_zh": "若 $0<a<1$，当 $x$ 不断增大时，$a^x$ 趋近哪个数？",
+              "text_zh": "若 $0<a<1$，当 $x$ 不断增大时，$a^x$ 趋近哪个数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1$",
+                "$0$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "令 $x=0$，任何允许的底数都满足 $a^0=1$，所以图像过 $(0,1)$。",
-              "text_zh": "令 $x=0$，任何允许的底数都满足 $a^0=1$，所以图像过 $(0,1)$。"
+              "prompt_zh": "$(0,1)$。正底数的零次幂等于一。",
+              "text_zh": "$(0,1)$。正底数的零次幂等于一。"
             }
           ]
         },
@@ -1524,7 +1524,7 @@
           "kc_id": "h_math.u03.t02.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+          "why_zh": "指数函数的底数为正且不为一。竖直平移会同时改变定点的纵坐标和水平渐近线的位置。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1535,27 +1535,27 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "domain_boundary_omitted",
-            "C": "hm_exp_base_mono_swap",
-            "D": "hm_func_shift_reflect_err"
+            "B": "hm_func_shift_reflect_err",
+            "C": "sign_inversion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
-              "text_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。"
+              "prompt_zh": "先找出实际底数。若图像平移，哪个坐标会改变？",
+              "text_zh": "先找出实际底数。若图像平移，哪个坐标会改变？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "标准指数函数 $y=a^x$ 的图像总经过哪个点？",
-              "text_zh": "标准指数函数 $y=a^x$ 的图像总经过哪个点？",
+              "prompt_zh": "设 $a>0$ 且 $a\\ne1$。图像 $y=a^x$ 一定经过哪个点？",
+              "text_zh": "设 $a>0$ 且 $a\\ne1$。图像 $y=a^x$ 一定经过哪个点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(1,0)$",
+                "$(0,0)$",
                 "$(0,1)$",
-                "$(0,0)$"
+                "$(1,0)$"
               ],
               "sub_expected": "$(0,1)$",
               "sub_checker": "check_closed_choice"
@@ -1578,17 +1578,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -1602,25 +1602,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+          "point_zh": "指数函数的底数为正且不为一。竖直平移会同时改变定点的纵坐标和水平渐近线的位置。",
           "required": true
         },
         {
@@ -1630,7 +1630,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零。",
+          "point_zh": "先找出实际底数。若图像平移，哪个坐标会改变？",
           "required": false
         }
       ],
@@ -1650,13 +1650,13 @@
         "stem_zh": "函数 $y=(1/2)^x-3$ 的水平渐近线是哪一条？",
         "expected_answer": "$y=-3$",
         "final_answer": "$y=-3$",
-        "action_zh": "当 $x$ 不断增大，幂趋近于零，函数值从上方趋近 $-3$。",
-        "why_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+        "action_zh": "当 $x$ 向正无穷增大时，幂为正且趋近于零。图像从上方趋近直线 $y=-3$，不会与它相交。",
+        "why_zh": "指数函数的底数为正且不为一。竖直平移会同时改变定点的纵坐标和水平渐近线的位置。",
         "final_options": [
           {
             "key": "A",
-            "text": "$y=3$",
-            "misconception_code": "hm_exp_base_mono_swap"
+            "text": "$x=-3$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -1665,8 +1665,8 @@
           },
           {
             "key": "C",
-            "text": "$x=-3$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$y=3$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -1679,14 +1679,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t02.s1",
-            "prompt_zh": "底数等于 $1$ 是中学所说的指数函数允许的情况吗？",
-            "action_zh": "否。指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
-            "why_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+            "prompt_zh": "若 $0<a<1$，当 $x$ 不断增大时，$a^x$ 趋近哪个数？",
+            "action_zh": "$0$。",
+            "why_zh": "正底数小于一，幂随指数增大而减小，但始终为正。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$1$",
+              "B": "$0$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -1696,14 +1696,14 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零",
-                "text_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零"
+                "prompt_zh": "底数取二分之一，连续增加指数观察变化。",
+                "text_zh": "底数取二分之一，连续增加指数观察变化。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标准指数函数 $y=a^x$ 的图像总经过哪个点？",
-                "text_zh": "标准指数函数 $y=a^x$ 的图像总经过哪个点？",
+                "prompt_zh": "设 $a>0$ 且 $a\\ne1$。图像 $y=a^x$ 一定经过哪个点？",
+                "text_zh": "设 $a>0$ 且 $a\\ne1$。图像 $y=a^x$ 一定经过哪个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$(0,0)$",
@@ -1716,8 +1716,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
-                "text_zh": "否。指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。"
+                "prompt_zh": "$0$。正底数小于一，幂随指数增大而减小，但始终为正。",
+                "text_zh": "$0$。正底数小于一，幂随指数增大而减小，但始终为正。"
               }
             ]
           },
@@ -1726,47 +1726,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t02.s1",
             "prompt_zh": "函数 $y=(1/2)^x-3$ 的水平渐近线是哪一条？",
-            "action_zh": "当 $x$ 不断增大，幂趋近于零，函数值从上方趋近 $-3$。",
-            "why_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+            "action_zh": "当 $x$ 向正无穷增大时，幂为正且趋近于零。图像从上方趋近直线 $y=-3$，不会与它相交。",
+            "why_zh": "指数函数的底数为正且不为一。竖直平移会同时改变定点的纵坐标和水平渐近线的位置。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$y=3$",
+              "A": "$x=-3$",
               "B": "$y=-3$",
-              "C": "$x=-3$",
+              "C": "$y=3$",
               "D": "$y=0$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_exp_base_mono_swap",
-              "C": "domain_boundary_omitted",
+              "A": "formula_misapplied",
+              "C": "sign_inversion",
               "D": "hm_func_shift_reflect_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
-                "text_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。"
+                "prompt_zh": "先找出实际底数。若图像平移，哪个坐标会改变？",
+                "text_zh": "先找出实际底数。若图像平移，哪个坐标会改变？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "底数等于 $1$ 是中学所说的指数函数允许的情况吗？",
-                "text_zh": "底数等于 $1$ 是中学所说的指数函数允许的情况吗？",
+                "prompt_zh": "若 $0<a<1$，当 $x$ 不断增大时，$a^x$ 趋近哪个数？",
+                "text_zh": "若 $0<a<1$，当 $x$ 不断增大时，$a^x$ 趋近哪个数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1$",
+                  "$0$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "当 $x$ 不断增大，幂趋近于零，函数值从上方趋近 $-3$。因此，答案为$y=-3$。",
-                "text_zh": "当 $x$ 不断增大，幂趋近于零，函数值从上方趋近 $-3$。因此，答案为$y=-3$。"
+                "prompt_zh": "当 $x$ 向正无穷增大时，幂为正且趋近于零。图像从上方趋近直线 $y=-3$，不会与它相交。所以选 $y=-3$。",
+                "text_zh": "当 $x$ 向正无穷增大时，幂为正且趋近于零。图像从上方趋近直线 $y=-3$，不会与它相交。所以选 $y=-3$。"
               }
             ]
           }
@@ -1774,17 +1774,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "指数函数的底数为正且不等于一，幂恒为正，图像与横轴不相交。",
+            "point_zh": "指数函数的底数为正且不为一。竖直平移会同时改变定点的纵坐标和水平渐近线的位置。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "当 $x$ 不断增大，幂趋近于零，函数值从上方趋近 $-3$。",
+            "point_zh": "当 $x$ 向正无穷增大时，幂为正且趋近于零。图像从上方趋近直线 $y=-3$，不会与它相交。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$y=(1/2)^x$ 虽然持续减小，却不会取到零。",
+            "point_zh": "先找出实际底数。若图像平移，哪个坐标会改变？",
             "required": false
           }
         ],
@@ -1818,8 +1818,8 @@
           "ok": "$[3,+\\infty)$",
           "w1": "$(-\\infty,3]$",
           "w2": "$(3,+\\infty)$",
-          "w3": "$[2,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-3\\ge0$。"
+          "w3": "$[-3,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-3\\ge0$，等号可取。"
         },
         {
           "val_v": 3,
@@ -1828,8 +1828,8 @@
           "ok": "$[4,+\\infty)$",
           "w1": "$(-\\infty,4]$",
           "w2": "$(4,+\\infty)$",
-          "w3": "$[3,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-4\\ge0$。"
+          "w3": "$[-4,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-4\\ge0$，等号可取。"
         },
         {
           "val_v": 4,
@@ -1838,8 +1838,8 @@
           "ok": "$[5,+\\infty)$",
           "w1": "$(-\\infty,5]$",
           "w2": "$(5,+\\infty)$",
-          "w3": "$[4,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-5\\ge0$。"
+          "w3": "$[-5,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-5\\ge0$，等号可取。"
         },
         {
           "val_v": 5,
@@ -1848,8 +1848,8 @@
           "ok": "$[6,+\\infty)$",
           "w1": "$(-\\infty,6]$",
           "w2": "$(6,+\\infty)$",
-          "w3": "$[5,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-6\\ge0$。"
+          "w3": "$[-6,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-6\\ge0$，等号可取。"
         },
         {
           "val_v": 6,
@@ -1858,8 +1858,8 @@
           "ok": "$[7,+\\infty)$",
           "w1": "$(-\\infty,7]$",
           "w2": "$(7,+\\infty)$",
-          "w3": "$[6,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-7\\ge0$。"
+          "w3": "$[-7,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-7\\ge0$，等号可取。"
         },
         {
           "val_v": 7,
@@ -1868,8 +1868,8 @@
           "ok": "$[8,+\\infty)$",
           "w1": "$(-\\infty,8]$",
           "w2": "$(8,+\\infty)$",
-          "w3": "$[7,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-8\\ge0$。"
+          "w3": "$[-8,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-8\\ge0$，等号可取。"
         },
         {
           "val_v": 8,
@@ -1878,8 +1878,8 @@
           "ok": "$[9,+\\infty)$",
           "w1": "$(-\\infty,9]$",
           "w2": "$(9,+\\infty)$",
-          "w3": "$[8,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-9\\ge0$。"
+          "w3": "$[-9,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-9\\ge0$，等号可取。"
         },
         {
           "val_v": 9,
@@ -1888,8 +1888,8 @@
           "ok": "$[10,+\\infty)$",
           "w1": "$(-\\infty,10]$",
           "w2": "$(10,+\\infty)$",
-          "w3": "$[9,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-10\\ge0$。"
+          "w3": "$[-10,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-10\\ge0$，等号可取。"
         },
         {
           "val_v": 10,
@@ -1898,8 +1898,8 @@
           "ok": "$[11,+\\infty)$",
           "w1": "$(-\\infty,11]$",
           "w2": "$(11,+\\infty)$",
-          "w3": "$[10,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-11\\ge0$。"
+          "w3": "$[-11,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-11\\ge0$，等号可取。"
         },
         {
           "val_v": 11,
@@ -1908,8 +1908,8 @@
           "ok": "$[12,+\\infty)$",
           "w1": "$(-\\infty,12]$",
           "w2": "$(12,+\\infty)$",
-          "w3": "$[11,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-12\\ge0$。"
+          "w3": "$[-12,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-12\\ge0$，等号可取。"
         },
         {
           "val_v": 12,
@@ -1918,8 +1918,8 @@
           "ok": "$[13,+\\infty)$",
           "w1": "$(-\\infty,13]$",
           "w2": "$(13,+\\infty)$",
-          "w3": "$[12,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-13\\ge0$。"
+          "w3": "$[-13,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-13\\ge0$，等号可取。"
         },
         {
           "val_v": 13,
@@ -1928,8 +1928,8 @@
           "ok": "$[14,+\\infty)$",
           "w1": "$(-\\infty,14]$",
           "w2": "$(14,+\\infty)$",
-          "w3": "$[13,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-14\\ge0$。"
+          "w3": "$[-14,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-14\\ge0$，等号可取。"
         },
         {
           "val_v": 2,
@@ -1938,8 +1938,8 @@
           "ok": "$[4,+\\infty)$",
           "w1": "$(-\\infty,4]$",
           "w2": "$(4,+\\infty)$",
-          "w3": "$[2,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-4\\ge0$。"
+          "w3": "$[-4,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-4\\ge0$，等号可取。"
         },
         {
           "val_v": 3,
@@ -1948,8 +1948,8 @@
           "ok": "$[5,+\\infty)$",
           "w1": "$(-\\infty,5]$",
           "w2": "$(5,+\\infty)$",
-          "w3": "$[3,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-5\\ge0$。"
+          "w3": "$[-5,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-5\\ge0$，等号可取。"
         },
         {
           "val_v": 4,
@@ -1958,8 +1958,8 @@
           "ok": "$[6,+\\infty)$",
           "w1": "$(-\\infty,6]$",
           "w2": "$(6,+\\infty)$",
-          "w3": "$[4,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-6\\ge0$。"
+          "w3": "$[-6,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-6\\ge0$，等号可取。"
         },
         {
           "val_v": 5,
@@ -1968,8 +1968,8 @@
           "ok": "$[7,+\\infty)$",
           "w1": "$(-\\infty,7]$",
           "w2": "$(7,+\\infty)$",
-          "w3": "$[5,+\\infty)$",
-          "reason": "把右边写成同底数的零次幂。底数小于一，故 $x-7\\ge0$。"
+          "w3": "$[-7,+\\infty)$",
+          "reason": "把 $1$ 写成同底数的零次幂。底数小于一且为正，比较指数需反向，得 $x-7\\ge0$，等号可取。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1979,9 +1979,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t02.s2",
-          "prompt_zh": "若 $0<a<1$，将 $a^m<a^n$ 化为指数间的关系，应选哪一项？",
+          "prompt_zh": "若 $0<a<1$ 且 $a^m<a^n$，实数 $m,n$ 满足什么关系？",
           "action_zh": "$m>n$。",
-          "why_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+          "why_zh": "底数在零与一之间时，较大的指数对应较小的幂。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1992,33 +1992,33 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "hm_exp_base_mono_swap",
-            "C": "hm_composite_mono_domain_miss"
+            "C": "hm_ineq_endpt_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值。",
-              "text_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值。"
+              "prompt_zh": "将底数取为二分之一，比较两个相邻整数指数。",
+              "text_zh": "将底数取为二分之一，比较两个相邻整数指数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负指数同样可以用指数函数的单调性比较吗？",
-              "text_zh": "负指数同样可以用指数函数的单调性比较吗？",
+              "prompt_zh": "对 $a>1$，当指数在全体实数上变化时，$a^x$ 可以取到零吗？",
+              "text_zh": "对 $a>1$，当指数在全体实数上变化时，$a^x$ 可以取到零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "可以",
+                "不可以"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$m>n$。底数大于一时保序，底数在零和一之间时逆序。",
-              "text_zh": "$m>n$。底数大于一时保序，底数在零和一之间时逆序。"
+              "prompt_zh": "$m>n$。底数在零与一之间时，较大的指数对应较小的幂。",
+              "text_zh": "$m>n$。底数在零与一之间时，较大的指数对应较小的幂。"
             }
           ]
         },
@@ -2028,28 +2028,28 @@
           "kc_id": "h_math.u03.t02.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+          "why_zh": "先按底数确定单调方向，再处理指数的取值范围与等号。",
           "answer_type": "symbolic",
           "checker": "check_interval_union_mono",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "hm_exp_base_mono_swap",
-            "{w2}": "hm_composite_mono_domain_miss",
-            "{w3}": "hm_ineq_endpt_eq_err"
+            "{w2}": "hm_ineq_endpt_eq_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "底数大于一时保序，底数在零和一之间时逆序。",
-              "text_zh": "底数大于一时保序，底数在零和一之间时逆序。"
+              "prompt_zh": "把一写成同底数的幂。底数和一相比怎样？",
+              "text_zh": "把一写成同底数的幂。底数和一相比怎样？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $0<a<1$，将 $a^m<a^n$ 化为指数间的关系，应选哪一项？",
-              "text_zh": "若 $0<a<1$，将 $a^m<a^n$ 化为指数间的关系，应选哪一项？",
+              "prompt_zh": "若 $0<a<1$ 且 $a^m<a^n$，实数 $m,n$ 满足什么关系？",
+              "text_zh": "若 $0<a<1$ 且 $a^m<a^n$，实数 $m,n$ 满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$m>n$",
@@ -2062,8 +2062,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为{ok}。",
-              "text_zh": "{reason}因此，答案为{ok}。"
+              "prompt_zh": "{reason}因此，答案为${ok}$。",
+              "text_zh": "{reason}因此，答案为${ok}$。"
             }
           ]
         }
@@ -2074,13 +2074,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_composite_mono_domain_miss"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
@@ -2098,7 +2098,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+          "point_zh": "先按底数确定单调方向，再处理指数的取值范围与等号。",
           "required": true
         },
         {
@@ -2108,7 +2108,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值。",
+          "point_zh": "把一写成同底数的幂。底数和一相比怎样？",
           "required": false
         }
       ],
@@ -2129,44 +2129,44 @@
         "stem_zh": "求函数 $f(x)=2^{-(x-3)^2}$ 的值域。",
         "expected_answer": "$(0,1]$",
         "final_answer": "$(0,1]$",
-        "action_zh": "指数取遍 $(-\\infty,0]$，底数大于一，最大值在 $x=3$ 处取得。",
-        "why_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+        "action_zh": "指数取遍 $(-\\infty,0]$，在 $x=3$ 时取到零。底数大于一，幂随指数增大而增大，可取到 $1$，只能趋近于 $0$。",
+        "why_zh": "先按底数确定单调方向，再处理指数的取值范围与等号。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t02.s2",
-            "prompt_zh": "负指数同样可以用指数函数的单调性比较吗？",
-            "action_zh": "是。底数大于一时保序，底数在零和一之间时逆序。",
-            "why_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+            "prompt_zh": "对 $a>1$，当指数在全体实数上变化时，$a^x$ 可以取到零吗？",
+            "action_zh": "不可以。",
+            "why_zh": "指数函数在每个实数处的函数值都为正。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "可以",
+              "B": "不可以"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_exp_base_mono_swap"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值",
-                "text_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值"
+                "prompt_zh": "正数的倒数能取到零吗？",
+                "text_zh": "正数的倒数能取到零吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $0<a<1$，将 $a^m<a^n$ 化为指数间的关系，应选哪一项？",
-                "text_zh": "若 $0<a<1$，将 $a^m<a^n$ 化为指数间的关系，应选哪一项？",
+                "prompt_zh": "若 $0<a<1$ 且 $a^m<a^n$，实数 $m,n$ 满足什么关系？",
+                "text_zh": "若 $0<a<1$ 且 $a^m<a^n$，实数 $m,n$ 满足什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$m=n$",
                   "$m>n$",
-                  "$m<n$"
+                  "$m<n$",
+                  "$m=n$"
                 ],
                 "sub_expected": "$m>n$",
                 "sub_checker": "check_closed_choice"
@@ -2174,8 +2174,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。底数大于一时保序，底数在零和一之间时逆序。",
-                "text_zh": "是。底数大于一时保序，底数在零和一之间时逆序。"
+                "prompt_zh": "不可以。指数函数在每个实数处的函数值都为正。",
+                "text_zh": "不可以。指数函数在每个实数处的函数值都为正。"
               }
             ]
           },
@@ -2184,42 +2184,42 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t02.s2",
             "prompt_zh": "求函数 $f(x)=2^{-(x-3)^2}$ 的值域。",
-            "action_zh": "指数取遍 $(-\\infty,0]$，底数大于一，最大值在 $x=3$ 处取得。",
-            "why_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+            "action_zh": "指数取遍 $(-\\infty,0]$，在 $x=3$ 时取到零。底数大于一，幂随指数增大而增大，可取到 $1$，只能趋近于 $0$。",
+            "why_zh": "先按底数确定单调方向，再处理指数的取值范围与等号。",
             "answer_type": "symbolic",
             "checker": "check_interval_union_mono",
             "options": [],
             "expected_answer": "$(0,1]$",
             "distractor_misconceptions": {
-              "$[0,1]$": "hm_exp_base_mono_swap",
-              "$(0,1)$": "hm_composite_mono_domain_miss",
-              "$[1,+\\infty)$": "hm_ineq_endpt_eq_err"
+              "$[0,1]$": "domain_boundary_omitted",
+              "$(0,1)$": "hm_ineq_endpt_eq_err",
+              "$[1,+\\infty)$": "hm_exp_base_mono_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "底数大于一时保序，底数在零和一之间时逆序。",
-                "text_zh": "底数大于一时保序，底数在零和一之间时逆序。"
+                "prompt_zh": "把一写成同底数的幂。底数和一相比怎样？",
+                "text_zh": "把一写成同底数的幂。底数和一相比怎样？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负指数同样可以用指数函数的单调性比较吗？",
-                "text_zh": "负指数同样可以用指数函数的单调性比较吗？",
+                "prompt_zh": "对 $a>1$，当指数在全体实数上变化时，$a^x$ 可以取到零吗？",
+                "text_zh": "对 $a>1$，当指数在全体实数上变化时，$a^x$ 可以取到零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "指数取遍 $(-\\infty,0]$，底数大于一，最大值在 $x=3$ 处取得。因此，答案为$(0,1]$。",
-                "text_zh": "指数取遍 $(-\\infty,0]$，底数大于一，最大值在 $x=3$ 处取得。因此，答案为$(0,1]$。"
+                "prompt_zh": "指数取遍 $(-\\infty,0]$，在 $x=3$ 时取到零。底数大于一，幂随指数增大而增大，可取到 $1$，只能趋近于 $0$。因此，答案为$(0,1]$。",
+                "text_zh": "指数取遍 $(-\\infty,0]$，在 $x=3$ 时取到零。底数大于一，幂随指数增大而增大，可取到 $1$，只能趋近于 $0$。因此，答案为$(0,1]$。"
               }
             ]
           }
@@ -2227,17 +2227,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "底数大于一时保序，底数在零和一之间时逆序。",
+            "point_zh": "先按底数确定单调方向，再处理指数的取值范围与等号。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "指数取遍 $(-\\infty,0]$，底数大于一，最大值在 $x=3$ 处取得。",
+            "point_zh": "指数取遍 $(-\\infty,0]$，在 $x=3$ 时取到零。底数大于一，幂随指数增大而增大，可取到 $1$，只能趋近于 $0$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1/2)^3<(1/2)^2$，较大的指数对应较小的值。",
+            "point_zh": "把一写成同底数的幂。底数和一相比怎样？",
             "required": false
           }
         ],
@@ -2318,9 +2318,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t02.s3",
-          "prompt_zh": "令 $t=a^x$，其中 $a>0$ 且 $a\\ne1$，当 $x$ 遍历实数时 $t$ 的范围是什么？",
+          "prompt_zh": "设 $a>0$ 且 $a\\ne1$。当 $x$ 取遍实数时，$t=a^x$ 的范围是什么？",
           "action_zh": "$(0,+\\infty)$。",
-          "why_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+          "why_zh": "指数函数恒正，并且每个正数都能取到。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2330,34 +2330,34 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "C": "domain_boundary_omitted"
+            "A": "hm_ineq_endpt_eq_err",
+            "C": "hm_composite_mono_domain_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到。",
-              "text_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到。"
+              "prompt_zh": "换元前后的变量都能取到负数吗？",
+              "text_zh": "换元前后的变量都能取到负数吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "换元后得到的抛物线顶点一定在允许的自变量范围内吗？",
-              "text_zh": "换元后得到的抛物线顶点一定在允许的自变量范围内吗？",
+              "prompt_zh": "函数在闭区间上严格递减。它在哪一端取得最小值？",
+              "text_zh": "函数在闭区间上严格递减。它在哪一端取得最小值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "左端点",
+                "右端点"
               ],
-              "sub_expected": "否",
+              "sub_expected": "右端点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(0,+\\infty)$。先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
-              "text_zh": "$(0,+\\infty)$。先求内层的实际值域，再把二次函数的对称轴与该区间比较。"
+              "prompt_zh": "$(0,+\\infty)$。指数函数恒正，并且每个正数都能取到。",
+              "text_zh": "$(0,+\\infty)$。指数函数恒正，并且每个正数都能取到。"
             }
           ]
         },
@@ -2367,28 +2367,28 @@
           "kc_id": "h_math.u03.t02.s3",
           "prompt_zh": "在实数范围内求 $f(x)={val_v}^{2x}-{part_1}\\cdot {val_v}^x$ 的最小值。",
           "action_zh": "令 $t={val_v}^x>0$，配方得 $(t-{val_w})^2-{part_2}$，$t={val_w}$ 可以取到。",
-          "why_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+          "why_zh": "换元后先写出新变量的实际范围。只有落在这个范围内的顶点或端点才能用来求最值。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_exp_base_mono_swap",
+            "{w1}": "sign_inversion",
             "{w2}": "domain_boundary_omitted",
-            "{w3}": "hm_quad_ineq_param_a0_miss"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
-              "text_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。"
+              "prompt_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。",
+              "text_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "令 $t=a^x$，其中 $a>0$ 且 $a\\ne1$，当 $x$ 遍历实数时 $t$ 的范围是什么？",
-              "text_zh": "令 $t=a^x$，其中 $a>0$ 且 $a\\ne1$，当 $x$ 遍历实数时 $t$ 的范围是什么？",
+              "prompt_zh": "设 $a>0$ 且 $a\\ne1$。当 $x$ 取遍实数时，$t=a^x$ 的范围是什么？",
+              "text_zh": "设 $a>0$ 且 $a\\ne1$。当 $x$ 取遍实数时，$t=a^x$ 的范围是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$[0,+\\infty)$",
@@ -2413,7 +2413,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2431,13 +2431,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+          "point_zh": "换元后先写出新变量的实际范围。只有落在这个范围内的顶点或端点才能用来求最值。",
           "required": true
         },
         {
@@ -2447,7 +2447,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到。",
+          "point_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。",
           "required": false
         }
       ],
@@ -2468,8 +2468,8 @@
         "stem_zh": "当 $x\\ge0$ 时，令 $t=(1/2)^x$。求 $t^2-6t$ 的最小值。",
         "expected_answer": "-5",
         "final_answer": "-5",
-        "action_zh": "此时 $0<t\\le1$，对称轴 $t=3$ 在右侧，最小值取在 $t=1$。",
-        "why_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+        "action_zh": "由 $x\\ge0$ 得 $0<t\\le1$。配方为 $(t-3)^2-9$，对称轴在可行范围右侧。离它最近的是 $t=1$，即 $x=0$，最小值为 $1-6$。",
+        "why_zh": "换元后先写出新变量的实际范围。只有落在这个范围内的顶点或端点才能用来求最值。",
         "final_options": [
           {
             "key": "A",
@@ -2479,17 +2479,17 @@
           {
             "key": "B",
             "text": "-9",
-            "misconception_code": "hm_exp_base_mono_swap"
+            "misconception_code": "hm_composite_mono_domain_miss"
           },
           {
             "key": "C",
-            "text": "7",
-            "misconception_code": "hm_quad_ineq_param_a0_miss"
+            "text": "0",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "0",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "7",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -2497,14 +2497,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t02.s3",
-            "prompt_zh": "换元后得到的抛物线顶点一定在允许的自变量范围内吗？",
-            "action_zh": "否。先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
-            "why_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+            "prompt_zh": "函数在闭区间上严格递减。它在哪一端取得最小值？",
+            "action_zh": "右端点。",
+            "why_zh": "沿自变量增大的方向，严格递减函数的值越来越小。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "左端点",
+              "B": "右端点"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -2514,19 +2514,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到",
-                "text_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到"
+                "prompt_zh": "比较区间内任意一点和最右端点的函数值。",
+                "text_zh": "比较区间内任意一点和最右端点的函数值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "令 $t=a^x$，其中 $a>0$ 且 $a\\ne1$，当 $x$ 遍历实数时 $t$ 的范围是什么？",
-                "text_zh": "令 $t=a^x$，其中 $a>0$ 且 $a\\ne1$，当 $x$ 遍历实数时 $t$ 的范围是什么？",
+                "prompt_zh": "设 $a>0$ 且 $a\\ne1$。当 $x$ 取遍实数时，$t=a^x$ 的范围是什么？",
+                "text_zh": "设 $a>0$ 且 $a\\ne1$。当 $x$ 取遍实数时，$t=a^x$ 的范围是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "$[0,+\\infty)$",
                   "$(0,+\\infty)$",
-                  "$\\mathbb R$",
-                  "$[0,+\\infty)$"
+                  "$\\mathbb R$"
                 ],
                 "sub_expected": "$(0,+\\infty)$",
                 "sub_checker": "check_closed_choice"
@@ -2534,8 +2534,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
-                "text_zh": "否。先求内层的实际值域，再把二次函数的对称轴与该区间比较。"
+                "prompt_zh": "右端点。沿自变量增大的方向，严格递减函数的值越来越小。",
+                "text_zh": "右端点。沿自变量增大的方向，严格递减函数的值越来越小。"
               }
             ]
           },
@@ -2544,47 +2544,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t02.s3",
             "prompt_zh": "当 $x\\ge0$ 时，令 $t=(1/2)^x$。求 $t^2-6t$ 的最小值。",
-            "action_zh": "此时 $0<t\\le1$，对称轴 $t=3$ 在右侧，最小值取在 $t=1$。",
-            "why_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+            "action_zh": "由 $x\\ge0$ 得 $0<t\\le1$。配方为 $(t-3)^2-9$，对称轴在可行范围右侧。离它最近的是 $t=1$，即 $x=0$，最小值为 $1-6$。",
+            "why_zh": "换元后先写出新变量的实际范围。只有落在这个范围内的顶点或端点才能用来求最值。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "-5",
               "B": "-9",
-              "C": "7",
-              "D": "0"
+              "C": "0",
+              "D": "7"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_exp_base_mono_swap",
-              "C": "hm_quad_ineq_param_a0_miss",
-              "D": "domain_boundary_omitted"
+              "B": "hm_composite_mono_domain_miss",
+              "C": "domain_boundary_omitted",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
-                "text_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。"
+                "prompt_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。",
+                "text_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "换元后得到的抛物线顶点一定在允许的自变量范围内吗？",
-                "text_zh": "换元后得到的抛物线顶点一定在允许的自变量范围内吗？",
+                "prompt_zh": "函数在闭区间上严格递减。它在哪一端取得最小值？",
+                "text_zh": "函数在闭区间上严格递减。它在哪一端取得最小值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "左端点",
+                  "右端点"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "右端点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "此时 $0<t\\le1$，对称轴 $t=3$ 在右侧，最小值取在 $t=1$。因此，答案为$-5$。",
-                "text_zh": "此时 $0<t\\le1$，对称轴 $t=3$ 在右侧，最小值取在 $t=1$。因此，答案为$-5$。"
+                "prompt_zh": "由 $x\\ge0$ 得 $0<t\\le1$。配方为 $(t-3)^2-9$，对称轴在可行范围右侧。离它最近的是 $t=1$，即 $x=0$，最小值为 $1-6$。所以选 -5。",
+                "text_zh": "由 $x\\ge0$ 得 $0<t\\le1$。配方为 $(t-3)^2-9$，对称轴在可行范围右侧。离它最近的是 $t=1$，即 $x=0$，最小值为 $1-6$。所以选 -5。"
               }
             ]
           }
@@ -2592,17 +2592,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先求内层的实际值域，再把二次函数的对称轴与该区间比较。",
+            "point_zh": "换元后先写出新变量的实际范围。只有落在这个范围内的顶点或端点才能用来求最值。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "此时 $0<t\\le1$，对称轴 $t=3$ 在右侧，最小值取在 $t=1$。",
+            "point_zh": "由 $x\\ge0$ 得 $0<t\\le1$。配方为 $(t-3)^2-9$，对称轴在可行范围右侧。离它最近的是 $t=1$，即 $x=0$，最小值为 $1-6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $t=2^x$，则 $(t+1)^2$ 在 $t=-1$ 的顶点取不到。",
+            "point_zh": "先判断指数函数的递增或递减性，再核对所有候选点是否可取。",
             "required": false
           }
         ],
