@@ -330,6 +330,80 @@ def test_simultaneous_cache_enable_discards_the_losing_handle(
     assert sum(stream.fp is not None for stream in opened) == 1
 
 
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        (None, {}),
+        (None, ["core"]),
+        (0, "missing"),
+        (0, []),
+        (1, None),
+        (1, "demo/other.py"),
+        (1, "demo/../demo/leaf.py"),
+        (4, None),
+        (4, "not-a-digest"),
+        (5, "../mod0"),
+        (5, {}),
+    ],
+)
+def test_malformed_cache_rows_fall_back_without_redirecting_source(tmp_path, field, bad):
+    import hashlib
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    leaf = package / "leaf.py"
+    leaf.write_bytes(b"value = 1\n")
+    (package / "other.py").write_bytes(b"value = 1\n")
+    stat = leaf.stat()
+    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+    row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+    key = "demo.leaf"
+    modules = {key: row.copy()}
+    finder = DesktopImports(None, modules, {"core": str(tmp_path)})
+    assert finder.find_spec(key, [str(package)]).origin == str(leaf)
+    if field is None:
+        modules[key] = bad
+    else:
+        row[field] = bad
+        modules[key] = row
+    assert finder.find_spec(key, [str(package)]) is None
+    assert machinery.PathFinder.find_spec(key, [str(package)]).origin == str(leaf)
+
+
+@pytest.mark.parametrize(
+    "fault", [NotImplementedError("unsupported ZIP method"), RuntimeError("encrypted ZIP record")]
+)
+def test_unreadable_cached_record_uses_same_source_file(tmp_path, monkeypatch, fault):
+    import hashlib
+    from zipfile import ZipFile
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    leaf = package / "leaf.py"
+    leaf.write_bytes(b"value = 42\n")
+    archive_file = tmp_path / "cache.zip"
+    with ZipFile(archive_file, "w") as archive:
+        archive.writestr("mod0.pyc", b"unreadable")
+    archive = _WindowsBytecode(archive_file)
+
+    def fail(_name):
+        raise fault
+
+    try:
+        monkeypatch.setattr(archive.stream, "read", fail)
+        stat = leaf.stat()
+        digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+        row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+        finder = DesktopImports(archive, {"demo.leaf": row}, {"core": str(tmp_path)})
+        spec = finder.find_spec("demo.leaf", [str(package)])
+        module = util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert module.value == 42
+        assert module.__file__ == str(leaf)
+    finally:
+        archive.stream.close()
+
+
 def test_desktop_checks_the_staged_router_index_before_compilation():
     # Check the payload after pruning, including --assemble. The checkout
     # and a previously staged runtime can have different router sources.

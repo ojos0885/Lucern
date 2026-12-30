@@ -24,7 +24,7 @@ class _WindowsBytecode:
 
         try:
             return self.stream.read(name)
-        except BadZipFile as exc:
+        except (BadZipFile, RuntimeError) as exc:
             raise ImportError("Damaged desktop bytecode archive") from exc
 
     def get_code(self, token):
@@ -67,9 +67,26 @@ class DesktopImports:
 
     def find_spec(self, fullname, path, target=None):
         row = self.modules.get(fullname)
-        if row is None:
+        if not isinstance(row, (list, tuple)) or len(row) != 6:
             return None
         kind, relative, size, stamp, digest, token = row
+        # Validate a row only when requested. A damaged cache must not break
+        # unrelated imports or redirect the fallback loader to another source.
+        base = fullname.replace(".", "/")
+        if (
+            not isinstance(kind, str)
+            or kind not in self.roots
+            or not all(part.isidentifier() for part in fullname.split("."))
+            or relative not in (base + ".py", base + "/__init__.py")
+            or type(size) is not int
+            or type(stamp) is not int
+            or not isinstance(digest, str)
+            or len(digest) != 64
+            or digest.strip("0123456789abcdef")
+            or not isinstance(token, str)
+            or not token.isidentifier()
+        ):
+            return None
         origin = os.path.join(self.roots[kind], *relative.split("/"))
         if path is None:
             # Preserve normal sys.path precedence for top-level packages.
