@@ -1667,6 +1667,30 @@ def _mp_real_function(expr: Any, var: Any, mp: Any, deadline: float) -> Any:
         if node.is_Float and node.is_finite:
             value = mp.mpf(str(node))
             return lambda x: value
+        if node.is_Add and len(node.args) == 2:
+            # Avoid cancellation to machine zero at split points.
+            const, term = node.as_coeff_Add()
+            coeff, factor = term.as_coeff_Mul()
+            if const == -coeff and factor.func in {sp.exp, sp.cos}:
+                inner = _build(factor.args[0], depth + 1)
+                multiplier = mp.mpf(int(coeff.p)) / int(coeff.q)
+                if factor.func == sp.cos:
+
+                    def cosine_difference(x: Any) -> Any:
+                        v = inner(x)
+                        if abs(v) > 10**12:
+                            raise ValueError("Oversized cosine argument")
+                        return -2 * multiplier * mp.sin(v / 2) ** 2
+
+                    return cosine_difference
+
+                def exponent_difference(x: Any) -> Any:
+                    v = inner(x)
+                    if abs(v) > 1000:
+                        raise ValueError("Oversized exponential argument")
+                    return multiplier * mp.expm1(v)
+
+                return exponent_difference
         if isinstance(node, (sp.Add, sp.Mul)):
             terms = tuple(_build(term, depth + 1) for term in node.args)
             if isinstance(node, sp.Add):
@@ -1895,6 +1919,36 @@ def _integrand_order(node: Any, var: Any, point: Any, sp: Any, deadline: float) 
     """Order of a local power at a candidate pole, or None if not certified."""
     if time.perf_counter() >= deadline:
         raise TimeoutError("Local order calculation exceeded its budget")
+    if node.is_Add:
+        # Only the least order can dominate a sum. Equal orders may cancel.
+        orders = [_integrand_order(term, var, point, sp, deadline) for term in node.args]
+        if all(order is not None for order in orders):
+            least = min(orders)
+            if orders.count(least) == 1:
+                return least
+            if least < 0 and sp.count_ops(node) <= 24:
+                combined = sp.together(node)
+                if combined.is_Mul:
+                    return _integrand_order(combined, var, point, sp, deadline)
+        if node.has(sp.Abs) or sp.count_ops(node) > 16:
+            return None
+        value = node.subs(var, point)
+        if not value.is_finite:
+            return None
+        if value.is_zero is False:
+            return 0
+        # A small Taylor jet suffices for 1-cos(x), exp(x)-1 and x-sin(x).
+        derivative = node
+        for order in range(1, 7):
+            if time.perf_counter() >= deadline or sp.count_ops(derivative) > 24:
+                return None
+            derivative = sp.diff(derivative, var)
+            leading = derivative.subs(var, point)
+            if not leading.is_finite or leading.is_zero is None:
+                return None
+            if leading.is_zero is False:
+                return order
+        return None
     if node.is_Mul:
         orders = [_integrand_order(factor, var, point, sp, deadline) for factor in node.args]
         return None if None in orders else sum(orders)
@@ -2018,6 +2072,31 @@ def _check_integral_poles(
             elif poly.degree() <= 4 and (poly.domain.is_QQ or poly.domain.is_ZZ):
                 candidates.update(poly.real_roots())
 
+        elif arg.is_Add and sp.count_ops(arg) <= 16:
+            # Invert a single elementary term only at exact, real targets.
+            # Extra candidates are harmless. Local order is checked separately.
+            constant, part = arg.as_independent(var, as_Add=True)
+            factor, fn = part.as_independent(var, as_Add=False)
+            if factor.is_zero is not False:
+                return
+            target = -constant / factor
+            if fn.func == sp.exp and target.is_positive:
+                zeros(fn.args[0] - sp.log(target))
+            elif fn.func == sp.log:
+                if abs(target) <= 100:
+                    zeros(fn.args[0] - sp.exp(target))
+            elif fn.func == sp.cos and target in {1, -1}:
+                zeros(sp.sin(fn.args[0]))
+            elif fn.func == sp.sin and target in {1, -1}:
+                zeros(sp.cos(fn.args[0]))
+            elif fn.is_Pow and fn.exp == sp.S.Half and target.is_nonnegative:
+                zeros(fn.base - target**2)
+            else:
+                for trig in arg.atoms(sp.sin, sp.sinh):
+                    phase = trig.args[0]
+                    if phase.is_polynomial(var):
+                        zeros(phase)
+
     for power in integrand.atoms(sp.Pow):
         if power.exp.is_Rational and power.exp < 0:
             zeros(power.base)
@@ -2025,27 +2104,63 @@ def _check_integral_poles(
         zeros(sp.cos(node.args[0]))
     for node in integrand.atoms(sp.cot, sp.csc):
         zeros(sp.sin(node.args[0]))
+    if lo <= 0 <= hi and any(power.exp.is_negative for power in integrand.atoms(sp.Pow)):
+        candidates.add(sp.S.Zero)
     for point in candidates:
-        if lo <= point <= hi:
-            order = _integrand_order(integrand, var, point, sp, deadline)
+        if not lo <= point <= hi:
+            continue
+        sides = []
+        if point < hi:
+            sides.append(1)
+        if point > lo:
+            sides.append(-1)
+        for side in sides:
+            local = integrand
+            if integrand.is_Add and integrand.has(sp.Abs):
+                replacements = {}
+                for node in integrand.atoms(sp.Abs):
+                    arg = node.args[0]
+                    if arg.subs(var, point).is_zero and arg.is_polynomial(var):
+                        slope = sp.diff(arg, var).subs(var, point)
+                        if slope.is_positive or slope.is_negative:
+                            replacements[node] = side * sp.sign(slope) * arg
+                local = integrand.xreplace(replacements)
+            if local.is_zero:
+                continue
+            order = _integrand_order(local, var, point, sp, deadline)
             if order is not None and order <= -1:
                 return True
+            if not integrand.has(sp.Abs):
+                break
     return False
 
 
-def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any) -> Any:
+def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any, deadline: float) -> Any:
     """Use closed forms with bounded algebra. Avoid an open-ended integration search."""
     import sympy as sp
 
+    if time.perf_counter() >= deadline:
+        return None
     if pre.is_polynomial(var):
         if pre.is_zero:
             return sp.S.Zero
         primitive = sp.Poly(pre, var).integrate()
         return primitive.eval(hi) - primitive.eval(lo)
+    if lo.is_finite and hi == -lo and pre.xreplace({var: -var}) == -pre:
+        # Symmetry can be used only after checking one-sided convergence.
+        # Integer powers of the integration variable are the only permitted
+        # source of singularities here. Reject unrelated poles and principal values.
+        if all(fn.func in {sp.sin, sp.cos, sp.exp} for fn in pre.atoms(sp.Function)) and all(
+            power.exp.is_Integer and (power.exp >= 0 or power.base == var)
+            for power in pre.atoms(sp.Pow)
+        ):
+            local_order = _integrand_order(pre, var, sp.S.Zero, sp, deadline)
+            if local_order is not None and local_order > -1:
+                return sp.S.Zero
     if pre.is_Add and len(pre.args) <= 6:
         parts = []
         for term in pre.args:
-            value = _elementary_integral(term, var, lo, hi)
+            value = _elementary_integral(term, var, lo, hi, deadline)
             if value is None:
                 return None
             parts.append(value)
@@ -2071,7 +2186,7 @@ def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any) -> Any:
     if lo == sp.oo or hi == -sp.oo:
         if lo == hi:
             return None
-        value = _elementary_integral(pre, var, hi, lo)
+        value = _elementary_integral(pre, var, hi, lo, deadline)
         return -value if value is not None else None
     if hi == sp.oo and lo in (sp.S.Zero, -sp.oo):
         exponentials = kernel.atoms(sp.exp)
@@ -2163,7 +2278,7 @@ def _eval_definite_integral_bounded(
         pre = _presimplify_integrand(integrand, var)
         if pre.is_rational_function(var) and not pre.is_polynomial(var):
             pre = sp.cancel(pre)
-        value = _elementary_integral(pre, var, lo, hi)
+        value = _elementary_integral(pre, var, lo, hi, deadline)
         if time.perf_counter() >= deadline:
             return None
         if value is not None:
