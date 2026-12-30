@@ -362,3 +362,89 @@ def test_literal_masks_preserve_products_of_indexed_quantities_and_ratios(text, 
     assert board._normalize_board_katex(text) == expected
     assert board._normalize_board_katex(expected) == expected
     assert not board.has_incomplete_board_math(expected)
+
+
+@pytest.mark.parametrize(
+    ("source", "tex"),
+    [
+        (r"\mathrm{C_6H_{12}O_6}", r"\mathrm{C_6H_{12}O_6}"),
+        (r"\mathrm{FeCl_3}", r"\mathrm{FeCl_3}"),
+        (r"\mathrm{O_2}", r"\mathrm{O_2}"),
+        (r"\mathrm{C_2H_5OH}", r"\mathrm{C_2H_5OH}"),
+        (r"\text{FeCl_3}", r"\mathrm{FeCl_3}"),
+        (r"\mathrm{Fe^{3+}}", r"\mathrm{Fe^{3+}}"),
+        (r"\frac{H_2}{O_2}", r"\frac{\mathrm{H_2}}{\mathrm{O_2}}"),
+        (r"\frac{\mathrm{H_2}}{\mathrm{O_2}}", r"\frac{\mathrm{H_2}}{\mathrm{O_2}}"),
+        (r"\mathrm{g/mol}", r"\mathrm{g/mol}"),
+        (
+            r"\mathrm{2H_2}+\mathrm{O_2}\to\mathrm{2H_2O}",
+            r"\mathrm{2H_2}+\mathrm{O_2}\to\mathrm{2H_2O}",
+        ),
+        (r"H_2O", r"\mathrm{H_2O}"),
+        (r"C_6H_{12}O_6", r"\mathrm{C_6H_{12}O_6}"),
+        (r"SO_4^{2-}", r"\mathrm{SO_4^{2-}}"),
+        (r"F_net", r"F_net"),
+        (r"C_max", r"C_max"),
+    ],
+)
+def test_chemistry_preserves_outer_commands_and_complete_subscripts(source, tex):
+    expected = "示例 $" + tex + "$。"
+    assert board.normalize_chem_board_text("示例 " + source + "。") == expected
+    assert board.normalize_chem_board_text(expected) == expected
+    assert not board.has_incomplete_board_math(expected)
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("\frac{H_2}{O_2}", r"\frac{\mathrm{H_2}}{\mathrm{O_2}}"),
+        ("\tfrac{H_2}{O_2}", r"\tfrac{\mathrm{H_2}}{\mathrm{O_2}}"),
+        ("\text{FeCl_3}", r"\mathrm{FeCl_3}"),
+        (r"\sqrt{H_2}", r"\sqrt{\mathrm{H_2}}"),
+        (r"\frac{\sqrt{O_2}}{H_2}", r"\frac{\sqrt{\mathrm{O_2}}}{\mathrm{H_2}}"),
+        (r"\frac{H_2}{O_2}\times100", r"\frac{\mathrm{H_2}}{\mathrm{O_2}}\times100"),
+    ],
+)
+def test_chemistry_does_not_pair_a_price_with_the_formula_opener(body, expected):
+    for prefix, delimiters in product(
+        (
+            "示例 ",
+            r"价格 \$100，示例 ",
+            "价格 $100，示例 ",
+            "价格 $100 或 $200，示例 ",
+            "已知 $x$，示例 ",
+        ),
+        (("", ""), ("$", "$"), ("$$", "$$"), (r"\(", r"\)"), (r"\[", r"\]")),
+    ):
+        left, right = delimiters
+        src = prefix + left + body + right + "。"
+        result = board.normalize_chem_board_text(src)
+        assert result == prefix + (left or "$") + expected + (right or "$") + "。", src
+        assert board.normalize_chem_board_text(result) == result
+        assert not board.has_incomplete_board_math(result)
+
+
+@pytest.mark.parametrize("norm", [board._normalize_board_katex, board.normalize_chem_board_text])
+def test_unfinished_species_do_not_gain_an_inner_dollar_pair(norm):
+    for opener, formula in product(
+        ("$", "$$", r"\(", r"\["),
+        (
+            r"\frac{H_2}{O_2}",
+            r"\mathrm{C_6H_{12}O_6}",
+            r"FeCl_3",
+            r"Na_2CO_3",
+            r"Ca(OH)_2",
+            r"NH_4^+",
+            r"SO_4^{2-}",
+            r"Fe^{3+}",
+            r"NaCl",
+            r"Al2(SO4)3",
+            r"2H_2+O_2\to2H_2O",
+            r"CO_2",
+            r"CuSO_4\cdot5H_2O",
+            r"({CO_3})^2",
+        ),
+    ):
+        for stop in range(1, len(formula) + 1):
+            prefix = "示例 " + opener + formula[:stop]
+            assert norm(prefix) == prefix

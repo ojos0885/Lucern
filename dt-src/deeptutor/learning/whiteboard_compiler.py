@@ -267,6 +267,7 @@ _BOARD_MATH_RE = re.compile(
 )
 _OPEN_MATH_RE = re.compile(
     r"(?<!\\)(?:\\\(|\$(?=[-−+]?(?:\\|[a-zA-Z](?![a-zA-Z])"
+    r"|[({\[]|(?:[A-Z][a-z]?)+(?=[_^(\d+\\-]|$)"
     r"|\d+(?:\.\d+)?(?:[*^_=\\]|[-+](?!\\?\$)|/\d|[A-Za-z](?![A-Za-z])))))"
     r"[^\n]*"
 )
@@ -1495,16 +1496,10 @@ _CHEM_INSIDE_MATH_TOKEN_RE = re.compile(
     r"(?<![A-Za-z_\\])"
     r"(\d*(?:[A-Z][a-z]?(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*)"
     r"|\([A-Za-z0-9_{}()₀-₉]+\)(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*))+)"
-    r"(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?"
+    r"(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?(?![a-z])"
 )
 _CHEM_ALG_SUB_RE = re.compile(r"_(?:\{[^}]*[nmxy][^}]*\}|[nmxy])")
 _CHEM_TEXT_WRAP_PURE_RE = re.compile(r"^(?:[A-Z][a-z]?(?:[A-Z][a-z]?|\d|\(|\))+|[HBCNOFPSKIVWU])$")
-_CHEM_MATH_SEGMENT_RE = re.compile(
-    r"\$\$[\s\S]+?\$\$"
-    r"|\$(?:\\.|[^$\n\\])+\$"
-    r"|\\\([\s\S]+?\\\)"
-    r"|\\\[[\s\S]+?\\\]"
-)
 
 
 def _format_inside_math_chem_tex(body: str, charge: str) -> str:
@@ -1739,7 +1734,24 @@ def normalize_chem_board_text(text: str) -> str:
     code_masks: list[str] = []
     masked = _mask_board_code(s, code_masks, "literal")
     masked = _mask_board_literals(masked, code_masks, "literal")
-    masked = _CHEM_MATH_SEGMENT_RE.sub(_pre_mask, masked)
+    masked = restore_decoded_commands(masked)
+    masked = _BOARD_MATH_RE.sub(_pre_mask, masked)
+    masked = _OPEN_MATH_RE.sub(_pre_mask, masked)
+    # Bare TeX arguments must reach the math pass as a unit. Adding a
+    # delimiter around an inner ion would split the entire outer command.
+    parts = []
+    cursor = 0
+    for command in _TEX_CMD_RE.finditer(masked):
+        if command.start() < cursor:
+            continue
+        end = _consume_tex_unit(masked, command.start())
+        if end > command.end():
+            parts.append(masked[cursor : command.start()])
+            parts.append(f"@@CM_{len(pre_masks)}@@")
+            pre_masks.append(masked[command.start() : end])
+            cursor = end
+    parts.append(masked[cursor:])
+    masked = "".join(parts)
 
     # Convert bare compound units (g/mol, L/mol, mol/L) & bare LaTeX-sub/sup chem tokens (FeCl_3, SO_4^{2-})
     masked = _CHEM_OUTSIDE_COMPOUND_UNIT_RE.sub(
@@ -1771,6 +1783,8 @@ def normalize_chem_board_text(text: str) -> str:
 
     def _norm_span(match: re.Match[str]) -> str:
         span = match.group(0)
+        if match["unfinished"]:
+            return span
         if span.startswith("$$") and span.endswith("$$"):
             return f"$${normalize_chem_latex_inside_math(span[2:-2])}$$"
         if span.startswith("$") and span.endswith("$"):
@@ -1781,7 +1795,7 @@ def normalize_chem_board_text(text: str) -> str:
             return f"\\[{normalize_chem_latex_inside_math(span[2:-2])}\\]"
         return span
 
-    normalized = _CHEM_MATH_SEGMENT_RE.sub(_norm_span, normalized)
+    normalized = _BOARD_MATH_RE.sub(_norm_span, normalized)
     # A link label can itself contain an earlier inline-code placeholder.
     for idx in range(len(code_masks) - 1, -1, -1):
         normalized = normalized.replace(f"@@literal{idx}@@", code_masks[idx])
