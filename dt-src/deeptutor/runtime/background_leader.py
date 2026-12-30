@@ -50,8 +50,22 @@ class BackgroundLeaderSupervisor:
         self._started_service_count = 0
 
     async def start(self) -> None:
+        if self._close_lock.locked():
+            raise RuntimeError("Background services are stopping")
         if self.single_worker:
-            await self._start_services()
+            if self._services_running:
+                return
+            if self._task is not None:
+                await asyncio.shield(self._task)
+                return
+            # Desktop skips election, but close() still needs ownership of
+            # a partial startup so it can cancel and join it before teardown.
+            task = self._task = asyncio.create_task(self._start_services(), name="background-start")
+            try:
+                await task
+            finally:
+                if self._task is task:
+                    self._task = None
             return
         if self._task is None or self._task.done():
             self._task = asyncio.create_task(self._run(), name="background-leader")
@@ -190,12 +204,17 @@ class BackgroundLeaderSupervisor:
     async def _start_services(self) -> None:
         if self._services_running:
             return
+        startup = asyncio.current_task()
         try:
             for callback in self.start_callbacks:
                 # Count before awaiting so cancellation during a partial start still
                 # invokes the matching cleanup callback.
                 self._started_service_count += 1
                 await callback()
+                # A service can consume cancellation while finishing its own
+                # cleanup. Do not start the next one after shutdown.
+                if startup is not None and startup.cancelling():
+                    raise asyncio.CancelledError
         except asyncio.CancelledError:
             await self._stop_started_services()
             raise

@@ -70,6 +70,91 @@ async def test_failure_while_cancelling_does_not_resume_election_or_leak_the_los
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("swallow", [False, True])
+@pytest.mark.parametrize("single_worker", [True, False])
+async def test_shutdown_interrupts_partial_start_before_stopping_its_prefix(single_worker, swallow):
+    entered = asyncio.Event()
+    unlocked = asyncio.Event()
+    complete = asyncio.Event()
+    calls = []
+
+    async def first():
+        calls.append("starting")
+        entered.set()
+        try:
+            await unlocked.wait()
+            calls.append("running")
+        except asyncio.CancelledError:
+            if not swallow:
+                raise
+        finally:
+            calls.append("returned")
+
+    async def second():
+        calls.append("second")
+        complete.set()
+
+    async def stop():
+        calls.append("stopped")
+
+    leader = BackgroundLeaderSupervisor(
+        MemoryCoordinator(),
+        "desktop",
+        start_callbacks=[first, second],
+        stop_callbacks=[stop, stop],
+        single_worker=single_worker,
+    )
+    startup = asyncio.create_task(leader.start())
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=2)
+        await asyncio.wait_for(leader.close(), timeout=2)
+        unlocked.set()
+        await asyncio.gather(startup, return_exceptions=True)
+        assert calls == ["starting", "returned", "stopped"]
+        assert not leader._services_running
+        assert leader._started_service_count == 0
+        await leader.start()
+        await asyncio.wait_for(complete.wait(), timeout=2)
+        await leader.close()
+        assert calls[3:] == ["starting", "running", "returned", "second", "stopped", "stopped"]
+    finally:
+        unlocked.set()
+        await asyncio.gather(startup, return_exceptions=True)
+        await leader.close()
+
+
+@pytest.mark.asyncio
+async def test_two_desktop_starts_cannot_enter_the_same_service_twice():
+    entered = asyncio.Event()
+    unlocked = asyncio.Event()
+    calls = []
+
+    async def start():
+        calls.append("start")
+        entered.set()
+        await unlocked.wait()
+
+    async def stop():
+        calls.append("stop")
+
+    leader = BackgroundLeaderSupervisor(
+        MemoryCoordinator(),
+        "desktop",
+        start_callbacks=[start],
+        stop_callbacks=[stop],
+        single_worker=True,
+    )
+    first = asyncio.create_task(leader.start())
+    await asyncio.wait_for(entered.wait(), timeout=2)
+    second = asyncio.create_task(leader.start())
+    await asyncio.sleep(0)
+    unlocked.set()
+    await asyncio.wait_for(asyncio.gather(first, second), timeout=2)
+    await leader.close()
+    assert calls == ["start", "stop"]
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("single_worker", [True, False])
 @pytest.mark.parametrize("interrupt", ["cancel", "second_close"])
 async def test_shutdown_finishes_each_cleanup_once_before_releasing_the_lease(
@@ -106,6 +191,8 @@ async def test_shutdown_finishes_each_cleanup_once_before_releasing_the_lease(
     other = None
     try:
         await asyncio.wait_for(stopping.wait(), timeout=2)
+        with pytest.raises(RuntimeError, match="stopping"):
+            await leader.start()
         if interrupt == "cancel":
             closing.cancel()
             await asyncio.sleep(0)
