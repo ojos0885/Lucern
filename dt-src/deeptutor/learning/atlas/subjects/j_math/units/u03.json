@@ -1004,9 +1004,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_parallel_transversal_mix",
-        "jm_parallel_prop_vs_judge",
-        "jm_angle_ray_in_out_omit"
+        "jm_angle_ray_in_out_omit",
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "jm_parallel_transversal_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1047,9 +1048,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_parallel_transversal_mix",
+        "sign_inversion",
+        "domain_boundary_omitted",
         "jm_angle_ray_in_out_omit",
-        "jm_parallel_prop_vs_judge"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

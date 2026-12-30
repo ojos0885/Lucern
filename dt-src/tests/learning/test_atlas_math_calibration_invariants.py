@@ -2047,7 +2047,9 @@ def test_junior_u01_reciprocals_and_order_of_operations():
     assert seen == {"product": 60, "parentheses": 40}
 
 
-@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3)])
+@pytest.mark.parametrize(
+    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3)]
+)
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
         _assert_margin(subject, item)
@@ -4635,3 +4637,37 @@ def test_senior_u03_open_interval_zero_checkpoints_exclude_endpoints_and_negativ
             else:
                 lo, hi = choices["hm_ineq_endpt_eq_err"]
                 assert a < hi < b and f(hi) == 0 and "不含端点" in card.explanation_zh
+
+
+def test_junior_u03_bends_and_signed_turns():
+    sides = set()
+    for item in _unit_questions(_J, 3, "t08.s3", "t08.s4", "t04.s1"):
+        st, ans = item["stem_zh"], int(item["final_answer"])
+        if item["sub_kc_id"].endswith("t04.s1") and ".boss02" not in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        angles = list(map(int, re.findall(r"(\d+)\^\\circ", st)))
+        a, b = angles[:2]
+        assert 0 < a < b < 90
+        if ".boss02" in item["problem_id"]:
+            assert "从 $P$ 向左" in st
+            first, second, last = item["steps"]
+            assert first["options"][first["expected_answer"]] == "1"
+            assert int(second["options"][second["expected_answer"]]) == a
+            if len(angles) == 2:
+                assert ans == a + b and int(last["options"][last["expected_answer"]]) == ans
+                assert {int(z) for z in last["options"].values()} == {a + b, b - a, 180 - a - b, b}
+            else:
+                assert 0 < angles[2] < b and ans == a + b - angles[2]
+        elif "右下" in st:
+            assert ans == a + b
+            assert {int(z["text"]) for z in item["final_options"]} == {a + b, b - a, 180 - a - b, b}
+            sides.add(ans < 90)
+        elif "左下" in st:
+            assert ans == 180 - abs(b - a)
+        elif len(angles) == 2:
+            assert "小于平角" in st and ans == b - a
+        else:
+            assert ans == a + b - angles[2] and 0 < ans < 90
+    assert sides == {False, True}
