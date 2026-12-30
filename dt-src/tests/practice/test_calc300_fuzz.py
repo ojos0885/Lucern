@@ -505,6 +505,12 @@ def _verify_probability(prompt, kind, answer):
 
 
 def _verify_draw(level, seed):
+    # Full heap collection can take longer than the parser's wall-clock
+    # deadline after thousands of SymPy trees. Reclaim outstanding cycles
+    # between draws. No timeouts are disabled or failed parses retried.
+    threshold = gc.get_threshold()[2]
+    if threshold and gc.get_count()[2] >= threshold:
+        gc.collect(2)
     observed = _RecordingFilter()
     problem = generate_problem(level.level_no, seed, ugly_filter=observed)
     assert observed.accepted and observed.expressions
