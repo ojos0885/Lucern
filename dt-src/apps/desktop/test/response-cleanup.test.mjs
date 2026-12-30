@@ -47,6 +47,56 @@ test('rejecting a stalled maintenance response closes the real socket before the
   }
 });
 
+test('stopping the runtime cancels pending power and home-ready requests without a late warning', async t => {
+  const service = runtime(), log = [], pending = [];
+  service.group.log = message => log.push(message);
+  t.mock.method(globalThis, 'fetch', (url, { signal, body }) => {
+    const request = Promise.withResolvers();
+    pending.push({ kind: body ? JSON.parse(body).state : 'warmup', signal });
+    signal.addEventListener('abort', () => request.reject(signal.reason), { once: true });
+    return request.promise;
+  });
+  service.onTrayBackground();
+  service.onPowerSuspend();
+  service.onPowerResume();
+  const warming = service.contentReady();
+  assert.deepEqual(pending.map(item => item.kind), ['tray_background', 'suspend', 'resume', 'warmup']);
+  assert.equal(pending.some(item => item.signal.aborted), false);
+
+  // A dead backend cannot answer the pending requests or participate in shutdown.
+  service.backend.exitCode = 1;
+  await service.stop();
+  assert.deepEqual(pending.filter(item => !item.signal.aborted).map(item => item.kind), []);
+  await warming;
+  assert.deepEqual(log, []);
+});
+
+test('power callbacks during settlement do not start new work or suppress graceful shutdown', async t => {
+  const service = runtime(), paths = [];
+  const server = createServer((req, res) => {
+    paths.push(req.url);
+    service.onPowerSuspend();
+    service.onPowerResume();
+    service.onTrayForeground();
+    res.writeHead(204).end();
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  });
+  service.settlement = { ...owner, port: server.address().port };
+  t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
+    paths.push(new URL(url).pathname);
+    signal.throwIfAborted();
+    return new Response(null, { status: 204 });
+  });
+  await service.stop();
+  assert.deepEqual(paths, ['/health/desktop-settlement', '/internal/maintenance/shutdown']);
+  assert.equal(service.suspended, false);
+});
+
 test('both challenge and legacy health errors close their bodies without granting ownership', async t => {
   const service = runtime();
   const first = stalled(), second = stalled();

@@ -171,12 +171,12 @@ export class SourceRuntime extends EventEmitter {
   }
 
   _sendPowerEvent(payload) {
-    if (!this._canContactBackend()) return;
+    if (this.controller.signal.aborted || !this._canContactBackend()) return;
     const { port, instance } = this.settlement;
     void fetch(`http://127.0.0.1:${port}/internal/maintenance/power-event`, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(1200),
+      signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(1200)]),
       headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': instance },
       body: JSON.stringify(payload),
     }).then(discardResponse).catch(() => {});
@@ -185,7 +185,7 @@ export class SourceRuntime extends EventEmitter {
   get suspended() { return Boolean(this.wake); }
 
   onPowerSuspend() {
-    if (this.suspended) return;
+    if (this.controller.signal.aborted || this.suspended) return;
     this.wake = Promise.withResolvers();
     this.checking?.abort();
     this.suspendedAt = Date.now();
@@ -202,6 +202,7 @@ export class SourceRuntime extends EventEmitter {
   }
 
   onPowerResume() {
+    if (this.controller.signal.aborted) return;
     const sleepDurationMs = this.suspendedAt ? Math.max(0, Date.now() - this.suspendedAt) : 0;
     this.checking?.abort();
     this.wake?.resolve();
@@ -220,7 +221,7 @@ export class SourceRuntime extends EventEmitter {
       void maintenanceRequest(this.settlement, 'power-event', {
         state: 'resume',
         sleep_duration_ms: sleepDurationMs,
-      }).catch(() => {});
+      }, this.controller.signal).catch(() => {});
     }
   }
 
@@ -626,16 +627,17 @@ export class SourceRuntime extends EventEmitter {
 
   async contentReady() {
     const owned = this.warmup;
-    if (!owned || this.state.phase !== 'ready' || !this._canContactBackend()) return;
+    const { signal } = this.controller;
+    if (signal.aborted || !owned || this.state.phase !== 'ready' || !this._canContactBackend()) return;
     this.warmup = undefined;
     try {
       const response = await fetch(`http://127.0.0.1:${owned.port}/health/desktop-home-ready`, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
         headers: { 'x-deeptutor-instance': owned.instance },
       });
       void discardResponse(response);
-      if (!response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
-    } catch { this.group.log('Could not schedule background retrieval\n'); }
+      if (!signal.aborted && !response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
+    } catch { if (!signal.aborted) this.group.log('Could not schedule background retrieval\n'); }
   }
 
   stop() {
