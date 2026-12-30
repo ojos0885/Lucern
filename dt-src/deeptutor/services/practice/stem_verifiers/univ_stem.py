@@ -2513,6 +2513,81 @@ def _check_integral_poles(
     return False
 
 
+def _integrate_abs_pieces(expr: Any, var: Any, lo: Any, hi: Any, deadline: float) -> Any:
+    """Integrate rational polynomial pieces, including corners too close for a grid."""
+    import sympy as sp
+
+    if time.perf_counter() >= deadline:
+        return None
+    if not (lo.is_Rational and hi.is_Rational and 1 <= len(expr.atoms(sp.Abs)) <= 6):
+        return None
+    if sp.count_ops(expr) > 48 or expr.free_symbols - {var}:
+        return None
+
+    # A bound on each exponent alone does not bound nested polynomial powers.
+    def degree(node: Any) -> int:
+        if node == var:
+            return 1
+        if node.is_Rational:
+            return 0 if max(int(node.p).bit_length(), int(node.q).bit_length()) <= 256 else 13
+        if node.func == sp.Abs:
+            return degree(node.args[0])
+        if node.is_Add:
+            return max(degree(arg) for arg in node.args)
+        if node.is_Mul:
+            return sum(degree(arg) for arg in node.args)
+        if node.is_Pow and node.exp.is_Integer and 1 <= node.exp <= 12:
+            return int(node.exp) * degree(node.base)
+        return 13
+
+    if degree(expr) > 12 or degree(lo) or degree(hi):
+        return None
+    if lo == hi:
+        return sp.S.Zero
+    reverse = lo > hi
+    pieces = [(expr, min(lo, hi), max(lo, hi))]
+    total = sp.S.Zero
+    for _ in range(64):
+        if time.perf_counter() >= deadline:
+            return None
+        if not pieces:
+            return -total if reverse else total
+        term, left, right = pieces.pop()
+        # Resolve an innermost absolute value and leave outer ones intact.
+        inner = next((a for a in term.atoms(sp.Abs) if not a.args[0].has(sp.Abs)), None)
+        if inner is None:
+            poly = sp.Poly(term, var)
+            if poly.degree() > 12:
+                return None
+            primitive = poly.integrate()
+            total += primitive.eval(right) - primitive.eval(left)
+            continue
+        arg = inner.args[0]
+        poly = sp.Poly(arg, var)
+        if poly.degree() > 2:
+            return None
+        roots = []
+        if poly.degree() == 1:
+            roots = [-poly.nth(0) / poly.nth(1)]
+        elif poly.degree() == 2:
+            a, b, c = poly.all_coeffs()
+            delta = b * b - 4 * a * c
+            if delta > 0:
+                radical = sp.sqrt(delta)
+                if not radical.is_Rational:
+                    return None
+                roots = sorted(((-b - radical) / (2 * a), (-b + radical) / (2 * a)))
+            elif delta == 0:
+                roots = [-b / (2 * a)]
+        edges = [left, *(r for r in roots if left < r < right), right]
+        for start, end in zip(edges, edges[1:]):
+            # Every zero has been isolated, so the sign is constant inside.
+            value = poly.eval((start + end) / 2)
+            branch = arg if value >= 0 else -arg
+            pieces.append((term.xreplace({inner: branch}), start, end))
+    return None
+
+
 def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any, deadline: float) -> Any:
     """Use closed forms with bounded algebra. Avoid an open-ended integration search."""
     import sympy as sp
@@ -2522,6 +2597,10 @@ def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any, deadline: float) 
     log_power = _log_power_integral(pre, var, lo, hi, evaluate=True)
     if log_power is not None:
         return log_power[1]
+    if pre.has(sp.Abs):
+        exact = _integrate_abs_pieces(pre, var, lo, hi, deadline)
+        if exact is not None:
+            return exact
     if pre.is_polynomial(var):
         if pre.is_zero:
             return sp.S.Zero
