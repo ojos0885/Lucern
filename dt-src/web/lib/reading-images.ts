@@ -4,6 +4,10 @@ export interface LightboxImage {
   alt: string;
 }
 
+function imageSource(node: HTMLImageElement) {
+  return node.currentSrc?.trim() || node.getAttribute("src")?.trim();
+}
+
 /**
  * The pictures a reader can step through, and which one was clicked.
  *
@@ -14,22 +18,16 @@ export function collectLightboxImages(
   root: ParentNode | null | undefined,
   clicked: HTMLImageElement,
 ): { images: LightboxImage[]; index: number } {
-  const nodes = Array.from(root?.querySelectorAll("img") ?? []).filter(
-    (node) =>
-      !node.closest("a[href]") &&
-      Boolean(node.currentSrc || node.getAttribute("src")),
-  );
-  const images = nodes.map((node) => ({
-    src: node.currentSrc || node.getAttribute("src") || "",
-    alt: node.getAttribute("alt") ?? "",
-  }));
-
-  const nodeIndex = nodes.indexOf(clicked);
-  const index = nodeIndex < 0 ? 0 : nodeIndex;
-
-  if (images.length === 0) {
-    const src = clicked.currentSrc || clicked.getAttribute("src") || "";
-    return { images: [{ src, alt: clicked.alt }], index: 0 };
+  const selected = imageSource(clicked);
+  if (!selected) return { images: [], index: 0 };
+  const images: LightboxImage[] = [];
+  let index = 0;
+  for (const node of root?.querySelectorAll("img") ?? []) {
+    const src = imageSource(node);
+    if (!src || node.closest("a[href]")) continue;
+    if (node === clicked) index = images.length;
+    images.push({ src, alt: node.alt });
   }
-  return { images, index: Math.min(index, images.length - 1) };
+  if (!images.length) images.push({ src: selected, alt: clicked.alt });
+  return { images, index };
 }

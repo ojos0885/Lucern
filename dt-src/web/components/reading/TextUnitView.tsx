@@ -145,10 +145,10 @@ export function TextUnitView({
     if (scope && target && !scope.contains(target)) return;
     const image = target?.closest("img") as HTMLImageElement | null;
     if (!image || image.closest("a[href]")) return;
-    const src = image.currentSrc || image.getAttribute("src") || "";
-    if (!src) return;
+    const selection = collectLightboxImages(scope, image);
+    if (!selection.images.length) return;
     event.preventDefault();
-    setLightbox(collectLightboxImages(scope, image));
+    setLightbox(selection);
   }, []);
   // Sepia and Night are whole-surface paper: a sheet drawn on top of them
   // would be a second, differently coloured page inside the first.
