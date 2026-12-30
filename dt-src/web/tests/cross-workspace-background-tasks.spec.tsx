@@ -432,6 +432,8 @@ describe("Cross-Workspace Background Tasks & Reading Capsule", () => {
     });
     rerender(<ReadingBackgroundTasksCapsule />);
     const singleCapsule = screen.getByTestId("reading-background-tasks-capsule");
+    expect(screen.getByRole("link", { name: "Derive Bayes Rule" })).toBe(singleCapsule);
+    expect(singleCapsule).toHaveAttribute("aria-live", "polite");
     expect(singleCapsule).toHaveTextContent("Derive Bayes Rule");
     fireEvent.click(singleCapsule);
     expect(mocks.push).toHaveBeenCalledWith(expect.stringMatching(/^\/chat\/chat-1(\?|$)/));
@@ -447,7 +449,12 @@ describe("Cross-Workspace Background Tasks & Reading Capsule", () => {
     });
     rerender(<ReadingBackgroundTasksCapsule />);
     const multiCapsule = screen.getByTestId("reading-background-tasks-capsule");
+    expect(screen.getByRole("button", { name: "2 tasks running" })).toBe(multiCapsule);
+    expect(multiCapsule).toHaveAttribute("aria-live", "polite");
+    expect(multiCapsule).toHaveAttribute("aria-haspopup", "menu");
+    expect(multiCapsule).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(multiCapsule);
+    expect(multiCapsule).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByTestId("reading-background-tasks-menu")).toBeInTheDocument();
 
     act(() => {

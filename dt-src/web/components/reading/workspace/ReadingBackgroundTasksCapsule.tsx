@@ -36,12 +36,9 @@ export function ReadingBackgroundTasksCapsule() {
       <Link
         href={primary.href}
         prefetch={false}
-        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         data-testid="reading-background-tasks-capsule"
-        aria-label={t("studio.backgroundTasksCapsule", {
-          count: 1,
-          defaultValue: "{{count}} task running",
-        })}
         onClick={(event) => {
           if (
             event.metaKey ||
@@ -76,13 +73,11 @@ export function ReadingBackgroundTasksCapsule() {
       <button
         ref={triggerRef}
         type="button"
-        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         data-testid="reading-background-tasks-capsule"
-        aria-label={t("studio.backgroundTasksMenuLabel", {
-          defaultValue: "Running background tasks",
-        })}
         onClick={() => setMenuOpen((prev) => !prev)}
         className={pillClass}
       >
