@@ -85,3 +85,51 @@ async def test_disconnect_wins_over_a_notification_in_the_same_tick(channel: str
         reader.cancel()
         await asyncio.gather(reader, return_exceptions=True)
         await coordinator.close()
+
+
+@pytest.mark.asyncio
+async def test_closed_coordinator_stops_the_turn_owner_without_spinning():
+    from deeptutor.services.session._turn_runtime_shared import _TurnExecution
+    from deeptutor.services.session.turns.lifecycle import TurnLifecycle
+
+    class BoundedCoordinator(MemoryCoordinator):
+        reads = 0
+
+        async def read_commands(self, turn_id, after_id="0-0"):
+            self.reads += 1
+            if self.reads > 8:
+                # A tight loop with no suspension point would also starve a test timeout.
+                raise RuntimeError("runaway command reader")
+            return await super().read_commands(turn_id, after_id)
+
+    coordinator = BoundedCoordinator()
+    runtime = TurnLifecycle(store=object(), coordinator=coordinator, turn_engine=object())
+    lease = await coordinator.acquire_turn("turn", "session", "owner")
+    assert lease is not None
+    runner = asyncio.create_task(asyncio.Event().wait())
+    turn = _TurnExecution("turn", "session", "chat", {}, task=runner, lease=lease)
+    owner = asyncio.create_task(runtime._coordinate_execution(turn))
+    try:
+        await asyncio.sleep(0)
+        assert coordinator.reads == 1
+        await coordinator.close()
+        _, pending = await asyncio.wait({owner, runner}, timeout=1)
+        assert not pending
+        await owner
+        assert coordinator.reads <= 2
+        assert turn.lease_lost and runner.cancelled()
+        assert not coordinator._command_waiters
+    finally:
+        owner.cancel()
+        runner.cancel()
+        await asyncio.gather(owner, runner, return_exceptions=True)
+        await coordinator.close()
+
+
+@pytest.mark.asyncio
+async def test_closed_coordinator_rejects_commands_that_no_owner_can_receive():
+    coordinator = MemoryCoordinator()
+    await coordinator.close()
+    assert await coordinator.submit_command("turn", "cancel", command_id="late") is None
+    assert not coordinator._commands
+    assert not coordinator._command_ids

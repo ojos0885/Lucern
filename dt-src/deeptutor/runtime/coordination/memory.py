@@ -235,7 +235,7 @@ class MemoryCoordinator:
     ) -> TurnCommand | None:
         command = TurnCommand.create(turn_id, kind, payload, command_id=command_id)
         async with self._lock:
-            if command.command_id in self._command_ids:
+            if self._closed or command.command_id in self._command_ids:
                 return None
             self._command_ids[command.command_id] = turn_id
             rows = self._commands.setdefault(turn_id, [])
@@ -276,6 +276,10 @@ class MemoryCoordinator:
         except (TypeError, ValueError):
             after = 0
         async with self._lock:
+            if self._closed:
+                # The owner treats a failed read as lease loss. Empty batches
+                # would make it immediately re-enter the closed wait forever.
+                raise RuntimeError("Turn coordinator is closed")
             return [
                 (stream_id, command)
                 for stream_id, command in self._commands.get(turn_id, [])
