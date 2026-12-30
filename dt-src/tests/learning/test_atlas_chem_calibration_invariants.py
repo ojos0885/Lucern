@@ -1462,6 +1462,52 @@ def test_organic_bonds_meet_the_correct_atom_and_keep_formula_labels_apart(lang)
     assert float(carboxyl.get("x")) > 222
 
 
+@pytest.mark.parametrize(("subject", "count"), [(JUNIOR, 272), (HIGH, 424)])
+def test_english_lab_subtitles_follow_the_chemistry_binding(subject, count):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    root = ATLAS / "subjects" / subject
+    entries = [row for f in sorted((root / "units").glob("u*.json")) for row in _read(f)["sub_kcs"]]
+    captions = _read(root / "kit_en.json")["captions"]
+    assert set(captions) == {
+        r["visualizer_binding"]["default_params"]["subtitle_zh"] for r in entries
+    }
+    assert len(captions) == len(entries) == count
+    cases = []
+    for row in entries:
+        k = row["sub_kc_id"]
+        binding = row["visualizer_binding"]
+        desired = captions[binding["default_params"]["subtitle_zh"]]
+        assert desired.strip() == desired and re.search(r"[a-zA-Z]{4}", desired)
+        assert not re.search(r"[\u3400-\u9fff]|\b(?:undefined|NaN)\b", desired)
+        raw = render_visualizer_template(binding["template_id"], kc_id=k, lang="en")
+        dom, scripts, _ = _parse_html_for_node(raw)
+        scripts.append(
+            """
+            (function(sub){
+                const node=document.querySelector(".kit-sub");
+                if(!node||node.textContent!==sub) throw Error("Subtitle "+(node&&node.textContent));
+            })("""
+            + json.dumps(desired)
+            + ");"
+        )
+        cases.append(dict(id=k, dom=dom, scripts=scripts))
+        if len(cases) == 24 or row is entries[-1]:
+            for result in _run_node_templates(cases):
+                assert result["ok"], (result["id"], result.get("error"))
+            cases = []
+    if subject == JUNIOR:
+        assert any("distillation" in en and "electrolysis" in en for en in captions.values())
+    else:
+        assert any(
+            all(word in en for word in ("dry ice", "diamond", "pressure"))
+            for en in captions.values()
+        )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
