@@ -1070,23 +1070,24 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
         compiled = _compile_safe_sympy_expr(raw_rhs, {var}, domain_terms=domain_terms)
         if not compiled:
             continue
-        # Detect optional closed interval [a, b] (supports numeric & symbolic endpoints like [0, \pi])
+        # Keep a malformed closed interval from silently becoming a problem on R.
         interval: tuple[str, str] | None = None
-        for m_int in re.finditer(r"\[\s*([^,\[\]]{1,30}?)\s*,\s*([^,\[\]]{1,30}?)\s*\]", text):
-            lo_raw = m_int.group(1).strip()
-            hi_raw = m_int.group(2).strip()
-            lo = _compile_safe_sympy_expr(lo_raw, set())
-            hi = _compile_safe_sympy_expr(hi_raw, set())
-            if lo and hi:
-                interval = (lo, hi)
-                break
-        if interval is None:
-            for m_int in re.finditer(r"\[\s*([^,\[\]]{1,30}?)\s*,\s*([^,\[\]]{1,30}?)\s*\]", norm):
-                lo = _compile_safe_sympy_expr(m_int.group(1).strip(), set())
-                hi = _compile_safe_sympy_expr(m_int.group(2).strip(), set())
-                if lo and hi:
-                    interval = (lo, hi)
-                    break
+        cue = re.search(
+            r"(?:在(?:闭?区间)?|闭区间|\bon\b|\bclosed interval\b|∈|\\in\b)\s*"
+            r"(?:\${1,2}|\\\(|\\\[)?\s*(?:\\left\s*)?(?=\[)",
+            norm,
+            re.I,
+        )
+        bounds = re.compile(r"(?<!\\)\[([^,\[\]\n]{1,48}),([^,\[\]\n]{1,48})\]")
+        match = bounds.match(norm, cue.end()) if cue else bounds.search(norm)
+        if match:
+            lo = _compile_safe_sympy_expr(match[1], set(), domain_terms=domain_terms)
+            hi = _compile_safe_sympy_expr(match[2], set(), domain_terms=domain_terms)
+            if not lo or not hi:
+                return None
+            interval = lo, hi
+        elif cue:
+            return None
 
         # Capture the entire point before compiling it. A match of just the
         # number in x=1+2 or the pi in x=\pi/3 gives a different tangent.
@@ -1292,10 +1293,12 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "import sympy as sp",
             f"{var} = sp.Symbol({var!r}, real=True)",
             f"expr = sp.simplify({expr_code})",
+            f"polynomial = expr.is_polynomial({var})",
             f"d1_raw = sp.diff(expr, {var})",
-            f"d1 = sp.expand(d1_raw) if expr.is_polynomial({var}) else sp.simplify(d1_raw)",
-            f"d1_fac = sp.factor(d1) if expr.is_polynomial({var}) else d1",
-            f"d2 = sp.expand(sp.diff(d1, {var})) if expr.is_polynomial({var}) else sp.simplify(sp.diff(d1, {var}))",
+            "d1 = sp.expand(d1_raw) if polynomial else sp.simplify(d1_raw)",
+            "d1_fac = sp.factor(d1) if polynomial else d1",
+            f"d2_raw = sp.diff(d1, {var})",
+            "d2 = sp.expand(d2_raw) if polynomial else sp.simplify(d2_raw)",
             f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})",
             "crit_pts = []",
             "for r in raw_crit:",
@@ -1319,10 +1322,12 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "                    'nature': nature,",
             "                })",
             "crit_pts.sort(key=lambda item: item['x_float'])",
-            "xs = [p['x_float'] for p in crit_pts]",
-            "x_min = (min(xs) - 2.0) if xs else -3.0",
-            "x_max = (max(xs) + 2.0) if xs else 3.0",
+            "x_min, x_max = -3.0, 3.0",
         ]
+        if interval or eval_at:
+            # Terms come only from the expression whitelist, before cancellation.
+            terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
+            lines.append(f"domain_terms = [{terms}]")
         if interval:
             lo_code, hi_code = interval
             lines.extend(
@@ -1333,46 +1338,59 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     "hi_f = float(sp.N(hi_v)) if (hi_v.is_real is True and hi_v.is_finite is True) else None",
                     "global_max = None",
                     "global_min = None",
-                    "if lo_f is not None and hi_f is not None and math.isfinite(lo_f) and math.isfinite(hi_f) and lo_f < hi_f:",
+                    "interval_ok = lo_f is not None and hi_f is not None and math.isfinite(lo_f) and math.isfinite(hi_f) and lo_v <= hi_v",
+                    "if interval_ok:",
+                    "    closed = sp.Interval(lo_v, hi_v)",
+                    "    for term, rule in domain_terms:",
+                    "        part = 1/term if rule == 'nonzero' else term",
+                    f"        if part.subs({var}, lo_v).is_real is not True or sp.calculus.util.continuous_domain(part, {var}, closed) != closed:",
+                    "            interval_ok = False",
+                    "            break",
+                    "if interval_ok:",
                     "    x_min = lo_f",
                     "    x_max = hi_f",
                     "    crit_in_interval = [p for p in crit_pts if lo_f - 1e-9 <= p['x_float'] <= hi_f + 1e-9]",
                     "    crit_pts = crit_in_interval",
-                    f"    y_lo = sp.simplify(expr.subs({var}, lo_v))",
-                    f"    y_hi = sp.simplify(expr.subs({var}, hi_v))",
                     "    interval_candidates = []",
-                    "    if y_lo.is_real is True and y_lo.is_finite is True:",
-                    "        interval_candidates.append({'x': str(lo_v), 'x_float': round(lo_f, 6), 'y': str(y_lo), 'y_float': round(float(sp.N(y_lo)), 6), 'source': 'endpoint'})",
-                    "    if y_hi.is_real is True and y_hi.is_finite is True:",
-                    "        interval_candidates.append({'x': str(hi_v), 'x_float': round(hi_f, 6), 'y': str(y_hi), 'y_float': round(float(sp.N(y_hi)), 6), 'source': 'endpoint'})",
+                    "    for end in (lo_v, hi_v):",
+                    f"        y_end = sp.simplify(expr.subs({var}, end))",
+                    "        if y_end.is_real is True and y_end.is_finite is True:",
+                    "            interval_candidates.append({'x': str(end), 'x_float': round(float(end), 6), 'y': str(y_end), 'y_float': round(float(y_end), 6), 'source': 'endpoint'})",
+                    "    endpoints_ok = len(interval_candidates) == 2",
                     "    for p in crit_pts:",
                     "        interval_candidates.append({'x': p['x'], 'x_float': p['x_float'], 'y': p['y'], 'y_float': p['y_float'], 'source': p['nature']})",
-                    "    if interval_candidates:",
+                    "    if endpoints_ok:",
                     "        global_max = max(interval_candidates, key=lambda c: c['y_float'])",
                     "        global_min = min(interval_candidates, key=lambda c: c['y_float'])",
                 ]
             )
         else:
-            lines.extend(["global_max = None", "global_min = None"])
+            lines.extend(
+                [
+                    "global_max = None",
+                    "global_min = None",
+                    "if crit_pts:",
+                    "    x_min = crit_pts[0]['x_float'] - 2.0",
+                    "    x_max = crit_pts[-1]['x_float'] + 2.0",
+                ]
+            )
 
         if eval_at:
             # Check the original real domain before trusting a simplified slope.
-            # Every term here was emitted by the same AST whitelist as expr_code.
-            terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
             lines.extend(
                 [
                     f"pt_x = {eval_at}",
                     f"pt_y = sp.simplify(expr.subs({var}, pt_x))",
                     f"pt_slope = sp.simplify(d1.subs({var}, pt_x))",
                     "pt_ok = all(v.is_real is True and v.is_finite is True for v in (pt_x, pt_y, pt_slope))",
-                    f"for term, rule in [{terms}]:",
+                    "for term, rule in domain_terms:",
                     f"    val = term.subs({var}, pt_x)",
                     "    pt_ok = pt_ok and val.is_real is True and val.is_finite is True",
                     "    if rule == 'nonzero':",
                     "        pt_ok = pt_ok and val.is_zero is False",
                     "    if pt_ok and rule == 'interior':",
                     f"        pt_ok = pt_x in sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
-                    f"if pt_ok and not expr.is_polynomial({var}):",
+                    "if pt_ok and not polynomial:",
                     "    h = sp.Symbol('h', positive=True)",
                     f"    left = sp.limit((pt_y - expr.subs({var}, pt_x - h))/h, h, 0)",
                     f"    right = sp.limit((expr.subs({var}, pt_x + h) - pt_y)/h, h, 0)",
@@ -2346,7 +2364,13 @@ async def compute_verified_fact_sheet(
         )
 
     computed = _parse_fact_stdout(outcome.stdout) if outcome.exit_code == 0 else None
-    if not isinstance(computed, dict) or (spec.get("eval_at") and not computed.get("eval_point")):
+    if (
+        not isinstance(computed, dict)
+        or (spec.get("eval_at") and not computed.get("eval_point"))
+        or (
+            spec.get("interval") and not (computed.get("global_min") and computed.get("global_max"))
+        )
+    ):
         if not isinstance(computed, dict):
             logger.warning(
                 "CustomLecture Stage-1 SymPy worker failed (exit=%s): %s",

@@ -131,3 +131,86 @@ async def test_regular_tangent_survives_domain_checks(expr, point, value, slope)
     facts, _ = await lecture.compute_verified_fact_sheet(req)
     assert facts.sympy_verified, facts.verification_summary
     assert facts.computed_values["eval_point"] == {"x": point, "y": value, "slope": slope}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds",
+    [
+        ("1/x", "-1,1"),
+        ("(x-1)^2/x", "0,2"),
+        (r"\frac{x^2-1}{x-1}", "0,2"),
+        ("1/(1/x)", "-1,1"),
+        (r"\sqrt{x}", "-1,1"),
+        (r"\sqrt{x}^2", "-1,1"),
+        (r"\ln x", "0,1"),
+        (r"\tan x", r"0,\pi"),
+        ("x^2", "2,-1"),
+        ("x^2", "-1,1/0"),
+        ("x^2", "0,a"),
+        ("x^2", "0,1+"),
+    ],
+)
+async def test_extrema_require_the_whole_closed_interval_in_the_original_domain(expr, bounds):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在闭区间 $[{bounds}]$ 上的最大值与最小值。"
+    )
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified, facts.verification_summary
+    assert not facts.computed_values and spec is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds,minimum,maximum",
+    [
+        ("1/x", "1,2", "1/2", "1"),
+        (r"\frac{x^2-1}{x-1}", "-1,0", "0", "1"),
+        (r"\sqrt{x}", "0,1", "0", "1"),
+        (r"\sqrt{x}^2", "0,4", "0", "4"),
+        ("x^2", "1,1", "1", "1"),
+        ("x^2", "-1,1+2", "0", "9"),
+        ("x^2", "−2，1", "0", "4"),
+        (r"\tan x", r"-\pi/4,\pi/4", "-1", "1"),
+    ],
+)
+async def test_valid_closed_intervals_keep_real_extrema_including_endpoints(
+    expr, bounds, minimum, maximum
+):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the extrema of $f(x)={expr}$ on $[{bounds}]$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["global_min"]["y"] == minimum
+    assert facts.computed_values["global_max"]["y"] == maximum
+
+
+@pytest.mark.parametrize("bounds", ["[0,2", "[0,]", "[0,1,2]", "[0,1)"])
+def test_incomplete_closed_interval_does_not_become_an_unrestricted_problem(bounds):
+    for label in ("在闭区间", "on the closed interval"):
+        question = f"求 $f(x)=x^2$ {label} {bounds} 的最值。"
+        assert lecture._extract_calculus_extrema_spec(question) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr, slope, low, high",
+    [
+        ("x^3-3x", "24", "2", "52"),
+        (r"\frac{x^2-1}{x-1}", "1", "3", "5"),
+        (r"\sqrt{x}^2", "1", "2", "4"),
+    ],
+)
+async def test_combined_interval_and_tangent_still_fit_the_math_sandbox(expr, slope, low, high):
+    question = f"求函数 $f(x)={expr}$ 在闭区间 $[2,4]$ 上的最值及在 $x=3$ 处的切线斜率。"
+    spec = lecture._extract_calculus_extrema_spec(question)
+    script = lecture._build_sympy_script(spec)
+    assert lecture.inspect_pure_math_python(script).is_pure_math
+    facts, _ = await lecture.compute_verified_fact_sheet(
+        lecture.CustomLectureRequest(question_text=question)
+    )
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert values["eval_point"]["slope"] == slope
+    assert (values["global_min"]["y"], values["global_max"]["y"]) == (low, high)
