@@ -3,7 +3,7 @@
 import QuietLoading from '@/components/common/QuietLoading'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronDown, PenLine, Plus, Search, type LucideIcon } from 'lucide-react'
 import { AnchoredMenu } from '@/shared/ui/AnchoredMenu'
@@ -13,7 +13,7 @@ import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { useCapabilityFilter } from '@/features/capabilities/useCapabilityCatalog'
 import { useLabsExtensionsEnabled, useStudyStyleMode } from '@/lib/study-style'
 import { isDesktopSingleUserMode } from '@/lib/runtime-surface-policy'
-import { InlineMathText } from '@/shared/ui/InlineMathText'
+import { LazyInlineMathText as InlineMathText, preloadInlineMathText } from '@/shared/ui/LazyInlineMathText'
 
 /**
  * The shelf and feature entry for a feature page, for views that draw the
@@ -253,6 +253,7 @@ export function InstanceCrumb({
     setQuery('')
     setFound(null)
     setOpen(true)
+    preloadInlineMathText()
     load()
       .then(rows => request.current === id && setItems(rows))
       .catch(() => request.current === id && setFailed(true))
@@ -373,35 +374,37 @@ export function InstanceCrumb({
               ) : rows.length === 0 ? (
                 <div className="dt-crumb-empty">{trimmed ? t('No matches') : t('Nothing here yet')}</div>
               ) : (
-                rows.map(item => {
-                  const current = item.id === currentId
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="menuitem"
-                      aria-current={current ? 'page' : undefined}
-                      onClick={() => choose(item)}
-                      className="dt-menu-item"
-                    >
-                      {item.color ? (
-                        <span aria-hidden className="dt-crumb-dot" style={{ background: item.color }} />
-                      ) : item.icon ? (
-                        <item.icon size={15} strokeWidth={1.6} />
-                      ) : null}
-                      <span className="min-w-0 flex-1 truncate">
-                        <InlineMathText text={item.label} inlineDisplayMath />
-                      </span>
-                      {current ? (
-                        <Check size={14} strokeWidth={1.8} className="dt-crumb-check" />
-                      ) : item.updatedAt ? (
-                        <span className="dt-crumb-detail">{formatRelativeTime(item.updatedAt, i18n.language)}</span>
-                      ) : item.detail ? (
-                        <span className="dt-crumb-detail">{item.detail}</span>
-                      ) : null}
-                    </button>
-                  )
-                })
+                <Suspense fallback={<QuietLoading />}>
+                  {rows.map(item => {
+                    const current = item.id === currentId
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        aria-current={current ? 'page' : undefined}
+                        onClick={() => choose(item)}
+                        className="dt-menu-item"
+                      >
+                        {item.color ? (
+                          <span aria-hidden className="dt-crumb-dot" style={{ background: item.color }} />
+                        ) : item.icon ? (
+                          <item.icon size={15} strokeWidth={1.6} />
+                        ) : null}
+                        <span className="min-w-0 flex-1 truncate">
+                          <InlineMathText text={item.label} inlineDisplayMath />
+                        </span>
+                        {current ? (
+                          <Check size={14} strokeWidth={1.8} className="dt-crumb-check" />
+                        ) : item.updatedAt ? (
+                          <span className="dt-crumb-detail">{formatRelativeTime(item.updatedAt, i18n.language)}</span>
+                        ) : item.detail ? (
+                          <span className="dt-crumb-detail">{item.detail}</span>
+                        ) : null}
+                      </button>
+                    )
+                  })}
+                </Suspense>
               )}
             </div>
             {(all || onRename) && <div className="dt-menu-divider" />}

@@ -25,7 +25,10 @@ import { Sparkles } from "lucide-react";
 import { COMMAND_CONFIRMATION_FAILED } from "@/features/chat/transport/command-delivery";
 import { useTranslation } from "react-i18next";
 
-import { QuotedPassage } from "@/components/chat/home/QuotedPassage";
+const QuotedPassage = dynamic(
+  () => import("@/components/chat/home/QuotedPassage").then((module) => module.QuotedPassage),
+  { ssr: false },
+);
 import StandaloneComposer, {
   type StandaloneComposerSubmission,
 } from "@/components/chat/home/StandaloneComposer";

@@ -95,7 +95,7 @@ export function ThemePreviewCard({
       }}
       aria-pressed={selected}
       data-liquid-control="tab"
-      className={`group relative flex flex-col items-stretch gap-2 rounded-xl border p-1.5 text-left transition-[background-color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
+      className={`group relative flex flex-col items-stretch gap-2 rounded-xl border p-1.5 text-left transition-[background-color,border-color,box-shadow] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
         selected
           ? "border-[var(--foreground)] bg-[var(--card)] shadow-sm"
           : "border-border/60 bg-transparent hover:border-[var(--border)] hover:bg-muted/25"

@@ -10,7 +10,9 @@ import React, {
   useMemo,
   useReducer,
   useRef,
+  useState,
 } from "react";
+import { createChatTimers } from "./model/chat-timers";
 import {
   RESPONSE_LANGUAGE_EVENT,
   RESPONSE_LANGUAGE_STORAGE_KEY,
@@ -89,7 +91,7 @@ export function ChatStateAdapterProvider({
   const runtimeGeneration = useRef(0);
   const runnersRef = useRef<Map<string, RunnerRecord>>(new Map());
   const draftCounterRef = useRef(0);
-  const retryTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const [runtimeTimers] = useState(createChatTimers);
   const pendingRegenerateRef = useRef<Map<string, MessageItem>>(new Map());
   const pendingResendRef = useRef<Map<string, MessageItem>>(new Map());
   const pendingSubmissionIdsRef = useRef<Map<string, PendingSubmissionRecord>>(new Map());
@@ -111,7 +113,7 @@ export function ChatStateAdapterProvider({
       runtimeGeneration,
       runnersRef,
       draftCounterRef,
-      retryTimersRef,
+      runtimeTimers,
       pendingRegenerateRef,
       pendingResendRef,
       pendingSubmissionIdsRef,
@@ -121,7 +123,7 @@ export function ChatStateAdapterProvider({
       traceRequestsRef,
       loadSessionRef,
     }),
-    [],
+    [runtimeTimers],
   );
 
   useEffect(() => {
@@ -135,8 +137,7 @@ export function ChatStateAdapterProvider({
         runtimeGeneration.current += 1;
         runnersRef.current.forEach(({ client }) => client.disconnect());
         runnersRef.current.clear();
-        retryTimersRef.current.forEach(clearTimeout);
-        retryTimersRef.current.clear();
+        runtimeTimers.clear();
         traceRequestsRef.current.forEach((controller) => controller.abort());
         traceRequestsRef.current.clear();
         traceCacheRef.current.clear();
@@ -158,7 +159,7 @@ export function ChatStateAdapterProvider({
     window.addEventListener(RECOVERY_PRINCIPAL_CHANGED, onPrincipalChanged);
     onPrincipalChanged();
     return () => window.removeEventListener(RECOVERY_PRINCIPAL_CHANGED, onPrincipalChanged);
-  }, []);
+  }, [runtimeTimers]);
 
   useLayoutEffect(() => {
     stateRef.current = state;
@@ -185,19 +186,20 @@ export function ChatStateAdapterProvider({
   }, [state.selectedKey]);
 
   useEffect(() => {
+    const runners = runnersRef.current;
+    const traces = traceRequestsRef.current;
     mountChatRuntime();
     return () => {
       clearLiveRuntimeTaskIds(runtimeOwnerId);
       unmountChatRuntime();
       runtimeGeneration.current += 1;
-      runnersRef.current.forEach(({ client }) => client.disconnect());
-      runnersRef.current.clear();
-      retryTimersRef.current.forEach((id) => clearTimeout(id));
-      retryTimersRef.current.clear();
-      traceRequestsRef.current.forEach((controller) => controller.abort());
-      traceRequestsRef.current.clear();
+      runners.forEach(({ client }) => client.disconnect());
+      runners.clear();
+      runtimeTimers.clear();
+      traces.forEach((controller) => controller.abort());
+      traces.clear();
     };
-  }, [runtimeOwnerId]);
+  }, [runtimeOwnerId, runtimeTimers]);
 
   const makeDraftKey = useCallback(() => {
     draftCounterRef.current += 1;
@@ -251,7 +253,7 @@ export function ChatStateAdapterProvider({
       key: makeDraftKey(),
       failedRecords: readFailedSubmissions(draftFailedSubmissionKey()),
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [makeDraftKey]);
 
   const turnActions = useChatTurnActions({
     dispatch,
@@ -277,6 +279,8 @@ export function ChatStateAdapterProvider({
     setLiveRuntimeTaskIds(runtimeOwnerId, owned);
   }, [runtimeOwnerId, settings.sessionStatuses]);
 
+  const { sendThroughRunner } = transport;
+  const { sendMessage } = turnActions;
   const selectedSession = state.selectedKey ? state.sessions[state.selectedKey] : undefined;
 
   useEffect(() => {
@@ -289,7 +293,7 @@ export function ChatStateAdapterProvider({
     if (!offers.length) return;
     dispatch({ type: "OFFER_QUEUED", key, ids: offers.map((queued) => queued.id), turnId });
     for (const queued of offers) {
-      void transport.sendThroughRunner(
+      void sendThroughRunner(
         key,
         {
           type: "user_input",
@@ -301,7 +305,7 @@ export function ChatStateAdapterProvider({
         { awaitAck: true },
       );
     }
-  }, [selectedSession, transport.sendThroughRunner, state.selectedKey]);
+  }, [selectedSession, sendThroughRunner, state.selectedKey]);
 
   useEffect(() => {
     const key = state.selectedKey;
@@ -316,8 +320,8 @@ export function ChatStateAdapterProvider({
       return;
     }
     dispatch({ type: "DROP_QUEUED", key, ids: [next.id] });
-    turnActions.sendMessage(...next.send);
-  }, [settings.derivedState.submissionFailed, selectedSession, turnActions.sendMessage, state.selectedKey]);
+    sendMessage(...next.send);
+  }, [settings.derivedState.submissionFailed, selectedSession, sendMessage, state.selectedKey]);
 
   const actionsValue = useMemo<ChatActionsContextValue>(
     () => ({

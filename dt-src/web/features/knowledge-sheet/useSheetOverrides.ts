@@ -785,7 +785,7 @@ export function useSheetOverrides({
         if (--pending.current === 0) setSaving(false);
       }
     },
-    [aiBase, materialId, onHeatmapSummary, onError],
+    [accept, aiBase, materialId, onHeatmapSummary, onError],
   );
 
   const dismissProtectedSuggestion = useCallback((nodeId: string) => {

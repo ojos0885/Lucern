@@ -30,7 +30,7 @@ import type { ChatWorkspaceRegistration } from "@/lib/workspaces-api";
 
 /** The floating card both surfaces draw these items on. */
 export const SESSION_MENU_SURFACE =
-  "fixed z-[100] w-60 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--popover)] p-2 text-[12px] shadow-xl";
+  "fixed z-modal w-60 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--popover)] p-2 text-[12px] shadow-xl";
 
 export const SESSION_MENU_WIDTH = 240;
 

@@ -1059,7 +1059,7 @@ export default function NotebookConsole({
                   contentVisibility: "auto",
                   containIntrinsicSize: "auto 44px",
                 }}
-                className={`group/nb relative mb-0.5 flex w-full items-start gap-2 rounded-lg py-2 pl-3 pr-2 text-left transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                className={`group/nb relative mb-0.5 flex w-full items-start gap-2 rounded-lg py-2 pl-3 pr-2 text-left transition-[background-color,color] duration-150 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-primary/40 ${
                   active
                     ? "bg-primary/10"
                     : "hover:bg-muted/50"
@@ -1086,7 +1086,7 @@ export default function NotebookConsole({
                     router.push(notebookRoute(notebook.id, courseId));
                   }}
                   aria-current={active ? "true" : undefined}
-                  className="flex min-w-0 flex-1 items-start gap-2 text-left focus-visible:outline-none"
+                  className="flex min-w-0 flex-1 items-start gap-2 text-left focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight]"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
@@ -1118,7 +1118,7 @@ export default function NotebookConsole({
                     type="button"
                     aria-label={t("Edit notebook")}
                     onClick={() => beginNotebookEdit(notebook)}
-                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-60 transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] hover:opacity-100 focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-none"
+                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-60 transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] hover:opacity-100 focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight]"
                   >
                     <Pencil size={12} />
                   </button>
@@ -1628,7 +1628,7 @@ function HeaderAction({
         onClick={onClick}
         aria-label={label}
         disabled={disabled}
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-40 ${
+        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-40 ${
           tone === "danger"
             ? "hover:bg-destructive/10 hover:text-[var(--destructive)]"
             : "hover:bg-[var(--muted)] hover:text-[var(--foreground)]"

@@ -252,39 +252,39 @@ export function InfographicExportModal({
   const [exportingPng, setExportingPng] = useState(false);
   const [exportedDone, setExportedDone] = useState(false);
 
+  // Compare the translated values so equivalent arrays and translators preserve edits.
+  const title = defaultTitle.trim();
+  const initialTitle = title || t("Single-Page Unit Review");
+  const hasFormulas = Boolean(defaultFormulas?.length);
+  const hasTraps = Boolean(defaultTraps?.length);
+  const initialFormulas = (
+    defaultFormulas && (hasFormulas || disableAutoHydrate)
+      ? defaultFormulas
+      : [
+          t("F_net = m · a (verify sign & orthogonal axes)"),
+          t("∫_a^b f'(x) dx = f(b) - f(a)"),
+          t("P(A|B) = P(A∩B) / P(B)"),
+        ]
+  ).join("\n");
+  const initialTraps = (
+    defaultTraps && (hasTraps || disableAutoHydrate)
+      ? defaultTraps
+      : [
+          t("Check boundary conditions & domain restrictions first"),
+          t("Do not drop constant C or reverse inequality sign"),
+        ]
+  ).join("\n");
+
   useEffect(() => {
     if (!open) return;
     setExportedDone(false);
     setSubjectId(normalizeSubjectCoverId(defaultSubjectId));
-    const fallbackTitle =
-      defaultTitle.trim() || t("Single-Page Unit Review");
-    setCourseTitle(fallbackTitle);
-
-    const initFormulas =
-      disableAutoHydrate && defaultFormulas !== undefined
-        ? defaultFormulas
-        : defaultFormulas && defaultFormulas.length > 0
-          ? defaultFormulas
-          : [
-              t("F_net = m · a (verify sign & orthogonal axes)"),
-              t("∫_a^b f'(x) dx = f(b) - f(a)"),
-              t("P(A|B) = P(A∩B) / P(B)"),
-            ];
-    const initTraps =
-      disableAutoHydrate && defaultTraps !== undefined
-        ? defaultTraps
-        : defaultTraps && defaultTraps.length > 0
-          ? defaultTraps
-          : [
-              t("Check boundary conditions & domain restrictions first"),
-              t("Do not drop constant C or reverse inequality sign"),
-            ];
-
-    setFormulasText(initFormulas.join("\n"));
-    setTrapsText(initTraps.join("\n"));
+    setCourseTitle(initialTitle);
+    setFormulasText(initialFormulas);
+    setTrapsText(initialTraps);
     setMasteryPct(defaultMasteryPct);
 
-    if (disableAutoHydrate || (defaultFormulas?.length && defaultTraps?.length)) return;
+    if (disableAutoHydrate || (hasFormulas && hasTraps)) return;
 
     let alive = true;
     setHydrating(true);
@@ -299,13 +299,13 @@ export function InfographicExportModal({
         if (!alive) return;
         if (sheetRes.status === "fulfilled" && sheetRes.value?.markdown) {
           const parsed = extractLinesFromCheatsheetMarkdown(sheetRes.value.markdown);
-          if (!defaultTitle.trim() && sheetRes.value.title) {
+          if (!title && sheetRes.value.title) {
             setCourseTitle(sheetRes.value.title);
           }
-          if (!defaultFormulas?.length && parsed.formulas.length > 0) {
+          if (!hasFormulas && parsed.formulas.length > 0) {
             setFormulasText(parsed.formulas.join("\n"));
           }
-          if (!defaultTraps?.length && parsed.traps.length > 0) {
+          if (!hasTraps && parsed.traps.length > 0) {
             setTrapsText(parsed.traps.join("\n"));
           }
         }
@@ -332,10 +332,13 @@ export function InfographicExportModal({
     };
   }, [
     open,
-    defaultTitle,
+    title,
+    initialTitle,
+    initialFormulas,
+    initialTraps,
+    hasFormulas,
+    hasTraps,
     defaultSubjectId,
-    defaultFormulas,
-    defaultTraps,
     defaultMasteryPct,
     pathId,
     disableAutoHydrate,

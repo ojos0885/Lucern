@@ -14,6 +14,7 @@ initI18n("en");
  */
 const harness = vi.hoisted(() => ({
   submitted: vi.fn(),
+  picker: vi.fn<(props: { open: boolean; onClose: () => void }) => null>(() => null),
   composerProps: null as Record<string, unknown> | null,
 }));
 
@@ -45,16 +46,16 @@ vi.mock("@/lib/attachment-limits", async (importOriginal) => ({
 }));
 
 vi.mock("@/components/notebook/NotebookRecordPicker", () => ({
-  default: () => null,
+  default: harness.picker,
 }));
 vi.mock("@/components/chat/HistorySessionPicker", () => ({
-  default: () => null,
+  default: harness.picker,
 }));
 vi.mock("@/components/chat/QuestionBankPicker", () => ({
-  default: () => null,
+  default: harness.picker,
 }));
-vi.mock("@/components/chat/PersonaPicker", () => ({ default: () => null }));
-vi.mock("@/components/chat/MemoryPicker", () => ({ default: () => null }));
+vi.mock("@/components/chat/PersonaPicker", () => ({ default: harness.picker }));
+vi.mock("@/components/chat/MemoryPicker", () => ({ default: harness.picker }));
 vi.mock("@/components/chat/BookReferencePicker", () => ({
   default: () => null,
 }));
@@ -99,6 +100,22 @@ describe("StandaloneComposer smoke", () => {
   beforeEach(() => {
     harness.submitted.mockClear();
     harness.composerProps = null;
+  });
+
+  it("mounts only the requested picker and keeps it mounted for close", async () => {
+    await mount();
+    expect(harness.picker).not.toHaveBeenCalled();
+
+    const open = harness.composerProps!.onSelectHistoryPicker as () => void;
+    await act(async () => open());
+    const { open: visible, onClose } = harness.picker.mock.lastCall![0];
+    expect(visible).toBe(true);
+    expect(harness.picker.mock.calls.every(([props]) => props.open)).toBe(true);
+
+    harness.picker.mockClear();
+    await act(async () => onClose());
+    expect(harness.picker.mock.lastCall![0].open).toBe(false);
+    expect(harness.composerProps!.spaceMenuOpen).toBe(true);
   });
 
   it("refuses to send while the input is empty", async () => {

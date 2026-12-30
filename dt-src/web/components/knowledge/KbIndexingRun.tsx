@@ -180,7 +180,7 @@ export default function KbIndexingRun({ kbName, readOnly = false }: { kbName: st
       {run ? <>
         {run.state === "running" && <p>{t("You can leave this page. Keep DeepTutor running and return to continue the same task.")}</p>}
         <p className="font-medium text-[var(--foreground)]">{t("Run state")}: {t(`indexingState.${run.state}`, { defaultValue: run.state })} · {t("Current phase")}: {t(`indexingPhase.${run.phase}`, { defaultValue: run.phase })}</p>
-        <p>{t("Runtime")}: {Math.max(0, Math.floor((run.finished_at || now) - run.started_at))}s · {t("Since activity")}: {Math.max(0, Math.floor(now - run.last_activity_at))}s · {t("Since measurable progress")}: {Math.max(0, Math.floor(now - run.last_progress_at))}s</p>
+        <p>{t("Runtime")}: {t("units.secondsShort", { value: Math.max(0, Math.floor((run.finished_at || now) - run.started_at)) })} · {t("Since activity")}: {t("units.secondsShort", { value: Math.max(0, Math.floor(now - run.last_activity_at)) })} · {t("Since measurable progress")}: {t("units.secondsShort", { value: Math.max(0, Math.floor(now - run.last_progress_at)) })}</p>
         <p>{hasKnownProgress ? `${run.phase_current}/${run.phase_total}` : t("Phase progress is indeterminate.")} {t("Phase completion does not mean the whole index is ready.")}</p>
         {run.current_document && <p className="break-words">{t("Document")}: {run.current_document}</p>}
         {run.activity && <p className="break-words">{t("Activity")}: {run.activity}</p>}

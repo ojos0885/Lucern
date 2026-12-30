@@ -120,7 +120,7 @@ export function VoiceModelFields({
             label={t('Speech resource ID')}
             value={model.resource_id ?? ''}
             disabled={disabled}
-            placeholder="volc.bigasr.auc_turbo"
+            placeholder={t('settings.example.voiceResource')}
             onChange={v => update('resource_id', v)}
           />
         )}

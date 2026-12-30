@@ -213,7 +213,7 @@ export default function WorkspaceSidebar() {
         });
       }
     }
-  }, [liveSessionIds, sessionStatuses, sessions, t]);
+  }, [hasLoadedSessionsRef, liveSessionIds, sessionStatuses, sessions, t]);
 
   // Starting a new chat must NOT touch whatever else is running.
   //

@@ -66,10 +66,7 @@ import {
   type ReadingConversation,
   type ReadingLibraryMaterial,
 } from "@/lib/reading-workspace-api";
-const LabCompanionDrawer = dynamic(
-  () => import("@/features/lab/components/LabCompanionDrawer"),
-  { ssr: false },
-);
+import LabCompanionDrawer from "@/features/lab/components/LabCompanionDrawer";
 
 import { READER_ASK_EVENT } from "@/components/reading/reading-actions-context";
 import {
@@ -104,17 +101,14 @@ import {
 } from "@/lib/reading-passage-prompts";
 import { AnswerSelectionFollowUpPopover } from "./AnswerSelectionFollowUpPopover";
 import { CompanionFooterSlot } from "./CompanionFooterSlot";
-import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import type { FastAskUpgradeAction } from "./FastAskThread";
-const FastAskThread = dynamic(
-  () => import("./FastAskThread").then((module) => module.FastAskThread),
+const ExperienceQuickHooksCard = dynamic(
+  () => import("./ExperienceQuickHooksCard").then((module) => module.ExperienceQuickHooksCard),
   { ssr: false },
 );
-const FormulaAnatomyHost = dynamic(
-  () =>
-    import("@/features/formula-anatomy/components/FormulaAnatomyHost").then(
-      (module) => module.FormulaAnatomyHost,
-    ),
+const FastAskThread = dynamic(
+  () => import("./FastAskThread").then((module) => module.FastAskThread),
   { ssr: false },
 );
 import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";
@@ -407,7 +401,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   }, [hasConfiguredModel, isLegacySample]);
   const [dismissedSectionKeys, setDismissedSectionKeys] = useState<Set<string>>(() => new Set());
   const [turnsOpen, setTurnsOpen] = useState(false);
-  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState<boolean | null>(null);
   const [viewerOpen, setViewerOpen] = useState(false);
   const viewerPanelRef = useRef<SessionViewerPanelHandle | null>(null);
 
@@ -1490,12 +1484,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
       )}
 
       </div>
-      <SaveToNotebookModal
-        open={showSaveModal}
-        payload={chatSavePayload}
-        messages={chatSaveMessages}
-        onClose={() => setShowSaveModal(false)}
-      />
+      {showSaveModal !== null && (
+        <SaveToNotebookModal
+          open={showSaveModal}
+          payload={chatSavePayload}
+          messages={chatSaveMessages}
+          onClose={() => setShowSaveModal(false)}
+        />
+      )}
 
       {/* Fixed right-hand drawer, the same component /chat opens. It overlays
           the companion rather than squeezing it: at this width a third column

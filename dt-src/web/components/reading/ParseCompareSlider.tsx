@@ -66,7 +66,7 @@ export function ParseCompareSlider({
   onClose,
   headerStart,
   footer,
-  className = "absolute inset-0 z-[60]",
+  className = "absolute inset-0 z-drawer",
 }: ParseCompareSliderProps) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();

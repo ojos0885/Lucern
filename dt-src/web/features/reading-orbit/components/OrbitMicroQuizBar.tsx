@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import Tooltip from "@/shared/ui/Tooltip";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BookmarkPlus,
   Check,
@@ -16,7 +16,10 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeLanguage } from "@/i18n";
-import { InlineMathText } from "@/shared/ui/InlineMathText";
+import {
+  LazyInlineMathText as InlineMathText,
+  preloadInlineMathText,
+} from "@/shared/ui/LazyInlineMathText";
 import {
   buildOrbitPromptSnapshot,
   fetchOrbitPrompt,
@@ -377,6 +380,8 @@ export function OrbitMicroQuizBar({
       <button
         type="button"
         data-testid="orbit-pill-trigger"
+        onPointerEnter={preloadInlineMathText}
+        onFocus={preloadInlineMathText}
         aria-label={quickLabel}
         aria-expanded={expanded}
         onClick={() => void handlePillClick()}
@@ -394,6 +399,8 @@ export function OrbitMicroQuizBar({
         <button
           type="button"
           data-testid="orbit-pill-trigger"
+          onPointerEnter={preloadInlineMathText}
+          onFocus={preloadInlineMathText}
           disabled={generatingPrompt}
           onClick={() => void handlePillClick()}
           aria-expanded={expanded}
@@ -439,7 +446,7 @@ export function OrbitMicroQuizBar({
   // the document at full height and mount the exercise only on demand.
   if (triggerSlot !== undefined && !expanded) return triggerSlot ? trigger : null;
 
-  return (
+  const renderBar = (content: ReactNode) => (
     <section
       data-testid="orbit-micro-quiz-bar"
       aria-label={t("v1_1_orbit.regionLabel", {
@@ -450,8 +457,16 @@ export function OrbitMicroQuizBar({
       }}
       className="max-h-[50%] shrink-0 overflow-y-auto border-t border-border px-3 py-2"
     >
-      {trigger}
-      {expanded ? (
+      {content}
+    </section>
+  );
+
+  // Keep the original trigger mounted while loading. In the toolbar layout
+  // the entire strip belongs to the card, so it must not reserve empty space.
+  const wrapCard = triggerSlot ? renderBar : (content: ReactNode) => content;
+  const card = (
+    <Suspense fallback={null}>
+      {expanded ? wrapCard(
         <div
           data-testid="orbit-quiz-card"
           className="mx-auto w-full max-w-[68ch] bg-card px-2 py-1 text-sm text-foreground"
@@ -734,6 +749,9 @@ export function OrbitMicroQuizBar({
           )}
         </div>
       ) : null}
-    </section>
+    </Suspense>
   );
+
+  const content = <>{trigger}{card}</>;
+  return triggerSlot ? content : renderBar(content);
 }

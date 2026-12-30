@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,9 +101,9 @@ vi.mock("@/components/reading/workspace/YouTubeReadingPlayer", () => ({
 vi.mock("@/components/common/AssistantResponse", () => ({
   default: ({ content }: { content: string }) => (
     <div data-testid="assistant-response">
-      <a href="/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2">
+      <Link prefetch={false} href="/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2">
         00:12
-      </a>
+      </Link>
       <p>{content}</p>
     </div>
   ),

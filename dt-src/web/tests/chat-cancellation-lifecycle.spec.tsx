@@ -38,10 +38,26 @@ const event = (type: StreamEvent["type"], fields: Partial<StreamEvent> = {}): St
   type, source: "chat", stage: "responding", content: "", timestamp: 100, session_id: "s1", turn_id: "t1", metadata: {}, ...fields,
 });
 async function start(admit = true) {
-  render(<ChatStateAdapterProvider><Harness /></ChatStateAdapterProvider>);
+  const view = render(<ChatStateAdapterProvider><Harness /></ChatStateAdapterProvider>);
   await act(async () => { fireEvent.click(screen.getByText("Send")); });
   if (admit) act(() => wire.emit?.(event("session")));
+  return view;
 }
+
+it("keeps a completed runner for late titles only while its provider is mounted", async () => {
+  const view = await start();
+  vi.useFakeTimers();
+  try {
+    act(() => wire.emit?.(event("done", { metadata: { status: "completed" } })));
+    expect(wire.disconnected).not.toHaveBeenCalled();
+    view.unmount();
+    expect(wire.disconnected).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(wire.disconnected).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
 
 it("does not mark the task cancelled or disconnect at the command ACK; returns to the same background task", async () => {
   await start();

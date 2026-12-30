@@ -130,7 +130,7 @@ export function FeatureSpotlight({
         top: `${coords.y}px`,
         opacity: coords.ready ? 1 : 0,
       }}
-      className="pointer-events-auto z-[70] w-72 max-w-[calc(100vw-24px)] rounded-2xl border border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[var(--card)] p-3 text-[var(--foreground)] shadow-xl transition-opacity duration-150"
+      className="pointer-events-auto z-menu w-72 max-w-[calc(100vw-24px)] rounded-2xl border border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[var(--card)] p-3 text-[var(--foreground)] shadow-xl transition-opacity duration-150"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--primary)]">

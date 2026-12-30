@@ -983,6 +983,27 @@ describe("collecting the pictures of a unit", () => {
     expect(index).toBe(1);
   });
 
+  it("does not open an empty picture or substitute an unrelated neighbour", () => {
+    const root = document.createElement("div");
+    const blank = document.createElement("img");
+    root.append(blank);
+    expect(collectLightboxImages(root, blank).images).toEqual([]);
+    blank.setAttribute("src", "   ");
+    const other = document.createElement("img");
+    other.src = "/other.png";
+    root.append(other);
+    expect(collectLightboxImages(root, blank).images).toEqual([]);
+    expect(collectLightboxImages(root, other)).toEqual({
+      images: [{ src: "/other.png", alt: "" }],
+      index: 0,
+    });
+    const view = render(
+      <ReaderImageLightbox images={[{ src: " ", alt: "blank" }]} index={0} onIndexChange={vi.fn()} onClose={vi.fn()} />,
+    );
+    expect(view.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector("img[src=' ']")).toBeNull();
+  });
+
   it("indexes the filtered list when an earlier image has no source", () => {
     const root = document.createElement("div");
     const missing = document.createElement("img");

@@ -234,6 +234,8 @@ describe("OrbitMicroQuizBar", () => {
 
     // Expand card
     fireEvent.click(pill);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(screen.getByTestId("orbit-pill-trigger")).toBe(pill);
     const card = await screen.findByTestId("orbit-quiz-card");
     expect(card).toBeInTheDocument();
 

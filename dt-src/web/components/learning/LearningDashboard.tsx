@@ -198,7 +198,7 @@ export function LearningDashboard() {
               setQuery(event.target.value)
               setLimit(24)
             }}
-            className="ml-auto h-9 min-w-[180px] flex-1 rounded-xl border border-border bg-background/80 px-3 text-xs placeholder:text-muted-foreground outline-none focus-visible:outline-none focus:border-ring sm:max-w-[220px] sm:flex-none"
+            className="ml-auto h-9 min-w-[180px] flex-1 rounded-xl border border-border bg-background/80 px-3 text-xs placeholder:text-muted-foreground outline-none focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus:border-ring sm:max-w-[220px] sm:flex-none"
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">

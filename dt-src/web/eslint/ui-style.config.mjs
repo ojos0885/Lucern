@@ -6,7 +6,7 @@ const legacyFiles = Object.entries(ratchet.legacyFiles).flatMap(([dir, names]) =
   names.map(name => (dir + '/' + name).replaceAll('[', '[[]'))
 )
 
-export default [
+const uiStyleConfig = [
   {
     files: ['{app,components,features,shared,hooks,lib,context}/**/*.{js,jsx,ts,tsx}'],
     plugins: { ui: uiStylePlugin },
@@ -17,3 +17,5 @@ export default [
     rules: { 'ui/boundary': ['warn', { clean: false }] },
   },
 ]
+
+export default uiStyleConfig

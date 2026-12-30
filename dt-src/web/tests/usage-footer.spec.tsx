@@ -390,3 +390,33 @@ it('preserves cold_start cache_status in combineUsage when combining omitted-sta
     ratePercent: 0,
   })
 })
+
+it('coalesces viewport changes and cancels pending measurements on close', () => {
+  const frames = new Map<number, FrameRequestCallback>()
+  let next = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    frames.set(++next, cb)
+    return next
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+  try {
+    const { unmount } = render(<UsageFooter turn={turn} session={turn} />)
+    fireEvent.click(screen.getByRole('button', { name: /140 tokens/ }))
+    const panel = screen.getByRole('dialog')
+    expect(panel).toHaveFocus()
+    const initial = frames.size
+    fireEvent.scroll(panel)
+    expect(frames.size).toBe(initial)
+    fireEvent.scroll(window)
+    fireEvent.scroll(window)
+    fireEvent.resize(window)
+    expect(frames.size).toBe(initial + 1)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(frames.size).toBe(initial)
+    unmount()
+    fireEvent.resize(window)
+    expect(frames.size).toBe(0)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

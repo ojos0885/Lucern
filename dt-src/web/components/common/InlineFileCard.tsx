@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
@@ -545,17 +546,14 @@ export function InlineWorkspaceImage({
 }) {
   const ctx = useContext(InlineFileCardContext);
   const attachment = ctx?.resolve(name);
-  if (!attachment?.url) return <>{alt || attachment?.filename || name}</>;
+  if (!attachment?.url?.trim()) return <>{alt || attachment?.filename || name}</>;
 
   const image = (
-    // Authenticated workspace snapshots use opaque runtime URLs, so Next's
-    // build-time image optimizer cannot resolve them.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <SourceImage
       src={attachment.url}
       alt={alt || attachment.title || attachment.filename || name}
       loading="lazy"
-      className={className}
+      className={["h-auto w-auto", className].filter(Boolean).join(" ")}
     />
   );
   if (!ctx?.onOpen) return image;

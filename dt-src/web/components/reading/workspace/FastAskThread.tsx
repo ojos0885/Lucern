@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnalogyFeedbackAction } from "@/features/pedagogy/model/types";
@@ -9,15 +10,19 @@ import type {
   FastAskTurn,
   PrereqConcept,
 } from "@/lib/reading-fast-ask";
-import {
-  DrillTreeHeader,
-  DrillTreeNodeCard,
-  getRootNodes,
-  normalizeConceptCapsuleMath,
-  useDrillTree,
-  type DrillTreeNode,
-  type DrillUpgradeAction,
-} from "@/features/drill-tree";
+import { DrillTreeHeader } from "@/features/drill-tree/components/DrillTreeHeader";
+import type { DrillUpgradeAction } from "@/features/drill-tree/components/DrillTreeNodeCard";
+import { normalizeConceptCapsuleMath } from "@/features/drill-tree/model/math-stream-guard";
+import { getRootNodes } from "@/features/drill-tree/model/tree-utils";
+import type { DrillTreeNode } from "@/features/drill-tree/model/types";
+import { useDrillTree } from "@/features/drill-tree/store/useDrillTree";
+
+// The store must restore saved branches even when there are no local turns.
+// Only a non-empty tree needs the math renderer.
+const DrillTreeNodeCard = dynamic(
+  () => import("@/features/drill-tree/components/DrillTreeNodeCard").then((module) => module.DrillTreeNodeCard),
+  { ssr: false },
+);
 
 export type FastAskUpgradeAction = DrillUpgradeAction;
 export { normalizeConceptCapsuleMath };

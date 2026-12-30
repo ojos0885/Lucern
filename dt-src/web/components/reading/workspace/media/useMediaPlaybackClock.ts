@@ -35,8 +35,9 @@ export function createPlaybackClock(duration: number) {
   };
 }
 
-export function useMediaPlaybackClock(materialId: string, initialDuration: number) {
-  const clock = useMemo(() => createPlaybackClock(initialDuration), [materialId, initialDuration]);
+// ReadingWorkspaceStage keys the player by material, so each material owns a fresh clock.
+export function useMediaPlaybackClock(initialDuration: number) {
+  const clock = useMemo(() => createPlaybackClock(initialDuration), [initialDuration]);
   const displayed = useSyncExternalStore(clock.subscribe, clock.snapshot, clock.snapshot);
   return { ...displayed, setTime: clock.setTime, sample: clock.sample };
 }

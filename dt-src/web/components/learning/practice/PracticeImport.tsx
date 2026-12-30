@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ClipboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -482,12 +483,13 @@ export function PracticeImport({
                     "当前主模型不支持图片识题且未配置视觉辅助模型。请前往「文档解析」配置视觉眼睛，或在上方文本框直接手动粘贴题干。",
                 })}
             </p>
-            <a
+            <Link
+              prefetch={false}
               href="/settings/document-parsing"
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90"
             >
               {t("snip_configure_vision_cta", { defaultValue: "去配置视觉眼睛" })}
-            </a>
+            </Link>
           </div>
         )}
 

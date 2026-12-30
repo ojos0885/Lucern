@@ -165,3 +165,33 @@ it("offers no detach action when the surface cannot move anchors", () => {
   );
   expect(screen.queryByRole("button", { name: "Detach from this message" })).toBeNull();
 });
+
+it("leaves Escape to the IME before dismissing and restoring the thread trigger", () => {
+  render(
+    <MessageThreadMarker
+      threads={[thread("a")]}
+      onOpen={vi.fn()}
+      onDelete={vi.fn(async () => {})}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Tutor threads on this message" });
+  trigger.focus();
+  // jsdom does not model the keyboard modality of a native button click.
+  const matches = trigger.matches.bind(trigger);
+  vi.spyOn(trigger, "matches").mockImplementation(
+    (selector) => selector === ":focus-visible" || matches(selector),
+  );
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole("dialog", { name: "Tutor threads on this message" });
+  expect(trigger).toHaveFocus();
+  expect(dialog).not.toHaveAttribute("tabindex");
+  fireEvent.keyDown(dialog, { key: "Escape", isComposing: true });
+  expect(dialog).toBeInTheDocument();
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  expect(dialog).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
+
+  fireEvent.click(trigger);
+  fireEvent.mouseDown(document.body);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

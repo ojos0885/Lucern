@@ -82,7 +82,7 @@ export function useChatSessionIO({
     if (!cached?.messages.length) return false;
     dispatch({ type: "SELECT_SESSION", key: sessionId });
     return true;
-  }, []);
+  }, [dispatch, stateRef]);
 
   const releaseMessageTrace = useCallback((sessionId: string, messageId: number) => {
     const key = `${sessionId}:${messageId}`;
@@ -97,7 +97,7 @@ export function useChatSessionIO({
       events: preview.events,
       trace: preview.metadata ?? {},
     });
-  }, []);
+  }, [dispatch, traceCacheRef, traceRequestsRef]);
 
   const loadMessageTrace = useCallback(
     async (sessionId: string, messageId: number) => {
@@ -187,7 +187,7 @@ export function useChatSessionIO({
         }
       }
     },
-    [],
+    [dispatch, stateRef, traceCacheRef, traceRequestsRef],
   );
 
   const loadSession = useCallback(
@@ -390,12 +390,20 @@ export function useChatSessionIO({
       }
       return messages;
     },
-    [ensureRunner, hydrateSessionMessages, sendThroughRunner],
+    [
+      dispatch,
+      ensureRunner,
+      resumedParkedTurnsRef,
+      runtimeGeneration,
+      sendThroughRunner,
+      stateRef,
+      traceCacheRef,
+    ],
   );
 
   useLayoutEffect(() => {
     loadSessionRef.current = loadSession;
-  }, [loadSession]);
+  }, [loadSession, loadSessionRef]);
 
   return {
     showCachedSession,

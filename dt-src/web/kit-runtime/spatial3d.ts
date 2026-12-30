@@ -18,7 +18,6 @@ type M3 = [V3[], string[], string[], [number, number][], number[][], At3[], [num
 type C3 = [PM, V3, Qt, number];
 type FT = [V2, V2, V2, number, number, number, number, number, number, number];
 type TF = [number, number, number, number, number, number];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SN = [number, ...any[]];
 
 const E9 = 1e-9, R = PI / 180, CK = 0.5 * cs(PI * 0.25), CN = sq(1 + 2 * CK * CK), BQ: Qt = [0.5, -0.5, -0.5, -0.5];

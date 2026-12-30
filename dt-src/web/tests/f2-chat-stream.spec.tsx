@@ -16,6 +16,7 @@ import {
   useChatStateAdapter,
 } from "@/features/chat/ChatStateAdapter";
 import { useChatTurnActions } from "@/features/chat/adapter/useChatTurnActions";
+import { createChatTimers } from "@/features/chat/model/chat-timers";
 import type { AdapterRuntimeRefs, ProviderState } from "@/features/chat/adapter/types";
 import { ChatMessageList } from "@/features/chat/messages/ChatMessageList";
 import { TurnRuntimeClient } from "@/features/chat/transport/TurnRuntimeClient";
@@ -173,7 +174,7 @@ describe("F2 Track B: Chat Stream Coalescing, Context Split, Virtualization & Ma
       runtimeGeneration: { current: 0 },
       runnersRef: { current: new Map() },
       draftCounterRef: { current: 0 },
-      retryTimersRef: { current: new Set() },
+      runtimeTimers: createChatTimers(),
       pendingRegenerateRef: { current: new Map() },
       pendingResendRef: { current: new Map() },
       pendingSubmissionIdsRef: { current: new Map() },

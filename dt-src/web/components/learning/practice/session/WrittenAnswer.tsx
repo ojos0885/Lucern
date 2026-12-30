@@ -1,5 +1,6 @@
 'use client'
 
+import { SourceImage } from '@/shared/ui/SourceImage'
 import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import Markdown from '@/components/common/MarkdownRenderer'
 import { hasMarkdownMath } from '@/lib/latex'
@@ -244,7 +245,9 @@ export function WrittenAnswer({
                   data-testid="handwritten-preview-pill"
                   className="inline-flex items-center gap-2 rounded-lg border border-primary/35 bg-primary/10 px-2 py-1 text-xs font-medium text-primary"
                 >
-                  <img
+                  <SourceImage
+                    width={36}
+                    height={36}
                     data-testid="handwritten-preview-img"
                     src={handwrittenImg.dataUrl}
                     alt={handwrittenImg.name}

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
@@ -25,7 +26,7 @@ it('waits for draft persistence and uses client navigation for cross-workspace l
   const saving = new Promise<void>(resolve => { saved = resolve })
   const save = (event: Event) => (event as CustomEvent<Promise<void>[]>).detail.push(saving)
   window.addEventListener('deeptutor:before-workspace-switch', save)
-  render(<><WorkspaceNavigation /><a href="/chat?dt_workspace=second">Second workspace</a></>)
+  render(<><WorkspaceNavigation /><Link prefetch={false} href="/chat?dt_workspace=second">Second workspace</Link></>)
   fireEvent.click(screen.getByText('Second workspace'))
   expect(fixture.push).not.toHaveBeenCalled()
   await act(async () => saved())
@@ -39,7 +40,7 @@ it('keeps links that name no workspace in the current one', () => {
   window.history.replaceState(null, '', '/chat?dt_workspace=first')
   fixture.query = new URLSearchParams('dt_workspace=first')
   fixture.push.mockClear()
-  render(<><WorkspaceNavigation /><a href="/kanban" onClick={event => event.preventDefault()}>Board</a></>)
+  render(<><WorkspaceNavigation /><Link prefetch={false} href="/kanban" onClick={event => event.preventDefault()}>Board</Link></>)
   fireEvent.click(screen.getByText('Board'))
   expect(fixture.push).not.toHaveBeenCalled()
 })

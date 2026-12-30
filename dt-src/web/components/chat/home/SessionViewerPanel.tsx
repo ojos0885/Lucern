@@ -1177,7 +1177,7 @@ function SessionViewerPanelInner(
       role="dialog"
       aria-hidden={!visible}
       data-open={visible ? "true" : "false"}
-      className="dt-viewer-panel fixed right-0 top-0 z-[30] flex h-dvh flex-col bg-[var(--card)] max-md:!w-full md:max-w-[92vw]"
+      className="dt-viewer-panel fixed right-0 top-0 z-panel flex h-dvh flex-col bg-[var(--card)] max-md:!w-full md:max-w-[92vw]"
       style={{
         // Constant string (not a state value) so SSR and the first client
         // render agree; the real width lives in the var, updated imperatively.
@@ -1491,7 +1491,7 @@ function ActivityHome({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           aria-label={t("Back to conversation")}
         >
           <ArrowLeft size={16} strokeWidth={1.8} />

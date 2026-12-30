@@ -3343,7 +3343,7 @@ export function ReaderPane({
         </div>
       )}
 
-      {material && activeTopBanner === null && (
+      {material && activeTopBanner === null && readingActions?.ageMode !== "default" && (
         <ReadingExtensionBar
           materialId={material.material_id}
           locator={currentLocator}

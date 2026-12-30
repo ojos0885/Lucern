@@ -81,7 +81,7 @@ export default function SelectionActions({
   }, [menuOpen, onDismiss]);
 
   const segment =
-    "inline-flex h-full items-center gap-1.5 px-2.5 text-[12.5px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--background)_14%,transparent)] focus-visible:outline-none focus-visible:bg-[color-mix(in_srgb,var(--background)_18%,transparent)]";
+    "inline-flex h-full items-center gap-1.5 px-2.5 text-[12.5px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--background)_14%,transparent)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:bg-[color-mix(in_srgb,var(--background)_18%,transparent)]";
 
   return (
     <div
@@ -89,7 +89,7 @@ export default function SelectionActions({
       aria-label={t("Selected text")}
       // Keep the selection: a press here must not collapse it before the click.
       onPointerDown={(event) => event.preventDefault()}
-      className="fixed z-[45]"
+      className="fixed z-selection"
       style={{ left, top, width: barWidth }}
     >
       <div

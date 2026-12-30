@@ -93,6 +93,7 @@ export function useChatTurnActions({
   const {
     stateRef,
     runtimeGeneration,
+    runtimeTimers,
     runnersRef,
     pendingRegenerateRef,
     pendingResendRef,
@@ -606,7 +607,15 @@ export function useChatTurnActions({
       }
       return sendThroughRunner(key, command);
     },
-    [makeDraftKey, sendThroughRunner, ensureRunner],
+    [
+      dispatch,
+      ensureRunner,
+      makeDraftKey,
+      pendingSubmissionIdsRef,
+      runtimeGeneration,
+      sendThroughRunner,
+      stateRef,
+    ],
   );
 
   const regenerateLastMessage = useCallback((replaySnapshot = false, confirmedUser?: MessageItem) => {
@@ -658,7 +667,7 @@ export function useChatTurnActions({
           }
         : { language: readStoredResponseLanguage() },
     });
-  }, [sendThroughRunner]);
+  }, [dispatch, pendingRegenerateRef, sendThroughRunner, stateRef]);
 
   const resendLastMessage = useCallback(async () => {
     const currentState = stateRef.current;
@@ -807,7 +816,15 @@ export function useChatTurnActions({
     }
     // The first attempt failed before the user row reached storage.
     retryUnsavedTail();
-  }, [regenerateLastMessage, sendMessage]);
+  }, [
+    dispatch,
+    loadSessionRef,
+    pendingResendRef,
+    regenerateLastMessage,
+    resolvingResendRef,
+    sendMessage,
+    stateRef,
+  ]);
 
   const discardFailedSubmission = useCallback((messageId: number): boolean => {
     const currentState = stateRef.current;
@@ -829,7 +846,7 @@ export function useChatTurnActions({
     if (!clearFailedSubmission(storageKey, message.failedSubmissionId) && !message.failedSubmissionNotSaved) return false;
     dispatch({ type: "DISCARD_FAILED_SUBMISSION", key, messageId, submissionId: message.failedSubmissionId });
     return true;
-  }, []);
+  }, [dispatch, stateRef]);
 
   const editMessage = useCallback(
     async (messageId: number, newContent: string): Promise<boolean> => {
@@ -922,7 +939,7 @@ export function useChatTurnActions({
         undefined,
       );
     },
-    [loadSession, sendMessage],
+    [loadSession, runtimeGeneration, sendMessage, stateRef],
   );
 
   const retryFailedSubmission = useCallback(async (messageId: number): Promise<boolean> => {
@@ -960,7 +977,7 @@ export function useChatTurnActions({
       requestSnapshotOverride: message.requestSnapshot, retrySubmissionId: message.failedSubmissionId,
       parentMessageId: message.parentMessageId != null && message.parentMessageId > 0 ? message.parentMessageId : null,
     });
-  }, [sendMessage, editMessage]);
+  }, [dispatch, editMessage, sendMessage, stateRef]);
 
   const switchBranch = useCallback(
     (parentMessageId: number | null, childId: number) => {
@@ -990,7 +1007,7 @@ export function useChatTurnActions({
         console.warn("Failed to persist branch selection:", err);
       });
     },
-    [],
+    [dispatch, stateRef],
   );
 
   const deleteTurn = useCallback(
@@ -1050,7 +1067,7 @@ export function useChatTurnActions({
         return empty();
       }
     },
-    [loadSession],
+    [dispatch, loadSession, runtimeGeneration, stateRef],
   );
 
   // ── Messages sent while a turn runs ───────────────────────────
@@ -1069,7 +1086,7 @@ export function useChatTurnActions({
         message: { id: newCommandId(), content, send, steerable, offeredTo: null },
       });
     },
-    [],
+    [dispatch, stateRef],
   );
 
   const withdrawQueuedMessage = useCallback(
@@ -1091,7 +1108,7 @@ export function useChatTurnActions({
         });
       }
     },
-    [sendThroughRunner],
+    [dispatch, sendThroughRunner, stateRef],
   );
 
   const reconnectStream = useCallback(() => {
@@ -1115,9 +1132,10 @@ export function useChatTurnActions({
         })
         .catch(() => {});
     }
-  }, [ensureRunner, loadSession]);
+  }, [ensureRunner, loadSession, runnersRef, stateRef]);
 
   const abandonAndResendStream = useCallback(async () => {
+    const generation = runtimeGeneration.current;
     const key = stateRef.current.selectedKey;
     if (!key) return;
     const session = stateRef.current.sessions[key];
@@ -1126,6 +1144,7 @@ export function useChatTurnActions({
     if (session.sessionId) {
       try {
         const remote = await getSession(session.sessionId);
+        if (generation !== runtimeGeneration.current || key !== stateRef.current.selectedKey) return;
         const latestMsg = remote.messages?.at(-1);
         if (
           remote.status !== "running" &&
@@ -1139,6 +1158,7 @@ export function useChatTurnActions({
         // Backend unreachable or session missing: proceed with local reset + resend.
       }
     }
+    if (generation !== runtimeGeneration.current || key !== stateRef.current.selectedKey) return;
     const runner = runnersRef.current.get(key);
     if (runner) {
       runner.client.disconnect();
@@ -1150,10 +1170,20 @@ export function useChatTurnActions({
       status: "failed",
       errorMessage: i18n.t("Connection lost while generating. Please retry your message."),
     });
-    window.setTimeout(() => {
-      resendLastMessage();
+    runtimeTimers.schedule(() => {
+      if (generation === runtimeGeneration.current && key === stateRef.current.selectedKey) {
+        resendLastMessage();
+      }
     }, 50);
-  }, [loadSession, resendLastMessage]);
+  }, [
+    dispatch,
+    loadSession,
+    resendLastMessage,
+    runnersRef,
+    runtimeGeneration,
+    runtimeTimers,
+    stateRef,
+  ]);
 
   return useMemo(
     () => ({

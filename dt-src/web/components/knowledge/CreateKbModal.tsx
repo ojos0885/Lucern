@@ -5,7 +5,7 @@ import { UNIFIED_BOOK_DOC_EXT_RE } from "@/lib/reading-material-display";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { EmbeddingModelSelection } from "@/features/knowledge/model/types";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -85,6 +85,9 @@ interface CreateKbModalProps {
   existingKbs?: Array<{ name: string; isEmpty?: boolean }>;
 }
 
+const EMPTY_FILES: File[] = [];
+const EMPTY_KBS: NonNullable<CreateKbModalProps["existingKbs"]> = [];
+
 export default function CreateKbModal({
   isOpen,
   onClose,
@@ -96,8 +99,8 @@ export default function CreateKbModal({
   onConfigureProvider,
   initialMode = "new",
   initialSource,
-  initialFiles = [],
-  existingKbs = [],
+  initialFiles = EMPTY_FILES,
+  existingKbs = EMPTY_KBS,
 }: CreateKbModalProps) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>("new");
@@ -144,13 +147,16 @@ export default function CreateKbModal({
 
   const firstLinkable = providers.find((p) => p.linkable)?.id;
 
-  const nonEmptyExistingNames = new Set(
-    existingKbs
-      .filter((item) => !item.isEmpty)
-      .map((item) => item.name.trim().toLowerCase()),
+  const nonEmptyExistingNames = useMemo(
+    () => new Set(
+      existingKbs
+        .filter((item) => !item.isEmpty)
+        .map((item) => item.name.trim().toLowerCase()),
+    ),
+    [existingKbs],
   );
 
-  const suggestUniqueName = (candidateFiles: File[]) => {
+  const suggestUniqueName = useCallback((candidateFiles: File[]) => {
     const base = suggestKbNameFromFiles(candidateFiles);
     if (!base) return "";
     let candidate = base;
@@ -160,7 +166,7 @@ export default function CreateKbModal({
       suffix += 1;
     }
     return candidate;
-  };
+  }, [nonEmptyExistingNames]);
 
   const wasOpenRef = useRef(false);
   useEffect(() => {
@@ -194,7 +200,7 @@ export default function CreateKbModal({
     setProbe(null);
     setProbing(false);
     setAdvancedEngineOpen(false);
-  }, [isOpen, providers, firstLinkable, initialMode, initialSource, initialFiles]);
+  }, [isOpen, providers, firstLinkable, initialMode, initialSource, initialFiles, suggestUniqueName]);
 
   const activeProvider = providers.find((p) => p.id === provider);
   const providerNeedsKey =

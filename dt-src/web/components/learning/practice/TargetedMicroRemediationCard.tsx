@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -283,11 +284,11 @@ export function TargetedMicroRemediationCard({
                       {t("closedLoop.remediationGarbleHint")}
                     </p>
                   )}
-                  {snippet.page_image_url && (
-                    <img
+                  {snippet.page_image_url?.trim() && (
+                    <SourceImage
                       src={apiUrl(snippet.page_image_url)}
                       alt={`${snippet.title} p.${snippet.locator}`}
-                      className="max-h-96 w-full rounded-lg border border-border object-contain bg-white"
+                      className="h-auto max-h-96 w-full rounded-lg border border-border object-contain bg-white"
                     />
                   )}
                   {snippet.text && (

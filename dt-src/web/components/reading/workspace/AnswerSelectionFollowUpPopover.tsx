@@ -17,7 +17,7 @@ import {
   type DrillSelectionBranchDetail,
 } from "@/features/drill-tree/model/types";
 import { parsePageNumber } from "@/features/drill-tree/model/tree-utils";
-import { safeMathSlice } from "@/shared/ui/InlineMathText";
+import { safeMathSlice } from "@/lib/chat-outline";
 
 interface AnswerSelectionState {
   quote: string;

@@ -1771,7 +1771,7 @@ function ChatComposer({
       data-composer-pet-host={showPet ? "" : undefined}
       data-composer-pet-clearance={showPet && !docked && !hasMessages ? "true" : undefined}
       style={{ contain: "style" }}
-      className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
+      className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-drawer-actions" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
         // narrow margin instead of the page's wide gutter.
         docked
@@ -2519,13 +2519,14 @@ function ChatComposer({
 
 // A delayed restore and the in-memory input belong to a single identity epoch.
 export default memo(function ScopedChatComposer(props: Parameters<typeof ChatComposer>[0]) {
+  const { attachments, onRemoveAttachment } = props;
   const version = useSyncExternalStore(subscribeRecoveryPrincipal, recoveryPrincipalVersion, () => 0);
   const previous = useRef(version);
   useLayoutEffect(() => {
     if (previous.current !== version && previous.current > 0) {
-      for (let i = props.attachments.length - 1; i >= 0; i--) props.onRemoveAttachment(i);
+      for (let i = attachments.length - 1; i >= 0; i--) onRemoveAttachment(i);
     }
     previous.current = version;
-  }, [version, props.attachments, props.onRemoveAttachment]);
+  }, [version, attachments, onRemoveAttachment]);
   return <ChatComposer key={version} {...props} />;
 });

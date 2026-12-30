@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import {
   useCallback,
   useEffect,
@@ -638,7 +639,8 @@ export function QuickFeedbackDialog({
                     data-testid={`quick-feedback-screenshot-${idx}`}
                     className="group relative overflow-hidden rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--secondary)]"
                   >
-                    <img
+                    <SourceImage
+                      height={80}
                       src={shot.dataUrl}
                       alt={shot.filename}
                       className="h-20 w-full object-cover"

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import zhApp from "@/locales/zh/app.json";
 import enApp from "@/locales/en/app.json";
 import { ImageOcclusionModal } from "@/components/reading/ImageOcclusionModal";
-import { ImageOcclusionReviewCard } from "@/components/learning/practice/ImageOcclusionReviewCard";
+import { extractImageOcclusion, ImageOcclusionReviewCard } from "@/components/learning/practice/ImageOcclusionReviewCard";
 import { ExamTriageAndLeechPanel } from "@/components/learning/practice/ExamTriageAndLeechPanel";
 import * as r82Api from "@/lib/r82-batch1-api";
 
@@ -136,6 +136,12 @@ describe("R82-B1 UI Naming & Core Loop", () => {
     );
 
     expect(await screen.findByTestId("occlusion-vlm-assist-btn")).toBeInTheDocument();
+  });
+
+  it.each(["", "   "])("rejects a blank occlusion image source %j", (source) => {
+    const payload = { image_data_url: source, boxes: [{ id: "b1" }] };
+    expect(extractImageOcclusion({ __lucern_image_occlusion__: payload })).toBeNull();
+    expect(extractImageOcclusion({ __tarn_image_occlusion__: payload })).toBeNull();
   });
 
   it("renders interactive ImageOcclusionReviewCard with click-to-peek mask and PDF jump link", () => {

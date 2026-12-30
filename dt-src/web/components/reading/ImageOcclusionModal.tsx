@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EyeOff, Loader2, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notifications";
 import {
@@ -270,8 +271,7 @@ export function ImageOcclusionModal({
               onPointerUp={handlePointerUp}
               className="relative select-none overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] cursor-crosshair"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageDataUrl} alt={title} className="block w-full h-auto pointer-events-none" />
+              <SourceImage src={imageDataUrl} alt={title} className="block w-full h-auto pointer-events-none" />
 
               {boxes.map((box, idx) => (
                 <div

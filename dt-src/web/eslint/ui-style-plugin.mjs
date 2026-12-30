@@ -15,7 +15,7 @@ const cleanClasses = [
   ],
 ]
 
-export default {
+const uiStylePlugin = {
   rules: {
     boundary: {
       meta: {
@@ -61,3 +61,5 @@ export default {
     },
   },
 }
+
+export default uiStylePlugin

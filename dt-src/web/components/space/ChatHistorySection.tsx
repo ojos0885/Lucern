@@ -327,7 +327,7 @@ export default function ChatHistorySection({
               onChange={(event) => setQuery(event.target.value)}
               maxLength={200}
               placeholder={t("Search chat history...")}
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] outline-none focus-visible:outline-none placeholder:text-muted-foreground/55"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] outline-none focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] placeholder:text-muted-foreground/55"
             />
           </label>
           {/* Course filter temporarily hidden pending further product work;

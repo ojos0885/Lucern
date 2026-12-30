@@ -69,6 +69,15 @@ declare global {
 
 function SheetPrintContent() {
   const { t } = useTranslation();
+  const invalidSelection = t("knowledgeSheet.invalidPrintSelection", {
+    defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。",
+  });
+  const tooDense = t("knowledgeSheet.printBlocked", {
+    defaultValue: "当前分页无法在 65% 以上完整印刷，请分册或改用 A3。",
+  });
+  const incompletePrint = t("knowledgeSheet.incompletePrint", {
+    defaultValue: "节点、公式或图片未完整载入，已停止导出。",
+  });
   const params = useParams<{ deckId: string }>();
   const searchParams = useSearchParams();
 
@@ -160,7 +169,7 @@ function SheetPrintContent() {
         if (!alive) return;
         const ids = new Set(res.deck.pages.flatMap(p => p.nodes.map(n => n.id)));
         if ([...expandedMasteredIds].some(id => !ids.has(id))) {
-          fail(t("knowledgeSheet.invalidPrintSelection", { defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。" }));
+          fail(invalidSelection);
           return;
         }
         setDeck(res.deck);
@@ -177,7 +186,7 @@ function SheetPrintContent() {
       alive = false;
       ctrl.abort();
     };
-  }, [deckId, materialId, pagesParam, expandedMasteredIds, paper, landscape, zoomLevel, clozeMode, cramActive, fail]);
+  }, [deckId, materialId, pagesParam, expandedMasteredIds, paper, landscape, zoomLevel, clozeMode, cramActive, fail, invalidSelection]);
 
   const selectedPages = useMemo(() => {
     const allPages = deck?.pages ?? [];
@@ -195,9 +204,8 @@ function SheetPrintContent() {
 
   useEffect(() => {
     if (loading || !deck || error) return;
-    const tooDense = t("knowledgeSheet.printBlocked", { defaultValue: "当前分页无法在 65% 以上完整印刷，请分册或改用 A3。" });
     if (!filteredPages.length || new Set(filteredPages.map(p => p.pageId)).size !== filteredPages.length) {
-      fail(t("knowledgeSheet.invalidPrintSelection", { defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。" }));
+      fail(invalidSelection);
       return;
     }
     // Allow a full 24-page textbook atlas to bisect dense pages into up to 64 print sheets.
@@ -266,7 +274,7 @@ function SheetPrintContent() {
         const incomplete = zoomLevel === "L3" && !cramActive && clozeMode === "none" &&
           missingSheetContent(inner, page).length > 0;
         if (incomplete || Array.from(frame.querySelectorAll("img")).some(img => !img.complete || !img.naturalWidth)) {
-          throw new Error(t("knowledgeSheet.incompletePrint", { defaultValue: "节点、公式或图片未完整载入，已停止导出。" }));
+          throw new Error(incompletePrint);
         }
 
         // Space out short sheets only after the actual font and image metrics are known.
@@ -328,7 +336,10 @@ function SheetPrintContent() {
     return () => {
       cancelled = true;
     };
-  }, [loading, deck, filteredPages, budget, zoomLevel, clozeMode, cramActive, expandedMasteredIds, error, fail]);
+  }, [
+    loading, deck, filteredPages, budget, zoomLevel, clozeMode, cramActive,
+    expandedMasteredIds, error, fail, invalidSelection, tooDense, incompletePrint,
+  ]);
 
   // Signal Electron only after React applied the final page count and CSS zoom.
   useEffect(() => {

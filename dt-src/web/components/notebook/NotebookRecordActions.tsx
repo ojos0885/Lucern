@@ -90,7 +90,7 @@ export default function NotebookRecordActions({
           aria-expanded={open}
           aria-label={t("Record actions")}
           onClick={() => (open ? close() : setOpen(true))}
-          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:outline-none disabled:opacity-30 ${
+          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] disabled:opacity-30 ${
             open
               ? "bg-[var(--muted)] text-[var(--foreground)] opacity-100"
               : "opacity-100 md:opacity-0 [@media(hover:none)]:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100"

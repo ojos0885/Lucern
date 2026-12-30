@@ -182,13 +182,15 @@ function UserGrantEditor({
   const [revision, setRevision] = useState<string>();
   const [needsReload, setNeedsReload] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const generation = useRef(0);
+  const activeRequest = useRef<AbortSignal | null>(null);
 
   useEffect(() => {
-    const request = ++generation.current;
-    Promise.all([fetchAdminResources(), fetchUserGrant(userId)])
+    const controller = new AbortController();
+    const { signal } = controller;
+    activeRequest.current = signal;
+    Promise.all([fetchAdminResources(signal), fetchUserGrant(userId, signal)])
       .then(([nextResources, snapshot]) => {
-        if (generation.current !== request) return;
+        if (signal.aborted) return;
         setResources(nextResources);
         setGrant(snapshot.grant);
         setRevision(snapshot.revision);
@@ -198,7 +200,7 @@ function UserGrantEditor({
         setNeedsReload(false);
       })
       .catch((error) => {
-        if (generation.current !== request) return;
+        if (signal.aborted) return;
         setSaveState("error");
         setNeedsReload(true);
         setMessage(
@@ -206,11 +208,9 @@ function UserGrantEditor({
         );
       })
       .finally(() => {
-        if (generation.current === request) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       });
-    return () => {
-      generation.current++;
-    };
+    return () => controller.abort();
   }, [userId, t, reloadKey]);
 
   const currentFingerprint = useMemo(() => grantFingerprint(grant), [grant]);
@@ -398,19 +398,20 @@ function UserGrantEditor({
 
   async function save() {
     if (controlsDisabled || !dirty) return;
-    const request = generation.current;
+    const signal = activeRequest.current;
+    if (!signal || signal.aborted) return;
     setSaveState("saving");
     setMessage("");
     try {
       const saved = await saveUserGrant(userId, grant, revision);
-      if (generation.current !== request) return;
+      if (signal.aborted) return;
       setGrant(saved.grant);
       setRevision(saved.revision);
       setSavedFingerprint(grantFingerprint(saved.grant));
       setSaveState("saved");
       setMessage(t("Saved just now"));
     } catch (error) {
-      if (generation.current !== request) return;
+      if (signal.aborted) return;
       setSaveState("error");
       if (error instanceof GrantRevisionConflict) {
         setNeedsReload(true);

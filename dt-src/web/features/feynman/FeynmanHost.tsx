@@ -1,6 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useId, useSyncExternalStore } from "react";
+import { PendingDialog } from "@/shared/ui/PendingDialog";
 import {
   clearPendingFeynmanRubric,
   consumePendingFeynmanRubric,
@@ -8,7 +10,11 @@ import {
   setFeynmanHostListenerActive,
   type OpenFeynmanRubricDetail,
 } from "./events";
-import { FeynmanRubricDialog } from "./FeynmanRubricDialog";
+
+const FeynmanRubricDialog = dynamic(
+  () => import("./FeynmanRubricDialog").then((module) => module.FeynmanRubricDialog),
+  { ssr: false, loading: () => <PendingDialog onClose={closeFeynmanRubric} /> },
+);
 
 interface FeynmanHostSnapshot {
   ownerId: string | null;

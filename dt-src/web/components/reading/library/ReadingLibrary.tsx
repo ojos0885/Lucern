@@ -399,7 +399,7 @@ function FolderTile({
     <li className="group relative">
       <Link
         href={readingFolderRoute(collection.workspace_id, contentWorkspace)}
-        className="flex h-full flex-col items-center rounded-xl px-2.5 pb-3 pt-4 text-center transition hover:bg-[var(--secondary)] focus-visible:bg-[var(--secondary)] focus-visible:outline-none"
+        className="flex h-full flex-col items-center rounded-xl px-2.5 pb-3 pt-4 text-center transition hover:bg-[var(--secondary)] focus-visible:bg-[var(--secondary)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight]"
       >
         <span className="relative">
           <FolderGlyph color={collection.color} files={files} size={64} />

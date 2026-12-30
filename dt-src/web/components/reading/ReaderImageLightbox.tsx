@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Maximize, X, ZoomIn, ZoomOut } from "lucide-react";
 
 import type { LightboxImage } from "@/lib/reading-images";
+import { SourceImage } from "@/shared/ui/SourceImage";
 
 export type { LightboxImage };
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -41,21 +42,27 @@ function focusableControls(root: HTMLElement): HTMLElement[] {
   ).filter((node) => node.tabIndex >= 0);
 }
 
-/**
- * Full-screen viewer for a picture from the text or EPUB reader.
- */
-export function ReaderImageLightbox({
-  images,
-  index,
-  onIndexChange,
-  onClose,
-}: {
+interface LightboxProps {
   images: readonly LightboxImage[];
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
-}) {
-  const current = images[index] ?? images[0];
+}
+
+/** Full-screen viewer for a picture from the text or EPUB reader. */
+export function ReaderImageLightbox(props: LightboxProps) {
+  const current = props.images[props.index] ?? props.images[0];
+  if (!current?.src.trim()) return null;
+  return <PictureDialog {...props} current={current} />;
+}
+
+function PictureDialog({
+  images,
+  index,
+  onIndexChange,
+  onClose,
+  current,
+}: LightboxProps & { current: LightboxImage }) {
   const hasNeighbours = images.length > 1;
   const atFirst = index <= 0;
   const atLast = index >= images.length - 1;
@@ -197,7 +204,7 @@ export function ReaderImageLightbox({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85"
+      className="fixed inset-0 z-modal flex items-center justify-center bg-black/85"
     >
       <div
         className="absolute inset-0 flex items-center justify-center p-6"
@@ -252,13 +259,12 @@ export function ReaderImageLightbox({
           );
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- the picture comes from the material, not the app's asset pipeline. */}
-        <img
+        <SourceImage
           key={current.src}
           src={current.src}
           alt={current.alt}
           draggable={false}
-          className="select-none object-contain shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+          className="h-auto w-auto select-none object-contain shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
           style={{
             maxWidth: "92vw",
             maxHeight: "88vh",

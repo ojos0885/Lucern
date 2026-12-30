@@ -69,6 +69,23 @@ const save = () => screen.getByRole("button", { name: "Save assignments" });
 const uploads = () => screen.getByRole("checkbox", { name: "Allow learner uploads" });
 
 describe("grant revision checks", () => {
+  it("cancels both reads when the learner changes or the editor closes", () => {
+    request.mockImplementation(() => new Promise(() => {}));
+    const view = render(<GrantEditor userId="learner" />);
+    const signals = () => request.mock.calls.map(([, options]) => options?.signal);
+    const first = signals();
+    expect(first).toHaveLength(2);
+    for (const signal of first) expect(signal?.aborted).toBe(false);
+
+    view.rerender(<GrantEditor userId="other" />);
+    for (const signal of first) expect(signal.aborted).toBe(true);
+    const second = signals().slice(first.length);
+    expect(second).toHaveLength(2);
+    for (const signal of second) expect(signal?.aborted).toBe(false);
+    view.unmount();
+    for (const signal of second) expect(signal.aborted).toBe(true);
+  });
+
   it("sends the loaded revision, then the revision returned by each save", async () => {
     const { writes } = server();
     render(<GrantEditor userId="learner" />);

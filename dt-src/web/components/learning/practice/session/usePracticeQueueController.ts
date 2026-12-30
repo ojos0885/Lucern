@@ -405,7 +405,7 @@ export function usePracticeQueueController({
     return () => {
       active = false
     }
-  }, [complete, i18n.language, mode, partnerId, queue, recapAttempt, sessionWorkspaceId, soundEnabled])
+  }, [complete, i18n.language, mode, partnerId, queue, recapAttempt, sessionRunId, sessionWorkspaceId, soundEnabled])
 
 
   return {

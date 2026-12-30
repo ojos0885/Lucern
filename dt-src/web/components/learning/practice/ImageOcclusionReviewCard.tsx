@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, EyeOff, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ImageOcclusionData } from "@/lib/r82-batch1-api";
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import { scopedUrl } from "@/lib/workspace-scope";
 
@@ -22,7 +23,12 @@ export function extractImageOcclusion(
   const raw = rec.__lucern_image_occlusion__ ?? rec.__tarn_image_occlusion__;
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Partial<ImageOcclusionData>;
-  if (typeof data.image_data_url !== "string" || !Array.isArray(data.boxes) || data.boxes.length === 0) {
+  if (
+    typeof data.image_data_url !== "string" ||
+    !data.image_data_url.trim() ||
+    !Array.isArray(data.boxes) ||
+    data.boxes.length === 0
+  ) {
     return null;
   }
   return data as ImageOcclusionData;
@@ -215,8 +221,7 @@ export function ImageOcclusionReviewCard({
       </div>
 
       <div className="relative overflow-hidden rounded-lg border border-border bg-card">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SourceImage
           src={occlusion.image_data_url}
           alt={t("r82.occlusion.modalTitle")}
           className="block h-auto w-full"

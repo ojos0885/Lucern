@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AppShell from "@/components/layout/AppShell";
@@ -30,7 +31,7 @@ it("marks the desktop sidebar inert in Zen focus mode and restores on exit", () 
     <AppShell
       sidebar={
         <aside>
-          <a href="/">DeepTutor</a>
+          <Link prefetch={false} href="/">DeepTutor</Link>
         </aside>
       }
     >

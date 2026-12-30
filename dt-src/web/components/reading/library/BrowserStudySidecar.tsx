@@ -1507,7 +1507,7 @@ function BoundSidecar({
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-semibold text-[var(--foreground)]">{headerTitle}</p>
           <p className="text-[10.5px] text-[var(--muted-foreground)] tabular-nums">
-            {formatClock(currentSec)} · Alt+P / Alt+S
+            {formatClock(currentSec)} · {t("shortcuts.studySidecar")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">

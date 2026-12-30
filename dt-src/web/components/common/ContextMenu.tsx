@@ -87,7 +87,7 @@ export function ContextMenu({
       role="menu"
       aria-label={label}
       data-context-menu="true"
-      className="fixed z-[220] w-[236px] rounded-xl border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] py-1 shadow-lg"
+      className="fixed z-context w-[236px] rounded-xl border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] py-1 shadow-lg"
       style={{ left, top }}
       onContextMenu={(event) => event.preventDefault()}
     >

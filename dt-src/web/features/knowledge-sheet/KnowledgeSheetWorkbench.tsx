@@ -815,7 +815,6 @@ export default function KnowledgeSheetWorkbench({
 
   const stageWrapRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<{ nodeId: string; prevTop: number } | null>(null);
-  const generation = useRef(0);
   const [retryDeckId, setRetryDeckId] = useState("");
   const streamAbortRef = useRef<AbortController | null>(null);
 
@@ -927,7 +926,6 @@ export default function KnowledgeSheetWorkbench({
       scopeTouchedRef.current = false;
     }
     return () => {
-      generation.current++;
       streamAbortRef.current?.abort();
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
@@ -1003,8 +1001,8 @@ export default function KnowledgeSheetWorkbench({
     }
   }, [multiSourceOpen, availableMaterials.length, materialsLoading, materialId]);
 
-  const loadFinalDraft = useCallback(async (id: string, task: number, ctrl: AbortController) => {
-    const active = () => generation.current === task && !ctrl.signal.aborted;
+  const loadFinalDraft = useCallback(async (id: string, ctrl: AbortController) => {
+    const active = () => !ctrl.signal.aborted;
     try {
       const res = await getMaterialKnowledgeSheet(materialId, id, {
         examDate, workspaceId: activeWorkspaceId(), signal: ctrl.signal,
@@ -1034,13 +1032,12 @@ export default function KnowledgeSheetWorkbench({
     const ctrl = new AbortController();
     streamAbortRef.current?.abort();
     streamAbortRef.current = ctrl;
-    const task = ++generation.current;
     setStreaming(true);
     setError("");
     try {
-      await loadFinalDraft(retryDeckId, task, ctrl);
+      await loadFinalDraft(retryDeckId, ctrl);
     } finally {
-      if (generation.current === task) setStreaming(false);
+      if (!ctrl.signal.aborted) setStreaming(false);
     }
   };
 
@@ -1177,8 +1174,7 @@ export default function KnowledgeSheetWorkbench({
       const ctrl = new AbortController();
       streamAbortRef.current = ctrl;
 
-      const task = ++generation.current;
-      const active = () => task === generation.current && !ctrl.signal.aborted;
+      const active = () => !ctrl.signal.aborted;
       setRetryDeckId("");
       setStreaming(true);
       setError("");
@@ -1402,7 +1398,7 @@ export default function KnowledgeSheetWorkbench({
               if (!active()) return;
               const finalId = doneEvt.deck_id || latestDeckId;
               if (finalId) setPersistedDeckId(finalId);
-              await loadFinalDraft(finalId, task, ctrl);
+              await loadFinalDraft(finalId, ctrl);
             },
             onError: errEvt => {
               if (!active()) return;
@@ -1421,7 +1417,7 @@ export default function KnowledgeSheetWorkbench({
                   setPendingBranches(errEvt.pending_branches);
                 }
                 setRetryDeckId(savedId);
-                void loadFinalDraft(savedId, task, ctrl);
+                void loadFinalDraft(savedId, ctrl);
               } else {
                 // Unsaved failure (partial_deck_saved === false): never expose a stale resume button
                 // carrying an unpersisted deck_id that would 404 on click.

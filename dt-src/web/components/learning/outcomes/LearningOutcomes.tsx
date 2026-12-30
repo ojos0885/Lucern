@@ -138,18 +138,21 @@ export default function LearningOutcomes() {
     return () => clearTimeout(timer);
   }, [draft, draftReady, key, mode, owner, selected, t]);
 
+  // Only a change of job or phase should restart the initial polling delay.
+  const jobId = job?.id;
+  const activePhase = job && comparisonActive(job) ? job.state : null;
   useEffect(() => {
-    if (!job || !comparisonActive(job)) return;
+    if (!jobId || !activePhase) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
-        const next = await outcomeRequest<ComparisonJob>(workspace, `/comparisons/${job.id}`, 'GET', undefined, controller.signal);
+        const next = await outcomeRequest<ComparisonJob>(workspace, `/comparisons/${jobId}`, 'GET', undefined, controller.signal);
         if (!controller.signal.aborted) { setJob(next); setJobs(previous => previous.map(row => row.id === next.id ? next : row)); if (comparisonActive(next)) timer = setTimeout(poll, document.hidden ? 4000 : 1000); }
       } catch { if (!controller.signal.aborted) { setError(t('outputs.progressError')); timer = setTimeout(poll, 4000); } }
     };
     timer = setTimeout(poll, 600);
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [job?.id, job?.state, workspace, t]);
+  }, [jobId, activePhase, workspace, t]);
 
   async function act(work: () => Promise<void>) {
     if (locked.current) return;

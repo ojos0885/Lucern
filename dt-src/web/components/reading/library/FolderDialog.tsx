@@ -95,7 +95,7 @@ export function FolderDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-[var(--overlay)] p-4"
+      className="fixed inset-0 z-nested-modal flex items-center justify-center bg-[var(--overlay)] p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

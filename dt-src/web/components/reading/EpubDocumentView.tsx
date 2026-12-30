@@ -436,10 +436,9 @@ export function EpubDocumentView({
           "img",
         ) as HTMLImageElement | null;
         if (!image || image.closest("a[href]")) return;
-        const src = image.currentSrc || image.getAttribute("src") || "";
-        if (!src) return;
-        event.preventDefault();
         const { images, index } = collectLightboxImages(doc, image);
+        if (!images.length) return;
+        event.preventDefault();
         imageClickRef.current?.(images, index);
       });
     };

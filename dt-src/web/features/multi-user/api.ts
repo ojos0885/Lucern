@@ -13,8 +13,8 @@ async function readError(res: Response, fallback: string): Promise<string> {
   }
 }
 
-export async function fetchAdminResources(): Promise<MultiUserResources> {
-  const res = await apiFetch(apiUrl("/api/multi-user/admin/resources"));
+export async function fetchAdminResources(signal?: AbortSignal): Promise<MultiUserResources> {
+  const res = await apiFetch(apiUrl("/api/multi-user/admin/resources"), { signal });
   if (!res.ok)
     throw new Error(
       await readError(res, "Failed to load assignable resources"),
@@ -26,9 +26,10 @@ export type GrantSnapshot = { grant: GrantPayload; revision?: string };
 
 export class GrantRevisionConflict extends Error {}
 
-export async function fetchUserGrant(userId: string): Promise<GrantSnapshot> {
+export async function fetchUserGrant(userId: string, signal?: AbortSignal): Promise<GrantSnapshot> {
   const res = await apiFetch(
     apiUrl(`/api/multi-user/users/${encodeURIComponent(userId)}/grants`),
+    { signal },
   );
   if (!res.ok)
     throw new Error(await readError(res, "Failed to load user grant"));

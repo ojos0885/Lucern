@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { AnchoredDialog } from "@/shared/ui/AnchoredDialog";
 import { useTranslation } from "react-i18next";
 import { MessagesSquare, Trash2, Unlink } from "lucide-react";
 
@@ -63,11 +63,10 @@ export default function MessageThreadMarker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  const close = useCallback((restoreFocus = false) => {
+  const close = useCallback(() => {
     setOpen(false);
     setPosition(null);
     setConfirming(null);
-    if (restoreFocus) triggerRef.current?.focus();
   }, []);
 
   const toggle = useCallback(() => {
@@ -99,19 +98,6 @@ export default function MessageThreadMarker({
 
   useEffect(() => {
     if (!open) return;
-    const onPointer = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (popoverRef.current?.contains(target) || triggerRef.current?.contains(target)) {
-        return;
-      }
-      close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      close(true);
-    };
     const onScroll = (event: Event) => {
       if (event.target instanceof Node && popoverRef.current?.contains(event.target)) {
         return;
@@ -119,13 +105,9 @@ export default function MessageThreadMarker({
       close();
     };
     const onResize = () => close();
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, true);
     return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
     };
@@ -177,17 +159,19 @@ export default function MessageThreadMarker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t("Tutor threads on this message")}
-        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] text-[var(--muted-foreground)] transition-colors hover:bg-muted/45 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ring)]"
+        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] text-[var(--muted-foreground)] transition-colors hover:bg-muted/45 hover:text-[var(--foreground)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-1 focus-visible:ring-[var(--ring)]"
       >
         <MessagesSquare size={11} strokeWidth={1.8} aria-hidden="true" />
         {t("Little Tutor ×{{count}}", { count: threads.length })}
       </button>
       {open && position
-        ? createPortal(
-            <div
-              ref={popoverRef}
-              role="dialog"
-              aria-label={t("Tutor threads on this message")}
+        ? (
+            <AnchoredDialog
+              anchor={triggerRef}
+              panel={popoverRef}
+              onDismiss={close}
+              outsidePress="mousedown"
+              label={t("Tutor threads on this message")}
               style={{
                 position: "fixed",
                 left: position.left,
@@ -196,7 +180,7 @@ export default function MessageThreadMarker({
                 width: POPOVER_WIDTH,
                 maxHeight: position.maxHeight,
               }}
-              className="z-[70] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5 shadow-lg"
+              className="z-menu overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5 shadow-lg"
             >
               <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
                 {t("Tutor threads on this message")}
@@ -230,8 +214,7 @@ export default function MessageThreadMarker({
                   />
                 ))}
               </div>
-            </div>,
-            document.body,
+            </AnchoredDialog>
           )
         : null}
     </div>
@@ -273,7 +256,7 @@ function ThreadRow({
         type="button"
         onClick={onOpen}
         aria-label={`${t("Open tutor thread")}: ${title}`}
-        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ring)]"
+        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-1 focus-visible:ring-[var(--ring)]"
       >
         <span className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
           {title}
@@ -319,7 +302,7 @@ function ThreadRow({
               disabled={detaching || deleteDisabled}
               onClick={onDetach}
               aria-label={t("Detach from this message")}
-              className="mr-0.5 mt-1.5 flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-muted/50 hover:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30 group-hover/thread:opacity-100"
+              className="mr-0.5 mt-1.5 flex h-6 w-6 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-muted/50 hover:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] disabled:cursor-not-allowed disabled:opacity-30 group-hover/thread:opacity-100"
             >
               <Unlink size={12} strokeWidth={1.7} />
             </button>
@@ -329,7 +312,7 @@ function ThreadRow({
             disabled={deleteDisabled}
             onClick={onAskDelete}
             aria-label={t("Delete tutor thread")}
-            className="mr-1 mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-muted/50 hover:text-[var(--destructive)] focus-visible:opacity-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30 group-hover/thread:opacity-100"
+            className="mr-1 mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-muted/50 hover:text-[var(--destructive)] focus-visible:opacity-100 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] disabled:cursor-not-allowed disabled:opacity-30 group-hover/thread:opacity-100"
           >
             <Trash2 size={12} strokeWidth={1.7} />
           </button>
