@@ -5039,3 +5039,101 @@ def test_junior_u04_root_checkpoints_separate_the_two_operations_without_giving_
             assert options["jm_sqrt_vs_arith_sqrt_sign"] == (f"${n}$" if unseen else rf"$\pm {n}$")
             assert options["sign_inversion"] == f"$-{n}$"
             assert options["formula_misapplied"] == (rf"$\pm {n * n}$" if unseen else f"${n * n}$")
+
+
+def test_senior_u04_sector_units_and_feasible_extrema():
+    from fractions import Fraction
+    from math import pi
+
+    checked = Counter()
+    for item in _unit_questions(_H, 4, "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss01" in item["problem_id"]:
+            p = ns[0]
+            a, b, c = item["steps"]
+            assert "八分之一" in a["prompt_zh"]
+            assert int(a["options"][a["expected_answer"]]) == p * 3 // 4
+            assert int(b["options"][b["expected_answer"]]) == p // 4
+            assert 0 < 6 < 2 * pi
+            assert "sin" not in str(c["hints"][1])
+            assert answer == (Fraction(2, 3) if "最优半径" in st else (p // 4) ** 2)
+            checked["boss"] += 1
+        elif "旋转" in st:
+            assert ns[1] == 60 and answer == Fraction(ns[0], 3)
+            checked["clockwise"] += 1
+        elif "周长" in st:
+            assert r"(0,2\pi)" in st
+            p = ns[2]
+            r = Fraction(p, 4)
+            arc = p - 2 * r
+            assert 0 < arc / r < 2 * pi
+            if "弧度数。" in st:
+                assert answer == arc / r
+            elif "弧长。" in st:
+                assert answer == arc
+            elif "半径。" in st:
+                assert answer == r
+            else:
+                assert answer == arc * r / 2
+            assert "弧度" in item["steps"][-1]["action_zh"]
+            checked["optimum"] += 1
+        else:
+            radius, n = ns
+            arc = n if "厘米" in st else radius * n
+            assert answer == Fraction(radius * arc, 2)
+            assert answer != arc and abs(answer - radius * arc * pi / 360) > 0.01
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(radius * arc): "formula_misapplied",
+                    str(arc): "domain_boundary_omitted",
+                    rf"$\frac{{{radius * arc}\pi}}{{360}}$": "hm_radian_deg_mix_formula",
+                },
+            )
+            checked["area"] += 1
+    assert checked == {"optimum": 71, "area": 48, "clockwise": 31, "boss": 41}
+
+
+def test_senior_u04_sector_checkpoints_vary_angle_and_preserve_the_chosen_arc():
+    from fractions import Fraction
+    from math import pi
+
+    for unseen in (False, True):
+        angles = set()
+        for card in _checkpoints("h_math.m4.k1", unseen):
+            assert card.correct_zh == card.correct_en
+            wrong = {m: v for v, en, m in card.distractors if v == en}
+            assert set(wrong) == {
+                "formula_misapplied",
+                "hm_radian_deg_mix_formula",
+                "domain_boundary_omitted",
+            }
+            first, second = map(int, re.findall(r"\d+", card.stem_zh))
+            if unseen:
+                area, arc = first, second
+                radius = Fraction(2 * area, arc)
+                theta = Fraction(arc, radius)
+                assert _rational_option(card.correct_zh) == theta
+                assert _rational_option(wrong["formula_misapplied"]) == theta / 2
+                assert wrong["hm_radian_deg_mix_formula"] == rf"$\frac{{{180 * theta}}}{{\pi}}$"
+                assert wrong["domain_boundary_omitted"] == rf"$2\pi-{theta}$"
+            else:
+                theta, radius = first, second
+                area = _rational_option(card.correct_zh)
+                assert 2 * area == theta * radius**2
+                assert _rational_option(wrong["formula_misapplied"]) == 2 * area
+                assert (
+                    _rational_option(wrong["hm_radian_deg_mix_formula"].replace(r"\pi", ""))
+                    == area / 180
+                )
+                assert wrong["domain_boundary_omitted"] == rf"${radius**2}\pi-{area}$"
+            assert 0 < theta < 2 * pi and 0 < area < pi * radius**2
+            assert (
+                ("优弧" in card.explanation_zh) == ("major" in card.explanation_en) == (theta > pi)
+            )
+            angles.add(theta)
+        assert min(angles) < pi < max(angles) and len(angles) >= 4

@@ -82,7 +82,8 @@
       "misconception_codes": [
         "hm_radian_deg_mix_formula",
         "formula_misapplied",
-        "domain_boundary_omitted"
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -124,9 +125,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_radian_deg_mix_formula",
         "hm_am_gm_eq_unverified",
-        "domain_boundary_omitted"
+        "domain_boundary_omitted",
+        "hm_deriv_x_vs_fx_value_swap",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

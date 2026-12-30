@@ -589,37 +589,35 @@ def _hm_m3_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m4_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    theta = rng.choice((1, 2, 3, 4, 5))
+    radius = rng.choice((4, 6, 8))
+    arc = theta * radius
+    area = arc * radius // 2
+    codes = ("formula_misapplied", "hm_radian_deg_mix_formula", "domain_boundary_omitted")
+    size_zh = "劣弧" if theta <= 3 else "优弧"
+    size_en = "minor" if theta <= 3 else "major"
     if unseen:
-        n = rng.choice((3, 4, 5))
         return _math_choices(
-            stem_zh=rf"扇形面积为 ${n * n}$，弧长为 ${2 * n}$。它的圆心角是多少弧度？",
-            stem_en=rf"A sector has area ${n * n}$ and arc length ${2 * n}$. What is its central angle in radians?",
-            choices=(r"2", r"1", r"\frac{1}{2}", r"4"),
-            explanation_zh=rf"由 $S=lr/2$ 求得半径 $r=2S/l={n}$，再由弧长公式得 $\alpha=l/r=2$。",
-            explanation_en=rf"First find $r=2S/l={n}$ from $S=lr/2$. The angle is $l/r=2$ radians.",
-            misc_codes=(
-                "hm_radian_deg_mix_formula",
-                "hm_trig_omega_bound_err",
-                "hm_trig_double_angle_err",
+            stem_zh=rf"一个扇形的面积为 ${area}$，弧长为 ${arc}$。求圆心角的弧度数。",
+            stem_en=rf"A sector has area ${area}$ and arc length ${arc}$. Find its central angle in radians.",
+            choices=(
+                str(theta),
+                fmt_frac(Fraction(theta, 2)),
+                rf"\frac{{{180 * theta}}}{{\pi}}",
+                rf"2\pi-{theta}",
             ),
+            explanation_zh=rf"由 $S=rl/2$ 得 $r=2S/l={radius}$。故 $\theta=l/r={arc}/{radius}={theta}$，在 $(0,2\pi)$ 内，对应{size_zh}。",
+            explanation_en=rf"From $S=rl/2$, the radius is $r=2S/l={radius}$. Thus $\theta=l/r={arc}/{radius}={theta}$, in $(0,2\pi)$, corresponding to the {size_en} arc.",
+            misc_codes=codes,
         )
-    alpha = rng.choice([2, 3, 4])
-    r = rng.choice([3, 4, 5])
-    area = Fraction(alpha * r * r, 2)
-    return kc_spec(
-        stem_zh=f"已知扇形的圆心角为 ${alpha}\\text{{ rad}}$，半径为 ${r}$，则该扇形的面积为：",
-        stem_en=f"A sector has central angle ${alpha}\\text{{ rad}}$ and radius ${r}$. Find its area:",
-        correct_zh=f"${fmt_frac(area)}$",
-        correct_en=f"${fmt_frac(area)}$",
-        distractors_zh=[f"${alpha * r}$", f"${alpha * r * r}$", f"${fmt_frac(area)}\\pi$"],
-        distractors_en=[f"${alpha * r}$", f"${alpha * r * r}$", f"${fmt_frac(area)}\\pi$"],
-        explanation_zh=f"弧度制扇形面积公式 $S = \\frac{{1}}{{2}}\\alpha R^2 = \\frac{{1}}{{2}}\\times {alpha}\\times {r}^2 = {fmt_frac(area)}$（无需再乘 $\\pi$）。",
-        explanation_en=f"In radians, $S = \\frac{{1}}{{2}}\\alpha R^2 = \\frac{{1}}{{2}}({alpha})({r}^2) = {fmt_frac(area)}$.",
-        misc_codes=(
-            "hm_radian_deg_mix_formula",
-            "hm_trig_omega_bound_err",
-            "hm_trig_double_angle_err",
-        ),
+    degree_coefficient = fmt_frac(Fraction(area, 180))
+    return _math_choices(
+        stem_zh=rf"扇形的圆心角为 ${theta}$ 弧度，半径为 ${radius}$。求扇形面积。",
+        stem_en=rf"A sector has central angle ${theta}$ radians and radius ${radius}$. Find its area.",
+        choices=(str(area), str(2 * area), degree_coefficient + r"\pi", rf"{radius**2}\pi-{area}"),
+        explanation_zh=rf"圆心角已用弧度表示，对应{size_zh}。弧长 $l=r\theta={arc}$，故 $S=rl/2={radius}\times{arc}/2={area}$。",
+        explanation_en=rf"The given angle in radians specifies the {size_en} arc. Its length is $l=r\theta={arc}$, so $S=rl/2={radius}\times{arc}/2={area}$.",
+        misc_codes=codes,
     )
 
 

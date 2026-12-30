@@ -510,148 +510,148 @@
       "symbolic_proof_mode": "sympy_proved",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "半径为 $2$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
-          "ok": "4",
-          "w1": "8",
-          "w2": "2",
-          "w3": "5",
-          "reason": "弧长为 $2\\times 2$，用半径乘弧长再除以二。"
-        },
-        {
-          "val_v": 3,
-          "sc": "半径为 $3$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
-          "ok": "9",
-          "w1": "18",
-          "w2": "3",
-          "w3": "6",
-          "reason": "弧长为 $2\\times 3$，用半径乘弧长再除以二。"
-        },
-        {
           "val_v": 4,
-          "sc": "半径为 $4$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $4$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "16",
           "w1": "32",
-          "w2": "4",
-          "w3": "8",
-          "reason": "弧长为 $2\\times 4$，用半径乘弧长再除以二。"
+          "w2": "8",
+          "w3": "$\\frac{32\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $4\\times2=8$。面积为 $4\\times8/2$。"
         },
         {
           "val_v": 5,
-          "sc": "半径为 $5$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $5$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "25",
           "w1": "50",
-          "w2": "5",
-          "w3": "10",
-          "reason": "弧长为 $2\\times 5$，用半径乘弧长再除以二。"
+          "w2": "10",
+          "w3": "$\\frac{50\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $5\\times2=10$。面积为 $5\\times10/2$。"
         },
         {
           "val_v": 6,
-          "sc": "半径为 $6$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $6$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "36",
           "w1": "72",
-          "w2": "6",
-          "w3": "12",
-          "reason": "弧长为 $2\\times 6$，用半径乘弧长再除以二。"
+          "w2": "12",
+          "w3": "$\\frac{72\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $6\\times2=12$。面积为 $6\\times12/2$。"
         },
         {
           "val_v": 7,
-          "sc": "半径为 $7$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $7$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "49",
           "w1": "98",
-          "w2": "7",
-          "w3": "14",
-          "reason": "弧长为 $2\\times 7$，用半径乘弧长再除以二。"
+          "w2": "14",
+          "w3": "$\\frac{98\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $7\\times2=14$。面积为 $7\\times14/2$。"
         },
         {
           "val_v": 8,
-          "sc": "半径为 $8$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $8$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "64",
           "w1": "128",
-          "w2": "8",
-          "w3": "16",
-          "reason": "弧长为 $2\\times 8$，用半径乘弧长再除以二。"
+          "w2": "16",
+          "w3": "$\\frac{128\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $8\\times2=16$。面积为 $8\\times16/2$。"
         },
         {
           "val_v": 9,
-          "sc": "半径为 $9$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $9$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "81",
           "w1": "162",
-          "w2": "9",
-          "w3": "18",
-          "reason": "弧长为 $2\\times 9$，用半径乘弧长再除以二。"
+          "w2": "18",
+          "w3": "$\\frac{162\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $9\\times2=18$。面积为 $9\\times18/2$。"
         },
         {
           "val_v": 10,
-          "sc": "半径为 $10$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $10$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "100",
           "w1": "200",
-          "w2": "10",
-          "w3": "20",
-          "reason": "弧长为 $2\\times 10$，用半径乘弧长再除以二。"
+          "w2": "20",
+          "w3": "$\\frac{200\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $10\\times2=20$。面积为 $10\\times20/2$。"
         },
         {
           "val_v": 11,
-          "sc": "半径为 $11$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $11$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "121",
           "w1": "242",
-          "w2": "11",
-          "w3": "22",
-          "reason": "弧长为 $2\\times 11$，用半径乘弧长再除以二。"
+          "w2": "22",
+          "w3": "$\\frac{242\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $11\\times2=22$。面积为 $11\\times22/2$。"
         },
         {
           "val_v": 12,
-          "sc": "半径为 $12$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $12$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "144",
           "w1": "288",
-          "w2": "12",
-          "w3": "24",
-          "reason": "弧长为 $2\\times 12$，用半径乘弧长再除以二。"
+          "w2": "24",
+          "w3": "$\\frac{288\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $12\\times2=24$。面积为 $12\\times24/2$。"
         },
         {
           "val_v": 13,
-          "sc": "半径为 $13$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $13$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "169",
           "w1": "338",
-          "w2": "13",
-          "w3": "26",
-          "reason": "弧长为 $2\\times 13$，用半径乘弧长再除以二。"
+          "w2": "26",
+          "w3": "$\\frac{338\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $13\\times2=26$。面积为 $13\\times26/2$。"
         },
         {
           "val_v": 14,
-          "sc": "半径为 $14$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $14$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "196",
           "w1": "392",
-          "w2": "14",
-          "w3": "28",
-          "reason": "弧长为 $2\\times 14$，用半径乘弧长再除以二。"
+          "w2": "28",
+          "w3": "$\\frac{392\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $14\\times2=28$。面积为 $14\\times28/2$。"
         },
         {
           "val_v": 15,
-          "sc": "半径为 $15$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $15$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "225",
           "w1": "450",
-          "w2": "15",
-          "w3": "30",
-          "reason": "弧长为 $2\\times 15$，用半径乘弧长再除以二。"
+          "w2": "30",
+          "w3": "$\\frac{450\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $15\\times2=30$。面积为 $15\\times30/2$。"
         },
         {
           "val_v": 16,
-          "sc": "半径为 $16$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $16$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "256",
           "w1": "512",
-          "w2": "16",
-          "w3": "32",
-          "reason": "弧长为 $2\\times 16$，用半径乘弧长再除以二。"
+          "w2": "32",
+          "w3": "$\\frac{512\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $16\\times2=32$。面积为 $16\\times32/2$。"
         },
         {
           "val_v": 17,
-          "sc": "半径为 $17$ 的圆中，圆心角为 $2$ 弧度。求相应扇形面积。",
+          "sc": "半径为 $17$ 的扇形，圆心角为 $2$ 弧度。求面积。",
           "ok": "289",
           "w1": "578",
-          "w2": "17",
-          "w3": "34",
-          "reason": "弧长为 $2\\times 17$，用半径乘弧长再除以二。"
+          "w2": "34",
+          "w3": "$\\frac{578\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $17\\times2=34$。面积为 $17\\times34/2$。"
+        },
+        {
+          "val_v": 18,
+          "sc": "半径为 $18$ 的扇形，圆心角为 $2$ 弧度。求面积。",
+          "ok": "324",
+          "w1": "648",
+          "w2": "36",
+          "w3": "$\\frac{648\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $18\\times2=36$。面积为 $18\\times36/2$。"
+        },
+        {
+          "val_v": 19,
+          "sc": "半径为 $19$ 的扇形，圆心角为 $2$ 弧度。求面积。",
+          "ok": "361",
+          "w1": "722",
+          "w2": "38",
+          "w3": "$\\frac{722\\pi}{360}$",
+          "reason": "弧长等于半径乘圆心角的弧度数，得 $19\\times2=38$。面积为 $19\\times38/2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -661,15 +661,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t01.s2",
-          "prompt_zh": "计算弧长 $l=R\\theta$ 时，非负圆心角 $\\theta$ 应用什么单位？",
+          "prompt_zh": "用 $l=r\\theta$ 求弧长，圆心角 $\\theta$ 的数值采用哪种单位？",
           "action_zh": "弧度。",
-          "why_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+          "why_zh": "弧度数等于弧长除以半径，代入公式前要换算。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "弧度",
-            "B": "角度值直接代入",
-            "C": "周数直接代入"
+            "B": "度",
+            "C": "周"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
@@ -680,27 +680,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长。",
-              "text_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长。"
+              "prompt_zh": "在单位圆上，一弧度的角所对弧长是多少？",
+              "text_zh": "在单位圆上，一弧度的角所对弧长是多少？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $180^\\circ$ 换成弧度得到 $\\pi$ 吗？",
-              "text_zh": "把 $180^\\circ$ 换成弧度得到 $\\pi$ 吗？",
+              "prompt_zh": "半径和弧长分别是 $r,l$，扇形面积是哪一个式子？",
+              "text_zh": "半径和弧长分别是 $r,l$，扇形面积是哪一个式子？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$rl/2$",
+                "$rl$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$rl/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "弧度。弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
-              "text_zh": "弧度。弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。"
+              "prompt_zh": "弧度。弧度数等于弧长除以半径，代入公式前要换算。",
+              "text_zh": "弧度。弧度数等于弧长除以半径，代入公式前要换算。"
             }
           ]
         },
@@ -710,7 +710,7 @@
           "kc_id": "h_math.u04.t01.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+          "why_zh": "弧长是半径与转角弧度数的绝对值之积，扇形面积为 $rl/2$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -721,27 +721,27 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
-            "C": "hm_radian_deg_mix_formula",
-            "D": "formula_misapplied"
+            "A": "hm_radian_deg_mix_formula",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
-              "text_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。"
+              "prompt_zh": "已知的是转角、弧长还是面积？先统一角的单位。",
+              "text_zh": "已知的是转角、弧长还是面积？先统一角的单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算弧长 $l=R\\theta$ 时，非负圆心角 $\\theta$ 应用什么单位？",
-              "text_zh": "计算弧长 $l=R\\theta$ 时，非负圆心角 $\\theta$ 应用什么单位？",
+              "prompt_zh": "用 $l=r\\theta$ 求弧长，圆心角 $\\theta$ 的数值采用哪种单位？",
+              "text_zh": "用 $l=r\\theta$ 求弧长，圆心角 $\\theta$ 的数值采用哪种单位？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "弧度",
-                "角度值直接代入",
-                "周数直接代入"
+                "度",
+                "周"
               ],
               "sub_expected": "弧度",
               "sub_checker": "check_closed_choice"
@@ -749,8 +749,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -759,7 +759,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_radian_deg_mix_formula"
         },
         {
           "key": "B",
@@ -769,12 +769,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -782,7 +782,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_radian_deg_mix_formula"
         },
         {
           "is_correct": true,
@@ -794,19 +794,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+          "point_zh": "弧长是半径与转角弧度数的绝对值之积，扇形面积为 $rl/2$。",
           "required": true
         },
         {
@@ -816,7 +816,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长。",
+          "point_zh": "已知的是转角、弧长还是面积？先统一角的单位。",
           "required": false
         }
       ],
@@ -834,30 +834,30 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "半径为 $2$ 厘米的圆弧长为 $6$ 厘米，求对应扇形面积，单位为平方厘米。",
-        "expected_answer": "6",
-        "final_answer": "6",
-        "action_zh": "圆心角弧度数为 $3$，面积为弧长和半径乘积的一半。",
-        "why_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+        "stem_zh": "半径为 $3$ 厘米的扇形，弧长为 $9$ 厘米。求面积，单位为平方厘米。",
+        "expected_answer": "27/2",
+        "final_answer": "27/2",
+        "action_zh": "弧长与半径之比为 $3$，弧度数小于 $2\\pi$。由 $S=rl/2$，面积为 $3\\times9/2$ 平方厘米。",
+        "why_zh": "弧长是半径与转角弧度数的绝对值之积，扇形面积为 $rl/2$。",
         "final_options": [
           {
             "key": "A",
-            "text": "6",
+            "text": "27/2",
             "is_correct": "true"
           },
           {
             "key": "B",
-            "text": "7",
-            "misconception_code": "domain_boundary_omitted"
-          },
-          {
-            "key": "C",
-            "text": "2",
+            "text": "27",
             "misconception_code": "formula_misapplied"
           },
           {
+            "key": "C",
+            "text": "9",
+            "misconception_code": "domain_boundary_omitted"
+          },
+          {
             "key": "D",
-            "text": "12",
+            "text": "$\\frac{27\\pi}{360}$",
             "misconception_code": "hm_radian_deg_mix_formula"
           }
         ],
@@ -866,36 +866,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t01.s2",
-            "prompt_zh": "把 $180^\\circ$ 换成弧度得到 $\\pi$ 吗？",
-            "action_zh": "是。弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
-            "why_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+            "prompt_zh": "半径和弧长分别是 $r,l$，扇形面积是哪一个式子？",
+            "action_zh": "$rl/2$。",
+            "why_zh": "把弧长代入面积公式时仍要保留二分之一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$rl/2$",
+              "B": "$rl$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_radian_deg_mix_formula"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长",
-                "text_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长"
+                "prompt_zh": "整个圆的面积除以周长，得到半径的多少倍？",
+                "text_zh": "整个圆的面积除以周长，得到半径的多少倍？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算弧长 $l=R\\theta$ 时，非负圆心角 $\\theta$ 应用什么单位？",
-                "text_zh": "计算弧长 $l=R\\theta$ 时，非负圆心角 $\\theta$ 应用什么单位？",
+                "prompt_zh": "用 $l=r\\theta$ 求弧长，圆心角 $\\theta$ 的数值采用哪种单位？",
+                "text_zh": "用 $l=r\\theta$ 求弧长，圆心角 $\\theta$ 的数值采用哪种单位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "周数直接代入",
-                  "角度值直接代入",
-                  "弧度"
+                  "弧度",
+                  "度",
+                  "周"
                 ],
                 "sub_expected": "弧度",
                 "sub_checker": "check_closed_choice"
@@ -903,8 +903,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
-                "text_zh": "是。弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。"
+                "prompt_zh": "$rl/2$。把弧长代入面积公式时仍要保留二分之一。",
+                "text_zh": "$rl/2$。把弧长代入面积公式时仍要保留二分之一。"
               }
             ]
           },
@@ -912,48 +912,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u04.t01.s2",
-            "prompt_zh": "半径为 $2$ 厘米的圆弧长为 $6$ 厘米，求对应扇形面积，单位为平方厘米。",
-            "action_zh": "圆心角弧度数为 $3$，面积为弧长和半径乘积的一半。",
-            "why_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+            "prompt_zh": "半径为 $3$ 厘米的扇形，弧长为 $9$ 厘米。求面积，单位为平方厘米。",
+            "action_zh": "弧长与半径之比为 $3$，弧度数小于 $2\\pi$。由 $S=rl/2$，面积为 $3\\times9/2$ 平方厘米。",
+            "why_zh": "弧长是半径与转角弧度数的绝对值之积，扇形面积为 $rl/2$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
-              "B": "7",
-              "C": "2",
-              "D": "12"
+              "A": "27/2",
+              "B": "27",
+              "C": "9",
+              "D": "$\\frac{27\\pi}{360}$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "domain_boundary_omitted",
-              "C": "formula_misapplied",
+              "B": "formula_misapplied",
+              "C": "domain_boundary_omitted",
               "D": "hm_radian_deg_mix_formula"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
-                "text_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。"
+                "prompt_zh": "已知的是转角、弧长还是面积？先统一角的单位。",
+                "text_zh": "已知的是转角、弧长还是面积？先统一角的单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $180^\\circ$ 换成弧度得到 $\\pi$ 吗？",
-                "text_zh": "把 $180^\\circ$ 换成弧度得到 $\\pi$ 吗？",
+                "prompt_zh": "半径和弧长分别是 $r,l$，扇形面积是哪一个式子？",
+                "text_zh": "半径和弧长分别是 $r,l$，扇形面积是哪一个式子？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$rl/2$",
+                  "$rl$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$rl/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "圆心角弧度数为 $3$，面积为弧长和半径乘积的一半。因此，答案为$6$。",
-                "text_zh": "圆心角弧度数为 $3$，面积为弧长和半径乘积的一半。因此，答案为$6$。"
+                "prompt_zh": "弧长与半径之比为 $3$，弧度数小于 $2\\pi$。由 $S=rl/2$，面积为 $3\\times9/2$ 平方厘米。所以选 27/2。",
+                "text_zh": "弧长与半径之比为 $3$，弧度数小于 $2\\pi$。由 $S=rl/2$，面积为 $3\\times9/2$ 平方厘米。所以选 27/2。"
               }
             ]
           }
@@ -961,21 +961,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "弧度数是弧长与半径的比，扇形面积为半径与弧长乘积的一半。",
+            "point_zh": "弧长是半径与转角弧度数的绝对值之积，扇形面积为 $rl/2$。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "圆心角弧度数为 $3$，面积为弧长和半径乘积的一半。",
+            "point_zh": "弧长与半径之比为 $3$，弧度数小于 $2\\pi$。由 $S=rl/2$，面积为 $3\\times9/2$ 平方厘米。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "半径为 $1$ 的半圆弧长是 $\\pi$，不能把 $180$ 当作弧长。",
+            "point_zh": "已知的是转角、弧长还是面积？先统一角的单位。",
             "required": false
           }
         ],
-        "reference_solver": "sympy:Rational(3*2,2)*2**2/2"
+        "reference_solver": "sympy:Rational(3*9,2)"
       },
       "variants_count": 16,
       "verified_50_seeds": true,
@@ -1000,7 +1000,7 @@
       "variant_pool": [
         {
           "val_v": 12,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $12$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $12$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(12 - 2R)R$",
           "fwhy": "弧长为 $12-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1008,11 +1008,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=9-(R-3)^2$，当 $R=3$ 时弧长为 $6$，故圆心角为 $6/3$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=9-(R-3)^2$。在 $R=3$ 时弧长为 $6$，圆心角为 $6/3=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 16,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $16$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $16$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(16 - 2R)R$",
           "fwhy": "弧长为 $16-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1020,11 +1020,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=16-(R-4)^2$，当 $R=4$ 时弧长为 $8$，故圆心角为 $8/4$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=16-(R-4)^2$。在 $R=4$ 时弧长为 $8$，圆心角为 $8/4=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 20,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $20$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $20$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(20 - 2R)R$",
           "fwhy": "弧长为 $20-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1032,11 +1032,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=25-(R-5)^2$，当 $R=5$ 时弧长为 $10$，故圆心角为 $10/5$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=25-(R-5)^2$。在 $R=5$ 时弧长为 $10$，圆心角为 $10/5=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 24,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $24$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $24$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(24 - 2R)R$",
           "fwhy": "弧长为 $24-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1044,11 +1044,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=36-(R-6)^2$，当 $R=6$ 时弧长为 $12$，故圆心角为 $12/6$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=36-(R-6)^2$。在 $R=6$ 时弧长为 $12$，圆心角为 $12/6=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 28,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $28$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $28$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(28 - 2R)R$",
           "fwhy": "弧长为 $28-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1056,11 +1056,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=49-(R-7)^2$，当 $R=7$ 时弧长为 $14$，故圆心角为 $14/7$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=49-(R-7)^2$。在 $R=7$ 时弧长为 $14$，圆心角为 $14/7=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 32,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $32$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $32$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(32 - 2R)R$",
           "fwhy": "弧长为 $32-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1068,11 +1068,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=64-(R-8)^2$，当 $R=8$ 时弧长为 $16$，故圆心角为 $16/8$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=64-(R-8)^2$。在 $R=8$ 时弧长为 $16$，圆心角为 $16/8=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 36,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $36$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $36$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(36 - 2R)R$",
           "fwhy": "弧长为 $36-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1080,11 +1080,11 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=81-(R-9)^2$，当 $R=9$ 时弧长为 $18$，故圆心角为 $18/9$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=81-(R-9)^2$。在 $R=9$ 时弧长为 $18$，圆心角为 $18/9=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         },
         {
           "val_v": 40,
-          "sc": "一个扇形边界由两条半径和一段弧组成，周长为 $40$。半径记为 $R$，求面积最大时圆心角的弧度数。",
+          "sc": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $40$，半径记为 $R$。求面积最大时圆心角的弧度数。",
           "first": "$S = \\frac{1}{2}(40 - 2R)R$",
           "fwhy": "弧长为 $40-2R$，面积等于弧长乘半径的一半。",
           "qend": "求取得最大面积时的圆心角，结果用弧度数表示。",
@@ -1092,7 +1092,7 @@
           "w1": "1",
           "w2": "4",
           "w3": "0.5",
-          "reason": "$S=100-(R-10)^2$，当 $R=10$ 时弧长为 $20$，故圆心角为 $20/10$ 弧度，满足扇形的角度范围。"
+          "reason": "$S=100-(R-10)^2$。在 $R=10$ 时弧长为 $20$，圆心角为 $20/10=2$ 弧度，符合 $0<2<2\\pi$，所以最大面积能取得。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1104,7 +1104,7 @@
           "kc_id": "h_math.u04.t01.s3",
           "prompt_zh": "用半径 $R$ 表示扇形面积 $S$，保留弧长因子。",
           "action_zh": "{fwhy}",
-          "why_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+          "why_zh": "周长固定时，弧长等于周长减去两条半径的长度。",
           "answer_type": "symbolic",
           "checker": "check_am_gm_equality",
           "expected_answer": "{first}",
@@ -1114,21 +1114,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
-              "text_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。"
+              "prompt_zh": "先将周长分成弧和直线段两部分。",
+              "text_zh": "先将周长分成弧和直线段两部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
-              "text_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
+              "prompt_zh": "周长为 $P$ 的扇形，半径为 $R$。弧长是多少？",
+              "text_zh": "周长为 $P$ 的扇形，半径为 $R$。弧长是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$l=r$",
-                "$l=4r$",
-                "$l=2r$"
+                "$P-R$",
+                "$P-2R$",
+                "$P/2-R$"
               ],
-              "sub_expected": "$l=2r$",
+              "sub_expected": "$P-2R$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1145,35 +1145,35 @@
           "kc_id": "h_math.u04.t01.s3",
           "prompt_zh": "{qend}",
           "action_zh": "{reason}",
-          "why_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+          "why_zh": "在周长固定的条件下求最大面积，要检查半径、弧长和圆心角能否同时实现。",
           "answer_type": "numeric",
           "checker": "check_am_gm_equality",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_radian_deg_mix_formula",
-            "{w2}": "hm_am_gm_eq_unverified",
-            "{w3}": "domain_boundary_omitted"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hm_deriv_x_vs_fx_value_swap",
+            "{w3}": "hm_radian_deg_mix_formula"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
-              "text_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。"
+              "prompt_zh": "把弧长和直径写成和不变的两个正数。",
+              "text_zh": "把弧长和直径写成和不变的两个正数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
-              "text_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
+              "prompt_zh": "弧长为 $l$，半径为 $R$ 的扇形，圆心角的弧度数是多少？",
+              "text_zh": "弧长为 $l$，半径为 $R$ 的扇形，圆心角的弧度数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$l=r$",
-                "$l=4r$",
-                "$l=2r$"
+                "$R/l$",
+                "$l/R$",
+                "$l/(2R)$"
               ],
-              "sub_expected": "$l=2r$",
+              "sub_expected": "$l/R$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1197,25 +1197,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "hm_deriv_x_vs_fx_value_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_radian_deg_mix_formula"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+          "point_zh": "在周长固定的条件下求最大面积，要检查半径、弧长和圆心角能否同时实现。",
           "required": true
         },
         {
@@ -1225,7 +1225,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若周长为 $8$，取 $r=2$ 时面积为 $4$，而 $r=3$ 时只有 $3$。",
+          "point_zh": "把弧长和直径写成和不变的两个正数。",
           "required": false
         }
       ],
@@ -1243,56 +1243,55 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若一个扇形的周长固定为 $8$，求它可达到的最大面积。",
+        "stem_zh": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $8$。求最大面积。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "设弧长为 $l$，$l+2r=8$，在 $l=2r=4$ 时乘积最大，此时圆心角为 $2$ 弧度。",
-        "why_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+        "action_zh": "设半径为 $r$，面积 $S=r(8-2r)/2=4-(r-2)^2$。取 $r=2$ 时，弧长为 $4$，角为 $2$ 弧度，满足 $0<2<2\\pi$。",
+        "why_zh": "求得顶点后，还要验证半径、弧长和圆心角都可行。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t01.s3",
-            "prompt_zh": "最优弧长与半径的比值是否就是最优圆心角的弧度数？",
-            "action_zh": "是。把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
-            "why_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+            "prompt_zh": "固定扇形周长时，哪两个量的和不变？",
+            "action_zh": "直径和弧长。",
+            "why_zh": "沿着扇形边界走一周，会经过两条半径和一条弧。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "半径和弧长",
+              "B": "直径和弧长"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_radian_deg_mix_formula"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若周长为 $8$，取 $r=2$ 时面积为 $4$，而 $r=3$ 时只有 $3$",
-                "text_zh": "若周长为 $8$，取 $r=2$ 时面积为 $4$，而 $r=3$ 时只有 $3$"
+                "prompt_zh": "弧的两端怎样连到圆心？",
+                "text_zh": "弧的两端怎样连到圆心？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
-                "text_zh": "固定扇形周长 $2r+l$ 时，哪一关系使扇形面积最大？",
+                "prompt_zh": "扇形的边界包含几条半径？",
+                "text_zh": "扇形的边界包含几条半径？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$l=4r$",
-                  "$l=r$",
-                  "$l=2r$"
+                  "一条",
+                  "两条"
                 ],
-                "sub_expected": "$l=2r$",
+                "sub_expected": "两条",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
-                "text_zh": "是。把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。"
+                "prompt_zh": "直径和弧长。沿着扇形边界走一周，会经过两条半径和一条弧。",
+                "text_zh": "直径和弧长。沿着扇形边界走一周，会经过两条半径和一条弧。"
               }
             ]
           },
@@ -1300,43 +1299,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u04.t01.s3",
-            "prompt_zh": "若一个扇形的周长固定为 $8$，求它可达到的最大面积。",
-            "action_zh": "设弧长为 $l$，$l+2r=8$，在 $l=2r=4$ 时乘积最大，此时圆心角为 $2$ 弧度。",
-            "why_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+            "prompt_zh": "扇形由两条半径和一段弧围成，圆心角的弧度数在 $(0,2\\pi)$ 内。周长为 $8$。求最大面积。",
+            "action_zh": "设半径为 $r$，面积 $S=r(8-2r)/2=4-(r-2)^2$。取 $r=2$ 时，弧长为 $4$，角为 $2$ 弧度，满足 $0<2<2\\pi$。",
+            "why_zh": "求得顶点后，还要验证半径、弧长和圆心角都可行。",
             "answer_type": "numeric",
             "checker": "check_am_gm_equality",
             "options": [],
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "8": "hm_radian_deg_mix_formula",
-              "2": "hm_am_gm_eq_unverified",
+              "8": "formula_misapplied",
+              "2": "hm_deriv_x_vs_fx_value_swap",
               "16": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
-                "text_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。"
+                "prompt_zh": "用一个变量表示弧长和半径，写出面积函数。",
+                "text_zh": "用一个变量表示弧长和半径，写出面积函数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最优弧长与半径的比值是否就是最优圆心角的弧度数？",
-                "text_zh": "最优弧长与半径的比值是否就是最优圆心角的弧度数？",
+                "prompt_zh": "固定扇形周长时，哪两个量的和不变？",
+                "text_zh": "固定扇形周长时，哪两个量的和不变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "半径和弧长",
+                  "直径和弧长"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "直径和弧长",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "设弧长为 $l$，$l+2r=8$，在 $l=2r=4$ 时乘积最大，此时圆心角为 $2$ 弧度。因此，答案为$4$。",
-                "text_zh": "设弧长为 $l$，$l+2r=8$，在 $l=2r=4$ 时乘积最大，此时圆心角为 $2$ 弧度。因此，答案为$4$。"
+                "prompt_zh": "设半径为 $r$，面积 $S=r(8-2r)/2=4-(r-2)^2$。取 $r=2$ 时，弧长为 $4$，角为 $2$ 弧度，满足 $0<2<2\\pi$。因此，答案为$4$。",
+                "text_zh": "设半径为 $r$，面积 $S=r(8-2r)/2=4-(r-2)^2$。取 $r=2$ 时，弧长为 $4$，角为 $2$ 弧度，满足 $0<2<2\\pi$。因此，答案为$4$。"
               }
             ]
           }
@@ -1344,17 +1343,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把 $2r$ 与弧长视作两个和不变的正数，面积是它们乘积的四分之一。",
+            "point_zh": "求得顶点后，还要验证半径、弧长和圆心角都可行。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "设弧长为 $l$，$l+2r=8$，在 $l=2r=4$ 时乘积最大，此时圆心角为 $2$ 弧度。",
+            "point_zh": "设半径为 $r$，面积 $S=r(8-2r)/2=4-(r-2)^2$。取 $r=2$ 时，弧长为 $4$，角为 $2$ 弧度，满足 $0<2<2\\pi$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若周长为 $8$，取 $r=2$ 时面积为 $4$，而 $r=3$ 时只有 $3$。",
+            "point_zh": "用一个变量表示弧长和半径，写出面积函数。",
             "required": false
           }
         ],
