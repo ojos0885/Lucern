@@ -1196,6 +1196,15 @@ def _est_calc_terms(expr: Any, cap: int) -> int:
             if prod > cap:
                 return cap + 1
         return prod
+    if isinstance(expr, sp.Pow) and expr.exp.is_Integer:
+        # Parent powers, products and quotients can hide a large expansion
+        # behind a small number of children. Count monomials without expanding.
+        count = _est_calc_terms(expr.base, cap)
+        if count > 1:
+            degree = abs(int(expr.exp))
+            if count > cap or degree >= cap:
+                return cap + 1
+            return min(cap + 1, math.comb(count + degree - 1, degree))
     return 1
 
 
