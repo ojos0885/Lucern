@@ -222,6 +222,9 @@ class StreamBus:
             self._closed = True
             subscribers = tuple(self._subscribers)
             self._subscribers.clear()
+        # A parked capability may be waiting indefinitely for a client
+        # that can no longer reply. Keep already submitted answers intact.
+        self.submit_input("")
         for q, loop in subscribers:
             try:
                 # A paused loop can already have final events queued by
@@ -430,14 +433,16 @@ class StreamBus:
     ) -> str:
         """Pause capability execution and wait for user input from the frontend.
 
-        Returns the user's input, or an empty string if *timeout* seconds elapse
-        with no input (e.g. when running from a CLI that cannot send input).
+        Returns the user's input, or an empty string if the bus closes or
+        *timeout* seconds elapse with no input.
         Pass ``timeout=None`` (the default) to wait indefinitely for interactive
         clients; pass a finite value for headless/CLI entry points.
         """
         input_queue: asyncio.Queue[str] = asyncio.Queue()
         listener = (input_queue, asyncio.get_running_loop())
         with self._input_lock:
+            if self._closed:
+                return ""
             self._input_listeners.append(listener)
         try:
             await self.emit(
@@ -459,14 +464,14 @@ class StreamBus:
     def submit_input(self, content: str) -> None:
         """Receive user input from the frontend/WS and deliver to waiters."""
         with self._input_lock:
+            if self._closed:
+                content = ""
             listeners = self._input_listeners[:]
             self._input_listeners.clear()
         for q, loop in listeners:
             try:
-                if loop.is_running():
+                if not loop.is_closed():
                     loop.call_soon_threadsafe(q.put_nowait, content)
-                elif not loop.is_closed():
-                    q.put_nowait(content)
             except RuntimeError:
                 continue
 

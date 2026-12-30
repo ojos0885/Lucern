@@ -88,3 +88,42 @@ def test_paused_client_receives_the_queued_tail_before_the_close_marker():
         paused.run_until_complete(stream.aclose())
         paused.close()
         producer.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("timing", ["waiting", "closed", "answered"])
+async def test_shutdown_releases_interactive_input_without_accepting_a_late_reply(timing):
+    bus = StreamBus()
+    if timing == "closed":
+        await bus.close()
+    waiting = [asyncio.create_task(bus.wait_for_input("question")) for _ in range(2)]
+    try:
+        await asyncio.sleep(0)
+        if timing != "closed":
+            assert len(bus._input_listeners) == 2
+        if timing == "answered":
+            bus.submit_input("accepted")
+        await asyncio.to_thread(bus.mark_closed)
+        bus.submit_input("late")
+        expected = "accepted" if timing == "answered" else ""
+        assert await asyncio.wait_for(asyncio.gather(*waiting), timeout=1) == [expected, expected]
+        assert not bus._input_listeners
+    finally:
+        for task in waiting:
+            task.cancel()
+        await asyncio.gather(*waiting, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+async def test_shutdown_wakes_a_waiter_without_a_timeout_or_further_input():
+    bus = StreamBus()
+    waiting = asyncio.create_task(bus.wait_for_input("question"))
+    await asyncio.sleep(0)
+    assert bus._input_listeners
+    await bus.close()
+    try:
+        assert not bus._input_listeners
+        assert await asyncio.wait_for(waiting, timeout=1) == ""
+    finally:
+        waiting.cancel()
+        await asyncio.gather(waiting, return_exceptions=True)
