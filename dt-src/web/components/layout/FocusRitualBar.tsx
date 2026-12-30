@@ -153,7 +153,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
       data-no-drag="true"
       data-testid="quick-focus-ritual-popover"
       aria-label={copy.ariaLabel}
-      className="dt-popover left-auto right-0 top-[calc(100%+8px)] bottom-auto z-[70] w-80 max-w-[calc(100vw-24px)] origin-top-right rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-xl"
+      className="dt-popover left-auto right-0 top-[calc(100%+8px)] bottom-auto z-menu w-80 max-w-[calc(100vw-24px)] origin-top-right rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-xl"
     >
       <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5">
         <div className="flex items-center gap-2">

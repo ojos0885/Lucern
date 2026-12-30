@@ -388,7 +388,7 @@ export function StudyOutline({
                       }`}
                     >
                       <span
-                        className={`relative z-[1] flex h-[18px] w-[7px] shrink-0 items-center justify-center ${
+                        className={`relative z-raised flex h-[18px] w-[7px] shrink-0 items-center justify-center ${
                           justMastered ? "mastery-just-mastered-halo" : ""
                         }`}
                       >

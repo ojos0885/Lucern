@@ -1353,7 +1353,7 @@ export default function VisualizationViewer({
         supportsFullscreen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[120] flex flex-col bg-black/85 p-4"
+            className="fixed inset-0 z-preview flex flex-col bg-black/85 p-4"
             onClick={() => setFullscreen(false)}
           >
             <div className="mb-2 flex shrink-0 items-center justify-between text-white">

@@ -196,7 +196,7 @@ export default function MessageThreadMarker({
                 width: POPOVER_WIDTH,
                 maxHeight: position.maxHeight,
               }}
-              className="z-[70] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5 shadow-lg"
+              className="z-menu overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5 shadow-lg"
             >
               <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
                 {t("Tutor threads on this message")}

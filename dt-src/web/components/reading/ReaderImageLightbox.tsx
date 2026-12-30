@@ -197,7 +197,7 @@ export function ReaderImageLightbox({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85"
+      className="fixed inset-0 z-modal flex items-center justify-center bg-black/85"
     >
       <div
         className="absolute inset-0 flex items-center justify-center p-6"

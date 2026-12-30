@@ -617,7 +617,7 @@ export default function OrganizedSessionList({
                   event.preventDefault();
                   items[next]?.focus();
                 }}
-                className="fixed z-[100] w-60 overflow-y-auto rounded-[var(--dt-radius-xl)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] p-1.5 text-[length:var(--dt-text-body-sm)] shadow-[var(--shadow-raised)]"
+                className="fixed z-modal w-60 overflow-y-auto rounded-[var(--dt-radius-xl)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] p-1.5 text-[length:var(--dt-text-body-sm)] shadow-[var(--shadow-raised)]"
               >
                 <MenuButton
                   icon={editing ? Check : Pencil}

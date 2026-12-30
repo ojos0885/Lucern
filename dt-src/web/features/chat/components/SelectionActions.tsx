@@ -89,7 +89,7 @@ export default function SelectionActions({
       aria-label={t("Selected text")}
       // Keep the selection: a press here must not collapse it before the click.
       onPointerDown={(event) => event.preventDefault()}
-      className="fixed z-[45]"
+      className="fixed z-selection"
       style={{ left, top, width: barWidth }}
     >
       <div

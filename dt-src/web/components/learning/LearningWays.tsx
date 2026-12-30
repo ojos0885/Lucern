@@ -197,7 +197,7 @@ function WayPanel({
     <motion.div
       ref={rootRef}
       layoutRoot
-      className="fixed inset-0 z-[80] grid place-items-center p-3 sm:p-6"
+      className="fixed inset-0 z-popover grid place-items-center p-3 sm:p-6"
       initial="hidden"
       animate="visible"
       exit="hidden"

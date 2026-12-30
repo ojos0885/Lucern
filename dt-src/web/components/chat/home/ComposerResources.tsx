@@ -308,7 +308,7 @@ export default function ComposerResources({
             transition={{ duration: reduceMotion ? 0 : DESIGN_MOTION.short, ease: DESIGN_MOTION.ease }}
           >
             <div
-              className="fixed inset-0 z-[69] bg-foreground/15 md:hidden"
+              className="fixed inset-0 z-menu-backdrop bg-foreground/15 md:hidden"
               onClick={close}
               aria-hidden="true"
             />
@@ -326,7 +326,7 @@ export default function ComposerResources({
                 ...position,
                 visibility: position ? "visible" : "hidden",
               }}
-              className="fixed left-3 top-3 z-[70] flex w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-sm md:w-[336px]"
+              className="fixed left-3 top-3 z-menu flex w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-sm md:w-[336px]"
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.preventDefault();

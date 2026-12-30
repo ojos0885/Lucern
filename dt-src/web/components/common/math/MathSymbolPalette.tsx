@@ -454,7 +454,7 @@ export default function MathSymbolPalette({
       className={`flex w-[448px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-[var(--dt-shadow-md)] ${
         usePortal
           ? ""
-          : `absolute z-[80] max-h-[min(620px,calc(100vh-96px))] ${
+          : `absolute z-popover max-h-[min(620px,calc(100vh-96px))] ${
               placement === "below" ? "top-full mt-2" : "bottom-full mb-2"
             } ${align === "right" ? "right-0" : "left-0"}`
       }`}

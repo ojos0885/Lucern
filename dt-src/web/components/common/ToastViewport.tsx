@@ -222,7 +222,7 @@ export default function ToastViewport() {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null))
               endInteraction("focused");
           }}
-          className="pointer-events-none fixed left-1/2 top-[calc(var(--dt-header-h,44px)+12px)] z-[200] flex max-h-[40dvh] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 overflow-y-auto overscroll-contain"
+          className="pointer-events-none fixed left-1/2 top-[calc(var(--dt-header-h,44px)+12px)] z-toast flex max-h-[40dvh] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 overflow-y-auto overscroll-contain"
         >
           {topCenterVisible.map((toast) => (
             <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />
@@ -241,7 +241,7 @@ export default function ToastViewport() {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null))
               endInteraction("focused");
           }}
-          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[200] flex max-h-[60dvh] w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain sm:bottom-6 sm:right-6"
+          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-toast flex max-h-[60dvh] w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain sm:bottom-6 sm:right-6"
         >
           {bottomRightVisible.map((toast) => (
             <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />

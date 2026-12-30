@@ -428,7 +428,7 @@ export default function KbQualityReview({
 
       {openPage !== null ? (
         <ParseCompareSlider
-          className="fixed inset-0 z-[70]"
+          className="fixed inset-0 z-menu"
           locator={openPage}
           pageCount={detail?.page_count ?? catalog?.page_count ?? 1}
           extractor={detail?.parse_engine || catalog?.parse_engine}

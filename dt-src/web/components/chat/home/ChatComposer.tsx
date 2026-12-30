@@ -1771,7 +1771,7 @@ function ChatComposer({
       data-composer-pet-host={showPet ? "" : undefined}
       data-composer-pet-clearance={showPet && !docked && !hasMessages ? "true" : undefined}
       style={{ contain: "style" }}
-      className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
+      className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-drawer-actions" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
         // narrow margin instead of the page's wide gutter.
         docked
