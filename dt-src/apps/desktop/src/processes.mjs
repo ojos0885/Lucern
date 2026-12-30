@@ -38,6 +38,19 @@ export async function waitForExit(done, timeout = 5000) {
   } finally { clearTimeout(timer); }
 }
 
+// Publish the attempt before a status listener or child callback can reenter
+// stop(). Only successful release is final. A failed attempt keeps ownership.
+export function stopOnce(owner, release) {
+  if (owner.stopPromise) return owner.stopPromise;
+  const { promise, resolve, reject } = Promise.withResolvers();
+  owner.stopPromise = promise;
+  release().then(resolve, error => {
+    owner.stopPromise = undefined;
+    reject(error);
+  });
+  return promise;
+}
+
 export class ProcessGroup {
   constructor(log = () => {}) { this.children = new Set(); this.log = log; this.stopping = false; }
 
@@ -120,10 +133,9 @@ export class ProcessGroup {
 
   alive(child) { return Boolean(child) && !child.failure && child.exitCode === null && child.signalCode === null; }
 
-  async stop() {
-    if (this.stopPromise) return this.stopPromise;
+  stop() {
     this.stopping = true;
-    this.stopPromise = (async () => {
+    return stopOnce(this, async () => {
       const children = [...this.children];
       for (const child of children) this.signal(child, 'SIGTERM');
       // A leader can exit before its children. Check process groups, not just PIDs.
@@ -136,8 +148,7 @@ export class ProcessGroup {
       await waitForExit(Promise.all(children.map(child => child.done)));
       if (children.some(child => this.running(child))) throw new Error('A desktop service is still running');
       this.children.clear();
-    })();
-    return this.stopPromise;
+    });
   }
 }
 

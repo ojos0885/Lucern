@@ -11,7 +11,7 @@ import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { validateConfig } from './config.mjs';
-import { ProcessGroup, abortable, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
+import { ProcessGroup, abortable, availablePort, closeProbeAgent, waitReady, waitForExit, probe, stopOnce } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
 
 export function validatePreflightReport(report) {
@@ -598,7 +598,11 @@ export class SourceRuntime extends EventEmitter {
     } catch { this.group.log('Could not schedule background retrieval\n'); }
   }
 
-  async stop() {
+  stop() {
+    return stopOnce(this, () => this.#stop());
+  }
+
+  async #stop() {
     if (this.state.phase === 'stopped') return;
     clearInterval(this.monitor);
     this.update({ phase: 'stopping', step: 'stopping' });
