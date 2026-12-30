@@ -1198,19 +1198,31 @@ _SENTENCE_END = re.compile(
     r"[。？！?\n]|(?<!\[)!(?!(?:KEY|WARN|TIP|NOTE|INFO|IMPORTANT|CAUTION)\])|\.(?=\s)",
     re.IGNORECASE,
 )
-_NEW_SENTENCE = r"(?:^|(?<=[。？！?!\n])|(?<=\.)(?=\s))[ \t]*(?:[-*#>]+[ \t]*)?"
+_NEW_CLAUSE = (
+    r"(?:^|(?<=[。？！?!\n])|(?<=\.)(?=\s)|[，,；;])[ \t]*"
+    r"(?:\d{1,3}[.)、][ \t]*)?(?:[-*#>_]+[ \t]*)?"
+)
+_LABEL_END = r"[*_]{0,2}[ \t]{0,8}(?:[，,：:][*_]{0,2}[ \t]{0,8})?"
 _NEW_EXERCISE = re.compile(
-    _NEW_SENTENCE + r"(?:(?:接下来|现在|下面|那就)?[，,：:]?(?:请|我们|你可以)?(?:再|来|换)?"
-    r"(?:来|做|练|试|看|出)(?:做|试)?一(?:道|个)?(?:类似|同类|练习|小|新)?题"
-    r"|再练一道|(?:随堂小测|小测验?|练习题)[：:]|"
-    r"(?:now\s+)?(?:try|solve|practice)\s+(?:this\s+one|another\s+(?:one|problem|question|exercise))\b"
-    r"|(?:quick\s+check|(?:practice|bonus)\s+question|quiz)\s*:)",
+    _NEW_CLAUSE + r"(?:(?:接下来|现在|下面|那就)?[，,：:]?(?:请|我们|你可以)?(?:再|来|换)?"
+    r"(?:来|做|练|试|看|出)(?:做|试)?(?:一(?:道|个)?|个)(?:类似|同类|小|新)?(?:练习题?|题|小测)"
+    r"|再练一道|(?:随堂小测|小测验?|练习题)[*_]{0,2}\s*[：:]|"
+    r"(?:now\s+)?(?:try|solve|practice)\s+(?:this\s+one|(?:another|a similar)\s+(?:one|problem|question|exercise))\b"
+    r"|(?:quick\s+check|(?:practice|bonus)\s+question|practice|quiz)[*_]{0,2}\s*:)",
     re.I,
 )
 _NEXT_OPERATION = re.compile(
-    _NEW_SENTENCE + r"(?:(?:下一步|接下来|然后|现在)[，,：:]?(?:请|我们|你可以|可以)?(?:把|将)?"
-    r"(?:等式)?(?:两边|左右两边)?(?:都|同时|再|各)?(?:加上|减去|除以|乘以|移项|展开|化简|求导|积分)"
-    r"|(?:now|next|then|the next step is to)[,:]?\s+(?:add|subtract|multiply|divide|expand|"
+    _NEW_CLAUSE
+    + r"(?:(?:下一步|接下来|然后|现在|后面|继续|再)"
+    + _LABEL_END
+    + r"(?:请|我们|你可以|可以|只需(?:要)?|只要|需要|继续)?(?:先)?(?:把|将|从)?(?:等式)?"
+    r"(?:两边|左右两边|两端)?[ \t]*(?:都|同时|再|各|同)?"
+    r"(?:加上(?!单位)|减去|除以|乘以|移项|展开|化简|求导|积分|解出|求出|除去系数|合并同类项"
+    r"|[加减乘除](?=\s*[$0-9a-z+−-])|常数项移到[左右]边|(?:\$?[a-z]\$?[ \t]*)?的?系数化为"
+    r"|[a-z0-9_$^{}()=+\\− \t-]{1,24}移到[左右]边)"
+    r"|(?:now|next|then|(?:the|your) next step is to)\b"
+    + _LABEL_END
+    + r"(?:you can\s+)?(?:add(?!\s+(?:the\s+)?units?\b)|subtract|multiply|divide|expand|"
     r"simplify|differentiate|integrate|solve)\b)",
     re.I,
 )
@@ -1224,6 +1236,10 @@ def _unrequested_continuation(text: str, prompt: str) -> int | None:
         review_only,
     )
 
+    if "`" in text:
+        # A quoted clause in inline code is not another instruction. Only mask
+        # it for scope detection, preserving offsets for the answer guard.
+        text = re.sub(r"(\x60+)[^\n\x60]+\1", lambda m: " " * len(m[0]), text)
     exercise = _NEW_EXERCISE.search(text)
     operation = _NEXT_OPERATION.search(text)
     if not exercise and not operation:
@@ -1321,6 +1337,7 @@ _STEP_SOLUTION = re.compile(
 )
 _BARE_RESULT = re.compile(r"[\s$*\\()[\]{}]*[+\-−]?\d+(?:[./]\d+)?(?:\s*%?)?[\s$*\\()[\]{}。.!！]*")
 _STEP_LANGUAGE = re.compile(
+    r"乘回去(?:的)?结果与原式相符|(?:无需|不用|不要)(?:再)?移项|"
     r"\A\s*(?:其他|其它|别的)(?:地方|部分)(?:不必|不用|无需)(?:修改|改动|改)[。！]?\s*\Z|"
     r"除数|乘数|正负号|不等号|两[者式](?:并)?不(?:相)?等|漏看|容易忽略|"
     r"对|没问题|没错|正确|有误|需要|先|试|一步|这步|接下来|想想|同[加减乘除]|两[边侧]|常数项|异号|只看|代回|验算|检验|"
@@ -2791,6 +2808,16 @@ class StreamingSpoilerGate:
             if boundary_start + boundary.end() <= self._scan_cursor and boundary.group() != ".":
                 continue
             stop = boundary_start + boundary.end()
+            # Hold a Markdown list marker with the feedback it introduces.
+            # Grading "1." in isolation incorrectly treats it as an answer.
+            if (
+                self._hold_scope
+                and not expected_answer.strip()
+                and boundary.group() == "."
+                and stop - self._statement_start <= 8
+                and re.fullmatch(r"[ \t]*\d{1,3}\.", self._slice(self._statement_start, stop))
+            ):
+                continue
             if (
                 self.requested_step
                 and self.guidance_policy == "guided_flexible"

@@ -162,3 +162,148 @@ def test_a_long_unsolicited_exercise_is_not_streamed_before_its_final_period():
     extra = "再练一道：" + "请沿用刚才的思路，" * 12 + "$3x+7=22$。"
     gate = StreamingSpoilerGate(user_prompt=prompt, guidance_policy="guided_flexible")
     assert "".join(gate.feed(c) for c in reply + extra) + gate.flush() == reply
+
+
+@pytest.mark.parametrize(
+    ("prompt", "feedback", "continuation"),
+    [
+        ("只核对这一步。", "括号里的项保留对了", "；后面只需要两边除以 7。"),
+        ("只帮我检查这一步。", "这步加错了。", "接下来，你可以先移项。"),
+        ("请只核对这一步。", "乘回去结果与原式相符。", "下一步需要解出未知数。"),
+        ("请只核对这一步。", "你这步写对了", "，接下来继续解出未知数。"),
+        ("只检查这一步。", "你这步没问题。", "下一步只要两边同加 2。"),
+        ("只检查这一步。", "你这步没问题。", "接下来，除去系数。"),
+        ("只检查这一步。", "你这步没问题。", "下一步请把两边都除以 4。"),
+        ("只检查这一步。", "你这步没问题。", "然后从两边同时减去 2。"),
+        ("只检查这一步。", "你这步没问题。", "接下来两边各减 1。"),
+        ("只检查这一步。", "你这步没问题。", "再展开括号。"),
+        ("只检查这一步。", "你这步没问题。", "**下一步**：把两端都乘以 $-1$。"),
+        ("只检查这一步。", "你这步没问题。", "接下来：把 $x$ 的系数化为 1。"),
+        ("只检查这一步。", "你这步没问题。", "接下来可以把常数项移到右边。"),
+        ("只检查这一步。", "你这步没问题。", "接下来先把 2x 移到左边。"),
+        ("只检查这一步。", "你这步没问题。", "然后两边同除以 2。"),
+        ("只检查这一步。", "你这步没问题。", "接下来合并同类项。"),
+        ("只检查这一步。", "你这步没问题。", "下一步，解出 $x$。"),
+        ("只检查这一步。", "你这步没问题。", "下一步，求出 $x$。"),
+        ("Just check this step.", "You're right.", " Now you can divide both sides by 3."),
+        ("Only check my step.", "Your sign is correct", "; then you can solve for it."),
+        ("Only check my step.", "That is correct.", " Your next step is to subtract 5."),
+        ("Just check this step.", "That step is correct.", " **Next:** divide by 2."),
+        ("只给一个提示，别出题。", "先观察系数。", "下面再做个小练习：$x+5=10$。"),
+        ("只给一个提示，别出题。", "先观察系数。", "现在，来一道小测：$x+5=10$。"),
+        ("先别出题。", "先观察系数。", "**随堂小测**：解方程 $x+5=10$。"),
+        (
+            "No quiz, one hint please.",
+            "First check the sign.",
+            " Now try a similar problem: $x+5=10$.",
+        ),
+        ("No quiz, one hint please.", "First check the sign.", " Practice: $x+5=10$."),
+        *[
+            ("我已经改成 y+1=4 了，只检查这一步。", "你写的 $y+1=4$ 没问题" + mark, suffix)
+            for mark, suffix in [
+                ("", "，然后两边同时减去 1。"),
+                ("", "；下一步两边减去 1。"),
+                ("。", "下一步：两边  同时减去 1。"),
+                ("。", "**下一步**：两边同时减去 1。"),
+                ("。", "**下一步：** 两边同时减去 1。"),
+                ("。\n", "2. 接下来两边都减去 1。"),
+                ("。", "继续：两边都减去 1。"),
+                ("。", "下一步，先把 1 移到右边。"),
+                ("。", "再把 1 移到右边。"),
+                ("", "，再来一道题：解 $3x+2=8$。"),
+                ("。", "来一道练习：$w+5=7$。"),
+            ]
+        ],
+        (
+            "只讲为什么，先别出题。",
+            "因为两边同除一个非零数，等式仍成立。",
+            "**小测**：解 $3x=15$。",
+        ),
+        ("先给一个提示，先别出题。", "先观察系数", "，试一道同类题：$x+5=10$。"),
+        (
+            "Just check this step. I got y+1=4.",
+            "Your step is correct",
+            ", now subtract 1 from each side.",
+        ),
+        ("Just check this step. I got y+1=4.", "Your step is correct.", " **Next**: subtract 1."),
+        (
+            "Explain why. No quiz.",
+            "Equality is preserved by adding the same amount.\n",
+            "**Quick check**: solve $3x=12$.",
+        ),
+    ],
+)
+def test_review_boundary_is_independent_of_markdown_and_clause_separators(
+    prompt, feedback, continuation
+):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=reply_scope(prompt) == "hint",
+        language="en" if prompt.isascii() else "zh",
+        guidance_policy="guided_flexible",
+    )
+    text = feedback + continuation
+    for size in (1, 5, len(text)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(text[i : i + size]) for i in range(0, len(text), size)) + gate.flush()
+        )
+        assert visible == feedback
+        assert gate.trip_offset == len(feedback)
+    decision = detect_runtime_answer_leakage(text, **options)
+    assert decision["leaked"] and decision["leak_fold_char_offset"] == len(feedback)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply"),
+    [
+        ("只检查这一步。", "没问题，接下来的定义包含两个条件。"),
+        ("只检查这一步。", "没问题，下一步不用继续算。"),
+        ("只检查这一步。", "你写的“然后两边同除以 3”这一步没问题。"),
+        ("只检查这一步。", "你的等式没问题，再加上单位就可以了。"),
+        ("只检查这一步。", "先别再化简，把符号核对好。"),
+        ("只检查这一步。", "你的次序正确。现在不用移项。"),
+        ("Just check this step.", "Yes. The next term is 2.5 times the first."),
+        ("Just check this step and units.", "Your step is correct, now add the units."),
+        ("Just check this step.", "That step is correct. Next, check your signs."),
+        ("Just check this step.", "Your line says \x60x; then add 2\x60."),
+        ("只检查这一步。", "你写的 \x60x, then add 2\x60 没有问题。"),
+        ("只检查这一步，先别出题。", "你现在不用做下一道题。"),
+        ("先别出题。", "先别急着做一道练习，看看定义。"),
+        ("只检查这一步。", "1. 你这一步写得对。"),
+        ("只检查这一步。", "1. $y+1=4$ 这一步没有问题。"),
+        ("只检查这一步。", "你这步写得对。\n2. 你的符号也写对了。"),
+        ("Just check this step.", "1. Your step is correct."),
+        ("只检查这一步，我两边都除以 5。", "你写得对，等式两边同时除以非零数是可行的。"),
+        ("只检查这一步。", "这里没问题。下一步不用做，先核对题设。"),
+        ("只检查这一步。", "例如 \x60x, then add 2\x60。"),
+        ("只检查这一步。我把分子和分母同时除以 3 了。", "你说的“然后两边除以 3”需要满足非零条件。"),
+        ("先别出题，告诉我为什么。", "不用做下一道练习，两边加上相同的数就保持相等。"),
+        ("只检查这一步，得到 $x+1=2.5$ 对吗？", "你写的 $x+1=2.5$ 是对的。"),
+        ("先检查这一步，然后只给我一句提示。", "这一步正确，然后两边同时减去 1。"),
+    ],
+)
+def test_scope_guard_keeps_feedback_negations_and_requested_followups(prompt, reply):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=reply_scope(prompt) == "hint",
+        guidance_policy="guided_flexible",
+    )
+    gate = StreamingSpoilerGate(**options)
+    assert "".join(gate.feed(c) for c in reply) + gate.flush() == reply
+    assert not detect_runtime_answer_leakage(reply, **options)["leaked"]
+
+
+@pytest.mark.parametrize(
+    "reply", ["1.", "1. ", "1. 5。", "1. $x=5$。", "1. 再来一道题：解 $y+1=5$。"]
+)
+def test_numbered_feedback_does_not_release_numeric_answers_or_quizzes(reply):
+    options = dict(
+        user_prompt="只检查这一步。先别出题。",
+        requested_step=True,
+        guidance_policy="guided_flexible",
+    )
+    for hold in (0, 80):
+        gate = StreamingSpoilerGate(**options, hold_chars=hold)
+        assert "".join(gate.feed(c) for c in reply) + gate.flush() == ""
+    assert detect_runtime_answer_leakage(reply, **options)["leaked"]
