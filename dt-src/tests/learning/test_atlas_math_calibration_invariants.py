@@ -3555,3 +3555,42 @@ def test_senior_u02_whole_number_price_and_fee_boundaries():
             assert int(answer) == base + max(0, duration - cap) * rate
             checked["equal" if cap == duration else "above" if duration > cap else "below"] += 1
     assert set(checked) == {"integer", "equal", "above", "below"}
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_math_distractor_diagnoses_identify_individual_errors(subject):
+    specs = itertools.chain(
+        _bank(subject),
+        (row["spec"] for row in _pack(subject, "boss")),
+        (row["spec"] for row in _pack("h_math_part01", "variants")) if subject == _H else (),
+    )
+    for spec in specs:
+        for item in spec, spec["unseen_transfer"]:
+            for step in item["steps"]:
+                codes = step.get("distractor_misconceptions", {})
+                assert len(codes) == len(set(codes.values())), (
+                    item["problem_id"],
+                    step["step_id"],
+                    codes,
+                )
+
+
+def test_senior_u01_am_gm_product_is_not_the_equality_condition():
+    reviewed = set()
+    for spec in _unit_specs_for_review(_H, 1, ("t07.s3",)):
+        for item in spec, spec["unseen_transfer"]:
+            first = item["steps"][0]
+            if r"a+b=2\sqrt{ab}" not in first["prompt_zh"]:
+                continue
+            assert "正数" in first["prompt_zh"] and "充要条件" in first["prompt_zh"]
+            assert first["options"][first["expected_answer"]] == "$a=b$"
+            assert {
+                first["options"][k]: v for k, v in first["distractor_misconceptions"].items()
+            } == {
+                r"$a\ne b$": "hm_am_gm_eq_unverified",
+                "$ab=1$": "formula_misapplied",
+            }
+            assert r"\frac12" in first["why_zh"] and "乘积" in first["why_zh"]
+            assert set(first["hints"][1]["sub_options"]) == {"底数为正", "底数为负", "底数为零"}
+            reviewed.add(item["problem_id"])
+    assert reviewed == {"bank_h_math_u01_t07_s3", "h_math.u01.t07.s3__ctx_c_transfer"}

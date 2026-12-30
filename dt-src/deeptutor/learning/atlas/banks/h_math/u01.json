@@ -9975,20 +9975,20 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u01.t07.s3",
-          "prompt_zh": "若 $a,b$ 均为正数，何时有 $a+b=2\\sqrt{ab}$？",
+          "prompt_zh": "正数 $a,b$ 满足 $a+b=2\\sqrt{ab}$ 的充要条件是什么？",
           "action_zh": "$a=b$。",
-          "why_zh": "由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。",
+          "why_zh": "等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a<b$",
-            "B": "$a>b$",
+            "A": "$a\\ne b$",
+            "B": "$ab=1$",
             "C": "$a=b$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_am_gm_eq_unverified",
-            "B": "hm_am_gm_eq_unverified"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
@@ -10014,8 +10014,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$a=b$。由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。",
-              "text_zh": "$a=b$。由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。"
+              "prompt_zh": "$a=b$。等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。",
+              "text_zh": "$a=b$。等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。"
             }
           ]
         },
