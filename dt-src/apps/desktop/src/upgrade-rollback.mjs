@@ -249,20 +249,27 @@ async function rollbackTargets(snapshot, runtimeHome) {
   return [...targets.values()];
 }
 
-async function prepareCopy(src, file, expected, copy) {
+async function prepareCopy(src, file, expected, copy, copyId) {
   const current = await hashFile(file);
   if (current === expected) return;
   if (current !== null) throw new Error('Rollback copy changed: ' + file);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = file + '.' + randomUUID() + '.tmp';
+  const tmp = file + '.' + copyId + '.tmp';
+  const prior = await inspect(tmp);
+  if (prior && (!prior.isFile() || prior.nlink !== 1n)) throw new Error('Unsafe rollback scratch file');
+  const reusable = prior && await hashFile(tmp) === expected;
+  if (prior && !reusable) await rm(tmp);
   try {
-    await copy(src, tmp, constants.COPYFILE_EXCL);
-    if (await hashFile(tmp) !== expected) throw new Error('Rollback copy checksum mismatch');
+    if (!reusable) {
+      await copy(src, tmp, constants.COPYFILE_EXCL);
+      if (await hashFile(tmp) !== expected) throw new Error('Rollback copy checksum mismatch');
+    }
     await syncFile(tmp);
     await rename(tmp, file);
     await syncParent(file);
-  } finally {
-    await rm(tmp, { force: true });
+  } catch (error) {
+    if (error.code !== 'EEXIST') await rm(tmp, { force: true }).catch(() => {});
+    throw error;
   }
 }
 
@@ -282,6 +289,7 @@ async function exchange(snapshot, {
     record = JSON.parse(await readFile(journal, 'utf8'));
     if (record.manifestSha256 !== snapshot.manifestSha256 || record.snapshotId !== snapshot.snapshotId ||
         record.home !== targetKey(runtimeHome) || !['staging', 'switching', 'complete'].includes(record.phase) ||
+        (record.copyNonce !== undefined && !isHash(record.copyNonce)) ||
         !Array.isArray(record.files) || record.files.length !== items.length) {
       throw new Error('Rollback journal conflicts with snapshot');
     }
@@ -294,7 +302,7 @@ async function exchange(snapshot, {
     }
     record = {
       snapshotId: snapshot.snapshotId, manifestSha256: snapshot.manifestSha256,
-      home: targetKey(runtimeHome), phase: 'staging', files,
+      home: targetKey(runtimeHome), phase: 'staging', files, copyNonce: digest(randomUUID()),
     };
     await writeRecord(journal, record);
   }
@@ -325,18 +333,25 @@ async function exchange(snapshot, {
     }
   }
 
+  // Persist a nonce before the first copy, including for older journals.
+  // Only derive a fixed hex suffix. Never glob the workspace for stale files.
+  if (!record.copyNonce && record.phase !== 'complete') {
+    record.copyNonce = digest(randomUUID());
+    await writeRecord(journal, record);
+  }
+  const copyId = digest(snapshot.manifestSha256 + (record.copyNonce ?? '')).slice(0, 32);
   // All candidates are verified on the target volume before the first live
   // rename. Snapshot the complete old groups (including WAL) before switching.
   for (const { row, entry, src, next, target } of items) {
     if (row.state === 'installed') continue;
     if (row.state === 'switching' && await hashFile(target) === entry.sha256 && !await inspect(next)) continue;
-    await prepareCopy(src, next, entry.sha256, copyFileFn);
+    await prepareCopy(src, next, entry.sha256, copyFileFn, copyId);
   }
   if (record.phase === 'staging') {
     for (const { row, entry, target, saved } of items) {
       for (const suffix of suffixes(entry.kind)) {
         const before = row.original[suffix];
-        if (before !== null) await prepareCopy(target + suffix, saved + suffix, before, copyFile);
+        if (before !== null) await prepareCopy(target + suffix, saved + suffix, before, copyFile, copyId);
         if (await hashFile(target + suffix) !== before) throw new Error('Live group changed during staging');
       }
     }

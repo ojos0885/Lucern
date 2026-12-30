@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -217,6 +217,82 @@ for (const step of ['writeFile', 'sync', 'rename']) {
     await checkGroups(path.join(dir, 'data/user'));
   });
 }
+
+for (const fault of ['partial-copy', 'copied', 'renamed']) {
+  test('power loss in an upgrade worker after ' + fault + ' can resume without orphan copies', async t => {
+    const ctx = await fixture(t);
+    const { transaction } = await snapshot(ctx);
+    await liveGroups(ctx);
+    const id = sha(transaction.snapshotId).slice(0, 24);
+    const other = path.join(ctx.data, '.lucern-rb-' + id + '-0.0123456789abcdef0123456789abcdef.tmp');
+    await write(other, 'not part of this attempt');
+    const module = new URL('../src/upgrade-rollback.mjs', import.meta.url);
+    const worker = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { recoverUpgradeBackup } from ${JSON.stringify(module.href)};
+      import { writeFile, copyFile, rename } from 'node:fs/promises';
+      const options = JSON.parse(process.argv[1]);
+      const fault = process.argv[2];
+      await recoverUpgradeBackup({
+        ...options,
+        async copyFileFn(from, to, flags) {
+          if (fault === 'partial-copy') await writeFile(to, 'incomplete', { flag: 'wx' });
+          else await copyFile(from, to, flags);
+          if (fault !== 'renamed') process.exit(73);
+        },
+        async renameFn(from, to) {
+          await rename(from, to);
+          process.exit(73);
+        },
+      });
+    `, JSON.stringify({ ...ctx, transaction }), fault], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    assert.equal(worker.status, 73, worker.error?.message ?? worker.stderr);
+    if (fault !== 'renamed') await checkGroups(ctx.data);
+    const result = await recoverUpgradeBackup({
+      ...ctx, transaction,
+      copyFileFn: async (from, ...args) => {
+        if (fault === 'copied') assert.notEqual(path.basename(from), 'a.db', 'reuse the verified copy');
+        await copyFile(from, ...args);
+      },
+    });
+    await checkGroups(path.join(result.interruptedDir, 'data/user'));
+    assert.equal(await read(other), 'not part of this attempt');
+    assert.deepEqual((await readdir(ctx.data)).filter(n => n.startsWith('.lucern-rb-')), [path.basename(other)]);
+    for (const name of ['a.db', 'b.db']) assert.equal(await read(path.join(ctx.data, name)), 'old-' + name);
+    assert.equal(JSON.parse(await read(path.join(result.interruptedDir, 'exchange.json'))).phase, 'complete');
+  });
+}
+
+test('rollback scratch refuses a hard link and a malformed journal nonce before exchanging data', async t => {
+  const ctx = await fixture(t);
+  const { transaction } = await snapshot(ctx);
+  await liveGroups(ctx);
+  let scratch;
+  const note = path.join(ctx.data, 'not-in-snapshot.pdf');
+  await assert.rejects(recoverUpgradeBackup({
+    ...ctx, transaction,
+    copyFileFn: async (_from, to) => {
+      scratch = to;
+      await fs.link(note, scratch);
+      throw Object.assign(new Error('concurrent file'), { code: 'EEXIST' });
+    },
+  }), { code: 'EEXIST' });
+  await assert.rejects(recoverUpgradeBackup({ ...ctx, transaction }), /Unsafe rollback scratch/);
+  assert.equal(await read(scratch), 'retain');
+  await rm(scratch);
+  const dir = (await readdir(ctx.backups)).find(n => n.startsWith('interrupted-'));
+  const journal = path.join(ctx.backups, dir, 'exchange.json');
+  const record = JSON.parse(await read(journal));
+  record.copyNonce = '../not-in-snapshot.pdf';
+  await write(journal, JSON.stringify(record));
+  await assert.rejects(recoverUpgradeBackup({ ...ctx, transaction }), /journal conflicts/);
+  await checkGroups(ctx.data);
+  // A valid recovery journal written by an earlier version has no copy nonce.
+  delete record.copyNonce;
+  await write(journal, JSON.stringify(record));
+  await recoverUpgradeBackup({ ...ctx, transaction });
+  assert.equal(JSON.parse(await read(journal)).phase, 'complete');
+  assert.equal(await read(note), 'retain');
+});
 
 for (const fault of ['copy', 'rename', 'lost-ack']) {
   test('A11: second ' + fault + ' fault retains main and sidecars, blocks launch and resumes', async t => {
