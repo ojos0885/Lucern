@@ -227,13 +227,36 @@ def _verify_ode_general_solution(
     """Deterministic SymPy ODE verifier for general solutions (checks +C and differential equation residual)."""
     import sympy as sp
 
-    from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
+    from deeptutor.services.practice.stem_verifiers.univ_stem import (
+        _domain_substitutions,
+        _parse_calc_sympy,
+    )
 
     ctx = problem.problem_context or {}
     ode_kind = str(ctx.get("ode_kind") or "")
-    solution = _parse_calc_sympy(_strip_ode_lhs(answer))
+    conditions: set[tuple[str, Any]] = set()
+    solution = _parse_calc_sympy(_strip_ode_lhs(answer), conditions=conditions)
     if solution is None or solution.has(sp.I, sp.zoo, sp.oo, -sp.oo, sp.nan):
         return False, problem.primary_misconception_code
+
+    if conditions:
+        intrinsic: set[tuple[str, Any]] = set()
+        if ode_kind == "bernoulli":
+            # Denominators in a Bernoulli family depend on the choice of
+            # arbitrary constant. Only the simplified answer's own restrictions
+            # survive a reparameterization (e.g. C -> 2*C).
+            for power in solution.atoms(sp.Pow):
+                if power.exp.is_negative:
+                    intrinsic.add(("nonzero", power.base))
+                if power.exp.is_Rational and power.exp.q % 2 == 0:
+                    intrinsic.add(("nonnegative", power.base))
+        if (
+            _domain_substitutions(
+                solution, solution, intrinsic, conditions, problem.prompt_latex, ctx
+            )
+            is None
+        ):
+            return False, problem.primary_misconception_code
 
     x = sp.Symbol("x", real=True)
     constants = sorted(solution.free_symbols - {x}, key=lambda s: s.name)
