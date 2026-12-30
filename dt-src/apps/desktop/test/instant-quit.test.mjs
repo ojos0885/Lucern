@@ -84,8 +84,13 @@ class BrowserWindow extends EventEmitter {
   isVisible() { return true; }
   isMinimized() { return false; }
   isDestroyed() { return this._destroyed; }
-  loadFile() { return Promise.resolve(); }
-  loadURL() { return Promise.resolve(); }
+  loadFile() { return this.loadURL(); }
+  loadURL() {
+    if (this._id === 'splash' && process.env.MOCK_STARTUP === 'splash') {
+      return Promise.reject(new Error('splash navigation failed'));
+    }
+    return Promise.resolve();
+  }
   hide() {
     events.push(this._id + '.hide');
     if (process.env.MOCK_BROKEN === this._id + '.hide') throw new Error('renderer gone');
@@ -106,7 +111,7 @@ class BrowserWindow extends EventEmitter {
 const session = {
   fromPartition: () => session.defaultSession,
   defaultSession: {
-    setProxy: async () => {},
+    setProxy: () => new Promise(resolve => setImmediate(resolve)),
     getUserAgent: () => 'fixture',
     setUserAgent() {},
     setPermissionCheckHandler() {},
@@ -375,12 +380,15 @@ for (const bundled of [false, true]) {
       assert.equal(events.at(-1), 'before-quit-prevented:false');
     });
   }
-  for (const startup of ['window', 'dialog']) {
+  const failures = ['window', 'dialog'];
+  if (!bundled || process.platform === 'win32') failures.push('splash');
+  for (const startup of failures) {
     test(`${bundled ? 'bundled' : 'attached'} startup failure (${startup}) drains before quitting`, async t => {
       const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-startup-'));
       t.after(() => rm(tmpRoot, { recursive: true, force: true }));
       const { events } = await runAttachedQuitScenario(tmpRoot, { startup, bundled });
-      assert.ok(events.includes('errorBox:window startup failed'), events.join(', '));
+      const reason = startup === 'splash' ? 'splash navigation failed' : 'window startup failed';
+      assert.ok(events.includes('errorBox:' + reason), events.join(', '));
       assert.ok(events.includes('before-quit-prevented:true'), events.join(', '));
       assert.ok(events.includes('flushStorageData.done'), events.join(', '));
       if (!bundled) {

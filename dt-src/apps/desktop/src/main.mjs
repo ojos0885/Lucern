@@ -1504,6 +1504,9 @@ if (singleInstanceAction === 'exit-immediately') {
   })) ipcMain.handle(`desktop:${channel}`, (event, ...args) => { trustedShell(event); return handler(...args); });
   if (WINDOWS && splashWindow && !splashWindow.isDestroyed()) {
     splashLoad = splashWindow.loadURL(buildShellURL(ui.theme, ui.language));
+    // Navigation may fail before proxy setup finishes. Keep the original
+    // promise for the startup error handler below.
+    void splashLoad.catch(() => {});
   }
   nativeTheme.on('updated', () => void refreshInterface());
   const coreSession = session.fromPartition('persist:deeptutor');

@@ -690,6 +690,9 @@ if (singleInstanceAction === 'exit-immediately') {
       if (!handoffDone && !quitting) app.quit();
     });
     const splashLoad = splashWindow.loadFile(splash);
+    // Observe an early rejection while reading preferences. Await the
+    // original promise below so startup still reports the navigation error.
+    void splashLoad.catch(() => {});
 
     Menu.setApplicationMenu(null);
     const trusted = createPathPickerHandlers({
