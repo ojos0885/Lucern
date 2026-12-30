@@ -22,6 +22,7 @@ from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
 from deeptutor.utils.latex.compact_commands import expand_compact_commands, restore_decoded_commands
+from deeptutor.utils.latex.scanner import scan_spans
 from deeptutor.utils.latex.text_safe import iter_math_segments
 
 wb_logger = logging.getLogger(__name__)
@@ -240,13 +241,28 @@ _MIXED_UNICODE_TOKEN_RE = re.compile(
     r"([A-Za-z0-9()]+(?:[₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]+)+[A-Za-z0-9()₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱ]*)"
     r"(?![A-Za-z0-9_$])"
 )
-_MASK_FENCE_RE = re.compile(r"```[\s\S]*?```|~~~[\s\S]*?~~~")
-_MASK_CODE_RE = re.compile(r"(`+)([^`\n]+?)\1")
 _MASK_DISPLAY_MATH_RE = re.compile(r"(?<!\\)\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]")
 _MASK_INLINE_MATH_RE = re.compile(
     r"\\\([^\n]*?\\\)"
-    r"|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$"
+    r"|(?<!\\)\$(?![\s$])"
+    # Ignore price gaps before a second opener while keeping tuples like "$1, 2$".
+    r"(?!\d[\d,.]*(?:[-+–—/到至]\$"
+    r"|[ \t]*(?:[-+–—/到至]|or|and)[ \t]*\\\$\d[\d,.]*(?=[，。；：;.!?]|$)"
+    r"|(?:[ \t]+[A-Z]{3})?"
+    r"(?:[，。；：]|[.,:;!?][ \t]|/[一-鿿])[^$\n]*\$(?=[a-zA-Z0-9{+−\\-])))"
+    r"(?:\\.|[^\\$\n])+?(?<!\s)\$"
     r"|(?<!\\)\$\s+(?:\\[A-Za-z]+|[^$\n]*[=^_<>+\-*/])[^$\n]*?\s+\$"
+)
+_BOARD_MATH_RE = re.compile(
+    _MASK_DISPLAY_MATH_RE.pattern
+    + "|"
+    + _MASK_INLINE_MATH_RE.pattern
+    + r"|(?P<unfinished>(?<!\\)(?:\$\$|\\\[)[\s\S]*\Z)"
+)
+_OPEN_MATH_RE = re.compile(
+    r"(?<!\\)(?:\\\(|\$(?=[-−+]?(?:\\|[a-zA-Z](?![a-zA-Z])"
+    r"|\d+(?:\.\d+)?(?:[*^_=\\]|[-+](?!\\?\$)|/\d|[A-Za-z](?![A-Za-z])))))"
+    r"[^\n]*"
 )
 _MASK_URL_RE = re.compile(r"https?://[^\s\u4e00-\u9fff，。！？；：、（）【】《》“”‘’<>\"'\])]+")
 _TEX_CMD_RE = re.compile(r"\\[A-Za-z]+")
@@ -1248,6 +1264,20 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
     return "".join(out_parts)
 
 
+def _mask_board_code(text: str, masks: list[str], prefix: str) -> str:
+    """Match the Markdown scanner's fence lengths, open fences and inline literals."""
+    if not any(marker in text for marker in ("`", "~~~", r"\verb")):
+        return text
+    parts = []
+    for span in scan_spans(text):
+        if span.kind == "code":
+            parts.append(f"@@{prefix}{len(masks)}@@")
+            masks.append(span.body)
+        else:
+            parts.append(text[span.start : span.end])
+    return "".join(parts)
+
+
 def _normalize_board_katex(text: str) -> str:
     """Normalize standalone bare math lines, inline bare math, and chemical/Unicode formulas to KaTeX.
 
@@ -1265,25 +1295,24 @@ def _normalize_board_katex(text: str) -> str:
         return f"@@KM_{idx}@@"
 
     def _mask_math(match: re.Match[str]) -> str:
+        if match["unfinished"]:
+            return _mask(match)
         idx = len(masks)
         formula = expand_compact_commands(match.group(0))
         masks.append(_fix_text_equiv(_normalize_combining_overline(formula)))
         return f"@@KM_{idx}@@"
 
-    masked = text
-    if "```" in masked or "~~~" in masked:
-        masked = _MASK_FENCE_RE.sub(_mask, masked)
-    if "`" in masked:
-        masked = _MASK_CODE_RE.sub(_mask, masked)
+    masked = _mask_board_code(text, masks, "KM_")
     masked = restore_decoded_commands(masked)
     if r"\begin{enumerate}" in masked or r"\begin{itemize}" in masked:
         masked = _convert_latex_lists_to_markdown(masked)
-    if "$$" in masked or "\\[" in masked:
-        masked = _MASK_DISPLAY_MATH_RE.sub(_mask_math, masked)
-    if "$" in masked or "\\(" in masked:
-        masked = _MASK_INLINE_MATH_RE.sub(_mask_math, masked)
+    if "$" in masked or "\\(" in masked or "\\[" in masked:
+        masked = _BOARD_MATH_RE.sub(_mask_math, masked)
     if "http://" in masked or "https://" in masked:
         masked = _MASK_URL_RE.sub(_mask, masked)
+    # A partial formula already has a delimiter. Bare-math recovery must
+    # not turn its unfinished command into a second, nested span.
+    masked = _OPEN_MATH_RE.sub(_mask, masked)
     masked = expand_compact_commands(masked)
 
     # Convert literal escaped `\n` outside math/code/URLs into real newlines
@@ -1657,8 +1686,9 @@ def normalize_chem_board_text(text: str) -> str:
         pre_masks.append(match.group(0))
         return f"@@CM_{idx}@@"
 
-    masked = _MASK_FENCE_RE.sub(_pre_mask, s)
-    masked = _MASK_CODE_RE.sub(_pre_mask, masked)
+    # Literal code stays masked through both the general and chemistry passes.
+    code_masks: list[str] = []
+    masked = _mask_board_code(s, code_masks, "literal")
     masked = _MASK_URL_RE.sub(_pre_mask, masked)
     masked = _CHEM_MATH_SEGMENT_RE.sub(_pre_mask, masked)
 
@@ -1702,7 +1732,10 @@ def normalize_chem_board_text(text: str) -> str:
             return f"\\[{normalize_chem_latex_inside_math(span[2:-2])}\\]"
         return span
 
-    return _CHEM_MATH_SEGMENT_RE.sub(_norm_span, normalized)
+    normalized = _CHEM_MATH_SEGMENT_RE.sub(_norm_span, normalized)
+    for idx, original in enumerate(code_masks):
+        normalized = normalized.replace(f"@@literal{idx}@@", original)
+    return normalized
 
 
 def _truncate_preserving_math(text: str, limit: int) -> str:

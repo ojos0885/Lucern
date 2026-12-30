@@ -150,3 +150,107 @@ def test_spoken_root_keeps_its_index_and_the_caption_keeps_the_expression(raw):
     narration = board._build_narration(raw, frame_id="f1", block_id="b1")
     assert "8的3次方根" in narration.spoken_narration_zh.replace(" ", "")
     assert r"\sqrt[3]{8}" in narration.captions[0].text
+
+
+@pytest.mark.parametrize(
+    "formula",
+    [
+        r"$x^{n+1}$",
+        r"$2+\frac{1}{3}$",
+        r"$1.2x - y^2$",
+        r"$x_{i_j}^{n^{k+1}}$",
+        r"$-\frac{1}{2}\times\sqrt{2}$",
+        r"$\frac{x_{i}}{\sqrt[3]{1+x}}$",
+        r"$\text{单价 \$100}\times n$",
+        r"$$\frac{x^2}{2}$$",
+        r"\[\sqrt{x^2 + 1}\]",
+        r"\(x_{i}^{n}\)",
+        "$$\n" + r"\frac{x}{y^2}" + "\n$$",
+    ],
+)
+def test_a_stream_prefix_cannot_acquire_a_new_formula_or_lose_its_existing_one(formula):
+    prefix = r"成本 \$100。已知 $z=1$，再算 "
+    for size in range(1, len(formula) + 1):
+        text = prefix + formula[:size]
+        result = board._normalize_board_katex(text)
+        assert result == text, (text, result)
+        assert board._normalize_board_katex(result) == result
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "\x60\x60\x60\x60python\n\x60\x60\x60tex\ndfrac13\n\x60\x60\x60\n\x60\x60\x60\x60",
+        "~~~~demo\n~~~\n" + r"-\frac12 H2O" + "\n~~~~~",
+        "~~~tex\n~~~info\n$H2O$ dfrac13\n~~~",
+        "\x60\x60a\x60 dfrac13 $H2O$ \x60\x60",
+        r"\verb|dfrac13|",
+    ],
+)
+@pytest.mark.parametrize(
+    "normalizer", [board._normalize_board_katex, board.normalize_chem_board_text]
+)
+def test_code_does_not_consume_or_rewrite_the_next_formula(code, normalizer):
+    source = code + "\n" + r"再算 $-\frac12$。"
+    expected = code + "\n" + r"再算 $-\frac{1}{2}$。"
+    assert normalizer(source) == expected
+    assert normalizer(expected) == expected
+
+
+@pytest.mark.parametrize("fence", ["\x60\x60\x60tex\n", "~~~~text\n"])
+def test_unclosed_fence_still_protects_its_body(fence):
+    code = r"算 $x$。" + "\n" + fence + r"-\frac12 \sqrt2 $H2O$"
+    assert board._normalize_board_katex(code) == code
+    assert board.normalize_chem_board_text(code) == code
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "花了 $100，再看 ",
+        "单价$100，比较",
+        "Cost $100. x=",
+        "Cost $5 USD, x=",
+        "Price $5 + $10. x=",
+        "$5/件，式子",
+        "$100-$200 and ",
+    ],
+)
+def test_a_price_never_borrows_the_opener_of_the_next_formula(prefix):
+    raw = prefix + r"$-\frac12$"
+    assert board._normalize_board_katex(raw) == prefix + r"$-\frac{1}{2}$"
+    narration = board._build_narration(raw, frame_id="f", block_id="b")
+    assert narration.subtitle_zh == prefix.replace("$", r"\$") + r"$-\frac{1}{2}$"
+
+
+def test_two_inline_spans_touching_are_not_an_open_display():
+    assert board._normalize_board_katex(r"$\frac12$$\sqrt2$") == r"$\frac{1}{2}$$\sqrt{2}$"
+
+
+@pytest.mark.parametrize(
+    "formula", [r"$1, 2$", r"$0.1, x=2$", r"$1/2$", r"$5 \times 4 = \$20$", r"$5+\$10$"]
+)
+def test_numeric_math_is_not_a_price_gap_in_the_captions(formula):
+    text = "取 " + formula + "，再看 $x$。"
+    assert board._normalize_board_katex(text) == text
+    assert board._build_narration(text, frame_id="f", block_id="b").subtitle_zh == text
+
+
+@pytest.mark.parametrize(
+    "low,high", [("5", "10"), ("100", "200"), ("9.99", "200"), ("1,100.50", "200")]
+)
+def test_price_gaps_with_either_dollar_escaped_keep_the_following_bare_expression(low, high):
+    body = r"$-\dfrac{1}{3}×\sqrt{2}$。"
+    for left, right, op, suffix in product(
+        ["$", r"\$"],
+        ["$", r"\$"],
+        ["-", "–", "/", "+", "至", " or ", " + "],
+        ["，另算 ", "；计算", "; then "],
+    ):
+        prefix = f"预算 {left}{low}{op}{right}{high}{suffix}"
+        raw = prefix + "-dfrac13×sqrt2。"
+        result = board._normalize_board_katex(raw)
+        assert result == prefix + body, raw
+        assert board._normalize_board_katex(result) == result, raw
+        voice = board._build_narration(raw, frame_id="f", block_id="b")
+        assert voice.subtitle_zh == prefix.replace(r"\$", "$").replace("$", r"\$") + body, raw
