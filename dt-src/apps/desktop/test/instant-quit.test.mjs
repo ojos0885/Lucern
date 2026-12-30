@@ -121,7 +121,10 @@ export function spawn(cmd, args) {
   const op = args.find(a => a.startsWith('--'));
   globalThis.__mockElectron.events.push('spawn:' + op);
   const child = new EventEmitter();
-  child.stdin = { end: () => { globalThis.__mockElectron.events.push('serviceOwner.stdin.end'); } };
+  child.stdin = { end() {
+    this.writableEnded = true;
+    globalThis.__mockElectron.events.push('serviceOwner.stdin.end');
+  } };
   child.stdout = new EventEmitter();
   child.stderr = new EventEmitter();
   child.kill = () => {};
@@ -132,6 +135,7 @@ export function spawn(cmd, args) {
         url: 'http://127.0.0.1:3782/chat', native_probe: false,
       }) + '\\n');
     } else if (op === '--stop') {
+      globalThis.__expireShutdown?.();
       if (process.env.MOCK_STOP_FAILS === '1') {
         child.stderr.emit('data', 'stop failed');
         child.emit('close', 1);
@@ -148,7 +152,7 @@ export function spawn(cmd, args) {
 }
 `;
 
-async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '', broken = '' } = {}) {
+async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '', broken = '', expire = false } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
   await mkdir(desktopDir, { recursive: true });
@@ -179,6 +183,16 @@ async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '',
       `register(${JSON.stringify(pathToFileURL(loaderPath).href)});`,
       `await import(${JSON.stringify(attachedUrl)});`,
       `await globalThis.__mockElectron.mainCreated;`,
+      `if (${expire}) {`,
+      `  const schedule = globalThis.setTimeout;`,
+      `  globalThis.setTimeout = (callback, ms, ...args) => {`,
+      `    if (ms === 30000) globalThis.__expireShutdown = () => {`,
+      `      globalThis.__mockElectron.events.push('quit.deadline');`,
+      `      callback();`,
+      `    };`,
+      `    return schedule(callback, ms, ...args);`,
+      `  };`,
+      `}`,
       `const t0 = Date.now();`,
       `globalThis.__mockElectron.app.quit();`,
       `const syncCount = globalThis.__mockElectron.events.length;`,
@@ -227,6 +241,7 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     const idxStop = events.indexOf('spawn:--stop');
     assert.ok(idxFlushDone >= 0 && idxMainDestroy > idxFlushDone, `expected main.destroy after flushStorageData.done: ${events} | log=${restoreLog}`);
     assert.ok(idxStop > idxMainDestroy, `expected main.destroy BEFORE helper('--stop'): ${events} | log=${restoreLog}`);
+    assert.ok(events.indexOf('serviceOwner.stdin.end') > idxStop);
 
     assert.equal(events.at(-1), 'before-quit-prevented:false');
   } finally {
@@ -261,12 +276,28 @@ for (const flush of ['throw', 'reject', 'stall']) {
   });
 }
 
+test('the attached shutdown deadline closes the owner pipe before allowing quit', async t => {
+  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-deadline-'));
+  t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+  const { events } = await runAttachedQuitScenario(tmpRoot, { expire: true });
+  const deadline = events.indexOf('quit.deadline');
+  const closed = events.indexOf('serviceOwner.stdin.end');
+  assert.ok(deadline > events.indexOf('spawn:--stop'), events.join(', '));
+  assert.ok(closed > deadline && closed < events.indexOf('before-quit-prevented:false'), events.join(', '));
+  assert.equal(events.lastIndexOf('serviceOwner.stdin.end'), closed);
+  assert.equal(events.filter(event => event === 'before-quit-prevented:false').length, 1);
+});
+
 test('attached.mjs still completes quit cleanly when helper(--stop) fails after renderer destruction', async () => {
   const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-quit-fail-'));
   try {
     const result = await runAttachedQuitScenario(tmpRoot, { stopFails: true });
     const destroyed = result.events.indexOf('main.destroy');
     assert.ok(destroyed >= 0 && result.events.indexOf('spawn:--stop') > destroyed);
+    const closed = result.events.indexOf('serviceOwner.stdin.end');
+    assert.ok(closed > result.events.indexOf('spawn:--stop'), result.events.join(', '));
+    assert.equal(result.events.lastIndexOf('serviceOwner.stdin.end'), closed);
+    assert.ok(closed < result.events.lastIndexOf('app.quit'));
     assert.equal(result.events.at(-1), 'before-quit-prevented:false');
   } finally {
     await rm(tmpRoot, { recursive: true, force: true });

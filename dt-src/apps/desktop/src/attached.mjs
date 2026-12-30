@@ -587,27 +587,32 @@ if (!app.requestSingleInstanceLock()) {
     );
     // Preparation may still be launching children. Finish that admission before
     // stopping services, so closing during a cold start cannot leave a late worker.
-    const safetyExit = setTimeout(() => {
+    const finishQuit = () => {
+      // EOF releases the launcher's Windows Job even when --stop fails.
+      // Admission may also have produced an owner after the deadline.
+      endServiceOwnerStdin();
+      if (exitAllowed) return;
       exitAllowed = true;
       app.quit();
-    }, 30000);
+    };
+    const safetyExit = setTimeout(finishQuit, 30000);
     safetyExit.unref?.();
     void (async () => {
       try {
         await admission?.catch(() => {});
+        if (exitAllowed) return;
         await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
+        if (exitAllowed) return;
         disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
         window = undefined;
         await helper('--stop');
-        endServiceOwnerStdin();
       } catch (error) {
         const ignorableExitError = error?.name === 'AbortError'
           || ['EPIPE', 'ECONNRESET', 'ERR_STREAM_DESTROYED'].includes(error?.code);
         if (!ignorableExitError) await log(error.message).catch(() => {});
       } finally {
         clearTimeout(safetyExit);
-        exitAllowed = true;
-        app.quit();
+        finishQuit();
       }
     })();
   });
