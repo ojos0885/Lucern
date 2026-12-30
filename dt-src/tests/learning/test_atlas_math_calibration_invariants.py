@@ -3015,3 +3015,72 @@ def test_junior_u02_minor_clock_angle_and_rotating_rays():
     assert len(observed) == 24
     assert observed[32] == 176 and observed[33] == Fraction(357, 2)
     assert observed[59] == Fraction(71, 2)
+
+
+def test_senior_u02_guaranteed_period_and_which_axis():
+    from fractions import Fraction
+
+    seen = Counter()
+    for item in _unit_questions(_H, 2, "t07.s1", "t07.s2", "t07.s3", "t07.s4"):
+        stem = item["stem_zh"]
+        key = item["sub_kc_id"][-6:]
+        answer = item["final_answer"]
+        _assert_no_length_cue(item)
+        seen[key] += 1
+        if key == "t07.s1":
+            if m := re.search(r"f\((\d+)\+x\)=f\((\d+)-x\)", stem):
+                a, b = map(int, m.groups())
+                assert ("任意实数" in stem or "在实数集上满足" in stem) and _rational_option(
+                    answer
+                ) == Fraction(a + b, 2)
+            elif m := re.search(r"f\(x\)\+f\((\d+)-x\)=(\d+)", stem):
+                a, b = map(int, m.groups())
+                assert (
+                    ("任意实数" in stem or "在实数集上满足" in stem)
+                    and answer == f"$({a // 2},{b // 2})$"
+                    and a % 2 == b % 2 == 0
+                )
+            else:
+                _, b = map(int, re.search(r"\((\d+),(\d+)\)", stem).groups())
+                assert int(answer) == 2 * b - 1
+        elif key == "t07.s2":
+            assert "任意实数" in stem
+            step = item["steps"][-1]
+            if "1/g(x)" in stem:
+                assert r"g(x)\ne0" in stem
+                h, v, t = map(
+                    int, re.search(r"g\(x\+(\d+)\).*?g\(0\)=(\d+).*?g\((\d+)\)", stem).groups()
+                )
+                assert t == 3 * h and _rational_option(answer) == Fraction(1, v)
+            elif "f(0)=" in stem:
+                assert int(answer) == -3
+            else:
+                h = int(re.search(r"f\(x\+(\d+)\)", stem).group(1))
+                if ".boss06" in item["problem_id"]:
+                    step = item["steps"][0]
+                    v = int(re.search(r"f\(1\)=(\d+)", stem).group(1))
+                    t = int(re.search(r"求 \$f\((\d+)\)", stem).group(1))
+                    count, rem = divmod(t + 1, h)
+                    assert h > 2 and rem == 0 and int(answer) == (-1) ** (count + 1) * v
+                    assert "倍平移量" not in step["prompt_zh"]
+                else:
+                    assert "不恒为零" in stem
+                options = {_rational_option(value) for value in step["options"].values()}
+                assert options == {Fraction(h, 2), h, 2 * h, 3 * h}
+                assert _rational_option(step["options"][step["expected_answer"]]) == 2 * h
+                assert "最小" in step["action_zh"]
+        elif key == "t07.s3":
+            period, start, value, target = map(int, re.findall(r"-?\d+", stem))
+            assert "一个周期" in stem
+            assert (target + start) % period == 0
+            assert int(answer) == (-value if "奇函数" in stem else value)
+        else:
+            assert "任意实数" in stem and "$x,y$" in stem
+            a, b, c = re.search(r"[fg]\((\d+)\)=(\d+).*?[fg]\((-[\d/]+)\)", stem).groups()
+            if "g(x)g(y)" in stem:
+                assert Fraction(c) == -int(a)
+                assert _rational_option(answer) == Fraction(1, int(b))
+                assert r"\ne0" in item["steps"][-1]["action_zh"]
+            else:
+                assert _rational_option(answer) == Fraction(c) * int(b) / int(a)
+    assert len(seen) == 4 and min(seen.values()) > 45

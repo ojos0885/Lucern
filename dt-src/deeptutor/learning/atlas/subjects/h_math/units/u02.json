@@ -856,7 +856,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_sym_period_formula_swap",
-        "hm_parity_domain_sym_miss",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -897,8 +897,9 @@
       ],
       "misconception_codes": [
         "hm_sym_period_formula_swap",
-        "hm_parity_domain_sym_miss",
-        "formula_misapplied"
+        "sign_inversion",
+        "converse_confusion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -938,9 +939,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "sign_inversion",
         "hm_sym_period_formula_swap",
-        "hm_parity_domain_sym_miss",
-        "sign_inversion"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -980,9 +981,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_sym_period_formula_swap",
-        "hm_parity_domain_sym_miss",
-        "converse_confusion"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
