@@ -1120,6 +1120,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       } else {
         config = { mode: route.mode === 'direct' ? 'direct' : 'system' };
       }
+      // Chromium may already have switched before a later reset fails.
+      // Don't reuse the old route or answer challenges until all steps pass.
+      routeKey = undefined;
+      proxyAuth = undefined;
       await ses.setProxy(config);
       await ses.clearAuthCache();
       await ses.clearHostResolverCache?.();

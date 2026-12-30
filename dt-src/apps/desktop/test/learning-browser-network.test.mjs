@@ -12,7 +12,11 @@ const hooks = registerHooks({
     const source = `
       import { EventEmitter } from 'node:events';
       export const ipcMain = new EventEmitter(), app = {}, session = {};
-      export const BrowserWindow = {}, WebContentsView = {};
+      export const BrowserWindow = {};
+      export class WebContentsView {
+        constructor({ webPreferences }) { this.webContents = webPreferences.session.contents; }
+        setVisible() {}
+      }
     `;
     return { shortCircuit: true, url: 'data:text/javascript,' + encodeURIComponent(source) };
   },
@@ -26,13 +30,16 @@ async function fixture(t, guest) {
   t.after(() => rm(profile, { recursive: true, force: true }));
   app.getPath = () => profile;
   const events = [];
-  const window = Object.assign(new EventEmitter(), { isDestroyed: () => false });
+  const window = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false, getContentBounds: () => ({ width: 800, height: 600 }),
+    contentView: { addChildView() {}, removeChildView() {} },
+  });
   const owner = {
-    mainFrame: {}, isDestroyed: () => false,
+    mainFrame: {}, isDestroyed: () => false, getZoomFactor: () => 1,
     getURL: () => 'http://127.0.0.1:18627/learning/video-browser',
     send(channel, payload) { if (channel === 'learning-browser:event') events.push(payload.type); },
     session: { fetch: async url => Response.json(url.endsWith('/auth/status')
-      ? { authenticated: true, user_id: 'fixture' } : { mode: 'system' }) },
+      ? { authenticated: true, user_id: 'fixture' } : guest.route ?? { mode: 'system' }) },
   };
   let command;
   ipcMain.handle = (name, fn) => { if (name === 'learning-browser:command') command = fn; };
@@ -65,5 +72,54 @@ for (const fault of ['throw', 'reject', 'stall', 'partition']) {
     assert.doesNotThrow(() => browser.onPowerResume());
     assert.equal(resets, fault === 'partition' ? 0 : 1);
     assert.deepEqual(events.slice(-2), ['power-suspend', 'power-resume']);
+  });
+}
+
+function studySession() {
+  let url = '';
+  const contents = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false, setWindowOpenHandler() {}, close() {},
+    getUserAgent: () => 'fixture', setUserAgent() {},
+    getURL: () => url, getTitle: () => '', isLoading: () => false,
+    navigationHistory: { canGoBack: () => false, canGoForward: () => false },
+    async loadURL(target) { url = target; },
+  });
+  return Object.assign(new EventEmitter(), {
+    contents, getUserAgent: () => 'fixture', setUserAgent() {},
+    setPermissionCheckHandler() {}, setPermissionRequestHandler() {},
+    webRequest: { onBeforeRequest() {} },
+    async setProxy() {}, async clearAuthCache() {}, async clearHostResolverCache() {},
+    async closeAllConnections() {},
+  });
+}
+
+for (const fault of ['setProxy', 'clearAuthCache', 'clearHostResolverCache', 'closeAllConnections']) {
+  test(`a proxy change interrupted by ${fault} must reapply the previous route`, async t => {
+    const guest = studySession();
+    const modes = [];
+    const proxy = { mode: 'proxy', proxy_url: 'http://local:fixture@proxy.invalid:3128' };
+    guest.route = proxy;
+    guest.setProxy = async config => modes.push(config.mode);
+    const { open } = await fixture(t, guest);
+    const challenge = () => {
+      let reply;
+      guest.contents.emit('login', { preventDefault() {} }, {},
+        { isProxy: true, host: 'proxy.invalid', port: 3128 }, (...args) => { reply = args; });
+      return reply;
+    };
+    assert.equal((await open()).ok, true);
+    assert.deepEqual(challenge(), ['local', 'fixture']);
+    const original = guest[fault];
+    guest.route = { mode: 'system' };
+    guest[fault] = async (...args) => { await original(...args); throw new Error('offline'); };
+    assert.equal((await open()).error, 'browser_connection_failed');
+    const interrupted = challenge();
+    guest[fault] = original;
+    guest.route = proxy;
+    assert.equal((await open()).ok, true);
+    assert.equal((await open()).ok, true);
+    assert.deepEqual(modes, ['fixed_servers', 'system', 'fixed_servers']);
+    assert.deepEqual(interrupted, []);
+    assert.deepEqual(challenge(), ['local', 'fixture']);
   });
 }
