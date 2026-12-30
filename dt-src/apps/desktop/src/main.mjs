@@ -612,17 +612,32 @@ async function stopWorker({ requireRelease = false } = {}) {
       let stopped = false;
       const acknowledge = message => { if (message.type === 'services-stopped') stopped = true; };
       previous.on('message', acknowledge);
-      const exited = new Promise(resolve => previous.once('exit', resolve));
+      const { promise: exited, resolve: onExit } = Promise.withResolvers();
+      previous.once('exit', onExit);
+      const disconnectOnFailure = error => {
+        // The supervisor also drains on parent disconnect. Losing IPC is
+        // never an acknowledgement that recovery files can be released.
+        if (error && previous.connected && previous.exitCode === null && previous.signalCode === null) {
+          try { previous.disconnect(); } catch { /* Retain the bounded exit wait. */ }
+        }
+      };
       try {
-        if (previous.connected) previous.send({ type: 'stop' }, () => {});
-        try { await waitForExit(exited, previous.connected ? 39000 : 1); }
+        const waiting = waitForExit(exited, previous.connected ? 39000 : 1);
+        if (previous.connected) {
+          try { previous.send({ type: 'stop' }, disconnectOnFailure); }
+          catch (error) { disconnectOnFailure(error); }
+        }
+        try { await waiting; }
         catch {
           if (WINDOWS) killTree(previous);
           else previous.kill('SIGTERM');
           await waitForExit(exited);
         }
         unconfirmedStop = !stopped || previous.exitCode !== 0;
-      } finally { previous.removeListener('message', acknowledge); }
+      } finally {
+        previous.removeListener('exit', onExit);
+        previous.removeListener('message', acknowledge);
+      }
     })().finally(() => { stoppingWorker = undefined; });
     await stoppingWorker;
   }
@@ -1416,6 +1431,8 @@ if (singleInstanceAction === 'exit-immediately') {
         disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
         window = undefined;
         await stopWorker();
+      } catch (error) {
+        console.error('Service shutdown could not be confirmed:', redactText(error?.message ?? error));
       } finally {
         clearTimeout(safetyExit);
         exitAllowed = true;
