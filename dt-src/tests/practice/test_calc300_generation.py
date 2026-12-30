@@ -13,6 +13,7 @@ from deeptutor.services.practice.calc_drill import (
     get_level_spec,
 )
 from deeptutor.services.practice.calc_drill.registry import _verify_problem_answer
+from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
 
 
@@ -89,3 +90,26 @@ def test_high_derivatives_stay_clean_after_expansion(level, seed):
     assert DEFAULT_UGLY_FILTER.is_clean_expr(sp.expand(key))
     assert _verify_problem_answer(problem, problem.expected_answer)[0]
     assert not _verify_problem_answer(problem, f"({problem.expected_answer})+1")[0]
+
+
+@pytest.mark.parametrize("level", range(81, 89))
+def test_log_power_distractors_miss_a_factor_and_have_registered_codes(level):
+    import sympy as sp
+
+    x = sp.Symbol("x", real=True)
+    for seed in (0, 1, 5, 34):
+        problem = generate_problem(level, seed)
+        match = re.fullmatch(r"f\(x\) = (.*),\\; f'\((\d+)\)", problem.prompt_latex)
+        assert match, problem.prompt_latex
+        expression, at = match.groups()
+        derivative = sp.diff(_parse_calc_sympy(expression), x).subs(x, int(at))
+        assert derivative == _parse_calc_sympy(problem.expected_answer)
+        assert _verify_problem_answer(problem, str(derivative))[0]
+        assert problem.primary_misconception_code in MISCONCEPTION_TAXONOMY
+        assert problem.distractor_misconceptions
+        for distractor, code in problem.distractor_misconceptions.items():
+            assert code in MISCONCEPTION_TAXONOMY
+            value = _parse_calc_sympy(distractor)
+            assert DEFAULT_UGLY_FILTER.is_clean_expr(value)
+            assert (value - derivative).is_zero is False
+            assert _verify_problem_answer(problem, distractor) == (False, code)

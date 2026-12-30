@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from typing import Any, Literal
+from typing import Any
 
 from deeptutor.services.practice.math_verifier import check_symbolic_equivalence
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
@@ -18,7 +18,7 @@ from deeptutor.services.practice.stem_verifiers.univ_stem import (
     verify_univ_calc_answer,
 )
 
-from .base import DOMAIN_BY_ID, DOMAIN_SPECS, CalcLevelSpec, CalcProblem, TrackId
+from .base import DOMAIN_SPECS, CalcLevelSpec, CalcProblem, TrackId
 from .generators import GENERATOR_BY_ID
 from .store import CalcDrillStore
 from .ugly_filter import UglyNumberFilter
@@ -227,6 +227,7 @@ def _verify_ode_general_solution(
 ) -> tuple[bool, str | None]:
     """Deterministic SymPy ODE verifier for general solutions (checks +C and differential equation residual)."""
     import sympy as sp
+
     from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
 
     ctx = problem.problem_context or {}
@@ -254,7 +255,7 @@ def _verify_ode_general_solution(
                 resid = sp.diff(sa, x) + P_expr * sa - Q_expr
             else:
                 n_pow = int(ctx.get("n", 2))
-                resid = sp.diff(sa, x) + P_expr * sa - Q_expr * (sa ** n_pow)
+                resid = sp.diff(sa, x) + P_expr * sa - Q_expr * (sa**n_pow)
             try:
                 if sp.simplify(resid) == 0:
                     return True, None
@@ -276,7 +277,9 @@ def _verify_ode_general_solution(
         return False, "uc_ode_homog_only"
 
     if ode_kind == "second_const":
-        c_syms_a = sorted([s for s in sa.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda s: s.name)
+        c_syms_a = sorted(
+            [s for s in sa.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda s: s.name
+        )
         if len(c_syms_a) < 2:
             return False, "uc_indef_const_c_missing"
         basis_a = [sp.simplify(sp.diff(sa, cs)) for cs in c_syms_a]
@@ -319,7 +322,9 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         )
         if res.passed:
             return True, None
-        code = str((res.details or {}).get("misconception_code") or problem.primary_misconception_code)
+        code = str(
+            (res.details or {}).get("misconception_code") or problem.primary_misconception_code
+        )
         return False, code
 
     if problem.subject_id == "u_prob":
@@ -334,7 +339,9 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         )
         if res.passed:
             return True, None
-        code = str((res.details or {}).get("misconception_code") or problem.primary_misconception_code)
+        code = str(
+            (res.details or {}).get("misconception_code") or problem.primary_misconception_code
+        )
         return False, code
 
     # u_calc
@@ -348,6 +355,7 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         checker=problem.checker,
         subject_id="u_calc",
         language="zh",
+        distractor_misconceptions=problem.distractor_misconceptions,
         problem_context=problem.problem_context,
     )
     if res is not None:
@@ -404,7 +412,9 @@ def grade_attempt(
         from ..step_verifier import _scrub_spoiler
 
         cand_code = str(raw_code or prob.primary_misconception_code)
-        m_code = cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
+        m_code = (
+            cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
+        )
         # The taxonomy is also used to group practice topics. A numeric
         # mismatch alone cannot establish which step the learner took.
         hint_zh, hint_en = prob.hint_zh, prob.hint_en
