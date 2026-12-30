@@ -182,25 +182,33 @@ export function closeProbeAgent() {
   probeAgent?.destroy?.();
 }
 
-export function probe(url, { timeout = 2500 } = {}) {
+export function probe(url, { timeout = 2500, signal } = {}) {
   // Node HTTP deliberately bypasses shell/system proxy settings for loopback.
   return new Promise(resolve => {
+    if (signal?.aborted || timeout <= 0) return resolve(false);
     let settled = false;
+    let timer;
     const done = value => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       resolve(value);
     };
-    const request = http.get(url, { agent: probeAgent }, response => {
+    const request = http.get(url, { agent: probeAgent, signal }, response => {
+      // A dying child can flush a 200 header and die halfway through the body.
+      response.once('aborted', () => done(false));
+      response.once('error', () => done(false));
+      response.once('end', () => done(
+        response.complete && response.statusCode >= 200 && response.statusCode < 400,
+      ));
       response.resume();
-      done(response.statusCode >= 200 && response.statusCode < 400);
     });
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       request.destroy();
       done(false);
     }, timeout);
     timer.unref?.();
-    request.once('close', () => clearTimeout(timer));
+    request.once('close', () => done(false));
     request.once('error', () => done(false));
   });
 }
@@ -210,8 +218,13 @@ export async function waitReady(url, { signal, alive = () => true, timeout = 180
   while (Date.now() < deadline) {
     signal?.throwIfAborted();
     if (!alive()) throw new Error('A runtime process exited early; see the runtime log');
-    if (await probe(url)) return;
-    await delay(70, undefined, { signal });
+    const ready = await probe(url, { signal, timeout: Math.min(2500, deadline - Date.now()) });
+    signal?.throwIfAborted();
+    if (!alive()) throw new Error('A runtime process exited early; see the runtime log');
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    if (ready) return;
+    await delay(Math.min(70, remaining), undefined, { signal });
   }
   throw new Error(`Timed out waiting for ${url}`);
 }

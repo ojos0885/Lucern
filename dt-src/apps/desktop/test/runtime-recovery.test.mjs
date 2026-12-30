@@ -64,7 +64,9 @@ function fixture(t, onSpawn) {
   t.mock.method(http, 'get', (_, __, respond) => {
     const request = new EventEmitter();
     queueMicrotask(() => {
-      respond({ statusCode: 200, resume() {} });
+      const response = new EventEmitter();
+      respond(Object.assign(response, { statusCode: 200, complete: true, resume() {} }));
+      response.emit('end');
       request.emit('close');
     });
     return request;
