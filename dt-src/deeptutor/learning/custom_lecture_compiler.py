@@ -1071,17 +1071,33 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
                     interval = (lo, hi)
                     break
 
-        # Detect optional evaluation point x = x0 (supports plain and LaTeX-delimited `$x = 2$` / `$x = \frac{\pi}{3}$`)
+        # Capture the entire point before compiling it. A match of just the
+        # number in x=1+2 or the pi in x=\pi/3 gives a different tangent.
         eval_at: str | None = None
-        eval_pt_pat = (
-            rf"(?:在|at)\s*(?:点\s*)?(?:\$|\\\(|\\\[)?\s*{var}\s*=\s*"
-            r"([-+]?\d+(?:\.\d+)?(?:/\d+)?|\\frac\{[^{}]+\}\{[^{}]+\}|\\pi|pi)"
+        point = re.search(
+            rf"(?:在|\bat\b)\s*(?:点|(?:the\s+)?point\b)?\s*(?P<open>\${{1,2}}|\\\(|\\\[)?"
+            rf"\s*{var}\s*=\s*(?P<tail>[^\n]*)",
+            norm,
+            re.I,
         )
-        m_pt = re.search(eval_pt_pat, text, re.IGNORECASE) or re.search(
-            eval_pt_pat, norm, re.IGNORECASE
-        )
-        if m_pt:
-            eval_at = _compile_safe_sympy_expr(m_pt.group(1), set())
+        if point:
+            tail = point["tail"]
+            opener = point["open"]
+            if opener:
+                closing = {r"\(": r"\)", r"\[": r"\]"}.get(opener, opener)
+                value, closed, _ = tail.partition(closing)
+                if not closed:
+                    return None
+            else:
+                value = re.split(
+                    r"[\u4e00-\u9fff,;:。！？!?]|\.(?=\s|$)|\s+(?:and|for|to|using|where|with|is|in|on)\b",
+                    tail,
+                    maxsplit=1,
+                    flags=re.I,
+                )[0]
+            eval_at = _compile_safe_sympy_expr(value, set())
+            if not eval_at:
+                return None
 
         return {
             "kind": "calculus_function",
