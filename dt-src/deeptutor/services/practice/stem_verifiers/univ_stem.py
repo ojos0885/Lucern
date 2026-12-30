@@ -7921,6 +7921,17 @@ def _prob_verify_estimator_criteria(
     return None
 
 
+def _confidence_interval_fields(raw: str) -> tuple[str, str, str, str] | None:
+    """Normalize delimiters but retain each endpoint's open or closed status."""
+    s = _preprocess_prob_expr(raw).translate(_MATH_PUNCTUATION).strip()
+    if len(s) < 3 or s[0] not in "([" or s[-1] not in ")]":
+        return None
+    parts = _split_top_level(s[1:-1], r"[,;、]", keep_empty=True)
+    if len(parts) != 2 or not all(parts):
+        return None
+    return s[0], parts[0], parts[1], s[-1]
+
+
 def _prob_verify_ci_pivot_and_bounds(
     exp_raw: str,
     ans_raw: str,
@@ -7931,54 +7942,53 @@ def _prob_verify_ci_pivot_and_bounds(
     ctx: dict[str, Any],
     ci_rel_tol: float = 1e-3,
 ) -> StemVerifyResult | None:
-    exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
-    ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-    iv_re = re.fullmatch(r"[\[(]\s*([^,]+)\s*,\s*([^,]+)\s*[\])]", exp_norm.strip("$ "))
-    iv_ra = re.fullmatch(r"[\[(]\s*([^,]+)\s*,\s*([^,]+)\s*[\])]", ans_norm.strip("$ "))
-    if iv_re and iv_ra:
-        le, ue = _parse_prob_sympy(iv_re.group(1)), _parse_prob_sympy(iv_re.group(2))
-        la, ua = _parse_prob_sympy(iv_ra.group(1)), _parse_prob_sympy(iv_ra.group(2))
-        if all(x is not None for x in (le, ue, la, ua)):
-            if _sym_equal(le, la) and _sym_equal(ue, ua):
-                return _sv_ok("stem_univ_prob", "置信区间上下限精确匹配。", exp_raw, ans_raw)
-            try:
-                fle, fue = float(le.evalf(30)), float(ue.evalf(30))
-                fla, fua = float(la.evalf(30)), float(ua.evalf(30))
-                if abs(fle - fla) <= max(ci_rel_tol, ci_rel_tol * abs(fle)) and abs(
-                    fue - fua
-                ) <= max(ci_rel_tol, ci_rel_tol * abs(fue)):
-                    return _sv_ok("stem_univ_prob", "置信区间上下限数值一致。", exp_raw, ans_raw)
-                # Detect bounds-swap: L_a > U_a OR (la == ue and ua == le)
-                is_swapped = (fla > fua + 1e-9) or (
-                    abs(fla - fue) <= max(1e-3, 1e-3 * abs(fue))
-                    and abs(fua - fle) <= max(1e-3, 1e-3 * abs(fle))
+    import sympy as sp
+
+    expected = _confidence_interval_fields(exp_raw)
+    actual = _confidence_interval_fields(ans_raw)
+    if expected is not None:
+
+        def mismatch(*, swapped: bool = False) -> StemVerifyResult:
+            code = "up_ci_known_vs_unknown_s"
+            if swapped:
+                code = (
+                    "up_ci_var_ratio_f_swap"
+                    if re.search(
+                        r"方差比|F_|S_1\^2|S_2\^2|ratio", (question or "") + " " + str(ctx), re.I
+                    )
+                    else "up_ci_var_chi2_bounds_swap"
                 )
-                if is_swapped:
-                    swap_code = (
-                        "up_ci_var_ratio_f_swap"
-                        if re.search(
-                            r"方差比|F_|S_1\^2|S_2\^2|ratio",
-                            (question or "") + " " + str(ctx),
-                            re.I,
-                        )
-                        else "up_ci_var_chi2_bounds_swap"
-                    )
-                    return _sv_fail(
-                        swap_code,
-                        details="置信区间上下限分位数颠倒（右尾放分母左边、左尾放分母右边）。",
-                        tier="stem_univ_prob",
-                        expected_answer=exp_raw,
-                        zh=zh,
-                    )
-            except Exception:
-                pass
             return _sv_fail(
-                "up_ci_known_vs_unknown_s",
-                details="置信区间上下限不匹配。",
+                code,
+                details="置信区间上下限颠倒。" if swapped else "置信区间上下限或端点开闭性不匹配。",
                 tier="stem_univ_prob",
                 expected_answer=exp_raw,
                 zh=zh,
             )
+
+        if actual is None or expected[::3] != actual[::3]:
+            return mismatch()
+        le, ue, la, ua = (_parse_checked_scalar(token) for token in (*expected[1:3], *actual[1:3]))
+        if any(v is None or v.is_extended_real is False for v in (le, ue, la, ua)):
+            return mismatch()
+        for lower, upper in ((le, ue), (la, ua)):
+            if lower == sp.oo or upper == -sp.oo:
+                return mismatch()
+            if (lower == -sp.oo and expected[0] != "(") or (upper == sp.oo and expected[-1] != ")"):
+                return mismatch()
+            if (lower - upper).is_positive:
+                return mismatch(swapped=True)
+            if lower == upper and (expected[0] != "[" or expected[-1] != "]"):
+                return mismatch()
+
+        # Rounding must never collapse a nonempty width or reverse the order.
+        if (le == ue) != (la == ua):
+            return mismatch()
+        if _sym_equal(le, la, numeric_tol=ci_rel_tol) and _sym_equal(
+            ue, ua, numeric_tol=ci_rel_tol
+        ):
+            return _sv_ok("stem_univ_prob", "置信区间上下限匹配。", exp_raw, ans_raw)
+        return mismatch(swapped=_sym_equal(le, ua) and _sym_equal(ue, la))
     ok, _, _ = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
         return _sv_ok("stem_univ_prob", "枢轴量/置信区间数值等价。", exp_raw, ans_raw)
@@ -8228,6 +8238,18 @@ def verify_prob_answer(
             zh=zh,
         )
 
+    # Compare endpoint order and inclusivity before interpreting commas as separate tasks.
+    if _confidence_interval_fields(exp_raw) is not None:
+        return _prob_verify_ci_pivot_and_bounds(
+            exp_raw,
+            ans_raw,
+            question=question,
+            bare_checker=bare_checker,
+            zh=zh,
+            ctx=ctx,
+            ci_rel_tol=prob_ci_tol,
+        )
+
     # Compound multi-part comparator (`"{msa} 和 {mse}"`, `"E(X)=... 和 E(X^2)=..."`, `"a<=x<=b 且 0<=y<=c-x"`)
     # Do NOT intercept `check_estimator_criteria` when `require_sum_one` is truthy so `_prob_verify_estimator_criteria` runs
     if not (bare_checker == "check_estimator_criteria" and ctx.get("require_sum_one")):
@@ -8297,20 +8319,8 @@ def verify_prob_answer(
         if eng_res is not None:
             return eng_res
 
-    # Interval fallback when not already routed to CI engine
     exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
     ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
-    iv_res = _prob_verify_ci_pivot_and_bounds(
-        exp_raw,
-        ans_raw,
-        question=question,
-        bare_checker=bare_checker,
-        zh=zh,
-        ctx=ctx,
-        ci_rel_tol=prob_ci_tol,
-    )
-    if iv_res is not None and re.fullmatch(r"[\[(][^,]+,[^,]+[\])]", exp_norm.strip("$ ")):
-        return iv_res
 
     # Validate event probabilities before accepting a rounded numeric match.
     ok, se, sa = _prob_numeric_or_sym_match(exp_norm, ans_norm)
