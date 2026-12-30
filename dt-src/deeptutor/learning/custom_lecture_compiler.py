@@ -4628,8 +4628,18 @@ def _parse_and_validate_llm_lecture(
         [text for q in raw_sq if (text := optional_text(q))][:3] if isinstance(raw_sq, list) else []
     )
     built_frames, pending = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
-    if any(f.quick_check and not f.quick_check.question_zh.strip() for f in built_frames):
-        return None
+    for frame in built_frames:
+        check = frame.quick_check
+        if check and (
+            not check.question_zh.strip()
+            or lecture_limits.contradicts_check(
+                check.question_zh,
+                check.expected_answer_canonical,
+                facts.computed_values,
+                facts.expressions[0] if facts.expressions else "",
+            )
+        ):
+            return None
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))

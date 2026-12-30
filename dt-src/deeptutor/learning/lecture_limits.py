@@ -309,6 +309,36 @@ def _limit_number(number: str) -> Fraction:
     return Fraction(number.replace("零", "0"))
 
 
+_DIRECT_QUESTION_TERMS = re.compile(
+    r"请问?|直接|你|算出|求|计算|写出|整个|这道题|结果|几|分式|原式|这个|该|本题|所求|[左右]侧?极限|极限|等于|是多少|多少|的|值|为|是|趋于"
+    r"|what|is|this|the|give|following|original|(?:left|right)(?:-?hand)?limit|limit|does|expression|quotient|approach|find|compute|evaluate|value|of"
+    r"|[?？。：:，,.;；=＝]",
+    re.I,
+)
+
+
+def contradicts_check(question: str, key: str, values: dict[str, Any], target: str) -> bool:
+    """Check a scalar key only for a direct request for the verified quotient.
+
+    A new example, a question about the numerator or an operation on the
+    limit can all require a different key.
+    """
+    if values.get("kind") != "power_limit" or not target:
+        return False
+    expression = _limit_form(target)
+    if not expression:
+        return False
+    before, match, after = _limit_form(question).partition(expression)
+    if not match or _DIRECT_QUESTION_TERMS.sub("", before + after):
+        return False
+    key = re.sub(r"^(?:L|答案|结果|answer)[:：=]", "", _limit_form(key), flags=re.I)
+    if re.fullmatch(
+        r"(?:无极限|不收敛|发散|DNE|does(?:not|n['’]t)exist|diverges?)[.。]?", key, flags=re.I
+    ):
+        return True
+    return contradicts("所求极限=" + key, values)
+
+
 def contradicts(text: str, values: dict[str, Any], target: str = "") -> bool:
     """Check a generated frame before publishing it to the lecture stream."""
     if values.get("kind") != "power_limit":

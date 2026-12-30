@@ -710,3 +710,80 @@ def test_limit_stem_distinguishes_conditions_and_cases_from_worked_relations():
             assert deck, expr
             check = deck.frames[-1].quick_check
             assert check and check.question_zh == "$" + target + "$\n" + question
+
+
+@pytest.mark.parametrize(
+    "question,answer,board,accepted",
+    [
+        ("What is the limit?", "DNE", "", False),
+        ("What is the limit?", "does not exist", "", False),
+        ("What is the limit?", "undefined", "", False),
+        ("What is the limit?", "infinity", "", False),
+        ("What is the limit?", "1/0", "", False),
+        ("求该极限。", "发散", "", False),
+        ("求该极限。", "无极限", "", False),
+        ("求该极限。", "0.333", "", False),
+        ("求该极限。", "L=0.5", "", True),
+        ("求该极限。", "-0.5", "", False),
+        ("求该极限。", "2/4", "", True),
+        ("求该极限。", "二分之一", "", True),
+        ("求该极限。", "三分之一", "", False),
+        ("求该极限。", "1/2", "", True),
+        ("求该极限。", r"\boxed{\frac{1}{3}}", "", False),
+        ("求该极限。", r"\boxed{\frac{1}{2}}", "", True),
+        ("求该极限。", r"\(\frac{1}{3}\)", "", False),
+        ("求该极限。", "½", "", True),
+        ("What is the original expression?", "1", "", False),
+        ("What is the limit squared?", "0.25", "", True),
+        ("求这个极限的左极限。", "1/3", "", False),
+        ("这个极限的右极限是多少？", "1/3", "", False),
+        ("What is the left-hand limit?", "1/3", "", False),
+        ("求右极限。", "1/2", "", True),
+        ("请问所求极限是多少？", "1/3", "", False),
+        ("你算出的极限值是几？", "1/3", "", False),
+        ("这道题的极限是几？", "1/3", "", False),
+        ("求原式的值。", "0.4", "", False),
+        ("求极限。", "L=0.333", "", False),
+        ("求极限。", "1/2 + 0", "", True),
+        ("求极限。", "0.5", "", True),
+        ("求该极限。", "1/3", "", False),
+        ("求该极限的分子极限。", "0", "", True),
+        ("直接写出极限值。", "1", "", False),
+        ("What is the value of the original limit?", "1", "", False),
+        ("Compute the following limit.", "1", "", False),
+        ("Give the value of this limit.", "1", "", False),
+        ("What is the limit of the numerator?", "0", "", True),
+        ("写出所求极限的两倍。", "1", "", True),
+        (f"求 $2{_HALF_TARGET}$。", "1", "", True),
+        (f"求 $-{_HALF_TARGET}$。", "-1/2", "", True),
+        (f"求 ${_HALF_TARGET}$ 与 1 的和。", "1.5", "", True),
+        (f"写出 ${_HALF_TARGET}$ 的结果。", "2/3", "", False),
+        (f"写出 ${_HALF_TARGET}$ 的值。", "1", "", False),
+        (f"求 ${_HALF_TARGET}$。", "1/3", "", False),
+        (f"计算 ${_HALF_TARGET}$ 的值。", r"\frac13", "", False),
+        ("所求极限是多少？", "不存在", "", False),
+        ("原式的极限是多少？", "-0.5", "", False),
+        ("What is this limit?", "0.25", "", False),
+        ("What limit does the quotient approach?", r"\infty", "", False),
+        ("这个极限等于多少？", r"\dfrac{2}{4}", "", True),
+        ("这个极限等于多少？", "0.50", "", True),
+        ("分子的极限是多少？", "0", "", True),
+        ("分母的次数是多少？", "2", "", True),
+        (f"求 ${_HALF_TARGET}+1$。", "3/2", "", True),
+        (f"求 ${_HALF_TARGET}$ 的两倍。", "1", "", True),
+        (r"求 $\lim_{x\to0}\frac{\sin x}{x}$。", "1", "", True),
+        ("What is this limit?", "1", r"$$\lim_{x\to0}\frac{\sin x}{x}=1$$", True),
+        ("该极限等于多少？", "1", r"$$\lim_{x\to0}\frac{\sin x}{x}=1$$", True),
+    ],
+)
+def test_direct_limit_check_uses_the_verified_value_only_for_the_matching_whole_target(
+    question, answer, board, accepted
+):
+    deck = _half_limit_deck(
+        dict(question=question, expected_answer=answer), board=board or "比较分子与分母的次数。"
+    )
+    if not accepted:
+        assert deck is None
+        return
+    assert deck and deck.frames[-1].quick_check
+    assert deck.frames[-1].quick_check.expected_answer_canonical == answer
