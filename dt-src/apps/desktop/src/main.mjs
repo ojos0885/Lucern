@@ -602,7 +602,12 @@ let unconfirmedStop = false;
 async function stopWorker({ requireRelease = false } = {}) {
   if (stoppingWorker) await stoppingWorker;
   launchGeneration++;
-  cancelLaunchPage();
+  try { cancelLaunchPage(); }
+  catch (error) {
+    // Quit destroys the host window first. A dead preview must not skip
+    // supervisor shutdown, but a restart or restore still needs clean detach.
+    if (!quitting || requireRelease) throw error;
+  }
   const previous = worker;
   worker = undefined;
   hostMetrics?.cancel();

@@ -11,7 +11,7 @@ const start = main.indexOf('let unconfirmedStop');
 const end = main.indexOf('async function checkRecoveredPage', start);
 assert.ok(start >= 0 && end > start);
 
-function fixture(failure) {
+function fixture(failure, quitting = false) {
   const events = [];
   const child = Object.assign(new EventEmitter(), {
     connected: true, exitCode: null, signalCode: null,
@@ -35,7 +35,10 @@ function fixture(failure) {
   });
   const stop = runInNewContext(main.slice(start, end) + '\nstopWorker', {
     worker: child, WINDOWS: true, launchGeneration: 0, stoppingWorker: undefined,
-    hostMetrics: undefined, cancelLaunchPage() {},
+    hostMetrics: undefined, quitting,
+    cancelLaunchPage() {
+      if (failure === 'preview') throw new Error('Object has been destroyed');
+    },
     killTree(target) { assert.equal(target, child); events.push('forced'); },
     waitForExit(done) {
       // Drain callbacks; model an unresponsive worker without a 39 second wait.
@@ -58,6 +61,18 @@ for (const failure of ['throw', 'callback']) {
     await assert.rejects(stop({ requireRelease: true }), /Recovery files retained/);
   });
 }
+
+test('a preview destroyed on quit cannot bypass the service stop handshake', async () => {
+  const { stop, child, events } = fixture('preview', true);
+  await stop();
+  assert.deepEqual(events, ['stop']);
+  assert.equal(child.exitCode, 0);
+  assert.equal(child.listenerCount('exit'), 0);
+  assert.equal(child.listenerCount('message'), 0);
+  // Replacement and restore still require a clean detach.
+  await assert.rejects(fixture('preview').stop(), /destroyed/);
+  await assert.rejects(fixture('preview', true).stop({ requireRelease: true }), /destroyed/);
+});
 
 test('a failed forced stop releases its exit and acknowledgement listeners', async () => {
   const { stop, child, events } = fixture('hang');
