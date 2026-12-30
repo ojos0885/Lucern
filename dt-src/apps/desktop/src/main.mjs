@@ -378,8 +378,11 @@ function hideContent() {
   preparedPage?.release(false);
   preparedPage = undefined;
   if (!view) return;
-  window?.contentView.removeChildView(view);
-  view.webContents.close();
+  if (window && !window.isDestroyed()) window.contentView.removeChildView(view);
+  // Electron clears webContents after its native child has closed. A
+  // destroyed parent, conversely, may still leave a live child to close.
+  const contents = view.webContents;
+  if (contents && !contents.isDestroyed()) contents.close();
   view = undefined;
 }
 

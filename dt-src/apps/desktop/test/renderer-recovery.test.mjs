@@ -77,3 +77,51 @@ test('main renderer lost before URL lookup still triggers pressure and uses the 
   timers[0].callback();
   assert.equal(events.at(-1), context.state.entryURL);
 });
+
+const teardown = main.indexOf('function hideContent()');
+const afterTeardown = main.indexOf('const mainTitleBar', teardown);
+assert.ok(teardown >= 0 && afterTeardown > teardown);
+
+for (const gone of ['child', 'destroyed', 'parent', 'both', 'live', 'busy']) {
+  test(`main content teardown with a ${gone} native object`, () => {
+    const events = [];
+    const parentGone = gone === 'parent' || gone === 'both';
+    const childGone = gone === 'child' || gone === 'both';
+    const webContents = {
+      isDestroyed: () => gone === 'destroyed',
+      close() {
+        if (gone === 'busy') throw new Error('close refused');
+        if (this.isDestroyed()) throw new Error('already destroyed');
+        events.push('close');
+      },
+    };
+    const context = {
+      contentGeneration: 4,
+      preparedPage: { release(value) { events.push(['release', value]); } },
+      window: {
+        isDestroyed: () => parentGone,
+        get contentView() {
+          if (parentGone) throw new Error('Object has been destroyed');
+          return { removeChildView() { events.push('remove'); } };
+        },
+      },
+      view: { webContents: childGone ? undefined : webContents },
+    };
+    const hide = runInNewContext(main.slice(teardown, afterTeardown) + '\nhideContent', context);
+    if (gone === 'busy') {
+      assert.throws(hide, /close refused/);
+      assert.equal(context.view.webContents, webContents);
+      return;
+    }
+    hide();
+    assert.equal(context.contentGeneration, 5);
+    assert.equal(context.preparedPage, undefined);
+    assert.equal(context.view, undefined);
+    hide();
+    assert.deepEqual(events, [
+      ['release', false],
+      ...(parentGone ? [] : ['remove']),
+      ...(childGone || gone === 'destroyed' ? [] : ['close']),
+    ]);
+  });
+}
