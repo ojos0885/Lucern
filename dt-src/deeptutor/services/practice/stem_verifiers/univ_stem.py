@@ -1579,15 +1579,56 @@ def _calc_ast_to_sympy(
 
 
 def _classify_special_calc_value(raw: str) -> str | None:
-    s = re.sub(r"[\s$]+", "", str(raw or "")).lower()
-    if s in {"dne", "不存在", "无极限", "divergent", "diverges", "发散", "极限不存在"}:
+    """Match the entire conclusion, retaining negation, convergence type and sign."""
+    value = str(raw or "").strip()
+    if len(value) > 128:
+        return None
+    for left, right in (("$$", "$$"), ("$", "$"), (r"\(", r"\)"), (r"\[", r"\]")):
+        if value.startswith(left) and value.endswith(right):
+            value = value[len(left) : -len(right)].strip()
+            break
+    if "$" in value:
+        return None
+    value = value.removesuffix("。").removesuffix(".").strip()
+    if wrapper := re.fullmatch(r"\\(?:text|mathrm|textrm)\s*\{([^{}]+)\}", value):
+        value = wrapper[1]
+    s = re.sub(r"\s+", "", value).lower().translate(str.maketrans("−－＋", "--+"))
+    if s in {
+        "dne",
+        "doesnotexist",
+        "不存在",
+        "无极限",
+        "divergent",
+        "diverges",
+        "doesnotconverge",
+        "发散",
+        "不收敛",
+        "极限不存在",
+        "不存在极限",
+    }:
         return "DNE"
-    if s in {r"+\infty", r"\infty", "+∞", "∞", "+oo", "oo", "正无穷", "+infinity", "infinity"}:
+    if s in {
+        r"+\infty",
+        r"\infty",
+        "+∞",
+        "∞",
+        "+oo",
+        "oo",
+        "正无穷",
+        "正无穷大",
+        "+infinity",
+        "infinity",
+        "positiveinfinity",
+    }:
         return "POS_INF"
-    if s in {r"-\infty", "-∞", "-oo", "负无穷", "-infinity"}:
+    if s in {r"-\infty", "-∞", "-oo", "负无穷", "负无穷大", "-infinity", "negativeinfinity"}:
         return "NEG_INF"
     if s in {"convergent", "converges", "收敛"}:
         return "CONVERGENT"
+    if s in {"绝对收敛", "absolutelyconvergent", "convergesabsolutely"}:
+        return "ABSOLUTELY_CONVERGENT"
+    if s in {"条件收敛", "conditionallyconvergent", "convergesconditionally"}:
+        return "CONDITIONALLY_CONVERGENT"
     return None
 
 
@@ -1601,7 +1642,7 @@ def _parse_calc_sympy(
     if not isinstance(raw, str) or len(raw) > _MAX_SCALAR_CHARS:
         return None
     spec = _classify_special_calc_value(raw)
-    if spec == "DNE" or spec == "CONVERGENT":
+    if spec is not None and spec not in {"POS_INF", "NEG_INF"}:
         return None
     try:
         import sympy as sp
