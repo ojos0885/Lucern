@@ -48,7 +48,7 @@ import {
   resolveUpdateCapabilities,
 } from './store-channel.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
-import { attachCloseChoices } from './window-lifecycle.mjs';
+import { attachCloseChoices, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
 import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
@@ -1415,10 +1415,7 @@ if (singleInstanceAction === 'exit-immediately') {
     safetyExit.unref?.();
     void (async () => {
       try {
-        await Promise.all([
-          zoomWrite,
-          Promise.resolve(session.fromPartition('persist:deeptutor').flushStorageData()).catch(() => {}),
-        ]);
+        await flushStorageOnQuit(() => session.fromPartition('persist:deeptutor').flushStorageData(), zoomWrite);
         if (window && !window.isDestroyed()) {
           window.destroy();
           window = undefined;

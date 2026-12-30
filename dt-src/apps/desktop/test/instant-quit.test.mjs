@@ -77,6 +77,9 @@ const session = {
     fetch: async () => ({ ok: false }),
     flushStorageData() {
       events.push('flushStorageData.start');
+      if (process.env.MOCK_FLUSH === 'throw') throw new Error('session closed');
+      if (process.env.MOCK_FLUSH === 'reject') return Promise.reject(new Error('write failed'));
+      if (process.env.MOCK_FLUSH === 'stall') return new Promise(() => {});
       return flushPromise.then(() => { events.push('flushStorageData.done'); });
     },
   },
@@ -141,7 +144,7 @@ export function spawn(cmd, args) {
 }
 `;
 
-async function runAttachedQuitScenario(tmpRoot, { stopFails = false } = {}) {
+async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '' } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
   await mkdir(desktopDir, { recursive: true });
@@ -188,6 +191,7 @@ async function runAttachedQuitScenario(tmpRoot, { stopFails = false } = {}) {
       ...process.env,
       MOCK_DESKTOP_DIR: desktopDir,
       MOCK_STOP_FAILS: stopFails ? '1' : '0',
+      MOCK_FLUSH: flush,
     },
     timeout: 15000,
   });
@@ -224,6 +228,19 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const flush of ['throw', 'reject', 'stall']) {
+  test(`attached quits through a storage flush ${flush} and still stops services once`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-storage-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { flush });
+    const start = events.indexOf('flushStorageData.start');
+    const destroy = events.indexOf('main.destroy');
+    assert.ok(start >= 0 && destroy > start && events.indexOf('spawn:--stop') > destroy, events.join(', '));
+    assert.equal(events.filter(event => event === 'spawn:--stop').length, 1);
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
 
 test('attached.mjs still completes quit cleanly when helper(--stop) fails after renderer destruction', async () => {
   const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-quit-fail-'));

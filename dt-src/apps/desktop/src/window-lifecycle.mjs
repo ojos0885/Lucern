@@ -4,6 +4,20 @@ import { buildTrayMenuTemplate, formatTrayTooltip } from './tray-quick-review.mj
 
 export { buildTrayMenuTemplate };
 
+// Leave time for service shutdown even if a closing session throws or
+// a pending preference write never settles. Restore uses its own strict flush.
+export async function flushStorageOnQuit(flush, pendingWrite) {
+  let timer;
+  try {
+    await Promise.race([
+      Promise.allSettled([Promise.resolve().then(flush), pendingWrite]),
+      new Promise(resolve => { timer = setTimeout(resolve, 2000); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Window close asks once. Explicit Quit (including the tray) uses the host's shutdown path. */
 export function attachCloseChoices(
   window,

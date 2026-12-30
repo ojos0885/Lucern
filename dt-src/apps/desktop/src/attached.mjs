@@ -22,7 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
-import { attachCloseChoices } from './window-lifecycle.mjs';
+import { attachCloseChoices, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { fileURLToPath } from 'node:url';
@@ -595,7 +595,7 @@ if (!app.requestSingleInstanceLock()) {
     void (async () => {
       try {
         await admission?.catch(() => {});
-        await Promise.resolve(session.defaultSession.flushStorageData()).catch(() => {});
+        await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
         if (window && !window.isDestroyed()) {
           window.destroy();
           window = undefined;
