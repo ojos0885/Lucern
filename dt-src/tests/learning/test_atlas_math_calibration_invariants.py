@@ -4671,3 +4671,86 @@ def test_junior_u03_bends_and_signed_turns():
         else:
             assert ans == a + b - angles[2] and 0 < ans < 90
     assert sides == {False, True}
+
+
+def test_senior_u03_comparisons_use_thresholds_and_eventual_growth():
+    signs = set()
+    for item in _unit_questions(_H, 3, "t07.s1", "t07.s2", "t07.s3", "t08.s1", "t08.s2"):
+        st = item["stem_zh"]
+        if ".boss07" in item["problem_id"]:
+            continue
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if "a=(1/" in st:
+            assert ans == "$b<a<c$"
+        elif "r=" in st and "从小到大" in st:
+            p, q = map(int, re.findall(r"\^\{-(\d+)\}", st))
+            assert q > p > 0 and ans == "$q<p<r$"
+        elif "零、一" in st:
+            assert ans == "$b<0<a<1$"
+        elif "L=" in st:
+            assert int(ans) == 1
+        elif "之比" in st:
+            assert "前者" in st and "后者" in st
+            assert int(ans) == -1 and "倒数" in work
+        elif r"b=\log" in st:
+            limited = "1/" in st
+            signs.add(limited)
+            assert ans == ("$a<b<-1$" if limited else "$a>b>1$")
+        elif "B=2" in st and r"\sqrt" not in st:
+            base, m, n = map(
+                int, re.search(r"log_\{(\d+)\}\((\d+)\).*?log_\{\d+\}\((\d+)\)", st).groups()
+            )
+            assert 0 < m < base**2 < n and ans == "$A<B<C$"
+        elif "sqrt" in st:
+            r, b, k = map(int, re.search(r"sqrt\{(\d+)\}.*?B=(\d+).*?2\^\{(\d+)\}", st).groups())
+            assert r > b**2 and b == k and ans == "仅 $A,C$"
+        elif "1+x" in st or "哪个不等式" in st:
+            assert "已知" in st and "t>0" in st
+            assert ans == r"$\ln(1+x)<x<e^x-1$"
+            assert all("1+x" in v["text"] and "e^x" in v["text"] for v in item["final_options"])
+        elif "充分大" in st:
+            assert ans == "$r<p<q$" and "固定" in work
+        elif "随" in st:
+            assert "从某一项起" in ans and "A>B" in ans
+            base, power = map(int, re.search(r"A=(\d+)\^n.*?B=n\^\{(\d+)\}", st).groups())
+            assert base > 1 and base**2 < 2**power and "n=2" in work
+        elif "正无穷" in st:
+            assert ans == "趋向正无穷" and "固定" in work
+        elif "f(" in st and "g(" in st:
+            m, n = map(int, re.search(r"x-(\d+)\}.*?f\((\d+)\)", st).groups())
+            assert int(ans) == 2 ** (n - m) - (n - m)
+        elif "交点" in st:
+            k, n = map(int, re.search(r"y=(\d+).*?x-(\d+)", st).groups())
+            assert int(ans) == n + 2**k and "真数" in work
+        else:
+            assert "已知" in st and "两处" in ans and ">" in ans
+    assert signs == {True, False}
+
+
+def test_senior_u03_growth_checkpoints_distinguish_decay_and_ratio_from_difference():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        directions = set()
+        for card in _checkpoints("h_math.m3.k6", unseen):
+            assert card.correct_zh == card.correct_en
+            inc = r"\frac{1}{2}" not in card.stem_zh
+            directions.add(inc)
+            assert inc == (r"\frac{1}{2}" not in card.stem_en)
+            options = {m: zh for zh, en, m in card.distractors if zh == en}
+            assert set(options) == {"hm_exp_base_mono_swap", "sign_inversion", "formula_misapplied"}
+            if unseen:
+                n = int(re.search(r"\$x=(\d+)", card.stem_zh)[1])
+                a = Fraction(2 if inc else 1, 1 if inc else 2)
+                b = Fraction((n + 1) ** 2, n * n)
+                assert _rational_option(card.correct_zh) == a - b
+                assert _rational_option(options["sign_inversion"]) == b - a
+                assert _rational_option(options["hm_exp_base_mono_swap"]) == 1 / a - b
+                assert _rational_option(options["formula_misapplied"]) == a - (2 * n + 1)
+            else:
+                assert "充分大" in card.stem_zh and "sufficiently large" in card.stem_en
+                assert card.correct_zh == ("$A>B>C$" if inc else "$B>C>A$")
+                assert options["hm_exp_base_mono_swap"] == ("$B>C>A$" if inc else "$A>B>C$")
+        assert directions == {True, False}

@@ -562,42 +562,59 @@ def _hm_m3_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m3_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((3, 4, 5, 6, 7))
-        return _math_choices(
-            stem_zh=rf"若 $x={n}$，求增长因子 $\dfrac{{2^{{x+1}}}}{{2^x}}$ 与 $\dfrac{{(x+1)^2}}{{x^2}}$ 的差（前者减后者）。",
-            stem_en=rf"At $x={n}$, subtract the one-step growth factor $(x+1)^2/x^2$ from $2^{{x+1}}/2^x$.",
-            choices=(
-                rf"{fmt_frac(Fraction(n * n - 2 * n - 1, n * n))}",
-                rf"{fmt_frac(Fraction(2 * n + 1 - n * n, n * n))}",
-                r"2",
-                rf"{fmt_frac(Fraction((n + 1) ** 2, n * n))}",
-            ),
-            explanation_zh=rf"指数函数的相邻值之比恒为 $2$，而平方函数在这里的比值为 ${((n + 1) ** 2)}/{n * n}$，差为 ${fmt_frac(Fraction(n * n - 2 * n - 1, n * n))}$。",
-            explanation_en=rf"The exponential ratio is $2$. The quadratic ratio here is ${((n + 1) ** 2)}/{n * n}$, so the difference is ${fmt_frac(Fraction(n * n - 2 * n - 1, n * n))}$.",
-            misc_codes=(
-                "hm_exp_base_mono_swap",
-                "hm_composite_inner_dom",
-                "domain_boundary_omitted",
-            ),
+        n, base = rng.choice(
+            [
+                (3, 2),
+                (4, 2),
+                (5, 2),
+                (6, 2),
+                (7, 2),
+                (3, Fraction(1, 2)),
+                (4, Fraction(1, 2)),
+                (6, Fraction(1, 2)),
+            ]
         )
-    return kc_spec(
-        stem_zh="当自变量 $x \\to +\\infty$ 时，比较三类基本初等函数 $y_1 = 2^x$、$y_2 = x^{10}$、$y_3 = \\log_2 x$ 的增长速度，由快到慢排列是：",
-        stem_en="As $x \\to +\\infty$, order $y_1 = 2^x$, $y_2 = x^{10}$, and $y_3 = \\log_2 x$ from fastest to slowest growth:",
-        correct_zh="$2^x > x^{10} > \\log_2 x$",
-        correct_en="$2^x > x^{10} > \\log_2 x$",
-        distractors_zh=[
-            "$x^{10} > 2^x > \\log_2 x$",
-            "$2^x > \\log_2 x > x^{10}$",
-            "$\\log_2 x > x^{10} > 2^x$",
-        ],
-        distractors_en=[
-            "$x^{10} > 2^x > \\log_2 x$",
-            "$2^x > \\log_2 x > x^{10}$",
-            "$\\log_2 x > x^{10} > 2^x$",
-        ],
-        explanation_zh="在趋于无穷大时，底数大于 $1$ 的指数函数增长速度最终超过任何固定正指数的幂函数，后者又超过对数函数 $\\log_2 x$。",
-        explanation_en="Asymptotically as $x\\to+\\infty$, exponential growth dominates any fixed positive power of $x$, which in turn dominates $\\log_2 x$.",
-        misc_codes=("hm_exp_base_mono_swap", "hm_zero_thm_endpt_miss", "hm_log_arg_domain_drop"),
+        a = Fraction(base)
+        b = Fraction((n + 1) ** 2, n * n)
+        formula = r"2^x" if a == 2 else r"\left(\frac{1}{2}\right)^x"
+        return _math_choices(
+            stem_zh=rf"设 $f(x)={formula}$，$g(x)=x^2$。当 $x={n}$ 时，求增长因子之差 $\dfrac{{f(x+1)}}{{f(x)}}-\dfrac{{g(x+1)}}{{g(x)}}$。",
+            stem_en=rf"Let $f(x)={formula}$ and $g(x)=x^2$. At $x={n}$, find the difference of growth factors $\dfrac{{f(x+1)}}{{f(x)}}-\dfrac{{g(x+1)}}{{g(x)}}$.",
+            choices=(
+                fmt_frac(a - b),
+                fmt_frac(b - a),
+                fmt_frac(1 / a - b),
+                fmt_frac(a - (2 * n + 1)),
+            ),
+            explanation_zh=rf"指数函数每向右走一个单位，函数值乘以底数 ${fmt_frac(a)}$。平方函数的相邻值之比为 $\frac{{{(n + 1) ** 2}}}{{{n * n}}}$，所以两个比值的差为 ${fmt_frac(a - b)}$。",
+            explanation_en=rf"Each unit step multiplies the exponential by ${fmt_frac(a)}$. The quadratic ratio is $\frac{{{(n + 1) ** 2}}}{{{n * n}}}$. Subtracting this ratio gives ${fmt_frac(a - b)}$.",
+            misc_codes=("sign_inversion", "hm_exp_base_mono_swap", "formula_misapplied"),
+        )
+    p, increasing = rng.choice(
+        [(3, True), (3, False), (5, True), (5, False), (10, True), (10, False)]
+    )
+    formula = r"2^x" if increasing else r"\left(\frac{1}{2}\right)^x"
+    definitions = rf"$A={formula}$，$B=x^{{{p}}}$，$C=\log_2 x$"
+    orders = (
+        ("A>B>C", "B>C>A", "A>C>B", "C>B>A") if increasing else ("B>C>A", "A>B>C", "C>B>A", "A>C>B")
+    )
+    end_zh = (
+        "指数项的底数大于一，它最终超过固定正次幂。"
+        if increasing
+        else "指数项的底数在零与一之间，函数值趋近于零，而对数趋向正无穷。"
+    )
+    end_en = (
+        "The base exceeds one, so the exponential eventually exceeds the fixed power."
+        if increasing
+        else "The exponential tends to zero because its base lies between zero and one. The logarithm tends to positive infinity."
+    )
+    return _math_choices(
+        stem_zh=f"设 {definitions}。对充分大的正数 $x$，三个函数值的大小关系是怎样的？",
+        stem_en=f"Let {definitions.replace('，', ', ')}. Which ordering holds for all sufficiently large positive $x$?",
+        choices=orders,
+        explanation_zh=rf"固定正次幂 $x^{{{p}}}$ 最终超过 $\log_2 x$。{end_zh}所以 ${orders[0]}$。",
+        explanation_en=rf"For large enough $x$, the fixed power $x^{{{p}}}$ exceeds $\log_2 x$. {end_en} Thus ${orders[0]}$.",
+        misc_codes=("hm_exp_base_mono_swap", "formula_misapplied", "sign_inversion"),
     )
 
 

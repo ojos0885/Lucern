@@ -9049,7 +9049,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 3,
@@ -9059,7 +9059,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 4,
@@ -9069,7 +9069,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 5,
@@ -9079,7 +9079,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 6,
@@ -9089,7 +9089,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 7,
@@ -9099,7 +9099,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 8,
@@ -9109,7 +9109,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 9,
@@ -9119,7 +9119,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 10,
@@ -9129,7 +9129,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 11,
@@ -9139,7 +9139,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 12,
@@ -9149,7 +9149,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 13,
@@ -9159,7 +9159,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 2,
@@ -9169,7 +9169,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 3,
@@ -9179,7 +9179,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 4,
@@ -9189,7 +9189,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         },
         {
           "val_v": 5,
@@ -9199,7 +9199,7 @@
           "w1": "$a<b<c$",
           "w2": "$c<a<b$",
           "w3": "$b<c<a$",
-          "reason": "真数小于一且底数大于一，故 $b<0$。另有 $0<a<1<c$。"
+          "reason": "底数大于一且真数在零与一之间，所以对数为负。正分数的正整数次幂仍在零与一之间，第三个幂大于一。故 $b<0<a<1<c$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9209,46 +9209,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t07.s1",
-          "prompt_zh": "对 $a>1,0<b<1$，$\\log_a b$ 在数轴的什么位置？",
-          "action_zh": "零的左侧。",
-          "why_zh": "先用零和一把各式分组，同组再用单调性比较。",
+          "prompt_zh": "若 $a>1$ 且 $0<b<1$，则 $\\log_a b$ 在哪个区间？",
+          "action_zh": "$(-\\infty,0)$。",
+          "why_zh": "以一为真数时对数等于零，且这个对数函数严格递增。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "一的右侧",
-            "B": "零与一之间",
-            "C": "零的左侧"
+            "A": "$(0,1)$",
+            "B": "$(1,+\\infty)$",
+            "C": "$(-\\infty,0)$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_log_arg_domain_drop",
-            "B": "hm_exp_base_mono_swap"
+            "A": "hm_exp_base_mono_swap",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧。",
-              "text_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧。"
+              "prompt_zh": "先用一作真数再与题中真数比较。",
+              "text_zh": "先用一作真数再与题中真数比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当底数大于一时，指数为负的幂落在零和一之间吗？",
-              "text_zh": "当底数大于一时，指数为负的幂落在零和一之间吗？",
+              "prompt_zh": "若 $a>1$ 且 $r>0$，$a^{-r}$ 在哪个范围？",
+              "text_zh": "若 $a>1$ 且 $r>0$，$a^{-r}$ 在哪个范围？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$(0,1)$",
+                "$(-\\infty,0)$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$(0,1)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "零的左侧。先用零和一把各式分组，同组再用单调性比较。",
-              "text_zh": "零的左侧。先用零和一把各式分组，同组再用单调性比较。"
+              "prompt_zh": "$(-\\infty,0)$。以一为真数时对数等于零，且这个对数函数严格递增。",
+              "text_zh": "$(-\\infty,0)$。以一为真数时对数等于零，且这个对数函数严格递增。"
             }
           ]
         },
@@ -9258,7 +9258,7 @@
           "kc_id": "h_math.u03.t07.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先用零和一把各式分组，同组再用单调性比较。",
+          "why_zh": "先用零和一把数轴分段，落在同一段的数再利用单调性比较。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9269,29 +9269,29 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "B": "hm_log_arg_domain_drop",
-            "D": "hm_log_change_base_err"
+            "A": "sign_inversion",
+            "B": "hm_exp_base_mono_swap",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用零和一把各式分组，同组再用单调性比较。",
-              "text_zh": "先用零和一把各式分组，同组再用单调性比较。"
+              "prompt_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？",
+              "text_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对 $a>1,0<b<1$，$\\log_a b$ 在数轴的什么位置？",
-              "text_zh": "对 $a>1,0<b<1$，$\\log_a b$ 在数轴的什么位置？",
+              "prompt_zh": "若 $a>1$ 且 $0<b<1$，则 $\\log_a b$ 在哪个区间？",
+              "text_zh": "若 $a>1$ 且 $0<b<1$，则 $\\log_a b$ 在哪个区间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一的右侧",
-                "零与一之间",
-                "零的左侧"
+                "$(0,1)$",
+                "$(1,+\\infty)$",
+                "$(-\\infty,0)$"
               ],
-              "sub_expected": "零的左侧",
+              "sub_expected": "$(-\\infty,0)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9307,12 +9307,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "key": "C",
@@ -9322,7 +9322,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -9330,13 +9330,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "is_correct": true,
@@ -9348,13 +9348,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先用零和一把各式分组，同组再用单调性比较。",
+          "point_zh": "先用零和一把数轴分段，落在同一段的数再利用单调性比较。",
           "required": true
         },
         {
@@ -9364,7 +9364,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧。",
+          "point_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？",
           "required": false
         }
       ],
@@ -9384,8 +9384,8 @@
         "stem_zh": "设 $p=2^{-2},q=2^{-3},r=\\log_2 3$，从小到大排列。",
         "expected_answer": "$q<p<r$",
         "final_answer": "$q<p<r$",
-        "action_zh": "因 $-3<-2$，所以 $q<p$，二者都小于一，而 $3>2$ 使 $r>1$。",
-        "why_zh": "先用零和一把各式分组，同组再用单调性比较。",
+        "action_zh": "前两个幂的底数相同且大于一，第二个指数更小，所以 $0<q<p<1$。对数的真数大于底数，故 $r>1$。",
+        "why_zh": "先用零和一把数轴分段，落在同一段的数再利用单调性比较。",
         "final_options": [
           {
             "key": "A",
@@ -9394,18 +9394,18 @@
           },
           {
             "key": "B",
-            "text": "$p<r<q$",
-            "misconception_code": "hm_log_change_base_err"
+            "text": "$p<q<r$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "$p<q<r$",
+            "text": "$r<q<p$",
             "misconception_code": "hm_exp_base_mono_swap"
           },
           {
             "key": "D",
-            "text": "$r<q<p$",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "$q<r<p$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -9413,45 +9413,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t07.s1",
-            "prompt_zh": "当底数大于一时，指数为负的幂落在零和一之间吗？",
-            "action_zh": "是。先用零和一把各式分组，同组再用单调性比较。",
-            "why_zh": "先用零和一把各式分组，同组再用单调性比较。",
+            "prompt_zh": "若 $a>1$ 且 $r>0$，$a^{-r}$ 在哪个范围？",
+            "action_zh": "$(0,1)$。",
+            "why_zh": "这是一个大于一的正数的倒数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$(0,1)$",
+              "B": "$(-\\infty,0)$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_exp_base_mono_swap"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧",
-                "text_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧"
+                "prompt_zh": "把负指数改写成倒数。",
+                "text_zh": "把负指数改写成倒数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对 $a>1,0<b<1$，$\\log_a b$ 在数轴的什么位置？",
-                "text_zh": "对 $a>1,0<b<1$，$\\log_a b$ 在数轴的什么位置？",
+                "prompt_zh": "若 $a>1$ 且 $0<b<1$，则 $\\log_a b$ 在哪个区间？",
+                "text_zh": "若 $a>1$ 且 $0<b<1$，则 $\\log_a b$ 在哪个区间？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一的右侧",
-                  "零的左侧",
-                  "零与一之间"
+                  "$(0,1)$",
+                  "$(1,+\\infty)$",
+                  "$(-\\infty,0)$"
                 ],
-                "sub_expected": "零的左侧",
+                "sub_expected": "$(-\\infty,0)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先用零和一把各式分组，同组再用单调性比较。",
-                "text_zh": "是。先用零和一把各式分组，同组再用单调性比较。"
+                "prompt_zh": "$(0,1)$。这是一个大于一的正数的倒数。",
+                "text_zh": "$(0,1)$。这是一个大于一的正数的倒数。"
               }
             ]
           },
@@ -9460,47 +9460,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t07.s1",
             "prompt_zh": "设 $p=2^{-2},q=2^{-3},r=\\log_2 3$，从小到大排列。",
-            "action_zh": "因 $-3<-2$，所以 $q<p$，二者都小于一，而 $3>2$ 使 $r>1$。",
-            "why_zh": "先用零和一把各式分组，同组再用单调性比较。",
+            "action_zh": "前两个幂的底数相同且大于一，第二个指数更小，所以 $0<q<p<1$。对数的真数大于底数，故 $r>1$。",
+            "why_zh": "先用零和一把数轴分段，落在同一段的数再利用单调性比较。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$q<p<r$",
-              "B": "$p<r<q$",
-              "C": "$p<q<r$",
-              "D": "$r<q<p$"
+              "B": "$p<q<r$",
+              "C": "$r<q<p$",
+              "D": "$q<r<p$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_log_change_base_err",
+              "B": "sign_inversion",
               "C": "hm_exp_base_mono_swap",
-              "D": "hm_log_arg_domain_drop"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用零和一把各式分组，同组再用单调性比较。",
-                "text_zh": "先用零和一把各式分组，同组再用单调性比较。"
+                "prompt_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？",
+                "text_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当底数大于一时，指数为负的幂落在零和一之间吗？",
-                "text_zh": "当底数大于一时，指数为负的幂落在零和一之间吗？",
+                "prompt_zh": "若 $a>1$ 且 $r>0$，$a^{-r}$ 在哪个范围？",
+                "text_zh": "若 $a>1$ 且 $r>0$，$a^{-r}$ 在哪个范围？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$(0,1)$",
+                  "$(-\\infty,0)$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$(0,1)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因 $-3<-2$，所以 $q<p$，二者都小于一，而 $3>2$ 使 $r>1$。因此，答案为$q<p<r$。",
-                "text_zh": "因 $-3<-2$，所以 $q<p$，二者都小于一，而 $3>2$ 使 $r>1$。因此，答案为$q<p<r$。"
+                "prompt_zh": "前两个幂的底数相同且大于一，第二个指数更小，所以 $0<q<p<1$。对数的真数大于底数，故 $r>1$。所以选 $q<p<r$。",
+                "text_zh": "前两个幂的底数相同且大于一，第二个指数更小，所以 $0<q<p<1$。对数的真数大于底数，故 $r>1$。所以选 $q<p<r$。"
               }
             ]
           }
@@ -9508,17 +9508,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先用零和一把各式分组，同组再用单调性比较。",
+            "point_zh": "先用零和一把数轴分段，落在同一段的数再利用单调性比较。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "因 $-3<-2$，所以 $q<p$，二者都小于一，而 $3>2$ 使 $r>1$。",
+            "point_zh": "前两个幂的底数相同且大于一，第二个指数更小，所以 $0<q<p<1$。对数的真数大于底数，故 $r>1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2(1/2)=-1$，但 $2^{-1}=1/2$，两者分属零的两侧。",
+            "point_zh": "先分清负指数和负数。哪个量小于零，哪个介于零与一之间？",
             "required": false
           }
         ]
@@ -9548,160 +9548,160 @@
           "val_w": 3,
           "sc": "设 $L=\\log_{2}3\\cdot\\log_{3}2$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<2<3$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "设 $L=\\log_{3}4\\cdot\\log_{4}3$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<3<4$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "设 $L=\\log_{4}5\\cdot\\log_{5}4$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<4<5$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "设 $L=\\log_{5}6\\cdot\\log_{6}5$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<5<6$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "设 $L=\\log_{6}7\\cdot\\log_{7}6$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<6<7$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "设 $L=\\log_{7}8\\cdot\\log_{8}7$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<7<8$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "设 $L=\\log_{8}9\\cdot\\log_{9}8$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<8<9$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "设 $L=\\log_{9}10\\cdot\\log_{10}9$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<9<10$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "设 $L=\\log_{10}11\\cdot\\log_{11}10$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<10<11$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "设 $L=\\log_{11}12\\cdot\\log_{12}11$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<11<12$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "设 $L=\\log_{12}13\\cdot\\log_{13}12$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<12<13$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "设 $L=\\log_{13}14\\cdot\\log_{14}13$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<13<14$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "设 $L=\\log_{2}4\\cdot\\log_{4}2$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<2<4$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "设 $L=\\log_{3}5\\cdot\\log_{5}3$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<3<5$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "设 $L=\\log_{4}6\\cdot\\log_{6}4$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<4<6$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "设 $L=\\log_{5}7\\cdot\\log_{7}5$。把两个对数换成同一底后，求 $L$。",
           "ok": "1",
-          "w1": "2",
+          "w1": "-1",
           "w2": "0",
-          "w3": "-1",
-          "reason": "因为 $1<5<7$，两个对数均为正且互为倒数，前者大于一，后者小于一。"
+          "w3": "2",
+          "reason": "两个底数都大于一，换成自然对数之后两个商互为倒数，且分母都不为零，故乘积为一。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9711,46 +9711,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t07.s2",
-          "prompt_zh": "公共真数大于一时，底数从 $2$ 增至 $3$，对数值如何变化？",
-          "action_zh": "变小。",
-          "why_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+          "prompt_zh": "设 $1<p<q$，则 $\\ln p,\\ln q$ 和零怎样排列？",
+          "action_zh": "$0<\\ln p<\\ln q$。",
+          "why_zh": "自然对数在正数集上严格递增，且一的自然对数为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "不变",
-            "B": "变大",
-            "C": "变小"
+            "A": "$0<\\ln q<\\ln p$",
+            "B": "$\\ln p<\\ln q<0$",
+            "C": "$0<\\ln p<\\ln q$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_exp_base_mono_swap",
-            "B": "hm_log_change_base_err"
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负。",
-              "text_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负。"
+              "prompt_zh": "把一也作为真数放到序列中。",
+              "text_zh": "把一也作为真数放到序列中。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当真数在零与一之间时，也能照用这一比较方向吗？",
-              "text_zh": "当真数在零与一之间时，也能照用这一比较方向吗？",
+              "prompt_zh": "若 $M<0$ 且 $0<p<q$，哪个商更小？",
+              "text_zh": "若 $M<0$ 且 $0<p<q$，哪个商更小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$M/p$",
+                "$M/q$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$M/p$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "变小。换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
-              "text_zh": "变小。换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。"
+              "prompt_zh": "$0<\\ln p<\\ln q$。自然对数在正数集上严格递增，且一的自然对数为零。",
+              "text_zh": "$0<\\ln p<\\ln q$。自然对数在正数集上严格递增，且一的自然对数为零。"
             }
           ]
         },
@@ -9760,7 +9760,7 @@
           "kc_id": "h_math.u03.t07.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+          "why_zh": "同一正真数下，换底后要看公共分子的符号，再比较两个分母。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9771,36 +9771,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_log_change_base_err",
-            "C": "hm_ineq_endpt_eq_err",
-            "D": "hm_exp_base_mono_swap"
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
-              "text_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。"
+              "prompt_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？",
+              "text_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "公共真数大于一时，底数从 $2$ 增至 $3$，对数值如何变化？",
-              "text_zh": "公共真数大于一时，底数从 $2$ 增至 $3$，对数值如何变化？",
+              "prompt_zh": "设 $1<p<q$，则 $\\ln p,\\ln q$ 和零怎样排列？",
+              "text_zh": "设 $1<p<q$，则 $\\ln p,\\ln q$ 和零怎样排列？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "不变",
-                "变大",
-                "变小"
+                "$0<\\ln q<\\ln p$",
+                "$\\ln p<\\ln q<0$",
+                "$0<\\ln p<\\ln q$"
               ],
-              "sub_expected": "变小",
+              "sub_expected": "$0<\\ln p<\\ln q$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -9809,7 +9809,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -9819,12 +9819,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_log_sum_as_prod_err"
         }
       ],
       "eedi_choices": [
@@ -9832,7 +9832,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -9844,19 +9844,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_log_sum_as_prod_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+          "point_zh": "同一正真数下，换底后要看公共分子的符号，再比较两个分母。",
           "required": true
         },
         {
@@ -9866,7 +9866,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负。",
+          "point_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？",
           "required": false
         }
       ],
@@ -9884,30 +9884,30 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "用换底法比较 $\\log_{2}(6)$ 与 $\\log_{3}(6)$，求二者之比再除以 $\\log_{2}3$ 的结果。",
-        "expected_answer": "1",
-        "final_answer": "1",
-        "action_zh": "两数公用正分子 $\\ln 6$，小底数对应较大对数，二者之比为 $\\ln 3/\\ln 2$。",
-        "why_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+        "stem_zh": "设前者为 $\\log_{2}(6)$，后者为 $\\log_{1/3}(6)$。求前者与后者之比再除以 $\\log_{2}3$ 的结果。",
+        "expected_answer": "-1",
+        "final_answer": "-1",
+        "action_zh": "底数 $1/3$ 是 $3$ 的倒数，故它的自然对数为 $-\\ln 3$。两项换底后公共分子 $\\ln 6\\ne0$，前者除以后者得到 $-\\ln 3/\\ln 2$。再除以 $\\log_{2}3$ 得 $-1$。",
+        "why_zh": "同一正真数下，换底后要看公共分子的符号，再比较两个分母。",
         "final_options": [
           {
             "key": "A",
-            "text": "6",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "hm_log_change_base_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "2",
-            "misconception_code": "hm_exp_base_mono_swap"
+            "text": "-2",
+            "misconception_code": "hm_log_change_base_err"
           },
           {
             "key": "D",
-            "text": "1",
+            "text": "-1",
             "is_correct": "true"
           }
         ],
@@ -9916,45 +9916,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t07.s2",
-            "prompt_zh": "当真数在零与一之间时，也能照用这一比较方向吗？",
-            "action_zh": "否。换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
-            "why_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+            "prompt_zh": "若 $M<0$ 且 $0<p<q$，哪个商更小？",
+            "action_zh": "$M/p$。",
+            "why_zh": "正数取倒数后次序反转，再乘负数时又反转一次。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$M/p$",
+              "B": "$M/q$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_log_change_base_err"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负",
-                "text_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负"
+                "prompt_zh": "把分子换成负一比较。",
+                "text_zh": "把分子换成负一比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "公共真数大于一时，底数从 $2$ 增至 $3$，对数值如何变化？",
-                "text_zh": "公共真数大于一时，底数从 $2$ 增至 $3$，对数值如何变化？",
+                "prompt_zh": "设 $1<p<q$，则 $\\ln p,\\ln q$ 和零怎样排列？",
+                "text_zh": "设 $1<p<q$，则 $\\ln p,\\ln q$ 和零怎样排列？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "不变",
-                  "变大",
-                  "变小"
+                  "$0<\\ln q<\\ln p$",
+                  "$\\ln p<\\ln q<0$",
+                  "$0<\\ln p<\\ln q$"
                 ],
-                "sub_expected": "变小",
+                "sub_expected": "$0<\\ln p<\\ln q$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
-                "text_zh": "否。换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。"
+                "prompt_zh": "$M/p$。正数取倒数后次序反转，再乘负数时又反转一次。",
+                "text_zh": "$M/p$。正数取倒数后次序反转，再乘负数时又反转一次。"
               }
             ]
           },
@@ -9962,48 +9962,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u03.t07.s2",
-            "prompt_zh": "用换底法比较 $\\log_{2}(6)$ 与 $\\log_{3}(6)$，求二者之比再除以 $\\log_{2}3$ 的结果。",
-            "action_zh": "两数公用正分子 $\\ln 6$，小底数对应较大对数，二者之比为 $\\ln 3/\\ln 2$。",
-            "why_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+            "prompt_zh": "设前者为 $\\log_{2}(6)$，后者为 $\\log_{1/3}(6)$。求前者与后者之比再除以 $\\log_{2}3$ 的结果。",
+            "action_zh": "底数 $1/3$ 是 $3$ 的倒数，故它的自然对数为 $-\\ln 3$。两项换底后公共分子 $\\ln 6\\ne0$，前者除以后者得到 $-\\ln 3/\\ln 2$。再除以 $\\log_{2}3$ 得 $-1$。",
+            "why_zh": "同一正真数下，换底后要看公共分子的符号，再比较两个分母。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
+              "A": "1",
               "B": "0",
-              "C": "2",
-              "D": "1"
+              "C": "-2",
+              "D": "-1"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_ineq_endpt_eq_err",
-              "B": "hm_log_change_base_err",
-              "C": "hm_exp_base_mono_swap"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "hm_log_change_base_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
-                "text_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。"
+                "prompt_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？",
+                "text_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当真数在零与一之间时，也能照用这一比较方向吗？",
-                "text_zh": "当真数在零与一之间时，也能照用这一比较方向吗？",
+                "prompt_zh": "若 $M<0$ 且 $0<p<q$，哪个商更小？",
+                "text_zh": "若 $M<0$ 且 $0<p<q$，哪个商更小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$M/p$",
+                  "$M/q$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$M/p$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两数公用正分子 $\\ln 6$，小底数对应较大对数，二者之比为 $\\ln 3/\\ln 2$。因此，答案为$1$。",
-                "text_zh": "两数公用正分子 $\\ln 6$，小底数对应较大对数，二者之比为 $\\ln 3/\\ln 2$。因此，答案为$1$。"
+                "prompt_zh": "底数 $1/3$ 是 $3$ 的倒数，故它的自然对数为 $-\\ln 3$。两项换底后公共分子 $\\ln 6\\ne0$，前者除以后者得到 $-\\ln 3/\\ln 2$。再除以 $\\log_{2}3$ 得 $-1$。所以选 -1。",
+                "text_zh": "底数 $1/3$ 是 $3$ 的倒数，故它的自然对数为 $-\\ln 3$。两项换底后公共分子 $\\ln 6\\ne0$，前者除以后者得到 $-\\ln 3/\\ln 2$。再除以 $\\log_{2}3$ 得 $-1$。所以选 -1。"
               }
             ]
           }
@@ -10011,21 +10011,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "换底为自然对数后，同一个分子的符号决定分母变大时商的变化方向。",
+            "point_zh": "同一正真数下，换底后要看公共分子的符号，再比较两个分母。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两数公用正分子 $\\ln 6$，小底数对应较大对数，二者之比为 $\\ln 3/\\ln 2$。",
+            "point_zh": "底数 $1/3$ 是 $3$ 的倒数，故它的自然对数为 $-\\ln 3$。两项换底后公共分子 $\\ln 6\\ne0$，前者除以后者得到 $-\\ln 3/\\ln 2$。再除以 $\\log_{2}3$ 得 $-1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2(1/4)=-2<\\log_4(1/4)=-1$，此时分子为负。",
+            "point_zh": "先把各项换成自然对数，哪些量相同？这些量分别是什么符号？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:(log(2*3,2)/log(2*3,3))/log(3,2)"
+        "reference_solver": "sympy:(log(2*3,2)/log(2*3,1/3))/log(3,2)"
       },
       "variants_count": 16,
       "verified_50_seeds": true,
@@ -10056,7 +10056,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{2}4$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{2}(4)$。三个真数均为正，且按顺序增大，底数 $2>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 3,
@@ -10065,7 +10065,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{3}9$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{3}(9)$。三个真数均为正，且按顺序增大，底数 $3>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 4,
@@ -10074,7 +10074,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{4}16$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{4}(16)$。三个真数均为正，且按顺序增大，底数 $4>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 5,
@@ -10083,7 +10083,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{5}25$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{5}(25)$。三个真数均为正，且按顺序增大，底数 $5>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 6,
@@ -10092,7 +10092,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{6}36$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{6}(36)$。三个真数均为正，且按顺序增大，底数 $6>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 7,
@@ -10101,7 +10101,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{7}49$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{7}(49)$。三个真数均为正，且按顺序增大，底数 $7>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 8,
@@ -10110,7 +10110,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{8}64$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{8}(64)$。三个真数均为正，且按顺序增大，底数 $8>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 9,
@@ -10119,7 +10119,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{9}81$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{9}(81)$。三个真数均为正，且按顺序增大，底数 $9>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 10,
@@ -10128,7 +10128,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{10}100$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{10}(100)$。三个真数均为正，且按顺序增大，底数 $10>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 11,
@@ -10137,7 +10137,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{11}121$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{11}(121)$。三个真数均为正，且按顺序增大，底数 $11>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 12,
@@ -10146,7 +10146,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{12}144$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{12}(144)$。三个真数均为正，且按顺序增大，底数 $12>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 13,
@@ -10155,7 +10155,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{13}169$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{13}(169)$。三个真数均为正，且按顺序增大，底数 $13>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 14,
@@ -10164,7 +10164,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{14}196$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{14}(196)$。三个真数均为正，且按顺序增大，底数 $14>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 15,
@@ -10173,7 +10173,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{15}225$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{15}(225)$。三个真数均为正，且按顺序增大，底数 $15>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 16,
@@ -10182,7 +10182,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{16}256$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{16}(256)$。三个真数均为正，且按顺序增大，底数 $16>1$，故对数也按此顺序增大。"
         },
         {
           "val_v": 17,
@@ -10191,7 +10191,7 @@
           "w1": "$A<C<B$",
           "w2": "$B<A<C$",
           "w3": "$C<B<A$",
-          "reason": "把中间量写成 $\\log_{17}289$，三个真数递增且底数大于一。"
+          "reason": "中间量 $B=2=\\log_{17}(289)$。三个真数均为正，且按顺序增大，底数 $17>1$，故对数也按此顺序增大。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10201,46 +10201,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t07.s3",
-          "prompt_zh": "比较 $\\ln u$ 与给定常数 $c$，对 $u>0$ 可转成哪两个量的比较？",
-          "action_zh": "$u$ 和 $e^c$。",
-          "why_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+          "prompt_zh": "设 $u>0$。$\\ln u<c$ 等价于什么？",
+          "action_zh": "$u<e^c$。",
+          "why_zh": "同取以自然常数为底的指数函数，不改变不等号方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$u$ 和 $e^c$",
-            "B": "$u$ 和 $c$",
-            "C": "$u$ 和 $c^2$"
+            "A": "$u<e^c$",
+            "B": "$u>e^c$",
+            "C": "$u<c$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "hm_exp_base_mono_swap",
-            "C": "hm_log_change_base_err"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似。",
-              "text_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似。"
+              "prompt_zh": "哪个函数可以把自然对数还原为它的真数？",
+              "text_zh": "哪个函数可以把自然对数还原为它的真数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用同一个严格递增函数作用于两边会保持严格不等号吗？",
-              "text_zh": "用同一个严格递增函数作用于两边会保持严格不等号吗？",
+              "prompt_zh": "正数 $p,q$ 满足 $p^2>q^2$，则 $p$ 与 $q$ 的次序如何？",
+              "text_zh": "正数 $p,q$ 满足 $p^2>q^2$，则 $p$ 与 $q$ 的次序如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$p<q$",
+                "$p>q$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$p>q$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$u$ 和 $e^c$。通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
-              "text_zh": "$u$ 和 $e^c$。通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。"
+              "prompt_zh": "$u<e^c$。同取以自然常数为底的指数函数，不改变不等号方向。",
+              "text_zh": "$u<e^c$。同取以自然常数为底的指数函数，不改变不等号方向。"
             }
           ]
         },
@@ -10250,7 +10250,7 @@
           "kc_id": "h_math.u03.t07.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+          "why_zh": "把待比较的各项放在同一个基准两边，注意严格不等号和等号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10261,29 +10261,29 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_exp_log_inv_sym_err",
+            "A": "hm_exp_base_mono_swap",
             "B": "hm_log_change_base_err",
-            "C": "hm_exp_base_mono_swap"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
-              "text_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。"
+              "prompt_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？",
+              "text_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较 $\\ln u$ 与给定常数 $c$，对 $u>0$ 可转成哪两个量的比较？",
-              "text_zh": "比较 $\\ln u$ 与给定常数 $c$，对 $u>0$ 可转成哪两个量的比较？",
+              "prompt_zh": "设 $u>0$。$\\ln u<c$ 等价于什么？",
+              "text_zh": "设 $u>0$。$\\ln u<c$ 等价于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$u$ 和 $e^c$",
-                "$u$ 和 $c$",
-                "$u$ 和 $c^2$"
+                "$u<e^c$",
+                "$u>e^c$",
+                "$u<c$"
               ],
-              "sub_expected": "$u$ 和 $e^c$",
+              "sub_expected": "$u<e^c$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10299,7 +10299,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_exp_log_inv_sym_err"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "key": "B",
@@ -10309,7 +10309,7 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -10322,7 +10322,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_exp_log_inv_sym_err"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "is_correct": false,
@@ -10334,7 +10334,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -10346,7 +10346,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+          "point_zh": "把待比较的各项放在同一个基准两边，注意严格不等号和等号。",
           "required": true
         },
         {
@@ -10356,7 +10356,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似。",
+          "point_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？",
           "required": false
         }
       ],
@@ -10376,8 +10376,8 @@
         "stem_zh": "若 $A=\\sqrt{5}$，$B=2$，$C=\\log_2(2^{2}+1)$，比较 $A,B,C$ 中哪些超过 $2$。",
         "expected_answer": "仅 $A,C$",
         "final_answer": "仅 $A,C$",
-        "action_zh": "平方比较可知 $A>2$，对数的真数又超过 $2^{2}$，所以 $C>2$。",
-        "why_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+        "action_zh": "平方根的被开方数比 $2^2$ 大一，故 $A>2$。对数真数比 $2^{2}$ 大一，底数大于一，故 $C>2$。$B$ 只等于给定值。",
+        "why_zh": "把待比较的各项放在同一个基准两边，注意严格不等号和等号。",
         "final_options": [
           {
             "key": "A",
@@ -10391,13 +10391,13 @@
           },
           {
             "key": "C",
-            "text": "三者都超过",
-            "misconception_code": "hm_exp_log_inv_sym_err"
+            "text": "仅 $C$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "仅 $C$",
-            "misconception_code": "hm_log_change_base_err"
+            "text": "三者都超过",
+            "misconception_code": "hm_ineq_endpt_eq_err"
           }
         ],
         "steps": [
@@ -10405,45 +10405,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t07.s3",
-            "prompt_zh": "用同一个严格递增函数作用于两边会保持严格不等号吗？",
-            "action_zh": "是。通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
-            "why_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+            "prompt_zh": "正数 $p,q$ 满足 $p^2>q^2$，则 $p$ 与 $q$ 的次序如何？",
+            "action_zh": "$p>q$。",
+            "why_zh": "在正数范围内平方与开平方都严格递增。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$p<q$",
+              "B": "$p>q$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_exp_base_mono_swap"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似",
-                "text_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似"
+                "prompt_zh": "给两个平方数同时开算术平方根。",
+                "text_zh": "给两个平方数同时开算术平方根。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较 $\\ln u$ 与给定常数 $c$，对 $u>0$ 可转成哪两个量的比较？",
-                "text_zh": "比较 $\\ln u$ 与给定常数 $c$，对 $u>0$ 可转成哪两个量的比较？",
+                "prompt_zh": "设 $u>0$。$\\ln u<c$ 等价于什么？",
+                "text_zh": "设 $u>0$。$\\ln u<c$ 等价于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$u$ 和 $c^2$",
-                  "$u$ 和 $c$",
-                  "$u$ 和 $e^c$"
+                  "$u<e^c$",
+                  "$u>e^c$",
+                  "$u<c$"
                 ],
-                "sub_expected": "$u$ 和 $e^c$",
+                "sub_expected": "$u<e^c$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
-                "text_zh": "是。通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。"
+                "prompt_zh": "$p>q$。在正数范围内平方与开平方都严格递增。",
+                "text_zh": "$p>q$。在正数范围内平方与开平方都严格递增。"
               }
             ]
           },
@@ -10452,47 +10452,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t07.s3",
             "prompt_zh": "若 $A=\\sqrt{5}$，$B=2$，$C=\\log_2(2^{2}+1)$，比较 $A,B,C$ 中哪些超过 $2$。",
-            "action_zh": "平方比较可知 $A>2$，对数的真数又超过 $2^{2}$，所以 $C>2$。",
-            "why_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+            "action_zh": "平方根的被开方数比 $2^2$ 大一，故 $A>2$。对数真数比 $2^{2}$ 大一，底数大于一，故 $C>2$。$B$ 只等于给定值。",
+            "why_zh": "把待比较的各项放在同一个基准两边，注意严格不等号和等号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "仅 $A,C$",
               "B": "仅 $A$",
-              "C": "三者都超过",
-              "D": "仅 $C$"
+              "C": "仅 $C$",
+              "D": "三者都超过"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "hm_exp_base_mono_swap",
-              "C": "hm_exp_log_inv_sym_err",
-              "D": "hm_log_change_base_err"
+              "C": "formula_misapplied",
+              "D": "hm_ineq_endpt_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
-                "text_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。"
+                "prompt_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？",
+                "text_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用同一个严格递增函数作用于两边会保持严格不等号吗？",
-                "text_zh": "用同一个严格递增函数作用于两边会保持严格不等号吗？",
+                "prompt_zh": "正数 $p,q$ 满足 $p^2>q^2$，则 $p$ 与 $q$ 的次序如何？",
+                "text_zh": "正数 $p,q$ 满足 $p^2>q^2$，则 $p$ 与 $q$ 的次序如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$p<q$",
+                  "$p>q$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$p>q$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "平方比较可知 $A>2$，对数的真数又超过 $2^{2}$，所以 $C>2$。因此，答案为仅 $A,C$。",
-                "text_zh": "平方比较可知 $A>2$，对数的真数又超过 $2^{2}$，所以 $C>2$。因此，答案为仅 $A,C$。"
+                "prompt_zh": "平方根的被开方数比 $2^2$ 大一，故 $A>2$。对数真数比 $2^{2}$ 大一，底数大于一，故 $C>2$。$B$ 只等于给定值。所以选 仅 $A,C$。",
+                "text_zh": "平方根的被开方数比 $2^2$ 大一，故 $A>2$。对数真数比 $2^{2}$ 大一，底数大于一，故 $C>2$。$B$ 只等于给定值。所以选 仅 $A,C$。"
               }
             ]
           }
@@ -10500,17 +10500,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "通过构造同底幂或同底对数，把不易估计的数夹在便于计算的界之间。",
+            "point_zh": "把待比较的各项放在同一个基准两边，注意严格不等号和等号。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "平方比较可知 $A>2$，对数的真数又超过 $2^{2}$，所以 $C>2$。",
+            "point_zh": "平方根的被开方数比 $2^2$ 大一，故 $A>2$。对数真数比 $2^{2}$ 大一，底数大于一，故 $C>2$。$B$ 只等于给定值。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$2^3<9<2^4$ 能推出 $3<\\log_2 9<4$，不需要小数近似。",
+            "point_zh": "先看哪个量适合当作中间值。能否用严格递增的函数比较？",
             "required": false
           }
         ]
@@ -10544,7 +10544,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 3,
@@ -10554,7 +10554,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 4,
@@ -10564,7 +10564,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 5,
@@ -10574,7 +10574,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 6,
@@ -10584,7 +10584,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 7,
@@ -10594,7 +10594,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 8,
@@ -10604,7 +10604,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 9,
@@ -10614,7 +10614,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 10,
@@ -10624,7 +10624,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 11,
@@ -10634,7 +10634,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 12,
@@ -10644,7 +10644,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 13,
@@ -10654,7 +10654,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 2,
@@ -10664,7 +10664,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 3,
@@ -10674,7 +10674,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 4,
@@ -10684,7 +10684,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         },
         {
           "val_v": 5,
@@ -10694,7 +10694,7 @@
           "w1": "$p<r<q$",
           "w2": "$q<r<p$",
           "w3": "$r<q<p$",
-          "reason": "固定次数的正幂最终超过对数，底数大于一的指数又最终超过该正幂。"
+          "reason": "当自变量趋向正无穷时，对数与固定正次幂之比趋于零，该幂与固定底数大于一的指数函数之比也趋于零。三者最终都为正，因此从某处起保持这个次序。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10704,46 +10704,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t08.s1",
-          "prompt_zh": "指数函数最终比任一固定正次幂增长得快，对底数有什么限制？",
-          "action_zh": "大于 $1$。",
-          "why_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+          "prompt_zh": "令 $k$ 是固定的正整数。要使 $a^x$ 最终超过 $x^k$，正底数 $a$ 应满足哪一项？",
+          "action_zh": "$a>1$。",
+          "why_zh": "当底数为一时，幂是常数。若正底数小于一，幂会随输入增大而减小。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "在 $0$ 与 $1$ 之间",
-            "B": "等于 $1$",
-            "C": "大于 $1$"
+            "A": "$a=1$",
+            "B": "$0<a<1$",
+            "C": "$a>1$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_power_func_quad_dom_err",
-            "B": "hm_log_arg_domain_drop"
+            "A": "hm_ineq_endpt_eq_err",
+            "B": "hm_exp_base_mono_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优。",
-              "text_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优。"
+              "prompt_zh": "分别设底数为一、一半、二，比较变化方向。",
+              "text_zh": "分别设底数为一、一半、二，比较变化方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "最终增长更快是否说明每一个正数处的函数值都更大？",
-              "text_zh": "最终增长更快是否说明每一个正数处的函数值都更大？",
+              "prompt_zh": "从某项起始终较大，能推出最初几项也都较大吗？",
+              "text_zh": "从某项起始终较大，能推出最初几项也都较大吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "大于 $1$。长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
-              "text_zh": "大于 $1$。长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。"
+              "prompt_zh": "$a>1$。当底数为一时，幂是常数。若正底数小于一，幂会随输入增大而减小。",
+              "text_zh": "$a>1$。当底数为一时，幂是常数。若正底数小于一，幂会随输入增大而减小。"
             }
           ]
         },
@@ -10753,7 +10753,7 @@
           "kc_id": "h_math.u03.t08.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+          "why_zh": "增长快慢要比较充分大时的表现，少量起始值不能代替长期关系。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10765,28 +10765,28 @@
           "expected_answer": "D",
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
-            "B": "hm_power_func_quad_dom_err",
-            "C": "hm_log_arg_domain_drop"
+            "B": "formula_misapplied",
+            "C": "hm_exp_base_mono_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
-              "text_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。"
+              "prompt_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？",
+              "text_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "指数函数最终比任一固定正次幂增长得快，对底数有什么限制？",
-              "text_zh": "指数函数最终比任一固定正次幂增长得快，对底数有什么限制？",
+              "prompt_zh": "令 $k$ 是固定的正整数。要使 $a^x$ 最终超过 $x^k$，正底数 $a$ 应满足哪一项？",
+              "text_zh": "令 $k$ 是固定的正整数。要使 $a^x$ 最终超过 $x^k$，正底数 $a$ 应满足哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "在 $0$ 与 $1$ 之间",
-                "等于 $1$",
-                "大于 $1$"
+                "$a=1$",
+                "$0<a<1$",
+                "$a>1$"
               ],
-              "sub_expected": "大于 $1$",
+              "sub_expected": "$a>1$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10807,12 +10807,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_power_func_quad_dom_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "key": "D",
@@ -10831,13 +10831,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_power_func_quad_dom_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_exp_base_mono_swap"
         },
         {
           "is_correct": true,
@@ -10849,7 +10849,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+          "point_zh": "增长快慢要比较充分大时的表现，少量起始值不能代替长期关系。",
           "required": true
         },
         {
@@ -10859,7 +10859,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优。",
+          "point_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？",
           "required": false
         }
       ],
@@ -10879,13 +10879,13 @@
         "stem_zh": "随 $n$ 增大，比较 $A=2^n$ 与 $B=n^{3}$ 的长期大小关系。",
         "expected_answer": "从某一项起一直有 $A>B$",
         "final_answer": "从某一项起一直有 $A>B$",
-        "action_zh": "每增长一步，指数项按固定倍数 $2$ 放大，幂项的相邻比 $(1+1/n)^{3}$ 则趋于一。",
-        "why_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+        "action_zh": "当 $n=2$ 时，$A=4<B=8$，并非每一项都满足 $A>B$。比较相邻项，指数项的比值固定且大于一，幂项的比值趋于一。故 $A/B$ 的相邻项比值最终持续大于某个固定的、超过一的数，$A/B$ 会趋向正无穷。",
+        "why_zh": "增长快慢要比较充分大时的表现，少量起始值不能代替长期关系。",
         "final_options": [
           {
             "key": "A",
-            "text": "两者最终恒等",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "从某一项起一直有 $B>A$",
+            "misconception_code": "hm_exp_base_mono_swap"
           },
           {
             "key": "B",
@@ -10894,13 +10894,13 @@
           },
           {
             "key": "C",
-            "text": "两者会无穷多次交替超越",
+            "text": "对每个正整数都有 $A>B$",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "从某一项起一直有 $B>A$",
-            "misconception_code": "hm_power_func_quad_dom_err"
+            "text": "两者会无穷多次交替超越",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -10908,45 +10908,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t08.s1",
-            "prompt_zh": "最终增长更快是否说明每一个正数处的函数值都更大？",
-            "action_zh": "否。长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
-            "why_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+            "prompt_zh": "从某项起始终较大，能推出最初几项也都较大吗？",
+            "action_zh": "不能。",
+            "why_zh": "从某项起只对后面的项作要求。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_power_func_quad_dom_err"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优",
-                "text_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优"
+                "prompt_zh": "在分界点之前，条件限制了哪些项？",
+                "text_zh": "在分界点之前，条件限制了哪些项？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "指数函数最终比任一固定正次幂增长得快，对底数有什么限制？",
-                "text_zh": "指数函数最终比任一固定正次幂增长得快，对底数有什么限制？",
+                "prompt_zh": "令 $k$ 是固定的正整数。要使 $a^x$ 最终超过 $x^k$，正底数 $a$ 应满足哪一项？",
+                "text_zh": "令 $k$ 是固定的正整数。要使 $a^x$ 最终超过 $x^k$，正底数 $a$ 应满足哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "在 $0$ 与 $1$ 之间",
-                  "大于 $1$",
-                  "等于 $1$"
+                  "$a=1$",
+                  "$0<a<1$",
+                  "$a>1$"
                 ],
-                "sub_expected": "大于 $1$",
+                "sub_expected": "$a>1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
-                "text_zh": "否。长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。"
+                "prompt_zh": "不能。从某项起只对后面的项作要求。",
+                "text_zh": "不能。从某项起只对后面的项作要求。"
               }
             ]
           },
@@ -10955,47 +10955,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t08.s1",
             "prompt_zh": "随 $n$ 增大，比较 $A=2^n$ 与 $B=n^{3}$ 的长期大小关系。",
-            "action_zh": "每增长一步，指数项按固定倍数 $2$ 放大，幂项的相邻比 $(1+1/n)^{3}$ 则趋于一。",
-            "why_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+            "action_zh": "当 $n=2$ 时，$A=4<B=8$，并非每一项都满足 $A>B$。比较相邻项，指数项的比值固定且大于一，幂项的比值趋于一。故 $A/B$ 的相邻项比值最终持续大于某个固定的、超过一的数，$A/B$ 会趋向正无穷。",
+            "why_zh": "增长快慢要比较充分大时的表现，少量起始值不能代替长期关系。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "两者最终恒等",
+              "A": "从某一项起一直有 $B>A$",
               "B": "从某一项起一直有 $A>B$",
-              "C": "两者会无穷多次交替超越",
-              "D": "从某一项起一直有 $B>A$"
+              "C": "对每个正整数都有 $A>B$",
+              "D": "两者会无穷多次交替超越"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_arg_domain_drop",
+              "A": "hm_exp_base_mono_swap",
               "C": "domain_boundary_omitted",
-              "D": "hm_power_func_quad_dom_err"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
-                "text_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。"
+                "prompt_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？",
+                "text_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最终增长更快是否说明每一个正数处的函数值都更大？",
-                "text_zh": "最终增长更快是否说明每一个正数处的函数值都更大？",
+                "prompt_zh": "从某项起始终较大，能推出最初几项也都较大吗？",
+                "text_zh": "从某项起始终较大，能推出最初几项也都较大吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "每增长一步，指数项按固定倍数 $2$ 放大，幂项的相邻比 $(1+1/n)^{3}$ 则趋于一。因此，答案为从某一项起一直有 $A>B$。",
-                "text_zh": "每增长一步，指数项按固定倍数 $2$ 放大，幂项的相邻比 $(1+1/n)^{3}$ 则趋于一。因此，答案为从某一项起一直有 $A>B$。"
+                "prompt_zh": "当 $n=2$ 时，$A=4<B=8$，并非每一项都满足 $A>B$。比较相邻项，指数项的比值固定且大于一，幂项的比值趋于一。故 $A/B$ 的相邻项比值最终持续大于某个固定的、超过一的数，$A/B$ 会趋向正无穷。所以选 从某一项起一直有 $A>B$。",
+                "text_zh": "当 $n=2$ 时，$A=4<B=8$，并非每一项都满足 $A>B$。比较相邻项，指数项的比值固定且大于一，幂项的比值趋于一。故 $A/B$ 的相邻项比值最终持续大于某个固定的、超过一的数，$A/B$ 会趋向正无穷。所以选 从某一项起一直有 $A>B$。"
               }
             ]
           }
@@ -11003,17 +11003,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "长期比较需要指定自变量趋向正无穷，并固定底数和幂指数。",
+            "point_zh": "增长快慢要比较充分大时的表现，少量起始值不能代替长期关系。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "每增长一步，指数项按固定倍数 $2$ 放大，幂项的相邻比 $(1+1/n)^{3}$ 则趋于一。",
+            "point_zh": "当 $n=2$ 时，$A=4<B=8$，并非每一项都满足 $A>B$。比较相邻项，指数项的比值固定且大于一，幂项的比值趋于一。故 $A/B$ 的相邻项比值最终持续大于某个固定的、超过一的数，$A/B$ 会趋向正无穷。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在 $x=3$ 时 $2^x=8<x^2=9$，不妨碍指数函数最终占优。",
+            "point_zh": "哪个指数是固定的？哪个底数是固定的？它和一相比怎样？",
             "required": false
           }
         ]
@@ -11046,8 +11046,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=3$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $3-2=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 3,
@@ -11056,8 +11056,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=4$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $4-3=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 4,
@@ -11066,8 +11066,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=5$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $5-4=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 5,
@@ -11076,8 +11076,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=6$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $6-5=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 6,
@@ -11086,8 +11086,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=7$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $7-6=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 7,
@@ -11096,8 +11096,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=8$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $8-7=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 8,
@@ -11106,8 +11106,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=9$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $9-8=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 9,
@@ -11116,8 +11116,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=10$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $10-9=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 10,
@@ -11126,8 +11126,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=11$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $11-10=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 11,
@@ -11136,8 +11136,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=12$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $12-11=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 12,
@@ -11146,8 +11146,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=13$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $13-12=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 13,
@@ -11156,8 +11156,8 @@
           "ok": "1",
           "w1": "2",
           "w2": "3",
-          "w3": "0",
-          "reason": "在 $x=14$ 处，指数与一次项自变量均为 $1$，先算乘方再作差。"
+          "w3": "-1",
+          "reason": "两函数都以 $14-13=1$ 为内部输入，因此差是 $2^{1}-1=1$。"
         },
         {
           "val_v": 2,
@@ -11166,8 +11166,8 @@
           "ok": "2",
           "w1": "4",
           "w2": "6",
-          "w3": "3",
-          "reason": "在 $x=4$ 处，指数与一次项自变量均为 $2$，先算乘方再作差。"
+          "w3": "-2",
+          "reason": "两函数都以 $4-2=2$ 为内部输入，因此差是 $2^{2}-2=2$。"
         },
         {
           "val_v": 3,
@@ -11176,8 +11176,8 @@
           "ok": "2",
           "w1": "4",
           "w2": "6",
-          "w3": "3",
-          "reason": "在 $x=5$ 处，指数与一次项自变量均为 $2$，先算乘方再作差。"
+          "w3": "-2",
+          "reason": "两函数都以 $5-3=2$ 为内部输入，因此差是 $2^{2}-2=2$。"
         },
         {
           "val_v": 4,
@@ -11186,8 +11186,8 @@
           "ok": "2",
           "w1": "4",
           "w2": "6",
-          "w3": "3",
-          "reason": "在 $x=6$ 处，指数与一次项自变量均为 $2$，先算乘方再作差。"
+          "w3": "-2",
+          "reason": "两函数都以 $6-4=2$ 为内部输入，因此差是 $2^{2}-2=2$。"
         },
         {
           "val_v": 5,
@@ -11196,8 +11196,8 @@
           "ok": "2",
           "w1": "4",
           "w2": "6",
-          "w3": "3",
-          "reason": "在 $x=7$ 处，指数与一次项自变量均为 $2$，先算乘方再作差。"
+          "w3": "-2",
+          "reason": "两函数都以 $7-5=2$ 为内部输入，因此差是 $2^{2}-2=2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -11207,46 +11207,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t08.s2",
-          "prompt_zh": "比较两条函数图像在交点两侧的高低，需要研究哪个量？",
-          "action_zh": "相同横坐标处两函数值之差的符号。",
-          "why_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+          "prompt_zh": "当 $f(x)>g(x)$ 时，$f(x)-g(x)$ 的符号是什么？",
+          "action_zh": "正。",
+          "why_zh": "在同一点上较大的值减较小的值，差为正。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "相同横坐标处两函数值之差的符号",
-            "B": "交点到原点的距离",
-            "C": "两个函数定义域端点的和"
+            "A": "正",
+            "B": "负",
+            "C": "零"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_power_func_quad_dom_err",
+            "B": "sign_inversion",
             "C": "hm_ineq_endpt_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小。",
-              "text_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小。"
+              "prompt_zh": "作差时谁是被减数？",
+              "text_zh": "作差时谁是被减数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两条曲线相交就一定会在交点两侧交换上下位置吗？",
-              "text_zh": "两条曲线相交就一定会在交点两侧交换上下位置吗？",
+              "prompt_zh": "两条曲线有公共点，能推出两者在该点两侧交换上下位置吗？",
+              "text_zh": "两条曲线有公共点，能推出两者在该点两侧交换上下位置吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "相同横坐标处两函数值之差的符号。先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
-              "text_zh": "相同横坐标处两函数值之差的符号。先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。"
+              "prompt_zh": "正。在同一点上较大的值减较小的值，差为正。",
+              "text_zh": "正。在同一点上较大的值减较小的值，差为正。"
             }
           ]
         },
@@ -11256,35 +11256,35 @@
           "kc_id": "h_math.u03.t08.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+          "why_zh": "比较函数值时先确定同一个合法输入。若求交点，则要解两函数值相等的方程。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_power_func_quad_dom_err",
-            "{w2}": "hm_ineq_endpt_eq_err",
-            "{w3}": "formula_misapplied"
+            "{w1}": "formula_misapplied",
+            "{w2}": "sign_inversion",
+            "{w3}": "hm_set_rep_var_confused"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
-              "text_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。"
+              "prompt_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。",
+              "text_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较两条函数图像在交点两侧的高低，需要研究哪个量？",
-              "text_zh": "比较两条函数图像在交点两侧的高低，需要研究哪个量？",
+              "prompt_zh": "当 $f(x)>g(x)$ 时，$f(x)-g(x)$ 的符号是什么？",
+              "text_zh": "当 $f(x)>g(x)$ 时，$f(x)-g(x)$ 的符号是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "相同横坐标处两函数值之差的符号",
-                "交点到原点的距离",
-                "两个函数定义域端点的和"
+                "正",
+                "负",
+                "零"
               ],
-              "sub_expected": "相同横坐标处两函数值之差的符号",
+              "sub_expected": "正",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -11308,25 +11308,25 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_power_func_quad_dom_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+          "point_zh": "比较函数值时先确定同一个合法输入。若求交点，则要解两函数值相等的方程。",
           "required": true
         },
         {
@@ -11336,7 +11336,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小。",
+          "point_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。",
           "required": false
         }
       ],
@@ -11357,13 +11357,13 @@
         "stem_zh": "直线 $y=2$ 与曲线 $y=\\log_2(x-3)$ 相交，求交点横坐标。",
         "expected_answer": "7",
         "final_answer": "7",
-        "action_zh": "有 $x-3=2^{2}$，所得横坐标严格大于 $3$。",
-        "why_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+        "action_zh": "交点满足 $\\log_2(x-3)=2$。真数 $x-3=2^{2}=4>0$，故横坐标为 $3+4$。",
+        "why_zh": "比较函数值时先确定同一个合法输入。若求交点，则要解两函数值相等的方程。",
         "final_options": [
           {
             "key": "A",
-            "text": "1",
-            "misconception_code": "formula_misapplied"
+            "text": "4",
+            "misconception_code": "hm_func_shift_reflect_err"
           },
           {
             "key": "B",
@@ -11372,13 +11372,13 @@
           },
           {
             "key": "C",
-            "text": "5",
-            "misconception_code": "hm_power_func_quad_dom_err"
+            "text": "1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "4",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "13/4",
+            "misconception_code": "hm_log_change_base_err"
           }
         ],
         "steps": [
@@ -11386,45 +11386,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t08.s2",
-            "prompt_zh": "两条曲线相交就一定会在交点两侧交换上下位置吗？",
-            "action_zh": "否。先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
-            "why_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+            "prompt_zh": "两条曲线有公共点，能推出两者在该点两侧交换上下位置吗？",
+            "action_zh": "不能。",
+            "why_zh": "例如开口向上的抛物线与横轴相切，切点两侧都在横轴上方。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_power_func_quad_dom_err"
+              "B": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小",
-                "text_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小"
+                "prompt_zh": "差为零以后，差的符号是否一定改变？",
+                "text_zh": "差为零以后，差的符号是否一定改变？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较两条函数图像在交点两侧的高低，需要研究哪个量？",
-                "text_zh": "比较两条函数图像在交点两侧的高低，需要研究哪个量？",
+                "prompt_zh": "当 $f(x)>g(x)$ 时，$f(x)-g(x)$ 的符号是什么？",
+                "text_zh": "当 $f(x)>g(x)$ 时，$f(x)-g(x)$ 的符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个函数定义域端点的和",
-                  "交点到原点的距离",
-                  "相同横坐标处两函数值之差的符号"
+                  "正",
+                  "负",
+                  "零"
                 ],
-                "sub_expected": "相同横坐标处两函数值之差的符号",
+                "sub_expected": "正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
-                "text_zh": "否。先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。"
+                "prompt_zh": "不能。例如开口向上的抛物线与横轴相切，切点两侧都在横轴上方。",
+                "text_zh": "不能。例如开口向上的抛物线与横轴相切，切点两侧都在横轴上方。"
               }
             ]
           },
@@ -11433,47 +11433,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t08.s2",
             "prompt_zh": "直线 $y=2$ 与曲线 $y=\\log_2(x-3)$ 相交，求交点横坐标。",
-            "action_zh": "有 $x-3=2^{2}$，所得横坐标严格大于 $3$。",
-            "why_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+            "action_zh": "交点满足 $\\log_2(x-3)=2$。真数 $x-3=2^{2}=4>0$，故横坐标为 $3+4$。",
+            "why_zh": "比较函数值时先确定同一个合法输入。若求交点，则要解两函数值相等的方程。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "1",
+              "A": "4",
               "B": "7",
-              "C": "5",
-              "D": "4"
+              "C": "1",
+              "D": "13/4"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "formula_misapplied",
-              "C": "hm_power_func_quad_dom_err",
-              "D": "hm_ineq_endpt_eq_err"
+              "A": "hm_func_shift_reflect_err",
+              "C": "sign_inversion",
+              "D": "hm_log_change_base_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
-                "text_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。"
+                "prompt_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。",
+                "text_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条曲线相交就一定会在交点两侧交换上下位置吗？",
-                "text_zh": "两条曲线相交就一定会在交点两侧交换上下位置吗？",
+                "prompt_zh": "两条曲线有公共点，能推出两者在该点两侧交换上下位置吗？",
+                "text_zh": "两条曲线有公共点，能推出两者在该点两侧交换上下位置吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "有 $x-3=2^{2}$，所得横坐标严格大于 $3$。因此，答案为$7$。",
-                "text_zh": "有 $x-3=2^{2}$，所得横坐标严格大于 $3$。因此，答案为$7$。"
+                "prompt_zh": "交点满足 $\\log_2(x-3)=2$。真数 $x-3=2^{2}=4>0$，故横坐标为 $3+4$。所以选 7。",
+                "text_zh": "交点满足 $\\log_2(x-3)=2$。真数 $x-3=2^{2}=4>0$，故横坐标为 $3+4$。所以选 7。"
               }
             ]
           }
@@ -11481,17 +11481,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先在公共定义域内找交点，再按区间检查差的正负，接触时未必变号。",
+            "point_zh": "比较函数值时先确定同一个合法输入。若求交点，则要解两函数值相等的方程。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "有 $x-3=2^{2}$，所得横坐标严格大于 $3$。",
+            "point_zh": "交点满足 $\\log_2(x-3)=2$。真数 $x-3=2^{2}=4>0$，故横坐标为 $3+4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$2^x=x^2$ 在 $x=2$ 和 $x=4$ 都成立，取 $x=3$ 则指数项较小。",
+            "point_zh": "先写出各个函数在指定输入下的表达式，再看题目要哪一个量。",
             "required": false
           }
         ],
