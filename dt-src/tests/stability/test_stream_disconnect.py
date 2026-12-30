@@ -416,3 +416,86 @@ async def test_task_log_disconnect_drops_only_the_failed_subscription(monkeypatc
         assert (await asyncio.wait_for(queue.get(), 1))["payload"] == {"percent": 2}
     finally:
         manager.unsubscribe("kb", queue, loop)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stage", ["iterator", "background"])
+@pytest.mark.parametrize("failure", [ClientDisconnect, WebSocketDisconnect, OSError])
+async def test_disconnect_reported_during_finalization_preserves_real_cleanup_errors(
+    stage, failure
+):
+    from deeptutor.api.routers._streaming import StreamingResponse
+
+    events = []
+
+    async def finalize(name):
+        await asyncio.sleep(0)
+        events.append(name)
+        if name == stage:
+            raise failure()
+
+    async def producer():
+        try:
+            yield b"first"
+        finally:
+            await finalize("iterator")
+
+    async def send(message):
+        if message["type"] == "http.response.body":
+            raise ClientDisconnect()
+
+    response = StreamingResponse(producer(), background=BackgroundTask(finalize, "background"))
+    call = response(_scope("2.4"), _idle, send)
+    if failure is OSError:
+        with pytest.raises(OSError):
+            await asyncio.wait_for(call, timeout=2)
+    else:
+        await asyncio.wait_for(call, timeout=2)
+    assert events == ["iterator", "background"]
+
+
+@pytest.mark.asyncio
+async def test_late_client_disconnect_does_not_mask_an_earlier_storage_failure():
+    from deeptutor.api.routers._streaming import StreamingResponse
+
+    async def producer():
+        yield b"first"
+        raise OSError("disk full")
+
+    async def release():
+        raise ClientDisconnect()
+
+    response = StreamingResponse(producer(), background=BackgroundTask(release))
+    with pytest.raises(OSError, match="disk full"):
+        await response(_scope("2.3"), _idle, _accept)
+
+
+@pytest.mark.asyncio
+async def test_cancel_during_background_disconnect_still_reaches_the_server():
+    from deeptutor.api.routers._streaming import StreamingResponse
+
+    running, finish, stopped = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    async def body():
+        yield b"last"
+
+    async def cleanup():
+        running.set()
+        await finish.wait()
+        stopped.set()
+        raise ClientDisconnect()
+
+    response = StreamingResponse(body(), background=BackgroundTask(cleanup))
+    task = asyncio.create_task(response(_scope("2.4"), _idle, _accept))
+    try:
+        await asyncio.wait_for(running.wait(), 2)
+        task.cancel()
+        await asyncio.sleep(0)
+        finish.set()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, 2)
+        assert stopped.is_set()
+    finally:
+        finish.set()
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)

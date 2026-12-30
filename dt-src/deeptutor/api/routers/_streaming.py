@@ -1,6 +1,7 @@
 """HTTP streams own their iterators until the ASGI call has finished cleanup."""
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 
 from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
@@ -42,6 +43,14 @@ async def listen_for_peer_loss(receive: Receive) -> None:
         return
 
 
+async def _finalize(release: Callable[[], Awaitable[None]]) -> None:
+    # A late disconnect must not replace an earlier producer error or cancellation.
+    try:
+        await release()
+    except (ClientDisconnect, WebSocketDisconnect):
+        pass
+
+
 class StreamingResponse(StarletteStreamingResponse):
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -71,7 +80,7 @@ class StreamingResponse(StarletteStreamingResponse):
                 try:
                     close = getattr(self.body_iterator, "aclose", None)
                     if close is not None:
-                        await close()
+                        await _finalize(close)
                 finally:
                     _peer_lost.reset(token)
 
@@ -92,4 +101,4 @@ class StreamingResponse(StarletteStreamingResponse):
                         task.result()
             finally:
                 if self.background is not None:
-                    await wait_for_cleanup(self.background())
+                    await wait_for_cleanup(_finalize(self.background))
