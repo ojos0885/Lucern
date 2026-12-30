@@ -15258,8 +15258,8 @@
           "ok": "$y=x^{2}$",
           "w1": "$y=2x^{2}$",
           "w2": "$y=x^{2}+1$",
-          "w3": "$y=2^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{2}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 3,
@@ -15267,8 +15267,8 @@
           "ok": "$y=x^{3}$",
           "w1": "$y=3x^{3}$",
           "w2": "$y=x^{3}+1$",
-          "w3": "$y=3^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{3}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 4,
@@ -15276,8 +15276,8 @@
           "ok": "$y=x^{4}$",
           "w1": "$y=4x^{4}$",
           "w2": "$y=x^{4}+1$",
-          "w3": "$y=4^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{4}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 5,
@@ -15285,8 +15285,8 @@
           "ok": "$y=x^{5}$",
           "w1": "$y=5x^{5}$",
           "w2": "$y=x^{5}+1$",
-          "w3": "$y=5^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{5}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 6,
@@ -15294,8 +15294,8 @@
           "ok": "$y=x^{6}$",
           "w1": "$y=6x^{6}$",
           "w2": "$y=x^{6}+1$",
-          "w3": "$y=6^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{6}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 7,
@@ -15303,8 +15303,8 @@
           "ok": "$y=x^{7}$",
           "w1": "$y=7x^{7}$",
           "w2": "$y=x^{7}+1$",
-          "w3": "$y=7^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{7}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 8,
@@ -15312,8 +15312,8 @@
           "ok": "$y=x^{8}$",
           "w1": "$y=8x^{8}$",
           "w2": "$y=x^{8}+1$",
-          "w3": "$y=8^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{8}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 9,
@@ -15321,8 +15321,8 @@
           "ok": "$y=x^{9}$",
           "w1": "$y=9x^{9}$",
           "w2": "$y=x^{9}+1$",
-          "w3": "$y=9^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{9}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 10,
@@ -15330,8 +15330,8 @@
           "ok": "$y=x^{10}$",
           "w1": "$y=10x^{10}$",
           "w2": "$y=x^{10}+1$",
-          "w3": "$y=10^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{10}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 11,
@@ -15339,8 +15339,8 @@
           "ok": "$y=x^{11}$",
           "w1": "$y=11x^{11}$",
           "w2": "$y=x^{11}+1$",
-          "w3": "$y=11^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{11}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 12,
@@ -15348,8 +15348,8 @@
           "ok": "$y=x^{12}$",
           "w1": "$y=12x^{12}$",
           "w2": "$y=x^{12}+1$",
-          "w3": "$y=12^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{12}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 13,
@@ -15357,8 +15357,8 @@
           "ok": "$y=x^{13}$",
           "w1": "$y=13x^{13}$",
           "w2": "$y=x^{13}+1$",
-          "w3": "$y=13^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{13}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 14,
@@ -15366,8 +15366,8 @@
           "ok": "$y=x^{14}$",
           "w1": "$y=14x^{14}$",
           "w2": "$y=x^{14}+1$",
-          "w3": "$y=14^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{14}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 15,
@@ -15375,8 +15375,8 @@
           "ok": "$y=x^{15}$",
           "w1": "$y=15x^{15}$",
           "w2": "$y=x^{15}+1$",
-          "w3": "$y=15^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{15}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 16,
@@ -15384,8 +15384,8 @@
           "ok": "$y=x^{16}$",
           "w1": "$y=16x^{16}$",
           "w2": "$y=x^{16}+1$",
-          "w3": "$y=16^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{16}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         },
         {
           "val_v": 17,
@@ -15393,8 +15393,8 @@
           "ok": "$y=x^{17}$",
           "w1": "$y=17x^{17}$",
           "w2": "$y=x^{17}+1$",
-          "w3": "$y=17^x$",
-          "reason": "指数是常数，底数是自变量，幂前的系数为 $1$，不另加常数项。"
+          "w3": "$y=(x-1)^{17}+1$",
+          "reason": "幂函数 $y=x^\\alpha$ 以自变量作底数，指数是常数。幂前系数须为 $1$，也没有额外的常数项。平移后的曲线即使仍过 $(1,1)$，也要核对完整表达式。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -15404,9 +15404,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t10.s1",
-          "prompt_zh": "每个基本幂函数的图像一定经过哪个点？",
+          "prompt_zh": "不论实数指数取何值，$y=x^\\alpha$ 的图像必经过哪一点？",
           "action_zh": "$(1,1)$。",
-          "why_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+          "why_zh": "底数为 $1$ 时任何实数次幂都为 $1$。负指数时零不能作底数，奇整数指数时 $(-1)^\\alpha=-1$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15416,34 +15416,34 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_power_func_quad_dom_err",
-            "B": "domain_boundary_omitted"
+            "A": "domain_boundary_omitted",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式。",
-              "text_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式。"
+              "prompt_zh": "先用 $y=1/x$ 检查这些点。",
+              "text_zh": "先用 $y=1/x$ 检查这些点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只要函数图像经过 $(1,1)$ 就一定是幂函数吗？",
-              "text_zh": "只要函数图像经过 $(1,1)$ 就一定是幂函数吗？",
+              "prompt_zh": "图像过 $(1,1)$ 能否保证它表示幂函数？",
+              "text_zh": "图像过 $(1,1)$ 能否保证它表示幂函数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(1,1)$。底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
-              "text_zh": "$(1,1)$。底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。"
+              "prompt_zh": "$(1,1)$。底数为 $1$ 时任何实数次幂都为 $1$。负指数时零不能作底数，奇整数指数时 $(-1)^\\alpha=-1$。",
+              "text_zh": "$(1,1)$。底数为 $1$ 时任何实数次幂都为 $1$。负指数时零不能作底数，奇整数指数时 $(-1)^\\alpha=-1$。"
             }
           ]
         },
@@ -15453,7 +15453,7 @@
           "kc_id": "h_math.u02.t10.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+          "why_zh": "幂函数可写成 $y=x^\\alpha$，指数固定，底数为自变量。图像经过 $(1,1)$ 只是必要条件。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15464,22 +15464,22 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_power_func_quad_dom_err",
-            "C": "domain_boundary_omitted",
-            "D": "hm_func_same_dom_only_rule"
+            "A": "formula_misapplied",
+            "C": "hm_func_shift_reflect_err",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
-              "text_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。"
+              "prompt_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。",
+              "text_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每个基本幂函数的图像一定经过哪个点？",
-              "text_zh": "每个基本幂函数的图像一定经过哪个点？",
+              "prompt_zh": "不论实数指数取何值，$y=x^\\alpha$ 的图像必经过哪一点？",
+              "text_zh": "不论实数指数取何值，$y=x^\\alpha$ 的图像必经过哪一点？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$(0,0)$",
@@ -15502,7 +15502,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_power_func_quad_dom_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -15512,12 +15512,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -15525,7 +15525,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_power_func_quad_dom_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -15537,19 +15537,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+          "point_zh": "幂函数可写成 $y=x^\\alpha$，指数固定，底数为自变量。图像经过 $(1,1)$ 只是必要条件。",
           "required": true
         },
         {
@@ -15559,7 +15559,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式。",
+          "point_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。",
           "required": false
         }
       ],
@@ -15579,23 +15579,23 @@
         "stem_zh": "若 $y=(a-3)x^{4}$ 在实数范围内是幂函数，求 $a$。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "幂前系数必须为 $1$，故 $a-3=1$。",
-        "why_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+        "action_zh": "令 $x=1$，任何幂函数都应取值 $1$，故 $a-3=1$。解出 $a=4$，代回后幂前的系数确为 $1$。若系数为 $-1$，图像会关于横轴翻转，在 $x=1$ 处的值也会变为 $-1$。",
+        "why_zh": "幂函数可写成 $y=x^\\alpha$，指数固定，底数为自变量。图像经过 $(1,1)$ 只是必要条件。",
         "final_options": [
           {
             "key": "A",
-            "text": "7",
-            "misconception_code": "hm_func_same_dom_only_rule"
+            "text": "2",
+            "misconception_code": "hm_func_shift_reflect_err"
           },
           {
             "key": "B",
-            "text": "2",
-            "misconception_code": "hm_power_func_quad_dom_err"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "3",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "-2",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -15608,36 +15608,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t10.s1",
-            "prompt_zh": "只要函数图像经过 $(1,1)$ 就一定是幂函数吗？",
-            "action_zh": "否。底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
-            "why_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+            "prompt_zh": "图像过 $(1,1)$ 能否保证它表示幂函数？",
+            "action_zh": "不能。",
+            "why_zh": "例如 $y=2x-1$ 也过 $(1,1)$，但在 $x=0$ 取值 $-1$，不可能写成 $x^\\alpha$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_power_func_quad_dom_err"
+              "B": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式",
-                "text_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式"
+                "prompt_zh": "想一想过同一点的其他直线。",
+                "text_zh": "想一想过同一点的其他直线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每个基本幂函数的图像一定经过哪个点？",
-                "text_zh": "每个基本幂函数的图像一定经过哪个点？",
+                "prompt_zh": "不论实数指数取何值，$y=x^\\alpha$ 的图像必经过哪一点？",
+                "text_zh": "不论实数指数取何值，$y=x^\\alpha$ 的图像必经过哪一点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(1,1)$",
                   "$(0,0)$",
-                  "$(-1,1)$"
+                  "$(-1,1)$",
+                  "$(1,1)$"
                 ],
                 "sub_expected": "$(1,1)$",
                 "sub_checker": "check_closed_choice"
@@ -15645,8 +15645,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
-                "text_zh": "否。底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。"
+                "prompt_zh": "不能。例如 $y=2x-1$ 也过 $(1,1)$，但在 $x=0$ 取值 $-1$，不可能写成 $x^\\alpha$。",
+                "text_zh": "不能。例如 $y=2x-1$ 也过 $(1,1)$，但在 $x=0$ 取值 $-1$，不可能写成 $x^\\alpha$。"
               }
             ]
           },
@@ -15655,47 +15655,47 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t10.s1",
             "prompt_zh": "若 $y=(a-3)x^{4}$ 在实数范围内是幂函数，求 $a$。",
-            "action_zh": "幂前系数必须为 $1$，故 $a-3=1$。",
-            "why_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+            "action_zh": "令 $x=1$，任何幂函数都应取值 $1$，故 $a-3=1$。解出 $a=4$，代回后幂前的系数确为 $1$。若系数为 $-1$，图像会关于横轴翻转，在 $x=1$ 处的值也会变为 $-1$。",
+            "why_zh": "幂函数可写成 $y=x^\\alpha$，指数固定，底数为自变量。图像经过 $(1,1)$ 只是必要条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "7",
-              "B": "2",
-              "C": "3",
+              "A": "2",
+              "B": "3",
+              "C": "-2",
               "D": "4"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_func_same_dom_only_rule",
-              "B": "hm_power_func_quad_dom_err",
-              "C": "domain_boundary_omitted"
+              "A": "hm_func_shift_reflect_err",
+              "B": "formula_misapplied",
+              "C": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
-                "text_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。"
+                "prompt_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。",
+                "text_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只要函数图像经过 $(1,1)$ 就一定是幂函数吗？",
-                "text_zh": "只要函数图像经过 $(1,1)$ 就一定是幂函数吗？",
+                "prompt_zh": "图像过 $(1,1)$ 能否保证它表示幂函数？",
+                "text_zh": "图像过 $(1,1)$ 能否保证它表示幂函数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "幂前系数必须为 $1$，故 $a-3=1$。因此，答案为$4$。",
-                "text_zh": "幂前系数必须为 $1$，故 $a-3=1$。因此，答案为$4$。"
+                "prompt_zh": "令 $x=1$，任何幂函数都应取值 $1$，故 $a-3=1$。解出 $a=4$，代回后幂前的系数确为 $1$。若系数为 $-1$，图像会关于横轴翻转，在 $x=1$ 处的值也会变为 $-1$。所以选 4。",
+                "text_zh": "令 $x=1$，任何幂函数都应取值 $1$，故 $a-3=1$。解出 $a=4$，代回后幂前的系数确为 $1$。若系数为 $-1$，图像会关于横轴翻转，在 $x=1$ 处的值也会变为 $-1$。所以选 4。"
               }
             ]
           }
@@ -15703,17 +15703,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "底数为 $1$ 的实数次幂都等于 $1$，但一个点不能唯一确定函数类型。",
+            "point_zh": "幂函数可写成 $y=x^\\alpha$，指数固定，底数为自变量。图像经过 $(1,1)$ 只是必要条件。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "幂前系数必须为 $1$，故 $a-3=1$。",
+            "point_zh": "令 $x=1$，任何幂函数都应取值 $1$，故 $a-3=1$。解出 $a=4$，代回后幂前的系数确为 $1$。若系数为 $-1$，图像会关于横轴翻转，在 $x=1$ 处的值也会变为 $-1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$y=2x-1$ 也通过 $(1,1)$，却不是 $x^\\alpha$ 的形式。",
+            "point_zh": "先比较变量在底数还是指数的位置，再核对整个式子的结构。",
             "required": false
           }
         ],
@@ -15747,7 +15747,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 3,
@@ -15756,7 +15756,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 4,
@@ -15765,7 +15765,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 5,
@@ -15774,7 +15774,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 6,
@@ -15783,7 +15783,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 7,
@@ -15792,7 +15792,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 8,
@@ -15801,7 +15801,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 9,
@@ -15810,7 +15810,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 10,
@@ -15819,7 +15819,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 11,
@@ -15828,7 +15828,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 12,
@@ -15837,7 +15837,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 13,
@@ -15846,7 +15846,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 14,
@@ -15855,7 +15855,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 15,
@@ -15864,7 +15864,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 16,
@@ -15873,7 +15873,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         },
         {
           "val_v": 17,
@@ -15882,7 +15882,7 @@
           "w1": "奇函数，在负半轴递增",
           "w2": "偶函数，在负半轴递增",
           "w3": "奇函数，在负半轴递减",
-          "reason": "正偶数次幂只与绝对值有关，负数增大时绝对值变小。"
+          "reason": "定义域为全体实数。正偶数次幂满足 $f(-x)=f(x)$。若 $x_1<x_2<0$，则 $|x_1|>|x_2|$，故 $f(x_1)>f(x_2)$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -15892,9 +15892,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t10.s2",
-          "prompt_zh": "比较 $x^2,x^3,\\sqrt{x},1/x$，哪一个在整个实数集上严格递增？",
+          "prompt_zh": "下列哪个函数在整个实数集上严格递增？",
           "action_zh": "$x^3$。",
-          "why_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+          "why_zh": "倒数函数在零处无定义，平方函数在负半轴递减。立方函数在实数集上严格递增。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15904,34 +15904,34 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_parity_domain_sym_miss",
+            "A": "domain_boundary_omitted",
             "C": "hm_power_func_quad_dom_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数。",
-              "text_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数。"
+              "prompt_zh": "先检查各函数在零处是否有定义，再比较两个负输入的函数值。",
+              "text_zh": "先检查各函数在零处是否有定义，再比较两个负输入的函数值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负整数指数的幂函数能在零处取值吗？",
-              "text_zh": "负整数指数的幂函数能在零处取值吗？",
+              "prompt_zh": "负整数次幂的底数能取零吗？",
+              "text_zh": "负整数次幂的底数能取零吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$x^3$。先判断底数允许取什么值，再看指数的正负和奇偶性。",
-              "text_zh": "$x^3$。先判断底数允许取什么值，再看指数的正负和奇偶性。"
+              "prompt_zh": "$x^3$。倒数函数在零处无定义，平方函数在负半轴递减。立方函数在实数集上严格递增。",
+              "text_zh": "$x^3$。倒数函数在零处无定义，平方函数在负半轴递减。立方函数在实数集上严格递增。"
             }
           ]
         },
@@ -15941,7 +15941,7 @@
           "kc_id": "h_math.u02.t10.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+          "why_zh": "先根据指数确定定义域，再分别判断符号变化与大小次序。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15952,22 +15952,22 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_monotone_interval_union",
-            "C": "hm_parity_domain_sym_miss",
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
             "D": "hm_power_func_quad_dom_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
-              "text_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。"
+              "prompt_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。",
+              "text_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较 $x^2,x^3,\\sqrt{x},1/x$，哪一个在整个实数集上严格递增？",
-              "text_zh": "比较 $x^2,x^3,\\sqrt{x},1/x$，哪一个在整个实数集上严格递增？",
+              "prompt_zh": "下列哪个函数在整个实数集上严格递增？",
+              "text_zh": "下列哪个函数在整个实数集上严格递增？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$1/x$",
@@ -15990,7 +15990,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -16000,7 +16000,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -16013,7 +16013,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -16025,7 +16025,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -16037,7 +16037,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+          "point_zh": "先根据指数确定定义域，再分别判断符号变化与大小次序。",
           "required": true
         },
         {
@@ -16047,7 +16047,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数。",
+          "point_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。",
           "required": false
         }
       ],
@@ -16067,23 +16067,23 @@
         "stem_zh": "判断 $g(x)=x^{-5}$ 在实数范围内的性质。",
         "expected_answer": "定义域排除零，是奇函数",
         "final_answer": "定义域排除零，是奇函数",
-        "action_zh": "负整数次幂写成正整数次幂的倒数，分母不能为零。奇次幂的倒数仍为奇函数。",
-        "why_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+        "action_zh": "改写成 $1/x^{5}$，需排除零。其定义域关于原点对称，且 $g(-x)=-g(x)$，所以它是奇函数。",
+        "why_zh": "先根据指数确定定义域，再分别判断符号变化与大小次序。",
         "final_options": [
           {
             "key": "A",
-            "text": "在正半轴递增",
-            "misconception_code": "hm_monotone_interval_union"
+            "text": "定义域为全体实数，是奇函数",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
-            "text": "定义域是全体实数，是奇函数",
-            "misconception_code": "hm_power_func_quad_dom_err"
+            "text": "定义域排除零，是偶函数",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "定义域排除零，是偶函数",
-            "misconception_code": "hm_parity_domain_sym_miss"
+            "text": "定义域为全体实数，是偶函数",
+            "misconception_code": "hm_power_func_quad_dom_err"
           },
           {
             "key": "D",
@@ -16096,36 +16096,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t10.s2",
-            "prompt_zh": "负整数指数的幂函数能在零处取值吗？",
-            "action_zh": "否。先判断底数允许取什么值，再看指数的正负和奇偶性。",
-            "why_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+            "prompt_zh": "负整数次幂的底数能取零吗？",
+            "action_zh": "不能。",
+            "why_zh": "写成正整数次幂的倒数后，零会使分母为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_power_func_quad_dom_err"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数",
-                "text_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数"
+                "prompt_zh": "把负指数写成正指数。",
+                "text_zh": "把负指数写成正指数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较 $x^2,x^3,\\sqrt{x},1/x$，哪一个在整个实数集上严格递增？",
-                "text_zh": "比较 $x^2,x^3,\\sqrt{x},1/x$，哪一个在整个实数集上严格递增？",
+                "prompt_zh": "下列哪个函数在整个实数集上严格递增？",
+                "text_zh": "下列哪个函数在整个实数集上严格递增？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$1/x$",
-                  "$x^2$",
-                  "$x^3$"
+                  "$x^3$",
+                  "$x^2$"
                 ],
                 "sub_expected": "$x^3$",
                 "sub_checker": "check_closed_choice"
@@ -16133,8 +16133,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先判断底数允许取什么值，再看指数的正负和奇偶性。",
-                "text_zh": "否。先判断底数允许取什么值，再看指数的正负和奇偶性。"
+                "prompt_zh": "不能。写成正整数次幂的倒数后，零会使分母为零。",
+                "text_zh": "不能。写成正整数次幂的倒数后，零会使分母为零。"
               }
             ]
           },
@@ -16143,47 +16143,47 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t10.s2",
             "prompt_zh": "判断 $g(x)=x^{-5}$ 在实数范围内的性质。",
-            "action_zh": "负整数次幂写成正整数次幂的倒数，分母不能为零。奇次幂的倒数仍为奇函数。",
-            "why_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+            "action_zh": "改写成 $1/x^{5}$，需排除零。其定义域关于原点对称，且 $g(-x)=-g(x)$，所以它是奇函数。",
+            "why_zh": "先根据指数确定定义域，再分别判断符号变化与大小次序。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "在正半轴递增",
-              "B": "定义域是全体实数，是奇函数",
-              "C": "定义域排除零，是偶函数",
+              "A": "定义域为全体实数，是奇函数",
+              "B": "定义域排除零，是偶函数",
+              "C": "定义域为全体实数，是偶函数",
               "D": "定义域排除零，是奇函数"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_monotone_interval_union",
-              "B": "hm_power_func_quad_dom_err",
-              "C": "hm_parity_domain_sym_miss"
+              "A": "domain_boundary_omitted",
+              "B": "sign_inversion",
+              "C": "hm_power_func_quad_dom_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
-                "text_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。"
+                "prompt_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。",
+                "text_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负整数指数的幂函数能在零处取值吗？",
-                "text_zh": "负整数指数的幂函数能在零处取值吗？",
+                "prompt_zh": "负整数次幂的底数能取零吗？",
+                "text_zh": "负整数次幂的底数能取零吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "负整数次幂写成正整数次幂的倒数，分母不能为零。奇次幂的倒数仍为奇函数。因此，答案为定义域排除零，是奇函数。",
-                "text_zh": "负整数次幂写成正整数次幂的倒数，分母不能为零。奇次幂的倒数仍为奇函数。因此，答案为定义域排除零，是奇函数。"
+                "prompt_zh": "改写成 $1/x^{5}$，需排除零。其定义域关于原点对称，且 $g(-x)=-g(x)$，所以它是奇函数。所以选 定义域排除零，是奇函数。",
+                "text_zh": "改写成 $1/x^{5}$，需排除零。其定义域关于原点对称，且 $g(-x)=-g(x)$，所以它是奇函数。所以选 定义域排除零，是奇函数。"
               }
             ]
           }
@@ -16191,17 +16191,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先判断底数允许取什么值，再看指数的正负和奇偶性。",
+            "point_zh": "先根据指数确定定义域，再分别判断符号变化与大小次序。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "负整数次幂写成正整数次幂的倒数，分母不能为零。奇次幂的倒数仍为奇函数。",
+            "point_zh": "改写成 $1/x^{5}$，需排除零。其定义域关于原点对称，且 $g(-x)=-g(x)$，所以它是奇函数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sqrt{x}$ 在定义域上严格递增，定义域却不包括负数。",
+            "point_zh": "代入零和一对相反数，先判断能否计算，再比较函数值。",
             "required": false
           }
         ]

@@ -1331,9 +1331,10 @@
         "h_math.m3.k5"
       ],
       "misconception_codes": [
-        "hm_power_func_quad_dom_err",
-        "domain_boundary_omitted",
-        "hm_func_same_dom_only_rule"
+        "formula_misapplied",
+        "converse_confusion",
+        "sign_inversion",
+        "hm_func_shift_reflect_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1379,9 +1380,10 @@
         "h_math.m3.k5"
       ],
       "misconception_codes": [
+        "domain_boundary_omitted",
         "hm_power_func_quad_dom_err",
-        "hm_parity_domain_sym_miss",
-        "hm_monotone_interval_union"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",

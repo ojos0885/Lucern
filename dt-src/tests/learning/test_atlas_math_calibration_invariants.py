@@ -3466,3 +3466,44 @@ def test_senior_u02_composite_domains_and_intermediate_values():
         else:
             k = int(re.search(r"\)\)=(\d+)", stem).group(1))
             assert int(ans) == -math.isqrt(k)
+
+
+def test_senior_u02_power_coefficients_domains_and_parity():
+    for item in _unit_questions(_H, 2, "t10.s1", "t10.s2"):
+        stem, answer = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        first = item["steps"][0]
+        if "严格递增" in first["prompt_zh"]:
+            choices = set(first["options"].values())
+            assert {"$x^3$", "$1/x$"} <= choices <= {"$x^3$", "$x^2$", "$1/x$"}
+            assert first["options"][first["expected_answer"]] == "$x^3$"
+            assert r"\sqrt" not in first["prompt_zh"]
+        if "系数" in stem or re.search(r"\([at]-\d+\)x", stem):
+            a = int(re.search(r"\([at]-(\d+)\)x", stem).group(1))
+            assert int(answer) == a + 1
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(a - 1): "hm_func_shift_reflect_err",
+                    str(a): "formula_misapplied",
+                    str(1 - a): "sign_inversion",
+                },
+            )
+            assert "1" in item["steps"][1]["action_zh"]
+        elif "指数为" in stem:
+            m = int(re.search(r"指数为 \$(\d+)", stem).group(1))
+            assert answer == "$y=x^{" + str(m) + "}$"
+        elif "x=1/" in stem:
+            assert answer == "$x^3<x^2<x$"
+            assert int(re.search(r"x=1/(\d+)", stem).group(1)) > 1
+        elif "x^{-" in stem:
+            exponent = int(re.search(r"x\^\{-(\d+)\}", stem).group(1))
+            assert exponent % 2 == 1
+            assert answer == "定义域排除零，是奇函数"
+            assert all(
+                "定义域" in opt and "函数" in opt for opt in item["steps"][1]["options"].values()
+            )
+        else:
+            power = int(re.search(r"x\^\{(\d+)\}", stem).group(1))
+            assert power > 0 and power % 2 == 0
+            assert answer == "偶函数，在负半轴递减"
