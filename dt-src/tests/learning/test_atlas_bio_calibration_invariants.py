@@ -3030,6 +3030,39 @@ def test_seedling_comparisons_distinguish_controlled_light_from_a_confound():
     assert "同期" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
 
 
+def test_telomere_records_support_association_not_causal_direction():
+    facts, alternatives, why = _scenario_choices()
+    (question,) = [q for q, answer in facts.items() if answer == "端粒长度与增殖能力有关"]
+    assert "只比较了这两项指标" in question
+    assert all(
+        x in why[question] for x in ("相关", "不能确定因果方向", "没有测量自由水", "已经凋亡")
+    )
+    expected = {
+        "增殖能力下降导致端粒缩短": "hb_concept_wording_causal_gap",
+        "端粒缩短反映细胞自由水减少": "hb_water_salt_func_mix",
+        "端粒缩短说明细胞已经凋亡": "hb_apoptosis_autophagy_cancer_err",
+    }
+    assert alternatives[question] == expected.keys()
+    seen = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+                if question not in st["prompt_zh"]:
+                    continue
+                assert why[question] in st["why_zh"]
+                assert "实际测量" in st["hints"][0]["prompt_zh"]
+                seen[layer] += 1
+                if layer == "banks":
+                    assert {
+                        st["options"][i]: v for i, v in st["distractor_misconceptions"].items()
+                    } == expected
+    assert seen == Counter(banks=1, variants=3, boss=2)
+    tree = offline_tutor_store.get_tutor_tree("h_bio.u04.t06.s1")
+    for code, marker in zip(expected.values(), ("引起", "自由水", "细胞衰老"), strict=True):
+        assert marker in tree["misconception_index"][code]["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
