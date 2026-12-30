@@ -11799,7 +11799,7 @@
           "w1": "$y=(x+2)^2+3$",
           "w2": "$y=(x-2)^2-3$",
           "w3": "$y=x^2+5$",
-          "reason": "顶点从原点移到 $(2,3)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-2$。把原纵坐标再加上 $3$，得到 $y=(x-2)^2+3$。顶点为 $(2,3)$。"
         },
         {
           "val_v": 3,
@@ -11809,7 +11809,7 @@
           "w1": "$y=(x+3)^2+4$",
           "w2": "$y=(x-3)^2-4$",
           "w3": "$y=x^2+7$",
-          "reason": "顶点从原点移到 $(3,4)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-3$。把原纵坐标再加上 $4$，得到 $y=(x-3)^2+4$。顶点为 $(3,4)$。"
         },
         {
           "val_v": 4,
@@ -11819,7 +11819,7 @@
           "w1": "$y=(x+4)^2+5$",
           "w2": "$y=(x-4)^2-5$",
           "w3": "$y=x^2+9$",
-          "reason": "顶点从原点移到 $(4,5)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-4$。把原纵坐标再加上 $5$，得到 $y=(x-4)^2+5$。顶点为 $(4,5)$。"
         },
         {
           "val_v": 5,
@@ -11829,7 +11829,7 @@
           "w1": "$y=(x+5)^2+6$",
           "w2": "$y=(x-5)^2-6$",
           "w3": "$y=x^2+11$",
-          "reason": "顶点从原点移到 $(5,6)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-5$。把原纵坐标再加上 $6$，得到 $y=(x-5)^2+6$。顶点为 $(5,6)$。"
         },
         {
           "val_v": 6,
@@ -11839,7 +11839,7 @@
           "w1": "$y=(x+6)^2+7$",
           "w2": "$y=(x-6)^2-7$",
           "w3": "$y=x^2+13$",
-          "reason": "顶点从原点移到 $(6,7)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-6$。把原纵坐标再加上 $7$，得到 $y=(x-6)^2+7$。顶点为 $(6,7)$。"
         },
         {
           "val_v": 7,
@@ -11849,7 +11849,7 @@
           "w1": "$y=(x+7)^2+8$",
           "w2": "$y=(x-7)^2-8$",
           "w3": "$y=x^2+15$",
-          "reason": "顶点从原点移到 $(7,8)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-7$。把原纵坐标再加上 $8$，得到 $y=(x-7)^2+8$。顶点为 $(7,8)$。"
         },
         {
           "val_v": 8,
@@ -11859,7 +11859,7 @@
           "w1": "$y=(x+8)^2+9$",
           "w2": "$y=(x-8)^2-9$",
           "w3": "$y=x^2+17$",
-          "reason": "顶点从原点移到 $(8,9)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-8$。把原纵坐标再加上 $9$，得到 $y=(x-8)^2+9$。顶点为 $(8,9)$。"
         },
         {
           "val_v": 9,
@@ -11869,7 +11869,7 @@
           "w1": "$y=(x+9)^2+10$",
           "w2": "$y=(x-9)^2-10$",
           "w3": "$y=x^2+19$",
-          "reason": "顶点从原点移到 $(9,10)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-9$。把原纵坐标再加上 $10$，得到 $y=(x-9)^2+10$。顶点为 $(9,10)$。"
         },
         {
           "val_v": 10,
@@ -11879,7 +11879,7 @@
           "w1": "$y=(x+10)^2+11$",
           "w2": "$y=(x-10)^2-11$",
           "w3": "$y=x^2+21$",
-          "reason": "顶点从原点移到 $(10,11)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-10$。把原纵坐标再加上 $11$，得到 $y=(x-10)^2+11$。顶点为 $(10,11)$。"
         },
         {
           "val_v": 11,
@@ -11889,7 +11889,7 @@
           "w1": "$y=(x+11)^2+12$",
           "w2": "$y=(x-11)^2-12$",
           "w3": "$y=x^2+23$",
-          "reason": "顶点从原点移到 $(11,12)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-11$。把原纵坐标再加上 $12$，得到 $y=(x-11)^2+12$。顶点为 $(11,12)$。"
         },
         {
           "val_v": 12,
@@ -11899,7 +11899,7 @@
           "w1": "$y=(x+12)^2+13$",
           "w2": "$y=(x-12)^2-13$",
           "w3": "$y=x^2+25$",
-          "reason": "顶点从原点移到 $(12,13)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-12$。把原纵坐标再加上 $13$，得到 $y=(x-12)^2+13$。顶点为 $(12,13)$。"
         },
         {
           "val_v": 13,
@@ -11909,7 +11909,7 @@
           "w1": "$y=(x+13)^2+14$",
           "w2": "$y=(x-13)^2-14$",
           "w3": "$y=x^2+27$",
-          "reason": "顶点从原点移到 $(13,14)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-13$。把原纵坐标再加上 $14$，得到 $y=(x-13)^2+14$。顶点为 $(13,14)$。"
         },
         {
           "val_v": 2,
@@ -11919,7 +11919,7 @@
           "w1": "$y=(x+2)^2+4$",
           "w2": "$y=(x-2)^2-4$",
           "w3": "$y=x^2+6$",
-          "reason": "顶点从原点移到 $(2,4)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-2$。把原纵坐标再加上 $4$，得到 $y=(x-2)^2+4$。顶点为 $(2,4)$。"
         },
         {
           "val_v": 3,
@@ -11929,7 +11929,7 @@
           "w1": "$y=(x+3)^2+5$",
           "w2": "$y=(x-3)^2-5$",
           "w3": "$y=x^2+8$",
-          "reason": "顶点从原点移到 $(3,5)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-3$。把原纵坐标再加上 $5$，得到 $y=(x-3)^2+5$。顶点为 $(3,5)$。"
         },
         {
           "val_v": 4,
@@ -11939,7 +11939,7 @@
           "w1": "$y=(x+4)^2+6$",
           "w2": "$y=(x-4)^2-6$",
           "w3": "$y=x^2+10$",
-          "reason": "顶点从原点移到 $(4,6)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-4$。把原纵坐标再加上 $6$，得到 $y=(x-4)^2+6$。顶点为 $(4,6)$。"
         },
         {
           "val_v": 5,
@@ -11949,7 +11949,7 @@
           "w1": "$y=(x+5)^2+7$",
           "w2": "$y=(x-5)^2-7$",
           "w3": "$y=x^2+12$",
-          "reason": "顶点从原点移到 $(5,7)$，开口方向和形状均不变。"
+          "reason": "新图像上横坐标为 $x$ 的点，原来的横坐标为 $x-5$。把原纵坐标再加上 $7$，得到 $y=(x-5)^2+7$。顶点为 $(5,7)$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -11959,9 +11959,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t08.s1",
-          "prompt_zh": "已知原图上有点 $(a,b)$，向右平移 $h>0$ 后该点在哪里？",
+          "prompt_zh": "将点 $(a,b)$ 向右平移 $h$ 个单位，$h>0$，新坐标是哪一个？",
           "action_zh": "$(a+h,b)$。",
-          "why_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+          "why_zh": "平移的是点。向右使横坐标增加，纵坐标不变。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -11971,34 +11971,34 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_func_shift_reflect_err",
-            "B": "hm_sym_period_formula_swap"
+            "A": "sign_inversion",
+            "B": "hm_func_shift_reflect_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零。",
-              "text_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零。"
+              "prompt_zh": "画出一条水平线，点沿它向右运动时哪个坐标改变？",
+              "text_zh": "画出一条水平线，点沿它向右运动时哪个坐标改变？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把图像向左移 $h$ 个单位，对应的函数式是 $f(x+h)$ 吗？",
-              "text_zh": "把图像向左移 $h$ 个单位，对应的函数式是 $f(x+h)$ 吗？",
+              "prompt_zh": "把图像上的点向左平移 $h$ 个单位，$h>0$。若新横坐标为 $x$，原来的是多少？",
+              "text_zh": "把图像上的点向左平移 $h$ 个单位，$h>0$。若新横坐标为 $x$，原来的是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$x+h$",
+                "$x-h$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$x+h$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(a+h,b)$。从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
-              "text_zh": "$(a+h,b)$。从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。"
+              "prompt_zh": "$(a+h,b)$。平移的是点。向右使横坐标增加，纵坐标不变。",
+              "text_zh": "$(a+h,b)$。平移的是点。向右使横坐标增加，纵坐标不变。"
             }
           ]
         },
@@ -12008,7 +12008,7 @@
           "kc_id": "h_math.u02.t08.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+          "why_zh": "平移先追踪点，再由新的横坐标倒推出旧的输入。关于纵轴反射时，只改变点的横坐标符号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -12019,22 +12019,22 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_sym_period_formula_swap",
+            "B": "sign_inversion",
             "C": "hm_func_shift_reflect_err",
-            "D": "hm_parity_domain_sym_miss"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
-              "text_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。"
+              "prompt_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？",
+              "text_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知原图上有点 $(a,b)$，向右平移 $h>0$ 后该点在哪里？",
-              "text_zh": "已知原图上有点 $(a,b)$，向右平移 $h>0$ 后该点在哪里？",
+              "prompt_zh": "将点 $(a,b)$ 向右平移 $h$ 个单位，$h>0$，新坐标是哪一个？",
+              "text_zh": "将点 $(a,b)$ 向右平移 $h$ 个单位，$h>0$，新坐标是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$(a-h,b)$",
@@ -12108,7 +12108,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_sym_period_formula_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -12118,7 +12118,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -12132,7 +12132,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_sym_period_formula_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -12144,13 +12144,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+          "point_zh": "平移先追踪点，再由新的横坐标倒推出旧的输入。关于纵轴反射时，只改变点的横坐标符号。",
           "required": true
         },
         {
@@ -12160,7 +12160,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零。",
+          "point_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？",
           "required": false
         }
       ],
@@ -12177,26 +12177,26 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "函数 $y=3x+4$ 的图像关于纵轴对称的图像对应哪个式子？",
+        "stem_zh": "将直线 $y=3x+4$ 关于纵轴作轴对称变换。所得直线的方程是哪一个？",
         "expected_answer": "$y=-3x+4$",
         "final_answer": "$y=-3x+4$",
-        "action_zh": "纵轴反射把横坐标变为相反数，纵坐标不变，计算 $f(-x)$。",
-        "why_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+        "action_zh": "点 $(u,v)$ 关于纵轴的对称点为 $(-u,v)$，纵坐标不变。把原式中的 $x$ 换成 $-x$，得到 $y=3(-x)+4$。",
+        "why_zh": "平移先追踪点，再由新的横坐标倒推出旧的输入。关于纵轴反射时，只改变点的横坐标符号。",
         "final_options": [
           {
             "key": "A",
-            "text": "$y=3x+4$",
-            "misconception_code": "hm_parity_domain_sym_miss"
+            "text": "$y=3x-4$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "$y=3x-4$",
+            "text": "$y=-3x-4$",
             "misconception_code": "hm_func_shift_reflect_err"
           },
           {
             "key": "C",
-            "text": "$y=-3x-4$",
-            "misconception_code": "hm_sym_period_formula_swap"
+            "text": "$y=3x+4$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -12209,14 +12209,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t08.s1",
-            "prompt_zh": "把图像向左移 $h$ 个单位，对应的函数式是 $f(x+h)$ 吗？",
-            "action_zh": "是。从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
-            "why_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+            "prompt_zh": "把图像上的点向左平移 $h$ 个单位，$h>0$。若新横坐标为 $x$，原来的是多少？",
+            "action_zh": "$x+h$。",
+            "why_zh": "从新位置向右走回原位置，横坐标增加 $h$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$x+h$",
+              "B": "$x-h$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -12226,19 +12226,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零",
-                "text_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零"
+                "prompt_zh": "要回到原位置，应往哪个方向移动？",
+                "text_zh": "要回到原位置，应往哪个方向移动？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知原图上有点 $(a,b)$，向右平移 $h>0$ 后该点在哪里？",
-                "text_zh": "已知原图上有点 $(a,b)$，向右平移 $h>0$ 后该点在哪里？",
+                "prompt_zh": "将点 $(a,b)$ 向右平移 $h$ 个单位，$h>0$，新坐标是哪一个？",
+                "text_zh": "将点 $(a,b)$ 向右平移 $h$ 个单位，$h>0$，新坐标是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(a+h,b)$",
                   "$(a-h,b)$",
-                  "$(a,b+h)$"
+                  "$(a,b+h)$",
+                  "$(a+h,b)$"
                 ],
                 "sub_expected": "$(a+h,b)$",
                 "sub_checker": "check_closed_choice"
@@ -12246,8 +12246,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
-                "text_zh": "是。从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。"
+                "prompt_zh": "$x+h$。从新位置向右走回原位置，横坐标增加 $h$。",
+                "text_zh": "$x+h$。从新位置向右走回原位置，横坐标增加 $h$。"
               }
             ]
           },
@@ -12255,48 +12255,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u02.t08.s1",
-            "prompt_zh": "函数 $y=3x+4$ 的图像关于纵轴对称的图像对应哪个式子？",
-            "action_zh": "纵轴反射把横坐标变为相反数，纵坐标不变，计算 $f(-x)$。",
-            "why_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+            "prompt_zh": "将直线 $y=3x+4$ 关于纵轴作轴对称变换。所得直线的方程是哪一个？",
+            "action_zh": "点 $(u,v)$ 关于纵轴的对称点为 $(-u,v)$，纵坐标不变。把原式中的 $x$ 换成 $-x$，得到 $y=3(-x)+4$。",
+            "why_zh": "平移先追踪点，再由新的横坐标倒推出旧的输入。关于纵轴反射时，只改变点的横坐标符号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$y=3x+4$",
-              "B": "$y=3x-4$",
-              "C": "$y=-3x-4$",
+              "A": "$y=3x-4$",
+              "B": "$y=-3x-4$",
+              "C": "$y=3x+4$",
               "D": "$y=-3x+4$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_parity_domain_sym_miss",
+              "A": "sign_inversion",
               "B": "hm_func_shift_reflect_err",
-              "C": "hm_sym_period_formula_swap"
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
-                "text_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。"
+                "prompt_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？",
+                "text_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把图像向左移 $h$ 个单位，对应的函数式是 $f(x+h)$ 吗？",
-                "text_zh": "把图像向左移 $h$ 个单位，对应的函数式是 $f(x+h)$ 吗？",
+                "prompt_zh": "把图像上的点向左平移 $h$ 个单位，$h>0$。若新横坐标为 $x$，原来的是多少？",
+                "text_zh": "把图像上的点向左平移 $h$ 个单位，$h>0$。若新横坐标为 $x$，原来的是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$x+h$",
+                  "$x-h$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$x+h$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "纵轴反射把横坐标变为相反数，纵坐标不变，计算 $f(-x)$。因此，答案为$y=-3x+4$。",
-                "text_zh": "纵轴反射把横坐标变为相反数，纵坐标不变，计算 $f(-x)$。因此，答案为$y=-3x+4$。"
+                "prompt_zh": "点 $(u,v)$ 关于纵轴的对称点为 $(-u,v)$，纵坐标不变。把原式中的 $x$ 换成 $-x$，得到 $y=3(-x)+4$。所以选 $y=-3x+4$。",
+                "text_zh": "点 $(u,v)$ 关于纵轴的对称点为 $(-u,v)$，纵坐标不变。把原式中的 $x$ 换成 $-x$，得到 $y=3(-x)+4$。所以选 $y=-3x+4$。"
               }
             ]
           }
@@ -12304,17 +12304,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "从新点倒推原点的横坐标时，代入的方向与图像平移方向相反。",
+            "point_zh": "平移先追踪点，再由新的横坐标倒推出旧的输入。关于纵轴反射时，只改变点的横坐标符号。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "纵轴反射把横坐标变为相反数，纵坐标不变，计算 $f(-x)$。",
+            "point_zh": "点 $(u,v)$ 关于纵轴的对称点为 $(-u,v)$，纵坐标不变。把原式中的 $x$ 换成 $-x$，得到 $y=3(-x)+4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "将 $y=x^2$ 右移两单位，代入 $x=2$ 应给出顶点高度零。",
+            "point_zh": "在图上选一个容易识别的点。横坐标和纵坐标各经历了哪些变化？",
             "required": false
           }
         ],
@@ -12346,160 +12346,160 @@
           "val_w": 3,
           "sc": "已知 $f(x)=2x-3$，计算 $\\lvert f(-2)\\rvert-f(\\lvert-2\\rvert)$。",
           "ok": "6",
-          "w1": "8",
-          "w2": "7",
-          "w3": "0",
-          "reason": "第一项为 $7$，第二项为 $1$，作差后平方项相消。"
+          "w1": "-8",
+          "w2": "0",
+          "w3": "14",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -7\\rvert=7$。第二项先把输入变成 $2$，得到 $1$。所以原式为 $7-(1)=6$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "已知 $f(x)=3x-4$，计算 $\\lvert f(-3)\\rvert-f(\\lvert-3\\rvert)$。",
           "ok": "8",
-          "w1": "18",
-          "w2": "13",
-          "w3": "0",
-          "reason": "第一项为 $13$，第二项为 $5$，作差后平方项相消。"
+          "w1": "-18",
+          "w2": "0",
+          "w3": "26",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -13\\rvert=13$。第二项先把输入变成 $3$，得到 $5$。所以原式为 $13-(5)=8$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "已知 $f(x)=4x-5$，计算 $\\lvert f(-4)\\rvert-f(\\lvert-4\\rvert)$。",
           "ok": "10",
-          "w1": "32",
-          "w2": "21",
-          "w3": "0",
-          "reason": "第一项为 $21$，第二项为 $11$，作差后平方项相消。"
+          "w1": "-32",
+          "w2": "0",
+          "w3": "42",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -21\\rvert=21$。第二项先把输入变成 $4$，得到 $11$。所以原式为 $21-(11)=10$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "已知 $f(x)=5x-6$，计算 $\\lvert f(-5)\\rvert-f(\\lvert-5\\rvert)$。",
           "ok": "12",
-          "w1": "50",
-          "w2": "31",
-          "w3": "0",
-          "reason": "第一项为 $31$，第二项为 $19$，作差后平方项相消。"
+          "w1": "-50",
+          "w2": "0",
+          "w3": "62",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -31\\rvert=31$。第二项先把输入变成 $5$，得到 $19$。所以原式为 $31-(19)=12$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "已知 $f(x)=6x-7$，计算 $\\lvert f(-6)\\rvert-f(\\lvert-6\\rvert)$。",
           "ok": "14",
-          "w1": "72",
-          "w2": "43",
-          "w3": "0",
-          "reason": "第一项为 $43$，第二项为 $29$，作差后平方项相消。"
+          "w1": "-72",
+          "w2": "0",
+          "w3": "86",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -43\\rvert=43$。第二项先把输入变成 $6$，得到 $29$。所以原式为 $43-(29)=14$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "已知 $f(x)=7x-8$，计算 $\\lvert f(-7)\\rvert-f(\\lvert-7\\rvert)$。",
           "ok": "16",
-          "w1": "98",
-          "w2": "57",
-          "w3": "0",
-          "reason": "第一项为 $57$，第二项为 $41$，作差后平方项相消。"
+          "w1": "-98",
+          "w2": "0",
+          "w3": "114",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -57\\rvert=57$。第二项先把输入变成 $7$，得到 $41$。所以原式为 $57-(41)=16$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "已知 $f(x)=8x-9$，计算 $\\lvert f(-8)\\rvert-f(\\lvert-8\\rvert)$。",
           "ok": "18",
-          "w1": "128",
-          "w2": "73",
-          "w3": "0",
-          "reason": "第一项为 $73$，第二项为 $55$，作差后平方项相消。"
+          "w1": "-128",
+          "w2": "0",
+          "w3": "146",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -73\\rvert=73$。第二项先把输入变成 $8$，得到 $55$。所以原式为 $73-(55)=18$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "已知 $f(x)=9x-10$，计算 $\\lvert f(-9)\\rvert-f(\\lvert-9\\rvert)$。",
           "ok": "20",
-          "w1": "162",
-          "w2": "91",
-          "w3": "0",
-          "reason": "第一项为 $91$，第二项为 $71$，作差后平方项相消。"
+          "w1": "-162",
+          "w2": "0",
+          "w3": "182",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -91\\rvert=91$。第二项先把输入变成 $9$，得到 $71$。所以原式为 $91-(71)=20$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "已知 $f(x)=10x-11$，计算 $\\lvert f(-10)\\rvert-f(\\lvert-10\\rvert)$。",
           "ok": "22",
-          "w1": "200",
-          "w2": "111",
-          "w3": "0",
-          "reason": "第一项为 $111$，第二项为 $89$，作差后平方项相消。"
+          "w1": "-200",
+          "w2": "0",
+          "w3": "222",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -111\\rvert=111$。第二项先把输入变成 $10$，得到 $89$。所以原式为 $111-(89)=22$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "已知 $f(x)=11x-12$，计算 $\\lvert f(-11)\\rvert-f(\\lvert-11\\rvert)$。",
           "ok": "24",
-          "w1": "242",
-          "w2": "133",
-          "w3": "0",
-          "reason": "第一项为 $133$，第二项为 $109$，作差后平方项相消。"
+          "w1": "-242",
+          "w2": "0",
+          "w3": "266",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -133\\rvert=133$。第二项先把输入变成 $11$，得到 $109$。所以原式为 $133-(109)=24$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "已知 $f(x)=12x-13$，计算 $\\lvert f(-12)\\rvert-f(\\lvert-12\\rvert)$。",
           "ok": "26",
-          "w1": "288",
-          "w2": "157",
-          "w3": "0",
-          "reason": "第一项为 $157$，第二项为 $131$，作差后平方项相消。"
+          "w1": "-288",
+          "w2": "0",
+          "w3": "314",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -157\\rvert=157$。第二项先把输入变成 $12$，得到 $131$。所以原式为 $157-(131)=26$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "已知 $f(x)=13x-14$，计算 $\\lvert f(-13)\\rvert-f(\\lvert-13\\rvert)$。",
           "ok": "28",
-          "w1": "338",
-          "w2": "183",
-          "w3": "0",
-          "reason": "第一项为 $183$，第二项为 $155$，作差后平方项相消。"
+          "w1": "-338",
+          "w2": "0",
+          "w3": "366",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -183\\rvert=183$。第二项先把输入变成 $13$，得到 $155$。所以原式为 $183-(155)=28$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "已知 $f(x)=2x-4$，计算 $\\lvert f(-2)\\rvert-f(\\lvert-2\\rvert)$。",
           "ok": "8",
-          "w1": "0",
-          "w2": "9",
-          "w3": "7",
-          "reason": "第一项为 $8$，第二项为 $0$，作差后平方项相消。"
+          "w1": "-8",
+          "w2": "0",
+          "w3": "16",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -8\\rvert=8$。第二项先把输入变成 $2$，得到 $0$。所以原式为 $8-(0)=8$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "已知 $f(x)=3x-5$，计算 $\\lvert f(-3)\\rvert-f(\\lvert-3\\rvert)$。",
           "ok": "10",
-          "w1": "18",
-          "w2": "14",
-          "w3": "0",
-          "reason": "第一项为 $14$，第二项为 $4$，作差后平方项相消。"
+          "w1": "-18",
+          "w2": "0",
+          "w3": "28",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -14\\rvert=14$。第二项先把输入变成 $3$，得到 $4$。所以原式为 $14-(4)=10$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "已知 $f(x)=4x-6$，计算 $\\lvert f(-4)\\rvert-f(\\lvert-4\\rvert)$。",
           "ok": "12",
-          "w1": "32",
-          "w2": "22",
-          "w3": "0",
-          "reason": "第一项为 $22$，第二项为 $10$，作差后平方项相消。"
+          "w1": "-32",
+          "w2": "0",
+          "w3": "44",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -22\\rvert=22$。第二项先把输入变成 $4$，得到 $10$。所以原式为 $22-(10)=12$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "已知 $f(x)=5x-7$，计算 $\\lvert f(-5)\\rvert-f(\\lvert-5\\rvert)$。",
           "ok": "14",
-          "w1": "50",
-          "w2": "32",
-          "w3": "0",
-          "reason": "第一项为 $32$，第二项为 $18$，作差后平方项相消。"
+          "w1": "-50",
+          "w2": "0",
+          "w3": "64",
+          "reason": "第一项先代入负数，再取输出的绝对值，得到 $\\lvert -32\\rvert=32$。第二项先把输入变成 $5$，得到 $18$。所以原式为 $32-(18)=14$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12509,46 +12509,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t08.s2",
-          "prompt_zh": "从 $f(x)$ 得到 $f(\\lvert x\\rvert)$，原图中哪部分会被保留并用来补齐另一侧？",
-          "action_zh": "纵轴右侧及轴上的点。",
-          "why_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+          "prompt_zh": "作 $y=f(\\lvert x\\rvert)$ 的图像，应保留原图的哪一部分并关于纵轴补齐？",
+          "action_zh": "$x\\ge0$ 的部分。",
+          "why_zh": "自变量取绝对值后只向原函数输入非负数。原图右侧保留，纵轴上的点若存在也保留。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "纵轴左侧及轴上的点",
-            "B": "横轴上方所有点",
-            "C": "纵轴右侧及轴上的点"
+            "A": "$x\\le0$ 的部分",
+            "B": "$y\\ge0$ 的部分",
+            "C": "$x\\ge0$ 的部分"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_func_shift_reflect_err",
-            "B": "hm_abs_neg_branch_drop"
+            "A": "sign_inversion",
+            "B": "hm_func_shift_reflect_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$。",
-              "text_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$。"
+              "prompt_zh": "代入负数和它的相反数，传给原函数的数有何共同点？",
+              "text_zh": "代入负数和它的相反数，传给原函数的数有何共同点？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把输出取绝对值会把左半边图像全部翻到右边吗？",
-              "text_zh": "把输出取绝对值会把左半边图像全部翻到右边吗？",
+              "prompt_zh": "从 $y=f(x)$ 得到 $y=\\lvert f(x)\\rvert$，横轴下方的点应关于哪条轴翻折？",
+              "text_zh": "从 $y=f(x)$ 得到 $y=\\lvert f(x)\\rvert$，横轴下方的点应关于哪条轴翻折？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "横轴",
+                "纵轴"
               ],
-              "sub_expected": "否",
+              "sub_expected": "横轴",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "纵轴右侧及轴上的点。内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
-              "text_zh": "纵轴右侧及轴上的点。内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。"
+              "prompt_zh": "$x\\ge0$ 的部分。自变量取绝对值后只向原函数输入非负数。原图右侧保留，纵轴上的点若存在也保留。",
+              "text_zh": "$x\\ge0$ 的部分。自变量取绝对值后只向原函数输入非负数。原图右侧保留，纵轴上的点若存在也保留。"
             }
           ]
         },
@@ -12558,35 +12558,35 @@
           "kc_id": "h_math.u02.t08.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+          "why_zh": "绝对值在括号内时先改变输入，在函数外时先算函数值，再对输出取绝对值。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_func_shift_reflect_err",
-            "{w2}": "hm_abs_neg_branch_drop",
-            "{w3}": "hm_parity_domain_sym_miss"
+            "{w1}": "hm_abs_neg_branch_drop",
+            "{w2}": "hm_func_shift_reflect_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
-              "text_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。"
+              "prompt_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。",
+              "text_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从 $f(x)$ 得到 $f(\\lvert x\\rvert)$，原图中哪部分会被保留并用来补齐另一侧？",
-              "text_zh": "从 $f(x)$ 得到 $f(\\lvert x\\rvert)$，原图中哪部分会被保留并用来补齐另一侧？",
+              "prompt_zh": "作 $y=f(\\lvert x\\rvert)$ 的图像，应保留原图的哪一部分并关于纵轴补齐？",
+              "text_zh": "作 $y=f(\\lvert x\\rvert)$ 的图像，应保留原图的哪一部分并关于纵轴补齐？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "纵轴左侧及轴上的点",
-                "横轴上方所有点",
-                "纵轴右侧及轴上的点"
+                "$x\\le0$ 的部分",
+                "$y\\ge0$ 的部分",
+                "$x\\ge0$ 的部分"
               ],
-              "sub_expected": "纵轴右侧及轴上的点",
+              "sub_expected": "$x\\ge0$ 的部分",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12610,25 +12610,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_abs_neg_branch_drop"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "hm_abs_neg_branch_drop"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+          "point_zh": "绝对值在括号内时先改变输入，在函数外时先算函数值，再对输出取绝对值。",
           "required": true
         },
         {
@@ -12638,7 +12638,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$。",
+          "point_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。",
           "required": false
         }
       ],
@@ -12659,22 +12659,22 @@
         "stem_zh": "函数 $g(x)=x-2$。求 $g(\\lvert-3\\rvert)+\\lvert g(-3)\\rvert$。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "先取输入的绝对值得 $1$，先求值再取绝对值得 $5$。",
-        "why_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+        "action_zh": "第一项先把输入变成 $3$，得 $g(3)=1$。第二项先算 $g(-3)=-5$ 再取绝对值，故原式为 $1+5=6$。",
+        "why_zh": "绝对值在括号内时先改变输入，在函数外时先算函数值，再对输出取绝对值。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t08.s2",
-            "prompt_zh": "把输出取绝对值会把左半边图像全部翻到右边吗？",
-            "action_zh": "否。内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
-            "why_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+            "prompt_zh": "从 $y=f(x)$ 得到 $y=\\lvert f(x)\\rvert$，横轴下方的点应关于哪条轴翻折？",
+            "action_zh": "横轴。",
+            "why_zh": "输入不变，只有负的输出变为相反数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "横轴",
+              "B": "纵轴"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -12684,28 +12684,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$",
-                "text_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$"
+                "prompt_zh": "绝对值符号包住的是自变量还是整个函数值？",
+                "text_zh": "绝对值符号包住的是自变量还是整个函数值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从 $f(x)$ 得到 $f(\\lvert x\\rvert)$，原图中哪部分会被保留并用来补齐另一侧？",
-                "text_zh": "从 $f(x)$ 得到 $f(\\lvert x\\rvert)$，原图中哪部分会被保留并用来补齐另一侧？",
+                "prompt_zh": "作 $y=f(\\lvert x\\rvert)$ 的图像，应保留原图的哪一部分并关于纵轴补齐？",
+                "text_zh": "作 $y=f(\\lvert x\\rvert)$ 的图像，应保留原图的哪一部分并关于纵轴补齐？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "纵轴左侧及轴上的点",
-                  "纵轴右侧及轴上的点",
-                  "横轴上方所有点"
+                  "$x\\le0$ 的部分",
+                  "$y\\ge0$ 的部分",
+                  "$x\\ge0$ 的部分"
                 ],
-                "sub_expected": "纵轴右侧及轴上的点",
+                "sub_expected": "$x\\ge0$ 的部分",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
-                "text_zh": "否。内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。"
+                "prompt_zh": "横轴。输入不变，只有负的输出变为相反数。",
+                "text_zh": "横轴。输入不变，只有负的输出变为相反数。"
               }
             ]
           },
@@ -12714,42 +12714,42 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t08.s2",
             "prompt_zh": "函数 $g(x)=x-2$。求 $g(\\lvert-3\\rvert)+\\lvert g(-3)\\rvert$。",
-            "action_zh": "先取输入的绝对值得 $1$，先求值再取绝对值得 $5$。",
-            "why_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+            "action_zh": "第一项先把输入变成 $3$，得 $g(3)=1$。第二项先算 $g(-3)=-5$ 再取绝对值，故原式为 $1+5=6$。",
+            "why_zh": "绝对值在括号内时先改变输入，在函数外时先算函数值，再对输出取绝对值。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "4": "hm_func_shift_reflect_err",
-              "5": "hm_abs_neg_branch_drop",
-              "0": "hm_parity_domain_sym_miss"
+              "-4": "hm_abs_neg_branch_drop",
+              "0": "sign_inversion",
+              "2": "hm_func_shift_reflect_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
-                "text_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。"
+                "prompt_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。",
+                "text_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把输出取绝对值会把左半边图像全部翻到右边吗？",
-                "text_zh": "把输出取绝对值会把左半边图像全部翻到右边吗？",
+                "prompt_zh": "从 $y=f(x)$ 得到 $y=\\lvert f(x)\\rvert$，横轴下方的点应关于哪条轴翻折？",
+                "text_zh": "从 $y=f(x)$ 得到 $y=\\lvert f(x)\\rvert$，横轴下方的点应关于哪条轴翻折？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "横轴",
+                  "纵轴"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "横轴",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先取输入的绝对值得 $1$，先求值再取绝对值得 $5$。因此，答案为$6$。",
-                "text_zh": "先取输入的绝对值得 $1$，先求值再取绝对值得 $5$。因此，答案为$6$。"
+                "prompt_zh": "第一项先把输入变成 $3$，得 $g(3)=1$。第二项先算 $g(-3)=-5$ 再取绝对值，故原式为 $1+5=6$。因此，答案为$6$。",
+                "text_zh": "第一项先把输入变成 $3$，得 $g(3)=1$。第二项先算 $g(-3)=-5$ 再取绝对值，故原式为 $1+5=6$。因此，答案为$6$。"
               }
             ]
           }
@@ -12757,17 +12757,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "内层绝对值改变取点位置，外层绝对值把横轴下的部分翻到横轴上方。",
+            "point_zh": "绝对值在括号内时先改变输入，在函数外时先算函数值，再对输出取绝对值。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先取输入的绝对值得 $1$，先求值再取绝对值得 $5$。",
+            "point_zh": "第一项先把输入变成 $3$，得 $g(3)=1$。第二项先算 $g(-3)=-5$ 再取绝对值，故原式为 $1+5=6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$f(x)=x-1$ 时，$f(\\lvert0\\rvert)=-1$，而 $\\lvert f(0)\\rvert=1$。",
+            "point_zh": "逐项圈出绝对值符号所包住的量，按从内到外的次序计算。",
             "required": false
           }
         ],

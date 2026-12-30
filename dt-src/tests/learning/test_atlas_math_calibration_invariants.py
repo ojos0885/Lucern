@@ -3325,3 +3325,74 @@ def test_senior_u02_extrema_require_an_attainable_point():
         else:
             vertex, lo, hi = map(int, re.search(r"x-(\d+).*?\[(\d+),(\d+)\]", stem).groups())
             assert int(ans) == max((lo - vertex) ** 2, (hi - vertex) ** 2)
+
+
+def test_senior_u02_input_and_output_reflections_preserve_matrix():
+
+    kc = "h_math.u02.t08.s1"
+    template = next(x for x in _bank(_H) if x["sub_kc_id"] == kc)
+    tree = next(x for x in _pack(_H, "trees") if x["sub_kc_id"] == kc)
+    matrix = template["steps"][-1]
+    assert matrix["step_id"] == "s_matrix_blank"
+    assert matrix["expected_answer"] == r"\begin{bmatrix}-1 & 0 \\ 0 & -1\end{bmatrix}"
+    assert (
+        [st["step_id"] for st in template["steps"]]
+        == [br["step_id"] for br in tree["step_branches"]]
+        == list(tree["step_branch_index"])
+    )
+    assert tree["step_branches"][-1] == tree["step_branch_index"]["s_matrix_blank"]
+    for item in _unit_questions(_H, 2, "t08.s1", "t08.s2"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        ans = item["final_answer"]
+        if ".boss07" in item["problem_id"]:
+            right, down, target = map(int, re.findall(r"\d+", stem)[1:])
+            assert 0 < right and 0 < down
+            assert "hm_composite_inner_dom" not in str(item)
+            if target == 0:
+                assert int(ans) == 2 * right
+            else:
+                assert target == down and int(ans) == 3
+                assert "重根" in item["steps"][-1]["action_zh"]
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        "1": "hm_func_shift_reflect_err",
+                        "2": "hm_abs_neg_branch_drop",
+                        "4": "formula_misapplied",
+                    },
+                )
+        elif "纵轴" in stem:
+            a, b = map(int, re.search(r"y=(\d+)x\+(\d+)", stem).groups())
+            assert ans == f"$y=-{a}x+{b}$"
+            assert "纵坐标" in item["steps"][1]["action_zh"]
+        elif "向右" in stem:
+            a, b = map(int, re.findall(r"\d+", stem)[-2:])
+            assert ans == f"$y=(x-{a})^2+{b}$"
+        elif "向左" in stem:
+            a, b = map(int, re.search(r"x-(\d+)\).*?平移 \$(\d+)", stem).groups())
+            assert int(ans) == a - b
+        elif "交点" in stem:
+            assert ans == "三个" and "重根" in item["steps"][1]["action_zh"]
+        elif "f(x)=" in stem:
+            a, b, n = map(int, re.search(r"f\(x\)=(\d+)x-(\d+).*?f\(-(\d+)\)", stem).groups())
+            assert int(ans) == abs(-a * n - b) - (a * n - b)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-2 * a * n): "hm_abs_neg_branch_drop",
+                    "0": "hm_func_shift_reflect_err",
+                    str(2 * (a * n + b)): "sign_inversion",
+                },
+            )
+        else:
+            p, q = map(int, re.search(r"g\(x\)=x-(\d+).*?lvert-(\d+)", stem).groups())
+            assert _rational_option(ans) == q - p + abs(-q - p)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-2 * p): "hm_abs_neg_branch_drop",
+                    "0": "sign_inversion",
+                    str(2 * (q - p)): "hm_func_shift_reflect_err",
+                },
+            )

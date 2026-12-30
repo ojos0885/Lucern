@@ -1031,8 +1031,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_func_shift_reflect_err",
-        "hm_sym_period_formula_swap",
-        "hm_parity_domain_sym_miss"
+        "sign_inversion",
+        "formula_misapplied",
+        "hm_set_rep_var_confused"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1073,7 +1074,8 @@
       "misconception_codes": [
         "hm_func_shift_reflect_err",
         "hm_abs_neg_branch_drop",
-        "hm_parity_domain_sym_miss"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
