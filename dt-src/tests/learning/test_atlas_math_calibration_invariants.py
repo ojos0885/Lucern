@@ -3796,3 +3796,56 @@ def test_senior_u03_distinguishes_radical_signs_and_negative_powers():
             for hint in step["hints"]:
                 assert all("成立" not in s and "结果" not in s for s in hint.get("sub_options", []))
     assert signs == {True, False}
+
+
+def test_junior_u03_perpendicular_segment_and_distance():
+    from fractions import Fraction
+
+    seen = Counter()
+    for item in _unit_questions(_J, 3, "t02.s1", "t02.s2", "t02.s3"):
+        if ".boss06" in item["problem_id"]:
+            continue  # Area problem covered with the translation models.
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        numbers = list(map(int, re.findall(r"\d+", st)))
+        if ".boss03" in item["problem_id"]:
+            assert "任意" in st and "垂足" in st
+            h, q, fixed, *rates = numbers
+            assert 0 < h < q
+            a, b, c = item["steps"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == h
+            assert _rational_option(b["options"][b["expected_answer"]]) == q - h
+            assert {_rational_option(v) for v in a["options"].values()} == {
+                h,
+                q,
+                h + q,
+                Fraction(h + q, 2),
+            }
+            assert int(ans) == (rates[0] * (q - h) if rates else fixed + h)
+            seen["pipeline"] += 1
+        elif "跳远" in st:
+            h, q = numbers
+            assert q - h >= 3 and int(ans) == h
+            assert {int(v["text_zh"]) for v in item["eedi_choices"]} == {h, q, q - h, h + q}
+            seen["jump"] += 1
+        elif "斜管" in st:
+            assert int(ans) == numbers[1] - numbers[0]
+        elif "不是垂足" in st:
+            assert ans == "大于 $2$"
+        elif "作弧" in st:
+            assert "两个不同" in st and "异于" in st
+            assert ans == r"$PQ$ 垂直平分 $AB$"
+        elif "直角" in st:
+            assert "$$" not in st and st.count("$") % 2 == 0
+            assert "内部" in st and int(ans) == 90 - numbers[0]
+        else:
+            h, q = numbers
+            assert 0 < h < q and int(ans) == h
+            assert {_rational_option(o["text"]) for o in item["final_options"]} == {
+                h,
+                q,
+                Fraction(h + q, 2),
+                h + q,
+            }
+    assert seen == {"pipeline": 41, "jump": 60}
