@@ -192,8 +192,9 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   function finishReads(allowed) {
     if (!settleReads) return;
     clearTimeout(readsTimer);
-    requests.onBeforeRequest(null);
-    requests.onErrorOccurred(null);
+    // Session teardown can invalidate either native handle independently.
+    try { requests.onBeforeRequest(null); } catch {}
+    try { requests.onErrorOccurred(null); } catch {}
     queued.clear();
     settleReads(allowed);
     settleReads = null;
@@ -205,7 +206,9 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
       invalidatePreview();
       signal.removeEventListener('abort', cancel);
       finishReads(false);
-      if (navigating && !contents.isDestroyed()) contents.stop();
+      try {
+        if (navigating && !contents.isDestroyed()) contents.stop();
+      } catch { /* The renderer is gone. Still settle admission below. */ }
     }
     if (!pending) return;
     pending = false;
@@ -233,7 +236,8 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     if (pending || background) queued.add(details.id);
     void (background ? reads : admission).then(allowed => {
       queued.delete(details.id);
-      done({ cancel: !allowed || !usable() });
+      const cancel = !allowed || !usable();
+      try { done({ cancel }); } catch { /* This request has already disappeared. */ }
     });
   });
   if (signal.aborted) cancel();
@@ -243,7 +247,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     navigating = true;
     try {
       await contents.loadURL(url);
-      return true;
+      return usable();
     } catch (error) {
       if (isAbortedNavigationError(error) && !controller.signal.aborted && !contents.isDestroyed() &&
           (contents.getURL?.() || '').startsWith(frontend + '/')) {

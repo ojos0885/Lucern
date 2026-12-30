@@ -685,3 +685,57 @@ test('refused frontend probes release abort listeners between retries', async t 
   assert.deepEqual(listeners, [1, 1, 1, 1]);
   assert.equal(getEventListeners(probe, 'abort').length, 0);
 });
+
+for (const failure of ['stop', 'request', 'error', 'reply']) {
+  test(`a lost ${failure} handle cannot strand other requests when cancelling navigation`, async t => {
+    t.mock.method(net.Socket.prototype, 'connect', function () {
+      setImmediate(() => this.emit('connect'));
+      return this;
+    });
+    const ipc = new EventEmitter();
+    const origin = 'http://127.0.0.1:18627';
+    const dropped = [];
+    const gone = name => {
+      dropped.push(name);
+      if (name === failure) throw new Error('Object has been destroyed');
+    };
+    let intercept, finish;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, isDestroyed: () => false, send() {},
+      session: { webRequest: {
+        onBeforeRequest(filter, fn) {
+          if (filter === null) gone('request');
+          intercept = fn;
+        },
+        onErrorOccurred(filter) { if (filter === null) gone('error'); },
+      } },
+      loadURL: () => new Promise(resolve => { finish = resolve; }),
+      stop: () => gone('stop'),
+    });
+    const page = prepareDesktopPage(contents, origin + '/chat', origin, ipc);
+    assert.equal(await page.available, true);
+    assert.equal(typeof finish, 'function');
+    t.after(() => finish());
+    const replies = [];
+    for (const path of ['/api/auth/status', '/api/sessions', '/api/settings/current']) {
+      intercept({ id: path, url: origin + path, method: 'GET', webContentsId: 1 }, result => {
+        if (path === '/api/auth/status') gone('reply');
+        replies.push([path, result.cancel]);
+      });
+    }
+    assert.doesNotThrow(() => page.release(false));
+    page.release(true);
+    page.dispose();
+    assert.equal(await page.invalidated, false);
+    assert.equal(await page.frame, false);
+    assert.equal(page.usable(), false);
+    assert.equal(ipc.listenerCount('desktop:usable-frame'), 0);
+    assert.deepEqual(dropped.sort(), ['error', 'reply', 'request', 'stop']);
+    assert.deepEqual(replies.sort(), [
+      ...(failure === 'reply' ? [] : [['/api/auth/status', true]]),
+      ['/api/sessions', true], ['/api/settings/current', true],
+    ]);
+    finish();
+    assert.equal(await page.loaded, false);
+  });
+}
