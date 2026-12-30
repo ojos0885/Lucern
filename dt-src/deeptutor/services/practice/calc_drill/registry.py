@@ -10,7 +10,6 @@ from pathlib import Path
 import re
 from typing import Any
 
-from deeptutor.services.practice.math_verifier import check_symbolic_equivalence
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers.univ_stem import (
     verify_linalg_answer,
@@ -293,6 +292,13 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
     if not ans_clean:
         return False, problem.primary_misconception_code
 
+    if problem.domain_id == "D3":
+        # The exact printed primitive without its final +C is a diagnostic
+        # even when parsing is unavailable. This path can only reject.
+        core, plus, constant = problem.expected_answer.rpartition("+")
+        if plus and constant.strip() == "C" and ans_clean.strip("$ ").strip() == core.strip():
+            return False, "uc_indef_const_c_missing"
+
     if problem.subject_id == "u_linalg":
         res = verify_linalg_answer(
             problem.expected_answer,
@@ -357,14 +363,8 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
             return False, problem.primary_misconception_code
         return False, raw_code
 
-    # Guard: never bypass +C or ln|...| checks via raw symbolic equivalence
-    if problem.domain_id != "D3":
-        ok, reason = check_symbolic_equivalence(ans_clean, problem.expected_answer)
-        if ok is True:
-            return True, None
-        if reason == "constant_offset":
-            return False, "uc_indef_const_c_missing"
-
+    # All Calc300 items have a designated checker. Do not reparse a declined
+    # answer under a different grammar or a weaker set of domain checks.
     return False, problem.primary_misconception_code
 
 
