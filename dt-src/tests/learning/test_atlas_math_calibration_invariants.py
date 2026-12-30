@@ -896,6 +896,7 @@ def _render_problem(spec, params, env):
         for key in (
             "problem_id",
             "atlas_kc_id",
+            "sub_kc_id",
             "subject_id",
             "steps",
             "final_options",
@@ -2858,3 +2859,105 @@ def test_junior_u02_supplement_transfer_diagnostic_keys():
     _assert_choice_diagnoses(
         transfer, {"182": "sign_inversion", "2": "formula_misapplied", "88": "jm_comp_supp_swap"}
     )
+
+
+def test_senior_u02_parity_checks_domain_before_formula():
+    choices = {"仅为奇函数", "仅为偶函数", "既奇又偶", "非奇非偶"}
+    cases = set()
+    for item in _unit_questions(_H, 2, "t06.s1"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        last = item["steps"][-1]
+        if ".boss05" in item["problem_id"]:
+            limit = int(re.search(r"\[-(\d+),", stem).group(1))
+            n = int(re.search(r"f\(-(\d+)\)", stem).group(1))
+            assert 0 < n < limit
+            middle = item["steps"][1]
+            assert middle["options"][middle["expected_answer"]] == str(n * n + n)
+            assert set(map(int, middle["options"].values())) == {
+                n * n,
+                n * n - n,
+                n * n + n,
+                -n * n - n,
+            }
+            outside = r"\ge" in stem
+            candidates = range(-limit, limit + 1)
+            assert int(item["final_answer"]) == sum(
+                (k * k + n >= n * n + n) == outside for k in candidates
+            )
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * (limit - n) if outside else 2 * n + 1): "hm_ineq_endpt_eq_err",
+                    str(limit - n + 1 if outside else n): "hm_abs_neg_branch_drop",
+                    str(2 * limit + 1 if outside else 2 * n): "domain_boundary_omitted",
+                },
+            )
+            continue
+        assert set(last["options"].values()) == choices
+        if "/x" in stem:
+            coefficient, lower, upper = map(int, re.findall(r"(?<!\d)[1-9]\d*", stem))
+            assert coefficient and lower == upper and r"0)\cup(0" in stem
+            assert item["final_answer"] == "仅为奇函数"
+            assert "0" in last["action_zh"] and "-g(x)" in last["action_zh"]
+        else:
+            left, right = map(int, re.search(r"\[-(\d+),(\d+)\]", stem).groups())
+            assert left < right
+            assert item["final_answer"] == "非奇非偶"
+            assert f"-{right}" in last["action_zh"]
+        cases.add(item["final_answer"])
+    assert cases == {"仅为奇函数", "非奇非偶"}
+
+
+def test_senior_u02_parity_values_and_graph_witnesses():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 2, "t06.s2", "t06.s3", "t08.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        answer = item["final_answer"]
+        step = item["steps"][-1]
+        if item["sub_kc_id"].endswith("t06.s2"):
+            if "x>0" in stem:
+                a, b, x = map(int, re.search(r"=(\d+)x\+(\d+).*?\(-(\d+)\)", stem).groups())
+                assert int(answer) == -(a * x + b)
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(a * x + b): "sign_inversion",
+                        str(-a * x + b): "hm_piecewise_branch_err",
+                        str(-a * x): "formula_misapplied",
+                    },
+                )
+            elif r"x\le0" in stem:
+                a, b, x = map(int, re.search(r"=(\d+)-(\d+)x.*?\((\d+)\)", stem).groups())
+                assert int(answer) == a + b * x
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(a - b * x): "hm_piecewise_branch_err",
+                        str(-a - b * x): "sign_inversion",
+                        str(b * x): "formula_misapplied",
+                    },
+                )
+            else:
+                assert int(answer) == int(re.search(r"\+(\d+)\$", stem).group(1))
+        elif item["sub_kc_id"].endswith("t06.s3"):
+            if "比较" in stem:
+                negative, positive = map(int, re.findall(r"g\(-?([1-9]\d*)\)", stem))
+                assert negative > positive
+                assert answer == f"$g(-{negative})<g({positive})<g(0)$"
+            else:
+                endpoint = int(re.search(r"f\(-?(\d+)\)", stem).group(1))
+                assert answer == f"$(-{endpoint},{endpoint})$"
+                assert "等号" in step["action_zh"]
+        elif r"\frac" in stem:
+            assert answer == "原点"
+        else:
+            if "g(x)" in stem:
+                p, q = map(int, re.search(r"=(\d+)/\(x\^2\+(\d+)\)", stem).groups())
+                assert answer == f"关于纵轴对称且经过 $(0,{Fraction(p, q)})$"
+            else:
+                p = int(re.search(r"=(\d+)x/", stem).group(1))
+                assert answer == f"关于原点对称且经过 $(1,{Fraction(p, 2)})$"
+            assert all("对称且经过" in opt for opt in step["options"].values())
