@@ -175,3 +175,36 @@ test('late login callbacks from a retired view cannot use the next account proxy
   second.contents.isDestroyed = () => true;
   assert.deepEqual(proxyChallenge(second.contents), []);
 });
+
+for (const reason of ['hide', 'close', 'auth', 'route']) {
+  test(`a study open abandoned on ${reason} releases both outstanding backend probes`, async t => {
+    const { browser, owner, window, open } = await fixture(t, studySession());
+    const original = owner.session.fetch;
+    const started = Promise.withResolvers();
+    const pending = new Map();
+    owner.session.fetch = (url, { signal }) => {
+      const name = url.endsWith('/auth/status') ? 'auth' : 'route';
+      const request = Promise.withResolvers();
+      pending.set(name, { signal, request });
+      signal.addEventListener('abort', () => request.reject(signal.reason), { once: true });
+      if (pending.size === 2) started.resolve();
+      return request.promise;
+    };
+    const result = open();
+    assert.equal(await Promise.race([started.promise.then(() => 'started'), result]), 'started');
+    if (reason === 'hide') browser.hide();
+    else if (reason === 'close') window.emit('closed');
+    else pending.get(reason).request.reject(new Error('offline'));
+    await new Promise(resolve => setImmediate(resolve));
+    const active = [...pending].filter(([name, { signal }]) => name !== reason && !signal.aborted);
+    // Settle the fake transports even when this assertion regresses.
+    if (pending.has(reason)) browser.hide();
+    for (const { request } of pending.values()) request.reject(new Error('fixture cleanup'));
+    await result;
+    assert.deepEqual(active.map(([name]) => name), []);
+    if (reason !== 'close') {
+      owner.session.fetch = original;
+      assert.equal((await open()).ok, true);
+    }
+  });
+}

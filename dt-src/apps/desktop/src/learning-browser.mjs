@@ -300,6 +300,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let qrAuthWindow = null;
   let powerSuspended = false;
   let closed = false;
+  let routeProbe;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
     visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
@@ -776,6 +777,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   function hide() {
     captureScope.clear();
     generation++;
+    routeProbe?.abort();
     shown = false;
     surfaceVisible = false;
     invalidateBoard();
@@ -855,17 +857,18 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     emitEvent({ type: 'power-resume' });
   }
 
-  async function localJSON(apiPath, { method = 'GET', body, timeoutMs = 15000 } = {}) {
+  async function localJSON(apiPath, { method = 'GET', body, timeoutMs = 15000, signal } = {}) {
     const owner = getOwner(), url = ownerURL();
     if (!owner || !url || !onRoute()) throw new Error('browser_untrusted');
     const headers = body !== undefined ? { 'Content-Type': 'application/json' } : undefined;
+    const deadline = AbortSignal.timeout(timeoutMs);
     const response = await owner.session.fetch(new URL(apiPath, url.origin).href, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'include',
       redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
     });
     if (!response.ok) {
       void discardResponse(response);
@@ -1031,6 +1034,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     if (!target) throw new Error('browser_unsupported_site');
     const domesticTarget = isDomesticLearningUrl(target, opts);
     const version = ++generation;
+    routeProbe?.abort();
+    const probe = new AbortController();
+    routeProbe = probe;
     let auth, route;
     try {
       const qs = new URLSearchParams();
@@ -1038,10 +1044,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       qs.set('target_url', target);
       const connPath = `/api/reading/browser-connection?${qs.toString()}`;
       [auth, route] = await Promise.all([
-        localJSON('/api/auth/status', { timeoutMs: 6000 }),
-        localJSON(connPath, { timeoutMs: 14000 }),
+        localJSON('/api/auth/status', { timeoutMs: 6000, signal: probe.signal }),
+        localJSON(connPath, { timeoutMs: 14000, signal: probe.signal }),
       ]);
     } catch (error) {
+      // Abort the sibling fetch before retrying or leaving the route.
+      probe.abort();
       if (version !== generation || !onRoute()) return state;
       requestedURL = target;
       failedURL = target;
@@ -1051,6 +1059,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         if (version === generation && onRoute()) return open(target, { force: true, recover: false, refresh: true });
       }
       throw error;
+    } finally {
+      if (routeProbe === probe) routeProbe = undefined;
     }
     if (version !== generation || !onRoute()) return;
     if (!auth.authenticated || !auth.user_id) throw new Error('browser_sign_in');
@@ -1794,6 +1804,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   timer.unref();
   window.once('closed', () => {
     closed = true;
+    routeProbe?.abort();
     clearInterval(timer);
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);
