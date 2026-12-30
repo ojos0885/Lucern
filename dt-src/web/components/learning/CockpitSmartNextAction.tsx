@@ -6,10 +6,7 @@ import { ArrowRight, BookOpen, CalendarClock, Headphones, Sparkles, X, Zap } fro
 import { useTranslation } from "react-i18next";
 import { LEARNING_HUB } from "@/lib/learning-routes";
 import { readPrincipalLocal } from "@/lib/principal-storage";
-import {
-  RECOVERY_PRINCIPAL_CHANGED,
-  recoveryPrincipal,
-} from "@/lib/recovery-principal";
+import { RECOVERY_PRINCIPAL_CHANGED } from "@/lib/recovery-principal";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 
@@ -57,11 +54,9 @@ export function CockpitSmartNextAction({
 }: CockpitSmartNextActionProps) {
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(false);
-  const owner = useSyncExternalStore(subscribePrincipal, recoveryPrincipal, () => null);
+  const examDaysLeft = useSyncExternalStore(subscribePrincipal, readSavedExamDaysLeft, () => null);
 
   const recommendation = useMemo(() => {
-    void owner;
-    const examDaysLeft = readSavedExamDaysLeft();
     if (examDaysLeft !== null && examDaysLeft <= 10 && attentionCount > 0) {
       return {
         kind: "exam" as const,
@@ -101,7 +96,7 @@ export function CockpitSmartNextAction({
       };
     }
     return null;
-  }, [attentionCount, dueMistakesCount, estimatedMinutes, resumeCard, t]);
+  }, [attentionCount, dueMistakesCount, estimatedMinutes, examDaysLeft, resumeCard, t]);
 
   if (dismissed || !recommendation) return null;
   const Icon = recommendation.icon;

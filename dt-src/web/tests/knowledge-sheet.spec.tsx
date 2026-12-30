@@ -1552,6 +1552,25 @@ describe("Knowledge Sheet Engine V3", () => {
     ]);
   });
 
+  it("keeps edits when the parent supplies equivalent export defaults again", () => {
+    const modal = (formula: string) => (
+      <InfographicExportModal
+        open
+        onClose={vi.fn()}
+        disableAutoHydrate
+        defaultFormulas={[formula]}
+        defaultTraps={[]}
+      />
+    );
+    const view = render(modal("v = a t"));
+    const input = screen.getByTestId("infographic-formulas-input");
+    fireEvent.change(input, { target: { value: "v = v0 + a t" } });
+    view.rerender(modal("v = a t"));
+    expect(input).toHaveValue("v = v0 + a t");
+    view.rerender(modal("p = m v"));
+    expect(input).toHaveValue("p = m v");
+  });
+
   it("opens InfographicExportModal prefilled from KnowledgeSheetWorkbench without calling generateExamCheatsheet", async () => {
     const genCheatSpy = vi.spyOn(closedLoopApi, "generateExamCheatsheet");
     const statsSpy = vi.spyOn(closedLoopApi, "fetchClosedLoopStats");

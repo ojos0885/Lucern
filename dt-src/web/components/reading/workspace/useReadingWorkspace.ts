@@ -332,6 +332,7 @@ export function useReadingWorkspace(
     };
   }, [
     configureSession,
+    courseId,
     loadSession,
     loading,
     newSession,
@@ -685,7 +686,7 @@ export function useReadingWorkspace(
         transcriptBufferRef.current = null;
       }
     };
-  }, [countLoadedRanges, materialUnitRefs, refresh, segMaterialId, segRevision, segUnit, transcriptScope, t]);
+  }, [countLoadedRanges, locator, materialUnitRefs, refresh, segMaterialId, segRevision, segUnit, transcriptScope, t]);
 
   const activeConversation = useMemo(
     () =>

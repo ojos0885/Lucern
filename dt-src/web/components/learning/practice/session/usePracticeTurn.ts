@@ -5,7 +5,7 @@ import { gradeSubjectiveSubmission, type SubjectiveGradeResponse, type TransferV
 import { randomUuid } from '@/lib/random-uuid'
 import { scopedUrl } from '@/lib/workspace-scope'
 import { browserStorage } from '@/shared/storage'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
 import { bookRoute } from '@/lib/learning-routes'
@@ -148,6 +148,8 @@ export function usePracticeTurn({
       [draft.controller],
     ),
   )
+  // Changing recorder state must not reset the current question.
+  const stopDictation = useEffectEvent(() => voiceDictation.stop())
   const [pyodideSandboxReport, setPyodideSandboxReport] = useState<{
     passed: boolean | null
     testsRun: number
@@ -425,7 +427,7 @@ export function usePracticeTurn({
     setLadderCleared(false)
     setHandwrittenImg(null)
     setHandwrittenPages([])
-    voiceDictation.stop()
+    stopDictation()
 
     const applyQuestion = (result: PracticeQuestion) => {
       if (!active) return

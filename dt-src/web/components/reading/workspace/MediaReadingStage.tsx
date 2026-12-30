@@ -246,7 +246,7 @@ export function MediaReadingStage({
       material.material_id.startsWith("lec_"));
   const archived = false;
   const sourceEntryTime = youtubeEntryTime(material.source_url);
-  const { time, duration, setTime, sample } = useMediaPlaybackClock(material.material_id, material.duration_seconds || 0);
+  const { time, duration, setTime, sample } = useMediaPlaybackClock(material.duration_seconds || 0);
   const [startSeconds, setStartSeconds] = useState(sourceEntryTime);
   const [readyMaterialId, setReadyMaterialId] = useState<string | null>(null);
   const positionReady = readyMaterialId === material.material_id;

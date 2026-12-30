@@ -34,30 +34,30 @@ export function VideoLearningTools({ materialId, revision, transcript, unavailab
   const input = useRef<HTMLInputElement>(null);
   const cloudAudioInput = useRef<HTMLInputElement>(null);
   const refresh = useRef(onRefresh);
-  const request = useRef(0);
   const job = status?.job;
   const active = !!job && TRANSCRIPTION_ACTIVE.has(job.state);
   const usable = !unavailable && transcript.length > 0 && !active;
   useEffect(() => { refresh.current = onRefresh; }, [onRefresh]);
 
   useEffect(() => {
-    const version = ++request.current;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try {
         const value = await videoTranscriptionRequest<VideoTranscriptionStatus>(materialId, 'local-transcription', 'GET', undefined, controller.signal);
-        if (version !== request.current) return;
+        if (controller.signal.aborted) return;
         setStatus(value);
         setError('');
         if (value.job?.state === 'completed' && (value.job.applied_revision ?? 0) > revision) await refresh.current();
-        if (value.job && TRANSCRIPTION_ACTIVE.has(value.job.state)) timer = setTimeout(poll, document.hidden ? 5000 : 1500);
+        if (!controller.signal.aborted && value.job && TRANSCRIPTION_ACTIVE.has(value.job.state)) {
+          timer = setTimeout(poll, document.hidden ? 5000 : 1500);
+        }
       } catch {
-        if (!controller.signal.aborted && version === request.current) setError('status_failed');
+        if (!controller.signal.aborted) setError('status_failed');
       }
     }
     void poll();
-    return () => { ++request.current; controller.abort(); clearTimeout(timer); };
+    return () => { controller.abort(); clearTimeout(timer); };
   }, [materialId, revision, job?.id, active]);
 
   async function action(kind: 'start' | 'cancel' | 'subtitles', file?: File) {

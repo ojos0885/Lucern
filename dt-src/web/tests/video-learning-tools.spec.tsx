@@ -15,6 +15,25 @@ const rows = [{locator:1,title:'0:01',text:'条件概率的定义',sourceHref:'#
 beforeEach(() => {mock.request.mockReset().mockResolvedValue(ready); mock.refresh.mockReset().mockResolvedValue(undefined);});
 vi.mock("@/features/chat/ChatStateAdapter", () => ({useChatStateAdapter:()=>({state:{isStreaming:false}})}));
 function show(unavailable=false) { return render(<VideoLearningTools materialId="abcdef0123456789" revision={1} transcript={unavailable?[]:rows} unavailable={unavailable} onRefresh={mock.refresh}/>); }
+it('ignores a completed transcription from a previous material, even when the request resolves after abort', async () => {
+  let complete!: (value: unknown) => void;
+  mock.request.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+  const view = show();
+  const originalSignal = mock.request.mock.calls[0][4] as AbortSignal;
+  expect(originalSignal.aborted).toBe(false);
+  view.rerender(
+    <VideoLearningTools materialId="other" revision={1} transcript={rows} unavailable={false} onRefresh={mock.refresh} />,
+  );
+  expect(originalSignal.aborted).toBe(true);
+  await act(async () => {
+    complete({ ...ready, job: { id: 'old', state: 'completed', applied_revision: 2 } });
+  });
+  expect(mock.refresh).not.toHaveBeenCalled();
+  expect(mock.request).toHaveBeenCalledTimes(2);
+  view.unmount();
+  expect(mock.request.mock.calls[1][4].aborted).toBe(true);
+});
+
 it('requires actual subtitles before any model action', async () => {
   show(true);
   await waitFor(() => expect(mock.request).toHaveBeenCalled());
