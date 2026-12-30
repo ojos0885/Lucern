@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import closing
 import sqlite3
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -214,3 +215,88 @@ async def test_late_resume_ack_cannot_resurrect_stale_network_work(
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scenario", "pull_count", "reminder_count"),
+    [
+        ("offline-then-online", 2, 1),
+        ("always-offline", 3, 1),
+        ("not-owner", 0, 0),
+        ("disabled", 0, 0),
+        ("lost-ownership", 1, 0),
+    ],
+)
+async def test_resume_uses_running_scheduler_and_retries_only_failed_sync(
+    simulated_power, monkeypatch, tmp_path, scenario, pull_count, reminder_count
+):
+    from deeptutor.services.practice import due_reminders, webdav_sync
+    from deeptutor.services.practice.background_scheduler import PracticeBackgroundScheduler
+
+    env = simulated_power
+    db = tmp_path / "practice.db"
+    scheduler = PracticeBackgroundScheduler(db_path_resolver=lambda: db)
+    scheduler._started = scenario != "not-owner"
+    env.state.practice_bg_scheduler = scheduler
+    events = []
+
+    async def pull(path, **kwargs):
+        assert path == db
+        events.append("pull")
+        if scenario == "lost-ownership":
+            scheduler._started = False
+        if scenario in {"always-offline", "lost-ownership"} or events == ["pull"]:
+            raise OSError("Wi-Fi offline")
+        return {"updated_cards": 0}
+
+    async def remind(path, *, force, slot_override, **kwargs):
+        assert path == db and not force and slot_override == "slot"
+        events.append("reminder")
+        return {"sent": True}
+
+    async def local_jobs():
+        events.append("local")
+
+    async def fast_forward(ms, **kwargs):
+        await env.original_catchup(ms, retry_delays=(0, 0, 0), **kwargs)
+
+    enabled = scenario != "disabled"
+    monkeypatch.setattr(
+        webdav_sync,
+        "load_webdav_config_raw",
+        lambda **kw: {"enabled": enabled, "auto_sync": enabled, "base_url": "https://site.invalid"},
+    )
+    monkeypatch.setattr(webdav_sync, "pull_webdav_snapshot", pull)
+    monkeypatch.setattr(
+        due_reminders,
+        "load_reminder_config_raw",
+        lambda **kw: {"webhook_url": "https://site.invalid"},
+    )
+    monkeypatch.setattr(
+        due_reminders, "matching_due_slot", lambda *args: "slot" if enabled else None
+    )
+    monkeypatch.setattr(due_reminders, "dispatch_due_reminder", remind)
+    monkeypatch.setitem(
+        sys.modules,
+        "deeptutor.reading.vision_ocr",
+        SimpleNamespace(resume_interrupted_local_ocr_jobs=local_jobs),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "deeptutor.capabilities.audio_overview.checkpoint",
+        SimpleNamespace(resume_interrupted_audio_overview_jobs=local_jobs),
+    )
+    monkeypatch.setattr(env.power, "_post_resume_catchup", fast_forward)
+    env.power.register_power_resume_hook(lambda ms: events.append("hook"))
+    await env.emit("resume", 5000)
+    await asyncio.wait_for(env.state.power_resume_task, 2)
+    assert events == ["pull"] * pull_count + ["reminder"] * reminder_count + [
+        "hook",
+        "local",
+        "local",
+    ]
+    if scenario == "always-offline":
+        assert scheduler._startup_pull_blocked
+    if scenario == "offline-then-online":
+        assert not scheduler._startup_pull_blocked

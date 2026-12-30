@@ -158,44 +158,35 @@ async def _post_resume_catchup(
     *,
     retry_delays: tuple[float, ...] = (3.0, 5.0, 15.0, 45.0),
     is_current: Callable[[], bool] = lambda: True,
+    scheduler: Any = None,
 ) -> None:
     """Delayed post-wake catch-up with backoff (3s initial settle, then 5s/15s/45s retries)."""
     if retry_delays:
         await asyncio.sleep(retry_delays[0])
     backoffs = retry_delays[1:] if len(retry_delays) > 1 else ()
 
-    # 1. WebDAV auto-sync pull/push with retry backoff for waking Wi-Fi
+    # Reuse only the leader's running scheduler. It owns opt-in settings, the
+    # sync lock, push protection after a failed pull and reminder deduplication.
     for attempt in range(len(backoffs) + 1):
         if not is_current():
             return
-        try:
-            from deeptutor.services.practice.webdav_sync import (
-                load_webdav_config,
-                pull_webdav_snapshot,
-            )
-
-            cfg = load_webdav_config()
-            if cfg.get("enabled") and cfg.get("auto_sync"):
-                await asyncio.to_thread(pull_webdav_snapshot)
+        if scheduler is None or not scheduler.stats["running"]:
             break
+        try:
+            result = await scheduler.run_startup_webdav_pull()
+            if not result.get("skipped") or result.get("reason") != "error":
+                break
         except Exception:
-            if attempt < len(backoffs):
-                await asyncio.sleep(backoffs[attempt])
-            else:
-                logger.debug("Post-resume WebDAV catch-up exhausted retries", exc_info=True)
+            logger.debug("Post-resume WebDAV pull failed", exc_info=True)
+        if attempt < len(backoffs) and scheduler.stats["running"] and is_current():
+            await asyncio.sleep(backoffs[attempt])
 
     # 2. Dispatch any due reminders missed while sleeping
     if not is_current():
         return
     try:
-        from deeptutor.services.practice.due_reminders import (
-            dispatch_due_reminder,
-            load_reminder_config,
-        )
-
-        rcfg = load_reminder_config()
-        if rcfg.get("enabled"):
-            await asyncio.to_thread(dispatch_due_reminder)
+        if scheduler is not None and scheduler.stats["running"]:
+            await scheduler.tick_reminders()
     except Exception:
         logger.debug("Post-resume reminder dispatch skipped", exc_info=True)
 
@@ -328,7 +319,11 @@ async def handle_power_event(
 
         async def catchup() -> None:
             try:
-                await _post_resume_catchup(inferred_ms, is_current=is_current)
+                await _post_resume_catchup(
+                    inferred_ms,
+                    is_current=is_current,
+                    scheduler=getattr(owner, "practice_bg_scheduler", None),
+                )
             finally:
                 if owner.power_resume_task is asyncio.current_task():
                     owner.power_resume_task = None
