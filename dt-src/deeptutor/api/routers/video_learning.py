@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 import re
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
+from anyio import CancelScope
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 import httpx
@@ -585,6 +587,21 @@ async def _live_stream_url(material_id: str, format_id: str) -> tuple[str, str]:
     raise TimedMediaNotFound("Video format was not found.")
 
 
+async def _close_upstream(
+    client: httpx.AsyncClient, response: httpx.Response | None = None
+) -> None:
+    # The peer may already be gone. A failed socket close must not skip the pool
+    # or replace an upstream HTTP status with a secondary transport error.
+    with CancelScope(shield=True):
+        try:
+            if response is not None:
+                with suppress(httpx.TransportError, OSError):
+                    await response.aclose()
+        finally:
+            with suppress(httpx.TransportError, OSError):
+                await client.aclose()
+
+
 async def _open_upstream(
     url: str, mime: str, range_header: str | None
 ) -> tuple[httpx.AsyncClient, httpx.Response]:
@@ -608,11 +625,11 @@ async def _open_upstream(
             if not location:
                 break
             current = _allowed_stream_url(urljoin(current, location), base, public_base)
-    except Exception:
-        await client.aclose()
+        raise TimedMediaError("Video stream returned too many redirects.")
+    except BaseException:
+        # Cancellation before hand-off is also an unsuccessful open.
+        await _close_upstream(client)
         raise
-    await client.aclose()
-    raise TimedMediaError("Video stream returned too many redirects.")
 
 
 @router.get(
@@ -627,6 +644,7 @@ async def _open_upstream(
     response_class=WireResponse,
 )
 async def stream_video(material_id: str, format_id: str, request: Request):
+    upstream = None
     try:
         assert_learning_material(material_id)
         range_header = request.headers.get("range")
@@ -637,11 +655,10 @@ async def stream_video(material_id: str, format_id: str, request: Request):
             return Response(
                 status_code=200, headers={"Content-Type": mime, "Accept-Ranges": "bytes"}
             )
-        client, response = await _open_upstream(url, mime, range_header)
+        upstream = await _open_upstream(url, mime, range_header)
+        client, response = upstream
         if response.status_code not in {200, 206}:
             status_code = response.status_code
-            await response.aclose()
-            await client.aclose()
             if status_code >= 400:
                 raise HTTPException(status_code=status_code, detail="Upstream video stream failed.")
             raise HTTPException(
@@ -671,20 +688,21 @@ async def stream_video(material_id: str, format_id: str, request: Request):
             if response.headers.get(key):
                 headers[key.title()] = response.headers[key]
 
-        async def close() -> None:
-            await response.aclose()
-            await client.aclose()
-
-        return StreamingResponse(
+        stream = StreamingResponse(
             response.aiter_bytes(),
             status_code=response.status_code,
             headers=headers,
-            background=BackgroundTask(close),
+            background=BackgroundTask(_close_upstream, client, response),
         )
+        upstream = None  # The response owns both handles once construction succeeds.
+        return stream
     except HTTPException:
         raise
     except Exception as exc:
         raise _http_error(exc) from exc
+    finally:
+        if upstream is not None:
+            await _close_upstream(*upstream)
 
 
 __all__ = ["router", "settings_router"]
