@@ -270,7 +270,22 @@ _OPEN_MATH_RE = re.compile(
     r"|\d+(?:\.\d+)?(?:[*^_=\\]|[-+](?!\\?\$)|/\d|[A-Za-z](?![A-Za-z])))))"
     r"[^\n]*"
 )
-_MASK_URL_RE = re.compile(r"https?://[^\s\u4e00-\u9fff，。！？；：、（）【】《》“”‘’<>\"'\])]+")
+# Markdown labels, paths and identifiers can contain perfectly plausible
+# fragments (x_i or dfrac13). Preserve the whole literal before tokenization.
+_BOARD_LITERAL_RE = re.compile(
+    r"(?<![A-Za-z\\])!?\[[^\]\n]{0,512}\]\((?:[^()\n]|\([^()\n]*\))*\)"
+    r"|(?:https?://|www\.)[^\s\u4e00-\u9fff，。！？；：、（）【】《》“”‘’<>\"'\])]+"
+    r"|(?<![A-Za-z0-9_\\@={^+*/-])(?:"
+    r"(?:[A-Za-z]:[\\/]|\\\\(?=[\w.-]+\\)|\.{1,2}/|[a-z][a-z0-9_.-]{2,128}/(?=[A-Za-z0-9_.-]+/))"
+    r"[^\s，。！？；：、（）【】《》“”‘’<>\"'\])$]+"
+    r"|[a-zA-Z0-9._+-]{1,64}@[a-zA-Z0-9.-]+\.[A-Za-z][A-Za-z0-9_]+(?:\^\d+)?"
+    r"|[A-Za-z0-9_][A-Za-z0-9_{}^./-]{0,128}\.[A-Za-z][a-zA-Z0-9]{1,16}"
+    r"|[a-zA-Z]{2,}\.[a-zA-Z]_(?:[A-Za-z0-9_]+|\{[A-Za-z0-9_]+\})"
+    r"|[a-z][a-z0-9-]+(?:_(?:[A-Za-z0-9]+|\{[A-Za-z0-9_]+\})){2,}"
+    r"|[a-zA-Z]?_[a-zA-Z0-9]_[a-zA-Z0-9_]+"
+    r"|[A-Za-z]{3,}_[a-z]{3,}\^\d+"
+    r")(?![A-Za-z0-9_^{}=+*/-])"
+)
 _TEX_CMD_RE = re.compile(r"\\[A-Za-z]+")
 _PROSE_WORDS_RE = re.compile(
     r"\b(?:the|this|that|with|from|into|onto|about|above|below|between|which|where|when|while|"
@@ -1276,6 +1291,26 @@ def _trim_inline_math(formula: str) -> str:
     return formula
 
 
+def _mask_board_literals(text: str, masks: list[str] | None = None, prefix: str = "") -> str:
+    if not any(marker in text for marker in (".", "_", "/", "\\", "](")):
+        return text
+
+    def replace(match: re.Match[str]) -> str:
+        literal = match[0]
+        # The optional index of a radical can look like a Markdown link.
+        if literal.startswith("[") and text[
+            max(0, match.start() - 96) : match.start()
+        ].rstrip().endswith(r"\sqrt"):
+            return literal
+        if masks is None:
+            # Validation and clipping use offsets into the original source.
+            return " " * len(literal) if _MATH_DELIMITER.search(literal) else literal
+        masks.append(literal)
+        return f"@@{prefix}{len(masks) - 1}@@"
+
+    return _BOARD_LITERAL_RE.sub(replace, text)
+
+
 def _mask_board_code(text: str, masks: list[str] | None = None, prefix: str = "") -> str:
     """Match the Markdown scanner's fence lengths, open fences and inline literals."""
     if not any(marker in text for marker in ("`", "~~~", r"\verb")):
@@ -1318,13 +1353,12 @@ def _normalize_board_katex(text: str) -> str:
         return f"@@KM_{idx}@@"
 
     masked = _mask_board_code(text, masks, "KM_")
+    masked = _mask_board_literals(masked, masks, "KM_")
     masked = restore_decoded_commands(masked)
     if r"\begin{enumerate}" in masked or r"\begin{itemize}" in masked:
         masked = _convert_latex_lists_to_markdown(masked)
     if "$" in masked or "\\(" in masked or "\\[" in masked:
         masked = _BOARD_MATH_RE.sub(_mask_math, masked)
-    if "http://" in masked or "https://" in masked:
-        masked = _MASK_URL_RE.sub(_mask, masked)
     # A partial formula already has a delimiter. Bare-math recovery must
     # not turn its unfinished command into a second, nested span.
     masked = _OPEN_MATH_RE.sub(_mask, masked)
@@ -1704,7 +1738,7 @@ def normalize_chem_board_text(text: str) -> str:
     # Literal code stays masked through both the general and chemistry passes.
     code_masks: list[str] = []
     masked = _mask_board_code(s, code_masks, "literal")
-    masked = _MASK_URL_RE.sub(_pre_mask, masked)
+    masked = _mask_board_literals(masked, code_masks, "literal")
     masked = _CHEM_MATH_SEGMENT_RE.sub(_pre_mask, masked)
 
     # Convert bare compound units (g/mol, L/mol, mol/L) & bare LaTeX-sub/sup chem tokens (FeCl_3, SO_4^{2-})
@@ -1748,13 +1782,14 @@ def normalize_chem_board_text(text: str) -> str:
         return span
 
     normalized = _CHEM_MATH_SEGMENT_RE.sub(_norm_span, normalized)
-    for idx, original in enumerate(code_masks):
-        normalized = normalized.replace(f"@@literal{idx}@@", original)
+    # A link label can itself contain an earlier inline-code placeholder.
+    for idx in range(len(code_masks) - 1, -1, -1):
+        normalized = normalized.replace(f"@@literal{idx}@@", code_masks[idx])
     return normalized
 
 
 def _math_source(text: str) -> str:
-    return _MASK_URL_RE.sub(lambda m: " " * len(m[0]), _mask_board_code(text))
+    return _mask_board_literals(_mask_board_code(text))
 
 
 def _truncate_preserving_math(text: str, limit: int) -> str:

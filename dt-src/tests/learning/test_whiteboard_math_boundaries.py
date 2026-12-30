@@ -286,3 +286,79 @@ def test_comparing_a_price_with_a_formula_keeps_the_operator_in_prose(prefix):
 @pytest.mark.parametrize("text", [r"$5+", r"$5=", r"$5<", r"$2+\frac1"])
 def test_a_dangling_operator_is_not_a_price_followed_by_an_expression(text):
     assert board.has_incomplete_board_math(text)
+
+
+@pytest.mark.parametrize(
+    "normalize", [board._normalize_board_katex, board.normalize_chem_board_text]
+)
+@pytest.mark.parametrize(
+    "literal",
+    [
+        "user_x_i_test",
+        "user.x_{i_j}",
+        "foo-bar_x_1",
+        "foo.x_i",
+        "abc_x_i",
+        "x_i_user",
+        "x_1_2",
+        "x_i_j",
+        "user_x_{i_j}_team",
+        "user_name^2",
+        "data_x_1.json#anchor",
+        "release_v1.2^3.md",
+        "x_i.py",
+        "x_{i_j}.md",
+        "dfrac13.txt",
+        "sqrt2.py",
+        "foo.frac12",
+        "r_2@example.org",
+        "./x^2",
+        "../x^2",
+        "tmp/a/b/x^2",
+        "assets/O_2.txt",
+        "prod/a_{i}.md",
+        r"C:\Users\x_i\file",
+        r"C:\tmp\x_i^2",
+        r"D:\lecture\sqrt2\tfrac13.py",
+        r"\\server\latex\x_i",
+        "www.example.org/x_i",
+        "https://example.org/x_i",
+        "[x_i^2](https://example.org/x_i)",
+        "[`x_i`](https://example.org/x_i)",
+        "`x_i` 与 [`o_i`](y.py)",
+        "![`O_2`](img.png)",
+        "![x_{i_j}](img.png)",
+        "[氧气 O_2](https://example.org/O_2)",
+        r"[x_i](ref/\frac12)",
+        "[x_i](https://example.org/f(x_i))",
+    ],
+)
+def test_scripts_in_links_paths_and_identifiers_do_not_start_formulas(normalize, literal):
+    assert normalize(literal) == literal
+    source = "示例 " + literal + r"，计算 -\frac12。"
+    expected = "示例 " + literal + r"，计算 $-\frac{1}{2}$。"
+    assert normalize(source) == expected
+    assert normalize(expected) == expected
+    assert not board.has_incomplete_board_math(expected)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (r"\sqrt[3](x_i)", r"$$\sqrt[3](x_i)$$"),
+        ("x_1.x_2=3", "$$x_1.x_2=3$$"),
+        ("M=M_1M_2", "$$M=M_1M_2$$"),
+        ("AB/DE=AC/DF", "$$AB/DE=AC/DF$$"),
+        ("x_1x_2=4", "$$x_1x_2=4$$"),
+        ("x_ip_i", "$x_ip_i$"),
+        ("已知 x_i y_j-x_j y_i。", "已知 $x_i y_j-x_j y_i$。"),
+        ("计算 x_{i_j}^{n^{k+1}}。", "计算 $x_{i_j}^{n^{k+1}}$。"),
+        ("比较 1.2x_{i_j}。", "比较 $1.2x_{i_j}$。"),
+        (r"\mathrm{C_6H_{12}O_6}", r"$$\mathrm{C_6H_{12}O_6}$$"),
+        (r"\mathrm{C_2H_5OH}", r"$$\mathrm{C_2H_5OH}$$"),
+    ],
+)
+def test_literal_masks_preserve_products_of_indexed_quantities_and_ratios(text, expected):
+    assert board._normalize_board_katex(text) == expected
+    assert board._normalize_board_katex(expected) == expected
+    assert not board.has_incomplete_board_math(expected)
