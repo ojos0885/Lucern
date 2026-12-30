@@ -161,3 +161,38 @@ async def test_disconnect_notification_during_teardown_still_resets_the_owner(
     monkeypatch.setattr(broadcaster, "disconnect", notify)
     await endpoint(peer, "kb")
     assert peer.closes == 1
+
+
+@pytest.mark.asyncio
+async def test_shutdown_as_a_progress_frame_arrives_does_not_start_another_receive(progress):
+    endpoint, _, snapshot = progress
+    snapshot["stage"] = "indexing"
+    peer = Peer()
+    waiting = asyncio.Event()
+    frame = asyncio.Event()
+    reads = 0
+
+    async def receive():
+        nonlocal reads
+        reads += 1
+        if reads > 1:
+            raise WebSocketDisconnect()
+        waiting.set()
+        await frame.wait()
+        return "ping"
+
+    peer.receive_text = receive
+    task = asyncio.create_task(endpoint(peer, "kb"))
+    try:
+        async with asyncio.timeout(2):
+            await waiting.wait()
+        frame.set()
+        assert task.cancel()
+        _, pending = await asyncio.wait({task}, timeout=1)
+        assert not pending
+        assert reads == 1
+        assert task.cancelled()
+        assert peer.closes == 1
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)

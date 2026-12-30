@@ -767,7 +767,8 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
         while not subscriber.closed:
             try:
                 try:
-                    await asyncio.wait_for(receive_text(), timeout=1.0)
+                    async with asyncio.timeout(1.0):
+                        await receive_text()
                 except asyncio.TimeoutError:
                     current_progress = progress_tracker.get_progress()
                     if current_progress:
