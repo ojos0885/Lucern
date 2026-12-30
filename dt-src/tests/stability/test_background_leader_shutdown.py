@@ -70,6 +70,68 @@ async def test_failure_while_cancelling_does_not_resume_election_or_leak_the_los
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("cause", ["lost_lease", "failed_start"])
+async def test_close_does_not_interrupt_or_repeat_an_in_progress_rollback(cause):
+    coordinator = MemoryCoordinator()
+    started = asyncio.Event()
+    stopping = asyncio.Event()
+    release = asyncio.Event()
+    calls = []
+
+    async def start_last():
+        if cause == "failed_start":
+            raise OSError("data directory unavailable")
+        started.set()
+
+    async def stop_last():
+        calls.append("last")
+
+    async def stop_middle():
+        calls.append("middle")
+        stopping.set()
+        await release.wait()
+        calls.append("released")
+
+    async def stop_first():
+        calls.append("first")
+
+    leader = BackgroundLeaderSupervisor(
+        coordinator,
+        "desktop",
+        start_callbacks=[lambda: asyncio.sleep(0), lambda: asyncio.sleep(0), start_last],
+        stop_callbacks=[stop_first, stop_middle, stop_last],
+        single_worker=cause == "failed_start",
+    )
+    opening = asyncio.create_task(leader.start())
+    closing = None
+    try:
+        async with asyncio.timeout(2):
+            if cause == "lost_lease":
+                await started.wait()
+                leader._leadership_lost.set()
+            await stopping.wait()
+            owner = leader._task
+            assert owner is not None
+            closing = asyncio.create_task(leader.close())
+            while not owner.cancelling():
+                await asyncio.sleep(0)
+            release.set()
+            await closing
+        assert calls == ["last", "middle", "released", "first"]
+        assert not leader._services_running
+        assert not leader._started_service_count
+        assert leader._heartbeat_task is None
+        assert await coordinator.leader_id() is None
+    finally:
+        release.set()
+        if closing is not None:
+            await asyncio.gather(closing, return_exceptions=True)
+        await leader.close()
+        await asyncio.gather(opening, return_exceptions=True)
+        await coordinator.close()
+
+
+@pytest.mark.asyncio
 async def test_lease_loss_racing_shutdown_does_not_restart_the_leader():
     coordinator = MemoryCoordinator()
     sleeping = asyncio.Event()

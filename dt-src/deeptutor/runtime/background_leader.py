@@ -226,9 +226,15 @@ class BackgroundLeaderSupervisor:
         if not self._services_running and not self._started_service_count:
             return
         await self._stop_started_services()
-        self._services_running = False
 
     async def _stop_started_services(self) -> None:
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        # Lease loss or a failed startup can begin rollback before close()
+        # cancels the owner. Finish that rollback instead of replaying stops.
+        await finish_worker_cleanup(self._drain_started_services())
+
+    async def _drain_started_services(self) -> None:
         stop_count = min(self._started_service_count, len(self.stop_callbacks))
         owner = asyncio.current_task()
         for callback in reversed(self.stop_callbacks[:stop_count]):
@@ -242,6 +248,7 @@ class BackgroundLeaderSupervisor:
                 if owner is None or owner.cancelling() > pending:
                     raise
         self._started_service_count = 0
+        self._services_running = False
 
 
 __all__ = ["BackgroundLeaderSupervisor"]
