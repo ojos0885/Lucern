@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import aclosing
+from contextlib import aclosing, suppress
 import json
 from typing import Any
 
@@ -625,25 +625,32 @@ async def pull_local_model(payload: LocalModelPullPayload, request: Request):
         return f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
     async def stream():
+        updates = pull_and_verify(origin, model)
         try:
-            async with aclosing(pull_and_verify(origin, model)) as updates:
-                async for kind, data in updates:
-                    if await stream_disconnected(request):
-                        return
-                    if kind == "downloaded":
-                        active = "chat" in data["slots"]
-                        if active:
-                            await asyncio.to_thread(
-                                _bind_verified_chat, origin, model, data["slots"]
-                            )
-                            from deeptutor.services.settings.beta_telemetry import record_beta_event
+            async for kind, data in updates:
+                if await stream_disconnected(request):
+                    return
+                if kind == "downloaded":
+                    active = "chat" in data["slots"]
+                    if active:
+                        await asyncio.to_thread(_bind_verified_chat, origin, model, data["slots"])
+                        from deeptutor.services.settings.beta_telemetry import record_beta_event
 
-                            await asyncio.to_thread(record_beta_event, "ollama_local_verified")
-                        yield event("done", {**data, "activated": active})
-                    else:
-                        yield event(kind, data)
+                        await asyncio.to_thread(record_beta_event, "ollama_local_verified")
+                    yield event("done", {**data, "activated": active})
+                else:
+                    yield event(kind, data)
         except (ValueError, OSError, httpx.HTTPError, HTTPException):
+            # Closing the local HTTP stream can replace a pending cancellation.
+            owner = asyncio.current_task()
+            if owner is not None and owner.cancelling():
+                raise asyncio.CancelledError from None
             yield event("error", {"model": model, "status": "local_model_unavailable"})
+        finally:
+            # A failed client send closes this generator at yield. Never try
+            # to emit an error frame if the upstream transport also fails.
+            with suppress(OSError, httpx.TransportError):
+                await updates.aclose()
 
     return StreamingResponse(
         stream(),

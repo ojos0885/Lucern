@@ -202,3 +202,78 @@ async def test_family_proxy_closes_nested_streams_before_accounting(monkeypatch,
     finally:
         for source in streams:
             await source.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["socket", "http"])
+@pytest.mark.parametrize("exit_path", ["send", "receive", "shutdown", "reading", "upstream"])
+async def test_local_model_pull_close_failure_never_writes_to_an_aborted_stream(
+    monkeypatch, failure, exit_path
+):
+    import httpx
+    from starlette.requests import Request
+
+    from deeptutor.api.routers.settings_domains import diagnostics
+    from deeptutor.services import ollama_pull
+
+    scope = {
+        "type": "http",
+        "headers": [],
+        "client": ("127.0.0.1", 80),
+        "asgi": {"spec_version": "2.4"},
+    }
+    written = asyncio.Event()
+    closed = []
+    bodies = []
+    fault = (
+        ConnectionResetError("local peer") if failure == "socket" else httpx.CloseError("closed")
+    )
+
+    async def updates(*args):
+        try:
+            yield "progress", {"status": "started"}
+            if exit_path == "reading":
+                await _idle()
+        finally:
+            await asyncio.sleep(0)
+            closed.append(True)
+            raise fault
+
+    async def send(message):
+        if message.get("body"):
+            bodies.append(message["body"])
+            written.set()
+            if exit_path == "send":
+                raise BrokenPipeError("browser left")
+            if exit_path not in ("upstream", "reading"):
+                await _idle()
+
+    async def receive():
+        if exit_path in ("receive", "reading"):
+            await written.wait()
+            return {"type": "http.disconnect"}
+        await _idle()
+
+    monkeypatch.setattr(ollama_pull, "pull_target", lambda *_: ("http://127.0.0.1", "local"))
+    monkeypatch.setattr(ollama_pull, "pull_and_verify", updates)
+    response = await diagnostics.pull_local_model(
+        diagnostics.LocalModelPullPayload(model="local"), Request(scope, receive)
+    )
+    task = asyncio.create_task(response(scope, receive, send))
+    try:
+        await asyncio.wait_for(written.wait(), 2)
+        if exit_path == "shutdown":
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(task, 2)
+        else:
+            await asyncio.wait_for(task, 2)
+        assert closed == [True]
+        assert bodies[0].startswith(b"event: progress")
+        if exit_path == "upstream":
+            assert len(bodies) == 2 and bodies[1].startswith(b"event: error")
+        else:
+            assert len(bodies) == 1
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
