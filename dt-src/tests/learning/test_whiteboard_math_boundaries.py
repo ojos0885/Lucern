@@ -499,3 +499,57 @@ def test_commas_inside_arguments_and_intervals_stay_with_their_operands(expressi
 def test_prose_commas_stay_outside_the_formula(source, expected):
     assert board._normalize_board_katex(source) == expected
     assert board._normalize_board_katex(expected) == expected
+
+
+@pytest.mark.parametrize("number", [".5", "1.25", ".25x", ".25x_i", ".25x^2", "0.25x^2", "1.25e-3"])
+def test_decimal_operands_attached_to_scripts_keep_their_fractional_part(number):
+    for operator, atom, pre in product(
+        ("+", "-", "−", "×", r"\times ", "*", "/", "=", " - "),
+        ("x^2", "x_i", "x_1^2", r"\frac{1}{2}", r"\sqrt{2}", r"\theta", "(x+1)^2", "x_{i_j}^2"),
+        ("示例 ", "价格 $100，比较 "),
+    ):
+        for expr in (atom + operator + number, number + operator + atom):
+            result = board._normalize_board_katex(pre + expr + "。")
+            assert result == pre + "$" + expr + "$。"
+            assert board._normalize_board_katex(result) == result
+            assert not board.has_incomplete_board_math(result)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("-.5x^2", "-.5x^2"),
+        ("F_{0.025}(8, 3)-1.5", "F_{0.025}(8, 3)-1.5"),
+        ("-(.3x)^2", "-(.3x)^2"),
+        ("0.25x^2-1.5", "0.25x^2-1.5"),
+        ("-x_i^2+.4", "-x_i^2+.4"),
+        (r"-\frac12×.4", r"-\frac{1}{2}×.4"),
+        (r".5\sqrt2", r".5\sqrt{2}"),
+    ],
+)
+def test_decimal_multipliers_do_not_leave_the_sign_outside_math(source, expected):
+    assert board._normalize_board_katex(f"计算 {source}。") == "计算 $" + expected + "$。"
+
+
+@pytest.mark.parametrize(
+    "literal",
+    [
+        "1.2.3",
+        "version 3.11",
+        "release_1.2.3",
+        "v1.2.3.md",
+        "data_v1.2.csv",
+        "x_1.2.3.txt",
+        "r_2@example.org",
+        "前面 $0.50",
+        "价格 $100.50 与 $2.50。",
+        "$10.50-$12.75",
+        r"\$5.25–\$10.00",
+        "[x_2](test.2.md)",
+        r"C:\x.y\z_1.py",
+        "https://example.org/x_i/.5",
+    ],
+)
+def test_decimal_recognition_respects_versions_prices_and_file_names(literal):
+    assert board._normalize_board_katex(literal) == literal
+    assert board._normalize_board_katex(literal + "，计算 x^2。") == literal + "，计算 $x^2$。"

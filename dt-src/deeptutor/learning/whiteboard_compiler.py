@@ -985,7 +985,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             continue
 
         # 11. Identifier / number / Unicode Greek (possibly with prime ' or chained _ / ^ scripts like x_0, A^*, F'(ξ), α1)
-        m_id = re.match(r"(?:[A-Za-z0-9\u0391-\u03C9]+(?:\.[0-9]+)?|∞)(?:'|′)?", body[i:])
+        m_id = re.match(r"(?:[A-Za-z0-9\u0391-\u03C9]+(?:\.[0-9]+)?|\.[0-9]+|∞)(?:'|′)?", body[i:])
         if m_id:
             base = m_id.group(0)
             j = i + len(base)
