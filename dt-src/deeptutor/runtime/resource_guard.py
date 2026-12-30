@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Callable, Iterator
+from concurrent.futures import CancelledError as WorkerCancelledError
 from contextlib import contextmanager
 import ctypes
 from dataclasses import dataclass
@@ -218,6 +219,7 @@ class ResourceGuard:
         self.exit_hold_s = float(exit_hold_s)
         self._lock = threading.RLock()
         self._cond = threading.Condition(self._lock)
+        self._async_waiters: dict[asyncio.Event, asyncio.AbstractEventLoop] = {}
         self._level: str = NORMAL
         self._pending_level: str | None = None
         self._pending_since: float | None = None
@@ -427,7 +429,8 @@ class ResourceGuard:
         self._pending_level = None
         self._pending_since = None
         self._transitions += 1
-        self._cond.notify_all()
+        if next_level == NORMAL:
+            self._wake_waiters_locked()
         self._actions.append((prev, next_level, tuple(self._critical_callbacks), sample))
 
     def _apply_transition_actions(
@@ -518,38 +521,68 @@ class ResourceGuard:
         if self.level == CRITICAL:
             raise MemoryCriticalError()
 
+    def _wake_waiters_locked(self) -> None:
+        self._cond.notify_all()
+        for wake, loop in tuple(self._async_waiters.items()):
+            try:
+                loop.call_soon_threadsafe(wake.set)
+            except RuntimeError:
+                # The async owner may have already torn down its loop.
+                self._async_waiters.pop(wake, None)
+
     def wait_background_slot_sync(
         self, *, timeout: float | None = None, poll_interval: float = 0.25
     ) -> bool:
-        """Block a background worker thread cleanly while level != NORMAL."""
+        """Wait for NORMAL. Timeouts return False, shutdown cancels the worker."""
         deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
         with self._cond:
-            while self._level != NORMAL:
+            stopped = self._stop_event
+            while not stopped.is_set():
+                if self._level == NORMAL:
+                    return True
                 if deadline is not None:
                     remaining = deadline - self._clock()
                     if remaining <= 0:
                         return False
                     self._cond.wait(timeout=min(poll_interval, remaining))
                 else:
-                    self._cond.wait(timeout=poll_interval)
-            return True
+                    self._cond.wait()
+            # Unbounded callers continue rendering if we simply return False.
+            raise WorkerCancelledError("Resource guard stopped")
 
     async def wait_background_slot(
         self, *, timeout: float | None = None, poll_interval: float = 0.25
     ) -> bool:
-        """Suspend an async background task at a safe document/page boundary until NORMAL returns."""
-        if self.level == NORMAL:
-            return True
+        """Wait at a safe page boundary and propagate cancellation on shutdown."""
         deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
-        while self.level != NORMAL:
-            if deadline is not None:
+        with self._lock:
+            stopped = self._stop_event
+            if self._level == NORMAL and not stopped.is_set():
+                return True
+            wake = asyncio.Event()
+            self._async_waiters[wake] = asyncio.get_running_loop()
+        try:
+            while True:
+                with self._lock:
+                    if stopped.is_set():
+                        raise asyncio.CancelledError("Resource guard stopped")
+                    if self._level == NORMAL:
+                        return True
+                    wake.clear()
+                if deadline is None:
+                    await wake.wait()
+                    continue
                 remaining = deadline - self._clock()
                 if remaining <= 0:
                     return False
-                await asyncio.sleep(min(poll_interval, remaining))
-            else:
-                await asyncio.sleep(poll_interval)
-        return True
+                try:
+                    async with asyncio.timeout(min(poll_interval, remaining)):
+                        await wake.wait()
+                except TimeoutError:
+                    pass
+        finally:
+            with self._lock:
+                self._async_waiters.pop(wake, None)
 
     def effective_ollama_num_ctx(
         self, requested: int | None = None, *, default: int = 16384
@@ -573,31 +606,33 @@ class ResourceGuard:
         with self._lock:
             if self._thread is not None and self._thread.is_alive():
                 return
-            self._stop_event.clear()
+            if self._stop_event.is_set():
+                # Never revive waiters or a slow monitor from an earlier run.
+                self._stop_event = threading.Event()
             self._thread = threading.Thread(
                 target=self._monitor_loop,
+                args=(self._stop_event,),
                 daemon=True,
                 name="lucern-resource-guard",
             )
             self._thread.start()
 
     def stop(self) -> None:
-        self._stop_event.set()
         with self._cond:
-            self._cond.notify_all()
-        thread = self._thread
+            self._stop_event.set()
+            self._wake_waiters_locked()
+            thread, self._thread = self._thread, None
         if thread is not None and thread.is_alive() and thread is not threading.current_thread():
             thread.join(timeout=2.0)
-        self._thread = None
 
-    def _monitor_loop(self) -> None:
-        while not self._stop_event.is_set():
+    def _monitor_loop(self, stopped: threading.Event) -> None:
+        while not stopped.is_set():
             try:
                 self.evaluate()
             except Exception:
                 logger.debug("ResourceGuard poll failed", exc_info=True)
             interval = 10.0 if active_turn_count() > 0 else 5.0
-            self._stop_event.wait(interval)
+            stopped.wait(interval)
 
     def status_snapshot(self) -> dict[str, Any]:
         with self._lock:

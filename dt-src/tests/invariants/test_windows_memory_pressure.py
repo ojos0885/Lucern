@@ -175,6 +175,99 @@ def test_nested_pressure_notifications_are_delivered_in_transition_order(monkeyp
     assert memory.status_snapshot()["transitions"] == 2
 
 
+def test_stop_cancels_paused_worker_even_if_the_guard_restarts(monkeypatch):
+    from concurrent.futures import CancelledError, ThreadPoolExecutor
+    import threading
+
+    memory = guard.ResourceGuard(sampler=lambda _: _host_pressure(210))
+    memory.on_power_suspend()
+    entered = threading.Event()
+    wait = memory._cond.wait
+
+    def observe_wait(*args, **kwargs):
+        entered.set()
+        return wait(*args, **kwargs)
+
+    monkeypatch.setattr(memory._cond, "wait", observe_wait)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        blocked = executor.submit(memory.wait_background_slot_sync, poll_interval=30)
+        try:
+            assert entered.wait(2)
+            # Make the old waiter observe the stop only after the restart.
+            with memory._cond:
+                memory.stop()
+                memory.start()
+            with pytest.raises(CancelledError):
+                blocked.result(timeout=1)
+            assert memory.wait_background_slot_sync(timeout=0) is False
+        finally:
+            memory.on_power_resume(replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB))
+            memory.stop()
+
+
+@pytest.mark.asyncio
+async def test_stop_interrupts_an_async_wait_without_polling_or_resuming_work():
+    import asyncio
+
+    memory = guard.ResourceGuard(sampler=lambda _: _host_pressure(210))
+    memory.on_power_suspend()
+    resumed = []
+
+    async def parse_page():
+        await memory.wait_background_slot(poll_interval=30)
+        resumed.append(True)
+
+    pages = [asyncio.create_task(parse_page()) for _ in range(4)]
+    try:
+        await asyncio.sleep(0)
+        pages[0].cancel()
+        await asyncio.to_thread(memory.stop)
+        memory.start()
+        _, pending = await asyncio.wait(pages, timeout=1)
+        assert not pending
+        assert all(page.cancelled() for page in pages)
+        assert resumed == []
+        assert not await memory.wait_background_slot(timeout=0)
+        assert not memory._async_waiters
+    finally:
+        for page in pages:
+            page.cancel()
+        await asyncio.gather(*pages, return_exceptions=True)
+        memory.stop()
+
+
+@pytest.mark.asyncio
+async def test_normal_memory_notification_wakes_waiters_before_the_next_poll():
+    import asyncio
+
+    memory = guard.ResourceGuard()
+    memory.on_power_suspend()
+    waiting = asyncio.create_task(memory.wait_background_slot(poll_interval=30))
+    await asyncio.sleep(0)
+    sample = replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB)
+    assert await asyncio.to_thread(memory.on_power_resume, sample) == guard.NORMAL
+    assert await asyncio.wait_for(waiting, timeout=1)
+    assert not memory._async_waiters
+
+
+@pytest.mark.asyncio
+async def test_paused_waiter_timeout_and_cancellation_release_the_event_loop():
+    import asyncio
+
+    memory = guard.ResourceGuard()
+    memory.on_power_suspend()
+    assert not await memory.wait_background_slot(timeout=0.01)
+    assert not memory.wait_background_slot_sync(timeout=0.01)
+    page = asyncio.create_task(memory.wait_background_slot())
+    await asyncio.sleep(0)
+    assert memory._async_waiters
+    page.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await page
+    assert not memory._async_waiters
+    memory.stop()
+
+
 def test_moderate_pressure_evicts_already_loaded_caches(monkeypatch):
     memory = guard.ResourceGuard()
     release, sweep, clear = Mock(), Mock(), Mock()
