@@ -669,6 +669,7 @@ _SocketEntry = tuple[weakref.ref[WebSocket], str, asyncio.AbstractEventLoop | No
 _ACTIVE_USER_WEBSOCKETS: dict[str, list[_SocketEntry]] = {}
 # A final reference can disappear while another entry is being detached.
 _ACTIVE_WS_LOCK = threading.RLock()
+_WS_CLOSE_TIMEOUT_SECONDS = 2.0
 
 
 def _register_active_websocket(
@@ -728,10 +729,11 @@ def _detach_sockets(
 
 async def _close_socket(ws: WebSocket, code: int, reason: str) -> int:
     try:
-        try:
-            await ws.close(code=code, reason=reason[:120])
-        except TypeError:
-            await ws.close(code=code)
+        async with asyncio.timeout(_WS_CLOSE_TIMEOUT_SECONDS):
+            try:
+                await ws.close(code=code, reason=reason[:120])
+            except TypeError:
+                await ws.close(code=code)
         return 1
     except Exception:  # Connection may already be gone.
         return 0
@@ -745,15 +747,29 @@ async def revoke_user_websockets(
     device_credential_id: str | None = None,
 ) -> int:
     """Close live WebSockets on their respective ASGI loops."""
-    closed = 0
+    from deeptutor.api.routers._stream_cleanup import wait_for_cleanup
+
     current = asyncio.get_running_loop()
-    for ws, loop in _detach_sockets(user_id, device_credential_id):
+    targets = _detach_sockets(user_id, device_credential_id)
+    if not targets:
+        return 0
+
+    async def close_on_owner(ws: WebSocket, loop: asyncio.AbstractEventLoop | None) -> int:
         if loop is not None and loop is not current and loop.is_running():
-            task = asyncio.run_coroutine_threadsafe(_close_socket(ws, code, reason), loop)
-            closed += await asyncio.wrap_future(task)
-        else:
-            closed += await _close_socket(ws, code, reason)
-    return closed
+            close = _close_socket(ws, code, reason)
+            try:
+                task = asyncio.run_coroutine_threadsafe(close, loop)
+            except RuntimeError:  # The owning ASGI loop shut down after is_running().
+                close.close()
+                return 0
+            return await asyncio.wrap_future(task)
+        return await _close_socket(ws, code, reason)
+
+    # These sockets have already left the registry. Start every close before
+    # waiting and finish them even if the requester disconnects in the meantime.
+    closing = asyncio.gather(*(close_on_owner(ws, loop) for ws, loop in targets))
+    await wait_for_cleanup(closing)
+    return sum(closing.result())
 
 
 def _disconnect_disabled_user(user_id: str) -> None:

@@ -71,6 +71,75 @@ async def test_expired_registration_never_detaches_a_live_device_or_another_user
     assert not registry
 
 
+@pytest.mark.asyncio
+async def test_stalled_revocation_cannot_block_a_second_socket(monkeypatch):
+    from deeptutor.api.routers import auth
+
+    registry = {}
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", registry)
+    monkeypatch.setattr(auth, "_WS_CLOSE_TIMEOUT_SECONDS", 0.05)
+    events = []
+
+    class Stalled:
+        async def close(self, code, reason):
+            events.append(("start", code))
+            try:
+                await asyncio.Event().wait()
+            finally:
+                events.append(("end", code))
+
+    class LegacyPeer:
+        async def close(self, code):
+            events.append(("closed", code))
+
+    stalled, live, stay = Stalled(), LegacyPeer(), LegacyPeer()
+    auth._register_active_websocket("owner", stalled, device_credential_id="lost")
+    auth._register_active_websocket("owner", live, device_credential_id="lost")
+    auth._register_active_websocket("owner", stay, device_credential_id="keep")
+    closed = await asyncio.wait_for(
+        auth.revoke_user_websockets("owner", device_credential_id="lost"), timeout=1
+    )
+    assert closed == 1
+    assert events == [("start", 4401), ("closed", 4401), ("end", 4401)]
+    assert len(registry["owner"]) == 1
+    assert registry["owner"][0][0]() is stay
+    assert await auth.revoke_user_websockets("owner") == 1
+    assert not registry
+
+
+@pytest.mark.asyncio
+async def test_cancelling_revocation_cannot_abandon_detached_sockets(monkeypatch):
+    from deeptutor.api.routers import auth
+
+    registry = {}
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", registry)
+    started, release, closed = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    class Peer:
+        async def close(self, code, reason):
+            started.set()
+            await release.wait()
+            if code == 4401 and reason == "Session revoked":
+                closed.set()
+
+    peer = Peer()
+    auth._register_active_websocket("owner", peer)
+    task = asyncio.create_task(auth.revoke_user_websockets("owner"))
+    try:
+        await asyncio.wait_for(started.wait(), timeout=1)
+        assert not registry
+        task.cancel()
+        await asyncio.sleep(0)
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, timeout=1)
+        assert closed.is_set()
+    finally:
+        release.set()
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
 def _websocket_endpoints():
     root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
     endpoints = []
