@@ -268,6 +268,73 @@ async def test_paused_waiter_timeout_and_cancellation_release_the_event_loop():
     memory.stop()
 
 
+def test_guard_does_not_retain_retired_llama_supervisors(monkeypatch):
+    import gc
+    import weakref
+
+    from deeptutor.services.llm import local_llama_supervisor as llama
+
+    memory = guard.ResourceGuard()
+    monkeypatch.setattr(llama, "get_resource_guard", lambda: memory)
+    retired = []
+    for _ in range(16):
+        supervisor = llama.LocalLlamaSupervisor()
+        retired.append(weakref.ref(supervisor))
+        supervisor.close_hooks()
+        del supervisor
+    gc.collect()
+    assert sum(owner() is not None for owner in retired) == 0
+    assert not memory._critical_callbacks
+
+
+def test_pressure_callbacks_keep_free_functions_and_only_live_bound_methods():
+    import gc
+
+    memory = guard.ResourceGuard()
+    events = []
+
+    class Model:
+        def __init__(self, name):
+            self.name = name
+
+        def unload(self, level):
+            events.append((self.name, level))
+
+    live, retired = Model("live"), Model("retired")
+    memory.add_transition_callback(live.unload)
+    memory.add_transition_callback(retired.unload)
+    memory.add_transition_callback(lambda level: events.append(("function", level)))
+    memory.add_transition_callback(events.append)
+    del retired
+    gc.collect()
+    assert memory.on_power_suspend() == guard.SUSPENDED
+    assert events == [("live", guard.SUSPENDED), ("function", guard.SUSPENDED), guard.SUSPENDED]
+    del live
+    assert len(memory._critical_callbacks) == 2
+
+
+def test_pressure_dispatch_tolerates_an_owner_retired_by_an_earlier_callback():
+    calls = []
+
+    class Model:
+        def unload(self, level):
+            calls.append(level)
+
+    class Slotted:
+        __slots__ = ()
+
+        def unload(self, level):
+            calls.append(("slotted", level))
+
+    memory = guard.ResourceGuard()
+    models = [Model()]
+    memory.add_transition_callback(lambda level: models.clear())
+    memory.add_transition_callback(models[0].unload)
+    memory.add_transition_callback(Slotted().unload)
+    memory.on_power_suspend()
+    assert calls == [("slotted", guard.SUSPENDED)]
+
+
 def test_moderate_pressure_evicts_already_loaded_caches(monkeypatch):
     memory = guard.ResourceGuard()
     release, sweep, clear = Mock(), Mock(), Mock()

@@ -16,7 +16,9 @@ import sys
 from sys import modules as loaded_modules
 import threading
 import time
+from types import MethodType
 from typing import Any
+import weakref
 
 from deeptutor.runtime.memory_reclaim import (
     active_turn_count,
@@ -202,6 +204,30 @@ def sample_host_memory(tree_private_bytes: int | None = None) -> HostMemorySampl
     )
 
 
+class _BoundTransitionCallback:
+    """Keep model owners out of the process-wide guard's lifetime."""
+
+    def __init__(self, callback: MethodType, guard: ResourceGuard) -> None:
+        owner = weakref.ref(guard)
+
+        def discard(dead: weakref.WeakMethod) -> None:
+            guard = owner()
+            if guard is not None:
+                with guard._lock:
+                    guard._critical_callbacks[:] = [
+                        cb
+                        for cb in guard._critical_callbacks
+                        if not isinstance(cb, _BoundTransitionCallback) or cb.method is not dead
+                    ]
+
+        self.method = weakref.WeakMethod(callback, discard)
+
+    def __call__(self, level: str) -> None:
+        callback = self.method()
+        if callback is not None:
+            callback(level)
+
+
 class ResourceGuard:
     """Three-tier hysteresis memory guard (`NORMAL` / `PRESSURE` / `CRITICAL` / `SUSPENDED`)."""
 
@@ -250,6 +276,15 @@ class ResourceGuard:
 
     def add_transition_callback(self, callback: Callable[[str], None]) -> None:
         with self._lock:
+            if isinstance(callback, MethodType):
+                try:
+                    listener = _BoundTransitionCallback(callback, self)
+                except TypeError:
+                    # A slotted owner without __weakref__ needs a strong callback.
+                    pass
+                else:
+                    self._critical_callbacks.append(listener)
+                    return
             self._critical_callbacks.append(callback)
 
     def record_host_metrics(self, payload: dict[str, Any]) -> dict[str, Any]:
