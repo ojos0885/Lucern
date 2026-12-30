@@ -74,6 +74,71 @@ function fixture(t, onSpawn) {
   return { runtime, old, backend, logs, delays, signals, children, recovered, launches, advance: ms => { now += ms; } };
 }
 
+for (const action of ['suspend', 'resume', 'suspend-resume']) {
+  test(`a health check spanning ${action} cannot change health or consume a retry`, async t => {
+    const { runtime, backend, launches } = fixture(t);
+    backend.healthy = true;
+    backend.misses = 5;
+    const answer = Promise.withResolvers();
+    let probeSignal;
+    runtime.ownedBackendReady = ({ requestSignal } = {}) => {
+      probeSignal = requestSignal;
+      return answer.promise;
+    };
+    const checking = runtime._monitorServices();
+    if (action.includes('suspend')) runtime.onPowerSuspend();
+    if (action.includes('resume')) runtime.onPowerResume();
+    runtime.resumeGraceUntil = 0; // Even a long-delayed pre-sleep result is stale.
+    answer.resolve(false);
+    await checking;
+    assert.equal(backend.misses, 0);
+    assert.equal(backend.healthy, true);
+    assert.equal(probeSignal.aborted, true);
+    assert.equal(runtime.services.frontend.healthy, false);
+    assert.equal(launches.length, 0);
+    if (action === 'suspend') runtime.onPowerResume();
+    runtime.resumeGraceUntil = 0;
+    await runtime._monitorServices();
+    assert.equal(backend.misses, 1);
+  });
+}
+
+test('workers lost during sleep restart once on wake without spending retries while asleep', async t => {
+  const { runtime, old, backend, launches, delays, recovered } = fixture(t);
+  runtime._watchChild('frontend', runtime.frontend);
+  runtime.onPowerSuspend();
+  old.exit({ code: 2 });
+  runtime.frontend.exit({ code: 2 });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(backend.generation, 0);
+  assert.deepEqual(launches, []);
+  assert.deepEqual(delays, []);
+  runtime.onPowerResume();
+  runtime.onPowerResume();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(launches.length, 2);
+  assert.equal(recovered.length, 1);
+  assert.equal(backend.healthy, true);
+  assert.equal(runtime.services.frontend.healthy, true);
+  assert.equal(runtime.services.frontend.generation, 1);
+});
+
+for (const action of ['resume', 'stop']) {
+  test(`suspend during recovery pauses the pending spawn until ${action}`, async t => {
+    const { runtime, old, launches, recovered } = fixture(t);
+    old.exit({ code: 2 });
+    const pending = runtime._recoverChild('backend');
+    runtime.onPowerSuspend();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(launches.length, 0);
+    if (action === 'stop') await runtime.stop();
+    else runtime.onPowerResume();
+    await pending;
+    assert.equal(launches.length, action === 'stop' ? 0 : 1);
+    assert.equal(recovered.length, launches.length);
+  });
+}
+
 test('six misses retire the old watcher before SIGTERM and recover once', async t => {
   const { runtime, old, backend, logs, delays, signals, children, recovered, advance } = fixture(t);
   const generation = backend.generation;

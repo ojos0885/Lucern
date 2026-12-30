@@ -140,7 +140,6 @@ export class SourceRuntime extends EventEmitter {
     this.group = new ProcessGroup(log);
     this.controller = new AbortController();
     this.state = { protocolVersion: 1, phase: 'idle' };
-    this.suspended = false;
     this.suspendedAt = 0;
     this.resumeGraceUntil = 0;
     this.services = {
@@ -182,8 +181,12 @@ export class SourceRuntime extends EventEmitter {
     }).catch(() => {});
   }
 
+  get suspended() { return Boolean(this.wake); }
+
   onPowerSuspend() {
-    this.suspended = true;
+    if (this.suspended) return;
+    this.wake = Promise.withResolvers();
+    this.checking?.abort();
     this.suspendedAt = Date.now();
     this.services.backend.misses = this.services.frontend.misses = 0;
     this._sendPowerEvent({ state: 'suspend' });
@@ -199,10 +202,15 @@ export class SourceRuntime extends EventEmitter {
 
   onPowerResume() {
     const sleepDurationMs = this.suspendedAt ? Math.max(0, Date.now() - this.suspendedAt) : 0;
-    this.suspended = false;
+    this.checking?.abort();
+    this.wake?.resolve();
+    this.wake = undefined;
     this.suspendedAt = 0;
     this.services.backend.misses = this.services.frontend.misses = 0;
     this.resumeGraceUntil = Date.now() + 30000;
+    if (this.state.phase === 'ready' && this.frontend && !this.group.alive(this.frontend)) {
+      void this._recoverChild('frontend');
+    }
     if (this.state.phase === 'ready' && this.backend && !this.group.alive(this.backend)) {
       void this._recoverChild('backend');
       return;
@@ -384,15 +392,18 @@ export class SourceRuntime extends EventEmitter {
 
   async _monitorServices() {
     if (this.checking || this.suspended || Date.now() < this.resumeGraceUntil || this.state.phase !== 'ready') return;
-    this.checking = true;
+    this.checking = new AbortController();
+    const signal = AbortSignal.any([this.checking.signal, this.controller.signal]);
     try {
       await Promise.all(['backend', 'frontend'].map(async role => {
         const state = this.services[role];
         if (state.recovering) return;
         const child = this[role];
         if (!this.group.alive(child)) return this._recoverChild(role);
-        const healthy = role === 'backend' ? await this.ownedBackendReady() : await probe(this.frontendLaunchSpec.entryURL);
-        if (this[role] !== child || state.recovering || this.state.phase !== 'ready') return;
+        const healthy = role === 'backend'
+          ? await this.ownedBackendReady({ requestSignal: signal })
+          : await probe(this.frontendLaunchSpec.entryURL, { signal });
+        if (signal.aborted || this[role] !== child || state.recovering || this.state.phase !== 'ready') return;
         state.healthy = healthy;
         state.misses = healthy ? 0 : (state.misses ?? 0) + 1;
         if (healthy) this[role + 'Breaker'].checkHealthyReset();
@@ -401,7 +412,7 @@ export class SourceRuntime extends EventEmitter {
           await this._recoverChild(role, 'probe');
         }
       }));
-    } finally { this.checking = false; }
+    } finally { this.checking = undefined; }
   }
 
   _watchChild(role, child) {
@@ -410,7 +421,7 @@ export class SourceRuntime extends EventEmitter {
     child.done.then(() => {
       if (this.state.phase !== 'ready' || generation !== state.generation || this[role] !== child) return;
       if (state.recovering) { state.pending = true; return; }
-      void this._recoverChild(role);
+      if (!this.suspended) void this._recoverChild(role);
     });
   }
 
@@ -451,6 +462,9 @@ export class SourceRuntime extends EventEmitter {
         stage = 'backoff';
         log(`stage=backoff delayMs=${decision.delayMs}`);
         await delay(decision.delayMs, undefined, { signal: this.controller.signal });
+        // Sleep can begin after a recovery has reserved its retry. Keep that
+        // attempt pending across wake cycles without blocking a quit.
+        while (this.wake) await abortable(this.wake.promise, this.controller.signal);
         if (this.state.phase !== 'ready') return;
         stage = 'spawn';
         const spec = this[role + 'LaunchSpec'];
