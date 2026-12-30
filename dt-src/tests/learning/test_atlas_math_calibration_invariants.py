@@ -4546,3 +4546,92 @@ def test_junior_u03_translation_direction_and_overlap_area():
             assert answer == f"向{expected} ${vals[0]}$ 厘米"
             seen["reverse" if reverse else "forward"] += 1
     assert seen == {"road": 72, "boss": 40, "unequal": 1, "forward": 8, "reverse": 8}
+
+
+def test_senior_u03_zero_existence_and_bisection_stopping_conditions():
+    from fractions import Fraction
+
+    counts = set()
+    for item in _unit_questions(_H, 3, "t09.s1", "t09.s2", "t09.s3", "t07.s1"):
+        st = item["stem_zh"]
+        if "t07.s1" in item["sub_kc_id"] and ".boss07" not in item["problem_id"]:
+            continue
+        ans = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        _assert_no_length_cue(item)
+        if ".boss07" in item["problem_id"]:
+            c, left, r, d = map(
+                int, re.search(r"x\+x-(\d+).*?\[(\d+),(\d+)\].*?1/(\d+)", st).groups()
+            )
+            a, b, z = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == 2**left + left - c < 0
+            assert int(b["options"][b["expected_answer"]]) == 2**r + r - c > 0
+            assert "连续" in b["action_zh"] and "严格递增" in b["action_zh"]
+            assert "未提前" in st
+            n = int(ans)
+            assert r - left == 1 and 2 ** (n - int("严格" in st)) == d
+            equal = n - 1 if "严格" in st else n + 1
+            assert (
+                z["distractor_misconceptions"][
+                    next(key for key, value in z["options"].items() if int(value) == equal)
+                ]
+                == "hm_ineq_endpt_eq_err"
+            )
+        elif "连续且" in st:
+            assert "至少" in ans and "唯一" in work and "连续" in work
+        elif "两端同号" in st:
+            center = int(re.search(r"x-(\d+)", st)[1])
+            assert int(ans) == center**2 - 1
+            assert "两根" in work
+        elif "零点情况" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == f"有唯一零点 ${n}$，两端同号"
+            assert "两个" in str(item["final_options"])
+        elif "初始区间" in st:
+            if "长为" in st:
+                length, target = map(int, re.findall(r"\d+", st))
+                n = int(ans)
+                assert target * 2 ** (n - 1) < length <= target * 2**n
+                assert "上一次" in work
+            else:
+                a, b = map(int, re.search(r"\[(\d+),(\d+)\]", st).groups())
+                n = 3 if "三次" in st else int(re.search(r"缩短 \$(\d+)", st)[1])
+                assert _rational_option(ans) == Fraction(b - a, 2**n)
+                assert "未" in st
+        elif "e^x=" in st:
+            target = _rational_option(re.search(r"e\^x=([^$]+)", st)[1])
+            assert ans == ("一个" if target > 0 else "零个")
+            counts.add((target > 0) - (target < 0))
+        elif "公共点" in st:
+            h = int(re.search(r"\^2\+(\d+)", st)[1])
+            assert int(ans) == h and "相切" in work
+        else:
+            h = int(re.search(r"\^2\+(\d+)", st)[1])
+            assert ans == rf"$({h},+\infty)$" and "一个" in work
+    assert counts == {-1, 0, 1}
+
+
+def test_senior_u03_open_interval_zero_checkpoints_exclude_endpoints_and_negative_roots():
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m2.k7", unseen):
+            assert "开区间" in card.stem_zh and "open interval" in card.stem_en
+            c = int(re.search(r"x-(\d+)", card.stem_zh)[1])
+
+            def f(x):
+                return x * x + x - c if unseen else 2**x + x - c
+
+            def ends(z):
+                return tuple(map(int, re.fullmatch(r"\$\((-?\d+),(-?\d+)\)\$", z).groups()))
+
+            a, b = ends(card.correct_zh)
+            assert card.correct_zh == card.correct_en and f(a) < 0 < f(b)
+            choices = {code: ends(zh) for zh, en, code in card.distractors if zh == en}
+            assert len(choices) == 3 and choices["sign_inversion"] == (-b, -a)
+            lo, hi = choices["hm_zero_thm_endpt_miss"]
+            assert f(lo) * f(hi) > 0
+            if unseen:
+                lo, hi = choices["domain_boundary_omitted"]
+                assert b == a + 1 and lo < hi < 0 and f(lo) * f(hi) < 0
+            else:
+                lo, hi = choices["hm_ineq_endpt_eq_err"]
+                assert a < hi < b and f(hi) == 0 and "不含端点" in card.explanation_zh

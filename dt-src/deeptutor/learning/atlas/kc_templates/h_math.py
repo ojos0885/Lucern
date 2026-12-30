@@ -337,40 +337,35 @@ def _hm_m2_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m2_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    n = rng.choice((2, 3, 4, 5, 6, 7))
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
+        c = n * n + n + 1
         return _math_choices(
-            stem_zh=rf"在 $[0,+\infty)$ 上，函数 $f(x)=x^2+x-{n * n + n + 1}$ 的零点在哪个区间内？",
-            stem_en=rf"Which interval contains the nonnegative zero of $f(x)=x^2+x-{n * n + n + 1}$?",
+            stem_zh=rf"在 $[0,+\infty)$ 上，函数 $f(x)=x^2+x-{c}$ 的零点在哪个开区间内？",
+            stem_en=rf"Which open interval contains the nonnegative zero of $f(x)=x^2+x-{c}$?",
             choices=(
                 rf"({n},{n + 1})",
                 rf"({n - 1},{n})",
-                rf"({n + 1},{n + 2})",
-                rf"({n + 2},{n + 3})",
+                rf"({-n - 2},{-n - 1})",
+                rf"({-n - 1},{-n})",
             ),
-            explanation_zh=rf"函数在非负半轴上连续且严格递增。因 $f({n})=-1$，$f({n + 1})={2 * n + 1}>0$，故唯一的非负零点在 $({n},{n + 1})$ 内。",
-            explanation_en=rf"On $[0,+\infty)$ the function is continuous and strictly increasing. Since $f({n})=-1$ and $f({n + 1})={2 * n + 1}$ there is exactly one zero in $({n},{n + 1})$.",
-            misc_codes=(
-                "hm_zero_thm_endpt_miss",
-                "hm_monotone_interval_union",
-                "domain_boundary_omitted",
-            ),
+            explanation_zh=rf"函数在非负半轴上连续且严格递增。$f({n})=-1$，$f({n + 1})={2 * n + 1}>0$，所以唯一的非负零点在 $({n},{n + 1})$ 内。另一个零点为负，不在指定范围内。",
+            explanation_en=rf"The function is continuous and strictly increasing for $x\ge 0$. Since $f({n})=-1$ and $f({n + 1})={2 * n + 1}>0$, the unique nonnegative zero lies in $({n},{n + 1})$. The other zero is negative and outside the stated domain.",
+            misc_codes=("hm_zero_thm_endpt_miss", "domain_boundary_omitted", "sign_inversion"),
         )
-    c, lo, hi = rng.choice([(5, 1, 2), (10, 2, 3), (18, 3, 4)])
-    return kc_spec(
-        stem_zh=f"单调递增函数 $f(x) = 2^x + x - {c}$ 的唯一零点所在的开区间是：",
-        stem_en=f"In which integer interval does the unique zero of $f(x) = 2^x + x - {c}$ lie?",
-        correct_zh=f"$({lo}, {hi})$",
-        correct_en=f"$({lo}, {hi})$",
-        distractors_zh=[f"$({lo - 1}, {lo})$", f"$({hi}, {hi + 1})$", f"$({hi + 1}, {hi + 2})$"],
-        distractors_en=[f"$({lo - 1}, {lo})$", f"$({hi}, {hi + 1})$", f"$({hi + 1}, {hi + 2})$"],
-        explanation_zh=f"计算端点值：$f({lo}) = {2**lo + lo - c} < 0$ 而 $f({hi}) = {2**hi + hi - c} > 0$，函数连续且严格递增，由零点存在定理知零点在 $({lo},{hi})$。",
-        explanation_en=f"$f({lo})={2**lo + lo - c}<0$ and $f({hi})={2**hi + hi - c}>0$, so by IVT the root lies in $({lo},{hi})$.",
-        misc_codes=(
-            "hm_zero_thm_endpt_miss",
-            "hm_monotone_interval_union",
-            "domain_boundary_omitted",
+    c = 2**n + n
+    return _math_choices(
+        stem_zh=rf"下列哪个开区间包含函数 $f(x)=2^x+x-{c}$ 的零点？",
+        stem_en=rf"Which open interval contains the zero of $f(x)=2^x+x-{c}$?",
+        choices=(
+            rf"({n - 1},{n + 1})",
+            rf"({n - 2},{n})",
+            rf"({n + 1},{n + 3})",
+            rf"({-n - 1},{1 - n})",
         ),
+        explanation_zh=rf"$f({n})={2**n}+{n}-{c}=0$，且 $f$ 在实数范围内严格递增，所以零点唯一。开区间不含端点，${n}$ 在 $({n - 1},{n + 1})$ 内，却不在 $({n - 2},{n})$ 内。",
+        explanation_en=rf"$f({n})={2**n}+{n}-{c}=0$. Strict increase on the real line ensures uniqueness. Open intervals exclude their endpoints, so ${n}$ lies in $({n - 1},{n + 1})$ and is excluded from $({n - 2},{n})$.",
+        misc_codes=("hm_ineq_endpt_eq_err", "hm_zero_thm_endpt_miss", "sign_inversion"),
     )
 
 
