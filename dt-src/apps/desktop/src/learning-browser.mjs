@@ -299,6 +299,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let cachedPrimaryFrame = null; // { frame, expiresAt }
   let qrAuthWindow = null;
   let powerSuspended = false;
+  let closed = false;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
     visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
@@ -539,6 +540,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
 
   // Unified route guard: only active on /learning/video-browser or /learning/watching?tab=browser (or ?url=...)
   const onRoute = () => {
+    if (closed) return false;
     const u = ownerURL();
     if (!u) return false;
     const p = u.pathname || '';
@@ -1098,8 +1100,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     const nextKey = createHash('sha256')
       .update(JSON.stringify([route.mode, route.proxy_url || '', domesticTarget]))
       .digest('hex');
-    if (refresh || routeKey !== nextKey) {
-      let config, nextAuth;
+    const resetRoute = refresh || routeKey !== nextKey;
+    let nextAuth;
+    if (resetRoute) {
+      let config;
       if (route.mode === 'proxy') {
         const proxy = new URL(route.proxy_url);
         if (!['http:', 'https:', 'socks5:'].includes(proxy.protocol)) throw new Error('browser_connection_failed');
@@ -1128,10 +1132,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       await ses.clearAuthCache();
       await ses.clearHostResolverCache?.();
       await ses.closeAllConnections();
+    }
+    if (version !== generation || !onRoute()) return;
+    if (resetRoute) {
       routeKey = nextKey;
       proxyAuth = nextAuth;
     }
-    if (version !== generation || !onRoute()) return;
 
     const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
     ses.setPermissionCheckHandler((_wc, permission) => allowedPerms.has(permission));
@@ -1782,6 +1788,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }, 400);
   timer.unref();
   window.once('closed', () => {
+    closed = true;
     clearInterval(timer);
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);

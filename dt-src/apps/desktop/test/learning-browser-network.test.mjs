@@ -49,7 +49,7 @@ async function fixture(t, guest) {
   t.after(() => window.emit('closed'));
   const run = (action, payload) => command({ sender: owner, senderFrame: owner.mainFrame }, action, payload);
   const open = () => run('open', { url: 'https://www.youtube.com/watch?v=testfixture' });
-  return { browser, events, open };
+  return { browser, events, open, owner, window };
 }
 
 for (const fault of ['throw', 'reject', 'stall', 'partition']) {
@@ -79,6 +79,7 @@ function studySession() {
   let url = '';
   const contents = Object.assign(new EventEmitter(), {
     isDestroyed: () => false, setWindowOpenHandler() {}, close() {},
+    isAudioMuted: () => false, setAudioMuted() {}, async executeJavaScriptInIsolatedWorld() {},
     getUserAgent: () => 'fixture', setUserAgent() {},
     getURL: () => url, getTitle: () => '', isLoading: () => false,
     navigationHistory: { canGoBack: () => false, canGoForward: () => false },
@@ -121,5 +122,36 @@ for (const fault of ['setProxy', 'clearAuthCache', 'clearHostResolverCache', 'cl
     assert.deepEqual(modes, ['fixed_servers', 'system', 'fixed_servers']);
     assert.deepEqual(interrupted, []);
     assert.deepEqual(challenge(), ['local', 'fixture']);
+  });
+}
+
+for (const action of ['hide', 'navigate', 'close']) {
+  test(`a completed proxy reset cannot resume a stale view after ${action}`, async t => {
+    const guest = studySession();
+    const { browser, open, owner, window } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    const resetting = Promise.withResolvers();
+    const finish = Promise.withResolvers();
+    let setups = 0;
+    guest.route = { mode: 'proxy', proxy_url: 'http://local:fixture@proxy.invalid:3128' };
+    guest.setProxy = async () => { ++setups; };
+    guest.closeAllConnections = () => { resetting.resolve(); return finish.promise; };
+    const pending = open();
+    assert.equal(await Promise.race([resetting.promise.then(() => 'reset'), pending]), 'reset');
+    const previous = owner.getURL;
+    if (action === 'navigate') owner.getURL = () => 'http://127.0.0.1:18627/chat';
+    if (action === 'hide') browser.hide();
+    if (action === 'close') window.emit('closed');
+    finish.resolve();
+    await pending;
+    const answers = [];
+    guest.contents.emit('login', { preventDefault() {} }, {},
+      { isProxy: true, host: 'proxy.invalid', port: 3128 }, (...args) => { answers.push(args); });
+    assert.deepEqual(answers, [[]]);
+    if (action !== 'close') {
+      owner.getURL = previous;
+      assert.equal((await open()).ok, true);
+      assert.equal(setups, 2);
+    }
   });
 }
