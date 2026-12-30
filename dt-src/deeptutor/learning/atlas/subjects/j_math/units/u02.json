@@ -147,7 +147,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_seg_point_order_omit",
-        "jm_solid_face_edge_mix"
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -187,7 +188,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_seg_point_order_omit",
-        "jm_numline_dist_one_side"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -229,8 +231,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "formula_misapplied",
         "jm_seg_point_order_omit",
-        "formula_misapplied"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -270,7 +273,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_seg_point_order_omit",
-        "sign_inversion"
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -313,8 +317,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_seg_point_order_omit",
-        "jm_transposition_no_flip",
-        "jm_paren_minus_partial"
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -354,6 +358,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_seg_point_order_omit",
+        "sign_inversion",
         "jm_numline_dist_one_side"
       ],
       "verifier_binding": {
@@ -682,9 +687,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_seg_point_order_omit",
-        "jm_paren_minus_partial",
-        "jm_combine_unlike_terms"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_seg_point_order_omit"
       ],
       "verifier_binding": {
         "plugin": "math_school",

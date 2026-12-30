@@ -2508,3 +2508,117 @@ def test_junior_solid_net_data_survives_english_and_reset():
         assert front["x"] == top["x"] and front["width"] == top["width"]
         assert front["y"] == left["y"] and front["height"] == left["height"]
         assert left["width"] == top["height"]
+
+
+def test_junior_u02_endpoints_segment_counts_and_midpoints():
+    from fractions import Fraction
+
+    topics = {"t02.s1", "t02.s2", "t02.s3", "t03.s1", "t03.s2", "t03.s3", "t06.s1"}
+    order = "jm_seg_point_order_omit"
+    form = "formula_misapplied"
+    cond = "domain_boundary_omitted"
+    sign = "sign_inversion"
+    direction = "jm_numline_dist_one_side"
+    cases = Counter()
+    for spec in _bank(_J):
+        key = spec["sub_kc_id"]
+        if not key.startswith("j_math.u02.") or key[-6:] not in topics:
+            continue
+        topic = key[-6:]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            last = item["steps"][-1]
+            _assert_no_length_cue(item)
+            n = env["val_v"]
+            m = env.get("val_w")
+            cases[topic] += 1
+            if topic == "t02.s1":
+                endpoint, other = re.search(
+                    r"以 \$([A-Z])\$ 为端点、经过 \$([A-Z])\$", item["stem_zh"]
+                ).groups()
+                assert endpoint != other
+                assert item["final_answer"] == "射线 $" + endpoint + other + "$"
+                assert len({opt["text"] for opt in item["final_options"]}) == 4
+                assert all(
+                    "solid" not in code for code in last["distractor_misconceptions"].values()
+                )
+                continue
+            elif topic == "t02.s2":
+                assert 0 < n < m
+                result = m - n
+                expected = {m + n: order, n - m: sign, m: cond}
+            elif topic == "t02.s3":
+                result = sum(range(n))
+                expected = {n * (n - 1): form, n - 1: order, n * n: cond}
+            elif topic == "t03.s1":
+                result = 2 * n
+                expected = {n: order, 3 * n: cond, Fraction(3 * n, 2): form}
+                assert "不同" in item["steps"][0]["prompt_zh"]
+            elif topic == "t03.s2":
+                assert 0 < n < m
+                result = env["part_1"] * m // (n + m)
+                expected = {3 * n: order, 3 * (n + m): cond, 3: form}
+            elif topic == "t03.s3":
+                lengths = {abs(n - m), n + m}
+                assert 0 < n < m and len(lengths) == 2
+                result = sum(lengths)
+                expected = {m + n: order, 2 * n: sign, m - n: direction}
+            else:
+                assert "MP,PN" in str(item["steps"][0]["options"])
+                assert "一半" not in str(last["hints"][1]["sub_options"])
+                assert 0 < n < env["part_1"]
+                result = Fraction(n, 2) + Fraction(env["part_1"] - n, 2)
+                expected = {Fraction(n, 2): cond, 2 * m: form, Fraction(n, 2) + m: order}
+            assert _rational_option(item["final_answer"]) == result
+            options = last["options"]
+            marked = {
+                _rational_option(options[k] if options else k): code
+                for k, code in last["distractor_misconceptions"].items()
+            }
+            assert marked == expected, (key, marked, expected)
+            assert {
+                _rational_option(opt["text_zh"]): opt["misconception_code"]
+                for opt in item["eedi_choices"]
+                if not opt["is_correct"]
+            } == expected
+        transfer = spec["unseen_transfer"]
+        _assert_no_length_cue(transfer)
+        if topic == "t02.s1":
+            assert transfer["final_answer"] == "仅射线改变"
+        if topic == "t03.s3":
+            assert "-2" in transfer["action_zh"] and "5" in transfer["action_zh"]
+        if topic == "t06.s1":
+            assert "两倍" in transfer["action_zh"]
+    assert cases.keys() == topics and min(cases.values()) >= 20
+
+
+def test_junior_u02_line_boss_counts_and_relaxes_point_order():
+    specs = {r["spec"]["problem_id"]: r["spec"] for r in _pack(_J, "boss")}
+    for n in (2, 3):
+        spec = specs[f"j_math.u02.boss{n:02}"]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            a, b, c = item["steps"]
+            x, y = env["val_v"], env["val_w"]
+            targets = [int(t["options"][t["expected_answer"]]) for t in (a, b, c)]
+            assert "jm_solid_face_edge_mix" not in str(item)
+            if n == 2:
+                count = x + 2
+                assert targets == [1, (count - 1) * y, sum(range(count))]
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(count - 1): "jm_seg_point_order_omit",
+                        str(count**2): "domain_boundary_omitted",
+                        str(count * (count - 1)): "formula_misapplied",
+                    },
+                )
+            else:
+                assert targets == [2 * x, y, x + y]
+                assert "中点" in b["hints"][1]["prompt_zh"]
+        tr = spec["unseen_transfer"]
+        if n == 2:
+            assert tr["final_answer"] == str(1 + 2 + 2 + 1)
+        else:
+            assert "不再要求" in tr["stem_zh"] and tr["final_answer"] == "6"
+            assert "24-18=6" in tr["action_zh"] and "24+18=42" in tr["action_zh"]

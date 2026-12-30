@@ -1578,219 +1578,219 @@
         "scenarios": [
           {
             "val_v": 2,
-            "sc": "点 $A,B$ 相距 $2$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
+            "sc": "点 $A,B$ 不重合。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
             "ok": "射线 $AB$",
             "w1": "射线 $BA$",
             "w2": "直线 $AB$",
             "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "reason": "这个图形有且只有一个端点 $A$，是射线。先写端点 $A$，再写指明方向的点 $B$。"
           },
           {
             "val_v": 3,
-            "sc": "点 $A,B$ 相距 $3$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $A,C$ 不重合。以 $A$ 为端点、经过 $C$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $AC$",
+            "w1": "射线 $CA$",
+            "w2": "直线 $AC$",
+            "w3": "线段 $AC$",
+            "reason": "这个图形有且只有一个端点 $A$，是射线。先写端点 $A$，再写指明方向的点 $C$。"
           },
           {
             "val_v": 4,
-            "sc": "点 $A,B$ 相距 $4$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $A,D$ 不重合。以 $A$ 为端点、经过 $D$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $AD$",
+            "w1": "射线 $DA$",
+            "w2": "直线 $AD$",
+            "w3": "线段 $AD$",
+            "reason": "这个图形有且只有一个端点 $A$，是射线。先写端点 $A$，再写指明方向的点 $D$。"
           },
           {
             "val_v": 5,
-            "sc": "点 $A,B$ 相距 $5$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $A,B$ 不重合。以 $B$ 为端点、经过 $A$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $BA$",
+            "w1": "射线 $AB$",
+            "w2": "直线 $BA$",
+            "w3": "线段 $BA$",
+            "reason": "这个图形有且只有一个端点 $B$，是射线。先写端点 $B$，再写指明方向的点 $A$。"
           },
           {
             "val_v": 6,
-            "sc": "点 $A,B$ 相距 $6$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $B,C$ 不重合。以 $B$ 为端点、经过 $C$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $BC$",
+            "w1": "射线 $CB$",
+            "w2": "直线 $BC$",
+            "w3": "线段 $BC$",
+            "reason": "这个图形有且只有一个端点 $B$，是射线。先写端点 $B$，再写指明方向的点 $C$。"
           },
           {
             "val_v": 7,
-            "sc": "点 $A,B$ 相距 $7$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $B,D$ 不重合。以 $B$ 为端点、经过 $D$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $BD$",
+            "w1": "射线 $DB$",
+            "w2": "直线 $BD$",
+            "w3": "线段 $BD$",
+            "reason": "这个图形有且只有一个端点 $B$，是射线。先写端点 $B$，再写指明方向的点 $D$。"
           },
           {
             "val_v": 8,
-            "sc": "点 $A,B$ 相距 $8$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $A,C$ 不重合。以 $C$ 为端点、经过 $A$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $CA$",
+            "w1": "射线 $AC$",
+            "w2": "直线 $CA$",
+            "w3": "线段 $CA$",
+            "reason": "这个图形有且只有一个端点 $C$，是射线。先写端点 $C$，再写指明方向的点 $A$。"
           },
           {
             "val_v": 9,
-            "sc": "点 $A,B$ 相距 $9$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $B,C$ 不重合。以 $C$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $CB$",
+            "w1": "射线 $BC$",
+            "w2": "直线 $CB$",
+            "w3": "线段 $CB$",
+            "reason": "这个图形有且只有一个端点 $C$，是射线。先写端点 $C$，再写指明方向的点 $B$。"
           },
           {
             "val_v": 10,
-            "sc": "点 $A,B$ 相距 $10$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $C,D$ 不重合。以 $C$ 为端点、经过 $D$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $CD$",
+            "w1": "射线 $DC$",
+            "w2": "直线 $CD$",
+            "w3": "线段 $CD$",
+            "reason": "这个图形有且只有一个端点 $C$，是射线。先写端点 $C$，再写指明方向的点 $D$。"
           },
           {
             "val_v": 11,
-            "sc": "点 $A,B$ 相距 $11$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $A,D$ 不重合。以 $D$ 为端点、经过 $A$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $DA$",
+            "w1": "射线 $AD$",
+            "w2": "直线 $DA$",
+            "w3": "线段 $DA$",
+            "reason": "这个图形有且只有一个端点 $D$，是射线。先写端点 $D$，再写指明方向的点 $A$。"
           },
           {
             "val_v": 12,
-            "sc": "点 $A,B$ 相距 $12$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $B,D$ 不重合。以 $D$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $DB$",
+            "w1": "射线 $BD$",
+            "w2": "直线 $DB$",
+            "w3": "线段 $DB$",
+            "reason": "这个图形有且只有一个端点 $D$，是射线。先写端点 $D$，再写指明方向的点 $B$。"
           },
           {
             "val_v": 13,
-            "sc": "点 $A,B$ 相距 $13$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $C,D$ 不重合。以 $D$ 为端点、经过 $C$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $DC$",
+            "w1": "射线 $CD$",
+            "w2": "直线 $DC$",
+            "w3": "线段 $DC$",
+            "reason": "这个图形有且只有一个端点 $D$，是射线。先写端点 $D$，再写指明方向的点 $C$。"
           },
           {
             "val_v": 14,
-            "sc": "点 $A,B$ 相距 $14$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,N$ 不重合。以 $M$ 为端点、经过 $N$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $MN$",
+            "w1": "射线 $NM$",
+            "w2": "直线 $MN$",
+            "w3": "线段 $MN$",
+            "reason": "这个图形有且只有一个端点 $M$，是射线。先写端点 $M$，再写指明方向的点 $N$。"
           },
           {
             "val_v": 15,
-            "sc": "点 $A,B$ 相距 $15$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,P$ 不重合。以 $M$ 为端点、经过 $P$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $MP$",
+            "w1": "射线 $PM$",
+            "w2": "直线 $MP$",
+            "w3": "线段 $MP$",
+            "reason": "这个图形有且只有一个端点 $M$，是射线。先写端点 $M$，再写指明方向的点 $P$。"
           },
           {
             "val_v": 16,
-            "sc": "点 $A,B$ 相距 $16$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,Q$ 不重合。以 $M$ 为端点、经过 $Q$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $MQ$",
+            "w1": "射线 $QM$",
+            "w2": "直线 $MQ$",
+            "w3": "线段 $MQ$",
+            "reason": "这个图形有且只有一个端点 $M$，是射线。先写端点 $M$，再写指明方向的点 $Q$。"
           },
           {
             "val_v": 17,
-            "sc": "点 $A,B$ 相距 $17$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,N$ 不重合。以 $N$ 为端点、经过 $M$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $NM$",
+            "w1": "射线 $MN$",
+            "w2": "直线 $NM$",
+            "w3": "线段 $NM$",
+            "reason": "这个图形有且只有一个端点 $N$，是射线。先写端点 $N$，再写指明方向的点 $M$。"
           },
           {
             "val_v": 18,
-            "sc": "点 $A,B$ 相距 $18$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $N,P$ 不重合。以 $N$ 为端点、经过 $P$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $NP$",
+            "w1": "射线 $PN$",
+            "w2": "直线 $NP$",
+            "w3": "线段 $NP$",
+            "reason": "这个图形有且只有一个端点 $N$，是射线。先写端点 $N$，再写指明方向的点 $P$。"
           },
           {
             "val_v": 19,
-            "sc": "点 $A,B$ 相距 $19$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $N,Q$ 不重合。以 $N$ 为端点、经过 $Q$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $NQ$",
+            "w1": "射线 $QN$",
+            "w2": "直线 $NQ$",
+            "w3": "线段 $NQ$",
+            "reason": "这个图形有且只有一个端点 $N$，是射线。先写端点 $N$，再写指明方向的点 $Q$。"
           },
           {
             "val_v": 20,
-            "sc": "点 $A,B$ 相距 $20$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,P$ 不重合。以 $P$ 为端点、经过 $M$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $PM$",
+            "w1": "射线 $MP$",
+            "w2": "直线 $PM$",
+            "w3": "线段 $PM$",
+            "reason": "这个图形有且只有一个端点 $P$，是射线。先写端点 $P$，再写指明方向的点 $M$。"
           },
           {
             "val_v": 21,
-            "sc": "点 $A,B$ 相距 $21$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $N,P$ 不重合。以 $P$ 为端点、经过 $N$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $PN$",
+            "w1": "射线 $NP$",
+            "w2": "直线 $PN$",
+            "w3": "线段 $PN$",
+            "reason": "这个图形有且只有一个端点 $P$，是射线。先写端点 $P$，再写指明方向的点 $N$。"
           },
           {
             "val_v": 22,
-            "sc": "点 $A,B$ 相距 $22$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $P,Q$ 不重合。以 $P$ 为端点、经过 $Q$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $PQ$",
+            "w1": "射线 $QP$",
+            "w2": "直线 $PQ$",
+            "w3": "线段 $PQ$",
+            "reason": "这个图形有且只有一个端点 $P$，是射线。先写端点 $P$，再写指明方向的点 $Q$。"
           },
           {
             "val_v": 23,
-            "sc": "点 $A,B$ 相距 $23$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $M,Q$ 不重合。以 $Q$ 为端点、经过 $M$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $QM$",
+            "w1": "射线 $MQ$",
+            "w2": "直线 $QM$",
+            "w3": "线段 $QM$",
+            "reason": "这个图形有且只有一个端点 $Q$，是射线。先写端点 $Q$，再写指明方向的点 $M$。"
           },
           {
             "val_v": 24,
-            "sc": "点 $A,B$ 相距 $24$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $N,Q$ 不重合。以 $Q$ 为端点、经过 $N$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $QN$",
+            "w1": "射线 $NQ$",
+            "w2": "直线 $QN$",
+            "w3": "线段 $QN$",
+            "reason": "这个图形有且只有一个端点 $Q$，是射线。先写端点 $Q$，再写指明方向的点 $N$。"
           },
           {
             "val_v": 25,
-            "sc": "点 $A,B$ 相距 $25$ 厘米。以 $A$ 为端点、经过 $B$ 并沿此方向无限延伸的图形怎样表示？",
-            "ok": "射线 $AB$",
-            "w1": "射线 $BA$",
-            "w2": "直线 $AB$",
-            "w3": "线段 $AB$",
-            "reason": "射线只含一个端点，书写时将端点放在前面。"
+            "sc": "点 $P,Q$ 不重合。以 $Q$ 为端点、经过 $P$ 并沿此方向无限延伸的图形怎样表示？",
+            "ok": "射线 $QP$",
+            "w1": "射线 $PQ$",
+            "w2": "直线 $QP$",
+            "w3": "线段 $QP$",
+            "reason": "这个图形有且只有一个端点 $Q$，是射线。先写端点 $Q$，再写指明方向的点 $P$。"
           }
         ],
         "params": {}
@@ -1815,26 +1815,26 @@
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "jm_seg_point_order_omit",
-            "B": "jm_solid_face_edge_mix"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "射线 $AB$ 与射线 $BA$ 的端点不同，线段 $AB$ 与线段 $BA$ 相同。",
-              "text_zh": "射线 $AB$ 与射线 $BA$ 的端点不同，线段 $AB$ 与线段 $BA$ 相同。"
+              "prompt_zh": "先按住直尺经过一个点，再让它经过第二个点。还能任意转动吗？",
+              "text_zh": "先按住直尺经过一个点，再让它经过第二个点。还能任意转动吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "表示射线时应先写端点字母吗？",
-              "text_zh": "表示射线时应先写端点字母吗？",
+              "prompt_zh": "若点 $X,Y$ 不重合，射线 $XY$ 的端点是哪一个？",
+              "text_zh": "若点 $X,Y$ 不重合，射线 $XY$ 的端点是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$Y$",
+                "$X$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$X$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1862,16 +1862,16 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_solid_face_edge_mix",
-            "B": "jm_net_opposite_face_err",
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied",
             "C": "jm_seg_point_order_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
-              "text_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。"
+              "prompt_zh": "先看图形有几个端点，沿哪一端可以无限延伸？",
+              "text_zh": "先看图形有几个端点，沿哪一端可以无限延伸？"
             },
             {
               "level": 2,
@@ -1900,12 +1900,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "jm_net_opposite_face_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -1923,13 +1923,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_net_opposite_face_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -1974,31 +1974,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "直线上不同两点 $A,B$ 的距离是 $2$ 米。交换字母顺序后，所指图形改变的是哪一种？",
-        "expected_answer": "射线",
-        "final_answer": "射线",
-        "action_zh": "两点确定同一直线和同一线段，换射线端点则图形改变。",
-        "why_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
+        "stem_zh": "给定两个不同的点 $A,B$，分别把线段、射线和直线的记号从 $AB$ 换成 $BA$。所指的图形有哪些改变？",
+        "expected_answer": "仅射线改变",
+        "final_answer": "仅射线改变",
+        "action_zh": "射线 $AB$ 从 $A$ 出发，射线 $BA$ 从 $B$ 出发。两条射线的端点和延伸方向都不同。",
+        "why_zh": "同一对端点确定同一条线段，两个不同点也确定唯一一条直线。射线还要指定起点和方向。",
         "final_options": [
           {
             "key": "A",
-            "text": "线段",
-            "misconception_code": "jm_seg_point_order_omit"
+            "text": "仅线段改变",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "以上三种都改变",
-            "misconception_code": "jm_net_opposite_face_err"
+            "text": "三者都不变",
+            "misconception_code": "jm_seg_point_order_omit"
           },
           {
             "key": "C",
-            "text": "射线",
+            "text": "仅射线改变",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "直线",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "text": "仅直线改变",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -2006,14 +2006,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u02.t02.s1",
-            "prompt_zh": "表示射线时应先写端点字母吗？",
-            "action_zh": "是。直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
-            "why_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
+            "prompt_zh": "若点 $X,Y$ 不重合，射线 $XY$ 的端点是哪一个？",
+            "action_zh": "$X$。",
+            "why_zh": "射线记法中第一个字母表示端点，第二个字母指明延伸方向。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$Y$",
+              "B": "$X$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -2023,8 +2023,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "射线 $AB$ 与射线 $BA$ 的端点不同，线段 $AB$ 与线段 $BA$ 相同",
-                "text_zh": "射线 $AB$ 与射线 $BA$ 的端点不同，线段 $AB$ 与线段 $BA$ 相同"
+                "prompt_zh": "用笔尖模拟画射线，先落笔的地方在哪里？",
+                "text_zh": "用笔尖模拟画射线，先落笔的地方在哪里？"
               },
               {
                 "level": 2,
@@ -2043,8 +2043,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
-                "text_zh": "是。直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。"
+                "prompt_zh": "$X$。射线记法中第一个字母表示端点，第二个字母指明延伸方向。",
+                "text_zh": "$X$。射线记法中第一个字母表示端点，第二个字母指明延伸方向。"
               }
             ]
           },
@@ -2052,48 +2052,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u02.t02.s1",
-            "prompt_zh": "直线上不同两点 $A,B$ 的距离是 $2$ 米。交换字母顺序后，所指图形改变的是哪一种？",
-            "action_zh": "两点确定同一直线和同一线段，换射线端点则图形改变。",
-            "why_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
+            "prompt_zh": "给定两个不同的点 $A,B$，分别把线段、射线和直线的记号从 $AB$ 换成 $BA$。所指的图形有哪些改变？",
+            "action_zh": "射线 $AB$ 从 $A$ 出发，射线 $BA$ 从 $B$ 出发。两条射线的端点和延伸方向都不同。",
+            "why_zh": "同一对端点确定同一条线段，两个不同点也确定唯一一条直线。射线还要指定起点和方向。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "线段",
-              "B": "以上三种都改变",
-              "C": "射线",
-              "D": "直线"
+              "A": "仅线段改变",
+              "B": "三者都不变",
+              "C": "仅射线改变",
+              "D": "仅直线改变"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_seg_point_order_omit",
-              "B": "jm_net_opposite_face_err",
-              "D": "jm_solid_face_edge_mix"
+              "A": "formula_misapplied",
+              "B": "jm_seg_point_order_omit",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
-                "text_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。"
+                "prompt_zh": "分别标出三个图形的端点，再把字母顺序倒过来。",
+                "text_zh": "分别标出三个图形的端点，再把字母顺序倒过来。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "表示射线时应先写端点字母吗？",
-                "text_zh": "表示射线时应先写端点字母吗？",
+                "prompt_zh": "若点 $X,Y$ 不重合，射线 $XY$ 的端点是哪一个？",
+                "text_zh": "若点 $X,Y$ 不重合，射线 $XY$ 的端点是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$Y$",
+                  "$X$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$X$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两点确定同一直线和同一线段，换射线端点则图形改变。因此，答案为射线。",
-                "text_zh": "两点确定同一直线和同一线段，换射线端点则图形改变。因此，答案为射线。"
+                "prompt_zh": "射线 $AB$ 从 $A$ 出发，射线 $BA$ 从 $B$ 出发。两条射线的端点和延伸方向都不同。所以选 仅射线改变。",
+                "text_zh": "射线 $AB$ 从 $A$ 出发，射线 $BA$ 从 $B$ 出发。两条射线的端点和延伸方向都不同。所以选 仅射线改变。"
               }
             ]
           }
@@ -2101,17 +2101,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "直线向两端无限延伸，射线有一个端点，线段有两个端点，经过两个不同点有且只有一条直线。",
+            "point_zh": "同一对端点确定同一条线段，两个不同点也确定唯一一条直线。射线还要指定起点和方向。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两点确定同一直线和同一线段，换射线端点则图形改变。",
+            "point_zh": "射线 $AB$ 从 $A$ 出发，射线 $BA$ 从 $B$ 出发。两条射线的端点和延伸方向都不同。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "射线 $AB$ 与射线 $BA$ 的端点不同，线段 $AB$ 与线段 $BA$ 相同。",
+            "point_zh": "分别标出三个图形的端点，再把字母顺序倒过来。",
             "required": false
           }
         ]
@@ -2200,27 +2200,27 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_numline_dist_one_side",
+            "A": "domain_boundary_omitted",
             "B": "jm_seg_point_order_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿同一射线依次向前截取 $2$ 和 $3$，从起点到终点长 $5$。",
-              "text_zh": "沿同一射线依次向前截取 $2$ 和 $3$，从起点到终点长 $5$。"
+              "prompt_zh": "转移一段距离时，需要让工具的两个接触点之间保持什么不变？",
+              "text_zh": "转移一段距离时，需要让工具的两个接触点之间保持什么不变？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "连接两点的任一折线都比线段短吗？",
-              "text_zh": "连接两点的任一折线都比线段短吗？",
+              "prompt_zh": "点 $A,B$ 不重合，点 $P$ 不在直线 $AB$ 上。从 $A$ 经过 $P$ 到 $B$，与直接沿线段 $AB$ 走，哪条路短？",
+              "text_zh": "点 $A,B$ 不重合，点 $P$ 不在直线 $AB$ 上。从 $A$ 经过 $P$ 到 $B$，与直接沿线段 $AB$ 走，哪条路短？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "沿线段走",
+                "经 $P$ 走"
               ],
-              "sub_expected": "否",
+              "sub_expected": "沿线段走",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2244,15 +2244,15 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_seg_point_order_omit",
-            "{w2}": "jm_numline_dist_one_side",
-            "{w3}": "jm_solid_face_edge_mix"
+            "{w2}": "sign_inversion",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。",
-              "text_zh": "两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。"
+              "prompt_zh": "画出从起点到第一点的方向。第二次截取在继续向前，还是往回走？",
+              "text_zh": "画出从起点到第一点的方向。第二次截取在继续向前，还是往回走？"
             },
             {
               "level": 2,
@@ -2283,7 +2283,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -2295,7 +2295,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_numline_dist_one_side"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -2346,14 +2346,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u02.t02.s2",
-            "prompt_zh": "连接两点的任一折线都比线段短吗？",
-            "action_zh": "否。两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。",
-            "why_zh": "两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。",
+            "prompt_zh": "点 $A,B$ 不重合，点 $P$ 不在直线 $AB$ 上。从 $A$ 经过 $P$ 到 $B$，与直接沿线段 $AB$ 走，哪条路短？",
+            "action_zh": "沿线段走。",
+            "why_zh": "两点之间线段最短。因为 $P$ 不在直线上，经 $P$ 的折线长严格大于线段长。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "沿线段走",
+              "B": "经 $P$ 走"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -2363,8 +2363,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿同一射线依次向前截取 $2$ 和 $3$，从起点到终点长 $5$",
-                "text_zh": "沿同一射线依次向前截取 $2$ 和 $3$，从起点到终点长 $5$"
+                "prompt_zh": "在纸上用绷紧和弯折的细线连接两个点，看长度如何变化。",
+                "text_zh": "在纸上用绷紧和弯折的细线连接两个点，看长度如何变化。"
               },
               {
                 "level": 2,
@@ -2373,8 +2373,8 @@
                 "text_zh": "用无刻度直尺和圆规复制一条已知线段时，哪件工具直接转移长度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "无刻度直尺",
                   "量角器",
+                  "无刻度直尺",
                   "圆规"
                 ],
                 "sub_expected": "圆规",
@@ -2383,8 +2383,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。",
-                "text_zh": "否。两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。"
+                "prompt_zh": "沿线段走。两点之间线段最短。因为 $P$ 不在直线上，经 $P$ 的折线长严格大于线段长。",
+                "text_zh": "沿线段走。两点之间线段最短。因为 $P$ 不在直线上，经 $P$ 的折线长严格大于线段长。"
               }
             ]
           },
@@ -2401,27 +2401,27 @@
             "expected_answer": "1",
             "distractor_misconceptions": {
               "5": "jm_seg_point_order_omit",
-              "3": "jm_numline_dist_one_side",
-              "-1": "jm_solid_face_edge_mix"
+              "-1": "sign_inversion",
+              "3": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。",
-                "text_zh": "两点之间线段最短，用圆规量取两端点的距离后，在指定射线上截取等长线段。"
+                "prompt_zh": "要算少走了多少，先分清原来的路程和现在的路程。",
+                "text_zh": "要算少走了多少，先分清原来的路程和现在的路程。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连接两点的任一折线都比线段短吗？",
-                "text_zh": "连接两点的任一折线都比线段短吗？",
+                "prompt_zh": "点 $A,B$ 不重合，点 $P$ 不在直线 $AB$ 上。从 $A$ 经过 $P$ 到 $B$，与直接沿线段 $AB$ 走，哪条路短？",
+                "text_zh": "点 $A,B$ 不重合，点 $P$ 不在直线 $AB$ 上。从 $A$ 经过 $P$ 到 $B$，与直接沿线段 $AB$ 走，哪条路短？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "沿线段走",
+                  "经 $P$ 走"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "沿线段走",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2481,7 +2481,7 @@
             "ok": "3",
             "w1": "6",
             "w2": "2",
-            "w3": "4",
+            "w3": "9",
             "reason": "每点可和其余 $2$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2490,7 +2490,7 @@
             "ok": "6",
             "w1": "12",
             "w2": "3",
-            "w3": "8",
+            "w3": "16",
             "reason": "每点可和其余 $3$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2499,7 +2499,7 @@
             "ok": "10",
             "w1": "20",
             "w2": "4",
-            "w3": "11",
+            "w3": "25",
             "reason": "每点可和其余 $4$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2508,7 +2508,7 @@
             "ok": "15",
             "w1": "30",
             "w2": "5",
-            "w3": "12",
+            "w3": "36",
             "reason": "每点可和其余 $5$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2517,7 +2517,7 @@
             "ok": "21",
             "w1": "42",
             "w2": "6",
-            "w3": "14",
+            "w3": "49",
             "reason": "每点可和其余 $6$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2526,7 +2526,7 @@
             "ok": "28",
             "w1": "56",
             "w2": "7",
-            "w3": "16",
+            "w3": "64",
             "reason": "每点可和其余 $7$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2535,7 +2535,7 @@
             "ok": "36",
             "w1": "72",
             "w2": "8",
-            "w3": "18",
+            "w3": "81",
             "reason": "每点可和其余 $8$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2544,7 +2544,7 @@
             "ok": "45",
             "w1": "90",
             "w2": "9",
-            "w3": "20",
+            "w3": "100",
             "reason": "每点可和其余 $9$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2553,7 +2553,7 @@
             "ok": "55",
             "w1": "110",
             "w2": "10",
-            "w3": "22",
+            "w3": "121",
             "reason": "每点可和其余 $10$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2562,7 +2562,7 @@
             "ok": "66",
             "w1": "132",
             "w2": "11",
-            "w3": "24",
+            "w3": "144",
             "reason": "每点可和其余 $11$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2571,7 +2571,7 @@
             "ok": "78",
             "w1": "156",
             "w2": "12",
-            "w3": "26",
+            "w3": "169",
             "reason": "每点可和其余 $12$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2580,7 +2580,7 @@
             "ok": "91",
             "w1": "182",
             "w2": "13",
-            "w3": "28",
+            "w3": "196",
             "reason": "每点可和其余 $13$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2589,7 +2589,7 @@
             "ok": "105",
             "w1": "210",
             "w2": "14",
-            "w3": "30",
+            "w3": "225",
             "reason": "每点可和其余 $14$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2598,7 +2598,7 @@
             "ok": "120",
             "w1": "240",
             "w2": "15",
-            "w3": "32",
+            "w3": "256",
             "reason": "每点可和其余 $15$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2607,7 +2607,7 @@
             "ok": "136",
             "w1": "272",
             "w2": "16",
-            "w3": "34",
+            "w3": "289",
             "reason": "每点可和其余 $16$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2616,7 +2616,7 @@
             "ok": "153",
             "w1": "306",
             "w2": "17",
-            "w3": "36",
+            "w3": "324",
             "reason": "每点可和其余 $17$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2625,7 +2625,7 @@
             "ok": "171",
             "w1": "342",
             "w2": "18",
-            "w3": "38",
+            "w3": "361",
             "reason": "每点可和其余 $18$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2634,7 +2634,7 @@
             "ok": "190",
             "w1": "380",
             "w2": "19",
-            "w3": "40",
+            "w3": "400",
             "reason": "每点可和其余 $19$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2643,7 +2643,7 @@
             "ok": "210",
             "w1": "420",
             "w2": "20",
-            "w3": "42",
+            "w3": "441",
             "reason": "每点可和其余 $20$ 点配对，每条线段被数两次，故除以二。"
           },
           {
@@ -2652,7 +2652,7 @@
             "ok": "231",
             "w1": "462",
             "w2": "21",
-            "w3": "44",
+            "w3": "484",
             "reason": "每点可和其余 $21$ 点配对，每条线段被数两次，故除以二。"
           }
         ],
@@ -2694,8 +2694,8 @@
               "text_zh": "同端点且方向相同的射线会因第二个标记点不同而改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "否",
+                "是"
               ],
               "sub_expected": "否",
               "sub_checker": "check_closed_choice"
@@ -2725,16 +2725,16 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_seg_point_order_omit",
-            "C": "formula_misapplied",
-            "D": "jm_solid_face_edge_mix"
+            "B": "formula_misapplied",
+            "C": "jm_seg_point_order_omit",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "线段按无序端点对计数，射线按端点与方向计数，直线上的同向重合射线只计一次。",
-              "text_zh": "线段按无序端点对计数，射线按端点与方向计数，直线上的同向重合射线只计一次。"
+              "prompt_zh": "试把每个标记点依次当作左端点。右端点只能选紧邻的点吗？",
+              "text_zh": "试把每个标记点依次当作左端点。右端点只能选紧邻的点吗？"
             },
             {
               "level": 2,
@@ -2768,17 +2768,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -2792,19 +2792,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -2847,17 +2847,17 @@
           {
             "key": "A",
             "text": "6",
-            "misconception_code": "jm_seg_point_order_omit"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "formula_misapplied"
+            "misconception_code": "jm_seg_point_order_omit"
           },
           {
             "key": "C",
             "text": "9",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
@@ -2887,8 +2887,8 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "直线上依次为 $A,B,C$ 时，射线 $AB$ 和 $AC$ 重合，线段 $AB$ 和 $AC$ 不同",
-                "text_zh": "直线上依次为 $A,B,C$ 时，射线 $AB$ 和 $AC$ 重合，线段 $AB$ 和 $AC$ 不同"
+                "prompt_zh": "判断射线是否重合，需要依次比较哪两个要素？",
+                "text_zh": "判断射线是否重合，需要依次比较哪两个要素？"
               },
               {
                 "level": 2,
@@ -2929,16 +2929,16 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_seg_point_order_omit",
-              "B": "formula_misapplied",
-              "C": "jm_solid_face_edge_mix"
+              "A": "formula_misapplied",
+              "B": "jm_seg_point_order_omit",
+              "C": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "线段按无序端点对计数，射线按端点与方向计数，直线上的同向重合射线只计一次。",
-                "text_zh": "线段按无序端点对计数，射线按端点与方向计数，直线上的同向重合射线只计一次。"
+                "prompt_zh": "把最左、居中和最右三个点分别当作端点，看看每个端点能表示几个方向。",
+                "text_zh": "把最左、居中和最右三个点分别当作端点，看看每个端点能表示几个方向。"
               },
               {
                 "level": 2,
@@ -3036,7 +3036,7 @@
           "part_1": "3*val_v",
           "w1": "val_v",
           "w2": "3*val_v",
-          "w3": "ok+1"
+          "w3": "3*val_v/2"
         }
       },
       "stem_zh_template": "线段 $AB$ 长 ${part_1}$，点 $M,N$ 按 $A,M,N,B$ 顺序三等分它，求 $AN$。",
@@ -3046,27 +3046,27 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u02.t03.s1",
-          "prompt_zh": "不预设共线时，哪组条件能说明 $M$ 是 $AB$ 的中点？",
-          "action_zh": "$M$ 在线段 $AB$ 上且 $AM=MB$。",
-          "why_zh": "等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。",
+          "prompt_zh": "平面内 $A,B$ 是两个不同的点。哪组条件能保证 $M$ 是线段 $AB$ 的中点？",
+          "action_zh": "$M$ 在线段上且 $AM=MB$。",
+          "why_zh": "中点既在线段上，又把它分成两条等长的线段。只满足一项并不足够。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$M$ 在线段 $AB$ 上且 $AM=MB$",
-            "B": "只有 $AM=MB$",
-            "C": "$AM+MB=AB$ 且 $AM<MB$"
+            "A": "$M$ 在线段上且 $AM=MB$",
+            "B": "$M$ 不在线段上且 $AM=MB$",
+            "C": "$M$ 在线段上且 $AM<MB$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_seg_point_order_omit",
-            "C": "sign_inversion"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等腰三角形顶点到两底角顶点等距，却不在底边上。",
-              "text_zh": "等腰三角形顶点到两底角顶点等距，却不在底边上。"
+              "prompt_zh": "先确认点的位置，再比较分出的两段长度。",
+              "text_zh": "先确认点的位置，再比较分出的两段长度。"
             },
             {
               "level": 2,
@@ -3084,8 +3084,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$M$ 在线段 $AB$ 上且 $AM=MB$。等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。",
-              "text_zh": "$M$ 在线段 $AB$ 上且 $AM=MB$。等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。"
+              "prompt_zh": "$M$ 在线段上且 $AM=MB$。中点既在线段上，又把它分成两条等长的线段。只满足一项并不足够。",
+              "text_zh": "$M$ 在线段上且 $AM=MB$。中点既在线段上，又把它分成两条等长的线段。只满足一项并不足够。"
             }
           ]
         },
@@ -3106,29 +3106,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "sign_inversion",
-            "C": "jm_solid_face_edge_mix",
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied",
             "D": "jm_seg_point_order_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。",
-              "text_zh": "等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。"
+              "prompt_zh": "按点的顺序画出三段等长的小线段。要求的距离包含其中几段？",
+              "text_zh": "按点的顺序画出三段等长的小线段。要求的距离包含其中几段？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不预设共线时，哪组条件能说明 $M$ 是 $AB$ 的中点？",
-              "text_zh": "不预设共线时，哪组条件能说明 $M$ 是 $AB$ 的中点？",
+              "prompt_zh": "平面内 $A,B$ 是两个不同的点。哪组条件能保证 $M$ 是线段 $AB$ 的中点？",
+              "text_zh": "平面内 $A,B$ 是两个不同的点。哪组条件能保证 $M$ 是线段 $AB$ 的中点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$M$ 在线段 $AB$ 上且 $AM=MB$",
-                "只有 $AM=MB$",
-                "$AM+MB=AB$ 且 $AM<MB$"
+                "$M$ 在线段上且 $AM=MB$",
+                "$M$ 不在线段上且 $AM=MB$",
+                "$M$ 在线段上且 $AM<MB$"
               ],
-              "sub_expected": "$M$ 在线段 $AB$ 上且 $AM=MB$",
+              "sub_expected": "$M$ 在线段上且 $AM=MB$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3144,7 +3144,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -3154,7 +3154,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -3167,7 +3167,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -3179,7 +3179,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -3228,17 +3228,17 @@
           {
             "key": "A",
             "text": "3/2",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "4",
-            "misconception_code": "jm_seg_point_order_omit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
             "text": "1",
-            "misconception_code": "jm_solid_face_edge_mix"
+            "misconception_code": "jm_seg_point_order_omit"
           },
           {
             "key": "D",
@@ -3268,21 +3268,21 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等腰三角形顶点到两底角顶点等距，却不在底边上",
-                "text_zh": "等腰三角形顶点到两底角顶点等距，却不在底边上"
+                "prompt_zh": "以两个端点为圆心，选同一较大半径分别画弧，看看交点可能落在哪里。",
+                "text_zh": "以两个端点为圆心，选同一较大半径分别画弧，看看交点可能落在哪里。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不预设共线时，哪组条件能说明 $M$ 是 $AB$ 的中点？",
-                "text_zh": "不预设共线时，哪组条件能说明 $M$ 是 $AB$ 的中点？",
+                "prompt_zh": "平面内 $A,B$ 是两个不同的点。哪组条件能保证 $M$ 是线段 $AB$ 的中点？",
+                "text_zh": "平面内 $A,B$ 是两个不同的点。哪组条件能保证 $M$ 是线段 $AB$ 的中点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$AM+MB=AB$ 且 $AM<MB$",
-                  "只有 $AM=MB$",
-                  "$M$ 在线段 $AB$ 上且 $AM=MB$"
+                  "$M$ 在线段上且 $AM=MB$",
+                  "$M$ 不在线段上且 $AM=MB$",
+                  "$M$ 在线段上且 $AM<MB$"
                 ],
-                "sub_expected": "$M$ 在线段 $AB$ 上且 $AM=MB$",
+                "sub_expected": "$M$ 在线段上且 $AM=MB$",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3310,16 +3310,16 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "sign_inversion",
-              "B": "jm_seg_point_order_omit",
-              "C": "jm_solid_face_edge_mix"
+              "A": "formula_misapplied",
+              "B": "domain_boundary_omitted",
+              "C": "jm_seg_point_order_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。",
-                "text_zh": "等分点必须在线段上，中点把原线段分成两段等长的线段，三等分点把它分成三段等长的线段。"
+                "prompt_zh": "先把两次取中点的线段分别标出来，再找到从起点到目标点所走的两段。",
+                "text_zh": "先把两次取中点的线段分别标出来，再找到从起点到目标点所走的两段。"
               },
               {
                 "level": 2,
@@ -3425,8 +3425,8 @@
           "part_1": "3*(val_v+val_w)",
           "part_2": "val_v+val_w",
           "w1": "3*val_v",
-          "w2": "ok+1",
-          "w3": "ok-1"
+          "w2": "3*(val_v+val_w)",
+          "w3": "3"
         }
       },
       "stem_zh_template": "在线段 $AB$ 上有 $C$，$AC:CB={val_v}:{val_w}$ 且 $AB={part_1}$，求 $CB$。",
@@ -3448,27 +3448,27 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_transposition_no_flip",
-            "C": "jm_seg_point_order_omit"
+            "B": "jm_seg_point_order_omit",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "短长两段之比为 $2:5$，差为 $9$ 时每份是 $3$。",
-              "text_zh": "短长两段之比为 $2:5$，差为 $9$ 时每份是 $3$。"
+              "prompt_zh": "如果把一份的长度加倍，两段长度分别应怎样变化？",
+              "text_zh": "如果把一份的长度加倍，两段长度分别应怎样变化？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "按比例设份长后还要核对求的是某一段还是总长吗？",
-              "text_zh": "按比例设份长后还要核对求的是某一段还是总长吗？",
+              "prompt_zh": "两段长度为 $3x$ 和 $x$，其中 $x>0$。两段的长度差占几份 $x$？",
+              "text_zh": "两段长度为 $3x$ 和 $x$，其中 $x>0$。两段的长度差占几份 $x$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "2 份",
+                "4 份"
               ],
-              "sub_expected": "是",
+              "sub_expected": "2 份",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3492,15 +3492,15 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_seg_point_order_omit",
-            "{w2}": "jm_transposition_no_flip",
-            "{w3}": "jm_paren_minus_partial"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "比例的前后项对应各段份数，总长用份数和，差用份数差。",
-              "text_zh": "比例的前后项对应各段份数，总长用份数和，差用份数差。"
+              "prompt_zh": "在线段图上写好左右两段的份数，总长对应多少份？所求的部分对应多少份？",
+              "text_zh": "在线段图上写好左右两段的份数，总长对应多少份？所求的部分对应多少份？"
             },
             {
               "level": 2,
@@ -3543,13 +3543,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -3594,25 +3594,25 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u02.t03.s2",
-            "prompt_zh": "按比例设份长后还要核对求的是某一段还是总长吗？",
-            "action_zh": "是。比例的前后项对应各段份数，总长用份数和，差用份数差。",
-            "why_zh": "比例的前后项对应各段份数，总长用份数和，差用份数差。",
+            "prompt_zh": "两段长度为 $3x$ 和 $x$，其中 $x>0$。两段的长度差占几份 $x$？",
+            "action_zh": "2 份。",
+            "why_zh": "相减得 $3x-x=2x$。两段总长才是 $4x$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "2 份",
+              "B": "4 份"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_seg_point_order_omit"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "短长两段之比为 $2:5$，差为 $9$ 时每份是 $3$",
-                "text_zh": "短长两段之比为 $2:5$，差为 $9$ 时每份是 $3$"
+                "prompt_zh": "把长段与短段的一端对齐，观察多出来的部分。",
+                "text_zh": "把长段与短段的一端对齐，观察多出来的部分。"
               },
               {
                 "level": 2,
@@ -3622,8 +3622,8 @@
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$2x,3x$",
-                  "$x+2,x+3$",
-                  "$3x,2x$"
+                  "$3x,2x$",
+                  "$x+2,x+3$"
                 ],
                 "sub_expected": "$2x,3x$",
                 "sub_checker": "check_closed_choice"
@@ -3631,8 +3631,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。比例的前后项对应各段份数，总长用份数和，差用份数差。",
-                "text_zh": "是。比例的前后项对应各段份数，总长用份数和，差用份数差。"
+                "prompt_zh": "2 份。相减得 $3x-x=2x$。两段总长才是 $4x$。",
+                "text_zh": "2 份。相减得 $3x-x=2x$。两段总长才是 $4x$。"
               }
             ]
           },
@@ -3648,28 +3648,28 @@
             "options": [],
             "expected_answer": "8",
             "distractor_misconceptions": {
-              "2": "jm_seg_point_order_omit",
-              "4": "jm_transposition_no_flip",
-              "6": "jm_paren_minus_partial"
+              "2": "formula_misapplied",
+              "4": "domain_boundary_omitted",
+              "6": "jm_seg_point_order_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "比例的前后项对应各段份数，总长用份数和，差用份数差。",
-                "text_zh": "比例的前后项对应各段份数，总长用份数和，差用份数差。"
+                "prompt_zh": "把短段画成一份。已知的长度差对应几份，整段又对应几份？",
+                "text_zh": "把短段画成一份。已知的长度差对应几份，整段又对应几份？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按比例设份长后还要核对求的是某一段还是总长吗？",
-                "text_zh": "按比例设份长后还要核对求的是某一段还是总长吗？",
+                "prompt_zh": "两段长度为 $3x$ 和 $x$，其中 $x>0$。两段的长度差占几份 $x$？",
+                "text_zh": "两段长度为 $3x$ 和 $x$，其中 $x>0$。两段的长度差占几份 $x$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "2 份",
+                  "4 份"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "2 份",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3959,7 +3959,7 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u02.t03.s3",
-          "prompt_zh": "已知三点共线但次序未知，什么时候可写 $AB+BC=AC$？",
+          "prompt_zh": "已知三个不同的点共线但次序未知，什么时候可写 $AB+BC=AC$？",
           "action_zh": "$B$ 在 $A,C$ 之间。",
           "why_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
           "answer_type": "choice",
@@ -4015,21 +4015,21 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_seg_point_order_omit",
-            "{w2}": "jm_numline_dist_one_side",
-            "{w3}": "jm_solid_face_edge_mix"
+            "{w2}": "sign_inversion",
+            "{w3}": "jm_numline_dist_one_side"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
-              "text_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。"
+              "prompt_zh": "固定公共端点，再固定其中一点。第三点落在公共端点的哪一侧？",
+              "text_zh": "固定公共端点，再固定其中一点。第三点落在公共端点的哪一侧？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知三点共线但次序未知，什么时候可写 $AB+BC=AC$？",
-              "text_zh": "已知三点共线但次序未知，什么时候可写 $AB+BC=AC$？",
+              "prompt_zh": "已知三个不同的点共线但次序未知，什么时候可写 $AB+BC=AC$？",
+              "text_zh": "已知三个不同的点共线但次序未知，什么时候可写 $AB+BC=AC$？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$A$ 在 $B,C$ 之间",
@@ -4054,7 +4054,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_numline_dist_one_side"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -4066,7 +4066,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_solid_face_edge_mix"
+          "misconception_code": "jm_numline_dist_one_side"
         },
         {
           "is_correct": false,
@@ -4109,8 +4109,8 @@
         "stem_zh": "数轴上点 $P$ 到原点距离为 $2$，点 $Q$ 表示 $-3$。求 $PQ$ 的最大值。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "取 $P$ 在原点右侧时两点分处两侧，距离为两段之和。",
-        "why_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
+        "action_zh": "点 $P$ 可以表示 $-2$ 或 $2$，点 $Q$ 表示 $-3$。两种距离分别为 $|-2-(-3)|=1$ 和 $|2-(-3)|=5$，较大的是 $5$。",
+        "why_zh": "已知到原点的距离，只能确定绝对值。要把正负两个位置都放到数轴上比较。",
         "final_options": [],
         "steps": [
           {
@@ -4134,19 +4134,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若 $AB=2,AC=5$，则 $BC$ 可以为 $3$ 或 $7$",
-                "text_zh": "若 $AB=2,AC=5$，则 $BC$ 可以为 $3$ 或 $7$"
+                "prompt_zh": "沿直线摆三个字母，调换其中两个的位置，哪些条件会保留？",
+                "text_zh": "沿直线摆三个字母，调换其中两个的位置，哪些条件会保留？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知三点共线但次序未知，什么时候可写 $AB+BC=AC$？",
-                "text_zh": "已知三点共线但次序未知，什么时候可写 $AB+BC=AC$？",
+                "prompt_zh": "已知三个不同的点共线但次序未知，什么时候可写 $AB+BC=AC$？",
+                "text_zh": "已知三个不同的点共线但次序未知，什么时候可写 $AB+BC=AC$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$A$ 在 $B,C$ 之间",
-                  "$C$ 在 $A,B$ 之间",
-                  "$B$ 在 $A,C$ 之间"
+                  "$B$ 在 $A,C$ 之间",
+                  "$C$ 在 $A,B$ 之间"
                 ],
                 "sub_expected": "$B$ 在 $A,C$ 之间",
                 "sub_checker": "check_closed_choice"
@@ -4164,23 +4164,23 @@
             "step_index": 2,
             "kc_id": "j_math.u02.t03.s3",
             "prompt_zh": "数轴上点 $P$ 到原点距离为 $2$，点 $Q$ 表示 $-3$。求 $PQ$ 的最大值。",
-            "action_zh": "取 $P$ 在原点右侧时两点分处两侧，距离为两段之和。",
-            "why_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
+            "action_zh": "点 $P$ 可以表示 $-2$ 或 $2$，点 $Q$ 表示 $-3$。两种距离分别为 $|-2-(-3)|=1$ 和 $|2-(-3)|=5$，较大的是 $5$。",
+            "why_zh": "已知到原点的距离，只能确定绝对值。要把正负两个位置都放到数轴上比较。",
             "answer_type": "numeric",
             "checker": "check_abs_branches",
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "1": "jm_seg_point_order_omit",
-              "3": "jm_numline_dist_one_side",
-              "2": "jm_solid_face_edge_mix"
+              "1": "jm_numline_dist_one_side",
+              "3": "jm_seg_point_order_omit",
+              "-5": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
-                "text_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。"
+                "prompt_zh": "先在数轴上标出所有可能的点，再分别与定点比较。",
+                "text_zh": "先在数轴上标出所有可能的点，再分别与定点比较。"
               },
               {
                 "level": 2,
@@ -4198,8 +4198,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "取 $P$ 在原点右侧时两点分处两侧，距离为两段之和。因此，答案为$5$。",
-                "text_zh": "取 $P$ 在原点右侧时两点分处两侧，距离为两段之和。因此，答案为$5$。"
+                "prompt_zh": "点 $P$ 可以表示 $-2$ 或 $2$，点 $Q$ 表示 $-3$。两种距离分别为 $|-2-(-3)|=1$ 和 $|2-(-3)|=5$，较大的是 $5$。因此，答案为$5$。",
+                "text_zh": "点 $P$ 可以表示 $-2$ 或 $2$，点 $Q$ 表示 $-3$。两种距离分别为 $|-2-(-3)|=1$ 和 $|2-(-3)|=5$，较大的是 $5$。因此，答案为$5$。"
               }
             ]
           }
@@ -4207,17 +4207,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "以已知两段的公共端点为参照，另两点在同侧取差的绝对值，分居两侧取和。",
+            "point_zh": "已知到原点的距离，只能确定绝对值。要把正负两个位置都放到数轴上比较。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "取 $P$ 在原点右侧时两点分处两侧，距离为两段之和。",
+            "point_zh": "点 $P$ 可以表示 $-2$ 或 $2$，点 $Q$ 表示 $-3$。两种距离分别为 $|-2-(-3)|=1$ 和 $|2-(-3)|=5$，较大的是 $5$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $AB=2,AC=5$，则 $BC$ 可以为 $3$ 或 $7$。",
+            "point_zh": "先在数轴上标出所有可能的点，再分别与定点比较。",
             "required": false
           }
         ],
@@ -7523,9 +7523,9 @@
         "derived": {
           "ok": "val_w",
           "part_1": "2*val_w",
-          "w1": "val_v",
+          "w1": "val_v/2",
           "w2": "2*val_w",
-          "w3": "ok+1"
+          "w3": "val_w+val_v/2"
         }
       },
       "stem_zh_template": "线段 $AB={part_1}$，$P$ 在段内，$AP={val_v}$。$M,N$ 分别为 $AP,PB$ 中点，求 $MN$。",
@@ -7535,46 +7535,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u02.t06.s1",
-          "prompt_zh": "线段分为两段，各取一个中点，两中点间的距离等于什么？",
-          "action_zh": "原线段长的一半。",
-          "why_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
+          "prompt_zh": "点 $A,P,B$ 依次共线，$M,N$ 分别为 $AP,PB$ 的中点。从 $M$ 沿线段到 $N$，依次走过哪两段？",
+          "action_zh": "$MP,PN$。",
+          "why_zh": "沿直线的顺序为 $A,M,P,N,B$，从一个中点到另一个中点只经过分点 $P$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "原线段长的四分之一",
-            "B": "两段长度之差",
-            "C": "原线段长的一半"
+            "A": "$AM,MP$",
+            "B": "$MP,PB$",
+            "C": "$MP,PN$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "jm_seg_point_order_omit",
-            "B": "jm_paren_minus_partial"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "长 $10$ 的线段分成 $4,6$ 两段，两中点相距 $2+3=5$。",
-              "text_zh": "长 $10$ 的线段分成 $4,6$ 两段，两中点相距 $2+3=5$。"
+              "prompt_zh": "先在两条小线段上标出中点，再按从左到右的顺序读出五个点。",
+              "text_zh": "先在两条小线段上标出中点，再按从左到右的顺序读出五个点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分点在原线段内部移动时，两中点间距离保持不变吗？",
-              "text_zh": "分点在原线段内部移动时，两中点间距离保持不变吗？",
+              "prompt_zh": "点 $N$ 是线段 $PB$ 的中点，$P,B$ 不重合。哪一个等式成立？",
+              "text_zh": "点 $N$ 是线段 $PB$ 的中点，$P,B$ 不重合。哪一个等式成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$PN=2PB$",
+                "$PN=PB/2$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$PN=PB/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "原线段长的一半。中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
-              "text_zh": "原线段长的一半。中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。"
+              "prompt_zh": "$MP,PN$。沿直线的顺序为 $A,M,P,N,B$，从一个中点到另一个中点只经过分点 $P$。",
+              "text_zh": "$MP,PN$。沿直线的顺序为 $A,M,P,N,B$，从一个中点到另一个中点只经过分点 $P$。"
             }
           ]
         },
@@ -7590,29 +7590,29 @@
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_seg_point_order_omit",
-            "{w2}": "jm_paren_minus_partial",
-            "{w3}": "jm_combine_unlike_terms"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "formula_misapplied",
+            "{w3}": "jm_seg_point_order_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
-              "text_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。"
+              "prompt_zh": "把所求线段从分点处分开，分别表示这两部分，再看能否合并。",
+              "text_zh": "把所求线段从分点处分开，分别表示这两部分，再看能否合并。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "线段分为两段，各取一个中点，两中点间的距离等于什么？",
-              "text_zh": "线段分为两段，各取一个中点，两中点间的距离等于什么？",
+              "prompt_zh": "点 $A,P,B$ 依次共线，$M,N$ 分别为 $AP,PB$ 的中点。从 $M$ 沿线段到 $N$，依次走过哪两段？",
+              "text_zh": "点 $A,P,B$ 依次共线，$M,N$ 分别为 $AP,PB$ 的中点。从 $M$ 沿线段到 $N$，依次走过哪两段？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原线段长的四分之一",
-                "两段长度之差",
-                "原线段长的一半"
+                "$AM,MP$",
+                "$MP,PB$",
+                "$MP,PN$"
               ],
-              "sub_expected": "原线段长的一半",
+              "sub_expected": "$MP,PN$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7630,7 +7630,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -7642,13 +7642,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_seg_point_order_omit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_combine_unlike_terms"
+          "misconception_code": "jm_seg_point_order_omit"
         }
       ],
       "concept_rubric": [
@@ -7693,45 +7693,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u02.t06.s1",
-            "prompt_zh": "分点在原线段内部移动时，两中点间距离保持不变吗？",
-            "action_zh": "是。中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
-            "why_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
+            "prompt_zh": "点 $N$ 是线段 $PB$ 的中点，$P,B$ 不重合。哪一个等式成立？",
+            "action_zh": "$PN=PB/2$。",
+            "why_zh": "线段的中点到一个端点的距离等于原线段长度的一半。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$PN=2PB$",
+              "B": "$PN=PB/2$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_seg_point_order_omit"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "长 $10$ 的线段分成 $4,6$ 两段，两中点相距 $2+3=5$",
-                "text_zh": "长 $10$ 的线段分成 $4,6$ 两段，两中点相距 $2+3=5$"
+                "prompt_zh": "画出 $P,N,B$，标出两条等长的小线段。",
+                "text_zh": "画出 $P,N,B$，标出两条等长的小线段。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "线段分为两段，各取一个中点，两中点间的距离等于什么？",
-                "text_zh": "线段分为两段，各取一个中点，两中点间的距离等于什么？",
+                "prompt_zh": "点 $A,P,B$ 依次共线，$M,N$ 分别为 $AP,PB$ 的中点。从 $M$ 沿线段到 $N$，依次走过哪两段？",
+                "text_zh": "点 $A,P,B$ 依次共线，$M,N$ 分别为 $AP,PB$ 的中点。从 $M$ 沿线段到 $N$，依次走过哪两段？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "原线段长的一半",
-                  "原线段长的四分之一",
-                  "两段长度之差"
+                  "$AM,MP$",
+                  "$MP,PB$",
+                  "$MP,PN$"
                 ],
-                "sub_expected": "原线段长的一半",
+                "sub_expected": "$MP,PN$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
-                "text_zh": "是。中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。"
+                "prompt_zh": "$PN=PB/2$。线段的中点到一个端点的距离等于原线段长度的一半。",
+                "text_zh": "$PN=PB/2$。线段的中点到一个端点的距离等于原线段长度的一半。"
               }
             ]
           },
@@ -7747,28 +7747,28 @@
             "options": [],
             "expected_answer": "4",
             "distractor_misconceptions": {
-              "2": "jm_seg_point_order_omit",
-              "1": "jm_paren_minus_partial",
-              "6": "jm_combine_unlike_terms"
+              "2": "domain_boundary_omitted",
+              "1": "formula_misapplied",
+              "6": "jm_seg_point_order_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。",
-                "text_zh": "中点把各自所在的线段平分，将两个半段的长度相加，得到全长的一半。"
+                "prompt_zh": "先设出全长，用它表示两个中点间的距离，再把等式反过来求全长。",
+                "text_zh": "先设出全长，用它表示两个中点间的距离，再把等式反过来求全长。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分点在原线段内部移动时，两中点间距离保持不变吗？",
-                "text_zh": "分点在原线段内部移动时，两中点间距离保持不变吗？",
+                "prompt_zh": "点 $N$ 是线段 $PB$ 的中点，$P,B$ 不重合。哪一个等式成立？",
+                "text_zh": "点 $N$ 是线段 $PB$ 的中点，$P,B$ 不重合。哪一个等式成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$PN=2PB$",
+                  "$PN=PB/2$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$PN=PB/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
