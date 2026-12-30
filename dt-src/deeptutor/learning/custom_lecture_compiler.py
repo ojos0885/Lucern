@@ -498,7 +498,9 @@ def _insert_implicit_multiplication(expr: str) -> str:
     return s
 
 
-def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | None:
+def _compile_safe_sympy_expr(
+    raw_expr: str, allowed_vars: set[str], *, domain_terms: list[tuple[str, str]] | None = None
+) -> str | None:
     """Convert a math/LaTeX string into an AST-verified SymPy Python expression string.
 
     NEVER uses ``sympify`` or ``eval``. Returns ``None`` if any token or AST node
@@ -584,6 +586,9 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
             if isinstance(node.op, ast.Mult):
                 return f"({left} * {right})"
             if isinstance(node.op, ast.Div):
+                # The denominator may disappear even before simplify(), e.g. x/x.
+                if domain_terms is not None:
+                    domain_terms.append((right, "nonzero"))
                 return f"({left} / {right})"
             if isinstance(node.op, ast.Pow):
                 if isinstance(node.right, ast.Constant) and isinstance(
@@ -591,7 +596,12 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
                 ):
                     if abs(float(node.right.value)) > _MAX_EXPR_EXPONENT:
                         return None
-                return f"({left} ** {right})"
+                power = f"({left} ** {right})"
+                if domain_terms is not None and not (
+                    isinstance(node.right, ast.Constant) and isinstance(node.right.value, int)
+                ):
+                    domain_terms.append((power, "interior"))
+                return power
             return None
         if isinstance(node, ast.Call):
             if not isinstance(node.func, ast.Name) or node.keywords:
@@ -605,7 +615,13 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
                 if emitted is None:
                     return None
                 compiled_args.append(emitted)
-            return f"{fn}({', '.join(compiled_args)})"
+            call = f"{fn}({', '.join(compiled_args)})"
+            if domain_terms is not None:
+                if fn in {"sp.sqrt", "sp.asin", "sp.acos"}:
+                    domain_terms.append((call, "interior"))
+                elif fn in {"sp.log", "sp.tan", "sp.Abs"}:
+                    domain_terms.append((call, "finite"))
+            return call
         return None
 
     return _emit(tree)
@@ -1050,7 +1066,8 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
         return None
 
     for var, raw_rhs in candidates:
-        compiled = _compile_safe_sympy_expr(raw_rhs, {var})
+        domain_terms: list[tuple[str, str]] = []
+        compiled = _compile_safe_sympy_expr(raw_rhs, {var}, domain_terms=domain_terms)
         if not compiled:
             continue
         # Detect optional closed interval [a, b] (supports numeric & symbolic endpoints like [0, \pi])
@@ -1095,7 +1112,7 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
                     maxsplit=1,
                     flags=re.I,
                 )[0]
-            eval_at = _compile_safe_sympy_expr(value, set())
+            eval_at = _compile_safe_sympy_expr(value, set(), domain_terms=domain_terms)
             if not eval_at:
                 return None
 
@@ -1106,6 +1123,7 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
             "sympy_expr": compiled,
             "interval": interval,
             "eval_at": eval_at,
+            "domain_terms": list(dict.fromkeys(domain_terms)),
         }
     return None
 
@@ -1338,12 +1356,28 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             lines.extend(["global_max = None", "global_min = None"])
 
         if eval_at:
+            # Check the original real domain before trusting a simplified slope.
+            # Every term here was emitted by the same AST whitelist as expr_code.
+            terms = ", ".join(f"({code}, {rule!r})" for code, rule in spec.get("domain_terms", ()))
             lines.extend(
                 [
                     f"pt_x = {eval_at}",
                     f"pt_y = sp.simplify(expr.subs({var}, pt_x))",
                     f"pt_slope = sp.simplify(d1.subs({var}, pt_x))",
-                    "eval_point = {'x': str(pt_x), 'y': str(pt_y), 'slope': str(pt_slope)}",
+                    "pt_ok = all(v.is_real is True and v.is_finite is True for v in (pt_x, pt_y, pt_slope))",
+                    f"for term, rule in [{terms}]:",
+                    f"    val = term.subs({var}, pt_x)",
+                    "    pt_ok = pt_ok and val.is_real is True and val.is_finite is True",
+                    "    if rule == 'nonzero':",
+                    "        pt_ok = pt_ok and val.is_zero is False",
+                    "    if pt_ok and rule == 'interior':",
+                    f"        pt_ok = pt_x in sp.calculus.util.continuous_domain(term, {var}, sp.S.Reals).interior",
+                    f"if pt_ok and not expr.is_polynomial({var}):",
+                    "    h = sp.Symbol('h', positive=True)",
+                    f"    left = sp.limit((pt_y - expr.subs({var}, pt_x - h))/h, h, 0)",
+                    f"    right = sp.limit((expr.subs({var}, pt_x + h) - pt_y)/h, h, 0)",
+                    "    pt_ok = sp.simplify(left - pt_slope) == 0 and sp.simplify(right - pt_slope) == 0",
+                    "eval_point = {'x': str(pt_x), 'y': str(pt_y), 'slope': str(pt_slope)} if pt_ok else None",
                 ]
             )
         else:
@@ -2312,12 +2346,13 @@ async def compute_verified_fact_sheet(
         )
 
     computed = _parse_fact_stdout(outcome.stdout) if outcome.exit_code == 0 else None
-    if not isinstance(computed, dict):
-        logger.warning(
-            "CustomLecture Stage-1 SymPy worker failed (exit=%s): %s",
-            outcome.exit_code,
-            (outcome.error or outcome.stderr)[:240],
-        )
+    if not isinstance(computed, dict) or (spec.get("eval_at") and not computed.get("eval_point")):
+        if not isinstance(computed, dict):
+            logger.warning(
+                "CustomLecture Stage-1 SymPy worker failed (exit=%s): %s",
+                outcome.exit_code,
+                (outcome.error or outcome.stderr)[:240],
+            )
         return (
             VerifiedFactSheet(
                 sympy_verified=False,

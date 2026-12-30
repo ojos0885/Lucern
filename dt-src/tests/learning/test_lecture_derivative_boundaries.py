@@ -76,3 +76,58 @@ async def test_unfinished_or_unsupported_point_cannot_earn_a_function_badge(poin
     facts, spec = await lecture.compute_verified_fact_sheet(req)
     assert not facts.sympy_verified and spec is None
     assert not facts.computed_values
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,point",
+    [
+        ("1/x", "0"),
+        ("x/x", "0"),
+        (r"\frac{x^2-1}{x-1}", "1"),
+        (r"\frac{1}{1/x}", "0"),
+        (r"\ln x", "-1"),
+        (r"\sqrt{x}", "-1"),
+        (r"\sqrt{x}", "0"),
+        (r"\sqrt{x}^2", "0"),
+        (r"\sqrt{x}\cdot\sqrt{x}", "0"),
+        (r"\sqrt{x}^2", "-1"),
+        (r"\sqrt{x^2}", "0"),
+        ("x^2", "1/0"),
+        ("x^2", r"\sqrt{-1}"),
+        (r"\tan x", r"\pi/2"),
+        ("x^2+log(x)-log(x)", "0"),
+        ("x^2+sqrt(x)-sqrt(x)", "-1"),
+    ],
+)
+async def test_tangent_requires_a_finite_two_sided_derivative_of_the_original_function(expr, point):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在 $x={point}$ 处的切线斜率。"
+    )
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified, facts.verification_summary
+    assert spec is None and not facts.computed_values
+    assert not any(term in facts.verification_summary for term in ("zoo", "nan", "I*pi"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,point,value,slope",
+    [
+        (r"\sqrt{x}", "4", "2", "1/4"),
+        (r"\frac{x^2-1}{x-1}", "2", "3", "1"),
+        ("x/x", "-1", "1", "0"),
+        (r"\sqrt{x}^2", "9", "9", "1"),
+        (r"\ln x", "1", "0", "1"),
+        (r"\tan x", "0", "0", "1"),
+        ("1/(1/x)", "2", "2", "1"),
+        ("x^2+sqrt(x)-sqrt(x)", "2", "4", "4"),
+    ],
+)
+async def test_regular_tangent_survives_domain_checks(expr, point, value, slope):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the tangent slope of $f(t)={expr.replace('x', 't')}$ at $t={point}$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["eval_point"] == {"x": point, "y": value, "slope": slope}
