@@ -104,17 +104,14 @@ import {
 } from "@/lib/reading-passage-prompts";
 import { AnswerSelectionFollowUpPopover } from "./AnswerSelectionFollowUpPopover";
 import { CompanionFooterSlot } from "./CompanionFooterSlot";
-import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import type { FastAskUpgradeAction } from "./FastAskThread";
-const FastAskThread = dynamic(
-  () => import("./FastAskThread").then((module) => module.FastAskThread),
+const ExperienceQuickHooksCard = dynamic(
+  () => import("./ExperienceQuickHooksCard").then((module) => module.ExperienceQuickHooksCard),
   { ssr: false },
 );
-const FormulaAnatomyHost = dynamic(
-  () =>
-    import("@/features/formula-anatomy/components/FormulaAnatomyHost").then(
-      (module) => module.FormulaAnatomyHost,
-    ),
+const FastAskThread = dynamic(
+  () => import("./FastAskThread").then((module) => module.FastAskThread),
   { ssr: false },
 );
 import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";

@@ -41,7 +41,7 @@ const AddMaterialsDialog = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay)]">
+      <div className="fixed inset-0 z-modal flex items-center justify-center bg-[var(--overlay)]">
         <Loader2 size={24} className="animate-spin text-[var(--primary)]" />
       </div>
     ),

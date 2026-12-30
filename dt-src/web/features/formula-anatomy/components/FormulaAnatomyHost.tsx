@@ -1,11 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useId, useSyncExternalStore } from "react";
 import {
   FORMULA_ANATOMY_OPEN_EVENT,
   type OpenFormulaAnatomyDetail,
 } from "../model/events";
-import { FormulaAnatomyDialog } from "./FormulaAnatomyDialog";
+
+// Listen immediately, but load the renderer only for an actual request.
+const FormulaAnatomyDialog = dynamic(
+  () => import("./FormulaAnatomyDialog").then((module) => module.FormulaAnatomyDialog),
+  { ssr: false },
+);
 
 /**
  * Ref-counted singleton owner + shared external store so mounting `<FormulaAnatomyHost />`

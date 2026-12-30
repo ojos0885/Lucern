@@ -1,7 +1,7 @@
 import i18n from "i18next";
 import type { FastAskAnchorRef, FastAskTurn } from "@/lib/reading-fast-ask";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
-import { safeMathSlice } from "@/shared/ui/InlineMathText";
+import { safeMathSlice } from "@/lib/chat-outline";
 import type {
   DrillActionKind,
   DrillFormulaStepDetail,
