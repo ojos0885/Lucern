@@ -8106,19 +8106,46 @@ def _prob_verify_clt_desc_and_sampling(
     return None
 
 
-def _strip_estimator_lhs(raw: str) -> str:
-    s = str(raw or "").strip().strip("$").strip()
+def _estimator_parts(raw: str) -> tuple[str, str]:
+    """Return a normalized estimator label and its RHS, or the intact expression."""
+    s = raw.strip().strip("$").strip()
     if s.count("=") != 1:
-        return raw
+        return "", raw
     lhs, rhs = s.split("=", 1)
-    lhs_c = re.sub(r"\s+", "", lhs).replace(r"\left", "").replace(r"\right", "")
-    if re.fullmatch(
-        r"(?:\\(?:hat|widehat|tilde|bar)(?:\{[^{}]+\}|\\[A-Za-z]+|[A-Za-z])(?:_\{?[A-Za-z0-9,]+\}?)?|"
-        r"[A-Za-z]+_hat(?:_\{?[A-Za-z0-9,]+\}?)?)",
-        lhs_c,
-    ):
-        return rhs.strip()
-    return raw
+    lhs = re.sub(r"\s+", "", lhs).replace(r"\left", "").replace(r"\right", "")
+    lhs = re.sub(r"_\{([A-Za-z0-9]{1,6})\}", r"_\1", lhs)
+    hat = re.fullmatch(
+        r"\\(hat|widehat|bar|tilde)(?:\{(\\?[A-Za-z]+(?:_[A-Za-z0-9]{1,6})?)\}|"
+        r"(\\[A-Za-z]+|[A-Za-z]))(_[A-Za-z0-9]{1,6})?",
+        lhs,
+    )
+    typed = re.fullmatch(
+        r"(\\?[A-Za-z]+(?:_[A-Za-z0-9]{1,6})?)_(hat|bar|tilde)(_[A-Za-z0-9]{1,6})?", lhs
+    )
+    if hat:
+        mark = "hat" if hat[1] == "widehat" else hat[1]
+        symbol = (hat[2] or hat[3]) + (hat[4] or "")
+    elif typed:
+        mark = typed[2]
+        symbol = typed[1] + (typed[3] or "")
+    else:
+        return "", raw
+    name, sep, index = symbol.partition("_")
+    if name.startswith("\\") and name[1:] not in _CALC_GREEK_MAP:
+        return "", raw
+    name = name.removeprefix("\\")
+    name = _CALC_GREEK_MAP.get(name, name) + sep + index
+    if not _CALC_SYM_WHITELIST_RE.fullmatch(name):
+        return "", raw
+    return f"{name}_{mark}", rhs.strip()
+
+
+def _matching_estimators(expected: str, actual: str) -> bool:
+    left, e = _estimator_parts(expected)
+    right, a = _estimator_parts(actual)
+    if (left and right and left != right) or "=" in e or "=" in a:
+        return False
+    return _prob_numeric_or_sym_match(e, a)[0]
 
 
 def _prob_verify_mom_and_mle(
@@ -8130,10 +8157,7 @@ def _prob_verify_mom_and_mle(
     zh: bool,
     ctx: dict[str, Any],
 ) -> StemVerifyResult | None:
-    exp_est = _strip_estimator_lhs(exp_raw)
-    ans_est = _strip_estimator_lhs(ans_raw)
-    ok, se, sa = _prob_numeric_or_sym_match(exp_est, ans_est)
-    if ok:
+    if _matching_estimators(exp_raw, ans_raw):
         return _sv_ok("stem_univ_prob", "矩估计/极大似然估计表达式等价。", exp_raw, ans_raw)
     if (
         bare_checker == "check_mom_estimator"
@@ -8591,10 +8615,7 @@ def verify_prob_answer(
                     if ok_sub:
                         continue
             if bare_checker in ("check_mle", "check_mom_estimator"):
-                ok_sub, _, _ = _prob_numeric_or_sym_match(
-                    _strip_estimator_lhs(pe_c), _strip_estimator_lhs(pa_c)
-                )
-                if ok_sub:
+                if _matching_estimators(pe_c, pa_c):
                     continue
             iq_ei = _parse_prob_inequality(pe_c)
             iq_ai = _parse_prob_inequality(pa_c)
