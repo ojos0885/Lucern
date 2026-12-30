@@ -157,6 +157,54 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+test('a persistent study partition releases the retired window policy before reuse', async t => {
+  const guest = studySession();
+  let before, check, request;
+  guest.webRequest.onBeforeRequest = (_filter, fn) => { before = fn; };
+  guest.setPermissionCheckHandler = fn => { check = fn; };
+  guest.setPermissionRequestHandler = fn => { request = fn; };
+  const allowed = url => {
+    const results = [];
+    before({ url }, ({ cancel }) => results.push(!cancel));
+    assert.equal(results.length, 1);
+    return results[0];
+  };
+  const permission = (name, expected) => {
+    assert.equal(check(null, name), expected);
+    const replies = [];
+    request(null, name, value => replies.push(value));
+    assert.deepEqual(replies, [expected]);
+  };
+  const origin = 'http://10.1.2.3:8080';
+  const publicUrl = 'https://www.youtube.com/';
+  for (let i = 0; i < 2; ++i) {
+    guest.contents = studySession().contents;
+    const { open, run, window } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    assert.equal(allowed(publicUrl), true);
+    assert.equal(allowed(origin), false);
+    assert.equal((await run('trust-campus-intranet', { confirmed: true, origin })).ok, true);
+    assert.equal(allowed(origin + '/course'), true);
+    for (const url of ['http://10.1.2.3:8081', 'https://127.0.0.1/', 'https://[::1]/', 'http://169.254.169.254/']) {
+      assert.equal(allowed(url), false);
+    }
+    if (i) {
+      assert.equal((await run('untrust-campus-intranet', { origin })).ok, true);
+      assert.equal(allowed(origin), false);
+    }
+    permission('fullscreen', true);
+    permission('camera', false);
+    window.emit('closed');
+    assert.equal(allowed(origin), false);
+    assert.equal(allowed(publicUrl), false);
+    permission('fullscreen', false);
+    assert.equal(guest.listenerCount('will-download'), 1);
+    let denied = 0;
+    guest.emit('will-download', { preventDefault() { ++denied; } });
+    assert.equal(denied, 1);
+  }
+});
+
 for (const phase of ['probe', 'proxy', 'failed probe', 'new document']) {
   test(`a study open abandons a replaced main renderer during ${phase}`, async t => {
     const guest = studySession();

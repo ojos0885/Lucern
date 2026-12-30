@@ -287,6 +287,30 @@ export function sampledSeconds(best) {
     ? best.currentTime : undefined;
 }
 
+// Electron partitions outlive their windows. Keep their callbacks outside the
+// view closure so neither native permissions nor requests pin a retired window.
+function activateStudyPolicy(ses, sites) {
+  let guard = ses.__learningRequestGuard;
+  if (!guard) {
+    guard = {};
+    const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
+    const permitted = (_wc, permission) => Boolean(guard.active?.sites && allowedPerms.has(permission));
+    ses.setPermissionCheckHandler(permitted);
+    ses.setPermissionRequestHandler((wc, permission, done) => done(permitted(wc, permission)));
+    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, done) => {
+      const current = guard.active?.sites;
+      if (!current || isP2pMcdnUrl(details.url)) return done({ cancel: true });
+      if (publicRequest(details.url)) return done({ cancel: false });
+      // Only explicitly confirmed campus origins. Loopback and metadata stay blocked.
+      done({ cancel: !matchCampusIntranetSite(details.url, current) });
+    });
+    ses.on('will-download', (event) => event.preventDefault());
+    ses.__learningRequestGuard = guard;
+  }
+  guard.active = { sites };
+  return guard.active;
+}
+
 /** Only the app-owned learning route can operate this sandboxed, account-specific view. */
 export function attachLearningBrowser(window, getOwner, { header = 0, onWebContents } = {}) {
   let view, account, rect, shown = false, hiddenSince = 0, suspendTimer, statsTimer, generation = 0, proxyAuth, opening = Promise.resolve();
@@ -304,6 +328,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let routeProbe;
   let statusProbe;
   let restartTimer;
+  let sessionPolicy;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
     visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
@@ -740,6 +765,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   function disposeView() {
     statusProbe?.abort();
     clearTimeout(restartTimer);
+    if (sessionPolicy) sessionPolicy.sites = null;
+    sessionPolicy = undefined;
     beginNavigation();
     surfaceVisible = false;
     autoBoardWatcher.resetLecture('');
@@ -1185,27 +1212,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       proxyAuth = nextAuth;
     }
 
-    const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
-    ses.setPermissionCheckHandler((_wc, permission) => allowedPerms.has(permission));
-    ses.setPermissionRequestHandler((_wc, permission, done) => done(allowedPerms.has(permission)));
-
-    if (!ses.__learningRequestGuard) {
-      ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, done) => {
-        if (isP2pMcdnUrl(details.url)) return done({ cancel: true });
-        if (publicRequest(details.url)) return done({ cancel: false });
-        // D-VID-2b: Strictly allow explicitly confirmed Campus Intranet host:port inside Learning Browser ONLY
-        // (loopback 127.0.0.0/8, localhost, ::1, and cloud metadata 169.254.0.0/16 stay permanently blocked).
-        if (matchCampusIntranetSite(details.url, campusIntranetSites)) {
-          return done({ cancel: false });
-        }
-        return done({ cancel: true });
-      });
-      ses.__learningRequestGuard = true;
-    }
-    if (!ses.__learningDownloadsBlocked) {
-      ses.on('will-download', (event) => event.preventDefault());
-      ses.__learningDownloadsBlocked = true;
-    }
+    sessionPolicy = activateStudyPolicy(ses, campusIntranetSites);
 
     clearTimeout(suspendTimer);
     shown = true;
@@ -1588,6 +1595,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       if (action === 'untrust-campus-intranet') {
         const norm = normalizeCampusIntranetOrigin(payload?.origin || payload?.url);
         campusIntranetSites = campusIntranetSites.filter((s) => !norm || s.origin !== norm.origin);
+        if (sessionPolicy) sessionPolicy.sites = campusIntranetSites;
         saveTrustedSiteSettings();
         emit();
         return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
