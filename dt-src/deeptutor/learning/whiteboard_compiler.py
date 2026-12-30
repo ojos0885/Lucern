@@ -2482,7 +2482,7 @@ _SPOKEN_NUMBER = re.compile(
     r"([负正]的?)?([零〇一二两三四五六七八九十百千]{1,12})(?:点([零〇一二三四五六七八九]{1,12}))?"
     r"(?=\s*(?:分之|千克|[，。！？；：,.!?;:）)$]|$))"
 )
-_RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝", "0123456789./--=")
+_RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝％÷⁄∕＋", "0123456789./--=%///+")
 
 
 _EN_SMALL_NUMBERS = (
@@ -2492,8 +2492,15 @@ _EN_SMALL_NUMBERS = (
 _EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
-def _spoken_integer_forms(value: Fraction) -> set[str]:
+def _spoken_value_forms(value: Fraction) -> set[str]:
     """Generate English variants from the verified value only."""
+    if value.denominator == 2 and abs(value.numerator) == 1:
+        prefixes = ("minus", "negative") if value < 0 else ("",)
+        return {
+            prefix + word
+            for prefix in prefixes
+            for word in ("half", "ahalf", "onehalf", "one-half")
+        }
     if value.denominator != 1 or abs(value) >= 1000:
         return set()
     hundreds, rest = divmod(abs(value.numerator), 100)
@@ -2526,6 +2533,9 @@ def _spoken_number(match: re.Match[str]) -> str:
     return ("-" if sign.startswith("负") else "") + digits + suffix
 
 
+_DECIMAL_TOKEN = r"[+-]?(?:[0-9]{1,24}(?:\.[0-9]{1,24})?|\.[0-9]{1,24})(?:e[+-]?[0-9]{1,2})?"
+
+
 def _answer_form(text: str) -> str:
     """Comparable spellings for the board, captions and spoken numbers."""
     s = expand_compact_commands(restore_decoded_commands(text))
@@ -2539,13 +2549,24 @@ def _answer_form(text: str) -> str:
     s = re.sub(r"(?m)^[ \t]*(?:\d+[.)][ \t]+|[-+*][ \t]+(?=[$*]))", "", s)
     s = s.translate(_RESULT_CHARS).replace("除以", "/").replace("等于", "=")
     s = re.sub(r"\\[()[\]]|\\(?:text)?color\s*{[^{}]+}", "", s)
+    s = re.sub(r"负的?一半(?=\s*(?:[，。！？；：,.!?;:）)$]|$))", "-1/2", s)
+    s = re.sub(r"一半(?=\s*(?:[，。！？；：,.!?;:）)$]|$))", "1/2", s)
     s = _SPOKEN_NUMBER.sub(_spoken_number, s)
     s = s.replace(r"\div", "/").replace(r"\%", "%").replace("½", "1/2")
     # Joining factors turns 2·3 into a spurious 23. Retain numeric products
     # and compare scientific notation using the exact decimal exponent.
     s = re.sub(r"(?<=\d)\s*(?:\\times|\\cdot|×|\*)\s*(?=\d)", "×", s)
+    s = re.sub(
+        r"([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/([₀-₉]+)",
+        lambda m: m[1].translate(_UNICODE_SUP_MAP) + "/" + m[2].translate(_UNICODE_SUB_MAP),
+        s,
+    )
     s = _UNICODE_SUP_RUN_RE.sub(lambda m: "^" + m[0].translate(_UNICODE_SUP_MAP), s)
-    s = re.sub(r"\\[dtc]?frac\s*{([+-]?\d+)}\s*{(\d+)}", r"\1/\2", s)
+    s = re.sub(
+        rf"\\[dtc]?frac\s*{{\s*({_DECIMAL_TOKEN})\s*}}\s*{{\s*({_DECIMAL_TOKEN})\s*}}",
+        r"\1/\2",
+        s,
+    )
     s = re.sub(r"(\d+)\s*分之\s*(\d+)", r"\2/\1", s)
     s = re.sub(r"\\lim\s*_\s*{[^{}]*}", r"\\lim", s)
     s = re.sub(
@@ -2579,10 +2600,38 @@ _GIVEN_ASSIGNMENT = re.compile(
     r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?!?$"
     r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
 )
-_SCALAR_ANSWER = re.compile(
-    r"[+-]?\d{1,24}(?:/\d{1,24}|(?:\.\d{1,24})?(?:e[+-]?\d{1,2})?)", re.ASCII
+_SCALAR_ANSWER = re.compile(rf"{_DECIMAL_TOKEN}(?:/{_DECIMAL_TOKEN})?")
+_ANSWER_LABEL = re.compile(
+    r"^(?:答案|结果|结论|(?:the)?(?:answer|result))(?:[为是]|is|[:：=])[:：]?"
 )
+_ANSWER_ASSIGNMENT = re.compile(r"^(?:[a-z](?:_?\d+)?|[fgh]'?\([+-]?\d+(?:\.\d+)?\))=")
 _POLYNOMIAL_LHS = re.compile(r"[+^()\-][^=,，;；。：:]*$")
+
+
+def _scalar_result(s: str, start: int = 0) -> tuple[Fraction, int] | None:
+    """Read the same bounded numeric token from either a key or visible prose."""
+    outside = 1
+    if s.startswith(("-(", "-（", "+(", "+（"), start):
+        outside = -1 if s[start] == "-" else 1
+        start += 1
+    wrapped = s.startswith(("(", "（"), start)
+    number = _SCALAR_ANSWER.match(s, start + int(wrapped))
+    if not number:
+        return None
+    top, _, bottom = number[0].partition("/")
+    denominator = Fraction(bottom) if bottom else 1
+    if not denominator:
+        return None
+    value = Fraction(top) / denominator
+    end = number.end()
+    if s.startswith("%", end):
+        value /= 100
+        end += 1
+    if wrapped:
+        if not s.startswith((")", "）"), end):
+            return None
+        end += 1
+    return outside * value, end
 
 
 class PendingQuickChecks:
@@ -2615,13 +2664,18 @@ class PendingQuickChecks:
             and form not in self._answers
             and form != _answer_form(check.question_zh)
         }
-        self._numbers = {
-            Fraction(a)
-            for a in self._answers
-            if _SCALAR_ANSWER.fullmatch(a) and not re.search(r"/0+$", a)
-        }
+        self._numbers: set[Fraction] = set()
+        for answer in self._answers:
+            # Only unpack a single solved assignment, never the right side
+            # of a general equation or the first term of a longer result.
+            # _answer_form marks a boxed result with "=" in visible text.
+            rhs = _ANSWER_LABEL.sub("", answer).removeprefix("=")
+            rhs = _ANSWER_ASSIGNMENT.sub("", rhs).removeprefix("=")
+            scalar = _scalar_result(rhs)
+            if scalar and scalar[1] == len(rhs):
+                self._numbers.add(scalar[0])
         for number in self._numbers:
-            self._answers.update(_spoken_integer_forms(number))
+            self._answers.update(_spoken_value_forms(number))
 
     def discloses(self, text: str) -> bool:
         if not text or not self._answers:
@@ -2659,21 +2713,8 @@ class PendingQuickChecks:
                 return True
             if not self._numbers:
                 continue
-            wrapped = s.startswith(("(", "（"), start)
-            number = _SCALAR_ANSWER.match(s, start + int(wrapped))
-            if not number or re.search(r"/0+$", number[0]):
-                continue
-            end = number.end()
-            percent = s.startswith("%", end)
-            end += int(percent)
-            if wrapped:
-                if not s.startswith((")", "）"), end):
-                    continue
-                end += 1
-            if (
-                _RESULT_END.match(s, end)
-                and Fraction(number[0]) / (100 if percent else 1) in self._numbers
-            ):
+            scalar = _scalar_result(s, start)
+            if scalar and _RESULT_END.match(s, scalar[1]) and scalar[0] in self._numbers:
                 return True
         return False
 
