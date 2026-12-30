@@ -6632,6 +6632,55 @@ def _is_ref_only(mat: Any, sp: Any) -> bool:
     return has_non_rref
 
 
+def _matches_prescribed_spectrum(matrix: Any, roots: Any, defective: Any, sp: Any) -> bool:
+    """Check the supplied roots and their multiplicities without solving for them."""
+    if matrix is None or matrix.rows != matrix.cols or not isinstance(defective, bool):
+        return False
+    n = matrix.rows
+    if not isinstance(roots, (list, dict)) or not 1 <= len(roots) <= n:
+        return False
+    deadline = time.perf_counter() + 0.25
+    try:
+        multiplicities: Counter[Any] = Counter()
+        items = roots.items() if isinstance(roots, dict) else ((root, 1) for root in roots)
+        for literal, count in items:
+            if time.perf_counter() >= deadline or not re.fullmatch(r"[1-9][0-9]?", str(count)):
+                return False
+            root = _parse_checked_scalar(str(literal))
+            if root is None or root.is_finite is not True or root.is_real is not True:
+                return False
+            multiplicities[root] += int(count)
+        if sum(multiplicities.values()) != n:
+            return False
+        if matrix.is_diagonal() and Counter(matrix.diagonal()) == multiplicities:
+            return not defective
+        if matrix.free_symbols or (n > 8 and any(not v.is_Rational for v in matrix)):
+            return False
+        # Synthetic division by each prescribed linear factor. Exact zero
+        # remainders establish the characteristic polynomial with multiplicities.
+        coeffs = matrix.charpoly().all_coeffs()
+        for root, mult in multiplicities.items():
+            for _ in range(mult):
+                if time.perf_counter() >= deadline:
+                    return False
+                quotient = [coeffs[0]]
+                for coefficient in coeffs[1:-1]:
+                    quotient.append(coefficient + root * quotient[-1])
+                remainder = coeffs[-1] + root * quotient[-1]
+                if not _sym_equal(remainder, sp.S.Zero):
+                    return False
+                coeffs = quotient
+        # Distinct roots have a one-dimensional eigenspace automatically.
+        for root, mult in multiplicities.items():
+            if time.perf_counter() >= deadline:
+                return False
+            if mult > 1 and n - (matrix - root * sp.eye(n)).rank() < mult:
+                return defective and time.perf_counter() < deadline
+        return not defective and time.perf_counter() < deadline
+    except Exception:
+        return False
+
+
 def verify_linalg_answer(
     expected: str,
     answer: str,
@@ -6716,28 +6765,20 @@ def verify_linalg_answer(
         require_non_diag = ctx.get("require_non_diagonalizable")
         if target_eigs is not None and require_non_diag is not None:
             ma = parse_matrix_literal(ans_norm)
-            if ma is not None and ma.rows == ma.cols:
-                t_map = Counter(
-                    _parse_calc_sympy(str(k))
-                    for k in (target_eigs if isinstance(target_eigs, list) else [])
+            if _matches_prescribed_spectrum(ma, target_eigs, require_non_diag, sp):
+                return _sv_ok(
+                    "stem_univ_linalg",
+                    "构造矩阵满足给定特征值重数与不可对角化/可对角化条件。",
+                    exp_raw,
+                    ans_raw,
                 )
-                if not t_map and isinstance(target_eigs, dict):
-                    t_map = {_parse_calc_sympy(str(k)): int(v) for k, v in target_eigs.items()}
-                a_eigs = {_simplify_checked(k): int(v) for k, v in ma.eigenvals().items()}
-                if a_eigs == dict(t_map) and (not ma.is_diagonalizable()) == bool(require_non_diag):
-                    return _sv_ok(
-                        "stem_univ_linalg",
-                        "构造矩阵满足给定特征值重数与不可对角化/可对角化条件。",
-                        exp_raw,
-                        ans_raw,
-                    )
-                return _sv_fail(
-                    "ul_diag_geom_mult_miss",
-                    details="构造矩阵的特征值或几何重数（可对角化性）不满足要求。",
-                    tier="stem_univ_linalg",
-                    expected_answer=exp_raw,
-                    zh=zh,
-                )
+            return _sv_fail(
+                "ul_diag_geom_mult_miss",
+                details="构造矩阵的特征值或几何重数（可对角化性）不满足要求。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if bare_checker == "check_eigen_trace_det":
         ms_e = _parse_multiset_list(exp_norm, sp)
