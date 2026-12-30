@@ -194,3 +194,107 @@ async def test_disconnect_cannot_cancel_a_task_id_still_used_by_another_generati
         await asyncio.wait_for(task, 1)
     assert _status(generation) == "completed"
     assert len(generation.reset) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("route", ["generate", "mimic", "judge"])
+@pytest.mark.parametrize("loss", ["idle", "send", "shutdown"])
+async def test_one_request_socket_drains_idle_work_on_peer_loss(
+    generation, route, loss, monkeypatch, tmp_path, caplog
+):
+    from deeptutor.api.routers import question, quiz_judge
+
+    socket = Socket()
+    started = generation.running
+    stopped = generation.stopped
+    if loss == "send":
+        socket.fail_at = "text" if route == "judge" else "progress"
+        socket.failure = ClientDisconnect()
+    if route == "generate":
+        generation.stall = True
+        endpoint = generation.run
+    elif route == "mimic":
+        (tmp_path / "paper").mkdir()
+
+        async def config():
+            return {"mode": "parsed", "paper_path": "paper"}
+
+        async def mimic(**kwargs):
+            started.set()
+            try:
+                await kwargs["ws_callback"]("progress", {"message": "first"})
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(0)
+                stopped.set()
+
+        socket.receive_json = config
+        monkeypatch.setattr(question, "_mimic_output_dir", lambda: tmp_path)
+        monkeypatch.setattr(question, "mimic_exam_questions", mimic)
+        endpoint = question.websocket_mimic_generate
+    else:
+
+        async def config():
+            return {"question": "Explain", "user_answer": "answer", "language": "en"}
+
+        async def stream(**kwargs):
+            started.set()
+            try:
+                yield "first"
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(0)
+                stopped.set()
+
+        socket.receive_json = config
+        monkeypatch.setattr(quiz_judge, "llm_stream", stream)
+        monkeypatch.setattr(quiz_judge, "evaluate_deterministic_quiz_grade", lambda **kw: None)
+        monkeypatch.setattr(quiz_judge, "operation_usage_scope", lambda **kw: nullcontext())
+        endpoint = quiz_judge.websocket_quiz_judge
+
+    task = asyncio.create_task(endpoint(socket))
+    try:
+        await asyncio.wait_for(started.wait(), 2)
+        if loss == "shutdown":
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(task, 2)
+        else:
+            if loss == "idle":
+                socket.disconnected.set()
+            await asyncio.wait_for(task, 1)
+        assert stopped.is_set()
+        assert socket.closed == 1
+        assert len(generation.reset) == 1
+        assert "error" not in socket.sent and "complete" not in socket.sent
+        if route == "generate":
+            assert _status(generation) == "cancelled"
+        assert not [record for record in caplog.records if record.levelno >= 40]
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("route", ["generate", "mimic", "judge"])
+async def test_transport_failure_reading_config_never_sends_an_error_frame(
+    generation, route, caplog
+):
+    from deeptutor.api.routers import question, quiz_judge
+
+    socket = Socket()
+
+    async def lost_request():
+        raise ClientDisconnect()
+
+    socket.receive_json = lost_request
+    endpoint = {
+        "generate": generation.run,
+        "mimic": question.websocket_mimic_generate,
+        "judge": quiz_judge.websocket_quiz_judge,
+    }[route]
+    await endpoint(socket)
+    assert socket.sent == []
+    assert socket.closed == 1
+    assert len(generation.reset) == 1
+    assert not [record for record in caplog.records if record.levelno >= 40]
