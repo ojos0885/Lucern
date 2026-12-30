@@ -918,6 +918,19 @@ def _scenario_evidence():
     return facts
 
 
+@pytest.mark.parametrize("layer", ["banks", "variants", "boss"])
+def test_bio_choices_distinguish_evidence_from_figure_decoration(layer):
+    irrelevant = re.compile(
+        r"图中文字的颜色|记录表的总页数|样本标签的字体大小|曲线颜色|箭头使用的颜色|标注文字所占宽度"
+        r"|目镜外壳的颜色|记录用笔的颜色|图中颜色的喜好|刻度颜色|比较底物包装体积|冷却装置的颜色"
+        r"|套袋的颜色|标签的文字长度|供体容器的编号|已知颜色名称|器具颜色|培养容器的外形"
+    )
+    for row in _rows(layer):
+        spec = row["spec"]
+        for field, value in _strings(spec):
+            assert not irrelevant.search(value), (spec["sub_kc_id"], field, value)
+
+
 def test_no_full_distractor_is_a_valid_combination():
     facts = _scenario_evidence()
     assert len(facts) == 3589

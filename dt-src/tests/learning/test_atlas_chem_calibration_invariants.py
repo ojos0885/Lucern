@@ -788,6 +788,26 @@ def _banks(subject):
         yield from _read(file)["specs"]
 
 
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chem_choices_target_a_chemical_decision(subject):
+    # The follow-up alternatives and Cartesian option tables can be used
+    # independently. Check both, even when only one is drawn for a seed.
+    irrelevant = re.compile(
+        r"标签字体颜色|容器颜色|玻璃器皿的颜色|仪器标签的颜色|气瓶颜色|玻璃壁的颜色|包装图案的配色"
+        r"|画面的颜色深浅|甲醇的颜色|仪器颜色是否相同|催化剂颜色|包装颜色|反应器颜色|甘油的颜色"
+    )
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for spec in specs:
+            for field, value in _fields(spec):
+                assert not irrelevant.search(value), (
+                    layer,
+                    spec["sub_kc_id"],
+                    field,
+                    value,
+                )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

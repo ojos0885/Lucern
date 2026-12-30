@@ -3319,7 +3319,7 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "玻璃壁的颜色",
+              "A": "气袋内气体的质量",
               "B": "排开空气的总体积"
             },
             "distractor_misconceptions": {
@@ -14803,7 +14803,7 @@
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "粒子颜色",
+                "A": "溶质的质量分数",
                 "B": "质量单位"
               }
             },

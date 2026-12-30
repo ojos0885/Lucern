@@ -9739,12 +9739,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 颜色　② 含碳量不会影响力学性能",
+            "text": "① 硬度　② 含碳量不会影响力学性能",
             "misconception_code": "hc_ox_state_assign_err"
           },
           {
             "key": "B",
-            "text": "① 颜色　② 含碳量会影响力学性能",
+            "text": "① 硬度　② 含碳量会影响力学性能",
             "misconception_code": "hc_ox_state_assign_err"
           },
           {
@@ -9815,8 +9815,8 @@
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 颜色　② 含碳量不会影响力学性能",
-              "B": "① 颜色　② 含碳量会影响力学性能",
+              "A": "① 硬度　② 含碳量不会影响力学性能",
+              "B": "① 硬度　② 含碳量会影响力学性能",
               "C": "① 密度　② 含碳量会影响力学性能",
               "D": "① 密度　② 含碳量不会影响力学性能"
             },

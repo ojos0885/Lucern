@@ -9506,7 +9506,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 碱性侧　② 初始溶液颜色范围",
+            "text": "① 碱性侧　② 原液的pH波动范围",
             "misconception_code": "hc_titration_indicator_err"
           },
           {
@@ -9521,7 +9521,7 @@
           },
           {
             "key": "D",
-            "text": "① 酸性侧　② 初始溶液颜色范围",
+            "text": "① 酸性侧　② 原液的pH波动范围",
             "misconception_code": "hc_titration_indicator_err"
           }
         ],
@@ -9582,10 +9582,10 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 碱性侧　② 初始溶液颜色范围",
+              "A": "① 碱性侧　② 原液的pH波动范围",
               "B": "① 碱性侧　② 滴定突跃范围",
               "C": "① 酸性侧　② 滴定突跃范围",
-              "D": "① 酸性侧　② 初始溶液颜色范围"
+              "D": "① 酸性侧　② 原液的pH波动范围"
             },
             "distractor_misconceptions": {
               "A": "hc_titration_indicator_err",
@@ -9608,7 +9608,7 @@
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "初始溶液颜色范围",
+                  "A": "原液的pH波动范围",
                   "B": "滴定突跃范围"
                 }
               },

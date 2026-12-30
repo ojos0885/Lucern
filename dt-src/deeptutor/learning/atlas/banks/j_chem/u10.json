@@ -25438,7 +25438,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 两种白色粉末外观相似，能否据此认定它们都能食用？　② 采购预包装食品时，除了名称还要核对什么？",
+        "stem_zh": "① 两种白色粉末外观相似，能否据此认定它们都能食用？　② 判断预包装食品能否在家中按要求存放到计划食用日，应核对哪项信息？",
         "expected_answer": "① 不能凭外观判定可以食用　② 保质期和贮存条件",
         "final_answer": "① 不能凭外观判定可以食用　② 保质期和贮存条件",
         "action_zh": "① 不能凭外观判定可以食用　② 保质期和贮存条件",
@@ -25451,12 +25451,12 @@
           },
           {
             "key": "B",
-            "text": "① 不能凭外观判定可以食用　② 包装图案的配色",
+            "text": "① 不能凭外观判定可以食用　② 净含量和营养成分",
             "misconception_code": "jc_material_nutrient_mix"
           },
           {
             "key": "C",
-            "text": "① 能凭外观判定可以食用　② 包装图案的配色",
+            "text": "① 能凭外观判定可以食用　② 净含量和营养成分",
             "misconception_code": "jc_material_nutrient_mix"
           },
           {
@@ -25523,8 +25523,8 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "① 不能凭外观判定可以食用　② 保质期和贮存条件",
-              "B": "① 不能凭外观判定可以食用　② 包装图案的配色",
-              "C": "① 能凭外观判定可以食用　② 包装图案的配色",
+              "B": "① 不能凭外观判定可以食用　② 净含量和营养成分",
+              "C": "① 能凭外观判定可以食用　② 净含量和营养成分",
               "D": "① 能凭外观判定可以食用　② 保质期和贮存条件"
             },
             "distractor_misconceptions": {
@@ -25542,14 +25542,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "采购预包装食品时，除了名称还要核对什么？",
-                "text_zh": "采购预包装食品时，除了名称还要核对什么？",
+                "prompt_zh": "判断预包装食品能否在家中按要求存放到计划食用日，应核对哪项信息？",
+                "text_zh": "判断预包装食品能否在家中按要求存放到计划食用日，应核对哪项信息？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
                   "A": "保质期和贮存条件",
-                  "B": "包装图案的配色"
+                  "B": "净含量和营养成分"
                 }
               },
               {

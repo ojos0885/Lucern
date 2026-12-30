@@ -26884,7 +26884,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 甘油的颜色　② 甘油",
+            "text": "① 甘油的羟基数　② 甘油",
             "misconception_code": "hc_sugar_polymer_isomer_err"
           },
           {
@@ -26894,7 +26894,7 @@
           },
           {
             "key": "C",
-            "text": "① 甘油的颜色　② 乙二醇",
+            "text": "① 甘油的羟基数　② 乙二醇",
             "misconception_code": "hc_sugar_polymer_isomer_err"
           },
           {
@@ -26960,9 +26960,9 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 甘油的颜色　② 甘油",
+              "A": "① 甘油的羟基数　② 甘油",
               "B": "① 不饱和程度　② 甘油",
-              "C": "① 甘油的颜色　② 乙二醇",
+              "C": "① 甘油的羟基数　② 乙二醇",
               "D": "① 不饱和程度　② 乙二醇"
             },
             "distractor_misconceptions": {
@@ -37299,12 +37299,12 @@
           },
           {
             "key": "C",
-            "text": "① 酯基　② 包装颜色",
+            "text": "① 酯基　② 食品的净含量",
             "misconception_code": "hc_ethanol_ester_bond_err"
           },
           {
             "key": "D",
-            "text": "① 羧基　② 包装颜色",
+            "text": "① 羧基　② 食品的净含量",
             "misconception_code": "hc_ethanol_ester_bond_err"
           }
         ],
@@ -37367,8 +37367,8 @@
             "options": {
               "A": "① 酯基　② 适用范围和用量",
               "B": "① 羧基　② 适用范围和用量",
-              "C": "① 酯基　② 包装颜色",
-              "D": "① 羧基　② 包装颜色"
+              "C": "① 酯基　② 食品的净含量",
+              "D": "① 羧基　② 食品的净含量"
             },
             "distractor_misconceptions": {
               "A": "hc_ethanol_ester_bond_err",
@@ -37391,7 +37391,7 @@
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "包装颜色",
+                  "A": "食品的净含量",
                   "B": "适用范围和用量"
                 }
               },

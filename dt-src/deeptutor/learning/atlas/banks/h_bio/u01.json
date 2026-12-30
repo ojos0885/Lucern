@@ -3532,10 +3532,10 @@
           "checker": "check_closed_choice",
           "expected_answer": "C",
           "options": {
-            "A": "组织的颜色",
+            "A": "组织的总体积",
             "B": "细胞核的形状",
             "C": "计算所用的总质量",
-            "D": "观察时的放大倍数"
+            "D": "组织的细胞总数"
           },
           "distractor_misconceptions": {
             "A": "hb_water_salt_func_mix",
@@ -5831,7 +5831,7 @@
           "expected_answer": "A",
           "options": {
             "A": "分子的元素比例",
-            "B": "分子所处组织的颜色",
+            "B": "每个分子的总质量",
             "C": "储存部位的温度",
             "D": "细胞的大小"
           },
