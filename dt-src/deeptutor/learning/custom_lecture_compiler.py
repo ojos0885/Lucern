@@ -4388,6 +4388,15 @@ def _parse_and_validate_llm_lecture(
     built_frames: list[WhiteboardLessonFrame] = []
     combined_student_text: list[str] = []
 
+    def contradicts_limit(text: str) -> bool:
+        return lecture_limits.contradicts(
+            text, facts.computed_values, facts.expressions[0] if facts.expressions else ""
+        )
+
+    def consistent_text(value: object) -> str:
+        text = _director_text(value)
+        return "" if contradicts_limit(text) else text
+
     for idx, item in enumerate(raw_frames, start=1):
         if not isinstance(item, Mapping):
             return None
@@ -4446,7 +4455,7 @@ def _parse_and_validate_llm_lecture(
             raw_qc, "question", "worked_solution", "nudge", "praise"
         ):
             q_txt, solution, praise, nudge = (
-                norm_fn(_director_text(raw_qc.get(key)))
+                norm_fn(consistent_text(raw_qc.get(key)))
                 for key in ("question", "worked_solution", "praise", "nudge")
             )
             ans_raw = raw_qc.get("expected_answer")
@@ -4457,6 +4466,7 @@ def _parse_and_validate_llm_lecture(
             if (
                 q_txt
                 and answer
+                and not contradicts_limit(answer)
                 and not any(
                     has_incomplete_board_math(s)
                     for s in (q_txt, solution, praise, nudge, norm_fn(answer))
@@ -4505,12 +4515,7 @@ def _parse_and_validate_llm_lecture(
             )
         )
 
-    if any(
-        lecture_limits.contradicts(
-            block, facts.computed_values, facts.expressions[0] if facts.expressions else ""
-        )
-        for block in [title, *combined_student_text]
-    ):
+    if any(contradicts_limit(block) for block in [title, *combined_student_text]):
         logger.warning("CustomLecture rejected an inconsistent limit explanation")
         return None
 
@@ -4573,7 +4578,7 @@ def _parse_and_validate_llm_lecture(
             )
 
     def optional_text(value: object) -> str:
-        text = _director_text(value)
+        text = consistent_text(value)
         return "" if has_incomplete_board_math(norm_fn(text)) else text
 
     intuition = (

@@ -353,3 +353,282 @@ async def test_custom_check_covers_local_and_injected_socratic_checks():
             assert "1/4" not in frame.model_dump_json(exclude={"quick_check"})
             assert not frame.narration.audio_url
             assert all("答案" not in cue.text for cue in frame.narration.captions)
+
+
+@pytest.mark.parametrize(
+    ("line", "invalid"),
+    [
+        ("先看两侧\n左极限是 1/3。", True),
+        ("先比较次数\n\n右极限不存在。", True),
+        ("**结论**\n- 左极限是 $1/3$。", True),
+        ("从左侧趋近时，左极限为 1/3 而右极限为 1/2。", True),
+        ("左极限为 1/2，而右极限为 1/3。", True),
+        ("左极限为 1/2，右极限却是 1/3。", True),
+        ("若左极限为 1/2，而右极限为 1/3，则如何判断？", False),
+        ("分别检查左右极限是否存在。", False),
+        ("先假设左右极限不同，再反证。", False),
+        ("若左极限与右极限不等，那么原极限不存在。", False),
+        ("分母非零，可以用洛必达法则吗？", False),
+        ("若分母在零点为零，可直接用洛必达吗？", False),
+        ("分子在零点不可导，所以用洛必达。", False),
+        ("分母在零点的导数非零，所以应用洛必达。", False),
+        ("因为分母在零点附近不为零，所以不能直接使用洛必达。", False),
+        ("分母的导数为零，但是仍可用洛必达法则。", True),
+        ("分母的导数在去心邻域处处等于0，但我们依然能用洛必达。", True),
+        ("分母的导数在去心邻域内恒为 0，可以使用洛必达。", True),
+        ("求导一次后，不再为 0/0 型。", True),
+        ("一次求导后，已经不是零比零。", True),
+        ("如果求导后不再是 0/0，该怎么做？", False),
+        ("求导后，分母导数在 $x=0$ 处为 0，可以应用洛必达。", False),
+        ("The denominator is nonzero, so can we apply L'Hôpital?", False),
+        ("The denominator is nonzero, so we can use L'Hôpital's rule?", False),
+        ("The derivative of the denominator is zero, so we can apply L'Hôpital's rule.", True),
+        ("Check both sides. The left-hand limit is 1/3.", True),
+        ("The left-hand limit is 1/2 and the right-hand limit is 1/3.", True),
+        ("The left-hand limit is 1/3 and the right-hand limit is 1/2.", True),
+        ("The left-hand limit is 1/2 and the right-hand limit is 1/2.", False),
+        (
+            "If the left-hand limit is 1/2 and the right-hand limit is 1/3, what can you infer?",
+            False,
+        ),
+        ("左极限是 $1/3$ 吗？", False),
+        ("左极限不是 $1/2$。", True),
+        ("若左极限不是 $1/2$，该怎么办？", False),
+        ("分子在这一点的左极限为 0。", False),
+        ("左右极限存在但不相等。", True),
+        ("由此可得原式的极限并不存在。", True),
+        ("最终答案为 $\\frac{1}{2}$（即 0.5）。", False),
+        ("最终答案为 $\\frac{1}{3}$（化简后）。", True),
+        ("左极限为 $\\frac{1}{3}-\\frac{1}{6}$。", False),
+        ("左、右极限分别为 0.5，0.333。", True),
+        ("原极限为 $\\frac{1}{2}$，分母为 $x^2$。", False),
+        ("原极限为 $0.5x$。", False),
+        ("The original limit is 0.5 times 2.", False),
+        ("左极限是 0.5 倍的右极限。", False),
+        ("右极限为 .25。", True),
+        ("左极限为 +.50。", False),
+        ("左极限是 -0.5。", True),
+        ("左极限就是二分之一。", False),
+        ("右极限是三分之一。", True),
+        ("若分母的导数在去心邻域处处为零，就可以使用洛必达。", True),
+        ("如果分母非零，则可直接用洛必达。", True),
+        ("如果分母非零，就可直接用洛必达法则吗？", False),
+        ("If the denominator is nonzero, then we can apply L'Hôpital.", True),
+        ("If the denominator is nonzero, can we apply L'Hôpital?", False),
+        ("左极限为 1/2，右极限等于三分之一。", True),
+        ("Look at both sides\n- The left limit is 1/3.", True),
+        ("先想想若左极限等于 3 会怎样。", False),
+        ("检查：\n$$\\lim_{x\\to0^+}\n\\frac{1-\\cos x}{x^2}=1/3$$", True),
+        ("检查：\n$$\\lim_{x\\to0^+}\n\\frac{1-\\cos x}{x^2}=1/2$$", False),
+        ("若\n$$\\lim_{x\\to0^+}\\frac{1-\\cos x}{x^2}=1/3$$，怎么判断？", False),
+        ("先从右侧趋近。\n因此左极限为 -0.5。", True),
+        ("原极限为 $-\\frac{-1}{2}$。", False),
+        ("原极限为 $\\frac{1}{-2}$。", True),
+        ("左极限是 $\\frac{2}{4}$，而右极限是 $\\frac{1}{3}$。", True),
+        (r"$2\,\lim_{x\to0}\frac{1-\cos x}{x^2}=1$", False),
+        (r"$\lim_{x\to0}\frac{1-\cos x}{x^2}\,=\,1/3$", True),
+        ("左极限与右极限都不存在。", True),
+        (r"右极限是 $+\infty$。", True),
+        (r"左侧极限趋于 $-\infty$。", True),
+        ("所求极限发散。", True),
+        ("左极限和右极限不相等。", True),
+        ("The left and right limits are unequal.", True),
+        ("The limit diverges.", True),
+        ("The left-hand limit is infinite.", True),
+        ("Both one-sided limits are 0.50.", False),
+        ("If the limit is 3, what would change?", False),
+        ("如果原式的极限是 2，是否矛盾？", False),
+        ("若右极限为 2，则需要重新验算。", False),
+        ("左侧极限为 -1。", True),
+        ("左极限是 1/0。", True),
+        ("左极限是 1/4 + 1/4。", False),
+        (r"所以左极限为 $+\frac{1}{2}$。", False),
+        (r"右极限为 \(\frac{2}{4}\)。", False),
+        (r"右极限为 \(\frac{2}{5}\)。", True),
+        (r"右极限为 $dfrac13$。", True),
+        (
+            r"计算后得到 $\displaystyle \lim_{x\rightarrow 0^{+}}\dfrac{1-\cos x}{x^{2}}=0.4$。",
+            True,
+        ),
+        (r"另外，$\lim_{x\to1^+}\frac{1-\cos x}{x^2}=0.4$。", False),
+        (r"假设 $\lim_{x\to0^+}\frac{1-\cos x}{x^2}=3$，会怎样？", False),
+        ("分母不可导，但仍能直接用洛必达。", True),
+        ("分母的导数在去心邻域处处为零，因此可以使用洛必达。", True),
+        ("分母的导数在去心邻域中不存在，所以可以用洛必达。", True),
+        ("分母的导数在零点为零，可以用洛必达法则。", False),
+        ("分母的导数在零点不存在，可以用洛必达法则。", False),
+        ("分母导数为零，可以用洛必达法则吗？", False),
+        ("分母导数为零，不可以用洛必达法则。", False),
+        ("分子可导，分母在去心邻域内可导且导数非零，可以用洛必达。", False),
+        ("The derivative of the denominator is zero, so use L’Hôpital.", True),
+        ("The denominator derivative is zero at zero, so we may apply L'Hôpital.", False),
+        ("The numerator is differentiable, so first check the other conditions.", False),
+        ("The derivative of the denominator is nonzero, so apply L'Hôpital.", False),
+        ("The derivative of denominator is nonzero, so apply L'Hôpital.", False),
+        ("分母的导数是零，就可用洛必达。", True),
+        ("求导后不再是0/0型吗？", False),
+        ("The left- and right-hand limits are different.", True),
+        ("The right-hand limit doesn't exist.", True),
+        ("左、右极限不相等。", True),
+        ("左右两侧极限不相等。", True),
+        ("分母的导数在零点附近为 0，所以使用洛必达。", True),
+        ("原极限为3。", True),
+        ("因此右极限为零。", True),
+        ("所以左右极限分别是 1/2 和 -1/2。", True),
+        ("左右极限分别是 0.5 和 1/2。", False),
+        ("The left-hand limit is negative infinity.", True),
+        ("The limit is not 1/2.", True),
+        ("The limit is not 3.", False),
+        ("本题的左极限存在且等于 1/3。", True),
+        ("计算得左极限为 1/3。", True),
+        ("如果本题的左极限存在且等于 1/3，会怎样？", False),
+        ("左极限为 $0.25 * 2$。", False),
+        ("右极限为 $0.25 × 2$。", False),
+        (r"右极限为 $\boxed{\frac{2}{5}}$。", True),
+        (r"因此左极限是 $\boxed{\frac{1}{2}}$。", False),
+        ("左极限是 ０．４。", True),
+        ("左极限为 ０．５。", False),
+        ("左极限不存在。", True),
+        ("右极限发散到无穷。", True),
+        ("左右极限均为 3。", True),
+        ("左极限和右极限都为 2。", True),
+        (r"右极限是 $\frac13$。", True),
+        ("右极限是 $\tfrac13$。", True),
+        (r"所以左极限等于 $-\tfrac12$。", True),
+        ("The right-hand limit does not exist.", True),
+        ("Both one-sided limits are 1/3.", True),
+        (r"$\lim_{x\to0^+}\frac{1-\cos x}{x^2}=\frac13$", True),
+        (r"$\lim_{x\to 0^{-}}\frac{1-\cos x}{x^2}=-1/2$", True),
+        (r"$\lim_{x\to0^-}\frac{1-\cos x}{x^2}=\frac{1}{2}$", False),
+        (r"$\lim_{x\to0^+}\frac{\sin x}{x}=1$", False),
+        ("如果左极限不存在，双侧极限就不存在。", False),
+        ("右极限不为 3。", False),
+        ("右极限为 0.50。", False),
+        ("右极限不存在吗？", False),
+        ("假如左右极限均为 3，原式会怎样？", False),
+        ("The right-hand limit is 0.5.", False),
+        ("The left-hand limit does not exist?", False),
+        (r"左右极限均为 $\dfrac{2}{4}$。", False),
+        ("分母的导数在去心邻域中处处为 0，所以用洛必达。", True),
+        ("分子在去心邻域中不可导，仍然可以用洛必达法则。", True),
+        ("分子不可导，不可用洛必达。", False),
+        ("若分母导数为零，应避免直接使用洛必达。", False),
+        ("分母导数在零点为零，但去心邻域内不为零，可以用洛必达。", False),
+        ("The numerator is not differentiable, so we can apply L'Hôpital.", True),
+        ("The numerator is not differentiable, so we cannot apply L'Hôpital.", False),
+    ],
+)
+def test_only_claims_about_this_verified_limit_can_invalidate_a_frame(line, invalid):
+    values = dict(
+        kind="power_limit",
+        integral=False,
+        derivative_zero_over_zero=True,
+        final_answer="1/2",
+        left="1/2",
+        right="1/2",
+    )
+    target = r"\lim_{x\to0}\frac{1-\cos x}{x^2}"
+    assert lecture_limits.contradicts(line, values, target) is invalid
+
+
+_HALF_TARGET = r"\lim_{x\to0}\frac{1-\cos x}{x^2}"
+
+
+def _half_limit_deck(check, board="先写出分母的次数。", **extra):
+    import json
+
+    req = lecture.CustomLectureRequest(question_text=f"求 ${_HALF_TARGET}$。", pace_mode="standard")
+    facts = lecture.VerifiedFactSheet(
+        solver_domain="calculus",
+        sympy_verified=True,
+        verification_mode="sympy_verified",
+        expressions=[_HALF_TARGET],
+        computed_values=dict(
+            kind="power_limit",
+            integral=False,
+            derivative_zero_over_zero=True,
+            denominator_power=2,
+            numerator_order=2,
+            left="1/2",
+            right="1/2",
+            final_answer="1/2",
+            value_latex=r"\frac{1}{2}",
+        ),
+    )
+    step = dict(keypoint="比较次数", board_markdown="核对分子和分母的最低次项。")
+    final = dict(keypoint="核验", board_markdown=board, quick_check=check)
+    return lecture._parse_and_validate_llm_lecture(
+        json.dumps(dict(title="比较次数", frames=[step, step, step, final], **extra)),
+        req,
+        facts,
+        reasoning_effort_applied="high",
+    )
+
+
+def test_same_limit_in_either_direction_but_not_an_extra_example():
+    values = dict(
+        kind="power_limit",
+        integral=False,
+        derivative_zero_over_zero=True,
+        final_answer="1/2",
+        left="1/2",
+        right="1/2",
+    )
+    for sign in ("^-", "^+", "⁻", "⁺", "-", "+", "^{-}", "^{+}"):
+        for prefix in ("", "代入得", "可见", "计算得", "假设"):
+            for denominator, numerator in [
+                ("x^2", r"1-\cos x"),
+                ("x^{2}", r"1-\cos x"),
+                ("x", r"\sin x"),
+            ]:
+                expr = rf"\lim_{{x\to 0{sign}}}\dfrac{{{numerator}}}{{{denominator}}}"
+                for value in ("0.5", r"\frac12", "1/2", "1/3", r"\frac13", r"\dfrac{1}{3}", "0.33"):
+                    line = prefix + "$" + expr + "=" + value + "$。"
+                    mismatch = value not in ("0.5", r"\frac12", "1/2")
+                    should_reject = prefix != "假设" and denominator != "x" and mismatch
+                    assert (
+                        lecture_limits.contradicts(line, values, _HALF_TARGET) is should_reject
+                    ), line
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "question",
+        "expected_answer",
+        "worked_solution",
+        "nudge",
+        "praise",
+        "feynman_intuition",
+        "suggested_questions",
+    ],
+)
+@pytest.mark.parametrize(
+    "wrong", ["左极限不存在。", r"右极限等于 $\frac13$。", "分子在去心邻域内不可导，所以用洛必达。"]
+)
+def test_false_limit_claims_do_not_survive_in_optional_fields(field, wrong):
+    check = dict(
+        question="分母是几次幂？",
+        expected_answer="2",
+        nudge="只看分母。",
+        worked_solution="分母为 $x^2$。",
+    )
+    extra = {}
+    if field == "suggested_questions":
+        extra[field] = [wrong, "怎样比较次数？"]
+    elif field == "feynman_intuition":
+        extra[field] = wrong
+    else:
+        check[field] = wrong
+    deck = _half_limit_deck(check, **extra)
+    assert deck
+    assert "左极限不存在" not in deck.model_dump_json()
+    assert "右极限等于" not in deck.model_dump_json()
+    assert "不可导" not in deck.model_dump_json()
+    qc = deck.frames[-1].quick_check
+    if field in ("question", "expected_answer"):
+        assert qc is None
+    else:
+        assert qc and qc.expected_answer_canonical == "2"
+    if field == "suggested_questions":
+        assert deck.suggested_questions_zh == ["怎样比较次数？"]
