@@ -1583,6 +1583,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         return { ok: true, state, diagnostics };
       }
       if (action === 'repair') {
+        const version = generation;
+        const owner = getOwner();
+        const current = () => version === generation && owner === getOwner() && onRoute();
         const opts = policyOpts();
         const prevTarget =
           learningSite(payload?.url, opts) ||
@@ -1598,6 +1601,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
           body: repairBody,
           timeoutMs: 22000,
         });
+        // A completed repair belongs to its caller. Never dispose a newer view.
+        if (!current()) return { ok: true, state, repair };
         const ses = account ? session.fromPartition('persist:learning-video-' + account) : undefined;
         disposeView();
         if (ses) {
@@ -1605,7 +1610,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
           await ses.clearHostResolverCache?.();
           await ses.closeAllConnections();
         }
-        if (repair?.repaired !== false && prevTarget) {
+        if (current() && repair?.repaired !== false && prevTarget) {
           await queueOpen(prevTarget, { force: true, recover: false, refresh: false });
         }
         return { ok: true, state, repair };

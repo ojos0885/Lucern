@@ -49,7 +49,7 @@ async function fixture(t, guest) {
   t.after(() => window.emit('closed'));
   const run = (action, payload) => command({ sender: owner, senderFrame: owner.mainFrame }, action, payload);
   const open = () => run('open', { url: 'https://www.youtube.com/watch?v=testfixture' });
-  return { browser, events, open, owner, window };
+  return { browser, events, open, owner, window, run };
 }
 
 for (const fault of ['throw', 'reject', 'stall', 'partition']) {
@@ -153,6 +153,44 @@ for (const action of ['hide', 'navigate', 'close']) {
       assert.equal((await open()).ok, true);
       assert.equal(setups, 2);
     }
+  });
+}
+
+for (const stage of ['backend', 'reset', 'account', 'current']) {
+  test(`study route repair only reopens the initiating page (${stage})`, async t => {
+    const guest = studySession();
+    const { open, owner, run, browser } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    const started = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    const fetch = owner.session.fetch;
+    let closes = 0, probes = 0;
+    const pause = () => { started.resolve(); return resume.promise; };
+    owner.session.fetch = async (url, options) => {
+      if (url.endsWith('/browser-repair')) {
+        if (stage !== 'reset') await pause();
+        return Response.json({ repaired: true });
+      }
+      ++probes;
+      return fetch(url, options);
+    };
+    guest.contents.close = () => { ++closes; };
+    if (stage === 'reset') guest.closeAllConnections = pause;
+    const repair = run('repair', {});
+    assert.equal(await Promise.race([started.promise.then(() => 'paused'), repair]), 'paused');
+    if (stage === 'account') {
+      guest.userId = 'new-account';
+      const next = studySession();
+      next.contents.close = () => { ++closes; };
+      session.fromPartition = () => next;
+      assert.equal((await open()).ok, true);
+      probes = 0;
+    } else if (stage !== 'current') browser.hide();
+    resume.resolve();
+    const response = await repair;
+    assert.equal(response.repair.repaired, true);
+    assert.equal(probes, stage === 'current' ? 2 : 0);
+    assert.equal(closes, stage === 'backend' ? 0 : 1);
   });
 }
 
