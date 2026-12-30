@@ -3661,3 +3661,21 @@ def test_senior_inverse_lab_respects_base_one_and_reflects_on_one_scale(base, li
     if base == 1:
         assert "a=1" in zh and "无定义" in zh
         assert "常函数" in re.search(r'id="el-k-m">([^<]+)', zh)[1]
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_boss_preview_and_prompts_follow_the_actual_scenarios(subject):
+    for row in _pack(subject, "boss"):
+        spec = row["spec"]
+        pool = spec["variant_pool"]
+        scenarios = pool if isinstance(pool, list) else pool["scenarios"]
+        assert spec["stem_zh"] == scenarios[0]["sc"], spec["problem_id"]
+        for scenario in scenarios:
+            assert scenario["sc"].endswith(scenario["question"]), spec["problem_id"]
+            for step, key in zip(
+                spec["steps"], ("a_question", "b_question", "question"), strict=True
+            ):
+                assert step["prompt_zh"] in ("{" + key + "}", scenario[key]), (
+                    spec["problem_id"],
+                    key,
+                )
