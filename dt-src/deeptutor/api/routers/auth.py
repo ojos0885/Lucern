@@ -1,6 +1,7 @@
 """Auth router — login, logout, status, registration, profile, and user-management endpoints."""
 
 import asyncio
+from concurrent.futures import Future
 from contextlib import contextmanager
 from contextvars import Token as _CtxToken
 import csv
@@ -739,6 +740,29 @@ async def _close_socket(ws: WebSocket, code: int, reason: str) -> int:
         return 0
 
 
+def _queue_socket_close(
+    loop: asyncio.AbstractEventLoop, ws: WebSocket, code: int, reason: str
+) -> Future[int]:
+    """Queue the close on its owner, independently of the caller's wait for delivery."""
+    receipt: Future[int] = Future()
+    pending = weakref.ref(receipt)
+
+    def finished(task: asyncio.Task[int]) -> None:
+        waiting = pending()
+        if waiting is not None and waiting.set_running_or_notify_cancel():
+            waiting.set_result(0 if task.cancelled() else task.result())
+
+    def start() -> None:
+        # A stopped loop can discard this callback without leaking a coroutine.
+        asyncio.create_task(_close_socket(ws, code, reason)).add_done_callback(finished)
+
+    try:
+        loop.call_soon_threadsafe(start)
+    except RuntimeError:  # The owner shut down between is_running() and scheduling.
+        receipt.set_result(0)
+    return receipt
+
+
 async def revoke_user_websockets(
     user_id: str,
     *,
@@ -756,13 +780,13 @@ async def revoke_user_websockets(
 
     async def close_on_owner(ws: WebSocket, loop: asyncio.AbstractEventLoop | None) -> int:
         if loop is not None and loop is not current and loop.is_running():
-            close = _close_socket(ws, code, reason)
+            receipt = _queue_socket_close(loop, ws, code, reason)
             try:
-                task = asyncio.run_coroutine_threadsafe(close, loop)
-            except RuntimeError:  # The owning ASGI loop shut down after is_running().
-                close.close()
+                async with asyncio.timeout(_WS_CLOSE_TIMEOUT_SECONDS):
+                    return await asyncio.wrap_future(receipt)
+            except TimeoutError:
+                # The owner may be suspended. It must still close the socket on wake.
                 return 0
-            return await asyncio.wrap_future(task)
         return await _close_socket(ws, code, reason)
 
     # These sockets have already left the registry. Start every close before
@@ -781,13 +805,12 @@ def _disconnect_disabled_user(user_id: str) -> None:
         current = None
     for ws, loop in _detach_sockets(user_id):
         owner = loop if loop and loop.is_running() else current
-        close = _close_socket(ws, 4401, "Account disabled")
         if owner is None:
-            asyncio.run(close)
+            asyncio.run(_close_socket(ws, 4401, "Account disabled"))
         elif owner is current:
-            current.create_task(close)
+            current.create_task(_close_socket(ws, 4401, "Account disabled"))
         else:
-            asyncio.run_coroutine_threadsafe(close, owner)
+            _queue_socket_close(owner, ws, 4401, "Account disabled")
 
 
 register_disabled_user_handler(_disconnect_disabled_user)

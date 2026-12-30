@@ -140,6 +140,87 @@ async def test_cancelling_revocation_cannot_abandon_detached_sockets(monkeypatch
         await asyncio.gather(task, return_exceptions=True)
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("paused", [False, True])
+async def test_revocation_deadline_includes_a_paused_foreign_asgi_loop(monkeypatch, paused):
+    import threading
+
+    from deeptutor.api.routers import auth
+
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", {})
+    monkeypatch.setattr(auth, "_WS_CLOSE_TIMEOUT_SECONDS", 0.05 if paused else 2)
+    registered, resume, closed = threading.Event(), threading.Event(), threading.Event()
+    deliveries = []
+
+    class Peer:
+        async def close(self, code, reason):
+            deliveries.append((threading.get_ident(), code, reason))
+            closed.set()
+
+    peer = Peer()
+
+    async def serve():
+        auth._register_active_websocket("owner", peer)
+        registered.set()
+        if paused:
+            resume.wait(timeout=5)
+        async with asyncio.timeout(5):
+            while not closed.is_set():
+                await asyncio.sleep(0.005)
+
+    def worker():
+        asyncio.run(serve())
+
+    owner = threading.Thread(target=worker)
+    owner.start()
+    request = None
+    try:
+        assert await asyncio.to_thread(registered.wait, 2)
+        request = asyncio.create_task(auth.revoke_user_websockets("owner"))
+        done, _ = await asyncio.wait({request}, timeout=1)
+        assert request in done, "revocation waited for the paused loop"
+        assert request.result() == (0 if paused else 1)
+        assert not auth._ACTIVE_USER_WEBSOCKETS
+    finally:
+        resume.set()
+        if request is not None:
+            await asyncio.gather(request, return_exceptions=True)
+        await asyncio.to_thread(owner.join, 6)
+    assert not owner.is_alive()
+    # A late wake must still run the close on the owner, even after the caller's deadline.
+    assert deliveries == [(owner.ident, 4401, "Session revoked")]
+
+
+@pytest.mark.asyncio
+async def test_disabled_user_close_survives_an_owner_loop_shutdown(monkeypatch):
+    from deeptutor.api.routers import auth
+
+    class StoppingLoop:
+        def is_running(self):
+            return True
+
+        def call_soon_threadsafe(self, callback):
+            raise RuntimeError("Event loop is closed")
+
+    closed = asyncio.Event()
+
+    class Peer:
+        async def close(self, code, reason):
+            if code == 4401 and reason == "Account disabled":
+                closed.set()
+
+    registry = {"owner": []}
+    monkeypatch.setattr(auth, "_ACTIVE_USER_WEBSOCKETS", registry)
+    gone, live = Peer(), Peer()
+    auth._register_active_websocket("owner", gone)
+    ref, device, _ = registry["owner"][0]
+    registry["owner"][0] = (ref, device, StoppingLoop())
+    auth._register_active_websocket("owner", live)
+    auth._disconnect_disabled_user("owner")
+    await asyncio.wait_for(closed.wait(), timeout=1)
+    assert not registry
+
+
 def _websocket_endpoints():
     root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
     endpoints = []
