@@ -21,35 +21,44 @@ export function createForegroundRetry(boot, now = Date.now) {
 // A screen lock can span sleep. Wait for both to end before resuming.
 export function createHostMetricsPoller({ readyWorker, getMetrics, onSnapshot }) {
   const paused = new Set();
-  let powerRevision = 0;
-  let hostMetricsInFlight = false;
+  let inFlight;
+  function cancel() {
+    const previous = inFlight;
+    inFlight = undefined;
+    previous?.controller.abort();
+  }
   return {
+    cancel,
     pause(reason, active) {
       const wasPaused = paused.size > 0;
       if (active) paused.add(reason);
       else paused.delete(reason);
       if (wasPaused === (paused.size > 0)) return false;
-      powerRevision++;
+      if (active) cancel();
       return true;
     },
     async poll() {
-      if (paused.size || hostMetricsInFlight) return;
+      if (paused.size) return;
       const owner = readyWorker();
+      if (inFlight) {
+        if (owner?.connected && inFlight.owner === owner) return;
+        cancel();
+      }
       if (!owner?.connected) return;
-      const revision = powerRevision;
-      hostMetricsInFlight = true;
+      const current = { owner, controller: new AbortController() };
+      inFlight = current;
       try {
         const metrics = getMetrics();
         const snap = await supervisorRequest(owner, 'host-metrics', {
           total_private_bytes: metrics.reduce((sum, item) => sum + (item.memory?.privateBytes ?? item.memory?.workingSetSize ?? 0) * 1024, 0),
           total_working_set_bytes: metrics.reduce((sum, item) => sum + (item.memory?.workingSetSize ?? 0) * 1024, 0),
           process_count: metrics.length,
-        });
-        if (revision === powerRevision && owner === readyWorker() && owner.connected) onSnapshot(snap);
+        }, current.controller.signal);
+        if (inFlight === current && owner === readyWorker() && owner.connected) onSnapshot(snap);
       } catch {
         // Sampling is best-effort. A timeout must not block subsequent ticks.
       } finally {
-        hostMetricsInFlight = false;
+        if (inFlight === current) inFlight = undefined;
       }
     },
   };

@@ -96,7 +96,8 @@ test('sleep and lock overlap, late metrics cannot affect the next session', asyn
   await poller.poll();
   assert.equal(poller.pause('lock', false), true);
   assert.equal(poller.pause('lock', false), false);
-  assert.equal(owner.sent.length, 1);
+  assert.equal(owner.sent.length, 2);
+  assert.deepEqual(owner.sent[1], { type: 'cancel-maintenance', id: owner.sent[0].id });
   owner.reply();
   await pending;
   const old = owner;
@@ -117,6 +118,54 @@ test('sleep and lock overlap, late metrics cannot affect the next session', asyn
   await poller.poll();
   assert.equal(owner.sent.length, 1);
 });
+
+for (const change of ['sleep', 'replacement']) {
+  test('an unanswered metrics request cannot block a new poll after ' + change, async () => {
+    const old = service();
+    let owner = old;
+    const published = [];
+    const poller = createHostMetricsPoller({
+      readyWorker: () => owner,
+      getMetrics: () => [{ memory: { privateBytes: 1 } }],
+      onSnapshot: value => published.push(value),
+    });
+    const pending = poller.poll();
+    const [first] = old.sent;
+    let fresh;
+    try {
+      if (change === 'sleep') {
+        poller.pause('sleep', true);
+        poller.pause('lock', true);
+        poller.pause('sleep', false);
+        await poller.poll();
+        assert.equal(old.listenerCount('message'), 0);
+        poller.pause('lock', false);
+      } else {
+        owner = service();
+      }
+      fresh = poller.poll();
+      const second = owner.sent.at(-1);
+      assert.equal(second?.type, 'maintenance');
+      assert.notEqual(second.id, first.id);
+      assert.deepEqual(old.sent[1], { type: 'cancel-maintenance', id: first.id });
+      await pending;
+      // Completion of the old poll must not clear the replacement's in-flight flag.
+      const overlapping = poller.poll();
+      assert.equal(owner.sent.at(-1), second);
+      old.emit('message', { type: 'maintenance-result', id: first.id, value: 'stale' });
+      owner.reply({ value: 'current' });
+      await Promise.all([fresh, overlapping]);
+      assert.deepEqual(published, ['current']);
+      for (const worker of new Set([old, owner])) {
+        for (const event of ['message', 'disconnect', 'exit']) assert.equal(worker.listenerCount(event), 0);
+      }
+    } finally {
+      old.emit('disconnect');
+      owner.emit('disconnect');
+      await Promise.all([pending, fresh]);
+    }
+  });
+}
 
 test('recovery sends one unlock per generation and wipes both frames on success and failure', async t => {
   t.after(clearLogSecrets);

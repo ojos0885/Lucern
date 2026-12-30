@@ -186,6 +186,7 @@ let active;
 let lastLaunchOptions = {};
 let learningBrowserControl;
 const foregroundRetry = createForegroundRetry(boot);
+let hostMetrics;
 let hostMetricsTimer;
 let diskGcTimer;
 let trayTrimTimer;
@@ -604,6 +605,7 @@ async function stopWorker({ requireRelease = false } = {}) {
   cancelLaunchPage();
   const previous = worker;
   worker = undefined;
+  hostMetrics?.cancel();
   if (previous) unconfirmedStop = true;
   if (previous && previous.exitCode === null && previous.signalCode === null) {
     stoppingWorker = (async () => {
@@ -1384,6 +1386,7 @@ if (singleInstanceAction === 'exit-immediately') {
     if (quitting) return;
     quitting = true;
     clearInterval(hostMetricsTimer);
+    hostMetrics?.pause('quit', true);
     clearTimeout(diskGcTimer);
     clearTimeout(trayTrimTimer);
     trayTrimTimer = undefined;
@@ -1496,7 +1499,7 @@ if (singleInstanceAction === 'exit-immediately') {
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
   await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' }).catch(() => {});
-  const hostMetrics = createHostMetricsPoller({
+  hostMetrics = createHostMetricsPoller({
     readyWorker: () => !quitting && state.phase === 'ready' ? worker : undefined,
     getMetrics: () => app.getAppMetrics(),
     onSnapshot: snap => {
