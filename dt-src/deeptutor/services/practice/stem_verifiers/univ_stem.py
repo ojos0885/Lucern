@@ -32,6 +32,7 @@ from typing import Any, Literal
 from deeptutor.services.practice.math_verifier import (
     _EXP_TERM_CAP,
     _MUL_TERM_CAP,
+    _est_terms,
     _has_oversized_sci_exp,
     _rscan_balanced,
     _scan_balanced,
@@ -1183,6 +1184,12 @@ def _est_calc_terms(expr: Any, cap: int) -> int:
     if not getattr(expr, "args", ()):
         return 1
     if isinstance(expr, sp.Add):
+        # Distinct variable denominators multiply when terms are collected.
+        # Reuse the shared capped estimate without expanding the expression.
+        if expr.has(sp.Pow):
+            denominators = {sp.fraction(term)[1] for term in expr.args}
+            if sum(bool(d.free_symbols) for d in denominators) > 1:
+                return _est_terms(expr, cap)
         total = 0
         for a in expr.args:
             total += _est_calc_terms(a, cap)
@@ -1342,6 +1349,12 @@ def _calc_ast_to_sympy(
             raise ValueError("Oversized rational result")
         if result.is_Pow and result.exp.is_Integer and abs(result.exp) > 100:
             raise ValueError("Combined exponent too large")
+        if (
+            result.is_Add
+            and result.has(sp.Pow)
+            and _est_calc_terms(result, _MUL_TERM_CAP) > _MUL_TERM_CAP
+        ):
+            raise ValueError("Common denominator exceeds the term budget")
         return result
 
     _BINOPS = {
