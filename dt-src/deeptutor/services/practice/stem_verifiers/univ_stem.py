@@ -1877,127 +1877,130 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
 
 
 def parse_interval_set(raw: str) -> Any:
-    """Parse intervals, `\\cup` unions, `\\cap` intersections, and `\\neq` exclusions into a SymPy Set."""
+    """Parse a real set, preserving the open/closed status of every endpoint."""
+    s = str(raw or "").strip().strip("$").strip()
+    if not s or len(s) > 1024:
+        return None
     try:
         import sympy as sp
-    except Exception:
+
+        return _parse_real_set(s, sp)
+    except (
+        ValueError,
+        TypeError,
+        ArithmeticError,
+        RecursionError,
+        NotImplementedError,
+        ImportError,
+    ):
         return None
 
-    s = str(raw or "").strip().strip("$").strip()
-    if not s:
-        return None
-    s = s.replace(r"\left", "").replace(r"\right", "").replace("−", "-")
-    s = re.sub(r"^(?:[A-Za-z]\s*)?(?:\\in|∈)\s*", "", s).strip()
-    if s in {"R", r"\mathbb{R}", r"\R", "(-oo,+oo)", "(-\\infty,+\\infty)"}:
-        return sp.S.Reals
 
-    # Handle `x \neq a` / `x != a` / `x \neq a \pm b` exclusions
-    if r"\neq" in s or "!=" in s or "≠" in s:
-        items = re.split(_UNIV_CONJ_SEP_RE, s, flags=re.IGNORECASE)
-        excluded: list[Any] = []
-        for it in items:
-            it_c = it.strip().strip("$").strip()
-            m_neq = re.match(r"^[a-zA-Z]\s*(?:\\neq|!=|≠)\s*(.+)$", it_c)
-            if not m_neq:
-                return None
-            rhs_s = m_neq.group(1).strip()
-            if r"\pm" in rhs_s or "±" in rhs_s:
-                plus_s = rhs_s.replace(r"\pm", "+").replace("±", "+")
-                minus_s = rhs_s.replace(r"\pm", "-").replace("±", "-")
-                vp = _parse_calc_sympy(plus_s)
-                vm = _parse_calc_sympy(minus_s)
-                if vp is None or vm is None:
-                    return None
-                excluded.extend([vp, vm])
-            else:
-                v = _parse_calc_sympy(rhs_s)
-                if v is None:
-                    return None
-                excluded.append(v)
-        return sp.Complement(sp.S.Reals, sp.FiniteSet(*excluded))
+def _parse_real_set(s: str, sp: Any) -> Any:
+    s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
+    s = re.sub(r"\\le(?:qslant|q)?|≤", "<=", s)
+    s = re.sub(r"\\ge(?:qslant|q)?|≥", ">=", s)
+    variables: set[str] = set()
 
-    def _parse_single_iv(tok: str) -> Any:
-        t = tok.strip().strip("$").strip()
-        if t in {"R", r"\mathbb{R}", r"\R"}:
-            return sp.S.Reals
-        if re.fullmatch(r"\{[^{}]+\}", t):
-            elems = [_parse_calc_sympy(e) for e in t[1:-1].split(",") if e.strip()]
-            if elems and all(e is not None for e in elems):
-                return sp.FiniteSet(*elems)
+    def value(raw: str, *, infinite: bool = False) -> Any:
+        v = _parse_calc_sympy(raw)
+        if v is None or v.is_extended_real is False or v.has(sp.nan, sp.zoo):
+            raise ValueError("invalid real endpoint")
+        if v.has(sp.oo, -sp.oo) and not (infinite and v in (sp.oo, -sp.oo)):
+            raise ValueError("non-finite value")
+        return v
+
+    def interval(left: str, right: str, left_open: bool, right_open: bool) -> Any:
+        a, b = value(left, infinite=True), value(right, infinite=True)
+        if (
+            a == sp.oo
+            or b == -sp.oo
+            or (a == -sp.oo and not left_open)
+            or (b == sp.oo and not right_open)
+        ):
             return None
-        m_iv = re.fullmatch(r"([\[(])\s*(.+?)\s*,\s*(.+?)\s*([\])])", t)
-        if m_iv:
-            lb, l_raw, r_raw, rb = m_iv.groups()
-            le = _parse_calc_sympy(l_raw)
-            re_ = _parse_calc_sympy(r_raw)
-            if le is None or re_ is None:
+        return sp.Interval(a, b, left_open=left_open, right_open=right_open)
+
+    def single(token: str) -> Any:
+        t = token.strip().strip("$").strip()
+        prefix = re.match(r"^([A-Za-z])?\s*(?:\\in(?![A-Za-z])|∈)\s*", t)
+        if prefix:
+            if prefix[1]:
+                variables.add(prefix[1])
+            t = t[prefix.end() :].strip()
+        if not t:
+            return None
+        if t in {"R", r"\mathbb{R}", r"\R", "ℝ"}:
+            return sp.S.Reals
+        if t in {r"\varnothing", r"\emptyset", "∅", "{}", r"\{\}"}:
+            return sp.S.EmptySet
+        if t.startswith(r"\{") and t.endswith(r"\}"):
+            t = t[1:-2] + "}"
+        if t.startswith("{") and t.endswith("}"):
+            fields = _split_top_level(t[1:-1], r"[,;、]", keep_empty=True)
+            if len(fields) > 32:
                 return None
-            return sp.Interval(le, re_, left_open=(lb == "("), right_open=(rb == ")"))
-        # Inequalities like `x >= 1`, `x > 0`, `a <= x <= b`
-        t_ineq = t.replace(r"\le", "<=").replace(r"\leq", "<=").replace("≤", "<=")
-        t_ineq = t_ineq.replace(r"\ge", ">=").replace(r"\geq", ">=").replace("≥", ">=")
-        m_chain = re.fullmatch(r"(.+?)(<=|<)\s*[a-zA-Z]\s*(<=|<)(.+)", t_ineq)
-        if m_chain:
-            le = _parse_calc_sympy(m_chain.group(1))
-            re_ = _parse_calc_sympy(m_chain.group(4))
-            if le is not None and re_ is not None:
-                return sp.Interval(
-                    le,
-                    re_,
-                    left_open=(m_chain.group(2) == "<"),
-                    right_open=(m_chain.group(3) == "<"),
-                )
-        m_one = re.fullmatch(r"[a-zA-Z]\s*(>=|>|<=|<)\s*(.+)", t_ineq)
-        if m_one:
-            op, rhs = m_one.groups()
-            v = _parse_calc_sympy(rhs)
-            if v is not None:
-                if op in (">=", ">"):
-                    return sp.Interval(v, sp.oo, left_open=(op == ">"), right_open=True)
-                return sp.Interval(-sp.oo, v, left_open=True, right_open=(op == "<"))
+            return sp.FiniteSet(*(value(f) for f in fields))
+        if t[0] in "([" and t[-1] in ")]":
+            fields = _split_top_level(t[1:-1], r"[,;]", keep_empty=True)
+            if len(fields) == 2:
+                return interval(*fields, t[0] == "(", t[-1] == ")")
+        if re.search(r"\\neq?|!=|≠", t):
+            excluded = []
+            for term in _split_top_level(t, _UNIV_CONJ_SEP_RE, keep_empty=True):
+                m = re.fullmatch(r"([a-zA-Z])\s*(?:\\neq?|!=|≠)\s*(.+)", term)
+                if not m or len(excluded) >= 32:
+                    return None
+                variables.add(m[1])
+                rhs = m[2].replace(r"\pm", "±")
+                excluded.append(value(rhs.replace("±", "+")))
+                if "±" in rhs:
+                    excluded.append(value(rhs.replace("±", "-")))
+            return sp.Complement(sp.S.Reals, sp.FiniteSet(*excluded))
+
+        if m := re.fullmatch(r"([a-zA-Z])\s*=\s*([^=]+)", t):
+            variables.add(m[1])
+            return sp.FiniteSet(value(m[2]))
+        parts = [p.strip() for p in re.split(r"([<>]=?)", t)]
+        if len(parts) not in (3, 5):
+            return None
+        if parts[1].startswith(">"):
+            if len(parts) == 5 and not parts[3].startswith(">"):
+                return None
+            parts = parts[::-1]
+            parts[1::2] = [op.replace(">", "<") for op in parts[1::2]]
+        if len(parts) == 5:
+            lo, op, var, op2, hi = parts
+            if not re.fullmatch("[a-zA-Z]", var) or not op2.startswith("<"):
+                return None
+            variables.add(var)
+            return interval(lo, hi, op == "<", op2 == "<")
+        lo, op, hi = parts
+        if re.fullmatch("[a-zA-Z]", lo):
+            variables.add(lo)
+            return interval("-∞", hi, True, op == "<")
+        if re.fullmatch("[a-zA-Z]", hi):
+            variables.add(hi)
+            return interval(lo, "∞", op == "<", True)
         return None
 
-    # Split by union / intersection
-    union_parts = re.split(
+    unions = re.split(
         r"\\cup|∪|(?<![A-Za-z0-9])U(?![A-Za-z0-9])|或者|或|(?<![A-Za-z])or(?![A-Za-z])",
         s,
-        flags=re.IGNORECASE,
+        flags=re.I,
     )
-    if len(union_parts) == 1 and (r"\cap" in s or "∩" in s):
-        cap_parts = re.split(r"\\cap|∩|且", s)
-        sets = [_parse_single_iv(p) for p in cap_parts if p.strip()]
-        if sets and all(x is not None for x in sets):
-            res = sets[0]
-            for x in sets[1:]:
-                res = sp.Intersection(res, x)
-            return res
+    if len(unions) > 16:
         return None
-
-    out_sets: list[Any] = []
-    for up in union_parts:
-        up_s = up.strip()
-        if not up_s:
-            continue
-        if r"\cap" in up_s or "∩" in up_s:
-            cap_parts = re.split(r"\\cap|∩|且", up_s)
-            csets = [_parse_single_iv(p) for p in cap_parts if p.strip()]
-            if not csets or any(x is None for x in csets):
-                return None
-            inter = csets[0]
-            for x in csets[1:]:
-                inter = sp.Intersection(inter, x)
-            out_sets.append(inter)
-        else:
-            iv = _parse_single_iv(up_s)
-            if iv is None:
-                return None
-            out_sets.append(iv)
-    if not out_sets:
-        return None
-    res = out_sets[0]
-    for x in out_sets[1:]:
-        res = sp.Union(res, x)
-    return res
+    sets = []
+    for part in unions:
+        terms = re.split(r"\\cap|∩|且|(?<![A-Za-z])and(?![A-Za-z])", part, flags=re.I)
+        if len(terms) > 16 or any(not t.strip() for t in terms):
+            return None
+        items = [single(t) for t in terms]
+        if any(v is None for v in items) or len(variables) > 1:
+            return None
+        sets.append(sp.Intersection(*items))
+    return sp.Union(*sets)
 
 
 def parse_vector_tuple(raw: str) -> Any:
