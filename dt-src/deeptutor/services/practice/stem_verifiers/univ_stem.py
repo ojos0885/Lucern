@@ -1359,6 +1359,11 @@ def _calc_ast_to_sympy(
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         fn = node.func.id
         args = [visit(a) for a in node.args]
+        if not i_as_imaginary and args:
+            if fn in {"log", "ln", "log10"} and args[0].is_nonpositive:
+                raise ValueError("Logarithm has no real domain")
+            if fn == "sqrt" and args[0].is_negative:
+                raise ValueError("Square root has no real domain")
         if conditions is not None and args:
             if fn in {"log", "ln", "log10"}:
                 _record_domain(conditions, "positive", args[0])
@@ -2523,102 +2528,6 @@ def _strip_log_abs(expr: Any, sp: Any) -> Any:
     return _walk(expr)
 
 
-def _to_real_odd_roots(expr: Any, sp: Any) -> Any:
-    """Replace odd-denominator `Pow(u, p/q)` with `sp.real_root(u, q)**p` for real-domain probing."""
-
-    def _walk(node: Any) -> Any:
-        if not getattr(node, "args", ()):
-            return node
-        new_args = tuple(_walk(a) for a in node.args)
-        if new_args != node.args:
-            node = node.func(*new_args)
-        if (
-            isinstance(node, sp.Pow)
-            and isinstance(node.exp, sp.Rational)
-            and node.exp.q % 2 == 1
-            and node.exp.q > 1
-        ):
-            return sp.real_root(node.base, node.exp.q) ** node.exp.p
-        return node
-
-    return _walk(expr)
-
-
-def _check_log_real_domain_probe(
-    F_e_core: Any, F_a_core: Any, var: Any, params: set[Any], sp: Any
-) -> bool:
-    """Verify via multi-point real-domain probe that F_a_core's `sp.log` atoms match F_e_core's real domain."""
-    fe_r = _to_real_odd_roots(F_e_core, sp)
-    fa_r = _to_real_odd_roots(F_a_core, sp)
-
-    param_subs = {
-        p: sp.Integer(idx * 6 + 1) for idx, p in enumerate(sorted(params, key=lambda x: x.name))
-    }
-    if param_subs:
-        fe_r = fe_r.subs(param_subs)
-        fa_r = fa_r.subs(param_subs)
-
-    roots: list[float] = []
-    for expr in (fe_r, fa_r):
-        for lg in expr.atoms(sp.log):
-            targets = [_strip_mul_abs(lg.args[0], sp), lg.args[0]]
-            for ab in lg.atoms(sp.Abs):
-                targets.append(ab.args[0])
-            for pw in lg.atoms(sp.Pow):
-                if isinstance(pw.exp, sp.Rational) and pw.exp.q % 2 == 0:
-                    targets.append(pw.base)
-            for tgt in targets:
-                try:
-                    sols = sp.solve(tgt, var)
-                    if isinstance(sols, list):
-                        for s in sols:
-                            v = complex(s.evalf(15))
-                            if abs(v.imag) < 1e-8 and math.isfinite(v.real):
-                                roots.append(v.real)
-                except Exception:
-                    try:
-                        sols = sp.singularities(tgt, var)
-                        if isinstance(sols, sp.FiniteSet):
-                            for s in sols:
-                                v = complex(s.evalf(15))
-                                if abs(v.imag) < 1e-8 and math.isfinite(v.real):
-                                    roots.append(v.real)
-                    except Exception:
-                        pass
-
-    roots = sorted(set(round(r, 6) for r in roots))
-    probe_pts: set[float] = {-5.5, -4.0, -2.5, -1.2, -0.5, 0.5, 1.2, 2.5, 4.0, 5.5}
-    if roots:
-        probe_pts.add(roots[0] - 1.0)
-        probe_pts.add(roots[-1] + 1.0)
-        for a, b in zip(roots, roots[1:]):
-            if b - a > 1e-4:
-                probe_pts.add(0.5 * (a + b))
-
-    log_atoms_a = list(fa_r.atoms(sp.log))
-    admissible_count = 0
-    for pt in sorted(probe_pts):
-        if any(abs(pt - r) < 1e-5 for r in roots):
-            continue
-        try:
-            ve = complex(fe_r.subs(var, sp.Float(pt)).evalf(15))
-            if not (math.isfinite(ve.real) and math.isfinite(ve.imag) and abs(ve.imag) < 1e-6):
-                continue
-            admissible_count += 1
-            for lg in log_atoms_a:
-                arg_val = complex(lg.args[0].subs(var, sp.Float(pt)).evalf(15))
-                if not (
-                    math.isfinite(arg_val.real)
-                    and math.isfinite(arg_val.imag)
-                    and abs(arg_val.imag) < 1e-6
-                    and arg_val.real > 1e-9
-                ):
-                    return False
-        except Exception:
-            continue
-    return admissible_count >= 1
-
-
 def _declared_sign(name: str, question: str, problem_context: dict[str, Any] | None) -> str | None:
     """Only use an explicit sign condition on the named variable."""
     domain = problem_context.get("domain") if isinstance(problem_context, dict) else None
@@ -2894,8 +2803,8 @@ def _verify_antideriv_family(
             zh=zh,
         )
 
-    # Numeric probes can disprove a real domain, but agreement at a finite
-    # list of points is not proof that two derivatives are identical.
+    # Compare derivatives symbolically. Sign restrictions on logarithms
+    # were captured during parsing, before simplification could erase them.
     e_stripped = _strip_log_abs(F_e_core, sp)
     a_stripped = _strip_log_abs(F_a_core, sp)
     diff_d = sp.diff(a_stripped - e_stripped, var)
@@ -2931,8 +2840,13 @@ def _verify_antideriv_family(
             zh=zh,
         )
 
-    if F_e_core.has(sp.log) or F_a_core.has(sp.log):
-        if not _check_log_real_domain_probe(F_e_core, F_a_core, var, integrand_params, sp):
+    if (
+        _domain_substitutions(F_e, F_a, expected_domain, answer_domain, question, problem_context)
+        is None
+    ):
+        if (F_e_core.has(sp.log) or F_a_core.has(sp.log)) and any(
+            kind == "positive" for kind, _ in answer_domain - expected_domain
+        ):
             return _sv_fail(
                 "uc_antideriv_abs_ln_miss",
                 details="对数原函数缺少绝对值 |...| 或定义域收窄（如 ln(x) 未写为 ln|x|）。",
@@ -2940,11 +2854,6 @@ def _verify_antideriv_family(
                 expected_answer=exp_raw,
                 zh=zh,
             )
-
-    if (
-        _domain_substitutions(F_e, F_a, expected_domain, answer_domain, question, problem_context)
-        is None
-    ):
         return _sv_fail(
             _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_indef_const_c_missing"),
             details="原函数引入了额外的未定义点，请检查分母、根号和对数。",
