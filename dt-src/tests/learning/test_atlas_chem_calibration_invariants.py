@@ -2182,6 +2182,15 @@ _QUICK_CHECK_NEGATIVES = {
 }
 
 
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chem_kit_modules_stay_below_950_lines(subject):
+    sources = sorted((ATLAS / "kit_v2" / "subjects").glob(subject + "*.py"))
+    assert sources
+    for file in sources:
+        lines = len(file.read_text("utf-8").splitlines())
+        assert lines < 950, (file.name, lines)
+
+
 def _visuals(review, catalog, *, exhaustive=False):
     """Use the project's existing DOM harness, including content generated after a click."""
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
