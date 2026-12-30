@@ -1811,6 +1811,8 @@ _UNIV_CONJ_SEP_RE = (
 def _split_top_level(
     s: str,
     sep_pattern: str = r"[,，;；、&]|(?:\s+(?:以及|和|与|及|且)\s+|(?<=[\u4e00-\u9fff0-9a-zA-Z}$])\s*(?:以及|和|与|及|且)\s*)|(?<![A-Za-z])\s*and\s*(?![A-Za-z])",
+    *,
+    keep_empty: bool = False,
 ) -> list[str]:
     """Split `s` on top-level delimiters respecting (), [], {}, $$."""
     parts: list[str] = []
@@ -1837,14 +1839,14 @@ def _split_top_level(
             m = rx.match(s, i)
             if m:
                 chunk = s[last:i].strip()
-                if chunk:
+                if chunk or keep_empty:
                     parts.append(chunk)
                 i = m.end()
                 last = i
                 continue
         i += 1
     tail = s[last:].strip()
-    if tail:
+    if tail or keep_empty:
         parts.append(tail)
     return parts
 
@@ -3503,6 +3505,14 @@ class _DivByMatrixError(ValueError):
     """Raised when a matrix expression appears in a divisor."""
 
 
+def _normalize_linalg_literal(raw: str) -> str:
+    if "\n" in raw and r"\begin" not in raw and raw.startswith(("[", "(", "（")):
+        return "\n".join(
+            normalize_colloquial_math(row, math_scripts=True)[0] for row in raw.splitlines()
+        )
+    return normalize_colloquial_math(raw, math_scripts=True)[0]
+
+
 def _strip_optional_matrix_lhs(s: str) -> str:
     """Strip optional single matrix LHS label like `A^T = ...` or `B = ...`."""
     if "=" not in s or s.count("=") != 1:
@@ -3517,32 +3527,93 @@ def _strip_optional_matrix_lhs(s: str) -> str:
     return s
 
 
-def _parse_single_matrix_env(body: str) -> Any:
+_MATH_PUNCTUATION = str.maketrans("（）［］【】，；−", "()[][],;-")
+_MATRIX_MAX_DIM = 32
+_MATRIX_MAX_CELLS = 256
+_MATRIX_MAX_FACTORS = 6
+
+
+def _matrix_from_cells(rows: list[list[str]]) -> Any:
     import sympy as sp
 
-    rows_raw = [r.strip() for r in re.split(r"\\\\", body.strip()) if r.strip()]
-    mat_rows: list[list[Any]] = []
-    for r in rows_raw:
-        cells = [_parse_calc_sympy(c.strip()) for c in r.split("&")]
-        if not cells or any(c is None for c in cells):
+    if not rows or not rows[0] or max(len(rows), len(rows[0])) > _MATRIX_MAX_DIM:
+        return None
+    if len(rows) * len(rows[0]) > _MATRIX_MAX_CELLS or any(len(r) != len(rows[0]) for r in rows):
+        return None
+    parsed = []
+    for row in rows:
+        values = []
+        for cell in row:
+            token = cell.strip()
+            if len(token) >= 2 and token[0] in ("'", '"') and token[0] == token[-1]:
+                token = token[1:-1]
+            if not token or len(token) > 512:
+                return None
+            value = _parse_calc_sympy(token)
+            if value is None or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
+                return None
+            values.append(value)
+        parsed.append(values)
+    return sp.Matrix(parsed)
+
+
+def _parse_single_matrix_env(body: str) -> Any:
+    rows = body.strip().split(r"\\")
+    if rows and not rows[-1].strip():
+        rows.pop()  # LaTeX permits an explicit break after the last row.
+    return _matrix_from_cells([row.split("&") for row in rows])
+
+
+def _parse_bracket_matrix(s: str) -> Any:
+    transpose = re.search(r"\^\s*(?:[Tt]|\\top|\{\s*(?:[Tt]|\\top)\s*\})$", s)
+    if transpose:
+        s = s[: transpose.start()].rstrip()
+    if not s or (s[0], s[-1]) not in {("[", "]"), ("(", ")")}:
+        return None
+    body = s[1:-1].strip()
+    if not body:
+        return None
+    rows: list[list[str]]
+    if ";" in body or ("\n" in body and not body.startswith(("[", "("))):
+        # MATLAB-style notation. Do not treat the whitespace in "1, -2" as
+        # a second separator, or drop empty entries/rows from malformed input.
+        row_tokens = re.split(r";|\r?\n", body)
+        rows = [
+            _split_top_level(
+                row.strip(), r"[,&]" if re.search("[,&]", row) else r"\s+", keep_empty=True
+            )
+            for row in row_tokens
+        ]
+    else:
+        fields = _split_top_level(body, r",", keep_empty=True)
+        if all(f.startswith(("[", "(")) and f.endswith(("]", ")")) for f in fields):
+            if any((f[0], f[-1]) not in {("[", "]"), ("(", ")")} for f in fields):
+                return None
+            rows = [_split_top_level(f[1:-1], r",", keep_empty=True) for f in fields]
+        elif transpose:
+            rows = [fields]
+        elif s.startswith("["):
+            # Preserve the established [a,b,c] column-vector convention.
+            rows = (
+                [[f] for f in fields]
+                if len(fields) > 1
+                else [_split_top_level(body, r"\s+", keep_empty=True)]
+            )
+        else:
             return None
-        mat_rows.append(cells)
-    if mat_rows and len({len(r) for r in mat_rows}) == 1:
-        return sp.Matrix(mat_rows)
-    return None
+    matrix = _matrix_from_cells(rows)
+    return matrix.T if transpose and matrix is not None else matrix
 
 
 def parse_matrix_literal(raw: str) -> Any:
     """Parse LaTeX matrix (incl. pre/post scalar factors, matrix products, LHS labels), nested list, or `(1,2,3)^T`."""
-    try:
-        import sympy as sp
-    except Exception:
-        return None
     s = str(raw or "").strip().strip("$").strip()
-    if not s:
+    if not s or len(s) > 4096:
         return None
-    s = s.replace(r"\left", "").replace(r"\right", "")
+    s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
     s = _strip_optional_matrix_lhs(s)
+    if s.startswith((r"[\begin{", r"(\begin{")) and (s[0], s[-1]) in {("[", "]"), ("(", ")")}:
+        s = s[1:-1].strip()
 
     # Handle \frac{\begin{...matrix}...\end{...matrix}}{scalar}
     m_frac_mat = re.fullmatch(
@@ -3557,10 +3628,12 @@ def parse_matrix_literal(raw: str) -> Any:
             return m_inner / den_s
 
     env_pat = re.compile(
-        r"\\begin\{(?:[bpvV]?matrix|smallmatrix|array)\}(?:\{[^}]*\})?(.*?)\\end\{(?:[bpvV]?matrix|smallmatrix|array)\}",
+        r"\\begin\{(?P<env>[bp]?matrix|smallmatrix|array)\}(?P<body>.*?)\\end\{(?P=env)\}",
         flags=re.S,
     )
     matches = list(env_pat.finditer(s))
+    if len(matches) > _MATRIX_MAX_FACTORS:
+        return None
     if matches:
         pre_str = s[: matches[0].start()].strip()
         post_str = s[matches[-1].end() :].strip()
@@ -3573,7 +3646,13 @@ def parse_matrix_literal(raw: str) -> Any:
                 if gap not in ("", "*", r"\cdot", r"\times", "·", "×"):
                     valid_chain = False
                     break
-            mat_i = _parse_single_matrix_env(mm.group(1))
+            body = mm.group("body")
+            if mm.group("env") == "array":
+                spec = re.match(r"\s*\{[clr|\s]+\}", body)
+                if not spec:
+                    return None
+                body = body[spec.end() :]
+            mat_i = _parse_single_matrix_env(body)
             if mat_i is None:
                 valid_chain = False
                 break
@@ -3588,15 +3667,16 @@ def parse_matrix_literal(raw: str) -> Any:
                 # Pre-factor (e.g. `\frac{1}{ad-bc}`, `-2`, `1/2 *`)
                 if pre_str:
                     pre_clean = re.sub(r"(?:\*|\\cdot|\\times|·|×)\s*$", "", pre_str).strip()
+                    if not pre_clean:
+                        return None
                     if pre_clean == "-":
                         pre_clean = "-1"
                     elif pre_clean == "+":
                         pre_clean = "1"
-                    if pre_clean:
-                        scal_pre = _parse_calc_sympy(pre_clean)
-                        if scal_pre is None:
-                            return None
-                        prod = scal_pre * prod
+                    scal_pre = _parse_calc_sympy(pre_clean)
+                    if scal_pre is None:
+                        return None
+                    prod = scal_pre * prod
                 # Post-divisor / post-factor (e.g. `/ 2`, `/ (ad-bc)`, `* 2`)
                 if post_str:
                     m_div = re.match(r"^/\s*(.+)$", post_str)
@@ -3616,41 +3696,7 @@ def parse_matrix_literal(raw: str) -> Any:
                 return prod
             except Exception:
                 return None
-
-    m_vt = re.fullmatch(r"[\[(]([^\[\]()]+)[\])]\s*\^\s*\{?[Tt]\}?", s)
-    if m_vt:
-        elems = [_parse_calc_sympy(c.strip()) for c in m_vt.group(1).split(",")]
-        if elems and all(e is not None for e in elems):
-            return sp.Matrix([[e] for e in elems])
-
-    if s.startswith("[") and s.endswith("]"):
-        try:
-            node = ast.parse(s, mode="eval").body
-            if isinstance(node, ast.List):
-
-                def _node_to_sym(el: ast.AST) -> Any:
-                    if isinstance(el, ast.Constant) and isinstance(el.value, str):
-                        return _parse_calc_sympy(el.value)
-                    return _parse_calc_sympy(ast.unparse(el))
-
-                if node.elts and all(isinstance(el, ast.List) for el in node.elts):
-                    rows = []
-                    for rnode in node.elts:
-                        assert isinstance(rnode, ast.List)
-                        row_vals = [_node_to_sym(c) for c in rnode.elts]
-                        if not row_vals or any(v is None for v in row_vals):
-                            return None
-                        rows.append(row_vals)
-                    if rows and len({len(r) for r in rows}) == 1:
-                        return sp.Matrix(rows)
-                else:
-                    vals = [_node_to_sym(c) for c in node.elts]
-                    if vals and all(v is not None for v in vals):
-                        return sp.Matrix([[v] for v in vals])
-        except Exception:
-            return None
-
-    return None
+    return _parse_bracket_matrix(s)
 
 
 def parse_vector_or_multiset_literal(raw: str | list[Any], sp: Any = None) -> Any:
@@ -5319,8 +5365,9 @@ def verify_linalg_answer(
         except Exception:
             pass
 
-    exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
-    ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
+    # Preserve row breaks when normalizing copy-pasted plain matrices.
+    exp_norm = _normalize_linalg_literal(exp_raw)
+    ans_norm = _normalize_linalg_literal(ans_raw)
     ctx = problem_context if isinstance(problem_context, dict) else {}
 
     # --- Checker-specific non-JSON engines ---
