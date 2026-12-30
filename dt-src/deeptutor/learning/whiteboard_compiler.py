@@ -2478,9 +2478,32 @@ class WhiteboardQuickCheckSpec(StrictWhiteboardModel):
 
 _SPOKEN_DIGITS = str.maketrans("零〇一二两三四五六七八九", "001223456789")
 _SPOKEN_UNITS = {"十": 10, "百": 100, "千": 1000}
+_RESULT_UNITS = {
+    alias: forms[0]
+    for forms in (
+        ("kg", "千克", "公斤", "kilogram", "kilograms"),
+        ("cm", "厘米", "公分", "centimeters", "centimetres"),
+        ("km", "千米", "公里", "kilometers", "kilometres"),
+        ("mm", "毫米", "millimeters", "millimetres"),
+        ("·m", "米", "meters", "metres"),
+        ("km/h", "千米/小时", "公里/小时", "千米每小时", "公里每小时"),
+        # Formatting and braces are stripped from TeX unit fractions by _answer_form.
+        ("m/s", "·m/s", r"\fracms", "米/秒", "米每秒"),
+        ("m/s^2", "m/s2", "·m/s^2", r"\fracms^2", "米/秒^2", "米每秒平方", "米每二次方秒"),
+        ("·n", "牛顿", "牛", "newton", "newtons"),
+        ("·a", "安培", "安", "ampere", "amperes"),
+        ("·v", "伏特", "伏", "volt", "volts"),
+        ("ω", r"\omega", "欧姆", "欧", "ohm", "ohms"),
+        ("·s", "秒", "second", "seconds"),
+        ("·h", "小时", "hour", "hours"),
+        ("°", "度"),
+    )
+    for alias in forms
+}
+_RESULT_UNIT_RE = "|".join(map(re.escape, sorted(_RESULT_UNITS, key=len, reverse=True)))
 _SPOKEN_NUMBER = re.compile(
-    r"([负正]的?)?([零〇一二两三四五六七八九十百千]{1,12})(?:点([零〇一二三四五六七八九]{1,12}))?"
-    r"(?=\s*(?:分之|千克|[，。！？；：,.!?;:）)$]|$))"
+    r"([负正]的?)?((?:[零〇一二两三四五六七八九十百]|千(?![米克])){1,12})(?:点([零〇一二三四五六七八九]{1,12}))?"
+    rf"(?=\s*(?:分之|{_RESULT_UNIT_RE}|[，。！？；：,.!?;:）)$]|$))"
 )
 _RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝％÷⁄∕＋", "0123456789./--=%///+")
 
@@ -2490,6 +2513,9 @@ _EN_SMALL_NUMBERS = (
     "fifteen sixteen seventeen eighteen nineteen"
 ).split()
 _EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_SPOKEN_UNIT = re.compile(
+    rf"(?i:\b({'|'.join(_EN_SMALL_NUMBERS + _EN_TENS)}|hundred|half))\s+([NAV])(?![A-Za-z])"
+)
 
 
 def _spoken_value_forms(value: Fraction) -> set[str]:
@@ -2540,8 +2566,9 @@ def _answer_form(text: str) -> str:
     """Comparable spellings for the board, captions and spoken numbers."""
     s = expand_compact_commands(restore_decoded_commands(text))
     # Preserve the distinction between a unit label and the variable in 2n.
+    s = _SPOKEN_UNIT.sub(r"\1·\2", s)
     s = re.sub(
-        r"(?<=\d)(?:\s|~|\\[,;! ])*(?:\\(?:mathrm|text)\{([mNAV])\}|([NAV]))(?![a-zA-Z])",
+        r"(?<=[\d}½零〇一二两三四五六七八九十百千])(?:\s|~|\\[,;! ])*(?:\\(?:mathrm|text)\{([mshNAV])\}|([NAV]))(?![a-zA-Z])",
         lambda m: "·" + (m[1] or m[2]),
         s,
     ).casefold()
@@ -2592,7 +2619,7 @@ _RESULT_START = re.compile(
     r"(?:answer|result|solution|value|limit)(?:is|equals)?|equals|therefore|hence|thisgives|weget|因此|于是|故"
 )
 _RESULT_END = re.compile(
-    r"(?:m/s(?:\^2)?|kg|cm|km|mm|·[mnav]|[ω°])?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
+    rf"(?:(?P<unit>(?>{_RESULT_UNIT_RE}))(?![力米安每秒时]))?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
     r"|[(（](?:δ|\\delta|discriminant|判别式)="
 )
 _NON_RESULT_PREFIX = re.compile(r"(?:是否|能否|[不未](?:能|可|应|应当|得|恒|一定|可能)?)$")
@@ -2664,7 +2691,9 @@ class PendingQuickChecks:
             and form not in self._answers
             and form != _answer_form(check.question_zh)
         }
-        self._numbers: set[Fraction] = set()
+        self._exact = self._answers.copy()
+        self._numbers: dict[Fraction, set[str]] = {}
+        self._spoken: dict[str, Fraction] = {}
         for answer in self._answers:
             # Only unpack a single solved assignment, never the right side
             # of a general equation or the first term of a longer result.
@@ -2672,10 +2701,29 @@ class PendingQuickChecks:
             rhs = _ANSWER_LABEL.sub("", answer).removeprefix("=")
             rhs = _ANSWER_ASSIGNMENT.sub("", rhs).removeprefix("=")
             scalar = _scalar_result(rhs)
-            if scalar and scalar[1] == len(rhs):
-                self._numbers.add(scalar[0])
+            if scalar:
+                value, end = scalar
+                suffix = rhs[end:]
+                if not suffix or suffix in _RESULT_UNITS:
+                    self._exact.discard(answer)
+                    self._numbers.setdefault(value, set()).add(_RESULT_UNITS.get(suffix, ""))
         for number in self._numbers:
-            self._answers.update(_spoken_value_forms(number))
+            self._spoken.update(dict.fromkeys(_spoken_value_forms(number), number))
+
+    def _matches_number(self, s: str, value: Fraction, end: int) -> bool:
+        units = self._numbers.get(value)
+        tail = _RESULT_END.match(s, end)
+        if not units or not tail:
+            return False
+        if "" in units:
+            return True
+        # A narrator may omit the unit or read it aloud. A different label
+        # describes another quantity, even when its numeric part is identical.
+        if s[end - 1] == "%":
+            return False
+        if tail["unit"]:
+            return _RESULT_UNITS[tail["unit"]] in units
+        return not re.match(r"[\u4e00-\u9fff]", s[end : end + 1])
 
     def discloses(self, text: str) -> bool:
         if not text or not self._answers:
@@ -2707,14 +2755,18 @@ class PendingQuickChecks:
             ):
                 continue
             if any(
-                s.startswith(a, start) and _RESULT_END.match(s, start + len(a))
-                for a in self._answers
+                s.startswith(a, start) and _RESULT_END.match(s, start + len(a)) for a in self._exact
             ):
                 return True
             if not self._numbers:
                 continue
             scalar = _scalar_result(s, start)
-            if scalar and _RESULT_END.match(s, scalar[1]) and scalar[0] in self._numbers:
+            if scalar and self._matches_number(s, *scalar):
+                return True
+            if any(
+                s.startswith(word, start) and self._matches_number(s, value, start + len(word))
+                for word, value in self._spoken.items()
+            ):
                 return True
         return False
 
