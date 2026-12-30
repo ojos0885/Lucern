@@ -12,7 +12,6 @@ import asyncio
 import base64 as _b64
 from contextlib import aclosing
 import logging
-import re
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -207,7 +206,6 @@ SUPPORTED_JUDGE_LANGUAGES: frozenset[str] = frozenset(_JUDGE_SYSTEM_PROMPTS)
 
 from deeptutor.services.practice.grading import (  # noqa: E402
     evaluate_deterministic_quiz_grade,
-    extract_quiz_choice_set as _extract_choice_set,
 )
 
 
@@ -243,7 +241,11 @@ def _format_deterministic_fast_response(
     category = det["category"]
     zh = language == "zh"
     if verdict == "correct":
-        header = "✅ 正确 — 答案与标准答案经确定性核验等价。" if zh else "✅ Correct — Verified equivalent to the reference answer."
+        header = (
+            "✅ 正确 — 答案与标准答案经确定性核验等价。"
+            if zh
+            else "✅ Correct — Verified equivalent to the reference answer."
+        )
     elif verdict == "partial":
         header = (
             "⚠️ 部分正确 — 核心结果接近，但遗漏了部分条件或常数项（如 +C 或多选题漏选）。"
@@ -459,14 +461,13 @@ def _guess_image_mime(filename: str | None) -> str:
 @router.websocket("/questions/judge")
 async def websocket_quiz_judge(websocket: WebSocket):
     """Keep account scope balanced on every input, disconnect and error path."""
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
     try:
-        await websocket.accept()
         await _run_quiz_judge(websocket)
     except WebSocketDisconnect:
         pass

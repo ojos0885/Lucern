@@ -3,95 +3,48 @@
 import asyncio
 from contextlib import contextmanager
 from datetime import datetime
-import json
 import logging
-import mimetypes
-import os
 from pathlib import Path
-import re
-import shutil
-import traceback
 from typing import Annotated, Any
-from uuid import uuid4
 
 from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
-    File,
     Form,
     HTTPException,
-    Query,
-    UploadFile,
     WebSocket,
     WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import knowledge as knowledge_responses
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
 from deeptutor.api.utils.task_id_manager import TaskIDManager
-from deeptutor.api.utils.task_log_stream import capture_task_logs, get_task_stream_manager
+from deeptutor.api.utils.task_log_stream import get_task_stream_manager
 from deeptutor.core.errors import AccessError
-from deeptutor.knowledge.add_documents import (
-    DocumentAdder,
-    hashes_for_indexed_files,
-    remove_raw_document,
-)
-from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
-from deeptutor.knowledge.kb_types import is_connected_kb, supports_local_raw_files
 from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.knowledge.naming import validate_knowledge_base_name
 from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
-from deeptutor.logging import PROCESS_LOG_PRIVATE_ATTR
 from deeptutor.multi_user.context import (
     get_current_user,
-    get_current_user_or_none,
     reset_current_user,
-    set_current_user,
 )
 from deeptutor.multi_user.knowledge_access import (
-    assert_writable,
-    current_kb_base_dir,
-    current_kb_manager,
     manager_for_resource,
     resolve_kb,
 )
-from deeptutor.multi_user.knowledge_access import (
-    list_visible_knowledge_bases as list_visible_kb_access,
-)
-from deeptutor.services.config import PROJECT_ROOT, load_config_with_main
 from deeptutor.services.config.lightrag_roles import (
     LightRagIndexingSelection,
-    LightRagRoleModels,
 )
-from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.rag.factory import (
     DEFAULT_PROVIDER,
-    GRAPHRAG_PROVIDER,
     LIGHTRAG_PROVIDER,
-    PAGEINDEX_OSS_PROVIDER,
-    PAGEINDEX_PROVIDER,
     normalize_provider_name,
     provider_uses_embedding_versions,
 )
-from deeptutor.services.rag.linked_kb import (
-    LINKABLE_PROVIDERS,
-    assert_path_allowed,
-    probe_linked_folder,
-)
-from deeptutor.services.rag.visual_assets import VisualAssetStore
 from deeptutor.services.web_source.scheduler import get_web_source_sync_scheduler
 from deeptutor.services.workspace.knowledge import workspace_id_for_kb_base_dir
-from deeptutor.utils.document_extractor import (
-    MAX_EXTRACTED_CHARS_PER_DOC,
-    DocumentExtractionError,
-    extract_text_from_path,
-    extract_text_from_path_isolated,
-)
-from deeptutor.utils.document_validator import DocumentValidator
 from deeptutor.utils.error_utils import format_exception_message
 from deeptutor.utils.file_types import FileTypeRouter
 
@@ -99,8 +52,8 @@ logger = logging.getLogger(__name__)
 
 from .shared import (
     IndexingLLMSelectionRequest,
-    LinkFolderRequest,
     LinkedFolderInfo,
+    LinkFolderRequest,
     SyncFolderResponse,
     _assert_kb_writable_or_409,
     _assert_not_connected_kb,
@@ -108,7 +61,6 @@ from .shared import (
     _build_unique_task_id,
     _current_kb_base_dir,
     _freeze_append_indexing,
-    _freeze_default_indexing_llm,
     _load_kb_entry_or_404,
     _mark_kb_queued_for_processing,
     _matching_index_is_valid,
@@ -123,9 +75,9 @@ from .tasks import (
     run_upload_processing_task,
 )
 
-
 router = APIRouter()
 ws_router = APIRouter()
+
 
 @router.get("/knowledge-bases/{kb_name}/reindex-config")
 def get_reindex_config(kb_name: str, embedding_model: str = "") -> dict[str, Any]:
@@ -441,9 +393,7 @@ def resume_indexing_run(kb_name: str, task_id: str, background_tasks: Background
             "message": "Every document of this run is already published.",
         }
     kb_entry = _load_kb_entry_or_404(manager, resolved_name)
-    kb_provider = _validate_registered_provider(
-        kb_entry.get("rag_provider") or DEFAULT_PROVIDER
-    )
+    kb_provider = _validate_registered_provider(kb_entry.get("rag_provider") or DEFAULT_PROVIDER)
     new_task_id = _build_unique_task_id("kb_resume", resolved_name)
     get_task_stream_manager().ensure_task(new_task_id)
     background_tasks.add_task(
@@ -581,20 +531,19 @@ def _progress_age_seconds(timestamp: object) -> float | None:
 @ws_router.websocket("/knowledge-bases/{kb_name}/progress")
 async def websocket_progress(websocket: WebSocket, kb_name: str):
     """WebSocket endpoint for real-time progress updates"""
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
 
-    await websocket.accept()
-
-    broadcaster = ProgressBroadcaster.get_instance()
+    broadcaster = None
     subscription_key = kb_name
 
     try:
         from deeptutor.services.workspace.knowledge import parse_kb_id
 
+        broadcaster = ProgressBroadcaster.get_instance()
         if parse_kb_id(kb_name) is not None:
             resource = resolve_kb(kb_name)
             base_dir, kb_name = resource.base_dir, resource.name
@@ -846,7 +795,8 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             # broken send path cannot vanish.
             logger.debug("Failed to deliver error frame on progress WS: %s", send_error)
     finally:
-        await broadcaster.disconnect(subscription_key, websocket)
+        if broadcaster is not None:
+            await broadcaster.disconnect(subscription_key, websocket)
         try:
             await websocket.close()
         except Exception as close_error:
@@ -861,7 +811,11 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                 logger.warning("Failed to reset user context after progress WS: %s", reset_error)
 
 
-@router.post("/knowledge-bases/{kb_name}/link-folder", response_model=LinkedFolderInfo, dependencies=[Depends(require_admin)])
+@router.post(
+    "/knowledge-bases/{kb_name}/link-folder",
+    response_model=LinkedFolderInfo,
+    dependencies=[Depends(require_admin)],
+)
 def link_folder(kb_name: str, request: LinkFolderRequest):
     """
     Link a local folder to a knowledge base.
@@ -1113,6 +1067,7 @@ class WebSourceSyncJobInfo(BaseModel):
 def _knowledge_source_errors(kb_name: str, *, validation_status: int = 404):
     """Translate source-service failures without duplicating route ladders."""
     from deeptutor.knowledge.lifecycle import IndexingBusyError, IndexingCancelled
+
     try:
         yield
     except (HTTPException, AccessError):

@@ -1,11 +1,97 @@
 """Disconnects at every transport boundary must release the topic and identity."""
 
+import ast
 import asyncio
+from importlib import import_module
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from starlette.requests import ClientDisconnect
 from starlette.websockets import WebSocketDisconnect
 from uvicorn.protocols.utils import ClientDisconnected
+
+
+def _websocket_endpoints():
+    root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
+    endpoints = []
+    for path in sorted(root.rglob("*.py")):
+        module = ".".join(path.relative_to(root).with_suffix("").parts)
+        for node in ast.parse(path.read_bytes()).body:
+            if isinstance(node, ast.AsyncFunctionDef) and any(
+                isinstance(dec, ast.Call) and getattr(dec.func, "attr", "") == "websocket"
+                for dec in node.decorator_list
+            ):
+                endpoints.append((module, node.name))
+    assert len(endpoints) >= 6
+    return endpoints
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("module", "name"), _websocket_endpoints())
+@pytest.mark.parametrize(
+    "failure", [WebSocketDisconnect, ClientDisconnected, ClientDisconnect, asyncio.CancelledError]
+)
+async def test_authenticated_handshake_releases_identity_on_disconnect_or_shutdown(
+    monkeypatch, caplog, module, name, failure
+):
+    from deeptutor.api.routers import auth
+    from deeptutor.multi_user import context
+
+    owner = import_module(f"deeptutor.api.routers.{module}")
+    endpoint = getattr(owner, name)
+    principal = object()
+    released = []
+    events = []
+
+    async def authenticate(_ws):
+        events.append("authenticated")
+        return principal
+
+    class Socket:
+        async def accept(self):
+            events.append("accept")
+            raise failure()
+
+        async def send_json(self, _message):
+            events.append("unexpected send")
+
+        async def close(self):
+            pass
+
+    monkeypatch.setattr(auth, "ws_require_auth", authenticate)
+    monkeypatch.setattr(context, "reset_current_user", released.append)
+    if hasattr(owner, "reset_current_user"):
+        monkeypatch.setattr(owner, "reset_current_user", released.append)
+    args = ("kb",) if name == "websocket_progress" else ()
+    if failure is asyncio.CancelledError:
+        with pytest.raises(asyncio.CancelledError):
+            await endpoint(Socket(), *args)
+    else:
+        await endpoint(Socket(), *args)
+    assert events == ["authenticated", "accept"]
+    assert released == [principal]
+    assert not [record for record in caplog.records if record.exc_info]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [WebSocketDisconnect, ClientDisconnected, ClientDisconnect])
+async def test_rejected_handshake_can_lose_the_connection_before_close(monkeypatch, failure):
+    from deeptutor.api import local_origin_guard
+    from deeptutor.api.routers import auth
+
+    monkeypatch.setattr(
+        local_origin_guard, "validate_websocket_handshake", lambda _: (False, "blocked")
+    )
+    attempts = []
+
+    class Socket:
+        async def close(self, code, **kwargs):
+            attempts.append(code)
+            raise failure()
+
+    assert await auth.ws_require_auth(Socket()) is auth.ws_auth_failed
+    assert attempts == [4003]
 
 
 @pytest.fixture

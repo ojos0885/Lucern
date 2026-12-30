@@ -69,14 +69,12 @@ async def websocket_mimic_generate(websocket: WebSocket):
         "max_questions": 5  // optional
     }
     """
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
-
-    await websocket.accept()
 
     pusher_task = None
     original_stdout = sys.stdout
@@ -253,9 +251,7 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 mimic_root = _mimic_output_dir().resolve()
                 raw_rel = Path(paper_path)
                 candidate = (
-                    raw_rel.resolve()
-                    if raw_rel.is_absolute()
-                    else (mimic_root / raw_rel).resolve()
+                    raw_rel.resolve() if raw_rel.is_absolute() else (mimic_root / raw_rel).resolve()
                 )
                 if not candidate.is_relative_to(mimic_root) or not candidate.is_dir():
                     await websocket.send_json(
@@ -269,7 +265,9 @@ async def websocket_mimic_generate(websocket: WebSocket):
 
                 # Create batch directory for parsed mode too
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                safe_paper_name = re.sub(r"[^a-zA-Z0-9._-]+", "_", candidate.name).strip("._") or "paper"
+                safe_paper_name = (
+                    re.sub(r"[^a-zA-Z0-9._-]+", "_", candidate.name).strip("._") or "paper"
+                )
                 batch_dir = mimic_root / f"mimic_{timestamp}_{safe_paper_name}"
                 batch_dir.mkdir(parents=True, exist_ok=True)
                 output_dir = str(batch_dir)
@@ -378,20 +376,16 @@ async def websocket_mimic_generate(websocket: WebSocket):
 @ws_router.websocket("/generate")
 async def websocket_question_generate(websocket: WebSocket):
     from deeptutor.agents.question import AgentCoordinator
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
     from deeptutor.services.llm.config import get_llm_config
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
 
-    await websocket.accept()
-
-    # Get task ID manager
-    task_manager = TaskIDManager.get_instance()
-
     try:
+        task_manager = TaskIDManager.get_instance()
         # 1. Wait for config
         data = await websocket.receive_json()
         requirement = data.get("requirement")

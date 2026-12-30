@@ -42,25 +42,16 @@ def _clean_answers(value: Any) -> list[dict[str, Any]] | None:
 
 @router.websocket("/ws")
 async def unified_websocket(ws: WebSocket) -> None:
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.app.container import get_application_container
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(ws)
+    user_token = await ws_authenticate_and_accept(ws)
     if user_token is ws_auth_failed:
         return
 
-    await ws.accept()
     closed = False
     subscription_tasks: dict[str, asyncio.Task[None]] = {}
-
-    # Resolve once after authentication. Context variables are copied into
-    # subscription tasks, so the socket remains in one stable StoreScope.
-    container = getattr(ws.app.state, "application_container", None)
-    if container is None:
-        container = get_application_container()
-        await container.start()
-    turns = container.turns
 
     async def safe_send(data: dict[str, Any]) -> None:
         nonlocal closed
@@ -177,6 +168,12 @@ async def unified_websocket(ws: WebSocket) -> None:
         subscription_tasks[key] = asyncio.create_task(_forward())
 
     try:
+        # Resolve after authentication, within the identity cleanup boundary.
+        container = getattr(ws.app.state, "application_container", None)
+        if container is None:
+            container = get_application_container()
+            await container.start()
+        turns = container.turns
         while not closed:
             raw = await ws.receive_text()
             try:
@@ -296,7 +293,9 @@ async def unified_websocket(ws: WebSocket) -> None:
                 )
                 if accepted is None:
                     await send_command_ack(
-                        msg, accepted=False, error_code="coordination_unavailable",
+                        msg,
+                        accepted=False,
+                        error_code="coordination_unavailable",
                         message="Timed out waiting for turn cancellation. Retry Stop.",
                     )
                 elif not accepted:

@@ -1,8 +1,8 @@
 """Auth router — login, logout, status, registration, profile, and user-management endpoints."""
 
+import asyncio
 from contextlib import contextmanager
 from contextvars import Token as _CtxToken
-import asyncio
 import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -435,9 +435,7 @@ class LearnerProfileRequest(BaseModel):
 # Markers settable through PUT /profile. Image markers ("img:<version>") are
 # managed exclusively by the upload endpoint so users cannot point their
 # avatar at a file that was never validated.
-_ICON_MARKER_RE = re.compile(
-    r"^(?:icon:[a-z0-9-]{1,32}:[a-z0-9-]{1,32}|preset:[a-z0-9-]{1,32})$"
-)
+_ICON_MARKER_RE = re.compile(r"^(?:icon:[a-z0-9-]{1,32}:[a-z0-9-]{1,32}|preset:[a-z0-9-]{1,32})$")
 
 # User ids are generated as "u_<uuid hex>" (plus the "local-admin" /
 # "env-admin" sentinels); reject anything else before it reaches the
@@ -526,7 +524,9 @@ def _family_access():
     try:
         yield
     except FamilyProfileRevoked as exc:
-        raise HTTPException(status_code=409, detail="Profile removed. Select a profile again.") from exc
+        raise HTTPException(
+            status_code=409, detail="Profile removed. Select a profile again."
+        ) from exc
     except FamilyRegistryError as exc:
         raise HTTPException(status_code=503, detail="Family profile registry unavailable.") from exc
 
@@ -776,10 +776,9 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
 
     Usage::
 
-        user_token = await ws_require_auth(ws)
+        user_token = await ws_authenticate_and_accept(ws)
         if user_token is ws_auth_failed:
             return
-        await ws.accept()
         try:
             ...
         finally:
@@ -789,8 +788,10 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
 
     ws_ok, ws_reason = validate_websocket_handshake(ws)
     if not ws_ok:
-        ws_code = 4001 if "paired device token" in ws_reason or "LAN companion" in ws_reason else 4003
-        await ws.close(code=ws_code)
+        ws_code = (
+            4001 if "paired device token" in ws_reason or "LAN companion" in ws_reason else 4003
+        )
+        await _close_socket(ws, ws_code, "")
         return ws_auth_failed
 
     payload = None
@@ -799,20 +800,20 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
         token = ws.query_params.get("token") or ws.cookies.get(_COOKIE_NAME)
         payload = decode_token(token) if token else None
         if not payload:
-            await ws.close(code=4001)
+            await _close_socket(ws, 4001, "")
             return ws_auth_failed
     else:
         try:
             local_user = resolve_local_family_user(ws)
         except (FamilyProfileRevoked, FamilyRegistryError):
-            await ws.close(code=4401)
+            await _close_socket(ws, 4401, "")
             return ws_auth_failed
     user_token = _install_current_user(payload, local_user=local_user)
     try:
         _install_request_workspace(ws)
     except HTTPException:
         reset_current_user(user_token)
-        await ws.close(code=4004)
+        await _close_socket(ws, 4004, "")
         return ws_auth_failed
     if payload is not None and payload.user_id:
         _register_active_websocket(
@@ -835,6 +836,29 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
         await _close_socket(ws, 4401, "Session revoked")
         return ws_auth_failed
     return user_token
+
+
+async def ws_authenticate_and_accept(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
+    """Transfer the identity to the handler only after a successful handshake."""
+    from starlette.websockets import WebSocketDisconnect
+
+    from deeptutor.api.routers._websocket import websocket_io
+    from deeptutor.multi_user import context
+
+    token = await ws_require_auth(ws)
+    if token is ws_auth_failed:
+        return token
+    accepted = False
+    try:
+        with websocket_io():
+            await ws.accept()
+        accepted = True
+        return token
+    except WebSocketDisconnect:
+        return ws_auth_failed
+    finally:
+        if not accepted and token is not None:
+            context.reset_current_user(token)
 
 
 async def require_admin(
@@ -1017,15 +1041,13 @@ async def require_learning_surface(
     # Cross-device sync (/api/sync/*) operates strictly inside the caller's own
     # per-user scope; admit any learner account that holds at least one active
     # learning surface.
-    if (
-        (request.url.path == "/api/sync" or request.url.path.startswith("/api/sync/"))
-        and any(learning_surface_allowed(surface) for surface in ("books", "chat", "reading"))
+    if (request.url.path == "/api/sync" or request.url.path.startswith("/api/sync/")) and any(
+        learning_surface_allowed(surface) for surface in ("books", "chat", "reading")
     ):
         return
 
-    if (
-        (request.url.path == "/api/wiki" or request.url.path.startswith("/api/wiki/"))
-        and any(learning_surface_allowed(surface) for surface in ("reading", "chat"))
+    if (request.url.path == "/api/wiki" or request.url.path.startswith("/api/wiki/")) and any(
+        learning_surface_allowed(surface) for surface in ("reading", "chat")
     ):
         return
 
@@ -1090,8 +1112,7 @@ def auth_status(
                     ],
                 )
         profiles = [
-            identity_responses.FamilyProfileSummary(**item)
-            for item in profiles_data["profiles"]
+            identity_responses.FamilyProfileSummary(**item) for item in profiles_data["profiles"]
         ]
         return AuthStatusResponse(
             enabled=False,
@@ -1192,7 +1213,9 @@ async def manage_family_profiles(
         affected = await asyncio.to_thread(_manage_family_profiles, body, request, response)
         if body.action == "delete":
             # Close immediately after commit, even if reading the response fails.
-            await revoke_user_websockets(str(body.profile_id).strip(), reason="Family profile removed")
+            await revoke_user_websockets(
+                str(body.profile_id).strip(), reason="Family profile removed"
+            )
         registry = await asyncio.to_thread(list_family_profiles)
     selected = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip()
     if body.action == "switch" and affected is not None:
@@ -1313,7 +1336,9 @@ def _manage_family_profiles(
                 detail="Cannot delete the primary local-admin profile.",
             )
         _verify_family_guardian_pin(body.guardian_pin)
-        was_active_cookie = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip() == target_id
+        was_active_cookie = (
+            str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip() == target_id
+        )
         try:
             removed = delete_family_profile(target_id)
         except ValueError as exc:
@@ -1459,7 +1484,6 @@ def login(body: LoginRequest, request: Request, response: Response) -> dict:
     _no_store(response)
     client_ip = _login_client_ip(request)
     _check_login_rate_limit(client_ip, body.username)
-
 
     # Standard JWT + bcrypt mode
     result = authenticate(body.username, body.password)
@@ -1679,6 +1703,7 @@ def complete_session_handoff(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Handoff request has no valid frontend host",
         )
+
     def issue(claims: dict) -> str:
         return create_token(
             claims["username"],
@@ -2319,7 +2344,6 @@ def _create_admin_user(
 ) -> dict:
     """Create one ordinary account through the shared admin provision path."""
     actor = current.username if current else "local"
-
 
     if any(item.get("username") == body.username for item in list_users()):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already taken")
