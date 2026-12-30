@@ -6801,7 +6801,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "hc_na2o2_fe_al_stoich"
+            "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 2H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ Fe2O3 + 6H+ -> 2Fe^2+ + 3H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -6906,7 +6907,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "hc_na2o2_fe_al_stoich"
+              "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 2H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ Fe2O3 + 6H+ -> 2Fe^2+ + 3H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -8246,7 +8248,8 @@
           "checker": "chemistry.check_ionic_splitting",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Al^3+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_al_amphoteric_curve_err"
+            "$\\ce{ Al^3+ + 3NH3 * H2O -> NH4+ + Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Al^2+ + 3NH3 * H2O -> 3NH4+ + Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -8279,6 +8282,55 @@
         {
           "step_id": "s2",
           "step_index": 2,
+          "kc_id": "h_chem.u03.t03.s2",
+          "prompt_zh": "向铝盐溶液滴加氨水直至过量。按常规水溶液反应考虑，哪项正确记录了氨水的写法和铝元素的去向？",
+          "action_zh": "一水合氨是弱电解质，应保留化学式。氢氧化铝是沉淀，应标下降箭头，在常规条件下过量氨水不能将它溶解。正确记录为“一水合氨不拆，氢氧化铝↓保留”。",
+          "why_zh": "一水合氨是弱电解质，应保留化学式。氢氧化铝是沉淀，应标下降箭头，在常规条件下过量氨水不能将它溶解。",
+          "answer_type": "choice",
+          "expected_answer": "B",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "一水合氨不拆，氢氧化铝↓溶解",
+            "B": "一水合氨不拆，氢氧化铝↓保留",
+            "C": "一水合氨不拆，氢氧化铝↑保留",
+            "D": "一水合氨拆开，氢氧化铝↓保留"
+          },
+          "distractor_misconceptions": {
+            "A": "hc_al_amphoteric_curve_err",
+            "C": "jc_eq_missing_cond_arrow",
+            "D": "hc_weak_electrolyte_split"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "分别判断氨水的电离程度、生成物的状态和过量氨水能否继续溶解沉淀。",
+              "text_zh": "分别判断氨水的电离程度、生成物的状态和过量氨水能否继续溶解沉淀。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "一水合氨在水中属于哪类电解质？",
+              "text_zh": "一水合氨在水中属于哪类电解质？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "弱电解质",
+                "B": "强电解质"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "一水合氨是弱电解质，应保留化学式。氢氧化铝是沉淀，应标下降箭头，在常规条件下过量氨水不能将它溶解。正确记录为“一水合氨不拆，氢氧化铝↓保留”。",
+              "text_zh": "一水合氨是弱电解质，应保留化学式。氢氧化铝是沉淀，应标下降箭头，在常规条件下过量氨水不能将它溶解。正确记录为“一水合氨不拆，氢氧化铝↓保留”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
           "kc_id": "h_chem.u03.t03.s2",
           "prompt_zh": "氢氧化铝沉淀的物质的量是多少？以mmol为单位，填写数值。",
           "action_zh": "两种盐分别提供2×{qty}和 {aux} mmol铝离子，均转化为氢氧化铝，过量氨水不使它明显溶解。 结果为 {ok} mmol。",
@@ -8351,7 +8403,8 @@
             "checker": "chemistry.check_ionic_splitting",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Al^3+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_al_amphoteric_curve_err"
+              "$\\ce{ Al^3+ + 3NH3 * H2O -> NH4+ + Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Al^2+ + 3NH3 * H2O -> 3NH4+ + Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -8384,6 +8437,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u03.t03.s2",
+            "prompt_zh": "沉淀完全后再加少量氨水。离子方程式怎样记录一水合氨和沉淀，沉淀量随后如何变化？",
+            "action_zh": "氨水是弱碱，一水合氨不拆写。氢氧化铝应标下降箭头，沉淀完全后继续加入少量氨水，沉淀量按题设模型保持不变。正确记录为“一水合氨不拆，氢氧化铝↓不变”。",
+            "why_zh": "氨水是弱碱，一水合氨不拆写。氢氧化铝应标下降箭头，沉淀完全后继续加入少量氨水，沉淀量按题设模型保持不变。",
+            "answer_type": "choice",
+            "expected_answer": "C",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "一水合氨拆开，氢氧化铝↓不变",
+              "B": "一水合氨不拆，氢氧化铝↓减少",
+              "C": "一水合氨不拆，氢氧化铝↓不变",
+              "D": "一水合氨不拆，氢氧化铝↑不变"
+            },
+            "distractor_misconceptions": {
+              "A": "hc_weak_electrolyte_split",
+              "B": "hc_al_amphoteric_curve_err",
+              "D": "jc_eq_missing_cond_arrow"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "比较过量氨水与过量强碱的区别，再核对沉淀的标记。",
+                "text_zh": "比较过量氨水与过量强碱的区别，再核对沉淀的标记。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "常规水溶液中，哪一种试剂过量能明显溶解氢氧化铝？",
+                "text_zh": "常规水溶液中，哪一种试剂过量能明显溶解氢氧化铝？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "氢氧化钠",
+                  "B": "氨水"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "氨水是弱碱，一水合氨不拆写。氢氧化铝应标下降箭头，沉淀完全后继续加入少量氨水，沉淀量按题设模型保持不变。正确记录为“一水合氨不拆，氢氧化铝↓不变”。",
+                "text_zh": "氨水是弱碱，一水合氨不拆写。氢氧化铝应标下降箭头，沉淀完全后继续加入少量氨水，沉淀量按题设模型保持不变。正确记录为“一水合氨不拆，氢氧化铝↓不变”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u03.t03.s2",
             "prompt_zh": "氢氧化铝沉淀的物质的量是多少？以mmol为单位，填写数值。",
             "action_zh": "两种盐分别提供2×13和 12 mmol铝离子，均转化为氢氧化铝，过量氨水不使它明显溶解。 结果为 38 mmol。",
@@ -8570,7 +8672,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Al(OH)3 + OH- -> [Al(OH)4]- }$": "hc_al_amphoteric_curve_err"
+            "$\\ce{ Al^3+ + 2OH- -> Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Al^2+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -8603,6 +8706,55 @@
         {
           "step_id": "s2",
           "step_index": 2,
+          "kc_id": "h_chem.u03.t03.s3",
+          "prompt_zh": "只看强碱不足、铝离子沉淀这一步。每形成1 mol氢氧化铝，哪项用碱量和产物写法正确？",
+          "action_zh": "铝离子与氢氧根按1∶3形成氢氧化铝沉淀，产物不拆写并标下降箭头。继续加过量强碱才考虑其溶解。正确记录为“耗3 mol氢氧根，写氢氧化铝↓”。",
+          "why_zh": "铝离子与氢氧根按1∶3形成氢氧化铝沉淀，产物不拆写并标下降箭头。继续加过量强碱才考虑其溶解。",
+          "answer_type": "choice",
+          "expected_answer": "A",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "耗3 mol氢氧根，写氢氧化铝↓",
+            "B": "耗3 mol氢氧根，写氢氧化铝↑",
+            "C": "耗4 mol氢氧根，写氢氧化铝↓",
+            "D": "耗3 mol氢氧根，拆写为游离离子"
+          },
+          "distractor_misconceptions": {
+            "B": "jc_eq_missing_cond_arrow",
+            "C": "hc_al_amphoteric_curve_err",
+            "D": "hc_weak_electrolyte_split"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "区分铝离子刚好沉淀与继续加碱至沉淀完全溶解两个阶段。",
+              "text_zh": "区分铝离子刚好沉淀与继续加碱至沉淀完全溶解两个阶段。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "铝离子刚好全部沉淀时，氢氧化铝处于什么状态？",
+              "text_zh": "铝离子刚好全部沉淀时，氢氧化铝处于什么状态？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "难溶固体",
+                "B": "游离离子"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "铝离子与氢氧根按1∶3形成氢氧化铝沉淀，产物不拆写并标下降箭头。继续加过量强碱才考虑其溶解。正确记录为“耗3 mol氢氧根，写氢氧化铝↓”。",
+              "text_zh": "铝离子与氢氧根按1∶3形成氢氧化铝沉淀，产物不拆写并标下降箭头。继续加过量强碱才考虑其溶解。正确记录为“耗3 mol氢氧根，写氢氧化铝↓”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
           "kc_id": "h_chem.u03.t03.s3",
           "prompt_zh": "刚达到沉淀总量最大时消耗氢氧根多少？以mmol为单位，填写数值。",
           "action_zh": "铝离子与镁离子分别消耗3倍、2倍的氢氧根，在氢氧化铝开始溶解前共消耗 (3×{qty}+2×{aux}) mmol。 结果为 {ok} mmol。",
@@ -8675,7 +8827,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Al(OH)3 + OH- -> [Al(OH)4]- }$": "hc_al_amphoteric_curve_err"
+              "$\\ce{ Al^3+ + 2OH- -> Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Al^2+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -8708,6 +8861,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u03.t03.s3",
+            "prompt_zh": "沉淀总量刚达到最大值时，单独核算2 mmol铝离子的贡献。哪一项对应铝的耗碱量和产物状态？",
+            "action_zh": "2 mmol铝离子沉淀要结合6 mmol氢氧根。此时氢氧化铝是固体，不能拆成离子，需标下降箭头。正确记录为“耗6 mmol氢氧根，写氢氧化铝↓”。",
+            "why_zh": "2 mmol铝离子沉淀要结合6 mmol氢氧根。此时氢氧化铝是固体，不能拆成离子，需标下降箭头。",
+            "answer_type": "choice",
+            "expected_answer": "D",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "耗6 mmol氢氧根，写氢氧化铝↑",
+              "B": "耗8 mmol氢氧根，写氢氧化铝↓",
+              "C": "耗6 mmol氢氧根，拆写为游离离子",
+              "D": "耗6 mmol氢氧根，写氢氧化铝↓"
+            },
+            "distractor_misconceptions": {
+              "A": "jc_eq_missing_cond_arrow",
+              "B": "hc_al_amphoteric_curve_err",
+              "C": "hc_weak_electrolyte_split"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "最大沉淀量对应铝离子已沉淀且尚未继续溶解的时刻。再用电荷相抵核对耗碱量。",
+                "text_zh": "最大沉淀量对应铝离子已沉淀且尚未继续溶解的时刻。再用电荷相抵核对耗碱量。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "按题给分段模型，在哪个阶段氢氧化铝才开始继续消耗碱？",
+                "text_zh": "按题给分段模型，在哪个阶段氢氧化铝才开始继续消耗碱？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "沉淀总量达到最大后",
+                  "B": "沉淀总量达到最大前"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "2 mmol铝离子沉淀要结合6 mmol氢氧根。此时氢氧化铝是固体，不能拆成离子，需标下降箭头。正确记录为“耗6 mmol氢氧根，写氢氧化铝↓”。",
+                "text_zh": "2 mmol铝离子沉淀要结合6 mmol氢氧根。此时氢氧化铝是固体，不能拆成离子，需标下降箭头。正确记录为“耗6 mmol氢氧根，写氢氧化铝↓”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u03.t03.s3",
             "prompt_zh": "刚达到沉淀总量最大时消耗氢氧根多少？以mmol为单位，填写数值。",
             "action_zh": "铝离子与镁离子分别消耗3倍、2倍的氢氧根，在氢氧化铝开始溶解前共消耗 (3×13+2×12) mmol。 结果为 63 mmol。",
@@ -9739,12 +9941,12 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 颜色　② 含碳量不会影响力学性能",
+            "text": "① 硬度　② 含碳量不会影响力学性能",
             "misconception_code": "hc_ox_state_assign_err"
           },
           {
             "key": "B",
-            "text": "① 颜色　② 含碳量会影响力学性能",
+            "text": "① 硬度　② 含碳量会影响力学性能",
             "misconception_code": "hc_ox_state_assign_err"
           },
           {
@@ -9815,8 +10017,8 @@
             "expected_answer": "C",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 颜色　② 含碳量不会影响力学性能",
-              "B": "① 颜色　② 含碳量会影响力学性能",
+              "A": "① 硬度　② 含碳量不会影响力学性能",
+              "B": "① 硬度　② 含碳量会影响力学性能",
               "C": "① 密度　② 含碳量会影响力学性能",
               "D": "① 密度　② 含碳量不会影响力学性能"
             },
@@ -9997,10 +10199,10 @@
           "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 3CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "hc_oxidant_reductant_swap"
+            "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -10102,10 +10304,10 @@
             "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 3CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "hc_oxidant_reductant_swap"
+              "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -10305,10 +10507,10 @@
           "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ SiO2 + 2C } \\xrightarrow{\\text{高温}} \\ce{ Si + 2CO }\\uparrow$": "hc_oxide_class_cross_err"
+            "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -10410,10 +10612,10 @@
             "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ SiO2 + 2C } \\xrightarrow{\\text{高温}} \\ce{ Si + 2CO }\\uparrow$": "hc_oxide_class_cross_err"
+              "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -12447,15 +12649,15 @@
             "tag_w3": "hc_nonmetal_acidity_err",
             "review": "寻找常见半导体材料优先关注哪里？",
             "right": "金属与非金属分界附近",
-            "alternative": "稀有气体一列",
+            "alternative": "过渡金属区域的中心附近",
             "ok": "① 两种卤素中溴的非金属性更强　② 金属与非金属分界附近",
             "w1": "① 两种卤素中碘的非金属性更强　② 金属与非金属分界附近",
-            "w2": "① 两种卤素中溴的非金属性更强　② 稀有气体一列",
-            "w3": "① 两种卤素中碘的非金属性更强　② 稀有气体一列",
+            "w2": "① 两种卤素中溴的非金属性更强　② 过渡金属区域的中心附近",
+            "w3": "① 两种卤素中碘的非金属性更强　② 过渡金属区域的中心附近",
             "reason": "同周期主族元素从左到右金属性通常减弱，非金属性通常增强。同主族向下通常相反。实验比较须控制温度和浓度等条件。金属与非金属分界线附近的一些元素具有半导体特性。过渡元素及其化合物常有多种价态，是寻找催化剂的重要范围。",
             "clue": "金属与非金属分界线附近的一些元素具有半导体特性。",
             "correct_key": "D",
-            "option_a": "① 两种卤素中碘的非金属性更强　② 稀有气体一列",
+            "option_a": "① 两种卤素中碘的非金属性更强　② 过渡金属区域的中心附近",
             "is_a": "false",
             "misc_a": "hc_nonmetal_acidity_err",
             "letter_w3": "A",
@@ -12463,7 +12665,7 @@
             "is_b": "false",
             "misc_b": "hc_nonmetal_acidity_err",
             "letter_w1": "B",
-            "option_c": "① 两种卤素中溴的非金属性更强　② 稀有气体一列",
+            "option_c": "① 两种卤素中溴的非金属性更强　② 过渡金属区域的中心附近",
             "is_c": "false",
             "misc_c": "hc_nonmetal_acidity_err",
             "letter_w2": "C",
@@ -12695,19 +12897,19 @@
             "tag_w3": "hc_nonmetal_acidity_err",
             "review": "寻找常见半导体材料优先关注哪里？",
             "right": "金属与非金属分界附近",
-            "alternative": "稀有气体一列",
+            "alternative": "过渡金属区域的中心附近",
             "ok": "① 氧的非金属性更强　② 金属与非金属分界附近",
             "w1": "① 硫的非金属性更强　② 金属与非金属分界附近",
-            "w2": "① 氧的非金属性更强　② 稀有气体一列",
-            "w3": "① 硫的非金属性更强　② 稀有气体一列",
+            "w2": "① 氧的非金属性更强　② 过渡金属区域的中心附近",
+            "w3": "① 硫的非金属性更强　② 过渡金属区域的中心附近",
             "reason": "同周期主族元素从左到右金属性通常减弱，非金属性通常增强。同主族向下通常相反。实验比较须控制温度和浓度等条件。金属与非金属分界线附近的一些元素具有半导体特性。过渡元素及其化合物常有多种价态，是寻找催化剂的重要范围。",
             "clue": "金属与非金属分界线附近的一些元素具有半导体特性。",
             "correct_key": "D",
-            "option_a": "① 硫的非金属性更强　② 稀有气体一列",
+            "option_a": "① 硫的非金属性更强　② 过渡金属区域的中心附近",
             "is_a": "false",
             "misc_a": "hc_nonmetal_acidity_err",
             "letter_w3": "A",
-            "option_b": "① 氧的非金属性更强　② 稀有气体一列",
+            "option_b": "① 氧的非金属性更强　② 过渡金属区域的中心附近",
             "is_b": "false",
             "misc_b": "hc_nonmetal_acidity_err",
             "letter_w2": "B",
@@ -14821,22 +15023,22 @@
             "tag_w3": "hc_nonmetal_acidity_err",
             "review": "寻找常见半导体材料优先关注哪里？",
             "right": "金属与非金属分界附近",
-            "alternative": "稀有气体一列",
+            "alternative": "过渡金属区域的中心附近",
             "ok": "① 硫酸　② 金属与非金属分界附近",
             "w1": "① 磷酸　② 金属与非金属分界附近",
-            "w2": "① 硫酸　② 稀有气体一列",
-            "w3": "① 磷酸　② 稀有气体一列",
+            "w2": "① 硫酸　② 过渡金属区域的中心附近",
+            "w3": "① 磷酸　② 过渡金属区域的中心附近",
             "reason": "比较非金属性可看简单气态氢化物的热稳定性，或最高价氧化物对应水化物的酸性。任意含氧酸的酸性不能代替这一判据。金属与非金属分界线附近的一些元素具有半导体特性。过渡元素及其化合物常有多种价态，是寻找催化剂的重要范围。",
             "clue": "金属与非金属分界线附近的一些元素具有半导体特性。",
             "correct_key": "A",
             "option_a": "① 硫酸　② 金属与非金属分界附近",
             "is_a": "true",
             "misc_a": "",
-            "option_b": "① 硫酸　② 稀有气体一列",
+            "option_b": "① 硫酸　② 过渡金属区域的中心附近",
             "is_b": "false",
             "misc_b": "hc_nonmetal_acidity_err",
             "letter_w2": "B",
-            "option_c": "① 磷酸　② 稀有气体一列",
+            "option_c": "① 磷酸　② 过渡金属区域的中心附近",
             "is_c": "false",
             "misc_c": "hc_nonmetal_acidity_err",
             "letter_w3": "C",
@@ -14976,15 +15178,15 @@
             "tag_w3": "hc_nonmetal_acidity_err",
             "review": "寻找常见半导体材料优先关注哪里？",
             "right": "金属与非金属分界附近",
-            "alternative": "稀有气体一列",
+            "alternative": "过渡金属区域的中心附近",
             "ok": "① 用这两种酸不能直接比较　② 金属与非金属分界附近",
             "w1": "① 用这两种酸能直接比较　② 金属与非金属分界附近",
-            "w2": "① 用这两种酸不能直接比较　② 稀有气体一列",
-            "w3": "① 用这两种酸能直接比较　② 稀有气体一列",
+            "w2": "① 用这两种酸不能直接比较　② 过渡金属区域的中心附近",
+            "w3": "① 用这两种酸能直接比较　② 过渡金属区域的中心附近",
             "reason": "比较非金属性可看简单气态氢化物的热稳定性，或最高价氧化物对应水化物的酸性。任意含氧酸的酸性不能代替这一判据。金属与非金属分界线附近的一些元素具有半导体特性。过渡元素及其化合物常有多种价态，是寻找催化剂的重要范围。",
             "clue": "金属与非金属分界线附近的一些元素具有半导体特性。",
             "correct_key": "C",
-            "option_a": "① 用这两种酸能直接比较　② 稀有气体一列",
+            "option_a": "① 用这两种酸能直接比较　② 过渡金属区域的中心附近",
             "is_a": "false",
             "misc_a": "hc_nonmetal_acidity_err",
             "letter_w3": "A",
@@ -14995,7 +15197,7 @@
             "option_c": "① 用这两种酸不能直接比较　② 金属与非金属分界附近",
             "is_c": "true",
             "misc_c": "",
-            "option_d": "① 用这两种酸不能直接比较　② 稀有气体一列",
+            "option_d": "① 用这两种酸不能直接比较　② 过渡金属区域的中心附近",
             "is_d": "false",
             "misc_d": "hc_nonmetal_acidity_err",
             "letter_w2": "D"
@@ -15193,11 +15395,11 @@
             "tag_w3": "hc_nonmetal_acidity_err",
             "review": "寻找常见半导体材料优先关注哪里？",
             "right": "金属与非金属分界附近",
-            "alternative": "稀有气体一列",
+            "alternative": "过渡金属区域的中心附近",
             "ok": "① 氢氧化钠　② 金属与非金属分界附近",
             "w1": "① 氢氧化镁　② 金属与非金属分界附近",
-            "w2": "① 氢氧化钠　② 稀有气体一列",
-            "w3": "① 氢氧化镁　② 稀有气体一列",
+            "w2": "① 氢氧化钠　② 过渡金属区域的中心附近",
+            "w3": "① 氢氧化镁　② 过渡金属区域的中心附近",
             "reason": "比较非金属性可看简单气态氢化物的热稳定性，或最高价氧化物对应水化物的酸性。任意含氧酸的酸性不能代替这一判据。金属与非金属分界线附近的一些元素具有半导体特性。过渡元素及其化合物常有多种价态，是寻找催化剂的重要范围。",
             "clue": "金属与非金属分界线附近的一些元素具有半导体特性。",
             "correct_key": "A",
@@ -15208,11 +15410,11 @@
             "is_b": "false",
             "misc_b": "hc_nonmetal_acidity_err",
             "letter_w1": "B",
-            "option_c": "① 氢氧化镁　② 稀有气体一列",
+            "option_c": "① 氢氧化镁　② 过渡金属区域的中心附近",
             "is_c": "false",
             "misc_c": "hc_nonmetal_acidity_err",
             "letter_w3": "C",
-            "option_d": "① 氢氧化钠　② 稀有气体一列",
+            "option_d": "① 氢氧化钠　② 过渡金属区域的中心附近",
             "is_d": "false",
             "misc_d": "hc_nonmetal_acidity_err",
             "letter_w2": "D"
@@ -16479,7 +16681,7 @@
           "expected_answer": "B",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "稀有气体一列",
+            "A": "过渡金属区域的中心附近",
             "B": "金属与非金属分界附近"
           },
           "distractor_misconceptions": {

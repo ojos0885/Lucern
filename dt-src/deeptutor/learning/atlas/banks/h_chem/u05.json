@@ -16731,15 +16731,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u05.t06.s2",
-          "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。",
+          "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。条件栏按题意用“催化剂”表示催化物质。",
           "action_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。 对应的方程式为$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$。",
           "why_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH2=CH2 + Br2 -> CH2BrCH2Br }$": "hc_add_vs_sub_mech_err"
+            "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -16836,15 +16836,15 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u05.t06.s2",
-            "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。",
+            "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。条件栏按题意用“催化剂”表示催化物质。",
             "action_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。 对应的方程式为$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$。",
             "why_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH2=CH2 + Br2 -> CH2BrCH2Br }$": "hc_add_vs_sub_mech_err"
+              "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -26884,7 +26884,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 甘油的颜色　② 甘油",
+            "text": "① 甘油的羟基数　② 甘油",
             "misconception_code": "hc_sugar_polymer_isomer_err"
           },
           {
@@ -26894,7 +26894,7 @@
           },
           {
             "key": "C",
-            "text": "① 甘油的颜色　② 乙二醇",
+            "text": "① 甘油的羟基数　② 乙二醇",
             "misconception_code": "hc_sugar_polymer_isomer_err"
           },
           {
@@ -26960,9 +26960,9 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 甘油的颜色　② 甘油",
+              "A": "① 甘油的羟基数　② 甘油",
               "B": "① 不饱和程度　② 甘油",
-              "C": "① 甘油的颜色　② 乙二醇",
+              "C": "① 甘油的羟基数　② 乙二醇",
               "D": "① 不饱和程度　② 乙二醇"
             },
             "distractor_misconceptions": {
@@ -30516,7 +30516,7 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ SO2 + Br2 + 2H2O -> SO4^2- + 2Br- + 4H+ }$": "hc_n_s_cl_redox_prod"
+            "$\\ce{ Br2 + SO2 + 2H2O -> HBr + H2SO4 }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -30621,7 +30621,7 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ SO2 + Br2 + 2H2O -> SO4^2- + 2Br- + 4H+ }$": "hc_n_s_cl_redox_prod"
+              "$\\ce{ Br2 + SO2 + 2H2O -> HBr + H2SO4 }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -37299,12 +37299,12 @@
           },
           {
             "key": "C",
-            "text": "① 酯基　② 包装颜色",
+            "text": "① 酯基　② 食品的净含量",
             "misconception_code": "hc_ethanol_ester_bond_err"
           },
           {
             "key": "D",
-            "text": "① 羧基　② 包装颜色",
+            "text": "① 羧基　② 食品的净含量",
             "misconception_code": "hc_ethanol_ester_bond_err"
           }
         ],
@@ -37367,8 +37367,8 @@
             "options": {
               "A": "① 酯基　② 适用范围和用量",
               "B": "① 羧基　② 适用范围和用量",
-              "C": "① 酯基　② 包装颜色",
-              "D": "① 羧基　② 包装颜色"
+              "C": "① 酯基　② 食品的净含量",
+              "D": "① 羧基　② 食品的净含量"
             },
             "distractor_misconceptions": {
               "A": "hc_ethanol_ester_bond_err",
@@ -37391,7 +37391,7 @@
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "包装颜色",
+                  "A": "食品的净含量",
                   "B": "适用范围和用量"
                 }
               },

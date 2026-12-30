@@ -788,6 +788,1131 @@ def _banks(subject):
         yield from _read(file)["specs"]
 
 
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chem_choices_target_a_chemical_decision(subject):
+    # The follow-up alternatives and Cartesian option tables can be used
+    # independently. Check both, even when only one is drawn for a seed.
+    irrelevant = re.compile(
+        r"标签字体颜色|容器颜色|玻璃器皿的颜色|仪器标签的颜色|气瓶颜色|玻璃壁的颜色|包装图案的配色"
+        r"|画面的颜色深浅|甲醇的颜色|仪器颜色是否相同|催化剂颜色|包装颜色|反应器颜色|甘油的颜色"
+    )
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for spec in specs:
+            for field, value in _fields(spec):
+                assert not irrelevant.search(value), (
+                    layer,
+                    spec["sub_kc_id"],
+                    field,
+                    value,
+                )
+
+
+@pytest.mark.parametrize("layer", ["banks", "variants", "boss"])
+def test_sulfuric_acid_dilution_checks_local_heating(layer):
+    """Both old options poured acid into water. Distinguish dilution from redox."""
+    specs = _banks(HIGH) if layer == "banks" else (r["spec"] for r in _pack(HIGH, layer))
+    count = 0
+    single_errors = 0
+
+    def verify(question, correct, distractors, explanation):
+        assert "缓慢" in question and "搅拌" in question and "为什么" in question
+        assert "局部过热" in correct
+        assert any("二氧化硫" in wrong for wrong in distractors)
+        assert all(word in explanation for word in ("放热", "飞溅", "化合价", "二氧化硫"))
+        # Combining this check with another prompt must not concatenate
+        # unrelated summaries of the whole sulfur and nitrogen units.
+        assert "蔗糖" not in explanation or "蔗糖" in question
+        if "一氧化氮易被氧化" in question:
+            assert "排水" in explanation and "难溶" in explanation
+        if "铜与硫加热" in question:
+            assert "硫化亚铜" in explanation and "硫化亚铁" not in explanation
+        if "钝化" in question:
+            assert "膜" in explanation
+
+    for spec in specs:
+        if "稀释浓硫酸" not in json.dumps(spec, ensure_ascii=False):
+            continue
+        assert "正确的倾倒方向" not in str(spec) and "将酸一次性倒入水中" not in str(spec)
+        for part in (spec, spec["unseen_transfer"]):
+            for step in part["steps"]:
+                if "稀释浓硫酸" in step["prompt_zh"]:
+                    opts = step["options"]
+                    key = step["expected_answer"]
+                    verify(
+                        step["prompt_zh"],
+                        opts[key],
+                        [v for k, v in opts.items() if k != key],
+                        step["why_zh"],
+                    )
+                    assert step["why_zh"] in step["action_zh"]
+                    assert "化合价" in step["hints"][1]["prompt_zh"]
+                    assert set(step["distractor_misconceptions"].values()) == {
+                        "hc_n_s_cl_redox_prod"
+                    }
+                    count += 1
+        for data, _, ok, error in _enumerate_full_variant_envs(spec["variant_pool"])[0]:
+            assert ok, error
+            if "稀释浓硫酸" in data.get("sc", ""):
+                verify(
+                    data["sc"],
+                    data["ok"],
+                    [data[key] for key in ("w1", "w2", "w3")],
+                    data["reason"],
+                )
+                assert "局部过热" not in data["clue"]
+                numbers = re.findall("[①②③④]", data["sc"])
+                assert numbers == re.findall("[①②③④]", data["reason"])
+                parts = re.split("[①②③④]", data["reason"])
+                for prompt, part in zip(re.split("[①②③④]", data["sc"]), parts, strict=True):
+                    assert ("稀释浓硫酸" in prompt) == ("局部过热" in part)
+                correct = data["ok"].split("　")
+                for key in ("w1", "w2", "w3"):
+                    parts = data[key].split("　")
+                    if (
+                        sum(a != b for a, b in zip(parts, correct, strict=True)) == 1
+                        and "抑制硫被还原" in data[key]
+                    ):
+                        single_errors += 1
+                        assert data["tag_" + key] == "hc_n_s_cl_redox_prod"
+                count += 1
+            if "稀释浓硫酸" in data.get("review", ""):
+                assert "局部过热" in data["right"] and "二氧化硫" in data["alternative"]
+    assert count
+    if layer != "boss":
+        assert single_errors
+
+
+def test_standard_gas_examples_observe_phase_and_precision():
+    """Recompute the numeric cases from the textbook 0 °C, 1 atm convention."""
+    vm = 22.4
+    expected = {
+        # Prompt fragment, input that controls the precision, displayed result.
+        "22.4 L 氧气": ("物质的量", f"{22.4 / vm:.2f} mol"),
+        "11.2 L 氢气": ("物质的量", f"{11.2 / vm:.3f} mol"),
+        "5.60 L": ("71.0 g/mol", f"{5.60 / vm * 71:.1f} g"),
+        "摩尔氯原子": ("11.2 L", f"{11.2 / vm * 2:.2f} mol"),
+        "2.24 L 氯化氢": ("0.500 L", f"{2.24 / vm / .500:.3f} mol/L"),
+        "4.48 L 氯化氢": ("1.00 L", f"{4.48 / vm / 2:.3f} mol/L"),
+        "1.12 L 干燥氢气": ("锌", f"{1.12 / vm * 2:.3f} mol"),
+        "1.00 mol/L": ("0.100 L", f"{.100 * 1 / 2 * vm:.2f} L"),
+        "等体积的氮气和氧气": ("平均摩尔质量", f"{(28+32)/2:.1f} g/mol"),
+        "体积比为 3∶1": ("平均摩尔质量", f"{(3*28+32)/4:.1f} g/mol"),
+    }
+    seen = set()
+
+    def check(prompt, answer):
+        for q, v in zip(re.split("[①②③④]", prompt), re.split("[①②③④]", answer), strict=True):
+            if "标准状况" not in q:
+                continue
+            assert "0 ℃、1 atm" in q, q
+            if any(name in q for name in ("纯水", "三氧化硫", "四氯化碳")):
+                if "密度" in q:
+                    assert v.strip().lstrip("①②③④").strip() == "能用质量除以密度"
+                else:
+                    assert "不能" in v, (q, v)
+                seen.update(name for name in ("水", "三氧化硫", "四氯化碳") if name in q)
+                continue
+            (key,) = [key for key in expected if key in q]
+            condition, value = expected[key]
+            assert condition in q and value in v, (q, v, value)
+            seen.add(key)
+
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(HIGH) if layer == "banks" else (r["spec"] for r in _pack(HIGH, layer))
+        for spec in specs:
+            if "标准状况" not in str(spec):
+                continue
+            for data, _, ok, error in _enumerate_full_variant_envs(spec["variant_pool"])[0]:
+                assert ok, error
+                if "标准状况" in data.get("sc", ""):
+                    check(data["sc"], data["ok"])
+                    for gas, amount, doubled in (
+                        ("氧气", "1.00", "2.00"),
+                        ("氢气", "0.500", "1.00"),
+                    ):
+                        correct = f"{gas}约为 {amount} mol"
+                        if correct not in data["ok"]:
+                            continue
+                        wrong = data["ok"].replace(correct, f"{gas}约为 {doubled} mol")
+                        for label in ("w1", "w2", "w3"):
+                            if data[label] == wrong:
+                                assert data["tag_" + label] == "hc_molar_mass_na_unit"
+                if "标准状况" in data.get("review", ""):
+                    check(data["review"], data["right"])
+            for part in (spec, spec["unseen_transfer"]):
+                for step in part["steps"]:
+                    prompt = step["prompt_zh"]
+                    if step["answer_type"] != "choice":
+                        continue
+                    if "标准状况" in prompt:
+                        check(prompt, step["options"][step["expected_answer"]])
+                        if "平均摩尔质量" in prompt:
+                            code = "hc_avogadro_tp_cond_miss"
+                            assert set(step["distractor_misconceptions"].values()) == {code}
+                            assert "体积比" in step["why_zh"]
+                        if "锌" in prompt:
+                            assert set(step["distractor_misconceptions"].values()) == {
+                                "hc_atom_not_balanced"
+                            }
+                        if "氯化氢" in prompt and "溶液" in prompt:
+                            assert set(step["distractor_misconceptions"].values()) == {
+                                "hc_conc_dilute_vol_mix"
+                            }
+                    sub = step["hints"][1]
+                    if "标准状况" in sub["prompt_zh"]:
+                        check(sub["prompt_zh"], sub["sub_options"][sub["sub_expected"]])
+    assert seen == expected.keys() | {"水", "四氯化碳", "三氧化硫"}
+
+
+def test_standard_gas_checkpoint_in_both_languages():
+    make = importlib.import_module("deeptutor.learning.atlas.kc_templates.h_chem").TEMPLATES[
+        "h_chem.m1.k3"
+    ]
+    for seed in range(10):
+        for unseen in (True, False):
+            item = make(random.Random(seed), unseen=unseen)
+            for stem in (item.stem_zh, item.stem_en):
+                assert "atm" in stem and "circ" in stem
+                if unseen:
+                    assert "0.500 mol" in stem
+                else:
+                    assert "22.4 L" in stem
+
+
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH, "h_bio"])
+def test_science_svg_text_declares_ink(subject):
+    """Individual SVG labels must survive embedding without their parent styles."""
+    tag = re.compile(r"<text\b[^>]*>", re.I)
+    ink = re.compile(r"""\s(?:class|fill)\s*=\s*["']\s*[^'"\s]+""", re.I)
+
+    def check(source, svg):
+        for label in tag.findall(svg):
+            assert ink.search(label), (source, label)
+
+    for root in ("banks", "subjects", "edition_views"):
+        for path in (ATLAS / root / subject).rglob("*.json"):
+            for key, value in _fields(_read(path)):
+                if "<text" in value:
+                    check((path.name, key), value)
+    for layer in ("variants", "boss", "trees", "feynman", "diagrams_v2", "scenes_v1"):
+        for row in _pack(subject, layer):
+            for key, value in _fields(row):
+                if "<text" in value:
+                    check((layer, row.get("sub_kc_id"), key), value)
+    registry = get_atlas_registry()
+    defaults = set()
+    for kc in registry.iter_subject_kcs(subject):
+        tpl = kc.visualizer_binding["template_id"]
+        if tpl not in defaults:
+            check(tpl, render_visualizer_template(tpl).split("<script", 1)[0])
+            defaults.add(tpl)
+        doc = render_visualizer_template(tpl, kc_id=kc.atlas_kc_id)
+        check(kc.atlas_kc_id, doc.split("<script", 1)[0])
+    assert defaults
+
+
+def test_inline_titration_curves_preserve_both_directions_at_25_c():
+    item = next(s for s in _banks(JUNIOR) if s["sub_kc_id"] == "j_chem.u09.t05.s3")
+    svg = item["diagram_svg"]
+    assert "25 °C" in svg and "0.01 mol/L" in svg
+    assert svg.count("<text ") == 12
+    curves = re.findall(r'<path d="(M44,[^"]+)"', svg)
+    # V = (x - 44)/14 in mL. For strong acid/base at 25 °C the exact
+    # charge balance is [OH-] - [H+] = excess, [H+][OH-] = 1e-14.
+    for sign, path in zip((1, -1), curves, strict=True):
+        points = re.findall(r"[ML]([\d.]+),([\d.]+)", path)
+        assert len(points) >= 37 and ("184", "135.00") in points
+        for x, y in points:
+            volume = (float(x) - 44) / 14
+            excess = sign * 0.01 * (10 - volume) / (10 + volume)
+            ph = 7 + math.asinh(excess / 2e-7) / math.log(10)
+            assert float(y) == pytest.approx(219 - 12 * ph, abs=0.0051), (x, y, ph)
+
+
+def _all_chem_questions(subject):
+    yield from _banks(subject)
+    for layer in ("variants", "boss"):
+        yield from (row["spec"] for row in _pack(subject, layer))
+
+
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chemistry_choice_lengths_and_review_prompts(subject):
+    """Cover standalone questions and subquestions in compressed scenario pools."""
+    outliers = set()
+
+    def check(k, q, answer, wrong):
+        if "{" in answer or "①" in answer or len(answer) < 10:
+            return
+        if 5 * len(answer) > 7 * max(map(len, wrong)):
+            outliers.add((k, q, answer))
+
+    specs = _all_chem_questions(subject)
+    for spec in specs:
+        k = spec["sub_kc_id"]
+        pool = spec["variant_pool"]
+        for scenario in pool.get("scenarios", ()):
+            if "w1" in scenario:
+                check(k, scenario["sc"], scenario["ok"], [scenario[w] for w in ("w1", "w2", "w3")])
+            if "review" in scenario:
+                check(k, scenario["review"], scenario["right"], [scenario["alternative"]])
+        params = pool.get("params", {})
+        if "review_by_follow" in params:
+            for q, right, other in zip(
+                params["review_by_follow"][0],
+                params["right_by_follow"][0],
+                params["alternative_by_follow"][0],
+                strict=True,
+            ):
+                check(k, q, right, [other])
+        for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+            if st["answer_type"] != "choice":
+                continue
+            hint = st["hints"][1]
+            for q, opts, key in [
+                (st["prompt_zh"], st["options"], st["expected_answer"]),
+                (hint["prompt_zh"], hint["sub_options"], hint["sub_expected"]),
+            ]:
+                if key in opts:
+                    check(k, q, opts[key], [w for symbol, w in opts.items() if symbol != key])
+    assert not outliers, (len(outliers), sorted(outliers)[:5])
+
+
+@pytest.mark.parametrize(
+    "subject,kc,prompt,code,clues",
+    [
+        (
+            JUNIOR,
+            "u10.t02.s1",
+            "检验氯离子",
+            "jc_salt_precipitate_color_err",
+            ("AgCl", "硝酸", "沉淀"),
+        ),
+        (
+            JUNIOR,
+            "u08.t05.s2",
+            "食盐的溶解度",
+            "jc_solubility_per_100g_solution",
+            ("36.0", "136.0", "26.5%"),
+        ),
+        (HIGH, "u11.t03.s2", "单电荷分子离子峰", "hc_nmr_equiv_h_err", ("质荷比", "核磁共振")),
+        (
+            HIGH,
+            "u13.t08.s2",
+            "洗涤液中是否残留氯离子",
+            "hc_ion_test_order_interfere",
+            ("银离子", "钡离子"),
+        ),
+        (
+            HIGH,
+            "u05.t04.s1",
+            "原子在反应物与生成物之间交换",
+            "hc_eq_flag_const_var_err",
+            ("速率相等", "交换"),
+        ),
+        (HIGH, "u06.t07.s1", "只充入氮气", "hc_rate_stoich_var_err", ("氨浓度", "不变")),
+        (
+            HIGH,
+            "u06.t08.s3",
+            "恒温恒容通入氩气",
+            "hc_rate_inert_gas_err",
+            ("总压", "分压", "速率", "转化率"),
+        ),
+    ],
+)
+def test_chemistry_specific_feedback_and_offline_question(subject, kc, prompt, code, clues):
+    k = subject + "." + kc
+    tree = next(row for row in _pack(subject, "trees") if row["sub_kc_id"] == k)
+    found = 0
+    for s in _all_chem_questions(subject):
+        if s["sub_kc_id"] != k:
+            continue
+        for step in s["steps"] + s["unseen_transfer"]["steps"]:
+            if step["answer_type"] != "choice" or prompt not in step["prompt_zh"]:
+                continue
+            found += 1
+            assert code in step["distractor_misconceptions"].values()
+            assert all(x in step["why_zh"] for x in clues), step
+            assert step["why_zh"] in step["action_zh"]
+            if code == "hc_rate_inert_gas_err":
+                answer = step["options"][step["expected_answer"]]
+                assert "速率" in answer and "转化率" in answer
+            if code == "jc_solubility_per_100g_solution":
+                assert "36.0 g" in step["prompt_zh"]
+    assert found
+    question = tree["misconception_index"][code]["socratic_zh"]
+    assert question.endswith("？")
+    focus = {
+        "jc_salt_precipitate_color_err": "氯化银",
+        "jc_solubility_per_100g_solution": "分母",
+        "hc_nmr_equiv_h_err": "质荷比",
+        "hc_ion_test_order_interfere": "氯离子",
+        "hc_eq_flag_const_var_err": "交换",
+        "hc_rate_stoich_var_err": "浓度",
+        "hc_rate_inert_gas_err": "分压",
+    }
+    assert focus[code] in question
+
+
+def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
+    unit = _read(ATLAS / "subjects" / HIGH / "units" / "u10.json")
+    lesson = next(row for row in unit["sub_kcs"] if row["sub_kc_id"] == "h_chem.u10.t05.s3")
+    binding = lesson["visualizer_binding"]
+    raw = render_visualizer_template(binding["template_id"], binding["default_params"])
+    assert "干冰在常压下升华" in raw
+    assert "金刚石在适当高压下熔化" in raw
+    assert "熔融氯化铯" in raw
+
+    # One question also appears in generated pairs, review tables and hints.
+    prompt = "在适当高压下，金刚石直接熔化时主要破坏哪种作用？"
+    counts = Counter()
+    for layer, records in [
+        ("bank", _banks(HIGH)),
+        ("variants", (r["spec"] for r in _pack(HIGH, "variants"))),
+    ]:
+        for item in records:
+            if ".u10.t03." not in item["sub_kc_id"]:
+                continue
+            for _, value in _fields(item):
+                assert "金刚石熔化需" not in value
+                counts[layer] += value.count(prompt)
+            for step in item["steps"] + item["unseen_transfer"]["steps"]:
+                for hint in step["hints"]:
+                    if hint.get("prompt_zh") == prompt:
+                        opts = hint["sub_options"]
+                        expected = hint["sub_expected"]
+                        assert (opts[expected] if isinstance(opts, dict) else expected) == "共价键"
+                        counts["hints"] += 1
+    assert counts["bank"] == 3 and counts["variants"] == 51 and counts["hints"] > 0
+
+    trees = set()
+    for tree in _pack(HIGH, "trees"):
+        for field, value in _fields(tree):
+            if field == "socratic_zh" and "金刚石" in value and "干冰" in value:
+                assert "金刚石在适当高压下熔化" in value and "干冰在常压下升华" in value
+                trees.add(tree["sub_kc_id"])
+    assert len(trees) == 13
+
+
+@pytest.mark.parametrize(
+    ("template", "heading", "control", "reading"),
+    [
+        (
+            "jchem_water_electrolysis_lab_v1",
+            "Water composition, purification and hardness",
+            "Choose a water experiment",
+            "H₂ to O₂ volume ratio 2 : 1",
+        ),
+        (
+            "jchem_combustion_carbon_cycle_v1",
+            "Combustion, carbon conversions and oxygen measurements",
+            "Choose a combustion or carbon model",
+            "Only A reaches ignition",
+        ),
+        (
+            "jchem_solubility_curve_v1",
+            "Solubility curves and mass fraction",
+            "Choose a solute",
+            "Solute mass fraction",
+        ),
+        (
+            "jchem_micro_balance_v1",
+            "Balance an equation by element",
+            "Choose a reaction",
+            "Balanced in the lowest ratio",
+        ),
+        (
+            "jchem_gas_apparatus_v1",
+            "Gas collection in a two-port bottle",
+            "Choose the gas",
+            "Denser than air",
+        ),
+        (
+            "jchem_separation_inference_flow_v1",
+            "Salt purification, impurity removal and identification",
+            "Choose separation, purification or identification",
+            "Method works",
+        ),
+        (
+            "jchem_atom_ion_valence_v1",
+            "Atoms, ions and valency",
+            "Choose an atom, ion or valency model",
+            "Protons 11",
+        ),
+        (
+            "jchem_metal_activity_rack_v1",
+            "Metals in mixed salt solutions and dilute HCl",
+            "Choose the metal",
+            "Added Zn",
+        ),
+        (
+            "jchem_acid_base_salt_wheel_v1",
+            "Precipitation and neutralization",
+            "Choose two solutions",
+            "Blue Cu(OH)₂ precipitate",
+        ),
+        (
+            "chem_salt_purify_lab_v1",
+            "Purifying salt and identifying ions",
+            "Select salt purification or an ion test",
+            "Remove Mg²⁺",
+        ),
+        (
+            "chem_gas_apparatus_chain_v1",
+            "Gas purification and collection",
+            "Select a gas",
+            "Target gas",
+        ),
+        (
+            "chem_vsepr_crystal_cell_v1",
+            "Molecular shapes and unit-cell counts",
+            "Choose VSEPR geometry or unit-cell counting",
+            "Trigonal pyramidal",
+        ),
+        (
+            "chem_periodic_amphoteric_v1",
+            "Ionic radii, first ionization energy and amphoteric Al(OH)₃",
+            "Choose periodic trends or aluminum hydroxide precipitation",
+            "Atomic number 11",
+        ),
+        (
+            "chem_ionic_coexist_mole_v1",
+            "Ion compatibility and molar gas volume",
+            "Choose ion compatibility or molar gas volume",
+            "Excess dilute sulfuric acid",
+        ),
+        (
+            "chem_aqueous_delta_ph_v1",
+            "Weak acid fractions and three balance equations",
+            "Choose a monoprotic or diprotic acid",
+            "Largest fraction",
+        ),
+        (
+            "chem_redox_stepper_v1",
+            "Electron transfer in redox reactions",
+            "Choose a redox arrow convention",
+            "Electrons gained = electrons lost = 2",
+        ),
+        (
+            "chem_industrial_flow_ksp_v1",
+            "Selective precipitation of iron",
+            "Set the pH for selective precipitation",
+            "Selective precipitation",
+        ),
+        (
+            "chem_conc_acid_lab_v1",
+            "Elements in sulfuric and nitric acids",
+            "Choose acid and concentration",
+            "Cu oxidized",
+        ),
+        (
+            "chem_equilibrium_v1",
+            "Equilibrium, Q and K, and reaction rates",
+            "Adjust the reaction quotient",
+            "Forward (Q<K)",
+        ),
+        (
+            "chem_electrochem_membrane_v1",
+            "Galvanic cells, electrolysis and ion exchange",
+            "Choose a galvanic cell or a membrane electrolysis cell",
+            "Galvanic cell",
+        ),
+        (
+            "chem_organic_retrosyn_mech_v1",
+            "Breaking and forming bonds",
+            "Choose a reaction mechanism or work back to the reactants",
+            "One concerted step",
+        ),
+        (
+            "chem_organic_func_isomer_v1",
+            "Functional groups, equivalent hydrogens and retrosynthesis",
+            "Switch between stoichiometry, isomers and retrosynthesis",
+            "Phenyl acetate",
+        ),
+    ],
+)
+def test_chem_lab_english_controls_and_results(template, heading, control, reading):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    # Exercise the actual document after metadata replacement and the first
+    # draw. Static headings alone miss captions rebuilt on clicks and reset.
+    raw = render_visualizer_template(template, {}, lang="en")
+    if template == "jchem_separation_inference_flow_v1":
+        # A sample's color is a scientific observation, never an SVG paint.
+        assert all("black" not in tag.lower() for tag in re.findall(r"<text\b[^>]*>", raw))
+    dom, scripts, _ = _parse_html_for_node(raw)
+    scripts.append(
+        """
+        (function(expected){
+            const labels = [];
+            function collect(node){
+                const name=node.getAttribute('aria-label');
+                if(name) labels.push(name);
+                for(const child of node.childNodes)collect(child);
+            }
+            collect(document.body);
+            if(document.querySelector("h1").textContent!==expected[0]) throw Error("Heading: "+document.querySelector("h1").textContent);
+            if(!labels.includes(expected[1])) throw Error("Controls: "+JSON.stringify(labels));
+        })("""
+        + json.dumps([heading, control])
+        + ");"
+    )
+    [item] = _run_node_templates(
+        [dict(id=template, dom=dom, scripts=[*scripts, _CHECK_RESET_CONTROLS], exerciseAll=True)]
+    )
+    assert item["ok"], item.get("error")
+    _assert_lab_reset(item)
+    first = item["states"][0]
+    assert reading in " ".join(v["text"] for v in first["kpis"])
+    if template == "jchem_separation_inference_flow_v1":
+        assert any(v["text"] == "Black solid" for state in item["states"] for v in state["texts"])
+    for state in item["states"]:
+        labels = [node["text"] for node in state["texts"] + state["kpis"]]
+        labels.extend(state["byIdText"].values())
+        if template == "jchem_gas_apparatus_v1":
+            # The lamp leaves only 85 SVG units for its status text.
+            assert state["byIdText"]["ga-badge-txt"] in {"Works", "Try again"}
+        for label in labels:
+            assert not re.search(
+                r"[\u3400-\u9fff，。、；：！？（）]|\b(?:undefined|NaN|Infinity)\b", label
+            ), (
+                template,
+                state["tag"],
+                label,
+            )
+
+
+def test_english_redox_conservation_feedback_distinguishes_atoms_charge_and_parse_errors():
+    cases = {
+        "H2 + O2 → H2O": ("Unbalanced · O 2≠1", None),
+        "Fe²⁺ → Fe³⁺": ("Unbalanced · Charge 2≠3", None),
+        "invalid": ("Check the formulas and reaction arrow.", None),
+        "2H₂ + O₂ → 2H₂O": ("Atoms balanced, net charge on each side 0", 4),
+        "2Fe³⁺ + Fe → 3Fe²⁺": ("Atoms balanced, net charge on each side +6", 2),
+        "2KClO3 → 2KCl + 3O2": ("Atoms balanced, net charge on each side 0", 12),
+    }
+    # Check that the public parameter schema accepts the actual question.
+    # An unsupported string (including ASCII "->") selects the default example.
+    template = "chem_redox_stepper_v1"
+    settings = [dict(equation=eq) for eq in cases]
+    assert all(not validate_params_strict(template, p) for p in settings)
+    rows = _kit_states(template, settings, click="rx-check", lang="en")
+    for (eq, (status, electrons)), (initial, checked) in zip(cases.items(), rows, strict=True):
+        assert initial["rx-status"] == "Check atoms and charge", eq
+        assert checked["rx-status"] == status, eq
+        assert checked["rx-chg"] == (
+            "Electron count undetermined"
+            if electrons is None
+            else f"Electrons gained = electrons lost = {electrons}"
+        ), eq
+        for value in checked.values():
+            assert not re.search(r"[\u3400-\u9fff，。、；：！？（）]|[{]n[}]", value), (eq, value)
+
+
+@pytest.mark.parametrize("lang", ["zh", "en"])
+def test_organic_bonds_meet_the_correct_atom_and_keep_formula_labels_apart(lang):
+    from xml.etree import ElementTree
+
+    def diagram(template, params):
+        raw = render_visualizer_template(template, params, lang=lang)
+        return ElementTree.fromstring(re.search(r"<svg\b.*?</svg>", raw, re.S)[0])
+
+    def anchor(node):
+        # .th in the common Kit stylesheet takes precedence over an SVG
+        # presentation attribute. Inline alignment must win for bond endpoints.
+        style = re.search(r"text-anchor\s*:\s*(start|middle|end)", node.get("style", ""))
+        if style:
+            return style[1]
+        if "th" in node.get("class", "").split():
+            return "middle"
+        return node.get("text-anchor", "start")
+
+    mech = diagram("chem_organic_retrosyn_mech_v1", dict(mode="ester_retro"))
+    ester = mech.find(".//g[@id='orm-label']")
+    left, right = ester.findall("text")[:2]
+    assert left.text == "CH₃C(=O)" and right.text == "¹⁸OCH₂CH₃"
+    assert (anchor(left), anchor(right)) == ("end", "start")
+    bond, split = ester.findall("path")[:2]
+    a, _, b = map(float, re.findall(r"\d+", bond.get("d")))
+    cut = float(re.search(r"M(\d+)", split.get("d"))[1])
+    assert float(left.get("x")) < a < cut < b < float(right.get("x"))
+    assert left.get("y") == right.get("y")
+
+    model = diagram("chem_organic_func_isomer_v1", dict(preset="lipid", mode="isomer_nmr"))
+    lipid = model.find(".//g[@id='or-lipid']")
+    labels = lipid.findall("text")
+    axis = float(re.search(r"M(\d+)", lipid.find("path").get("d"))[1])
+    for i, group in enumerate(("CH₂", "CH", "CH₂")):
+        carbon, ester, site = labels[3 * i : 3 * i + 3]
+        assert carbon.text == group and ester.text == "— O — C(=O) — R"
+        assert (anchor(carbon), anchor(ester), anchor(site)) == ("start", "start", "end")
+        assert carbon.get("y") == ester.get("y") == site.get("y")
+        assert 0 < axis - float(carbon.get("x")) < 10  # vertical bond ends at C
+        assert float(ester.get("x")) - float(carbon.get("x")) >= 25
+        assert float(site.get("x")) < float(carbon.get("x"))
+    # In phenyl acetate and aspirin, the first O of O—C(=O)CH3 attaches
+    # to the ring. Centering the entire group would imply a different bond.
+    group = model.find(".//text[@id='or-group']")
+    carboxyl = model.find(".//g[@id='or-ortho']/text")
+    assert anchor(group) == anchor(carboxyl) == "start"
+    assert 0 < 130 - float(group.get("x")) < 10
+    assert float(carboxyl.get("x")) > 222
+
+
+@pytest.mark.parametrize(("subject", "count"), [(JUNIOR, 272), (HIGH, 424)])
+def test_english_lab_subtitles_follow_the_chemistry_binding(subject, count):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    root = ATLAS / "subjects" / subject
+    entries = [row for f in sorted((root / "units").glob("u*.json")) for row in _read(f)["sub_kcs"]]
+    captions = _read(root / "kit_en.json")["captions"]
+    assert set(captions) == {
+        r["visualizer_binding"]["default_params"]["subtitle_zh"] for r in entries
+    }
+    assert len(captions) == len(entries) == count
+    cases = []
+    for row in entries:
+        k = row["sub_kc_id"]
+        binding = row["visualizer_binding"]
+        desired = captions[binding["default_params"]["subtitle_zh"]]
+        assert desired.strip() == desired and re.search(r"[a-zA-Z]{4}", desired)
+        assert not re.search(r"[\u3400-\u9fff]|\b(?:undefined|NaN)\b", desired)
+        raw = render_visualizer_template(binding["template_id"], kc_id=k, lang="en")
+        dom, scripts, _ = _parse_html_for_node(raw)
+        scripts.append(
+            """
+            (function(sub){
+                const node=document.querySelector(".kit-sub");
+                if(!node||node.textContent!==sub) throw Error("Subtitle "+(node&&node.textContent));
+            })("""
+            + json.dumps(desired)
+            + ");"
+        )
+        cases.append(dict(id=k, dom=dom, scripts=scripts))
+        if len(cases) == 24 or row is entries[-1]:
+            for result in _run_node_templates(cases):
+                assert result["ok"], (result["id"], result.get("error"))
+            cases = []
+    if subject == JUNIOR:
+        assert any("distillation" in en and "electrolysis" in en for en in captions.values())
+    else:
+        assert any(
+            all(word in en for word in ("dry ice", "diamond", "pressure"))
+            for en in captions.values()
+        )
+
+
+def _grade_written_equation(subject, step, response):
+    return _grade_step_answer(
+        expected_answer=step["expected_answer"],
+        user_answer=response,
+        answer_type="equation",
+        options=[],
+        distractor_misconceptions=step["distractor_misconceptions"],
+        step_checker=step["checker"],
+        kc_default_checker=step["checker"],
+        kc_default_plugin="chemistry",
+        subject_id=subject,
+        prompt_zh=step["prompt_zh"],
+        language="zh",
+    )
+
+
+def _one_coefficient_error(correct, bad):
+    a, b, ca, cb, direction, condition = _verify_reaction(correct)
+    left, right, la, lb, arrow, setting = _parse_reaction(bad)
+    assert a.keys() == left.keys() and b.keys() == right.keys()
+    assert ca == cb and la != lb
+    assert (direction, condition) == (arrow, setting)
+    differences = 0
+    for before, after in ((a, left), (b, right)):
+        for term, (count, phase, marker) in before.items():
+            other = after[term]
+            assert other[1:] == (phase, marker)
+            differences += int(count != other[0])
+    assert differences == 1
+
+
+def _written_equations(subject):
+    for spec in _banks(subject):
+        for part in (spec, spec["unseen_transfer"]):
+            for st in part["steps"]:
+                if st["answer_type"] == "equation":
+                    yield spec["sub_kc_id"], st
+
+
+@lru_cache(maxsize=512)
+def _verify_written_error(key, wrong, code):
+    """A negative grading example must exhibit its named defect, with other notation intact."""
+    _verify_notation(key)
+    reactants, products, _, _, arrow, condition = _verify_reaction(key)
+    assert key != wrong
+    if code in {"jc_eq_atom_unbalanced", "hc_atom_not_balanced", "hc_redox_e_not_balanced"}:
+        _one_coefficient_error(key, wrong)
+        a, _, ca, cb, *_ = _parse_reaction(wrong)
+        if code == "hc_redox_e_not_balanced":
+            assert a["e-"] != reactants["e-"] and ca["charge"] != cb["charge"]
+        else:
+            assert any(ca[e] != cb[e] for e in ca.keys() | cb.keys() if e != "charge")
+    elif code == "hc_charge_not_balanced":
+        a, b, ca, cb, direction, other = _parse_reaction(wrong)
+        assert (direction, other) == (arrow, condition)
+        assert "e-" not in reactants and ca["charge"] != cb["charge"]
+        assert all(ca[e] == cb[e] for e in ca.keys() | cb.keys() if e != "charge")
+        assert len(a.keys() - reactants.keys()) + len(b.keys() - products.keys()) == 1
+
+        def uncharged(side):
+            return {re.sub(r"(?:\^\d+)?[+-]$", "", term): value for term, value in side.items()}
+
+        assert (uncharged(a), uncharged(b)) == (uncharged(reactants), uncharged(products))
+    elif code == "hc_hydrolysis_eq_arrow_err":
+        a, b, _, _, direction, other = _verify_reaction(wrong)
+        assert "CH3COO-" in reactants and (a, b) == (reactants, products)
+        assert (arrow, direction) == ("⇌", "→") and condition == other
+    elif code == "jc_eq_missing_cond_arrow":
+        # A marker-only distractor would also match the correct formula
+        # in the shared normalizer. Leave those to the domain checker.
+        a, b, _, _, arrow2, missing = _verify_reaction(wrong)
+        assert (a, b, arrow2) == (reactants, products, arrow)
+        assert condition and not missing
+    else:
+        _verify_notation(wrong)
+        assert code == "jc_metal_fe_fe3_in_acid"
+        a, b, *_ = _verify_reaction(wrong)
+        assert a.keys() == reactants.keys() and "Fe" in a
+        assert set(b) & {"FeCl3", "Fe2(SO4)3"} and set(products) & {"FeCl2", "FeSO4"}
+
+
+def test_junior_written_equation_errors_keep_the_reaction_and_fail_for_the_right_reason():
+    counts = Counter()
+    trees = {x["sub_kc_id"]: x for x in _pack(JUNIOR, "trees")}
+    for k, step in _written_equations(JUNIOR):
+        key = step["expected_answer"]
+        grade = _grade_written_equation(JUNIOR, step, key)
+        assert grade.is_correct and not grade.misconception_code, (k, key, grade)
+        reactants, *_ = _verify_reaction(key)
+        errors = step["distractor_misconceptions"]
+        assert "jc_eq_atom_unbalanced" in errors.values()
+        for wrong, code in errors.items():
+            _verify_written_error(key, wrong, code)
+            grade = _grade_written_equation(JUNIOR, step, wrong)
+            assert not grade.is_correct and grade.misconception_code == code, (k, wrong, grade)
+            counts[code] += 1
+        branches = trees[k]["misconception_index"]
+        for code in set(errors.values()) | {"jc_eq_missing_cond_arrow"}:
+            assert branches[code]["socratic_zh"].endswith("？")
+        if "Fe" in reactants and "HCl" in reactants:
+            assert "亚铁" in branches["jc_metal_fe_fe3_in_acid"]["socratic_zh"]
+    assert counts == Counter(
+        jc_eq_atom_unbalanced=38, jc_eq_missing_cond_arrow=18, jc_metal_fe_fe3_in_acid=4
+    )
+
+
+def test_review_checks_the_intended_error_without_treating_it_as_a_model_solution():
+    correct = r"$\ce{ Zn + H2SO4 -> ZnSO4 + H2 }\uparrow$"
+    bad = correct.replace(" + H2 }", " + 2H2 }")
+    sample = {
+        "answer_type": "equation",
+        "expected_answer": correct,
+        "distractor_misconceptions": {bad: "jc_eq_atom_unbalanced"},
+    }
+    review = _Review(JUNIOR)
+    review.visit(3, "zinc", sample, claim=False)
+    assert bad[1:-1] in review.math
+    assert review.owned == {(correct[1:-1], False)}
+    for misplaced in [correct, bad.replace("2H2", "2He"), bad.replace(r"\uparrow", "")]:
+        with pytest.raises(AssertionError):
+            review.visit(
+                3,
+                "zinc",
+                dict(sample, distractor_misconceptions={misplaced: "jc_eq_atom_unbalanced"}),
+                claim=False,
+            )
+    review.visit(3, "zinc", {"expected_answer": bad}, claim=False)
+    assert (bad[1:-1], False) in review.owned
+    with pytest.raises(AssertionError):
+        _verify_notation(bad)
+
+
+def test_high_written_equation_errors_separate_charge_electrons_and_atom_counts():
+    counts = Counter()
+    trees = {x["sub_kc_id"]: x for x in _pack(HIGH, "trees")}
+    for k, step in _written_equations(HIGH):
+        key = step["expected_answer"]
+        grade = _grade_written_equation(HIGH, step, key)
+        assert grade.is_correct and not grade.misconception_code, (k, key, grade)
+        a, *_ = _verify_reaction(key)
+        errors = step["distractor_misconceptions"]
+        base = "hc_redox_e_not_balanced" if "e-" in a else "hc_atom_not_balanced"
+        assert base in errors.values()
+        for wrong, code in errors.items():
+            _verify_written_error(key, wrong, code)
+            grade = _grade_written_equation(HIGH, step, wrong)
+            assert not grade.is_correct and grade.misconception_code == code, (k, wrong, grade)
+            assert trees[k]["misconception_index"][code]["socratic_zh"].endswith("？")
+            counts[code] += 1
+    assert counts == Counter(
+        hc_atom_not_balanced=82,
+        hc_charge_not_balanced=28,
+        hc_redox_e_not_balanced=6,
+        hc_hydrolysis_eq_arrow_err=2,
+    )
+
+
+def test_molecular_equations_require_conditions_and_gas_in_the_live_grader():
+    counts = Counter()
+    for subject in (JUNIOR, HIGH):
+        trees = {x["sub_kc_id"]: x for x in _pack(subject, "trees")}
+        for k, step in _written_equations(subject):
+            key = step["expected_answer"]
+            a, b, ca, cb, arrow, condition = _verify_reaction(key)
+            if arrow == "⇌":
+                assert not _grade_written_equation(
+                    subject, step, key.replace("<=>", "->")
+                ).is_correct
+                continue
+            if any(_formula(term)["charge"] for term in a.keys() | b.keys()):
+                continue
+            probes = []
+            if condition:
+                counts[subject, "condition"] += 1
+                for replacement in (r"\rightarrow", "="):
+                    probes.append(_CONDITION.sub(lambda _: replacement, key))
+                # The formula palette uses a bottom slot as well as a top slot.
+                for variant in (
+                    "==" + condition + "==",
+                    r"\xrightarrow[]{" + condition + "}",
+                    r"\xrightarrow{" + condition.replace("加热", "△") + "}",
+                ):
+                    equivalent = _CONDITION.sub(lambda _: variant, key)
+                    assert _grade_written_equation(subject, step, equivalent).is_correct, (
+                        k,
+                        equivalent,
+                    )
+                if "、" in condition:
+                    for part in condition.split("、"):
+                        probes.append(key.replace(condition, part))
+            for cmd, marker in ((r"\uparrow", "↑"), (r"\downarrow", "↓")):
+                if cmd in key:
+                    counts[subject, marker] += 1
+                    probes.append(key.replace(marker, "").replace(cmd, ""))
+            if probes:
+                assert _grade_written_equation(subject, step, key).is_correct
+                for wrong in probes:
+                    result = _grade_written_equation(subject, step, wrong)
+                    assert (
+                        not result.is_correct
+                        and result.misconception_code == "jc_eq_missing_cond_arrow"
+                    ), (k, wrong, result)
+                branch = trees[k]["misconception_index"]["jc_eq_missing_cond_arrow"]
+                assert branch["socratic_zh"].endswith("？")
+    assert counts == Counter(
+        {
+            (JUNIOR, "condition"): 18,
+            (JUNIOR, "↑"): 12,
+            (JUNIOR, "↓"): 6,
+            (HIGH, "condition"): 24,
+            (HIGH, "↑"): 18,
+        }
+    )
+
+
+def _notation_checks(k):
+    subject = k.split(".")[0]
+    spec = next(sp for sp in _banks(subject) if sp["sub_kc_id"] == k)
+    tree = next(t for t in _pack(subject, "trees") if t["sub_kc_id"] == k)
+    assert list(tree["step_branch_index"]) == ["s1", "s2", "s3"]
+    assert tree["step_branch_index"] == {b["step_id"]: b for b in tree["step_branches"]}
+    for part in (spec, spec["unseen_transfer"]):
+        eq, note, result = part["steps"]
+        assert [x["answer_type"] for x in (eq, note, result)] == ["equation", "choice", "numeric"]
+        assert (eq["step_id"], note["step_id"], result["step_id"]) == ("s1", "s2", "s3")
+        assert result["expected_answer"] == part.get(
+            "final_answer_template", part.get("final_answer")
+        )
+        branches = note["distractor_misconceptions"]
+        key = note["expected_answer"]
+        assert set(branches) == set(note["options"]) - {key} and len(set(branches.values())) == 3
+        assert all(
+            tree["misconception_index"][c]["socratic_zh"].endswith("？") for c in branches.values()
+        )
+        assert "jc_eq_missing_cond_arrow" in branches.values()
+        yield note["options"][key], {c: note["options"][label] for label, c in branches.items()}
+
+
+def test_both_electrolysis_products_are_checked_individually_after_equation_entry():
+    # The formula checker only records a set of marker types. The next step
+    # independently distinguishes a missing first or second upward arrow.
+    for k in ("j_chem.u04.t03.s3", "h_chem.u08.t05.s3"):
+        junior = k.startswith(JUNIOR)
+        swap = "jc_electrolysis_h2_o2_pole" if junior else "hc_electrochem_pole_swap"
+        count = "jc_eq_atom_unbalanced" if junior else "hc_redox_e_not_balanced"
+        for i, (right, errors) in enumerate(_notation_checks(k)):
+            assert right.count("↑") == 2
+            missing = errors["jc_eq_missing_cond_arrow"]
+            assert missing == right.replace("氢气↑" if i else "氧气↑", "氢气" if i else "氧气")
+            h, o = 2 << i, 1 << i
+            if junior:
+                assert f"氢气↑（{h}）" in right and f"氧气↑（{o}）" in right
+                assert (2 * h, 2 * o) == (2 * (2 << i), 2 << i)
+            else:
+                assert f"氢气↑ {h} mol" in right and f"氧气↑ {o} mol" in right
+                assert 2 * h == 4 * o == 4 << i
+            assert errors[swap].count("↑") == errors[count].count("↑") == 2
+            if not i:
+                negative, positive = ("负极", "正极") if junior else ("阴极", "阳极")
+                assert negative + "氢气" in right and positive + "氧气" in right
+                assert positive + "氢气" in errors[swap] and negative + "氧气" in errors[swap]
+            else:
+                assert right.startswith("氧气") and errors[swap].startswith("氢气")
+
+
+def test_ionic_equations_grade_precipitate_and_gas_separately_from_splitting():
+    for topic, (product, related) in {
+        "u01.t06.s2": ("碳酸钙↓", "hc_acid_salt_ratio_err"),
+        "u02.t01.s2": ("氢气↑", "hc_redox_e_not_balanced"),
+        "u02.t01.s3": ("氢氧化铜↓", "hc_weak_electrolyte_split"),
+        "u03.t03.s2": ("氢氧化铝↓", "hc_al_amphoteric_curve_err"),
+        "u03.t03.s3": ("氢氧化铝↓", "hc_al_amphoteric_curve_err"),
+    }.items():
+        k = f"h_chem.{topic}"
+        for right, errors in _notation_checks(k):
+            assert product in right and related in errors
+            assert right.translate(str.maketrans("↓↑", "↑↓")) == errors["jc_eq_missing_cond_arrow"]
+            if topic in {"u02.t01.s3", "u03.t03.s2", "u03.t03.s3"}:
+                assert "拆" in errors["hc_weak_electrolyte_split"]
+        spec = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+        for part in (spec, spec["unseen_transfer"]):
+            checker = part["steps"][0]["checker"]
+            assert checker in {"chemistry.check_ionic_splitting", "chemistry.check_charge_balance"}
+
+
+def _decimal_misconceptions(canonical):
+    """Numeric input accepts omitted zeros. Only the canonical keys are shown as choices."""
+    assert len(canonical) == 3
+    accepted = canonical.copy()
+    for value, code in canonical.items():
+        assert re.fullmatch(r"\d+\.\d{2}", value), value
+        if value.endswith("0"):
+            accepted[value[:-1]] = code
+        if value.endswith(".00"):
+            accepted[value[:-3]] = code
+    return accepted
+
+
+def test_two_decimal_answers_and_distractors_retain_trailing_zeros():
+    from decimal import ROUND_HALF_UP, Decimal
+
+    rules = {
+        "j_chem.u02.t07.s1": lambda v, t: v / t,
+        "j_chem.u03.t06.s3": lambda n, _: 64 * n / 24,
+        "j_chem.u07.t08.s2": lambda m, p: m * p * 70 / (100 * 96),
+        "j_chem.u08.t05.s2": lambda sol, _: sol * 100 / (100 + sol),
+        "j_chem.u08.t08.s3": lambda m, _: 234 / (m - Decimal("4.66")),
+        "h_chem.u02.t07.s2": lambda h, o: (2 * h + 32 * o) / (h + o),
+        "h_chem.u04.t04.s2": lambda v, _: 1000 / v,
+        "h_chem.u07.t11.s1": lambda x, y: 10 * x / y,
+        "h_chem.u10.t07.s3": lambda length, _: ((length / 2) ** 2 + 200**2).sqrt(),
+        "h_chem.u13.t08.s3": lambda m, total: 100 * m / total,
+    }
+    reached = Counter()
+    for subject in (JUNIOR, HIGH):
+        for sp in _banks(subject):
+            k = sp["sub_kc_id"]
+            if (
+                sp["steps"][-1]["answer_type"] != "numeric"
+                or "两位小数" not in sp["stem_zh_template"]
+            ):
+                continue
+            sample = sp["unseen_transfer"]
+            fields = {
+                name: sp[name]
+                for name in ("steps", "final_answer_template", "eedi_choices", "concept_rubric")
+            }
+            cases = _enumerate_full_variant_envs(sp["variant_pool"])[0]
+            for params, env, valid, error in [
+                *cases,
+                (sample["instantiated_params"], None, True, None),
+            ]:
+                assert valid, error
+                data = (
+                    sample
+                    if env is None
+                    else AtlasRegistry._format_bank_nested(fields, params, env)
+                )
+                step = data["steps"][-1]
+                value = rules[k](Decimal(str(params["qty"])), Decimal(str(params.get("aux", 1))))
+                result = str(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+                assert (
+                    data.get("final_answer_template", data.get("final_answer"))
+                    == step["expected_answer"]
+                    == result
+                ), (k, params)
+                tags = step["distractor_misconceptions"]
+                visible = dict(list(tags.items())[:3])
+                assert tags == _decimal_misconceptions(visible), (k, params, tags)
+                shown = [result, *visible]
+                for answer, code in tags.items():
+                    if answer in visible:
+                        continue
+                    grade = _grade_step_answer(
+                        expected_answer=result,
+                        user_answer=answer,
+                        answer_type="numeric",
+                        options=[],
+                        distractor_misconceptions=tags,
+                        step_checker=step["checker"],
+                        kc_default_checker=step["checker"],
+                        kc_default_plugin="chemistry",
+                        subject_id=subject,
+                        prompt_zh=step["prompt_zh"],
+                        language="zh",
+                        unit_suffix=step.get("unit_suffix"),
+                    )
+                    assert not grade.is_correct and grade.misconception_code == code, (k, answer)
+                assert len(set(shown)) == 4 and all(
+                    re.fullmatch(r"\d+\.\d{2}", x) for x in shown
+                ), (k, shown)
+                assert "结果为 " + result in step["action_zh"] == step["hints"][-1]["text_zh"]
+                assert any(step["action_zh"] in row["point_zh"] for row in data["concept_rubric"])
+                if env is not None:
+                    assert {x["text_zh"] for x in data["eedi_choices"]} == set(shown)
+                reached[k] += 1
+    assert reached.keys() == rules.keys()
+    assert sum(reached.values()) == 1139
+
+
+def test_required_equation_rubrics_match_the_assigned_reaction_and_conditions():
+    checked = Counter()
+    for subject in JUNIOR, HIGH:
+        for spec in _banks(subject):
+            k = spec["sub_kc_id"]
+            for part in (spec, spec["unseen_transfer"]):
+                for step in part["steps"]:
+                    if step["answer_type"] != "equation":
+                        continue
+                    (rubric,) = [r for r in part["concept_rubric"] if r["id"] == "r1"]
+                    key = step["expected_answer"]
+                    reactions = [
+                        r
+                        for r in re.findall(r"\$[^$]+\$", rubric["point_zh"])
+                        if _MATH_REACTION.search(r)
+                    ]
+                    assert rubric["required"] and reactions == [key], (k, key, reactions)
+                    if k == "j_chem.u06.t02.s1":
+                        left, right, _, _, _, condition = _verify_reaction(key)
+                        assert set(left) == {"C", "O2"} and set(right) == {"CO2"}
+                        assert condition == "点燃" and "完全燃烧" in rubric["point_zh"]
+                    checked[subject] += 1
+    assert checked == {JUNIOR: 38, HIGH: 88}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -799,6 +1924,12 @@ def _visible_labels(raw):
 def _fields(obj, key=""):
     if isinstance(obj, dict):
         for name, v in obj.items():
+            if name == "distractor_misconceptions" and obj.get("answer_type") == "equation":
+                for response, code in v.items():
+                    _verify_written_error(obj["expected_answer"], response, code)
+                    yield "verified_wrong_equation", response
+                    yield "misconception_code", code
+                continue
             if isinstance(name, str) and ("$" in name or "\\" in name):
                 yield "key", name
             yield from _fields(v, name)
@@ -891,7 +2022,7 @@ class _Review:
                 for tex in _spans(t, latex):
                     assert tex, (where, field, t)
                     self.math[tex] += 1
-                    if _MATH_REACTION.search(tex):
+                    if _MATH_REACTION.search(tex) and field != "verified_wrong_equation":
                         # A, B and C here are arbitrary substances, not element symbols.
                         if fallback and tex.startswith(r"\text{A}") and r"\text{B}" in tex:
                             continue
@@ -1207,6 +2338,8 @@ def _check_exercise(review, layer, k, data, holdout):
     matrix_steps = [s for s in data["steps"] if s.get("step_id") == "s_matrix_blank"]
     review.visit(layer, k, {**data, "steps": regular_steps}, claim=False)
     for mstep in matrix_steps:
+        review.steps[k].add(mstep["step_id"])
+        review.codes[k].update(mstep["distractor_misconceptions"].values())
         assert mstep["answer_type"] == "short" and mstep.get("expected_answer"), (k, mstep)
         declared_slots = set((mstep.get("options") or {}).keys())
         unresolved = set(_find_unresolved_placeholders(mstep.get("prompt_zh") or ""))
@@ -1285,9 +2418,13 @@ def _check_exercise(review, layer, k, data, holdout):
         eedi = data["eedi_choices"]
         assert len(eedi) == 4, k
         assert [e["text_zh"] for e in eedi if e["is_correct"]] == [final], k
-        assert {
+        expected_codes = {
             e["answer_value"]: e["misconception_code"] for e in eedi if not e["is_correct"]
-        } == codes, k
+        }
+        if step["answer_type"] == "numeric" and "保留两位小数" in stem:
+            assert set(expected_codes) == set(list(codes)[:3]), k
+            expected_codes = _decimal_misconceptions(expected_codes)
+        assert expected_codes == codes, k
         if options:
             assert {e["answer_value"]: e["text_zh"] for e in eedi} == options, k
         _choice({e["answer_value"]: e["text_zh"] for e in eedi}, key, k)
@@ -1850,6 +2987,82 @@ def test_whiteboard_bar_labels_keep_their_units_and_chemical_amounts(subject):
         assert bars == pytest.approx(values, abs=1e-8), topic
 
 
+@pytest.mark.parametrize("k", ["j_chem.u05.t04.s1", "h_chem.u01.t10.s1"])
+def test_chem_matrix_grading_after_shuffle(k):
+    """Route every submitted matrix to its first failed conservation or mass check."""
+    registry = get_atlas_registry()
+    binding = registry.get_kc(k).verifier_binding
+    shown, _ = _prepare_problem_spec(registry.get_sub_kc_bank_spec(k, seed=0), seed=5)
+    step = shown.steps[-1]
+    assert step.step_id == "s_matrix_blank" and step.answer_type == "short"
+    assert step.expected_answer in step.hints[-1].prompt_zh
+    tree = offline_tutor_store.get_tutor_tree(k)
+    (branch,) = [b for b in tree["step_branches"] if b["step_id"] == step.step_id]
+    assert (
+        branch
+        == tree["step_branch_index"][step.step_id]
+        == offline_tutor_store.get_step_branch(k, step.step_id)
+    )
+    errors = {}
+    junior = k.startswith("j_")
+    if junior:
+        assert "分子个数比" in step.prompt_zh and "相对原子质量" in step.prompt_zh
+    else:
+        assert "稀" in step.prompt_zh and "水中的氮" not in step.hints[1].sub_options
+        assert "硝酸铜" in step.hints[1].sub_expected
+    slots = ("n1", "n2", "m1", "m3") if junior else ("c1", "c2", "c3", "c4")
+    choices = [list(map(int, step.options[key].split("|"))) for key in slots]
+    for values in itertools.product(*choices):
+        code = ""
+        if junior:
+            h2, o2, hydrogen_mass, water_mass = values
+            answer = r"\begin{bmatrix}%d & %d & 2 \\ %d & 32 & %d\end{bmatrix}" % values
+            if h2 != 2 or o2 != 1:
+                code = (
+                    "jc_formula_subscript_mix"
+                    if h2 == 4 or (h2 == 2 and o2 == 2)
+                    else "jc_eq_atom_unbalanced"
+                )
+            elif hydrogen_mass != h2 * 2 or water_mass != 2 * 18:
+                code = (
+                    "jc_eq_stoich_ratio_coef_miss"
+                    if hydrogen_mass == 2 or (hydrogen_mass == 4 and water_mass == 18)
+                    else "jc_formula_mr_add_mul_err"
+                )
+        else:
+            cu, acid, no, water = values
+            answer = r"\begin{bmatrix}%d & %d \\ %d & %d\end{bmatrix}" % values
+            if 2 * cu != 3 * no:
+                code = "hc_redox_e_not_balanced"
+            elif cu != 3 or acid != 3 * 2 + no or acid != 2 * water:
+                code = "hc_atom_not_balanced"
+        result = _grade_step_answer(
+            expected_answer=step.expected_answer,
+            user_answer=answer,
+            answer_type=step.answer_type,
+            options=step.options,
+            distractor_misconceptions=step.distractor_misconceptions,
+            step_checker=step.checker,
+            kc_default_checker=binding["checker"],
+            kc_default_plugin=binding["plugin"],
+            subject_id=shown.subject_id,
+            prompt_zh=step.prompt_zh,
+            language="zh",
+        )
+        assert result.is_correct == (not code), (k, answer, result)
+        assert result.misconception_code == code, (k, answer, result)
+        if code:
+            assert result.grading_tier == "stem_distractor"
+            errors[answer] = code
+        else:
+            assert answer == step.expected_answer
+    assert len(errors) == 80 and errors == step.distractor_misconceptions
+    for code in set(errors.values()):
+        assert code in MISCONCEPTION_TAXONOMY
+        question = offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        assert question.endswith("？") and step.expected_answer not in question
+
+
 def _check_grading(exercise, binding, *, seed):
     """Use the learner's shuffled letters and text. Final options keep their source keys."""
     shown, maps = _prepare_problem_spec(exercise, seed=seed)
@@ -2182,6 +3395,182 @@ _QUICK_CHECK_NEGATIVES = {
 }
 
 
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_chem_kit_modules_stay_below_950_lines(subject):
+    sources = sorted((ATLAS / "kit_v2" / "subjects").glob(subject + "*.py"))
+    assert sources
+    for file in sources:
+        lines = len(file.read_text("utf-8").splitlines())
+        assert lines < 950, (file.name, lines)
+
+
+# The shared DOM recorder captures SVG and readouts but omits form values.
+# Compare range values numerically, including defaults authored as "5.00".
+_CHECK_RESET_CONTROLS = """
+(function () {
+  function controls() {
+    return ['input','button','select'].flatMap(function(tag){
+      return Array.from(document.querySelectorAll(tag)).map(function(el) {
+        return [el.id, el.getAttribute('type')==='range'?Number(el.value):el.value, el.checked, el.disabled, el.getAttribute('aria-pressed'),
+          el.getAttribute('aria-valuetext'), el.getAttribute('aria-selected')];
+      });
+    });
+  }
+  const start=controls();
+  document.querySelectorAll('button').forEach(function(button){
+    if(button.getAttribute('data-go')==='reset'){
+      button.addEventListener('click', function(){
+        const end=controls();
+        start.forEach(function(before,i){
+          if (JSON.stringify(before)!==JSON.stringify(end[i])) {
+            throw new Error('Reset mismatch '+JSON.stringify([before,end[i]]));
+          }
+        });
+      });
+    }
+  });
+})();
+"""
+
+
+def _assert_lab_reset(item):
+    name = item["id"]
+    assert item["ok"], (name, item.get("error"))
+    first, *rest = item["states"]
+    reset = [s for s in rest if s["tag"] == "reset"]
+    assert reset, name
+    for state in reset:
+        for field in ("kpis", "texts", "byIdText", "elements", "allSvgGeom"):
+            assert first[field] == state[field], (name, field)
+
+
+@pytest.mark.parametrize(
+    "template,params,buttons",
+    [
+        ("jchem_water_electrolysis_lab_v1", dict(mode="electrolysis", charge_q=5), ()),
+        ("jchem_separation_inference_flow_v1", dict(mode="filter", step=2), ()),
+        ("jchem_atom_ion_valence_v1", dict(mode="ion", z=11, pair=1), ()),
+        ("jchem_combustion_carbon_cycle_v1", dict(mode="carbon"), ("jcc-cool", "jcc-reset")),
+        ("chem_aqueous_delta_ph_v1", dict(acid="CH3COOH", ph=4.75), ()),
+        (
+            "chem_periodic_amphoteric_v1",
+            dict(tab="amphoteric_al", naoh=4),
+            ("pa-reverse", "pa-reset"),
+        ),
+        ("chem_periodic_amphoteric_v1", dict(tab="radius_i1", naoh=2), ()),
+        (
+            "chem_organic_retrosyn_mech_v1",
+            dict(mode="elim_add", step=3, temp=170),
+            ("orm-substrate", "orm-low", "orm-reset"),
+        ),
+        ("chem_ionic_coexist_mole_v1", dict(mode="coexist", ph_env="alkali"), ()),
+        (
+            "chem_conc_acid_lab_v1",
+            dict(acid="conc_H2SO4", metal="Fe", heated=False),
+            ("cca-heat", "cca-reset"),
+        ),
+    ],
+)
+def test_chem_lab_reset_after_mode_changes(template, params, buttons):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    raw = render_visualizer_template(template, params)
+    dom, scripts, _ = _parse_html_for_node(raw)
+    actions = []
+    for button in buttons:
+        if button == "jcc-cool":
+            actions.append(dict(type="setSeg", segId="jcc-mode", value="o2"))
+        if button == "orm-substrate":
+            actions.append(dict(type="setSeg", segId="orm-mode", value="sn2_sn1"))
+        if button == "orm-low":
+            actions.append(dict(type="setSeg", segId="orm-mode", value="elim_add"))
+        actions.append(dict(type="click", id=button))
+    if actions:
+        assert all(f'id="{button}"' in raw for button in buttons)
+        actions.append(dict(type="snapshot", tag="reset"))
+    (result,) = _run_node_templates(
+        [
+            dict(
+                id=template,
+                dom=dom,
+                scripts=[*scripts, _CHECK_RESET_CONTROLS],
+                exerciseAll=True,
+                customActions=actions,
+            )
+        ]
+    )
+    _assert_lab_reset(result)
+
+
+@pytest.mark.parametrize(
+    "medium,coexisting,colorless",
+    [
+        ("acid", {0, 4}, {0}),
+        ("neutral", {1, 3, 5}, {1, 5}),
+        ("alkali", {0, 5}, {0, 5}),
+        ("fe3_oxid", {2, 3}, set()),
+    ],
+)
+def test_colorless_is_an_extra_constraint_not_a_reaction(medium, coexisting, colorless):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
+
+    run = _exec_single_template(
+        "chem_ionic_coexist_mole_v1",
+        dict(mode="coexist", ph_env=medium),
+        [
+            dict(type="setSeg", segId="icm-color", value="clear"),
+            dict(type="snapshot", tag="color"),
+            dict(type="setSeg", segId="icm-mode", value="na_stp"),
+            dict(type="snapshot", tag="gas"),
+            dict(type="setSeg", segId="icm-mode", value="coexist"),
+            dict(type="snapshot", tag="back"),
+            dict(type="click", id="icm-reset"),
+            dict(type="snapshot", tag="reset"),
+        ],
+    )
+    first, clear, gas, back, _ = run["states"]
+    a, b = first["byIdText"], clear["byIdText"]
+    assert a["icm-criterion"] == "能否大量共存"
+    assert b["icm-criterion"] == "是否符合题设" and "无色" in b["icm-foot"]
+    assert gas["elements"]["icm-g-coex"]["display"] == "none"
+    assert back["byIdText"] == b
+    for i in range(6):
+        result, why = f"icm-result{i}", f"icm-why{i}"
+        assert a[result] == ("能" if i in coexisting else "不能")
+        assert b[result] == ("符合" if i in colorless else "不符")
+        if i not in coexisting - colorless:
+            assert a[why] == b[why]
+        else:
+            assert "共存" in b[why]
+            assert {"acid": "浅绿", "neutral": "蓝色", "fe3_oxid": "介质有色"}[medium] in b[why]
+    if medium == "acid":
+        assert "硝酸根" in b["icm-why5"] and "氧化" in b["icm-why5"]
+    elif medium == "neutral":
+        assert "Cu²⁺" in b["icm-set3"] and "起始" in b["icm-context"]
+    elif medium == "alkali":
+        assert "碱过量" in b["icm-why4"]
+    else:
+        assert "络合" in b["icm-why1"]
+    _assert_lab_reset(run)
+
+
+def test_liquid_volume_stays_unset_without_density():
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
+
+    item = _exec_single_template(
+        "chem_ionic_coexist_mole_v1",
+        dict(mode="na_stp", n_mol=2, temp_cond="liquid"),
+    )
+    elements = item["states"][0]["elements"]
+    volume = elements["icm-vol-bar"]
+    assert volume["display"] == "none" and float(volume["attrs"]["height"]) == 0
+    assert float(elements["icm-na-bar"]["attrs"]["height"]) > 0
+    assert elements["icm-factor"]["text"] == "V = m / ρ"
+
+
 def _visuals(review, catalog, *, exhaustive=False):
     """Use the project's existing DOM harness, including content generated after a click."""
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
@@ -2191,7 +3580,12 @@ def _visuals(review, catalog, *, exhaustive=False):
 
     subject = review.subject
     sources = sorted((ATLAS / "kit_v2" / "subjects").glob(subject + "*.py"))
-    assert len(sources) == (3 if subject == HIGH else 2)
+    expected_sources = (
+        {"h_chem_a", "h_chem_b", "h_chem_g6", "h_chem_kit_text"}
+        if subject == HIGH
+        else {"j_chem", "j_chem_g6"}
+    )
+    assert {path.stem for path in sources} == expected_sources
     for file in sources:
         tree = ast.parse(file.read_text("utf-8"))
         for node in ast.walk(tree):
@@ -2225,7 +3619,12 @@ def _visuals(review, catalog, *, exhaustive=False):
             ("jchem_micro_balance_v1", dict(reaction_id=r, c1=x, c2=y, c3=z))
             for r, x, y, z in (("h2_o2", 2, 1, 2), ("kmno4", 2, 1, 1), ("ch4_o2", 1, 2, 2))
         )
+    exercised = set()
     for i, (template, params) in enumerate(initial):
+        controls = {k: v for k, v in params.items() if k not in ("title_zh", "subtitle_zh")}
+        signature = (template, json.dumps(controls, sort_keys=True))
+        exercise_all = exhaustive or signature not in exercised
+        exercised.add(signature)
         raw = render_visualizer_template(template, params)
         # Do not treat the regex anchors in the shared JS shell as TeX.
         review.visit(11, template, _visible_labels(raw))
@@ -2241,17 +3640,19 @@ def _visuals(review, catalog, *, exhaustive=False):
             dict(
                 id=f"{template}:{i}",
                 dom=dom,
-                scripts=scripts,
-                exerciseAll=exhaustive or not params,
+                scripts=[*scripts, _CHECK_RESET_CONTROLS] if exercise_all else scripts,
+                exerciseAll=exercise_all,
                 customActions=_click_actions(extra_click),
             )
         )
         if len(cases) == 16 or i + 1 == len(initial):
             results = _run_node_templates(cases)
             assert len(results) == len(cases)
-            for item in results:
+            for case, item in zip(cases, results, strict=True):
                 name = item["id"]
                 assert item["ok"] and item["states"], (name, item.get("error"))
+                if case["exerciseAll"]:
+                    _assert_lab_reset(item)
                 for state in item["states"]:
                     texts = {
                         key: v
@@ -2377,7 +3778,7 @@ def _click_actions(button):
     return [dict(type="click", id=button), dict(type="snapshot", tag=button)] if button else []
 
 
-def _kit_states(template, params, *, click=None):
+def _kit_states(template, params, *, click=None, lang="zh"):
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
         _parse_html_for_node,
         _run_node_templates,
@@ -2385,7 +3786,7 @@ def _kit_states(template, params, *, click=None):
 
     batch = []
     for i, p in enumerate(params):
-        dom, scripts, _ = _parse_html_for_node(render_visualizer_template(template, p))
+        dom, scripts, _ = _parse_html_for_node(render_visualizer_template(template, p, lang=lang))
         batch.append(
             dict(
                 id=str(i),
@@ -2401,6 +3802,53 @@ def _kit_states(template, params, *, click=None):
         assert row["id"] == str(i) and row["ok"], (template, params[i], row.get("error"))
         assert len(row["states"]) == 1 + int(bool(click))
         yield tuple(state["byIdText"] for state in row["states"])
+
+
+@pytest.mark.parametrize(
+    "template,parameter,slider,initial",
+    [
+        ("chem_equilibrium_v1", "q", "eq-q", "3.24523"),
+        ("chem_equilibrium_v1", "q", "eq-q", "2.34525"),
+        ("chem_equilibrium_v1", "q", "eq-q", "0.1000012"),
+        ("chem_equilibrium_v1", "q", "eq-q", "1.00000001"),
+        ("chem_ionic_coexist_mole_v1", "n_mol", "icm-n", "0.505"),
+        ("bio_population_ecosystem_flow_v1", "r_rate", "pef-r", "0.205"),
+    ],
+)
+def test_science_slider_default_is_on_its_own_grid(template, parameter, slider, initial):
+    # Browsers snap range.value to min + n * step before the first draw.
+    # The project's Node DOM accepts invalid defaults without snapping.
+    params = {parameter: float(initial)}
+    if parameter == "q":
+        params["k"] = float(initial)
+    html = render_visualizer_template(template, params)
+    (tag,) = re.findall(rf'<input\b[^>]*\bid="{slider}"[^>]*>', html)
+    fields = dict(re.findall(r'(\w+)="([^"]*)"', tag))
+    value = Fraction(fields["value"])
+    assert value == Fraction(initial)
+    assert (value - Fraction(fields["min"])) % Fraction(fields["step"]) == 0
+    if parameter == "q":
+        ((state,),) = _kit_states(template, [params])
+        assert "Q=K" in state["eq-dir"]
+        assert float(state["eq-qv"]) == float(initial)
+        assert float(state["eq-k-show"].split("=")[1]) == float(initial)
+
+
+@pytest.mark.parametrize(
+    "quotient,constant", [(1.0, 1.000001), (1.00000001, 1.0), (1.0000000008, 1.0000000007)]
+)
+def test_near_equilibrium_displays_resolvable_quotient_and_constant(quotient, constant):
+    params = dict(q=quotient, k=constant)
+    ((state,),) = _kit_states("chem_equilibrium_v1", [params])
+    direction = state["eq-dir"]
+    displayed_q = float(direction.split("，")[0].split("=")[1])
+    displayed_k = float(state["eq-k-show"].split("=")[1])
+    assert ("Q<K" if quotient < constant else "Q>K") in direction
+    assert displayed_q != displayed_k
+    assert displayed_q < constant if quotient < constant else displayed_q > constant
+    assert (displayed_q < displayed_k) == (quotient < constant)
+    assert state["eq-q-svg"] == "Q=" + direction.split("，")[0].split("=")[1].strip()
+    assert state["eq-k-svg"] == "K=" + state["eq-k-show"].split("=")[1].strip()
 
 
 def test_equilibrium_constant_and_reaction_quotient_respond_to_different_controls():

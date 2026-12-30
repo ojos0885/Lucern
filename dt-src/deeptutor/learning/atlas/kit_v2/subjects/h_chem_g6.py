@@ -1,6 +1,6 @@
 """High School Chemistry Batch G6 Kit v2 interactive template builders (2 templates).
 
-Pure headless module: imports only stdlib and ``..shell`` craft helpers.
+Uses the shared Kit shell and the science label dictionary.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 
 H_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = (
     "chem_organic_retrosyn_mech_v1",
@@ -25,6 +26,7 @@ H_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = (
 )
 
 
+@bilingual("chem_organic_retrosyn_mech_v1")
 def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "sn2_sn1")
     if mode not in ("sn2_sn1", "elim_add", "ester_retro"):
@@ -93,10 +95,10 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
         <text class="ts" x="489" y="323" text-anchor="middle">分子内消去成烯</text>
       </g>
       <g id="orm-label" data-s="2" style="display:none">
-        <text class="th" x="305" y="169" text-anchor="end">CH₃C(=O)</text>
-        <path d="M306 164 H321" stroke="var(--text)" stroke-width="1.8"/>
-        <text class="th" x="324" y="169">¹⁸OCH₂CH₃</text>
-        <path d="M313 135 V191" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text class="th" x="300" y="169" style="text-anchor:end">CH₃C(=O)</text>
+        <path d="M303 164 H337" stroke="var(--text)" stroke-width="1.8"/>
+        <text class="th" x="340" y="169" style="text-anchor:start">¹⁸OCH₂CH₃</text>
+        <path d="M320 135 V191" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
         <path d="M320 202 V227 M320 227 H168 V260 M320 227 H472 V260" stroke="var(--info)" fill="none" stroke-width="2"/>
         <text class="th" x="168" y="284" text-anchor="middle">CH₃COOH</text>
         <text class="ts" x="168" y="314" text-anchor="middle">提供乙酰基</text>
@@ -135,33 +137,32 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
             el('sv').textContent='第 '+(i+1)+' 项';
             el('tv').textContent=t+' ℃';
             let steps,notes,kpis,detail,title;
+            // Rate profiles are schematic. Temperature does not select the substrate.
+            const sn1=tertiary,ether=t===140,ene=t===170;
+            el('epath').setAttribute('d',sn1?'M80 245 C120 245 126 149 164 149 S195 218 224 218 S251 186 274 186 S313 273 352 273':
+                'M80 245 C110 245 121 218 140 202 S184 149 215 149 S304 273 352 273');
+            const [x,y]=(sn1?[[80,245],[164,149],[274,186],[352,273]]:[[80,245],[140,202],[215,149],[352,273]])[i];
+            el('edot').setAttribute('cx',x);el('edot').setAttribute('cy',y);
+            el('upper').setAttribute('stroke-width',ether?4:1.8);
+            el('lower').setAttribute('stroke-width',ene?4:1.8);
             if(!sub)el('path').textContent=el('rate').textContent=el('note').textContent='';
             if(sub){
-                // Rate profiles are schematic. Temperature does not select the substrate.
-                const sn1=tertiary;
                 title=sn1?'叔丁基溴在水中溶剂解':'氢氧根取代溴甲烷中的溴';
                 steps=sn1?['叔丁基溴','碳溴键异裂','水进攻','脱质子']:['溴甲烷','背面靠近','过渡态','甲醇'];
                 notes=sn1?['叔碳连接三个甲基','异裂产生碳正离子和溴离子','水分子的氧提供孤电子对','脱去质子得到叔丁醇']:
                     ['羟基取代溴原子','氢氧根从离去基团背面进攻','碳氧键形成与碳溴键断裂协同','产物甲醇没有手性碳'];
                 kpis=sn1?['SN1 取代','平面碳正离子中间体','叔丁醇']:['SN2 取代','一步协同反应','甲醇'];
-                document.getElementById('orm-epath').setAttribute('d',sn1?'M80 245 C120 245 126 149 164 149 S195 218 224 218 S251 186 274 186 S313 273 352 273':
-                    'M80 245 C110 245 121 218 140 202 S184 149 215 149 S304 273 352 273');
-                const [x,y]=(sn1?[[80,245],[164,149],[274,186],[352,273]]:[[80,245],[140,202],[215,149],[352,273]])[i];
-                el('edot').setAttribute('cx',x);el('edot').setAttribute('cy',y);
                 el('path').textContent=sn1?'先解离，再被水捕获':'一个过渡态';
                 el('rate').textContent=sn1?'v = k c(RBr)':'v = k c(CH₃Br)c(OH⁻)';
                 el('note').textContent=sn1?'末端质子转移未单独画出':'无碳正离子中间体';
                 detail=sn1?'叔丁基溴的中心碳连着三个相同的甲基，不能据此声称得到外消旋体。图中只分析其取代路径。':
                     'CH₃Br + OH⁻ —水溶液、加热→ CH₃OH + Br⁻。若反应中心是手性碳，背面进攻会使其空间构型翻转。溴甲烷的三个氢相同。';
             }else if(alcohol){
-                const ether=t===140,ene=t===170;
                 title='乙醇在浓硫酸作用下的两种脱水方式';
                 steps=['识别羟基','比较条件','定位断键','核对原子'];
                 notes=['乙醇有羟基和相邻碳上的氢','两个典型温度对应不同主产物',
                     ether?'两个乙基之间通过氧原子连接':ene?'相邻碳之间形成双键':'先比较分子内与分子间脱水',
                     ether?'两分子乙醇失去一分子水':ene?'一分子乙醇失去一分子水':'两种途径均生成水'];
-                el('upper').setAttribute('stroke-width',ether?4:1.8);
-                el('lower').setAttribute('stroke-width',ene?4:1.8);
                 kpis=[t+' ℃',ene?'分子内脱水':ether?'分子间脱水':'仅凭温度不能断定主产物',
                     ene?'CH₂=CH₂（乙烯）':ether?'CH₃CH₂OCH₂CH₃（乙醚）':'选 140 ℃ 或 170 ℃ 对照'];
                 detail=ene?'CH₃CH₂OH —浓硫酸、170 ℃→ CH₂=CH₂↑ + H₂O。断开碳氧键和相邻碳上的碳氢键，形成碳碳双键。':
@@ -199,6 +200,7 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_ionic_coexist_mole_v1")
 def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "coexist")
     if mode not in ("coexist", "na_stp"):
@@ -207,6 +209,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     if ph_env not in ("acid", "neutral", "alkali", "fe3_oxid"):
         ph_env = "acid"
     n_mol = _safe_float(params.get("n_mol"), 1.0, 0.5, 4.0)
+    n_step = 10.0 ** -max(2, len(str(n_mol).partition(".")[2]))
     temp_cond = _safe_str(params.get("temp_cond"), "stp")
     if temp_cond not in ("stp", "non_stp", "liquid"):
         temp_cond = "stp"
@@ -228,6 +231,12 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
         ],
         ph_env,
     )
+    seg_color = _seg_group(
+        "icm-color",
+        "选择是否要求溶液无色",
+        [("any", "不限颜色"), ("clear", "要求无色")],
+        "any",
+    )
     seg_cond = _seg_group(
         "icm-cond",
         "选择标准状况与物质聚集态",
@@ -248,8 +257,9 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     body = f"""<section class="ctrl-bar">
   {seg_mode}
   {seg_ph}
+  {seg_color}
   <div id="icm-gas">
-    {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=0.01)}
+    {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=n_step)}
     {seg_cond}
   </div>
   <button type="button" id="icm-reset" data-go="reset" aria-label="重置 Reset">重置</button>
@@ -270,7 +280,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
       <g id="icm-g-coex" data-s="1">
         <rect x="30" y="50" width="580" height="30" rx="5" fill="url(#icm-wash-i)"/>
         <text x="105" y="70" class="ts" text-anchor="middle">待判离子</text>
-        <text x="250" y="70" class="ts" text-anchor="middle">能否大量共存</text>
+        <text x="250" y="70" class="ts" text-anchor="middle" id="icm-criterion">能否大量共存</text>
         <text x="455" y="70" class="ts" text-anchor="middle">理由</text>
         {"".join(rows)}
       </g>
@@ -310,14 +320,14 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
                 ['OH⁻',false,'与氢离子生成水'],
                 ['HCO₃⁻',false,'酸化后放出二氧化碳'],
                 ['Ba²⁺',false,'硫酸钡沉淀'],
-                ['Fe²⁺、Na⁺',true,'隔绝空气，未加氧化剂'],
+                ['Fe²⁺、Na⁺',true,'隔绝空气，未加氧化剂','可共存，亚铁离子显浅绿色'],
                 ['Fe²⁺、NO₃⁻',false,'酸性条件下硝酸根氧化亚铁离子']
             ]],
             neutral:['以 25 ℃ 的中性水为溶剂',[
                 ['Ag⁺、Cl⁻',false,'氯化银沉淀'],
                 ['Na⁺、NO₃⁻',true,'硝酸钠易溶'],
                 ['Ba²⁺、SO₄²⁻',false,'硫酸钡沉淀'],
-                ['K⁺、Cl⁻',true,'氯化钾易溶'],
+                ['Cu²⁺、NO₃⁻',true,'硝酸铜易溶','可共存，铜离子显蓝色'],
                 ['Ca²⁺、CO₃²⁻',false,'碳酸钙沉淀'],
                 ['K⁺、SO₄²⁻',true,'没有明显反应']
             ]],
@@ -338,56 +348,72 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
                 ['CO₃²⁻',false,'酸性条件下生成二氧化碳']
             ]]
         };
-        function coexist(){
-            el('vol').textContent=el('count').textContent=el('factor').textContent='';
-            const [name,rows]=sets[_gs('icm-ph',env0)];
+        function coexist(active){
+            const env=_gs('icm-ph',env0);
+            const [name,rows]=sets[env];
+            const clear=_gs('icm-color','any')==='clear';
+            const mediumColor=env==='fe3_oxid'?'可共存，但含铁离子的介质有色':'';
+            el('criterion').textContent=clear?'是否符合题设':'能否大量共存';
             let good=0;
-            rows.forEach(([candidate,ok,why],i)=>{
+            rows.forEach(([candidate,compatible,why,ionColor],i)=>{
+                const exclusion=clear && compatible && (mediumColor || ionColor);
+                const ok=compatible && !exclusion;
                 if(ok)good++;
                 el('status'+i).setAttribute('fill',ok?'var(--ok)':'var(--risk)');
-                el('set'+i).textContent=candidate;
-                el('result'+i).textContent=ok?'能':'不能';
-                el('why'+i).textContent=why;
+                el('set'+i).textContent=active?candidate:'';
+                const result=clear?(ok?'符合':'不符'):(ok?'能':'不能');
+                el('result'+i).textContent=active?result:'';
+                el('why'+i).textContent=active?(exclusion || why):'';
             });
+            if(!active)return;
             el('k1').textContent=el('title').textContent=name;
-            el('k2').textContent=good+' 组能大量共存';
-            el('k3').textContent=(rows.length-good)+' 组不能大量共存';
-            el('foot').textContent='逐行独立判断，不能跨行合并';
-            el('context').textContent='每行另取一份相同的介质，忽略不参与反应的配对离子。按中学常见溶液条件考虑，不额外引入氧化剂或还原剂。';
+            el('k2').textContent=good+(clear?' 组符合题设':' 组能大量共存');
+            el('k3').textContent=(rows.length-good)+(clear?' 组不符':' 组不能大量共存');
+            el('foot').textContent=clear?'先判大量共存，再判溶液是否无色':'逐行独立判断，不能跨行合并';
+            const premise=env==='neutral'?'中性只描述起始的水，溶解后 pH 可改变。':'';
+            el('context').textContent=premise+'各行独立，忽略无色且不参与反应的配对离子，不额外引入氧化剂或还原剂。'+
+                (clear?'按常见水溶液中大量离子的颜色判断，原有介质也须无色。':'');
         }
-        function amount(){
-            for(let i=0;i<6;i++)el('set'+i).textContent=el('why'+i).textContent=el('result'+i).textContent='';
+        function amount(active){
             const cond=_gs('icm-cond',cond0),n=+slider.value;
             const stp=cond==='stp',liquid=cond==='liquid';
-            const vm=stp?22.4:24.5;
-            const name=liquid?'液态 CCl₄':'气态 N₂';
+            const vm=liquid?null:(stp?22.4:24.5);
+            const volume=liquid?null:n*vm;
             el('nv').textContent=n+' mol';
+            el('vol-bar').style.display=liquid?'none':'inline';
+            el('missing').style.display=liquid?'inline':'none';
+            for(const [id,h] of [['vol-bar',liquid?0:volume*1.65],['na-bar',n*40]]){
+                el(id).setAttribute('height',h);el(id).setAttribute('y',271-h);
+            }
+            if(!active){
+                el('vol').textContent=el('count').textContent=el('factor').textContent='';
+                return;
+            }
+            const name=liquid?'液态 CCl₄':'气态 N₂';
             el('k1').textContent=(stp||liquid?'0 ℃':'25 ℃')+'，约 101 kPa';
             el('k2').textContent=n+' mol '+name;
-            el('k3').textContent=el('vol').textContent=liquid?'体积不能由 22.4 换算':'约 '+(n*vm).toFixed(1)+' L';
+            el('k3').textContent=el('vol').textContent=liquid?'体积不能由 22.4 换算':'约 '+volume.toFixed(1)+' L';
             el('count').textContent='约 '+(6.022*n).toFixed(3)+' × 10²³ 个';
             el('title').textContent=el('k1').textContent+'   '+name;
             el('factor').textContent=liquid?'V = m / ρ':'气体摩尔体积约 '+vm+' L/mol';
-            el('vol-bar').style.display=liquid?'none':'inline';
-            el('missing').style.display=liquid?'inline':'none';
-            for(const [id,h] of [['vol-bar',n*vm*1.65],['na-bar',n*40]]){
-                el(id).setAttribute('height',h);el(id).setAttribute('y',271-h);
-            }
             el('foot').textContent=liquid?'标况下四氯化碳为液体':stp?'标准状况下的气体':'同压升温，同量气体体积增大';
             el('context').textContent='左图和右图分别按体积和分子数计量，纵轴单位不同。理想气体在 25 ℃、约 101 kPa 时摩尔体积约 24.5 L/mol。液体体积可由质量和密度求得。';
         }
         function update(){
             const test=_gs('icm-mode',mode0)==='coexist';
             el('ph').style.display=test?'inline-flex':'none';
+            el('color').style.display=test?'inline-flex':'none';
             document.getElementById('icm-gas').style.display=test?'none':'block';
             el('g-coex').style.display=test?'inline':'none';
             el('g-na').style.display=test?'none':'inline';
-            if(test)coexist();else amount();
+            coexist(test);
+            amount(!test);
         }
-        _bs('icm-mode',update);_bs('icm-ph',update);_bs('icm-cond',update);
+        _bs('icm-mode',update);_bs('icm-ph',update);_bs('icm-color',update);_bs('icm-cond',update);
         slider.addEventListener('input',update);
         document.getElementById('icm-reset').addEventListener('click',()=>{
-            _ss('icm-mode',mode0);_ss('icm-ph',env0);_ss('icm-cond',cond0);slider.value=String(n0);update();
+            _ss('icm-mode',mode0);_ss('icm-ph',env0);_ss('icm-color','any');
+            _ss('icm-cond',cond0);slider.value=String(n0);update();
         });
         update();
         })();
@@ -402,6 +428,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_salt_purify_lab_v1")
 def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "brine_purify")
     if mode not in ("brine_purify", "sulfate_test", "cation_sep"):
@@ -531,6 +558,7 @@ def _build_chem_salt_purify_lab(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_conc_acid_lab_v1")
 def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
     acid = _safe_str(params.get("acid"), "conc_H2SO4")
     if acid not in ("conc_H2SO4", "conc_HNO3", "dilute_HNO3", "dilute_H2SO4"):
@@ -647,6 +675,8 @@ def _build_chem_conc_acid_lab(params: dict[str, Any]) -> str:
             if(!row){
                 el('source').textContent=el('gas-t').textContent=el('salt').textContent='';
                 el('reduced').setAttribute('width',0);
+                el('retained').setAttribute('x',58);
+                el('retained').setAttribute('width',0);
                 const label=passive?'铁表面钝化':needsHeat?'典型反应需加热':'通常无明显反应';
                 el('oxidation').textContent='反应现象';el('before').textContent=label;
                 el('reduction').textContent='气体';el('after').textContent='无明显气泡';

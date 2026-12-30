@@ -1,4 +1,4 @@
-"""High School Chemistry Kit v2 interactive template builders — Part B (4 templates)."""
+"""High School Chemistry Kit v2 interactive template builders — Part B (5 templates)."""
 
 from __future__ import annotations
 
@@ -12,8 +12,10 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
+from .h_chem_kit_text import bilingual
 
 
+@bilingual("chem_gas_apparatus_chain_v1")
 def _build_chem_gas_apparatus_chain(params: dict[str, Any]) -> str:
     gas = _safe_str(params.get("gas"), "Cl2")
     if gas not in ("Cl2", "NH3", "SO2", "NO", "C2H4", "CO2"):
@@ -214,6 +216,7 @@ def _build_chem_gas_apparatus_chain(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_industrial_flow_ksp_v1")
 def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
     ph = _safe_float(params.get("ph", 3.6), 3.6, lo=1.0, hi=9.0)
     oxidize = bool(params.get("oxidize_fe2", True))
@@ -352,6 +355,7 @@ def _build_chem_industrial_flow_ksp(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_periodic_amphoteric_v1")
 def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
     tab = _safe_str(params.get("tab"), "radius_i1")
     if tab not in ("radius_i1", "amphoteric_al"):
@@ -468,13 +472,24 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
             el('g-al').style.display=atomic?'none':'inline';
             el('ion').style.display=atomic?'inline-flex':'none';
             document.getElementById('pa-dose').style.display=atomic?'none':'block';
-            if(!atomic)el('ion-t').textContent=el('ion-z').textContent='';
+            const [symbol,z,r]=ions[_gs('pa-ion',ion0)];
+            el('ring').setAttribute('r',r);
+            // The same slider position covers 0–5 mol NaOH or 0–1.25 mol AlCl₃.
+            const s=+slider.value,dose=reversed?s/4:s, reagent=reversed?'AlCl₃':'NaOH';
+            const n=reversed?Math.max(0,Math.min(s-3,1)):Math.max(0,Math.min(s/3,4-s));
+            const line=reversed?'M80 296 H368 L464 100 H560':'M80 296 L368 100 L464 296 H560';
+            const amount=Number(dose.toFixed(4))+' mol';
+            el('nv').textContent=amount;
+            slider.setAttribute('aria-valuetext',amount+' '+reagent);
+            el('solute').textContent='加入 '+reagent;
+            flip.setAttribute('aria-pressed',String(reversed));
+            el('line').setAttribute('d',line);el('fill').setAttribute('d',line+' V296 Z');
+            el('cur').setAttribute('x1',80+96*s);el('cur').setAttribute('x2',80+96*s);
+            el('dot').setAttribute('cx',80+96*s);el('dot').setAttribute('cy',296-196*n);
+            for(let i=0;i<=5;i++)el('tick'+i).textContent=String(reversed?i/4:i);
             if(atomic){
                 el('start').textContent=el('axis').textContent=el('al-svg').textContent='';
-                for(let i=0;i<=5;i++)el('tick'+i).textContent=String(i);
-                const [s,z,r]=ions[_gs('pa-ion',ion0)];
-                el('ring').setAttribute('r',r);
-                el('ion-t').textContent=el('k-i').textContent=s;
+                el('ion-t').textContent=el('k-i').textContent=symbol;
                 el('ion-z').textContent=el('k-n').textContent='核电荷数 '+z;
                 el('k-p').textContent='核外电子数 10';
                 el('comment').textContent='左图只表示半径大小顺序。右图比较第二周期中性原子的第一电离能，数值取近似整数。';
@@ -482,26 +497,14 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
                 el('out2').textContent='N 的 2p 亚层半满，O 有成对的 2p 电子，电子间排斥使其中一个更易失去。';
                 return;
             }
-            // The same slider position covers 0–5 mol NaOH or 0–1.25 mol AlCl₃.
-            const s=+slider.value,dose=reversed?s/4:s, reagent=reversed?'AlCl₃':'NaOH';
-            const n=reversed?Math.max(0,Math.min(s-3,1)):Math.max(0,Math.min(s/3,4-s));
-            const line=reversed?'M80 296 H368 L464 100 H560':'M80 296 L368 100 L464 296 H560';
+            el('ion-t').textContent=el('ion-z').textContent='';
             const phase=reversed?(s===0?'尚未滴加':s<=3?'铝以配离子形式存在':s<4?'沉淀量增加':'沉淀量达到最大值'):
                 (s===0?'尚未滴加':s<3?'沉淀量增加':s===3?'沉淀量达到最大值':s<4?'沉淀逐渐溶解':'沉淀已完全溶解');
-            const amount=Number(dose.toFixed(4))+' mol';
-            el('nv').textContent=amount;
-            slider.setAttribute('aria-valuetext',amount+' '+reagent);
-            el('solute').textContent='加入 '+reagent;
-            flip.setAttribute('aria-pressed',String(reversed));
             el('axis').textContent='加入的 '+reagent+' 的物质的量 / mol';
             el('start').textContent=reversed?'向含 3 mol NaOH 的溶液中滴加':'向含 1 mol AlCl₃ 的溶液中滴加';
             el('k-i').textContent='已加 '+amount+' '+reagent;
             el('k-n').textContent='沉淀 '+Number(n.toFixed(4))+' mol';
             el('al-svg').textContent=el('k-p').textContent=phase;
-            document.getElementById('pa-line').setAttribute('d',line);document.getElementById('pa-fill').setAttribute('d',line+' V296 Z');
-            el('cur').setAttribute('x1',80+96*s);el('cur').setAttribute('x2',80+96*s);
-            el('dot').setAttribute('cx',80+96*s);el('dot').setAttribute('cy',296-196*n);
-            for(let i=0;i<=5;i++)el('tick'+i).textContent=String(reversed?i/4:i);
             el('comment').textContent='各段按化学计量关系作图。交换滴加顺序时，横轴的物质和刻度同时改变。';
             el('out1').textContent=reversed?'Al³⁺ + 4OH⁻ → [Al(OH)₄]⁻':'Al³⁺ + 3OH⁻ → Al(OH)₃↓';
             el('out2').textContent=reversed?'Al³⁺ + 3[Al(OH)₄]⁻ → 4Al(OH)₃↓':'Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻';
@@ -525,6 +528,7 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("chem_organic_func_isomer_v1")
 def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "func_stoich")
     if mode not in ("func_stoich", "isomer_nmr", "retrosynth"):
@@ -569,12 +573,12 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
       <path d="M312 30 V370 M339 96 H610 M339 269 H610" stroke="var(--border-bright)"/>
       <text class="th" id="or-mol" x="156" y="42" text-anchor="middle"></text>
       <g id="or-ring" data-s="1">
-        <path d="M130 144 L187 177 V243 L130 276 L73 243 V177 Z M130 144 V105" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+        <path d="M130 144 L187 177 V243 L130 276 L73 243 V177 Z M130 144 V98" fill="none" stroke="var(--text)" stroke-width="2.4"/>
         <circle cx="130" cy="210" r="39" stroke="var(--text)" stroke-width="2" fill="none"/>
-        <text class="th" id="or-group" x="123" y="94" text-anchor="start"></text>
+        <text class="th" id="or-group" x="125" y="94" style="text-anchor:start"></text>
         <g id="or-ortho">
           <path d="M187 177 L222 157" stroke="var(--accent)" stroke-width="2.4"/>
-          <text class="th" x="225" y="159">COOH</text>
+          <text class="th" x="225" y="159" style="text-anchor:start">COOH</text>
         </g>
         <g id="or-hydrogen" data-s="2">
           <path id="or-axis" d="M130 117 V317" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -582,8 +586,8 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
         </g>
       </g>
       <g id="or-lipid" data-s="1">
-        <path d="M80 129 V184 M80 211 V266" fill="none" stroke="var(--text)" stroke-width="2.4"/>
-        {''.join(f'<text class="th" x="68" y="{y}">{s}</text><text class="th" x="100" y="{y}">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i,(s,y) in enumerate((('CH₂',121),('CH',203),('CH₂',285))))}
+        <path d="M80 126 V189 M80 208 V271" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+        {''.join(f'<text class="th" x="75" y="{y}" style="text-anchor:start">{s}</text><text class="th" x="103" y="{y}" style="text-anchor:start">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i,(s,y) in enumerate((('CH₂',121),('CH',203),('CH₂',285))))}
         <text class="ts" x="157" y="319" text-anchor="middle">R 为 (CH₂)₇CH=CH(CH₂)₇CH₃</text>
       </g>
       <text class="th" id="or-formula" x="156" y="361" text-anchor="middle"></text>
@@ -667,6 +671,243 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
         register="blueprint",
         title="官能团计量、等效氢与逆合成",
         subtitle="先看取代基接在哪里，再判断反应位点和等价位置。",
+        body_html=body,
+        script_js=js,
+    )
+
+
+@bilingual("chem_vsepr_crystal_cell_v1")
+def _build_chem_vsepr_crystal_cell(params: dict[str, Any]) -> str:
+    tab = _safe_str(params.get("tab"), "vsepr")
+    if tab not in ("vsepr", "crystal"):
+        tab = "vsepr"
+    mol = _safe_str(params.get("mol"), "NH3")
+    if mol not in ("CH4", "NH3", "H2O", "BF3", "SO2", "CO2"):
+        mol = "NH3"
+    cell = _safe_str(params.get("cell"), "NaCl")
+    if cell not in ("NaCl", "CsCl", "CaF2", "diamond", "dry_ice", "hex"):
+        cell = "NaCl"
+    seg_tab = _seg_group(
+        "vc-tab",
+        "切换 VSEPR 构型与晶胞均摊视图",
+        [("vsepr", "分子构型"), ("crystal", "晶胞均摊")],
+        tab,
+    )
+    seg_mol = _seg_group(
+        "vc-mol",
+        "选择 VSEPR 典型分子",
+        [
+            ("CH4", "CH₄"),
+            ("NH3", "NH₃"),
+            ("H2O", "H₂O"),
+            ("BF3", "BF₃"),
+            ("SO2", "SO₂"),
+            ("CO2", "CO₂"),
+        ],
+        mol,
+    )
+    seg_cell = _seg_group(
+        "vc-cell",
+        "选择典型晶胞原型",
+        [
+            ("NaCl", "NaCl"),
+            ("CsCl", "CsCl"),
+            ("CaF2", "CaF₂"),
+            ("diamond", "金刚石"),
+            ("dry_ice", "干冰"),
+            ("hex", "六方密堆积"),
+        ],
+        cell,
+    )
+    body = f"""<section class="ctrl-bar">
+  {seg_tab}
+  {seg_mol}
+  <button type="button" id="vc-lp" aria-pressed="false" aria-label="显示中心原子上的孤电子对">标出孤电子对</button>
+  {seg_cell}
+  <button type="button" id="vc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+</section>
+<div class="lk-kpi-bar" aria-live="polite">
+  <span class="lk-kpi" id="vc-out1">观察分子或晶胞</span>
+  <span class="lk-kpi" id="vc-out2">按空间位置计数</span>
+</div>
+<figure id="fig-1" class="ve-steps" data-start="1">
+  <div class="frame">
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="分子空间构型与晶胞均摊">
+      <title>分子空间构型与晶胞均摊</title>
+      <desc>左图表示分子中成键方向和孤电子对，或晶胞中各粒子中心的空间投影。右栏列出计数过程。</desc>
+      {_defs_4layer("cvcc")}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <rect width="324" height="396" x="2" y="2" fill="url(#cvcc-dots)"/>
+      <path d="M327 28 V372 M350 93 H610 M350 287 H610" stroke="var(--border-bright)"/>
+      <text id="vc-mast" x="164" y="39" text-anchor="middle" class="th"></text>
+      <g id="vc-geom" data-s="1" data-ref="count"></g>
+      <text id="vc-key" x="164" y="365" text-anchor="middle" class="ts"></text>
+      <g data-s="2">
+        <text id="vc-title" x="480" y="62" text-anchor="middle" class="th"></text>
+        <text id="vc-first" x="480" y="136" text-anchor="middle" class="th"></text>
+        <text id="vc-second" x="480" y="178" text-anchor="middle" class="th"></text>
+        <text id="vc-third" x="480" y="222" text-anchor="middle" class="ts"></text>
+        <text id="vc-fourth" x="480" y="260" text-anchor="middle" class="ts"></text>
+      </g>
+      <g data-s="3">
+        <text id="vc-result" x="480" y="323" text-anchor="middle" class="th"></text>
+        <text id="vc-unit" x="480" y="356" text-anchor="middle" class="ts"></text>
+      </g>
+    </svg>
+  </div>
+  <figcaption><span class="fig-n"></span><span class="ve-ref" data-ref="count" id="vc-caption"></span></figcaption>
+  <ol class="ve-cap">
+    <li>中心原子的每个成键方向算一个电子域，每对孤电子也算一个。多重键只占一个方向。描述分子空间结构时只看原子的位置。</li>
+    <li>数晶胞时先分类。立方晶胞的顶点、棱上、面内和体内粒子依次按 1/8、1/4、1/2 和 1 计。晶胞边界的点还和相邻晶胞共享。</li>
+    <li>晶胞质量除以体积得到密度。Nₐ 表示阿伏伽德罗常数，M 用 g/mol 表示。若长度用 pm 表示，体积由 pm³ 换成 cm³ 时乘 10⁻³⁰。金刚石按碳原子计，干冰按二氧化碳分子计。</li>
+  </ol>
+</figure>"""
+    js = (
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const tab0='{tab}',mol0='{mol}',cell0='{cell}';"
+        + """
+        const el=id=>document.getElementById('vc-'+id);
+        const loneButton=document.getElementById('vc-lp');
+        const g=el('geom'), ns=document.querySelector('svg').namespaceURI;
+        let lone=false;
+        const mols={
+            CH4:['CH₄','C','H','sp³','正四面体','正四面体','109.5°',
+                [[164,91],[65,236],[180,310,1],[264,249,-1]],[]],
+            NH3:['NH₃','N','H','sp³','四面体','三角锥形','107°',
+                [[67,235],[177,300,1],[261,246,-1]],[[164,111]]],
+            H2O:['H₂O','O','H','sp³','四面体','V 形','104.5°',
+                [[79,267],[249,267]],[[97,128],[231,128]]],
+            BF3:['BF₃','B','F','sp²','平面三角形','平面三角形','120°',
+                [[164,90],[69,255],[259,255]],[]],
+            SO2:['SO₂','S','O','sp²','平面三角形','V 形','119°',
+                [[69,256],[259,256]],[[164,109]]],
+            CO2:['CO₂','C','O','sp','直线形','直线形','180°',
+                [[56,200],[272,200]],[]]
+        };
+        function draw(tag,attrs,text){
+            const node=document.createElementNS(ns,tag);
+            Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));
+            if(text)node.textContent=text;
+            g.appendChild(node);
+        }
+        function line(a,b,dashed=false,color='text',w=1.8){
+            draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--'+color+')',
+                'stroke-width':w,'stroke-dasharray':dashed?'4 4':'none'});
+        }
+        function symbol(x,y,s,primary){
+            draw('circle',{cx:x,cy:y,r:primary?24:17,fill:'var(--surface)',
+                stroke:primary?'var(--accent)':'var(--info)','stroke-width':2.4});
+            draw('text',{x:x,y:y+5,'text-anchor':'middle',class:'th'},s);
+        }
+        function right(...lines){
+            ['title','first','second','third','fourth','result','unit'].forEach((id,i)=>el(id).textContent=lines[i]);
+        }
+        function molecule(key){
+            const [name,center,atom,hyb,vsepr,shape,angle,bonds,pairs]=mols[key];
+            for(const [x,y,depth] of bonds){
+                const a=[164,200], b=[x,y], dx=x-a[0],dy=y-a[1],r=Math.hypot(dx,dy);
+                if(depth===1){
+                    const nx=-dy*10/r,ny=dx*10/r;
+                    draw('polygon',{points:'164,200 '+(x+nx)+','+(y+ny)+' '+(x-nx)+','+(y-ny),fill:'var(--text)'});
+                }else line(a,b,depth===-1);
+                symbol(x,y,atom,false);
+            }
+            if(lone)for(const [x,y] of pairs){
+                line([164,200],[x,y],true,'accent');
+                draw('ellipse',{cx:x,cy:y,rx:25,ry:30,stroke:'var(--accent)',fill:'url(#cvcc-g-acc)'});
+                for(const d of [-6,6]) draw('circle',{cx:x+d,cy:y,r:3.4,fill:'var(--accent)'});
+            }
+            symbol(164,200,center,true);
+            const total=bonds.length+pairs.length;
+            el('mast').textContent=name+'  中心原子 '+center;
+            el('key').textContent=pairs.length===0?'中心原子没有孤电子对':lone?'橙色点对表示孤电子对':'孤电子对已隐藏';
+            el('out1').textContent=name+'  '+shape+'，键角约 '+angle;
+            el('out2').textContent=center+' 采用 '+hyb+' 杂化模型';
+            right('价层电子对互斥模型','成键方向  '+bonds.length+' 个','孤电子对  '+pairs.length+' 对',
+                '电子域数  '+bonds.length+' + '+pairs.length+' = '+total,'电子域排布  '+vsepr,'空间结构  '+shape,'键角约 '+angle);
+            el('caption').textContent='线段仅表示成键方向，不表示键级。实楔指向纸面前方，虚线键指向后方。键角读标注值，不能量取投影图。';
+        }
+        const cellInfo={
+            NaCl:['NaCl','离子晶体','Cl⁻  8/8 + 6/2 = 4','Na⁺  12/4 + 1 = 4','每个晶胞含 4 个 NaCl 化学式单位','两种离子的配位数均为 6','4M / (Nₐ · V)','橙色 Cl⁻    蓝色 Na⁺'],
+            CsCl:['CsCl','离子晶体','Cl⁻  8/8 = 1','Cs⁺  1 × 1 = 1','角上和体心为不同离子','两种离子的配位数均为 8','M / (Nₐ · V)','橙色 Cl⁻    蓝色 Cs⁺'],
+            CaF2:['CaF₂','离子晶体','Ca²⁺  8/8 + 6/2 = 4','F⁻  8 × 1 = 8','氟离子占满四面体空隙','配位数  Ca²⁺ 为 8，F⁻ 为 4','4M / (Nₐ · V)','橙色 Ca²⁺    蓝色 F⁻'],
+            diamond:['金刚石','共价晶体','角和面  8/8 + 6/2 = 4','体内  4 × 1 = 4','每个晶胞含 8 个碳原子','每个碳原子与 4 个碳原子相连','8M / (Nₐ · V)','橙色边界碳    蓝色内部碳'],
+            dry_ice:['干冰 CO₂','分子晶体','顶点  8/8 = 1','面心  6/2 = 3','每个晶胞含 4 个分子','最近邻分子中心有 12 个','4M / (Nₐ · V)','每个点代表一个分子中心'],
+            hex:['六方密堆积','正六棱柱单元','顶点  12/6 = 2','上下底面  2/2 = 1','体内还有 3 个原子','合计 6 个原子，配位数 12','6M / (Nₐ · V)','橙色边界原子    蓝色内部原子']
+        };
+        function crystal(key){
+            const [name,kind,a,b,c,d,rho,legend]=cellInfo[key];
+            const dot=([cx,cy],second=false)=>draw('circle',{cx:cx,cy:cy,r:second?7:6,
+                'data-site':second?'second':'first',fill:second?'var(--info)':'var(--accent)',
+                stroke:'var(--surface)','stroke-width':1.3});
+            if(key==='hex'){
+                const ring=y=>Array.from({length:6},(_,i)=>[164+112*Math.cos(i*Math.PI/3),y+48*Math.sin(i*Math.PI/3)]);
+                const top=ring(122),bottom=ring(274),mid=ring(198);
+                top.forEach((p,i)=>{
+                    line(p,top[(i+1)%6]);line(bottom[i],bottom[(i+1)%6],i>=3);
+                    line(p,bottom[i],i>3);
+                });
+                [...top,...bottom,[164,122],[164,274]].forEach(p=>dot(p));
+                for(const i of [0,2,4])dot([(164+mid[i][0]+mid[i+1][0])/3,(198+mid[i][1]+mid[i+1][1])/3],true);
+            }else{
+                // Fractional coordinates in the conventional cubic cell.
+                const project=([x,y,z])=>[48+164*x+68*z,143+164*y-56*z];
+                const sites=[],inner=[];
+                for(const x of [0,.5,1])for(const y of [0,.5,1])for(const z of [0,.5,1]){
+                    const pt=[x,y,z],h=pt.filter(t=>t===.5).length;
+                    if(h===0){
+                        for(let k=0;k<3;k++)if(pt[k]===0){
+                            const end=pt.slice();end[k]=1;
+                            line(project(pt),project(end),pt.every((v,i)=>k===i||v===[0,1,1][i]));
+                        }
+                    }
+                    if(h===0||(h===2&&key!=='CsCl'))sites.push(pt);
+                    if((key==='NaCl'&&h===1)||((key==='NaCl'||key==='CsCl')&&h===3))inner.push(pt);
+                }
+                if(key==='CaF2'||key==='diamond'){
+                    for(const x of [.25,.75])for(const y of [.25,.75])for(const z of [.25,.75]){
+                        if(key==='CaF2'||(x+y+z)%1===.75)inner.push([x,y,z]);
+                    }
+                }
+                if(key==='diamond')for(const u of inner)for(const v of sites){
+                    const dist2=u.reduce((s,f,i)=>s+(f-v[i])*(f-v[i]),0);
+                    if(dist2===3/16)line(project(u),project(v),false,'info',1.3);
+                }
+                sites.forEach(pt=>dot(project(pt)));
+                inner.forEach(pt=>dot(project(pt),true));
+            }
+            el('mast').textContent=name;
+            el('key').textContent=legend;
+            el('out1').textContent=name+'  '+kind;
+            el('out2').textContent=d;
+            right(kind,a,b,c,d,'ρ = '+rho,key==='hex'?'V = (3√3/2) a²h × 10⁻³⁰':'V = a³ × 10⁻³⁰');
+            el('caption').textContent=(key==='hex'?'六棱柱以底面边长 a 和高 h 计。每个顶点由六个这样的单元共享。':
+                '用常规立方晶胞计数，棱长为 a。外框表示晶胞边界。')+'长度以 pm 计，V 以 cm³ 计，M 为按化学式计算的摩尔质量。';
+        }
+        function update(){
+            while(g.firstChild)g.removeChild(g.firstChild);
+            const isMol=_gs('vc-tab',tab0)==='vsepr';
+            loneButton.style.display=isMol?'inline-flex':'none';
+            loneButton.setAttribute('aria-pressed',String(lone));
+            loneButton.textContent=lone?'隐藏孤电子对':'标出孤电子对';
+            el('cell').style.display=isMol?'none':'inline-flex';
+            el('mol').style.display=isMol?'inline-flex':'none';
+            if(isMol)molecule(_gs('vc-mol',mol0));else crystal(_gs('vc-cell',cell0));
+        }
+        _bs('vc-tab',update);_bs('vc-mol',update);_bs('vc-cell',update);
+        loneButton.addEventListener('click',()=>{lone=!lone;update();});
+        document.getElementById('vc-reset').addEventListener('click',()=>{
+            _ss('vc-tab',tab0);_ss('vc-mol',mol0);_ss('vc-cell',cell0);lone=false;update();
+        });
+        update();
+        })();
+        """
+    )
+    return _doc(
+        register="blueprint",
+        title="分子空间结构与晶胞均摊",
+        subtitle="分子中数成键方向和孤电子对，晶胞中数不同位置的粒子。",
         body_html=body,
         script_js=js,
     )

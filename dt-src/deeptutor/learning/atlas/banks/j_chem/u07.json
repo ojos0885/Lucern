@@ -5675,7 +5675,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_mass_conserv_open_gas"
+            "$\\ce{ Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -5780,7 +5781,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_mass_conserv_open_gas"
+              "$\\ce{ Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -7121,7 +7123,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_metal_fe_fe3_in_acid"
+            "$\\ce{ Fe + HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Fe + 6HCl -> 2FeCl3 + 3H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
           },
           "hints": [
             {
@@ -7226,7 +7229,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_metal_fe_fe3_in_acid"
+              "$\\ce{ Fe + HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Fe + 6HCl -> 2FeCl3 + 3H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
             },
             "hints": [
               {
@@ -8387,8 +8391,8 @@
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "判断常见金属与稀酸反应的参照",
-                  "B": "一种金属的名称"
+                  "A": "判断金属能否从稀盐酸中置换出氢的参照",
+                  "B": "判断金属能否从任意酸中置换出氢的参照"
                 }
               },
               {
@@ -10809,7 +10813,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_k_ca_na_salt_trap"
+            "$\\ce{ 2Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Fe + 3CuSO4 -> Fe2(SO4)3 + 3Cu }$": "jc_metal_fe_fe3_in_acid"
           },
           "hints": [
             {
@@ -10914,7 +10919,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_k_ca_na_salt_trap"
+              "$\\ce{ 2Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Fe + 3CuSO4 -> Fe2(SO4)3 + 3Cu }$": "jc_metal_fe_fe3_in_acid"
             },
             "hints": [
               {
@@ -18843,7 +18849,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_metal_filtrate_order_err"
+            "$\\ce{ 2Zn + CuSO4 -> ZnSO4 + Cu }$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -18948,7 +18954,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_metal_filtrate_order_err"
+              "$\\ce{ 2Zn + CuSO4 -> ZnSO4 + Cu }$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -19491,7 +19497,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_co_reduction_order_tail"
+            "$\\ce{ Fe2O3 + CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ Fe2O3 + 3CO } \\rightarrow \\ce{ 2Fe + 3CO2 }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -19596,7 +19603,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "jc_co_reduction_order_tail"
+              "$\\ce{ Fe2O3 + CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ Fe2O3 + 3CO } \\rightarrow \\ce{ 2Fe + 3CO2 }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -19810,10 +19818,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(qty*aux/100*0.7/0.96,2), 8)",
-          "w1": "round(round(qty*aux*70/10000, 9), 2)",
-          "w2": "round(round(qty*aux/100, 9), 2)",
-          "w3": "round(round(qty*aux*70*96/1000000, 9), 2)",
+          "ok": "'%.2f' % (round(round(qty*aux/100*0.7/0.96,2), 8))",
+          "w1_value": "round(round(qty*aux*70/10000, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(qty*aux/100, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty*aux*70*96/1000000, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(qty*aux/100,8)",
           "error1": "round(qty*aux/100*0.7,8)"
         }
@@ -19878,7 +19892,13 @@
           "distractor_misconceptions": {
             "{w1}": "jc_eq_stoich_impurity_raw",
             "{w2}": "jc_co_reduction_order_tail",
-            "{w3}": "jc_eq_stoich_ratio_coef_miss"
+            "{w3}": "jc_eq_stoich_ratio_coef_miss",
+            "{w1_value}": "jc_eq_stoich_impurity_raw",
+            "{w1_tenth}": "jc_eq_stoich_impurity_raw",
+            "{w2_value}": "jc_co_reduction_order_tail",
+            "{w2_tenth}": "jc_co_reduction_order_tail",
+            "{w3_value}": "jc_eq_stoich_ratio_coef_miss",
+            "{w3_tenth}": "jc_eq_stoich_ratio_coef_miss"
           },
           "hints": [
             {
@@ -19923,8 +19943,8 @@
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "一批赤铁矿石质量为 1008 t，含氧化铁 96%。氧化铁含铁70%，杂质不含铁。假定铁全部回收，所得生铁含铁96%，生铁质量是多少吨？保留两位小数。",
-        "final_answer": "705.6",
-        "expected_answer": "705.6",
+        "final_answer": "705.60",
+        "expected_answer": "705.60",
         "final_options": [],
         "steps": [
           {
@@ -19975,10 +19995,10 @@
             "step_index": 2,
             "kc_id": "j_chem.u07.t08.s2",
             "prompt_zh": "假定铁全部回收，所得生铁含铁96%，生铁质量是多少吨？保留两位小数。以t为单位，填写数值。",
-            "action_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.6 t。",
+            "action_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.60 t。",
             "why_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。",
             "answer_type": "numeric",
-            "expected_answer": "705.6",
+            "expected_answer": "705.60",
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
@@ -20009,8 +20029,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.6 t。",
-                "text_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.6 t。"
+                "prompt_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.60 t。",
+                "text_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.60 t。"
               }
             ],
             "unit_suffix": "t"
@@ -20018,7 +20038,7 @@
         ],
         "symbolic_proof_mode": "sympy_proved",
         "why_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。",
-        "action_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.6 t。",
+        "action_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.60 t。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -20032,7 +20052,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.6 t。",
+            "point_zh": "氧化铁质量为 1008×96% t，乘70%得到铁的质量，再除以96%得到生铁总质量。 结果为 705.60 t。",
             "required": false
           }
         ],

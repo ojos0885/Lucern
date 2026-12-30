@@ -3319,7 +3319,7 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "玻璃壁的颜色",
+              "A": "气袋内气体的质量",
               "B": "排开空气的总体积"
             },
             "distractor_misconceptions": {
@@ -7398,15 +7398,15 @@
             "step_index": 1,
             "kc_id": "j_chem.u05.t03.s1",
             "prompt_zh": "高温下碳酸钙分解生成氧化钙和二氧化碳，三者的相对质量依次为100、56、44。哪一解释正确？",
-            "action_zh": "三个化学式前的系数都是一，反应质量比为100∶56∶44。二氧化碳逸出后仍要计入产物的总质量。 对应的判断是“100 g碳酸钙完全分解生成44 g二氧化碳”。",
-            "why_zh": "三个化学式前的系数都是一，反应质量比为100∶56∶44。二氧化碳逸出后仍要计入产物的总质量。",
+            "action_zh": "计量数相同表示微粒数之比为1∶1，不能推出质量相等。碳酸钙高温分解的质量比为100∶56∶44，逸出的二氧化碳仍计入产物总质量。 本题应选“100 g碳酸钙完全分解生成44 g二氧化碳”。",
+            "why_zh": "计量数相同表示微粒数之比为1∶1，不能推出质量相等。碳酸钙高温分解的质量比为100∶56∶44，逸出的二氧化碳仍计入产物总质量。",
             "answer_type": "choice",
             "expected_answer": "D",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "两种产物的质量相等",
-              "B": "产物总质量只有原料的56%",
-              "C": "反应式应标注点燃",
+              "A": "两种产物的计量数相同，生成的质量也相等",
+              "B": "二氧化碳离开容器，产物总质量为原料的56%",
+              "C": "碳酸钙分解会放出气体，反应条件应标点燃",
               "D": "100 g碳酸钙完全分解生成44 g二氧化碳"
             },
             "distractor_misconceptions": {
@@ -7437,8 +7437,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三个化学式前的系数都是一，反应质量比为100∶56∶44。二氧化碳逸出后仍要计入产物的总质量。 对应的判断是“100 g碳酸钙完全分解生成44 g二氧化碳”。",
-                "text_zh": "三个化学式前的系数都是一，反应质量比为100∶56∶44。二氧化碳逸出后仍要计入产物的总质量。 对应的判断是“100 g碳酸钙完全分解生成44 g二氧化碳”。"
+                "prompt_zh": "计量数相同表示微粒数之比为1∶1，不能推出质量相等。碳酸钙高温分解的质量比为100∶56∶44，逸出的二氧化碳仍计入产物总质量。 本题应选“100 g碳酸钙完全分解生成44 g二氧化碳”。",
+                "text_zh": "计量数相同表示微粒数之比为1∶1，不能推出质量相等。碳酸钙高温分解的质量比为100∶56∶44，逸出的二氧化碳仍计入产物总质量。 本题应选“100 g碳酸钙完全分解生成44 g二氧化碳”。"
               }
             ]
           },
@@ -8602,7 +8602,7 @@
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "把所有系数相加",
+                  "A": "两侧的分子总数是否相等",
                   "B": "条件和必要的状态符号"
                 }
               },
@@ -8766,7 +8766,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_missing_cond_arrow"
+            "$\\ce{ Zn + H2SO4 -> ZnSO4 + 2H2 }\\uparrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -8871,7 +8871,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_eq_missing_cond_arrow"
+              "$\\ce{ Zn + H2SO4 -> ZnSO4 + 2H2 }\\uparrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -9071,7 +9071,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_atom_unbalanced"
+            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -9151,8 +9152,8 @@
           "step_index": 3,
           "kc_id": "j_chem.u05.t04.s1",
           "answer_type": "short",
-          "prompt_zh": "针对反应 $2\\text{H}_2 + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{H}_2\\text{O}$，按「第 1 行：微粒个数比；第 2 行：质量比」补全矩阵：$\\begin{bmatrix}{{n1}} & {{n2}} & 2 \\\\ {{m1}} & 32 & {{m3}}\\end{bmatrix}$",
-          "action_zh": "微粒个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。",
+          "prompt_zh": "针对反应 $2\\text{H}_2 + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{H}_2\\text{O}$，取氢、氧的相对原子质量分别为 1、16。按氢气、氧气、水的顺序，第一行填分子个数比，第二行填质量比，各行都以已给数字为准，不再约分。$\\begin{bmatrix}{{n1}} & {{n2}} & 2 \\\\ {{m1}} & 32 & {{m3}}\\end{bmatrix}$",
+          "action_zh": "分子个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。",
           "why_zh": "质量比必须用化学计量数乘以各自相对分子质量，且满足反应物质量之和等于生成物质量 $4+32=36$。",
           "checker": "",
           "enforce_target_unit": false,
@@ -9160,12 +9161,93 @@
           "unit_suffix": null,
           "expected_answer": "\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}",
           "options": {
-            "n1": "2 | 1 | 4",
-            "n2": "1 | 2 | 3",
+            "n1": "1 | 4 | 2",
+            "n2": "3 | 1 | 2",
             "m1": "4 | 2 | 8",
-            "m3": "36 | 18 | 34"
+            "m3": "18 | 34 | 36"
           },
-          "distractor_misconceptions": {},
+          "distractor_misconceptions": {
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_eq_stoich_ratio_coef_miss",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_formula_mr_add_mul_err",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_eq_stoich_ratio_coef_miss",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_eq_stoich_ratio_coef_miss",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_eq_stoich_ratio_coef_miss",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_formula_mr_add_mul_err",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_formula_mr_add_mul_err",
+            "\\begin{bmatrix}2 & 1 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_formula_mr_add_mul_err",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 2 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}2 & 3 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 1 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 2 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}1 & 3 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_eq_atom_unbalanced",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 1 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 2 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 4 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 4 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 2 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 2 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 2 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 8 & 32 & 36\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 8 & 32 & 18\\end{bmatrix}": "jc_formula_subscript_mix",
+            "\\begin{bmatrix}4 & 3 & 2 \\\\ 8 & 32 & 34\\end{bmatrix}": "jc_formula_subscript_mix"
+          },
           "hints": [
             {
               "level": 1,
@@ -9180,8 +9262,8 @@
               "text_zh": "把分子个数比换成质量比，各项应分别乘什么？",
               "sub_expected": "相应的相对分子质量",
               "sub_options": [
-                "相应的相对分子质量",
-                "相同的倍数"
+                "相应的相对原子质量",
+                "相应的相对分子质量"
               ],
               "sub_answer_type": "choice",
               "sub_checker": "check_closed_choice"
@@ -9189,8 +9271,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "微粒个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。",
-              "text_zh": "微粒个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。"
+              "prompt_zh": "分子个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。",
+              "text_zh": "分子个数比为 $2:1:2$。质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。填入后得到 $\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。"
             }
           ]
         }
@@ -9224,7 +9306,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_atom_unbalanced"
+              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2Mg + O2 } \\rightarrow \\ce{ 2MgO }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -10862,7 +10945,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced"
+            "$\\ce{ 4NH3 + 4O2 } \\xrightarrow{\\text{催化剂、加热}} \\ce{ 4NO + 6H2O }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 4NH3 + 5O2 } \\rightarrow \\ce{ 4NO + 6H2O }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -10967,7 +11051,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_atom_unbalanced"
+              "$\\ce{ 4NH3 + 4O2 } \\xrightarrow{\\text{催化剂、加热}} \\ce{ 4NO + 6H2O }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 4NH3 + 5O2 } \\rightarrow \\ce{ 4NO + 6H2O }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -12301,7 +12386,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\ce{ CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2CO + O2 } \\rightarrow \\ce{ 2CO2 }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -12406,7 +12492,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\ce{ CO + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2CO2 }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2CO + O2 } \\rightarrow \\ce{ 2CO2 }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -14785,7 +14872,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "jc_eq_atom_unbalanced",
+            "$\\ce{ 2H2 + O2 } \\rightarrow \\ce{ 2H2O }$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -14803,7 +14891,7 @@
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "粒子颜色",
+                "A": "溶质的质量分数",
                 "B": "质量单位"
               }
             },
@@ -14890,7 +14978,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "jc_eq_atom_unbalanced",
+              "$\\ce{ 2H2 + O2 } \\rightarrow \\ce{ 2H2O }$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -15124,7 +15213,8 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_stoich_ratio_coef_miss"
+            "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ 2CaO + CO2 }\\uparrow$": "jc_eq_atom_unbalanced",
+            "$\\mathrm{CaCO_{3}} \\rightarrow \\ce{ CaO + CO2 }\\uparrow$": "jc_eq_missing_cond_arrow"
           },
           "hints": [
             {
@@ -15229,7 +15319,8 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_stoich_ratio_coef_miss"
+              "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ 2CaO + CO2 }\\uparrow$": "jc_eq_atom_unbalanced",
+              "$\\mathrm{CaCO_{3}} \\rightarrow \\ce{ CaO + CO2 }\\uparrow$": "jc_eq_missing_cond_arrow"
             },
             "hints": [
               {
@@ -16132,7 +16223,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_mass_conserv_open_gas"
+            "$\\ce{ CaCO3 + HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -16237,7 +16328,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\mathrm{CaCO_{3}} \\xrightarrow{\\text{高温}} \\ce{ CaO + CO2 }\\uparrow$": "jc_mass_conserv_open_gas"
+              "$\\ce{ CaCO3 + HCl -> CaCl2 + H2O + CO2 }\\uparrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {

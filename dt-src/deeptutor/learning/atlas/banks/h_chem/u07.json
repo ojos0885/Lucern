@@ -6897,7 +6897,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ H+ + OH- -> H2O }$": "hc_weak_elec_dilute_ka"
+            "$\\ce{ CH3COOH + 2OH- -> CH3COO- + H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -7002,7 +7002,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ H+ + OH- -> H2O }$": "hc_weak_elec_dilute_ka"
+              "$\\ce{ CH3COOH + 2OH- -> CH3COO- + H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -9506,7 +9506,7 @@
         "final_options": [
           {
             "key": "A",
-            "text": "① 碱性侧　② 初始溶液颜色范围",
+            "text": "① 碱性侧　② 原液的pH波动范围",
             "misconception_code": "hc_titration_indicator_err"
           },
           {
@@ -9521,7 +9521,7 @@
           },
           {
             "key": "D",
-            "text": "① 酸性侧　② 初始溶液颜色范围",
+            "text": "① 酸性侧　② 原液的pH波动范围",
             "misconception_code": "hc_titration_indicator_err"
           }
         ],
@@ -9582,10 +9582,10 @@
             "expected_answer": "B",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "① 碱性侧　② 初始溶液颜色范围",
+              "A": "① 碱性侧　② 原液的pH波动范围",
               "B": "① 碱性侧　② 滴定突跃范围",
               "C": "① 酸性侧　② 滴定突跃范围",
-              "D": "① 酸性侧　② 初始溶液颜色范围"
+              "D": "① 酸性侧　② 原液的pH波动范围"
             },
             "distractor_misconceptions": {
               "A": "hc_titration_indicator_err",
@@ -9608,7 +9608,7 @@
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "初始溶液颜色范围",
+                  "A": "原液的pH波动范围",
                   "B": "滴定突跃范围"
                 }
               },
@@ -18482,7 +18482,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 碳酸氢根水解生成碳酸，求水解常数要用水的离子积除以哪一级电离常数？　② 碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
+        "stem_zh": "① 碳酸氢根水解生成碳酸，求水解常数要用水的离子积除以哪一级电离常数？　② 在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
         "expected_answer": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
         "final_answer": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
         "action_zh": "① 碳酸氢根水解需用第一级电离常数　② 电离和水解的相对强弱",
@@ -18586,14 +18586,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
-                "text_zh": "碳酸氢根既可电离又可水解，判断溶液酸碱性应比较什么？",
+                "prompt_zh": "在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
+                "text_zh": "在25 ℃的碳酸氢钠稀溶液中，碳酸氢根既可电离又可水解，判断酸碱性应比较什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
                   "A": "电离和水解的相对强弱",
-                  "B": "盐的摩尔质量"
+                  "B": "盐的摩尔质量与溶液密度"
                 }
               },
               {
@@ -22447,7 +22447,8 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CO3^2- + H2O <=> HCO3- + OH- }$": "hc_material_proton_bal_err"
+            "$\\ce{ CH3COO- + H2O <=> CH3COOH + 2OH- }$": "hc_atom_not_balanced",
+            "$\\ce{ CH3COO- + H2O -> CH3COOH + OH- }$": "hc_hydrolysis_eq_arrow_err"
           },
           "hints": [
             {
@@ -22552,7 +22553,8 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CO3^2- + H2O <=> HCO3- + OH- }$": "hc_material_proton_bal_err"
+              "$\\ce{ CH3COO- + H2O <=> CH3COOH + 2OH- }$": "hc_atom_not_balanced",
+              "$\\ce{ CH3COO- + H2O -> CH3COOH + OH- }$": "hc_hydrolysis_eq_arrow_err"
             },
             "hints": [
               {
@@ -27871,7 +27873,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ AgCl(s) <=> Ag+ + Cl- }$": "hc_ksp_precip_conv_err"
+            "$\\ce{ CaF2(s) <=> Ca^2+ + F- }$": "hc_atom_not_balanced",
+            "$\\ce{ CaF2(s) <=> Ca+ + 2F- }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -27976,7 +27979,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ AgCl(s) <=> Ag+ + Cl- }$": "hc_ksp_precip_conv_err"
+              "$\\ce{ CaF2(s) <=> Ca^2+ + F- }$": "hc_atom_not_balanced",
+              "$\\ce{ CaF2(s) <=> Ca+ + 2F- }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -29290,10 +29294,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(qty*10/aux,2), 8)",
-          "w1": "round(round(qty/aux, 9), 2)",
-          "w2": "round(round(aux/(10*qty), 9), 2)",
-          "w3": "round(round(100*qty/aux, 9), 2)"
+          "ok": "'%.2f' % (round(round(qty*10/aux,2), 8))",
+          "w1_value": "round(round(qty/aux, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(aux/(10*qty), 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(100*qty/aux, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3"
         }
       },
       "stem_zh_template": "同温下，两种一比一型银盐AgX与AgY的溶度积分别为 {qty}×10⁻⁹和 {aux}×10⁻¹⁰。AgX与Y⁻转化为AgY和X⁻的平衡常数是多少？结果保留两位小数。",
@@ -29311,7 +29321,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ BaSO4(s) + CO3^2- <=> BaCO3(s) + SO4^2- }$": "hc_ksp_precip_conv_err"
+            "$\\ce{ AgCl(s) + I- <=> AgI(s) + 2Cl- }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -29355,7 +29365,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_ksp_precip_conv_err",
             "{w2}": "hc_ksp_step_precip_err",
-            "{w3}": "hc_eq_solid_in_k_expr"
+            "{w3}": "hc_eq_solid_in_k_expr",
+            "{w1_value}": "hc_ksp_precip_conv_err",
+            "{w1_tenth}": "hc_ksp_precip_conv_err",
+            "{w2_value}": "hc_ksp_step_precip_err",
+            "{w2_tenth}": "hc_ksp_step_precip_err",
+            "{w3_value}": "hc_eq_solid_in_k_expr",
+            "{w3_tenth}": "hc_eq_solid_in_k_expr"
           },
           "hints": [
             {
@@ -29415,7 +29431,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ BaSO4(s) + CO3^2- <=> BaCO3(s) + SO4^2- }$": "hc_ksp_precip_conv_err"
+              "$\\ce{ AgCl(s) + I- <=> AgI(s) + 2Cl- }$": "hc_atom_not_balanced"
             },
             "hints": [
               {

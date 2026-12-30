@@ -42,8 +42,10 @@ from deeptutor.learning.atlas.quality_gate import run_quality_gate
 from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.step_scaffold_runtime import (
+    _grade_step_answer,
     _materialize_variant_row_spec,
     _normalize_raw_transfer_entry,
+    _prepare_problem_spec,
 )
 from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
 from tests.learning.matrix_steps import check_matrix, conclusion, matrix_answers
@@ -859,7 +861,7 @@ def _split_claims(question, answer):
 
 
 @lru_cache(maxsize=1)
-def _scenario_evidence():
+def _scenario_choices():
     facts = {}
     explanations = {}
     singles = defaultdict(set)
@@ -915,7 +917,129 @@ def _scenario_evidence():
     for prompt, correct in facts.items():
         _answers([correct, *sorted(singles[prompt])], correct)
     assert facts.keys() == explanations.keys(), sorted(set(facts) - explanations.keys())[:10]
-    return facts
+    return facts, singles, explanations
+
+
+def _scenario_evidence():
+    return _scenario_choices()[0]
+
+
+def test_bio_single_choices_resist_length_cues():
+    # Compare the claims in numbered options separately. Padding from other
+    # claims can hide an outlier when the complete options are compared.
+    facts, wrong, _ = _scenario_choices()
+    outliers = {
+        q: (v, wrong[q])
+        for q, v in facts.items()
+        if len(v) >= 10 and 5 * len(v) > 7 * max(map(len, wrong[q]))
+    }
+    assert not outliers, (len(outliers), list(outliers.items())[:4])
+
+
+def test_bio_options_separate_competing_interpretations_of_evidence():
+    facts, wrong, reasons = _scenario_choices()
+
+    def question(answer):
+        (q,) = [p for p, v in facts.items() if v == answer]
+        return q
+
+    q = question("甲组有叶绿体成分也有线粒体成分")
+    assert not {"甲组只含叶绿体", "甲组不含线粒体成分"} <= wrong[q]
+    assert all(any(word in w for w in wrong[q]) for word in ("纯", "数量", "完整"))
+    assert all(word in reasons[q] for word in ("纯", "数量", "完整"))
+    q = question("甲组受抑制可恢复，乙组可能已变性")
+    assert all(word in reasons[q] for word in ("底物", "结构", "肽键"))
+    q = question("乙可能有更多脂肪参与氧化")
+    assert all(word in reasons[q] for word in ("空白", "0.7", "呼吸商"))
+    q = question("遗传信息的来源与接收关系")
+    assert "遗传信息来源还是" not in q and "个体大小" not in wrong[q]
+    q = question("未加检测试剂的同种果汁")
+    assert q == "对深色果汁做显色鉴定时，应额外保留什么对照？"
+    assert any("另一种" in option for option in wrong[q])
+    assert "颜色" in reasons[q] and "同种" in reasons[q]
+
+
+def test_revised_bio_variants_fit_offline_shards():
+    from scripts.sync_cloud_assets import MAX_SHARD_BYTES, _validate_hydrated_rows
+
+    files = sorted((PACKS / "variants").glob("h_bio_part*.jsonl.gz"))
+    assert files
+    for path in files:
+        assert 0 < path.stat().st_size <= MAX_SHARD_BYTES, path
+    _validate_hydrated_rows(_rows("variants"), asset_id="h_bio/variants", kind="variants")
+
+
+@pytest.mark.parametrize("layer", ["banks", "variants", "boss"])
+def test_bio_choices_distinguish_evidence_from_figure_decoration(layer):
+    irrelevant = re.compile(
+        r"图中文字的颜色|记录表的总页数|样本标签的字体大小|曲线颜色|箭头使用的颜色|标注文字所占宽度"
+        r"|目镜外壳的颜色|记录用笔的颜色|图中颜色的喜好|刻度颜色|比较底物包装体积|冷却装置的颜色"
+        r"|套袋的颜色|标签的文字长度|供体容器的编号|已知颜色名称|器具颜色|培养容器的外形"
+    )
+    for row in _rows(layer):
+        spec = row["spec"]
+        for field, value in _strings(spec):
+            assert not irrelevant.search(value), (spec["sub_kc_id"], field, value)
+
+
+def test_bio_matrix_grading_after_shuffle():
+    """A 1:2:1 count alone cannot identify the parents of each allele."""
+    k = "h_bio.u06.t01.s1"
+    registry = get_atlas_registry()
+    binding = registry.get_kc(k).verifier_binding
+    shown, _ = _prepare_problem_spec(registry.get_sub_kc_bank_spec(k, seed=0), seed=5)
+    step = shown.steps[-1]
+    assert step.step_id == "s_matrix_blank" and step.answer_type == "short"
+    assert step.expected_answer in step.hints[-1].prompt_zh
+    tree = offline_tutor_store.get_tutor_tree(k)
+    (branch,) = [b for b in tree["step_branches"] if b["step_id"] == step.step_id]
+    assert (
+        branch
+        == tree["step_branch_index"][step.step_id]
+        == offline_tutor_store.get_step_branch(k, step.step_id)
+    )
+    errors = {}
+    check_matrix(step)
+    expected = tuple("".join(sorted(pair)) for pair in product("Dd", repeat=2))
+    choices = [
+        [v.strip() for v in step.options[key].split("|")] for key in ("g11", "g12", "g21", "g22")
+    ]
+    assert all(sorted(opts) == ["DD", "Dd", "dd"] for opts in choices)
+    for cells in product(*choices):
+        answer = r"\begin{bmatrix}%s & %s \\ %s & %s\end{bmatrix}" % cells
+        code = ""
+        if cells != expected:
+            code = (
+                "hb_mendel_hypo_deduct_step_err"
+                if sorted(cells) == sorted(expected)
+                else "hb_concept_wording_causal_gap"
+            )
+        result = _grade_step_answer(
+            expected_answer=step.expected_answer,
+            user_answer=answer,
+            answer_type=step.answer_type,
+            options=step.options,
+            distractor_misconceptions=step.distractor_misconceptions,
+            step_checker=step.checker,
+            kc_default_checker=binding["checker"],
+            kc_default_plugin=binding["plugin"],
+            subject_id=shown.subject_id,
+            prompt_zh=step.prompt_zh,
+            language="zh",
+        )
+        assert result.is_correct == (not code), (k, answer, result)
+        assert result.misconception_code == code, (k, answer, result)
+        if code:
+            assert result.grading_tier == "stem_distractor"
+            errors[answer] = code
+        else:
+            assert answer == step.expected_answer
+    assert len(errors) == 80 and errors == step.distractor_misconceptions
+    assert "随机结合" in step.prompt_zh and "等比例" in step.prompt_zh
+    for code in set(errors.values()):
+        assert code in MISCONCEPTION_TAXONOMY
+        question = offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        assert question.endswith("？") and step.expected_answer not in question
 
 
 def test_no_full_distractor_is_a_valid_combination():
@@ -2455,6 +2579,661 @@ def test_offline_examples_use_the_same_denominator_they_describe():
     assert trials[2, 2] == 2 and "两个双链的两端均已限定" in text
 
 
+def test_card_questions_work_without_the_original_choice_list():
+    # The concept map shows just the prompt until the student asks for a check.
+    questions = {
+        "h_bio.u02.t03.s3": (
+            "一种细胞结构把核内物质与细胞质分隔开，并允许部分大分子经孔道交换。它是生物膜系统的哪一部分？",
+            "核膜",
+            "核糖体",
+        ),
+        "h_bio.u04.t03.s3": (
+            "要由根尖细胞中各期所占比例估计持续时间，所选区域和细胞周期的同步性应满足什么条件？",
+            "不同步的分生区细胞",
+            "同步停在中期的细胞",
+        ),
+        "h_bio.u05.t01.s4": (
+            "两条同源染色体的标记组合为AB和ab，大写表示显性。携带A的重组型是哪一种？",
+            "含一个显性标记的Ab",
+            "含两个显性标记的AB",
+        ),
+        "h_bio.u05.t05.s2": (
+            "雌雄双方都能产生多种基因型的配子。与雌雄配子按固定方式配对相比，随机受精能直接增加什么？",
+            "合子基因型组合的多样性",
+            "雌雄配子各自的类型数",
+        ),
+        "h_bio.u06.t08.s1": (
+            "检验果蝇白眼基因位于X染色体上的假设时，记录子代眼色后，还应按个体的哪项特征分组统计？",
+            "性别",
+            "翅型",
+        ),
+        "h_bio.u07.t04.s2": (
+            "两段双链DNA的长度和四种碱基各自的含量都相同。什么差异仍能使两者携带不同的遗传信息？",
+            "碱基排列顺序",
+            "碱基组成比例",
+        ),
+        "h_bio.u10.t04.s2": (
+            "在同一片林中，不同高度的树洞和枝条适合不同鸟类筑巢。除食物分布外，这体现了哪种资源的分层？",
+            "栖息空间",
+            "活动时间",
+        ),
+        "h_bio.u10.t04.s4": (
+            "两地取样深度相同，一地每份土样覆盖的面积更大。若按每份土样所占的空间大小统一取样量，应使哪项指标一致？",
+            "土样体积",
+            "类群数量",
+        ),
+        "h_bio.u07.t12.s1": (
+            "同一环境中，种群已有可遗传的性状差异。自然选择通过影响生存和繁殖机会，直接作用于哪个层次？",
+            "作用于个体的表型",
+            "作用于等位基因频率",
+        ),
+    }
+    lessons = {r["sub_kc_id"]: r for r in _rows("feynman")}
+    facts, alternatives, explanations = _scenario_choices()
+    for kc, (question, expected, wrong) in questions.items():
+        assert facts[question] == expected
+        assert alternatives[question] == {wrong}
+        record = lessons[kc]["why_invent_zh"].partition("为例，")[-1]
+        prompt, mark, answer = record.rpartition("？")
+        assert prompt + mark == question
+        assert answer == expected + "。" + explanations[question]
+    assert (
+        explanations["叶肉细胞中用作环流参照物的绿色颗粒是什么？"]
+        == "叶绿体含叶绿素，个体大小也适合用普通光学显微镜观察。"
+    )
+    recombinants = {a + b for a in "Aa" for b in "Bb"} - {"AB", "ab"}
+    assert sorted(x for x in recombinants if x.startswith("A")) == ["Ab"]
+    reason = explanations[questions["h_bio.u05.t01.s4"][0]]
+    assert all(x in reason for x in ["Ab", "aB", "AB", "亲本型"])
+
+
+@pytest.mark.parametrize(
+    ("template", "heading", "control", "reading"),
+    [
+        (
+            "bio_dna_pcr_sim_v1",
+            "Semiconservative replication and ideal doubling",
+            "Choose a counting model",
+            "Duplexes 8",
+        ),
+        (
+            "bio_membrane_transport_enzyme_v1",
+            "Membrane transport and enzyme activity",
+            "Choose a graph",
+            "Pump powered",
+        ),
+        (
+            "bio_photo_resp_v1",
+            "Light and the CO₂ balance of a leaf",
+            "Choose a condition",
+            "Net 22.82",
+        ),
+        (
+            "bio_cell_division_sync_v1",
+            "Counting chromosomes, DNA and chromatids",
+            "Choose a division type",
+            "Anaphase I",
+        ),
+        (
+            "bio_punnett_pedigree_v1",
+            "Check inheritance probabilities with a Punnett square",
+            "Choose a single-locus model",
+            "Zygotes AA 1/4",
+        ),
+        (
+            "bio_homeostasis_loop_v1",
+            "Hormone control and negative feedback",
+            "Choose a regulated variable",
+            "TRH · Stable",
+        ),
+        (
+            "bio_action_potential_v1",
+            "Action potentials and meter deflections",
+            "Choose a stimulus site relative to the electrodes",
+            "Rest -70.0 mV",
+        ),
+        (
+            "bio_population_ecosystem_flow_v1",
+            "Population growth, energy and carbon",
+            "Choose an ecological model",
+            "Peak growth 90.0",
+        ),
+        (
+            "bio_plasmid_digest_gel_v1",
+            "Circular DNA fragments and band positions",
+            "Choose a circular DNA map",
+            "1200 + 3600 = 4800 bp",
+        ),
+    ],
+)
+def test_bio_lab_english_controls_and_results(template, heading, control, reading):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    # Exercise the actual document after metadata replacement and the first
+    # draw. Static headings alone miss captions rebuilt on clicks and reset.
+    raw = render_visualizer_template(template, {}, lang="en")
+    dom, scripts, _ = _parse_html_for_node(raw)
+    scripts.append(
+        """
+        (function(expected){
+            const labels = [];
+            function collect(node){
+                const name=node.getAttribute('aria-label');
+                if(name) labels.push(name);
+                for(const child of node.childNodes)collect(child);
+            }
+            collect(document.body);
+            if(document.querySelector("h1").textContent!==expected[0]) throw Error("Heading: "+document.querySelector("h1").textContent);
+            if(!labels.includes(expected[1])) throw Error("Controls: "+JSON.stringify(labels));
+        })("""
+        + json.dumps([heading, control])
+        + ");"
+    )
+    [item] = _run_node_templates([dict(id=template, dom=dom, scripts=scripts, exerciseAll=True)])
+    assert item["ok"], item.get("error")
+    first, *states = item["states"]
+    reset = [s for s in states if s["tag"] == "reset"]
+    assert reset
+    for state in reset:
+        for field in ("kpis", "texts", "byIdText", "elements", "allSvgGeom"):
+            assert first[field] == state[field], (template, field)
+    assert reading in " ".join(v["text"] for v in first["kpis"])
+    # Keep the labels clear of the subsequent color swatch or graph origin.
+    if template == "bio_membrane_transport_enzyme_v1":
+        assert first["byIdText"]["bte-legend-1"] == "Facilitated diffusion"
+    if template == "bio_photo_resp_v1":
+        assert {"Gross uptake", "Net uptake"} <= {v["text"] for v in first["texts"]}
+    if template == "bio_cell_division_sync_v1":
+        from xml.etree import ElementTree
+
+        svg = ElementTree.fromstring(re.search(r"<svg\b.*?</svg>", raw, re.S)[0])
+        axes = [g for g in svg.iter("g") if g.find("polyline") is not None]
+        assert len(axes) == 3
+        for axis in axes:
+            label = axis.find("text")
+            left = float(re.search(r"M(\d+)", axis.find("path").get("d"))[1])
+            assert left - float(label.get("x")) >= 6
+            assert "text-anchor:end" in label.get("style", "")
+    for state in item["states"]:
+        labels = [node["text"] for node in state["texts"] + state["kpis"]]
+        labels.extend(state["byIdText"].values())
+        for label in labels:
+            assert not re.search(
+                r"[\u3400-\u9fff，。、；：！？（）]|\b(?:undefined|NaN|Infinity)\b", label
+            ), (template, state["tag"], label)
+
+
+_CHECK_LOCALIZED_CARD = """
+(function(expected) {
+  function equal(actual, wanted, field) {
+    if(actual!==wanted) throw Error(field+' · '+actual+' / '+wanted);
+  }
+  const get=id=>document.getElementById('bc-'+id);
+  const click=el=>el.dispatchEvent(new Event("click",{bubbles:true}));
+  const text=id=>get(id).textContent;
+  equal(document.querySelector('h1').textContent,expected.title,'title');
+  equal(document.querySelector('title').textContent,expected.title,'page title');
+  if (!expected.topic) return;
+  equal(document.querySelector('.kit-sub').textContent,expected.topic,'topic');
+  equal(get('point').getAttribute('aria-label'),'Choose a concept','selector');
+  const points=Array.from(get('point').querySelectorAll('button'));
+  const sides=Array.from(get('side').querySelectorAll('button'));
+  const side=id=>click(sides.find(b=>b.getAttribute('data-val')===id));
+  function hidden(){
+    equal(text('answer'),'','hidden answer');
+    equal(get('check').getAttribute('aria-expanded'),'false','closed');
+    equal(get('answer').style.display,'none','hidden');
+    equal(text('check'),'Show answer','control');
+  }
+  equal(points.length,expected.items.length,'point count');
+  const notes=Array.from(document.querySelector('.ve-cap').querySelectorAll('li'));
+  equal(notes[0].textContent,expected.intuition,'intuition');
+  equal(notes[1].textContent,expected.bridge,'lesson order');
+  equal(notes[2].textContent,expected.counterexample,'shared counterexample');
+  const checkInitial=()=>{
+    equal(text('current'),expected.title,'current');
+    equal(text('detail'),expected.first,'explanation');
+    equal(get('check').style.display,'none','hidden control');
+    hidden();
+  };
+  checkInitial();
+  if (!expected.exercise) return;
+  const labels=Array.from(document.querySelectorAll("text")).map(n=>n.textContent);
+  for(const [i,pt] of expected.items.entries()) {
+    if(!labels.includes(pt.term)||!labels.includes(pt.criterion)) throw Error('Missing diagram label '+pt.term);
+    click(points[i]); hidden();
+    equal(text('current'),pt.title,'sibling');
+    side('idea');
+    equal(text('detail'),pt.idea,'idea');
+    side('boundary');
+    equal(text('detail'),pt.boundary,'boundary');
+    side('example'); hidden();
+    equal(text('detail'),pt.prompt,'question');
+    if(get('check').style.display==='none') throw Error('Check unavailable');
+    click(get('check'));
+    equal(text('answer'),pt.answer+' '+pt.idea,'answer');
+    equal(get('check').getAttribute('aria-expanded'),'true','opened');
+    equal(text('check'),'Hide answer','control');
+    click(get('check')); hidden();
+    click(get('check'));
+    click(points[(i+1)%points.length]); hidden();
+    click(get('check')); side('idea'); hidden();
+  }
+  side('example'); click(get('check')); click(get('reset')); checkInitial();
+})
+"""
+
+
+def test_english_biology_labs_and_concept_cards_keep_kc_identity_and_hide_answers():
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    book = _json(SUBJECT / "kit_en.json")
+    cards = book["cards"]
+    captions = book["captions"]
+    chapters = {w["topic_name_zh"]: w for w in _rows("whiteboard_frames")}
+    lessons = {r["sub_kc_id"]: r for r in _rows("feynman")}
+    pending = []
+    seen = set()
+    triggered = set()
+    counts = Counter()
+    for kc, record in _kcs().items():
+        binding = record["visualizer_binding"]
+        tid = binding["template_id"]
+        if tid == "bio_cell_evidence_v1":
+            continue  # This extension builds its two languages directly.
+        params = binding["default_params"]
+        title = params["title_zh"]
+        seen.add(title)
+        expected = {"title": captions[title]}
+        if topic := params.get("subtitle_zh"):
+            seen.add(topic)
+            card = cards[topic]
+            points = card["points"]
+            ids = chapters[topic]["sub_kc_ids"]
+            assert kc in ids
+            assert set(points) == {k.removeprefix("h_bio.") for k in ids}
+            items = []
+            for key in ids:
+                name = lessons[key]["name_zh"]
+                point = points[key.removeprefix("h_bio.")]
+                assert point["prompt"].endswith("?") and point["answer"].strip()
+                assert not re.search(r"[\u3400-\u9fff]", " ".join(point.values()))
+                assert point["answer"] not in point["prompt"]
+                items.append(dict(title=captions[name], **point))
+            panel = chapters[topic]["formula_anatomy_card"]
+            cells = chapters[topic]["declarative_micro_chart"]["data"]["nodes"][1:]
+            terms = {node["name"]: item["term"] for node, item in zip(cells, items, strict=True)}
+            terms.update(
+                {
+                    lessons[key]["name_zh"]: item["term"]
+                    for key, item in zip(ids, items, strict=True)
+                }
+            )
+            refs = re.findall("“([^”]+)”", panel["prev_next_bridge_zh"])
+            first, last, check = [terms[name] for name in refs]
+            trap = panel["top_trap"]["counterexample_zh"]
+            example = next(
+                item["boundary"]
+                for key, item in zip(ids, items, strict=True)
+                if lessons[key]["boundary_counterexample_zh"] == trap
+            )
+            expected.update(
+                topic=captions[topic],
+                items=items,
+                intuition=card["intuition"],
+                bridge=f"Compare “{first}” with “{last}”. Use “{check}” to check your reasoning.",
+                counterexample=example,
+                first=items[ids.index(kc)]["idea"],
+                exercise=topic not in triggered,
+            )
+            counts["cards"] += 1
+            if topic not in triggered:
+                counts["questions"] += len(items)
+            triggered.add(topic)
+        else:
+            counts["models"] += 1
+        raw = render_visualizer_template(tid, kc_id=kc, lang="en")
+        dom, scripts, _ = _parse_html_for_node(raw)
+        scripts.append(_CHECK_LOCALIZED_CARD + "(" + json.dumps(expected) + ");")
+        pending.append(dict(id=kc, dom=dom, scripts=scripts))
+    assert set(cards) == triggered and len(cards) == 98
+    assert set(captions) == seen
+    assert counts == Counter(cards=265, models=91, questions=322)
+    for start in range(0, len(pending), 20):
+        batch = pending[start : start + 20]
+        results = _run_node_templates(batch)
+        assert len(results) == len(batch)
+        for result in results:
+            assert result["ok"], (result["id"], result.get("error"))
+
+
+def test_biology_choice_feedback_uses_the_selected_scenario_not_the_topic_summary():
+    """The same reasoning is shown with and without the final answer reveal."""
+    counts = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            transfer = spec["unseen_transfer"]
+            for step in spec["steps"] + transfer["steps"]:
+                if step["answer_type"] != "choice":
+                    continue
+                answer = step["options"][step["expected_answer"]]
+                assert step["why_zh"] + "因此选择“" + answer + "”。" == step["action_zh"], (
+                    spec["sub_kc_id"],
+                    step["prompt_zh"],
+                    step["why_zh"],
+                )
+                if step["prompt_zh"] == "{sc}":
+                    assert step["why_zh"] == "{reason}"
+                    counts["dynamic"] += 1
+                    counts["scenarios"] += len(spec["variant_pool"]["scenarios"])
+                else:
+                    counts["fixed"] += 1
+            assert transfer["why_zh"] == transfer["steps"][-1]["why_zh"]
+            counts["transfer"] += 1
+            # Also check the rendered result. The option shuffler must not
+            # substitute the letter for the option text in the explanation.
+            item = _sample(row, seed=17)
+            for st in item.steps:
+                if st.answer_type != "choice":
+                    continue
+                reason = st.why_zh
+                assert reason.endswith("。") and "{reason}" not in reason
+                assert st.action_zh == reason + "因此选择“" + st.options[st.expected_answer] + "”。"
+                assert len(list(_split_claims(st.prompt_zh, reason))) == len(
+                    list(_split_claims(st.prompt_zh, st.options[st.expected_answer]))
+                )
+    assert counts == Counter(dynamic=970, scenarios=40220, fixed=3621, transfer=1177)
+
+
+def test_seedling_comparisons_distinguish_controlled_light_from_a_confound():
+    facts, wrong, reasons = _scenario_choices()
+
+    def unique(marker):
+        (q,) = [q for q in facts if marker in q]
+        return q
+
+    light = unique("完全营养组和仅缺镁组的光照")
+    assert facts[light] == "无关变量"
+    assert all(x in reasons[light] for x in ("供镁", "相同且适宜", "干扰"))
+    iron = unique("缺铁组的光照也较弱")
+    assert facts[iron] == "还不能单独确定铁的影响"
+    assert "供铁和光照同时变化" in reasons[iron]
+    assert "仅看缺铁组前后" in reasons[iron] and "组成元素" in reasons[iron]
+    assert wrong[iron] == {
+        "铁是叶绿素的中心元素",
+        "叶色变浅全是缺铁所致",
+        "仅看缺铁组前后就能排除光照影响",
+    }
+    design = unique("为单独检验镁的作用")
+    assert facts[design] == "是否供应镁元素"
+    assert all(x in reasons[design] for x in ("无机盐", "光照", "供能"))
+    restore = unique("同期观察，补镁组新叶转绿")
+    assert facts[restore] == "支持缺镁与失绿有关"
+    assert "不能推出" in reasons[restore] and "同期" in reasons[restore]
+    original = "缺镁幼苗出现黄化后，哪一组处理能补充因果证据？"
+    assert facts[original] == "补回适量镁" and "继续缺镁" in reasons[original]
+    assert wrong[original] == {"只增加光照"}
+    k = "h_bio.u01.t03.s3"
+    control = "hb_control_var_multi_change"
+    contrast = "hb_blank_vs_mutual_control_err"
+    nutrient = "hb_water_salt_func_mix"
+    expected = {
+        "铁是叶绿素的中心元素": nutrient,
+        "叶色变浅全是缺铁所致": control,
+        "仅看缺铁组前后就能排除光照影响": contrast,
+        "是否用糖代替镁盐": nutrient,
+        "供镁情况和光照": control,
+        "是否停供全部无机盐": contrast,
+        "自变量": control,
+        "只增加光照": control,
+    }
+    mapped = set()
+
+    def check(q, challenge, code):
+        changes = [(p, w) for p, w in _split_claims(q, challenge) if facts[p] != w]
+        if len(changes) == 1:
+            part, w = changes[0]
+            if part in (light, iron, design, original):
+                assert code == expected[w], (part, w, code)
+                mapped.add(w)
+
+    for layer in ("banks", "variants"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            if spec["sub_kc_id"] != k:
+                continue
+            for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+                if st["prompt_zh"] == "{sc}":
+                    assert st["hints"][0]["prompt_zh"] == "{cue}"
+                    for sc in spec["variant_pool"]["scenarios"]:
+                        if iron in sc["sc"]:
+                            assert "数清" in sc["cue"] and facts[iron] not in sc["cue"]
+                        for key, code in st["distractor_misconceptions"].items():
+                            w = st["options"][key].strip("{}")
+                            check(sc["sc"], sc[w], code)
+                else:
+                    for key, code in st["distractor_misconceptions"].items():
+                        check(st["prompt_zh"], st["options"][key], code)
+            for seed in range(5):
+                sample = _sample(row, seed)
+                assert all("{cue}" not in st.hints[0].prompt_zh for st in sample.steps)
+    assert mapped >= wrong[iron] | wrong[design] | {"自变量"}
+    tree = offline_tutor_store.get_tutor_tree(k)
+    assert "光照" in tree["misconception_index"][control]["socratic_zh"]
+    assert "同期" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+
+
+def test_telomere_records_support_association_not_causal_direction():
+    facts, alternatives, why = _scenario_choices()
+    (question,) = [q for q, answer in facts.items() if answer == "端粒长度与增殖能力有关"]
+    assert "只比较了这两项指标" in question
+    assert all(
+        x in why[question] for x in ("相关", "不能确定因果方向", "没有测量自由水", "已经凋亡")
+    )
+    expected = {
+        "增殖能力下降导致端粒缩短": "hb_concept_wording_causal_gap",
+        "端粒缩短反映细胞自由水减少": "hb_water_salt_func_mix",
+        "端粒缩短说明细胞已经凋亡": "hb_apoptosis_autophagy_cancer_err",
+    }
+    assert alternatives[question] == expected.keys()
+    seen = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            for st in spec["steps"] + spec["unseen_transfer"]["steps"]:
+                if question not in st["prompt_zh"]:
+                    continue
+                assert why[question] in st["why_zh"]
+                assert "实际测量" in st["hints"][0]["prompt_zh"]
+                seen[layer] += 1
+                if layer == "banks":
+                    assert {
+                        st["options"][i]: v for i, v in st["distractor_misconceptions"].items()
+                    } == expected
+    assert seen == Counter(banks=1, variants=3, boss=2)
+    tree = offline_tutor_store.get_tutor_tree("h_bio.u04.t06.s1")
+    for code, marker in zip(expected.values(), ("引起", "自由水", "细胞衰老"), strict=True):
+        assert marker in tree["misconception_index"][code]["socratic_zh"]
+
+
+def test_telomere_transfer_diagnostics_point_to_an_actual_wrong_component():
+    patterns = {
+        "t06.s1": {
+            "hb_apoptosis_autophagy_cancer_err": ("总数增加", "新增"),
+            "hb_concept_wording_causal_gap": ("自由水", "新增"),
+            "hb_water_salt_func_mix": ("自由水", "自由水"),
+        },
+        "t06.s2": {
+            "hb_cell_diff_totipotency": ("坏死", "恢复"),
+            "hb_concept_wording_causal_gap": ("坏死", "凋亡"),
+            "hb_apoptosis_autophagy_cancer_err": ("已经凋亡", "凋亡"),
+        },
+        "t06.s3": {
+            "hb_apoptosis_autophagy_cancer_err": ("总数增加", "只数新增"),
+            "hb_exp_conclusion_overreach": ("导致端粒", "两项指标"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "净变化"),
+        },
+        "t03.s1": {
+            "hb_root_tip_squash_step_err": ("低倍镜", "低倍镜"),
+            "hb_control_var_multi_change": ("导致端粒", "其他影响因素"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "因果方向"),
+        },
+        "t04.s3": {
+            "hb_dna_per_chrom_ratio_curve": ("后期", "核DNA总量"),
+            "hb_cell_cycle_order_and_g0": ("后期", "核膜"),
+            "hb_concept_wording_causal_gap": ("导致端粒", "因果方向"),
+        },
+    }
+    found = set()
+    for layer in ("variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            trial = spec["unseen_transfer"]
+            if "端粒逐渐缩短" not in trial["stem_zh"]:
+                continue
+            step = trial["steps"][-1]
+            k = spec["sub_kc_id"]
+            topic = k.removeprefix("h_bio.u04.")
+            found.add(topic)
+            tags = step["distractor_misconceptions"]
+            assert set(tags.values()) == patterns[topic].keys()
+            for choice in trial["final_options"]:
+                letter = choice["key"]
+                assert choice["text"] == step["options"][letter]
+                if letter not in tags:
+                    continue
+                code = choice["misconception_code"]
+                assert code == tags[letter]
+                wrong, hint = patterns[topic][code]
+                assert wrong in choice["text"], (topic, code)
+                branch = offline_tutor_store.get_misconception_branch(k, code)
+                assert hint in branch["socratic_zh"], (topic, code)
+            # A single correct subanswer must not identify the whole combination.
+            columns = zip(
+                *(_split_claims(trial["stem_zh"], x) for x in step["options"].values()), strict=True
+            )
+            for column, (_, correct) in zip(
+                columns, _split_claims(trial["stem_zh"], trial["final_answer"]), strict=True
+            ):
+                freq = Counter(value for _, value in column)
+                assert freq[correct] == 2 and sorted(freq.values()) == [2, 2]
+    assert found == patterns.keys()
+
+
+def test_biology_combination_choices_balance_each_component():
+    counts = Counter()
+
+    def check(layer, answers):
+        parts = [re.split("[①②③④]", text)[1:] for text in answers]
+        if len(parts[0]) < 2:
+            return
+        assert len(answers) == 4
+        for column in zip(*parts, strict=True):
+            freq = Counter(value.strip() for value in column)
+            assert sorted(freq.values()) == [2, 2], (layer, column)
+        counts[layer] += 1
+
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            for sample in sp["variant_pool"].get("scenarios", ()):
+                check(layer, [sample[x] for x in ("ok", "w1", "w2", "w3")])
+            for st in sp["steps"] + sp["unseen_transfer"]["steps"]:
+                if st["answer_type"] == "choice" and st["prompt_zh"] != "{sc}":
+                    check(layer, list(st["options"].values()))
+    assert counts == Counter(banks=5358, variants=32396, boss=3780)
+
+
+def test_auxin_effect_uses_the_concurrent_control_even_below_peak():
+    facts, alternatives, why = _scenario_choices()
+    prompts = [q for q in facts if "未加生长素的溶剂对照组平均伸长" in q]
+    assert len(prompts) == 2
+    for q in prompts:
+        assert all(
+            key in q for key in ("随机分组", "溶剂用量", "其他条件相同", "相同时间", "差异可靠")
+        )
+        mm = [int(n) for n in re.findall(r"(\d+) mm", q)]
+        if len(mm) == 2:
+            treated, control = mm
+            assert 0 < treated < control and facts[q] == "抑制" and alternatives[q] == {"促进"}
+            assert f"少{control-treated} mm" in why[q]
+        else:
+            control, peak, treated = mm
+            assert control < treated < peak and facts[q] == "不能" and alternatives[q] == {"能"}
+            assert f"多{treated-control} mm" in why[q] and "促进程度减弱" in why[q]
+    question = offline_tutor_store.get_misconception_branch(
+        "h_bio.u09.t06.s2", "hb_auxin_high_inhib_vs_low_prom"
+    )["socratic_zh"]
+    assert "溶剂对照" in question and "峰值" in question
+
+
+def test_glycolysis_end_and_later_fermentation_have_distinct_atp_roles():
+    facts, options, why = _scenario_choices()
+    (ethanol,) = [q for q in facts if "只看丙酮酸转成酒精和二氧化碳" in q]
+    (lactate,) = [q for q in facts if "仅把一分子丙酮酸还原为乳酸" in q]
+    (net,) = [q for q in facts if "把糖酵解记作第一阶段" in q]
+    assert facts[ethanol] == "不会" and facts[lactate] == "0分子" and facts[net] == "第一阶段"
+    assert "形成丙酮酸的同时合成ATP" in why[ethanol]
+    assert all("氧化型辅酶Ⅰ" in why[q] for q in (ethanol, lactate, net))
+    assert all("净生成2分子ATP" in why[q] or "净生成的2分子ATP" in why[q] for q in (lactate, net))
+    assert options[net] == {"第二阶段", "两个阶段都生成", "只靠原有储备"}
+    expected = {
+        "第二阶段": "hb_anaerobic_atp_stage_err",
+        "两个阶段都生成": "hb_concept_wording_causal_gap",
+        "只靠原有储备": "hb_atp_store_vs_turnover_err",
+    }
+    seen = 0
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            if not sp["sub_kc_id"].startswith("h_bio.u03.t03."):
+                continue
+            assert "合成 ATP 的反应发生在丙酮酸形成之前" not in json.dumps(sp, ensure_ascii=False)
+            for part in (sp, sp["unseen_transfer"]):
+                for step in part["steps"]:
+                    if step["prompt_zh"] == net:
+                        assert {
+                            step["options"][j]: tag
+                            for j, tag in step["distractor_misconceptions"].items()
+                        } == expected
+                        seen += 1
+    assert seen == 1
+
+
+def test_aerobic_atp_carbon_dioxide_and_oxygen_are_assigned_to_the_right_stages():
+    facts, options, why = _scenario_choices()
+    (atp,) = [q for q in facts if "氧化磷酸化正常时，合成ATP最多" in q]
+    (co2,) = [q for q in facts if "氧化脱羧等反应主要在哪里" in q]
+    (water,) = [q for q in facts if "第二阶段与丙酮酸一同写在反应物" in q]
+    oxygen = "氧气在有氧呼吸中直接参与哪个阶段？"
+    assert facts[atp] == facts[oxygen] == "第三阶段"
+    assert facts[co2] == "线粒体基质" and "通过外膜" in why[co2]
+    assert facts[water] == "水" and options[water] == {"分子氧"}
+    assert "质子梯度" in why[atp] and "第二阶段" in why[water]
+    assert all(s in why[oxygen] for s in ("不直接消耗分子氧", "内膜", "接受电子", "水"))
+    card = offline_tutor_store.get_feynman_card("h_bio.u03.t02.s2")
+    assert water in card["why_invent_zh"] and why[water] in card["why_invent_zh"]
+
+
+def test_oxygen_diffusion_endpoints_do_not_relocate_the_respiratory_chain():
+    facts, options, why = _scenario_choices()
+    for start, layers in (("细胞质基质", 2), ("组织液", 3)):
+        (q,) = [q for q in facts if q.startswith(f"氧分子从{start}") and "线粒体基质" in q]
+        assert facts[q] == f"{layers}层" and options[q] == {f"{layers*2}层"}
+        assert f"{layers}层生物膜" in why[q] and f"{layers*2}层磷脂分子" in why[q]
+        assert "外膜" in why[q] and "内膜" in why[q] and "氧" in why[q]
+        assert "不表示" in why[q] or "不能由扩散终点" in why[q]
+    card = offline_tutor_store.get_feynman_card("h_bio.u08.t02.s3")
+    assert "2层生物膜" in card["why_invent_zh"] and "4层磷脂分子" in card["why_invent_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -2606,9 +3385,9 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "细菌的遗传物质主要位于没有核膜包围的哪个区域？": "拟核",
             "两类单细胞生物都消耗氧，甲有核膜和线粒体，乙有拟核而无线粒体。哪项判断最符合证据？": "两者都可能进行有氧呼吸",
             "一分子葡萄糖只经乳酸型无氧呼吸，最终生成几分子乳酸？": 6 // 3,
-            "酒精型和乳酸型无氧呼吸在哪一阶段净生成ATP？": "第一阶段",
-            "丙酮酸转化成乳酸的阶段直接生成几分子ATP？": 0,
-            "酵母菌把丙酮酸转成酒精和二氧化碳时，是否还会合成ATP？": "不会",
+            "以葡萄糖为底物，把糖酵解记作第一阶段，把丙酮酸继续转化记作第二阶段。酒精发酵和乳酸发酵为细胞提供的ATP来自哪里？": "第一阶段",
+            "在人体肌细胞的乳酸发酵中，仅把一分子丙酮酸还原为乳酸的这一步直接生成几分子ATP？": 0,
+            "按教材的酒精发酵模型，只看丙酮酸转成酒精和二氧化碳的阶段，这一阶段本身会直接合成ATP吗？": "不会",
             "糖酵解产生的NADH在发酵后续反应中被氧化，再生什么？": "氧化型辅酶Ⅰ",
             "人体骨骼肌只氧化葡萄糖，完全氧化1摩尔葡萄糖消耗多少摩尔氧气？": 6,
             "肌细胞只利用葡萄糖，忽略乳酸的转移和利用，测得耗氧和释放二氧化碳均为6微摩尔，同时新增乳酸2微摩尔。共消耗多少微摩尔葡萄糖？": glucose(
@@ -2993,15 +3772,17 @@ def test_fixed_mendelian_segregation_and_selection():
             ),
             "排除互换和突变时，一对同源染色体上的等位基因随何种事件分开？": "减数第一次分裂后期同源染色体分离",
             "正常配子通常得到一对核等位基因中的几个？": len(next(iter(_gametes("Aa")))),
-            "没有选择和分离异常时，Aa个体形成的配子中携带隐性基因的比例是多少？": F(
+            "A对a完全显性。Aa个体减数分裂正常且无配子选择，配子中携带隐性等位基因a的比例是多少？": F(
                 "Aa".count("a"), 2
             ),
             "一个杂合位点与着丝粒之间发生一次互换，姐妹染色单体的标记不同。两种等位基因最后可能在哪个阶段才彻底分到不同细胞？": "减数第二次分裂",
-            "杂合子Aa与隐性纯合子aa杂交，随机受精且无选择，后代为杂合子的理论概率是多少？": hetero(
+            "一对常染色体等位基因正常分离。Aa与aa杂交，随机受精且无选择，子代为杂合子的理论概率是多少？": hetero(
                 testcross
             ),
             "AA与aa杂交，子代杂合比例是多少？": hetero(_progeny("AA", "aa")),
-            "Aa与Aa杂交，子代隐性纯合比例是多少？": _fraction(outcomes, "aa"),
+            "一对常染色体等位基因正常分离。Aa与Aa杂交，配子随机结合且无选择，子代中aa占多少？": _fraction(
+                outcomes, "aa"
+            ),
             "A完全显性，AA与Aa杂交，后代显性比例是多少？": 1
             - _fraction(_progeny("AA", "Aa"), "aa"),
             "只考虑一对常染色体等位基因，不分正反交，三种基因型共可组成几种亲本组合？": len(
@@ -3010,7 +3791,9 @@ def test_fixed_mendelian_segregation_and_selection():
             "两个隐性纯合亲本杂交，无突变时后代有多少种基因型？": len(_progeny("aa", "aa")),
             "完全显性、配子机会均等且无致死的模型中，两个显性亲本所生子代出现隐性表型。双亲应是什么组合？": "两者均为杂合子",
             "完全显性时一株显性豌豆自交出现隐性后代，母株最可能是什么？": "杂合子",
-            "杂合子与隐性纯合子测交，理论上隐性子代占多少？": _fraction(testcross, "aa"),
+            "常染色体上的A对a完全显性。Aa与aa测交，等位基因正常分离，随机受精且无选择。隐性表型占多少？": _fraction(
+                testcross, "aa"
+            ),
             "显性纯合子与隐性纯合子测交，后代基因型有几种？": len(_progeny("AA", "aa")),
             "仅观察到两个测交子代都是显性，能否严格排除亲本杂合？": "不能"
             if hetero(testcross) ** 2
@@ -3019,11 +3802,13 @@ def test_fixed_mendelian_segregation_and_selection():
                 testcross
             )
             ** 4,
-            "AA和Aa各占一半，等量自交后代中隐性纯合子占多少？": _fraction(_self(half), "aa"),
-            "雌雄亲本中AA和Aa均各占一半，配子贡献相同，随机交配时配子中隐性等位基因频率是多少？": _recessive_frequency(
+            "AA和Aa各占一半，等位基因正常分离。每株自交并贡献等量后代，若无选择，子代中aa占多少？": _fraction(
+                _self(half), "aa"
+            ),
+            "雌雄亲本中AA和Aa均各占一半，正常分离且配子贡献相同。若a为隐性等位基因，它在配子中的频率是多少？": _recessive_frequency(
                 half
             ),
-            "雌雄亲本中AA和Aa均各占一半，配子贡献相同，随机交配后隐性纯合子占多少？": _fraction(
+            "雌雄亲本中AA和Aa均各占一半，等位基因正常分离，每个亲本的配子贡献相同。随机交配且无选择时，子代中aa占多少？": _fraction(
                 _cross_pool(half), "aa"
             ),
             "所有亲本均为Aa且无选择，自交与随机交配的第一代基因型频率是否相同？": "相同"
@@ -3036,29 +3821,38 @@ def test_fixed_mendelian_segregation_and_selection():
                 hetero(_self(fixed)),
                 hetero(_cross_pool(fixed)),
             ),
-            "一个Aa自交，在无选择条件下，杂合子占后代的比例是多少？": hetero(outcomes),
-            "从Aa开始等量自交两代，第二代的杂合子比例是多少？": hetero(_self(pop, 2)),
-            "从Aa开始等量自交三代，第三代的纯合子总比例是多少？": 1 - hetero(_self(pop, 3)),
-            "纯合子自交且无突变，子代中杂合子占多少？": hetero(_self(fixed)),
-            "从Aa开始等量自交两代且无选择，隐性等位基因频率是多少？": _recessive_frequency(
+            "Aa植株自交，等位基因正常分离，配子随机结合且无选择，杂合子占后代的比例是多少？": hetero(
+                outcomes
+            ),
+            "从Aa开始，按分离定律连续等量自交两代且无选择。第二代中杂合子占多少？": hetero(
                 _self(pop, 2)
             ),
-            "从Aa开始等量自交两代且无选择，显性纯合子所占比例是多少？": _fraction(
+            "从Aa开始，按分离定律连续等量自交三代且无选择。第三代纯合子共占多少？": 1
+            - hetero(_self(pop, 3)),
+            "纯合子自交且无突变，子代中杂合子占多少？": hetero(_self(fixed)),
+            "从Aa开始，A对a完全显性。按分离定律等量自交两代且无选择，a的频率是多少？": _recessive_frequency(
+                _self(pop, 2)
+            ),
+            "从Aa开始，按分离定律等量自交两代且无选择，AA植株占多少？": _fraction(
                 _self(pop, 2), "AA"
             ),
-            "纯种选育中，从全为杂合子的群体连续等量自交4代且无选择。第四代两种纯合子合计占多少？": 1
+            "某位点起初全为杂合子，等位基因正常分离。连续等量自交4代且无选择，第四代两种纯合子共占多少？": 1
             - hetero(_self(pop, 4)),
-            "Aa自交得到的子代剔除aa后，保留群体中杂合子占多少？": hetero(first),
-            "从Aa开始，每代等量自交并淘汰aa，第一代中AA占保留个体的多少？": _fraction(first, "AA"),
-            "保留亲本中AA与Aa为1比2，等量自交产生的新后代在筛选前有多少为aa？": _fraction(
+            "Aa按分离定律自交，只淘汰aa子代，其余全部保留。保留者中杂合子占多少？": hetero(first),
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第一代保留者中AA占多少？": _fraction(
+                first, "AA"
+            ),
+            "保留的亲本中AA与Aa为1∶2，按分离定律等量自交。筛选前新形成的合子中aa占多少？": _fraction(
                 _self(first), "aa"
             ),
-            "从Aa开始，每代等量自交后剔除aa，第二代保留者中Aa占多少？": hetero(second),
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第二代保留者中Aa占多少？": hetero(
+                second
+            ),
             "刚淘汰全部aa时，保留群体中aa的比例是多少？": _fraction(first, "aa"),
-            "从Aa开始每代等量自交后淘汰aa，第3代保留者中杂合比例是多少？": hetero(
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第3代保留者中杂合子占多少？": hetero(
                 _self(pop, 3, "aa")
             ),
-            "从Aa开始，每代等量自交并在繁殖前淘汰所有aa。第二代筛选后的群体中，显性纯合子所占比例是多少？": _fraction(
+            "从Aa开始，每代按分离定律等量自交并在繁殖前淘汰全部aa，其余均存活。第二代保留者中AA占多少？": _fraction(
                 second, "AA"
             ),
             "一对常染色体等位基因中，雌配子携带a的概率为0.2，雄配子为0.4。随机结合得到aa的概率是多少？": _fraction(
@@ -3127,21 +3921,21 @@ def test_fixed_independent_loci_and_epistasis():
     assert len(pure) == 4
     _expect_claims(
         {
-            "两对基因独立遗传，各自完全显性且无互作，AaBb自交时两性状均为隐性的概率是多少？": F(
+            "两对基因独立遗传，各自完全显性且无互作。AaBb自交，随机受精且无选择，子代两性状均表现隐性的概率是多少？": F(
                 neither, total
             ),
             "AaBb两位点独立遗传，自交产生几种基因型？": len(set(same)),
-            "AaBb与aabb测交，两位点独立，子代双杂合子的概率是多少？": F(
+            "AaBb与aabb测交，两位点独立遗传，配子随机结合且无选择。子代为双杂合子的概率是多少？": F(
                 test.count("AaBb"), len(test)
             ),
-            "两对基因独立遗传，各自完全显性且无互作，AaBb自交两项均表现显性的概率是多少？": F(
+            "两对基因独立遗传，各自完全显性且无互作。AaBb自交，随机受精且无选择，子代两性状均表现显性的概率是多少？": F(
                 both, total
             ),
-            "三对独立的杂合基因自交，所有位点均为杂合的概率是多少？": F(
+            "三个杂合位点独立遗传，AaBbCc个体自交。随机受精且无选择时，子代三个基因座均为杂合的概率是多少？": F(
                 tri.count("AaBbCc"), len(tri)
             ),
             "AaBBCc的三对基因独立分配，个体理论上可产生几种配子？": len(_gametes("Aa", "BB", "Cc")),
-            "AaBb与Aabb杂交，两对独立且完全显性、无选择。第一性状显性而第二性状隐性的子代理论占多少？": F(
+            "AaBb与Aabb杂交，两位点独立遗传、各自完全显性且无互作。随机受精且无选择，第一性状显性而第二性状隐性的子代占多少？": F(
                 _phenotypes(split)[True, False], len(split)
             ),
             "子代按双显、甲显乙隐、甲隐乙显、双隐排序为3比1比3比1。甲性状的显性与隐性比为多少？": _ratio(
@@ -3156,15 +3950,19 @@ def test_fixed_independent_loci_and_epistasis():
             if len(set(_phenotypes(test).values())) == 1
             else "不等量",
             "两对基因独立且完全显性，无致死。按双显、仅A显、仅B显、双隐排序为3比1比3比1，一方为AaBb，另一方是什么？": "A位点隐性纯合、B位点杂合",
-            "AaBb自交，两位点独立，同时含A和B显色，其余无色。有色后代占多少？": F(both, total),
-            "AaBb自交且两位点独立，有A或B就有色，双隐性无色。无色占多少？": F(neither, total),
+            "AaBb自交，两位点独立遗传，随机受精且无选择。同时含A和B显色，其余无色。有色后代占多少？": F(
+                both, total
+            ),
+            "AaBb自交，两位点独立遗传，随机受精且无选择。含A或B即有色，仅aabb无色。无色子代占多少？": F(
+                neither, total
+            ),
             "双杂合子自交的两类单显性表型合并，原9比3比3比1变为哪种三类比？": _ratio(
                 both, only_a + only_b, neither
             ),
-            "两对独立基因中，若所有含A的基因型均显同色，另外两类各异，AaBb自交中该颜色占多少？": F(
+            "两位点独立遗传，含A的个体都开紫花，无A但含B的开红花，aabb开白花。AaBb自交，随机受精且无选择，子代中紫花占多少？": F(
                 both + only_a, total
             ),
-            "两对独立基因中只有A和B同时存在才有色，AaBb自交的白花比例是多少？": F(
+            "两对基因独立遗传，须同时含A和B才有色，其余均为白花。AaBb自交，随机受精且无选择，白花比例是多少？": F(
                 len(white), total
             ),
             "两位点独立且显性等位基因按拷贝数等效累加，AaBb自交最多有几档拷贝数？": len(
@@ -3176,11 +3974,15 @@ def test_fixed_independent_loci_and_epistasis():
             "双杂合子AaBb与aabb测交，两位点独立遗传，各类配子受精机会相同，子代均存活。双杂合子占子代的比例是多少？": F(
                 test.count("AaBb"), len(test)
             ),
-            "两位点独立，AaBb测交，仅同时含A与B可显色，显色比例是多少？": F(tb, len(test)),
-            "AaBb测交，两位点独立，含任一显性基因即可显色，显色比例是多少？": F(
+            "两位点独立遗传，AaBb与aabb测交，随机受精且无选择。仅同时含A与B可显色，显色子代占多少？": F(
+                tb, len(test)
+            ),
+            "AaBb与aabb测交，两位点独立遗传，随机受精且无选择。含任一显性基因即可显色，显色子代占多少？": F(
                 len(test) - tn, len(test)
             ),
-            "独立位点的双杂合子测交，两个单显性类别合并后占总数多少？": F(ta + tb_only, len(test)),
+            "两位点独立遗传，各自完全显性且无互作。AaBb与aabb测交，随机受精且无选择，仅一项显性的两类子代合计占多少？": F(
+                ta + tb_only, len(test)
+            ),
             "独立遗传的AaBb与aabb杂交，双隐性子代占多少？": F(tn, len(test)),
             "两对基因独立，含A一律为白色，无A但含B为黄色，其余为绿色。AaBb与aabb测交，白、黄、绿的比例是多少？": _ratio(
                 tb + ta, tb_only, tn
@@ -3191,29 +3993,29 @@ def test_fixed_independent_loci_and_epistasis():
             "两对基因独立，双杂合子自交，白花为缺A或缺B者。白花中有几种双位点纯合基因型？": len(
                 pure.intersection(white)
             ),
-            "双杂合子独立自交，某一个指定双纯合基因型在全部子代中占多少？": F(
+            "AaBb自交，两位点独立遗传，随机受精且无选择。一个指定的双纯合基因型占全部子代的多少？": F(
                 same.count("AAbb"), total
             ),
             "只有A与B同时存在才有色，Aabb自交，后代能否出现有色花？": "不能"
             if not any(_present(gt) for gt in _both_loci("Aabb", "Aabb"))
             else "能",
-            "AaBb独立自交，仅双显有色。有色花中的双纯合子比例是多少？": F(
+            "AaBb自交，两位点独立遗传，随机受精且无选择。仅同时含A和B的子代有色。在有色子代中，双纯合子占多少？": F(
                 len(pure.intersection(purple)), len(purple)
             ),
             "只有A和B同时存在才有色。AaBb自交时两位点独立遗传且各种配子和合子的存活率相同。从白花子代中，随机抽一株再自交，后代仍全为白花的概率是多少？": F(
                 stable, len(white)
             ),
-            "三对独立基因的杂合子自交，三种显性基因缺一不可才有色。有色子代占多少？": F(
+            "AaBbCc自交，三个位点独立遗传，随机受精且无选择。子代须同时含A、B和C才有色，有色子代占多少？": F(
                 sum(_present(gt) and "C" in gt for gt in tri), len(tri)
             ),
             "三对独立杂合基因的个体理论上产生多少种配子？": len(_gametes("Aa", "Bb", "Cc")),
-            "两种显性基因决定串联的两步，独立遗传的双杂合子自交，通路完整者占多少？": F(
+            "通路两步依次需要显性基因A和B，两位点独立遗传。AaBb自交，随机受精且无选择，通路完整的子代占多少？": F(
                 len(purple), total
             ),
-            "三对独立杂合位点自交，三个基因座都隐性纯合的概率是多少？": F(
+            "AaBbCc自交，三个位点独立遗传，配子随机结合且无选择。子代为aabbcc的概率是多少？": F(
                 tri.count("aabbcc"), len(tri)
             ),
-            "A控制无色底物变黄，B控制黄色中间体变紫，显性基因存在即有酶。独立遗传的AaBb自交，黄色子代占多少？": F(
+            "A控制无色底物变黄，B控制黄色中间体变紫，显性基因存在即有相应酶。AaBb自交，两位点独立遗传，随机受精且无选择，黄色子代占多少？": F(
                 only_a, total
             ),
         }
@@ -3237,22 +4039,30 @@ def test_fixed_viability_before_and_after_fertilization():
     assert _fraction(_progeny("Aa", "aa"), "Aa") == F(1, 2)
     _expect_claims(
         {
-            "Aa自交且AA合子致死，配子都能受精。受精时AA占全部合子多少？": _fraction(z, "AA"),
-            "Aa自交且只有AA合子致死，存活比例是多少？": F(sum(survived.values()), sum(z.values())),
-            "Aa自交且只有AA致死，存活子代中杂合子占多少？": _fraction(survived, "Aa"),
-            "Aa自交且只有aa致死，存活子代中显性纯合子占多少？": _fraction(
+            "Aa自交，雌雄配子中A和a均等量且随机结合。若AA合子随后致死，受精时AA占全部合子多少？": _fraction(
+                z, "AA"
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有AA合子致死，全部合子中存活的比例是多少？": F(
+                sum(survived.values()), sum(z.values())
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有AA合子致死，存活子代中Aa占多少？": _fraction(
+                survived, "Aa"
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有aa合子致死，存活子代中AA占多少？": _fraction(
                 _self({"Aa": 1}, discard="aa"), "AA"
             ),
             "两独立位点分别有四分之一合子因对应纯合而致死，存活需同时避开两种致死，存活率是多少？": F(
                 len(viable), len(both)
             ),
-            "AaBb自交且两位点独立，只要有一个位点为显性纯合，合子就死亡，其余合子均存活。双杂合子占存活个体的比例是多少？": F(
+            "AaBb自交，两位点独立遗传，配子等量且随机结合。含AA或BB的合子死亡，其余均存活。存活个体中双杂合子占多少？": F(
                 viable.count("AaBb"), len(viable)
             ),
-            "存活亲本中Aa占三分之二、aa占三分之一，各个体等量产生配子，A在配子中占多少？": 1
+            "存活亲本中Aa占三分之二、aa占三分之一。等位基因正常分离且各个体等量产生配子，A在配子中占多少？": 1
             - _recessive_frequency(survived),
             "雌雄配子中A均占三分之一，随机结合所得AA合子占多少？": _fraction(second, "AA"),
-            "雌雄配子中A均占三分之一，随机结合所得Aa合子占多少？": _fraction(second, "Aa"),
+            "在只有A和a两种等位基因的位点，雌雄配子中A均占三分之一，随机结合所得Aa合子占多少？": _fraction(
+                second, "Aa"
+            ),
             "随机结合的合子中AA占九分之一，只有AA致死，存活率是多少？": 1 - _fraction(second, "AA"),
             "AA致死时，存活Aa与aa各半，每个个体的配子贡献相同，配子中A的频率是多少？": 1
             - _recessive_frequency(equal),
@@ -3262,14 +4072,16 @@ def test_fixed_viability_before_and_after_fertilization():
             "Aa植株中A花粉全可育，a花粉半数败育，两类花粉原为等量。可育花粉中a占多少？": F(
                 pollen.count("a"), len(pollen)
             ),
-            "只有雄配子发生败育，杂合母本正常卵细胞中a占多少？": _recessive_frequency({"Aa": 1}),
-            "Aa自交时，雌配子a占一半，可育雄配子a占三分之一，aa合子占多少？": _fraction(
+            "Aa植株仅雄配子出现败育，形成卵细胞时等位基因正常分离且无选择。卵细胞中携带a的占多少？": _recessive_frequency(
+                {"Aa": 1}
+            ),
+            "Aa自交时，雌配子中a占一半，可育雄配子中a占三分之一。可育配子随机结合，aa占合子总数的多少？": _fraction(
                 _progeny("Aa", pollen), "aa"
             ),
-            "杂合父本可育花粉中A占三分之二，与aa母本杂交，杂合子占多少？": _fraction(
+            "Aa父本的可育花粉中A占三分之二，各可育花粉受精机会均等。与aa母本杂交，杂合子在合子中占多少？": _fraction(
                 _progeny("aa", pollen), "Aa"
             ),
-            "杂合母本产生等量配子，父本为aa且有足量可育花粉，隐性纯合后代占多少？": _fraction(
+            "Aa母本产生等量的两类雌配子，aa父本产生足量可育花粉。随机受精且无选择，aa子代占多少？": _fraction(
                 _progeny("Aa", "aa"), "aa"
             ),
             "Aa植株仅a花粉全部败育，雌配子正常。若无合子致死，其自交后子代的基因型比例怎样？": "显性纯合与杂合各半",
@@ -3352,7 +4164,7 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
     conditional = _fraction(healthy, "Aa")
     _expect_claims(
         {
-            "某性状由常染色体基因控制，AA均有角、aa均无角、Aa仅雄性有角。两只Aa羊交配，在雄性后代中有角者占多少？": 1
+            "羊的有角性状由常染色体上的一对等位基因控制。AA两性均有角，aa均无角，Aa仅雄性有角。两只Aa羊交配，等位基因正常分离，随机受精，基因型与性别独立且子代均存活。在雄性后代中有角者占多少？": 1
             - _fraction(sibs, "aa"),
             "某双杂合子的两条同源染色体分别带AB和ab，测得总重组率20%，两种重组配子等量。每种占多少？": F(
                 20, 100
@@ -3373,16 +4185,16 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
             "果蝇眼色基因仅在X染色体上，雄蝇的眼色等位基因来自哪一方？": "母方",
             "伴X白眼隐性，纯合红眼雌蝇与白眼雄蝇交配，雌性后代是什么表型？": "红眼",
             "伴X白眼隐性，白眼雌蝇与红眼雄蝇交配，雄性后代是什么表型？": "白眼",
-            "伴X白眼隐性，杂合红眼雌蝇与红眼雄蝇交配，雄性中白眼比例是多少？": fly(
+            "果蝇白眼为伴X隐性性状。杂合红眼雌蝇与红眼雄蝇交配，等位基因正常分离且各类子代均存活。雄性后代中白眼所占比例是多少？": fly(
                 "01", "0", "son"
             ),
             "伴X白眼隐性，杂合红眼雌蝇与红眼雄蝇交配，雌性中白眼比例是多少？": fly(
                 "01", "0", "daughter"
             ),
-            "伴X白眼隐性，杂合红眼雌蝇与白眼雄蝇交配，雌性后代白眼比例是多少？": fly(
+            "果蝇白眼为伴X隐性性状。杂合红眼雌蝇与白眼雄蝇交配，等位基因正常分离且各类子代均存活。雌性后代中白眼所占比例是多少？": fly(
                 "01", "1", "daughter"
             ),
-            "果蝇白眼为伴X隐性，杂合红眼雌蝇与红眼雄蝇交配，雌雄等可能。随机取一个后代，是白眼雄蝇的概率是多少？": fly(
+            "果蝇白眼为伴X隐性性状。杂合红眼雌蝇与红眼雄蝇交配，等位基因正常分离，雌雄等可能且各类子代存活率相同。随机取一个后代，是白眼雄蝇的概率是多少？": fly(
                 "01", "0"
             ),
             "XY型动物中，隐性雌性与显性雄性交配，若性状为完全显性的伴X非同源区遗传，哪类子代全为显性？": "女儿",
@@ -3405,7 +4217,7 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
             "伴Z非同源区性状中，雌性后代的Z来自哪一方？": "父方",
             "伴Z隐性纯合雄鸟与显性雌鸟交配，雄性子代通常表现什么性状？": "显性",
             "伴Z隐性纯合雄鸟与显性雌鸟交配，雌性子代通常表现什么性状？": "隐性",
-            "ZW雌鸟两类卵细胞等量，雄鸟只提供Z时雌性后代的概率是多少？": _sex_risk(
+            "在ZW型性别决定的鸟类中，雌鸟产生的两类卵细胞等量，雄鸟只提供带Z的精子。随机受精且子代均存活，雌性后代的概率是多少？": _sex_risk(
                 ("Z", "W"), ("Z", "Z"), lambda m, p: m == "W"
             ),
             "某羽色由Z非同源区基因控制，黑色完全显性，白色隐性。白羽雄鸟与黑羽雌鸟交配，无突变。后代中白羽者的性别如何？": "均为雌性",
@@ -3415,7 +4227,7 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
             "不计互换，父方X上带显性而Y上带隐性，母方隐性纯合，儿子表现什么？": "隐性",
             "无互换时，XY雄性的Y上等位基因正常传给儿子还是女儿？": "儿子",
             "在X、Y同源区段的一个基因座上，XY雄性个体是否可能为杂合子？": "可能",
-            "X、Y同源区段无互换，父亲X上为隐性、Y上为显性，母亲杂合。完全显性且雌雄等可能，随机子代表现隐性的概率是多少？": _sex_risk(
+            "某基因在X、Y同源区段，假设无互换。父亲X上为a、Y上为A，母亲杂合。A对a完全显性，男女等可能且子代均存活。随机一个子代表现隐性的概率是多少？": _sex_risk(
                 ("XA", "Xa"), ("Xa", "YA"), lambda m, p: "A" not in m + p
             ),
             "在完全外显且无新突变的单基因病模型中，正常双亲生有患病女儿。哪种遗传方式能解释该家系？": "常染色体隐性",
@@ -3441,13 +4253,13 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
             "双亲均为杂合子，完全外显的常染色体隐性病中，已知子代未患病应从分母中去掉哪一类？": "隐性纯合子",
             "某常染色体隐性病完全外显。某表型正常青年的双亲均为携带者。青年与确定的携带者婚配，无突变且随机受精，生育患儿的概率是多少？": conditional
             * _fraction(sibs, "aa"),
-            "伴X隐性病完全外显，母亲为杂合携带者，父亲正常。已知所生孩子是男孩，患病的概率是多少？": fly(
+            "某伴X隐性病的基因位于X染色体非同源区，完全外显。母亲杂合、父亲正常，无新突变。已知所生孩子是男孩，患病的概率是多少？": fly(
                 "01", "0", "son"
             ),
-            "伴X隐性病携带者女性与正常男性婚配，男女等可能，一胎为患病男孩的概率是多少？": fly(
+            "某伴X隐性病的基因位于X染色体非同源区，完全外显。母亲杂合、父亲正常，无新突变且男女等可能。随机看一胎，孩子是患病男孩的概率是多少？": fly(
                 "01", "0"
             ),
-            "伴X隐性病携带者女性与正常男性婚配，无突变时女儿患该病的概率是多少？": fly(
+            "某伴X隐性病的基因位于X染色体非同源区，完全外显。母亲杂合、父亲正常，无新突变。已知孩子是女孩，患病的概率是多少？": fly(
                 "01", "0", "daughter"
             ),
             "无性别差异的常染色体病患病概率为1/4，男女等可能，一胎为患病女孩的概率是多少？": _fraction(
@@ -3468,7 +4280,7 @@ def test_fixed_sex_linkage_and_pedigree_elimination():
             "在等位基因各有特异条带且无漏检的模型中，杂合子能否只显示一条带？": "不能",
             "男性X非同源区段位点只有一条特异带，能否直接判为该位点的纯合子？": "不能",
             "某常染色体单基因病完全外显，检测证实双带者为杂合子且正常，致病等位基因表现为显性还是隐性？": "隐性",
-            "双亲均有长短两条等位基因特异带。按常染色体分离，孩子仅有短带的概率是多少？": _fraction(
+            "双亲在同一常染色体位点均有长短两条等位基因特异带。两种带均能可靠检出，等位基因正常分离且随机受精。子代仅有短带的概率是多少？": _fraction(
                 _progeny("Ls", "Ls"), "ss"
             ),
             "双亲均正常且都有某常染色体位点的长、短两条等位基因特异带，患该单基因病的孩子仅有短带。完全外显且无突变，哪项符合结果？": "短带等位基因为隐性致病基因",
@@ -3535,13 +4347,13 @@ def test_fixed_two_conditions_and_population_frequencies():
                 F(1, 3) - F(1, 6)
             )
             + (F(1, 2) - F(1, 6)),
-            "甲为常染色体隐性病，双亲均杂合。乙为独立的伴X隐性病，母亲杂合、父亲正常。已知是男孩，两病皆患的概率是多少？": autosomal
+            "甲病为常染色体隐性病，双亲均杂合。乙病为伴X隐性病，母亲杂合、父亲正常。两病独立、完全外显且无新突变。已知孩子是男孩，两病皆患的概率是多少？": autosomal
             * sons,
-            "双亲均为常染色体隐性病携带者，儿子中患该病的概率是多少？": autosomal,
-            "伴X隐性病的母亲杂合、父亲正常，女儿中携带者占多少？": _x_recessive(
+            "某常染色体隐性病完全外显，双亲均为杂合携带者。正常分离，随机受精，无新突变，患病与性别独立。已知子代是男孩，患该病的概率是多少？": autosomal,
+            "某伴X隐性病的基因位于X染色体非同源区，完全外显，母亲杂合、父亲正常，无新突变。女儿中杂合携带者占多少？": _x_recessive(
                 "01", "0", "daughter", carrier=True
             ),
-            "常染色体病患病概率1/4，男孩中独立的伴X病患病概率1/2，男孩中只患前一病的概率是多少？": autosomal
+            "男孩中某常染色体病患病概率为1/4，某伴X病患病概率为1/2，两病相互独立。已知孩子是男孩，只患前一病的概率是多少？": autosomal
             * (1 - sons),
             "男孩中只患一种病的概率为1/2，男女等可能，一胎为只患一种病男孩的概率是多少？": F(1, 2)
             / 2,
@@ -3560,17 +4372,17 @@ def test_fixed_two_conditions_and_population_frequencies():
             "平衡种群中某完全外显的常染色体隐性性状占4%，该位点杂合子占整个种群的多少？": _fraction(
                 _equilibrium(inferred_rate(F(4, 100)).denominator), "Aa"
             ),
-            "常染色体隐性病完全外显，平衡人群中致病基因频率为1/5。未患病者中杂合携带者占多少？": nonpatient(
+            "某完全外显的常染色体隐性病位点处于哈代–温伯格平衡，致病等位基因频率为1/5。未患病者中杂合携带者占多少？": nonpatient(
                 5
             ),
             "某常染色体隐性病完全外显，人群中患者占4%，未患病者占多少？": 1 - F(4, 100),
-            "平衡人群中某完全外显的常染色体隐性病致病基因频率为1/3，未患病者中携带者比例是多少？": nonpatient(
+            "某完全外显的常染色体隐性病位点处于哈代–温伯格平衡，致病等位基因频率为1/3。未患病者中携带者占多少？": nonpatient(
                 3
             ),
-            "平衡人群中某完全外显的常染色体隐性病致病基因频率为1/9，未患病者中携带者比例是多少？": nonpatient(
+            "某完全外显的常染色体隐性病位点处于哈代–温伯格平衡，致病等位基因频率为1/9。未患病者中携带者占多少？": nonpatient(
                 9
             ),
-            "平衡人群中某完全外显的常染色体隐性病发病率为1/100。在未患该病的人群中，随机抽到一位携带者的概率是多少？": nonpatient(
+            "某完全外显的常染色体隐性病位点处于哈代–温伯格平衡，人群患病比例为1/100。随机抽取一名未患病者，是携带者的概率是多少？": nonpatient(
                 inferred_rate(F(1, 100)).denominator
             ),
             "某常染色体隐性病完全外显。甲未患病且其双亲均为杂合子，无亲缘关系的未患病乙携带概率为1/5。随机受精且无突变，两人的一胎患病概率是多少？": carrier
@@ -3583,25 +4395,25 @@ def test_fixed_two_conditions_and_population_frequencies():
                 1, 2
             )
             * F(1, 3),
-            "已知双亲均为同一常染色体隐性病携带者，子代患病概率是多少？": autosomal,
+            "某常染色体隐性病完全外显，双亲均为杂合携带者。等位基因正常分离，随机受精且无新突变，子代患病概率是多少？": autosomal,
             "推算常染色体隐性病，一方经检测已确认为杂合子，该方携带概率取多少？": 1,
-            "完全外显的常染色体隐性病，一方未患且双亲均为携带者，另一方未患且来自无亲缘关系的平衡人群，该人群发病率为1/81。无突变时一胎患病概率是多少？": carrier
+            "某常染色体隐性病完全外显。一方未患病且其双亲均为携带者。另一方从无亲缘关系的未患病者中随机选取，其所在总人群该位点符合哈代–温伯格平衡，患病比例为1/81。无新突变时，生育一个孩子患病的概率是多少？": carrier
             * nonpatient(inferred_rate(F(1, 81)).denominator)
             * autosomal,
-            "某完全外显的伴X隐性病处于遗传平衡，男女致病基因频率相同，男性发病率为1/10。女性发病率是多少？": _fraction(
+            "某完全外显的伴X隐性病处于遗传平衡，男女X染色体上的致病等位基因频率相同。男性中患病者占1/10，女性中患病者占多少？": _fraction(
                 _equilibrium(10), "aa"
             ),
             "男性在X非同源区段的某一正常单拷贝位点通常有几份基因？": "XY".count("X"),
             "伴X隐性病完全外显，男性X上的致病基因频率为0.2，男性发病率是多少？": _x_recessive(
                 "00001", "0", "son"
             ),
-            "平衡人群中男女X上致病基因频率均为1/5，伴X隐性病的杂合携带者占全体女性的多少？": _fraction(
+            "某伴X隐性病位点处于遗传平衡，男女X染色体上的致病等位基因频率均为1/5。杂合携带者占全体女性的多少？": _fraction(
                 _equilibrium(5), "Aa"
             ),
-            "完全外显的伴X隐性病符合平衡，男女X上致病基因频率均为1/5，未患病女性中携带者比例是多少？": nonpatient(
+            "某完全外显的伴X隐性病处于遗传平衡，男女X染色体上致病等位基因频率均为1/5。未患病女性中携带者占多少？": nonpatient(
                 5
             ),
-            "某完全外显的伴X隐性病符合平衡，男女X上的致病基因频率相同，女性发病率为1/400。男性发病率是多少？": inferred_rate(
+            "某完全外显的伴X隐性病处于遗传平衡，男女X染色体上致病等位基因频率相同。女性中患病者占1/400，男性中患病者占多少？": inferred_rate(
                 F(1, 400)
             ),
         }
@@ -3961,8 +4773,8 @@ def test_fixed_immune_cells_and_auxin():
             "仅依据一段幼茎在空间中高低位置，能否唯一判断生长素的极性运输方向？": "不能",
             "一段倒置幼茎的形态学上端位于空间下方，下端位于空间上方。仅考虑极性运输，哪项描述正确？": "空间向上运输且需要能量",
             "按教材典型生长素浓度反应曲线，根、芽、茎对生长素的敏感程度由高到低怎样排列？": "根、芽、茎",
-            "某浓度下伸长量低于不加生长素的对照组，按本次比较属于促进还是抑制？": "抑制",
-            "某浓度下生长量虽低于峰值却高于空白对照，能否判断该浓度已经抑制生长？": "不能",
+            "同批幼苗随机分组，只改变外加生长素浓度，溶剂用量及其他条件相同。相同时间内，处理组平均伸长4 mm，未加生长素的溶剂对照组平均伸长6 mm。差异可靠，该浓度表现为促进还是抑制？": "抑制",
+            "同批幼苗随机分组，溶剂用量及其他条件相同，仅外加生长素浓度不同。相同时间内，未加生长素的溶剂对照组平均伸长6 mm，伸长最多的组为10 mm，较高浓度组为8 mm。差异可靠，能否判断较高浓度已抑制生长？": "不能",
             "水平根的近地侧生长素过高而受抑，远地侧伸长更快，根将向何处弯曲？": "向地弯曲",
             "水平茎的近地侧生长素更多，且两侧均处在生长素浓度越高、促进作用越强的区间，哪一侧伸长较快？": "近地侧",
             "胚芽鞘两侧均受促进而背光侧更快，能否单凭向光弯曲证明出现了高浓度抑制？": "不能",
@@ -4600,7 +5412,7 @@ def test_fixed_diploid_families_and_two_loci():
             ),
             "Aa与aa正反交，大量后代中，Aa作母本时显隐各半，Aa作父本时全部隐性。已知A完全显性，无合子选择，仅考虑一种配子完全败育。哪种配子最可能败育？": "带显性基因A的雄配子",
             "Aa与aa正反交，大量后代中，Aa作母本时显隐各半，Aa作父本时全部隐性。已知A完全显性，无合子选择，仅考虑一种配子完全败育。哪项记录说明携带A的雌配子能够正常参与受精？": "Aa作母本时出现显性后代",
-            "羊的某性状由常染色体上的一对等位基因控制。AA两性均有角，aa均无角，Aa只有雄性有角。两只杂合羊交配。随机取一只雌性子代，有角的概率是多少？": _fraction(
+            "羊的有角性状由常染色体上的一对等位基因控制。AA两性均有角，aa均无角，Aa仅雄性有角。两只杂合羊交配，等位基因正常分离，随机受精，基因型与性别独立且子代均存活。随机取一只雌性子代，有角的概率是多少？": _fraction(
                 single, "AA"
             ),
             "羊的某性状由常染色体上的一对等位基因控制。AA两性均有角，aa均无角，Aa只有雄性有角。两只杂合羊交配。同一基因型的雌雄个体表现不同，能否断定基因位于性染色体？": "不能",
@@ -4884,7 +5696,7 @@ def test_fixed_additional_contexts():
             ),
             "某二倍体植物一对核基因为Aa，两类配子存活机会相同，正常形成配子。若观察到一千个花粉粒，按分离定律预期其中含A的有多少个？": 1000
             * F("Aa".count("A"), len("Aa")),
-            "红花对白花完全显性，单对常染色体基因控制。红花植株的基因型未知，它与白花植株杂交，子代红白花均有且都可育。若两株这样的红花子代相互杂交，白花比例预期为多少？": _fraction(
+            "花色由一对常染色体等位基因控制，红花对白花完全显性。红花与白花植株杂交，子代有红花和白花。两株红花子代相互杂交，若等位基因正常分离、随机受精且无选择，白花比例预期为多少？": _fraction(
                 _progeny("Aa", "Aa"), "aa"
             ),
             "某二倍体生物的核基因型为AaBbCc，三对基因分属三对同源染色体。正常减数分裂产生大量配子，若只统计带a的类型，可有几种不同的标记组合？": sum(

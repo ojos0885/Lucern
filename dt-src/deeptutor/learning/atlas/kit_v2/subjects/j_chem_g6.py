@@ -1,6 +1,6 @@
-"""Junior High Chemistry Batch G6 Kit v2 interactive template builder (1 template).
+"""Junior chemistry labs for water, separation, atomic structure and combustion.
 
-Pure headless module: imports only stdlib and ``..shell`` craft helpers.
+Uses the shared Kit shell and the science label dictionary.
 """
 
 from __future__ import annotations
@@ -18,10 +18,12 @@ from ..shell import (
     _seg_group_extra,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 
 J_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = ("jchem_water_electrolysis_lab_v1",)
 
 
+@bilingual("jchem_water_electrolysis_lab_v1")
 def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "electrolysis")
     if mode not in ("electrolysis", "purify", "hard_soft"):
@@ -151,24 +153,24 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
             el('g-pur').style.display=pur?'inline':'none';
             el('g-hs').style.display=mode==='hard_soft'?'inline':'none';
             el('qv').textContent=q+' 份';el('sv').textContent='第 '+s+' 项';
+            el('pur-hl').setAttribute('x',42+(s-1)*142);
+            for(const [id,v] of [['h2',4*q],['o2',2*q]]){
+                const h=v*6,water=98+h;
+                el(id+'-gas').setAttribute('height',h);
+                el(id+'-liq').setAttribute('height',162-h);
+                el(id+'-liq').setAttribute('y',water);
+                el(id+'-mark').setAttribute('y1',water);el(id+'-mark').setAttribute('y2',water);
+            }
             let kpis;
             if(!pur)el('pur-what').textContent=el('pur-how').textContent=el('pur-limit').textContent='';
             if(electro){
                 el('title').textContent='2H₂O —通电→ 2H₂↑ + O₂↑';
-                for(const [id,v] of [['h2',4*q],['o2',2*q]]){
-                    const h=v*6,water=98+h;
-                    el(id+'-gas').setAttribute('height',h);
-                    el(id+'-liq').setAttribute('height',162-h);
-                    el(id+'-liq').setAttribute('y',water);
-                    el(id+'-mark').setAttribute('y1',water);el(id+'-mark').setAttribute('y2',water);
-                }
                 kpis=['氢气与氧气的体积比 2 : 1','H₂ '+4*q+' mL | O₂ '+2*q+' mL','氢气与氧气的质量比 1 : 8'];
                 el('foot').textContent='水由氢元素和氧元素组成';
                 el('detail').textContent='左图示意同温同压下的理论读数，每份电量对应 4 mL 氢气和 2 mL 氧气。右图按最简分子数比画出反应前后各 4 个氢原子、2 个氧原子。';
             }else if(pur){
                 const [name,what,how,limit,detail]=methods[s-1];
                 el('title').textContent='比较四种净水方法的作用';
-                el('pur-hl').setAttribute('x',42+(s-1)*142);
                 el('pur-what').textContent=what;el('pur-how').textContent=how;el('pur-limit').textContent=limit;
                 el('foot').textContent='根据杂质的性质选择净水方法';
                 el('detail').textContent=detail;kpis=[name,what,limit];
@@ -198,7 +200,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     )
 
 
-
+@bilingual("jchem_separation_inference_flow_v1")
 def _build_jchem_separation_inference_flow(
     params: dict[str, Any],
     *,
@@ -326,32 +328,32 @@ def _build_jchem_separation_inference_flow(
             el('pur-g').style.display=pur?'inline':'none';
             el('infer-g').style.display=mode==='infer'?'inline':'none';
             el('top').textContent=pur?'除杂方案比较':flt?'除去粗盐中的难溶性杂质':'根据连续现象推断物质';
-            if(!pur)for(const id of ['mix','rgt','out','p1t','p2t','p3t'])el(id).textContent='';
+            el('funnel').setAttribute('opacity',i<2?1:.52);
+            el('dish').setAttribute('opacity',i<2 ? .52:1);
+            for(let k=0;k<3;k++)el('n'+(k+1)).setAttribute('stroke-width',i===3||i===k?3:1.5);
+            const [mix,reagent,result,ok,notes,planReason]=plans[j];
+            notes.forEach((note,k)=>{
+                const id='p'+(k+1);
+                el(id).setAttribute('fill',ok[k]?'url(#jcs-wash-o)':'url(#jcs-wash-r)');
+                el(id).setAttribute('stroke',ok[k]?'var(--ok)':'var(--risk)');
+                el(id+'t').textContent=pur?note:'';
+            });
+            if(!pur)for(const id of ['mix','rgt','out'])el(id).textContent='';
             if(!flt)el('flttxt').textContent='';
             if(mode!=='infer')el('itip').textContent='';
             if(pur){
-                const [mix,reagent,result,ok,notes,reason]=plans[j];
                 el('mix').textContent=el('k1').textContent=mix;
                 el('rgt').textContent=el('k2').textContent=reagent;
-                el('out').textContent=result;el('detail').textContent=reason;
+                el('out').textContent=result;el('detail').textContent=planReason;
                 el('k3').textContent=ok.every(v=>v)?'方案可行':'需要更换试剂';
-                notes.forEach((note,k)=>{
-                    const id='p'+(k+1);
-                    el(id).setAttribute('fill',ok[k]?'url(#jcs-wash-o)':'url(#jcs-wash-r)');
-                    el(id).setAttribute('stroke',ok[k]?'var(--ok)':'var(--risk)');
-                    el(id+'t').textContent=note;
-                });
             }else{
                 const [action,summary,reason]=(flt?filter:inference)[i];
                 el('k1').textContent='第 '+(i+1)+' 步';el('k2').textContent=action;el('k3').textContent=summary;
                 el('detail').textContent=reason;
                 if(flt){
                     el('flttxt').textContent=i<2?'':summary;
-                    el('funnel').setAttribute('opacity',i<2?1:.52);
-                    el('dish').setAttribute('opacity',i<2 ? .52:1);
                 }else{
                     el('itip').textContent=summary;
-                    for(let k=0;k<3;k++)el('n'+(k+1)).setAttribute('stroke-width',i===3||i===k?3:1.5);
                 }
             }
         }
@@ -368,6 +370,345 @@ def _build_jchem_separation_inference_flow(
         register="instrument",
         title="粗盐提纯、物质除杂与转化推断",
         subtitle="根据实验现象推断物质，检查除杂后哪些物质仍留在混合物中。",
+        body_html=body,
+        script_js=js,
+    )
+
+
+@bilingual("jchem_atom_ion_valence_v1")
+def _build_jchem_atom_ion_valence(
+    params: dict[str, Any],
+    *,
+    doc_fn: Callable[..., str] = _doc,
+) -> str:
+    mode = str(params.get("mode", "atom")).strip()
+    if mode not in ("atom", "ion", "cross"):
+        mode = "atom"
+    z_v = _safe_int(params.get("z"), 11, 1, 20)
+    pair_v = _safe_int(params.get("pair"), 1, 1, 4)
+    body = f"""<section class="ctrl-bar">
+  {_seg_group_extra("jca-mode", "选择微观粒子与化合价模式", [("atom", "1-20 号原子结构"), ("ion", "离子形成"), ("cross", "化合价十字交叉")], mode)}
+  <div id="jca-atom-tool">{_slider("jca-z", "核电荷数 <i>Z</i>", "jca-zv", str(z_v), 1, 20, z_v, "选择 1 到 20 号元素质子数 Z")}</div>
+  <div id="jca-pair-tool">{_slider("jca-pair", "元素组合", "jca-pv", str(pair_v), 1, 4, pair_v, "切换典型化合物十字交叉组合")}</div>
+  <button type="button" id="jca-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+</section>
+<div class="readout lk-kpi-bar" aria-live="polite">
+  <span class="pill lk-kpi" id="jca-k1"></span>
+  <span class="pill lk-kpi" id="jca-k2"></span>
+  <span class="pill lk-kpi" id="jca-k3"></span>
+  <span class="pill lk-kpi" id="jca-k4"></span>
+</div>
+<figure id="fig-1" class="ve-steps" data-start="1">
+  <div class="frame">
+    <svg class="ve-svg" viewBox="0 0 600 450" role="img" aria-label="原子结构示意图、得失电子离子形成与化合价十字交叉法">
+      <title>1-20 号原子核外电子层结构与离子化合价十字交叉实验室</title>
+      <desc>直观呈现核电荷数与电子层排布、最外层 8 电子稳定结构及化合价交叉写化学式</desc>
+      {_defs_4layer_extra("jca", 600, 450)}
+      <g id="jca-atom-g" data-s="1">
+        <circle id="jca-ring-ok" cx="300" cy="224" r="142" fill="none" stroke="var(--ok)" stroke-width="5" stroke-opacity="0.28"/>
+        <circle id="jca-s1" cx="300" cy="224" r="56" fill="none" stroke="var(--info)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <circle id="jca-s2" cx="300" cy="224" r="92" fill="none" stroke="var(--info)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <circle id="jca-s3" cx="300" cy="224" r="128" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <circle id="jca-s4" cx="300" cy="224" r="160" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <circle cx="300" cy="224" r="24" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="2.2"/>
+        <text class="ve-el lk-halo" fill="var(--text)" id="jca-nuc" x="300" y="229" text-anchor="middle">+11</text>
+        <g id="jca-dots"></g>
+      </g>
+      <g id="jca-ion-g" data-s="2" style="display:none">
+        <rect x="30" y="94" width="220" height="198" rx="8" fill="url(#jca-wash-a)" stroke="var(--accent)"/>
+        <rect x="350" y="94" width="220" height="198" rx="8" fill="url(#jca-wash-i)" stroke="var(--info)"/>
+        <path d="M258 197 H342" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#jca-ah-a)"/>
+        <text id="jca-transfer" class="th" x="300" y="181" text-anchor="middle"></text>
+        {''.join(f'<text class="th" id="jca-{side}{i}" x="{x}" y="{132+43*i}" text-anchor="middle"></text>' for x,side in ((140,'donor'),(460,'accept')) for i in range(4))}
+        <text class="th" id="jca-ires" x="300" y="350" text-anchor="middle"></text>
+        <text class="ts" x="300" y="398" text-anchor="middle">按一个化学式单位计数</text>
+      </g>
+      <g id="jca-cross-g" data-s="3" style="display:none">
+        <rect x="86" y="88" width="428" height="270" rx="12" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.4"/>
+        <text class="t" id="jca-cL" x="200" y="176" text-anchor="middle">Al (+3)</text>
+        <text class="t" id="jca-cR" x="400" y="176" text-anchor="middle">O (-2)</text>
+        <line x1="216" y1="192" x2="384" y2="274" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#jca-ah-a)"/>
+        <line x1="384" y1="192" x2="216" y2="274" stroke="var(--info)" stroke-width="2.4" marker-end="url(#jca-ah-i)"/>
+        <text class="th" id="jca-index1" x="200" y="289" text-anchor="middle"></text>
+        <text class="th" id="jca-index2" x="400" y="289" text-anchor="middle"></text>
+        <text class="th" id="jca-cF" x="300" y="334" text-anchor="middle"></text>
+        <text class="ts" id="jca-sum" x="300" y="395" text-anchor="middle"></text>
+      </g>
+      <text class="th lk-halo" id="jca-top" x="300" y="36" text-anchor="middle">1-20 号原子核外电子排布</text>
+    </svg>
+  </div>
+  <figcaption><span class="fig-n"></span>原子的化学性质与最外层电子数关系密切。形成离子时质子数不变，失去电子带正电，得到电子带负电。</figcaption>
+  <ol class="ve-cap">
+    <li>这里画的是前 20 号元素的基态原子。圆点用于数电子，圆圈只示意电子层。氦的第一层有 2 个电子，氖、氩的最外层有 8 个电子，结构相对稳定。</li>
+    <li>离子形成图只按原子得失电子数记账。阴、阳离子间的静电作用形成离子键，晶体中各离子的个数比由电荷守恒确定。</li>
+    <li>写这些离子化合物的化学式时，将正负化合价的绝对值约简后交叉作下标，1 省略不写。最后用各元素化合价的代数和为零来检查。</li>
+  </ol>
+</figure>"""
+    js = (
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',z0={z_v},p0={pair_v};"
+        + """
+        const el=id=>document.getElementById('jca-'+id);
+        const sz=document.getElementById('jca-z'),sp=document.getElementById('jca-pair'),dots=el('dots');
+        const elements=['','H 氢','He 氦','Li 锂','Be 铍','B 硼','C 碳','N 氮','O 氧','F 氟','Ne 氖','Na 钠','Mg 镁','Al 铝','Si 硅','P 磷','S 硫','Cl 氯','Ar 氩','K 钾','Ca 钙'];
+        const pairs=[
+            ['Na','Cl',1,1,'Na⁺','Cl⁻','NaCl'],
+            ['Mg','O',2,2,'Mg²⁺','O²⁻','MgO'],
+            ['Al','O',3,2,'Al³⁺','O²⁻','Al₂O₃'],
+            ['Ca','Cl',2,1,'Ca²⁺','Cl⁻','CaCl₂']
+        ];
+        const radii=[56,92,128,160];
+        const gcd=(a,b)=>b?gcd(b,a%b):a;
+        function atom(z,active){
+            let rest=z;
+            const layers=[];
+            for(const capacity of [2,8,8,2]){
+                if(!rest)break;
+                const count=Math.min(capacity,rest);layers.push(count);rest-=count;
+            }
+            const outer=layers.length-1,stable=[2,10,18].includes(z);
+            el('nuc').textContent=active?'+'+z:'';
+            el('ring-ok').setAttribute('r',radii[outer]+12);
+            el('ring-ok').style.display=stable?'inline':'none';
+            radii.forEach((r,i)=>el('s'+(i+1)).style.display=i<=outer?'inline':'none');
+            while(dots.firstChild)dots.removeChild(dots.firstChild);
+            if(!active)return;
+            layers.forEach((n,i)=>{
+                for(let e=0;e<n;e++){
+                    const a=2*Math.PI*e/n-Math.PI/2;
+                    const d=document.createElementNS(dots.namespaceURI,'circle');
+                    d.setAttribute('cx',300+radii[i]*Math.cos(a));
+                    d.setAttribute('cy',224+radii[i]*Math.sin(a));
+                    d.setAttribute('r',i===outer?5:4);
+                    d.setAttribute('fill',stable?'var(--ok)':i===outer?'var(--accent)':'var(--info)');
+                    d.setAttribute('data-layer',i+1);
+                    dots.appendChild(d);
+                }
+            });
+            let note='常以共用电子对的方式成键';
+            if(stable)note='稀有气体，结构相对稳定';
+            else if([3,11,12,13,19,20].includes(z))note='在常见离子化合物中失去 '+layers[outer]+' 个电子';
+            else if([8,9,16,17].includes(z))note='形成常见单原子阴离子时得到 '+(8-layers[outer])+' 个电子';
+            else if(z===1)note='第一层最多容纳 2 个电子';
+            else if(z===4)note='最外层是第二电子层';
+            el('top').textContent='中性原子  '+elements[z]+'，核电荷数 '+z;
+            return ['质子数 '+z,'各层电子数 '+layers.join('，'),'最外层 '+layers[outer]+' 个电子',note];
+        }
+        function compound(p,ion){
+            const [a,b,va,vb,cat,an,formula]=pairs[p-1];
+            const divisor=gcd(va,vb),na=vb/divisor,nb=va/divisor,total=na*va;
+            const check='(+'+va+') × '+na+' + (−'+vb+') × '+nb+' = 0';
+            const ratio=a+' 与 '+b+' 的个数比为 '+na+' : '+nb;
+            el('top').textContent=ion?'原子得失电子示意':'由常见化合价写化学式';
+            if(ion){
+                const left=[na+' 个 '+a+' 原子','每个失去 '+va+' 个电子','形成 '+na+' 个 '+cat,'正电荷数共 '+total];
+                const right=[nb+' 个 '+b+' 原子','每个得到 '+vb+' 个电子','形成 '+nb+' 个 '+an,'负电荷数共 '+total];
+                left.forEach((text,i)=>{el('donor'+i).textContent=text;el('accept'+i).textContent=right[i];});
+                el('transfer').textContent=total+'e⁻';
+                el('ires').textContent=cat+' 与 '+an+' 的个数比为 '+na+' : '+nb;
+                return [formula,'失电子数 '+total,'得电子数 '+total,'总电荷为零'];
+            }
+            el('cL').textContent=a+' (+'+va+')';el('cR').textContent=b+' (−'+vb+')';
+            el('index1').textContent=na;el('index2').textContent=nb;
+            el('cF').textContent=formula;el('sum').textContent=check;
+            return [formula,ratio,divisor===1?'两数互质':'先同除以 '+divisor,check];
+        }
+        function update(){
+            const mode=_gs('jca-mode',m0),z=+sz.value,p=+sp.value;
+            if(mode!=='ion'){
+                el('transfer').textContent=el('ires').textContent='';
+                for(let i=0;i<4;i++)el('donor'+i).textContent=el('accept'+i).textContent='';
+            }
+            if(mode!=='cross')for(const id of ['cL','cR','index1','index2','cF','sum'])el(id).textContent='';
+            document.getElementById('jca-atom-tool').style.display=mode==='atom'?'block':'none';
+            document.getElementById('jca-pair-tool').style.display=mode==='atom'?'none':'block';
+            el('zv').textContent=z;el('pv').textContent=pairs[p-1].slice(0,2).join('、');
+            ['atom','ion','cross'].forEach(k=>el(k+'-g').style.display=mode===k?'inline':'none');
+            const atomValues=atom(z,mode==='atom');
+            const values=mode==='atom'?atomValues:compound(p,mode==='ion');
+            values.forEach((s,i)=>el('k'+(i+1)).textContent=s);
+        }
+        _bs('jca-mode',update);
+        [sz,sp].forEach(s=>s.addEventListener('input',update));
+        document.getElementById('jca-reset').addEventListener('click',()=>{
+            _ss('jca-mode',m0);sz.value=String(z0);sp.value=String(p0);update();
+        });
+        update();
+        })();
+        """
+    )
+    return doc_fn(
+        register="paper",
+        title="原子结构、离子形成与化合价",
+        subtitle="选择一种元素看原子结构，再比较四组离子得失电子和化学式下标的关系。",
+        body_html=body,
+        script_js=js,
+    )
+
+
+@bilingual("jchem_combustion_carbon_cycle_v1")
+def _build_jchem_combustion_carbon_cycle(
+    params: dict[str, Any],
+    *,
+    doc_fn: Callable[..., str] = _doc,
+) -> str:
+    mode = str(params.get("mode", "fire")).strip()
+    if mode not in ("fire", "carbon", "o2"):
+        mode = "fire"
+    temp_v = _safe_int(params.get("temp"), 80, 20, 300)
+    o2_v = _safe_int(params.get("o2"), 21, 0, 25)
+    fuel_v = _safe_int(params.get("fuel"), 1, 0, 1)
+    body = f"""<section class="ctrl-bar">
+  {_seg_group_extra("jcc-mode", "选择燃烧与碳转化主题", [("fire", "燃烧条件"), ("carbon", "碳的转化"), ("o2", "测氧与误差")], mode)}
+  <div id="jcc-thermal">{_slider("jcc-temp","样品温度","jcc-tv",f"{temp_v} ℃",20,300,temp_v,"调节模型中样品的温度")}</div>
+  <div id="jcc-atmosphere">{_slider("jcc-o2","氧气体积分数","jcc-ov",f"{o2_v}%",0,25,o2_v,"选择气体样本的氧气体积分数")}</div>
+  <div id="jcc-material">{_slider("jcc-fuel","<span id='jcc-mat'>可燃物</span>","jcc-fv","有" if fuel_v else "无",0,1,fuel_v,"改变可燃物有无或耗氧剂用量")}</div>
+  <button type="button" id="jcc-cool" aria-pressed="true">已冷却到初温</button>
+  <button type="button" id="jcc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+</section>
+<div class="readout lk-kpi-bar" aria-live="polite">
+  <span class="pill lk-kpi" id="jcc-k1"></span>
+  <span class="pill lk-kpi" id="jcc-k2"></span>
+  <span class="pill lk-kpi" id="jcc-k3"></span>
+  <span class="pill lk-kpi" id="jcc-k4"></span>
+</div>
+<figure id="fig-1" class="ve-steps" data-start="1">
+  <div class="frame">
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="燃烧条件对照、碳元素转化和耗氧法测氧">
+      <title>燃烧条件、含碳物质转化和氧气含量测定</title>
+      <desc>三个视图分别比较燃烧条件、追踪含碳物质的变化以及分析气体体积的减少量。</desc>
+      {_defs_4layer_extra("jcc",640,400)}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <text class="th" id="jcc-top" x="320" y="37" text-anchor="middle"></text>
+      <g id="jcc-fire-g" data-s="1">
+        <rect x="50" y="74" width="540" height="224" rx="10" fill="url(#jcc-wash-i)"/>
+        <path d="M84 214 H556" stroke="var(--text)" stroke-width="5"/>
+        <g id="jcc-samples">
+          <circle cx="188" cy="198" r="13" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+          <circle cx="452" cy="198" r="13" fill="var(--accent)" stroke="var(--border-bright)"/>
+          <path id="jcc-fl-w" d="M188 102 Q156 157 188 180 Q220 157 188 102 Z" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2"/>
+          <path id="jcc-fl-r" d="M452 102 Q420 157 452 180 Q484 157 452 102 Z" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2"/>
+        </g>
+        <text x="188" y="249" class="th" text-anchor="middle">样品甲</text>
+        <text x="452" y="249" class="th" text-anchor="middle">样品乙</text>
+        <text x="188" y="279" class="ts" text-anchor="middle">题设空气中着火点 40 ℃</text>
+        <text x="452" y="279" class="ts" text-anchor="middle">题设空气中着火点 240 ℃</text>
+        <text id="jcc-fmsg" class="th" x="320" y="349" text-anchor="middle"></text>
+      </g>
+      <g id="jcc-carb-g" data-s="2" style="display:none">
+        <rect x="68" y="79" width="118" height="62" rx="8" fill="url(#jcc-wash-i)" stroke="var(--info)"/>
+        <rect x="442" y="79" width="130" height="62" rx="8" fill="url(#jcc-wash-a)" stroke="var(--accent)"/>
+        <rect x="442" y="266" width="130" height="62" rx="8" fill="url(#jcc-wash-o)" stroke="var(--ok)"/>
+        <rect x="68" y="266" width="118" height="62" rx="8" fill="var(--bg)" stroke="var(--border-bright)"/>
+        <text class="th" x="127" y="115" text-anchor="middle">碳 C</text>
+        <text class="th" x="507" y="115" text-anchor="middle">一氧化碳 CO</text>
+        <text class="th" x="507" y="302" text-anchor="middle">二氧化碳 CO₂</text>
+        <text class="th" x="127" y="302" text-anchor="middle">碳酸钙 CaCO₃</text>
+        <path d="M190 110 H436" stroke="var(--accent)" stroke-width="2" marker-end="url(#jcc-ah-a)"/>
+        <path d="M507 146 V260" stroke="var(--ok)" stroke-width="2" marker-end="url(#jcc-ah-o)"/>
+        <path d="M437 279 H192" stroke="var(--info)" stroke-width="2" marker-end="url(#jcc-ah-i)"/>
+        <path d="M192 316 H437" stroke="var(--accent)" stroke-width="2" marker-end="url(#jcc-ah-a)"/>
+        <path d="M188 145 L437 255" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#jcc-ah-o)"/>
+        <text class="ts" x="314" y="96" text-anchor="middle">氧气不足时燃烧</text>
+        <text class="ts lk-halo" x="314" y="204" text-anchor="middle">在氧气中充分燃烧</text>
+        <text class="ts" x="520" y="202">在氧气中燃烧</text>
+        <text class="ts" x="314" y="266" text-anchor="middle">通入足量澄清石灰水</text>
+        <text class="ts" x="314" y="341" text-anchor="middle">高温分解</text>
+      </g>
+      <g id="jcc-o2-g" data-s="3" style="display:none">
+        <rect x="93" y="72" width="190" height="251" fill="url(#jcc-wash-i)" stroke="var(--text)" stroke-width="2"/>
+        <rect id="jcc-water" x="94" y="271" width="188" height="51" fill="var(--info)" fill-opacity="0.53"/>
+        <path d="M83 72 H294 M83 272 H294 M83 322 H294" fill="none" stroke="var(--text)" stroke-dasharray="4 3"/>
+        <text class="ts" x="75" y="76" text-anchor="end">100</text>
+        <text class="ts" x="75" y="276" text-anchor="end">20</text>
+        <text class="ts" x="75" y="326" text-anchor="end">0</text>
+        <text class="ts" x="188" y="351" text-anchor="middle">体积 / mL</text>
+        <text class="th" x="188" y="170" text-anchor="middle">剩余气体</text>
+        <text class="th" x="451" y="107" text-anchor="middle">初始总体积 100 mL</text>
+        <text class="th" id="jcc-o2-theory" x="451" y="166" text-anchor="middle"></text>
+        <text class="th" id="jcc-o2-res" x="451" y="227" text-anchor="middle"></text>
+        <text class="ts" id="jcc-o2-note" x="451" y="287" text-anchor="middle"></text>
+        <text class="ts" x="451" y="343" text-anchor="middle">蓝色为同温同压下的进水量</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption><span class="fig-n"></span><span id="jcc-detail"></span></figcaption>
+  <ol class="ve-cap">
+    <li>讨论通常在空气中的燃烧，需要可燃物、与氧气接触、温度达到着火点。用水冷却可使温度降到着火点以下。教材中对比水下和铜片上的白磷，是为考察接触氧气的条件。</li>
+    <li>箭头只追踪碳元素的去向。二氧化碳通入足量澄清石灰水会产生白色沉淀。若继续通入过量二氧化碳，沉淀还可能溶解。</li>
+    <li>测氧的前提是装置气密性良好，耗氧剂足量，产物不占气体体积，恢复初温和初压后读数。若其他条件不变，耗氧不完全或未充分冷却均可能使结果偏小。</li>
+  </ol>
+</figure>"""
+    js = (
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',t0={temp_v},o0={o2_v},f0={fuel_v};"
+        + """
+        const el=id=>document.getElementById('jcc-'+id);
+        const t=document.getElementById('jcc-temp'),o=document.getElementById('jcc-o2'),f=document.getElementById('jcc-fuel'),cool=document.getElementById('jcc-cool');
+        let cooled=true;
+        function update(){
+            const mode=_gs('jcc-mode',m0),temp=+t.value,oxygen=+o.value,material=+f.value===1;
+            const fire=mode==='fire',carbon=mode==='carbon';
+            document.getElementById('jcc-thermal').style.display=fire?'block':'none';
+            document.getElementById('jcc-atmosphere').style.display=document.getElementById('jcc-material').style.display=carbon?'none':'block';
+            cool.style.display=mode==='o2'?'inline-flex':'none';
+            cool.setAttribute('aria-pressed',String(cooled));
+            cool.textContent=cooled?'已冷却到初温':'尚未冷却';
+            el('tv').textContent=temp+' ℃';el('ov').textContent=oxygen+'%';
+            el('mat').textContent=fire?'可燃物':'耗氧剂';
+            el('fv').textContent=fire?(material?'有':'无'):(material?'足量':'限量');
+            for(const [id,name] of [['fire','fire'],['carb','carbon'],['o2','o2']])
+                el(id+'-g').style.display=mode===name?'inline':'none';
+            let kpis;
+            if(!fire)el('fmsg').textContent='';
+            if(mode!=='o2')el('o2-theory').textContent=el('o2-res').textContent=el('o2-note').textContent='';
+            const air=oxygen===21,burn=material&&air;
+            el('samples').style.display=material?'inline':'none';
+            el('fl-w').style.display=burn&&temp>=40?'inline':'none';
+            el('fl-r').style.display=burn&&temp>=240?'inline':'none';
+            const removed=Math.min(oxygen,material?100:10),h=removed*2.5;
+            el('water').setAttribute('height',h);el('water').setAttribute('y',322-h);
+            if(fire){
+                el('top').textContent='同样条件下比较两种假想可燃物';
+                const status=!material?'无可燃物':oxygen===0?'无氧气，不能燃烧':
+                    !air?'非空气组成，条件不足以判定':temp<40?'两者均未达到着火点':
+                    temp<240?'只有甲达到着火点':'两者均达到着火点';
+                el('fmsg').textContent=status;
+                kpis=[temp+' ℃','氧气占 '+oxygen+'%',material?'有可燃物':'无可燃物',status];
+                el('detail').textContent='本题仅给出氧气体积分数为 21% 时的着火点。其他非零含氧量下不推定通用燃烧门槛，可调回 21% 作对照。';
+            }else if(carbon){
+                el('top').textContent='碳、两种氧化物和碳酸钙之间的转化';
+                kpis=['碳是单质','CO 有毒','CO₂ 一般不支持燃烧','碳酸钙是盐'];
+                el('detail').textContent='CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O。石灰石的主要成分是碳酸钙。CaCO₃ —高温→ CaO + CO₂↑。';
+            }else{
+                const residual=oxygen-removed;
+                el('top').textContent='用体积减少量测定样品中的氧气';
+                el('o2-theory').textContent='样品含氧气 '+oxygen+' mL';
+                el('o2-res').textContent='冷却后进水 '+removed+' mL';
+                const note=!cooled?'恢复初温后再读数':residual?'仍有氧气，测定结果偏小':'耗氧完全，结果等于给定值';
+                el('o2-note').textContent=note;
+                kpis=['样品氧含量 '+oxygen+'%',material?'耗氧剂足量':'最多消耗 10 mL 氧气',
+                    cooled?'测得 '+removed+'%':'暂不读数',note];
+                el('detail').textContent='按 100 mL 气体样本计算。限量档最多消耗 10 mL 氧气。蓝色只画恢复初温和初压后的进水量。图中的 20 mL 刻度供空气样本作近似比较。';
+            }
+            kpis.forEach((text,i)=>el('k'+(i+1)).textContent=text);
+        }
+        _bs('jcc-mode',update);
+        [t,o,f].forEach(s=>s.addEventListener('input',update));
+        cool.addEventListener('click',()=>{cooled=!cooled;update();});
+        document.getElementById('jcc-reset').addEventListener('click',()=>{
+            _ss('jcc-mode',m0);t.value=String(t0);o.value=String(o0);f.value=String(f0);cooled=true;update();
+        });
+        update();
+        })();
+        """
+    )
+    return doc_fn(
+        register="paper",
+        title="燃烧条件、碳的转化与测氧误差",
+        subtitle="改变一个条件，观察燃烧判断或测氧读数怎样变化。",
         body_html=body,
         script_js=js,
     )

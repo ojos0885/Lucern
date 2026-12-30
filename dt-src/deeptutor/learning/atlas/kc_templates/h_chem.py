@@ -92,24 +92,24 @@ def _hc_m1_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 def _hc_m1_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     sub = rng.choice([r"$\ce{ H2O }$", r"$\ce{ CCl4 }$", r"$\ce{ SO3 }$"])
     gas = rng.choice([r"$\ce{ N2 }$", r"$\ce{ O2 }$", r"$\ce{ H2 }$"])
-    stp = r"$0^\circ\text{C},\ 101\text{ kPa}$"
+    stp = r"$0^\circ\text{C},\ 1\text{ atm}$"
     if unseen:
         return _question(
             (
-                f"在标准状况（{stp}）下，哪种纯物质的 11.2 L 样品可按约 0.50 mol 估算？",
-                f"At STP ({stp}), which pure sample has about 0.50 mol in 11.2 L?",
+                f"在标准状况（{stp}）下，哪种纯物质的 11.2 L 样品可按理想气体近似估算为 0.500 mol？",
+                f"At {stp}, which pure substance can be treated as an ideal gas with about 0.500 mol in 11.2 L?",
             ),
             [gas, r"$\ce{ H2O }$", r"$\ce{ CCl4 }$", r"$\ce{ SO3 }$"],
             (
-                f"先看物态。只有 {gas} 是气体，可按气体摩尔体积估算，其余三种在该条件下均不是气体。",
-                f"Only {gas} is gaseous here. Dividing 11.2 L by the approximate gas molar volume gives 0.50 mol.",
+                f"只有 {gas} 在该条件下是气体。用 11.2 L 除以约 22.4 L/mol，得 0.500 mol。其余三种是凝聚态样品。",
+                f"Only {gas} is gaseous here. Dividing 11.2 L by approximately 22.4 L/mol gives 0.500 mol.",
             ),
             ("hc_stp_224_non_gas", "hc_avogadro_tp_cond_miss", "hc_molar_mass_na_unit"),
         )
     return _question(
         (
             f"标准状况（{stp}）下，有人把 22.4 L 纯 {sub} 直接换算为 1 mol。怎样审核这一步？",
-            f"At STP ({stp}), a student reports that 22.4 L of pure {sub} is 1 mol. How should this be checked?",
+            f"At {stp}, a student reports that 22.4 L of pure {sub} is 1 mol. How should this be checked?",
         ),
         [
             (
@@ -122,7 +122,7 @@ def _hc_m1_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         ],
         (
             rf"{sub} 在该条件下不是气体。约 22.4 L/mol 是标况气体的近似值，凝聚态样品应按 $n=\rho V/M$ 换算。",
-            rf"{sub} is not gaseous here. About 22.4 L/mol applies to gases at STP. For a condensed sample use $n=\rho V/M$.",
+            rf"{sub} is not gaseous here. The value 22.4 L/mol assumes an ideal gas at {stp}. For a condensed sample use $n=\rho V/M$.",
         ),
         ("hc_stp_224_non_gas", "hc_molar_mass_na_unit", "hc_mole_micro_scope_err"),
     )

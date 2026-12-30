@@ -809,7 +809,7 @@
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "X射线衍射",
-            "B": "观察颜色"
+            "B": "比较颗粒大小"
           },
           "distractor_misconceptions": {
             "B": "hc_crystal_type_mp_err"
@@ -1268,22 +1268,22 @@
             "tag_w3": "hc_unit_cell_share_err",
             "review": "区分晶体与非晶体的常用可靠实验方法是什么？",
             "right": "X射线衍射",
-            "alternative": "观察颜色",
+            "alternative": "比较颗粒大小",
             "ok": "① 边界原子可以共有　② X射线衍射",
             "w1": "① 边界原子不可以共有　② X射线衍射",
-            "w2": "① 边界原子可以共有　② 观察颜色",
-            "w3": "① 边界原子不可以共有　② 观察颜色",
+            "w2": "① 边界原子可以共有　② 比较颗粒大小",
+            "w3": "① 边界原子不可以共有　② 比较颗粒大小",
             "reason": "晶胞按平移规则无隙并置可重现晶体结构。液晶兼有流动性与一定的有序性，等离子体含可自由运动的带电粒子。晶体内部粒子具有长程有序结构，理想单晶常表现出各向异性。粉末X射线衍射可凭特征衍射峰分辨常见晶体与非晶体。",
             "clue": "晶体内部粒子具有长程有序结构，理想单晶常表现出各向异性。",
             "correct_key": "A",
             "option_a": "① 边界原子可以共有　② X射线衍射",
             "is_a": "true",
             "misc_a": "",
-            "option_b": "① 边界原子不可以共有　② 观察颜色",
+            "option_b": "① 边界原子不可以共有　② 比较颗粒大小",
             "is_b": "false",
             "misc_b": "hc_unit_cell_share_err",
             "letter_w3": "B",
-            "option_c": "① 边界原子可以共有　② 观察颜色",
+            "option_c": "① 边界原子可以共有　② 比较颗粒大小",
             "is_c": "false",
             "misc_c": "hc_crystal_type_mp_err",
             "letter_w2": "C",
@@ -1547,11 +1547,11 @@
             "tag_w3": "hc_unit_cell_share_err",
             "review": "区分晶体与非晶体的常用可靠实验方法是什么？",
             "right": "X射线衍射",
-            "alternative": "观察颜色",
+            "alternative": "比较颗粒大小",
             "ok": "① 带电粒子　② X射线衍射",
             "w1": "① 中性分子　② X射线衍射",
-            "w2": "① 带电粒子　② 观察颜色",
-            "w3": "① 中性分子　② 观察颜色",
+            "w2": "① 带电粒子　② 比较颗粒大小",
+            "w3": "① 中性分子　② 比较颗粒大小",
             "reason": "晶胞按平移规则无隙并置可重现晶体结构。液晶兼有流动性与一定的有序性，等离子体含可自由运动的带电粒子。晶体内部粒子具有长程有序结构，理想单晶常表现出各向异性。粉末X射线衍射可凭特征衍射峰分辨常见晶体与非晶体。",
             "clue": "晶体内部粒子具有长程有序结构，理想单晶常表现出各向异性。",
             "correct_key": "D",
@@ -1559,11 +1559,11 @@
             "is_a": "false",
             "misc_a": "hc_unit_cell_share_err",
             "letter_w1": "A",
-            "option_b": "① 带电粒子　② 观察颜色",
+            "option_b": "① 带电粒子　② 比较颗粒大小",
             "is_b": "false",
             "misc_b": "hc_crystal_type_mp_err",
             "letter_w2": "B",
-            "option_c": "① 中性分子　② 观察颜色",
+            "option_c": "① 中性分子　② 比较颗粒大小",
             "is_c": "false",
             "misc_c": "hc_unit_cell_share_err",
             "letter_w3": "C",
@@ -7444,7 +7444,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 石英晶体中一个硅原子直接连接几个氧原子？　② 金刚石熔化需破坏的主要作用是什么？",
+        "stem_zh": "① 石英晶体中一个硅原子直接连接几个氧原子？　② 在适当高压下，金刚石直接熔化时主要破坏哪种作用？",
         "expected_answer": "① 石英中的硅连接4个氧　② 共价键",
         "final_answer": "① 石英中的硅连接4个氧　② 共价键",
         "action_zh": "① 石英中的硅连接4个氧　② 共价键",
@@ -7548,8 +7548,8 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "金刚石熔化需破坏的主要作用是什么？",
-                "text_zh": "金刚石熔化需破坏的主要作用是什么？",
+                "prompt_zh": "在适当高压下，金刚石直接熔化时主要破坏哪种作用？",
+                "text_zh": "在适当高压下，金刚石直接熔化时主要破坏哪种作用？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
@@ -19373,10 +19373,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(((qty/2)**2+200**2)**0.5,2), 8)",
-          "w1": "round(round(sqrt(qty*qty+160000), 9), 2)",
-          "w2": "round(round((qty+400)/2, 9), 2)",
-          "w3": "round(round(qty/2, 9), 2)",
+          "ok": "'%.2f' % (round(round(((qty/2)**2+200**2)**0.5,2), 8))",
+          "w1_value": "round(round(sqrt(qty*qty+160000), 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round((qty+400)/2, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty/2, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(qty/2,8)",
           "error1": "round(qty,8)"
         }
@@ -19441,7 +19447,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_frac_coord_proj_err",
             "{w2}": "hc_cell_density_unit_pm",
-            "{w3}": "hc_unit_cell_share_err"
+            "{w3}": "hc_unit_cell_share_err",
+            "{w1_value}": "hc_frac_coord_proj_err",
+            "{w1_tenth}": "hc_frac_coord_proj_err",
+            "{w2_value}": "hc_cell_density_unit_pm",
+            "{w2_tenth}": "hc_cell_density_unit_pm",
+            "{w3_value}": "hc_unit_cell_share_err",
+            "{w3_tenth}": "hc_unit_cell_share_err"
           },
           "hints": [
             {
@@ -19546,7 +19558,11 @@
             "options": [],
             "distractor_misconceptions": {
               "672.01": "hc_frac_coord_proj_err",
+              "470.00": "hc_cell_density_unit_pm",
+              "270.00": "hc_unit_cell_share_err",
+              "470.0": "hc_cell_density_unit_pm",
               "470": "hc_cell_density_unit_pm",
+              "270.0": "hc_unit_cell_share_err",
               "270": "hc_unit_cell_share_err"
             },
             "hints": [

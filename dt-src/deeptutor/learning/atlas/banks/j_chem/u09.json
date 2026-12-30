@@ -7107,7 +7107,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
+            "$\\ce{ Fe2O3 + 3HCl -> 2FeCl3 + 3H2O }$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -7212,7 +7212,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + 2HCl -> FeCl2 + H2 }\\uparrow$": "jc_metal_fe_fe3_in_acid"
+              "$\\ce{ Fe2O3 + 3HCl -> 2FeCl3 + 3H2O }$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -10090,18 +10090,18 @@
             "tag_w3": "jc_dissolve_heat_sign_swap",
             "review": "二氧化碳与氢氧化钠溶液的压强实验中，水组用于排除什么影响？",
             "right": "气体溶于水",
-            "alternative": "溶液颜色",
+            "alternative": "气体受热膨胀",
             "ok": "① 氧化钙与水生成氢氧化钙　② 气体溶于水",
             "w1": "① 氧化钙与水生成氢氧化钠　② 气体溶于水",
-            "w2": "① 氧化钙与水生成氢氧化钙　② 溶液颜色",
-            "w3": "① 氧化钙与水生成氢氧化钠　② 溶液颜色",
+            "w2": "① 氧化钙与水生成氢氧化钙　② 气体受热膨胀",
+            "w3": "① 氧化钙与水生成氢氧化钠　② 气体受热膨胀",
             "reason": "氢氧化钠俗称烧碱，易吸水潮解。氢氧化钙俗称熟石灰或消石灰，微溶于水，可由生石灰与水反应制得。生石灰与水反应，可写为$\\ce{ CaO + H2O -> Ca(OH)2 }$。二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。应设置等体积水的对照组，比较相同温度下压强下降的程度。少量二氧化碳与足量氢氧化钠反应，可写为$\\ce{ CO2 + 2NaOH -> Na2CO3 + H2O }$。",
             "clue": "二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。",
             "correct_key": "A",
             "option_a": "① 氧化钙与水生成氢氧化钙　② 气体溶于水",
             "is_a": "true",
             "misc_a": "",
-            "option_b": "① 氧化钙与水生成氢氧化钠　② 溶液颜色",
+            "option_b": "① 氧化钙与水生成氢氧化钠　② 气体受热膨胀",
             "is_b": "false",
             "misc_b": "jc_dissolve_heat_sign_swap",
             "letter_w3": "B",
@@ -10109,7 +10109,7 @@
             "is_c": "false",
             "misc_c": "jc_dissolve_heat_sign_swap",
             "letter_w1": "C",
-            "option_d": "① 氧化钙与水生成氢氧化钙　② 溶液颜色",
+            "option_d": "① 氧化钙与水生成氢氧化钙　② 气体受热膨胀",
             "is_d": "false",
             "misc_d": "jc_co2_alkali_pressure_proof",
             "letter_w2": "D"
@@ -10276,11 +10276,11 @@
             "tag_w3": "jc_dissolve_heat_sign_swap",
             "review": "二氧化碳与氢氧化钠溶液的压强实验中，水组用于排除什么影响？",
             "right": "气体溶于水",
-            "alternative": "溶液颜色",
+            "alternative": "气体受热膨胀",
             "ok": "① 吸水性　② 气体溶于水",
             "w1": "① 挥发性　② 气体溶于水",
-            "w2": "① 吸水性　② 溶液颜色",
-            "w3": "① 挥发性　② 溶液颜色",
+            "w2": "① 吸水性　② 气体受热膨胀",
+            "w3": "① 挥发性　② 气体受热膨胀",
             "reason": "氢氧化钠俗称烧碱，易吸水潮解。氢氧化钙俗称熟石灰或消石灰，微溶于水，可由生石灰与水反应制得。生石灰与水反应，可写为$\\ce{ CaO + H2O -> Ca(OH)2 }$。二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。应设置等体积水的对照组，比较相同温度下压强下降的程度。少量二氧化碳与足量氢氧化钠反应，可写为$\\ce{ CO2 + 2NaOH -> Na2CO3 + H2O }$。",
             "clue": "二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。",
             "correct_key": "A",
@@ -10291,11 +10291,11 @@
             "is_b": "false",
             "misc_b": "jc_dissolve_heat_sign_swap",
             "letter_w1": "B",
-            "option_c": "① 挥发性　② 溶液颜色",
+            "option_c": "① 挥发性　② 气体受热膨胀",
             "is_c": "false",
             "misc_c": "jc_dissolve_heat_sign_swap",
             "letter_w3": "C",
-            "option_d": "① 吸水性　② 溶液颜色",
+            "option_d": "① 吸水性　② 气体受热膨胀",
             "is_d": "false",
             "misc_d": "jc_co2_alkali_pressure_proof",
             "letter_w2": "D"
@@ -10792,7 +10792,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_missing_cond_arrow"
+            "$\\ce{ NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -10897,7 +10897,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe + CuSO4 -> FeSO4 + Cu }$": "jc_eq_missing_cond_arrow"
+              "$\\ce{ NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {
@@ -11853,7 +11853,7 @@
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "气体溶于水",
-            "B": "溶液颜色"
+            "B": "气体受热膨胀"
           },
           "distractor_misconceptions": {
             "B": "jc_co2_alkali_pressure_proof"
@@ -12808,11 +12808,11 @@
             "tag_w3": "jc_co2_alkali_pressure_proof",
             "review": "二氧化碳与氢氧化钠溶液的压强实验中，水组用于排除什么影响？",
             "right": "气体溶于水",
-            "alternative": "溶液颜色",
+            "alternative": "气体受热膨胀",
             "ok": "① 气体可使澄清石灰水变浑浊　② 气体溶于水",
             "w1": "① 气体可使食盐水变浑浊　② 气体溶于水",
-            "w2": "① 气体可使澄清石灰水变浑浊　② 溶液颜色",
-            "w3": "① 气体可使食盐水变浑浊　② 溶液颜色",
+            "w2": "① 气体可使澄清石灰水变浑浊　② 气体受热膨胀",
+            "w3": "① 气体可使食盐水变浑浊　② 气体受热膨胀",
             "reason": "少量二氧化碳通入足量新配的氢氧化钠溶液可生成碳酸钠。用足量稀酸检验产生的气体，或用钙盐检验碳酸根，能为生成新物质提供证据。碳酸钠溶液与氯化钙溶液反应，可写为$\\ce{ Na2CO3 + CaCl2 -> 2NaCl + CaCO3 }\\downarrow$。二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。应设置等体积水的对照组，比较相同温度下压强下降的程度。少量二氧化碳与足量氢氧化钠反应，可写为$\\ce{ CO2 + 2NaOH -> Na2CO3 + H2O }$。",
             "clue": "二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。",
             "correct_key": "A",
@@ -12823,11 +12823,11 @@
             "is_b": "false",
             "misc_b": "jc_co2_alkali_pressure_proof",
             "letter_w1": "B",
-            "option_c": "① 气体可使澄清石灰水变浑浊　② 溶液颜色",
+            "option_c": "① 气体可使澄清石灰水变浑浊　② 气体受热膨胀",
             "is_c": "false",
             "misc_c": "jc_co2_alkali_pressure_proof",
             "letter_w2": "C",
-            "option_d": "① 气体可使食盐水变浑浊　② 溶液颜色",
+            "option_d": "① 气体可使食盐水变浑浊　② 气体受热膨胀",
             "is_d": "false",
             "misc_d": "jc_co2_alkali_pressure_proof",
             "letter_w3": "D"
@@ -12870,11 +12870,11 @@
             "tag_w3": "jc_co2_alkali_pressure_proof",
             "review": "二氧化碳与氢氧化钠溶液的压强实验中，水组用于排除什么影响？",
             "right": "气体溶于水",
-            "alternative": "溶液颜色",
+            "alternative": "气体受热膨胀",
             "ok": "① 加氯化钙出现白色沉淀　② 气体溶于水",
             "w1": "① 加氯化钙出现蓝色沉淀　② 气体溶于水",
-            "w2": "① 加氯化钙出现白色沉淀　② 溶液颜色",
-            "w3": "① 加氯化钙出现蓝色沉淀　② 溶液颜色",
+            "w2": "① 加氯化钙出现白色沉淀　② 气体受热膨胀",
+            "w3": "① 加氯化钙出现蓝色沉淀　② 气体受热膨胀",
             "reason": "少量二氧化碳通入足量新配的氢氧化钠溶液可生成碳酸钠。用足量稀酸检验产生的气体，或用钙盐检验碳酸根，能为生成新物质提供证据。碳酸钠溶液与氯化钙溶液反应，可写为$\\ce{ Na2CO3 + CaCl2 -> 2NaCl + CaCO3 }\\downarrow$。二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。应设置等体积水的对照组，比较相同温度下压强下降的程度。少量二氧化碳与足量氢氧化钠反应，可写为$\\ce{ CO2 + 2NaOH -> Na2CO3 + H2O }$。",
             "clue": "二氧化碳能溶于水，因此只观察到密闭瓶压强降低不能单独证明发生反应。",
             "correct_key": "D",
@@ -12882,11 +12882,11 @@
             "is_a": "false",
             "misc_a": "jc_co2_alkali_pressure_proof",
             "letter_w1": "A",
-            "option_b": "① 加氯化钙出现白色沉淀　② 溶液颜色",
+            "option_b": "① 加氯化钙出现白色沉淀　② 气体受热膨胀",
             "is_b": "false",
             "misc_b": "jc_co2_alkali_pressure_proof",
             "letter_w2": "B",
-            "option_c": "① 加氯化钙出现蓝色沉淀　② 溶液颜色",
+            "option_c": "① 加氯化钙出现蓝色沉淀　② 气体受热膨胀",
             "is_c": "false",
             "misc_c": "jc_co2_alkali_pressure_proof",
             "letter_w3": "C",
@@ -16600,7 +16600,7 @@
       "problem_id": "bank_j_chem_u09_t05_s3",
       "atlas_kc_id": "j_chem.u09.t05.s3",
       "supports_unseen_transfer": true,
-      "diagram_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\" role=\"img\" aria-label=\"25 °C，等浓度的稀盐酸和氢氧化钠溶液互滴。初始液体积10 mL，两条曲线在加入10 mL、pH为7处相交。\" style=\"display:block;width:100%;max-width:420px;height:auto;margin:0 auto\"><g fill=\"currentColor\" font-family=\"sans-serif\" font-size=\"12\"><text x=\"180\" y=\"16\" text-anchor=\"middle\">25 °C　起始体积 10 mL　两液均为 0.01 mol/L</text><path stroke=\"#c2410c\" stroke-width=\"2.5\" d=\"M65 35h24\"/><text x=\"96\" y=\"39\">酸滴入碱</text><path stroke=\"#0284c7\" stroke-dasharray=\"5 3\" stroke-width=\"2.5\" d=\"M208 35h24\"/><text x=\"238\" y=\"39\">碱滴入酸</text><path d=\"M44 51V219H332\" stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M44 135H324M184 51V219\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-dasharray=\"3 3\"/><text x=\"7\" y=\"57\">pH</text><g text-anchor=\"end\"><text x=\"38\" y=\"79\">12</text><text x=\"38\" y=\"139\">7</text><text x=\"38\" y=\"199\">2</text></g><g text-anchor=\"middle\"><text x=\"44\" y=\"234\">0</text><text x=\"184\" y=\"234\">10</text><text x=\"324\" y=\"234\">20</text><text x=\"184\" y=\"251\">加入溶液的体积 / mL</text></g><g fill=\"none\" stroke-width=\"2.4\" stroke-linejoin=\"round\"><path d=\"M44,75.00 L58,76.05 L72,77.11 L86,78.23 L100,79.42 L114,80.73 L128,82.22 L142,84.04 L156,86.45 L163,88.09 L170,90.35 L173.5,91.91 L177,94.09 L180.5,97.77 L182.6,102.59 L183.3,106.21 L183.86,114.61 L183.986,126.42 L184,135.00 L184.014,143.58 L184.14,155.39 L184.7,163.76 L185.4,167.36 L187.5,172.10 L191,175.65 L194.5,177.70 L198,179.13 L205,181.12 L212,182.50 L226,184.38 L240,185.66 L254,186.61 L268,187.36 L282,187.96 L296,188.47 L310,188.90 L324,189.27\" stroke=\"#c2410c\"/><path d=\"M44,195.00 L58,193.95 L72,192.89 L86,191.77 L100,190.58 L114,189.27 L128,187.78 L142,185.96 L156,183.55 L163,181.91 L170,179.65 L173.5,178.09 L177,175.91 L180.5,172.23 L182.6,167.41 L183.3,163.79 L183.86,155.39 L183.986,143.58 L184,135.00 L184.014,126.42 L184.14,114.61 L184.7,106.24 L185.4,102.64 L187.5,97.90 L191,94.35 L194.5,92.30 L198,90.87 L205,88.88 L212,87.50 L226,85.62 L240,84.34 L254,83.39 L268,82.64 L282,82.04 L296,81.53 L310,81.10 L324,80.73\" stroke=\"#0284c7\" stroke-dasharray=\"5 3\"/></g><circle cx=\"184\" cy=\"135\" r=\"3.6\"/><text x=\"194\" y=\"129\">恰好中和</text></g></svg>",
+      "diagram_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\" role=\"img\" aria-label=\"25 °C，等浓度的稀盐酸和氢氧化钠溶液互滴。初始液体积10 mL，两条曲线在加入10 mL、pH为7处相交。\" style=\"display:block;width:100%;max-width:420px;height:auto;margin:0 auto\"><g fill=\"currentColor\" font-family=\"sans-serif\" font-size=\"12\"><text fill=\"currentColor\" x=\"180\" y=\"16\" text-anchor=\"middle\">25 °C　起始体积 10 mL　两液均为 0.01 mol/L</text><path stroke=\"#c2410c\" stroke-width=\"2.5\" d=\"M65 35h24\"/><text fill=\"currentColor\" x=\"96\" y=\"39\">酸滴入碱</text><path stroke=\"#0284c7\" stroke-dasharray=\"5 3\" stroke-width=\"2.5\" d=\"M208 35h24\"/><text fill=\"currentColor\" x=\"238\" y=\"39\">碱滴入酸</text><path d=\"M44 51V219H332\" stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M44 135H324M184 51V219\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-dasharray=\"3 3\"/><text fill=\"currentColor\" x=\"7\" y=\"57\">pH</text><g text-anchor=\"end\"><text fill=\"currentColor\" x=\"38\" y=\"79\">12</text><text fill=\"currentColor\" x=\"38\" y=\"139\">7</text><text fill=\"currentColor\" x=\"38\" y=\"199\">2</text></g><g text-anchor=\"middle\"><text fill=\"currentColor\" x=\"44\" y=\"234\">0</text><text fill=\"currentColor\" x=\"184\" y=\"234\">10</text><text fill=\"currentColor\" x=\"324\" y=\"234\">20</text><text fill=\"currentColor\" x=\"184\" y=\"251\">加入溶液的体积 / mL</text></g><g fill=\"none\" stroke-width=\"2.4\" stroke-linejoin=\"round\"><path d=\"M44,75.00 L58,76.05 L72,77.11 L86,78.23 L100,79.42 L114,80.73 L128,82.22 L142,84.04 L156,86.45 L163,88.09 L170,90.35 L173.5,91.91 L177,94.09 L180.5,97.77 L182.6,102.59 L183.3,106.21 L183.86,114.61 L183.986,126.42 L184,135.00 L184.014,143.58 L184.14,155.39 L184.7,163.76 L185.4,167.36 L187.5,172.10 L191,175.65 L194.5,177.70 L198,179.13 L205,181.12 L212,182.50 L226,184.38 L240,185.66 L254,186.61 L268,187.36 L282,187.96 L296,188.47 L310,188.90 L324,189.27\" stroke=\"#c2410c\"/><path d=\"M44,195.00 L58,193.95 L72,192.89 L86,191.77 L100,190.58 L114,189.27 L128,187.78 L142,185.96 L156,183.55 L163,181.91 L170,179.65 L173.5,178.09 L177,175.91 L180.5,172.23 L182.6,167.41 L183.3,163.79 L183.86,155.39 L183.986,143.58 L184,135.00 L184.014,126.42 L184.14,114.61 L184.7,106.24 L185.4,102.64 L187.5,97.90 L191,94.35 L194.5,92.30 L198,90.87 L205,88.88 L212,87.50 L226,85.62 L240,84.34 L254,83.39 L268,82.64 L282,82.04 L296,81.53 L310,81.10 L324,80.73\" stroke=\"#0284c7\" stroke-dasharray=\"5 3\"/></g><circle cx=\"184\" cy=\"135\" r=\"3.6\"/><text fill=\"currentColor\" x=\"194\" y=\"129\">恰好中和</text></g></svg>",
       "final_options": [
         {
           "key": "A",
@@ -17555,7 +17555,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 稀酸与稀碱初温相同，反应中忽略散热时温度上升表明什么？　② 稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
+        "stem_zh": "① 稀酸与稀碱初温相同，反应中忽略散热时温度上升表明什么？　② 稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
         "expected_answer": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
         "final_answer": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
         "action_zh": "① 温度上升说明中和反应放热　② 溶液中自由移动的离子",
@@ -17659,13 +17659,13 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
-                "text_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要因为什么减少？",
+                "prompt_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
+                "text_zh": "稀硫酸与氢氧化钡恰好反应时导电能力变弱，主要是溶液中哪类粒子减少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "固体颗粒大小",
+                  "A": "溶液中自由移动的电子",
                   "B": "溶液中自由移动的离子"
                 }
               },
@@ -22322,7 +22322,7 @@
           "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_double_disp_no_driving"
+            "$\\ce{ NaCl + AgNO3 -> NaNO3 + 2AgCl }\\downarrow$": "jc_eq_atom_unbalanced"
           },
           "hints": [
             {
@@ -22427,7 +22427,7 @@
             "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$": "jc_double_disp_no_driving"
+              "$\\ce{ NaCl + AgNO3 -> NaNO3 + 2AgCl }\\downarrow$": "jc_eq_atom_unbalanced"
             },
             "hints": [
               {

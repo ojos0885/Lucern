@@ -12,7 +12,7 @@ from functools import lru_cache
 import gzip
 from html import escape
 import json
-from pathlib import Path
+import re
 from typing import Any
 
 from ..shell import (
@@ -26,6 +26,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
+from .h_chem_kit_text import _book, bilingual, localized_document
 
 H_BIO_G6_TEMPLATE_IDS: tuple[str, ...] = (
     "bio_membrane_transport_enzyme_v1",
@@ -147,6 +148,63 @@ def _topic_cards(
         return {}
 
 
+def _topic_words(
+    chapter: dict[str, Any], records: list[dict[str, Any]], data: list[list[str]]
+) -> dict[str, str]:
+    """Attach the authored lesson by immutable KC ID, including sibling tabs."""
+    book = _book("h_bio")
+    subject = book.get("captions", {})
+    topic = chapter["topic_name_zh"]
+    labels = book.get("cards", {}).get(topic)
+    if not labels or topic not in subject:
+        return {}
+    points = labels["points"]
+    nodes = chapter["declarative_micro_chart"]["data"]["nodes"][1:]
+    if len(records) != len(nodes):
+        return {}
+    words = {
+        "选择知识点": "Choose a concept",
+        "切换解释角度": "Choose a view",
+        "原理": "Principle",
+        "反例与条件": "Examples and limits",
+        "适用条件": "Conditions",
+        "随堂问答": "Quick check",
+        "本节知识点": "Concepts in this topic",
+        "核对答案": "Show answer",
+        "收起答案": "Hide answer",
+        "重置": "Reset",
+        topic: subject[topic],
+    }
+    terms = {}
+    for node, record, row in zip(nodes, records, data, strict=True):
+        point = points.get(record["sub_kc_id"].removeprefix("h_bio."))
+        title = subject.get(row[0])
+        if not point or not title:
+            return {}
+        terms[row[0]] = terms[node["name"]] = point["term"]
+        words[row[0]] = title
+        # Some buttons abbreviate the full lesson title for a narrow card.
+        words[node["name"]] = title if row[0] == node["name"] else point["term"]
+        words[node["label"]] = point["criterion"]
+        command, _, symbol = node["symbol_latex"].partition("{")
+        if command == r"\text" and symbol.endswith("}"):
+            words[symbol[:-1]] = point["term"]
+        for key, value in zip(("idea", "boundary", "prompt", "answer"), row[1:], strict=True):
+            words[value] = point[key]
+
+    card = chapter["formula_anatomy_card"]
+    words[card["problem_it_solves_zh"]] = labels["question"]
+    words[card["intuition_one_liner_zh"]] = labels["intuition"]
+    # The counterexample is also one point's boundary. Reuse that entry so a
+    # summary cannot overwrite the explanation on the corresponding tab.
+    bridge = card["prev_next_bridge_zh"]
+    references = re.findall("“([^”]+)”", bridge)
+    if len(references) == 3 and all(name in terms for name in references):
+        first, last, check = (terms[name] for name in references)
+        words[bridge] = f"Compare “{first}” with “{last}”. Use “{check}” to check your reasoning."
+    return words
+
+
 def _topic_view(params: dict[str, Any], register: str) -> str | None:
     """Use the topic's own concept map where no quantitative model applies.
 
@@ -251,7 +309,7 @@ def _topic_view(params: dict[str, Any], register: str) -> str | None:
   bind(['bc-point','bc-side'],[],'bc-reset',draw);
 """
     )
-    return _panel(
+    html = _panel(
         "bc",
         register,
         title,
@@ -269,6 +327,7 @@ def _topic_view(params: dict[str, Any], register: str) -> str | None:
         height=244,
         detail=detail,
     )
+    return localized_document(html, params, "h_bio", _topic_words(chapter, records, data))
 
 
 def _choice(cid: str, label: str, options: list[tuple[str, str]], default: Any) -> str:
@@ -276,6 +335,7 @@ def _choice(cid: str, label: str, options: list[tuple[str, str]], default: Any) 
     return _seg_group(cid, label, options, chosen if chosen in dict(options) else options[0][0])
 
 
+@bilingual("bio_membrane_transport_enzyme_v1")
 def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
@@ -391,10 +451,12 @@ def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_population_ecosystem_flow_v1")
 def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
     r = _safe_float(params.get("r_rate"), 0.6, 0.2, 1.0)
+    rate_step = 10.0 ** -max(2, len(str(r).partition(".")[2]))
     k = _safe_int(params.get("k_cap"), 600, 200, 1000)
     eff = _safe_int(params.get("eff_pct"), 15, 10, 20)
     controls = _choice(
@@ -408,7 +470,9 @@ def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
         ],
         params.get("mode"),
     )
-    controls += _slider("pef-r", "内禀增长率 r", "pef-rv", str(r), 0.2, 1, r, "内禀增长率", 0.01)
+    controls += _slider(
+        "pef-r", "内禀增长率 r", "pef-rv", str(r), 0.2, 1, r, "内禀增长率", rate_step
+    )
     controls += _slider("pef-k", "容纳量 K", "pef-kv", str(k), 200, 1000, k, "环境容纳量")
     controls += _slider("pef-eff", "逐级传递效率", "pef-ev", f"{eff}%", 10, 20, eff, "传递效率")
     controls += _slider("pef-day", "观察时刻", "pef-dv", "5", 0, 32, 5, "观察时刻")
