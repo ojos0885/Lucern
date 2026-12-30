@@ -9813,9 +9813,9 @@
           "sc": "若 $x\\ge 3$，求 $x+\\dfrac{4}{x}$ 的最小值。",
           "ok": "13/3",
           "w1": "4",
-          "w2": "3",
-          "w3": "5",
-          "reason": "等号点 $2$ 小于 $3$。与左端点函数值作差为 $(x-3)(1-4/(3x))\\ge0$。"
+          "w2": "5/3",
+          "w3": "11/3",
+          "reason": "令 $t=x$。记 $g(t)=t+4/t$。基本不等式的等号点 $t=2$ 不在区间内。对 $t\\ge 3$，$g(t)-g(3)=(t-3)(1-4/(3t))\\ge 0$，因 $3t\\ge 9>4$，第二个因子为正。仅在 $x=3$ 时取得最小值。"
         },
         {
           "val_v": 3,
@@ -9823,9 +9823,9 @@
           "sc": "若 $x\\ge 4$，求 $x+\\dfrac{9}{x}$ 的最小值。",
           "ok": "25/4",
           "w1": "6",
-          "w2": "4",
-          "w3": "7",
-          "reason": "等号点 $3$ 小于 $4$。与左端点函数值作差为 $(x-4)(1-9/(4x))\\ge0$。"
+          "w2": "7/4",
+          "w3": "19/4",
+          "reason": "令 $t=x$。记 $g(t)=t+9/t$。基本不等式的等号点 $t=3$ 不在区间内。对 $t\\ge 4$，$g(t)-g(4)=(t-4)(1-9/(4t))\\ge 0$，因 $4t\\ge 16>9$，第二个因子为正。仅在 $x=4$ 时取得最小值。"
         },
         {
           "val_v": 4,
@@ -9833,9 +9833,9 @@
           "sc": "若 $x\\ge 5$，求 $x+\\dfrac{16}{x}$ 的最小值。",
           "ok": "41/5",
           "w1": "8",
-          "w2": "5",
-          "w3": "9",
-          "reason": "等号点 $4$ 小于 $5$。与左端点函数值作差为 $(x-5)(1-16/(5x))\\ge0$。"
+          "w2": "9/5",
+          "w3": "29/5",
+          "reason": "令 $t=x$。记 $g(t)=t+16/t$。基本不等式的等号点 $t=4$ 不在区间内。对 $t\\ge 5$，$g(t)-g(5)=(t-5)(1-16/(5t))\\ge 0$，因 $5t\\ge 25>16$，第二个因子为正。仅在 $x=5$ 时取得最小值。"
         },
         {
           "val_v": 5,
@@ -9843,9 +9843,9 @@
           "sc": "若 $x\\ge 6$，求 $x+\\dfrac{25}{x}$ 的最小值。",
           "ok": "61/6",
           "w1": "10",
-          "w2": "6",
-          "w3": "11",
-          "reason": "等号点 $5$ 小于 $6$。与左端点函数值作差为 $(x-6)(1-25/(6x))\\ge0$。"
+          "w2": "11/6",
+          "w3": "41/6",
+          "reason": "令 $t=x$。记 $g(t)=t+25/t$。基本不等式的等号点 $t=5$ 不在区间内。对 $t\\ge 6$，$g(t)-g(6)=(t-6)(1-25/(6t))\\ge 0$，因 $6t\\ge 36>25$，第二个因子为正。仅在 $x=6$ 时取得最小值。"
         },
         {
           "val_v": 6,
@@ -9853,9 +9853,9 @@
           "sc": "若 $x\\ge 7$，求 $x+\\dfrac{36}{x}$ 的最小值。",
           "ok": "85/7",
           "w1": "12",
-          "w2": "7",
-          "w3": "13",
-          "reason": "等号点 $6$ 小于 $7$。与左端点函数值作差为 $(x-7)(1-36/(7x))\\ge0$。"
+          "w2": "13/7",
+          "w3": "55/7",
+          "reason": "令 $t=x$。记 $g(t)=t+36/t$。基本不等式的等号点 $t=6$ 不在区间内。对 $t\\ge 7$，$g(t)-g(7)=(t-7)(1-36/(7t))\\ge 0$，因 $7t\\ge 49>36$，第二个因子为正。仅在 $x=7$ 时取得最小值。"
         },
         {
           "val_v": 7,
@@ -9863,9 +9863,9 @@
           "sc": "若 $x\\ge 8$，求 $x+\\dfrac{49}{x}$ 的最小值。",
           "ok": "113/8",
           "w1": "14",
-          "w2": "8",
-          "w3": "15",
-          "reason": "等号点 $7$ 小于 $8$。与左端点函数值作差为 $(x-8)(1-49/(8x))\\ge0$。"
+          "w2": "15/8",
+          "w3": "71/8",
+          "reason": "令 $t=x$。记 $g(t)=t+49/t$。基本不等式的等号点 $t=7$ 不在区间内。对 $t\\ge 8$，$g(t)-g(8)=(t-8)(1-49/(8t))\\ge 0$，因 $8t\\ge 64>49$，第二个因子为正。仅在 $x=8$ 时取得最小值。"
         },
         {
           "val_v": 8,
@@ -9873,9 +9873,9 @@
           "sc": "若 $x\\ge 9$，求 $x+\\dfrac{64}{x}$ 的最小值。",
           "ok": "145/9",
           "w1": "16",
-          "w2": "9",
-          "w3": "17",
-          "reason": "等号点 $8$ 小于 $9$。与左端点函数值作差为 $(x-9)(1-64/(9x))\\ge0$。"
+          "w2": "17/9",
+          "w3": "89/9",
+          "reason": "令 $t=x$。记 $g(t)=t+64/t$。基本不等式的等号点 $t=8$ 不在区间内。对 $t\\ge 9$，$g(t)-g(9)=(t-9)(1-64/(9t))\\ge 0$，因 $9t\\ge 81>64$，第二个因子为正。仅在 $x=9$ 时取得最小值。"
         },
         {
           "val_v": 9,
@@ -9883,9 +9883,9 @@
           "sc": "若 $x\\ge 10$，求 $x+\\dfrac{81}{x}$ 的最小值。",
           "ok": "181/10",
           "w1": "18",
-          "w2": "10",
-          "w3": "19",
-          "reason": "等号点 $9$ 小于 $10$。与左端点函数值作差为 $(x-10)(1-81/(10x))\\ge0$。"
+          "w2": "19/10",
+          "w3": "109/10",
+          "reason": "令 $t=x$。记 $g(t)=t+81/t$。基本不等式的等号点 $t=9$ 不在区间内。对 $t\\ge 10$，$g(t)-g(10)=(t-10)(1-81/(10t))\\ge 0$，因 $10t\\ge 100>81$，第二个因子为正。仅在 $x=10$ 时取得最小值。"
         },
         {
           "val_v": 10,
@@ -9893,9 +9893,9 @@
           "sc": "若 $x\\ge 11$，求 $x+\\dfrac{100}{x}$ 的最小值。",
           "ok": "221/11",
           "w1": "20",
-          "w2": "11",
-          "w3": "21",
-          "reason": "等号点 $10$ 小于 $11$。与左端点函数值作差为 $(x-11)(1-100/(11x))\\ge0$。"
+          "w2": "21/11",
+          "w3": "131/11",
+          "reason": "令 $t=x$。记 $g(t)=t+100/t$。基本不等式的等号点 $t=10$ 不在区间内。对 $t\\ge 11$，$g(t)-g(11)=(t-11)(1-100/(11t))\\ge 0$，因 $11t\\ge 121>100$，第二个因子为正。仅在 $x=11$ 时取得最小值。"
         },
         {
           "val_v": 11,
@@ -9903,9 +9903,9 @@
           "sc": "若 $x\\ge 12$，求 $x+\\dfrac{121}{x}$ 的最小值。",
           "ok": "265/12",
           "w1": "22",
-          "w2": "12",
-          "w3": "23",
-          "reason": "等号点 $11$ 小于 $12$。与左端点函数值作差为 $(x-12)(1-121/(12x))\\ge0$。"
+          "w2": "23/12",
+          "w3": "155/12",
+          "reason": "令 $t=x$。记 $g(t)=t+121/t$。基本不等式的等号点 $t=11$ 不在区间内。对 $t\\ge 12$，$g(t)-g(12)=(t-12)(1-121/(12t))\\ge 0$，因 $12t\\ge 144>121$，第二个因子为正。仅在 $x=12$ 时取得最小值。"
         },
         {
           "val_v": 12,
@@ -9913,9 +9913,9 @@
           "sc": "若 $x\\ge 13$，求 $x+\\dfrac{144}{x}$ 的最小值。",
           "ok": "313/13",
           "w1": "24",
-          "w2": "13",
-          "w3": "25",
-          "reason": "等号点 $12$ 小于 $13$。与左端点函数值作差为 $(x-13)(1-144/(13x))\\ge0$。"
+          "w2": "25/13",
+          "w3": "181/13",
+          "reason": "令 $t=x$。记 $g(t)=t+144/t$。基本不等式的等号点 $t=12$ 不在区间内。对 $t\\ge 13$，$g(t)-g(13)=(t-13)(1-144/(13t))\\ge 0$，因 $13t\\ge 169>144$，第二个因子为正。仅在 $x=13$ 时取得最小值。"
         },
         {
           "val_v": 13,
@@ -9923,9 +9923,9 @@
           "sc": "若 $x\\ge 14$，求 $x+\\dfrac{169}{x}$ 的最小值。",
           "ok": "365/14",
           "w1": "26",
-          "w2": "14",
-          "w3": "27",
-          "reason": "等号点 $13$ 小于 $14$。与左端点函数值作差为 $(x-14)(1-169/(14x))\\ge0$。"
+          "w2": "27/14",
+          "w3": "209/14",
+          "reason": "令 $t=x$。记 $g(t)=t+169/t$。基本不等式的等号点 $t=13$ 不在区间内。对 $t\\ge 14$，$g(t)-g(14)=(t-14)(1-169/(14t))\\ge 0$，因 $14t\\ge 196>169$，第二个因子为正。仅在 $x=14$ 时取得最小值。"
         },
         {
           "val_v": 2,
@@ -9933,9 +9933,9 @@
           "sc": "若 $x\\ge 4$，求 $x+\\dfrac{4}{x}$ 的最小值。",
           "ok": "5",
           "w1": "4",
-          "w2": "6",
-          "w3": "10",
-          "reason": "等号点 $2$ 小于 $4$。与左端点函数值作差为 $(x-4)(1-4/(4x))\\ge0$。"
+          "w2": "3",
+          "w3": "9/2",
+          "reason": "令 $t=x$。记 $g(t)=t+4/t$。基本不等式的等号点 $t=2$ 不在区间内。对 $t\\ge 4$，$g(t)-g(4)=(t-4)(1-4/(4t))\\ge 0$，因 $4t\\ge 16>4$，第二个因子为正。仅在 $x=4$ 时取得最小值。"
         },
         {
           "val_v": 3,
@@ -9943,9 +9943,9 @@
           "sc": "若 $x\\ge 5$，求 $x+\\dfrac{9}{x}$ 的最小值。",
           "ok": "34/5",
           "w1": "6",
-          "w2": "5",
-          "w3": "8",
-          "reason": "等号点 $3$ 小于 $5$。与左端点函数值作差为 $(x-5)(1-9/(5x))\\ge0$。"
+          "w2": "16/5",
+          "w3": "28/5",
+          "reason": "令 $t=x$。记 $g(t)=t+9/t$。基本不等式的等号点 $t=3$ 不在区间内。对 $t\\ge 5$，$g(t)-g(5)=(t-5)(1-9/(5t))\\ge 0$，因 $5t\\ge 25>9$，第二个因子为正。仅在 $x=5$ 时取得最小值。"
         },
         {
           "val_v": 4,
@@ -9953,9 +9953,9 @@
           "sc": "若 $x\\ge 6$，求 $x+\\dfrac{16}{x}$ 的最小值。",
           "ok": "26/3",
           "w1": "8",
-          "w2": "6",
-          "w3": "10",
-          "reason": "等号点 $4$ 小于 $6$。与左端点函数值作差为 $(x-6)(1-16/(6x))\\ge0$。"
+          "w2": "10/3",
+          "w3": "20/3",
+          "reason": "令 $t=x$。记 $g(t)=t+16/t$。基本不等式的等号点 $t=4$ 不在区间内。对 $t\\ge 6$，$g(t)-g(6)=(t-6)(1-16/(6t))\\ge 0$，因 $6t\\ge 36>16$，第二个因子为正。仅在 $x=6$ 时取得最小值。"
         },
         {
           "val_v": 5,
@@ -9963,9 +9963,9 @@
           "sc": "若 $x\\ge 7$，求 $x+\\dfrac{25}{x}$ 的最小值。",
           "ok": "74/7",
           "w1": "10",
-          "w2": "7",
-          "w3": "12",
-          "reason": "等号点 $5$ 小于 $7$。与左端点函数值作差为 $(x-7)(1-25/(7x))\\ge0$。"
+          "w2": "24/7",
+          "w3": "54/7",
+          "reason": "令 $t=x$。记 $g(t)=t+25/t$。基本不等式的等号点 $t=5$ 不在区间内。对 $t\\ge 7$，$g(t)-g(7)=(t-7)(1-25/(7t))\\ge 0$，因 $7t\\ge 49>25$，第二个因子为正。仅在 $x=7$ 时取得最小值。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9975,46 +9975,47 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u01.t07.s3",
-          "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-          "action_zh": "$-t-1/t\\le-2$。",
-          "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "prompt_zh": "若 $a,b$ 均为正数，何时有 $a+b=2\\sqrt{ab}$？",
+          "action_zh": "$a=b$。",
+          "why_zh": "由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-t-1/t<-2$ 恒成立",
-            "B": "$-t-1/t\\ge2$",
-            "C": "$-t-1/t\\le-2$"
+            "A": "$a<b$",
+            "B": "$a>b$",
+            "C": "$a=b$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_am_gm_eq_unverified",
-            "B": "hm_am_gm_sign_neg_miss"
+            "B": "hm_am_gm_eq_unverified"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
-              "text_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。"
+              "prompt_zh": "将左边减去右边，能否写成某个式子的平方？",
+              "text_zh": "将左边减去右边，能否写成某个式子的平方？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-              "text_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
+              "prompt_zh": "实数的平方何时等于零？",
+              "text_zh": "实数的平方何时等于零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "底数为正",
+                "底数为零",
+                "底数为负"
               ],
-              "sub_expected": "是",
+              "sub_expected": "底数为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$-t-1/t\\le-2$。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-              "text_zh": "$-t-1/t\\le-2$。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+              "prompt_zh": "$a=b$。由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。",
+              "text_zh": "$a=b$。由 $(\\sqrt{a}-\\sqrt{b})^2\\ge 0$ 得 $a+b\\ge 2\\sqrt{ab}$，仅在两数相等时取等。"
             }
           ]
         },
@@ -10024,7 +10025,7 @@
           "kc_id": "h_math.u01.t07.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "why_zh": "两个正项的积固定。若取等点不满足约束，就比较原区间内的函数值与端点值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10035,29 +10036,28 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_am_gm_eq_unverified",
-            "C": "hm_ineq_endpt_eq_err",
-            "D": "hm_am_gm_sign_neg_miss"
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "hm_am_gm_eq_unverified"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-              "text_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+              "prompt_zh": "若令两个正项相等，所得自变量在题设区间内吗？",
+              "text_zh": "若令两个正项相等，所得自变量在题设区间内吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-              "text_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
+              "prompt_zh": "若等号点在允许范围外，所得下界能作为最小值吗？",
+              "text_zh": "若等号点在允许范围外，所得下界能作为最小值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-t-1/t<-2$ 恒成立",
-                "$-t-1/t\\ge2$",
-                "$-t-1/t\\le-2$"
+                "能",
+                "不能"
               ],
-              "sub_expected": "$-t-1/t\\le-2$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10073,7 +10073,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -10083,12 +10083,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_am_gm_sign_neg_miss"
+          "misconception_code": "hm_am_gm_eq_unverified"
         }
       ],
       "eedi_choices": [
@@ -10096,7 +10096,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -10108,19 +10108,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_am_gm_sign_neg_miss"
+          "misconception_code": "hm_am_gm_eq_unverified"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "point_zh": "两个正项的积固定。若取等点不满足约束，就比较原区间内的函数值与端点值。",
           "required": true
         },
         {
@@ -10130,7 +10130,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
+          "point_zh": "例如 $t+1/t$ 在 $t>0$ 时可取到 $2$，但在 $t\\ge 2$ 时不能。",
           "required": false
         }
       ],
@@ -10151,13 +10151,13 @@
         "stem_zh": "若 $x<0$，求 $x+\\dfrac{9}{x}$ 的最大值。",
         "expected_answer": "-6",
         "final_answer": "-6",
-        "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
-        "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+        "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
+        "why_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
         "final_options": [
           {
             "key": "A",
-            "text": "-3",
-            "misconception_code": "hm_am_gm_eq_unverified"
+            "text": "6",
+            "misconception_code": "hm_am_gm_sign_neg_miss"
           },
           {
             "key": "B",
@@ -10166,13 +10166,13 @@
           },
           {
             "key": "C",
-            "text": "6",
-            "misconception_code": "hm_am_gm_sign_neg_miss"
+            "text": "-10",
+            "misconception_code": "hm_am_gm_eq_unverified"
           },
           {
             "key": "D",
             "text": "-9",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -10180,9 +10180,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u01.t07.s3",
-            "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-            "action_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-            "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "prompt_zh": "已知 $u<v<0$。将 $u,v$ 都换成相反数，大小顺序会反转吗？",
+            "action_zh": "是。",
+            "why_zh": "两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -10197,28 +10197,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值",
-                "text_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值"
+                "prompt_zh": "把 $-3$ 和 $-1$ 以及它们的相反数分别标在数轴上。",
+                "text_zh": "把 $-3$ 和 $-1$ 以及它们的相反数分别标在数轴上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-                "text_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
+                "prompt_zh": "$-3$ 和 $-1$ 的相反数中，哪一个更大？",
+                "text_zh": "$-3$ 和 $-1$ 的相反数中，哪一个更大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-t-1/t<-2$ 恒成立",
-                  "$-t-1/t\\le-2$",
-                  "$-t-1/t\\ge2$"
+                  "$3$",
+                  "$1$"
                 ],
-                "sub_expected": "$-t-1/t\\le-2$",
+                "sub_expected": "$3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-                "text_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+                "prompt_zh": "是。两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。",
+                "text_zh": "是。两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。"
               }
             ]
           },
@@ -10227,47 +10226,48 @@
             "step_index": 2,
             "kc_id": "h_math.u01.t07.s3",
             "prompt_zh": "若 $x<0$，求 $x+\\dfrac{9}{x}$ 的最大值。",
-            "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
-            "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
+            "why_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-3",
+              "A": "6",
               "B": "-6",
-              "C": "6",
+              "C": "-10",
               "D": "-9"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_am_gm_eq_unverified",
-              "C": "hm_am_gm_sign_neg_miss",
-              "D": "hm_ineq_endpt_eq_err"
+              "A": "hm_am_gm_sign_neg_miss",
+              "C": "hm_am_gm_eq_unverified",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-                "text_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+                "prompt_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？",
+                "text_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-                "text_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
+                "prompt_zh": "若 $t=-x$ 且 $x<0$，则 $t$ 的符号是什么？",
+                "text_zh": "若 $t=-x$ 且 $x<0$，则 $t$ 的符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "正",
+                  "负",
+                  "零"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。因此，答案为$-6$。",
-                "text_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。因此，答案为$-6$。"
+                "prompt_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。因此，答案为 $-6$。",
+                "text_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。因此，答案为 $-6$。"
               }
             ]
           }
@@ -10275,17 +10275,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "point_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
+            "point_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
+            "point_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？",
             "required": false
           }
         ],

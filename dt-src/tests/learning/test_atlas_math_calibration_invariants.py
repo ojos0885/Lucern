@@ -1909,3 +1909,46 @@ def test_junior_u01_short_options_and_reproducible_mistakes(topic):
                 5: "jm_word_rate_work_unit",
             },
         )
+
+
+def test_senior_u01_attainable_bounds():
+    from fractions import Fraction
+
+    kinds = Counter()
+    for item in _h_questions("h_math.u01.t07.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        denominator = re.search(r"(?:frac\{(\d+)\}\{x\}|(\d+)/x)", stem)
+        square = int(denominator[1] or denominator[2])
+        v = math.isqrt(square)
+        assert square == v * v
+        worked = item["steps"][-1]["hints"][-1]["prompt_zh"]
+        if "x<0" in stem:
+            kinds["negative"] += 1
+            assert item["final_answer"] == str(-2 * v) and f"x=-{v}" in worked
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * v): "hm_am_gm_sign_neg_miss",
+                    str(-1 - square): "hm_am_gm_eq_unverified",
+                    str(-square): "formula_misapplied",
+                },
+            )
+        else:
+            x = int(re.search(r"x\\(?:ge|le)\s*(-?\d+)", stem)[1])
+            kinds["left" if x > 0 else "right"] += 1
+            assert abs(x) > v and f"x={x}" in worked
+            assert "等号" in worked and "第二个因子" in worked
+            value = Fraction(item["final_answer"])
+            assert value == x + Fraction(square, x)
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * v if x > 0 else -2 * v): "hm_am_gm_eq_unverified",
+                    str(x - Fraction(square, x)): "sign_inversion",
+                    str(x + Fraction(v, x)): "formula_misapplied",
+                },
+            )
+            options = list(map(Fraction, item["steps"][-1]["options"].values()))
+            assert min(abs(value - other) for other in options if other != value) > Fraction(1, 100)
+    assert kinds == {"left": 17, "right": 31, "negative": 31}

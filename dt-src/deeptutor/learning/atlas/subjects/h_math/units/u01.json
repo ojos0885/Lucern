@@ -875,7 +875,8 @@
       "misconception_codes": [
         "hm_am_gm_sign_neg_miss",
         "hm_am_gm_eq_unverified",
-        "hm_ineq_endpt_eq_err"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
