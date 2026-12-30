@@ -448,3 +448,54 @@ def test_unfinished_species_do_not_gain_an_inner_dollar_pair(norm):
         for stop in range(1, len(formula) + 1):
             prefix = "示例 " + opener + formula[:stop]
             assert norm(prefix) == prefix
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "F_{0.025}(8,3)",
+        "F_{0.05}(3, 8)",
+        "P_{.25}(1,2)",
+        "f_i(x,y)",
+        "f_n(x, y, z)",
+        "g_{i_j}(a, b)",
+        "x_i=f(a,b)",
+        "z_i=h(f(x,y),g(u,v))",
+        "f_i(a, (b,c))",
+        "g_i(x_i,y_j)",
+        "\\sqrt{f(x,y)}",
+        "\\iint_R f(x,y)\\,dx\\,dy",
+        "\\lim_{x\\to0} f(x,y)",
+        "x_i\\in[0,1]",
+        "x_i \\in (-2,3]",
+        "x_i\\in[-2, 3)",
+        "f_i[0, 1]",
+        "g_n((x,y),z) = x+y",
+        "(x,y) = (x_i, y_i)",
+        "P_i(1, -2.5)",
+        "(A, B) \\cdot (C, D)",
+    ],
+)
+def test_commas_inside_arguments_and_intervals_stay_with_their_operands(expression):
+    source = "示例 " + expression + "。"
+    result = board._normalize_board_katex(source)
+    assert result == "示例 $" + expression + "$。"
+    assert board._normalize_board_katex(result) == result
+    assert not board.has_incomplete_board_math(result)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("F_{0.025}(8, 3), then check.", "$F_{0.025}(8, 3)$, then check."),
+        ("x_i, then solve", "$x_i$, then solve"),
+        ("x_i, using x^2", "$x_i$, using $x^2$"),
+        ("x_i, 2", "$x_i$, 2"),
+        ("(x_i, never change)", "($x_i$, never change)"),
+        ("x_i, (etc.)", "$x_i$, (etc.)"),
+        ("x_i, y_j", "$x_i, y_j$"),
+    ],
+)
+def test_prose_commas_stay_outside_the_formula(source, expected):
+    assert board._normalize_board_katex(source) == expected
+    assert board._normalize_board_katex(expected) == expected

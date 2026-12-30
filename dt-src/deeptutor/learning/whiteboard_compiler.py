@@ -1084,6 +1084,24 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
     if not any(t[2] for t in tokens):
         return line
 
+    # A comma in a complete argument list, coordinate or interval joins
+    # operands even if only one side has a math seed. Don't cross prose.
+    groups: list[list[int]] = []
+    interval_ends: set[int] = set()
+    for pos, (kind, _, _) in enumerate(tokens):
+        if kind == "LPAREN":
+            groups.append([])
+        elif kind == "COMMA" and groups:
+            groups[-1].append(pos)
+        elif kind == "RPAREN" and groups:
+            commas = groups.pop()
+            if commas:
+                interval_ends.add(pos)
+                for comma in commas:
+                    tokens[comma] = ("MATH_ATOM", ",", False)
+        elif kind not in _COMPAT and kind != "SPACE":
+            groups.clear()
+
     # Expand left and right from each seed
     spans: list[tuple[int, int]] = []
     nt = len(tokens)
@@ -1191,7 +1209,8 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                         stack.append(tv)
                         unmatched_open.append(pos_i)
                     elif tk == "RPAREN":
-                        if stack and pair.get(stack[-1]) == tv:
+                        # A half-open interval may legitimately close ( with ] or [ with ).
+                        if stack and (pair.get(stack[-1]) == tv or pos_i in interval_ends):
                             stack.pop()
                             unmatched_open.pop()
                         elif pos_i == l_idx:
