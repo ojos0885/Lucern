@@ -1032,12 +1032,12 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
 
     # Split glued fn + arg like `\sinx`, `\lnx`, `sinx`
     _GLUED_FN_TOK_RE = re.compile(
-        r"(?<![A-Za-z_])(\\)?(asin|acos|atan|acot|sinh|cosh|tanh|log10|sin|cos|tan|sec|csc|cot|ln|log)([a-zA-Z][a-zA-Z0-9_]*)"
+        r"(?<![A-Za-z_])(\\)?(asinh|acosh|atanh|asin|acos|atan|acot|sinh|cosh|tanh|log10|sin|cos|tan|sec|csc|cot|ln|log)([a-zA-Z][a-zA-Z0-9_]*)"
     )
 
     def _split_glued_fn(m: re.Match[str]) -> str:
         bs, fn, rest = m.group(1) or "", m.group(2), m.group(3)
-        if fn in {"sin", "cos", "tan"} and rest.startswith("h"):
+        if fn + rest in _CALC_FUNC_SET or (fn in {"sin", "cos", "tan"} and rest.startswith("h")):
             return m.group(0)
         if re.fullmatch(
             rf"(?:{_CALC_GREEK_ALT}|pi|[a-zA-Z])(?:_[a-zA-Z0-9]{{1,6}}|[0-9]{{1,4}})?", rest
@@ -1303,7 +1303,7 @@ def _calc_ast_to_sympy(
             if isinstance(node.op, ast.Div):
                 _record_domain(conditions, "nonzero", right)
             elif isinstance(node.op, ast.Pow) and right.is_number:
-                if right.is_negative:
+                if right.is_nonpositive:
                     _record_domain(conditions, "nonzero", left)
                 if right.is_Rational and right.q % 2 == 0:
                     _record_domain(conditions, "nonnegative", left)
@@ -1370,8 +1370,13 @@ def _calc_ast_to_sympy(
                 if len(args) == 2:
                     _record_domain(conditions, "positive", args[1])
                     _record_domain(conditions, "nonzero", args[1] - 1)
-            elif fn == "sqrt":
+            elif fn == "sqrt" or (fn == "real_root" and len(args) == 2 and args[1].is_even):
                 _record_domain(conditions, "nonnegative", args[0])
+            elif fn in {"asin", "acos", "atanh"} and args[0].free_symbols:
+                kind = "positive" if fn == "atanh" else "nonnegative"
+                _record_domain(conditions, kind, 1 - args[0] ** 2)
+            elif fn == "acosh":
+                _record_domain(conditions, "nonnegative", args[0] - 1)
             elif fn in {"tan", "sec", "cot", "csc"} and args[0].free_symbols:
                 denominator = sp.cos(args[0]) if fn in {"tan", "sec"} else sp.sin(args[0])
                 _record_domain(conditions, "nonzero", denominator)
@@ -1517,7 +1522,10 @@ def _sym_equal(e1: Any, e2: Any, *, numeric_tol: float | None = None) -> bool:
             return True
         if e1.is_Integer and e2.is_Integer:
             return False
-        delta = sp.simplify(e1 - e2)
+        delta = e1 - e2
+        if delta.has(sp.acos) and delta.has(sp.asin):
+            delta = delta.replace(sp.acos, lambda v: sp.pi / 2 - sp.asin(v))
+        delta = sp.simplify(delta)
         if delta.is_zero is True or (delta.is_zero is None and e1.equals(e2) is True):
             return True
         if numeric_tol is None or e1.free_symbols or e2.free_symbols:
