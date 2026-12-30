@@ -423,9 +423,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "sign_inversion",
         "jm_frac_div_no_flip",
-        "jm_paren_minus_partial"
+        "sign_inversion",
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",

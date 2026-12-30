@@ -1952,3 +1952,101 @@ def test_senior_u01_attainable_bounds():
             options = list(map(Fraction, item["steps"][-1]["options"].values()))
             assert min(abs(value - other) for other in options if other != value) > Fraction(1, 100)
     assert kinds == {"left": 17, "right": 31, "negative": 31}
+
+
+@lru_cache(maxsize=8192)
+def _rational_option(text):
+    from fractions import Fraction
+
+    value = text.strip("$ ").replace("−", "-").replace(r"\,", "")
+    value = re.sub(r"\\[dt]?frac\{(-?\d+)\}\{(\d+)\}", r"\1/\2", value)
+    value = re.sub(r"\\[dt]?frac(\d)(\d)", r"\1/\2", value)
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+|/\d+)?", value):
+        return Fraction(value)
+    return None
+
+
+def _assert_margin(subject, item):
+    """Check the diagnostic pool too, even for entries without final_options."""
+    correct = _rational_option(item["final_answer"])
+    if correct is None:
+        return
+    last = next(step for step in reversed(item["steps"]) if step["step_id"] != "s_matrix_blank")
+    values = {o["text_zh"] for o in item.get("eedi_choices", []) if not o["is_correct"]}
+    if last["options"]:
+        values.update(v for k, v in last["options"].items() if k != last["expected_answer"])
+    else:
+        values.update(last["distractor_misconceptions"])
+    # Reserve ten times the school verifier's rounding allowance, even for
+    # exact choice tables that could later be served as typed exercises.
+    if subject == _J:
+        margin = max(1, abs(correct)) / 100
+    else:
+        margin = 0.01 if re.search("卡方|chi|χ|独立性检验", item["stem_zh"]) else 0.001
+    for text in values:
+        wrong = _rational_option(text)
+        if wrong is not None:
+            assert abs(wrong - correct) > margin, (item["problem_id"], correct, wrong, margin)
+
+
+def _unit_questions(subject, unit, *topics):
+    unit_id = f"{subject}.u{unit:02}"
+    specs = list(_load(_ATLAS / "banks" / subject / f"u{unit:02}.json")["specs"])
+    packs = [(subject, "boss")]
+    if subject == _H:
+        packs.append(("h_math_part01", "variants"))
+    for name, layer in packs:
+        specs.extend(row["spec"] for row in _pack(name, layer) if row["spec"]["unit_id"] == unit_id)
+    for spec in specs:
+        if topics and not any(spec["sub_kc_id"] == f"{unit_id}.{t}" for t in topics):
+            continue
+        for params, env in _instances(spec):
+            yield _render_problem(spec, params, env)
+        yield spec["unseen_transfer"]
+
+
+def test_junior_u01_reciprocals_and_order_of_operations():
+    seen = Counter()
+    for item in _unit_questions(_J, 1, "t04.s1"):
+        _assert_margin(_J, item)
+        if item["problem_id"] == "bank_j_math_u01_t04_s1":
+            a, b, c = (int(n) for n in re.findall(r"\((-?\d+)\)", item["stem_zh"]))
+            product = a * b * c
+            assert product < 0 and _rational_option(item["final_answer"]) * product == 1
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(product): "jm_frac_div_no_flip",
+                    f"1/{-product}": "sign_inversion",
+                    str(-product): "formula_misapplied",
+                },
+            )
+            seen["product"] += 1
+        elif item["problem_id"] == "j_math.u01.boss03":
+            a, b, c = map(int, re.findall(r"=(-?\d+)", item["stem_zh"]))
+            left = a // b * c
+            assert a == b * c and int(item["final_answer"]) == left - 1
+            _assert_choice_diagnoses(
+                item,
+                {
+                    "0": "jm_frac_div_no_flip",
+                    str(1 - left): "sign_inversion",
+                    str(left - a // b): "formula_misapplied",
+                },
+            )
+            seen["parentheses"] += 1
+        elif item["problem_id"].startswith("j_math.u01.boss03"):
+            _assert_choice_diagnoses(
+                item,
+                {"10": "sign_inversion", "11": "formula_misapplied", "1": "jm_frac_div_no_flip"},
+            )
+            assert {o["text_zh"] for o in item["eedi_choices"]} == set(
+                item["steps"][-1]["options"].values()
+            )
+    assert seen == {"product": 60, "parentheses": 40}
+
+
+@pytest.mark.parametrize(("subject", "unit"), [(_J, 1)])
+def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
+    for item in _unit_questions(subject, unit):
+        _assert_margin(subject, item)

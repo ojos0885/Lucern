@@ -4942,13 +4942,13 @@
         },
         {
           "val_v": 13,
-          "val_w": 16,
-          "sc": "非零数 $(-13)\\times(-16)\\times(-1)$ 的倒数是多少？",
-          "ok": "-1/208",
-          "w1": "1/208",
-          "w2": "-208",
-          "w3": "208",
-          "reason": "三个负因数相乘得 $-208$，再求乘积为 $1$ 的配对数。"
+          "val_w": 6,
+          "sc": "非零数 $(-13)\\times(-6)\\times(-1)$ 的倒数是多少？",
+          "ok": "-1/78",
+          "w1": "1/78",
+          "w2": "-78",
+          "w3": "78",
+          "reason": "三个负因数相乘得 $-78$。倒数与它同号，乘积为 $1$。"
         },
         {
           "val_v": 2,
@@ -5062,13 +5062,13 @@
         },
         {
           "val_v": 13,
-          "val_w": 17,
-          "sc": "非零数 $(-13)\\times(-17)\\times(-1)$ 的倒数是多少？",
-          "ok": "-1/221",
-          "w1": "1/221",
-          "w2": "-221",
-          "w3": "221",
-          "reason": "三个负因数相乘得 $-221$，再求乘积为 $1$ 的配对数。"
+          "val_w": 7,
+          "sc": "非零数 $(-13)\\times(-7)\\times(-1)$ 的倒数是多少？",
+          "ok": "-1/91",
+          "w1": "1/91",
+          "w2": "-91",
+          "w3": "91",
+          "reason": "三个负因数相乘得 $-91$。倒数与它同号，乘积为 $1$。"
         },
         {
           "val_v": 2,
@@ -5172,23 +5172,23 @@
         },
         {
           "val_v": 12,
-          "val_w": 17,
-          "sc": "非零数 $(-12)\\times(-17)\\times(-1)$ 的倒数是多少？",
-          "ok": "-1/204",
-          "w1": "1/204",
-          "w2": "-204",
-          "w3": "204",
-          "reason": "三个负因数相乘得 $-204$，再求乘积为 $1$ 的配对数。"
+          "val_w": 7,
+          "sc": "非零数 $(-12)\\times(-7)\\times(-1)$ 的倒数是多少？",
+          "ok": "-1/84",
+          "w1": "1/84",
+          "w2": "-84",
+          "w3": "84",
+          "reason": "三个负因数相乘得 $-84$。倒数与它同号，乘积为 $1$。"
         },
         {
           "val_v": 13,
-          "val_w": 18,
-          "sc": "非零数 $(-13)\\times(-18)\\times(-1)$ 的倒数是多少？",
-          "ok": "-1/234",
-          "w1": "1/234",
-          "w2": "-234",
-          "w3": "234",
-          "reason": "三个负因数相乘得 $-234$，再求乘积为 $1$ 的配对数。"
+          "val_w": 8,
+          "sc": "非零数 $(-13)\\times(-8)\\times(-1)$ 的倒数是多少？",
+          "ok": "-1/104",
+          "w1": "1/104",
+          "w2": "-104",
+          "w3": "104",
+          "reason": "三个负因数相乘得 $-104$。倒数与它同号，乘积为 $1$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5211,7 +5211,7 @@
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "sign_inversion",
-            "B": "jm_frac_div_no_flip"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
@@ -5260,7 +5260,7 @@
           "distractor_misconceptions": {
             "A": "jm_frac_div_no_flip",
             "B": "sign_inversion",
-            "D": "jm_paren_minus_partial"
+            "D": "formula_misapplied"
           },
           "hints": [
             {
@@ -5311,7 +5311,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5337,7 +5337,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
@@ -5372,30 +5372,30 @@
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
         "stem_zh": "四个数 $-2,-3,-1,0$ 的积有倒数吗？",
-        "expected_answer": "积为零，没有倒数",
-        "final_answer": "积为零，没有倒数",
-        "action_zh": "有一个因数为零，积就是零，零与任何数相乘都不能得 $1$。",
-        "why_zh": "先查是否有零因数，再按负因数奇负偶正定号，乘积为 $1$ 的两数互为倒数。",
+        "expected_answer": "没有倒数",
+        "final_answer": "没有倒数",
+        "action_zh": "有一个因数为零，四个数的积就是零。零与任何有理数相乘都得零，不会得到 $1$。",
+        "why_zh": "存在倒数的前提是原数非零。",
         "final_options": [
           {
             "key": "A",
-            "text": "积为正数，有正的倒数",
+            "text": "有，倒数为 $1/6$",
             "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "积为零，倒数也是零",
-            "misconception_code": "jm_paren_minus_partial"
+            "text": "有，倒数为 $0$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "积为零，没有倒数",
+            "text": "没有倒数",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "积为负数，有负的倒数",
-            "misconception_code": "jm_frac_div_no_flip"
+            "text": "有，倒数为 $-1/6$",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -5414,7 +5414,7 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "sign_inversion"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
@@ -5450,28 +5450,28 @@
             "step_index": 2,
             "kc_id": "j_math.u01.t04.s1",
             "prompt_zh": "四个数 $-2,-3,-1,0$ 的积有倒数吗？",
-            "action_zh": "有一个因数为零，积就是零，零与任何数相乘都不能得 $1$。",
-            "why_zh": "先查是否有零因数，再按负因数奇负偶正定号，乘积为 $1$ 的两数互为倒数。",
+            "action_zh": "有一个因数为零，四个数的积就是零。零与任何有理数相乘都得零，不会得到 $1$。",
+            "why_zh": "存在倒数的前提是原数非零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "积为正数，有正的倒数",
-              "B": "积为零，倒数也是零",
-              "C": "积为零，没有倒数",
-              "D": "积为负数，有负的倒数"
+              "A": "有，倒数为 $1/6$",
+              "B": "有，倒数为 $0$",
+              "C": "没有倒数",
+              "D": "有，倒数为 $-1/6$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "sign_inversion",
-              "B": "jm_paren_minus_partial",
-              "D": "jm_frac_div_no_flip"
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先查是否有零因数，再按负因数奇负偶正定号，乘积为 $1$ 的两数互为倒数。",
-                "text_zh": "先查是否有零因数，再按负因数奇负偶正定号，乘积为 $1$ 的两数互为倒数。"
+                "prompt_zh": "先找积中有没有特殊的因数，再考虑倒数。",
+                "text_zh": "先找积中有没有特殊的因数，再考虑倒数。"
               },
               {
                 "level": 2,
@@ -5489,8 +5489,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "有一个因数为零，积就是零，零与任何数相乘都不能得 $1$。因此，答案为积为零，没有倒数。",
-                "text_zh": "有一个因数为零，积就是零，零与任何数相乘都不能得 $1$。因此，答案为积为零，没有倒数。"
+                "prompt_zh": "有一个因数为零，四个数的积就是零。零与任何有理数相乘都得零，不会得到 $1$。所以积没有倒数。",
+                "text_zh": "有一个因数为零，四个数的积就是零。零与任何有理数相乘都得零，不会得到 $1$。所以积没有倒数。"
               }
             ]
           }
@@ -5498,17 +5498,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先查是否有零因数，再按负因数奇负偶正定号，乘积为 $1$ 的两数互为倒数。",
+            "point_zh": "存在倒数的前提是原数非零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "有一个因数为零，积就是零，零与任何数相乘都不能得 $1$。",
+            "point_zh": "有一个因数为零，四个数的积就是零。零与任何有理数相乘都得零，不会得到 $1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(-2)\\times(-3)\\times(-4)=-24$，它的倒数是 $-1/24$。",
+            "point_zh": "先找积中有没有特殊的因数，再考虑倒数。",
             "required": false
           }
         ]
