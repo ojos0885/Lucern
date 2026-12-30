@@ -7823,6 +7823,26 @@ def _hypothesis_fsm_verify(
     return None
 
 
+def _prob_rounded_literal(raw: str) -> bool:
+    """A displayed decimal may be rounded. A decimal inside a formula is an operand."""
+    s = raw.strip().strip("$").strip().translate(_MATH_PUNCTUATION)
+    s = s.replace(r"\left", "").replace(r"\right", "").replace(r"\%", "%").replace("％", "%")
+    # The caller already checked the syntax and the mathematical domain.
+    for _ in range(4):
+        if s.startswith(("+", "-")):
+            s = s[1:].lstrip()
+        elif s.startswith("(") and s.endswith(")"):
+            s = s[1:-1].strip()
+        else:
+            break
+    return bool(re.fullmatch(r"(?:(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+)\s*%?", s))
+
+
+def _prob_values_match(exp_raw: str, ans_raw: str, se: Any, sa: Any, tol_rel: float) -> bool:
+    rounded = _prob_rounded_literal(ans_raw) or _prob_rounded_literal(exp_raw)
+    return _sym_equal(se, sa, numeric_tol=tol_rel if rounded else None)
+
+
 def _prob_numeric_or_sym_match(
     exp_raw: str,
     ans_raw: str,
@@ -7833,7 +7853,7 @@ def _prob_numeric_or_sym_match(
     exp_p = _preprocess_prob_expr(exp_raw)
     ans_p = _preprocess_prob_expr(ans_raw)
     se, sa, domain_ok = _parse_comparison(exp_p, ans_p)
-    return domain_ok and _sym_equal(se, sa, numeric_tol=tol_rel), se, sa
+    return domain_ok and _prob_values_match(exp_raw, ans_raw, se, sa, tol_rel), se, sa
 
 
 def _event_field(raw: str) -> tuple[str, str] | None:
@@ -8281,7 +8301,9 @@ def _prob_verify_estimator_criteria(
 
 def _confidence_interval_fields(raw: str) -> tuple[str, str, str, str] | None:
     """Normalize delimiters but retain each endpoint's open or closed status."""
-    s = _preprocess_prob_expr(raw).translate(_MATH_PUNCTUATION).strip()
+    # Retain percentage literals until both endpoints have been extracted.
+    s = raw.strip().strip("$").strip().translate(_MATH_PUNCTUATION)
+    s = s.replace(r"\left", "").replace(r"\right", "")
     if len(s) < 3 or s[0] not in "([" or s[-1] not in ")]":
         return None
     parts = _split_top_level(s[1:-1], r"[,;、]", keep_empty=True)
@@ -8326,7 +8348,10 @@ def _prob_verify_ci_pivot_and_bounds(
 
         if actual is None or expected[::3] != actual[::3]:
             return mismatch()
-        le, ue, la, ua = (_parse_checked_scalar(token) for token in (*expected[1:3], *actual[1:3]))
+        le, ue, la, ua = (
+            _parse_checked_scalar(_preprocess_prob_expr(token))
+            for token in (*expected[1:3], *actual[1:3])
+        )
         if any(v is None or v.is_extended_real is False for v in (le, ue, la, ua)):
             return mismatch()
         for lower, upper in ((le, ue), (la, ua)):
@@ -8342,8 +8367,8 @@ def _prob_verify_ci_pivot_and_bounds(
         # Rounding must never collapse a nonempty width or reverse the order.
         if (le == ue) != (la == ua):
             return mismatch()
-        if _sym_equal(le, la, numeric_tol=ci_rel_tol) and _sym_equal(
-            ue, ua, numeric_tol=ci_rel_tol
+        if _prob_values_match(expected[1], actual[1], le, la, ci_rel_tol) and _prob_values_match(
+            expected[2], actual[2], ue, ua, ci_rel_tol
         ):
             return _sv_ok("stem_univ_prob", "置信区间上下限匹配。", exp_raw, ans_raw)
         return mismatch(swapped=_sym_equal(le, ua) and _sym_equal(ue, la))
