@@ -177,7 +177,7 @@ def test_packaged_math_workers_use_an_independent_relocatable_cache(tmp_path, mo
 
 
 def test_lazy_desktop_import_defers_stream_cleanup_and_heavy_providers(tmp_path):
-    """The always-mounted family proxy must defer SSE machinery until the first stream."""
+    """Stream and worker helpers must stay off the desktop readiness path."""
     import subprocess
 
     root = Path(__file__).resolve().parents[2]
@@ -193,9 +193,12 @@ def test_lazy_desktop_import_defers_stream_cleanup_and_heavy_providers(tmp_path)
     probe = """
 import sys
 import deeptutor.api.main
+from deeptutor.runtime.memory_reclaim import should_use_ephemeral_worker
 
+assert should_use_ephemeral_worker("pdf", estimated_pages=120, rss_bytes=1)[0]
 cold = {
     "deeptutor.api.routers._streaming", "deeptutor.api.routers._websocket",
+    "deeptutor.api.routers._stream_cleanup", "deeptutor.core.pure_math_sandbox",
     "deeptutor.api.routers.unified_ws", "deeptutor.api.routers.mastery_path",
     "jsonschema", "numpy", "scipy", "pandas", "torch", "onnxruntime",
     "transformers", "sentence_transformers", "litellm",
@@ -203,6 +206,8 @@ cold = {
 loaded = sorted(cold.intersection(sys.modules))
 if loaded:
     raise RuntimeError(f"Unexpected cold-start imports: {loaded}")
+assert not should_use_ephemeral_worker("sympy", code="1+1", rss_bytes=1)[0]
+assert "deeptutor.core.pure_math_sandbox" in sys.modules
 """
     result = subprocess.run(
         [sys.executable, "-B", "-c", probe],
