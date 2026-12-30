@@ -360,6 +360,18 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
     if problem.problem_context.get("ode_kind"):
         return _verify_ode_general_solution(problem, ans_clean)
 
+    # SymPy writes the Euler constant as E. Only use this spelling when
+    # the exercise already uses e, and E is not a named parameter. Leave
+    # scientific notation and identifiers such as E_1 untouched.
+    if (
+        "E" in ans_clean
+        and len(ans_clean) <= 4096
+        and "E" not in problem.prompt_latex
+        and "E" not in problem.expected_answer
+        and re.search(r"(?<![\\\w.])e(?!\w)", problem.expected_answer)
+    ):
+        ans_clean = re.sub(r"(?<![\\\w.])E(?!\w|\s*\()", "e", ans_clean)
+
     res = verify_univ_calc_answer(
         problem.expected_answer,
         ans_clean,
