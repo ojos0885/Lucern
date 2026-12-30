@@ -3181,3 +3181,24 @@ def test_senior_u02_function_inputs_and_output_witnesses():
         else:
             d, b, y = map(int, re.search(r"x\+(\d+)\)=x\^2\+(\d+).*?f\((\d+)\)", stem).groups())
             assert int(answer) == (y - d) ** 2 + b
+
+
+@pytest.mark.parametrize(("angle", "mode"), [(20, "fz_u"), (73, "bend"), (160, "bisector")])
+def test_junior_parallel_line_does_not_force_equal_angles(angle, mode):
+    template = "math_angle_parallel_v1"
+    params = {"angle": angle, "mode": mode}
+    zh = render_visualizer_template(template, params=params)
+    en = render_visualizer_template(template, params=params, lang="en")
+    assert "平行线把折角分成两个相等的角" not in zh
+    assert "不一定" in zh and "平分" in zh
+    view = _check_kit_copy(_J, template, en)
+    assert set(view["terms"]["pairs"]) == {"f", "z", "u"}
+    for html in (zh, en):
+        assert _kit_attrs(html, "ap-ang")["value"] == str(angle)
+        offset = _kit_attrs(html, "ap-offset")
+        assert int(offset["min"]) < 0 < int(offset["value"]) < int(offset["max"]) < 10
+        assert "slider.value=slider.defaultValue" in html
+        assert "tilt.value=tilt.defaultValue" in html
+        assert "pair='f'" in html
+        assert "ap-right" in html and "ap-split-up" in html
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", html))

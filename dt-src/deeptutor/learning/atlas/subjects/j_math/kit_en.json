@@ -123,6 +123,56 @@
         "revealed": "Match colors",
         "foot": "Opposite faces share no edges or vertices."
       }
+    },
+    "math_angle_parallel_v1": {
+      "labels": [
+        "Angle α",
+        "Upper angle minus α/2"
+      ],
+      "texts": {
+        "head title, h1": "Angles and parallel lines",
+        ".kit-sub": "Compare three angle pairs. Then explore a bend and two angle bisectors.",
+        "svg.ve-svg title": "Angles and parallel lines",
+        "svg.ve-svg desc": "Compare corresponding, alternate interior and same-side interior angles. Try an auxiliary parallel or the bisectors of a linear pair.",
+        "figcaption": "Change the angle and compare the two colored sectors. In Bend mode, adjust the offset and watch the two parts change.",
+        ".ve-cap li": [
+          "When a transversal cuts two parallel lines, corresponding and alternate interior angles are equal. Same-side interior angles add to 180°. The names describe positions even if the lines are not parallel.",
+          "Draw a parallel through the bend. Each marked angle at an endpoint matches its alternate interior angle at the bend. The two angles add to the full angle but can differ.",
+          "The two angles of a linear pair share a side. Their other sides are opposite rays. Their internal bisectors form a right angle."
+        ],
+        ".lk-seg button": [
+          "Angle pairs",
+          "Bend",
+          "Bisectors",
+          "F pair",
+          "Z pair",
+          "U pair"
+        ],
+        "#ap-ray-t": "The bisectors are perpendicular"
+      },
+      "aria": {
+        "svg.ve-svg": "Angles with parallel lines and bisectors",
+        "#ap-ang": "Set the angle α",
+        "#ap-offset": "Adjust the upper angle relative to half of α",
+        "#ap-mode": "Choose a model",
+        "#ap-pair": "Choose an angle pair"
+      },
+      "terms": {
+        "pairs": {
+          "f": "Corresponding",
+          "z": "Alternate interior",
+          "u": "Same-side interior"
+        },
+        "sum": "Same-side interior angles sum to 180°",
+        "same": "These angles are equal for parallel lines",
+        "upper": "Upper angle",
+        "lower": "Lower angle",
+        "equal": "Equal parts",
+        "different": "Unequal parts",
+        "bisects": "Here the parallel bisects the angle",
+        "noBisect": "The parallel need not bisect the angle",
+        "half": "The two half angles add to 90°"
+      }
     }
   }
 }

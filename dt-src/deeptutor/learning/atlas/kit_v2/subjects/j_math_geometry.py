@@ -18,111 +18,204 @@ from .j_math import _math_script
 
 
 def _build_math_angle_parallel(params: dict[str, Any]) -> str:
-    ang = _safe_int(params.get("angle", 60), 60, lo=20, hi=160)
+    angle = _safe_int(params.get("angle", 60), 60, lo=20, hi=160)
     mode = _safe_str(params.get("mode"), "fz_u")
     if mode not in ("fz_u", "bend", "bisector"):
         mode = "fz_u"
-    seg_mode = _seg_group(
+    modes = _seg_group(
         "ap-mode",
-        "切换 F/Z/U 与拐点模型",
-        [("fz_u", "F/Z/U三线八角"), ("bend", "拐点辅助线"), ("bisector", "邻补角的平分线")],
+        "选择角的模型",
+        [("fz_u", "三线八角"), ("bend", "拐点辅助线"), ("bisector", "角平分线")],
         mode,
     )
-    body = f"""<section class="ctrl-bar">
-  {seg_mode}
-  <label for="ap-ang">截角或折角 &alpha;: <strong id="ap-av">{ang}°</strong>
-    <input id="ap-ang" class="lk-slider" type="range" min="20" max="160" value="{ang}" aria-label="调整截角大小">
+    pairs = _seg_group(
+        "ap-pair", "选择角的位置关系", [("f", "同位角"), ("z", "内错角"), ("u", "同旁内角")], "f"
+    )
+    style = """<style>
+#ap-panel .lk-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:10px}
+#ap-panel .lk-seg button{font-size:13px;padding:6px 2px}
+#ap-panel label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;flex:1 1 190px;min-width:0}
+#ap-panel input{grid-column:1/-1;width:100%;min-width:0;margin:2px 0}
+#ap-panel label strong{white-space:nowrap}
+#ap-a1-txt,#ap-upper{fill:var(--accent)}
+#ap-a2-txt,#ap-lower{fill:var(--info)}
+@media(max-width:520px){
+  .frame:not(.lk-expanded) .ve-svg text{font-size:26px}
+  .frame:not(.lk-expanded) #ap-sums{font-size:30px}
+}
+</style>"""
+    body = f"""<section class="ctrl-bar" id="ap-panel">
+  {modes}
+  {pairs}
+  <label for="ap-ang">角度 α <strong id="ap-av">{angle}°</strong>
+    <input id="ap-ang" class="lk-slider" type="range" min="20" max="160" step="1" value="{angle}" aria-label="调整角度 α">
   </label>
-  <button type="button" id="ap-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+  <label for="ap-offset" id="ap-shift">上部角与 α/2 的差 <strong id="ap-ov">+4°</strong>
+    <input id="ap-offset" class="lk-slider" type="range" min="-6" max="6" step="1" value="4" aria-label="使上部角偏离折角的一半">
+  </label>
+  <button id="ap-reset" type="button" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="lk-kpi-bar"><span class="lk-kpi" id="ap-out">同位/内错={ang}° | 同旁内补角={180 - ang}°</span></div>
+<div class="lk-kpi-bar" aria-live="polite"><strong class="lk-kpi" id="ap-out">同位角相等</strong></div>
 <figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="平行线三线八角与拐点辅助线">
-      <title>平行线三线八角与拐点辅助线模型</title>
-      <desc>标出一对同位角，演示过拐点作平行线和邻补角的平分线</desc>
-      {_defs_4layer("mapar")}
-      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#mapar-dots)"/>
-      <line x1="50" y1="115" x2="580" y2="115" stroke="var(--text)" stroke-width="2.4"/>
-      <line x1="50" y1="275" x2="580" y2="275" stroke="var(--text)" stroke-width="2.4"/>
-      <text class="t lk-halo" x="590" y="120">L<tspan dy="0.28em" font-size="0.72em">1</tspan></text>
-      <text class="t lk-halo" x="590" y="280">L<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
-      <g id="ap-g-main">
-        <line id="ap-trans" x1="250" y1="36" x2="390" y2="345" stroke="var(--accent)" stroke-width="2.5"/>
-        <path id="ap-arc1" fill="url(#mapar-g-acc)" stroke="var(--accent)" stroke-width="1.8" d="M300 115 L336 115 A36 36 0 0 0 318 84 Z"/>
-        <path id="ap-arc2" fill="url(#mapar-g-info)" stroke="var(--info)" stroke-width="1.8" d="M300 275 L336 275 A36 36 0 0 0 318 244 Z"/>
-        <text class="ve-el lk-halo" id="ap-a1-txt" x="420" y="102">60°</text>
-        <text class="ts lk-halo" id="ap-a2-txt" x="420" y="262">120°</text>
+ <div class="frame">
+  <svg class="ve-svg" viewBox="0 0 640 448" role="img" aria-label="平行线角关系与邻补角平分线">
+    <title>平行线与角</title>
+    <desc>选择同位、内错或同旁内角。比较过拐点的平行线与邻补角的两条平分线。</desc>
+    {_defs_4layer("mapar")}
+    <rect width="640" height="448" rx="10" fill="url(#mapar-dots)"/>
+    <g id="ap-guides" stroke="var(--text)" stroke-width="2.6">
+      <line x1="40" y1="125" x2="586" y2="125"/>
+      <line x1="40" y1="275" x2="586" y2="275"/>
+      <path d="M65 116 L77 125 L65 134 M65 266 L77 275 L65 284" fill="none"/>
+      <text class="t lk-halo" stroke="none" x="596" y="132">L₁</text>
+      <text class="t lk-halo" stroke="none" x="596" y="282">L₂</text>
+    </g>
+    <g id="ap-g-main">
+      <line id="ap-trans" x1="420" y1="28" x2="230" y2="365" stroke="var(--text)" stroke-width="2.5"/>
+      <path id="ap-arc1" fill="url(#mapar-g-acc)" stroke="var(--accent)" stroke-width="2.8"/>
+      <path id="ap-arc2" fill="url(#mapar-g-info)" stroke="var(--info)" stroke-width="2.8"/>
+      <text class="th lk-halo" id="ap-a1-txt" x="115" y="382" text-anchor="middle">α</text>
+      <text class="t lk-halo" fill="var(--info)" id="ap-a2-txt" x="400" y="382" text-anchor="middle">β</text>
+    </g>
+    <g id="ap-g-bend" style="display:none">
+      <polyline id="ap-zig" points="190,125 550,200 190,275" fill="none" stroke="var(--text)" stroke-width="2.8"/>
+      <line id="ap-aux" x1="40" y1="200" x2="585" y2="200" stroke="var(--text)" stroke-dasharray="8 6" stroke-width="2"/>
+      <path id="ap-split-up" fill="url(#mapar-g-acc)" stroke="var(--accent)" stroke-width="2.8"/>
+      <path id="ap-split-down" fill="url(#mapar-g-info)" stroke="var(--info)" stroke-width="2.8"/>
+      <path id="ap-upper-end" fill="url(#mapar-g-acc)" stroke="var(--accent)" stroke-width="2.4"/>
+      <path id="ap-lower-end" fill="url(#mapar-g-info)" stroke="var(--info)" stroke-width="2.4"/>
+      <circle id="ap-bpt" cx="550" cy="200" r="4" fill="var(--text)"/>
+      <text class="th lk-halo" id="ap-upper" x="320" y="82" text-anchor="middle">上部角</text>
+      <text class="t lk-halo" id="ap-lower" x="320" y="321" text-anchor="middle" fill="var(--info)">下部角</text>
+    </g>
+    <g id="ap-g-bis" style="display:none">
+      <path d="M60 270 H580" stroke="var(--text)" stroke-width="2.6"/>
+      <path id="ap-sector" fill="url(#mapar-g-acc)" stroke="var(--accent)" stroke-width="2.2"/>
+      <path id="ap-adjacent" fill="url(#mapar-g-info)" stroke="var(--info)" stroke-width="2.2"/>
+      <path id="ap-edge" fill="none" stroke="var(--text)" stroke-width="2.6"/>
+      <g stroke-width="3" stroke-dasharray="8 5" fill="none">
+       <line id="ap-ray" x1="320" y1="270" x2="442" y2="148" stroke="var(--accent)"/>
+       <line id="ap-ray2" x1="320" y1="270" x2="198" y2="148" stroke="var(--info)"/>
       </g>
-      <g id="ap-g-bend" style="display:none">
-        <polyline id="ap-zig" points="210,115 360,195 220,275" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
-        <line id="ap-aux" x1="60" y1="195" x2="576" y2="195" stroke="var(--info)" stroke-dasharray="5 4" stroke-width="2"/>
-        <circle id="ap-bpt" cx="360" cy="195" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/>
-        <text class="ts lk-halo" x="120" y="182">过拐点作平行线</text>
-      </g>
-      <g id="ap-g-bis" style="display:none">
-        <line id="ap-ray" x1="286" y1="115" x2="395" y2="45" stroke="var(--ok)" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#mapar-ah-ok)"/>
-        <line id="ap-ray2" x1="286" y1="115" x2="216" y2="62" stroke="var(--info)" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#mapar-ah-info)"/>
-        <text class="ve-el lk-halo" id="ap-ray-t" x="404" y="54">邻补角的平分线互相垂直</text>
-      </g>
-      <text class="th lk-halo" id="ap-foot" x="320" y="372" text-anchor="middle">性质由平行推角，判定由角推平行</text>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span>先找截线与被截平行线，再按 F/Z/U 字母骨架识别角关系。</figcaption>
-  <ol class="ve-cap">
-    <li>认清“三线八角”中哪两条线被第三条截线所截。</li>
-    <li>折线模式中，过拐点的平行线把折角分成两个相等的角，每个角都可以通过内错角关系转移到已知平行线上。</li>
-    <li>一对邻补角的度数之和为 180°，各取一半后相加为 90°。</li>
-  </ol>
+      <path id="ap-right" fill="none" stroke="var(--text)" stroke-width="3"/>
+      <text class="th lk-halo" id="ap-ray-t" x="320" y="320" text-anchor="middle">两条内角平分线互相垂直</text>
+    </g>
+    <text class="th lk-halo" id="ap-sums" x="320" y="375" text-anchor="middle"></text>
+    <text class="t lk-halo" id="ap-foot" x="320" y="428" text-anchor="middle">先看位置，再用平行关系</text>
+  </svg>
+ </div>
+ <figcaption><span class="fig-n"></span>改变角度，观察两处着色的角。切到拐点模式，再调节偏移量，看看上、下两部分是否相等。</figcaption>
+ <ol class="ve-cap">
+  <li>两条平行直线被一条直线所截，同位角相等，内错角相等，同旁内角互补。判断位置关系本身不要求两条直线平行。</li>
+  <li>过拐点作平行线，利用内错角相等，可以把两端标出的角分别移到拐点。两角之和等于折角，大小不一定相同。</li>
+  <li>邻补角共用一条边，另外两边是相反射线。两条内角平分线的夹角等于两个半角之和，恒为 90°。</li>
+ </ol>
 </figure>"""
     js = (
-        "(function(){var md=document.getElementById('ap-mode'),sl=document.getElementById('ap-ang'),av=document.getElementById('ap-av'),"
-        "gm=document.getElementById('ap-g-main'),tr=document.getElementById('ap-trans'),a1=document.getElementById('ap-arc1'),a2=document.getElementById('ap-arc2'),"
-        "t1=document.getElementById('ap-a1-txt'),t2=document.getElementById('ap-a2-txt'),"
-        "gb=document.getElementById('ap-g-bend'),gz=document.getElementById('ap-zig'),bp=document.getElementById('ap-bpt'),"
-        "gi=document.getElementById('ap-g-bis'),ry=document.getElementById('ap-ray'),ry2=document.getElementById('ap-ray2'),rt=document.getElementById('ap-ray-t'),"
-        "ft=document.getElementById('ap-foot'),out=document.getElementById('ap-out'),btn=document.getElementById('ap-reset'),mv='"
-        + mode
-        + "';"
-        "function upd(){var a=sl?+sl.value:60;if(av)av.textContent=a+'°';"
-        "var rad=a*Math.PI/180,cot=(Math.abs(a-90)<0.01)?0:(1/Math.tan(rad));"
-        "var p1x=320+80*cot,p2x=320-80*cot;"
-        "var yT=66,yB=324,xT=320+(195-yT)*cot,xB=320+(195-yB)*cot;"
-        "if(xT>600){xT=600;yT=195-(xT-320)/cot;}else if(xT<40){xT=40;yT=195-(xT-320)/cot;}"
-        "if(xB>600){xB=600;yB=195-(xB-320)/cot;}else if(xB<40){xB=40;yB=195-(xB-320)/cot;}"
-        "if(gm)gm.style.display=mv==='bend'?'none':'inline';"
-        "if(tr){tr.setAttribute('x1',xT.toFixed(1));tr.setAttribute('y1',yT.toFixed(1));tr.setAttribute('x2',xB.toFixed(1));tr.setAttribute('y2',yB.toFixed(1));}"
-        "var R=34,ux=Math.cos(rad),uy=Math.sin(rad);"
-        "if(a1)a1.setAttribute('d','M'+p1x.toFixed(1)+' 115 L'+(p1x+R).toFixed(1)+' 115 A'+R+' '+R+' 0 0 0 '+(p1x+R*ux).toFixed(1)+' '+(115-R*uy).toFixed(1)+' Z');"
-        "if(a2)a2.setAttribute('d','M'+p2x.toFixed(1)+' 275 L'+(p2x+R).toFixed(1)+' 275 A'+R+' '+R+' 0 0 0 '+(p2x+R*ux).toFixed(1)+' '+(275-R*uy).toFixed(1)+' Z');"
-        "function textX(xp){return xp>470?xp-76:xp+46;}"
-        "if(t1){t1.setAttribute('x',textX(p1x).toFixed(1));t1.textContent=a+'°';}"
-        "if(t2){t2.setAttribute('x',textX(p2x).toFixed(1));t2.textContent='同位 '+a+'°';}"
-        "if(gb)gb.style.display=mv==='bend'?'inline':'none';"
-        "if(gi)gi.style.display=mv==='bisector'?'inline':'none';"
-        "if(gz){var gx=540,bx=(gx-80/Math.tan(rad/2)).toFixed(2);gz.setAttribute('points',bx+',115 540,195 '+bx+',275');"
-        "if(bp)bp.setAttribute('cx',gx.toFixed(1));}"
-        "if(ry){var r2=(a/2)*Math.PI/180;ry.setAttribute('x1',p1x.toFixed(1));ry.setAttribute('x2',(p1x+86*Math.cos(r2)).toFixed(1));ry.setAttribute('y2',(115-86*Math.sin(r2)).toFixed(1));}"
-        "if(ry2){var r3=(a/2+90)*Math.PI/180;ry2.setAttribute('x1',p1x.toFixed(1));ry2.setAttribute('x2',(p1x+76*Math.cos(r3)).toFixed(1));ry2.setAttribute('y2',(115-76*Math.sin(r3)).toFixed(1));}"
-        "if(rt){rt.setAttribute('x',p1x>320?'65':'355');}"
-        "if(ft)ft.textContent=mv==='bend'?'过拐点作平行线拆为两对内错角':(mv==='bisector'?'邻补角的平分线互相垂直':'性质由平行推角，判定由角推平行');"
-        "if(out)out.textContent=mv==='bend'?'折角 '+a+'° = '+(a/2)+'° + '+(a/2)+'°':mv==='bisector'?(a/2)+'° + '+(90-a/2)+'° = 90°':'同位角 '+a+'° | 同旁内角 '+(180-a)+'°';}"
-        "if(md){var btns=md.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){mv=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"
-        "if(sl){sl.addEventListener('input',upd);sl.addEventListener('change',upd);}"
-        "if(btn)btn.addEventListener('click',function(){mv='"
-        + mode
-        + "';if(sl)sl.value='"
-        + str(ang)
-        + "';"
-        "if(md){var btns=md.querySelectorAll('button');for(var j=0;j<btns.length;j++)btns[j].setAttribute('aria-pressed',btns[j].getAttribute('data-val')===mv?'true':'false');}upd();});upd();})();"
+        "var initialMode="
+        + _js_str(mode)
+        + ";"
+        + """
+(function(){
+  function el(id){return document.getElementById('ap-'+id);}
+  function txt(id,v){el(id).textContent=v;}
+  function visible(id,on){el(id).style.display=on?'':'none';}
+  function set(id,values){
+    var node=el(id);
+    Object.keys(values).forEach(function(k){node.setAttribute(k,String(values[k]));});
+  }
+  var slider=el('ang'),tilt=el('offset'),mv=initialMode,pair='f';
+  var D=Math.PI/180;
+  function point(x,y,r,a){return [x+r*Math.cos(a*D),y-r*Math.sin(a*D)];}
+  function sector(id,x,y,r,from,to){
+    var p=point(x,y,r,from),q=point(x,y,r,to);
+    set(id,{d:'M'+x+','+y+' L'+p+' A'+r+' '+r+' 0 0 0 '+q+' Z'});
+  }
+  function trans(a){
+    var cot=1/Math.tan(a*D),x1=315+75*cot,x2=315-75*cot;
+    var dy=Math.min(145,270/Math.max(0.001,Math.abs(cot)));
+    set('trans',{x1:315+dy*cot,y1:200-dy,x2:315-dy*cot,y2:200+dy});
+    var b=pair==='u'?180-a:a,start=pair==='f'?0:180;
+    sector('arc1',x1,125,45,start,start+a);
+    sector('arc2',x2,275,45,pair==='u'?a:0,pair==='u'?180:a);
+    if(mv!=='fz_u'){txt('a1-txt','');txt('a2-txt','');return;}
+    txt('sums','');
+    var names=en?en.pairs:{f:'同位',z:'内错',u:'同旁内角'};
+    txt('a1-txt','α = '+a+'°');
+    txt('a2-txt',names[pair]+' β = '+b+'°');
+    txt('out',pair==='u'?'α + β = 180°':'α = β = '+a+'°');
+    txt('foot',pair==='u'?(en?en.sum:'两直线平行，同旁内角互补'):(en?en.same:'两直线平行，两角相等'));
+  }
+  function bend(a,diff){
+    var up=a/2+diff,down=a-up;
+    // The two arms span the same run, but their rises need not match.
+    var run=150/(Math.tan(up*D)+Math.tan(down*D));
+    var x=550-run,y=125+run*Math.tan(up*D);
+    set('zig',{points:x+',125 550,'+y+' '+x+',275'});
+    set('aux',{y1:y,y2:y});set('bpt',{cy:y});
+    var r=Math.min(66,Math.hypot(run,y-125)*0.43,Math.hypot(run,275-y)*0.43);
+    sector('split-up',550,y,r,180-up,180);
+    sector('split-down',550,y,r,180,180+down);
+    sector('upper-end',x,125,r,360-up,360);
+    sector('lower-end',x,275,r,0,down);
+    if(mv!=='bend'){txt('upper','');txt('lower','');return;}
+    txt('upper',(en?en.upper:'上部角')+' '+up+'°');
+    txt('lower',(en?en.lower:'下部角')+' '+down+'°');
+    txt('out',diff===0?(en?en.equal:'两角相等'):(en?en.different:'两角不等'));
+    txt('sums',up+'° + '+down+'° = '+a+'°');
+    txt('foot',diff===0?(en?en.bisects:'此时辅助线恰好平分折角'):(en?en.noBisect:'平行线不一定平分折角'));
+  }
+  function bisect(a){
+    var x=320,y=270,u=a/2,v=u+90,s=point(x,y,211,a);
+    set('edge',{d:'M320,270 L'+s});
+    sector('sector',x,y,102,0,a);sector('adjacent',x,y,102,a,180);
+    var p=point(x,y,185,u),q=point(x,y,185,v);
+    set('ray',{x2:p[0],y2:p[1]});set('ray2',{x2:q[0],y2:q[1]});
+    var e=point(x,y,26,u),f=point(x,y,26,v),g=point(e[0],e[1],26,v);
+    set('right',{d:'M'+e+' L'+g+' L'+f});
+    if(mv!=='bisector')return;
+    txt('out',a+'° + '+(180-a)+'° = 180°');
+    txt('sums',u+'° + '+(90-u)+'° = 90°');
+    txt('foot',en?en.half:'两半角之和恒为直角');
+  }
+  function draw(){
+    var a=+slider.value,diff=+tilt.value;
+    txt('av',a+'°');txt('ov',(diff>0?'+':'')+diff+'°');
+    visible('g-main',mv==='fz_u');visible('pair',mv==='fz_u');
+    visible('g-bend',mv==='bend');visible('shift',mv==='bend');
+    visible('g-bis',mv==='bisector');visible('guides',mv!=='bisector');
+    visible('sums',mv!=='fz_u');
+    // Keep hidden geometry in sync as well, including after reset.
+    trans(a);bend(a,diff);bisect(a);
+  }
+  function press(id,value){
+    el(id).querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-val')===value?'true':'false');
+    });
+  }
+  ['mode','pair'].forEach(function(id){
+    el(id).querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        var val=b.getAttribute('data-val');
+        if(id==='mode')mv=val;else pair=val;
+        press(id,val);draw();
+      });
+    });
+  });
+  [slider,tilt].forEach(function(e){e.addEventListener('input',draw);e.addEventListener('change',draw);});
+  el('reset').addEventListener('click',function(){
+    slider.value=slider.defaultValue;tilt.value=tilt.defaultValue;
+    mv=initialMode;pair='f';press('mode',mv);press('pair',pair);draw();
+  });
+  draw();
+})();"""
     )
     return _doc(
         register="blueprint",
-        title="线角双分类与平行线三线八角模型",
-        subtitle="从同位角到折线辅助线，观察邻补角的两条平分线",
-        body_html=body,
-        script_js=js,
+        title="平行线与角",
+        subtitle="比较同位角、内错角和同旁内角，再试试拐点与角平分线",
+        body_html=style + body,
+        script_js=_math_script("math_angle_parallel_v1", js),
     )
 
 
