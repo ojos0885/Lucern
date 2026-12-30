@@ -2046,7 +2046,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
     assert seen == {"product": 60, "parentheses": 40}
 
 
-@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1)])
+@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2)])
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
         _assert_margin(subject, item)
@@ -2367,3 +2367,107 @@ def test_junior_u02_cube_boss_uses_adjacent_and_opposite_faces():
     _assert_choice_diagnoses(
         ut, {"-6": "sign_inversion", "58": "formula_misapplied", "10": "jm_net_opposite_face_err"}
     )
+
+
+def test_senior_u02_square_roots_and_zero_powers():
+    kinds = Counter()
+    for item in _h_questions("h_math.u02.t02.s1", "h_math.u02.t02.s2"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        first, last = item["steps"]
+        assert last["hints"][1]["prompt_zh"] == first["prompt_zh"]
+        assert set(last["hints"][1]["sub_options"]) == set(first["options"].values())
+        if "^0" not in stem:
+            assert "零次幂" not in str(first["hints"]) + first["prompt_zh"]
+        if stem.count(r"\sqrt") == 2:
+            assert "分母" in first["prompt_zh"]
+        assert "因为" not in str(last["hints"][1]["sub_options"])
+        a, b = sorted(map(int, re.findall(r"(?<!\d)[1-9]\d*", stem)))
+        assert a < b
+        if "^0" in stem:
+            kinds["power"] += 1
+            assert item["final_answer"] == rf"$[{a},{b})\cup({b},+\infty)$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"$[{a},+\infty)$": "domain_boundary_omitted",
+                    rf"$({a},{b})\cup({b},+\infty)$": "hm_ineq_endpt_eq_err",
+                    rf"$({b},+\infty)$": "formula_misapplied",
+                },
+            )
+        elif r"\sqrt{\frac" in stem or r"\sqrt{\dfrac" in stem:
+            kinds["quotient"] += 1
+            assert item["final_answer"] == f"$[{a},{b})$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    f"$({a},{b})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a},{b}]$": "domain_boundary_omitted",
+                    rf"$[{a},{b})\cup({b},+\infty)$": "hm_frac_ineq_cross_mul",
+                },
+            )
+        elif stem.count(r"\sqrt") == 2:
+            kinds["separate"] += 1
+            assert item["final_answer"] == f"$({a},{b}]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    f"$({a},{b})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a},{b}]$": "domain_boundary_omitted",
+                    f"$[{a},{b})$": "formula_misapplied",
+                },
+            )
+        else:
+            kinds["denominator"] += 1
+            assert item["final_answer"] == rf"$(-\infty,{b})$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"$(-\infty,{b}]$": "domain_boundary_omitted",
+                    f"$[{a},{b})$": "formula_misapplied",
+                    rf"$({b},+\infty)$": "sign_inversion",
+                },
+            )
+    assert kinds == {"power": 26, "quotient": 48, "separate": 31, "denominator": 62}
+
+
+def test_senior_u02_removable_factor_still_excludes_its_zero():
+    spec = next(
+        r["spec"] for r in _pack(_H, "boss") if r["spec"]["problem_id"] == "h_math.u02.boss01"
+    )
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        a, b, c = item["steps"]
+        n, m = env["val_v"], env["val_w"]
+        assert 0 < n < m
+        assert "整数" in a["prompt_zh"] and int(a["options"][a["expected_answer"]]) == len(
+            range(m + 1)
+        )
+        assert int(b["options"][b["expected_answer"]]) == n
+        assert int(item["final_answer"]) == sum(i != n for i in range(m + 1))
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(m + 1): "hm_func_same_dom_only_rule",
+                str(m - 1): "hm_ineq_endpt_eq_err",
+                str(sum(range(m + 1))): "formula_misapplied",
+            },
+        )
+        assert "原分母" in c["hints"][0]["prompt_zh"]
+    tr = spec["unseen_transfer"]
+    assert tr["final_answer"] == str(sum(set(range(11)) - {5}))
+    assert "零次幂" not in str(tr["steps"])
+    _assert_choice_diagnoses(
+        tr,
+        {
+            "5": "domain_boundary_omitted",
+            "55": "hm_func_same_dom_only_rule",
+            "10": "formula_misapplied",
+        },
+    )
+
+
+def test_senior_u02_principal_square_root_not_both_real_roots():
+    for item in _h_questions("h_math.u02.t02.s1", "h_math.u02.t02.s2"):
+        words = str(item["steps"])
+        assert not re.search(r"(?<!算术)平方根(?:一定|总是|是|为|必须)?(?:非负|大于零|为正)", words)
