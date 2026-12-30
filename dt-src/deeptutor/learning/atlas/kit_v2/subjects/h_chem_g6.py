@@ -95,10 +95,10 @@ def _build_chem_organic_retrosyn_mech(params: dict[str, Any]) -> str:
         <text class="ts" x="489" y="323" text-anchor="middle">分子内消去成烯</text>
       </g>
       <g id="orm-label" data-s="2" style="display:none">
-        <text class="th" x="305" y="169" text-anchor="end">CH₃C(=O)</text>
-        <path d="M306 164 H321" stroke="var(--text)" stroke-width="1.8"/>
-        <text class="th" x="324" y="169">¹⁸OCH₂CH₃</text>
-        <path d="M313 135 V191" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text class="th" x="300" y="169" style="text-anchor:end">CH₃C(=O)</text>
+        <path d="M303 164 H337" stroke="var(--text)" stroke-width="1.8"/>
+        <text class="th" x="340" y="169" style="text-anchor:start">¹⁸OCH₂CH₃</text>
+        <path d="M320 135 V191" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
         <path d="M320 202 V227 M320 227 H168 V260 M320 227 H472 V260" stroke="var(--info)" fill="none" stroke-width="2"/>
         <text class="th" x="168" y="284" text-anchor="middle">CH₃COOH</text>
         <text class="ts" x="168" y="314" text-anchor="middle">提供乙酰基</text>

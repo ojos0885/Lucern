@@ -573,12 +573,12 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
       <path d="M312 30 V370 M339 96 H610 M339 269 H610" stroke="var(--border-bright)"/>
       <text class="th" id="or-mol" x="156" y="42" text-anchor="middle"></text>
       <g id="or-ring" data-s="1">
-        <path d="M130 144 L187 177 V243 L130 276 L73 243 V177 Z M130 144 V105" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+        <path d="M130 144 L187 177 V243 L130 276 L73 243 V177 Z M130 144 V98" fill="none" stroke="var(--text)" stroke-width="2.4"/>
         <circle cx="130" cy="210" r="39" stroke="var(--text)" stroke-width="2" fill="none"/>
-        <text class="th" id="or-group" x="123" y="94" text-anchor="start"></text>
+        <text class="th" id="or-group" x="125" y="94" style="text-anchor:start"></text>
         <g id="or-ortho">
           <path d="M187 177 L222 157" stroke="var(--accent)" stroke-width="2.4"/>
-          <text class="th" x="225" y="159">COOH</text>
+          <text class="th" x="225" y="159" style="text-anchor:start">COOH</text>
         </g>
         <g id="or-hydrogen" data-s="2">
           <path id="or-axis" d="M130 117 V317" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -586,8 +586,8 @@ def _build_chem_organic_func_isomer(params: dict[str, Any]) -> str:
         </g>
       </g>
       <g id="or-lipid" data-s="1">
-        <path d="M80 129 V184 M80 211 V266" fill="none" stroke="var(--text)" stroke-width="2.4"/>
-        {''.join(f'<text class="th" x="68" y="{y}">{s}</text><text class="th" x="100" y="{y}">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i,(s,y) in enumerate((('CH₂',121),('CH',203),('CH₂',285))))}
+        <path d="M80 126 V189 M80 208 V271" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+        {''.join(f'<text class="th" x="75" y="{y}" style="text-anchor:start">{s}</text><text class="th" x="103" y="{y}" style="text-anchor:start">— O — C(=O) — R</text><text class="ts" id="or-site{i}" x="48" y="{y}" text-anchor="end"></text>' for i,(s,y) in enumerate((('CH₂',121),('CH',203),('CH₂',285))))}
         <text class="ts" x="157" y="319" text-anchor="middle">R 为 (CH₂)₇CH=CH(CH₂)₇CH₃</text>
       </g>
       <text class="th" id="or-formula" x="156" y="361" text-anchor="middle"></text>

@@ -1412,6 +1412,56 @@ def test_english_redox_conservation_feedback_distinguishes_atoms_charge_and_pars
             assert not re.search(r"[\u3400-\u9fff，。、；：！？（）]|[{]n[}]", value), (eq, value)
 
 
+@pytest.mark.parametrize("lang", ["zh", "en"])
+def test_organic_bonds_meet_the_correct_atom_and_keep_formula_labels_apart(lang):
+    from xml.etree import ElementTree
+
+    def diagram(template, params):
+        raw = render_visualizer_template(template, params, lang=lang)
+        return ElementTree.fromstring(re.search(r"<svg\b.*?</svg>", raw, re.S)[0])
+
+    def anchor(node):
+        # .th in the common Kit stylesheet takes precedence over an SVG
+        # presentation attribute. Inline alignment must win for bond endpoints.
+        style = re.search(r"text-anchor\s*:\s*(start|middle|end)", node.get("style", ""))
+        if style:
+            return style[1]
+        if "th" in node.get("class", "").split():
+            return "middle"
+        return node.get("text-anchor", "start")
+
+    mech = diagram("chem_organic_retrosyn_mech_v1", dict(mode="ester_retro"))
+    ester = mech.find(".//g[@id='orm-label']")
+    left, right = ester.findall("text")[:2]
+    assert left.text == "CH₃C(=O)" and right.text == "¹⁸OCH₂CH₃"
+    assert (anchor(left), anchor(right)) == ("end", "start")
+    bond, split = ester.findall("path")[:2]
+    a, _, b = map(float, re.findall(r"\d+", bond.get("d")))
+    cut = float(re.search(r"M(\d+)", split.get("d"))[1])
+    assert float(left.get("x")) < a < cut < b < float(right.get("x"))
+    assert left.get("y") == right.get("y")
+
+    model = diagram("chem_organic_func_isomer_v1", dict(preset="lipid", mode="isomer_nmr"))
+    lipid = model.find(".//g[@id='or-lipid']")
+    labels = lipid.findall("text")
+    axis = float(re.search(r"M(\d+)", lipid.find("path").get("d"))[1])
+    for i, group in enumerate(("CH₂", "CH", "CH₂")):
+        carbon, ester, site = labels[3 * i : 3 * i + 3]
+        assert carbon.text == group and ester.text == "— O — C(=O) — R"
+        assert (anchor(carbon), anchor(ester), anchor(site)) == ("start", "start", "end")
+        assert carbon.get("y") == ester.get("y") == site.get("y")
+        assert 0 < axis - float(carbon.get("x")) < 10  # vertical bond ends at C
+        assert float(ester.get("x")) - float(carbon.get("x")) >= 25
+        assert float(site.get("x")) < float(carbon.get("x"))
+    # In phenyl acetate and aspirin, the first O of O—C(=O)CH3 attaches
+    # to the ring. Centering the entire group would imply a different bond.
+    group = model.find(".//text[@id='or-group']")
+    carboxyl = model.find(".//g[@id='or-ortho']/text")
+    assert anchor(group) == anchor(carboxyl) == "start"
+    assert 0 < 130 - float(group.get("x")) < 10
+    assert float(carboxyl.get("x")) > 222
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
