@@ -54,3 +54,40 @@ for (const missing of ['origin', 'transport']) {
     assert.equal(attempts, 2);
   });
 }
+
+for (const rejected of ['upload', 'lookup', 'create']) {
+  test('PDF handoff releases the unread ' + rejected + ' error body without waiting on it', { timeout: 3000 }, async t => {
+    const file = await samplePdf(t);
+    const cancelled = [];
+    const deliveries = [];
+    const release = Promise.withResolvers();
+    const bridge = createPdfHandoffBridge({
+      getBackendOrigin: () => 'http://127.0.0.1:8001',
+      getFetchImpl: () => async url => {
+        const operation = url.includes('/materials') ? 'upload' : url.includes('?navigation') ? 'lookup' : 'create';
+        if (operation === rejected) {
+          return new Response(new ReadableStream({
+            cancel() {
+              cancelled.push(operation);
+              if (operation === 'lookup') throw new Error('transport already closed');
+              return release.promise;
+            },
+          }), { status: 503 });
+        }
+        if (operation === 'upload') return Response.json({ material_id: 'fixture' });
+        if (operation === 'lookup') return Response.json({ workspaces: [] });
+        return Response.json({ workspace_id: 'fallback' });
+      },
+    });
+    assert.ok(bridge.capturePdf(file));
+    try {
+      assert.ok(await bridge.flushToTarget({ send: (_, msg) => deliveries.push(msg) }));
+      assert.deepEqual(cancelled, [rejected]);
+      assert.equal(deliveries.length, 1);
+      assert.equal(deliveries[0].imported, rejected !== 'upload');
+      assert.equal(deliveries[0].workspaceId, rejected === 'lookup' ? 'fallback' : null);
+    } finally {
+      release.resolve();
+    }
+  });
+}

@@ -14,6 +14,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { discardResponse } from './response-cleanup.mjs';
 import { validatePdfHandoffPath } from './workspace-file-guard.mjs';
 
 function findMatchingWorkspaceId(workspacesPayload, materialId) {
@@ -107,6 +108,8 @@ export function createPdfHandoffBridge({
       if (listResp?.ok) {
         const existingId = findMatchingWorkspaceId(await listResp.json(), materialId);
         if (existingId) return existingId;
+      } else {
+        void discardResponse(listResp);
       }
     } catch {
       // Fall through to workspace creation.
@@ -131,6 +134,8 @@ export function createPdfHandoffBridge({
           ? created.workspace.workspace_id.trim()
           : (typeof created?.workspace_id === 'string' ? created.workspace_id.trim() : '');
         if (wsId) return wsId;
+      } else {
+        void discardResponse(createResp);
       }
     } catch (error) {
       onError(error);
@@ -159,6 +164,7 @@ export function createPdfHandoffBridge({
         signal: AbortSignal.timeout(45_000),
       });
       if (!response || !response.ok) {
+        void discardResponse(response);
         return { imported: false, retryable: false, reason: `http_${response?.status ?? 0}` };
       }
       const detail = await response.json();
