@@ -553,3 +553,62 @@ def test_decimal_multipliers_do_not_leave_the_sign_outside_math(source, expected
 def test_decimal_recognition_respects_versions_prices_and_file_names(literal):
     assert board._normalize_board_katex(literal) == literal
     assert board._normalize_board_katex(literal + "，计算 x^2。") == literal + "，计算 $x^2$。"
+
+
+@pytest.mark.parametrize("sign", ["+", "-"])
+@pytest.mark.parametrize(
+    "operand",
+    [
+        "16",
+        ".5",
+        "R^2",
+        "R^2+1",
+        "2PC",
+        "x",
+        "xy",
+        "π",
+        "Δt",
+        "∞",
+        "α+β",
+        "sin x",
+        r"\,16",
+        "2PC+1",
+        "(x-1)^2",
+        r"\sqrt{2}",
+        r"\sin x",
+        r"\frac{3}{2}",
+    ],
+)
+@pytest.mark.parametrize("gap", ["", " "])
+def test_numeric_power_does_not_consume_a_binary_sign_as_an_ionic_charge(sign, operand, gap):
+    body = "PT^2=PC^2" + sign + gap + operand
+    expected = "$" + body + "$"
+    assert board.normalize_chem_latex_inside_math(body) == body
+    assert board.normalize_chem_board_text(expected) == expected
+    assert board.normalize_chem_board_text("示例 " + body + "。") == "示例 " + expected + "。"
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (r"Cu^2+SO_4^2-", r"\mathrm{Cu^{2+}}\mathrm{SO_4^{2-}}"),
+        (r"Ca^2++CO_3^2-\to CaCO_3", r"\mathrm{Ca^{2+}}+\mathrm{CO_3^{2-}}\to \mathrm{CaCO_3}"),
+        (r"Fe^3+ + 3OH^- \to Fe(OH)_3", r"\mathrm{Fe^{3+}} + 3\mathrm{OH^-} \to \mathrm{Fe(OH)_3}"),
+        (r"Fe^{3+}+3OH^-\to Fe(OH)_3", r"\mathrm{Fe^{3+}}+3\mathrm{OH^-}\to \mathrm{Fe(OH)_3}"),
+        (r"SO_4^2- + Ba^2+\to BaSO_4", r"\mathrm{SO_4^{2-}} + \mathrm{Ba^{2+}}\to \mathrm{BaSO_4}"),
+        (r"Fe^3+(aq)", r"\mathrm{Fe^{3+}}(aq)"),
+        (r"Fe^3+\,(aq)", r"\mathrm{Fe^{3+}}\,(aq)"),
+        (r"Fe^3+ ions", r"\mathrm{Fe^{3+}} ions"),
+        (r"Fe^3+\ \mathrm{(aq)}", r"\mathrm{Fe^{3+}}\ \mathrm{(aq)}"),
+        (r"PC^2-\ 3", r"PC^2-\ 3"),
+        (r"Fe^3+\xrightarrow{+e^-}Fe^2+", r"\mathrm{Fe^{3+}}\xrightarrow{+e^-}\mathrm{Fe^{2+}}"),
+        (r"F_2^2-x", r"\mathrm{F_2}^2-x"),
+        (r"F_2^2-3", r"\mathrm{F_2}^2-3"),
+        (r"CO_2^2+ O_2", r"\mathrm{CO_2}^2+ \mathrm{O_2}"),
+    ],
+)
+def test_binary_operators_and_real_charges_can_coexist(source, expected):
+    actual = board.normalize_chem_board_text("$" + source + "$")
+    assert actual == "$" + expected + "$"
+    assert board.normalize_chem_board_text(actual) == actual
+    assert not board.has_incomplete_board_math(actual)

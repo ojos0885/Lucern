@@ -1515,10 +1515,46 @@ _CHEM_INSIDE_MATH_TOKEN_RE = re.compile(
     r"(?<![A-Za-z_\\])"
     r"(\d*(?:[A-Z][a-z]?(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*)"
     r"|\([A-Za-z0-9_{}()₀-₉]+\)(?:_(?:\{(?:\d+|[nmxy]|[12]?[nm](?:[+-]\d+)?)\}|[0-9nmxy])|[0-9₀-₉]*))+)"
-    r"(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?(?![a-z])"
+    r"(?![a-z])(?:\^(?:\{([0-9]*[+-])\}|([0-9]*[+-])))?"
 )
 _CHEM_ALG_SUB_RE = re.compile(r"_(?:\{[^}]*[nmxy][^}]*\}|[nmxy])")
 _CHEM_TEXT_WRAP_PURE_RE = re.compile(r"^(?:[A-Z][a-z]?(?:[A-Z][a-z]?|\d|\(|\))+|[HBCNOFPSKIVWU])$")
+
+
+def _chem_charge(match: re.Match[str], masks: list[str]) -> str | None:
+    """Return None when an apparent charge is a numeric power and a binary sign."""
+    if match[2]:
+        return match[2]
+    charge = match[3] or ""
+    if len(charge) <= 1:
+        return charge
+
+    # Resolve the token following an unbraced charge before deciding between
+    # Fe^3+ followed by an arrow and PC^2- followed by a radical or number.
+    after = match.string[match.end() : match.end() + 128]
+    tail = re.sub(r"^(?:\\[,;! ]|\\q?quad\b|[\s~])+", "", after)
+    placeholder = re.match(r"@@(?:CM|CL)_(\d{1,8})@@", tail)
+    if placeholder and (idx := int(placeholder[1])) < len(masks):
+        tail = masks[idx]
+    if re.match(
+        r"(?:\\mathrm{)?\((?:aq|s|l|g)\)|\\(?:to|[a-z]*arrow[a-z]*|rightleftharpoons|cdot|times|right|text)\b",
+        tail,
+    ):
+        return charge
+    # Adjacent cation/anion charges end the species, e.g. Cu^2+SO_4^2-.
+    if re.match(r"[A-Z][A-Za-z0-9_{}]*\^(?:\{\d*[+-]\}|\d*[+-](?!\w))", tail):
+        return charge
+    word = re.match(r"[a-z]+", tail)
+    if word and (
+        tail == after
+        or len(word[0]) == 1
+        or word[0] in _MATH_FUNC_WORDS
+        or re.fullmatch("[xyztuv]{2,3}", word[0])
+    ):
+        return None
+    if re.match(r"[A-Z0-9({\[\\\u0391-\u03C9∞]|\.\d", tail):
+        return None
+    return charge
 
 
 def _format_inside_math_chem_tex(body: str, charge: str) -> str:
@@ -1689,7 +1725,10 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
     # Step 5: chemical formulas & ions inside math
     def _replace_chem_math(match: re.Match[str]) -> str:
         raw_body = match.group(1)
-        charge = (match.group(2) or match.group(3) or "").strip()
+        charge = _chem_charge(match, masks)
+        suffix = ""
+        if charge is None:
+            charge, suffix = "", "^" + match[3]
         m_stoich = re.match(r"^(\d+)(?=[A-Z(])", raw_body)
         stoich = m_stoich.group(1) if m_stoich else ""
         formula_body = raw_body[len(stoich) :] if stoich else raw_body
@@ -1704,7 +1743,7 @@ def normalize_chem_latex_inside_math(tex: str) -> str:
         else:
             tex_chem = _format_inside_math_chem_tex(formula_body, charge)
             masks.append(f"\\mathrm{{{tex_chem}}}")
-        return f"{stoich}@@CL_{idx}@@"
+        return f"{stoich}@@CL_{idx}@@{suffix}"
 
     masked = _CHEM_INSIDE_MATH_TOKEN_RE.sub(_replace_chem_math, masked)
 
@@ -1783,7 +1822,9 @@ def normalize_chem_board_text(text: str) -> str:
         if "_" not in raw_tok and "^" not in raw_tok:
             return raw_tok
         raw_body = match.group(1)
-        charge = (match.group(2) or match.group(3) or "").strip()
+        charge = _chem_charge(match, pre_masks)
+        if charge is None:
+            return raw_tok
         m_stoich = re.match(r"^(\d+)(?=[A-Z(])", raw_body)
         stoich = m_stoich.group(1) if m_stoich else ""
         formula_body = raw_body[len(stoich) :] if stoich else raw_body
