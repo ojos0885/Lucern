@@ -3396,3 +3396,73 @@ def test_senior_u02_input_and_output_reflections_preserve_matrix():
                     str(2 * (q - p)): "hm_func_shift_reflect_err",
                 },
             )
+
+
+def test_senior_u02_composite_domains_and_intermediate_values():
+    from fractions import Fraction
+
+    def endpoint(text):
+        return tuple(map(Fraction, re.findall(r"-?\d+(?:/\d+)?", text)))
+
+    for item in _unit_questions(_H, 2, "t09.s1", "t09.s2", "t09.s3", "t09.s4"):
+        stem = item["stem_zh"]
+        ans = item["final_answer"]
+        key = item["sub_kc_id"][-6:]
+        last = item["steps"][-1]
+        _assert_no_length_cue(item)
+        if ".boss08" in item["problem_id"]:
+            w, v = map(int, re.search(r"sqrt\{(\d+)-t\}.*?x-(\d+)", stem).groups())
+            assert "hm_func_same_dom_only_rule" not in str(item)
+            assert 0 < v < w
+            assert int(ans) == (4 * w if "长度" in stem else v)
+            if "长度" not in stem:
+                assert "右半段" in last["action_zh"] and "递减" in last["action_zh"]
+            for step in item["steps"][:2]:
+                assert int(step["options"][step["expected_answer"]]) == w
+        elif "f(2x+1)" in stem:
+            a, b = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+            left, right = Fraction(a - 1, 2), Fraction(b - 1, 2)
+            assert ans == f"$[{left},{right}]$"
+            _assert_choice_diagnoses(
+                item,
+                {
+                    f"$[{left + 1},{right + 1}]$": "sign_inversion",
+                    f"$[{left},{right})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a - 1},{b - 1}]$": "formula_misapplied",
+                },
+            )
+        elif key in ("t09.s1", "t09.s2"):
+            if "定义域" in stem:
+                a, b = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+                if "恰为" in stem:
+                    h = int(re.search(r"x\+(\d+)", stem).group(1))
+                    assert endpoint(ans) == (a + h, b + h)
+                elif "f(2x)" in stem:
+                    assert endpoint(ans) == (Fraction(a, 2), Fraction(b, 2))
+                else:
+                    assert endpoint(ans) == (0, b - a)
+            elif "f(2x)=" in stem:
+                w, t = map(int, re.search(r"x\+(\d+).*?f\((\d+)\)", stem).groups())
+                assert 2 * (int(ans) - w) == t
+            else:
+                assert "任意实数" in stem
+                v, w, t = map(int, re.search(r"2x\+(\d+)\)=x-(\d+).*?f\((\d+)\)", stem).groups())
+                assert 2 * (int(ans) + w) + v == t
+        elif key == "t09.s3":
+            up = "sqrt{x-" in stem
+            cut = int(re.search(r"sqrt\{(?:x-)?(\d+)", stem).group(1))
+            assert (rf"$[{cut},+\infty)$" if up else rf"$(-\infty,{cut}]$") in ans
+            assert "零" in last["action_zh"]
+        elif r"\lvert" in stem:
+            n, m = map(int, re.search(r"rvert-(\d+).*?\)\)=(\d+)", stem).groups())
+            assert ans == rf"$x=\pm{2 * n + m}$"
+            assert "值域" in last["action_zh"]
+        elif "解集" in stem:
+            n, k = map(int, re.search(r"x\^2-(\d+).*?\)\)=(\d+)", stem).groups())
+            m = math.isqrt(k + n)
+            assert m * m == k + n and m > n
+            assert list(map(int, re.findall(r"sqrt\{(\d+)\}", ans))) == [n + m, n + m]
+            assert "值域" in last["action_zh"]
+        else:
+            k = int(re.search(r"\)\)=(\d+)", stem).group(1))
+            assert int(ans) == -math.isqrt(k)
