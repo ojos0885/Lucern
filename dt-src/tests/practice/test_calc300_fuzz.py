@@ -40,10 +40,12 @@ class _RecordingFilter:
     """Capture the exact SymPy operands of the selected seed, including retries."""
 
     def __init__(self):
+        self.attempts = 0
         self.accepted = False
         self.expressions = ()
 
     def is_clean_problem(self, *, expressions, prompt_latex, expected_latex):
+        self.attempts += 1
         self.expressions = expressions
         self.accepted = DEFAULT_UGLY_FILTER.is_clean_problem(
             expressions=expressions, prompt_latex=prompt_latex, expected_latex=expected_latex
@@ -505,13 +507,15 @@ def _verify_probability(prompt, kind, answer):
         _same(answer * variance, df if "S^2" in prompt else 1)
 
 
-def _verify_draw(level, seed):
+def _verify_draw(level, seed, *, require_first=False):
     # Full heap collection can take longer than the parser's wall-clock
     # deadline after thousands of SymPy trees. Reclaim outstanding cycles
     # between draws. No timeouts are disabled or failed parses retried.
     collect_pending_cycles()
     observed = _RecordingFilter()
     problem = generate_problem(level.level_no, seed, ugly_filter=observed)
+    if require_first:
+        assert observed.attempts == 1, (level.level_no, seed, observed.attempts)
     assert observed.accepted and observed.expressions
     assert problem.level_no == level.level_no
     assert problem.domain_id == level.domain_id
@@ -584,3 +588,29 @@ def test_calc300_seed(level):
 @pytest.mark.parametrize("seed", (0, 1, -1, -(2**31), 2**31 - 1, 2**63 - 1))
 def test_calc300_seed_boundaries(level_no, seed):
     _verify_draw(_LEVELS[level_no - 1], seed)
+
+
+# These seeds exercise the generator's corrections before the number filter.
+# A retry must not hide a failed correction by silently changing the variant.
+@pytest.mark.parametrize(
+    ("level_no", "seed"),
+    [
+        pytest.param(6, 74596731, id="6-radical-linear-terms-cancel"),
+        pytest.param(17, 558827982, id="17-coincident-exponential-coefficients"),
+        pytest.param(33, 1956995047, id="33-equal-power-factors"),
+        pytest.param(35, 1280195689, id="35-zero-power-limit-exponent"),
+        pytest.param(57, 28572191, id="57-radical-fixed-point-start"),
+        pytest.param(57, 989776900, id="57-fractional-affine-offset"),
+        pytest.param(59, 790249316, id="59-newton-fixed-point-start"),
+        pytest.param(68, 5, id="68-quadratic-zero-fy"),
+        pytest.param(66, 1620107906, id="66-exponential-zero-fy"),
+        pytest.param(67, 709590790, id="67-sine-zero-fy"),
+        pytest.param(71, 1957657809, id="71-logarithmic-zero-fy"),
+        pytest.param(199, 3384, id="199-implicit-surface-zero-fz"),
+        pytest.param(245, 807670880, id="245-all-zero-solution"),
+        pytest.param(245, 864704174, id="245-singular-linear-system"),
+        pytest.param(245, 38243823, id="245-dependent-leading-columns"),
+    ],
+)
+def test_calc300_seed_guards(level_no, seed):
+    _verify_draw(_LEVELS[level_no - 1], seed, require_first=True)
