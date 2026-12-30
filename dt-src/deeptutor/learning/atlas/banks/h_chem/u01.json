@@ -24061,7 +24061,7 @@
           "why_zh": "硝酸与铜反应时，一部分氮降价成为氮氧化物，另一部分保持+5价进入硝酸铜。用电子守恒确定降价部分，再用氮守恒核对总量。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$",
-          "checker": "chemistry.check_redox_electrons",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 3Cu + 6HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
@@ -24166,7 +24166,7 @@
             "why_zh": "硝酸与铜反应时，一部分氮降价成为氮氧化物，另一部分保持+5价进入硝酸铜。用电子守恒确定降价部分，再用氮守恒核对总量。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$",
-            "checker": "chemistry.check_redox_electrons",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 3Cu + 6HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"

@@ -15416,12 +15416,12 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u11.t06.s1",
-          "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。",
+          "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。在条件栏用“水”表示溶剂。",
           "action_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
           "why_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + 2NaBr }$": "hc_atom_not_balanced"
@@ -15521,12 +15521,12 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u11.t06.s1",
-            "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。",
+            "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。在条件栏用“水”表示溶剂。",
             "action_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
             "why_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + 2NaBr }$": "hc_atom_not_balanced"
@@ -20230,12 +20230,12 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u11.t07.s2",
-          "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。",
+          "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。在条件栏用汉字写催化剂名称。",
           "action_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
           "why_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ CH3CHO + 2H2O }$": "hc_atom_not_balanced"
@@ -20335,12 +20335,12 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u11.t07.s2",
-            "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。",
+            "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。在条件栏用汉字写催化剂名称。",
             "action_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
             "why_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ CH3CHO + 2H2O }$": "hc_atom_not_balanced"

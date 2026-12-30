@@ -1665,6 +1665,64 @@ def test_high_written_equation_errors_separate_charge_electrons_and_atom_counts(
     )
 
 
+def test_molecular_equations_require_conditions_and_gas_in_the_live_grader():
+    counts = Counter()
+    for subject in (JUNIOR, HIGH):
+        trees = {x["sub_kc_id"]: x for x in _pack(subject, "trees")}
+        for k, step in _written_equations(subject):
+            key = step["expected_answer"]
+            a, b, ca, cb, arrow, condition = _verify_reaction(key)
+            if arrow == "⇌":
+                assert not _grade_written_equation(
+                    subject, step, key.replace("<=>", "->")
+                ).is_correct
+                continue
+            if any(_formula(term)["charge"] for term in a.keys() | b.keys()):
+                continue
+            probes = []
+            if condition:
+                counts[subject, "condition"] += 1
+                for replacement in (r"\rightarrow", "="):
+                    probes.append(_CONDITION.sub(lambda _: replacement, key))
+                # The formula palette uses a bottom slot as well as a top slot.
+                for variant in (
+                    "==" + condition + "==",
+                    r"\xrightarrow[]{" + condition + "}",
+                    r"\xrightarrow{" + condition.replace("加热", "△") + "}",
+                ):
+                    equivalent = _CONDITION.sub(lambda _: variant, key)
+                    assert _grade_written_equation(subject, step, equivalent).is_correct, (
+                        k,
+                        equivalent,
+                    )
+                if "、" in condition:
+                    for part in condition.split("、"):
+                        probes.append(key.replace(condition, part))
+            for cmd, marker in ((r"\uparrow", "↑"), (r"\downarrow", "↓")):
+                if cmd in key:
+                    counts[subject, marker] += 1
+                    probes.append(key.replace(marker, "").replace(cmd, ""))
+            if probes:
+                assert _grade_written_equation(subject, step, key).is_correct
+                for wrong in probes:
+                    result = _grade_written_equation(subject, step, wrong)
+                    assert (
+                        not result.is_correct
+                        and result.misconception_code == "jc_eq_missing_cond_arrow"
+                    ), (k, wrong, result)
+                branch = trees[k]["misconception_index"]["jc_eq_missing_cond_arrow"]
+                assert branch["socratic_zh"].endswith("？")
+    assert counts == Counter(
+        {
+            (JUNIOR, "condition"): 18,
+            (JUNIOR, "↑"): 12,
+            (JUNIOR, "↓"): 6,
+            (HIGH, "condition"): 24,
+            (HIGH, "↑"): 18,
+        }
+    )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

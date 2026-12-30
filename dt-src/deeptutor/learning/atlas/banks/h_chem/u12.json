@@ -8229,7 +8229,7 @@
           "why_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ CH3COOC6H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$": "hc_atom_not_balanced"
@@ -8334,7 +8334,7 @@
             "why_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ CH3COOC6H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$": "hc_atom_not_balanced"
@@ -10284,7 +10284,7 @@
           "why_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + 2NH3 }\\uparrow$": "hc_atom_not_balanced"
@@ -10389,7 +10389,7 @@
             "why_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + 2NH3 }\\uparrow$": "hc_atom_not_balanced"

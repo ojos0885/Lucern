@@ -11924,7 +11924,7 @@
           "why_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。",
           "answer_type": "equation",
           "expected_answer": "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$",
-          "checker": "chemistry.check_electrochem_poles",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + 2Cl2 }\\uparrow$": "hc_atom_not_balanced"
@@ -12029,7 +12029,7 @@
             "why_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。",
             "answer_type": "equation",
             "expected_answer": "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$",
-            "checker": "chemistry.check_electrochem_poles",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + 2Cl2 }\\uparrow$": "hc_atom_not_balanced"
@@ -15610,7 +15610,7 @@
           "why_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$",
-          "checker": "chemistry.check_electrochem_poles",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "hc_atom_not_balanced"
@@ -15715,7 +15715,7 @@
             "why_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$",
-            "checker": "chemistry.check_electrochem_poles",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "hc_atom_not_balanced"

@@ -13641,7 +13641,7 @@
           "why_zh": "二氧化锰与浓盐酸反应要加热，盐酸变稀后反应难以继续。浓盐酸同时起供酸和提供还原剂的作用，实际产量要考虑反应限度。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ MnO2 + 4HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$",
-          "checker": "chemistry.check_redox_electrons",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ MnO2 + 2HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$": "hc_atom_not_balanced"
@@ -13746,7 +13746,7 @@
             "why_zh": "二氧化锰与浓盐酸反应要加热，盐酸变稀后反应难以继续。浓盐酸同时起供酸和提供还原剂的作用，实际产量要考虑反应限度。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ MnO2 + 4HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$",
-            "checker": "chemistry.check_redox_electrons",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ MnO2 + 2HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$": "hc_atom_not_balanced"
@@ -17633,7 +17633,7 @@
           "why_zh": "方程式中的计量数表示实际参加反应的粒子比。可逆反应不一定完全，水解会改变游离离子数，歧化反应只按电子转移的一个方向计数。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2Na2O2 + 2H2O -> 4NaOH + O2 }\\uparrow$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2Na2O2 + 2H2O -> 2NaOH + O2 }\\uparrow$": "hc_atom_not_balanced"
@@ -17738,7 +17738,7 @@
             "why_zh": "方程式中的计量数表示实际参加反应的粒子比。可逆反应不一定完全，水解会改变游离离子数，歧化反应只按电子转移的一个方向计数。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2Na2O2 + 2H2O -> 4NaOH + O2 }\\uparrow$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2Na2O2 + 2H2O -> 2NaOH + O2 }\\uparrow$": "hc_atom_not_balanced"
@@ -21492,7 +21492,7 @@
           "why_zh": "配平只能调整化学计量数，不能更改化学式下标。各物质的计量数之比等于参加反应或生成的物质的量之比。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "hc_atom_not_balanced"
@@ -21597,7 +21597,7 @@
             "why_zh": "配平只能调整化学计量数，不能更改化学式下标。各物质的计量数之比等于参加反应或生成的物质的量之比。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "hc_atom_not_balanced"
@@ -21823,7 +21823,7 @@
           "why_zh": "把反应物初始物质的量分别除以相应计量数。较小值限制反应进度，过量物质的剩余量由投料量减去实际消耗量得到。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "hc_atom_not_balanced"
@@ -21928,7 +21928,7 @@
             "why_zh": "把反应物初始物质的量分别除以相应计量数。较小值限制反应进度，过量物质的剩余量由投料量减去实际消耗量得到。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "hc_atom_not_balanced"
@@ -22153,7 +22153,7 @@
           "why_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。气体体积必须标明温度和压强。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Zn + 2HCl -> ZnCl2 + H2 }\\uparrow$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ Zn + HCl -> ZnCl2 + H2 }\\uparrow$": "hc_atom_not_balanced"
@@ -22258,7 +22258,7 @@
             "why_zh": "质量、气体体积和溶液浓度都能换算成物质的量，然后按配平方程式确定比例。气体体积必须标明温度和压强。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Zn + 2HCl -> ZnCl2 + H2 }\\uparrow$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ Zn + HCl -> ZnCl2 + H2 }\\uparrow$": "hc_atom_not_balanced"

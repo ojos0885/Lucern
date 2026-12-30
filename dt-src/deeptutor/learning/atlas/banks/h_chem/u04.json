@@ -13330,7 +13330,7 @@
           "why_zh": "铜与硝酸反应时既要计算降价的氮，也要计算形成硝酸铜所需的硝酸根。铜每摩尔失去2 mol电子。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$",
-          "checker": "chemistry.check_redox_electrons",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 2H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
@@ -13435,7 +13435,7 @@
             "why_zh": "铜与硝酸反应时既要计算降价的氮，也要计算形成硝酸铜所需的硝酸根。铜每摩尔失去2 mol电子。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$",
-            "checker": "chemistry.check_redox_electrons",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 2H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"

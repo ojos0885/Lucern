@@ -16731,12 +16731,12 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u05.t06.s2",
-          "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。",
+          "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。条件栏按题意用“催化剂”表示催化物质。",
           "action_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。 对应的方程式为$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$。",
           "why_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"
@@ -16836,12 +16836,12 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u05.t06.s2",
-            "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。",
+            "prompt_zh": "乙烯在催化剂作用下加热，与氢气反应生成乙烷。写出反应式，使用结构简式。条件栏按题意用“催化剂”表示催化物质。",
             "action_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。 对应的方程式为$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$。",
             "why_zh": "乙烯加成时双键中的一个键断开，两个碳原子各形成一个新键。加聚形成长链时，重复单元中保留两个碳原子。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH2=CH2 + H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"

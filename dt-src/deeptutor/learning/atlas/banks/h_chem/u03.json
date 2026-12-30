@@ -10003,7 +10003,7 @@
           "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
@@ -10108,7 +10108,7 @@
             "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
@@ -10311,7 +10311,7 @@
           "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
-          "checker": "chemistry.check_atom_balance",
+          "checker": "chemistry.check_jchem_equation",
           "options": [],
           "distractor_misconceptions": {
             "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
@@ -10416,7 +10416,7 @@
             "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
-            "checker": "chemistry.check_atom_balance",
+            "checker": "chemistry.check_jchem_equation",
             "options": [],
             "distractor_misconceptions": {
               "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
