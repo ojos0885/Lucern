@@ -1,0 +1,51 @@
+{
+  "zoom": {
+    "open": "Enlarge diagram",
+    "close": "Fit to width",
+    "region": "Enlarged diagram. Scroll horizontally to see the whole figure."
+  },
+  "common": {
+    "[data-go=reset]": "Reset",
+    ".ve-notes summary": "Key ideas"
+  },
+  "templates": {
+    "hmath_exp_log_inv_v1": {
+      "labels": [
+        "Base a",
+        "Point t",
+        "Axis limit",
+        "Show y=x",
+        "Compare x²"
+      ],
+      "texts": {
+        "head title, h1": "Exponents and logarithms",
+        ".kit-sub": "Change the base and move A. Watch B when the coordinates swap.",
+        "svg.ve-svg title": "Swap the coordinates",
+        "svg.ve-svg desc": "Both axes use the same scale. At base one, only the constant function remains.",
+        "figcaption": "The small dots mark (0, 1) and, when the inverse exists, (1, 0).",
+        ".ve-cap li": [
+          "For a > 0 and a ≠ 1, the exponential passes through (0, 1) and has positive range. Its logarithm passes through (1, 0) and requires x > 0.",
+          "Both functions increase for a > 1 and decrease for 0 < a < 1.",
+          "At a = 1 the constant function has no inverse. A logarithm cannot have base one.",
+          "For a fixed a > 1, aˣ exceeds x² for sufficiently large x. A single comparison only describes the selected value."
+        ]
+      },
+      "aria": {
+        "svg.ve-svg": "Graphs of an exponential and its inverse",
+        "#el-a": "Change the base",
+        "#el-t": "Set the x-coordinate of point A",
+        "#el-xm": "Set the limit for both axes",
+        "#el-diag": "Show the line of symmetry and the segment between A and B",
+        "#el-pow": "Show the quadratic for comparison"
+      },
+      "terms": {
+        "inc": "Increasing",
+        "dec": "Decreasing",
+        "flat": "Constant",
+        "noLog": "No log base 1",
+        "invalid": "At a = 1 every input gives 1. Swapping coordinates gives the line x = 1. A constant function has no inverse.",
+        "swap": "Swap the coordinates of A to get B. The graphs are reflections in y=x. Coordinates are rounded to three decimal places."
+      }
+    }
+  }
+}

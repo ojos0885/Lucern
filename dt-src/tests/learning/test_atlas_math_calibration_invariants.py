@@ -896,6 +896,7 @@ def _render_problem(spec, params, env):
         for key in (
             "problem_id",
             "atlas_kc_id",
+            "sub_kc_id",
             "subject_id",
             "steps",
             "final_options",
@@ -1656,3 +1657,3530 @@ def test_math_quality_gate_full_symbolic_without_exemptions(subject):
             stage.warnings[:4],
         )
     assert result.passed
+
+
+def _assert_choice_diagnoses(item, by_text):
+    step = item["steps"][-1]
+    by_key = {key: by_text[text] for key, text in step["options"].items() if text in by_text}
+    assert len(by_key) == len(by_text) == len(step["options"]) - 1
+    assert step["expected_answer"] not in by_key
+    assert step["distractor_misconceptions"] == by_key
+    assert {
+        opt["key"]: opt["misconception_code"]
+        for opt in item["final_options"]
+        if opt.get("misconception_code")
+    } == by_key
+    if "eedi_choices" in item:
+        assert {
+            opt["answer_value"]: opt["misconception_code"]
+            for opt in item["eedi_choices"]
+            if not opt["is_correct"]
+        } == by_key
+
+
+def test_signed_mass_and_zero_boundary_diagnoses():
+    spec = next(_bank(_J))
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        lighter = [int(n) for n in re.findall(r"\$(\d+)\$", item["stem_zh"]) if int(n) < 100]
+        assert len(lighter) == 2 and "低于" in item["stem_zh"]
+        delta = max(lighter) - 100
+        assert item["final_answer"] == str(delta)
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(-delta): "sign_inversion",
+                "0": "domain_boundary_omitted",
+                str(min(lighter) - 100): "jm_neg_num_order",
+            },
+        )
+    transfer = spec["unseen_transfer"]
+    numbers = [int(n) for n in re.findall(r"-?\d+", transfer["stem_zh"])]
+    nonpositive = sorted(n for n in numbers if n <= 0)
+    assert nonpositive == [-5, -2, 0] and "非正整数" in transfer["stem_zh"]
+    assert transfer["final_answer"] == "$-5,-2,0$"
+    _assert_choice_diagnoses(
+        transfer,
+        {
+            "$-2,-5,0$": "jm_neg_num_order",
+            "$-5,-2$": "domain_boundary_omitted",
+            "$0,2,5$": "sign_inversion",
+        },
+    )
+
+
+def test_u01_subset_and_fraction_scaffolds_leave_reasons_to_the_solution():
+    cases = {
+        "h_math.u01.t02.s2": ("未受限制", {"一种", "两种", "三种"}, "两种", "取或不取"),
+        "h_math.u01.t09.s3": (
+            "Q(x)=0",
+            {"一律排除", "一律保留", "同为零时保留"},
+            "一律排除",
+            "分母",
+        ),
+    }
+    covered = set()
+    for question in _h_questions(*cases):
+        kc = question["atlas_kc_id"]
+        cue, choices, correct, explanation = cases[kc]
+        for step in question["steps"]:
+            if cue in step["prompt_zh"]:
+                assert set(step["options"].values()) == choices
+                assert step["options"][step["expected_answer"]] == correct
+                assert explanation in step["hints"][-1]["prompt_zh"]
+            for hint in step["hints"]:
+                if cue in hint["prompt_zh"] and hint.get("sub_options"):
+                    assert set(hint["sub_options"]) == choices, question["problem_id"]
+                    assert hint["sub_expected"] == correct
+                    assert (
+                        explanation in step["why_zh"] or explanation in step["hints"][-1]["text_zh"]
+                    )
+                    covered.add(question["problem_id"])
+    assert len(covered) == 12
+
+
+def _edition_positions(subject, edition):
+    from deeptutor.learning.atlas import project_curriculum_outline
+
+    view = project_curriculum_outline(subject, edition)
+    positions = {}
+    for volume in view["volumes"]:
+        for chapter in volume["chapters"]:
+            for section in chapter["sections"]:
+                title = section["title_zh"]
+                # A section's content and any advance reading must fit the 183 px rail.
+                assert 0 < len(title) <= 13 and not re.search(r"[$\\…]", title), title
+                for kc in section["sub_kc_ids"]:
+                    assert kc not in positions and kc.rsplit(".", 1)[0] in section["topic_ids"]
+                    positions[kc] = (volume["volume_id"], chapter["chapter_id"], title)
+    assert len(positions) == view["total_sub_kcs"] == _KC_COUNT[subject]
+    return positions
+
+
+def _later_prerequisites(subject, positions):
+    order = {kc: i for i, kc in enumerate(positions)}
+    return {
+        (kc, parent)
+        for kc in order
+        for parent in get_atlas_registry().get_kc(kc).prerequisite_ids
+        if parent in order and order[kc] < order[parent]
+    }
+
+
+def test_pep_2024_junior_math_revised_chapter_boundaries():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "pep_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [6, 6, 6, 6, 6, 4]
+    positions = _edition_positions(_J, "pep_2024")
+    for kc, chapter in {
+        "u01.t01.s1": 1,
+        "u01.t03.s1": 2,
+        "u01.t06.s1": 3,
+        "u01.t06.s2": 4,
+        "u01.t10.s1": 5,
+        "u02.t01.s1": 6,
+        "u07.t03.s1": 16,
+        "u07.t05.s1": 17,
+        "u07.t02.s2": 18,
+        "u10.t01.s1": 22,
+        "u10.t02.s1": 23,
+        "u13.t01.s1": 27,
+        "u12.t10.s1": 29,
+        "u12.t07.s1": 30,
+        "u13.t07.s1": 31,
+        "u14.t07.s1": 33,
+        "u12.t11.s1": 34,
+    }.items():
+        assert positions[f"j_math.{kc}"][1] == f"ch{chapter:02}", kc
+    order = list(positions)
+    assert (
+        order.index("j_math.u12.t11.s2")
+        < order.index("j_math.u12.t12.s1")
+        < order.index("j_math.u12.t11.s3")
+    )
+    assert positions["j_math.u12.t11.s1"][0] == "grade9_b"
+    assert _later_prerequisites(_J, positions) == {("j_math.u13.t02.s1", "j_math.u12.t02.s2")}
+    assert "先学原点对称" in positions["j_math.u13.t02.s1"][2]
+
+
+def _option_width(text):
+    # Compare visible symbols, discounting TeX command names, grouping and delimiters.
+    text = re.sub(r"[\s$\{\}]|\\(?:left|right|[dt]?frac|mathrm|text)", "", text)
+    text = re.sub(r"\\[a-zA-Z]+", "x", text)
+    return sum(1 if ch.isascii() else 2 for ch in text)
+
+
+def _assert_no_length_cue(item):
+    def check(options, correct):
+        width = _option_width(correct)
+        other = max(_option_width(option) for option in options if option != correct)
+        assert width - other < 4 or width < 1.35 * other, (item["problem_id"], correct, options)
+
+    for step in item["steps"]:
+        options = step.get("options")
+        if isinstance(options, dict) and options and step["step_id"] != "s_matrix_blank":
+            check(options.values(), options[step["expected_answer"]])
+        for hint in step["hints"]:
+            if hint.get("sub_options"):
+                check(hint["sub_options"], hint["sub_expected"])
+    if item.get("eedi_choices"):
+        check([o["text_zh"] for o in item["eedi_choices"]], item["final_answer"])
+
+
+def _assert_numeric_diagnoses(item, by_value):
+    step = item["steps"][-1]
+    expected = {str(value): code for value, code in by_value.items()}
+    assert len(expected) == len(set(expected.values())) == 3
+    assert item["final_answer"] not in expected
+    assert step["distractor_misconceptions"] == expected
+    if "eedi_choices" in item:
+        assert {
+            opt["text_zh"]: opt["misconception_code"]
+            for opt in item["eedi_choices"]
+            if not opt["is_correct"]
+        } == expected
+
+
+@pytest.mark.parametrize("topic", ["t02.s2", "t12.s1", "t15.s2"])
+def test_junior_u01_short_options_and_reproducible_mistakes(topic):
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == f"j_math.u01.{topic}")
+    transfer = spec["unseen_transfer"]
+    _assert_no_length_cue(transfer)
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        _assert_no_length_cue(item)
+        v, w = env["val_v"], env["val_w"]
+        if topic == "t02.s2":
+            assert v < w and int(item["final_answer"]) == abs(v - w) - abs(-v)
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    v - w - v: "jm_abs_neg_sign_drop",
+                    w - v: "formula_misapplied",
+                    w - v + v: "sign_inversion",
+                },
+            )
+        elif topic == "t12.s1":
+            assert w != 0 and int(item["final_answer"]) == v
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(-v): "jm_transposition_no_flip",
+                    str(w): "formula_misapplied",
+                    "0": "domain_boundary_omitted",
+                },
+            )
+        else:
+            cost = 2 * v + 4 * w
+            assert cost > 2 * v and int(item["final_answer"]) == v + (cost - 2 * v) / 4
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    (cost - 2 * v) // 4: "domain_boundary_omitted",
+                    cost // 2: "formula_misapplied",
+                    w - v: "sign_inversion",
+                },
+            )
+    if topic == "t02.s2":
+        _assert_numeric_diagnoses(
+            transfer,
+            {
+                -1: "jm_abs_neg_sign_drop",
+                3: "formula_misapplied",
+                5: "sign_inversion",
+            },
+        )
+    elif topic == "t12.s1":
+        assert transfer["final_answer"] == "全体实数" and "0x=0" in transfer["action_zh"]
+        _assert_choice_diagnoses(
+            transfer,
+            {
+                "无实数解": "domain_boundary_omitted",
+                "仅 $x=1$": "jm_eq_param_coeff_zero",
+                "仅 $x=0$": "formula_misapplied",
+            },
+        )
+    else:
+        _assert_numeric_diagnoses(
+            transfer,
+            {
+                3: "domain_boundary_omitted",
+                "10/3": "formula_misapplied",
+                5: "jm_word_rate_work_unit",
+            },
+        )
+
+
+def test_senior_u01_attainable_bounds():
+    from fractions import Fraction
+
+    kinds = Counter()
+    for item in _h_questions("h_math.u01.t07.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        denominator = re.search(r"(?:frac\{(\d+)\}\{x\}|(\d+)/x)", stem)
+        square = int(denominator[1] or denominator[2])
+        v = math.isqrt(square)
+        assert square == v * v
+        worked = item["steps"][-1]["hints"][-1]["prompt_zh"]
+        if "x<0" in stem:
+            kinds["negative"] += 1
+            assert item["final_answer"] == str(-2 * v) and f"x=-{v}" in worked
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * v): "hm_am_gm_sign_neg_miss",
+                    str(-1 - square): "hm_am_gm_eq_unverified",
+                    str(-square): "formula_misapplied",
+                },
+            )
+        else:
+            x = int(re.search(r"x\\(?:ge|le)\s*(-?\d+)", stem)[1])
+            kinds["left" if x > 0 else "right"] += 1
+            assert abs(x) > v and f"x={x}" in worked
+            assert "等号" in worked and "第二个因子" in worked
+            value = Fraction(item["final_answer"])
+            assert value == x + Fraction(square, x)
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * v if x > 0 else -2 * v): "hm_am_gm_eq_unverified",
+                    str(x - Fraction(square, x)): "sign_inversion",
+                    str(x + Fraction(v, x)): "formula_misapplied",
+                },
+            )
+            options = list(map(Fraction, item["steps"][-1]["options"].values()))
+            assert min(abs(value - other) for other in options if other != value) > Fraction(1, 100)
+    assert kinds == {"left": 17, "right": 31, "negative": 31}
+
+
+@lru_cache(maxsize=8192)
+def _rational_option(text):
+    from fractions import Fraction
+
+    value = text.strip("$ ").replace("−", "-").replace(r"\,", "")
+    value = re.sub(r"\\[dt]?frac\{(-?\d+)\}\{(\d+)\}", r"\1/\2", value)
+    value = re.sub(r"\\[dt]?frac(\d)(\d)", r"\1/\2", value)
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+|/\d+)?", value):
+        return Fraction(value)
+    return None
+
+
+def _assert_margin(subject, item):
+    """Check the diagnostic pool too, even for entries without final_options."""
+    correct = _rational_option(item["final_answer"])
+    if correct is None:
+        return
+    last = next(step for step in reversed(item["steps"]) if step["step_id"] != "s_matrix_blank")
+    values = {o["text_zh"] for o in item.get("eedi_choices", []) if not o["is_correct"]}
+    if last["options"]:
+        values.update(v for k, v in last["options"].items() if k != last["expected_answer"])
+    else:
+        values.update(last["distractor_misconceptions"])
+    # Reserve ten times the school verifier's rounding allowance, even for
+    # exact choice tables that could later be served as typed exercises.
+    if subject == _J:
+        margin = max(1, abs(correct)) / 100
+    else:
+        margin = 0.01 if re.search("卡方|chi|χ|独立性检验", item["stem_zh"]) else 0.001
+    for text in values:
+        wrong = _rational_option(text)
+        if wrong is not None:
+            assert abs(wrong - correct) > margin, (item["problem_id"], correct, wrong, margin)
+
+
+def _unit_questions(subject, unit, *topics):
+    unit_id = f"{subject}.u{unit:02}"
+    specs = list(_load(_ATLAS / "banks" / subject / f"u{unit:02}.json")["specs"])
+    packs = [(subject, "boss")]
+    if subject == _H:
+        packs.append(("h_math_part01", "variants"))
+    for name, layer in packs:
+        specs.extend(row["spec"] for row in _pack(name, layer) if row["spec"]["unit_id"] == unit_id)
+    for spec in specs:
+        if topics and not any(spec["sub_kc_id"] == f"{unit_id}.{t}" for t in topics):
+            continue
+        for params, env in _instances(spec):
+            yield _render_problem(spec, params, env)
+        yield spec["unseen_transfer"]
+
+
+def test_junior_u01_reciprocals_and_order_of_operations():
+    seen = Counter()
+    for item in _unit_questions(_J, 1, "t04.s1"):
+        _assert_margin(_J, item)
+        if item["problem_id"] == "bank_j_math_u01_t04_s1":
+            a, b, c = (int(n) for n in re.findall(r"\((-?\d+)\)", item["stem_zh"]))
+            product = a * b * c
+            assert product < 0 and _rational_option(item["final_answer"]) * product == 1
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(product): "jm_frac_div_no_flip",
+                    f"1/{-product}": "sign_inversion",
+                    str(-product): "formula_misapplied",
+                },
+            )
+            seen["product"] += 1
+        elif item["problem_id"] == "j_math.u01.boss03":
+            a, b, c = map(int, re.findall(r"=(-?\d+)", item["stem_zh"]))
+            left = a // b * c
+            assert a == b * c and int(item["final_answer"]) == left - 1
+            _assert_choice_diagnoses(
+                item,
+                {
+                    "0": "jm_frac_div_no_flip",
+                    str(1 - left): "sign_inversion",
+                    str(left - a // b): "formula_misapplied",
+                },
+            )
+            seen["parentheses"] += 1
+        elif item["problem_id"].startswith("j_math.u01.boss03"):
+            _assert_choice_diagnoses(
+                item,
+                {"10": "sign_inversion", "11": "formula_misapplied", "1": "jm_frac_div_no_flip"},
+            )
+            assert {o["text_zh"] for o in item["eedi_choices"]} == set(
+                item["steps"][-1]["options"].values()
+            )
+    assert seen == {"product": 60, "parentheses": 40}
+
+
+@pytest.mark.parametrize(
+    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3)]
+)
+def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
+    for item in _unit_questions(subject, unit):
+        _assert_margin(subject, item)
+
+
+def _assert_all_diagnoses(item, expected):
+    if item["steps"][-1].get("options"):
+        _assert_choice_diagnoses(item, expected)
+    else:
+        _assert_numeric_diagnoses(item, expected)
+
+
+def test_senior_u01_strict_bounds_and_forbidden_poles():
+    for item in _h_questions("h_math.u01.t09.s3"):
+        stem = item["stem_zh"]
+        fraction = re.search(r"frac\{x([+-]\d+)\}\{x([+-]\d+)\}", stem)
+        numerator, pole = -int(fraction[1]), -int(fraction[2])
+        closed = r"\le" in stem
+
+        def interval(include_zero, include_pole):
+            brackets = {numerator: include_zero, pole: include_pole}
+            a, b = sorted(brackets)
+            return (
+                "$"
+                + ("[" if brackets[a] else "(")
+                + f"{a},{b}"
+                + ("]" if brackets[b] else ")")
+                + "$"
+            )
+
+        assert item["final_answer"] == interval(closed, False)
+        _assert_all_diagnoses(
+            item,
+            {
+                interval(not closed, False): "hm_ineq_endpt_eq_err",
+                interval(closed, True): "domain_boundary_omitted",
+                r"$(-\infty,"
+                + str(numerator)
+                + ("]$" if closed else ")$"): "hm_frac_ineq_cross_mul",
+            },
+        )
+
+    for item in _h_questions("h_math.u01.t09.s2"):
+        stem = item["stem_zh"]
+        if "-(x-" in stem:
+            v = int(re.search(r"\(x-(\d+)\)", stem)[1])
+            assert item["final_answer"] == r"$(-\infty,0]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    r"$(-\infty,0)$": "hm_ineq_endpt_eq_err",
+                    r"$[0,+\infty)$": "sign_inversion",
+                    r"$(-\infty," + str(v * v) + "]$": "converse_confusion",
+                },
+            )
+        else:
+            coefficient = int(re.search(r"x\^2[+-](\d+)x", stem)[1])
+            v = coefficient // 2
+            strict = int(">0" in stem)
+            assert 2 * v == coefficient and int(item["final_answer"]) == v * v + strict
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-v * v + strict): "sign_inversion",
+                    str(v * v + 1 - strict): "hm_ineq_endpt_eq_err",
+                    str(coefficient**2 + strict): "formula_misapplied",
+                },
+            )
+
+    for item in _h_questions("h_math.u01.t09.s1"):
+        stem = item["stem_zh"]
+        if "不同实根" in stem:
+            assert item["final_answer"] == "一个"
+            _assert_all_diagnoses(
+                item,
+                {
+                    "两个": "formula_misapplied",
+                    "没有": "hm_ineq_endpt_eq_err",
+                    "无穷多个": "domain_boundary_omitted",
+                },
+            )
+        else:
+            a, b = map(int, re.findall(r"\(x-(\d+)\)", stem))
+            closed = "非负" in stem
+            assert item["final_answer"] == (f"$[{a},{b}]$" if closed else f"$({a},{b})$")
+            wrong = {
+                text
+                for text in item["steps"][-1]["options"].values()
+                if text != item["final_answer"]
+            }
+            _assert_all_diagnoses(
+                item,
+                {
+                    text: (
+                        "sign_inversion"
+                        if r"\cup" in text
+                        else "domain_boundary_omitted"
+                        if r"\infty" in text
+                        else "hm_ineq_endpt_eq_err"
+                    )
+                    for text in wrong
+                },
+            )
+
+
+def test_senior_u01_root_positions_and_endpoints():
+    for item in _h_questions("h_math.u01.t10.s4"):
+        _assert_no_length_cue(item)
+        if "与 $0$ 的位置关系" in item["stem_zh"]:
+            assert item["final_answer"] == "一负一正"
+            assert "f(0)" in item["steps"][-1]["hints"][-1]["prompt_zh"]
+        elif "开区间" in item["stem_zh"]:
+            assert item["final_answer"] == "零个"
+        else:
+            assert "分别落在" in item["stem_zh"] and "全部" in item["stem_zh"]
+            assert re.fullmatch(r"\$\d+<t<\d+\$", item["final_answer"])
+            _assert_choice_diagnoses(
+                item,
+                {
+                    text: (
+                        "hm_ineq_endpt_eq_err"
+                        if r"\le" in text
+                        else "sign_inversion"
+                        if "或" in text
+                        else "domain_boundary_omitted"
+                    )
+                    for text in item["steps"][-1]["options"].values()
+                    if text != item["final_answer"]
+                },
+            )
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_school_math_kit_size_and_explicit_svg_text_paint(subject):
+    folder = _ATLAS / "kit_v2" / "subjects"
+    files = sorted(folder.glob(f"{subject}*.py"))
+    assert files
+    for path in files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        assert len(lines) < 950, (path.name, len(lines))
+
+    def check_text(markup, key):
+        for tag in re.findall(r"<text(?=[\s>])[^>]*>", markup, flags=re.I):
+            assert re.search(r"""\s(?:class|fill)\s*=\s*["'][^"']+["']""", tag), (key, tag)
+
+    prefix = "hmath_" if subject == _H else "math_"
+    for key in TEMPLATE_BUILDERS:
+        if key.startswith(prefix):
+            for language in ("zh", "en"):
+                check_text(render_visualizer_template(key, lang=language), key)
+    for diagram in _pack(subject, "diagrams_v2"):
+        check_text(diagram["diagram_svg"], diagram["target_id"])
+
+
+def _check_kit_copy(subject, template, english_html):
+    book = json.loads((_ATLAS / "subjects" / subject / "kit_en.json").read_text(encoding="utf-8"))
+    view = book["templates"][template]
+    assert "document.documentElement.lang === 'en'" in english_html
+    for value in _walk_kit_copy(view):
+        assert value.strip() and not re.search(r"[\u4e00-\u9fff]", value)
+        assert value.replace("<", r"\u003c") in english_html, (template, value)
+    assert len(view["texts"][".ve-cap li"]) == len(re.findall(r"<li\b", english_html))
+    assert len(view["labels"]) == len(re.findall(r"<label\b", english_html))
+    return view
+
+
+def _walk_kit_copy(obj):
+    if isinstance(obj, dict):
+        for field in obj.values():
+            yield from _walk_kit_copy(field)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from _walk_kit_copy(value)
+    else:
+        yield obj
+
+
+def _kit_attrs(markup, element_id):
+    tag = re.search(rf'<[^<>]+\bid="{re.escape(element_id)}"[^<>]*>', markup)
+    assert tag, element_id
+    return dict(re.findall(r'([\w:-]+)="([^"]*)"', tag.group()))
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "raw", "x"), [(3, 3, 1.24, 1.2), (4, -3, -4.67, -4.7), (-3, 5, 7.76, 7.8)]
+)
+def test_junior_number_line_uses_one_grid_for_distance_and_reset(a, b, raw, x):
+    template = "math_numline_abs_v1"
+    params = {"x": raw, "a": a, "b": b, "mode": "ineq"}
+    html = render_visualizer_template(template, params=params)
+    slider = _kit_attrs(html, "nl-x")
+    assert float(slider["value"]) == x and slider["step"] == "0.1"
+    total = abs(x - a) + abs(x - b)
+    assert f"|x-a|+|x-b| = {total:.1f}</span>" in html
+    assert float(_kit_attrs(html, "mna-vpt")["cx"]) == pytest.approx(320 + x * 30)
+    assert float(_kit_attrs(html, "mna-vpt")["cy"]) == pytest.approx(350 - 4.5 * total)
+    assert "sl.value=sl.defaultValue" in html
+    assert "a>=b" in html and "target>a&&target<=b" in html
+    assert "当两定点重合" in html
+    en = render_visualizer_template(template, params=params, lang="en")
+    view = _check_kit_copy(_J, template, en)
+    assert "a < x ≤ b" in view["terms"]["inside"]
+    assert "empty" in view["terms"]["empty"]
+
+
+def test_number_line_narrow_plot_and_english_zoom_labels():
+    html = render_visualizer_template("math_numline_abs_v1", params={"a": -5, "b": -5}, lang="en")
+    assert ".frame:not(.lk-expanded)" in html and "font-size:22px" in html
+    left = _kit_attrs(html, "nl-a-lbl")
+    right = _kit_attrs(html, "nl-b-lbl")
+    assert left["text-anchor"] == "end" and right["text-anchor"] == "start"
+    assert float(left["x"]) < float(right["x"])
+    assert _kit_attrs(html, "mna-formula")["y"] == _kit_attrs(html, "nl-head")["y"]
+    for label in ("Enlarge diagram", "Fit to width", "Scroll horizontally"):
+        assert label in html
+
+
+def test_number_line_inequalities_show_both_rays_even_if_the_intersection_is_empty():
+    for a, b in [(2, -3), (-6, -6), (-2, 4)]:
+        html = render_visualizer_template(
+            "math_numline_abs_v1", params={"mode": "ineq", "a": a, "b": b}
+        )
+        rows = [_kit_attrs(html, f"nl-seg{i}-lbl") for i in [1, 2]]
+        assert int(rows[0]["y"]) - int(rows[1]["y"]) >= 32
+        for num, x, paint in ((1, a, "var(--surface)"), (2, b, "var(--info)")):
+            dot = _kit_attrs(html, f"nl-end{num}")
+            assert int(dot["cx"]) == 320 + x * 30 and dot["fill"] == paint
+            assert dot["cy"] == _kit_attrs(html, f"nl-seg{num}")["y1"]
+        assert "x > " in html and "x ≤ " in html
+
+
+def test_junior_u02_prism_edges_and_cube_nets_match_the_folding_lab():
+    lab = render_visualizer_template("math_solid_net_view_v1")
+    nets, _ = json.JSONDecoder().raw_decode(lab.split("var nets=", 1)[1])
+    shapes = {
+        _canonical_shape(
+            {(x, y) for y, row in enumerate(grid) for x, c in enumerate(row) if c.strip()}
+        )
+        for grid in itertools.chain.from_iterable(nets.values())
+    }
+    assert len(shapes) == 11
+    assert _canonical_shape(set(itertools.product(range(3), range(2)))) not in shapes
+    seen = set()
+    for spec in _bank(_J):
+        if not spec["sub_kc_id"].startswith("j_math.u02.t01."):
+            continue
+        topic = spec["sub_kc_id"][-2:]
+        ut = spec["unseen_transfer"]
+        _assert_no_length_cue(ut)
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            n = env["val_v"]
+            if topic == "s1":
+                assert int(item["final_answer"]) == 3 * n
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(n + 2): "jm_solid_face_edge_mix",
+                        str(2 * n): "domain_boundary_omitted",
+                        str(n): "formula_misapplied",
+                    },
+                )
+            elif topic == "s2":
+                stem = item["stem_zh"]
+                i, j = map(int, re.findall(r"第 \$(\d)\$ 格", stem))
+                seen.add((i, j))
+                points = {(k, 0) for k in range(4)} | {(i - 1, 1), (j - 1, -1)}
+                assert _canonical_shape(points) in shapes
+                invalid_first = stem.index("两行三列") < stem.index("横排四格")
+                assert item["final_answer"] == ("甲不能，乙能" if invalid_first else "甲能，乙不能")
+                assert {o["text"] for o in item["final_options"]} == {
+                    f"甲{a}，乙{b}" for a, b in itertools.product(("能", "不能"), repeat=2)
+                }
+                assert "三个面" in item["steps"][-1]["action_zh"]
+            else:
+                assert topic == "s3"
+                assert int(item["final_answer"]) == n + 2
+                _assert_numeric_diagnoses(
+                    item,
+                    {
+                        n + 4: "jm_solid_face_edge_mix",
+                        n + 1: "jm_net_opposite_face_err",
+                        n + 3: "domain_boundary_omitted",
+                    },
+                )
+        if topic == "s2":
+            assert ut["final_answer"] == "第 $4$ 格和第 $6$ 格"
+            assert all("格和第" in opt["text"] for opt in ut["final_options"])
+        if topic == "s3":
+            assert "4,5,6,7" in ut["stem_zh"] and "最下" in ut["stem_zh"]
+            assert ut["final_answer"] == "3"
+    assert seen == set(itertools.product(range(1, 5), repeat=2))
+
+
+def test_junior_u02_cube_boss_uses_adjacent_and_opposite_faces():
+    boss = next(
+        row["spec"] for row in _pack(_J, "boss") if row["spec"]["problem_id"] == "j_math.u02.boss01"
+    )
+    for item in (boss, boss["unseen_transfer"]):
+        for step in item["steps"]:
+            assert "jm_seg_point_order_omit" not in step["distractor_misconceptions"].values()
+            assert not re.search("圆锥|圆柱|球有", str(step["hints"]))
+    for params, env in _instances(boss):
+        item = _render_problem(boss, params, env)
+        a, b = env["val_v"], env["val_w"]
+        assert int(item["final_answer"]) == sum((a, b, a + b, 2 * b))
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(a + 3 * b): "formula_misapplied",
+                str(2 * a + 3 * b): "domain_boundary_omitted",
+                str(3 * a + 4 * b): "jm_net_opposite_face_err",
+            },
+        )
+    ut = boss["unseen_transfer"]
+    assert "桌面" in ut["stem_zh"]
+    assert "32-26=6" in ut["steps"][-1]["action_zh"] and "抵消" not in str(ut["concept_rubric"])
+    _assert_choice_diagnoses(
+        ut, {"-6": "sign_inversion", "58": "formula_misapplied", "10": "jm_net_opposite_face_err"}
+    )
+
+
+def test_senior_u02_square_roots_and_zero_powers():
+    kinds = Counter()
+    for item in _h_questions("h_math.u02.t02.s1", "h_math.u02.t02.s2"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        first, last = item["steps"]
+        assert last["hints"][1]["prompt_zh"] == first["prompt_zh"]
+        assert set(last["hints"][1]["sub_options"]) == set(first["options"].values())
+        if "^0" not in stem:
+            assert "零次幂" not in str(first["hints"]) + first["prompt_zh"]
+        if stem.count(r"\sqrt") == 2:
+            assert "分母" in first["prompt_zh"]
+        assert "因为" not in str(last["hints"][1]["sub_options"])
+        a, b = sorted(map(int, re.findall(r"(?<!\d)[1-9]\d*", stem)))
+        assert a < b
+        if "^0" in stem:
+            kinds["power"] += 1
+            assert item["final_answer"] == rf"$[{a},{b})\cup({b},+\infty)$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"$[{a},+\infty)$": "domain_boundary_omitted",
+                    rf"$({a},{b})\cup({b},+\infty)$": "hm_ineq_endpt_eq_err",
+                    rf"$({b},+\infty)$": "formula_misapplied",
+                },
+            )
+        elif r"\sqrt{\frac" in stem or r"\sqrt{\dfrac" in stem:
+            kinds["quotient"] += 1
+            assert item["final_answer"] == f"$[{a},{b})$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    f"$({a},{b})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a},{b}]$": "domain_boundary_omitted",
+                    rf"$[{a},{b})\cup({b},+\infty)$": "hm_frac_ineq_cross_mul",
+                },
+            )
+        elif stem.count(r"\sqrt") == 2:
+            kinds["separate"] += 1
+            assert item["final_answer"] == f"$({a},{b}]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    f"$({a},{b})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a},{b}]$": "domain_boundary_omitted",
+                    f"$[{a},{b})$": "formula_misapplied",
+                },
+            )
+        else:
+            kinds["denominator"] += 1
+            assert item["final_answer"] == rf"$(-\infty,{b})$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"$(-\infty,{b}]$": "domain_boundary_omitted",
+                    f"$[{a},{b})$": "formula_misapplied",
+                    rf"$({b},+\infty)$": "sign_inversion",
+                },
+            )
+    assert kinds == {"power": 26, "quotient": 48, "separate": 31, "denominator": 62}
+
+
+def test_senior_u02_removable_factor_still_excludes_its_zero():
+    spec = next(
+        r["spec"] for r in _pack(_H, "boss") if r["spec"]["problem_id"] == "h_math.u02.boss01"
+    )
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        a, b, c = item["steps"]
+        n, m = env["val_v"], env["val_w"]
+        assert 0 < n < m
+        assert "整数" in a["prompt_zh"] and int(a["options"][a["expected_answer"]]) == len(
+            range(m + 1)
+        )
+        assert int(b["options"][b["expected_answer"]]) == n
+        assert int(item["final_answer"]) == sum(i != n for i in range(m + 1))
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(m + 1): "hm_func_same_dom_only_rule",
+                str(m - 1): "hm_ineq_endpt_eq_err",
+                str(sum(range(m + 1))): "formula_misapplied",
+            },
+        )
+        assert "原分母" in c["hints"][0]["prompt_zh"]
+    tr = spec["unseen_transfer"]
+    assert tr["final_answer"] == str(sum(set(range(11)) - {5}))
+    assert "零次幂" not in str(tr["steps"])
+    _assert_choice_diagnoses(
+        tr,
+        {
+            "5": "domain_boundary_omitted",
+            "55": "hm_func_same_dom_only_rule",
+            "10": "formula_misapplied",
+        },
+    )
+
+
+def test_senior_u02_principal_square_root_not_both_real_roots():
+    for item in _h_questions("h_math.u02.t02.s1", "h_math.u02.t02.s2"):
+        words = str(item["steps"])
+        assert not re.search(r"(?<!算术)平方根(?:一定|总是|是|为|必须)?(?:非负|大于零|为正)", words)
+
+
+def test_junior_solid_net_data_survives_english_and_reset():
+    template = "math_solid_net_view_v1"
+
+    def grids(doc):
+        return json.JSONDecoder().raw_decode(doc.split("var nets=", 1)[1])[0]
+
+    zh = render_visualizer_template(template)
+    en = render_visualizer_template(template, lang="en")
+    # An empty English grid used to pass SVG audits: the labels were also the face IDs.
+    assert grids(en) == grids(zh)
+    assert {name: len(grids(en)[name]) for name in grids(en)} == {
+        "141": 6,
+        "231": 3,
+        "222": 1,
+        "33": 1,
+    }
+    view = _check_kit_copy(_J, template, en)
+    assert view["terms"]["faces"] == ["Top", "Base", "Front", "Back", "Left", "Right"]
+    for doc in (zh, en):
+        assert _kit_attrs(doc, "snv-show")["type"] == "checkbox"
+        assert "show.checked=show.defaultChecked" in doc
+        assert "tx.setAttribute('class','th')" in doc
+        assert "#snv-cells text" in doc
+        front, left, top = [
+            dict(
+                re.findall(
+                    r'([\w:-]+)="([^"]*)"',
+                    doc.split(f'id="snv-v-{face}"', 1)[1].split("<rect", 1)[1].split(">", 1)[0],
+                )
+            )
+            for face in ("front", "left", "top")
+        ]
+        assert front["x"] == top["x"] and front["width"] == top["width"]
+        assert front["y"] == left["y"] and front["height"] == left["height"]
+        assert left["width"] == top["height"]
+
+
+def test_junior_u02_endpoints_segment_counts_and_midpoints():
+    from fractions import Fraction
+
+    topics = {"t02.s1", "t02.s2", "t02.s3", "t03.s1", "t03.s2", "t03.s3", "t06.s1"}
+    order = "jm_seg_point_order_omit"
+    form = "formula_misapplied"
+    cond = "domain_boundary_omitted"
+    sign = "sign_inversion"
+    direction = "jm_numline_dist_one_side"
+    cases = Counter()
+    for spec in _bank(_J):
+        key = spec["sub_kc_id"]
+        if not key.startswith("j_math.u02.") or key[-6:] not in topics:
+            continue
+        topic = key[-6:]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            last = item["steps"][-1]
+            _assert_no_length_cue(item)
+            n = env["val_v"]
+            m = env.get("val_w")
+            cases[topic] += 1
+            if topic == "t02.s1":
+                endpoint, other = re.search(
+                    r"以 \$([A-Z])\$ 为端点、经过 \$([A-Z])\$", item["stem_zh"]
+                ).groups()
+                assert endpoint != other
+                assert item["final_answer"] == "射线 $" + endpoint + other + "$"
+                assert len({opt["text"] for opt in item["final_options"]}) == 4
+                assert all(
+                    "solid" not in code for code in last["distractor_misconceptions"].values()
+                )
+                continue
+            elif topic == "t02.s2":
+                assert 0 < n < m
+                result = m - n
+                expected = {m + n: order, n - m: sign, m: cond}
+            elif topic == "t02.s3":
+                result = sum(range(n))
+                expected = {n * (n - 1): form, n - 1: order, n * n: cond}
+            elif topic == "t03.s1":
+                result = 2 * n
+                expected = {n: order, 3 * n: cond, Fraction(3 * n, 2): form}
+                assert "不同" in item["steps"][0]["prompt_zh"]
+            elif topic == "t03.s2":
+                assert 0 < n < m
+                result = env["part_1"] * m // (n + m)
+                expected = {3 * n: order, 3 * (n + m): cond, 3: form}
+            elif topic == "t03.s3":
+                lengths = {abs(n - m), n + m}
+                assert 0 < n < m and len(lengths) == 2
+                result = sum(lengths)
+                expected = {m + n: order, 2 * n: sign, m - n: direction}
+            else:
+                assert "MP,PN" in str(item["steps"][0]["options"])
+                assert "一半" not in str(last["hints"][1]["sub_options"])
+                assert 0 < n < env["part_1"]
+                result = Fraction(n, 2) + Fraction(env["part_1"] - n, 2)
+                expected = {Fraction(n, 2): cond, 2 * m: form, Fraction(n, 2) + m: order}
+            assert _rational_option(item["final_answer"]) == result
+            options = last["options"]
+            marked = {
+                _rational_option(options[k] if options else k): code
+                for k, code in last["distractor_misconceptions"].items()
+            }
+            assert marked == expected, (key, marked, expected)
+            assert {
+                _rational_option(opt["text_zh"]): opt["misconception_code"]
+                for opt in item["eedi_choices"]
+                if not opt["is_correct"]
+            } == expected
+        transfer = spec["unseen_transfer"]
+        _assert_no_length_cue(transfer)
+        if topic == "t02.s1":
+            assert transfer["final_answer"] == "仅射线改变"
+        if topic == "t03.s3":
+            assert "-2" in transfer["action_zh"] and "5" in transfer["action_zh"]
+        if topic == "t06.s1":
+            assert "两倍" in transfer["action_zh"]
+    assert cases.keys() == topics and min(cases.values()) >= 20
+
+
+def test_junior_u02_line_boss_counts_and_relaxes_point_order():
+    specs = {r["spec"]["problem_id"]: r["spec"] for r in _pack(_J, "boss")}
+    for n in (2, 3):
+        spec = specs[f"j_math.u02.boss{n:02}"]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            a, b, c = item["steps"]
+            x, y = env["val_v"], env["val_w"]
+            targets = [int(t["options"][t["expected_answer"]]) for t in (a, b, c)]
+            assert "jm_solid_face_edge_mix" not in str(item)
+            if n == 2:
+                count = x + 2
+                assert targets == [1, (count - 1) * y, sum(range(count))]
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(count - 1): "jm_seg_point_order_omit",
+                        str(count**2): "domain_boundary_omitted",
+                        str(count * (count - 1)): "formula_misapplied",
+                    },
+                )
+            else:
+                assert targets == [2 * x, y, x + y]
+                assert "中点" in b["hints"][1]["prompt_zh"]
+        tr = spec["unseen_transfer"]
+        if n == 2:
+            assert tr["final_answer"] == str(1 + 2 + 2 + 1)
+        else:
+            assert "不再要求" in tr["stem_zh"] and tr["final_answer"] == "6"
+            assert "24-18=6" in tr["action_zh"] and "24+18=42" in tr["action_zh"]
+
+
+def _unit_specs_for_review(subject, unit, prefixes):
+    unit_id = f"{subject}.u{unit:02}"
+    specs = _load(_ATLAS / "banks" / subject / f"u{unit:02}.json")["specs"]
+    if subject == _H:
+        specs = itertools.chain(specs, (z["spec"] for z in _pack("h_math_part01", "variants")))
+    for spec in specs:
+        if spec["unit_id"] == unit_id and spec["sub_kc_id"].removeprefix(unit_id + ".").startswith(
+            prefixes
+        ):
+            yield spec
+
+
+def test_senior_u02_piecewise_endpoint_and_cross_interval_order():
+    checked = Counter()
+    for spec in _unit_specs_for_review(_H, 2, ("t03.",)):
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            stem = item["stem_zh"]
+            topic = spec["sub_kc_id"][-2:]
+            n, m = env["val_v"], env["val_w"]
+            assert 0 < n < m
+            first, last = item["steps"][:2]
+            _assert_no_length_cue(item)
+            if topic == "s3":
+                decreasing = "严格递减" in stem
+                slope = 2 if "2x+t" in stem else 1
+                cut = m - (slope - 1) * n
+                if slope == 1:
+                    assert int(item["final_answer"]) == cut
+                    _assert_all_diagnoses(
+                        item,
+                        {
+                            str(n): "hm_piecewise_branch_err",
+                            str(m + 1): "hm_ineq_endpt_eq_err",
+                            str(m + n): "formula_misapplied",
+                        },
+                    )
+                else:
+                    assert item["final_answer"] == rf"$[{cut},+\infty)$"
+                assert "等号" in last["action_zh"] and "左段" in last["action_zh"]
+                assert "x_1" in first["prompt_zh"] and "x_2" in first["prompt_zh"]
+                assert (">" if decreasing else "<") in first["options"][first["expected_answer"]]
+                # Weak inequalities on every cross-pair can also imply strict order
+                # when a branch is open and strictly monotone. Use disjoint relations.
+                for choice in first["options"].values():
+                    assert re.fullmatch(r"\$[fg]\(x_1\)[<=>][fg]\(x_2\)\$", choice)
+                # At equality the unoccupied limit on the left is attained on the right only.
+                for delta in (-1, 0, 1):
+                    t = cut + delta
+                    left = t - n + 0.5 if decreasing else n - 0.5 + m
+                    right = -n + m if decreasing else slope * n + t
+                    assert (left > right if decreasing else left < right) == (delta >= 0)
+                checked[("order", decreasing, slope)] += 1
+            elif topic == "s2":
+                assert "外层总沿用" not in str(item["steps"])
+                if "仪表" in stem:
+                    assert item["final_answer"] == "$-" + str(m) + "$ 和 $" + str(n) + "$"
+                else:
+                    assert int(item["final_answer"]) == (3 * m if "3x" in stem else m)
+                    if "3x" in stem:
+                        _assert_all_diagnoses(
+                            item,
+                            {
+                                str(m): "formula_misapplied",
+                                str(2 * m): "hm_piecewise_branch_err",
+                                str(-3 * m): "sign_inversion",
+                            },
+                        )
+                    assert "内层" in first["prompt_zh"] or "外层" in first["prompt_zh"]
+            elif "最大值" in stem:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(n): "hm_ineq_endpt_eq_err",
+                        str(n + m): "formula_misapplied",
+                        "不存在": "hm_piecewise_branch_err",
+                    },
+                )
+        _assert_no_length_cue(spec["unseen_transfer"])
+    assert checked == {("order", False, 1): 53, ("order", True, 1): 30, ("order", False, 2): 30}
+
+
+def test_senior_u02_composition_boss_chooses_the_outer_branch_again():
+    boss = next(
+        row["spec"] for row in _pack(_H, "boss") if row["spec"]["problem_id"] == "h_math.u02.boss03"
+    )
+    for params, env in _instances(boss):
+        item = _render_problem(boss, params, env)
+        a, b, c = item["steps"]
+        n, m = env["val_v"], env["val_w"]
+        assert 0 < n < m
+        assert int(a["options"][a["expected_answer"]]) == n
+        assert int(b["options"][b["expected_answer"]]) == m
+        assert int(item["final_answer"]) == 2 * m - n
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(2 * m): "hm_piecewise_branch_err",
+                str(m - n): "formula_misapplied",
+                str(m): "domain_boundary_omitted",
+            },
+        )
+        assert "内层" in c["hints"][1]["prompt_zh"]
+    transfer = boss["unseen_transfer"]
+    assert int(transfer["final_answer"]) == 13
+    assert "严格递增" not in str(transfer["steps"])
+    assert "右端" in transfer["steps"][-1]["action_zh"]
+
+
+def test_junior_u02_clock_units_and_angle_constructions():
+    from fractions import Fraction
+
+    group = {"t04.s1", "t04.s2", "t04.s3", "t04.s4", "t05.s1", "t05.s2", "t05.s3"}
+    specs = {spec["sub_kc_id"][-6:]: spec for spec in _bank(_J) if spec["unit_id"] == "j_math.u02"}
+    for topic in group:
+        spec = specs[topic]
+        _assert_no_length_cue(spec["unseen_transfer"])
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            _assert_no_length_cue(item)
+            x = env["val_v"]
+            if topic == "t04.s1":
+                assert int(item["final_answer"]) == 360 * x // 60
+                options = {
+                    _rational_option(o["text"]): o["misconception_code"]
+                    for o in item["final_options"]
+                    if o.get("misconception_code")
+                }
+                assert options == {
+                    x: "jm_word_rate_work_unit",
+                    Fraction(x, 2): "formula_misapplied",
+                    Fraction(360 * x, 100): "jm_angle_dms_base100",
+                }
+            elif topic == "t04.s2":
+                m = env["val_w"]
+                assert int(item["final_answer"]) == (60 * x + m) * 60 + 30
+                _assert_numeric_diagnoses(
+                    item,
+                    {
+                        10000 * x + 100 * m + 30: "jm_angle_dms_base100",
+                        3600 * x + m + 30: "formula_misapplied",
+                        3600 * x + 60 * (m + 30): "jm_word_rate_work_unit",
+                    },
+                )
+            elif topic == "t04.s4":
+                assert "指定" in item["stem_zh"] and "同样半径" in item["stem_zh"]
+                assert "弦" in item["final_answer"] and "弧" not in item["final_answer"]
+            elif topic == "t05.s1":
+                assert 0 < x < 90 and int(item["final_answer"]) == 270 - 2 * x
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        "90": "sign_inversion",
+                        str(180 - x): "formula_misapplied",
+                        str(180 - 2 * x): "jm_comp_supp_swap",
+                    },
+                )
+
+    _assert_numeric_diagnoses(
+        specs["t04.s2"]["unseen_transfer"],
+        {70: "jm_angle_dms_base100", 90: "sign_inversion", 60: "formula_misapplied"},
+    )
+    naming = specs["t04.s1"]["unseen_transfer"]
+    assert "顶点" in naming["steps"][0]["prompt_zh"]
+    assert "时针" not in str(naming["concept_rubric"])
+    assert "时针" not in str(naming["steps"][-1]["hints"])
+    rays = specs["t04.s3"]["unseen_transfer"]
+    assert "同侧" in rays["action_zh"] and "异侧" in rays["action_zh"]
+    assert int(rays["final_answer"]) == abs(2 - 3) + 2 + 3
+    cards = {card["sub_kc_id"]: card for card in _pack(_J, "feynman")}
+    trees = {tree["sub_kc_id"]: tree for tree in _pack(_J, "trees")}
+    for topic, word in {
+        "t04.s1": "分针",
+        "t04.s2": "秒",
+        "t04.s3": "同侧",
+        "t04.s4": "弦",
+        "t05.s1": "补角",
+        "t05.s2": "方程",
+        "t05.s3": "正北",
+    }.items():
+        kc = specs[topic]["sub_kc_id"]
+        assert word in cards[kc]["boundary_counterexample_zh"]
+        assert any(word in b["why_this_step_zh"] for b in trees[kc]["step_branches"])
+
+
+def test_junior_u02_boss_directed_clock_turns_and_interior_bisectors():
+    from fractions import Fraction
+
+    bosses = {r["spec"]["problem_id"]: r["spec"] for r in _pack(_J, "boss")}
+    directed = bosses["j_math.u02.boss04"]
+    turns = []
+    for params, env in _instances(directed):
+        item = _render_problem(directed, params, env)
+        h, m = env["val_v"], env["val_w"]
+        turn = 30 * h + Fraction(m, 2) - 6 * m
+        turns.append(turn)
+        assert 0 < turn < 360
+        assert "顺时针" in item["steps"][0]["prompt_zh"]
+        assert "借一度" not in str(item["steps"])
+        assert "jm_solid_face_edge_mix" not in str(item)
+        assert _rational_option(item["final_answer"]) == turn / Fraction(11, 2)
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(Fraction(60 * h, 11)): "domain_boundary_omitted",
+                str(turn / Fraction(13, 2)): "sign_inversion",
+                str(turn / 6): "formula_misapplied",
+            },
+        )
+    assert min(turns) < 180 < max(turns)
+    tr = directed["unseen_transfer"]
+    assert _rational_option(tr["final_answer"]) == Fraction(337, 22)
+    assert "一半" in tr["steps"][-1]["action_zh"]
+    right = bosses["j_math.u02.boss05"]
+    for params, env in _instances(right):
+        item = _render_problem(right, params, env)
+        a, b, c = item["steps"]
+        small = 45 - env["val_v"]
+        assert 0 < small < 45
+        assert b["options"][b["expected_answer"]] == str(small)
+        assert item["final_answer"] == "45"
+        assert "内角平分线" in item["stem_zh"]
+        assert "两倍" not in str(b["hints"][1]["sub_options"])
+        assert "jm_angle_dms_base100" not in str(item["steps"])
+    assert _rational_option(right["unseen_transfer"]["final_answer"]) == 43 + Fraction(47, 2)
+
+
+def test_junior_u02_supplement_transfer_diagnostic_keys():
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == "j_math.u02.t05.s1")
+    transfer = spec["unseen_transfer"]
+    assert transfer["final_answer"] == "178"
+    _assert_choice_diagnoses(
+        transfer, {"182": "sign_inversion", "2": "formula_misapplied", "88": "jm_comp_supp_swap"}
+    )
+
+
+def test_senior_u02_parity_checks_domain_before_formula():
+    choices = {"仅为奇函数", "仅为偶函数", "既奇又偶", "非奇非偶"}
+    cases = set()
+    for item in _unit_questions(_H, 2, "t06.s1"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        last = item["steps"][-1]
+        if ".boss05" in item["problem_id"]:
+            limit = int(re.search(r"\[-(\d+),", stem).group(1))
+            n = int(re.search(r"f\(-(\d+)\)", stem).group(1))
+            assert 0 < n < limit
+            middle = item["steps"][1]
+            assert middle["options"][middle["expected_answer"]] == str(n * n + n)
+            assert set(map(int, middle["options"].values())) == {
+                n * n,
+                n * n - n,
+                n * n + n,
+                -n * n - n,
+            }
+            outside = r"\ge" in stem
+            candidates = range(-limit, limit + 1)
+            assert int(item["final_answer"]) == sum(
+                (k * k + n >= n * n + n) == outside for k in candidates
+            )
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(2 * (limit - n) if outside else 2 * n + 1): "hm_ineq_endpt_eq_err",
+                    str(limit - n + 1 if outside else n): "hm_abs_neg_branch_drop",
+                    str(2 * limit + 1 if outside else 2 * n): "domain_boundary_omitted",
+                },
+            )
+            continue
+        assert set(last["options"].values()) == choices
+        if "/x" in stem:
+            coefficient, lower, upper = map(int, re.findall(r"(?<!\d)[1-9]\d*", stem))
+            assert coefficient and lower == upper and r"0)\cup(0" in stem
+            assert item["final_answer"] == "仅为奇函数"
+            assert "0" in last["action_zh"] and "-g(x)" in last["action_zh"]
+        else:
+            left, right = map(int, re.search(r"\[-(\d+),(\d+)\]", stem).groups())
+            assert left < right
+            assert item["final_answer"] == "非奇非偶"
+            assert f"-{right}" in last["action_zh"]
+        cases.add(item["final_answer"])
+    assert cases == {"仅为奇函数", "非奇非偶"}
+
+
+def test_senior_u02_parity_values_and_graph_witnesses():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 2, "t06.s2", "t06.s3", "t08.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        answer = item["final_answer"]
+        step = item["steps"][-1]
+        if item["sub_kc_id"].endswith("t06.s2"):
+            if "x>0" in stem:
+                a, b, x = map(int, re.search(r"=(\d+)x\+(\d+).*?\(-(\d+)\)", stem).groups())
+                assert int(answer) == -(a * x + b)
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(a * x + b): "sign_inversion",
+                        str(-a * x + b): "hm_piecewise_branch_err",
+                        str(-a * x): "formula_misapplied",
+                    },
+                )
+            elif r"x\le0" in stem:
+                a, b, x = map(int, re.search(r"=(\d+)-(\d+)x.*?\((\d+)\)", stem).groups())
+                assert int(answer) == a + b * x
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(a - b * x): "hm_piecewise_branch_err",
+                        str(-a - b * x): "sign_inversion",
+                        str(b * x): "formula_misapplied",
+                    },
+                )
+            else:
+                assert int(answer) == int(re.search(r"\+(\d+)\$", stem).group(1))
+        elif item["sub_kc_id"].endswith("t06.s3"):
+            if "比较" in stem:
+                negative, positive = map(int, re.findall(r"g\(-?([1-9]\d*)\)", stem))
+                assert negative > positive
+                assert answer == f"$g(-{negative})<g({positive})<g(0)$"
+            else:
+                endpoint = int(re.search(r"f\(-?(\d+)\)", stem).group(1))
+                assert answer == f"$(-{endpoint},{endpoint})$"
+                assert "等号" in step["action_zh"]
+        elif r"\frac" in stem:
+            assert answer == "原点"
+        else:
+            if "g(x)" in stem:
+                p, q = map(int, re.search(r"=(\d+)/\(x\^2\+(\d+)\)", stem).groups())
+                assert answer == f"关于纵轴对称且经过 $(0,{Fraction(p, q)})$"
+            else:
+                p = int(re.search(r"=(\d+)x/", stem).group(1))
+                assert answer == f"关于原点对称且经过 $(1,{Fraction(p, 2)})$"
+            assert all("对称且经过" in opt for opt in step["options"].values())
+
+
+def test_junior_u02_minor_clock_angle_and_rotating_rays():
+    from fractions import Fraction
+
+    observed = {}
+    for spec in _bank(_J):
+        if not spec["sub_kc_id"].startswith("j_math.u02.t06.s") or spec["sub_kc_id"].endswith(
+            ".s1"
+        ):
+            continue
+        topic = spec["sub_kc_id"][-2:]
+        for params, env in _instances(spec):
+            item = _render_problem(spec, params, env)
+            n = env["val_v"]
+            if topic == "s3":
+                minute, hour = 6 * n, Fraction(n, 2)
+                gap = abs(minute - hour)
+                assert 0 < gap < 360
+                observed[n] = min(gap, 360 - gap)
+                assert _rational_option(item["final_answer"]) == observed[n]
+                if gap > 180:
+                    assert "360" in item["steps"][1]["action_zh"]
+                other = (minute + hour) % 360
+                expected = {
+                    min(minute, 360 - minute): "formula_misapplied",
+                    hour: "domain_boundary_omitted",
+                    min(other, 360 - other): "sign_inversion",
+                }
+                assert {
+                    _rational_option(o["text"]): o["misconception_code"]
+                    for o in item["final_options"]
+                    if o.get("misconception_code")
+                } == expected
+            elif topic == "s2":
+                m = env["val_w"]
+                assert 0 < n + m < 90
+                assert "内角平分线" in item["stem_zh"]
+                assert _rational_option(item["final_answer"]) == n + m
+            else:
+                assert topic == "s4"
+                m = env["val_w"]
+                assert _rational_option(item["final_answer"]) == Fraction(m, n)
+                first = item["steps"][0]
+                assert all("，" not in opt for opt in first["options"].values())
+                assert "半圈" in first["why_zh"]
+            _assert_no_length_cue(item)
+        ut = spec["unseen_transfer"]
+        if topic == "s3":
+            assert "固定" in ut["stem_zh"] and "同向" in ut["stem_zh"]
+            assert _rational_option(ut["final_answer"]) == Fraction(2, 5 - 2)
+    assert len(observed) == 24
+    assert observed[32] == 176 and observed[33] == Fraction(357, 2)
+    assert observed[59] == Fraction(71, 2)
+
+
+def test_senior_u02_guaranteed_period_and_which_axis():
+    from fractions import Fraction
+
+    seen = Counter()
+    for item in _unit_questions(_H, 2, "t07.s1", "t07.s2", "t07.s3", "t07.s4"):
+        stem = item["stem_zh"]
+        key = item["sub_kc_id"][-6:]
+        answer = item["final_answer"]
+        _assert_no_length_cue(item)
+        seen[key] += 1
+        if key == "t07.s1":
+            if m := re.search(r"f\((\d+)\+x\)=f\((\d+)-x\)", stem):
+                a, b = map(int, m.groups())
+                assert ("任意实数" in stem or "在实数集上满足" in stem) and _rational_option(
+                    answer
+                ) == Fraction(a + b, 2)
+            elif m := re.search(r"f\(x\)\+f\((\d+)-x\)=(\d+)", stem):
+                a, b = map(int, m.groups())
+                assert (
+                    ("任意实数" in stem or "在实数集上满足" in stem)
+                    and answer == f"$({a // 2},{b // 2})$"
+                    and a % 2 == b % 2 == 0
+                )
+            else:
+                _, b = map(int, re.search(r"\((\d+),(\d+)\)", stem).groups())
+                assert int(answer) == 2 * b - 1
+        elif key == "t07.s2":
+            assert "任意实数" in stem
+            step = item["steps"][-1]
+            if "1/g(x)" in stem:
+                assert r"g(x)\ne0" in stem
+                h, v, t = map(
+                    int, re.search(r"g\(x\+(\d+)\).*?g\(0\)=(\d+).*?g\((\d+)\)", stem).groups()
+                )
+                assert t == 3 * h and _rational_option(answer) == Fraction(1, v)
+            elif "f(0)=" in stem:
+                assert int(answer) == -3
+            else:
+                h = int(re.search(r"f\(x\+(\d+)\)", stem).group(1))
+                if ".boss06" in item["problem_id"]:
+                    step = item["steps"][0]
+                    v = int(re.search(r"f\(1\)=(\d+)", stem).group(1))
+                    t = int(re.search(r"求 \$f\((\d+)\)", stem).group(1))
+                    count, rem = divmod(t + 1, h)
+                    assert h > 2 and rem == 0 and int(answer) == (-1) ** (count + 1) * v
+                    assert "倍平移量" not in step["prompt_zh"]
+                else:
+                    assert "不恒为零" in stem
+                options = {_rational_option(value) for value in step["options"].values()}
+                assert options == {Fraction(h, 2), h, 2 * h, 3 * h}
+                assert _rational_option(step["options"][step["expected_answer"]]) == 2 * h
+                assert "最小" in step["action_zh"]
+        elif key == "t07.s3":
+            period, start, value, target = map(int, re.findall(r"-?\d+", stem))
+            assert "一个周期" in stem
+            assert (target + start) % period == 0
+            assert int(answer) == (-value if "奇函数" in stem else value)
+        else:
+            assert "任意实数" in stem and "$x,y$" in stem
+            a, b, c = re.search(r"[fg]\((\d+)\)=(\d+).*?[fg]\((-[\d/]+)\)", stem).groups()
+            if "g(x)g(y)" in stem:
+                assert Fraction(c) == -int(a)
+                assert _rational_option(answer) == Fraction(1, int(b))
+                assert r"\ne0" in item["steps"][-1]["action_zh"]
+            else:
+                assert _rational_option(answer) == Fraction(c) * int(b) / int(a)
+    assert len(seen) == 4 and min(seen.values()) > 45
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_l2_bilingual_choices_do_not_single_out_the_solution(subject):
+    flagged = set()
+    for key in KC_TEMPLATE_REGISTRY:
+        if not key.startswith(subject + "."):
+            continue
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                for lang_index, lang in enumerate(("zh", "en")):
+                    answer = getattr(card, "correct_" + lang)
+                    others = [o[lang_index] for o in card.distractors]
+                    width = _option_width(answer)
+                    longest = max(map(_option_width, others))
+                    if width - longest >= 4 and width >= 1.35 * longest:
+                        flagged.add((key, unseen, lang))
+                if key == "h_math.u12.t06.s3" and not unseen:
+                    a, n = map(
+                        int, re.search(r"a_1\s*=\s*(\d+).*?S_\{(\d+)\}", card.stem_zh).groups()
+                    )
+                    assert card.correct_zh == card.correct_en == f"${a * n}$"
+                if key == "h_math.u14.t01.s1" and unseen:
+                    assert "times" not in card.correct_en
+                if key == "j_math.u11.t09.s1" and not unseen:
+                    assert all("vertex" in en and "顶点" in zh for zh, en, _ in card.distractors)
+                if key == "j_math.u11.t11.s2" and not unseen:
+                    for text in [card.correct_en, *(o[1] for o in card.distractors)]:
+                        match = re.fullmatch(r"max (-?\d+), min (-?\d+), diff (\d+)", text)
+                        assert match, text
+                        high, low, gap = map(int, match.groups())
+                        assert high - low == gap
+    assert not flagged, sorted(flagged)
+
+
+def test_senior_u02_function_inputs_and_output_witnesses():
+    for item in _unit_questions(_H, 2, "t01.s1", "t01.s2", "t01.s3", "t02.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        last = item["steps"][-1]
+        opts = last["options"]
+        answer = item["final_answer"]
+        key = item["sub_kc_id"][-6:]
+        if key == "t01.s1":
+            if "y^2" in stem:
+                n = int(re.search(r"y\^2=x-(\d+)", stem).group(1))
+                assert f"$x={n + 1}$" in stem
+                assert answer == "$1,2$"
+                assert "两个" in last["action_zh"]
+                assert set(opts.values()) == {"$1,2$", "$1,1$", "$0,2$", "$2,2$"}
+            else:
+                inputs = set(map(int, re.findall(r"\d+", stem)))
+                assert len(inputs) == 2
+                for k, opt in opts.items():
+                    pairs = list(map(int, re.findall(r"\d+", opt)))
+                    assert len(pairs) % 2 == 0
+                    assert (Counter(pairs[::2]) == Counter(inputs)) == (
+                        k == last["expected_answer"]
+                    )
+        elif key == "t01.s2":
+            if "自然定义域" in stem:
+                assert answer == "定义域不同，公共部分同值"
+                assert "无定义" in last["action_zh"]
+            elif "仪器" in stem:
+                assert r"\le u<" in answer
+            else:
+                v = int(re.search(r"x\^2-\d+\}\{x-(\d+)", stem).group(1))
+                assert rf"x+{v}" in answer and rf"\ne {v}" in answer
+        elif key == "t01.s3":
+            if r"\dfrac" in stem:
+                assert int(answer) == int(re.search(r"y=(\d+)\+", stem).group(1))
+                assert r"\ne" in last["action_zh"]
+            elif "x<" in stem:
+                assert answer.startswith("$(") and "不能" in last["action_zh"]
+            else:
+                p, q = map(int, re.search(r"x\^2-(\d+)x\+(\d+)", stem).groups())
+                assert answer == rf"$[{q - (p // 2) ** 2},+\infty)$"
+        elif ".boss02" in item["problem_id"]:
+            a, b, c = map(int, re.search(r"f\(x\+(\d+)\)=x\^2-(\d+)x\+(\d+)", stem).groups())
+            target = a + b // 2
+            assert int(answer) == (a * a + a * b + c if "求 $f(0)" in stem else target)
+            assert "hm_ineq_endpt_eq_err" not in str(item["steps"])
+        elif "2t-" in stem:
+            d, b, y = map(int, re.search(r"2t-(\d+)\)=t\+(\d+).*?f\((\d+)\)", stem).groups())
+            assert (y + d) % 2 == 0 and y != d
+            assert int(answer) == (y + d) // 2 + b
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(y + b): "hm_set_rep_var_confused",
+                    str((y - d) // 2 + b): "sign_inversion",
+                    str(y + d + b): "formula_misapplied",
+                },
+            )
+        else:
+            d, b, y = map(int, re.search(r"x\+(\d+)\)=x\^2\+(\d+).*?f\((\d+)\)", stem).groups())
+            assert int(answer) == (y - d) ** 2 + b
+
+
+@pytest.mark.parametrize(("angle", "mode"), [(20, "fz_u"), (73, "bend"), (160, "bisector")])
+def test_junior_parallel_line_does_not_force_equal_angles(angle, mode):
+    template = "math_angle_parallel_v1"
+    params = {"angle": angle, "mode": mode}
+    zh = render_visualizer_template(template, params=params)
+    en = render_visualizer_template(template, params=params, lang="en")
+    assert "平行线把折角分成两个相等的角" not in zh
+    assert "不一定" in zh and "平分" in zh
+    view = _check_kit_copy(_J, template, en)
+    assert set(view["terms"]["pairs"]) == {"f", "z", "u"}
+    for html in (zh, en):
+        assert _kit_attrs(html, "ap-ang")["value"] == str(angle)
+        offset = _kit_attrs(html, "ap-offset")
+        assert int(offset["min"]) < 0 < int(offset["value"]) < int(offset["max"]) < 10
+        assert "slider.value=slider.defaultValue" in html
+        assert "tilt.value=tilt.defaultValue" in html
+        assert "pair='f'" in html
+        assert "ap-right" in html and "ap-split-up" in html
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", html))
+
+
+def test_senior_u02_monotonicity_requires_one_interval_and_ordered_inputs():
+
+    for item in _unit_questions(_H, 2, "t04.s1", "t04.s2", "t04.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        k = item["sub_kc_id"][-6:]
+        ans = item["final_answer"]
+        st = item["steps"][-1]
+        if k == "t04.s1":
+            if "反驳" in stem:
+                n = int(re.search(r"x-(\d+)", stem).group(1))
+                for key, opt in st["options"].items():
+                    x, y = map(int, re.findall(r"-?\d+", opt))
+                    assert x < y and n not in (x, y)
+                    valid = 1 / (x - n) < 1 / (y - n)
+                    assert valid == (key == st["expected_answer"])
+            elif "-1/(x+" in stem:
+                n, x, y = map(int, re.search(r"x\+(\d+)\).*?x=(-?\d+).*?x=(-?\d+)", stem).groups())
+                assert x < -n < y and ans == f"$g({x})>0>g({y})$"
+            else:
+                assert "递减" in ans and "整体无单调性" in ans
+                assert sum("整体" in opt for opt in st["options"].values()) >= 3
+                assert "跨" in st["action_zh"]
+        elif ".boss04" in item["problem_id"]:
+            assert "移项得" not in str(item["steps"])
+            assert "hm_monotone_interval_union" not in str(item["steps"])
+            if "改为" in stem:
+                assert ans == "85/2" and "递增" in st["action_zh"]
+            else:
+                n = int(re.search(r"x\+(\d+)/x", stem).group(1))
+                root = math.isqrt(n)
+                assert root**2 == n and int(ans) == 2 * root
+                assert "st" in st["action_zh"]
+        elif k == "t04.s2":
+            if "a<b" in stem:
+                n, m = map(int, re.search(r"\(x-(\d+)\)\^2.*?(\d+)\\le a", stem).groups())
+                assert m > n and f"(b-a)(a+b-{2 * n})>0" in ans
+                assert all("(b-a)" in opt or "(a-b)" in opt for opt in st["options"].values())
+            elif "x<y" in stem:
+                assert ans == "$g(x)>g(y)$"
+            else:
+                m, n = map(int, re.search(r"f\((\d+)\)-f\((\d+)\)", stem).groups())
+                assert int(ans) == m - n
+        else:
+            limit, x = map(int, re.search(r"0,(\d+)\].*?[fg]\((\d+)\)", stem).groups())
+            assert x < limit
+            decreasing = "递减" in stem
+            closed = r"\le" in stem
+            expected = (
+                f"$[0,{x})$"
+                if not decreasing
+                else (f"$[{x},{limit}]$" if closed else f"$({x},{limit}]$")
+            )
+            assert ans == expected
+            codes = st["distractor_misconceptions"]
+            assert set(codes.values()) == {
+                "hm_ineq_endpt_eq_err",
+                "domain_boundary_omitted",
+                "sign_inversion",
+            }
+
+
+def test_senior_u02_extrema_require_an_attainable_point():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 2, "t05.s1", "t05.s2", "t05.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        k = item["sub_kc_id"][-6:]
+        ans = item["final_answer"]
+        st = item["steps"][-1]
+        if k == "t05.s1":
+            assert all("最大值" in opt and "最小值" in opt for opt in st["options"].values())
+            if "温度" in stem:
+                lo, hi = map(int, re.search(r"\[(\d+),(\d+)\)", stem).groups())
+                assert "无最小值" in ans and [int(v) for v in re.findall(r"\d+", ans)] == [hi - lo]
+            else:
+                shift, right = map(int, re.search(r"x\+(\d+).*?0,(\d+)", stem).groups())
+                closed = "[0," in stem
+                assert ("无最大值" if closed else "无最小值") in ans.replace("没有", "无")
+                assert [int(v) for v in re.findall(r"\d+", ans)] == [
+                    shift if closed else right + shift
+                ]
+        elif k == "t05.s2":
+            if r"0<x\le" in stem:
+                limit, p = map(int, re.search(r"0<x\\le (\d+).*?x\+(\d+)/x", stem).groups())
+                root = math.isqrt(p)
+                assert p == root**2 and 0 < limit < root
+                assert _rational_option(ans) == limit + Fraction(p, limit)
+                assert "st" in st["action_zh"] and "递减" in st["action_zh"]
+                assert (
+                    st["distractor_misconceptions"][
+                        next(
+                            code for code, value in st["options"].items() if value == str(2 * root)
+                        )
+                    ]
+                    == "hm_am_gm_eq_unverified"
+                )
+            elif "负半轴" in stem:
+                p = int(re.search(r"t\+(\d+)/t", stem).group(1))
+                assert int(ans) < 0 and int(ans) ** 2 == p
+                assert "s=-t" in st["action_zh"]
+            else:
+                a, b = map(int, re.search(r"y=(\d+)x\+\\dfrac\{(\d+)", stem).groups())
+                assert _rational_option(ans) > 0 and _rational_option(ans) ** 2 == Fraction(b, a)
+        elif "求 $t$ 的最大值" in stem:
+            lo, hi = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+            assert int(ans) == hi
+            errors = {
+                _rational_option(o["text_zh"])
+                for o in item.get("eedi_choices", [])
+                if not o["is_correct"]
+            }
+            if errors:
+                assert errors == {lo, hi + lo, Fraction(hi + lo, 2)}
+        elif "求 $t$ 的最小值" in stem:
+            vertex, width = map(int, re.search(r"x-(\d+).*?t\+(\d+)", stem).groups())
+            assert int(ans) == vertex - width
+        else:
+            vertex, lo, hi = map(int, re.search(r"x-(\d+).*?\[(\d+),(\d+)\]", stem).groups())
+            assert int(ans) == max((lo - vertex) ** 2, (hi - vertex) ** 2)
+
+
+def test_senior_u02_input_and_output_reflections_preserve_matrix():
+
+    kc = "h_math.u02.t08.s1"
+    template = next(x for x in _bank(_H) if x["sub_kc_id"] == kc)
+    tree = next(x for x in _pack(_H, "trees") if x["sub_kc_id"] == kc)
+    matrix = template["steps"][-1]
+    assert matrix["step_id"] == "s_matrix_blank"
+    assert matrix["expected_answer"] == r"\begin{bmatrix}-1 & 0 \\ 0 & -1\end{bmatrix}"
+    assert (
+        [st["step_id"] for st in template["steps"]]
+        == [br["step_id"] for br in tree["step_branches"]]
+        == list(tree["step_branch_index"])
+    )
+    assert tree["step_branches"][-1] == tree["step_branch_index"]["s_matrix_blank"]
+    for item in _unit_questions(_H, 2, "t08.s1", "t08.s2"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        ans = item["final_answer"]
+        if ".boss07" in item["problem_id"]:
+            right, down, target = map(int, re.findall(r"\d+", stem)[1:])
+            assert 0 < right and 0 < down
+            assert "hm_composite_inner_dom" not in str(item)
+            if target == 0:
+                assert int(ans) == 2 * right
+            else:
+                assert target == down and int(ans) == 3
+                assert "重根" in item["steps"][-1]["action_zh"]
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        "1": "hm_func_shift_reflect_err",
+                        "2": "hm_abs_neg_branch_drop",
+                        "4": "formula_misapplied",
+                    },
+                )
+        elif "纵轴" in stem:
+            a, b = map(int, re.search(r"y=(\d+)x\+(\d+)", stem).groups())
+            assert ans == f"$y=-{a}x+{b}$"
+            assert "纵坐标" in item["steps"][1]["action_zh"]
+        elif "向右" in stem:
+            a, b = map(int, re.findall(r"\d+", stem)[-2:])
+            assert ans == f"$y=(x-{a})^2+{b}$"
+        elif "向左" in stem:
+            a, b = map(int, re.search(r"x-(\d+)\).*?平移 \$(\d+)", stem).groups())
+            assert int(ans) == a - b
+        elif "交点" in stem:
+            assert ans == "三个" and "重根" in item["steps"][1]["action_zh"]
+        elif "f(x)=" in stem:
+            a, b, n = map(int, re.search(r"f\(x\)=(\d+)x-(\d+).*?f\(-(\d+)\)", stem).groups())
+            assert int(ans) == abs(-a * n - b) - (a * n - b)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-2 * a * n): "hm_abs_neg_branch_drop",
+                    "0": "hm_func_shift_reflect_err",
+                    str(2 * (a * n + b)): "sign_inversion",
+                },
+            )
+        else:
+            p, q = map(int, re.search(r"g\(x\)=x-(\d+).*?lvert-(\d+)", stem).groups())
+            assert _rational_option(ans) == q - p + abs(-q - p)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-2 * p): "hm_abs_neg_branch_drop",
+                    "0": "sign_inversion",
+                    str(2 * (q - p)): "hm_func_shift_reflect_err",
+                },
+            )
+
+
+def test_senior_u02_composite_domains_and_intermediate_values():
+    from fractions import Fraction
+
+    def endpoint(text):
+        return tuple(map(Fraction, re.findall(r"-?\d+(?:/\d+)?", text)))
+
+    for item in _unit_questions(_H, 2, "t09.s1", "t09.s2", "t09.s3", "t09.s4"):
+        stem = item["stem_zh"]
+        ans = item["final_answer"]
+        key = item["sub_kc_id"][-6:]
+        last = item["steps"][-1]
+        _assert_no_length_cue(item)
+        if ".boss08" in item["problem_id"]:
+            w, v = map(int, re.search(r"sqrt\{(\d+)-t\}.*?x-(\d+)", stem).groups())
+            assert "hm_func_same_dom_only_rule" not in str(item)
+            assert 0 < v < w
+            assert int(ans) == (4 * w if "长度" in stem else v)
+            if "长度" not in stem:
+                assert "右半段" in last["action_zh"] and "递减" in last["action_zh"]
+            for step in item["steps"][:2]:
+                assert int(step["options"][step["expected_answer"]]) == w
+        elif "f(2x+1)" in stem:
+            a, b = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+            left, right = Fraction(a - 1, 2), Fraction(b - 1, 2)
+            assert ans == f"$[{left},{right}]$"
+            _assert_choice_diagnoses(
+                item,
+                {
+                    f"$[{left + 1},{right + 1}]$": "sign_inversion",
+                    f"$[{left},{right})$": "hm_ineq_endpt_eq_err",
+                    f"$[{a - 1},{b - 1}]$": "formula_misapplied",
+                },
+            )
+        elif key in ("t09.s1", "t09.s2"):
+            if "定义域" in stem:
+                a, b = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+                if "恰为" in stem:
+                    h = int(re.search(r"x\+(\d+)", stem).group(1))
+                    assert endpoint(ans) == (a + h, b + h)
+                elif "f(2x)" in stem:
+                    assert endpoint(ans) == (Fraction(a, 2), Fraction(b, 2))
+                else:
+                    assert endpoint(ans) == (0, b - a)
+            elif "f(2x)=" in stem:
+                w, t = map(int, re.search(r"x\+(\d+).*?f\((\d+)\)", stem).groups())
+                assert 2 * (int(ans) - w) == t
+            else:
+                assert "任意实数" in stem
+                v, w, t = map(int, re.search(r"2x\+(\d+)\)=x-(\d+).*?f\((\d+)\)", stem).groups())
+                assert 2 * (int(ans) + w) + v == t
+        elif key == "t09.s3":
+            up = "sqrt{x-" in stem
+            cut = int(re.search(r"sqrt\{(?:x-)?(\d+)", stem).group(1))
+            assert (rf"$[{cut},+\infty)$" if up else rf"$(-\infty,{cut}]$") in ans
+            assert "零" in last["action_zh"]
+        elif r"\lvert" in stem:
+            n, m = map(int, re.search(r"rvert-(\d+).*?\)\)=(\d+)", stem).groups())
+            assert ans == rf"$x=\pm{2 * n + m}$"
+            assert "值域" in last["action_zh"]
+        elif "解集" in stem:
+            n, k = map(int, re.search(r"x\^2-(\d+).*?\)\)=(\d+)", stem).groups())
+            m = math.isqrt(k + n)
+            assert m * m == k + n and m > n
+            assert list(map(int, re.findall(r"sqrt\{(\d+)\}", ans))) == [n + m, n + m]
+            assert "值域" in last["action_zh"]
+        else:
+            k = int(re.search(r"\)\)=(\d+)", stem).group(1))
+            assert int(ans) == -math.isqrt(k)
+
+
+def test_senior_u02_power_coefficients_domains_and_parity():
+    for item in _unit_questions(_H, 2, "t10.s1", "t10.s2"):
+        stem, answer = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        first = item["steps"][0]
+        if "严格递增" in first["prompt_zh"]:
+            choices = set(first["options"].values())
+            assert {"$x^3$", "$1/x$"} <= choices <= {"$x^3$", "$x^2$", "$1/x$"}
+            assert first["options"][first["expected_answer"]] == "$x^3$"
+            assert r"\sqrt" not in first["prompt_zh"]
+        if "系数" in stem or re.search(r"\([at]-\d+\)x", stem):
+            a = int(re.search(r"\([at]-(\d+)\)x", stem).group(1))
+            assert int(answer) == a + 1
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(a - 1): "hm_func_shift_reflect_err",
+                    str(a): "formula_misapplied",
+                    str(1 - a): "sign_inversion",
+                },
+            )
+            assert "1" in item["steps"][1]["action_zh"]
+        elif "指数为" in stem:
+            m = int(re.search(r"指数为 \$(\d+)", stem).group(1))
+            assert answer == "$y=x^{" + str(m) + "}$"
+        elif "x=1/" in stem:
+            assert answer == "$x^3<x^2<x$"
+            assert int(re.search(r"x=1/(\d+)", stem).group(1)) > 1
+        elif "x^{-" in stem:
+            exponent = int(re.search(r"x\^\{-(\d+)\}", stem).group(1))
+            assert exponent % 2 == 1
+            assert answer == "定义域排除零，是奇函数"
+            assert all(
+                "定义域" in opt and "函数" in opt for opt in item["steps"][1]["options"].values()
+            )
+        else:
+            power = int(re.search(r"x\^\{(\d+)\}", stem).group(1))
+            assert power > 0 and power % 2 == 0
+            assert answer == "偶函数，在负半轴递减"
+
+
+def test_senior_u02_whole_number_price_and_fee_boundaries():
+    from fractions import Fraction
+
+    checked = Counter()
+    for item in _unit_questions(_H, 2, "t10.s3"):
+        stem, answer = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        nums = list(map(int, re.findall(r"\d+", stem)))
+        if ".boss09" in item["problem_id"]:
+            capacity, low, high = nums[:3]
+            assert low == 1 and high < capacity / 2
+            assert "限价" not in str(item["steps"])
+            values = [x * (capacity - x) for x in range(1, high + 1)]
+            assert int(answer) == (
+                (capacity // 2) ** 2 - max(values) if "放宽" in stem else max(values)
+            )
+            _, axis, _ = item["steps"]
+            assert axis["options"][axis["expected_answer"]] == str(capacity // 2)
+            assert len(set(axis["distractor_misconceptions"].values())) == 3
+            if "放宽" not in stem:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str((capacity // 2) ** 2): "domain_boundary_omitted",
+                        str(high * (capacity + high)): "sign_inversion",
+                        str(high**2): "hm_am_gm_eq_unverified",
+                    },
+                )
+        elif "销量" in stem:
+            assert "整数" in item["steps"][0]["prompt_zh"]
+            cost, capacity = nums
+            scores = [(x - cost) * (capacity - x) for x in range(cost, capacity + 1)]
+            assert int(answer) == max(scores)
+            if (cost + capacity) % 2:
+                assert scores.count(max(scores)) == 2
+                assert Fraction((capacity - cost) ** 2, 4) in {
+                    _rational_option(o["text"]) for o in item["final_options"]
+                }
+                checked["integer"] += 1
+        else:
+            cap, base, rate, duration = nums
+            assert "费" in item["steps"][0]["prompt_zh"]
+            assert "共收" in stem
+            assert int(answer) == base + max(0, duration - cap) * rate
+            checked["equal" if cap == duration else "above" if duration > cap else "below"] += 1
+    assert set(checked) == {"integer", "equal", "above", "below"}
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_math_distractor_diagnoses_identify_individual_errors(subject):
+    specs = itertools.chain(
+        _bank(subject),
+        (row["spec"] for row in _pack(subject, "boss")),
+        (row["spec"] for row in _pack("h_math_part01", "variants")) if subject == _H else (),
+    )
+    for spec in specs:
+        for item in spec, spec["unseen_transfer"]:
+            for step in item["steps"]:
+                codes = step.get("distractor_misconceptions", {})
+                assert len(codes) == len(set(codes.values())), (
+                    item["problem_id"],
+                    step["step_id"],
+                    codes,
+                )
+
+
+def test_senior_u01_am_gm_product_is_not_the_equality_condition():
+    reviewed = set()
+    for spec in _unit_specs_for_review(_H, 1, ("t07.s3",)):
+        for item in spec, spec["unseen_transfer"]:
+            first = item["steps"][0]
+            if r"a+b=2\sqrt{ab}" not in first["prompt_zh"]:
+                continue
+            assert "正数" in first["prompt_zh"] and "充要条件" in first["prompt_zh"]
+            assert first["options"][first["expected_answer"]] == "$a=b$"
+            assert {
+                first["options"][k]: v for k, v in first["distractor_misconceptions"].items()
+            } == {
+                r"$a\ne b$": "hm_am_gm_eq_unverified",
+                "$ab=1$": "formula_misapplied",
+            }
+            assert r"\frac12" in first["why_zh"] and "乘积" in first["why_zh"]
+            assert set(first["hints"][1]["sub_options"]) == {"底数为正", "底数为负", "底数为零"}
+            reviewed.add(item["problem_id"])
+    assert reviewed == {"bank_h_math_u01_t07_s3", "h_math.u01.t07.s3__ctx_c_transfer"}
+
+
+def _check_prerequisite_labels(subject, positions):
+    later = _later_prerequisites(subject, positions)
+    needed = {positions[kc] for kc, _ in later}
+    labelled = {where for where in positions.values() if where[2].startswith("先学")}
+    assert needed == labelled, (needed - labelled, labelled - needed)
+    assert all("·" in title and not title.endswith("·") for _, _, title in labelled)
+
+
+def test_bnu_junior_revised_variables_and_geometry():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "bnu_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [6, 6, 7, 6, 6, 3]
+    assert view["volumes"][1]["chapters"][5]["title_zh"].endswith("变量之间的关系")
+    assert view["volumes"][2]["chapters"][6]["title_zh"].endswith("命题与证明")
+    positions = _edition_positions(_J, "bnu_2024")
+    for name, loc in {
+        "u02.t01.s1": ("grade7_a", "ch01"),
+        "u12.t11.s1": ("grade7_b", "ch03"),
+        "u06.t08.s1": ("grade7_b", "ch05"),
+        "u10.t01.s3": ("grade7_b", "ch06"),
+        "u08.t05.s1": ("grade8_a", "ch01"),
+        "u08.t07.s1": ("grade8_a", "ch02"),
+        "u08.t08.s1": ("grade8_a", "ch03"),
+        "u10.t01.s1": ("grade8_a", "ch04"),
+        "u10.t05.s1": ("grade8_a", "ch05"),
+        "u03.t07.s2": ("grade8_a", "ch07"),
+        "u10.t05.s2": ("grade8_b", "ch02"),
+        "u03.t08.s1": ("grade8_b", "ch03"),
+        "u06.t03.s1": ("grade8_b", "ch06"),
+        "u12.t11.s3": ("grade9_a", "ch03"),
+        "u13.t01.s1": ("grade9_a", "ch06"),
+        "u11.t07.s1": ("grade9_b", "ch02"),
+    }.items():
+        assert positions[f"j_math.{name}"][:2] == loc, name
+    assert "先学根式化简" in positions["j_math.u08.t05.s1"][2]
+    _check_prerequisite_labels(_J, positions)
+
+
+@pytest.mark.parametrize(("base", "limit"), [(0.2, 4), (0.9, 20), (1, 6), (1.1, 12), (4, 20)])
+def test_senior_inverse_lab_respects_base_one_and_reflects_on_one_scale(base, limit):
+    tid = "hmath_exp_log_inv_v1"
+    params = {"a": base, "x_max": limit, "show_pow": True, "show_diag": False}
+    zh = render_visualizer_template(tid, params=params)
+    assert float(_kit_attrs(zh, "el-a")["value"]) == base
+    assert "常函数" in zh and "没有反函数" in zh
+    en = render_visualizer_template(tid, params=params, lang="en")
+    view = _check_kit_copy(_H, tid, en)
+    assert "no inverse" in view["terms"]["invalid"]
+    assert "log" in view["terms"]["noLog"].lower() and "undefined" not in view["terms"]["noLog"]
+    for html in (zh, en):
+        assert float(_kit_attrs(html, "el-a")["step"]) == 0.1
+        assert _kit_attrs(html, "el-xm")["value"] == str(limit)
+        assert _kit_attrs(html, "el-t")["value"] == "0.5"
+        assert "control.value=control.defaultValue" in html
+        assert "control.checked=control.defaultChecked" in html
+        assert "lastA" not in html and "a!==1" in html
+        assert "point(u,v)" in html and "point(v,u)" in html
+        for name, hue in (("exp", "accent"), ("log", "info"), ("pow", "ok")):
+            assert _kit_attrs(html, f"el-{name}-key")["fill"] == f"var(--{hue})"
+        assert "show('pow-key',checks[1].checked)" in html
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", html))
+    if base == 1:
+        assert "a=1" in zh and "无定义" in zh
+        assert "常函数" in re.search(r'id="el-k-m">([^<]+)', zh)[1]
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_boss_preview_and_prompts_follow_the_actual_scenarios(subject):
+    for row in _pack(subject, "boss"):
+        spec = row["spec"]
+        pool = spec["variant_pool"]
+        scenarios = pool if isinstance(pool, list) else pool["scenarios"]
+        assert spec["stem_zh"] == scenarios[0]["sc"], spec["problem_id"]
+        for scenario in scenarios:
+            assert scenario["sc"].endswith(scenario["question"]), spec["problem_id"]
+            for step, key in zip(
+                spec["steps"], ("a_question", "b_question", "question"), strict=True
+            ):
+                assert step["prompt_zh"] in ("{" + key + "}", scenario[key]), (
+                    spec["problem_id"],
+                    key,
+                )
+
+
+def test_junior_u03_vertical_angles_need_opposite_rays():
+    from fractions import Fraction
+
+    targets = set()
+    for item in _unit_questions(_J, 3, "t01.s1", "t01.s2", "t01.s3"):
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        numbers = list(map(int, re.findall(r"\d+", st)))
+        if "交于" in st and "条不同直线" not in st:
+            assert "内部" in st and "不共线的线段" in st
+            if ".boss01" in item["problem_id"]:
+                small = Fraction(180 - numbers[0], 2)
+                a, b, c = item["steps"]
+                assert "内角平分线" in st
+                assert a["options"][a["expected_answer"]] == "180"
+                assert _rational_option(b["options"][b["expected_answer"]]) == small
+                if "transfer" in item["problem_id"]:
+                    assert _rational_option(ans) == 180 - small / 2
+                else:
+                    assert {_rational_option(t) for t in c["options"].values()} == {
+                        small / 2,
+                        small,
+                        (180 - small) / 2,
+                        90 - small,
+                    }
+                    assert _rational_option(ans) == small / 2
+            elif "对顶角" in st:
+                left, vertex, right = re.search(r"\\angle ([AB])([A-Z])([CD])", st).groups()
+                target = (left + vertex + right).translate(str.maketrans("ABCD", "BADC"))
+                assert ans == r"$\angle " + target + "$"
+                targets.add((left, right))
+            else:
+                assert _rational_option(ans) == Fraction(180 - numbers[0], 2)
+        elif "条不同直线" in st:
+            n = numbers[0]
+            assert int(ans) == n * (n - 1)
+            pool = {_rational_option(o["text_zh"]) for o in item["eedi_choices"]}
+            assert pool == {n * (n - 1), n * (n - 1) // 2, 2 * n * (n - 1), n * (2 * n - 1)}
+            _assert_margin(_J, item)
+        elif "公共边" in st:
+            assert ans == "两角有公共边"
+        elif "平分线" in st:
+            assert int(ans) == 90
+        else:
+            assert "对顶角之和" in st
+            assert int(ans) == 180 - numbers[0] // 2
+    assert len(targets) == 4
+
+
+def test_senior_u03_distinguishes_radical_signs_and_negative_powers():
+    from fractions import Fraction
+
+    signs = set()
+    for item in _unit_questions(_H, 3, "t01.s1", "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        ans = _rational_option(item["final_answer"])
+        _assert_no_length_cue(item)
+        if ".boss01" in item["problem_id"]:
+            total, base = map(int, re.search(r"\^\{-x\}=(\d+).*?\(-(\d+)\)", st).groups())
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == base
+            assert int(b["options"][b["expected_answer"]]) == 1
+            assert ans == base * (total**2 - (4 if "a^x-a" in st else 2))
+            assert r"a>0" in st
+            delta = 4 if "a^x-a" in st else 2
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-ans): "hm_even_root_abs_drop",
+                    str(base * (total**2 + delta)): "sign_inversion",
+                    str(base * total**2): "formula_misapplied",
+                },
+            )
+        elif "sqrt[" in st:
+            n, neg, k = map(int, re.search(r"sqrt\[(\d+)\]\{\((-\d+)\)\^\{(\d+)\}", st).groups())
+            assert k == n and n >= 2
+            assert ans == (neg if n % 2 else abs(neg))
+            assert {_rational_option(o["text"]) for o in item["final_options"]} == {
+                neg,
+                -neg,
+                neg**2,
+                -(neg**2),
+            }
+        elif r"\sqrt{x^2}" in st:
+            value = int(re.search(r"x=(-\d+)", st)[1])
+            assert ans == abs(value) - value
+        elif "cdot" in st:
+
+            def exact_power(base, exp):
+                exponent = Fraction(exp)
+                n = int(base)
+                root = round(n ** (1 / exponent.denominator))
+                assert root**exponent.denominator == n
+                return Fraction(root) ** exponent.numerator
+
+            terms = re.findall(r"(\d+)\^\{(-?\d+/\d+)\}", st)
+            assert len(terms) == 2 and ans == exact_power(*terms[0]) * exact_power(*terms[1])
+        elif r"\left(" in st:
+            cube = int(re.search(r"\((\d+)", st)[1])
+            assert ans > 0 and ans**3 == Fraction(1, cube**2)
+        else:
+            total = int(re.search(r"=(\d+)", st)[1])
+            assert total >= 2
+            if "t/2" in st:
+                assert ")^2" not in st
+                assert ans**2 == total - 2 and (ans > 0) == ("t>0" in st)
+                signs.add(ans > 0)
+            elif "2^x-2" in st:
+                assert ans == total**2 - 4
+            else:
+                assert ans == total**2 - 2
+        for step in item["steps"]:
+            for hint in step["hints"]:
+                assert all("成立" not in s and "结果" not in s for s in hint.get("sub_options", []))
+    assert signs == {True, False}
+
+
+def test_junior_u03_perpendicular_segment_and_distance():
+    from fractions import Fraction
+
+    seen = Counter()
+    for item in _unit_questions(_J, 3, "t02.s1", "t02.s2", "t02.s3"):
+        if ".boss06" in item["problem_id"]:
+            continue  # Area problem covered with the translation models.
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        numbers = list(map(int, re.findall(r"\d+", st)))
+        if ".boss03" in item["problem_id"]:
+            assert "任意" in st and "垂足" in st
+            h, q, fixed, *rates = numbers
+            assert 0 < h < q
+            a, b, c = item["steps"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == h
+            assert _rational_option(b["options"][b["expected_answer"]]) == q - h
+            assert {_rational_option(v) for v in a["options"].values()} == {
+                h,
+                q,
+                h + q,
+                Fraction(h + q, 2),
+            }
+            assert int(ans) == (rates[0] * (q - h) if rates else fixed + h)
+            seen["pipeline"] += 1
+        elif "跳远" in st:
+            h, q = numbers
+            assert q - h >= 3 and int(ans) == h
+            assert {int(v["text_zh"]) for v in item["eedi_choices"]} == {h, q, q - h, h + q}
+            seen["jump"] += 1
+        elif "斜管" in st:
+            assert int(ans) == numbers[1] - numbers[0]
+        elif "不是垂足" in st:
+            assert ans == "大于 $2$"
+        elif "作弧" in st:
+            assert "两个不同" in st and "异于" in st
+            assert ans == r"$PQ$ 垂直平分 $AB$"
+        elif "直角" in st:
+            assert "$$" not in st and st.count("$") % 2 == 0
+            assert "内部" in st and int(ans) == 90 - numbers[0]
+        else:
+            h, q = numbers
+            assert 0 < h < q and int(ans) == h
+            assert {_rational_option(o["text"]) for o in item["final_options"]} == {
+                h,
+                q,
+                Fraction(h + q, 2),
+                h + q,
+            }
+    assert seen == {"pipeline": 41, "jump": 60}
+
+
+def test_senior_u03_exponential_direction_and_attainable_endpoints():
+    signs = set()
+    for item in _unit_questions(_H, 3, "t02.s1", "t02.s2", "t02.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        if ".boss02" in item["problem_id"]:
+            n, m = map(int, re.search(r"x-(\d+).*?x\\le (\d+)", st).groups())
+            a, b, c = item["steps"]
+            assert 0 < n < m and int(a["options"][a["expected_answer"]]) == n
+            assert int(b["options"][b["expected_answer"]]) == sum(x <= n for x in range(m + 1))
+            if "之比" in st:
+                assert int(ans) == 2**m
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(2**n): "domain_boundary_omitted",
+                        str(2 ** (m + 1)): "formula_misapplied",
+                        "1/" + str(2**m): "hm_exp_base_mono_swap",
+                    },
+                )
+            else:
+                assert int(ans) == 2 ** (m - n)
+        elif "向上" in st:
+            base, shift = map(int, re.findall(r"\d+", st))
+            assert ans == f"$(0,{shift + 1})$"
+            for o in item["final_options"]:
+                x, y = map(int, re.findall(r"-?\d+", o["text"]))
+                assert (base**x + shift == y) == (o["text"] == ans)
+        elif "渐近线" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == f"$y=-{n}$"
+        elif "严格递减" in st:
+            n = int(re.search(r"t-(\d+)", st)[1])
+            assert ans == f"$({n},{n + 1})$"
+        elif "值域" in st:
+            assert ans == "$(0,1]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    "$[0,1]$": "domain_boundary_omitted",
+                    "$(0,1)$": "hm_ineq_endpt_eq_err",
+                    r"$[1,+\infty)$": "hm_exp_base_mono_swap",
+                },
+            )
+        elif "不等式" in st:
+            n = int(re.search(r"\^\{(?:x-)?(\d+)", st)[1])
+            reverse = "-x" in st
+            signs.add(reverse)
+            assert st.endswith(("<1$。" if reverse else r"\le1$。"))
+            assert ans == (rf"$(-\infty,{n})$" if reverse else rf"$[{n},+\infty)$")
+        elif "右端点" in st:
+            assert ans == "$(0,1)$"
+        elif "令 $t=" in st:
+            n = int(re.search(r"t\^2-(\d+)t", st)[1])
+            assert n > 2 and int(ans) == 1 - n
+            assert "t=1" in item["steps"][-1]["action_zh"]
+        else:
+            n = int(re.search(r"\}-(\d+)\\cdot", st)[1])
+            assert n % 2 == 0 and n > 0 and int(ans) == -((n // 2) ** 2)
+            assert "可以取到" in item["steps"][-1]["action_zh"]
+    assert signs == {True, False}
+
+
+def test_junior_u03_find_the_transversal_before_naming_angle_pairs():
+    kinds = Counter()
+    cuts = set()
+    for item in _unit_questions(_J, 3, "t03.s1", "t03.s2", "t03.s3"):
+        if ".boss04" in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        if item["sub_kc_id"].endswith("t03.s2"):
+            assert set(item["steps"][-1]["options"].values()) == {
+                "同位角",
+                "内错角",
+                "同旁内角",
+                "对顶角",
+            }
+        if "下交点" in st:
+            upper, lower = re.findall(r"交点的([左右][上下])角", st)
+            if upper == lower:
+                relation = "同位角"
+            else:
+                assert upper[1] == "下" and lower[1] == "上"
+                relation = "同旁内角" if upper[0] == lower[0] else "内错角"
+            assert ans == relation
+            kinds[ans] += 1
+        elif "凸梯形" in st:
+            pair = tuple(re.findall(r"\\angle ([A-Z]{3})", st))
+            assert (
+                ans
+                == {
+                    ("EAB", "ADC"): "同位角",
+                    ("EBA", "BCD"): "同位角",
+                    ("BAC", "ACD"): "内错角",
+                    ("ABD", "BDC"): "内错角",
+                    ("DAB", "ADC"): "同旁内角",
+                    ("CBA", "BCD"): "同旁内角",
+                }[pair]
+            )
+            kinds[ans] += 1
+        elif "截线是哪一条" in st:
+            a, b = re.findall(r"\\angle ([A-Z]{3})", st)
+            assert "任意三点不共线" in st
+            edge = a[1] + b[1]
+            assert edge == a[1:] == b[:2] and len(set(a + b)) == 4
+            assert ans == "直线 $" + edge + "$"
+            cuts.add(edge)
+        elif "被截线" in st:
+            assert ans == "$AE,BF$"
+        elif "右上方" in st:
+            assert ans == "同位角"
+        else:
+            n = int(re.search(r"\d+", st)[0])
+            assert int(ans) == (180 - n if "同旁内角" in st else n // 2)
+    assert kinds == {"同位角": 8, "内错角": 8, "同旁内角": 8}
+    assert len(cuts) >= 8
+
+
+def test_senior_u03_logarithms_keep_each_original_argument_positive():
+    from fractions import Fraction
+
+    orders = set()
+    for item in _unit_questions(_H, 3, "t03.s1", "t03.s2", "t03.s3"):
+        st = item["stem_zh"]
+        if ".boss09" in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        answer = item["final_answer"]
+        if ".boss03" in item["problem_id"]:
+            center, radius = map(int, re.search(r"x-(\d+).*?=2\\log_\{2\}(\d+)", st).groups())
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == center
+            assert int(b["options"][b["expected_answer"]]) == radius**2
+            assert center < radius
+            assert int(answer) == (center - radius if "较小" in st else center**2 - radius**2)
+            assert "两解" in c["action_zh"] and "真数" in c["action_zh"]
+        elif "N=" in st:
+            base, exponent = map(int, re.search(r"\{(\d+)\}N=(-?\d+)", st).groups())
+            assert _rational_option(answer) == Fraction(base) ** exponent
+        elif r"\ln y" in st:
+            a, b = map(int, re.findall(r"\d+", st))
+            assert a > 0 and b > 0 and int(answer) == a * b
+        elif "e^" in st:
+            assert int(answer) == sum(map(int, re.findall(r"\d+", st)))
+        elif "x<0" in st:
+            n = int(re.search(r"x\^\{(\d+)\}", st)[1])
+            assert n % 2 == 0 and answer == rf"${n}\ln(-x)$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    rf"${n}\ln x$": "hm_log_arg_domain_drop",
+                    rf"$\ln(-{n}x)$": "hm_log_sum_as_prod_err",
+                    rf"$-{n}\ln(-x)$": "sign_inversion",
+                },
+            )
+        elif "x=-" in st:
+            assert int(answer) == (0 if r"\ln" in st else 2)
+        else:
+            base, left, other, right = map(int, re.findall(r"\d+", st))
+            assert base == other > 1 and left > 0 and right > 0
+            assert Fraction(left, right) == Fraction(base) ** int(answer)
+            orders.add(left < right)
+        for step in item["steps"]:
+            for h in step["hints"]:
+                assert all("对所有" not in v for v in h.get("sub_options", []))
+    assert orders == {False, True}
+
+
+def test_junior_u03_parallel_tests_precede_parallel_properties():
+    from fractions import Fraction
+
+    for spec in _unit_specs_for_review(_J, 3, ("t04.s2",)):
+        for _, env in _instances(spec):
+            kind = re.search("同位角|同旁内角|内错角", env["sc"])[0]
+            assert env["val_w"] == {"同位角": 1, "同旁内角": 2, "内错角": 3}[kind]
+
+    tests, proofs, bridge = set(), set(), set()
+    for item in _unit_questions(_J, 3, "t04.s1", "t04.s2", "t04.s3", "t06.s1", "t06.s2", "t03.s1"):
+        st, answer = item["stem_zh"], item["final_answer"]
+        ident = item["problem_id"]
+        if ".boss02" in ident or (".boss04" not in ident and item["sub_kc_id"].endswith("t03.s1")):
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        values = list(map(int, re.findall(r"\d+", st)))
+        if ".boss04" in ident:
+            assert "在 $b$ 上" in st
+            _, offset, angle = values[:3]
+            a, b, c = item["steps"]
+            assert "平行" not in b["prompt_zh"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == angle
+            assert _rational_option(b["options"][b["expected_answer"]]) == Fraction(
+                angle - offset, 2
+            )
+            assert _rational_option(answer) == (Fraction(angle, 2) if "平分" in st else 180 - angle)
+            for step in item["steps"]:
+                assert len({_rational_option(o) for o in step["options"].values()}) == 4
+        elif "共有多少个不同的交点" in st:
+            assert int(answer) == 2 * values[0]
+        elif "距离两两不同" in st:
+            assert int(answer) == values[0]
+        elif "作图" in st or "判定两直线平行" in st and "另一角" in st:
+            kind = re.search("同旁内角|同位角|内错角", st)[0]
+            tests.add(kind)
+            assert int(answer) == (180 - values[0] if kind == "同旁内角" else values[0])
+        elif "平分" in st:
+            assert answer == "平行"
+        elif r"\angle 3" in st:
+            bridge.add(answer)
+            if "对顶" in st:
+                assert answer == r"$\angle 1=\angle 3$"
+            else:
+                assert "邻补" in st and answer == r"$\angle 1+\angle 3=180^\circ$"
+            assert all("由" not in v for v in item["steps"][-1]["options"].values())
+        elif "推理" in st:
+            from_parallel = "已知平行" in st
+            assert ("性质" in answer) == from_parallel
+            assert ("判定" in answer) != from_parallel
+            proofs.add(answer)
+        elif "另一条截线" in st:
+            if "之和" in st:
+                assert values[0] + values[1] == 180 and int(answer) * 2 == values[-1]
+            else:
+                assert int(answer) == 180 - values[1]
+                assert abs(values[0] - values[1]) >= 10
+        else:
+            raise AssertionError(st)
+    assert tests == {"同旁内角", "内错角", "同位角"}
+    assert len(proofs) == 6 and len(bridge) == 2
+
+
+def test_junior_u03_parallel_tests_in_both_checkpoint_languages():
+    for unseen in (False, True):
+        for name in ("t04.s2", "t06.s2"):
+            cards = list(_checkpoints("j_math.u03." + name, unseen))
+            assert len(cards) >= 3
+            for card in cards:
+                choices = (card.correct_zh, *(zh for zh, _, _ in card.distractors))
+                assert all(re.fullmatch(r"\$\d+\^\\circ\$", v) for v in choices)
+                assert choices == (card.correct_en, *(en for _, en, _ in card.distractors))
+                values = [int(re.search(r"\d+", v)[0]) for v in choices]
+                assert len(set(values)) == 4 and all(0 < v < 180 for v in values)
+                assert len({code for _, _, code in card.distractors}) == 3
+                zh = [int(n) for n in re.findall(r"(\d+)\^\\circ", card.stem_zh)]
+                assert zh == [int(n) for n in re.findall(r"(\d+)\^\\circ", card.stem_en)]
+                if name == "t04.s2":
+                    assert len(zh) == 1 and values[0] == 180 - zh[0]
+                    assert ("性质" if unseen else "判定") in card.explanation_zh
+                else:
+                    assert "截线 $d$" in card.stem_zh
+                    assert "判定" in card.explanation_zh and "性质" in card.explanation_zh
+                    assert zh[-1] != zh[0]
+                    assert values[0] == (zh[-1] if unseen else 180 - zh[-1])
+
+
+def test_senior_u03_change_of_base_nonunit_and_reciprocal():
+    from fractions import Fraction
+
+    signs = set()
+    magnitudes = set()
+    for item in _unit_questions(_H, 3, "t04.s1", "t04.s2", "t04.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        first = item["steps"][0]
+        if ".boss04" in item["problem_id"]:
+            value = int(re.search(r"8\^z=(\d+)", st)[1])
+            m = value.bit_length() - 1
+            assert 2**m == value and m > 0
+            assert int(first["options"][first["expected_answer"]]) == 3
+            assert "L(" in st and "L(" in item["steps"][2]["prompt_zh"]
+            expected = Fraction(11 * m, 2) if "x+y+z" in st else Fraction(18, m)
+            assert _rational_option(ans) == expected
+        elif "比较" in st:
+            a, b, p = map(int, re.search(r"(\d+)\^x=(\d+)\^y=(\d+)\^z", st).groups())
+            assert 1 < a < b and p == a * b and (">1" in st or "0<" in st and "<1" in st)
+            assert ans == "$1/z=1/x+1/y$"
+            assert r"\ln" in item["steps"][-1]["action_zh"]
+        elif "x+y" in st:
+            n = int(re.search(r"=2\^\{(-?\d+)\}", st)[1])
+            assert _rational_option(ans) == Fraction(3 * n, 2)
+        elif "1/x+1/y" in st:
+            n = int(re.search(r"=6\^\{(\d+)\}", st)[1])
+            assert _rational_option(ans) == Fraction(1, n)
+        elif r"\ln" in st:
+            a, b, c = map(int, re.findall(r"\d+", st))
+            assert a == c and a > 1 and b > 1 and ans == rf"$\ln {b}$"
+        elif "cdot" in st:
+            factors = re.search(r"log_\{(\d+)\}(\d+)\\cdot\\log_\{(1/\d+|\d+)\}", st)
+            assert factors, st
+            a, b, mid = factors.groups()
+            arg = st[factors.end() :].split("$")[0]
+            if arg.isdigit():
+                base = a
+                power = 0
+                while int(a) ** power < int(arg):
+                    power += 1
+                assert int(a) ** power == int(arg)
+            else:
+                factor = re.fullmatch(r"\((\d+)\^\{(\d+)\}\)", arg)
+                assert factor, st
+                base, power = factor.groups()
+            magnitudes.add(int(power))
+            assert a == base and int(a) > 1 and int(b) > 1
+            assert mid in (b, "1/" + b)
+            expected = (-1 if "/" in mid else 1) * int(power)
+            assert int(ans) == expected
+            signs.add(expected > 0)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-expected): "sign_inversion",
+                    str(Fraction(1, expected)): "hm_log_change_base_err",
+                    "1": "formula_misapplied",
+                },
+            )
+        elif "log_2 a=" in st:
+            p, q = map(int, re.findall(r"=(\d+)", st))
+            assert _rational_option(ans) == (p * q if r"\log_a b=" in st else Fraction(q, p))
+        else:
+            base, a, b = map(int, re.findall(r"\d+", st))
+            assert base == a * a and _rational_option(ans) == Fraction(b, 2)
+        for step in item["steps"]:
+            for h in step["hints"]:
+                assert all("恒成立" not in opt for opt in h.get("sub_options", []))
+    assert signs == {False, True}
+    assert len(magnitudes) >= 4
+
+
+def test_senior_u03_base_change_checkpoints_require_the_exponent_and_its_sign():
+    from fractions import Fraction
+
+    for key in ("h_math.u03.t04.s2", "h_math.m3.k3"):
+        for unseen in (False, True):
+            stems = set()
+            signs = set()
+            for card in _checkpoints(key, unseen):
+                st = card.stem_zh
+                assert st not in stems and r"\log_{a^m}" not in st
+                stems.add(st)
+                assert card.correct_zh == card.correct_en
+                assert all(zh == en for zh, en, _ in card.distractors)
+                if "x-1" in st:
+                    n = int(re.search(r"\{(\d+)\}", st)[1])
+                    assert card.correct_zh == rf"$x=\sqrt{{{n * n + 1}}}$"
+                    assert "x>1" in card.explanation_zh
+                    ((_, _, arg), (add, _, product), (_, _, sign)) = card.distractors
+                    assert (arg, product, sign) == (
+                        "hm_log_arg_domain_drop",
+                        "hm_log_sum_as_prod_err",
+                        "sign_inversion",
+                    )
+                    assert _rational_option(add.strip("$").removeprefix("x=")) == Fraction(n * n, 2)
+                    continue
+                assert {code for _, _, code in card.distractors} == {
+                    "hm_log_change_base_err",
+                    "formula_misapplied",
+                    "sign_inversion",
+                }
+                result = _rational_option(card.correct_zh)
+                signs.add(result > 0)
+                wrong = {code: _rational_option(zh) for zh, _, code in card.distractors}
+                assert len({result, *wrong.values()}) == 4 and wrong["sign_inversion"] == -result
+                if unseen:
+                    v = _rational_option(re.search(r"\\left\((.*)\\right\)", st)[1])
+                    assert v == Fraction(2) ** int(result) and wrong["formula_misapplied"] == v
+                    assert result * wrong["hm_log_change_base_err"] == 1
+                else:
+                    p, q = map(int, re.findall(r"\^\{(-?\d+)\}", st))
+                    factor = 2 if "9" in st else 1
+                    assert result == Fraction(factor * q, p)
+                    assert wrong["hm_log_change_base_err"] == Fraction(factor * p, q)
+            if not unseen or key.endswith("t04.s2"):
+                assert signs == {True, False}
+
+
+def test_junior_u03_parallel_angles_fold_and_reverse_direction():
+    angles = Counter()
+    for item in _unit_questions(_J, 3, "t05.s3"):
+        if ".boss" in item["problem_id"]:
+            continue
+        choices = {int(o) for o in item["steps"][-1]["options"].values()}
+        assert len(choices) == 4 and all(0 < angle < 90 for angle in choices), choices
+        n = int(re.search(r"(\d+)\^\\circ", item["stem_zh"])[1])
+        assert choices == {n, 90 - n, n // 2, (180 - n) // 2} and n % 2 == 0
+    for item in _unit_questions(_J, 3, "t05.s1", "t05.s2", "t05.s3", "t06.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, answer = item["stem_zh"], item["final_answer"]
+        if ".boss05" in item["problem_id"]:
+            n = int(re.search(r"\$(\d+)\^\\circ", st)[1])
+            assert "内角平分线" in st and 0 < n < 90
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == n
+            assert int(b["options"][b["expected_answer"]]) * 2 == n
+            if "邻补角" in st:
+                assert int(answer) == 180 - 2 * n and int(answer) != n
+            else:
+                assert int(answer) == 90 - n // 2
+                assert all(0 < int(opt) < 90 for opt in c["options"].values())
+        elif item["sub_kc_id"].endswith("t05.s1"):
+            kind = re.search(r"同旁内角|同位角|内错角", st)
+            if "同旁的另一个内角" in st:
+                pair = "同旁内角"
+            else:
+                assert kind, st
+                pair = kind[0]
+            n = int(re.search(r"(\d+)\^", st)[1])
+            other = 180 - n if pair == "同旁内角" else n
+            assert 0 < n < 180
+            assert (
+                sum((n == other, n + other == 180, n + other == 90, abs(n - other) == 90)) == 1
+            ), (st, other)
+            assert answer == ("互补" if pair == "同旁内角" else "相等")
+            assert all(len(o) <= 5 for o in item["steps"][1]["options"].values())
+            angles[pair] += 1
+        else:
+            a = int(re.search(r"(\d+)\^\\circ", st)[1])
+            if "折痕" in st:
+                assert "交点" in st and "端点" in st
+                assert 0 < a < 90 and int(answer) == 2 * a
+            elif "同旁内角" in st:
+                assert int(answer) == 180 - a
+            elif "两边分别平行" in st:
+                assert "平面" in st
+                assert 0 < a < 90
+                if "均反向" in st:
+                    assert "和" in st and int(answer) == 2 * a
+                else:
+                    assert "一组对应射线同向，另一组反向" in st and int(answer) == 180 - 2 * a
+                assert "反向" in item["steps"][1]["why_zh"]
+            else:
+                assert "所在直线" in st or "垂线" in st
+                assert 0 < a < 90 and int(answer) == 90 - a
+    assert angles == {"同旁内角": 8, "内错角": 8, "同位角": 9}
+
+
+def test_junior_u03_parallel_angles_fold_diagnoses_focus_on_the_geometry():
+    # The feedback displayed for each error must be available at the KC, too.
+    book = _load(_ATLAS / "subjects" / _J / "units" / "u03.json")
+    declared = {r["sub_kc_id"]: set(r["misconception_codes"]) for r in book["sub_kcs"]}
+    for item in _unit_questions(_J, 3, "t05.s1", "t05.s2", "t05.s3", "t06.s3"):
+        if ".boss" in item["problem_id"]:
+            continue
+        kc = item["sub_kc_id"]
+        if kc.endswith("t05.s1"):
+            st = item["stem_zh"]
+            n = int(re.search(r"(\d+)\^", st)[1])
+            other = 180 - n if "同旁内角" in st else n
+            assert max(n, other) != 2 * min(n, other) and n != 90
+            assert {"成二倍关系", "都是直角"} <= set(item["steps"][-1]["options"].values())
+        for step in item["steps"]:
+            assert set(step["distractor_misconceptions"].values()) <= declared[kc]
+        if kc.endswith("t06.s3"):
+            n = int(re.search(r"(\d+)\^", item["stem_zh"])[1])
+            if "均反向" in item["stem_zh"]:
+                assert {str(2 * n), "180", str(n), "0"} == set(item["steps"][1]["options"].values())
+            else:
+                assert {str(180 - 2 * n), "0", str(180 - n), "180"} == set(
+                    item["steps"][1]["options"].values()
+                )
+
+
+def test_senior_u03_logarithm_base_exclusions_and_original_domain():
+    for item in _unit_questions(_H, 3, "t05.s1", "t05.s2", "t05.s3", "t05.s4"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if ".boss05" in item["problem_id"]:
+            base, doubled = map(int, re.search(r"log_\{(\d+)\}\(x\^2-(\d+)x", st).groups())
+            center = doubled // 2
+            a, b, c = item["steps"]
+            assert base > 1 and doubled == 2 * center
+            assert int(a["options"][a["expected_answer"]]) == center
+            assert int(b["options"][b["expected_answer"]]) == center**2 + 1
+            assert "hm_monotone_interval_union" not in str(c)
+            if "整数 $x$" in st:
+                assert int(ans) == sum(
+                    (x - center) ** 2 + 1 <= base**2
+                    for x in range(center - base, center + base + 1)
+                )
+                assert "偏移" in work and "整数" in work
+            else:
+                assert int(ans) == 2 * center
+        elif "底数参数" in st:
+            a = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == rf"$({a},{a + 1})\cup({a + 1},+\infty)$"
+            assert sum(r"\cup" in v["text"] for v in item["final_options"]) >= 2
+            assert r"\ne" in work
+        elif "横轴" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == rf"$({n},+\infty)$，${n + 1}$"
+            assert "真数" in work
+        elif "方程" in st:
+            if r"\log_{1/" in st:
+                a, b = map(int, re.search(r"1/(\d+)\}\(x\+(\d+)", st).groups())
+                assert int(ans) + b == a > 0
+            else:
+                m = int(re.search(r"\(x-(\d+)", st)[1])
+                assert int(ans) == m + 1 and f"x>{m}" in work
+                if r"\log_2" in st:
+                    b, n = map(int, re.search(r"\(x\+(\d+)\).*?log_2 (\d+)", st).groups())
+                    assert (int(ans) - m) * (int(ans) + b) == n
+                    _assert_all_diagnoses(
+                        item,
+                        {
+                            str(-b - 1): "hm_log_arg_domain_drop",
+                            str(m): "hm_ineq_endpt_eq_err",
+                            str(b + 1): "sign_inversion",
+                        },
+                    )
+        elif r"\sqrt" in st:
+            k = int(re.search(r"sqrt\{(\d+)", st)[1])
+            a = math.isqrt(k)
+            assert ans == rf"$2\ln {a}$" and a * a == k and "均为正" in work
+        elif "frac" in st:
+            n = int(re.search(r"frac\{(\d+)", st)[1])
+            assert rf"$(-{n},{n})$" in ans
+            assert "分母" in work and "同号" in work
+            if "性质" in st:
+                assert "奇函数" in ans and "对称" in work
+        elif "值域" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            if "^2+" in st:
+                lower = int(re.search(r"\^2\+(\d+)", st)[1])
+                assert ans == rf"定义域 $\mathbb R$，值域 $[\ln {lower},+\infty)$"
+            else:
+                assert ans == r"定义域 $\mathbb R\setminus\{" + str(n) + r"\}$，值域 $\mathbb R$"
+                assert "取遍" in work
+        elif "最小值" in st:
+            assert ans == "0"
+        else:
+            n = int(re.search(r"\((\d+)-x", st)[1])
+            assert ans == rf"$(-\infty,{n})$"
+
+
+def test_senior_u03_log_checkpoints_keep_base_and_argument_separate():
+    offsets = set()
+    for key in ("h_math.u03.t05.s1", "h_math.m3.k4"):
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                answer = card.correct_zh
+                assert answer == card.correct_en
+                assert all(a == b for a, b, _ in card.distractors)
+                assert len({c for _, _, c in card.distractors}) == 3
+                assert "hm_log_arg_domain_drop" in {c for _, _, c in card.distractors}
+                st = card.stem_zh
+                m = re.search(r"\\log_\{a-(\d+)\}\(x-(\d+)\)", st)
+                if m:
+                    c, k = map(int, m.groups())
+                    offsets.add(c)
+                    assert answer == rf"$a>{c},\ a\ne{c + 1},\ P=({k + 1},0)$"
+                    assert f"x>{k}" in card.explanation_zh
+                elif "-x)" in st:
+                    k = int(re.search(r"\((\d+)-x\)", st)[1])
+                    assert answer == rf"$D=(-\infty,{k}),\ P=({k - 1},2)$"
+                else:
+                    k = int(re.search(r"\(x-(\d+)\)", st)[1])
+                    assert answer == rf"$D=({k},+\infty),\ P=({k + 1},{2 if unseen else 0})$"
+    assert offsets == {1, 2, 3}
+
+
+def test_junior_u03_propositions_reverse_conditions_and_test_boundaries():
+    tasks = Counter()
+    for item in _unit_questions(_J, 3, "t07.s1", "t07.s2", "t07.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        if "反例" in st and "锐角" in st:
+            assert "大于" in st and "小于" in st, st
+            n, bound = map(int, re.findall(r"\d+", st))
+            choices = {int(re.search(r"\d+", o["text"])[0]) for o in item["final_options"]}
+            assert 0 < n < bound < 90
+            eligible = {v for v in choices if n < v < 90}
+            assert len(eligible) >= 2
+            assert {v for v in eligible if v >= bound} == {bound}
+            assert int(re.search(r"\d+", ans)[0]) == bound
+            tasks["boundary"] += 1
+        elif "正整数" in st:
+            assert ans == "$2.5$"
+            assert "$1.5$" in item["steps"][-1]["options"].values()
+        elif "逆命题中" in st:
+            n, power = map(int, re.search(r"x=(\d+).*?x\^2=(\d+)", st).groups())
+            assert power == n**2
+            if "题设" in st:
+                assert ans == f"$x^2={power}$"
+                tasks["converse hypothesis"] += 1
+            else:
+                assert ans == f"$x={n}$"
+                tasks["converse conclusion"] += 1
+        elif "否定" in st:
+            assert int(ans) == -2
+        elif "结论" in st and "锐角" in st:
+            assert ans == "这个角是锐角"
+        else:
+            n = int(re.search(r"\d+", st)[0])
+            if "题设" in st:
+                assert ans == rf"两个角各为 ${n}^\circ$"
+                tasks["hypothesis"] += 1
+            else:
+                assert ans == "这两个角相等"
+                tasks["conclusion"] += 1
+    assert sorted(tasks.values()) == [8, 8, 8, 8, 16]
+
+
+def test_senior_u03_inverse_points_require_positive_arguments_and_unique_roots():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t06.s1", "t06.s2", "t06.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        _assert_no_length_cue(item)
+        if ".boss06" in item["problem_id"]:
+            total, base = map(int, re.search(r"C=(\d+).*?(\d+)\^x", st).groups())
+            a, b, c = item["steps"]
+            n = int(b["options"][b["expected_answer"]])
+            assert base > 1 and base**n + n == total
+            assert "中点" in a["prompt_zh"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == Fraction(total, 2)
+            assert int(ans) == base**n * (n if "积" in st else 1)
+            assert "唯一" in a["action_zh"] and "正" in c["action_zh"]
+        elif "逆变换" in st:
+            assert "正数" in st and "1/" in st and int(ans) < 0
+            base, cube = map(int, re.search(r"(\d+)\^t.*?1/(\d+)", st).groups())
+            assert Fraction(base) ** int(ans) == Fraction(1, cube)
+        elif "对应点" in st:
+            base = int(re.search(r"y=(\d+)", st)[1])
+            assert ans == f"$(2,{base**2})$ 对应 $({base**2},2)$"
+        elif "对称点" in st:
+            base = int(re.search(r"y=(\d+)", st)[1])
+            assert "横坐标为 $-2$" in st and _rational_option(ans) == Fraction(1, base**2)
+        elif "方程" in st:
+            assert "严格递增" in work and "唯一" in work and ">0" in work
+            if "表示" in st:
+                assert ans == "$3-t$"
+            else:
+                base, n = map(int, re.search(r"(\d+)\^x\+x=(\d+)", st).groups())
+                assert base > 1 and n > 1 and "连续" in work
+                assert "2uv" in st and int(ans) == n * (n - 1)
+        elif "如何变化" in st:
+            assert ans == "严格递增" and "递减" in work and "正" in work
+        else:
+            negative = "1/" in st
+            n = int(re.search(r"\((?:t-)?(\d+)", st)[1])
+            assert ans == (rf"$({n},+\infty)$" if negative else rf"$(-\infty,{n})$")
+            assert "真数" in work and "递减" in work
+
+
+def test_junior_u03_translation_direction_and_overlap_area():
+    seen = Counter()
+    opposites = {"东北": "西南", "西南": "东北", "东南": "西北", "西北": "东南"}
+    for item in _unit_questions(_J, 3, "t08.s1", "t08.s2", "t02.s1"):
+        if item["sub_kc_id"].endswith("t02.s1") and ".boss06" not in item["problem_id"]:
+            continue
+        st, answer = item["stem_zh"], item["final_answer"]
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        vals = list(map(int, re.findall(r"\d+", st)))
+        if "草坪" in st:
+            length, width, along, *other = vals
+            across = other[0] if other else along
+            assert length > width > along > 0 and 0 < across < length
+            assert "垂直" in st
+            roads = length * along + width * across - along * across
+            remain = length * width - roads
+            assert remain == (length - across) * (width - along)
+            if ".boss06" in item["problem_id"]:
+                a, b, _ = item["steps"]
+                assert int(a["options"][a["expected_answer"]]) == along * across
+                assert int(b["options"][b["expected_answer"]]) == length - across
+                if "合计占地" in st:
+                    assert along != across and int(answer) == roads
+                    seen["unequal"] += 1
+                else:
+                    assert int(answer) == remain
+                    seen["boss"] += 1
+            else:
+                assert int(answer) == remain
+                pool = {int(o["text_zh"]) for o in item["eedi_choices"]}
+                assert pool == {remain, remain - along**2, length * width, length * (width - along)}
+                seen["road"] += 1
+        elif "三角形" in st:
+            base, height = vals[:2]
+            assert int(answer) * 2 == base * height
+        elif "阶梯" in st:
+            assert int(answer) == sum(vals)
+            assert "向右" in st and "向上" in st
+        else:
+            direction = re.search("东北|东南|西北|西南", st)[0]
+            reverse = "从 $B'$ 到 $B$" in st
+            assert reverse or "从 $B$ 到 $B'$" in st
+            expected = opposites[direction] if reverse else direction
+            assert answer == f"向{expected} ${vals[0]}$ 厘米"
+            seen["reverse" if reverse else "forward"] += 1
+    assert seen == {"road": 72, "boss": 40, "unequal": 1, "forward": 8, "reverse": 8}
+
+
+def test_senior_u03_zero_existence_and_bisection_stopping_conditions():
+    from fractions import Fraction
+
+    counts = set()
+    for item in _unit_questions(_H, 3, "t09.s1", "t09.s2", "t09.s3", "t07.s1"):
+        st = item["stem_zh"]
+        if "t07.s1" in item["sub_kc_id"] and ".boss07" not in item["problem_id"]:
+            continue
+        ans = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        _assert_no_length_cue(item)
+        if ".boss07" in item["problem_id"]:
+            c, left, r, d = map(
+                int, re.search(r"x\+x-(\d+).*?\[(\d+),(\d+)\].*?1/(\d+)", st).groups()
+            )
+            a, b, z = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == 2**left + left - c < 0
+            assert int(b["options"][b["expected_answer"]]) == 2**r + r - c > 0
+            assert "连续" in b["action_zh"] and "严格递增" in b["action_zh"]
+            assert "未提前" in st
+            n = int(ans)
+            assert r - left == 1 and 2 ** (n - int("严格" in st)) == d
+            equal = n - 1 if "严格" in st else n + 1
+            assert (
+                z["distractor_misconceptions"][
+                    next(key for key, value in z["options"].items() if int(value) == equal)
+                ]
+                == "hm_ineq_endpt_eq_err"
+            )
+        elif "连续且" in st:
+            assert "至少" in ans and "唯一" in work and "连续" in work
+        elif "两端同号" in st:
+            center = int(re.search(r"x-(\d+)", st)[1])
+            assert int(ans) == center**2 - 1
+            assert "两根" in work
+        elif "零点情况" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == f"有唯一零点 ${n}$，两端同号"
+            assert "两个" in str(item["final_options"])
+        elif "初始区间" in st:
+            if "长为" in st:
+                length, target = map(int, re.findall(r"\d+", st))
+                n = int(ans)
+                assert target * 2 ** (n - 1) < length <= target * 2**n
+                assert "上一次" in work
+            else:
+                a, b = map(int, re.search(r"\[(\d+),(\d+)\]", st).groups())
+                n = 3 if "三次" in st else int(re.search(r"缩短 \$(\d+)", st)[1])
+                assert _rational_option(ans) == Fraction(b - a, 2**n)
+                assert "未" in st
+        elif "e^x=" in st:
+            target = _rational_option(re.search(r"e\^x=([^$]+)", st)[1])
+            assert ans == ("一个" if target > 0 else "零个")
+            counts.add((target > 0) - (target < 0))
+        elif "公共点" in st:
+            h = int(re.search(r"\^2\+(\d+)", st)[1])
+            assert int(ans) == h and "相切" in work
+        else:
+            h = int(re.search(r"\^2\+(\d+)", st)[1])
+            assert ans == rf"$({h},+\infty)$" and "一个" in work
+    assert counts == {-1, 0, 1}
+
+
+def test_senior_u03_open_interval_zero_checkpoints_exclude_endpoints_and_negative_roots():
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m2.k7", unseen):
+            assert "开区间" in card.stem_zh and "open interval" in card.stem_en
+            c = int(re.search(r"x-(\d+)", card.stem_zh)[1])
+
+            def f(x):
+                return x * x + x - c if unseen else 2**x + x - c
+
+            def ends(z):
+                return tuple(map(int, re.fullmatch(r"\$\((-?\d+),(-?\d+)\)\$", z).groups()))
+
+            a, b = ends(card.correct_zh)
+            assert card.correct_zh == card.correct_en and f(a) < 0 < f(b)
+            choices = {code: ends(zh) for zh, en, code in card.distractors if zh == en}
+            assert len(choices) == 3 and choices["sign_inversion"] == (-b, -a)
+            lo, hi = choices["hm_zero_thm_endpt_miss"]
+            assert f(lo) * f(hi) > 0
+            if unseen:
+                lo, hi = choices["domain_boundary_omitted"]
+                assert b == a + 1 and lo < hi < 0 and f(lo) * f(hi) < 0
+            else:
+                lo, hi = choices["hm_ineq_endpt_eq_err"]
+                assert a < hi < b and f(hi) == 0 and "不含端点" in card.explanation_zh
+
+
+def test_junior_u03_bends_and_signed_turns():
+    sides = set()
+    for item in _unit_questions(_J, 3, "t08.s3", "t08.s4", "t04.s1"):
+        st, ans = item["stem_zh"], int(item["final_answer"])
+        if item["sub_kc_id"].endswith("t04.s1") and ".boss02" not in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        angles = list(map(int, re.findall(r"(\d+)\^\\circ", st)))
+        a, b = angles[:2]
+        assert 0 < a < b < 90
+        if ".boss02" in item["problem_id"]:
+            assert "从 $P$ 向左" in st
+            first, second, last = item["steps"]
+            assert first["options"][first["expected_answer"]] == "1"
+            assert int(second["options"][second["expected_answer"]]) == a
+            if len(angles) == 2:
+                assert ans == a + b and int(last["options"][last["expected_answer"]]) == ans
+                assert {int(z) for z in last["options"].values()} == {a + b, b - a, 180 - a - b, b}
+            else:
+                assert 0 < angles[2] < b and ans == a + b - angles[2]
+        elif "右下" in st:
+            assert ans == a + b
+            assert {int(z["text"]) for z in item["final_options"]} == {a + b, b - a, 180 - a - b, b}
+            sides.add(ans < 90)
+        elif "左下" in st:
+            assert ans == 180 - abs(b - a)
+        elif len(angles) == 2:
+            assert "小于平角" in st and ans == b - a
+        else:
+            assert ans == a + b - angles[2] and 0 < ans < 90
+    assert sides == {False, True}
+
+
+def test_senior_u03_comparisons_use_thresholds_and_eventual_growth():
+    signs = set()
+    for item in _unit_questions(_H, 3, "t07.s1", "t07.s2", "t07.s3", "t08.s1", "t08.s2"):
+        st = item["stem_zh"]
+        if ".boss07" in item["problem_id"]:
+            continue
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if "a=(1/" in st:
+            assert ans == "$b<a<c$"
+        elif "r=" in st and "从小到大" in st:
+            p, q = map(int, re.findall(r"\^\{-(\d+)\}", st))
+            assert q > p > 0 and ans == "$q<p<r$"
+        elif "零、一" in st:
+            assert ans == "$b<0<a<1$"
+        elif "L=" in st:
+            assert int(ans) == 1
+        elif "之比" in st:
+            assert "前者" in st and "后者" in st
+            assert int(ans) == -1 and "倒数" in work
+        elif r"b=\log" in st:
+            limited = "1/" in st
+            signs.add(limited)
+            assert ans == ("$a<b<-1$" if limited else "$a>b>1$")
+        elif "B=2" in st and r"\sqrt" not in st:
+            base, m, n = map(
+                int, re.search(r"log_\{(\d+)\}\((\d+)\).*?log_\{\d+\}\((\d+)\)", st).groups()
+            )
+            assert 0 < m < base**2 < n and ans == "$A<B<C$"
+        elif "sqrt" in st:
+            r, b, k = map(int, re.search(r"sqrt\{(\d+)\}.*?B=(\d+).*?2\^\{(\d+)\}", st).groups())
+            assert r > b**2 and b == k and ans == "仅 $A,C$"
+        elif "1+x" in st or "哪个不等式" in st:
+            assert "已知" in st and "t>0" in st
+            assert ans == r"$\ln(1+x)<x<e^x-1$"
+            assert all("1+x" in v["text"] and "e^x" in v["text"] for v in item["final_options"])
+        elif "充分大" in st:
+            assert ans == "$r<p<q$" and "固定" in work
+        elif "随" in st:
+            assert "从某一项起" in ans and "A>B" in ans
+            base, power = map(int, re.search(r"A=(\d+)\^n.*?B=n\^\{(\d+)\}", st).groups())
+            assert base > 1 and base**2 < 2**power and "n=2" in work
+        elif "正无穷" in st:
+            assert ans == "趋向正无穷" and "固定" in work
+        elif "f(" in st and "g(" in st:
+            m, n = map(int, re.search(r"x-(\d+)\}.*?f\((\d+)\)", st).groups())
+            assert int(ans) == 2 ** (n - m) - (n - m)
+        elif "交点" in st:
+            k, n = map(int, re.search(r"y=(\d+).*?x-(\d+)", st).groups())
+            assert int(ans) == n + 2**k and "真数" in work
+        else:
+            assert "已知" in st and "两处" in ans and ">" in ans
+    assert signs == {True, False}
+
+
+def test_senior_u03_growth_checkpoints_distinguish_decay_and_ratio_from_difference():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        directions = set()
+        for card in _checkpoints("h_math.m3.k6", unseen):
+            assert card.correct_zh == card.correct_en
+            inc = r"\frac{1}{2}" not in card.stem_zh
+            directions.add(inc)
+            assert inc == (r"\frac{1}{2}" not in card.stem_en)
+            options = {m: zh for zh, en, m in card.distractors if zh == en}
+            assert set(options) == {"hm_exp_base_mono_swap", "sign_inversion", "formula_misapplied"}
+            if unseen:
+                n = int(re.search(r"\$x=(\d+)", card.stem_zh)[1])
+                a = Fraction(2 if inc else 1, 1 if inc else 2)
+                b = Fraction((n + 1) ** 2, n * n)
+                assert _rational_option(card.correct_zh) == a - b
+                assert _rational_option(options["sign_inversion"]) == b - a
+                assert _rational_option(options["hm_exp_base_mono_swap"]) == 1 / a - b
+                assert _rational_option(options["formula_misapplied"]) == a - (2 * n + 1)
+            else:
+                assert "充分大" in card.stem_zh and "sufficiently large" in card.stem_en
+                assert card.correct_zh == ("$A>B>C$" if inc else "$B>C>A$")
+                assert options["hm_exp_base_mono_swap"] == ("$B>C>A$" if inc else "$A>B>C$")
+        assert directions == {True, False}
+
+
+def test_senior_u03_proportions_start_at_time_zero_and_check_previous_period():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t08.s3", "t10.s1", "t10.s4"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        assert not re.search(r"\^\d{2}", str(item["steps"]))
+        work = item["steps"][-1]["action_zh"]
+        if ".boss08" in item["problem_id"]:
+            initial, first, threshold = map(int, re.findall(r"\d+", st))
+            n = int(ans)
+            a, b, c = item["steps"]
+            assert initial == 2 * first > 0
+            assert _rational_option(a["options"][a["expected_answer"]]) == Fraction(1, 2)
+            assert int(b["options"][b["expected_answer"]]) == initial // 4
+            last, current = Fraction(initial, 2 ** (n - 1)), Fraction(initial, 2**n)
+            if "不大于" in st:
+                assert current <= threshold < last
+                earlier = n + 1
+            else:
+                assert current < threshold <= last
+                earlier = n - 1
+            assert "上一期" in work
+            assert (
+                c["distractor_misconceptions"][
+                    next(k for k, v in c["options"].items() if int(v) == earlier)
+                ]
+                == "hm_ineq_endpt_eq_err"
+            )
+        elif "依次为" in st:
+            values = list(map(int, re.findall(r"\d+", st)[-4:]))
+            v = values[0]
+            if "面积" in st:
+                ratio = values[1] // v
+                assert [v * ratio**i for i in range(4)] == values
+                assert ans == rf"$A(t)={v}\cdot {ratio}^t$"
+            else:
+                d = values[1] - v
+                assert [v + d * i for i in range(4)] == values
+                assert ans == f"$y={d}t+{v}$"
+            assert "等时间" in work
+        elif "第五个" in st:
+            values = list(map(int, re.findall(r"\d+", st)))
+            assert [values[0] * 2**j for j in range(5)] == values + [int(ans)]
+        elif "摄氏度" in st:
+            room, diff, cycle, elapsed = map(int, re.findall(r"\d+", st))
+            assert int(ans) == room + Fraction(diff, 2 ** (elapsed // cycle))
+            assert "温差" in work and "室温" in work
+        elif "两年" in st:
+            initial, percent = map(int, re.findall(r"\d+", st))
+            expected = initial * (1 + Fraction(percent, 100)) ** 2
+            assert int(ans) == expected
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(initial * (1 + Fraction(2 * percent, 100))): "formula_misapplied",
+                    str(initial * (1 + Fraction(percent, 100))): "domain_boundary_omitted",
+                    str(expected - initial): "hm_set_rep_var_confused",
+                },
+            )
+        elif "电量" in st:
+            percent, initial = map(int, re.findall(r"\d+", st))
+            assert int(ans) == initial * (1 - Fraction(percent, 100)) ** 2
+        elif "保温箱" in st:
+            assert int(ans) * 4 == int(re.search(r"\d+", st)[0])
+        else:
+            cycle = int(re.search(r"\d+", st)[0])
+            assert int(ans) == 3 * cycle
+            assert "连续三个" not in item["steps"][0]["prompt_zh"]
+
+
+def test_senior_u03_exponential_substitutions_recover_all_legal_roots():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t10.s2", "t10.s3", "t03.s1"):
+        if "t03.s1" in item["sub_kc_id"] and ".boss09" not in item["problem_id"]:
+            continue
+        st = item["stem_zh"]
+        ans = _rational_option(item["final_answer"])
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if ".boss09" in item["problem_id"]:
+            p, q = map(int, re.search(r"4\^x-(\d+)\\cdot2\^x\+(\d+)", st).groups())
+            a, b, c = item["steps"]
+            m = int(a["options"][a["expected_answer"]])
+            n = p - m
+            assert 0 < m < n and m * n == q and int(b["options"][b["expected_answer"]]) == 2
+            u, v = m.bit_length() - 1, n.bit_length() - 1
+            assert 2**u == m and 2**v == n
+            assert ans == (u + v if "之和" in st else v - u)
+            assert "正" in b["action_zh"] and "唯一" in b["action_zh"]
+            assert "hm_zero_thm_endpt_miss" not in str(c)
+        elif "cases" in st:
+            k = int(re.search(r"\^\{-(\d+)\}", st)[1])
+            assert k > 0 and ans == -k * k
+            assert r"x\le0" in work and "x>0" in work
+        elif "lvert" in st:
+            center, radius = map(int, re.search(r"x-(\d+).*?2\^\{-(\d+)\}", st).groups())
+            assert radius > 0 and ans == (center - radius) + (center + radius)
+            assert "两" in work
+        elif "x_1" in st:
+            p, q = map(int, re.search(r"\^.*?-(\d+)e\^x\+(\d+)", st).groups())
+            assert p * p > 4 * q and p > 0 and q > 0 and ans == q
+            assert "正" in work and "不同" in work
+        else:
+            assert "唯一" in work and "严格递增" in work
+            if "2x" in st:
+                n = int(re.search(r"=e\^\{(\d+)\}", st)[1])
+                assert ans == Fraction(n, 2)
+            elif "t+1" in st:
+                n = int(re.search(r"=\\ln\((\d+)\)", st)[1])
+                assert ans == n - 1 and "t>-1" in work
+            else:
+                assert r"e^{\ln x}" in st and "x>0" in st
+                n = int(re.search(r"x\}.*?=(\d+)", st)[1])
+                assert ans == n * n
+
+
+def test_senior_u03_exponent_checkpoints_identify_reciprocals_signs_and_both_bases():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m3.k1", unseen):
+            assert {m for _, _, m in card.distractors} == {
+                "hm_even_root_abs_drop",
+                "sign_inversion",
+                "formula_misapplied",
+            }
+            term = re.search(r"\\sqrt\{\(-(\d+)\)\^2\}", card.stem_zh)
+            assert term, card.stem_zh
+            n = int(term[1])
+            correct = _rational_option(card.correct_zh)
+            assert card.correct_zh == card.correct_en
+            wrong = {m: _rational_option(z) for z, e, m in card.distractors if z == e}
+            assert correct == (n - Fraction(1, n * n) if unseen else n * n + n - 1)
+            assert wrong["hm_even_root_abs_drop"] == correct - 2 * n
+            assert wrong["sign_inversion"] == correct + (Fraction(2, n * n) if unseen else 2)
+            assert wrong["formula_misapplied"] == (n - n * n if unseen else n * n + n)
+            assert min(abs(q - correct) for q in wrong.values()) > 0.01
+        for card in _checkpoints("h_math.m3.k2", unseen):
+            assert card.correct_zh == card.correct_en and "a>0" in card.stem_zh
+            wrong = {m: z for z, e, m in card.distractors if z == e}
+            assert set(wrong) == {
+                "hm_exp_base_mono_swap",
+                "formula_misapplied",
+                "domain_boundary_omitted",
+            }
+            if unseen:
+                v = _rational_option(card.correct_zh)
+                assert 0 < v < 1 and v**2 == _rational_option(wrong["formula_misapplied"])
+                assert v * _rational_option(wrong["hm_exp_base_mono_swap"]) == 1
+                assert _rational_option(wrong["domain_boundary_omitted"]) == -v
+            else:
+                assert "所有可能值" in card.stem_zh and "all possible" in card.stem_en
+
+                def bases(expr):
+                    return sorted(
+                        map(
+                            _rational_option,
+                            expr.removeprefix(r"$\{").removesuffix(r"\}$").split(","),
+                        )
+                    )
+
+                lo, hi = bases(card.correct_zh)
+                assert 0 < lo < 1 < hi and lo * hi == 1
+                assert lo + hi == _rational_option(card.stem_zh.split("之和为 ")[1].split("。")[0])
+                assert bases(wrong["hm_exp_base_mono_swap"]) == [hi]
+                assert bases(wrong["domain_boundary_omitted"]) == [-hi, -lo]
+                assert bases(wrong["formula_misapplied"]) == [(hi + lo) / 2]
+
+
+def test_junior_u04_nonnegative_square_roots_and_distinct_roots():
+    from fractions import Fraction
+    from math import isqrt
+
+    counts = Counter()
+    for item in _unit_questions(_J, 4, "t01.s1", "t01.s2", "t01.s3", "t02.s1", "t02.s2", "t02.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if item["problem_id"] == "bank_j_math_u04_t01_s1":
+            assert r"\sqrt{(-" in st and "非负" in item["steps"][-1]["action_zh"]
+        if ".boss01" in item["problem_id"]:
+            n, m, _, bound = nums[:4]
+            assert bound == n * n
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == bound
+            assert int(b["options"][b["expected_answer"]]) == m - n
+            assert int(ans) == (bound - n if "z^2" in st else 2 * n + m)
+        elif ".boss02" in item["problem_id"]:
+            n, m = nums[:2]
+            assert int(ans) == (2 * n if "绝对值" in st else m - n)
+            if "绝对值" not in st:
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(m + n): "jm_sqrt_vs_arith_sqrt_sign",
+                        str(n - m): "sign_inversion",
+                        str(m): "formula_misapplied",
+                    },
+                )
+        elif r"\sqrt{-2}" in st:
+            assert ans == "无实数值"
+            assert "平方" in item["steps"][-1]["action_zh"]
+            counts["negative"] += 1
+        elif r"\sqrt{(-" in st:
+            if "+" in st:
+                assert ans == "5"
+            else:
+                assert int(ans) == nums[0]
+                counts["abs"] += 1
+        elif r"\sqrt{\sqrt" in st:
+            assert int(ans) ** 4 == nums[0]
+        elif "x+y+z" in st:
+            n, m, _, bound, zero = nums
+            assert zero == 0
+            assert int(ans) == m - n + bound
+            assert r"z-2\ge0" in item["steps"][-1]["action_zh"]
+        elif "求 $ab$" in st:
+            assert ans == "-6"
+        elif "不同平方根" in st:
+            n, m = nums
+            assert _rational_option(ans) == Fraction((m + n) ** 2, 4)
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    str(Fraction(m + n, 2)): "jm_sqrt_vs_arith_sqrt_sign",
+                    str(m + n): "domain_boundary_omitted",
+                    str((m + n) ** 2): "formula_misapplied",
+                },
+            )
+            counts["distinct"] += 1
+        elif "同一个平方根" in st:
+            assert ans == "5" and "代回" in item["steps"][-1]["action_zh"]
+        elif "较小" in st:
+            assert int(ans) == -isqrt(nums[0])
+        elif "平方根之积" in st:
+            assert int(ans) == -(nums[0] ** 2)
+        elif "较大" in st:
+            assert _rational_option(ans) == Fraction(nums[1] + isqrt(nums[-1]), 2)
+        else:
+            assert "两根之和" in st and int(ans) == -2 * nums[0]
+    assert counts == {"negative": 1, "abs": 24, "distinct": 72}
+
+
+def test_junior_u04_root_checkpoints_separate_the_two_operations_without_giving_signs():
+    from math import isqrt
+
+    for unseen in (False, True):
+        stems = set()
+        for card in _checkpoints("j_math.m1.k5", unseen):
+            assert card.stem_zh not in stems
+            stems.add(card.stem_zh)
+            assert card.correct_zh == card.correct_en
+            options = {m: z for z, e, m in card.distractors if z == e}
+            compact = card.stem_zh.replace(" ", "")
+            shifted = re.search(r"\\sqrt\{\(x-(\d+)\)\^2\}", compact)
+            assert shifted, card.stem_zh
+            k = int(shifted[1])
+            if unseen:
+                assert r"x\le -1" in card.stem_zh and card.correct_zh == f"${k}$"
+                assert options == {
+                    "jm_sqrt_drop_abs": f"$2x-{k}$",
+                    "sign_inversion": f"$-{k}$",
+                    "formula_misapplied": f"${k}-2x$",
+                }
+            else:
+                x = int(re.search(r"x=(-?\d+)", compact)[1])
+                assert int(card.correct_zh.strip("$")) == abs(x - k)
+                assert options["jm_sqrt_vs_arith_sqrt_sign"] == rf"$\pm {abs(x - k)}$"
+                assert options["jm_sqrt_drop_abs"] == f"${x - k}$"
+        for card in _checkpoints("j_math.u04.t01.s2", unseen):
+            assert "注意" not in card.stem_zh and "positive" not in card.stem_en
+            value = int(re.search(r"\{(\d+)\}", card.stem_zh)[1])
+            n = isqrt(isqrt(value))
+            assert n**4 == value and card.stem_zh.count(r"\sqrt") == 2 - int(unseen)
+            assert card.correct_zh == card.correct_en == (rf"$\pm {n}$" if unseen else f"${n}$")
+            options = {m: z for z, e, m in card.distractors if z == e}
+            assert options["jm_sqrt_vs_arith_sqrt_sign"] == (f"${n}$" if unseen else rf"$\pm {n}$")
+            assert options["sign_inversion"] == f"$-{n}$"
+            assert options["formula_misapplied"] == (rf"$\pm {n * n}$" if unseen else f"${n * n}$")
+
+
+def test_senior_u04_sector_units_and_feasible_extrema():
+    from fractions import Fraction
+    from math import pi
+
+    checked = Counter()
+    for item in _unit_questions(_H, 4, "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss01" in item["problem_id"]:
+            p = ns[0]
+            a, b, c = item["steps"]
+            assert "八分之一" in a["prompt_zh"]
+            assert int(a["options"][a["expected_answer"]]) == p * 3 // 4
+            assert int(b["options"][b["expected_answer"]]) == p // 4
+            assert 0 < 6 < 2 * pi
+            assert "sin" not in str(c["hints"][1])
+            assert answer == (Fraction(2, 3) if "最优半径" in st else (p // 4) ** 2)
+            checked["boss"] += 1
+        elif "旋转" in st:
+            assert ns[1] == 60 and answer == Fraction(ns[0], 3)
+            checked["clockwise"] += 1
+        elif "周长" in st:
+            assert r"(0,2\pi)" in st
+            p = ns[2]
+            r = Fraction(p, 4)
+            arc = p - 2 * r
+            assert 0 < arc / r < 2 * pi
+            if "弧度数。" in st:
+                assert answer == arc / r
+            elif "弧长。" in st:
+                assert answer == arc
+            elif "半径。" in st:
+                assert answer == r
+            else:
+                assert answer == arc * r / 2
+            assert "弧度" in item["steps"][-1]["action_zh"]
+            checked["optimum"] += 1
+        else:
+            radius, n = ns
+            arc = n if "厘米" in st else radius * n
+            assert answer == Fraction(radius * arc, 2)
+            assert answer != arc and abs(answer - radius * arc * pi / 360) > 0.01
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(radius * arc): "formula_misapplied",
+                    str(arc): "domain_boundary_omitted",
+                    rf"$\frac{{{radius * arc}\pi}}{{360}}$": "hm_radian_deg_mix_formula",
+                },
+            )
+            checked["area"] += 1
+    assert checked == {"optimum": 71, "area": 48, "clockwise": 31, "boss": 41}
+
+
+def test_senior_u04_sector_checkpoints_vary_angle_and_preserve_the_chosen_arc():
+    from fractions import Fraction
+    from math import pi
+
+    for unseen in (False, True):
+        angles = set()
+        for card in _checkpoints("h_math.m4.k1", unseen):
+            assert card.correct_zh == card.correct_en
+            wrong = {m: v for v, en, m in card.distractors if v == en}
+            assert set(wrong) == {
+                "formula_misapplied",
+                "hm_radian_deg_mix_formula",
+                "domain_boundary_omitted",
+            }
+            first, second = map(int, re.findall(r"\d+", card.stem_zh))
+            if unseen:
+                area, arc = first, second
+                radius = Fraction(2 * area, arc)
+                theta = Fraction(arc, radius)
+                assert _rational_option(card.correct_zh) == theta
+                assert _rational_option(wrong["formula_misapplied"]) == theta / 2
+                assert wrong["hm_radian_deg_mix_formula"] == rf"$\frac{{{180 * theta}}}{{\pi}}$"
+                assert wrong["domain_boundary_omitted"] == rf"$2\pi-{theta}$"
+            else:
+                theta, radius = first, second
+                area = _rational_option(card.correct_zh)
+                assert 2 * area == theta * radius**2
+                assert _rational_option(wrong["formula_misapplied"]) == 2 * area
+                assert (
+                    _rational_option(wrong["hm_radian_deg_mix_formula"].replace(r"\pi", ""))
+                    == area / 180
+                )
+                assert wrong["domain_boundary_omitted"] == rf"${radius**2}\pi-{area}$"
+            assert 0 < theta < 2 * pi and 0 < area < pi * radius**2
+            assert (
+                ("优弧" in card.explanation_zh) == ("major" in card.explanation_en) == (theta > pi)
+            )
+            angles.add(theta)
+        assert min(angles) < pi < max(angles) and len(angles) >= 4
+
+
+def test_junior_u04_real_cube_root_signs_and_scaling():
+    from fractions import Fraction
+    from math import isqrt
+
+    seen = Counter()
+    for item in _unit_questions(_J, 4, "t03.s1", "t03.s2", "t03.s3"):
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        if ".boss03" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            root = int(a["options"][a["expected_answer"]])
+            assert root < 0 and root**3 == -ns[0]
+            small = _rational_option(b["options"][b["expected_answer"]])
+            assert small < 0 and small * 10 == root
+            assert answer == (root - small if "新解" in st else small - ns[2])
+            assert "v/2" in b["hints"][1]["sub_expected"]
+            seen["boss"] += 1
+        elif "8/1000" in st:
+            assert answer**3 == Fraction(8, 1000)
+        elif "已知" in st:
+            n = isqrt(ns[0])
+            assert ns == [n * n, n, 100 * n * n] and answer == 10 * n
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    100 * n: "jm_sci_notation_mantissa",
+                    n: "formula_misapplied",
+                    -10 * n: "jm_sqrt_vs_arith_sqrt_sign",
+                },
+            )
+            seen["scaled"] += 1
+        elif "解方程" in st:
+            assert (answer + ns[0]) ** 3 == -ns[-1]
+        elif "2x-2" in st:
+            assert (2 * answer - 2) ** 3 == ns[-1]
+        elif "立方根是" in st:
+            assert answer == (-ns[0]) ** 3
+        else:
+            assert answer < 0 and answer**3 == -ns[-1]
+            assert str(-ns[-1]) in item["steps"][-1]["options"].values()
+            seen["negative"] += 1
+    assert seen == {"negative": 25, "scaled": 24, "boss": 41}

@@ -118,7 +118,7 @@ def _jm_m1_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"$a^{{{m * n // p if (m * n) % p == 0 else m * n + 1}}}$",
             ],
             explanation_zh=f"先算 $(a^{{{m}}})^{{{n}}} = a^{{{m * n}}}$，再同底数幂相除指数相减：${m * n} - {p} = {exp_div}$。",
-            explanation_en=f"$(a^{{{m}}})^{{{n}}} = a^{{{m*n}}}$, then subtract ${p}$ to get $a^{{{exp_div}}}$.",
+            explanation_en=f"$(a^{{{m}}})^{{{n}}} = a^{{{m * n}}}$, then subtract ${p}$ to get $a^{{{exp_div}}}$.",
             misc_codes=("jm_pow_add_vs_mul", "formula_misapplied", "sign_inversion"),
         )
     return kc_spec(
@@ -257,15 +257,15 @@ def _jm_m2_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"${r1}(x - {r2})(x + {r2})$",
             distractors_zh=[
                 f"${r1}(x + {r2})^2$",
-                f"${r1}(x - {r2*r2})(x + {r2*r2})$",
+                f"${r1}(x - {r2 * r2})(x + {r2 * r2})$",
                 f"${r1}(x - {r2})^2$",
             ],
             distractors_en=[
                 f"${r1}(x + {r2})^2$",
-                f"${r1}(x - {r2*r2})(x + {r2*r2})$",
+                f"${r1}(x - {r2 * r2})(x + {r2 * r2})$",
                 f"${r1}(x - {r2})^2$",
             ],
-            explanation_zh=f"先提整数公因数 ${r1}$ 得 ${r1}(x^2 - {r2*r2})$，再用平方差分解为 ${r1}(x-{r2})(x+{r2})$。",
+            explanation_zh=f"先提整数公因数 ${r1}$ 得 ${r1}(x^2 - {r2 * r2})$，再用平方差分解为 ${r1}(x-{r2})(x+{r2})$。",
             explanation_en=f"Factor out ${r1}$ then apply difference of squares.",
             misc_codes=("jm_factor_incomplete", "jm_gcf_coeff_omit", "jm_factor_diff_sq_sign_err"),
         )
@@ -301,20 +301,20 @@ def _jm_m2_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"$x = {a}$",
             distractors_zh=[f"$x = \\pm {a}$", f"$x = -{a}$", "不存在"],
             distractors_en=[f"$x = \\pm {a}$", f"$x = -{a}$", "No solution"],
-            explanation_zh=f"分子 $x^2 - {a*a} = 0 \\implies x = \\pm {a}$，且分母 $x + {a} \\ne 0 \\implies x \\ne -{a}$，故只取 $x = {a}$。",
+            explanation_zh=f"分子 $x^2 - {a * a} = 0 \\implies x = \\pm {a}$，且分母 $x + {a} \\ne 0 \\implies x \\ne -{a}$，故只取 $x = {a}$。",
             explanation_en=f"Numerator zeros at $\\pm {a}$, denominator excludes $-{a}$, leaving $x = {a}$.",
             misc_codes=("jm_frac_zero_cond_miss", "jm_cancel_summand", "jm_fraction_add_denom"),
         )
     return kc_spec(
-        stem_zh=f"若分式 $\\frac{{x - {a}}}{{x^2 - {a * a}}}$ 的值为 $0$，则实数 $x$ 的取值是：",
-        stem_en=f"When does the rational expression $\\frac{{x - {a}}}{{x^2 - {a * a}}}$ equal $0$?",
-        correct_zh="不存在",
-        correct_en="No solution",
-        distractors_zh=[f"$x = {a}$", f"$x = -{a}$", f"$x = \\pm {a}$"],
-        distractors_en=[f"$x = {a}$", f"$x = -{a}$", f"$x = \\pm {a}$"],
+        stem_zh=rf"下列哪一项给出了方程 $\frac{{x-{a}}}{{x^2-{a * a}}}=0$ 的全部实数解？",
+        stem_en=rf"Which choice gives all real solutions of $\frac{{x-{a}}}{{x^2-{a * a}}}=0$?",
+        correct_zh="无解",
+        correct_en="None",
+        distractors_zh=[f"$x={a}$", f"$x=-{a}$", rf"$x=\pm{a}$"],
+        distractors_en=[f"$x={a}$", f"$x=-{a}$", rf"$x=\pm{a}$"],
         explanation_zh=f"分子 $x - {a}=0 \\implies x={a}$，但此时分母 $x^2 - {a * a} = 0$ 使分式无意义，故无解。",
         explanation_en=f"Numerator $x-{a}=0$ gives $x={a}$, which makes the denominator $x^2-{a * a}=0$, so no solution exists.",
-        misc_codes=("jm_frac_zero_cond_miss", "jm_cancel_summand", "jm_fraction_add_denom"),
+        misc_codes=("jm_frac_zero_cond_miss", "sign_inversion", "domain_boundary_omitted"),
     )
 
 
@@ -349,8 +349,8 @@ def _jm_m2_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"$\\frac{{-{2 * k_u}}}{{x^2 - {k_u * k_u}}}$",
                 "$0$",
             ],
-            explanation_zh=f"通分得 $\\frac{{(x+{k_u}) - (x-{k_u})}}{{x^2 - {k_u*k_u}}} = \\frac{{{2*k_u}}}{{x^2 - {k_u*k_u}}}$。",
-            explanation_en=f"Common denominator $(x-{k_u})(x+{k_u})$ gives numerator $(x+{k_u})-(x-{k_u})={2*k_u}$.",
+            explanation_zh=f"通分得 $\\frac{{(x+{k_u}) - (x-{k_u})}}{{x^2 - {k_u * k_u}}} = \\frac{{{2 * k_u}}}{{x^2 - {k_u * k_u}}}$。",
+            explanation_en=f"Common denominator $(x-{k_u})(x+{k_u})$ gives numerator $(x+{k_u})-(x-{k_u})={2 * k_u}$.",
             misc_codes=("jm_fraction_add_denom", "jm_paren_minus_partial", "jm_cancel_summand"),
         )
     return kc_spec(
@@ -391,15 +391,15 @@ def _jm_m2_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             misc_codes=("jm_rational_eq_extraneous", "jm_frac_zero_cond_miss", "sign_inversion"),
         )
     return kc_spec(
-        stem_zh=f"解分式方程 $\\frac{{x}}{{x - {a}}} - \\frac{{{a}}}{{x - {a}}} = {m}$，正确的结论是：",
-        stem_en=f"Solve $\\frac{{x}}{{x - {a}}} - \\frac{{{a}}}{{x - {a}}} = {m}$:",
+        stem_zh=rf"下列哪一项给出了方程 $\frac{{x}}{{x-{a}}}-\frac{{{a}}}{{x-{a}}}={m}$ 的全部实数解？",
+        stem_en=rf"Which choice gives all real solutions of $\frac{{x}}{{x-{a}}}-\frac{{{a}}}{{x-{a}}}={m}$?",
         correct_zh="无解",
-        correct_en="No solution",
-        distractors_zh=[f"有唯一解 $x = {a}$", f"有唯一解 $x = {a + m}$", f"有唯一解 $x = -{a}$"],
-        distractors_en=[f"$x = {a}$", f"$x = {a + m}$", f"$x = -{a}$"],
+        correct_en="None",
+        distractors_zh=[f"$x={a}$", f"$x={a + m}$", f"$x=-{a}$"],
+        distractors_en=[f"$x={a}$", f"$x={a + m}$", f"$x=-{a}$"],
         explanation_zh=f"去分母得 $x - {a} = {m}(x - {a})$，解得 $x = {a}$，代入最简公分母 $x - {a} = 0$ 为增根，故原方程无解。",
         explanation_en=f"Clearing denominators yields $x - {a} = {m}(x - {a}) \\implies x={a}$, which zeros the denominator $x-{a}$, so no solution.",
-        misc_codes=("jm_rational_eq_extraneous", "jm_frac_zero_cond_miss", "jm_fraction_add_denom"),
+        misc_codes=("jm_rational_eq_extraneous", "jm_eq_clear_denom_omit_int", "sign_inversion"),
     )
 
 
@@ -451,7 +451,7 @@ def _jm_m3_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             distractors_zh=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
             distractors_en=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
             explanation_zh=f"两式相加得 $3(x + y) = {c1 + c2}$，两边同除 $3$ 得 $x + y = {s}$。",
-            explanation_en=f"Add both equations: $3(x+y)={c1+c2} \\implies x+y={s}$.",
+            explanation_en=f"Add both equations: $3(x+y)={c1 + c2} \\implies x+y={s}$.",
             misc_codes=(
                 "jm_linear_sys_elim_err",
                 "jm_transposition_no_flip",
@@ -685,8 +685,8 @@ def _jm_m4_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"$b = {-2 * h},\\; c = {k}$",
                 f"$b = {-h},\\; c = {c}$",
             ],
-            explanation_zh=f"写出顶点式 $y = (x - {h})^2 + ({k}) = x^2 - {2*h}x + {c}$，对照得 $b = {-2*h}, c = {c}$。",
-            explanation_en=f"Expand $(x - {h})^2 + ({k}) = x^2 - {2*h}x + {c}$.",
+            explanation_zh=f"写出顶点式 $y = (x - {h})^2 + ({k}) = x^2 - {2 * h}x + {c}$，对照得 $b = {-2 * h}, c = {c}$。",
+            explanation_en=f"Expand $(x - {h})^2 + ({k}) = x^2 - {2 * h}x + {c}$.",
             misc_codes=("jm_quad_vertex_shift_opp", "jm_linear_slope_int_swap", "sign_inversion"),
         )
     return kc_spec(
@@ -725,8 +725,8 @@ def _jm_m4_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"${y_l}$",
             distractors_zh=[f"${peak}$", f"${y_r}$", f"${peak - 4}$"],
             distractors_en=[f"${peak}$", f"${y_r}$", f"${peak - 4}$"],
-            explanation_zh=f"对称轴 $x={h}$ 不在区间 $[{h+1}, {h+3}]$ 内，开口向下且在轴右侧单调递减，故最大值在左端点 $x={h+1}$ 处取得，为 ${y_l}$。",
-            explanation_en=f"Axis $x={h}$ lies left of $[{h+1}, {h+3}]$, so max is at $x={h+1}$ giving ${y_l}$.",
+            explanation_zh=f"对称轴 $x={h}$ 不在区间 $[{h + 1}, {h + 3}]$ 内，开口向下且在轴右侧单调递减，故最大值在左端点 $x={h + 1}$ 处取得，为 ${y_l}$。",
+            explanation_en=f"Axis $x={h}$ lies left of $[{h + 1}, {h + 3}]$, so max is at $x={h + 1}$ giving ${y_l}$.",
             misc_codes=(
                 "jm_quad_interval_vertex",
                 "jm_quad_vertex_shift_opp",
@@ -755,7 +755,7 @@ def _jm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             stem_zh=f"抛物线 $y = 2x^2$ 经过平移后得到抛物线 $y = 2(x + {dx})^2 - {dy}$，则这次平移的过程是：",
             stem_en=f"How was $y = 2x^2$ translated to obtain $y = 2(x + {dx})^2 - {dy}$?",
             correct_zh=f"向左平移 ${dx}$ 个单位，再向下平移 ${dy}$ 个单位",
-            correct_en=f"Left {dx} units, down {dy} units",
+            correct_en=f"Left {dx}, down {dy}",
             distractors_zh=[
                 f"向右平移 ${dx}$ 个单位，再向下平移 ${dy}$ 个单位",
                 f"向左平移 ${dx}$ 个单位，再向上平移 ${dy}$ 个单位",
@@ -802,8 +802,8 @@ def _jm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         # Three interior angles ratio or two exterior angles sum!
         return kc_spec(
-            stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A={a}^\\circ$ 且 $\\angle B-\\angle A={b-a}^\\circ$，则与 $\\angle C$ 相邻的外角度数为：",
-            stem_en=f"In $\\triangle ABC$, $\\angle A={a}^\\circ$ and $\\angle B-\\angle A={b-a}^\\circ$. Find the exterior angle at $C$:",
+            stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A={a}^\\circ$ 且 $\\angle B-\\angle A={b - a}^\\circ$，则与 $\\angle C$ 相邻的外角度数为：",
+            stem_en=f"In $\\triangle ABC$, $\\angle A={a}^\\circ$ and $\\angle B-\\angle A={b - a}^\\circ$. Find the exterior angle at $C$:",
             correct_zh=f"${ext}^\\circ$",
             correct_en=f"${ext}^\\circ$",
             distractors_zh=[
@@ -897,8 +897,8 @@ def _jm_m5_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"${c * c}$ or ${diff_sq}$",
             distractors_zh=[f"仅 ${c * c}$", f"仅 ${diff_sq}$", f"${a + b}$ 或 ${b - a}$"],
             distractors_en=[f"Only ${c * c}$", f"Only ${diff_sq}$", f"${a + b}$ or ${b - a}$"],
-            explanation_zh=f"若 ${b}$ 为直角边则第三边平方 ${a}^2+{b}^2={c*c}$；若 ${b}$ 为斜边则平方为 ${b}^2-{a}^2={diff_sq}$。",
-            explanation_en=f"Third side squared is ${a}^2+{b}^2={c*c}$ or ${b}^2-{a}^2={diff_sq}$.",
+            explanation_zh=f"若 ${b}$ 为直角边则第三边平方 ${a}^2+{b}^2={c * c}$；若 ${b}$ 为斜边则平方为 ${b}^2-{a}^2={diff_sq}$。",
+            explanation_en=f"Third side squared is ${a}^2+{b}^2={c * c}$ or ${b}^2-{a}^2={diff_sq}$.",
             misc_codes=("jm_pythagoras_hyp_swap", "jm_sqrt_drop_abs", "jm_similarity_ratio_sq"),
         )
     return kc_spec(
@@ -921,7 +921,7 @@ def _jm_m5_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         # Inverse: given area ratio 1 : k^2, find similarity ratio and corresponding altitude ratio!
         return kc_spec(
             stem_zh=f"已知 $\\triangle ABC \\sim \\triangle DEF$ 且面积之比为 $1:{k * k}$，若 $\\triangle DEF$ 的一边上的高为 ${p_small}$，则 $\\triangle ABC$ 对应高的长为：",
-            stem_en=f"$\\triangle ABC \\sim \\triangle DEF$ with area ratio $1:{k*k}$. If an altitude of $DEF$ is ${p_small}$, find the corresponding altitude of $ABC$:",
+            stem_en=f"$\\triangle ABC \\sim \\triangle DEF$ with area ratio $1:{k * k}$. If an altitude of $DEF$ is ${p_small}$, find the corresponding altitude of $ABC$:",
             correct_zh=f"${fmt_frac(Fraction(p_small, k))}$",
             correct_en=f"${fmt_frac(Fraction(p_small, k))}$",
             distractors_zh=[
@@ -934,7 +934,7 @@ def _jm_m5_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"${p_small * k}$",
                 f"${p_small}$",
             ],
-            explanation_zh=f"相似比为 $1:\\sqrt{{{k*k}}}=1:{k}$，对应高之比等于相似比 $1:{k}$，故高为 ${p_small}/{k} = {fmt_frac(Fraction(p_small, k))}$。",
+            explanation_zh=f"相似比为 $1:\\sqrt{{{k * k}}}=1:{k}$，对应高之比等于相似比 $1:{k}$，故高为 ${p_small}/{k} = {fmt_frac(Fraction(p_small, k))}$。",
             explanation_en=f"Scale factor is $1:{k}$, so corresponding altitude is ${p_small}/{k}$.",
             misc_codes=(
                 "jm_similarity_ratio_sq",
@@ -987,8 +987,8 @@ def _jm_m6_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"Diagonal ${d_b}$, perimeter ${2 * side}$",
                 f"Diagonal ${s_rh // d_a}$, perimeter ${4 * (a_h + b_h)}$",
             ],
-            explanation_zh=f"由 $S = \\frac{{1}}{{2}}d_1 d_2$ 得 $d_2 = \\frac{{2\\times {s_rh}}}{{{d_a}}} = {d_b}$，半对角线为 ${a_h},{b_h}$，由勾股定理得边长 ${side}$，周长 ${4*side}$。",
-            explanation_en=f"$d_2 = 2S/d_1 = {d_b}$; side is $\\sqrt{{{a_h}^2+{b_h}^2}} = {side}$, perimeter ${4*side}$.",
+            explanation_zh=f"由 $S = \\frac{{1}}{{2}}d_1 d_2$ 得 $d_2 = \\frac{{2\\times {s_rh}}}{{{d_a}}} = {d_b}$，半对角线为 ${a_h},{b_h}$，由勾股定理得边长 ${side}$，周长 ${4 * side}$。",
+            explanation_en=f"$d_2 = 2S/d_1 = {d_b}$; side is $\\sqrt{{{a_h}^2+{b_h}^2}} = {side}$, perimeter ${4 * side}$.",
             misc_codes=(
                 "jm_geom_angle_cong_err",
                 "jm_pythagoras_hyp_swap",
@@ -1234,7 +1234,7 @@ def _jm_m7_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"${ans_u}$",
             distractors_zh=[f"${k}$", f"${k // 2 + 1}$", f"${k // 2}$"],
             distractors_en=[f"${k}$", f"${k // 2 + 1}$", f"${k // 2}$"],
-            explanation_zh=f"代入 $\\cos 60^\\circ = \\frac{{1}}{{2}}$、$\\sin 45^\\circ = \\frac{{\\sqrt{{2}}}}{{2}}$，得 ${k}\\times\\frac{{1}}{{2}} - \\sqrt{{2}}\\times\\frac{{\\sqrt{{2}}}}{{2}} = {k//2} - 1 = {ans_u}$。",
+            explanation_zh=f"代入 $\\cos 60^\\circ = \\frac{{1}}{{2}}$、$\\sin 45^\\circ = \\frac{{\\sqrt{{2}}}}{{2}}$，得 ${k}\\times\\frac{{1}}{{2}} - \\sqrt{{2}}\\times\\frac{{\\sqrt{{2}}}}{{2}} = {k // 2} - 1 = {ans_u}$。",
             explanation_en=f"With $\\cos 60^\\circ = 1/2$ and $\\sin 45^\\circ = \\sqrt{{2}}/2$, value is ${ans_u}$.",
             misc_codes=("jm_trig_ratio_sides_swap", "jm_sqrt_drop_abs", "sign_inversion"),
         )
@@ -1365,7 +1365,7 @@ def _jm_m7_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"${2 * h}\\sqrt{{3}}$",
                 f"${h}(\\sqrt{{2}} + 1)$",
             ],
-            explanation_zh=f"过 $C$ 作高 $CD \\perp AB$，由 $BC={2*h}, \\angle B=30^\\circ$ 得 $CD={h}, BD={h}\\sqrt{{3}}$；再由 $\\angle A=45^\\circ$ 得 $AD={h}$，故 $AB={h}(\\sqrt{{3}}+1)$。",
+            explanation_zh=f"过 $C$ 作高 $CD \\perp AB$，由 $BC={2 * h}, \\angle B=30^\\circ$ 得 $CD={h}, BD={h}\\sqrt{{3}}$；再由 $\\angle A=45^\\circ$ 得 $AD={h}$，故 $AB={h}(\\sqrt{{3}}+1)$。",
             explanation_en=f"Altitude $CD={h}$, $BD={h}\\sqrt{{3}}$, $AD={h}$, so $AB={h}(\\sqrt{{3}}+1)$.",
             misc_codes=("jm_trig_ratio_sides_swap", "jm_pythagoras_hyp_swap", "sign_inversion"),
         )
@@ -1441,8 +1441,8 @@ def _jm_m8_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             correct_en=f"$({-x0 + dx}, {-y0})$",
             distractors_zh=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
             distractors_en=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
-            explanation_zh=f"关于原点对称得 $({-x0}, {-y0})$，向右平移 ${dx}$ 横坐标加 ${dx}$ 得 $({-x0+dx}, {-y0})$。",
-            explanation_en=f"Origin reflection gives $({-x0}, {-y0})$, then $+{dx}$ in $x$ gives $({-x0+dx}, {-y0})$.",
+            explanation_zh=f"关于原点对称得 $({-x0}, {-y0})$，向右平移 ${dx}$ 横坐标加 ${dx}$ 得 $({-x0 + dx}, {-y0})$。",
+            explanation_en=f"Origin reflection gives $({-x0}, {-y0})$, then $+{dx}$ in $x$ gives $({-x0 + dx}, {-y0})$.",
             misc_codes=("jm_coord_sym_stat_err", "jm_coord_translate_sign_flip", "sign_inversion"),
         )
     return kc_spec(
@@ -1524,8 +1524,8 @@ def _jm_m8_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"$x = {x_miss}$, median ${base + 2}$",
                 f"$x = {m_int}$, median ${base + 4}$",
             ],
-            explanation_zh=f"总和为 $5\\times {m_int} = {5*m_int}$，故 $x = {x_miss}$；排序后为 ${known[0]}, {known[1]}, {known[2]}, {known[3]}, {x_miss}$，中位数是 ${base+4}$。",
-            explanation_en=f"Sum is ${5*m_int}$, so $x={x_miss}$ and sorted median is ${base+4}$.",
+            explanation_zh=f"总和为 $5\\times {m_int} = {5 * m_int}$，故 $x = {x_miss}$；排序后为 ${known[0]}, {known[1]}, {known[2]}, {known[3]}, {x_miss}$，中位数是 ${base + 4}$。",
+            explanation_en=f"Sum is ${5 * m_int}$, so $x={x_miss}$ and sorted median is ${base + 4}$.",
             misc_codes=(
                 "jm_stat_median_unsorted",
                 "jm_coord_sym_stat_err",
@@ -1576,8 +1576,8 @@ def _jm_m8_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 f"${fmt_frac(Fraction(red * blue, tot * tot))}$",
                 f"${fmt_frac(Fraction(red + blue - 1, tot * tot))}$",
             ],
-            explanation_zh=f"给每个球编号，放回摸球共有 ${tot}^2 = {tot*tot}$ 种等可能结果，其中（红，白）与（白，红）共 $2\\times {red}\\times {blue} = {2*red*blue}$ 种，概率 ${fmt_frac(prob_rep)}$。",
-            explanation_en=f"With replacement has ${tot*tot}$ outcomes and $2({red})({blue})$ matching pairs, giving ${fmt_frac(prob_rep)}$.",
+            explanation_zh=f"给每个球编号，放回摸球共有 ${tot}^2 = {tot * tot}$ 种等可能结果，其中（红，白）与（白，红）共 $2\\times {red}\\times {blue} = {2 * red * blue}$ 种，概率 ${fmt_frac(prob_rep)}$。",
+            explanation_en=f"With replacement has ${tot * tot}$ outcomes and $2({red})({blue})$ matching pairs, giving ${fmt_frac(prob_rep)}$.",
             misc_codes=(
                 "jm_prob_replace_vs_noreplace",
                 "jm_coord_sym_stat_err",
@@ -1688,41 +1688,35 @@ def _jm_m1_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m1_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    val = rng.choice([-3, -4, -5, -7, -9])
-    k = rng.choice([1, 2])
-    ans = abs(val - k)
     if unseen:
-        # Symbolic range: given x < k, simplify sqrt((x-k)^2) + x = (k-x) + x = k!
-        return kc_spec(
-            stem_zh=rf"已知实数 $x < {k}$，化简 $\sqrt{{(x - {k})^2}} + x$ 的值为：",
-            stem_en=rf"Given $x < {k}$, simplify $\sqrt{{(x - {k})^2}} + x$:",
-            correct_zh=rf"${k}$",
-            correct_en=rf"${k}$",
-            distractors_zh=[rf"$2x - {k}$", rf"$-{k}$", rf"${k} - 2x$"],
-            distractors_en=[rf"$2x - {k}$", rf"$-{k}$", rf"${k} - 2x$"],
-            misc_codes=("jm_sqrt_drop_abs", "jm_abs_neg_sign_drop", "sign_inversion"),
-            explanation_zh=rf"因为 $x < {k}$，所以 $\sqrt{{(x-{k})^2}} = |x-{k}| = {k}-x$，再加 $x$ 得 ${k}$。",
-            explanation_en=rf"Since $x < {k}$, $|x-{k}| = {k}-x$, so $({k}-x)+x = {k}$.",
+        k = rng.choice((1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
+        return _math_choices(
+            stem_zh=rf"已知实数 $x\le -1$，化简 $\sqrt{{(x-{k})^2}}+x$。",
+            stem_en=rf"For real $x\le -1$, simplify $\sqrt{{(x-{k})^2}}+x$.",
+            choices=(str(k), f"2x-{k}", f"-{k}", f"{k}-2x"),
+            misc_codes=("jm_sqrt_drop_abs", "sign_inversion", "formula_misapplied"),
+            explanation_zh=rf"由 $x\le -1$ 知 $x-{k}<0$。于是 $\sqrt{{(x-{k})^2}}=|x-{k}|={k}-x$，加上 $x$ 得 ${k}$。",
+            explanation_en=rf"Since $x\le -1$, we have $x-{k}<0$, so $\sqrt{{(x-{k})^2}}=|x-{k}|={k}-x$. Adding $x$ gives ${k}$.",
             steps_zh=(
-                rf"利用 $\sqrt{{u^2}}=|u|$ 得 $|x-{k}|$",
-                rf"因 $x<{k}$ 去绝对值取 ${k}-x$",
-                rf"与 $+x$ 合并得 ${k}$",
+                r"用 $\sqrt{u^2}=|u|$ 化简根式。",
+                rf"判断 $x-{k}$ 的正负，再去绝对值。",
+                r"合并含 $x$ 的两项。",
             ),
         )
-    return kc_spec(
-        stem_zh=rf"当 $x = {val}$ 时，算术平方根化简 $\sqrt{{(x - {k})^2}}$ 的值为：",
-        stem_en=rf"When $x = {val}$, simplify the principal square root $\sqrt{{(x - {k})^2}}$:",
-        correct_zh=rf"${ans}$",
-        correct_en=rf"${ans}$",
-        distractors_zh=[rf"${val - k}$", rf"$\pm {ans}$", rf"${abs(val) - k}$"],
-        distractors_en=[rf"${val - k}$", rf"$\pm {ans}$", rf"${abs(val) - k}$"],
-        misc_codes=("jm_sqrt_drop_abs", "jm_abs_neg_sign_drop", "sign_inversion"),
-        explanation_zh=rf"算术平方根非负：$\sqrt{{(x - {k})^2}} = |x - {k}|$。代入 $x = {val}$ 得 $|{val - k}| = {ans}$。",
-        explanation_en=rf"Principal root gives $\sqrt{{(x-{k})^2}} = |x-{k}| = |{val - k}| = {ans}$.",
+    val = rng.choice((-3, -4, -5, -7, -9))
+    k = rng.choice((1, 2))
+    ans = abs(val - k)
+    return _math_choices(
+        stem_zh=rf"当 $x={val}$ 时，求 $\sqrt{{(x-{k})^2}}$ 的值。",
+        stem_en=rf"Evaluate $\sqrt{{(x-{k})^2}}$ at $x={val}$.",
+        choices=(str(ans), str(val - k), rf"\pm {ans}", str(abs(val) - k)),
+        misc_codes=("jm_sqrt_drop_abs", "jm_sqrt_vs_arith_sqrt_sign", "sign_inversion"),
+        explanation_zh=rf"算术平方根非负，$\sqrt{{(x-{k})^2}}=|x-{k}|$。代入 $x={val}$ 得 $|{val - k}|={ans}$。",
+        explanation_en=rf"The principal square root is nonnegative. Hence $\sqrt{{(x-{k})^2}}=|x-{k}|=|{val - k}|={ans}$.",
         steps_zh=(
-            "第1步，对实数 $u$ 有 $\\sqrt{u^2} = |u|$，因为算术平方根非负。",
-            rf"第2步（代值判号）：$x - {k} = {val} - {k} = {val - k} < 0$。",
-            rf"第3步（取相反数）：$|{val - k}| = -({val - k}) = {ans}$。",
+            r"实数 $u$ 满足 $\sqrt{u^2}=|u|$。",
+            rf"代入得 $x-{k}={val - k}<0$。",
+            rf"取相反数得 $|{val - k}|={ans}$。",
         ),
     )
 
@@ -1914,7 +1908,7 @@ def _jm_m3_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 "jm_ineq_neg_no_flip",
             ),
             explanation_zh=rf"“不少于”即 $\ge$：${price}x \ge {target} \implies x \ge {max_n} + \frac{{4}}{{{price}}}$，正整数必须向上取整得 $x = {min_n}$。",
-            explanation_en=rf"Revenue $\ge {target}$ requires $x \ge {target/price:.2f}$, rounding up to ${min_n}$.",
+            explanation_en=rf"Revenue $\ge {target}$ requires $x \ge {target / price:.2f}$, rounding up to ${min_n}$.",
             steps_zh=(
                 rf"列不等式 ${price}x \ge {target}$",
                 rf"求得下界 $x \ge {max_n} + \frac{{4}}{{{price}}}$",
@@ -1974,12 +1968,12 @@ def _jm_m4_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 "jm_factor_incomplete",
                 "jm_transposition_no_flip",
             ),
-            explanation_zh=rf"先两边同除 $2$ 化首一：$x^2 + {p}x = {c}$，再两边同加 ${half}^2 = {half*half}$ 得 $(x + {half})^2 = {half*half + c}$。",
-            explanation_en=rf"Divide by $2$ first ($x^2+{p}x={c}$), then add ${half*half}$ to both sides.",
+            explanation_zh=rf"先两边同除 $2$ 化首一：$x^2 + {p}x = {c}$，再两边同加 ${half}^2 = {half * half}$ 得 $(x + {half})^2 = {half * half + c}$。",
+            explanation_en=rf"Divide by $2$ first ($x^2+{p}x={c}$), then add ${half * half}$ to both sides.",
             steps_zh=(
                 "先把二次项系数化为 $1$（同除 $2$）",
                 rf"移项得 $x^2+{p}x={c}$",
-                rf"两边同加 ${half}^2$ 得 $(x+{half})^2={half*half+c}$",
+                rf"两边同加 ${half}^2$ 得 $(x+{half})^2={half * half + c}$",
             ),
         )
     return kc_spec(
@@ -2039,10 +2033,10 @@ def _jm_m4_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 "jm_quad_leading_zero",
             ),
             explanation_zh=rf"由墙长限制 ${total_l}-2x \le {wall_max}$ 得定义域 $[{x_bound}, {half_l})$；对称轴 $x = {total_l // 4}$ 在区间左侧，故在左端点 $x = {x_bound}$（平行墙边取满 ${wall_max}\text{{ m}}$）取最大面积 ${area_bound}\text{{ m}}^2$。",
-            explanation_en=rf"Wall limit requires $x \ge {x_bound}$, beyond vertex $x={total_l//4}$, so max is ${area_bound}\text{{ m}}^2$.",
+            explanation_en=rf"Wall limit requires $x \ge {x_bound}$, beyond vertex $x={total_l // 4}$, so max is ${area_bound}\text{{ m}}^2$.",
             steps_zh=(
                 rf"列定义域限制 ${total_l}-2x \le {wall_max} \implies x \ge {x_bound}$",
-                rf"判断对称轴 $x={total_l//4} < {x_bound}$ 不在定义域内",
+                rf"判断对称轴 $x={total_l // 4} < {x_bound}$ 不在定义域内",
                 rf"在端点 $x={x_bound}$ 取最大值 ${area_bound}\text{{ m}}^2$",
             ),
         )
@@ -2152,12 +2146,12 @@ def _jm_m5_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
                 "jm_pythagoras_hyp_swap",
                 "jm_geom_angle_cong_err",
             ),
-            explanation_zh=rf"面积比为 $1:{k*k}$，开方得相似比 $1:{k}$；周长比等于相似比，故较大周长为 ${p_small}\times {k} = {p_small*k}\text{{ cm}}$。",
-            explanation_en=rf"Area ratio $1:{k*k}$ gives linear scale $1:{k}$, so larger perimeter is ${p_small*k}$ cm.",
+            explanation_zh=rf"面积比为 $1:{k * k}$，开方得相似比 $1:{k}$；周长比等于相似比，故较大周长为 ${p_small}\times {k} = {p_small * k}\text{{ cm}}$。",
+            explanation_en=rf"Area ratio $1:{k * k}$ gives linear scale $1:{k}$, so larger perimeter is ${p_small * k}$ cm.",
             steps_zh=(
-                rf"由面积比 $1:{k*k}$ 开算术平方根得相似比 $1:{k}$",
+                rf"由面积比 $1:{k * k}$ 开算术平方根得相似比 $1:{k}$",
                 "周长比等于相似比（不再平方）",
-                rf"计算 ${p_small}\times {k}={p_small*k}\text{{ cm}}$",
+                rf"计算 ${p_small}\times {k}={p_small * k}\text{{ cm}}$",
             ),
         )
     return kc_spec(
@@ -2168,12 +2162,12 @@ def _jm_m5_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
         distractors_zh=[
             rf"${s_small * k}\text{{ cm}}^2$",
             rf"${s_small * 2 * k}\text{{ cm}}^2$",
-            rf"${s_small * (k ** 3)}\text{{ cm}}^2$",
+            rf"${s_small * (k**3)}\text{{ cm}}^2$",
         ],
         distractors_en=[
             rf"${s_small * k}\text{{ cm}}^2$",
             rf"${s_small * 2 * k}\text{{ cm}}^2$",
-            rf"${s_small * (k ** 3)}\text{{ cm}}^2$",
+            rf"${s_small * (k**3)}\text{{ cm}}^2$",
         ],
         misc_codes=("jm_similarity_ratio_sq", "jm_pythagoras_hyp_swap", "jm_geom_angle_cong_err"),
         explanation_zh=rf"相似多边形面积比等于相似比的平方：$1^2 : {k}^2 = 1:{k * k}$，故较大三角形面积为 ${s_small} \times {k * k} = {s_large}\text{{ cm}}^2$。",
@@ -2443,7 +2437,7 @@ def _jm_u01_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         distractors_zh=[d1, d2, d3],
         distractors_en=[d1, d2, d3],
         misc_codes=("jm_combine_unlike_terms", "jm_paren_minus_partial", "sign_inversion"),
-        explanation_zh=f"原式 $= {2*k}x - {k*m} - x - 1 = ({2*k}-1)x + (-{k*m}-1) = {x_coef}x {c_coef:+d}$。括号前为负号时括号内每一项都要变号。",
+        explanation_zh=f"原式 $= {2 * k}x - {k * m} - x - 1 = ({2 * k}-1)x + (-{k * m}-1) = {x_coef}x {c_coef:+d}$。括号前为负号时括号内每一项都要变号。",
         explanation_en=f"Distribute both signs carefully to get {c}.",
         steps_zh=(
             "用分配律去掉前括号并把负号分配到后括号每一项",
@@ -2474,7 +2468,7 @@ def _jm_u01_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_transposition_no_flip",
             ),
             explanation_zh=f"同乘 $6$ 得 $3(x + {a}) - 2(2x - 1) = {6 * k}$，注意 $-2(-1) = +2$，化简得 $-x + {3 * a + 2} = {6 * k} \\implies x = {ans_u}$。",
-            explanation_en=f"Multiplying by 6 gives $3(x+{a}) - 2(2x-1) = {6*k} \\implies x = {ans_u}$.",
+            explanation_en=f"Multiplying by 6 gives $3(x+{a}) - 2(2x-1) = {6 * k} \\implies x = {ans_u}$.",
             steps_zh=(
                 "同乘公分母 $6$（常数项也乘 $6$）",
                 "分子加括号去负号：$-2(2x-1) = -4x + 2$",
@@ -2506,7 +2500,7 @@ def _jm_u01_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "jm_paren_minus_partial",
             "jm_transposition_no_flip",
         ),
-        explanation_zh=f"两边同乘最简公分母 $6$（整数项 ${k}$ 也必须同乘 $6$），得 $3(x - {a}) + {6*k} = 2(2x + 1)$，解得 $x = {ans}$。",
+        explanation_zh=f"两边同乘最简公分母 $6$（整数项 ${k}$ 也必须同乘 $6$），得 $3(x - {a}) + {6 * k} = 2(2x + 1)$，解得 $x = {ans}$。",
         explanation_en=f"Multiply every term including {k} by 6 to get $x = {ans}$.",
         steps_zh=(
             "两边每一项（含常数项）同乘 $6$",
@@ -2545,8 +2539,8 @@ def _jm_u02_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_angle_ray_in_out_omit",
                 "jm_transposition_no_flip",
             ),
-            explanation_zh=f"未给定点位置顺序须分类：①$C$ 在射线 $AB$ 上且在 $B$ 的外侧时 $AC = {ab_u}+{bc_u}={ab_u+bc_u}\\text{{ cm}}$；②$C$ 在线段 $AB$ 上时 $AC = {ab_u}-{bc_u}={ab_u-bc_u}\\text{{ cm}}$。",
-            explanation_en=f"Without point order, $C$ may lie beyond $B$ ({ab_u+bc_u}) or between $A,B$ ({ab_u-bc_u}).",
+            explanation_zh=f"未给定点位置顺序须分类：①$C$ 在射线 $AB$ 上且在 $B$ 的外侧时 $AC = {ab_u}+{bc_u}={ab_u + bc_u}\\text{{ cm}}$；②$C$ 在线段 $AB$ 上时 $AC = {ab_u}-{bc_u}={ab_u - bc_u}\\text{{ cm}}$。",
+            explanation_en=f"Without point order, $C$ may lie beyond $B$ ({ab_u + bc_u}) or between $A,B$ ({ab_u - bc_u}).",
             steps_zh=(
                 "画直线并分类讨论点 $C$ 位于 $B$ 左侧或右侧",
                 "分别做和与差计算",
@@ -2577,7 +2571,7 @@ def _jm_u02_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         explanation_en=f"Let segments be {p}k, {q}k, {r}k; k = {k}, so BC = {bc_len} cm.",
         steps_zh=(
             "按比例设每一份为 $k$",
-            f"列方程 ${p+q+r}k = {total}$ 求 $k={k}$",
+            f"列方程 ${p + q + r}k = {total}$ 求 $k={k}$",
             f"计算 $BC = {q}k = {bc_len}\\text{{ cm}}$",
         ),
     )
@@ -2590,7 +2584,12 @@ def _jm_u02_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         return _math_choices(
             stem_zh=rf"一个锐角的余角与补角之和为 ${total}^\circ$。列方程求这个锐角的度数。",
             stem_en=rf"The complement and supplement of an acute angle add up to ${total}^\circ$. Find the angle.",
-            choices=(rf"{deg}^\circ", rf"{90-deg}^\circ", rf"{180-deg}^\circ", rf"{2*deg}^\circ"),
+            choices=(
+                rf"{deg}^\circ",
+                rf"{90 - deg}^\circ",
+                rf"{180 - deg}^\circ",
+                rf"{2 * deg}^\circ",
+            ),
             misc_codes=("jm_comp_supp_swap", "jm_geom_angle_cong_err", "jm_transposition_no_flip"),
             explanation_zh=rf"设锐角为 $x^\circ$，则余角为 $(90-x)^\circ$，补角为 $(180-x)^\circ$。由 $(90-x)+(180-x)={total}$ 得 $x={deg}$。",
             explanation_en=rf"Let the angle be $x^\circ$. Solve $90-x+180-x={total}$ to get $x={deg}$.",
@@ -2611,178 +2610,135 @@ def _jm_u02_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         distractors_zh=[f"${x}^\\circ$", f"${180 - x}^\\circ$", f"${abs(90 - 2 * x) + 5}^\\circ$"],
         distractors_en=[f"${x}^\\circ$", f"${180 - x}^\\circ$", f"${abs(90 - 2 * x) + 5}^\\circ$"],
         misc_codes=("jm_comp_supp_swap", "jm_transposition_no_flip", "jm_paren_minus_partial"),
-        explanation_zh=f"余角为 $90^\\circ-\\alpha$，补角为 $180^\\circ-\\alpha$。列方程 $180-\\alpha = {m}(90-\\alpha){offset:+d}$，得 $\\alpha={x}^\\circ$，其余角为 ${90-x}^\\circ$。",
-        explanation_en=f"Solve $180 - \\alpha = {m}(90 - \\alpha) + {offset}$ to get $\\alpha = {x}^\\circ$, complement ${90-x}^\\circ$.",
+        explanation_zh=f"余角为 $90^\\circ-\\alpha$，补角为 $180^\\circ-\\alpha$。列方程 $180-\\alpha = {m}(90-\\alpha){offset:+d}$，得 $\\alpha={x}^\\circ$，其余角为 ${90 - x}^\\circ$。",
+        explanation_en=f"Solve $180 - \\alpha = {m}(90 - \\alpha) + {offset}$ to get $\\alpha = {x}^\\circ$, complement ${90 - x}^\\circ$.",
         steps_zh=(
             "写出余角 $90^\\circ-\\alpha$ 与补角 $180^\\circ-\\alpha$",
             "列一元一次方程求 $\\alpha$",
-            f"注意题问的是“余角”，即 ${90-x}^\\circ$",
+            f"注意题问的是“余角”，即 ${90 - x}^\\circ$",
         ),
     )
 
 
 def _jm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        # Parallel line property deduction (given a // b, co-interior angles sum to 180)!
-        ang1 = rng.choice([55, 65, 72])
+        a = rng.choice([55, 65, 72])
         return kc_spec(
-            stem_zh=f"直线 $a \\parallel b$ 被直线 $c$ 所截，若测得同旁内角中的一角 $\\angle 1 = {ang1}^\\circ$，则另一个同旁内角 $\\angle 2$ 的度数及推理依据是：",
-            stem_en=f"Parallel lines $a \\parallel b$ are cut by transversal $c$ with co-interior $\\angle 1 = {ang1}^\\circ$. Find co-interior $\\angle 2$ and reason:",
-            correct_zh=f"${180 - ang1}^\\circ$，依据为平行线的性质",
-            correct_en=f"${180 - ang1}^\\circ$, by parallel-line property",
-            distractors_zh=[
-                f"${ang1}^\\circ$，依据为同旁内角相等",
-                f"${180 - ang1}^\\circ$，依据为平行线的判定",
-                f"${90 - ang1}^\\circ$，依据为同旁内角互余",
-            ],
-            distractors_en=[
-                f"${ang1}^\\circ$, co-interior equal",
-                f"${180 - ang1}^\\circ$, by parallel-line converse test",
-                f"${90 - ang1}^\\circ$, complementary",
-            ],
-            misc_codes=(
-                "jm_parallel_prop_vs_judge",
-                "jm_parallel_transversal_mix",
-                "jm_comp_supp_swap",
-            ),
-            explanation_zh=f"由线推角应使用平行线性质“两直线平行，同旁内角互补”，得 $180^\\circ - {ang1}^\\circ = {180 - ang1}^\\circ$。",
-            explanation_en=f"Using parallel property, co-interior angles sum to $180^\\circ$, giving ${180 - ang1}^\\circ$.",
+            stem_zh=rf"直线 $a\parallel b$，截线 $c$ 与它们相交。一对同旁内角中，一个角为 ${a}^\circ$，求另一个角的度数。",
+            stem_en=rf"A transversal $c$ cuts parallel lines $a$ and $b$. One of two same-side interior angles measures ${a}^\circ$. Find the other angle.",
+            correct_zh=rf"${180 - a}^\circ$",
+            correct_en=rf"${180 - a}^\circ$",
+            distractors_zh=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
+            distractors_en=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
+            misc_codes=("jm_parallel_transversal_mix", "jm_comp_supp_swap", "formula_misapplied"),
+            explanation_zh=rf"平行是已知条件，用平行线的性质。两个同旁内角互补，另一个角为 $180^\circ-{a}^\circ={180 - a}^\circ$。",
+            explanation_en=rf"The lines are parallel, so the same-side interior angles are supplementary. Subtract ${a}^\circ$ from $180^\circ$ to get ${180 - a}^\circ$.",
             steps_zh=(
-                "识别已知平行求角度，选用平行线“性质”",
-                "同旁内角互补",
-                f"得 ${180 - ang1}^\\circ$",
+                "确认两条直线平行。",
+                "找出同一条截线形成的一对同旁内角。",
+                rf"用 $180^\circ$ 减去 ${a}^\circ$。",
             ),
         )
     a = rng.choice([55, 65, 72])
     return kc_spec(
-        stem_zh=rf"两条直线被第三条直线所截。若一个内角为 ${a}^\circ$，它的同旁内角为多少度，就能判定这两条直线平行？",
-        stem_en=rf"Two lines are cut by a transversal. One interior angle measures ${a}^\circ$. Which measure of the same-side interior angle proves that the lines are parallel?",
-        correct_zh=rf"${180-a}^\circ$",
-        correct_en=rf"${180-a}^\circ$",
-        distractors_zh=[rf"${a}^\circ$", rf"${90-a}^\circ$", rf"${90+a}^\circ$"],
-        distractors_en=[rf"${a}^\circ$", rf"${90-a}^\circ$", rf"${90+a}^\circ$"],
+        stem_zh=rf"在同一平面内，两条不同直线被第三条直线所截。若一个内角为 ${a}^\circ$，它的同旁内角为多少度，就能判定这两条直线平行？",
+        stem_en=rf"Two distinct lines in a plane are cut by a transversal. One interior angle measures ${a}^\circ$. Which measure of the same-side interior angle proves that the lines are parallel?",
+        correct_zh=rf"${180 - a}^\circ$",
+        correct_en=rf"${180 - a}^\circ$",
+        distractors_zh=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
+        distractors_en=[rf"${a}^\circ$", rf"${90 - a}^\circ$", rf"${90 + a}^\circ$"],
         misc_codes=(
             "jm_parallel_transversal_mix",
             "jm_comp_supp_swap",
-            "jm_parallel_prop_vs_judge",
+            "formula_misapplied",
         ),
-        explanation_zh=rf"同旁内角互补，两直线平行。用平角减去已知角，得 $180^\circ-{a}^\circ={180-a}^\circ$。",
-        explanation_en=rf"Supplementary same-side interior angles imply parallel lines, so the required angle is $180^\circ-{a}^\circ={180-a}^\circ$.",
+        explanation_zh=rf"同旁内角互补，可以判定两直线平行。用平角减去已知角，得 $180^\circ-{a}^\circ={180 - a}^\circ$。",
+        explanation_en=rf"Supplementary same-side interior angles imply parallel lines, so the required angle is $180^\circ-{a}^\circ={180 - a}^\circ$.",
         steps_zh=(
             "先确认两角是同旁内角。",
             r"判定平行要求它们的和为 $180^\circ$。",
-            rf"相减得 ${180-a}^\circ$。",
+            rf"相减得 ${180 - a}^\circ$。",
         ),
     )
 
 
 def _jm_u03_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    ang = rng.choice([52, 64, 70])
-    ans = 180 - ang
+    angle = rng.choice([52, 64, 70])
+    other = angle + 8
+    supplement = 180 - other
+    options = [
+        rf"${angle}^\circ$",
+        rf"${90 - other}^\circ$",
+        rf"${supplement if unseen else other}^\circ$",
+    ]
+    codes = ("jm_parallel_transversal_mix", "jm_comp_supp_swap", "formula_misapplied")
     if unseen:
-        # Angle -> parallel -> corresponding/alternate angle! Given co-interior sum 180 -> parallel -> corresponding angle = ang!
         return kc_spec(
-            stem_zh=f"已知 $\\angle 1 = {ang}^\\circ$、$\\angle 2 = {ans}^\\circ$（同旁内角互补）由此证得 $a \\parallel b$；再由 $a \\parallel b$ 得出同位角 $\\angle 4 = \\angle 1 = {ang}^\\circ$。这一推理前后两步分别用的是：",
-            stem_en=f"Co-interior angles ${ang}^\\circ + {ans}^\\circ = 180^\\circ$ prove $a \\parallel b$, which then yields corresponding $\\angle 4 = {ang}^\\circ$. Name the two reasons in order:",
-            correct_zh="先用平行线的判定，再用平行线的性质",
-            correct_en="Parallelism test first, then parallel property",
-            distractors_zh=[
-                "先用平行线的性质，再用平行线的判定",
-                "前后两步用的都是平行线的判定定理",
-                "前后两步用的都是平行线的性质定理",
-            ],
-            distractors_en=[
-                "Property first, then test",
-                "Both are parallelism tests",
-                "Both are parallel properties",
-            ],
-            misc_codes=(
-                "jm_parallel_prop_vs_judge",
-                "jm_parallel_transversal_mix",
-                "jm_vertical_angle_nonline",
-            ),
-            explanation_zh="由角相等/互补推平行称为“判定”；由已知平行推角相等/互补称为“性质”。",
-            explanation_en="Angles -> parallel is a test; parallel -> angles is a property.",
+            stem_zh=rf"在同一平面内，不同直线 $a,b$ 被截线 $c$ 所截，一对同旁内角分别为 ${angle}^\circ$ 和 ${180 - angle}^\circ$。另一条截线 $d$ 与 $a,b$ 所成的一对内错角中，一个为 ${other}^\circ$，另一个是多少度？",
+            stem_en=rf"In a plane, a transversal $c$ cuts distinct lines $a,b$ and forms same-side interior angles of ${angle}^\circ$ and ${180 - angle}^\circ$. Another transversal $d$ cuts $a,b$. One of its alternate interior angles measures ${other}^\circ$. Find the other.",
+            correct_zh=rf"${other}^\circ$",
+            correct_en=rf"${other}^\circ$",
+            distractors_zh=options,
+            distractors_en=options.copy(),
+            misc_codes=codes,
+            explanation_zh=rf"截线 $c$ 上的同旁内角互补，可判定 $a\parallel b$。对截线 $d$ 用平行线的性质，内错角相等，所求角为 ${other}^\circ$。",
+            explanation_en=rf"Supplementary same-side interior angles on $c$ establish that $a$ and $b$ are parallel. Alternate interior angles on $d$ are therefore equal, so the missing angle measures ${other}^\circ$.",
             steps_zh=(
-                "第一步由同旁内角互补推平行→判定",
-                "第二步由平行推同位角相等→性质",
-                "确认顺序：先判定后性质",
+                "由第一组同旁内角互补判定平行。",
+                "转到第二条截线找内错角。",
+                rf"由内错角相等得到 ${other}^\circ$。",
             ),
         )
     return kc_spec(
-        stem_zh=rf"直线 $AB,CD$ 被直线 $EF$ 所截。已知内错角 $\angle 1=\angle 2={ang}^\circ$，由此判定 $AB\parallel CD$。若 $\angle 3$ 与 $\angle 1$ 是同旁内角，则 $\angle 3$ 的度数与这一步的依据分别是什么？",
-        stem_en=rf"Lines $AB,CD$ are cut by $EF$. Equal alternate interior angles $\angle 1=\angle 2={ang}^\circ$ establish $AB\parallel CD$. If $\angle 3$ and $\angle 1$ are same-side interior angles, find $\angle 3$ and give the reason.",
-        correct_zh=f"${ans}^\\circ$；两直线平行，同旁内角互补",
-        correct_en=f"${ans}^\\circ$; parallel lines imply supplementary co-interior angles",
-        distractors_zh=[
-            f"${ans}^\\circ$；同旁内角互补，两直线平行",
-            f"${ang}^\\circ$；两直线平行，同旁内角相等",
-            f"${90 - ang}^\\circ$；两直线平行，内错角相等",
-        ],
-        distractors_en=[
-            f"${ans}^\\circ$; supplementary co-interior implies parallel",
-            f"${ang}^\\circ$; parallel lines imply co-interior equal",
-            f"${90 - ang}^\\circ$; parallel lines imply alternate interior equal",
-        ],
-        misc_codes=(
-            "jm_parallel_prop_vs_judge",
-            "jm_parallel_transversal_mix",
-            "jm_vertical_angle_nonline",
-        ),
-        explanation_zh=f"前半段用判定“内错角相等，两直线平行”；后半段已知平行求角，必须用性质“两直线平行，同旁内角互补”，得 $180^\\circ - {ang}^\\circ = {ans}^\\circ$。",
-        explanation_en=f"Second step derives angle from parallel lines (property), giving $180^\\circ - {ang}^\\circ = {ans}^\\circ$.",
+        stem_zh=rf"在同一平面内，不同直线 $a,b$ 被截线 $c$ 所截，一对内错角均为 ${angle}^\circ$。另一条截线 $d$ 与 $a,b$ 所成的一对同旁内角中，一个为 ${other}^\circ$，另一个是多少度？",
+        stem_en=rf"In a plane, a transversal $c$ cuts distinct lines $a,b$ and forms a pair of alternate interior angles each measuring ${angle}^\circ$. Another transversal $d$ cuts $a,b$. One same-side interior angle on $d$ measures ${other}^\circ$. Find the other.",
+        correct_zh=rf"${supplement}^\circ$",
+        correct_en=rf"${supplement}^\circ$",
+        distractors_zh=options,
+        distractors_en=options.copy(),
+        misc_codes=codes,
+        explanation_zh=rf"截线 $c$ 上的内错角相等，可判定 $a\parallel b$。对截线 $d$ 用平行线的性质，同旁内角互补，所求角为 $180^\circ-{other}^\circ={supplement}^\circ$。",
+        explanation_en=rf"Equal alternate interior angles on $c$ establish that $a$ and $b$ are parallel. The same-side interior angles on $d$ are supplementary, giving $180^\circ-{other}^\circ={supplement}^\circ$.",
         steps_zh=(
-            "前段由角相等用“判定”证平行",
-            "后段由平行用“性质”求同旁内角",
-            f"计算 $180^\\circ - {ang}^\\circ = {ans}^\\circ$",
+            "用内错角相等判定平行。",
+            "转到第二条截线找同旁内角。",
+            rf"用 $180^\circ$ 减去 ${other}^\circ$。",
         ),
     )
 
 
 def _jm_u04_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    inner_sq, root_val = rng.choice([(16, 4), (81, 9), (625, 25)])
-    first_root = int(inner_sq**0.5)
-    ans = int(first_root**0.5)
+    n = rng.choice((2, 3, 4, 5, 6, 7))
+    inner = rf"\sqrt{{{n**4}}}"
+    pair = rf"\pm {n}"
+    first = rf"${inner}={n * n}$"
+    codes = ("jm_sqrt_vs_arith_sqrt_sign", "sign_inversion", "formula_misapplied")
     if unseen:
-        # Contrast: square roots (+/-) of sqrt(inner_sq) vs arithmetic square root!
-        return kc_spec(
-            stem_zh=f"求 $\\sqrt{{{inner_sq}}}$ 的平方根（注意不是算术平方根），结果是：",
-            stem_en=f"Find the square roots (both positive and negative) of $\\sqrt{{{inner_sq}}}$:",
-            correct_zh=f"$\\pm {ans}$",
-            correct_en=f"$\\pm {ans}$",
-            distractors_zh=[f"${ans}$", f"$\\pm {first_root}$", f"${first_root}$"],
-            distractors_en=[f"${ans}$", f"$\\pm {first_root}$", f"${first_root}$"],
-            misc_codes=(
-                "jm_sqrt_vs_arith_sqrt_sign",
-                "jm_abs_neg_sign_drop",
-                "jm_radical_domain_neg_miss",
-            ),
-            explanation_zh=f"先化简 $\\sqrt{{{inner_sq}}} = {first_root}$；再求 ${first_root}$ 的平方根（有两个且互为相反数），即 $\\pm {ans}$。",
-            explanation_en=f"First simplify $\\sqrt{{{inner_sq}}}={first_root}$; its square roots are $\\pm {ans}$.",
+        return _math_choices(
+            stem_zh=rf"求 ${inner}$ 的平方根。",
+            stem_en=rf"Find the square roots of ${inner}$.",
+            choices=(pair, str(n), str(-n), rf"\pm {n * n}"),
+            misc_codes=codes,
+            explanation_zh=rf"先算出 {first}。再解 $x^2={n * n}$，两个互为相反数的解是 $x=\pm {n}$。",
+            explanation_en=rf"First, {first}. The solutions of $x^2={n * n}$ are $x=\pm {n}$.",
             steps_zh=(
-                f"先算出 $\\sqrt{{{inner_sq}}} = {first_root}$",
-                f"求 ${first_root}$ 的平方根需带 $\\pm$",
-                f"得 $\\pm {ans}$",
+                rf"先算出 {first}。",
+                rf"把求平方根写成方程 $x^2={n * n}$。",
+                "检查有几个不同的实数解。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"计算嵌套算术平方根 $\\sqrt{{\\sqrt{{{inner_sq}}}}}$ 的正确结果是：",
-        stem_en=f"Evaluate $\\sqrt{{\\sqrt{{{inner_sq}}}}}$:",
-        correct_zh=f"${ans}$",
-        correct_en=f"${ans}$",
-        distractors_zh=[f"$\\pm {ans}$", f"${first_root}$", f"$\\pm {first_root}$"],
-        distractors_en=[f"$\\pm {ans}$", f"${first_root}$", f"$\\pm {first_root}$"],
-        misc_codes=(
-            "jm_sqrt_vs_arith_sqrt_sign",
-            "jm_abs_neg_sign_drop",
-            "jm_radical_domain_neg_miss",
-        ),
-        explanation_zh=f"先算内层 $\\sqrt{{{inner_sq}}} = {first_root}$（非负算术平方根），再算外层 $\\sqrt{{{first_root}}} = {ans}$，算术平方根非负，不能带 $\\pm$。",
-        explanation_en=f"First $\\sqrt{{{inner_sq}}} = {first_root}$, then $\\sqrt{{{first_root}}} = {ans}$ (principal non-negative root).",
+    nested = rf"\sqrt{{{inner}}}"
+    return _math_choices(
+        stem_zh=rf"计算 ${nested}$。",
+        stem_en=rf"Evaluate ${nested}$.",
+        choices=(str(n), pair, str(-n), str(n * n)),
+        misc_codes=codes,
+        explanation_zh=rf"内层算术平方根满足 {first}。再取一次非负的算术平方根得 $\sqrt{{{n * n}}}={n}$。",
+        explanation_en=rf"First, {first}. The outer radical selects the nonnegative square root, so $\sqrt{{{n * n}}}={n}$.",
         steps_zh=(
-            f"先计算内层算术平方根 $\\sqrt{{{inner_sq}}} = {first_root}$",
-            f"再计算外层 $\\sqrt{{{first_root}}} = {ans}$",
-            "确认算术平方根只取非负值",
+            rf"先算内层，{first}。",
+            rf"再计算 $\sqrt{{{n * n}}}$。",
+            "核对根号表示的数是否非负。",
         ),
     )
 
@@ -2828,12 +2784,12 @@ def _jm_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         distractors_zh=[
             f"到 $x$ 轴距离 ${dy}$，到 $y$ 轴距离 ${dx}$",
             f"到 $x$ 轴距离 ${y if y < 0 else -y}$，到 $y$ 轴距离 ${x if x < 0 else -x}$",
-            f"到 $x$ 轴距离 ${abs(x+y)}$，到 $y$ 轴距离 ${abs(x-y)}$",
+            f"到 $x$ 轴距离 ${abs(x + y)}$，到 $y$ 轴距离 ${abs(x - y)}$",
         ],
         distractors_en=[
             f"${dy}$ to x-axis, ${dx}$ to y-axis",
             f"${-abs(y)}$ to x-axis, ${-abs(x)}$ to y-axis",
-            f"${abs(x+y)}$ to x-axis, ${abs(x-y)}$ to y-axis",
+            f"${abs(x + y)}$ to x-axis, ${abs(x - y)}$ to y-axis",
         ],
         misc_codes=("jm_coord_axis_dist_swap", "jm_abs_neg_sign_drop", "jm_coord_sym_stat_err"),
         explanation_zh=f"点 $P(x,y)$ 到 $x$ 轴的距离是纵坐标绝对值 $|y| = {dx}$，到 $y$ 轴的距离是横坐标绝对值 $|x| = {dy}$。",
@@ -2864,12 +2820,12 @@ def _jm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_zh=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
             distractors_en=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
             misc_codes=("jm_linear_sys_elim_err", "jm_transposition_no_flip", "sign_inversion"),
-            explanation_zh=f"将 $x={x0}, y={y0}$ 代入得 ${x0}a + ({y0}) = {rhs1} \\implies a={a_p}$，${x0} - ({y0})b = {rhs2} \\implies b={b_p}$，故 $a+b={a_p+b_p}$。",
-            explanation_en=f"Substituting $({x0}, {y0})$ gives $a={a_p}$ and $b={b_p}$, sum ${a_p+b_p}$.",
+            explanation_zh=f"将 $x={x0}, y={y0}$ 代入得 ${x0}a + ({y0}) = {rhs1} \\implies a={a_p}$，${x0} - ({y0})b = {rhs2} \\implies b={b_p}$，故 $a+b={a_p + b_p}$。",
+            explanation_en=f"Substituting $({x0}, {y0})$ gives $a={a_p}$ and $b={b_p}$, sum ${a_p + b_p}$.",
             steps_zh=(
                 f"把 $x={x0}, y={y0}$ 代入两个方程",
                 f"解出 $a={a_p}$ 与 $b={b_p}$",
-                f"求得 $a+b={a_p+b_p}$",
+                f"求得 $a+b={a_p + b_p}$",
             ),
         )
     return kc_spec(
@@ -2888,7 +2844,7 @@ def _jm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$x = {x0}, y = {-y0}$",
         ],
         misc_codes=("jm_linear_sys_elim_err", "jm_paren_minus_partial", "sign_inversion"),
-        explanation_zh=f"①$\\times 2 +$ ②$\\times 3$ 消去 $y$ 得 $13x = {2*c1 + 3*c2}$，解得 $x = {x0}$，回代得 $y = {y0}$。",
+        explanation_zh=f"①$\\times 2 +$ ②$\\times 3$ 消去 $y$ 得 $13x = {2 * c1 + 3 * c2}$，解得 $x = {x0}$，回代得 $y = {y0}$。",
         explanation_en=f"Eliminating $y$ via $2\\cdot(1)+3\\cdot(2)$ yields $x = {x0}, y = {y0}$.",
         steps_zh=(
             "找 $y$ 系数绝对值最小公倍数 $6$，①$\\times 2$ 且 ②$\\times 3$",
@@ -2968,12 +2924,12 @@ def _jm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_ineq_set_union_swap",
                 "jm_ineq_neg_no_flip",
             ),
-            explanation_zh=f"大于 ${left}$ 的前 $3$ 个整数为 ${left+1}, {left+2}, {left+3}$；结合 $x \\le a$（含端点）检验得 $a = {left+3}$ 恰有 $3$ 个解，$a = {left+4}$ 则有 $4$ 个解，故 ${left+3} \\le a < {left+4}$。",
-            explanation_en=f"First 3 integers above ${left}$ end at ${left+3}$; testing endpoints gives ${left+3} \\le a < {left+4}$.",
+            explanation_zh=f"大于 ${left}$ 的前 $3$ 个整数为 ${left + 1}, {left + 2}, {left + 3}$；结合 $x \\le a$（含端点）检验得 $a = {left + 3}$ 恰有 $3$ 个解，$a = {left + 4}$ 则有 $4$ 个解，故 ${left + 3} \\le a < {left + 4}$。",
+            explanation_en=f"First 3 integers above ${left}$ end at ${left + 3}$; testing endpoints gives ${left + 3} \\le a < {left + 4}$.",
             steps_zh=(
-                f"列出前 3 个整数解 ${left+1}, {left+2}, {left+3}$",
+                f"列出前 3 个整数解 ${left + 1}, {left + 2}, {left + 3}$",
                 "分别代入端点值验证开闭是否合题意",
-                f"确定 ${left+3} \\le a < {left+4}$",
+                f"确定 ${left + 3} \\le a < {left + 4}$",
             ),
         )
     return kc_spec(
@@ -3149,7 +3105,7 @@ def _jm_u06_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             steps_zh=(
                 "识别 $D$ 为底边中点",
                 "应用三线合一得 $AD \\perp BC$ 且平分 $\\angle BAC$",
-                f"得 $\\angle BAD={90-base_ang}^\\circ, \\angle ADB=90^\\circ$",
+                f"得 $\\angle BAD={90 - base_ang}^\\circ, \\angle ADB=90^\\circ$",
             ),
         )
     return kc_spec(
@@ -3187,12 +3143,12 @@ def _jm_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     if unseen:
         # Inverse: given x^2 + m*x + k^2 is a perfect square trinomial, find m!
         return kc_spec(
-            stem_zh=rf"二次三项式 $x^2+mxy+{k*k}y^2$ 是关于 $x,y$ 的完全平方式。根据乘法公式，求常数 $m$ 的全部可能值。",
+            stem_zh=rf"二次三项式 $x^2+mxy+{k * k}y^2$ 是关于 $x,y$ 的完全平方式。根据乘法公式，求常数 $m$ 的全部可能值。",
             stem_en=f"If $x^2 + mxy + {k * k}y^2$ is a perfect square trinomial, find all possible values of $m$:",
             correct_zh=f"$\\pm {2 * k}$",
             correct_en=f"$\\pm {2 * k}$",
-            distractors_zh=[f"仅 ${2*k}$", rf"$\pm {k}$", f"仅 ${-2*k}$"],
-            distractors_en=[f"Only ${2*k}$", rf"$\pm {k}$", f"Only ${-2*k}$"],
+            distractors_zh=[f"仅 ${2 * k}$", rf"$\pm {k}$", f"仅 ${-2 * k}$"],
+            distractors_en=[f"Only ${2 * k}$", rf"$\pm {k}$", f"Only ${-2 * k}$"],
             misc_codes=("formula_misapplied", "jm_quad_delta_coeff_sign", "sign_inversion"),
             explanation_zh=f"完全平方式可能是 $(x + {k}y)^2$ 或 $(x - {k}y)^2$，中间项系数为 $\\pm 2\\cdot 1\\cdot {k} = \\pm {2 * k}$（不可漏掉负号）。",
             explanation_en=f"Both $(x + {k}y)^2$ and $(x - {k}y)^2$ match, so $m = \\pm {2 * k}$.",
@@ -3218,11 +3174,11 @@ def _jm_u07_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$x^2 - {2 * k}xy - {k * k}y^2$",
         ],
         misc_codes=("formula_misapplied", "jm_paren_minus_partial", "jm_pow_neg_base_paren"),
-        explanation_zh=f"完全平方公式 $(a-b)^2 = a^2 - 2ab + b^2$，代入 $a=x, b={k}y$ 得 $x^2 - {2*k}xy + {k*k}y^2$。中间项 $-2ab$ 来自两个 $-ab$ 相加。",
-        explanation_en=f"Using $(a-b)^2=a^2-2ab+b^2$ gives $x^2 - {2*k}xy + {k*k}y^2$.",
+        explanation_zh=f"完全平方公式 $(a-b)^2 = a^2 - 2ab + b^2$，代入 $a=x, b={k}y$ 得 $x^2 - {2 * k}xy + {k * k}y^2$。中间项 $-2ab$ 来自两个 $-ab$ 相加。",
+        explanation_en=f"Using $(a-b)^2=a^2-2ab+b^2$ gives $x^2 - {2 * k}xy + {k * k}y^2$.",
         steps_zh=(
             "套用完全平方差公式 $a^2-2ab+b^2$",
-            f"注意 $({k}y)^2 = {k*k}y^2$ 且交叉项为 $-{2*k}xy$",
+            f"注意 $({k}y)^2 = {k * k}y^2$ 且交叉项为 $-{2 * k}xy$",
             "核对各项符号无误",
         ),
     )
@@ -3250,7 +3206,7 @@ def _jm_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 f"${g}(x - {r})^2$",
             ],
             misc_codes=("jm_factor_incomplete", "jm_gcf_coeff_omit", "sign_inversion"),
-            explanation_zh=f"先提取负公因数 $-{g}$ 得 $-{g}(x^2 - {2*r}x + {r*r})$，再套用完全平方公式得 $-{g}(x - {r})^2$。",
+            explanation_zh=f"先提取负公因数 $-{g}$ 得 $-{g}(x^2 - {2 * r}x + {r * r})$，再套用完全平方公式得 $-{g}(x - {r})^2$。",
             explanation_en=f"Factor out $-{g}$ then apply perfect square trinomial: $-{g}(x-{r})^2$.",
             steps_zh=(
                 f"先提负公因数 $-{g}$ 并把括号内各项变号",
@@ -3274,11 +3230,11 @@ def _jm_u07_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"${g}x(x - {r})^2$",
         ],
         misc_codes=("jm_factor_incomplete", "jm_gcf_coeff_omit", "jm_factor_diff_sq_sign_err"),
-        explanation_zh=f"先提公因式 ${g}x$ 得 ${g}x(x^2 - {r*r})$，再套用平方差公式彻底分解为 ${g}x(x-{r})(x+{r})$。",
+        explanation_zh=f"先提公因式 ${g}x$ 得 ${g}x(x^2 - {r * r})$，再套用平方差公式彻底分解为 ${g}x(x-{r})(x+{r})$。",
         explanation_en=f"Factor out GCF ${g}x$ then apply difference of squares to obtain ${g}x(x-{r})(x+{r})$.",
         steps_zh=(
-            f"一提：提取公因式 ${g}x$ 得 ${g}x(x^2-{r*r})$",
-            f"二套：平方差分解 $x^2-{r*r}=(x-{r})(x+{r})$",
+            f"一提：提取公因式 ${g}x$ 得 ${g}x(x^2-{r * r})$",
+            f"二套：平方差分解 $x^2-{r * r}=(x-{r})(x+{r})$",
             "检查所有因式不可再分",
         ),
     )
@@ -3302,7 +3258,7 @@ def _jm_u07_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_paren_minus_partial",
                 "jm_eq_clear_denom_omit_int",
             ),
-            explanation_zh=f"将 $\\frac{{1}}{{{a}-x}}$ 化为 $-\\frac{{1}}{{x-{a}}}$，去分母得 $2x - 1 = 3(x - {a})$，解得 $x = {sol_u}$；检验 $x - {a} = {2*a - 1} \\ne 0$，有效。",
+            explanation_zh=f"将 $\\frac{{1}}{{{a}-x}}$ 化为 $-\\frac{{1}}{{x-{a}}}$，去分母得 $2x - 1 = 3(x - {a})$，解得 $x = {sol_u}$；检验 $x - {a} = {2 * a - 1} \\ne 0$，有效。",
             explanation_en=f"Rewrite $1/({a}-x) = -1/(x-{a})$ and solve $2x-1 = 3(x-{a}) \\implies x={sol_u}$.",
             steps_zh=(
                 f"先将 ${a}-x$ 变号为 $-(x-{a})$",
@@ -3311,20 +3267,12 @@ def _jm_u07_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             ),
         )
     return kc_spec(
-        stem_zh=f"解分式方程 $\\frac{{x}}{{x - {a}}} + 1 = \\frac{{{a}}}{{x - {a}}}$ 并检验最简公分母，该方程的解的情况是：",
-        stem_en=f"Solve $\\frac{{x}}{{x - {a}}} + 1 = \\frac{{{a}}}{{x - {a}}}$ and check for extraneous roots:",
+        stem_zh=rf"下列哪一项给出了方程 $\frac{{x}}{{x-{a}}}+1=\frac{{{a}}}{{x-{a}}}$ 的全部实数解？",
+        stem_en=rf"Which choice gives all real solutions of $\frac{{x}}{{x-{a}}}+1=\frac{{{a}}}{{x-{a}}}$?",
         correct_zh="无解",
-        correct_en="No solution",
-        distractors_zh=[
-            f"唯一解 $x = {a}$",
-            f"唯一解 $x = {a // 2 if a % 2 == 0 else a + 1}$",
-            "唯一解 $x = 0$",
-        ],
-        distractors_en=[
-            f"$x = {a}$",
-            f"$x = {a // 2 if a % 2 == 0 else a + 1}$",
-            "$x = 0$",
-        ],
+        correct_en="None",
+        distractors_zh=[f"$x={a}$", rf"$x=\frac{{{a}}}{{2}}$", "$x=0$"],
+        distractors_en=[f"$x={a}$", rf"$x=\frac{{{a}}}{{2}}$", "$x=0$"],
         misc_codes=(
             "jm_rational_eq_extraneous",
             "jm_eq_clear_denom_omit_int",
@@ -3354,11 +3302,11 @@ def _jm_u08_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             distractors_en=[f"$2x - {a + b}$", f"${b - a}$", f"${a - b}$"],
             misc_codes=("jm_sqrt_drop_abs", "jm_abs_neg_sign_drop", "jm_paren_minus_partial"),
             explanation_zh=f"当 $x < {a} < {b}$ 时，$x - {a} < 0$ 且 $x - {b} < 0$，两项去绝对值均取相反数：$( {a} - x ) + ( {b} - x ) = {a + b} - 2x$。",
-            explanation_en=f"Both $x-{a} < 0$ and $x-{b} < 0$, so $({a}-x)+({b}-x) = {a+b}-2x$.",
+            explanation_en=f"Both $x-{a} < 0$ and $x-{b} < 0$, so $({a}-x)+({b}-x) = {a + b}-2x$.",
             steps_zh=(
                 "两项均化为 $|x-a|+|x-b|$",
                 f"由 $x<{a}$ 判两项均负，全部取相反数",
-                f"合并得 ${a+b}-2x$",
+                f"合并得 ${a + b}-2x$",
             ),
         )
     return kc_spec(
@@ -3412,7 +3360,7 @@ def _jm_u08_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_radical_not_simplest",
                 "jm_geom_angle_cong_err",
             ),
-            explanation_zh=f"由勾股定理逆定理 ${a}^2+{b}^2={c}^2$ 判为直角三角形，再用等面积法 $\\frac{{1}}{{2}}{a}\\cdot {b} = \\frac{{1}}{{2}}{c}\\cdot h$ 得 $h = \\frac{{{a*b}}}{{{c}}} = {fmt_frac(Fraction(a * b, c))}$。",
+            explanation_zh=f"由勾股定理逆定理 ${a}^2+{b}^2={c}^2$ 判为直角三角形，再用等面积法 $\\frac{{1}}{{2}}{a}\\cdot {b} = \\frac{{1}}{{2}}{c}\\cdot h$ 得 $h = \\frac{{{a * b}}}{{{c}}} = {fmt_frac(Fraction(a * b, c))}$。",
             explanation_en=f"Converse of Pythagoras proves right triangle; equal area gives $h = {a}\\cdot {b}/{c} = {fmt_frac(Fraction(a * b, c))}$.",
             steps_zh=(
                 f"验算 ${a}^2+{b}^2={c}^2$ 用勾股定理逆定理定直角",
@@ -3450,30 +3398,30 @@ def _jm_u09_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     k = rng.choice([2, 3, 4])
     if unseen:
         return kc_spec(
-            stem_zh=rf"四边形 $ABCD$ 的对角线 $AC,BD$ 交于 $O$，且 $AO=OC={2*k}$，$BO={k+1}$，$DO=x+1$。若要使 $ABCD$ 为平行四边形，求 $x$。",
-            stem_en=rf"Diagonals $AC,BD$ of quadrilateral $ABCD$ meet at $O$ with $AO=OC={2*k}$, $BO={k+1}$ and $DO=x+1$. What value of $x$ makes it a parallelogram?",
+            stem_zh=rf"四边形 $ABCD$ 的对角线 $AC,BD$ 交于 $O$，且 $AO=OC={2 * k}$，$BO={k + 1}$，$DO=x+1$。若要使 $ABCD$ 为平行四边形，求 $x$。",
+            stem_en=rf"Diagonals $AC,BD$ of quadrilateral $ABCD$ meet at $O$ with $AO=OC={2 * k}$, $BO={k + 1}$ and $DO=x+1$. What value of $x$ makes it a parallelogram?",
             correct_zh=f"$x={k}$",
             correct_en=f"$x={k}$",
-            distractors_zh=[f"$x={k+1}$", f"$x={2*k}$", f"$x={2*k+1}$"],
-            distractors_en=[f"$x={k+1}$", f"$x={2*k}$", f"$x={2*k+1}$"],
+            distractors_zh=[f"$x={k + 1}$", f"$x={2 * k}$", f"$x={2 * k + 1}$"],
+            distractors_en=[f"$x={k + 1}$", f"$x={2 * k}$", f"$x={2 * k + 1}$"],
             misc_codes=(
                 "jm_parallelogram_ssa_trap",
                 "jm_cong_vertex_order_swap",
                 "jm_transposition_no_flip",
             ),
-            explanation_zh=rf"平行四边形的对角线互相平分，反过来也成立。已知 $AO=OC$，只需 $DO=BO$，即 $x+1={k+1}$，得 $x={k}$。",
-            explanation_en=rf"A quadrilateral is a parallelogram exactly when its diagonals bisect each other. Thus $x+1={k+1}$ and $x={k}$.",
+            explanation_zh=rf"平行四边形的对角线互相平分，反过来也成立。已知 $AO=OC$，只需 $DO=BO$，即 $x+1={k + 1}$，得 $x={k}$。",
+            explanation_en=rf"A quadrilateral is a parallelogram exactly when its diagonals bisect each other. Thus $x+1={k + 1}$ and $x={k}$.",
             steps_zh=(
                 "确认点 $O$ 已经平分 $AC$。",
                 "要使 $O$ 也平分 $BD$，须有 $BO=DO$。",
-                rf"解 $x+1={k+1}$ 得 $x={k}$。",
+                rf"解 $x+1={k + 1}$ 得 $x={k}$。",
             ),
         )
     return kc_spec(
-        stem_zh=rf"在凸四边形 $ABCD$ 中，$AB\parallel CD$，$AB={k+4}$。补充下列哪一个条件，一定能判定 $ABCD$ 是平行四边形？",
-        stem_en=rf"In a convex quadrilateral $ABCD$, $AB\parallel CD$ and $AB={k+4}$. Which additional condition guarantees a parallelogram?",
-        correct_zh=f"$CD={k+4}$",
-        correct_en=f"$CD={k+4}$",
+        stem_zh=rf"在凸四边形 $ABCD$ 中，$AB\parallel CD$，$AB={k + 4}$。补充下列哪一个条件，一定能判定 $ABCD$ 是平行四边形？",
+        stem_en=rf"In a convex quadrilateral $ABCD$, $AB\parallel CD$ and $AB={k + 4}$. Which additional condition guarantees a parallelogram?",
+        correct_zh=f"$CD={k + 4}$",
+        correct_en=f"$CD={k + 4}$",
         distractors_zh=["$AD=BC$", "$AC=BD$", r"$\angle A=\angle B$"],
         distractors_en=["$AD=BC$", "$AC=BD$", r"$\angle A=\angle B$"],
         misc_codes=(
@@ -3481,12 +3429,12 @@ def _jm_u09_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "jm_cong_vertex_order_swap",
             "jm_parallel_prop_vs_judge",
         ),
-        explanation_zh=rf"若 $CD={k+4}$，就有一组对边平行且相等，可判定为平行四边形。取上、下底不等的等腰梯形，以 $AB,CD$ 为两底，其两腰相等、对角线相等、同底两角相等，仍不是平行四边形。",
+        explanation_zh=rf"若 $CD={k + 4}$，就有一组对边平行且相等，可判定为平行四边形。取上、下底不等的等腰梯形，以 $AB,CD$ 为两底，其两腰相等、对角线相等、同底两角相等，仍不是平行四边形。",
         explanation_en="One pair of opposite sides both parallel and equal suffices. An isosceles trapezoid with unequal bases $AB,CD$ satisfies all three other conditions.",
         steps_zh=(
             "已有 $AB$ 与 $CD$ 平行。",
             "需要确认同一组对边相等。",
-            rf"由 $AB={k+4}$ 知可补 $CD={k+4}$。",
+            rf"由 $AB={k + 4}$ 知可补 $CD={k + 4}$。",
         ),
     )
 
@@ -3495,20 +3443,20 @@ def _jm_u09_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     if not unseen:
         k = rng.choice([1, 2, 3])
         return _math_choices(
-            stem_zh=rf"正方形 $ABCD$ 的边长为 ${4*k}$。点 $E,F$ 分别在线段 $BC,CD$ 的内部，$BE={3*k}$，且 $AE\perp BF$。利用全等求 $BF$ 的长。",
-            stem_en=rf"Square $ABCD$ has side ${4*k}$. Points $E,F$ lie inside segments $BC,CD$ respectively. Given $BE={3*k}$ and $AE\perp BF$, find $BF$.",
-            choices=(f"{5*k}", f"{4*k}", f"{3*k}", f"{7*k}"),
+            stem_zh=rf"正方形 $ABCD$ 的边长为 ${4 * k}$。点 $E,F$ 分别在线段 $BC,CD$ 的内部，$BE={3 * k}$，且 $AE\perp BF$。利用全等求 $BF$ 的长。",
+            stem_en=rf"Square $ABCD$ has side ${4 * k}$. Points $E,F$ lie inside segments $BC,CD$ respectively. Given $BE={3 * k}$ and $AE\perp BF$, find $BF$.",
+            choices=(f"{5 * k}", f"{4 * k}", f"{3 * k}", f"{7 * k}"),
             misc_codes=(
                 "jm_square_cond_missing",
                 "jm_cong_vertex_order_swap",
                 "jm_pythagoras_hyp_swap",
             ),
-            explanation_zh=rf"由 $AB\perp BC$ 及 $AE\perp BF$，可知锐角 $\angle BAE=\angle CBF$。又 $AB=BC$ 且 $\angle ABE=\angle BCF=90^\circ$，由角边角得 $\triangle ABE\cong\triangle BCF$。所以 $BF=AE=\sqrt{{{4*k}^2+{3*k}^2}}={5*k}$。",
-            explanation_en=rf"Both acute angles $\angle BAE$ and $\angle CBF$ are equal since their sides are respectively perpendicular. ASA gives $\triangle ABE\cong\triangle BCF$. Thus $BF=AE={5*k}$.",
+            explanation_zh=rf"由 $AB\perp BC$ 及 $AE\perp BF$，可知锐角 $\angle BAE=\angle CBF$。又 $AB=BC$ 且 $\angle ABE=\angle BCF=90^\circ$，由角边角得 $\triangle ABE\cong\triangle BCF$。所以 $BF=AE=\sqrt{{{4 * k}^2+{3 * k}^2}}={5 * k}$。",
+            explanation_en=rf"Both acute angles $\angle BAE$ and $\angle CBF$ are equal since their sides are respectively perpendicular. ASA gives $\triangle ABE\cong\triangle BCF$. Thus $BF=AE={5 * k}$.",
             steps_zh=(
                 r"$\angle BAE$ 与 $\angle CBF$ 都是 $\angle AEB$ 的余角。",
                 r"利用 $AB=BC$ 和两个直角证明 $\triangle ABE\cong\triangle BCF$。",
-                rf"由勾股定理求得 $AE={5*k}$，故 $BF={5*k}$。",
+                rf"由勾股定理求得 $AE={5 * k}$，故 $BF={5 * k}$。",
             ),
         )
     side = rng.choice([4, 6, 8])
@@ -3732,11 +3680,11 @@ def _jm_u11_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "formula_misapplied",
             "jm_transposition_no_flip",
         ),
-        explanation_zh=f"移项得 $x^2 - {p}x = {c}$，两边同时加上一次项系数一半的平方 $({half})^2 = {half*half}$，得 $(x - {half})^2 = {rhs}$。",
-        explanation_en=f"Move {c} to RHS and add ({half})^2 = {half*half} to both sides: $(x - {half})^2 = {rhs}$.",
+        explanation_zh=f"移项得 $x^2 - {p}x = {c}$，两边同时加上一次项系数一半的平方 $({half})^2 = {half * half}$，得 $(x - {half})^2 = {rhs}$。",
+        explanation_en=f"Move {c} to RHS and add ({half})^2 = {half * half} to both sides: $(x - {half})^2 = {rhs}$.",
         steps_zh=(
             f"移常数项得 $x^2 - {p}x = {c}$",
-            f"两边同加 $({half})^2 = {half*half}$",
+            f"两边同加 $({half})^2 = {half * half}$",
             f"写成 $(x - {half})^2 = {rhs}$",
         ),
     )
@@ -3749,21 +3697,25 @@ def _jm_u11_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         delta_u = b_u * b_u + 4 * a_u * d_u
         wrong_nod_flip = b_u * b_u - 4 * a_u * d_u
         return kc_spec(
-            stem_zh=f"将方程 ${a_u}x^2 {b_u:+d}x = {d_u}$ 化为一般式后，根的判别式 $\\Delta$ 的值及实根个数判断正确的是：",
-            stem_en=f"Rewrite ${a_u}x^2 {b_u:+d}x = {d_u}$ in standard form; find $\\Delta$ and the number of real roots:",
-            correct_zh=f"$\\Delta = {delta_u}$，有两个不相等的实数根",
-            correct_en=f"$\\Delta = {delta_u}$, two distinct real roots",
+            stem_zh=rf"方程 ${a_u}x^2{b_u:+d}x={d_u}$ 化为一般式后，判别式 $\Delta$ 与不同实根的个数依次是多少？",
+            stem_en=f"Write ${a_u}x^2{b_u:+d}x={d_u}$ in standard form. Give the discriminant and the number of distinct real roots, in that order.",
+            correct_zh=f"$({delta_u},2)$",
+            correct_en=f"$({delta_u},2)$",
             distractors_zh=[
-                f"$\\Delta = {wrong_nod_flip}$，没有实数根",
-                f"$\\Delta = {delta_u}$，只有一个实数根",
-                f"$\\Delta = {b_u * b_u + 2 * a_u * d_u}$，有两个不等实根",
+                f"$({wrong_nod_flip},0)$",
+                f"$({delta_u},1)$",
+                f"$({b_u * b_u + 2 * a_u * d_u},2)$",
             ],
             distractors_en=[
-                f"$\\Delta = {wrong_nod_flip}$, no real roots",
-                f"$\\Delta = {delta_u}$, one real root",
-                f"$\\Delta = {b_u * b_u + 2 * a_u * d_u}$, two real roots",
+                f"$({wrong_nod_flip},0)$",
+                f"$({delta_u},1)$",
+                f"$({b_u * b_u + 2 * a_u * d_u},2)$",
             ],
-            misc_codes=("jm_quad_delta_coeff_sign", "jm_transposition_no_flip", "sign_inversion"),
+            misc_codes=(
+                "jm_transposition_no_flip",
+                "jm_quad_inter_x_delta_mix",
+                "jm_quad_delta_coeff_sign",
+            ),
             explanation_zh=f"先移项化为一般式 ${a_u}x^2 {b_u:+d}x - {d_u} = 0$，得 $c = -{d_u}$，所以 $\\Delta = ({b_u})^2 - 4\\times {a_u}\\times(-{d_u}) = {delta_u} > 0$，有两个不相等的实数根。",
             explanation_en=f"Standard form has $c = -{d_u}$, so $\\Delta = ({b_u})^2 - 4({a_u})(-{d_u}) = {delta_u} > 0$ (2 distinct real roots).",
             steps_zh=(
@@ -3793,18 +3745,18 @@ def _jm_u11_t03_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$\\Delta = {b * b - 2 * a * c}$, $2a={2 * a}$",
         ],
         misc_codes=("jm_quad_delta_coeff_sign", "sign_inversion", "jm_quad_leading_zero"),
-        explanation_zh=rf"识别 $a={a}, b={b}, c={c}$，得 $\Delta=({b})^2-4\times{a}\times({c})={delta}$，$2a={2*a}$。"
+        explanation_zh=rf"识别 $a={a}, b={b}, c={c}$，得 $\Delta=({b})^2-4\times{a}\times({c})={delta}$，$2a={2 * a}$。"
         + (
             "判别式小于零，方程没有实根。"
             if delta < 0
             else "判别式大于零，可用求根公式求两个不同实根。"
         ),
-        explanation_en=rf"With $a={a}, b={b}, c={c}$ the discriminant is ${delta}$ and $2a={2*a}$. "
+        explanation_en=rf"With $a={a}, b={b}, c={c}$ the discriminant is ${delta}$ and $2a={2 * a}$. "
         + ("No real roots exist." if delta < 0 else "There are two distinct real roots."),
         steps_zh=(
             f"读出 $a={a},b={b},c={c}$。",
             rf"代入 $\Delta=b^2-4ac={delta}$。",
-            f"算得 $2a={2*a}$。判别式非负时才能在实数范围内开方。",
+            f"算得 $2a={2 * a}$。判别式非负时才能在实数范围内开方。",
         ),
     )
 
@@ -3926,11 +3878,11 @@ def _jm_u11_t03_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "jm_quad_delta_coeff_sign",
             "jm_ineq_endpt_open_closed",
         ),
-        explanation_zh=f"题目只说“方程”而非“一元二次方程”：①当 $m-1=0$ 即 $m=1$ 时退化为一次方程 ${b}x+1=0$，有 1 实根；②当 $m\\ne 1$ 且 $\\Delta={b}^2-4(m-1)\\ge 0$ 时 $m\\le {bound+1}$ 且 $m\\ne 1$。两者取并集得 $m \\le {bound+1}$。",
-        explanation_en=f"Union of linear case ($m=1$) and quadratic case ($m \\ne 1, m \\le {bound+1}$) gives $m \\le {bound+1}$.",
+        explanation_zh=f"题目只说“方程”而非“一元二次方程”：①当 $m-1=0$ 即 $m=1$ 时退化为一次方程 ${b}x+1=0$，有 1 实根；②当 $m\\ne 1$ 且 $\\Delta={b}^2-4(m-1)\\ge 0$ 时 $m\\le {bound + 1}$ 且 $m\\ne 1$。两者取并集得 $m \\le {bound + 1}$。",
+        explanation_en=f"Union of linear case ($m=1$) and quadratic case ($m \\ne 1, m \\le {bound + 1}$) gives $m \\le {bound + 1}$.",
         steps_zh=(
             "先讨论二次项系数为 0（$m=1$）的一次方程退化情况",
-            f"再讨论 $m \\ne 1$ 且 $\\Delta \\ge 0$ 得 $m \\le {bound+1}$",
+            f"再讨论 $m \\ne 1$ 且 $\\Delta \\ge 0$ 得 $m \\le {bound + 1}$",
             "两分支取并集，注意含端点及 $m=1$",
         ),
     )
@@ -4097,8 +4049,8 @@ def _jm_u11_t06_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     # (20 - x)(5 + x) = 100 + 15x - x². Both price cuts yield the requested profit.
     r1, r2 = rng.choice([(5, 10), (4, 11)])
     return kc_spec(
-        stem_zh=rf"一种商品每件降价 $x$ 元后，每件利润为 $(20-x)$ 元，每天能售出 $(5+x)$ 件。若每天利润为 ${100+r1*r2}$ 元，且店主希望尽快减少库存，应选哪种降价方案？",
-        stem_en=rf"After a price cut of $x$ yuan the profit per item is $20-x$ yuan, and $5+x$ items sell daily. Which price cut achieves a daily profit of ${100+r1*r2}$ yuan and clears inventory faster?",
+        stem_zh=rf"一种商品每件降价 $x$ 元后，每件利润为 $(20-x)$ 元，每天能售出 $(5+x)$ 件。若每天利润为 ${100 + r1 * r2}$ 元，且店主希望尽快减少库存，应选哪种降价方案？",
+        stem_en=rf"After a price cut of $x$ yuan the profit per item is $20-x$ yuan, and $5+x$ items sell daily. Which price cut achieves a daily profit of ${100 + r1 * r2}$ yuan and clears inventory faster?",
         correct_zh=f"$x = {r2}$ 元",
         correct_en=f"$x = {r2}$",
         distractors_zh=[
@@ -4116,10 +4068,10 @@ def _jm_u11_t06_s3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "jm_word_rate_work_unit",
             "jm_ineq_endpt_open_closed",
         ),
-        explanation_zh=rf"由 $(20-x)(5+x)={100+r1*r2}$ 得 $(x-{r1})(x-{r2})=0$。两解均使单件利润为正。降价 ${r2}$ 元时每天售出 ${5+r2}$ 件，比降价 ${r1}$ 元时多 ${r2-r1}$ 件。",
-        explanation_en=rf"The profit equation $(20-x)(5+x)={100+r1*r2}$ has roots ${r1}$ and ${r2}$. Daily sales of ${5+r2}$ exceed ${5+r1}$, so choose $x={r2}$.",
+        explanation_zh=rf"由 $(20-x)(5+x)={100 + r1 * r2}$ 得 $(x-{r1})(x-{r2})=0$。两解均使单件利润为正。降价 ${r2}$ 元时每天售出 ${5 + r2}$ 件，比降价 ${r1}$ 元时多 ${r2 - r1}$ 件。",
+        explanation_en=rf"The profit equation $(20-x)(5+x)={100 + r1 * r2}$ has roots ${r1}$ and ${r2}$. Daily sales of ${5 + r2}$ exceed ${5 + r1}$, so choose $x={r2}$.",
         steps_zh=(
-            rf"列式 $(20-x)(5+x)={100+r1*r2}$。",
+            rf"列式 $(20-x)(5+x)={100 + r1 * r2}$。",
             rf"移项整理得 $(x-{r1})(x-{r2})=0$。",
             rf"代入销量 $5+x$ 比较，选 $x={r2}$。",
         ),
@@ -4216,11 +4168,11 @@ def _jm_u11_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_quad_complete_sq_rhs_omit",
                 "sign_inversion",
             ),
-            explanation_zh=f"提取 $-2$ 得 $y = -2(x^2 + {2*h}x) + {c} = -2[(x+{h})^2 - {h*h}] + {c} = -2(x+{h})^2 {k_u:+d}$；注意 $-2 \\times (-{h*h}) = +{2*h*h}$！",
-            explanation_en=f"Factor out $-2$: $-2[(x+{h})^2 - {h*h}] + {c} = -2(x+{h})^2 {k_u:+d}$, vertex $(-{h}, {k_u})$.",
+            explanation_zh=f"提取 $-2$ 得 $y = -2(x^2 + {2 * h}x) + {c} = -2[(x+{h})^2 - {h * h}] + {c} = -2(x+{h})^2 {k_u:+d}$；注意 $-2 \\times (-{h * h}) = +{2 * h * h}$！",
+            explanation_en=f"Factor out $-2$: $-2[(x+{h})^2 - {h * h}] + {c} = -2(x+{h})^2 {k_u:+d}$, vertex $(-{h}, {k_u})$.",
             steps_zh=(
                 "提取负公因数 $-2$ 并使括号内 $x$ 项变号",
-                f"括号内加减 $({h})^2$，出括号乘以 $-2$ 变为 $+{2*h*h}$",
+                f"括号内加减 $({h})^2$，出括号乘以 $-2$ 变为 $+{2 * h * h}$",
                 f"得顶点 $(-{h}, {k_u})$",
             ),
         )
@@ -4238,12 +4190,16 @@ def _jm_u11_t09_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$y = 2(x - {2 * h})^2 {c - 8 * h * h:+d}$，顶点 $({2 * h}, {c - 8 * h * h})$",
         ],
         distractors_en=[
-            f"$y = 2(x - {h})^2 {c - h * h:+d}$",
-            f"$y = 2(x + {h})^2 {k:+d}$",
-            f"$y = 2(x - {2 * h})^2 {c - 8 * h * h:+d}$",
+            f"$y = 2(x - {h})^2 {c - h * h:+d}$, vertex $({h}, {c - h * h})$",
+            f"$y = 2(x + {h})^2 {k:+d}$, vertex $(-{h}, {k})$",
+            f"$y = 2(x - {2 * h})^2 {c - 8 * h * h:+d}$, vertex $({2 * h}, {c - 8 * h * h})$",
         ],
-        misc_codes=("jm_quad_vertex_shift_opp", "jm_quad_complete_sq_rhs_omit", "sign_inversion"),
-        explanation_zh=f"提取二次项系数 $2$：$y = 2(x^2 - {2*h}x) + {c} = 2[(x - {h})^2 - {h*h}] + {c} = 2(x - {h})^2 {k:+d}$，展开括号时常数 ${-h*h}$ 必须乘 $2$。",
+        misc_codes=(
+            "jm_quad_complete_sq_rhs_omit",
+            "jm_quad_vertex_shift_opp",
+            "formula_misapplied",
+        ),
+        explanation_zh=f"提取二次项系数 $2$：$y = 2(x^2 - {2 * h}x) + {c} = 2[(x - {h})^2 - {h * h}] + {c} = 2(x - {h})^2 {k:+d}$，展开括号时常数 ${-h * h}$ 必须乘 $2$。",
         explanation_en=f"Factor 2 from $x$ terms carefully: $y = 2(x - {h})^2 {k:+d}$ with vertex $({h}, {k})$.",
         steps_zh=(
             "提取 $x^2, x$ 项公因数 $2$",
@@ -4334,7 +4290,7 @@ def _jm_u11_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 f"$y = {-a_u}(x - {h_u})^2 {k_u:+d}$",
             ],
             misc_codes=("jm_quad_vertex_shift_opp", "jm_quad_leading_zero", "sign_inversion"),
-            explanation_zh=f"已知顶点优先设顶点式 $y = a(x - {h_u})^2 {k_u:+d}$，代入 $(0, {y0_u})$ 得 ${y0_u} = a \\cdot {h_u*h_u} {k_u:+d}$，解得 $a = {a_u}$。",
+            explanation_zh=f"已知顶点优先设顶点式 $y = a(x - {h_u})^2 {k_u:+d}$，代入 $(0, {y0_u})$ 得 ${y0_u} = a \\cdot {h_u * h_u} {k_u:+d}$，解得 $a = {a_u}$。",
             explanation_en=f"Set vertex form $y = a(x - {h_u})^2 {k_u:+d}$ and plug in $(0, {y0_u})$ to get $a = {a_u}$.",
             steps_zh=(
                 f"设顶点式 $y = a(x - {h_u})^2 {k_u:+d}$",
@@ -4356,11 +4312,11 @@ def _jm_u11_t10_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             rf"y={y0}{left}{right}",
         ),
         misc_codes=("sign_inversion", "jm_quad_vertex_shift_opp", "jm_quad_leading_zero"),
-        explanation_zh=rf"由两个交点设 $y=a{left}{right}$。代入 $(0,{y0})$ 得 ${y0}={r1*r2}a$，所以 $a={fmt_frac(a)}$。",
-        explanation_en=rf"The roots give $y=a{left}{right}$. At $x=0$ we have ${y0}={r1*r2}a$, so $a={fmt_frac(a)}$.",
+        explanation_zh=rf"由两个交点设 $y=a{left}{right}$。代入 $(0,{y0})$ 得 ${y0}={r1 * r2}a$，所以 $a={fmt_frac(a)}$。",
+        explanation_en=rf"The roots give $y=a{left}{right}$. At $x=0$ we have ${y0}={r1 * r2}a$, so $a={fmt_frac(a)}$.",
         steps_zh=(
             "利用两个零点写出交点式。",
-            rf"代入纵截距得 ${r1*r2}a={y0}$。",
+            rf"代入纵截距得 ${r1 * r2}a={y0}$。",
             rf"解得 $a={fmt_frac(a)}$，代回交点式。",
         ),
     )
@@ -4475,13 +4431,13 @@ def _jm_u11_t11_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"最大值 ${max_y}$，最小值 ${-min_y}$，差 ${max_y + min_y}$",
         ],
         distractors_en=[
-            f"max {(left - h) ** 2 - 1}, min {min_y}",
-            f"max {max_y}, min {(left - h) ** 2 - 1}",
-            f"max {max_y}, min {-min_y}",
+            f"max {(left - h) ** 2 - 1}, min {min_y}, diff {(left - h) ** 2}",
+            f"max {max_y}, min {(left - h) ** 2 - 1}, diff {max_y - ((left - h) ** 2 - 1)}",
+            f"max {max_y}, min {-min_y}, diff {max_y + min_y}",
         ],
-        misc_codes=("jm_quad_interval_vertex", "jm_quad_vertex_shift_opp", "sign_inversion"),
-        explanation_zh=f"顶点 $x={h} \\in [{left}, {right}]$，开口向上故最小值为顶点纵坐标 ${min_y}$；比较两端点 $y({left})={(left-h)**2-1}$ 与 $y({right})={max_y}$，得最大值为 ${max_y}$，最值差为 ${max_y-min_y}$。",
-        explanation_en=f"Vertex $x={h}$ is inside $[{left},{right}]$, giving min {min_y}; max at $x={right}$ is {max_y}; difference is {max_y-min_y}.",
+        misc_codes=("jm_quad_interval_vertex", "jm_quad_interval_vertex", "sign_inversion"),
+        explanation_zh=f"顶点 $x={h} \\in [{left}, {right}]$，开口向上故最小值为顶点纵坐标 ${min_y}$；比较两端点 $y({left})={(left - h) ** 2 - 1}$ 与 $y({right})={max_y}$，得最大值为 ${max_y}$，最值差为 ${max_y - min_y}$。",
+        explanation_en=f"Vertex $x={h}$ is inside $[{left},{right}]$, giving min {min_y}; max at $x={right}$ is {max_y}; difference is {max_y - min_y}.",
         steps_zh=(
             f"确认顶点 $x={h}$ 落在 $[{left},{right}]$ 内得最小值 ${min_y}$",
             f"比较离对称轴最远的端点 $x={right}$ 得最大值 ${max_y}$",
@@ -4663,9 +4619,9 @@ def _jm_u11_t13_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
     return _math_choices(
         stem_zh=rf"已知 $A(0,0)$，$B({w},{w})$。点 $P(x,y)$ 在二次函数 $y=x+{k}x({w}-x)$ 的图像上运动，$0<x<{w}$。求 $\triangle PAB$ 的面积最大值。",
         stem_en=rf"Let $A(0,0)$ and $B({w},{w})$. Point $P(x,y)$ moves along $y=x+{k}x({w}-x)$ for $0<x<{w}$. Find the maximum area of $\triangle PAB$.",
-        choices=(f"{a}", f"{2*a}", f"{k*w*w//4}", f"{3*a}"),
-        explanation_zh=rf"过 $P$ 作竖线交 $AB$ 于 $Q(x,x)$。两小三角形以 $PQ$ 为公共底边，高之和为 ${w}$。故 $S={w//2}\cdot {k}x({w}-x)$，由 $x({w}-x)={w*w//4}-(x-{w//2})^2$，知 $x={w//2}$ 时取得最大值 ${a}$。",
-        explanation_en=rf"The vertical gap from $P$ to $AB$ is ${k}x({w}-x)$. The two triangles with this common base have heights summing to ${w}$. The area is maximized at $x={w//2}$, giving ${a}$.",
+        choices=(f"{a}", f"{2 * a}", f"{k * w * w // 4}", f"{3 * a}"),
+        explanation_zh=rf"过 $P$ 作竖线交 $AB$ 于 $Q(x,x)$。两小三角形以 $PQ$ 为公共底边，高之和为 ${w}$。故 $S={w // 2}\cdot {k}x({w}-x)$，由 $x({w}-x)={w * w // 4}-(x-{w // 2})^2$，知 $x={w // 2}$ 时取得最大值 ${a}$。",
+        explanation_en=rf"The vertical gap from $P$ to $AB$ is ${k}x({w}-x)$. The two triangles with this common base have heights summing to ${w}$. The area is maximized at $x={w // 2}$, giving ${a}$.",
         misc_codes=(
             "jm_quad_exist_case_miss",
             "jm_coord_dist_midpoint_mix",
@@ -4673,8 +4629,8 @@ def _jm_u11_t13_s4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         ),
         steps_zh=(
             rf"直线 $AB$ 的方程为 $y=x$，所以 $PQ={k}x({w}-x)$。",
-            rf"将面积分成两部分，相加得 $S={w//2}\cdot PQ$。",
-            rf"配方求顶点，并检验 $0<{w//2}<{w}$，最大面积为 ${a}$。",
+            rf"将面积分成两部分，相加得 $S={w // 2}\cdot PQ$。",
+            rf"配方求顶点，并检验 $0<{w // 2}<{w}$，最大面积为 ${a}$。",
         ),
     )
 
@@ -4854,11 +4810,11 @@ def _jm_u12_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
                 "jm_prob_freq_vs_theory",
                 "jm_fraction_add_denom",
             ),
-            explanation_zh=f"不放回共 ${total*(total-1)}$ 种有序结果，“先红后蓝”有 ${n_red}\\times{n_blue}$ 种、“先蓝后红”也有 ${n_blue}\\times{n_red}$ 种，合并共 ${2*n_red*n_blue}$ 种，故概率为 ${fmt_frac(p_mixed)}$。先后次序不同，计数时两种情况都要考虑。",
-            explanation_en=f"Both (red, blue) and (blue, red) count: $2\\times {n_red}\\times {n_blue} / ({total}\\times {total-1}) = {fmt_frac(p_mixed)}$.",
+            explanation_zh=f"不放回共 ${total * (total - 1)}$ 种有序结果，“先红后蓝”有 ${n_red}\\times{n_blue}$ 种、“先蓝后红”也有 ${n_blue}\\times{n_red}$ 种，合并共 ${2 * n_red * n_blue}$ 种，故概率为 ${fmt_frac(p_mixed)}$。先后次序不同，计数时两种情况都要考虑。",
+            explanation_en=f"Both (red, blue) and (blue, red) count: $2\\times {n_red}\\times {n_blue} / ({total}\\times {total - 1}) = {fmt_frac(p_mixed)}$.",
             steps_zh=(
                 "用树状图列出“红蓝”与“蓝红”两条分支",
-                f"计算总等可能数 ${total*(total-1)}$ 与有利数 ${2*n_red*n_blue}$",
+                f"计算总等可能数 ${total * (total - 1)}$ 与有利数 ${2 * n_red * n_blue}$",
                 f"约分得 ${fmt_frac(p_mixed)}$",
             ),
         )
@@ -4885,11 +4841,11 @@ def _jm_u12_t12_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             "jm_prob_freq_vs_theory",
             "jm_fraction_add_denom",
         ),
-        explanation_zh=f"不放回两步共 ${total}\\times{total-1}={total*(total-1)}$ 种等可能结果，其中两红有 ${n_red}\\times{n_red-1}={n_red*(n_red-1)}$ 种，故概率为 ${fmt_frac(prob)}$（不可按放回算 ${fmt_frac(with_repl)}$）。",
-        explanation_en=f"Without replacement: ({n_red}*{n_red-1})/({total}*{total-1}) = {fmt_frac(prob)}.",
+        explanation_zh=f"不放回两步共 ${total}\\times{total - 1}={total * (total - 1)}$ 种等可能结果，其中两红有 ${n_red}\\times{n_red - 1}={n_red * (n_red - 1)}$ 种，故概率为 ${fmt_frac(prob)}$（不可按放回算 ${fmt_frac(with_repl)}$）。",
+        explanation_en=f"Without replacement: ({n_red}*{n_red - 1})/({total}*{total - 1}) = {fmt_frac(prob)}.",
         steps_zh=(
             "区分“不放回”与“放回”，确定第二层分支少 1 球",
-            f"计算总等可能结果数 ${total*(total-1)}$ 与两红结果数 ${n_red*(n_red-1)}$",
+            f"计算总等可能结果数 ${total * (total - 1)}$ 与两红结果数 ${n_red * (n_red - 1)}$",
             f"约分得精确分数 ${fmt_frac(prob)}$",
         ),
     )
@@ -4942,12 +4898,12 @@ def _jm_u13_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             f"$k = {area}$",
         ],
         misc_codes=("jm_inv_prop_k_area_sign", "jm_abs_neg_sign_drop", "sign_inversion"),
-        explanation_zh=f"三角形面积 $S_{{\\triangle POA}} = \\frac{{1}}{{2}}|k| = {area}$，故 $|k| = {area*2}$；又点 $P$ 位于{quad}，反比例函数 $k < 0$，所以 $k = {k_val*2}$。",
-        explanation_en=f"Triangle area is $|k|/2 = {area} \\implies |k| = {area*2}$; in quadrant {'II' if '二' in quad else 'IV'}, $k < 0$, so $k = {k_val*2}$.",
+        explanation_zh=f"三角形面积 $S_{{\\triangle POA}} = \\frac{{1}}{{2}}|k| = {area}$，故 $|k| = {area * 2}$；又点 $P$ 位于{quad}，反比例函数 $k < 0$，所以 $k = {k_val * 2}$。",
+        explanation_en=f"Triangle area is $|k|/2 = {area} \\implies |k| = {area * 2}$; in quadrant {'II' if '二' in quad else 'IV'}, $k < 0$, so $k = {k_val * 2}$.",
         steps_zh=(
-            f"由面积公式 $\\frac{{1}}{{2}}|k| = {area}$ 得 $|k| = {area*2}$",
+            f"由面积公式 $\\frac{{1}}{{2}}|k| = {area}$ 得 $|k| = {area * 2}$",
             f"由图像位于{quad}确定 $k < 0$",
-            f"得出精确值 $k = {k_val*2}$",
+            f"得出精确值 $k = {k_val * 2}$",
         ),
     )
 

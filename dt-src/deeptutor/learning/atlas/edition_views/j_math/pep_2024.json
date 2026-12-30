@@ -23,7 +23,7 @@
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 正负数、有理数分类与数轴",
+              "title_zh": "正负数与数轴",
               "topic_ids": [
                 "j_math.u01.t01"
               ],
@@ -35,7 +35,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 相反数与绝对值几何意义",
+              "title_zh": "相反数与绝对值",
               "topic_ids": [
                 "j_math.u01.t02"
               ],
@@ -44,10 +44,16 @@
                 "j_math.u01.t02.s2",
                 "j_math.u01.t02.s3"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch02",
+          "title_zh": "第二章 有理数的运算",
+          "sections": [
             {
-              "section_id": "s03",
-              "title_zh": "1.3 有理数加减与去括号符号法则",
+              "section_id": "s01",
+              "title_zh": "有理数加减与去括号",
               "topic_ids": [
                 "j_math.u01.t03"
               ],
@@ -58,8 +64,8 @@
               ]
             },
             {
-              "section_id": "s04",
-              "title_zh": "1.4 有理数乘除与四则混合运算",
+              "section_id": "s02",
+              "title_zh": "有理数乘除与混合运算",
               "topic_ids": [
                 "j_math.u01.t04"
               ],
@@ -70,8 +76,8 @@
               ]
             },
             {
-              "section_id": "s05",
-              "title_zh": "1.5 有理数乘方、科学记数法与近似数",
+              "section_id": "s03",
+              "title_zh": "乘方、科学记数法与近似数",
               "topic_ids": [
                 "j_math.u01.t05"
               ],
@@ -80,10 +86,55 @@
                 "j_math.u01.t05.s2",
                 "j_math.u01.t05.s3"
               ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第三章 代数式",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "字母表示数与代数式",
+              "topic_ids": [
+                "j_math.u01.t06"
+              ],
+              "sub_kc_ids": [
+                "j_math.u01.t06.s1"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch04",
+          "title_zh": "第四章 整式的加减",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "多项式的项与次数",
+              "topic_ids": [
+                "j_math.u01.t06"
+              ],
+              "sub_kc_ids": [
+                "j_math.u01.t06.s2",
+                "j_math.u01.t06.s3"
+              ]
             },
             {
-              "section_id": "s06",
-              "title_zh": "1.6 数轴动点与多绝对值和最值探究",
+              "section_id": "s02",
+              "title_zh": "合并同类项与化简求值",
+              "topic_ids": [
+                "j_math.u01.t07"
+              ],
+              "sub_kc_ids": [
+                "j_math.u01.t07.s1",
+                "j_math.u01.t07.s2",
+                "j_math.u01.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "数轴动点与距离和",
               "topic_ids": [
                 "j_math.u01.t08"
               ],
@@ -97,42 +148,12 @@
           ]
         },
         {
-          "chapter_id": "ch02",
-          "title_zh": "第二章 整式的加减",
+          "chapter_id": "ch05",
+          "title_zh": "第五章 一元一次方程",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 字母表示数、单项式与多项式",
-              "topic_ids": [
-                "j_math.u01.t06"
-              ],
-              "sub_kc_ids": [
-                "j_math.u01.t06.s1",
-                "j_math.u01.t06.s2",
-                "j_math.u01.t06.s3"
-              ]
-            },
-            {
-              "section_id": "s02",
-              "title_zh": "2.2 同类项合并与整式加减化简求值",
-              "topic_ids": [
-                "j_math.u01.t07"
-              ],
-              "sub_kc_ids": [
-                "j_math.u01.t07.s1",
-                "j_math.u01.t07.s2",
-                "j_math.u01.t07.s3"
-              ]
-            }
-          ]
-        },
-        {
-          "chapter_id": "ch03",
-          "title_zh": "第三章 一元一次方程",
-          "sections": [
-            {
-              "section_id": "s01",
-              "title_zh": "3.1 从算式到方程与等式基本性质",
+              "title_zh": "方程与等式的性质",
               "topic_ids": [
                 "j_math.u01.t09"
               ],
@@ -144,7 +165,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 移项与合并同类项解一元一次方程",
+              "title_zh": "移项与合并同类项",
               "topic_ids": [
                 "j_math.u01.t10"
               ],
@@ -156,7 +177,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 去括号与去分母解一元一次方程",
+              "title_zh": "去括号与去分母",
               "topic_ids": [
                 "j_math.u01.t11"
               ],
@@ -168,7 +189,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 含参方程 $ax=b$ 的解与退化情形",
+              "title_zh": "含参方程的解与退化",
               "topic_ids": [
                 "j_math.u01.t12"
               ],
@@ -180,7 +201,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 一元一次方程建模：配套、工程与利润",
+              "title_zh": "配套、工程与利润",
               "topic_ids": [
                 "j_math.u01.t13"
               ],
@@ -192,7 +213,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 一元一次方程建模：行程相遇追及与水流",
+              "title_zh": "相遇、追及与水流",
               "topic_ids": [
                 "j_math.u01.t14"
               ],
@@ -204,7 +225,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 综合与实践：阶梯水电费与资费方案",
+              "title_zh": "阶梯计费与方案选择",
               "topic_ids": [
                 "j_math.u01.t15"
               ],
@@ -218,12 +239,12 @@
           ]
         },
         {
-          "chapter_id": "ch04",
-          "title_zh": "第四章 几何图形初步",
+          "chapter_id": "ch06",
+          "title_zh": "第六章 几何图形初步",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 立体图形分类与正方体平面展开图",
+              "title_zh": "立体图形与正方体展开图",
               "topic_ids": [
                 "j_math.u02.t01"
               ],
@@ -235,7 +256,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "4.2 直线、射线、线段与尺规作等长线段",
+              "title_zh": "直线、射线与线段作图",
               "topic_ids": [
                 "j_math.u02.t02"
               ],
@@ -247,7 +268,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "4.3 线段中点计算与三点共线分类讨论",
+              "title_zh": "线段中点与共线分类",
               "topic_ids": [
                 "j_math.u02.t03"
               ],
@@ -259,7 +280,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "4.4 角的概念、度分秒换算、角平分线与尺规作等角",
+              "title_zh": "角的度量与平分线作图",
               "topic_ids": [
                 "j_math.u02.t04"
               ],
@@ -272,7 +293,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "4.5 余角、补角性质与方位角建模",
+              "title_zh": "余角、补角与方位角",
               "topic_ids": [
                 "j_math.u02.t05"
               ],
@@ -284,7 +305,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "4.6 线段双中点与双角平分线动态模型",
+              "title_zh": "双中点与双角平分线",
               "topic_ids": [
                 "j_math.u02.t06"
               ],
@@ -304,12 +325,12 @@
       "title_zh": "七年级下册",
       "chapters": [
         {
-          "chapter_id": "ch05",
-          "title_zh": "第五章 相交线与平行线",
+          "chapter_id": "ch07",
+          "title_zh": "第七章 相交线与平行线",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 相交线、对顶角与邻补角",
+              "title_zh": "对顶角与邻补角",
               "topic_ids": [
                 "j_math.u03.t01"
               ],
@@ -321,7 +342,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 垂线、垂线段与点到直线距离（尺规作垂线）",
+              "title_zh": "垂线作图与点线距离",
               "topic_ids": [
                 "j_math.u03.t02"
               ],
@@ -333,7 +354,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 同位角、内错角与同旁内角（三线八角）",
+              "title_zh": "同位角、内错角与同旁内角",
               "topic_ids": [
                 "j_math.u03.t03"
               ],
@@ -345,7 +366,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 平行公理与平行线判定（尺规作平行线）",
+              "title_zh": "平行线判定与作图",
               "topic_ids": [
                 "j_math.u03.t04"
               ],
@@ -357,7 +378,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 平行线的性质与角度定量推导",
+              "title_zh": "平行线性质与角度计算",
               "topic_ids": [
                 "j_math.u03.t05"
               ],
@@ -369,7 +390,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 平行线判定与性质综合推理（证明起步）",
+              "title_zh": "平行线判定与性质的证明",
               "topic_ids": [
                 "j_math.u03.t06"
               ],
@@ -381,7 +402,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "1.7 命题、真假命题、反例与定理结构",
+              "title_zh": "命题、反例与定理",
               "topic_ids": [
                 "j_math.u03.t07"
               ],
@@ -393,7 +414,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "1.8 平行线拐点辅助线模型与图形平移转化",
+              "title_zh": "拐点辅助线与平移",
               "topic_ids": [
                 "j_math.u03.t08"
               ],
@@ -407,12 +428,12 @@
           ]
         },
         {
-          "chapter_id": "ch06",
-          "title_zh": "第六章 实数",
+          "chapter_id": "ch08",
+          "title_zh": "第八章 实数",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 算术平方根概念与双重非负性",
+              "title_zh": "算术平方根的非负性",
               "topic_ids": [
                 "j_math.u04.t01"
               ],
@@ -424,7 +445,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 平方根与开平方运算",
+              "title_zh": "平方根与开平方",
               "topic_ids": [
                 "j_math.u04.t02"
               ],
@@ -436,7 +457,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 立方根与开立方运算",
+              "title_zh": "立方根与开立方",
               "topic_ids": [
                 "j_math.u04.t03"
               ],
@@ -448,7 +469,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 无理数概念、实数分类与数轴对应",
+              "title_zh": "实数分类与数轴",
               "topic_ids": [
                 "j_math.u04.t04"
               ],
@@ -460,7 +481,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 无理数夹逼估值与实数混合运算",
+              "title_zh": "无理数估值与混合运算",
               "topic_ids": [
                 "j_math.u04.t05"
               ],
@@ -473,12 +494,12 @@
           ]
         },
         {
-          "chapter_id": "ch07",
-          "title_zh": "第七章 平面直角坐标系",
+          "chapter_id": "ch09",
+          "title_zh": "第九章 平面直角坐标系",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 平面直角坐标系象限与点到坐标轴距离",
+              "title_zh": "象限与点到坐标轴的距离",
               "topic_ids": [
                 "j_math.u04.t06"
               ],
@@ -490,7 +511,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 平行于坐标轴的直线特征与网格面积",
+              "title_zh": "平行坐标轴的直线与面积",
               "topic_ids": [
                 "j_math.u04.t07"
               ],
@@ -502,7 +523,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 坐标系中的平移变换与位置编码应用",
+              "title_zh": "坐标平移与位置编码",
               "topic_ids": [
                 "j_math.u04.t08"
               ],
@@ -516,12 +537,12 @@
           ]
         },
         {
-          "chapter_id": "ch08",
-          "title_zh": "第八章 二元一次方程组",
+          "chapter_id": "ch10",
+          "title_zh": "第十章 二元一次方程组",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 二元一次方程组概念与代入消元法",
+              "title_zh": "方程组与代入消元",
               "topic_ids": [
                 "j_math.u05.t01"
               ],
@@ -533,7 +554,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "4.2 加减消元法与整体换元技巧",
+              "title_zh": "加减消元与整体换元",
               "topic_ids": [
                 "j_math.u05.t02"
               ],
@@ -545,7 +566,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "4.3 三元一次方程组的消元解法（拓展）",
+              "title_zh": "三元一次方程组消元",
               "topic_ids": [
                 "j_math.u05.t03"
               ],
@@ -557,7 +578,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "4.4 二元一次方程组实际建模（配比、图表与行程）",
+              "title_zh": "配比、图表与行程建模",
               "topic_ids": [
                 "j_math.u05.t04"
               ],
@@ -570,12 +591,12 @@
           ]
         },
         {
-          "chapter_id": "ch09",
-          "title_zh": "第九章 不等式与不等式组",
+          "chapter_id": "ch11",
+          "title_zh": "第十一章 不等式与不等式组",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "5.1 不等式的性质与不等号方向的变化",
+              "title_zh": "不等式的性质与变号",
               "topic_ids": [
                 "j_math.u05.t05"
               ],
@@ -587,7 +608,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "5.2 解一元一次不等式与数轴表示解集",
+              "title_zh": "一元一次不等式与数轴",
               "topic_ids": [
                 "j_math.u05.t06"
               ],
@@ -599,7 +620,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "5.3 解一元一次不等式组与解集取交",
+              "title_zh": "不等式组的公共解",
               "topic_ids": [
                 "j_math.u05.t07"
               ],
@@ -611,7 +632,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "5.4 含参不等式（组）整数解与临界等号讨论",
+              "title_zh": "含参不等式的整数解",
               "topic_ids": [
                 "j_math.u05.t08"
               ],
@@ -623,7 +644,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "5.5 一次方程与不等式综合方案建模",
+              "title_zh": "方程与不等式的方案选择",
               "topic_ids": [
                 "j_math.u05.t09"
               ],
@@ -637,12 +658,12 @@
           ]
         },
         {
-          "chapter_id": "ch10",
-          "title_zh": "第十章 数据的收集、整理与描述",
+          "chapter_id": "ch12",
+          "title_zh": "第十二章 数据的收集、整理与描述",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "6.1 全面调查、抽样调查、统计图与趋势图",
+              "title_zh": "抽样与统计图",
               "topic_ids": [
                 "j_math.u05.t10"
               ],
@@ -655,7 +676,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "6.2 频数分布直方图与节水数据综合实践",
+              "title_zh": "频数直方图与节水调查",
               "topic_ids": [
                 "j_math.u05.t11"
               ],
@@ -674,12 +695,12 @@
       "title_zh": "八年级上册",
       "chapters": [
         {
-          "chapter_id": "ch11",
-          "title_zh": "第十一章 三角形",
+          "chapter_id": "ch13",
+          "title_zh": "第十三章 三角形",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 三角形三边关系与高、中线、角平分线",
+              "title_zh": "三边关系与三角形的线段",
               "topic_ids": [
                 "j_math.u06.t01"
               ],
@@ -691,7 +712,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 三角形内角和定理与外角性质",
+              "title_zh": "三角形内角与外角",
               "topic_ids": [
                 "j_math.u06.t02"
               ],
@@ -703,7 +724,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 多边形内角和、外角和与对角线规律",
+              "title_zh": "多边形角和与对角线",
               "topic_ids": [
                 "j_math.u06.t03"
               ],
@@ -716,12 +737,12 @@
           ]
         },
         {
-          "chapter_id": "ch12",
-          "title_zh": "第十二章 全等三角形",
+          "chapter_id": "ch14",
+          "title_zh": "第十四章 全等三角形",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 全等三角形性质与对应元素保序识别",
+              "title_zh": "全等三角形的对应关系",
               "topic_ids": [
                 "j_math.u06.t04"
               ],
@@ -733,7 +754,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 全等三角形判定 SSS/SAS/ASA/AAS 与 SSA 反例",
+              "title_zh": "全等判定与反例",
               "topic_ids": [
                 "j_math.u06.t05"
               ],
@@ -746,7 +767,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 直角三角形全等 HL 与尺规作三角形",
+              "title_zh": "直角三角形全等与作图",
               "topic_ids": [
                 "j_math.u06.t06"
               ],
@@ -758,7 +779,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 角平分线性质判定与尺规作角平分线",
+              "title_zh": "角平分线的性质与判定",
               "topic_ids": [
                 "j_math.u06.t07"
               ],
@@ -771,12 +792,12 @@
           ]
         },
         {
-          "chapter_id": "ch13",
-          "title_zh": "第十三章 轴对称",
+          "chapter_id": "ch15",
+          "title_zh": "第十五章 轴对称",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 轴对称与线段垂直平分线（尺规作中垂线）",
+              "title_zh": "轴对称与垂直平分线",
               "topic_ids": [
                 "j_math.u06.t08"
               ],
@@ -788,7 +809,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 坐标系中的轴对称点规律与画对称图形",
+              "title_zh": "坐标系中的轴对称",
               "topic_ids": [
                 "j_math.u06.t09"
               ],
@@ -800,7 +821,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 等腰三角形“三线合一”与分类讨论",
+              "title_zh": "等腰三角形的三线合一",
               "topic_ids": [
                 "j_math.u06.t10"
               ],
@@ -813,7 +834,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 等边三角形与含 $30^\\circ$ 直角三角形性质",
+              "title_zh": "等边三角形与三十度角",
               "topic_ids": [
                 "j_math.u06.t11"
               ],
@@ -825,7 +846,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 全等辅助线三大模型与将军饮马最短路径",
+              "title_zh": "全等辅助线与最短路径",
               "topic_ids": [
                 "j_math.u06.t12"
               ],
@@ -839,12 +860,12 @@
           ]
         },
         {
-          "chapter_id": "ch14",
-          "title_zh": "第十四章 整式的乘法与因式分解",
+          "chapter_id": "ch16",
+          "title_zh": "第十六章 整式的乘法",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 同底数幂乘除、幂的乘方与积的乘方",
+              "title_zh": "幂的乘除与乘方",
               "topic_ids": [
                 "j_math.u07.t01"
               ],
@@ -856,19 +877,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "4.2 零指数、负整数指数幂与小数科学记数法",
-              "topic_ids": [
-                "j_math.u07.t02"
-              ],
-              "sub_kc_ids": [
-                "j_math.u07.t02.s1",
-                "j_math.u07.t02.s2",
-                "j_math.u07.t02.s3"
-              ]
-            },
-            {
-              "section_id": "s03",
-              "title_zh": "4.3 整式乘除法则（单×单/单×多/多×多）",
+              "title_zh": "整式乘除与展开",
               "topic_ids": [
                 "j_math.u07.t03"
               ],
@@ -879,8 +888,8 @@
               ]
             },
             {
-              "section_id": "s04",
-              "title_zh": "4.4 平方差与完全平方公式及知二求二变形",
+              "section_id": "s03",
+              "title_zh": "平方差与完全平方公式",
               "topic_ids": [
                 "j_math.u07.t04"
               ],
@@ -889,10 +898,16 @@
                 "j_math.u07.t04.s2",
                 "j_math.u07.t04.s3"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch17",
+          "title_zh": "第十七章 因式分解",
+          "sections": [
             {
-              "section_id": "s05",
-              "title_zh": "4.5 提公因式法彻底因式分解",
+              "section_id": "s01",
+              "title_zh": "提公因式法",
               "topic_ids": [
                 "j_math.u07.t05"
               ],
@@ -903,8 +918,8 @@
               ]
             },
             {
-              "section_id": "s06",
-              "title_zh": "4.6 公式法分解因式，拓展分组分解与十字相乘法",
+              "section_id": "s02",
+              "title_zh": "公式法与分组分解",
               "topic_ids": [
                 "j_math.u07.t06"
               ],
@@ -918,12 +933,12 @@
           ]
         },
         {
-          "chapter_id": "ch15",
-          "title_zh": "第十五章 分式",
+          "chapter_id": "ch18",
+          "title_zh": "第十八章 分式",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "5.1 分式概念、有意义条件与分式值为零",
+              "title_zh": "分式有意义与值为零",
               "topic_ids": [
                 "j_math.u07.t07"
               ],
@@ -935,7 +950,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "5.2 分式基本性质与公因式约分",
+              "title_zh": "分式的性质与约分",
               "topic_ids": [
                 "j_math.u07.t08"
               ],
@@ -947,7 +962,17 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "5.3 最简公分母与异分母分式通分加减",
+              "title_zh": "分式的乘法与除法",
+              "topic_ids": [
+                "j_math.u07.t10"
+              ],
+              "sub_kc_ids": [
+                "j_math.u07.t10.s1"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "通分与分式加减",
               "topic_ids": [
                 "j_math.u07.t09"
               ],
@@ -958,20 +983,31 @@
               ]
             },
             {
-              "section_id": "s04",
-              "title_zh": "5.4 分式乘除混合运算与化简求值",
+              "section_id": "s05",
+              "title_zh": "分式混合运算与求值",
               "topic_ids": [
                 "j_math.u07.t10"
               ],
               "sub_kc_ids": [
-                "j_math.u07.t10.s1",
                 "j_math.u07.t10.s2",
                 "j_math.u07.t10.s3"
               ]
             },
             {
-              "section_id": "s05",
-              "title_zh": "5.5 分式方程求解、增根检验、含参无解与建模",
+              "section_id": "s06",
+              "title_zh": "零指数与负整数指数幂",
+              "topic_ids": [
+                "j_math.u07.t02"
+              ],
+              "sub_kc_ids": [
+                "j_math.u07.t02.s1",
+                "j_math.u07.t02.s2",
+                "j_math.u07.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "分式方程与增根检验",
               "topic_ids": [
                 "j_math.u07.t11"
               ],
@@ -991,12 +1027,12 @@
       "title_zh": "八年级下册",
       "chapters": [
         {
-          "chapter_id": "ch16",
-          "title_zh": "第十六章 二次根式",
+          "chapter_id": "ch19",
+          "title_zh": "第十九章 二次根式",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 二次根式定义、双重非负性与隐含条件",
+              "title_zh": "二次根式的取值条件",
               "topic_ids": [
                 "j_math.u08.t01"
               ],
@@ -1008,7 +1044,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 $(\\sqrt a)^2=a$ 的条件 $a\\ge0$ 与 $\\sqrt{a^2}=\\lvert a\\rvert$ 的适用范围",
+              "title_zh": "开方、平方与绝对值",
               "topic_ids": [
                 "j_math.u08.t02"
               ],
@@ -1020,7 +1056,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 二次根式乘除、最简二次根式与分母有理化",
+              "title_zh": "根式乘除与分母有理化",
               "topic_ids": [
                 "j_math.u08.t03"
               ],
@@ -1032,7 +1068,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 同类二次根式与加减混合运算",
+              "title_zh": "同类二次根式与加减",
               "topic_ids": [
                 "j_math.u08.t04"
               ],
@@ -1045,12 +1081,12 @@
           ]
         },
         {
-          "chapter_id": "ch17",
-          "title_zh": "第十七章 勾股定理",
+          "chapter_id": "ch20",
+          "title_zh": "第二十章 勾股定理",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 勾股定理证明与直角三角形边长分类计算",
+              "title_zh": "勾股定理与边长计算",
               "topic_ids": [
                 "j_math.u08.t05"
               ],
@@ -1062,7 +1098,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 勾股定理逆定理与互逆命题判定",
+              "title_zh": "勾股定理的逆定理",
               "topic_ids": [
                 "j_math.u08.t06"
               ],
@@ -1074,7 +1110,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 勾股定理与数轴无理数、折叠及展开最短路",
+              "title_zh": "折叠、展开与最短路",
               "topic_ids": [
                 "j_math.u08.t07"
               ],
@@ -1087,7 +1123,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 平面直角坐标系两点间距离与中点坐标公式",
+              "title_zh": "坐标距离与中点",
               "topic_ids": [
                 "j_math.u08.t08"
               ],
@@ -1099,7 +1135,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 赵爽弦图、欧几里得风车图与勾股面积综合",
+              "title_zh": "勾股定理的面积证明",
               "topic_ids": [
                 "j_math.u08.t09"
               ],
@@ -1112,12 +1148,12 @@
           ]
         },
         {
-          "chapter_id": "ch18",
-          "title_zh": "第十八章 平行四边形",
+          "chapter_id": "ch21",
+          "title_zh": "第二十一章 四边形",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 平行四边形的性质与对角线中心对称",
+              "title_zh": "平行四边形的性质",
               "topic_ids": [
                 "j_math.u09.t01"
               ],
@@ -1129,7 +1165,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 平行四边形的五种判定与反例辨析",
+              "title_zh": "平行四边形的判定",
               "topic_ids": [
                 "j_math.u09.t02"
               ],
@@ -1141,7 +1177,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 三角形中位线定理与平行线间距离",
+              "title_zh": "三角形中位线与平行线间距",
               "topic_ids": [
                 "j_math.u09.t03"
               ],
@@ -1153,7 +1189,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 矩形的性质判定与斜边中线定理",
+              "title_zh": "矩形与斜边中线",
               "topic_ids": [
                 "j_math.u09.t04"
               ],
@@ -1165,7 +1201,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 菱形的性质判定与对角线面积公式",
+              "title_zh": "菱形的判定与面积",
               "topic_ids": [
                 "j_math.u09.t05"
               ],
@@ -1177,7 +1213,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "3.6 正方形的性质判定与“十字架”模型",
+              "title_zh": "正方形的性质与判定",
               "topic_ids": [
                 "j_math.u09.t06"
               ],
@@ -1189,7 +1225,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "3.7 顺次连接四边中点所得图形的性质与梯形中位线拓展",
+              "title_zh": "中点四边形与梯形中位线",
               "topic_ids": [
                 "j_math.u09.t07"
               ],
@@ -1201,7 +1237,7 @@
             },
             {
               "section_id": "s08",
-              "title_zh": "3.8 四边形折叠、动点与几何演绎综合证明",
+              "title_zh": "四边形折叠与动点证明",
               "topic_ids": [
                 "j_math.u09.t08"
               ],
@@ -1215,12 +1251,12 @@
           ]
         },
         {
-          "chapter_id": "ch19",
-          "title_zh": "第十九章 一次函数",
+          "chapter_id": "ch22",
+          "title_zh": "第二十二章 函数",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 变量与函数概念、自变量范围与图像判读",
+              "title_zh": "函数、定义域与图像",
               "topic_ids": [
                 "j_math.u10.t01"
               ],
@@ -1229,10 +1265,16 @@
                 "j_math.u10.t01.s2",
                 "j_math.u10.t01.s3"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch23",
+          "title_zh": "第二十三章 一次函数",
+          "sections": [
             {
-              "section_id": "s02",
-              "title_zh": "4.2 正比例函数图像与性质",
+              "section_id": "s01",
+              "title_zh": "正比例函数的性质",
               "topic_ids": [
                 "j_math.u10.t02"
               ],
@@ -1243,8 +1285,8 @@
               ]
             },
             {
-              "section_id": "s03",
-              "title_zh": "4.3 一次函数图像与斜率 $k$、截距 $b$ 意义",
+              "section_id": "s02",
+              "title_zh": "一次函数的斜率与截距",
               "topic_ids": [
                 "j_math.u10.t03"
               ],
@@ -1255,8 +1297,8 @@
               ]
             },
             {
-              "section_id": "s04",
-              "title_zh": "4.4 待定系数法求一次函数解析式与直线平移",
+              "section_id": "s03",
+              "title_zh": "待定系数法与直线平移",
               "topic_ids": [
                 "j_math.u10.t04"
               ],
@@ -1267,8 +1309,8 @@
               ]
             },
             {
-              "section_id": "s05",
-              "title_zh": "4.5 一次函数与方程、不等式及二元方程组",
+              "section_id": "s04",
+              "title_zh": "一次函数与方程、不等式",
               "topic_ids": [
                 "j_math.u10.t05"
               ],
@@ -1279,8 +1321,8 @@
               ]
             },
             {
-              "section_id": "s06",
-              "title_zh": "4.6 综合与实践：一次函数最优方案选择与分段计费",
+              "section_id": "s05",
+              "title_zh": "分段计费与方案优化",
               "topic_ids": [
                 "j_math.u10.t06"
               ],
@@ -1292,8 +1334,8 @@
               ]
             },
             {
-              "section_id": "s07",
-              "title_zh": "4.7 一次函数与坐标几何面积/动点综合",
+              "section_id": "s06",
+              "title_zh": "直线、动点与面积",
               "topic_ids": [
                 "j_math.u10.t10"
               ],
@@ -1306,12 +1348,12 @@
           ]
         },
         {
-          "chapter_id": "ch20",
-          "title_zh": "第二十章 数据的分析",
+          "chapter_id": "ch24",
+          "title_zh": "第二十四章 数据的分析",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "5.1 算术平均数、加权平均数与中位数、众数",
+              "title_zh": "平均数、中位数与众数",
               "topic_ids": [
                 "j_math.u10.t07"
               ],
@@ -1323,7 +1365,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "5.2 方差计算、波动稳定性决策与体质分析",
+              "title_zh": "方差与稳定性",
               "topic_ids": [
                 "j_math.u10.t08"
               ],
@@ -1335,7 +1377,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "5.3 四分位数、四分位距与箱线图",
+              "title_zh": "四分位数与箱线图",
               "topic_ids": [
                 "j_math.u10.t09"
               ],
@@ -1354,12 +1396,12 @@
       "title_zh": "九年级上册",
       "chapters": [
         {
-          "chapter_id": "ch21",
-          "title_zh": "第二十一章 一元二次方程",
+          "chapter_id": "ch25",
+          "title_zh": "第二十五章 一元二次方程",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "1.1 一元二次方程概念、一般式与 $a\\neq 0$ 辨析",
+              "title_zh": "一元二次方程的系数",
               "topic_ids": [
                 "j_math.u11.t01"
               ],
@@ -1371,7 +1413,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 直接开平方法与配方法解一元二次方程",
+              "title_zh": "开平方法与配方法",
               "topic_ids": [
                 "j_math.u11.t02"
               ],
@@ -1383,7 +1425,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 求根公式、判别式 $\\Delta$ 与含参 $a=0$ 退化讨论",
+              "title_zh": "求根公式与判别式",
               "topic_ids": [
                 "j_math.u11.t03"
               ],
@@ -1396,7 +1438,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 因式分解法解一元二次方程（防同除丢根）",
+              "title_zh": "因式分解法与防漏根",
               "topic_ids": [
                 "j_math.u11.t04"
               ],
@@ -1408,7 +1450,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "1.5 一元二次方程根与系数关系（韦达定理）",
+              "title_zh": "根与系数的关系",
               "topic_ids": [
                 "j_math.u11.t05"
               ],
@@ -1420,7 +1462,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "1.6 一元二次方程实际建模（增长率、面积与利润）",
+              "title_zh": "增长率、面积与利润",
               "topic_ids": [
                 "j_math.u11.t06"
               ],
@@ -1433,12 +1475,12 @@
           ]
         },
         {
-          "chapter_id": "ch22",
-          "title_zh": "第二十二章 二次函数",
+          "chapter_id": "ch26",
+          "title_zh": "第二十六章 二次函数",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 二次函数概念与 $y=ax^2$ 图像性质",
+              "title_zh": "二次函数与抛物线",
               "topic_ids": [
                 "j_math.u11.t07"
               ],
@@ -1450,7 +1492,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 二次函数顶点式与抛物线平移对称变换",
+              "title_zh": "顶点式与图像平移",
               "topic_ids": [
                 "j_math.u11.t08"
               ],
@@ -1462,7 +1504,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 二次函数一般式配方、对称轴与 $a,b,c$ 符号",
+              "title_zh": "配方、对称轴与系数符号",
               "topic_ids": [
                 "j_math.u11.t09"
               ],
@@ -1475,7 +1517,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 待定系数法求二次函数解析式（三式择优与对称点反推）",
+              "title_zh": "求二次函数解析式",
               "topic_ids": [
                 "j_math.u11.t10"
               ],
@@ -1487,7 +1529,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 二次函数闭区间最值（定轴与动轴分类）",
+              "title_zh": "闭区间最值与动轴",
               "topic_ids": [
                 "j_math.u11.t11"
               ],
@@ -1500,7 +1542,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 二次函数与一元二次方程交点及二次不等式",
+              "title_zh": "抛物线交点与不等式",
               "topic_ids": [
                 "j_math.u11.t12"
               ],
@@ -1512,7 +1554,7 @@
             },
             {
               "section_id": "s07",
-              "title_zh": "2.7 二次函数最值优化建模与代几存在性综合",
+              "title_zh": "二次函数优化与几何建模",
               "topic_ids": [
                 "j_math.u11.t13"
               ],
@@ -1526,182 +1568,12 @@
           ]
         },
         {
-          "chapter_id": "ch23",
-          "title_zh": "第二十三章 旋转",
+          "chapter_id": "ch27",
+          "title_zh": "第二十七章 反比例函数",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 图形的旋转性质、作图与坐标系旋转规律",
-              "topic_ids": [
-                "j_math.u12.t01"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t01.s1",
-                "j_math.u12.t01.s2",
-                "j_math.u12.t01.s3"
-              ]
-            },
-            {
-              "section_id": "s02",
-              "title_zh": "3.2 中心对称、中心对称图形与原点对称坐标",
-              "topic_ids": [
-                "j_math.u12.t02"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t02.s1",
-                "j_math.u12.t02.s2",
-                "j_math.u12.t02.s3"
-              ]
-            },
-            {
-              "section_id": "s03",
-              "title_zh": "3.3 旋转核心模型（手拉手全等、半角与费马点）",
-              "topic_ids": [
-                "j_math.u12.t03"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t03.s1",
-                "j_math.u12.t03.s2",
-                "j_math.u12.t03.s3"
-              ]
-            }
-          ]
-        },
-        {
-          "chapter_id": "ch24",
-          "title_zh": "第二十四章 圆",
-          "sections": [
-            {
-              "section_id": "s01",
-              "title_zh": "4.1 圆的定义与垂径定理及其推论",
-              "topic_ids": [
-                "j_math.u12.t04"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t04.s1",
-                "j_math.u12.t04.s2",
-                "j_math.u12.t04.s3"
-              ]
-            },
-            {
-              "section_id": "s02",
-              "title_zh": "4.2 弧、弦、圆心角关系与圆周角定理及推论",
-              "topic_ids": [
-                "j_math.u12.t05"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t05.s1",
-                "j_math.u12.t05.s2",
-                "j_math.u12.t05.s3"
-              ]
-            },
-            {
-              "section_id": "s03",
-              "title_zh": "4.3 点和圆位置关系与三角形外接圆（尺规作圆）",
-              "topic_ids": [
-                "j_math.u12.t06"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t06.s1",
-                "j_math.u12.t06.s2",
-                "j_math.u12.t06.s3"
-              ]
-            },
-            {
-              "section_id": "s04",
-              "title_zh": "4.4 直线与圆的位置关系、切线判定与性质、切线长定理拓展",
-              "topic_ids": [
-                "j_math.u12.t07"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t07.s1",
-                "j_math.u12.t07.s2",
-                "j_math.u12.t07.s3",
-                "j_math.u12.t07.s4"
-              ]
-            },
-            {
-              "section_id": "s05",
-              "title_zh": "4.5 三角形内切圆的尺规作图、过圆外一点作切线与圆的识别",
-              "topic_ids": [
-                "j_math.u12.t08"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t08.s1",
-                "j_math.u12.t08.s2",
-                "j_math.u12.t08.s3",
-                "j_math.u12.t08.s4"
-              ]
-            },
-            {
-              "section_id": "s06",
-              "title_zh": "4.6 正多边形与圆计算及尺规作内接正多边形",
-              "topic_ids": [
-                "j_math.u12.t09"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t09.s1",
-                "j_math.u12.t09.s2",
-                "j_math.u12.t09.s3"
-              ]
-            },
-            {
-              "section_id": "s07",
-              "title_zh": "4.7 弧长公式、扇形面积与圆锥侧面积计算",
-              "topic_ids": [
-                "j_math.u12.t10"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t10.s1",
-                "j_math.u12.t10.s2",
-                "j_math.u12.t10.s3"
-              ]
-            }
-          ]
-        },
-        {
-          "chapter_id": "ch25",
-          "title_zh": "第二十五章 概率初步",
-          "sections": [
-            {
-              "section_id": "s01",
-              "title_zh": "5.1 随机事件、概率意义与频率估计概率",
-              "topic_ids": [
-                "j_math.u12.t11"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t11.s1",
-                "j_math.u12.t11.s2",
-                "j_math.u12.t11.s3"
-              ]
-            },
-            {
-              "section_id": "s02",
-              "title_zh": "5.2 列表法与树状图法求等可能事件概率",
-              "topic_ids": [
-                "j_math.u12.t12"
-              ],
-              "sub_kc_ids": [
-                "j_math.u12.t12.s1",
-                "j_math.u12.t12.s2",
-                "j_math.u12.t12.s3"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "volume_id": "grade9_b",
-      "title_zh": "九年级下册",
-      "chapters": [
-        {
-          "chapter_id": "ch26",
-          "title_zh": "第二十六章 反比例函数",
-          "sections": [
-            {
-              "section_id": "s01",
-              "title_zh": "1.1 反比例函数概念与待定系数求解析式",
+              "title_zh": "反比例函数的解析式",
               "topic_ids": [
                 "j_math.u13.t01"
               ],
@@ -1713,7 +1585,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "1.2 双曲线图像特征与同象限增减性比较",
+              "title_zh": "先学原点对称·双曲线增减",
               "topic_ids": [
                 "j_math.u13.t02"
               ],
@@ -1725,7 +1597,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "1.3 反比例函数系数 $k$ 的面积几何意义与转化",
+              "title_zh": "反比例系数与面积",
               "topic_ids": [
                 "j_math.u13.t03"
               ],
@@ -1737,7 +1609,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "1.4 反比例与一次函数交点不等式及实际建模",
+              "title_zh": "反比例函数与直线交点",
               "topic_ids": [
                 "j_math.u13.t04"
               ],
@@ -1750,12 +1622,158 @@
           ]
         },
         {
-          "chapter_id": "ch27",
-          "title_zh": "第二十七章 相似",
+          "chapter_id": "ch28",
+          "title_zh": "第二十八章 旋转",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "2.1 图形的相似、比例线段与黄金分割",
+              "title_zh": "旋转作图与坐标",
+              "topic_ids": [
+                "j_math.u12.t01"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t01.s1",
+                "j_math.u12.t01.s2",
+                "j_math.u12.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "中心对称与原点对称",
+              "topic_ids": [
+                "j_math.u12.t02"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t02.s1",
+                "j_math.u12.t02.s2",
+                "j_math.u12.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "旋转全等与最短路径",
+              "topic_ids": [
+                "j_math.u12.t03"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t03.s1",
+                "j_math.u12.t03.s2",
+                "j_math.u12.t03.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch29",
+          "title_zh": "第二十九章 圆",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "圆的定义与垂径定理",
+              "topic_ids": [
+                "j_math.u12.t04"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t04.s1",
+                "j_math.u12.t04.s2",
+                "j_math.u12.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "弧、弦与圆周角",
+              "topic_ids": [
+                "j_math.u12.t05"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t05.s1",
+                "j_math.u12.t05.s2",
+                "j_math.u12.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "点与圆、三角形外接圆",
+              "topic_ids": [
+                "j_math.u12.t06"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t06.s1",
+                "j_math.u12.t06.s2",
+                "j_math.u12.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "弧长、扇形与圆锥侧面积",
+              "topic_ids": [
+                "j_math.u12.t10"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t10.s1",
+                "j_math.u12.t10.s2",
+                "j_math.u12.t10.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch30",
+          "title_zh": "第三十章 直线与圆的位置关系",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "直线与圆、切线判定",
+              "topic_ids": [
+                "j_math.u12.t07"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t07.s1",
+                "j_math.u12.t07.s2",
+                "j_math.u12.t07.s3",
+                "j_math.u12.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "内切圆与切线作图",
+              "topic_ids": [
+                "j_math.u12.t08"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t08.s1",
+                "j_math.u12.t08.s2",
+                "j_math.u12.t08.s3",
+                "j_math.u12.t08.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "正多边形与圆",
+              "topic_ids": [
+                "j_math.u12.t09"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t09.s1",
+                "j_math.u12.t09.s2",
+                "j_math.u12.t09.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "grade9_b",
+      "title_zh": "九年级下册",
+      "chapters": [
+        {
+          "chapter_id": "ch31",
+          "title_zh": "第三十一章 相似",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "相似图形与黄金分割",
               "topic_ids": [
                 "j_math.u13.t05"
               ],
@@ -1767,7 +1785,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "2.2 平行线分线段成比例与 A 字/8 字模型",
+              "title_zh": "平行线分线段成比例",
               "topic_ids": [
                 "j_math.u13.t06"
               ],
@@ -1779,7 +1797,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "2.3 相似三角形的判定、直角三角形中的比例与对应顺序",
+              "title_zh": "相似三角形的判定",
               "topic_ids": [
                 "j_math.u13.t07"
               ],
@@ -1791,7 +1809,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "2.4 相似三角形性质：周长比 $k$ 与面积比平方律 $k^2$",
+              "title_zh": "相似比、周长比与面积比",
               "topic_ids": [
                 "j_math.u13.t08"
               ],
@@ -1803,7 +1821,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "2.5 相似高频母模型（射影、一线三等角与测高应用）",
+              "title_zh": "相似三角形与测高",
               "topic_ids": [
                 "j_math.u13.t09"
               ],
@@ -1816,7 +1834,7 @@
             },
             {
               "section_id": "s06",
-              "title_zh": "2.6 位似变换、坐标系位似与相似圆/抛物线综合",
+              "title_zh": "位似变换与坐标",
               "topic_ids": [
                 "j_math.u13.t10"
               ],
@@ -1829,12 +1847,12 @@
           ]
         },
         {
-          "chapter_id": "ch28",
-          "title_zh": "第二十八章 锐角三角函数",
+          "chapter_id": "ch32",
+          "title_zh": "第三十二章 锐角三角函数",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "3.1 锐角正弦、余弦、正切比值定义",
+              "title_zh": "正弦、余弦与正切",
               "topic_ids": [
                 "j_math.u14.t01"
               ],
@@ -1846,7 +1864,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "3.2 $30^\\circ, 45^\\circ, 60^\\circ$ 特殊角三角函数值与运算",
+              "title_zh": "特殊角的三角函数值",
               "topic_ids": [
                 "j_math.u14.t02"
               ],
@@ -1858,7 +1876,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "3.3 同角三角平方商数关系与互余角转换",
+              "title_zh": "同角关系与余角公式",
               "topic_ids": [
                 "j_math.u14.t03"
               ],
@@ -1870,7 +1888,7 @@
             },
             {
               "section_id": "s04",
-              "title_zh": "3.4 解直角三角形与仰角、俯角、方位角、坡度建模",
+              "title_zh": "测高、方位角与坡度",
               "topic_ids": [
                 "j_math.u14.t04"
               ],
@@ -1883,7 +1901,7 @@
             },
             {
               "section_id": "s05",
-              "title_zh": "3.5 辅助高线构造直角三角形与斜三角形面积应用",
+              "title_zh": "作高解斜三角形",
               "topic_ids": [
                 "j_math.u14.t05"
               ],
@@ -1897,12 +1915,12 @@
           ]
         },
         {
-          "chapter_id": "ch29",
-          "title_zh": "第二十九章 投影与视图",
+          "chapter_id": "ch33",
+          "title_zh": "第三十三章 投影与视图",
           "sections": [
             {
               "section_id": "s01",
-              "title_zh": "4.1 平行投影、中心投影与视点盲区",
+              "title_zh": "平行投影与中心投影",
               "topic_ids": [
                 "j_math.u14.t06"
               ],
@@ -1914,7 +1932,7 @@
             },
             {
               "section_id": "s02",
-              "title_zh": "4.2 几何体三视图画法（长对正、高平齐、宽相等）",
+              "title_zh": "三视图与小正方体堆叠",
               "topic_ids": [
                 "j_math.u14.t07"
               ],
@@ -1926,7 +1944,7 @@
             },
             {
               "section_id": "s03",
-              "title_zh": "4.3 由三视图还原几何体算表面积体积与立体实践",
+              "title_zh": "由视图还原几何体",
               "topic_ids": [
                 "j_math.u14.t08"
               ],
@@ -1934,6 +1952,45 @@
                 "j_math.u14.t08.s1",
                 "j_math.u14.t08.s2",
                 "j_math.u14.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch34",
+          "title_zh": "第三十四章 随机事件的概率",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "随机事件与等可能结果",
+              "topic_ids": [
+                "j_math.u12.t11"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t11.s1",
+                "j_math.u12.t11.s2"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "列表与树状图求概率",
+              "topic_ids": [
+                "j_math.u12.t12"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t12.s1",
+                "j_math.u12.t12.s2",
+                "j_math.u12.t12.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "用频率估计概率",
+              "topic_ids": [
+                "j_math.u12.t11"
+              ],
+              "sub_kc_ids": [
+                "j_math.u12.t11.s3"
               ]
             }
           ]

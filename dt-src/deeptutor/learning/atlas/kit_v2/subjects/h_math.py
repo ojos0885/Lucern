@@ -1,8 +1,7 @@
-"""High School Math Kit v2 interactive template builders (8 templates)."""
+"""High School Math Kit v2 interactive templates with lazy geometry builders."""
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 from ..shell import (
@@ -145,394 +144,177 @@ def _build_hmath_trig_wave(params: dict[str, Any]) -> str:
 
 
 def _build_hmath_exp_log_inv(params: dict[str, Any]) -> str:
-    a_val = _safe_float(params.get("a", 2.0), 2.0, lo=0.2, hi=4.0)
-    a_val = round(a_val * 10) / 10
-    if a_val == 1.0:
-        a_val = 1.2
-    show_diag = _parse_flag(params.get("show_diag"), True)
-    show_pow = _parse_flag(params.get("show_pow"))
-    x_max = _safe_int(params.get("x_max", 6), 6, lo=4, hi=20)
-    body = f"""<section class="ctrl-bar">
-  <label for="el-a">底数 <i>a</i> (<i>a</i>&gt;0, <i>a</i>&ne;1): <strong id="el-av">{a_val:.1f}</strong>
-    <input class="lk-slider" id="el-a" type="range" min="2" max="40" value="{int(round(a_val * 10))}" aria-label="调整底数 a">
+    from .j_math import _math_script
+
+    a = round(_safe_float(params.get("a"), 2.0, lo=0.2, hi=4.0) * 10) / 10
+    xm = _safe_int(params.get("x_max"), 6, lo=4, hi=20)
+    diag = " checked" if _parse_flag(params.get("show_diag"), True) else ""
+    power = " checked" if _parse_flag(params.get("show_pow")) else ""
+    direction = "常函数" if a == 1 else ("严格递增" if a > 1 else "严格递减")
+    style = """<style>
+#el-panel label[for=el-a],#el-panel label[for=el-xm],#el-panel label[for=el-t]{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;flex:1 1 155px;min-width:0
+}
+#el-panel .lk-slider{grid-column:1/-1;min-width:0;width:100%;margin:3px 0}
+#el-pair{display:flex;flex-wrap:wrap;gap:5px 16px;justify-content:center;font-variant-numeric:tabular-nums}
+#el-pair strong{white-space:nowrap;font-size:14px}
+#el-e-txt{color:var(--accent)}
+#el-exp-key{fill:var(--accent)}
+#el-log-key{fill:var(--info)}
+#el-pow-key{fill:var(--ok)}
+#el-l-txt{color:var(--info)}
+#el-kpis .lk-kpi{white-space:normal;max-width:100%;flex-wrap:wrap}
+#el-mono,#el-cmp{display:block;line-height:1.5;margin:4px 0}
+#el-cmp[hidden]{display:none}
+@media(max-width:520px){.frame:not(.lk-expanded) .ve-svg text{font-size:24px}}
+</style>"""
+    body = f"""<section class="ctrl-bar" id="el-panel">
+  <label for="el-a">底数 a <strong id="el-av">{a:.1f}</strong>
+    <input class="lk-slider" id="el-a" type="range" min="0.2" max="4" step="0.1" value="{a:.1f}" aria-label="调整底数 a">
   </label>
-  <label for="el-xm">视窗上限 <i>x</i><sub>max</sub>: <strong id="el-xmv">{x_max}</strong>
-    <input class="lk-slider" id="el-xm" type="range" min="4" max="20" value="{x_max}" aria-label="调整x轴视窗">
+  <label for="el-t">取点 t <strong id="el-tv">0.5</strong>
+    <input class="lk-slider" id="el-t" type="range" min="0" max="1" step="0.1" value="0.5" aria-label="调整指数曲线上点 A 的横坐标">
   </label>
-  <label for="el-diag"><input id="el-diag" type="checkbox"{' checked' if show_diag else ''} aria-label="显示 y=x 对称轴"> 显示 <i>y</i>=<i>x</i></label>
-  <label for="el-pow"><input id="el-pow" type="checkbox"{' checked' if show_pow else ''} aria-label="显示 x² 增长对比"> 对比 <i>x</i><sup>2</sup></label>
+  <label for="el-xm">坐标上限 <strong id="el-xmv">{xm}</strong>
+    <input class="lk-slider" id="el-xm" type="range" min="4" max="20" step="1" value="{xm}" aria-label="同时调整两轴上限">
+  </label>
+  <label for="el-diag"><input id="el-diag" type="checkbox"{diag} aria-label="显示对称轴及连线"> 显示 y=x</label>
+  <label for="el-pow"><input id="el-pow" type="checkbox"{power} aria-label="加入二次函数对比"> 对比 x²</label>
   <button type="button" id="el-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>底数 a</span><strong id="el-k-a">{a_val:.1f}</strong></div>
-  <div class="lk-kpi"><span>单调性</span><strong id="el-k-m">{"递增 (a&gt;1)" if a_val>1 else "递减 (0&lt;a&lt;1)"}</strong></div>
-  <div class="lk-kpi"><span id="el-x-label">x={x_max} 时 aˣ</span><strong id="el-k-e">{a_val**x_max:.5g}</strong></div>
+<div class="lk-kpi-bar" id="el-kpis" aria-live="polite">
+  <div class="lk-kpi"><span id="el-k-a">a={a:.1f}</span><strong id="el-k-m">{direction}</strong></div>
+  <div class="lk-kpi"><span id="el-x-label">x={xm}</span><strong id="el-k-e">aˣ ≈ {a**xm:.5g}</strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
+  <div id="el-pair" aria-live="polite"><strong id="el-e-txt">A(t, aᵗ)</strong><strong id="el-l-txt">B(aᵗ, t)</strong></div>
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="指数与对数函数互为反函数图像">
-      <title>指数函数、对数函数对称与幂增长对比</title>
-      <desc>动态渲染 y=aˣ 与 y=logₐ(x) 关于 y=x 镜像及 (0,1)/(1,0) 定点与渐近线</desc>
+    <svg class="ve-svg" viewBox="0 0 550 558" role="img" aria-label="指数与对数图像的对称关系">
+      <title>交换横纵坐标</title>
+      <desc>两轴等比例。底数为一时保留常函数，不画对数曲线。</desc>
       {_defs_4layer("el")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#el-dots)"></rect>
-      <line x1="60" y1="230" x2="584" y2="230" stroke="var(--border-bright,#8a8175)" stroke-width="1.8" marker-end="url(#el-ah-txt)"></line>
-      <line x1="230" y1="364" x2="230" y2="32" stroke="var(--border-bright,#8a8175)" stroke-width="1.8" marker-end="url(#el-ah-txt)"></line>
-      <g id="el-diag-l" stroke="var(--border-bright,#8a8175)" stroke-dasharray="5 4" stroke-width="1.6">
-        <line x1="96" y1="364" x2="129.2" y2="330.8"></line>
-        <line x1="129.2" y1="330.8" x2="162.4" y2="297.6"></line>
-        <line x1="162.4" y1="297.6" x2="195.6" y2="264.4"></line>
-        <line x1="195.6" y1="264.4" x2="228.8" y2="231.2"></line>
-        <line x1="228.8" y1="231.2" x2="262.0" y2="198.0"></line>
-        <line x1="262.0" y1="198.0" x2="295.2" y2="164.8"></line>
-        <line x1="295.2" y1="164.8" x2="328.4" y2="131.6"></line>
-        <line x1="328.4" y1="131.6" x2="361.6" y2="98.4"></line>
-        <line x1="361.6" y1="98.4" x2="394.8" y2="65.2"></line>
-        <line x1="394.8" y1="65.2" x2="428.0" y2="32.0"></line>
+      <rect x="40" y="48" width="448" height="448" fill="url(#el-dots)"/>
+      <path d="M40 48H488V496H40Z" stroke="var(--border-bright)" stroke-dasharray="3 6" fill="none"/>
+      <g stroke="var(--text)" stroke-width="1.7" marker-end="url(#el-ah-txt)">
+        <path d="M30 368H510"/><path d="M168 502V24"/>
       </g>
-      <g data-s="1">
-        <path id="el-exp" class="ve-e" d="M80 228" fill="none" stroke-width="3"></path>
-        <circle id="el-e-dot" cx="230" cy="198" r="5.5" fill="var(--accent)" filter="url(#el-glow)"></circle>
-        <text id="el-e-txt" class="ve-el lk-var lk-halo" x="216" y="182" text-anchor="end">(0,1)</text>
+      <text class="t lk-halo" x="519" y="375">x</text>
+      <text class="t lk-halo" x="185" y="30">y</text>
+      <text class="t lk-halo" x="155" y="395" text-anchor="end">O</text>
+      <text class="t lk-halo" id="el-max-x" x="488" y="398" text-anchor="middle">{xm}</text>
+      <text class="t lk-halo" id="el-max-y" x="149" y="56" text-anchor="end">{xm}</text>
+      <g id="el-diag-l" stroke="var(--text)" stroke-width="2" opacity="0.72">
+        <path d="M40 496L488 48" stroke-dasharray="8 6"/>
+        <line id="el-join" stroke-dasharray="4 4"/>
       </g>
-      <g data-s="2">
-        <path id="el-log" fill="none" stroke="var(--info)" stroke-width="2.6" d="M235 320"></path>
-        <circle id="el-l-dot" cx="262" cy="230" r="5.5" fill="var(--info)" filter="url(#el-glow)"></circle>
-        <text id="el-l-txt" class="t lk-var lk-halo" x="276" y="258">(1,0)</text>
+      <path id="el-pow-p" fill="none" stroke="var(--ok)" stroke-dasharray="8 5" stroke-width="3"/>
+      <g data-s="1" fill="var(--accent)">
+        <path id="el-exp" d="M168 315" fill="none" stroke="var(--accent)" stroke-width="3.8"/>
+        <circle id="el-e-dot" cx="168" cy="{368 - 320 / xm:.4f}" r="4.5"/>
+        <circle id="el-a-dot" r="7" stroke="var(--text)" stroke-width="1.6"/>
+      </g>
+      <g data-s="2" id="el-log-curve" fill="var(--info)">
+        <path id="el-log" d="M221 368" fill="none" stroke="var(--info)" stroke-width="3.8"/>
+        <circle id="el-l-dot" cx="{168 + 320 / xm:.4f}" cy="368" r="4.5"/>
+        <circle id="el-b-dot" r="7" stroke="var(--text)" stroke-width="1.6"/>
       </g>
       <g data-s="3">
-        <path id="el-pow-p" fill="none" stroke="var(--ok)" stroke-dasharray="6 3" stroke-width="2.2" d=""></path>
-        <text class="th" x="514" y="64" text-anchor="middle">y=a<tspan dy="-0.35em" font-size="0.72em">x</tspan><tspan dy="0.35em"> 与 y=log</tspan><tspan dy="0.25em" font-size="0.72em">a</tspan><tspan dy="-0.25em">(x) 对称</tspan></text>
-        <text class="ts" x="514" y="366" text-anchor="middle">真数 x 必须为正</text>
+        <text class="th lk-halo" id="el-exp-key" x="47" y="536" fill="var(--accent)">y=aˣ</text>
+        <text class="th lk-halo" id="el-pow-key" x="260" y="536" text-anchor="middle" fill="var(--ok)">y=x²</text>
+        <text class="th lk-halo" id="el-log-key" x="480" y="536" text-anchor="end" fill="var(--info)">y=logₐ x</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>同底 <i>y</i>=<i>a<sup>x</sup></i> 与 <i>y</i>=log<sub><i>a</i></sub><i>x</i> 互为反函数且关于 <i>y</i>=<i>x</i> 对称；底数 <i>a</i>&gt;1 递增、0&lt;<i>a</i>&lt;1 递减。</figcaption>
+  <figcaption><span class="fig-n"></span>图中的小圆点标出 (0, 1) 和反函数存在时的 (1, 0)。</figcaption>
+  <span id="el-mono" aria-live="polite">改变取点位置，观察 A、B 的坐标。</span>
+  <span id="el-cmp" hidden></span>
   <ol class="ve-cap">
-    <li>指数函数过定点 (0, 1)，值域恒为 (0, +&infin;)。</li>
-    <li>对数函数过定点 (1, 0)，定义域真数必满足 <i>x</i> &gt; 0。</li>
-    <li>当 <i>a</i> &gt; 1 且 <i>x</i> 足够大时，指数函数 <i>a<sup>x</sup></i> 增长速度必反超幂函数 <i>x</i><sup>2</sup>。</li>
+    <li>底数 a&gt;0 且 a≠1 时，指数函数过 (0, 1)，值域是全体正数。对数函数过 (1, 0)，真数必须为正。</li>
+    <li>底数大于一时，两函数都严格递增。底数介于零与一之间时，两函数都严格递减。</li>
+    <li>底数为一时，y=1 是常函数，没有反函数。对数以一为底无定义。</li>
+    <li>对于给定的 a&gt;1，x 足够大时 aˣ 会超过 x²。一次比较只能说明当前取值处的大小关系。</li>
   </ol>
-</figure>
-<div class="readout">
-  <span class="pill" id="el-mono">底数决定单调性</span>
-  <span class="pill" id="el-cmp">比较 aˣ 和 x²</span>
-</div>"""
-    js = (
-        "(function(){var sa=document.getElementById('el-a'),sx=document.getElementById('el-xm'),"
-        "cd=document.getElementById('el-diag'),cp=document.getElementById('el-pow'),"
-        "av=document.getElementById('el-av'),xmv=document.getElementById('el-xmv'),"
-        "pe=document.getElementById('el-exp'),pl=document.getElementById('el-log'),"
-        "pp=document.getElementById('el-pow-p'),dl=document.getElementById('el-diag-l'),"
-        "ka=document.getElementById('el-k-a'),km=document.getElementById('el-k-m'),ke=document.getElementById('el-k-e'),"
-        "mo=document.getElementById('el-mono'),cm=document.getElementById('el-cmp'),btn=document.getElementById('el-reset');"
-        "var lastA=sa.value/10;function upd(){var rawA=sa?(+sa.value)/10:2.0;if(rawA===1){rawA=lastA>1?0.9:1.1;sa.value=String(10*rawA);}lastA=rawA;"
-        "var xm=sx?+sx.value:6;if(av)av.textContent=rawA.toFixed(1);if(xmv)xmv.textContent=String(xm);"
-        # Sample (t, a^t) and (a^t, t) at the same scale to preserve y=x symmetry.
-        "var sc=310/xm,ox=230,oy=230,ePts=[],lPts=[],qPts=[];"
-        "function point(path,u,v){path.push((path.length?'L':'M')+(ox+u).toFixed(2)+' '+(oy-v).toFixed(2));}"
-        "for(var i=-170;i<=310;i++){var t=i/sc,h=sc*Math.pow(rawA,t);"
-        "if(h<=198)point(ePts,i,h);"
-        "if(i>=-134&&i<=198&&h<=310)point(lPts,h,i);"
-        "if(i*t<=198)point(qPts,i,i*t);}"
-        "pe.setAttribute('d',ePts.join(' '));pl.setAttribute('d',lPts.join(' '));"
-        "document.getElementById('el-e-dot').setAttribute('cy',oy-sc);"
-        "document.getElementById('el-l-dot').setAttribute('cx',ox+sc);"
-        "document.getElementById('el-e-txt').setAttribute('y',oy-sc-12);"
-        "document.getElementById('el-l-txt').setAttribute('x',ox+sc+12);"
-        "document.getElementById('el-x-label').textContent='x='+xm+' 时 aˣ';"
-        "dl.style.display=cd.checked?'inline':'none';"
-        "pp.setAttribute('d',qPts.join(' '));pp.style.display=cp.checked?'inline':'none';"
-        "if(mo)mo.textContent=rawA>1?'单调性: a > 1 严格递增':'单调性: 0 < a < 1 严格递减';"
-        "var ev=Math.pow(rawA,xm),pv=xm*xm;"
-        "if(ka)ka.textContent=rawA.toFixed(1);if(km)km.textContent=rawA>1?'递增 (a>1)':'递减 (0<a<1)';"
-        "var evText=ev<0.1||ev>1e6?ev.toExponential(3):String(+ev.toPrecision(6));if(ke)ke.textContent=evText+' (vs x²='+pv.toFixed(1)+')';"
-        "if(cm)cm.textContent='x='+xm+': aˣ='+evText+' vs x²='+pv.toFixed(1);}"
-        "[sa,sx,cd,cp].forEach(function(el){if(el)el.addEventListener('input',upd);if(el)el.addEventListener('change',upd);});"
-        "if(btn)btn.addEventListener('click',function(){if(sa)sa.value='"
-        + str(int(round(a_val * 10)))
-        + "';if(sx)sx.value='"
-        + str(x_max)
-        + "';if(cd)cd.checked="
-        + ("true" if show_diag else "false")
-        + ";if(cp)cp.checked="
-        + ("true" if show_pow else "false")
-        + ";upd();});upd();})();"
-    )
+</figure>"""
+    js = """
+var get=function(id){return document.getElementById('el-'+id);};
+var sliders=[get('a'),get('t'),get('xm')], checks=[get('diag'),get('pow')];
+function show(id,flag){get(id).style.display=flag?'':'none';}
+function put(id,text){get(id).textContent=text;}
+function coord(id,x,y){
+  var p=get(id);p.setAttribute('cx',x);p.setAttribute('cy',y);
+}
+function draw(){
+  var a=+sliders[0].value,t=+sliders[1].value,xm=+sliders[2].value;
+  var valid=a!==1,scale=320/xm,ox=168,oy=368;
+  var exp=[],log=[],square=[];
+  function point(u,v){return (ox+u)+' '+(oy-v);}
+  // Exchange each sampled point's coordinates. Both axes have the same scale and bounds.
+  for(var u=-128;u<=320;u++){
+    var x=u/scale,v=scale*Math.pow(a,x),q=scale*x*x;
+    if(v<=320){
+      exp.push(point(u,v));
+      if(valid)log.push(point(v,u));
+    }
+    if(q<=320)square.push(point(u,q));
+  }
+  function curve(id,points){get(id).setAttribute('d',points.length?'M'+points.join('L'):'');}
+  curve('exp',exp);curve('log',log);curve('pow-p',square);
+  coord('e-dot',ox,oy-scale);coord('l-dot',ox+scale,oy);
+  var y=Math.pow(a,t),ax=ox+scale*t,ay=oy-scale*y,bx=ox+scale*y,by=oy-scale*t;
+  coord('a-dot',ax,ay);coord('b-dot',bx,by);
+  var link=get('join');
+  link.setAttribute('x1',ax);link.setAttribute('y1',ay);
+  link.setAttribute('x2',bx);link.setAttribute('y2',by);
+  show('log-curve',valid);show('log-key',valid);show('join',valid);
+  show('diag-l',checks[0].checked);show('pow-p',checks[1].checked);
+  show('pow-key',checks[1].checked);
+  put('av',a.toFixed(1));put('tv',t.toFixed(1));put('xmv',xm);
+  put('max-x',xm);put('max-y',xm);put('k-a','a='+a.toFixed(1));
+  var yt=String(+y.toFixed(3)),xt=String(t);
+  put('e-txt','A ('+xt+', '+yt+')');
+  put('l-txt',valid?'B ('+yt+', '+xt+')':(en?en.noLog:'对数无定义'));
+  var inc=en?en.inc:'严格递增',dec=en?en.dec:'严格递减',flat=en?en.flat:'常函数';
+  put('k-m',valid?(a>1?inc:dec):flat);
+  var note=en?en.swap:'交换 A 的横、纵坐标得到 B。两条曲线关于 y=x 对称。坐标最多保留三位小数。';
+  var invalid=en?en.invalid:'a=1 时所有输入的输出都是 1。交换坐标得到直线 x=1，常函数没有反函数。';
+  put('mono',valid?note:invalid);
+  var value=Math.pow(a,xm),other=xm*xm;
+  var shown=value<0.001||value>=1e6?value.toExponential(4):String(+value.toPrecision(6));
+  put('x-label','x='+xm);put('k-e','aˣ '+(+shown===value?'= ':'≈ ')+shown);
+  get('cmp').hidden=!checks[1].checked;
+  var cmp=value===other?' = ':value>other?' > ':' < ';
+  put('cmp','x='+xm+' · aˣ'+cmp+'x² · x²='+other);
+}
+sliders.concat(checks).forEach(function(control){
+  control.addEventListener('input',draw);
+  control.addEventListener('change',draw);
+});
+get('reset').addEventListener('click',function(){
+  sliders.forEach(function(control){control.value=control.defaultValue;});
+  checks.forEach(function(control){control.checked=control.defaultChecked;});
+  draw();
+});
+draw();
+"""
     return _doc(
         register="paper",
-        title="指对互为反函数与幂增长对比仪",
-        subtitle="调节底数和视窗上限，观察反函数的对称性与函数增长速度",
-        body_html=body,
-        script_js=js,
+        title="指数与对数的镜像",
+        subtitle="调整底数，移动点 A，再观察交换坐标后的点 B。",
+        body_html=style + body,
+        script_js=_math_script("hmath_exp_log_inv_v1", js),
     )
 
 
 def _build_hmath_conic_ecc(params: dict[str, Any]) -> str:
-    ecc = _safe_float(params.get("e", 0.7), 0.7, lo=0.0, hi=2.2)
-    k_val = _safe_float(params.get("k", 0.8), 0.8, lo=-2.0, hi=2.0)
-    m_val = _safe_float(params.get("m", 0.4), 0.4, lo=-2.0, hi=2.0)
-    axis_ticks = "".join(
-        f'<line x1="{286 + t * 70}" y1="196" x2="{286 + t * 70}" y2="204" stroke="var(--border-bright)" stroke-width="1.2"/>'
-        for t in (-3, -2, -1, 1, 2, 3, 4)
-    ) + "".join(
-        f'<line x1="282" y1="{200 - t * 70}" x2="290" y2="{200 - t * 70}" stroke="var(--border-bright)" stroke-width="1.2"/>'
-        for t in (-2, -1, 1, 2)
-    )
-    body = f"""<section class="ctrl-bar">
-  <label for="ce-e">离心率 <i>e</i>: <strong id="ce-ev">{ecc:.2f}</strong>
-    <input class="lk-slider" id="ce-e" type="range" min="0" max="220" value="{int(round(ecc * 100))}" aria-label="调节离心率 e">
-  </label>
-  <label for="ce-k">直线斜率 <i>k</i>: <strong id="ce-kv">{k_val:.1f}</strong>
-    <input class="lk-slider" id="ce-k" type="range" min="-20" max="20" value="{int(round(k_val * 10))}" aria-label="调节直线斜率 k">
-  </label>
-  <label for="ce-m">纵截距 <i>m</i>: <strong id="ce-mv">{m_val:.1f}</strong>
-    <input class="lk-slider" id="ce-m" type="range" min="-20" max="20" value="{int(round(m_val * 10))}" aria-label="调节截距 m">
-  </label>
-  <button type="button" id="ce-reset" data-go="reset" aria-label="重置 Reset">重置</button>
-</section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>离心率 e</span><strong id="ce-k-e">{ecc:.2f}</strong></div>
-  <div class="lk-kpi"><span>曲线类型</span><strong id="ce-k-t">椭圆 (0&lt;e&lt;1)</strong></div>
-  <div class="lk-kpi"><span>直线联立判别</span><strong id="ce-k-d">2 交点</strong></div>
-</div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="圆锥曲线、准线与直线交点">
-      <title>圆锥曲线统一离心率与直线联立判别</title>
-      <desc>焦点固定为原点，调节离心率改变曲线形状，交点数包括视窗外的点</desc>
-      {_defs_4layer("ce")}
-      <defs><clipPath id="ce-plot-clip"><rect x="44" y="28" width="552" height="344" rx="6"/></clipPath></defs>
-      <rect x="0" y="0" width="640" height="400" fill="url(#ce-dots)"></rect>
-      <line x1="48" y1="200" x2="592" y2="200" stroke="var(--border-bright,#8a8175)" stroke-width="1.6" marker-end="url(#ce-ah-txt)"></line>
-      <line x1="286" y1="368" x2="286" y2="32" stroke="var(--border-bright,#8a8175)" stroke-width="1.6" marker-end="url(#ce-ah-txt)"></line>
-      {axis_ticks}
-      <g clip-path="url(#ce-plot-clip)">
-        <g data-s="1">
-          <line id="ce-dir" x1="188" y1="84" x2="188" y2="340" stroke="var(--info)" stroke-dasharray="5 4" stroke-width="2"></line>
-          <circle cx="286" cy="200" r="6" fill="var(--accent)" filter="url(#ce-glow)"></circle>
-          <text class="ve-el lk-halo" id="ce-focus" x="296" y="218">焦点 F</text>
-          <text class="ts" id="ce-dir-lbl" x="150" y="72">准线 l</text>
-        </g>
-        <g data-s="2" data-ref="conic">
-          <path id="ce-curve1" class="ve-e" d="M220 200" fill="none" stroke-width="3"></path>
-          <path id="ce-curve2" class="ve-e" d="" fill="none" stroke-width="3"></path>
-          <line id="ce-asym1" x1="286" y1="200" x2="286" y2="200" stroke="var(--border-bright,#8a8175)" stroke-dasharray="4 4"></line>
-          <line id="ce-asym2" x1="286" y1="200" x2="286" y2="200" stroke="var(--border-bright,#8a8175)" stroke-dasharray="4 4"></line>
-        </g>
-        <g data-s="3">
-          <line id="ce-sec" x1="80" y1="200" x2="560" y2="200" stroke="var(--info)" stroke-width="2.2"></line>
-          <circle id="ce-i1" cx="286" cy="200" r="5" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.5" style="display:none"/>
-          <circle id="ce-i2" cx="286" cy="200" r="5" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.5" style="display:none"/>
-          <text class="th lk-halo" id="ce-kind-txt" x="486" y="42" text-anchor="middle">0 &lt; e &lt; 1: 椭圆</text>
-        </g>
-      </g>
-      <text class="ts" id="ce-delta-txt" x="320" y="388" text-anchor="middle">|PF|/d = e · 联立 Δ &gt; 0</text>
-    </svg>
-  </div>
-  <figcaption style="padding:0 2px"><span class="fig-n"></span><span class="ve-ref" data-ref="conic">焦点与准线</span>　当 <i>e</i>&gt;0 时，曲线上任一点到焦点与到准线的距离之比为 <i>e</i>。为显示顶点，图中随 <i>e</i> 调整焦点到准线的距离。<i>e</i>=0 时单独画圆，无有限准线。</figcaption>
-  <ol class="ve-cap">
-    <li>椭圆的半焦距满足 <i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> &minus; <i>b</i><sup>2</sup>（0 &lt; <i>e</i> = <i>c</i>/<i>a</i> &lt; 1）；双曲线 <i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup>（<i>e</i> &gt; 1）。</li>
-    <li>双曲线渐近线斜率为 &plusmn;<i>b</i>/<i>a</i>（焦点在 <i>x</i> 轴）或 &plusmn;<i>a</i>/<i>b</i>（焦点在 <i>y</i> 轴）。</li>
-    <li>将 <i>y</i>=<i>kx</i>+<i>m</i> 代入，二次项系数非零才用判别式。若消去二次项，直接解剩余方程。绿色圆点标出视窗内的交点，读数包含视窗外的交点。</li>
-  </ol>
-</figure>
-<div class="readout">
-  <span class="pill" id="ce-eqn">x² + y² = (ex + p)²</span>
-  <span class="pill" id="ce-type">曲线: 椭圆 (e = 0.70)</span>
-  <span class="pill" id="ce-vieta">联立 Δ &gt; 0 (2 个交点)</span>
-</div>"""
-    js = (
-        "(function(){var se=document.getElementById('ce-e'),sk=document.getElementById('ce-k'),sm=document.getElementById('ce-m'),"
-        "ev=document.getElementById('ce-ev'),kv=document.getElementById('ce-kv'),mv=document.getElementById('ce-mv'),"
-        "c1=document.getElementById('ce-curve1'),c2=document.getElementById('ce-curve2'),"
-        "dir=document.getElementById('ce-dir'),dlbl=document.getElementById('ce-dir-lbl'),"
-        "a1=document.getElementById('ce-asym1'),a2=document.getElementById('ce-asym2'),"
-        "sec=document.getElementById('ce-sec'),kt=document.getElementById('ce-kind-txt'),"
-        "ke=document.getElementById('ce-k-e'),ktp=document.getElementById('ce-k-t'),kd=document.getElementById('ce-k-d'),"
-        "dt=document.getElementById('ce-delta-txt'),ty=document.getElementById('ce-type'),vi=document.getElementById('ce-vieta'),"
-        "btn=document.getElementById('ce-reset');"
-        "function upd(){var e=se?(+se.value)/100:0.7,k=sk?(+sk.value)/10:0.8,m=sm?(+sm.value)/10:0.4;"
-        "if(ev)ev.textContent=e.toFixed(2);if(kv)kv.textContent=k.toFixed(1);if(mv)mv.textContent=m.toFixed(1);"
-        "var fx=286,fy=200,p=98,pEff=p,pts1=[],pts2=[];"
-        # Focus at (0, 0). All plots, directrices and intersections use x² + y² = (ex + pEff)² in pixels.
-        "if(e<1){pEff=Math.min(p,(1-e)*240);var a=pEff/(1-e*e),b=pEff/Math.sqrt(1-e*e);"
-        "for(var i=0;i<=360;i++){var th=i*Math.PI/180,x=fx+a*(e+Math.cos(th)),y=fy-b*Math.sin(th);"
-        "if(Number.isFinite(x)&&Number.isFinite(y))pts1.push((i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2));}}"
-        "else if(e===1){for(var i=0;i<=120;i++){var yu=-2.6+5.2*i/120,dy=yu*70,yv=fy-dy,xv=fx-p/2+(dy*dy)/(2*p);"
-        "if(Number.isFinite(xv)&&Number.isFinite(yv)&&xv>=44&&xv<=596&&yv>=28&&yv<=372){"
-        "pts1.push((pts1.length?'L':'M')+xv.toFixed(1)+' '+yv.toFixed(1));}}}"
-        "else{pEff=Math.min(p,(e-1)*190);var q=e*e-1;"
-        "for(var i=-172;i<=172;i++){var root=Math.sqrt(pEff*pEff+q*i*i),y=fy-i;"
-        "var xR=fx+(root-e*pEff)/q,xL=fx-(root+e*pEff)/q;"
-        "if(Number.isFinite(xR)&&xR>=44&&xR<=596)pts1.push((pts1.length?'L':'M')+xR.toFixed(2)+' '+y);"
-        "if(Number.isFinite(xL)&&xL>=44&&xL<=596)pts2.push((pts2.length?'L':'M')+xL.toFixed(2)+' '+y);}}"
-        "if(c1)c1.setAttribute('d',pts1.join(' ')||'M286 200');"
-        "if(c2)c2.setAttribute('d',pts2.join(' '));"
-        "document.getElementById('ce-focus').textContent=e===0?'圆心 O':'焦点 F';if(dir&&dlbl){if(e===0||fx-pEff/e<44){dir.style.display='none';dlbl.style.display='none';}else{"
-        "var xd=fx-pEff/e;dir.style.display='inline';dlbl.style.display='inline';"
-        "dir.setAttribute('x1',xd.toFixed(3));dir.setAttribute('x2',xd.toFixed(3));dlbl.setAttribute('x',Math.max(52,xd-36).toFixed(1));}}"
-        "if(a1&&a2){if(e>1){var slp=Math.sqrt(e*e-1),cxH=fx-e*pEff/(e*e-1),dxA=172/Math.max(1e-4,slp),ax1=Math.max(44,cxH-dxA),ax2=Math.min(596,cxH+dxA);"
-        "a1.setAttribute('x1',ax1.toFixed(1));a1.setAttribute('y1',(fy-(ax1-cxH)*slp).toFixed(1));"
-        "a1.setAttribute('x2',ax2.toFixed(1));a1.setAttribute('y2',(fy-(ax2-cxH)*slp).toFixed(1));"
-        "a2.setAttribute('x1',ax1.toFixed(1));a2.setAttribute('y1',(fy+(ax1-cxH)*slp).toFixed(1));"
-        "a2.setAttribute('x2',ax2.toFixed(1));a2.setAttribute('y2',(fy+(ax2-cxH)*slp).toFixed(1));a1.style.display='inline';a2.style.display='inline';"
-        "}else{a1.style.display='none';a2.style.display='none';}}"
-        "var x1=44,x2=596,y1=fy-(k*((x1-fx)/70)+m)*70,y2=fy-(k*((x2-fx)/70)+m)*70;"
-        "var yMinS=28,yMaxS=372;if(Math.abs(y2-y1)>1e-4){if(y1<yMinS){x1=x1+(x2-x1)*(yMinS-y1)/(y2-y1);y1=yMinS;}else if(y1>yMaxS){x1=x1+(x2-x1)*(yMaxS-y1)/(y2-y1);y1=yMaxS;}if(y2<yMinS){x2=x1+(x2-x1)*(yMinS-y1)/(y2-y1);y2=yMinS;}else if(y2>yMaxS){x2=x1+(x2-x1)*(yMaxS-y1)/(y2-y1);y2=yMaxS;}}"
-        "if(sec){sec.setAttribute('x1',x1.toFixed(1));sec.setAttribute('y1',y1.toFixed(1));sec.setAttribute('x2',x2.toFixed(1));sec.setAttribute('y2',y2.toFixed(1));}"
-        "var pu=pEff/70,A=1+k*k-e*e,B=2*(k*m-e*pu),C=m*m-pu*pu,roots=[],dstr,eps=1e-10;"
-        "if(Math.abs(A)<eps){if(Math.abs(B)>eps){roots.push(-C/B);dstr='一次方程 (1 交点)';}"
-        "else{dstr='常数非零 (无交点)';}}else{var disc=B*B-4*A*C;"
-        "if(disc>eps){roots.push((-B-Math.sqrt(disc))/(2*A),(-B+Math.sqrt(disc))/(2*A));dstr='Δ > 0 (2 交点)';}"
-        "else if(disc>=-eps){roots.push(-B/(2*A));dstr='Δ = 0 (相切)';}else{dstr='Δ < 0 (相离)';}}"
-        "for(var i=0;i<2;i++){var dot=document.getElementById('ce-i'+(i+1));dot.style.display='none';"
-        "if(i<roots.length){var rx=fx+70*roots[i],ry=fy-70*(k*roots[i]+m);"
-        "if(rx>=44&&rx<=596&&ry>=28&&ry<=372){dot.setAttribute('cx',rx.toFixed(3));dot.setAttribute('cy',ry.toFixed(3));dot.style.display='inline';}}}"
-        "var offset=Number(pu.toFixed(5));"
-        "document.getElementById('ce-eqn').textContent='x²+y²=(ex+p)²，p≈'+offset+(e===0?'':'，准线 x≈'+(-pu/e).toFixed(3));"
-        "var ang=Math.atan(k)*180/Math.PI;if(ang<0)ang+=180;"
-        "var tp=e===0?'圆 (e = 0)':(e<1?'椭圆 (0 < e < 1)':(e===1?'抛物线 (e = 1)':'双曲线 (e > 1)'));"
-        "if(kt)kt.textContent=tp;if(dt)dt.textContent='倾斜角 '+ang.toFixed(1)+'° · '+dstr;"
-        "if(ke)ke.textContent=e.toFixed(2);if(ktp)ktp.textContent=tp;if(kd)kd.textContent=dstr;"
-        "if(ty)ty.textContent='曲线: '+tp;if(vi)vi.textContent='联立状态: '+dstr;}"
-        "[se,sk,sm].forEach(function(el){if(el)el.addEventListener('input',upd);});"
-        "if(btn)btn.addEventListener('click',function(){if(se)se.value='"
-        + str(int(round(ecc * 100)))
-        + "';if(sk)sk.value='"
-        + str(int(round(k_val * 10)))
-        + "';if(sm)sm.value='"
-        + str(int(round(m_val * 10)))
-        + "';upd();});upd();})();"
-    )
-    return _doc(
-        register="blueprint",
-        title="圆锥曲线的离心率与直线交点",
-        subtitle="拖动离心率 e 与直线斜率 k，观察椭圆、抛物线、双曲线与直线的交点",
-        body_html=body,
-        script_js=js,
-    )
+    from .h_math_geometry import _build_hmath_conic_ecc as build
+
+    return build(params)
 
 
 def _build_hmath_space_vec_3d(params: dict[str, Any]) -> str:
-    yaw = _safe_int(params.get("yaw", 35), 35, lo=-180, hi=180)
-    pitch = _safe_int(params.get("pitch", 25), 25, lo=-80, hi=80)
-    line_ang = _safe_int(params.get("line_ang", 30), 30, lo=10, hi=80)
-    flip_n = _parse_flag(params.get("flip_n"))
-    body = f"""<section class="ctrl-bar">
-  <label for="sv-yaw">方位角 &alpha;: <strong id="sv-yv">{yaw}°</strong>
-    <input id="sv-yaw" class="lk-slider" type="range" min="-180" max="180" value="{yaw}" aria-label="调整三维视角方位角">
-  </label>
-  <label for="sv-pit">俯仰角 &beta;: <strong id="sv-pv">{pitch}°</strong>
-    <input id="sv-pit" class="lk-slider" type="range" min="-80" max="80" value="{pitch}" aria-label="调整三维俯仰角">
-  </label>
-  <label for="sv-ang">线面角 &theta;: <strong id="sv-av">{line_ang}°</strong>
-    <input id="sv-ang" class="lk-slider" type="range" min="10" max="80" value="{line_ang}" aria-label="调整线面角 θ">
-  </label>
-  <button type="button" id="sv-flip" class="tab-btn{' is-on' if flip_n else ''}" aria-label="翻转法向量方向">翻转法向量 n</button>
-  <button type="button" id="sv-reset" data-go="reset" aria-label="重置 Reset">重置</button>
-</section>
-<div class="lk-kpi-bar">
-  <span class="lk-kpi" id="sv-sin">线面角 θ = {line_ang}° | ⟨d,{'−n' if flip_n else 'n'}⟩ = {90 + line_ang if flip_n else 90 - line_ang}° | sinθ = {math.sin(math.radians(line_ang)):.2f}</span>
-  <span class="lk-kpi" id="sv-dih">法向量方向: {'−n（线面角不变）' if flip_n else '+n（指向上方）'}</span>
-</div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 600 450" role="img" aria-label="三维空间坐标系法向量与线面角投影">
-      <title>空间直角坐标系、法向量与线面角三维线框</title>
-      <desc>长方体部分棱用虚线表示，底面上显示方向向量的正射影和垂足</desc>
-      {_defs_4layer("hsv3")}
-      <rect width="600" height="450" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="600" height="450" rx="10" fill="url(#hsv3-dots)"/>
-      <g data-s="1">
-        <path id="sv-box-back" fill="none" stroke="var(--border-bright)" stroke-width="1.4" stroke-dasharray="4 4" d=""/>
-        <polygon id="sv-plane" fill="url(#hsv3-g-info)" stroke="var(--info)" stroke-width="1.8" points="160,260 360,260 400,200 200,200"/>
-        <path id="sv-box" fill="none" stroke="var(--text-2)" stroke-width="1.7" d=""/>
-        <text class="ts lk-halo" x="148" y="424">建系先证三轴两两垂直</text>
-      </g>
-      <g data-s="2" data-ref="normal">
-        <line id="sv-proj" x1="290" y1="240" x2="390" y2="240" stroke="var(--border-bright)" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <line id="sv-drop" x1="390" y1="140" x2="390" y2="240" stroke="var(--border-bright)" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <polyline id="sv-rtfoot" points="380,240 380,230 390,230" fill="none" stroke="var(--ok)" stroke-width="1.6"/>
-        <line id="sv-n" x1="290" y1="240" x2="290" y2="95" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#hsv3-ah-acc)"/>
-        <text class="ve-el lk-halo" id="sv-nl" x="298" y="98">法向量 n</text>
-        <line id="sv-d" x1="290" y1="240" x2="390" y2="140" stroke="var(--info)" stroke-width="2.5" marker-end="url(#hsv3-ah-info)"/>
-        <text class="t lk-halo" id="sv-dl" x="398" y="140">方向 d</text>
-      </g>
-      <g data-s="3">
-        <text class="th lk-halo" id="sv-top-note" x="455" y="44">θ = |90° − ⟨d,n⟩|</text>
-        <text class="ts lk-halo" x="435" y="424" text-anchor="middle">sinθ = |cos⟨d,n⟩| (非 cosθ)</text>
-      </g>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span><span class="ve-ref" data-ref="normal">线面角 &theta; 等于 90° 与方向向量、法向量夹角之差的绝对值</span>，故 sin&theta; = |cos&langle;<i class="lk-var">d</i>, <i class="lk-var">n</i>&rangle;|；二面角须结合图形判锐钝。</figcaption>
-  <ol class="ve-cap">
-    <li>让法向量与平面内两个不共线的方向向量都垂直，解方程组并取非零解。</li>
-    <li>线面角公式用 sin&theta; = |<i class="lk-var">d</i> &middot; <i class="lk-var">n</i>| / (|<i class="lk-var">d</i>||<i class="lk-var">n</i>|)，切忌漏掉正余弦互换。</li>
-    <li>取平面内一点 <i>A</i>，点 <i>P</i> 到平面的距离 <i class="lk-var">d</i> = |<i class="lk-var">AP</i> &middot; <i class="lk-var">n</i>| / |<i class="lk-var">n</i>|，分母不可忘除以法向量模长 |<i class="lk-var">n</i>|。</li>
-  </ol>
-</figure>"""
-    js = (
-        "(function(){var sy=document.getElementById('sv-yaw'),sp=document.getElementById('sv-pit'),"
-        "sa=document.getElementById('sv-ang'),yv=document.getElementById('sv-yv'),pv=document.getElementById('sv-pv'),"
-        "av=document.getElementById('sv-av'),fb=document.getElementById('sv-flip'),"
-        "bx=document.getElementById('sv-box'),bxb=document.getElementById('sv-box-back'),"
-        "pl=document.getElementById('sv-plane'),ln=document.getElementById('sv-n'),ld=document.getElementById('sv-d'),"
-        "pj=document.getElementById('sv-proj'),dr=document.getElementById('sv-drop'),rf=document.getElementById('sv-rtfoot'),"
-        "nl=document.getElementById('sv-nl'),dl=document.getElementById('sv-dl'),tn=document.getElementById('sv-top-note'),"
-        "os=document.getElementById('sv-sin'),od=document.getElementById('sv-dih'),btn=document.getElementById('sv-reset'),"
-        "flipped=" + ("true" if flip_n else "false") + ";"
-        "function proj(x,y,z,cy,syv,cp,spv){var rx=x*cy-y*syv,ry=x*syv+y*cy;"
-        "var px=295+rx*105,py=258-(z*cp-ry*spv)*105;return [px,py];}"
-        "function segStr(p1,p2){return 'M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1);}"
-        "function upd(){var ydeg=sy?+sy.value:35,pdeg=sp?+sp.value:25,adeg=sa?+sa.value:30;"
-        "if(yv)yv.textContent=ydeg+'°';if(pv)pv.textContent=pdeg+'°';if(av)av.textContent=adeg+'°';"
-        "var cy=Math.cos(ydeg*Math.PI/180),syv=Math.sin(ydeg*Math.PI/180),cp=Math.cos(pdeg*Math.PI/180),spv=Math.sin(pdeg*Math.PI/180);"
-        "function P(x,y,z){return proj(x,y,z,cy,syv,cp,spv);}"
-        "var V=[P(-1,-1,0),P(1,-1,0),P(1,1,0),P(-1,1,0),P(-1,-1,1.35),P(1,-1,1.35),P(1,1,1.35),P(-1,1,1.35)];"
-        "var vd=[syv*cp,cy*cp,spv],fN=[[0,0,-1],[0,0,1],[0,-1,0],[0,1,0],[-1,0,0],[1,0,0]],vis=[];"
-        "for(var i=0;i<6;i++){vis.push(fN[i][0]*vd[0]+fN[i][1]*vd[1]+fN[i][2]*vd[2]>1e-6);}"
-        "var edges=[[0,1,0,2],[1,2,0,5],[2,3,0,3],[3,0,0,4],[4,5,1,2],[5,6,1,5],[6,7,1,3],[7,4,1,4],[0,4,2,4],[1,5,2,5],[2,6,3,5],[3,7,3,4]];"
-        "var backArr=[],frontArr=[];"
-        "for(var j=0;j<edges.length;j++){var e=edges[j],sStr=segStr(V[e[0]],V[e[1]]);"
-        "if(vis[e[2]]||vis[e[3]])frontArr.push(sStr);else backArr.push(sStr);}"
-        "if(bxb)bxb.setAttribute('d',backArr.join(' '));if(bx)bx.setAttribute('d',frontArr.join(' '));"
-        "if(pl)pl.setAttribute('points',[V[0],V[1],V[2],V[3]].map(function(pt){return pt[0].toFixed(1)+','+pt[1].toFixed(1);}).join(' '));"
-        "var o=P(0,0,0),nz=flipped?-1.25:1.25,np=P(0,0,nz);"
-        "var thR=adeg*Math.PI/180,dx=1.15*Math.cos(thR),dz=1.15*Math.sin(thR),dp=P(dx,0,dz),fp=P(dx,0,0);"
-        "if(ln){ln.setAttribute('x1',o[0].toFixed(1));ln.setAttribute('y1',o[1].toFixed(1));ln.setAttribute('x2',np[0].toFixed(1));ln.setAttribute('y2',np[1].toFixed(1));}"
-        "var nvx=np[0]-o[0],nvy=np[1]-o[1],nvl=Math.hypot(nvx,nvy)||1;"
-        "if(nl){nl.setAttribute('x',(np[0]+nvx/nvl*14).toFixed(1));nl.setAttribute('y',(np[1]+nvy/nvl*14+(nvy>2?12:-4)).toFixed(1));nl.setAttribute('text-anchor',nvx<-3?'end':(nvx>3?'start':'middle'));nl.textContent=flipped?'翻转 -n':'法向量 n';}"
-        "if(ld){ld.setAttribute('x1',o[0].toFixed(1));ld.setAttribute('y1',o[1].toFixed(1));ld.setAttribute('x2',dp[0].toFixed(1));ld.setAttribute('y2',dp[1].toFixed(1));}"
-        "var dvx=dp[0]-o[0],dvy=dp[1]-o[1],dvl=Math.hypot(dvx,dvy)||1;"
-        "if(dl){dl.setAttribute('x',(dp[0]+dvx/dvl*14).toFixed(1));dl.setAttribute('y',(dp[1]+dvy/dvl*14+(dvy>2?12:2)).toFixed(1));dl.setAttribute('text-anchor',dvx<-3?'end':'start');}"
-        "if(pj){pj.setAttribute('x1',o[0].toFixed(1));pj.setAttribute('y1',o[1].toFixed(1));pj.setAttribute('x2',fp[0].toFixed(1));pj.setAttribute('y2',fp[1].toFixed(1));}"
-        "if(dr){dr.setAttribute('x1',dp[0].toFixed(1));dr.setAttribute('y1',dp[1].toFixed(1));dr.setAttribute('x2',fp[0].toFixed(1));dr.setAttribute('y2',fp[1].toFixed(1));}"
-        "if(rf){var rs=0.14,ra1=P(dx-rs,0,0),ra2=P(dx-rs,0,rs),ra3=P(dx,0,rs);"
-        "rf.setAttribute('points',ra1[0].toFixed(1)+','+ra1[1].toFixed(1)+' '+ra2[0].toFixed(1)+','+ra2[1].toFixed(1)+' '+ra3[0].toFixed(1)+','+ra3[1].toFixed(1));}"
-        "if(fb){if(flipped)fb.classList.add('is-on');else fb.classList.remove('is-on');}"
-        "var normal=flipped?'−n':'n',dn=flipped?(90+adeg):(90-adeg),sval=Math.sin(thR);"
-        "if(tn)tn.textContent='θ='+adeg+'° | ⟨d,'+normal+'⟩='+dn+'°';"
-        "if(os)os.textContent='线面角 θ='+adeg+'° | ⟨d,'+normal+'⟩='+dn+'° | sinθ=|cos⟨d,'+normal+'⟩|≈'+sval.toFixed(2);"
-        "if(od)od.textContent='法向量: '+(flipped?'−n（线面角不变）':'+n（指向上方）');}"
-        "[sy,sp,sa].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        "if(fb)fb.addEventListener('click',function(){flipped=!flipped;upd();});"
-        "if(btn)btn.addEventListener('click',function(){flipped="
-        + ("true" if flip_n else "false")
-        + ";if(sy)sy.value='"
-        + str(yaw)
-        + "';if(sp)sp.value='"
-        + str(pitch)
-        + "';if(sa)sa.value='"
-        + str(line_ang)
-        + "';upd();});upd();})();"
-    )
-    return _doc(
-        register="blueprint",
-        title="空间向量法向量与线面角三维投影",
-        subtitle="转动视角，比较法向量翻转前后的向量夹角和线面角",
-        body_html=body,
-        script_js=js,
-    )
+    from .h_math_geometry import _build_hmath_space_vec_3d as build
+
+    return build(params)
 
 
 def _build_hmath_deriv_param(params: dict[str, Any]) -> str:
@@ -703,7 +485,7 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
   <button type="button" id="nh-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>当前模式</span><strong id="nh-k-m">{'频率直方图' if mode == 'hist' else '正态分布'}</strong></div>
+  <div class="lk-kpi"><span>当前模式</span><strong id="nh-k-m">{"频率直方图" if mode == "hist" else "正态分布"}</strong></div>
   <div class="lk-kpi"><span>百分位 / 参数</span><strong id="nh-k-v">{p_pct}% / μ={mu:.1f}, σ={sigma:.1f}</strong></div>
   <div class="lk-kpi"><span>累计面积或中心概率</span><strong id="nh-k-p">—</strong></div>
 </div>
@@ -734,7 +516,7 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
           <path id="nh-bell" class="ve-e" d="M80 306" stroke-width="3"></path>
           <line id="nh-muline" x1="320" y1="54" x2="320" y2="306" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.6"></line>
         </g>
-        {''.join(f'<text class="ts" x="{320 + 30 * tick}" y="326" text-anchor="middle">{tick}</text>' for tick in range(-8, 9, 2))}
+        {"".join(f'<text class="ts" x="{320 + 30 * tick}" y="326" text-anchor="middle">{tick}</text>' for tick in range(-8, 9, 2))}
         <text class="ve-el lk-var" id="nh-nprob" x="320" y="29" text-anchor="middle">P(|X−μ|≤σ) ≈ 0.6827</text>
         <text class="th" x="320" y="362" text-anchor="middle">N(μ, σ<tspan dy="-0.35em" font-size="0.72em">2</tspan><tspan dy="0.35em">) 总面积 ∫f(x)dx = 1</tspan></text>
       </g>
@@ -815,139 +597,9 @@ def _build_hmath_normal_hist(params: dict[str, Any]) -> str:
 
 
 def _build_hmath_line_circle(params: dict[str, Any]) -> str:
-    mode = _safe_str(params.get("mode"), "line_circle")
-    if mode not in ("slope_angle", "line_circle", "circle_circle"):
-        mode = "line_circle"
-    alpha_deg = _safe_int(params.get("alpha", 60), 60, lo=0, hi=175)
-    d_val = _safe_float(params.get("d", 1.8), 1.8, lo=0.0, hi=5.0)
-    r_val = _safe_float(params.get("r", 2.5), 2.5, lo=1.0, hi=4.0)
-    seg_mode = _seg_group(
-        "hlc-mode",
-        "切换直线斜率与圆的位置关系",
-        [
-            ("slope_angle", "倾斜角与斜率"),
-            ("line_circle", "直线与圆位置"),
-            ("circle_circle", "圆与圆位置"),
-        ],
-        mode,
-    )
-    body = f"""<section class="ctrl-bar">
-  {seg_mode}
-  <label for="hlc-ang">倾斜角 α: <strong id="hlc-av">{alpha_deg}°</strong>
-    <input class="lk-slider" id="hlc-ang" type="range" min="0" max="175" value="{alpha_deg}" aria-label="调整直线倾斜角">
-  </label>
-  <label for="hlc-d">距离 d: <strong id="hlc-dv">{d_val:.1f}</strong>
-    <input class="lk-slider" id="hlc-d" type="range" min="0" max="50" value="{int(round(d_val * 10))}" aria-label="调整圆心到直线的距离或两圆圆心距 d">
-  </label>
-  <label for="hlc-r">半径 r: <strong id="hlc-rv">{r_val:.1f}</strong>
-    <input class="lk-slider" id="hlc-r" type="range" min="10" max="40" value="{int(round(r_val * 10))}" aria-label="调整半径 r">
-  </label>
-  <button type="button" id="hlc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
-</section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>斜率或两圆半径</span><strong id="hlc-k1">1.73</strong></div>
-  <div class="lk-kpi"><span>几何判定</span><strong id="hlc-k2">d &lt; r 相交</strong></div>
-  <div class="lk-kpi"><span>计算结果</span><strong id="hlc-k3">L = 3.47</strong></div>
-</div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="直线倾斜角斜率与直线圆位置关系等比例坐标系">
-      <title>直线倾斜角、斜率与圆的弦长几何实验室</title>
-      <desc>1:1 等比例坐标系演示倾斜角α与斜率k映射，以及点到直线距离d与半径r构成的垂径直角三角形</desc>
-      {_defs_4layer("hlc")}
-      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#hlc-dots)"/>
-      <line x1="60" y1="210" x2="580" y2="210" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#hlc-ah-txt)"/>
-      <line x1="300" y1="364" x2="300" y2="36" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#hlc-ah-txt)"/>
-      <g data-s="1">
-        <circle id="hlc-c1" cx="300" cy="210" r="{r_val * 36:.1f}" fill="url(#hlc-g-info)" stroke="var(--info)" stroke-width="2.4"/>
-        <circle id="hlc-c2" cx="440" cy="210" r="54" fill="url(#hlc-g-acc)" stroke="var(--accent)" stroke-width="2.2" style="display:none"/>
-        <defs><clipPath id="hlc-plot"><rect x="30" y="24" width="580" height="334"/></clipPath></defs>
-        <line clip-path="url(#hlc-plot)" id="hlc-line" x1="120" y1="280" x2="500" y2="110" stroke="var(--accent)" stroke-width="2.6"/>
-        <path id="hlc-arc" fill="none" stroke="var(--ok)" stroke-width="2.2" d="M336 210 A36 36 0 0 0 318 179"/>
-      </g>
-      <g data-s="2">
-        <line id="hlc-perp" x1="300" y1="210" x2="354" y2="174" stroke="var(--ok)" stroke-width="2.2" stroke-dasharray="5 3"/>
-        <line id="hlc-rad" x1="300" y1="210" x2="390" y2="210" stroke="var(--text-2)" stroke-width="1.6" stroke-dasharray="3 3"/>
-        <circle id="hlc-p1" cx="390" cy="210" r="4.5" fill="var(--accent)"/>
-        <circle id="hlc-p2" cx="270" cy="140" r="4.5" fill="var(--accent)"/>
-        <text class="ve-el lk-halo" id="hlc-dlbl" x="490" y="64" text-anchor="middle">d</text>
-      </g>
-      <g data-s="3">
-        <text class="th lk-halo" id="hlc-foot" x="320" y="380" text-anchor="middle">d &lt; r 相交 | 半弦 = √(r<tspan dy="-0.35em" font-size="0.72em">2</tspan><tspan dy="0.35em">-d</tspan><tspan dy="-0.35em" font-size="0.72em">2</tspan><tspan dy="0.35em">)</tspan></text>
-      </g>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span>直线倾斜角 <i>&alpha;</i> &isin; [0&deg;, 180&deg;) 时，<i>&alpha;</i> = 90&deg; 斜率不存在；判断直线与圆的位置关系优先用几何法比较圆心到直线的距离 <i>d</i> 与半径 <i>r</i>。</figcaption>
-  <ol class="ve-cap">
-    <li>钝角倾斜角（90&deg; &lt; <i>&alpha;</i> &lt; 180&deg;）对应负斜率 <i>k</i> = tan <i>&alpha;</i> &lt; 0，随 <i>&alpha;</i> 增大而增大。</li>
-    <li>直线与圆相交时，弦长 <i>L</i> 满足 <i>r</i><sup>2</sup> = <i>d</i><sup>2</sup> + (<i>L</i>/2)<sup>2</sup>。</li>
-    <li>两圆外离 <i>d</i> &gt; <i>R</i> + <i>r</i>；外切 <i>d</i> = <i>R</i> + <i>r</i>；相交 |<i>R</i> &minus; <i>r</i>| &lt; <i>d</i> &lt; <i>R</i> + <i>r</i>。若两圆半径相等且圆心重合，两圆重合。内切时 <i>d</i>=|<i>R</i>−<i>r</i>|&gt;0，内含时 <i>d</i>&lt;|<i>R</i>−<i>r</i>|。</li>
-  </ol>
-</figure>"""
-    js = (
-        "(function(){"
-        + _JS_SEG_HELPER
-        + "var sa=document.getElementById('hlc-ang'),sd=document.getElementById('hlc-d'),sr=document.getElementById('hlc-r'),"
-        "av=document.getElementById('hlc-av'),dv=document.getElementById('hlc-dv'),rv=document.getElementById('hlc-rv'),"
-        "k1=document.getElementById('hlc-k1'),k2=document.getElementById('hlc-k2'),k3=document.getElementById('hlc-k3'),"
-        "c1=document.getElementById('hlc-c1'),c2=document.getElementById('hlc-c2'),ln=document.getElementById('hlc-line'),"
-        "arc=document.getElementById('hlc-arc'),prp=document.getElementById('hlc-perp'),rad=document.getElementById('hlc-rad'),"
-        "p1=document.getElementById('hlc-p1'),p2=document.getElementById('hlc-p2'),dl=document.getElementById('hlc-dlbl'),"
-        "ft=document.getElementById('hlc-foot'),btn=document.getElementById('hlc-reset');"
-        "var scX=36,scY=36,ox=300,oy=210;"
-        "function px(x){return ox+x*scX;}function py(y){return oy-y*scY;}"
-        "function upd(){var md=_gs('hlc-mode','line_circle'),ag=sa?+sa.value:60,dv0=sd?+sd.value/10:1.8,rv0=sr?+sr.value/10:2.5;"
-        "if(av)av.textContent=ag+'°';if(dv)dv.textContent=dv0.toFixed(1);if(rv)rv.textContent=rv0.toFixed(1);"
-        "var is90=(Math.abs(ag-90)<1),aRad=ag*Math.PI/180;"
-        "var kTxt=is90?'不存在 (⊥x轴)':Math.tan(aRad).toFixed(2);"
-        "if(k1)k1.textContent=md==='circle_circle'?'R=1.5, r='+rv0.toFixed(1):kTxt;"
-        "if(c1){c1.style.display=md==='slope_angle'?'none':'inline';c1.setAttribute('cx',String(ox));c1.setAttribute('cy',String(oy));c1.setAttribute('r',(rv0*scX).toFixed(1));}"
-        "if(c2){c2.style.display=md==='circle_circle'?'inline':'none';c2.setAttribute('cx',px(dv0).toFixed(1));c2.setAttribute('cy',String(oy));c2.setAttribute('r',(1.5*scX).toFixed(1));}"
-        "var showLine=(md!=='circle_circle');"
-        "if(ln)ln.style.display=showLine?'inline':'none';if(arc)arc.style.display=md==='slope_angle'?'inline':'none';"
-        "if(prp)prp.style.display=md==='line_circle'?'inline':'none';if(rad)rad.style.display=md==='line_circle'?'inline':'none';"
-        "if(md==='slope_angle'){var tx=Math.cos(aRad),ty=Math.sin(aRad);if(ln){ln.setAttribute('x1',px(-4*tx).toFixed(1));ln.setAttribute('y1',py(-4*ty).toFixed(1));ln.setAttribute('x2',px(4*tx).toFixed(1));ln.setAttribute('y2',py(4*ty).toFixed(1));}"
-        "if(arc){arc.setAttribute('d','M'+(ox+36)+' '+oy+' A36 36 0 0 0 '+(ox+36*tx).toFixed(1)+' '+(oy-36*ty).toFixed(1));}"
-        "if(p1)p1.style.display='none';if(p2)p2.style.display='none';if(dl){dl.setAttribute('x','490');dl.setAttribute('y','64');dl.textContent='α='+ag+'°';}"
-        "if(k2)k2.textContent=is90?'垂直 x 轴':(ag===0?'与 x 轴重合，k=0':(ag<90?'锐角 k>0':'钝角 k<0'));"
-        "if(k3)k3.textContent='k = '+kTxt;if(ft)ft.textContent='倾斜角 α='+ag+'° · 斜率 k = '+kTxt;}"
-        "else if(md==='line_circle'){var nx=-Math.sin(aRad),ny=Math.cos(aRad),tx=Math.cos(aRad),ty=Math.sin(aRad);"
-        "var fx=dv0*nx,fy=dv0*ny;"
-        "if(ln){ln.setAttribute('x1',px(fx-4.5*tx).toFixed(1));ln.setAttribute('y1',py(fy-4.5*ty).toFixed(1));ln.setAttribute('x2',px(fx+4.5*tx).toFixed(1));ln.setAttribute('y2',py(fy+4.5*ty).toFixed(1));}"
-        "if(prp){prp.setAttribute('x1',String(ox));prp.setAttribute('y1',String(oy));prp.setAttribute('x2',px(fx).toFixed(1));prp.setAttribute('y2',py(fy).toFixed(1));}"
-        "if(dl){dl.setAttribute('x',px(fx*0.5-tx*0.95).toFixed(1));dl.setAttribute('y',py(fy*0.5-ty*0.95).toFixed(1));dl.textContent='d='+dv0.toFixed(1);}"
-        "var diff=rv0*rv0-dv0*dv0;"
-        "if(rad)rad.style.display=diff>0?'inline':'none';if(diff>0){var half=Math.sqrt(diff);if(p1){p1.style.display='inline';p1.setAttribute('cx',px(fx+half*tx).toFixed(1));p1.setAttribute('cy',py(fy+half*ty).toFixed(1));}"
-        "if(p2){p2.style.display='inline';p2.setAttribute('cx',px(fx-half*tx).toFixed(1));p2.setAttribute('cy',py(fy-half*ty).toFixed(1));}"
-        "if(rad){rad.setAttribute('x2',px(fx+half*tx).toFixed(1));rad.setAttribute('y2',py(fy+half*ty).toFixed(1));}"
-        "if(k2)k2.textContent='d < r 相交 (2交点)';if(k3)k3.textContent='弦长 L ≈ '+(2*half).toFixed(2);if(ft)ft.textContent='垂径: L = 2√(r²-d²) ≈ '+(2*half).toFixed(2);}"
-        "else if(rv0===dv0){if(p1){p1.style.display='inline';p1.setAttribute('cx',px(fx).toFixed(1));p1.setAttribute('cy',py(fy).toFixed(1));}"
-        "if(p2)p2.style.display='none';if(k2)k2.textContent='d = r 相切 (1切点)';if(k3)k3.textContent='只有切点，无弦';if(ft)ft.textContent='临界相切: d=r='+rv0.toFixed(1);}"
-        "else{if(p1)p1.style.display='none';if(p2)p2.style.display='none';if(k2)k2.textContent='d > r 相离 (0交点)';if(k3)k3.textContent='最近距离 = '+(dv0-rv0).toFixed(2);if(ft)ft.textContent='相离: 最小距 d-r = '+(dv0-rv0).toFixed(2);}"
-        "}else{if(p1)p1.style.display='none';if(p2)p2.style.display='none';var R2=1.5,sumR=rv0+R2,difR=Math.abs(rv0-R2);"
-        "var rel=dv0===0&&rv0===R2?'重合 (无穷多条公切线)':dv0>sumR+1e-9?'外离 (4条公切线)':(Math.abs(dv0-sumR)<1e-9?'外切 (3条公切线)':(dv0>difR+1e-9?'相交 (2条公切线)':(Math.abs(dv0-difR)<1e-9?'内切 (1条公切线)':'内含 (0条公切线)')));"
-        "if(dl){dl.setAttribute('x',px(dv0*0.5).toFixed(1));dl.setAttribute('y',String(oy-22));dl.textContent='d='+dv0.toFixed(1);}"
-        "if(k2)k2.textContent=rel;if(k3)k3.textContent='|R-r|='+difR.toFixed(1)+', R+r='+sumR.toFixed(1);if(ft)ft.textContent='两圆判定: '+rel;}}"
-        "_bs('hlc-mode',upd);"
-        "[sa,sd,sr].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        "if(btn)btn.addEventListener('click',function(){_ss('hlc-mode','"
-        + mode
-        + "');if(sa)sa.value='"
-        + str(alpha_deg)
-        + "';if(sd)sd.value='"
-        + str(int(round(d_val * 10)))
-        + "';if(sr)sr.value='"
-        + str(int(round(r_val * 10)))
-        + "';upd();});upd();})();"
-    )
-    return _doc(
-        register="blueprint",
-        title="直线倾斜角斜率与直线圆位置关系仪",
-        subtitle="1:1 等比例坐标系动态联动倾斜角斜率、垂径弦长公式及两圆公切线判定",
-        body_html=body,
-        script_js=js,
-    )
+    from .h_math_geometry import _build_hmath_line_circle as build
+
+    return build(params)
 
 
 def _build_hmath_seq_induction(params: dict[str, Any]) -> str:

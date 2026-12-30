@@ -2229,14 +2229,14 @@
           "step_index": 1,
           "kc_id": "h_math.u01.t02.s2",
           "prompt_zh": "从有限集中构造一个子集，每个未受限制的元素有几种状态？",
-          "action_zh": "两种，取或不取。",
-          "why_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+          "action_zh": "两种。",
+          "why_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两种，取或不取",
-            "B": "一种，必须取",
-            "C": "三种，还可以重复取"
+            "A": "两种",
+            "B": "一种",
+            "C": "三种"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
@@ -2247,8 +2247,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单元素集合有两个子集，其中没有非空真子集。",
-              "text_zh": "单元素集合有两个子集，其中没有非空真子集。"
+              "prompt_zh": "给每个元素画一个勾选框，看看哪些框可以由自己决定。",
+              "text_zh": "给每个元素画一个勾选框，看看哪些框可以由自己决定。"
             },
             {
               "level": 2,
@@ -2266,8 +2266,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两种，取或不取。对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
-              "text_zh": "两种，取或不取。对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。"
+              "prompt_zh": "两种。每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。",
+              "text_zh": "两种。每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。"
             }
           ]
         },
@@ -2277,7 +2277,7 @@
           "kc_id": "h_math.u01.t02.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+          "why_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。先确认哪些元素可选，再检查能否全不选或全部选。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2296,8 +2296,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
-              "text_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。"
+              "prompt_zh": "先分清必选、禁选和可选的元素，再读一遍对空集和原集合的要求。",
+              "text_zh": "先分清必选、禁选和可选的元素，再读一遍对空集和原集合的要求。"
             },
             {
               "level": 2,
@@ -2306,11 +2306,11 @@
               "text_zh": "从有限集中构造一个子集，每个未受限制的元素有几种状态？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两种，取或不取",
-                "一种，必须取",
-                "三种，还可以重复取"
+                "两种",
+                "一种",
+                "三种"
               ],
-              "sub_expected": "两种，取或不取",
+              "sub_expected": "两种",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2373,7 +2373,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+          "point_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。先确认哪些元素可选，再检查能否全不选或全部选。",
           "required": true
         },
         {
@@ -2405,7 +2405,7 @@
         "expected_answer": "4",
         "final_answer": "4",
         "action_zh": "选好指定课程后，余下 $2$ 门各有两种状态，包括全部不选。",
-        "why_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+        "why_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。先确认哪些元素可选，再检查能否全不选或全部选。",
         "final_options": [
           {
             "key": "A",
@@ -2433,9 +2433,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u01.t02.s2",
-            "prompt_zh": "计算真子集个数时应当把集合本身算进去吗？",
-            "action_zh": "否。对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
-            "why_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+            "prompt_zh": "指定的必选课也要逐门决定是否入选吗？",
+            "action_zh": "否。",
+            "why_zh": "必选课已经确定，只需对其余课程作决定。每个未受限制的元素可取或不取。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -2444,14 +2444,14 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_empty_set_omitted"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单元素集合有两个子集，其中没有非空真子集",
-                "text_zh": "单元素集合有两个子集，其中没有非空真子集"
+                "prompt_zh": "给每个元素画一个勾选框，看看哪些框可以由自己决定。",
+                "text_zh": "给每个元素画一个勾选框，看看哪些框可以由自己决定。"
               },
               {
                 "level": 2,
@@ -2460,18 +2460,18 @@
                 "text_zh": "从有限集中构造一个子集，每个未受限制的元素有几种状态？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "一种，必须取",
-                  "三种，还可以重复取",
-                  "两种，取或不取"
+                  "一种",
+                  "三种",
+                  "两种"
                 ],
-                "sub_expected": "两种，取或不取",
+                "sub_expected": "两种",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
-                "text_zh": "否。对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。"
+                "prompt_zh": "否。必选课已经确定，只需对其余课程作决定。每个未受限制的元素可取或不取。",
+                "text_zh": "否。必选课已经确定，只需对其余课程作决定。每个未受限制的元素可取或不取。"
               }
             ]
           },
@@ -2481,7 +2481,7 @@
             "kc_id": "h_math.u01.t02.s2",
             "prompt_zh": "有 $7$ 门不同选修课，其中指定的 $5$ 门必须入选，其余任选。共有几种选法？",
             "action_zh": "选好指定课程后，余下 $2$ 门各有两种状态，包括全部不选。",
-            "why_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+            "why_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。先确认哪些元素可选，再检查能否全不选或全部选。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -2500,14 +2500,14 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
-                "text_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。"
+                "prompt_zh": "先分清必选、禁选和可选的元素，再读一遍对空集和原集合的要求。",
+                "text_zh": "先分清必选、禁选和可选的元素，再读一遍对空集和原集合的要求。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算真子集个数时应当把集合本身算进去吗？",
-                "text_zh": "计算真子集个数时应当把集合本身算进去吗？",
+                "prompt_zh": "指定的必选课也要逐门决定是否入选吗？",
+                "text_zh": "指定的必选课也要逐门决定是否入选吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "是",
@@ -2528,7 +2528,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "对子集计数相当于逐个决定元素是否入选，再按要求剔除边界情形。",
+            "point_zh": "每个可自由选择的元素只有取或不取两种状态，重复取同一个元素不会产生新子集。先确认哪些元素可选，再检查能否全不选或全部选。",
             "required": true
           },
           {
@@ -9813,9 +9813,9 @@
           "sc": "若 $x\\ge 3$，求 $x+\\dfrac{4}{x}$ 的最小值。",
           "ok": "13/3",
           "w1": "4",
-          "w2": "3",
-          "w3": "5",
-          "reason": "等号点 $2$ 小于 $3$。与左端点函数值作差为 $(x-3)(1-4/(3x))\\ge0$。"
+          "w2": "5/3",
+          "w3": "11/3",
+          "reason": "令 $t=x$。记 $g(t)=t+4/t$。基本不等式的等号点 $t=2$ 不在区间内。对 $t\\ge 3$，$g(t)-g(3)=(t-3)(1-4/(3t))\\ge 0$，因 $3t\\ge 9>4$，第二个因子为正。仅在 $x=3$ 时取得最小值。"
         },
         {
           "val_v": 3,
@@ -9823,9 +9823,9 @@
           "sc": "若 $x\\ge 4$，求 $x+\\dfrac{9}{x}$ 的最小值。",
           "ok": "25/4",
           "w1": "6",
-          "w2": "4",
-          "w3": "7",
-          "reason": "等号点 $3$ 小于 $4$。与左端点函数值作差为 $(x-4)(1-9/(4x))\\ge0$。"
+          "w2": "7/4",
+          "w3": "19/4",
+          "reason": "令 $t=x$。记 $g(t)=t+9/t$。基本不等式的等号点 $t=3$ 不在区间内。对 $t\\ge 4$，$g(t)-g(4)=(t-4)(1-9/(4t))\\ge 0$，因 $4t\\ge 16>9$，第二个因子为正。仅在 $x=4$ 时取得最小值。"
         },
         {
           "val_v": 4,
@@ -9833,9 +9833,9 @@
           "sc": "若 $x\\ge 5$，求 $x+\\dfrac{16}{x}$ 的最小值。",
           "ok": "41/5",
           "w1": "8",
-          "w2": "5",
-          "w3": "9",
-          "reason": "等号点 $4$ 小于 $5$。与左端点函数值作差为 $(x-5)(1-16/(5x))\\ge0$。"
+          "w2": "9/5",
+          "w3": "29/5",
+          "reason": "令 $t=x$。记 $g(t)=t+16/t$。基本不等式的等号点 $t=4$ 不在区间内。对 $t\\ge 5$，$g(t)-g(5)=(t-5)(1-16/(5t))\\ge 0$，因 $5t\\ge 25>16$，第二个因子为正。仅在 $x=5$ 时取得最小值。"
         },
         {
           "val_v": 5,
@@ -9843,9 +9843,9 @@
           "sc": "若 $x\\ge 6$，求 $x+\\dfrac{25}{x}$ 的最小值。",
           "ok": "61/6",
           "w1": "10",
-          "w2": "6",
-          "w3": "11",
-          "reason": "等号点 $5$ 小于 $6$。与左端点函数值作差为 $(x-6)(1-25/(6x))\\ge0$。"
+          "w2": "11/6",
+          "w3": "41/6",
+          "reason": "令 $t=x$。记 $g(t)=t+25/t$。基本不等式的等号点 $t=5$ 不在区间内。对 $t\\ge 6$，$g(t)-g(6)=(t-6)(1-25/(6t))\\ge 0$，因 $6t\\ge 36>25$，第二个因子为正。仅在 $x=6$ 时取得最小值。"
         },
         {
           "val_v": 6,
@@ -9853,9 +9853,9 @@
           "sc": "若 $x\\ge 7$，求 $x+\\dfrac{36}{x}$ 的最小值。",
           "ok": "85/7",
           "w1": "12",
-          "w2": "7",
-          "w3": "13",
-          "reason": "等号点 $6$ 小于 $7$。与左端点函数值作差为 $(x-7)(1-36/(7x))\\ge0$。"
+          "w2": "13/7",
+          "w3": "55/7",
+          "reason": "令 $t=x$。记 $g(t)=t+36/t$。基本不等式的等号点 $t=6$ 不在区间内。对 $t\\ge 7$，$g(t)-g(7)=(t-7)(1-36/(7t))\\ge 0$，因 $7t\\ge 49>36$，第二个因子为正。仅在 $x=7$ 时取得最小值。"
         },
         {
           "val_v": 7,
@@ -9863,9 +9863,9 @@
           "sc": "若 $x\\ge 8$，求 $x+\\dfrac{49}{x}$ 的最小值。",
           "ok": "113/8",
           "w1": "14",
-          "w2": "8",
-          "w3": "15",
-          "reason": "等号点 $7$ 小于 $8$。与左端点函数值作差为 $(x-8)(1-49/(8x))\\ge0$。"
+          "w2": "15/8",
+          "w3": "71/8",
+          "reason": "令 $t=x$。记 $g(t)=t+49/t$。基本不等式的等号点 $t=7$ 不在区间内。对 $t\\ge 8$，$g(t)-g(8)=(t-8)(1-49/(8t))\\ge 0$，因 $8t\\ge 64>49$，第二个因子为正。仅在 $x=8$ 时取得最小值。"
         },
         {
           "val_v": 8,
@@ -9873,9 +9873,9 @@
           "sc": "若 $x\\ge 9$，求 $x+\\dfrac{64}{x}$ 的最小值。",
           "ok": "145/9",
           "w1": "16",
-          "w2": "9",
-          "w3": "17",
-          "reason": "等号点 $8$ 小于 $9$。与左端点函数值作差为 $(x-9)(1-64/(9x))\\ge0$。"
+          "w2": "17/9",
+          "w3": "89/9",
+          "reason": "令 $t=x$。记 $g(t)=t+64/t$。基本不等式的等号点 $t=8$ 不在区间内。对 $t\\ge 9$，$g(t)-g(9)=(t-9)(1-64/(9t))\\ge 0$，因 $9t\\ge 81>64$，第二个因子为正。仅在 $x=9$ 时取得最小值。"
         },
         {
           "val_v": 9,
@@ -9883,9 +9883,9 @@
           "sc": "若 $x\\ge 10$，求 $x+\\dfrac{81}{x}$ 的最小值。",
           "ok": "181/10",
           "w1": "18",
-          "w2": "10",
-          "w3": "19",
-          "reason": "等号点 $9$ 小于 $10$。与左端点函数值作差为 $(x-10)(1-81/(10x))\\ge0$。"
+          "w2": "19/10",
+          "w3": "109/10",
+          "reason": "令 $t=x$。记 $g(t)=t+81/t$。基本不等式的等号点 $t=9$ 不在区间内。对 $t\\ge 10$，$g(t)-g(10)=(t-10)(1-81/(10t))\\ge 0$，因 $10t\\ge 100>81$，第二个因子为正。仅在 $x=10$ 时取得最小值。"
         },
         {
           "val_v": 10,
@@ -9893,9 +9893,9 @@
           "sc": "若 $x\\ge 11$，求 $x+\\dfrac{100}{x}$ 的最小值。",
           "ok": "221/11",
           "w1": "20",
-          "w2": "11",
-          "w3": "21",
-          "reason": "等号点 $10$ 小于 $11$。与左端点函数值作差为 $(x-11)(1-100/(11x))\\ge0$。"
+          "w2": "21/11",
+          "w3": "131/11",
+          "reason": "令 $t=x$。记 $g(t)=t+100/t$。基本不等式的等号点 $t=10$ 不在区间内。对 $t\\ge 11$，$g(t)-g(11)=(t-11)(1-100/(11t))\\ge 0$，因 $11t\\ge 121>100$，第二个因子为正。仅在 $x=11$ 时取得最小值。"
         },
         {
           "val_v": 11,
@@ -9903,9 +9903,9 @@
           "sc": "若 $x\\ge 12$，求 $x+\\dfrac{121}{x}$ 的最小值。",
           "ok": "265/12",
           "w1": "22",
-          "w2": "12",
-          "w3": "23",
-          "reason": "等号点 $11$ 小于 $12$。与左端点函数值作差为 $(x-12)(1-121/(12x))\\ge0$。"
+          "w2": "23/12",
+          "w3": "155/12",
+          "reason": "令 $t=x$。记 $g(t)=t+121/t$。基本不等式的等号点 $t=11$ 不在区间内。对 $t\\ge 12$，$g(t)-g(12)=(t-12)(1-121/(12t))\\ge 0$，因 $12t\\ge 144>121$，第二个因子为正。仅在 $x=12$ 时取得最小值。"
         },
         {
           "val_v": 12,
@@ -9913,9 +9913,9 @@
           "sc": "若 $x\\ge 13$，求 $x+\\dfrac{144}{x}$ 的最小值。",
           "ok": "313/13",
           "w1": "24",
-          "w2": "13",
-          "w3": "25",
-          "reason": "等号点 $12$ 小于 $13$。与左端点函数值作差为 $(x-13)(1-144/(13x))\\ge0$。"
+          "w2": "25/13",
+          "w3": "181/13",
+          "reason": "令 $t=x$。记 $g(t)=t+144/t$。基本不等式的等号点 $t=12$ 不在区间内。对 $t\\ge 13$，$g(t)-g(13)=(t-13)(1-144/(13t))\\ge 0$，因 $13t\\ge 169>144$，第二个因子为正。仅在 $x=13$ 时取得最小值。"
         },
         {
           "val_v": 13,
@@ -9923,9 +9923,9 @@
           "sc": "若 $x\\ge 14$，求 $x+\\dfrac{169}{x}$ 的最小值。",
           "ok": "365/14",
           "w1": "26",
-          "w2": "14",
-          "w3": "27",
-          "reason": "等号点 $13$ 小于 $14$。与左端点函数值作差为 $(x-14)(1-169/(14x))\\ge0$。"
+          "w2": "27/14",
+          "w3": "209/14",
+          "reason": "令 $t=x$。记 $g(t)=t+169/t$。基本不等式的等号点 $t=13$ 不在区间内。对 $t\\ge 14$，$g(t)-g(14)=(t-14)(1-169/(14t))\\ge 0$，因 $14t\\ge 196>169$，第二个因子为正。仅在 $x=14$ 时取得最小值。"
         },
         {
           "val_v": 2,
@@ -9933,9 +9933,9 @@
           "sc": "若 $x\\ge 4$，求 $x+\\dfrac{4}{x}$ 的最小值。",
           "ok": "5",
           "w1": "4",
-          "w2": "6",
-          "w3": "10",
-          "reason": "等号点 $2$ 小于 $4$。与左端点函数值作差为 $(x-4)(1-4/(4x))\\ge0$。"
+          "w2": "3",
+          "w3": "9/2",
+          "reason": "令 $t=x$。记 $g(t)=t+4/t$。基本不等式的等号点 $t=2$ 不在区间内。对 $t\\ge 4$，$g(t)-g(4)=(t-4)(1-4/(4t))\\ge 0$，因 $4t\\ge 16>4$，第二个因子为正。仅在 $x=4$ 时取得最小值。"
         },
         {
           "val_v": 3,
@@ -9943,9 +9943,9 @@
           "sc": "若 $x\\ge 5$，求 $x+\\dfrac{9}{x}$ 的最小值。",
           "ok": "34/5",
           "w1": "6",
-          "w2": "5",
-          "w3": "8",
-          "reason": "等号点 $3$ 小于 $5$。与左端点函数值作差为 $(x-5)(1-9/(5x))\\ge0$。"
+          "w2": "16/5",
+          "w3": "28/5",
+          "reason": "令 $t=x$。记 $g(t)=t+9/t$。基本不等式的等号点 $t=3$ 不在区间内。对 $t\\ge 5$，$g(t)-g(5)=(t-5)(1-9/(5t))\\ge 0$，因 $5t\\ge 25>9$，第二个因子为正。仅在 $x=5$ 时取得最小值。"
         },
         {
           "val_v": 4,
@@ -9953,9 +9953,9 @@
           "sc": "若 $x\\ge 6$，求 $x+\\dfrac{16}{x}$ 的最小值。",
           "ok": "26/3",
           "w1": "8",
-          "w2": "6",
-          "w3": "10",
-          "reason": "等号点 $4$ 小于 $6$。与左端点函数值作差为 $(x-6)(1-16/(6x))\\ge0$。"
+          "w2": "10/3",
+          "w3": "20/3",
+          "reason": "令 $t=x$。记 $g(t)=t+16/t$。基本不等式的等号点 $t=4$ 不在区间内。对 $t\\ge 6$，$g(t)-g(6)=(t-6)(1-16/(6t))\\ge 0$，因 $6t\\ge 36>16$，第二个因子为正。仅在 $x=6$ 时取得最小值。"
         },
         {
           "val_v": 5,
@@ -9963,9 +9963,9 @@
           "sc": "若 $x\\ge 7$，求 $x+\\dfrac{25}{x}$ 的最小值。",
           "ok": "74/7",
           "w1": "10",
-          "w2": "7",
-          "w3": "12",
-          "reason": "等号点 $5$ 小于 $7$。与左端点函数值作差为 $(x-7)(1-25/(7x))\\ge0$。"
+          "w2": "24/7",
+          "w3": "54/7",
+          "reason": "令 $t=x$。记 $g(t)=t+25/t$。基本不等式的等号点 $t=5$ 不在区间内。对 $t\\ge 7$，$g(t)-g(7)=(t-7)(1-25/(7t))\\ge 0$，因 $7t\\ge 49>25$，第二个因子为正。仅在 $x=7$ 时取得最小值。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9975,46 +9975,47 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u01.t07.s3",
-          "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-          "action_zh": "$-t-1/t\\le-2$。",
-          "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "prompt_zh": "正数 $a,b$ 满足 $a+b=2\\sqrt{ab}$ 的充要条件是什么？",
+          "action_zh": "$a=b$。",
+          "why_zh": "等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-t-1/t<-2$ 恒成立",
-            "B": "$-t-1/t\\ge2$",
-            "C": "$-t-1/t\\le-2$"
+            "A": "$a\\ne b$",
+            "B": "$ab=1$",
+            "C": "$a=b$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_am_gm_eq_unverified",
-            "B": "hm_am_gm_sign_neg_miss"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
-              "text_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。"
+              "prompt_zh": "将左边减去右边，能否写成某个式子的平方？",
+              "text_zh": "将左边减去右边，能否写成某个式子的平方？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-              "text_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
+              "prompt_zh": "实数的平方何时等于零？",
+              "text_zh": "实数的平方何时等于零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "底数为正",
+                "底数为零",
+                "底数为负"
               ],
-              "sub_expected": "是",
+              "sub_expected": "底数为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$-t-1/t\\le-2$。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-              "text_zh": "$-t-1/t\\le-2$。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+              "prompt_zh": "$a=b$。等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。",
+              "text_zh": "$a=b$。等式等价于 $(\\sqrt a-\\sqrt b)^2=0$，即 $a=b$。规定乘积为 $1$ 不能保证取等，例如 $2$ 与 $\\frac12$ 的和大于 $2$。反过来，取 $a=b=2$ 时等号成立，乘积却是 $4$。"
             }
           ]
         },
@@ -10024,7 +10025,7 @@
           "kc_id": "h_math.u01.t07.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "why_zh": "两个正项的积固定。若取等点不满足约束，就比较原区间内的函数值与端点值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10035,29 +10036,28 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_am_gm_eq_unverified",
-            "C": "hm_ineq_endpt_eq_err",
-            "D": "hm_am_gm_sign_neg_miss"
+            "A": "sign_inversion",
+            "C": "formula_misapplied",
+            "D": "hm_am_gm_eq_unverified"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-              "text_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+              "prompt_zh": "若令两个正项相等，所得自变量在题设区间内吗？",
+              "text_zh": "若令两个正项相等，所得自变量在题设区间内吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-              "text_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
+              "prompt_zh": "若等号点在允许范围外，所得下界能作为最小值吗？",
+              "text_zh": "若等号点在允许范围外，所得下界能作为最小值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-t-1/t<-2$ 恒成立",
-                "$-t-1/t\\ge2$",
-                "$-t-1/t\\le-2$"
+                "能",
+                "不能"
               ],
-              "sub_expected": "$-t-1/t\\le-2$",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10073,7 +10073,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -10083,12 +10083,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_am_gm_sign_neg_miss"
+          "misconception_code": "hm_am_gm_eq_unverified"
         }
       ],
       "eedi_choices": [
@@ -10096,7 +10096,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -10108,19 +10108,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_am_gm_sign_neg_miss"
+          "misconception_code": "hm_am_gm_eq_unverified"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+          "point_zh": "两个正项的积固定。若取等点不满足约束，就比较原区间内的函数值与端点值。",
           "required": true
         },
         {
@@ -10130,7 +10130,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
+          "point_zh": "例如 $t+1/t$ 在 $t>0$ 时可取到 $2$，但在 $t\\ge 2$ 时不能。",
           "required": false
         }
       ],
@@ -10151,13 +10151,13 @@
         "stem_zh": "若 $x<0$，求 $x+\\dfrac{9}{x}$ 的最大值。",
         "expected_answer": "-6",
         "final_answer": "-6",
-        "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
-        "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+        "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
+        "why_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
         "final_options": [
           {
             "key": "A",
-            "text": "-3",
-            "misconception_code": "hm_am_gm_eq_unverified"
+            "text": "6",
+            "misconception_code": "hm_am_gm_sign_neg_miss"
           },
           {
             "key": "B",
@@ -10166,13 +10166,13 @@
           },
           {
             "key": "C",
-            "text": "6",
-            "misconception_code": "hm_am_gm_sign_neg_miss"
+            "text": "-10",
+            "misconception_code": "hm_am_gm_eq_unverified"
           },
           {
             "key": "D",
             "text": "-9",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -10180,9 +10180,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u01.t07.s3",
-            "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-            "action_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-            "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "prompt_zh": "已知 $u<v<0$。将 $u,v$ 都换成相反数，大小顺序会反转吗？",
+            "action_zh": "是。",
+            "why_zh": "两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -10197,28 +10197,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值",
-                "text_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值"
+                "prompt_zh": "把 $-3$ 和 $-1$ 以及它们的相反数分别标在数轴上。",
+                "text_zh": "把 $-3$ 和 $-1$ 以及它们的相反数分别标在数轴上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
-                "text_zh": "若 $t>0$ 且 $t+1/t\\ge2$，给整个式子取相反数后得到什么？",
+                "prompt_zh": "$-3$ 和 $-1$ 的相反数中，哪一个更大？",
+                "text_zh": "$-3$ 和 $-1$ 的相反数中，哪一个更大？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-t-1/t<-2$ 恒成立",
-                  "$-t-1/t\\le-2$",
-                  "$-t-1/t\\ge2$"
+                  "$3$",
+                  "$1$"
                 ],
-                "sub_expected": "$-t-1/t\\le-2$",
+                "sub_expected": "$3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-                "text_zh": "是。乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+                "prompt_zh": "是。两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。",
+                "text_zh": "是。两个数同乘 $-1$ 时不等号反向。因此 $u<v$ 等价于 $-u>-v$。"
               }
             ]
           },
@@ -10227,47 +10226,48 @@
             "step_index": 2,
             "kc_id": "h_math.u01.t07.s3",
             "prompt_zh": "若 $x<0$，求 $x+\\dfrac{9}{x}$ 的最大值。",
-            "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
-            "why_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "action_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
+            "why_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-3",
+              "A": "6",
               "B": "-6",
-              "C": "6",
+              "C": "-10",
               "D": "-9"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_am_gm_eq_unverified",
-              "C": "hm_am_gm_sign_neg_miss",
-              "D": "hm_ineq_endpt_eq_err"
+              "A": "hm_am_gm_sign_neg_miss",
+              "C": "hm_am_gm_eq_unverified",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
-                "text_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。"
+                "prompt_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？",
+                "text_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
-                "text_zh": "对两个负数先同时提取负号，比较大小时要反向吗？",
+                "prompt_zh": "若 $t=-x$ 且 $x<0$，则 $t$ 的符号是什么？",
+                "text_zh": "若 $t=-x$ 且 $x<0$，则 $t$ 的符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "正",
+                  "负",
+                  "零"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "正",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。因此，答案为$-6$。",
-                "text_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。因此，答案为$-6$。"
+                "prompt_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。因此，答案为 $-6$。",
+                "text_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。因此，答案为 $-6$。"
               }
             ]
           }
@@ -10275,17 +10275,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "乘负数使不等号换向。等号点被排除时还需根据允许的区间研究最值。",
+            "point_zh": "把负数的相反数记为正数，先求两个正项之和的下界。取相反数会反转不等号，还要检验取等条件。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "令 $t=-x>0$，原式为 $-(t+9/t)$，在 $x=-3$ 时取最大值。",
+            "point_zh": "令 $t=-x>0$，原式为 $-(t+9/t)\\le -6$。等号当且仅当 $t=3$，即 $x=-3$，符合原条件。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "当 $t=1$ 时 $-t-1/t=-2$，这正是最大值。",
+            "point_zh": "把 $-x$ 记作正数。怎样把原式改写为两个正项之和的相反数？",
             "required": false
           }
         ],
@@ -12428,8 +12428,8 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "sign_inversion",
-            "C": "hm_ineq_endpt_eq_err"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
@@ -12477,8 +12477,8 @@
           "expected_answer": "D",
           "distractor_misconceptions": {
             "A": "domain_boundary_omitted",
-            "B": "sign_inversion",
-            "C": "hm_ineq_endpt_eq_err"
+            "B": "hm_ineq_endpt_eq_err",
+            "C": "sign_inversion"
           },
           "hints": [
             {
@@ -12519,12 +12519,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -12543,13 +12543,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -12602,7 +12602,7 @@
           {
             "key": "B",
             "text": "$(3,4)$",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "hm_ineq_endpt_eq_err"
           },
           {
             "key": "C",
@@ -12612,7 +12612,7 @@
           {
             "key": "D",
             "text": "$(-\\infty,3]\\cup[4,+\\infty)$",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -12631,7 +12631,7 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "sign_inversion"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
@@ -12679,9 +12679,9 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "sign_inversion",
+              "B": "hm_ineq_endpt_eq_err",
               "C": "domain_boundary_omitted",
-              "D": "hm_ineq_endpt_eq_err"
+              "D": "sign_inversion"
             },
             "hints": [
               {
@@ -12788,7 +12788,7 @@
           "part_2": "val_v*val_v",
           "w1": "-val_v*val_v",
           "w2": "val_v*val_v+1",
-          "w3": "ok-1"
+          "w3": "(2*val_v)**2"
         }
       },
       "stem_zh_template": "若 $x^2-{part_1}x+c\\ge 0$ 对所有实数 $x$ 成立，求 $c$ 的最小值。",
@@ -12853,16 +12853,16 @@
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "converse_confusion",
+            "{w1}": "sign_inversion",
             "{w2}": "hm_ineq_endpt_eq_err",
-            "{w3}": "hm_empty_set_omitted"
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "开口向上时，恒非负允许与横轴相切，恒正则要求没有交点。",
-              "text_zh": "开口向上时，恒非负允许与横轴相切，恒正则要求没有交点。"
+              "prompt_zh": "先配方，找出平方项取零的位置。此时题干允许整个式子等于零吗？",
+              "text_zh": "先配方，找出平方项取零的位置。此时题干允许整个式子等于零吗？"
             },
             {
               "level": 2,
@@ -12893,13 +12893,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_empty_set_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -13010,16 +13010,16 @@
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "4": "converse_confusion",
-              "3": "hm_ineq_endpt_eq_err",
-              "6": "hm_empty_set_omitted"
+              "4": "hm_ineq_endpt_eq_err",
+              "-3": "sign_inversion",
+              "17": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "开口向上时，恒非负允许与横轴相切，恒正则要求没有交点。",
-                "text_zh": "开口向上时，恒非负允许与横轴相切，恒正则要求没有交点。"
+                "prompt_zh": "先配方，找出平方项取零的位置。此时题干允许整个式子等于零吗？",
+                "text_zh": "先配方，找出平方项取零的位置。此时题干允许整个式子等于零吗？"
               },
               {
                 "level": 2,
@@ -13090,8 +13090,8 @@
           "ok": "$(-2,3)$",
           "w1": "$[-2,3)$",
           "w2": "$(-2,3]$",
-          "w3": "$(-\\infty,-2)\\cup(3,+\\infty)$",
-          "reason": "分子在 $-2$ 处为零，分母在 $3$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-2)$",
+          "reason": "$x=3$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-2$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 3,
@@ -13100,8 +13100,8 @@
           "ok": "$(-3,4)$",
           "w1": "$[-3,4)$",
           "w2": "$(-3,4]$",
-          "w3": "$(-\\infty,-3)\\cup(4,+\\infty)$",
-          "reason": "分子在 $-3$ 处为零，分母在 $4$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-3)$",
+          "reason": "$x=4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-3$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 4,
@@ -13110,8 +13110,8 @@
           "ok": "$(-4,5)$",
           "w1": "$[-4,5)$",
           "w2": "$(-4,5]$",
-          "w3": "$(-\\infty,-4)\\cup(5,+\\infty)$",
-          "reason": "分子在 $-4$ 处为零，分母在 $5$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-4)$",
+          "reason": "$x=5$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-4$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 5,
@@ -13120,8 +13120,8 @@
           "ok": "$(-5,6)$",
           "w1": "$[-5,6)$",
           "w2": "$(-5,6]$",
-          "w3": "$(-\\infty,-5)\\cup(6,+\\infty)$",
-          "reason": "分子在 $-5$ 处为零，分母在 $6$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-5)$",
+          "reason": "$x=6$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-5$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 6,
@@ -13130,8 +13130,8 @@
           "ok": "$(-6,7)$",
           "w1": "$[-6,7)$",
           "w2": "$(-6,7]$",
-          "w3": "$(-\\infty,-6)\\cup(7,+\\infty)$",
-          "reason": "分子在 $-6$ 处为零，分母在 $7$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-6)$",
+          "reason": "$x=7$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-6$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 7,
@@ -13140,8 +13140,8 @@
           "ok": "$(-7,8)$",
           "w1": "$[-7,8)$",
           "w2": "$(-7,8]$",
-          "w3": "$(-\\infty,-7)\\cup(8,+\\infty)$",
-          "reason": "分子在 $-7$ 处为零，分母在 $8$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-7)$",
+          "reason": "$x=8$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-7$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 8,
@@ -13150,8 +13150,8 @@
           "ok": "$(-8,9)$",
           "w1": "$[-8,9)$",
           "w2": "$(-8,9]$",
-          "w3": "$(-\\infty,-8)\\cup(9,+\\infty)$",
-          "reason": "分子在 $-8$ 处为零，分母在 $9$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-8)$",
+          "reason": "$x=9$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-8$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 9,
@@ -13160,8 +13160,8 @@
           "ok": "$(-9,10)$",
           "w1": "$[-9,10)$",
           "w2": "$(-9,10]$",
-          "w3": "$(-\\infty,-9)\\cup(10,+\\infty)$",
-          "reason": "分子在 $-9$ 处为零，分母在 $10$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-9)$",
+          "reason": "$x=10$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-9$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 10,
@@ -13170,8 +13170,8 @@
           "ok": "$(-10,11)$",
           "w1": "$[-10,11)$",
           "w2": "$(-10,11]$",
-          "w3": "$(-\\infty,-10)\\cup(11,+\\infty)$",
-          "reason": "分子在 $-10$ 处为零，分母在 $11$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-10)$",
+          "reason": "$x=11$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-10$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 11,
@@ -13180,8 +13180,8 @@
           "ok": "$(-11,12)$",
           "w1": "$[-11,12)$",
           "w2": "$(-11,12]$",
-          "w3": "$(-\\infty,-11)\\cup(12,+\\infty)$",
-          "reason": "分子在 $-11$ 处为零，分母在 $12$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-11)$",
+          "reason": "$x=12$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-11$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 12,
@@ -13190,8 +13190,8 @@
           "ok": "$(-12,13)$",
           "w1": "$[-12,13)$",
           "w2": "$(-12,13]$",
-          "w3": "$(-\\infty,-12)\\cup(13,+\\infty)$",
-          "reason": "分子在 $-12$ 处为零，分母在 $13$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-12)$",
+          "reason": "$x=13$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-12$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 13,
@@ -13200,8 +13200,8 @@
           "ok": "$(-13,14)$",
           "w1": "$[-13,14)$",
           "w2": "$(-13,14]$",
-          "w3": "$(-\\infty,-13)\\cup(14,+\\infty)$",
-          "reason": "分子在 $-13$ 处为零，分母在 $14$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-13)$",
+          "reason": "$x=14$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-13$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 2,
@@ -13210,8 +13210,8 @@
           "ok": "$(-2,4)$",
           "w1": "$[-2,4)$",
           "w2": "$(-2,4]$",
-          "w3": "$(-\\infty,-2)\\cup(4,+\\infty)$",
-          "reason": "分子在 $-2$ 处为零，分母在 $4$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-2)$",
+          "reason": "$x=4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-2$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 3,
@@ -13220,8 +13220,8 @@
           "ok": "$(-3,5)$",
           "w1": "$[-3,5)$",
           "w2": "$(-3,5]$",
-          "w3": "$(-\\infty,-3)\\cup(5,+\\infty)$",
-          "reason": "分子在 $-3$ 处为零，分母在 $5$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-3)$",
+          "reason": "$x=5$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-3$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 4,
@@ -13230,8 +13230,8 @@
           "ok": "$(-4,6)$",
           "w1": "$[-4,6)$",
           "w2": "$(-4,6]$",
-          "w3": "$(-\\infty,-4)\\cup(6,+\\infty)$",
-          "reason": "分子在 $-4$ 处为零，分母在 $6$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-4)$",
+          "reason": "$x=6$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-4$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 5,
@@ -13240,8 +13240,8 @@
           "ok": "$(-5,7)$",
           "w1": "$[-5,7)$",
           "w2": "$(-5,7]$",
-          "w3": "$(-\\infty,-5)\\cup(7,+\\infty)$",
-          "reason": "分子在 $-5$ 处为零，分母在 $7$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-5)$",
+          "reason": "$x=7$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-5$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 6,
@@ -13250,8 +13250,8 @@
           "ok": "$(-6,8)$",
           "w1": "$[-6,8)$",
           "w2": "$(-6,8]$",
-          "w3": "$(-\\infty,-6)\\cup(8,+\\infty)$",
-          "reason": "分子在 $-6$ 处为零，分母在 $8$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-6)$",
+          "reason": "$x=8$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-6$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 7,
@@ -13260,8 +13260,8 @@
           "ok": "$(-7,9)$",
           "w1": "$[-7,9)$",
           "w2": "$(-7,9]$",
-          "w3": "$(-\\infty,-7)\\cup(9,+\\infty)$",
-          "reason": "分子在 $-7$ 处为零，分母在 $9$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-7)$",
+          "reason": "$x=9$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-7$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 8,
@@ -13270,8 +13270,8 @@
           "ok": "$(-8,10)$",
           "w1": "$[-8,10)$",
           "w2": "$(-8,10]$",
-          "w3": "$(-\\infty,-8)\\cup(10,+\\infty)$",
-          "reason": "分子在 $-8$ 处为零，分母在 $10$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-8)$",
+          "reason": "$x=10$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-8$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 9,
@@ -13280,8 +13280,8 @@
           "ok": "$(-9,11)$",
           "w1": "$[-9,11)$",
           "w2": "$(-9,11]$",
-          "w3": "$(-\\infty,-9)\\cup(11,+\\infty)$",
-          "reason": "分子在 $-9$ 处为零，分母在 $11$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-9)$",
+          "reason": "$x=11$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-9$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 10,
@@ -13290,8 +13290,8 @@
           "ok": "$(-10,12)$",
           "w1": "$[-10,12)$",
           "w2": "$(-10,12]$",
-          "w3": "$(-\\infty,-10)\\cup(12,+\\infty)$",
-          "reason": "分子在 $-10$ 处为零，分母在 $12$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-10)$",
+          "reason": "$x=12$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-10$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 11,
@@ -13300,8 +13300,8 @@
           "ok": "$(-11,13)$",
           "w1": "$[-11,13)$",
           "w2": "$(-11,13]$",
-          "w3": "$(-\\infty,-11)\\cup(13,+\\infty)$",
-          "reason": "分子在 $-11$ 处为零，分母在 $13$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-11)$",
+          "reason": "$x=13$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-11$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 12,
@@ -13310,8 +13310,8 @@
           "ok": "$(-12,14)$",
           "w1": "$[-12,14)$",
           "w2": "$(-12,14]$",
-          "w3": "$(-\\infty,-12)\\cup(14,+\\infty)$",
-          "reason": "分子在 $-12$ 处为零，分母在 $14$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-12)$",
+          "reason": "$x=14$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-12$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 13,
@@ -13320,8 +13320,8 @@
           "ok": "$(-13,15)$",
           "w1": "$[-13,15)$",
           "w2": "$(-13,15]$",
-          "w3": "$(-\\infty,-13)\\cup(15,+\\infty)$",
-          "reason": "分子在 $-13$ 处为零，分母在 $15$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-13)$",
+          "reason": "$x=15$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-13$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 2,
@@ -13330,8 +13330,8 @@
           "ok": "$(-2,5)$",
           "w1": "$[-2,5)$",
           "w2": "$(-2,5]$",
-          "w3": "$(-\\infty,-2)\\cup(5,+\\infty)$",
-          "reason": "分子在 $-2$ 处为零，分母在 $5$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-2)$",
+          "reason": "$x=5$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-2$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 3,
@@ -13340,8 +13340,8 @@
           "ok": "$(-3,6)$",
           "w1": "$[-3,6)$",
           "w2": "$(-3,6]$",
-          "w3": "$(-\\infty,-3)\\cup(6,+\\infty)$",
-          "reason": "分子在 $-3$ 处为零，分母在 $6$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-3)$",
+          "reason": "$x=6$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-3$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 4,
@@ -13350,8 +13350,8 @@
           "ok": "$(-4,7)$",
           "w1": "$[-4,7)$",
           "w2": "$(-4,7]$",
-          "w3": "$(-\\infty,-4)\\cup(7,+\\infty)$",
-          "reason": "分子在 $-4$ 处为零，分母在 $7$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-4)$",
+          "reason": "$x=7$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-4$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 5,
@@ -13360,8 +13360,8 @@
           "ok": "$(-5,8)$",
           "w1": "$[-5,8)$",
           "w2": "$(-5,8]$",
-          "w3": "$(-\\infty,-5)\\cup(8,+\\infty)$",
-          "reason": "分子在 $-5$ 处为零，分母在 $8$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-5)$",
+          "reason": "$x=8$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-5$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 6,
@@ -13370,8 +13370,8 @@
           "ok": "$(-6,9)$",
           "w1": "$[-6,9)$",
           "w2": "$(-6,9]$",
-          "w3": "$(-\\infty,-6)\\cup(9,+\\infty)$",
-          "reason": "分子在 $-6$ 处为零，分母在 $9$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-6)$",
+          "reason": "$x=9$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-6$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 7,
@@ -13380,8 +13380,8 @@
           "ok": "$(-7,10)$",
           "w1": "$[-7,10)$",
           "w2": "$(-7,10]$",
-          "w3": "$(-\\infty,-7)\\cup(10,+\\infty)$",
-          "reason": "分子在 $-7$ 处为零，分母在 $10$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-7)$",
+          "reason": "$x=10$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-7$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 8,
@@ -13390,8 +13390,8 @@
           "ok": "$(-8,11)$",
           "w1": "$[-8,11)$",
           "w2": "$(-8,11]$",
-          "w3": "$(-\\infty,-8)\\cup(11,+\\infty)$",
-          "reason": "分子在 $-8$ 处为零，分母在 $11$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-8)$",
+          "reason": "$x=11$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-8$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 9,
@@ -13400,8 +13400,8 @@
           "ok": "$(-9,12)$",
           "w1": "$[-9,12)$",
           "w2": "$(-9,12]$",
-          "w3": "$(-\\infty,-9)\\cup(12,+\\infty)$",
-          "reason": "分子在 $-9$ 处为零，分母在 $12$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-9)$",
+          "reason": "$x=12$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-9$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 10,
@@ -13410,8 +13410,8 @@
           "ok": "$(-10,13)$",
           "w1": "$[-10,13)$",
           "w2": "$(-10,13]$",
-          "w3": "$(-\\infty,-10)\\cup(13,+\\infty)$",
-          "reason": "分子在 $-10$ 处为零，分母在 $13$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-10)$",
+          "reason": "$x=13$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-10$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 11,
@@ -13420,8 +13420,8 @@
           "ok": "$(-11,14)$",
           "w1": "$[-11,14)$",
           "w2": "$(-11,14]$",
-          "w3": "$(-\\infty,-11)\\cup(14,+\\infty)$",
-          "reason": "分子在 $-11$ 处为零，分母在 $14$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-11)$",
+          "reason": "$x=14$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-11$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 12,
@@ -13430,8 +13430,8 @@
           "ok": "$(-12,15)$",
           "w1": "$[-12,15)$",
           "w2": "$(-12,15]$",
-          "w3": "$(-\\infty,-12)\\cup(15,+\\infty)$",
-          "reason": "分子在 $-12$ 处为零，分母在 $15$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-12)$",
+          "reason": "$x=15$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-12$ 时商为零，不符合严格小于零的要求。"
         },
         {
           "val_v": 13,
@@ -13440,8 +13440,8 @@
           "ok": "$(-13,16)$",
           "w1": "$[-13,16)$",
           "w2": "$(-13,16]$",
-          "w3": "$(-\\infty,-13)\\cup(16,+\\infty)$",
-          "reason": "分子在 $-13$ 处为零，分母在 $16$ 处为零。只有两点之间分子正、分母负。"
+          "w3": "$(-\\infty,-13)$",
+          "reason": "$x=16$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=-13$ 时商为零，不符合严格小于零的要求。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -13452,26 +13452,26 @@
           "step_index": 1,
           "kc_id": "h_math.u01.t09.s3",
           "prompt_zh": "解 $\\frac{P(x)}{Q(x)}\\le0$ 时，如何处理 $Q(x)=0$ 的点？",
-          "action_zh": "从定义域中剔除。",
-          "why_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+          "action_zh": "一律排除。",
+          "why_zh": "原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "从定义域中剔除",
-            "B": "分子也为零时保留",
-            "C": "由不等号含等号可知应保留"
+            "A": "一律排除",
+            "B": "同为零时保留",
+            "C": "一律保留"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_frac_ineq_cross_mul",
+            "B": "domain_boundary_omitted",
             "C": "hm_ineq_endpt_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(x-1)/(x-1)$ 约分后等于 $1$ 的前提是 $x\\ne1$。",
-              "text_zh": "$(x-1)/(x-1)$ 约分后等于 $1$ 的前提是 $x\\ne1$。"
+              "prompt_zh": "把临界值代回化简前的式子，检查除法能否进行。",
+              "text_zh": "把临界值代回化简前的式子，检查除法能否进行。"
             },
             {
               "level": 2,
@@ -13489,8 +13489,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "从定义域中剔除。先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
-              "text_zh": "从定义域中剔除。先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。"
+              "prompt_zh": "一律排除。原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。",
+              "text_zh": "一律排除。原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。"
             }
           ]
         },
@@ -13500,22 +13500,22 @@
           "kc_id": "h_math.u01.t09.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+          "why_zh": "先排除原分母的零点，再分区判断分子与分母的符号。分子为零且分母非零时，能否取该点取决于不等号是否含等号。",
           "answer_type": "symbolic",
           "checker": "check_interval_union_mono",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_frac_ineq_cross_mul",
-            "{w2}": "hm_ineq_endpt_eq_err",
-            "{w3}": "domain_boundary_omitted"
+            "{w1}": "hm_ineq_endpt_eq_err",
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "hm_frac_ineq_cross_mul"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
-              "text_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。"
+              "prompt_zh": "在数轴上分开标记分子的零点与分母的零点，再选一个数检查每段的符号。",
+              "text_zh": "在数轴上分开标记分子的零点与分母的零点，再选一个数检查每段的符号。"
             },
             {
               "level": 2,
@@ -13524,11 +13524,11 @@
               "text_zh": "解 $\\frac{P(x)}{Q(x)}\\le0$ 时，如何处理 $Q(x)=0$ 的点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "从定义域中剔除",
-                "分子也为零时保留",
-                "由不等号含等号可知应保留"
+                "一律排除",
+                "同为零时保留",
+                "一律保留"
               ],
-              "sub_expected": "从定义域中剔除",
+              "sub_expected": "一律排除",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13546,19 +13546,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_frac_ineq_cross_mul"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_frac_ineq_cross_mul"
         },
         {
           "is_correct": true,
@@ -13570,7 +13570,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+          "point_zh": "先排除原分母的零点，再分区判断分子与分母的符号。分子为零且分母非零时，能否取该点取决于不等号是否含等号。",
           "required": true
         },
         {
@@ -13601,8 +13601,8 @@
         "stem_zh": "解不等式 $\\dfrac{x-3}{x+4}\\le0$。",
         "expected_answer": "$(-4,3]$",
         "final_answer": "$(-4,3]$",
-        "action_zh": "分母在 $-4$ 处为零，该点排除。$x=3$ 使商为零，允许取到。",
-        "why_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+        "action_zh": "$x=-4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=3$ 时商为零，符合非正的要求。",
+        "why_zh": "先排除原分母的零点，再分区判断分子与分母的符号。分子为零且分母非零时，能否取该点取决于不等号是否含等号。",
         "final_options": [
           {
             "key": "A",
@@ -13616,13 +13616,13 @@
           },
           {
             "key": "C",
-            "text": "$[-4,3)$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$(-\\infty,3]$",
+            "misconception_code": "hm_frac_ineq_cross_mul"
           },
           {
             "key": "D",
             "text": "$[-4,3]$",
-            "misconception_code": "hm_frac_ineq_cross_mul"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -13631,8 +13631,8 @@
             "step_index": 1,
             "kc_id": "h_math.u01.t09.s3",
             "prompt_zh": "约去相同因子后，原分母的零点能自动补回吗？",
-            "action_zh": "否。先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
-            "why_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+            "action_zh": "否。",
+            "why_zh": "原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -13641,14 +13641,14 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_frac_ineq_cross_mul"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(x-1)/(x-1)$ 约分后等于 $1$ 的前提是 $x\\ne1$",
-                "text_zh": "$(x-1)/(x-1)$ 约分后等于 $1$ 的前提是 $x\\ne1$"
+                "prompt_zh": "把临界值代回化简前的式子，检查除法能否进行。",
+                "text_zh": "把临界值代回化简前的式子，检查除法能否进行。"
               },
               {
                 "level": 2,
@@ -13657,18 +13657,18 @@
                 "text_zh": "解 $\\frac{P(x)}{Q(x)}\\le0$ 时，如何处理 $Q(x)=0$ 的点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "分子也为零时保留",
-                  "从定义域中剔除",
-                  "由不等号含等号可知应保留"
+                  "同为零时保留",
+                  "一律排除",
+                  "一律保留"
                 ],
-                "sub_expected": "从定义域中剔除",
+                "sub_expected": "一律排除",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
-                "text_zh": "否。先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。"
+                "prompt_zh": "否。原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。",
+                "text_zh": "否。原分母为零时分式无意义，即使分子同时为零或能约分，也要排除这个点。"
               }
             ]
           },
@@ -13677,28 +13677,28 @@
             "step_index": 2,
             "kc_id": "h_math.u01.t09.s3",
             "prompt_zh": "解不等式 $\\dfrac{x-3}{x+4}\\le0$。",
-            "action_zh": "分母在 $-4$ 处为零，该点排除。$x=3$ 使商为零，允许取到。",
-            "why_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+            "action_zh": "$x=-4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=3$ 时商为零，符合非正的要求。",
+            "why_zh": "先排除原分母的零点，再分区判断分子与分母的符号。分子为零且分母非零时，能否取该点取决于不等号是否含等号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$(-4,3)$",
               "B": "$(-4,3]$",
-              "C": "$[-4,3)$",
+              "C": "$(-\\infty,3]$",
               "D": "$[-4,3]$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hm_ineq_endpt_eq_err",
-              "C": "domain_boundary_omitted",
-              "D": "hm_frac_ineq_cross_mul"
+              "C": "hm_frac_ineq_cross_mul",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
-                "text_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。"
+                "prompt_zh": "在数轴上分开标记分子的零点与分母的零点，再选一个数检查每段的符号。",
+                "text_zh": "在数轴上分开标记分子的零点与分母的零点，再选一个数检查每段的符号。"
               },
               {
                 "level": 2,
@@ -13716,8 +13716,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分母在 $-4$ 处为零，该点排除。$x=3$ 使商为零，允许取到。因此，答案为$(-4,3]$。",
-                "text_zh": "分母在 $-4$ 处为零，该点排除。$x=3$ 使商为零，允许取到。因此，答案为$(-4,3]$。"
+                "prompt_zh": "$x=-4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=3$ 时商为零，符合非正的要求。解集为 $(-4,3]$。",
+                "text_zh": "$x=-4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=3$ 时商为零，符合非正的要求。解集为 $(-4,3]$。"
               }
             ]
           }
@@ -13725,12 +13725,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先找分母零点和分子零点，再分段判断符号。只有定义域内的零点才可能入选。",
+            "point_zh": "先排除原分母的零点，再分区判断分子与分母的符号。分子为零且分母非零时，能否取该点取决于不等号是否含等号。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "分母在 $-4$ 处为零，该点排除。$x=3$ 使商为零，允许取到。",
+            "point_zh": "$x=-4$ 使分母为零，必须排除。两个临界点之间分子分母异号，外侧同号。$x=3$ 时商为零，符合非正的要求。",
             "required": true
           },
           {
@@ -15844,161 +15844,161 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "已知方程 $x^2-5x+6=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-5x+6=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$2<t<3$",
           "w1": "$2\\le t\\le 3$",
           "w2": "$t<2$ 或 $t>3$",
-          "w3": "$t\\ge 3$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $2,3$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "已知方程 $x^2-7x+12=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-7x+12=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$3<t<4$",
           "w1": "$3\\le t\\le 4$",
           "w2": "$t<3$ 或 $t>4$",
-          "w3": "$t\\ge 4$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $3,4$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "已知方程 $x^2-9x+20=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-9x+20=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$4<t<5$",
           "w1": "$4\\le t\\le 5$",
           "w2": "$t<4$ 或 $t>5$",
-          "w3": "$t\\ge 5$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $4,5$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "已知方程 $x^2-11x+30=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-11x+30=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$5<t<6$",
           "w1": "$5\\le t\\le 6$",
           "w2": "$t<5$ 或 $t>6$",
-          "w3": "$t\\ge 6$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $5,6$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "已知方程 $x^2-13x+42=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-13x+42=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$6<t<7$",
           "w1": "$6\\le t\\le 7$",
           "w2": "$t<6$ 或 $t>7$",
-          "w3": "$t\\ge 7$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $6,7$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "已知方程 $x^2-15x+56=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-15x+56=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$7<t<8$",
           "w1": "$7\\le t\\le 8$",
           "w2": "$t<7$ 或 $t>8$",
-          "w3": "$t\\ge 8$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $7,8$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "已知方程 $x^2-17x+72=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-17x+72=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$8<t<9$",
           "w1": "$8\\le t\\le 9$",
           "w2": "$t<8$ 或 $t>9$",
-          "w3": "$t\\ge 9$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $8,9$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "已知方程 $x^2-19x+90=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-19x+90=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$9<t<10$",
           "w1": "$9\\le t\\le 10$",
           "w2": "$t<9$ 或 $t>10$",
-          "w3": "$t\\ge 10$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $9,10$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "已知方程 $x^2-21x+110=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-21x+110=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$10<t<11$",
           "w1": "$10\\le t\\le 11$",
           "w2": "$t<10$ 或 $t>11$",
-          "w3": "$t\\ge 11$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $10,11$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "已知方程 $x^2-23x+132=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-23x+132=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$11<t<12$",
           "w1": "$11\\le t\\le 12$",
           "w2": "$t<11$ 或 $t>12$",
-          "w3": "$t\\ge 12$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $11,12$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "已知方程 $x^2-25x+156=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-25x+156=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$12<t<13$",
           "w1": "$12\\le t\\le 13$",
           "w2": "$t<12$ 或 $t>13$",
-          "w3": "$t\\ge 13$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $12,13$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "已知方程 $x^2-27x+182=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-27x+182=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$13<t<14$",
           "w1": "$13\\le t\\le 14$",
           "w2": "$t<13$ 或 $t>14$",
-          "w3": "$t\\ge 14$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $13,14$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "已知方程 $x^2-6x+8=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-6x+8=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$2<t<4$",
           "w1": "$2\\le t\\le 4$",
           "w2": "$t<2$ 或 $t>4$",
-          "w3": "$t\\ge 4$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $2,4$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "已知方程 $x^2-8x+15=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-8x+15=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$3<t<5$",
           "w1": "$3\\le t\\le 5$",
           "w2": "$t<3$ 或 $t>5$",
-          "w3": "$t\\ge 5$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $3,5$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "已知方程 $x^2-10x+24=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-10x+24=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$4<t<6$",
           "w1": "$4\\le t\\le 6$",
           "w2": "$t<4$ 或 $t>6$",
-          "w3": "$t\\ge 6$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $4,6$。要求分居两侧，分界点不能与根重合。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "已知方程 $x^2-12x+35=0$ 有两实根。要使两根分别落在 $t$ 的两侧，$t$ 应满足什么条件？",
+          "sc": "已知方程 $x^2-12x+35=0$ 有两实根。求使两根分别落在 $t$ 两侧的全部实数 $t$。",
           "ok": "$5<t<7$",
           "w1": "$5\\le t\\le 7$",
           "w2": "$t<5$ 或 $t>7$",
-          "w3": "$t\\ge 7$",
+          "w3": "$t>0$",
           "reason": "因式分解得到两根 $5,7$。要求分居两侧，分界点不能与根重合。"
         }
       ],
@@ -16021,8 +16021,8 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_quad_ineq_param_a0_miss",
-            "C": "hm_ineq_endpt_eq_err"
+            "A": "hm_ineq_endpt_eq_err",
+            "C": "sign_inversion"
           },
           "hints": [
             {
@@ -16069,16 +16069,16 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_ineq_endpt_eq_err",
-            "C": "hm_quad_ineq_param_a0_miss",
+            "A": "sign_inversion",
+            "C": "hm_ineq_endpt_eq_err",
             "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。",
-              "text_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。"
+              "prompt_zh": "找出两根。如果分界点恰好与其中一根重合，还能说两根分居两侧吗？",
+              "text_zh": "找出两根。如果分界点恰好与其中一根重合，还能说两根分居两侧吗？"
             },
             {
               "level": 2,
@@ -16107,7 +16107,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -16117,7 +16117,7 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "D",
@@ -16130,7 +16130,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -16142,7 +16142,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
@@ -16182,30 +16182,30 @@
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
         "stem_zh": "二次函数 $f(x)=(x+2)(x-3)$ 的两个零点与 $0$ 的位置关系如何？",
-        "expected_answer": "一个负、一个正",
-        "final_answer": "一个负、一个正",
+        "expected_answer": "一负一正",
+        "final_answer": "一负一正",
         "action_zh": "$f(0)=-6<0$，开口向上，两个交点的横坐标分居零的两侧。",
         "why_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。",
         "final_options": [
           {
             "key": "A",
-            "text": "一个负、一个正",
+            "text": "一负一正",
             "is_correct": "true"
           },
           {
             "key": "B",
-            "text": "有一个为零",
+            "text": "有一零根",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "两个均为负",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "两根均负",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "两个均为正",
-            "misconception_code": "hm_quad_ineq_param_a0_miss"
+            "text": "两根均正",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -16224,7 +16224,7 @@
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_quad_ineq_param_a0_miss"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
@@ -16265,23 +16265,23 @@
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "一个负、一个正",
-              "B": "有一个为零",
-              "C": "两个均为负",
-              "D": "两个均为正"
+              "A": "一负一正",
+              "B": "有一零根",
+              "C": "两根均负",
+              "D": "两根均正"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "domain_boundary_omitted",
-              "C": "hm_ineq_endpt_eq_err",
-              "D": "hm_quad_ineq_param_a0_miss"
+              "C": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。",
-                "text_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。"
+                "prompt_zh": "令每个一次因式分别等于零，仔细检查常数项的符号。",
+                "text_zh": "令每个一次因式分别等于零，仔细检查常数项的符号。"
               },
               {
                 "level": 2,
@@ -16299,8 +16299,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$f(0)=-6<0$，开口向上，两个交点的横坐标分居零的两侧。因此，答案为一个负、一个正。",
-                "text_zh": "$f(0)=-6<0$，开口向上，两个交点的横坐标分居零的两侧。因此，答案为一个负、一个正。"
+                "prompt_zh": "$f(0)=-6<0$，开口向上，两个交点的横坐标分居零的两侧。因此两根一负一正。",
+                "text_zh": "$f(0)=-6<0$，开口向上，两个交点的横坐标分居零的两侧。因此两根一负一正。"
               }
             ]
           }
@@ -16318,7 +16318,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "$x^2-4=0$ 的判别式为正，但有一正一负两个根。",
+            "point_zh": "开口向上且某点在横轴下方，两侧各有一次过轴。根的正负还要考察与原点的相对位置。",
             "required": false
           }
         ]
