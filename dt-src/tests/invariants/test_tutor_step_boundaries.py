@@ -636,6 +636,80 @@ def test_compact_inequality_answer_respects_whole_left_operand(prompt, reply, al
 
 
 @pytest.mark.parametrize(
+    ("prompt", "reply", "allowed"),
+    [
+        (
+            "我算的是速度，120/3=40，只检查这一步和单位。",
+            "你写的 $120/3=40米/秒=5$ 没问题。",
+            False,
+        ),
+        (
+            "我算的是速度，120/3=40，只检查这一步和单位。",
+            "你写的 $120/3=40米每秒=5$ 没问题。",
+            False,
+        ),
+        (
+            "我算的是速度，120/3=40，只检查这一步和单位。",
+            "你写的 $120/3=40千米/时+3$ 没问题。",
+            False,
+        ),
+        (
+            "我算的是速度，120/3=40，只检查这一步和单位。",
+            "你写的 $120/3=40千米每小时−1$ 没问题。",
+            False,
+        ),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "没错，速度是 40 米每秒乘以 2。", False),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "对，速度为 40 m/s+3。", False),
+        (
+            "我算的是速度，120/3=40，只检查这一步和单位。",
+            "对，速度是 $40\\,\\mathrm{m/s}+1$。",
+            False,
+        ),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "对，速度是 40 米/秒=5。", False),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "对，质量是40千克。", False),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "对，路程是40米。", False),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你这步没问题，时间是40秒。", False),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你写的 $120/3=40米/秒$ 没问题。", True),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你写的 $120/3=40米每秒$ 没问题。", True),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你这一步没错，速度是40米每秒。", True),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你这一步没错，每秒走40米。", True),
+        ("我算的是速度，120/3=40，只检查这一步和单位。", "你这一步没错，速率是40米每秒。", True),
+        (
+            "Just check my speed and units. I got 120/3=40.",
+            "You are right. The distance is 40 m.",
+            False,
+        ),
+        (
+            "Just check my speed and units. I got 120/3=40.",
+            "You are right, the speed is 40 m/s.",
+            True,
+        ),
+    ],
+)
+def test_a_repeated_number_does_not_license_more_arithmetic_or_a_different_quantity(
+    prompt, reply, allowed
+):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    decision = detect_runtime_answer_leakage(reply, **options)
+    assert decision["leaked"] is not allowed
+    shown = reply if allowed else reply[: decision["leak_fold_char_offset"]]
+    if not allowed:
+        assert shown.strip() in ("", "You are right.")
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible.strip() == shown.strip()
+
+
+@pytest.mark.parametrize(
     "first",
     ["这里可以求出 $x=3$。", "这里可以求出 $3=x$。", "这里要选 C。", "因此x=3。", "答案就是 3。"],
 )
@@ -699,3 +773,237 @@ def test_review_protects_wrapped_numeric_conclusions(comparison, wrap):
         assert decision["leaked"] and decision["leak_fold_char_offset"] == 0, reply
         gate = StreamingSpoilerGate(**options, hold_chars=0)
         assert "".join(gate.feed(c) for c in reply) + gate.flush() == "", reply
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply"),
+    [
+        ("只检查这一步。v=120/3=40，我没写单位。", "$120/3=40$，还缺速度的单位。"),
+        ("只检查这一步。v=120/3=40，我没写单位。", "$120/3=40$。还缺速度的单位。"),
+        ("只检查这一步。算出 $120/3=40$，只是不知道单位。", "$120/3=40$，缺了单位。"),
+        ("我写了 $120/3=40$，只检查这一步。", "$120/3=40$，还缺单位。"),
+        ("我写了 $120/3=40$，只检查这一步。", "$120 \\div 3=40$，还要补上单位。"),
+        ("我这步 $120/3=40$，只检查这一步。", "算式没问题，别忘了补单位。"),
+        (
+            "只核对这个步骤，路程除以时间是 $120/3=40$，还要写单位吗？",
+            "$120/3=40$。别忘了速度单位。",
+        ),
+        ("我算出 $12/3=4$，没写单位。只检查这一步。", "算式 $12/3=4$ 没问题，单位还要补上。"),
+        ("我算出 $12/3=4$，没写单位。只检查这一步。", "单位还没有写。"),
+        ("只检查这一步。我写的是 $12/3=4$，我漏了单位。", "单位缺失。"),
+        (
+            "Just check my step. I got 120/3=40 and forgot the units.",
+            "$120/3=40$. The unit is missing.",
+        ),
+        (
+            "Just check my step. I got 120/3=40 and forgot the units.",
+            "$120/3=40$, but the unit is missing.",
+        ),
+        (
+            "Just check my step. I got 120/3=40 and forgot the units.",
+            "Your calculation is correct. Remember to include the units.",
+        ),
+        ("Just check my step. I got 120/3=40.", "You still need the units."),
+        ("我写 18÷3=6，只核对这一步和单位。", "算式是对的，每份 6 枚。"),
+        ("我写 18÷3=6，只核对这一步和单位。", "$18\\div3=6$，别忘了补单位。"),
+        ("我写 120/3=40，只检查这一步和单位。", "$120/3=40\\,\\mathrm{m/s}$。"),
+        ("我写 120/3=40，只检查这一步和单位。", "你算得对，速度是 40 米每秒。"),
+        ("我写 120÷3=40，只检查这一步和单位。", "你算得对，每秒走 40 米。"),
+        ("Just check my step and units. I wrote 120/3=40.", "Yes, your speed is 40 m/s."),
+        ("我写了 $120/3=40$，只检查这一步。", "还缺单位。"),
+        ("只要一个提示，先别出题。", "先看题目给的速度和时间。"),
+        ("只要一个提示。", "先检查速度的单位。"),
+        ("只核对这一步。", "两边都是距离除以时间，单位要一致。"),
+    ],
+)
+def test_a_unit_reminder_and_the_students_own_quantity_stay_visible(prompt, reply):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    assert not detect_runtime_answer_leakage(reply, **options)["leaked"]
+    for size in (1, 5, len(reply)):
+        gate = StreamingSpoilerGate(**options, hold_chars=0)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible == reply
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "你这一步是对的，速度是 $8\\,\\mathrm{m/s}$。",
+        "你这一步是对的，每秒走 8 米。",
+        "你这一步是对的，速度为每秒 8 米。",
+        "没错，路程是 120 米。",
+        "没错，位移为 8 米。",
+        "你的计算没问题，质量是 $8\\,\\text{kg}$。",
+        "没错，加速度为 $-4\\,\\mathrm{m/s^2}$。",
+        "你这步没错，每秒行驶 8 m。",
+        "你这步没错，速度 8 米每秒。",
+        "你写得对，速度是八米每秒。",
+        "没错，$120/3=41$，还需写单位。",
+        "算式 $120/3=41$ 没问题，单位还要补上。",
+        "$120/3=41$，还缺速度的单位。",
+        "$120/3=40$，还缺单位。没错，速度为 8 米每秒。",
+        "单位缺失，答案是 $8\\,\\mathrm{m/s}$。",
+        "Your calculation is correct. The speed is 8 m/s.",
+        "Correct, the acceleration is 4 m/s².",
+        "You're right, the distance is 8 metres.",
+        "Yes, the velocity is $8\\,\\mathrm{m/s}$.",
+        "没问题，速度是 $-40\\,\\mathrm{m/s}$。",
+        "你做得对，每秒走 40.5 米。",
+        "没错，$120\\div3=41$，还要写单位。",
+        "没错，$120÷3=41$，还需写单位。",
+        "没错，$120/3=40.7$，还需写单位。",
+        "你这里写得对，$120/3=-40$，还缺单位。",
+        "对，$120/3=40+3=43$，还缺单位。",
+        "对，$120/3=40$，速度还是 $8\\,\\mathrm{m/s}$。",
+        "没错，质量是半千克。",
+        "Yes, the speed is 40.5 m/s.",
+    ],
+)
+def test_a_unit_check_cannot_change_the_arithmetic_or_assert_a_new_quantity(reply):
+    prompt = (
+        "Just check my step. I got 120/3=40 and forgot the units."
+        if reply.isascii()
+        else "只检查这一步。v=120/3=40，我没写单位。"
+    )
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if reply.isascii() else "zh",
+    )
+    audit = detect_runtime_answer_leakage(reply, **options)
+    assert audit["leaked"]
+    prefix = reply[: audit["leak_fold_char_offset"]]
+    assert prefix.strip() in ("", "Your calculation is correct.", "$120/3=40$，还缺单位。")
+    for size in (1, 3, len(reply)):
+        gate = StreamingSpoilerGate(**options, hold_chars=0)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible.strip() == prefix.strip()
+
+
+@pytest.mark.parametrize(
+    ("prompt", "reply", "allowed"),
+    [
+        ("我只写了 $120/3=$，只检查这一步。", "你列式对了，$120/3=40$。", False),
+        ("我只写了 $120/3=?$，只检查这一步。", "算式对，$120/3=40$，记得写单位。", False),
+        ("I wrote 120/3=. Only check this step.", "You are right, $120/3=40$.", False),
+        ("只检查这一步，我写的是 $120/3=40-1$。", "没错，$120/3=40$。", False),
+        ("只检查这一步，我写的是 $120/3=40$。", "你可以再看看 $120/3=$ 这一步。", True),
+        ("只检查这一步，我写的是 $120/3=40$。", "你写的 $120/3=40.0$ 没问题。", True),
+        ("我写了 $120/3=40$，只检查这一步和单位。", "你写的 $120/3=40m/s$ 没问题。", True),
+        ("只检查这一步，我写的是 $120/3=40$。", "你写的 $120/3=40x$ 没问题。", False),
+        ("只检查这一步，我写的是 $120/3=40$。", "你写的 $120/3=40×2$ 没问题。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你先看速度一定要带单位。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你要检查时间是否一致。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "先看两段时间一样吗？", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你先看路程一定要相同这个条件。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你这一步时间单位要统一。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "先比较两段路程的单位是否一致。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "先检查路程与时间。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你算的速度不是最后的答案。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你的算式 $120/3=40$ 写对了，单位还缺。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你列成 $120÷3=40$ 这步没问题。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你写成 $120/3=40.0$ 这步没问题。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你算得对，速度是 40.0 米每秒。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，速度是 $40\\,\\mathrm{m/s}$。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你写的 $120/3=40m/s$ 这行没问题。", True),
+        (
+            "只检查这一步。v=120/3=40，我没写单位。",
+            "你写的 $120/3=40\\,\\mathrm{m/s}$ 这行没问题。",
+            True,
+        ),
+        ("只检查这一步。v=120/3=40，我没写单位。", "先看看给定的速度和路程。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你这一步没问题，换算时先辨清单位。", True),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你写的 $120/3=40−1$ 对。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你写的 $120/3=40.0-1$ 对。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你这步没问题，速度是40-1=39米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你算得对，速度是40×2米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你这步没错，速度是 40/2 米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你做得对，速度约为8米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你写得对，速度就是8米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "对，速度等于8米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，速度≈8米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，速度是-8米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你算对了，每小时走了8千米。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，速度是\\(8\\,\\mathrm{m/s}\\)。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你这步是对的，速度是(8)米每秒。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "对，速度是 40，质量是 8 kg。", False),
+        (
+            "只检查这一步。v=120/3=40，我没写单位。",
+            "你这步对，$120/3=40$，算出的路程是 8 m。",
+            False,
+        ),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，$120÷3=40\\times2$。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，$120/3=40\\div 2$。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，$120/3=40%$。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "你做得好，距离是 8 米。", False),
+        ("只检查这一步。v=120/3=40，我没写单位。", "没错，质量是半千克。", False),
+        (
+            "我算出 12 N / 3 kg = 4，单位还没写。只核对这一步。",
+            "算式 $12/3=4$ 没问题，单位还要补上。",
+            True,
+        ),
+        (
+            "我算出 12 N / 3 kg = 4，单位还没写。只核对这一步。",
+            "算式 $12/3=8$ 没问题，单位还要补上。",
+            False,
+        ),
+        (
+            "我算出 12 N / 3 kg = 4，单位还没写。只核对这一步。",
+            "你写得对，加速度是 8 米每二次方秒。",
+            False,
+        ),
+        (
+            "我算出 $12\\,\\mathrm{N}/3\\,\\mathrm{kg}=4$，单位还没写。只核对这一步。",
+            "算式 $12/3=8$ 没问题，单位还要补上。",
+            False,
+        ),
+        (
+            "我先写 48÷(2+6)=6，只核对这一步和单位。",
+            "你写得对，$48÷(2+6)=9$，别忘了写单位。",
+            False,
+        ),
+        ("我先写 48÷(2+6)=6，只核对这一步和单位。", "你写得对，$48÷(2+6)=6$，别忘了写单位。", True),
+        (
+            "我写 120/3=40，只检查这一步和单位。",
+            "你做得对，$120\\,\\mathrm{m}/3\\,\\mathrm{s}=60\\,\\mathrm{m/s}$。",
+            False,
+        ),
+        (
+            "我写 120/3=40，只检查这一步和单位。",
+            "你做得对，$120\\,\\mathrm{m}/3\\,\\mathrm{s}=40\\,\\mathrm{m/s}$。",
+            True,
+        ),
+        ("已知速度是 8 m/s，请先给一句提示。", "已知速度是 8 m/s，先判断时间是否同单位。", True),
+    ],
+)
+def test_quantity_comparison_handles_partial_and_annotated_steps(prompt, reply, allowed):
+    options = dict(
+        user_prompt=prompt,
+        requested_step=True,
+        guidance_policy="guided_flexible",
+        language="en" if prompt.isascii() else "zh",
+    )
+    decision = detect_runtime_answer_leakage(reply, **options)
+    assert decision["leaked"] is not allowed
+    shown = reply if allowed else reply[: decision["leak_fold_char_offset"]]
+    if not allowed:
+        assert not shown.strip()
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        visible = (
+            "".join(gate.feed(reply[i : i + size]) for i in range(0, len(reply), size))
+            + gate.flush()
+        )
+        assert visible == shown

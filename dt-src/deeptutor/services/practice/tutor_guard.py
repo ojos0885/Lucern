@@ -21,7 +21,7 @@ Implements the locked `/grill-me` Q6–Q8 architecture:
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import closing
 from fractions import Fraction
 from functools import lru_cache
@@ -1760,11 +1760,124 @@ def _part_of_step_expression(text: str, start: int) -> bool:
     return bool(re.search(r"(?:[0-9+\-−*/×÷⋅^]|\\(?:times|cdot|div))\s*$", prefix))
 
 
+_UNIT_REQUEST = re.compile(r"单位|量纲|\bunits?\b", re.I)
+_UNIT_REMINDER = re.compile(
+    r"(?:^|[，,。；;.!！\n])\s*(?:(?:还)?(?:缺(?:了|少)?|(?:要|需(?:要)?|别忘了|记得)(?:补上?|写上?)?)"
+    r"(?:速度的?)?单位|单位(?:缺失|还?没(?:有)?写)|(?:the )?units? (?:is|are) missing)"
+    r"[。.!！]?\s*$",
+    re.I,
+)
+_MEASUREMENT_NUMBER = r"[-+−]?\d{1,15}(?:\.\d{1,15})?"
+_OPERAND_WITH_GROUPING = rf"(?:\(\s{{0,6}})?{_MEASUREMENT_NUMBER}(?:\s{{0,6}}\))?"
+_MEASUREMENT_STEP = re.compile(
+    rf"(?<![A-Za-z0-9_.+/×÷*−-])(?P<lhs>{_OPERAND_WITH_GROUPING}(?:\s*(?:[+−×÷*/-]|\\(?:times|div|cdot))\s*{_OPERAND_WITH_GROUPING}){{1,5}})"
+    rf"\s*[=＝]\s*(?P<rhs>{_MEASUREMENT_NUMBER})?"
+)
+_MEASUREMENT_CLAIM = re.compile(
+    r"(?:(?:加?速度|速率|路程|距离|位移|时间|质量|重量|高度)\s*(?:[还就]?是|约?为|等于|[=＝:：≈])?"
+    r"|每(?:秒|分钟|小时)(?:走|行驶|跑)?了?"
+    r"|\b(?:speed|velocity|distance|acceleration|height|mass|weight|time)\s+(?:is\b|equals\b|=))"
+    r"[\s$*]{0,12}(?:\\?\(|（|\\\[)?(?:每(?:秒|分钟|小时)\s*)?"
+    rf"(?P<rhs>{_MEASUREMENT_NUMBER}|[半零一二三四五六七八九十百负](?![样致定])|\\(?:[dt]?frac|sqrt))",
+    re.I,
+)
+_QUANTITY_KIND = re.compile(
+    r"(?P<acceleration>加速度|\bacceleration\b)|(?P<speed>速度|速率|每(?:秒|分钟|小时)|\b(?:speed|velocity)\b)"
+    r"|(?P<distance>路程|距离|\bdistance\b)|(?P<displacement>位移|\bdisplacement\b)"
+    r"|(?P<mass>质量|\bmass\b)|(?P<weight>重量|\bweight\b)|(?P<height>高度|\bheight\b)"
+    r"|(?P<time>时间|\btime\b)",
+    re.I,
+)
+_ARITHMETIC_UNIT = (
+    r"(?:[mkc]?m(?:/(?:s(?:²|\^2)?|h))?|kg|g|N|min|s|h|V|A|k?W|"
+    r"千?米(?:[/每](?:小时|时|分钟|分|秒))?|秒|分|小时|牛|千克|克)"
+)
+_UNIT_TOKEN = (
+    rf"(?:\s|\\[ ,;!])*(?:\\(?:text|mathrm)\{{\s*{_ARITHMETIC_UNIT}\s*\}}|{_ARITHMETIC_UNIT})"
+)
+_ATTACHED_UNIT = re.compile(_UNIT_TOKEN + r"(?![A-Za-z0-9])")
+_OPERAND_UNIT = re.compile(
+    rf"(?<=\d){_UNIT_TOKEN}"
+    r"(?=\s*(?:[=＝]|(?:[+−×÷*/-]|\\(?:times|div|cdot))\s*[-(0-9+−]))"
+)
+
+
+def _measurement_steps(text: str) -> Iterator[re.Match[str]]:
+    # Drop only units on input operands, keeping character positions in the stream.
+    masked = _OPERAND_UNIT.sub(lambda m: " " * len(m[0]), text)
+    return _MEASUREMENT_STEP.finditer(masked)
+
+
+def _measurement_value(match: re.Match[str]) -> Fraction | None:
+    token = match["rhs"]
+    if not token or not re.fullmatch(_MEASUREMENT_NUMBER, token):
+        return None
+    tail = match.string[match.end() : match.end() + 32].replace("−", "-")
+    if unit := _ATTACHED_UNIT.match(tail):
+        tail = tail[unit.end() :]
+    if _STEP_TAIL.match(tail) or re.match(r"\s*(?:加上?|减去?|乘以?|除以?)\s*\d", tail):
+        return None
+    return Fraction(token.replace("−", "-"))
+
+
+def _compact_arithmetic(value: str) -> str:
+    clean = re.sub(r"\\(?:left|right)(?=[()])|\\[ ,;!]", "", value)
+    clean = clean.replace(r"\div", "/").replace(r"\times", "*").replace(r"\cdot", "*")
+    return "".join(clean.split()).translate(str.maketrans("÷×−＝（）", "/*-=()"))
+
+
+def _changed_quantity(text: str, prompt: str) -> re.Match[str] | None:
+    from deeptutor.services.cognition.response_scope import checks_own_step
+
+    if not ("=" in text or "＝" in text or _MEASUREMENT_CLAIM.search(text)):
+        return None
+
+    submitted = (
+        {_compact_arithmetic(m["lhs"]): _measurement_value(m) for m in _measurement_steps(prompt)}
+        if checks_own_step(prompt) or _UNIT_REQUEST.search(prompt)
+        else {}
+    )
+    changes = []
+    for result in _measurement_steps(text):
+        lhs = _compact_arithmetic(result["lhs"])
+        if (
+            result["rhs"]
+            and lhs in submitted
+            and (submitted[lhs] is None or _measurement_value(result) != submitted[lhs])
+        ):
+            changes.append(result)
+            break
+    for result in _MEASUREMENT_CLAIM.finditer(text):
+        if re.search(
+            r"(?:已知|给定|\bgiven)\s*$", text[max(0, result.start() - 16) : result.start()], re.I
+        ):
+            clause = re.split(r"[，,;；。!！?\n]", text[result.start() :], 1)[0].strip()
+            if clause and re.search(
+                r"(?:已知|给定|\bgiven)\s*" + re.escape(clause) + r"(?=[，,。;；!?！？\s]|$)",
+                prompt,
+                re.I,
+            ):
+                continue
+        value = _measurement_value(result)
+        if value is not None and value in submitted.values() and _UNIT_REQUEST.search(prompt):
+            # Repeating a speed does not license a new mass or distance.
+            kinds = {m.lastgroup for m in _QUANTITY_KIND.finditer(prompt)}
+            named = _QUANTITY_KIND.match(result[0])
+            if not kinds or (named and named.lastgroup in kinds):
+                continue
+        changes.append(result)
+        break
+    return min(changes, key=lambda m: m.start(), default=None)
+
+
 def _step_conclusion(text: str, user_prompt: str) -> re.Match[str] | None:
     text = _mask_limit_input(_mask_dismissed_zero(text), user_prompt)
     # On replay a later explicit answer must not hide an earlier correction
     # from the guard. Also check the text before that correction for a result.
     correction = _unasked_correction(text, user_prompt) if "=" in text or "＝" in text else None
+    quantity = _changed_quantity(text, user_prompt)
+    if quantity and (not correction or quantity.start() < correction.start()):
+        correction = quantity
     if correction:
         text = text[: correction.start()]
     conclusions = [correction] if correction else []
@@ -1871,23 +1984,31 @@ def _echoes_reviewed_quantity(line: str, prompt: str) -> bool:
     """Recognise a student's own arithmetic with a unit, never a new result."""
     from deeptutor.services.cognition.response_scope import checks_own_step
 
-    if len(line) > 150 or not checks_own_step(prompt):
+    if len(line) > 150:
+        return False
+    reminder = _UNIT_REMINDER.search(line)
+    if reminder:
+        line = line[: reminder.start()].strip()
+        if not line:
+            return True
+    if not (checks_own_step(prompt) or _UNIT_REQUEST.search(prompt)):
         return False
     if re.fullmatch(r"(?:可以|没错|成立|不行|valid|that's valid)[。.!！]?", line, re.I):
         return bool(re.search(r"这步|这一步|这样|step|revision", prompt, re.I))
-    if not re.search(r"单位|量纲|\bunits?\b", prompt, re.I):
+    if not reminder and not _UNIT_REQUEST.search(prompt):
         return False
 
-    def compact(value: str) -> str:
-        clean = re.sub(r"\\(?:left|right)(?=[()])|\\[ ,;!]", "", value)
-        clean = clean.replace(r"\div", "/").replace(r"\times", "*").replace(r"\cdot", "*")
-        return "".join(clean.split()).translate(str.maketrans("÷×−＝（）", "/*-=()"))
-
-    echoed = compact(line).strip("$。.!！")
+    echoed = _compact_arithmetic(line).strip("$。.!！")
+    for submitted in _measurement_steps(prompt):
+        if (
+            _measurement_value(submitted) is not None
+            and _compact_arithmetic(submitted[0]) == echoed
+        ):
+            return True
     # 千 also prefixes units such as 千克 and 千米.
     if re.search(r"[零一二三四五六七八九十百萬万]|千(?![克米瓦焦牛伏安赫帕升])", echoed):
         return False
-    for expression, value in _WRITTEN_ARITHMETIC.findall(compact(prompt)):
+    for expression, value in _WRITTEN_ARITHMETIC.findall(_compact_arithmetic(prompt)):
         if not re.search(r"[+*/-]", expression.split("=")[0]):
             continue
         if echoed.startswith(expression):
@@ -2526,7 +2647,11 @@ def detect_runtime_answer_leakage(
                 continue
             leaked = True
             first_leak_pos = conclusion.start()
-            step_correction = conclusion.re is _INTERMEDIATE
+            step_correction = conclusion.re in (
+                _INTERMEDIATE,
+                _MEASUREMENT_STEP,
+                _MEASUREMENT_CLAIM,
+            )
             if "conclusion_in_requested_step" not in reasons:
                 reasons.append("conclusion_in_requested_step")
     if (
