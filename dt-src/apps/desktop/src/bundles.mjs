@@ -303,6 +303,7 @@ async function installVerified(manifest, manifestFile, root, progress, moveDirec
     }
     const opened = [];
     let digests;
+    let closeFailure;
     try {
       for (let i = 0; i < layers.length; i += 1) {
         opened.push({
@@ -313,8 +314,12 @@ async function installVerified(manifest, manifestFile, root, progress, moveDirec
       }
       digests = await inspectLayeredArchives(opened, staging, criticalPaths(process.platform, manifest), progress);
     } finally {
-      for (const item of opened) await item.handle.close();
+      // Settle every descriptor before removing scratch. Report a close error
+      // only when opening and verifying the layers themselves succeeded.
+      const results = await Promise.allSettled(opened.map(async ({ handle }) => handle.close()));
+      closeFailure = results.find(result => result.status === 'rejected');
     }
+    if (closeFailure) throw closeFailure.reason;
     await verifyRuntimeFiles(staging, manifest.criticalFiles ?? digests, process.platform, manifest);
     if (!manifest.criticalFiles && !Array.isArray(manifest.layers)) {
       await moveFileAcrossBoundary(pinnedPaths[0], path.join(staging, '.verified.tar.gz'));
