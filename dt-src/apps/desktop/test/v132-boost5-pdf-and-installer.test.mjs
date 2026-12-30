@@ -5,6 +5,7 @@ import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promise
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createPdfHandoffBridge, extractPdfArgPath } from '../src/pdf-handoff.mjs';
 import { systemTar } from '../src/platform.mjs';
@@ -308,7 +309,14 @@ test('repackSignedWindowsArtifacts handles flat, nested, and ZIP SignPath output
   assert.ok(newSums.includes(`${await computeSha256(portable)}  Lucern-Windows-v1.3.2-Portable.zip`));
 });
 
+// A busy Windows builder may take longer than one frame to read the PDF.
+async function slowRead(file) {
+  await delay(35);
+  return readFile(file);
+}
+
 test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) before sending desktop:pdf-handoff after navigation', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-pdf-nav-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
 
@@ -338,6 +346,7 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
     getTargetWebContents: () => mockContents,
     getBackendOrigin: () => 'http://127.0.0.1:8001',
     handoffDeliveryTimeoutMs: 40,
+    readFileImpl: slowRead,
     getFetchImpl: () => async (url) => {
       if (url.endsWith('/api/reading/materials?reuse=true')) {
         uploadCount += 1;
@@ -372,7 +381,7 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
 
   // 1. Navigating from /chat -> /learning/reading/rw_nav?material=mat_1 must NOT send to unloading page
   bridge.capturePdf(['Lucern.exe', pdfA]);
-  await new Promise(r => setTimeout(r, 15));
+  await t.waitFor(() => assert.equal(navigated.length, 1), { timeout: 3000 });
   assert.equal(uploadCount, 1);
   assert.deepEqual(navigated, ['/learning/reading/rw_nav?material=mat_1']);
   assert.equal(sent.length, 0, 'must wait for did-finish-load instead of sending to unloading page');
@@ -380,7 +389,6 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
   // When did-finish-load fires on the newly loaded page, deliver once without re-triggering flushToTarget!
   currentUrl = 'http://127.0.0.1:3782/learning/reading/rw_nav?material=mat_1';
   mockContents.emit('did-finish-load');
-  await new Promise(r => setTimeout(r, 20));
   assert.equal(sent.length, 1);
   assert.equal(sent[0].payload.materialId, 'mat_1');
   assert.equal(uploadCount, 1, 'did-finish-load must not re-trigger flushToTarget / re-upload');
@@ -388,9 +396,10 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
 
   // 2. If did-finish-load never fires (e.g. client-side SPA router), fallback timer delivers once and cleans listener
   bridge.capturePdf(['Lucern.exe', pdfB]);
-  await new Promise(r => setTimeout(r, 15));
+  await t.waitFor(() => assert.equal(navigated.length, 2), { timeout: 3000 });
+  t.mock.timers.tick(39);
   assert.equal(sent.length, 1);
-  await new Promise(r => setTimeout(r, 60));
+  t.mock.timers.tick(1);
   assert.equal(sent.length, 2, 'fallback timer must deliver desktop:pdf-handoff when did-finish-load does not fire');
   assert.equal(sent[1].payload.materialId, 'mat_2');
   assert.equal(mockContents.listenerCount('did-finish-load'), 1, 'fallback timer must clean up did-finish-load listener');
@@ -400,7 +409,7 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
   // 3. Already on exact target route -> delivers immediately without waiting
   currentUrl = 'http://127.0.0.1:3782/learning/reading/rw_nav?material=mat_3';
   bridge.capturePdf(['Lucern.exe', pdfC]);
-  await new Promise(r => setTimeout(r, 15));
+  await t.waitFor(() => assert.equal(navigated.length, 3), { timeout: 3000 });
   assert.equal(sent.length, 3);
   assert.equal(sent[2].payload.materialId, 'mat_3');
 
@@ -408,13 +417,14 @@ test('createPdfHandoffBridge waits for did-finish-load (with fallback timer) bef
   currentUrl = 'http://127.0.0.1:3782/chat';
   shouldFailNavigation = true;
   bridge.capturePdf(['Lucern.exe', pdfD]);
-  await new Promise(r => setTimeout(r, 15));
+  await t.waitFor(() => assert.equal(navigated.length, 4), { timeout: 3000 });
   assert.equal(sent.length, 4);
   assert.equal(sent[3].payload.materialId, 'mat_4');
   assert.equal(mockContents.listenerCount('did-finish-load'), 1);
 });
 
 test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid double-open and preserves unflushed cold-start queue across early consumePendingPdf', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const dir = await mkdtemp(path.join(os.tmpdir(), 'lucern-boost5-pdf-race-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
 
@@ -441,6 +451,7 @@ test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid
     getTargetWebContents: () => wc,
     getBackendOrigin: () => 'http://127.0.0.1:8001',
     handoffDeliveryTimeoutMs: 500,
+    readFileImpl: slowRead,
     getFetchImpl: () => async (url) => {
       if (url.includes('/materials')) {
         uploads += 1;
@@ -463,8 +474,7 @@ test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid
   bridge.attachWebContents(wc);
 
   bridge.capturePdf(['Lucern.exe', pdfA]);
-  await new Promise(r => setTimeout(r, 20));
-  assert.equal(navigated.length, 1);
+  await t.waitFor(() => assert.equal(navigated.length, 1), { timeout: 3000 });
   assert.equal(wc.listenerCount('did-finish-load'), 2);
 
   // User opens PDF B before A's navigation finishes loading -> A's armed delivery must be cancelled immediately!
@@ -473,10 +483,10 @@ test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid
 
   loading = false;
   wc.emit('did-finish-load');
-  await new Promise(r => setTimeout(r, 25));
+  await t.waitFor(() => assert.equal(navigated.length, 2), { timeout: 3000 });
   loading = false;
   wc.emit('did-finish-load');
-  await new Promise(r => setTimeout(r, 25));
+  t.mock.timers.tick(500);
 
   assert.deepEqual(sent.map(s => s.payload.materialId), ['mat_2'], 'stale superseded PDF A must never be sent');
   assert.equal(wc.listenerCount('did-finish-load'), 1);
@@ -496,6 +506,7 @@ test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid
     getTargetWebContents: () => wc2,
     getBackendOrigin: () => 'http://127.0.0.1:8001',
     handoffDeliveryTimeoutMs: 30,
+    readFileImpl: slowRead,
     getFetchImpl: () => async (url) => {
       if (url.includes('/materials')) {
         uploadSeq += 1;
@@ -516,10 +527,11 @@ test('createPdfHandoffBridge supersedes stale in-flight/navigating PDFs on rapid
     navigateMainWindow: route => { nav2.push(route); return true; },
   });
   bridge2.capturePdf(['Lucern.exe', pdfB]);
-  await new Promise(r => setTimeout(r, 10));
+  await t.waitFor(() => assert.equal(typeof resolveSlowUpload, 'function'), { timeout: 3000 });
   bridge2.capturePdf(['Lucern.exe', pdfC]);
   resolveSlowUpload();
-  await new Promise(r => setTimeout(r, 60));
+  await t.waitFor(() => assert.equal(nav2.length, 1), { timeout: 3000 });
+  t.mock.timers.tick(30);
   assert.deepEqual(nav2, ['/learning/reading/rw_s2?material=slow_2']);
   assert.deepEqual(sent2.map(s => s.payload.materialId), ['slow_2']);
 
