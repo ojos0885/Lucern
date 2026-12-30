@@ -156,6 +156,36 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+for (const reason of ['hide', 'close', 'behind-active']) {
+  test(`queued study opens stay cancelled across ${reason}`, async t => {
+    const guest = studySession();
+    const { browser, owner, window, open } = await fixture(t, guest);
+    const started = Promise.withResolvers();
+    const reset = Promise.withResolvers();
+    const original = owner.session.fetch;
+    let probes = 0, loads = 0;
+    owner.session.fetch = (...args) => { ++probes; return original(...args); };
+    guest.contents.loadURL = async () => { ++loads; };
+    guest.closeAllConnections = () => { started.resolve(); return reset.promise; };
+    const first = open();
+    if (reason === 'behind-active') {
+      assert.equal(await Promise.race([started.promise.then(() => 'started'), first]), 'started');
+    }
+    const second = open();
+    if (reason === 'close') window.emit('closed');
+    else browser.hide();
+    reset.resolve();
+    await Promise.all([first, second]);
+    assert.equal(probes, reason === 'behind-active' ? 2 : 0);
+    assert.equal(loads, 0);
+    if (reason !== 'close') {
+      const current = await Promise.all([open(), open()]);
+      assert.ok(current.every(result => result.ok));
+      assert.equal(loads, 2);
+    }
+  });
+}
+
 test('late login callbacks from a retired view cannot use the next account proxy', async t => {
   const first = studySession();
   first.route = { mode: 'proxy', proxy_url: 'http://first:fixture@proxy.invalid:3128' };

@@ -300,6 +300,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let qrAuthWindow = null;
   let powerSuspended = false;
   let closed = false;
+  let lastHideGeneration = 0;
   let routeProbe;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
@@ -776,7 +777,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
 
   function hide() {
     captureScope.clear();
-    generation++;
+    lastHideGeneration = ++generation;
     routeProbe?.abort();
     shown = false;
     surfaceVisible = false;
@@ -1021,6 +1022,17 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       subtitleText,
       cropMode,
     };
+  }
+
+  function queueOpen(url, options) {
+    const queuedAt = generation;
+    const owner = getOwner();
+    opening = opening.catch(() => {}).then(() => {
+      // Preserve ordered opens from the same page, including rapid clicks.
+      if (queuedAt < lastHideGeneration || getOwner() !== owner || !onRoute()) return;
+      return open(url, options);
+    });
+    return opening;
   }
 
   async function open(rawUrl, { force = false, recover = true, refresh = false } = {}) {
@@ -1550,8 +1562,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         };
         pendingSsoHost = '';
         pendingSsoUrl = '';
-        opening = opening.catch(() => {}).then(() => open(targetUrl, { force: true }));
-        await opening;
+        await queueOpen(targetUrl, { force: true });
         return { ok: true, state };
       }
       if (action === 'dismiss-ephemeral-auth') {
@@ -1595,8 +1606,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
           await ses.closeAllConnections();
         }
         if (repair?.repaired !== false && prevTarget) {
-          opening = opening.catch(() => {}).then(() => open(prevTarget, { force: true, recover: false, refresh: false }));
-          await opening;
+          await queueOpen(prevTarget, { force: true, recover: false, refresh: false });
         }
         return { ok: true, state, repair };
       }
@@ -1611,8 +1621,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         return { ok: true };
       }
       if (action === 'open') {
-        opening = opening.catch(() => {}).then(() => open(payload?.url));
-        await opening;
+        await queueOpen(payload?.url);
         return { ok: true, state };
       }
       if (action === 'clear') {
@@ -1631,8 +1640,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         const target = failedURL || learningSite(view?.webContents.getURL(), policyOpts()) || requestedURL;
         if (!target) throw new Error('browser_not_open');
         const shouldRefresh = Boolean(failedURL || state.error);
-        opening = opening.catch(() => {}).then(() => open(target, { force: true, refresh: shouldRefresh }));
-        await opening;
+        await queueOpen(target, { force: true, refresh: shouldRefresh });
         return { ok: true, state };
       }
       if (!view) throw new Error('browser_not_open');
