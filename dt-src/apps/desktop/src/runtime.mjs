@@ -7,6 +7,7 @@ import { access, cp, mkdir, readFile, rm, symlink, realpath, readdir, writeFile 
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { maintenanceRequest } from './backup-host.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
@@ -178,7 +179,7 @@ export class SourceRuntime extends EventEmitter {
       signal: AbortSignal.timeout(1200),
       headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': instance },
       body: JSON.stringify(payload),
-    }).catch(() => {});
+    }).then(discardResponse).catch(() => {});
   }
 
   get suspended() { return Boolean(this.wake); }
@@ -555,7 +556,11 @@ export class SourceRuntime extends EventEmitter {
       const response = await fetch(url, {
         headers: { 'x-lucern-health-challenge': nonce }, redirect: 'error', signal,
       });
-      if (!response.ok || (await response.json()).status !== 'ready' || signal.aborted) return false;
+      if (!response.ok) {
+        void discardResponse(response);
+        return false;
+      }
+      if ((await response.json()).status !== 'ready' || signal.aborted) return false;
       const proof = response.headers.get('x-lucern-health-proof');
       if (proof) {
         const expected = createHmac('sha256', owner.instance).update('lucern-health-v1:' + nonce).digest('hex');
@@ -568,7 +573,11 @@ export class SourceRuntime extends EventEmitter {
         const legacy = await fetch(url, {
           headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error', signal,
         });
-        if (!legacy.ok || typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
+        if (!legacy.ok) {
+          void discardResponse(legacy);
+          return false;
+        }
+        if (typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
       }
       return !signal.aborted && this.settlement === owner && child === this.backend && this.group.alive(child);
     } catch (error) {
@@ -608,6 +617,7 @@ export class SourceRuntime extends EventEmitter {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
         headers: { 'x-deeptutor-instance': owned.instance },
       });
+      void discardResponse(response);
       if (!response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
     } catch { this.group.log('Could not schedule background retrieval\n'); }
   }
@@ -643,6 +653,7 @@ export class SourceRuntime extends EventEmitter {
         method:'POST', redirect:'error', headers:{'X-DeepTutor-Instance':instance},
         signal:AbortSignal.timeout(4000),
       }).catch(() => {});
+      void discardResponse(shutdown);
       const deadline = Date.now() + 8000;
       while (shutdown?.status === 202 && this.backend && this.group.alive(this.backend) && Date.now() < deadline) await delay(100);
     }

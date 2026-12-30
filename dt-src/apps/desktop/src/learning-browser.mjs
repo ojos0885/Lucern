@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureVideoAudio } from './learning-audio.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
 import { applyFocusMode } from './learning-focus-css.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
@@ -865,7 +866,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!response.ok) throw new Error('browser_connection_failed');
+    if (!response.ok) {
+      void discardResponse(response);
+      throw new Error('browser_connection_failed');
+    }
     return response.json();
   }
 

@@ -2,6 +2,7 @@ import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-bran
 import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { closeProbeAgent } from './processes.mjs';
 // Native window for an existing local desktop home. The installed edition uses
@@ -313,7 +314,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
           login.searchParams.set('next', new URL(url).pathname);
           entry = login.href;
         }
-      }
+      } else void discardResponse(response);
     } catch { /* The learning page handles a temporarily unavailable auth service. */ }
   }
   if (quitting || !window || window.isDestroyed()) {
@@ -354,6 +355,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
       headers: { 'x-deeptutor-instance': warmup.instance },
     }).then(response => {
+      void discardResponse(response);
       if (!quitting && !response.ok) void log(`Background retrieval returned HTTP ${response.status}`);
     }).catch(() => { if (!quitting) void log('Could not schedule background retrieval'); });
   }
@@ -412,7 +414,7 @@ async function waitForBackendHealth(port, instance) {
       if (response.ok) {
         const state = await response.json();
         if (state.status === "ready") return state;
-      }
+      } else void discardResponse(response);
     } catch { /* The process may still be initializing. */ }
     attempt += 1;
     const delayMs = attempt <= 15 ? 20 : (attempt <= 30 ? 40 : 70);
@@ -462,7 +464,7 @@ async function boot() {
         if (probe.ok) {
           const s = await probe.json();
           entryReady = Boolean(s?.reachable && (s.learning_ready || ((s.status === 'ready' || s.status === 'skipped') && s.frontend_ready)));
-        }
+        } else void discardResponse(probe);
       } catch { /* Splash server may still be starting; fall back to status page. */ }
       if (entryReady) {
         await visitLearning(chat, state.warmup);

@@ -8,6 +8,7 @@ import { translate } from './i18n.mjs';
 import { BackupOrchestrator } from './backup-orchestrator.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { targetKey } from './upgrade-rollback.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 
 const execute = promisify(execFile);
 const operations = new Set([
@@ -39,7 +40,10 @@ export async function maintenanceRequest(connection, operation, payload = {}, si
     headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': connection.instance },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) throw new Error('Maintenance request failed (' + response.status + '): ' + operation);
+  if (!response.ok) {
+    void discardResponse(response);
+    throw new Error('Maintenance request failed (' + response.status + '): ' + operation);
+  }
   const raw = await response.text();
   return raw ? JSON.parse(raw) : {};
 }
