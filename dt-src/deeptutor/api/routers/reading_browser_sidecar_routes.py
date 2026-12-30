@@ -19,7 +19,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Upload
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import library as library_responses
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.core.document_boundary import wrap_untrusted_document
 from deeptutor.multi_user.learning_access import assert_learning_surface
 from deeptutor.reading import MaterialNotFound, ReadingError
@@ -640,7 +640,7 @@ async def ask_browser_sidecar_stream(
             steps[2]["status"] = "in_progress"
         yield _snap()
 
-        if await request.is_disconnected():
+        if await stream_disconnected(request):
             return
 
         # Step 2: Vision / OCR bridge when a board frame is attached
@@ -681,7 +681,7 @@ async def ask_browser_sidecar_stream(
             steps[2]["status"] = "in_progress"
             yield _snap()
 
-        if await request.is_disconnected():
+        if await stream_disconnected(request):
             return
 
         # Step 3: 4-Layer Cross-Material Workspace RAG (strictly ACL-scoped & <= 1.2s bounded)
@@ -727,7 +727,7 @@ async def ask_browser_sidecar_stream(
         if citations:
             yield _sse_event("citations", {"sources": citations})
 
-        if await request.is_disconnected():
+        if await stream_disconnected(request):
             return
 
         # Step 4: Stream explanation with real disconnect cancellation
@@ -788,7 +788,7 @@ async def ask_browser_sidecar_stream(
             chunks = llm_stream("", messages=wire_messages, temperature=0.3, max_tokens=1400)
             async with aclosing(chunks):
                 async for chunk in chunks:
-                    if await request.is_disconnected():
+                    if await stream_disconnected(request):
                         return
                     if chunk:
                         emitted_any = True

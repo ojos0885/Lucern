@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.multi_user.context import current_account_id
 from deeptutor.multi_user.learning_access import (
     assert_learning_material,
@@ -828,7 +828,7 @@ async def stream_knowledge_sheet_endpoint(
         last_sent: float | None = None
         try:
             for ev_name, ev_payload in replay_snapshot:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 yield _format_sse(ev_name, ev_payload)
                 last_sent = time.monotonic()
@@ -839,7 +839,7 @@ async def stream_knowledge_sheet_endpoint(
                 return
 
             while True:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 poll_timeout = min(DISCONNECT_POLL_SECONDS, max(0.05, HEARTBEAT_INTERVAL_SECONDS))
                 try:

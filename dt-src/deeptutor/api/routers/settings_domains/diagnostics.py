@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import settings as settings_responses
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.services.config import restore_catalog_secrets
 from deeptutor.services.session.usage_statistics import UsageStatistics
@@ -306,7 +306,7 @@ async def stream_service_test_events(service: str, run_id: str, request: Request
     async def event_stream():
         sent = 0
         while True:
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return
             events = run.snapshot(sent)
             if events:
@@ -628,7 +628,7 @@ async def pull_local_model(payload: LocalModelPullPayload, request: Request):
         try:
             async with aclosing(pull_and_verify(origin, model)) as updates:
                 async for kind, data in updates:
-                    if await request.is_disconnected():
+                    if await stream_disconnected(request):
                         return
                     if kind == "downloaded":
                         active = "chat" in data["slots"]

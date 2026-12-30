@@ -15,7 +15,7 @@ from deeptutor.api.contracts.responses.btw import (
     BtwResponse,
     BtwStreamRequest,
 )
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 
 router = APIRouter()
 
@@ -121,7 +121,7 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
         emitted_visible_parts: list[str] = []
         try:
             async for item in gen:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     break
                 event_name = str(item.get("event") or "delta")
                 raw_data = item.get("data")
@@ -455,7 +455,7 @@ async def stream_btw_drill_node(
         )
         try:
             async for item in gen:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     break
                 event_name = str(item.get("event") or "delta")
                 data = item.get("data")

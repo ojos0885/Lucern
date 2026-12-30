@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.core.document_boundary import wrap_untrusted_document
 from deeptutor.multi_user.learning_access import assert_learning_material
 
@@ -485,7 +485,7 @@ async def interrupt_audio_overview_qa(
                     },
                 )
             )
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return events
             wav_bytes, mime_type, degraded, tier = await synthesize_interrupt_sentence(
                 spoken,
@@ -515,7 +515,7 @@ async def interrupt_audio_overview_qa(
         llm_stream = llm_factory.stream(user_prompt, system_prompt=sys_prompt)
         try:
             async for raw_chunk in llm_stream:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 visible = think_filter.feed(str(raw_chunk or ""))
                 if not visible:
@@ -523,7 +523,7 @@ async def interrupt_audio_overview_qa(
                 yield _sse_event("text_delta", {"delta": visible})
                 sentence_buf += visible
                 while True:
-                    if await request.is_disconnected():
+                    if await stream_disconnected(request):
                         return
                     ready, sentence_buf = _pop_ready_sentence(sentence_buf, flush=False)
                     if ready is None:
@@ -533,13 +533,13 @@ async def interrupt_audio_overview_qa(
 
             tail = think_filter.flush()
             if tail:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 yield _sse_event("text_delta", {"delta": tail})
                 sentence_buf += tail
 
             while True:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 ready, sentence_buf = _pop_ready_sentence(sentence_buf, flush=True)
                 if ready is None:
@@ -548,11 +548,11 @@ async def interrupt_audio_overview_qa(
                     yield ev_line
 
             leftover = sentence_buf.strip()
-            if leftover and not await request.is_disconnected():
+            if leftover and not await stream_disconnected(request):
                 for ev_line in await _emit_sentence(leftover):
                     yield ev_line
 
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return
             yield _sse_event(
                 "done",

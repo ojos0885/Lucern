@@ -1,14 +1,27 @@
 """HTTP streams own their iterators until the ASGI call has finished cleanup."""
 
 import asyncio
+from contextvars import ContextVar
 
 from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
-from starlette.requests import ClientDisconnect
+from starlette.requests import ClientDisconnect, Request
 from starlette.responses import StreamingResponse as StarletteStreamingResponse
 from starlette.types import Message, Receive, Scope, Send
 from starlette.websockets import WebSocketDisconnect
 
 from deeptutor.api.routers._stream_cleanup import cancel_and_drain, wait_for_cleanup
+
+_peer_lost: ContextVar[asyncio.Event | None] = ContextVar("stream_peer_lost", default=None)
+
+
+async def stream_disconnected(request: Request) -> bool:
+    """Share the ASGI listener. Direct iteration has no listener and still polls."""
+    lost = _peer_lost.get()
+    if lost is None or not isinstance(request, Request):
+        return await request.is_disconnected()
+    # Give the listener a turn even when the producer has buffered its next batch.
+    await asyncio.sleep(0)
+    return lost.is_set()
 
 
 class StreamingResponse(StarletteStreamingResponse):
@@ -17,6 +30,7 @@ class StreamingResponse(StarletteStreamingResponse):
             return await super().__call__(scope, receive, send)
 
         closing = False
+        lost = asyncio.Event()
 
         async def write(message: Message) -> None:
             try:
@@ -27,6 +41,7 @@ class StreamingResponse(StarletteStreamingResponse):
 
         async def stream() -> None:
             nonlocal closing
+            token = _peer_lost.set(lost)
             try:
                 await self.stream_response(write)
             except (ClientDisconnect, WebSocketDisconnect):
@@ -35,9 +50,12 @@ class StreamingResponse(StarletteStreamingResponse):
                 # A failed send leaves the producer suspended at yield. Finalize it in
                 # the same task so ContextVar tokens and cancel scopes remain valid.
                 closing = True
-                close = getattr(self.body_iterator, "aclose", None)
-                if close is not None:
-                    await close()
+                try:
+                    close = getattr(self.body_iterator, "aclose", None)
+                    if close is not None:
+                        await close()
+                finally:
+                    _peer_lost.reset(token)
 
         async def watch() -> None:
             try:
@@ -51,6 +69,7 @@ class StreamingResponse(StarletteStreamingResponse):
                 EndOfStream,
             ):
                 pass
+            lost.set()
 
         # Even ASGI 2.4 needs a reader: an idle producer may never attempt another send.
         writer = asyncio.create_task(stream())

@@ -21,7 +21,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 
 from deeptutor.api.contracts.media import WireResponse, media_response
-from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.learning.custom_lecture_compiler import (
     CustomLectureCompiler,
     CustomLectureRequest,
@@ -83,7 +83,7 @@ async def stream_custom_lecture_endpoint(
         try:
             gen = compiler.stream(payload)
             async for item in gen:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     break
                 event_name = str(item.get("event") or "message")
                 raw_data = item.get("data")
@@ -96,7 +96,7 @@ async def stream_custom_lecture_endpoint(
                 yield _format_sse_event(event_name, data)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Custom lecture SSE stream degraded unexpectedly: %s", exc)
-            if not emitted_done and not await request.is_disconnected():
+            if not emitted_done and not await stream_disconnected(request):
                 from deeptutor.learning.custom_lecture_compiler import VerifiedFactSheet
 
                 preserved_facts: VerifiedFactSheet | None = None
@@ -130,7 +130,7 @@ async def stream_custom_lecture_endpoint(
                 )
                 total = len(fallback_resp.frames)
                 for idx, frame in enumerate(fallback_resp.frames, start=1):
-                    if await request.is_disconnected():
+                    if await stream_disconnected(request):
                         break
                     yield _format_sse_event(
                         "frame_ready",
@@ -141,7 +141,7 @@ async def stream_custom_lecture_endpoint(
                             "frame": frame.model_dump(by_alias=True),
                         },
                     )
-                if not await request.is_disconnected():
+                if not await stream_disconnected(request):
                     yield _format_sse_event("done", fallback_resp.model_dump(by_alias=True))
         finally:
             if gen is not None and hasattr(gen, "aclose"):

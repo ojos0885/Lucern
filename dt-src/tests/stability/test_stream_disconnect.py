@@ -29,6 +29,104 @@ def _stream_routers():
             yield ".".join(path.relative_to(root).with_suffix("").parts)
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version", ["2.3", "2.4"])
+async def test_service_event_stream_has_just_one_asgi_receiver(monkeypatch, version):
+    from starlette.requests import Request
+
+    from deeptutor.api.routers.settings_domains import diagnostics
+
+    scope = _scope(version)
+    listening = asyncio.Event()
+    reads, sent = [], []
+
+    async def receive():
+        reads.append(asyncio.current_task())
+        if len(reads) > 1:
+            raise RuntimeError("concurrent ASGI receive")
+        listening.set()
+        await _idle()
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            await listening.wait()
+        elif message.get("body"):
+            sent.append(message["body"])
+
+    class Runner:
+        def get(self, run_id):
+            return self
+
+        def snapshot(self, sent):
+            return [{"type": "completed"}]
+
+    monkeypatch.setattr(diagnostics.common, "_require_settings_admin", lambda: None)
+    monkeypatch.setattr(diagnostics, "get_config_test_runner", Runner)
+    response = await diagnostics.stream_service_test_events("stt", "id", Request(scope, receive))
+    await asyncio.wait_for(response(scope, receive, send), 2)
+    assert len(reads) == 1 and reads[0].done()
+    assert sent == [b'data: {"type": "completed"}\n\n']
+
+
+def test_stream_producers_leave_the_asgi_receive_channel_to_the_listener():
+    root = Path(__file__).resolve().parents[2] / "deeptutor/api/routers"
+    duplicates = []
+    for router in _stream_routers():
+        source = root.joinpath(*router.split(".")).with_suffix(".py").read_text(encoding="utf-8")
+        for node in ast.walk(ast.parse(source)):
+            if (
+                isinstance(node, ast.AsyncFunctionDef)
+                and any(
+                    isinstance(call, ast.Call) and ast.unparse(call.func) == "StreamingResponse"
+                    for call in ast.walk(node)
+                )
+                and any(
+                    isinstance(call, ast.Call)
+                    and ast.unparse(call.func) == "request.is_disconnected"
+                    for call in ast.walk(node)
+                )
+            ):
+                duplicates.append(f"{router}.{node.name}")
+    assert duplicates == []
+
+
+@pytest.mark.asyncio
+async def test_polling_is_scoped_to_one_stream_and_direct_iteration_still_detects_loss():
+    from starlette.requests import Request
+
+    from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
+
+    scope = _scope("2.4")
+    observed = asyncio.Event()
+    results = []
+
+    async def disconnect():
+        return {"type": "http.disconnect"}
+
+    async def disconnected():
+        try:
+            while not await stream_disconnected(Request(scope, disconnect)):
+                await asyncio.sleep(0)
+            yield b""
+        finally:
+            observed.set()
+
+    async def connected():
+        await observed.wait()
+        results.append(await stream_disconnected(Request(scope, _idle)))
+        yield b"still connected"
+
+    await asyncio.wait_for(
+        asyncio.gather(
+            StreamingResponse(connected())(dict(scope), _idle, _accept),
+            StreamingResponse(disconnected())(scope, disconnect, _accept),
+        ),
+        2,
+    )
+    assert results == [False]
+    assert await stream_disconnected(Request(scope, disconnect))
+
+
 def _scope(version):
     return {"type": "http", "asgi": {"spec_version": version}}
 
