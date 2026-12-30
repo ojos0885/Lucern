@@ -63,6 +63,16 @@ class HostMemorySample:
     cgroup_utilization: float | None
 
 
+def _has_capacity_reading(sample: HostMemorySample) -> bool:
+    # A small local working set cannot establish that host pressure has cleared.
+    return (
+        sample.avail_phys_bytes is not None
+        or sample.avail_commit_bytes is not None
+        or sample.macos_vm_pressure is not None
+        or sample.cgroup_utilization is not None
+    )
+
+
 def _read_windows_memory() -> tuple[int | None, int | None, int | None]:
     if os.name != "nt":
         return None, None, None
@@ -339,6 +349,8 @@ class ResourceGuard:
         return NORMAL
 
     def _can_exit_critical(self, sample: HostMemorySample) -> bool:
+        if not _has_capacity_reading(sample):
+            return False
         total = sample.total_phys_bytes or (16 * GB)
         exit_phys = max(int(2.0 * GB), int(0.13 * total)) if total >= 12 * GB else int(1.3 * GB)
         exit_rss = int(1.5 * GB) if total >= 12 * GB else int(1.0 * GB)
@@ -355,6 +367,8 @@ class ResourceGuard:
         return True
 
     def _can_exit_pressure(self, sample: HostMemorySample) -> bool:
+        if not _has_capacity_reading(sample):
+            return False
         total = sample.total_phys_bytes or (16 * GB)
         exit_phys = max(int(3.5 * GB), int(0.22 * total)) if total >= 12 * GB else int(2.2 * GB)
         exit_rss = int(1.0 * GB) if total >= 12 * GB else int(700 * MB)
@@ -380,7 +394,14 @@ class ResourceGuard:
         ts = self._clock() if now is None else float(now)
         with self._transition():
             if sample is None:
-                sample = self._sampler(self._fresh_host_tree_bytes(ts))
+                try:
+                    sample = self._sampler(self._fresh_host_tree_bytes(ts))
+                except OSError:
+                    logger.debug("Memory sample unavailable", exc_info=True)
+                    self._last_sample = None
+                    self._pending_level = None
+                    self._pending_since = None
+                    return self._level
             self._last_sample = sample
             if self._level == SUSPENDED:
                 return SUSPENDED
@@ -537,13 +558,7 @@ class ResourceGuard:
                     if sample is None:
                         sample = self._sampler(None)
                     next_level = self._classify_instant(sample)
-                    if (
-                        next_level == NORMAL
-                        and sample.avail_phys_bytes is None
-                        and sample.avail_commit_bytes is None
-                        and sample.macos_vm_pressure is None
-                        and sample.cgroup_utilization is None
-                    ):
+                    if next_level == NORMAL and not _has_capacity_reading(sample):
                         next_level = PRESSURE
                 except OSError:
                     logger.debug("Memory sample unavailable on resume", exc_info=True)

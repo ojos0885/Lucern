@@ -335,6 +335,50 @@ def test_pressure_dispatch_tolerates_an_owner_retired_by_an_earlier_callback():
     assert calls == [("slotted", guard.SUSPENDED)]
 
 
+@pytest.mark.parametrize(
+    ("initial", "recovered"),
+    [(guard.CRITICAL, guard.PRESSURE), (guard.PRESSURE, guard.NORMAL)],
+)
+def test_missing_capacity_breaks_the_memory_recovery_hold(monkeypatch, initial, recovered):
+    memory = guard.ResourceGuard()
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    healthy = replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB)
+    missing = guard.HostMemorySample(None, None, None, None, 200 * guard.MB, None, None)
+    assert memory.trigger_external_pressure(initial) == initial
+    assert memory.evaluate(healthy, now=0) == initial
+    assert memory.evaluate(missing, now=24) == initial
+    assert memory.evaluate(missing, now=90) == initial
+    assert memory.evaluate(healthy, now=91) == initial
+    assert memory.evaluate(healthy, now=115.99) == initial
+    assert memory.evaluate(healthy, now=116) == recovered
+
+
+def test_wake_without_telemetry_cannot_resume_work_on_empty_polls(monkeypatch):
+    missing = guard.HostMemorySample(None, None, None, None, 0, None, None)
+    memory = guard.ResourceGuard(sampler=lambda _: missing)
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    memory.on_power_suspend()
+    assert memory.on_power_resume() == guard.PRESSURE
+    for now in (0, 5, 25, 30, 75):
+        assert memory.evaluate(now=now) == guard.PRESSURE
+        assert not memory.wait_background_slot_sync(timeout=0)
+
+
+def test_failed_resample_cannot_count_towards_recovery(monkeypatch):
+    memory = guard.ResourceGuard(sampler=Mock(side_effect=OSError("telemetry unavailable")))
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    healthy = replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB)
+    memory.trigger_external_pressure(guard.PRESSURE)
+    assert memory.evaluate(healthy, now=0) == guard.PRESSURE
+    assert memory.evaluate(now=20) == guard.PRESSURE
+    assert memory.evaluate(healthy, now=26) == guard.PRESSURE
+    assert memory.evaluate(healthy, now=51) == guard.NORMAL
+
+
 def test_moderate_pressure_evicts_already_loaded_caches(monkeypatch):
     memory = guard.ResourceGuard()
     release, sweep, clear = Mock(), Mock(), Mock()
