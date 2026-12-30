@@ -9,7 +9,11 @@ import RichInlineMarkdown from "@/components/common/RichInlineMarkdown";
 import RichMarkdownRenderer from "@/components/common/RichMarkdownRenderer";
 import { initI18n } from "@/i18n/init";
 import { hasMarkdownMath, processMarkdownContent } from "@/lib/latex";
-import { normalizeMathMarkup, protectMathDollarsForRemark } from "@/lib/latex-normalize";
+import {
+  bufferStreamingInlineMath,
+  normalizeMathMarkup,
+  protectMathDollarsForRemark,
+} from "@/lib/latex-normalize";
 import { normalizeMarkdownForDisplay, stabilizeStreamingMarkdown } from "@/lib/markdown-display";
 
 initI18n("en");
@@ -359,7 +363,10 @@ describe("streaming formula boundaries", () => {
       "`$\\frac1`",
     ]) {
       if (!text.includes("\\frac")) expect(hasMarkdownMath(text)).toBe(false);
-      expect(processMarkdownContent(text, { isStreaming: true })).toBe(text);
+      expect(bufferStreamingInlineMath(text)).toBe(text);
+      // micromark also consumes an escaped dollar as a closer.
+      const expected = text === "$100-\\$200" ? "\\$100-\\$200" : text;
+      expect(processMarkdownContent(text, { isStreaming: true })).toBe(expected);
     }
   });
 });
@@ -455,4 +462,104 @@ describe("adjacent inline math and display fences", () => {
       expect(processMarkdownContent(source, { isStreaming: true })).toBe(source);
     },
   );
+});
+
+
+describe("literal prices around an escaped or soft-line dollar", () => {
+  const rows = [
+    ["$100-\\$200", "$100-$200"],
+    ["$10 + \\$20", "$10 + $20"],
+    ["$5 with a \\$2 fee.", "$5 with a $2 fee."],
+    ["$1,200.50 → \\$2,450", "$1,200.50 → $2,450"],
+    ["\\$5 / $10 + \\$1", "$5 / $10 + $1"],
+    ["$5\n\\$10", "$5 $10"],
+    ["$5\n$10", "$5 $10"],
+    ["$5 at `$x`", "$5 at $x"],
+    ["Use $HOME, pay \\$8", "Use $HOME, pay $8"],
+  ];
+  it.each(Object.entries(renderers))("does not pass a price to KaTeX in %s", async (_, view) => {
+    const text = rows.map(([source]) => source + "\n$x^2$").join("\n\n");
+    const { container } = render(view(text));
+    const tex = () => Array.from(container.querySelectorAll(".katex annotation"), (n) => n.textContent);
+    await waitFor(() => expect(tex()).toEqual(rows.map(() => "x^2")));
+    for (const [, expected] of rows) expect(container).toHaveTextContent(expected);
+    expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+  });
+  it.each([
+    "$10 ",
+    "$1,200.50 ",
+    "$-30 ",
+    "$+20 ",
+    "$10→",
+    "$100⇒",
+    "$100-\\$200 ",
+    "$10 and \\$22.50 ",
+  ])("recognizes a whole formula after %s", (prefix) => {
+    const price = prefix.replace(/(?<!\\)\$/g, "\\$");
+    for (const [formula, expected] of [
+      ["$x$", "$x$"],
+      ["$ x $", "$x$"],
+      ["$-\\frac12$", "$-\\frac{1}{2}$"],
+      ["$\\$5$", "$\\$5$"],
+    ]) {
+      const text = prefix + formula;
+      const actual = normalizeMathMarkup(text);
+      expect(actual).toBe(price + expected);
+      expect(normalizeMathMarkup(actual)).toBe(actual);
+      expect(processMarkdownContent(text, { isStreaming: true })).toBe(actual);
+    }
+  });
+  it.each(["$10 ", "$-30 ", "$10 - \\$20 ", "$100 + $10 ", "$5.25\n"])(
+    "keeps the price visible while a formula starts after %s",
+    (prefix) => {
+      for (const partial of ["$x", "$x_1", "$\\frac1", "$-\\frac12", "$ 2+3"]) {
+        const source = prefix + partial;
+        const shown = processMarkdownContent(source, { isStreaming: true });
+        expect(shown.replaceAll("\\$", "$")).toBe(prefix.replaceAll("\\$", "$") + "…");
+        expect(normalizeMathMarkup(source, { inline: "…", display: "…" })).toBe(prefix + "…");
+      }
+    },
+  );
+
+  it.each(["$$x^2$$", "$$\nx^2\n$$", "\\(x^2\\)", "\\[x^2\\]"])(
+    "keeps an amount in front of %s in both live and loading previews",
+    (math) => {
+      const source = "$10 " + math;
+      const normalized = normalizeMathMarkup(source);
+      expect(normalized).toContain("\\$10 ");
+      expect(normalized).toContain("x^2");
+      expect(normalizeMathMarkup(normalized)).toBe(normalized);
+      const live = processMarkdownContent(source, { isStreaming: true });
+      expect(live).toContain("\\$10");
+      expect(live).toContain("x^2");
+      const preview = normalizeMathMarkup(source, { inline: "…", display: "…" });
+      expect(preview.replaceAll("\n", "").trim()).toBe("$10 …");
+    },
+  );
+
+  it.each(["$10 $", "$5-\\$10$", "$5 × \\$2 = \\$10$"])("keeps explicit math %s", (source) => {
+    const expected = source.replace(" $", "$");
+    expect(normalizeMathMarkup(source)).toBe(expected);
+    expect(processMarkdownContent(source, { isStreaming: true })).toBe(expected);
+  });
+});
+
+
+it.each([
+  "$5 \\times 8 = \\$40$",
+  "$5×8=\\$40$",
+  "$2\\cdot 3=\\$6$",
+  "$2+3=\\$5$",
+  "$5 / 2 = \\$2.5$",
+  "$-2+3=\\$1$",
+  "$5 - 2 = \\$3$",
+  "$0.5\\times8=\\$4$",
+])("keeps the charge formula %s buffered when its price token arrives", (expr) => {
+  const prefix = "Fee $n=8$. Cost ";
+  for (let i = expr.indexOf("=") + 1; i < expr.length; i++) {
+    const partial = prefix + expr.slice(0, i);
+    expect(processMarkdownContent(partial, { isStreaming: true })).toBe(prefix + "…");
+    expect(normalizeMathMarkup(partial, { inline: "…", display: "…" })).toBe("Fee …. Cost …");
+  }
+  expect(processMarkdownContent(prefix + expr, { isStreaming: true })).toBe(prefix + expr);
 });

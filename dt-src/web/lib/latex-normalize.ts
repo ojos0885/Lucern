@@ -189,7 +189,7 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
   if (!value || value.includes("\n\n")) return false;
   if (value.includes(MASK_PREFIX)) return false;
   // A comparison can end immediately before the real opener, as in "$5=$x$".
-  if (/^\d[\d.,]*\s*[:：=<>≤≥≠≈×÷−]+$/.test(value)) return false;
+  if (/^[-+−]?\d[\d.,]*\s*[:：=<>≤≥≠≈×÷−→⇒]+$/.test(value)) return false;
   if (/^\d[\d.,]*\s*[-+*/]\s*\p{Script=Han}+[，。；：！？]/u.test(value)) return false;
   // A mixed escape in a range, as in "$5-\$10；计算$x$".
   if (/^\d[\d.,]*\s*[-+–—/]\s*\\\$\d[\d.,]*(?:[，。；：！？]|[.,:;!?]\s)/.test(body)) {
@@ -1037,6 +1037,7 @@ function pendingFormulaTail(line: string): string {
   const amount = /^[-−+]?\d+(?:,\d{3})*(?:\.\d+)?/.exec(body);
   if (amount) {
     const rest = body.slice(amount[0].length).trimStart();
+    if (/^\\[([]/.test(rest)) return "";
     if (/^[kKmMbB](?:$|[\s.,，。;；])/.test(rest)) return "";
     if (!rest || /^(?:[-+–—−×÷*/=]\s*)?(?:\\?\$|\p{Script=Han}|[a-zA-Z]{2,})/u.test(rest)) return "";
     if (/^[-–—−]\s*\d+(?:\.\d+)?(?:$|\s+\p{L})/u.test(rest)) return "";
@@ -1167,7 +1168,16 @@ function escapeStrayDollars(text: string, placeholders?: MathPlaceholders): stri
       // No partner on this line. A lone `$` is currency more often than an
       // unfinished formula, but escaping one mid-stream would flash a
       // backslash at the reader, so leave it: remark-math needs the pair too.
-      out += "$";
+      // micromark also pairs with an escaped dollar or a dollar after
+      // a soft line break. Protect prices before either can close them.
+      const another = text.indexOf("$", i + 1);
+      const rest = text.slice(i + 1, limit);
+      const literal = /^(?:[-+−]?\d|[A-Z_][A-Z_0-9]+(?:[,;.]|\s+[a-z]{2,}))/.test(rest);
+      const mayPair =
+        (another >= 0 && !/\r?\n[ \t]*\r?\n/.test(text.slice(i + 1, another))) ||
+        rest.includes(MASK_PREFIX + "CODE");
+      out += literal && mayPair && !placeholders && !pendingFormulaTail(text.slice(i, limit))
+        ? "\\$" : "$";
       i += 1;
       continue;
     }
@@ -1181,7 +1191,19 @@ function escapeStrayDollars(text: string, placeholders?: MathPlaceholders): stri
     const closingBeforeDigitCurrency =
       /\d/.test(nextChar) && !LATEX_STRUCTURE_RE.test(body);
 
-    if (closingBeforeDigitCurrency || !plausibleMathBody(body, tight)) {
+    // With "$10 $x$", the space belongs to the price and the next
+    // dollar opens a formula. A padded but complete "$10 $" stays math.
+    let priceBeforeMath = false;
+    if (/^[-+−]?\d[\d,.]*(?:\s*[-+–—/]\s*\\\$\d[\d,.]*)?\s+$/.test(body)) {
+      const tail = text.slice(close, limit);
+      const following = /^\$((?:\\.|[^\\$\n])+?)\$/.exec(tail)?.[1];
+      priceBeforeMath =
+        tail.startsWith("$$") ||
+        (following
+          ? plausibleMathBody(following, following === following.trim())
+          : pendingFormulaTail(tail) === tail);
+    }
+    if (closingBeforeDigitCurrency || priceBeforeMath || !plausibleMathBody(body, tight)) {
       out += placeholders ? "$" : "\\$";
       i += 1;
       continue;
