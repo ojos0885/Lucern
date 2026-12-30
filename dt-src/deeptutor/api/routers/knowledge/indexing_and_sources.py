@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 from typing import Annotated, Any
 
+from anyio import CancelScope
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -17,8 +18,10 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from pydantic import BaseModel, Field
+from starlette.requests import ClientDisconnect
 
 from deeptutor.api.contracts.responses import knowledge as knowledge_responses
+from deeptutor.api.routers._websocket import websocket_io
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
 from deeptutor.api.utils.task_id_manager import TaskIDManager
@@ -528,6 +531,42 @@ def _progress_age_seconds(timestamp: object) -> float | None:
         return None
 
 
+class _ProgressSubscription:
+    """Give the router ownership of sends made under the broadcaster's lock."""
+
+    def __init__(self, websocket: WebSocket):
+        self.websocket = websocket
+        self.closed = False
+        self._lock = asyncio.Lock()
+        self._writing: asyncio.Task[None] | None = None
+
+    async def send_json(self, frame: dict) -> None:
+        async with self._lock:
+            if self.closed:
+                raise WebSocketDisconnect()
+            self._writing = asyncio.create_task(self.websocket.send_json(frame))
+            try:
+                with websocket_io():
+                    async with asyncio.timeout(10):
+                        await self._writing
+            except asyncio.CancelledError:
+                # Cancelling just this send must not cancel the shared broadcast.
+                caller = asyncio.current_task()
+                if self.closed and caller is not None and not caller.cancelling():
+                    raise WebSocketDisconnect() from None
+                raise
+            except WebSocketDisconnect:
+                self.closed = True
+                raise
+            finally:
+                self._writing = None
+
+    def stop(self) -> None:
+        self.closed = True
+        if self._writing is not None:
+            self._writing.cancel()
+
+
 @ws_router.websocket("/knowledge-bases/{kb_name}/progress")
 async def websocket_progress(websocket: WebSocket, kb_name: str):
     """WebSocket endpoint for real-time progress updates"""
@@ -539,6 +578,11 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
 
     broadcaster = None
     subscription_key = kb_name
+    subscriber = _ProgressSubscription(websocket)
+
+    async def receive_text():
+        with websocket_io():
+            return await websocket.receive_text()
 
     try:
         from deeptutor.services.workspace.knowledge import parse_kb_id
@@ -552,7 +596,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             subscription_key = f"{base_dir}/{kb_name}"
         else:
             base_dir = _current_kb_base_dir()
-        await broadcaster.connect(subscription_key, websocket)
+        await broadcaster.connect(subscription_key, subscriber)
         progress_tracker = ProgressTracker(kb_name, base_dir)
         initial_progress = progress_tracker.get_progress()
         expected_task_id = websocket.query_params.get("task_id")
@@ -572,7 +616,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             # A terminal snapshot is durable and authoritative. Always replay
             # it, including completed snapshots for already-ready KBs.
             if progress_task_id == expected_task_id and stage in {"completed", "error"}:
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
                 return
 
             if not task_metadata:
@@ -617,7 +661,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     error_code="knowledge_task_interrupted",
                     retryable=True,
                 )
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
                 return
 
             task_status = str(task_metadata.get("status") or "")
@@ -646,7 +690,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                             "retryable": True,
                         }
                     )
-                await websocket.send_json({"type": "progress", "data": terminal_progress})
+                await subscriber.send_json({"type": "progress", "data": terminal_progress})
                 return
 
         # Fast path: no active task — send current state and close immediately
@@ -666,7 +710,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
 
         if not has_active_task and not expected_task_id:
             if kb_is_ready:
-                await websocket.send_json(
+                await subscriber.send_json(
                     {
                         "type": "progress",
                         "data": {
@@ -679,7 +723,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     }
                 )
             else:
-                await websocket.send_json(
+                await subscriber.send_json(
                     {
                         "type": "progress",
                         "data": initial_progress
@@ -716,14 +760,14 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     should_send = True
 
             if should_send:
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
 
         last_timestamp = initial_progress.get("timestamp") if initial_progress else None
 
-        while True:
+        while not subscriber.closed:
             try:
                 try:
-                    await asyncio.wait_for(websocket.receive_text(), timeout=1.0)
+                    await asyncio.wait_for(receive_text(), timeout=1.0)
                 except asyncio.TimeoutError:
                     current_progress = progress_tracker.get_progress()
                     if current_progress:
@@ -736,7 +780,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                             continue
                         current_timestamp = current_progress.get("timestamp")
                         if current_timestamp != last_timestamp:
-                            await websocket.send_json(
+                            await subscriber.send_json(
                                 {"type": "progress", "data": current_progress}
                             )
                             last_timestamp = current_timestamp
@@ -757,7 +801,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                                     or "Knowledge-base processing failed."
                                 )
                             )
-                            await websocket.send_json(
+                            await subscriber.send_json(
                                 {
                                     "type": "progress",
                                     "data": {
@@ -786,29 +830,50 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             except Exception:
                 break
 
+    except WebSocketDisconnect:
+        pass
     except Exception as e:
         logger.debug(f"Progress WS error: {e}")
         try:
-            await websocket.send_json({"type": "error", "message": str(e)})
+            await subscriber.send_json({"type": "error", "message": str(e)})
         except Exception as send_error:
             # Usually a client that is already gone; trace it so a genuinely
             # broken send path cannot vanish.
             logger.debug("Failed to deliver error frame on progress WS: %s", send_error)
     finally:
-        if broadcaster is not None:
-            await broadcaster.disconnect(subscription_key, websocket)
-        try:
-            await websocket.close()
-        except Exception as close_error:
-            # Closing an already-disconnected socket is expected; keep a trace
-            # for anything else.
-            logger.debug("Failed to close progress WS: %s", close_error)
-        if user_token is not None:
+        # A stalled broadcast can itself own the lock needed by disconnect().
+        subscriber.stop()
+
+        async def detach():
             try:
-                reset_current_user(user_token)
-            except Exception as reset_error:
-                # Leaking the user context is a real fault, not a disconnect.
-                logger.warning("Failed to reset user context after progress WS: %s", reset_error)
+                if broadcaster is not None:
+                    await broadcaster.disconnect(subscription_key, subscriber)
+            except (ClientDisconnect, WebSocketDisconnect):
+                pass
+            finally:
+                try:
+                    async with asyncio.timeout(2):
+                        await websocket.close()
+                except Exception as close_error:
+                    logger.debug("Failed to close progress WS: %s", close_error)
+
+        try:
+            with CancelScope(shield=True):
+                cleanup = asyncio.create_task(detach())
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    await cleanup
+                    raise
+        finally:
+            # Context tokens must be reset in the task that authenticated the socket.
+            if user_token is not None:
+                try:
+                    reset_current_user(user_token)
+                except Exception as reset_error:
+                    logger.warning(
+                        "Failed to reset user context after progress WS: %s", reset_error
+                    )
 
 
 @router.post(
