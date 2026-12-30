@@ -15647,6 +15647,55 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u08.t05.s3",
+          "prompt_zh": "只看铜离子耗尽后的阶段。每转移4 mol电子，哪项的电极、产物气体符号和物质的量都正确？",
+          "action_zh": "每转移4 mol电子，阴极生成2 mol氢气，阳极生成1 mol氧气。反应物是液态水，生成的两种气体都应标上升箭头。正确记录为“阴极氢气↑ 2 mol，阳极氧气↑ 1 mol”。",
+          "why_zh": "每转移4 mol电子，阴极生成2 mol氢气，阳极生成1 mol氧气。反应物是液态水，生成的两种气体都应标上升箭头。",
+          "answer_type": "choice",
+          "expected_answer": "C",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "阴极氢气↑ 2 mol，阳极氧气 1 mol",
+            "B": "阴极氢气↑ 2 mol，阳极氧气↑ 2 mol",
+            "C": "阴极氢气↑ 2 mol，阳极氧气↑ 1 mol",
+            "D": "阳极氢气↑ 2 mol，阴极氧气↑ 1 mol"
+          },
+          "distractor_misconceptions": {
+            "A": "jc_eq_missing_cond_arrow",
+            "B": "hc_redox_e_not_balanced",
+            "D": "hc_electrochem_pole_swap"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "阴极发生还原，阳极发生氧化。两极通过的电子数相同，分开检查产物和气体符号。",
+              "text_zh": "阴极发生还原，阳极发生氧化。两极通过的电子数相同，分开检查产物和气体符号。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "由正一价的氢生成1 mol氢气要得到多少电子？",
+              "text_zh": "由正一价的氢生成1 mol氢气要得到多少电子？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "2 mol",
+                "B": "1 mol"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "每转移4 mol电子，阴极生成2 mol氢气，阳极生成1 mol氧气。反应物是液态水，生成的两种气体都应标上升箭头。正确记录为“阴极氢气↑ 2 mol，阳极氧气↑ 1 mol”。",
+              "text_zh": "每转移4 mol电子，阴极生成2 mol氢气，阳极生成1 mol氧气。反应物是液态水，生成的两种气体都应标上升箭头。正确记录为“阴极氢气↑ 2 mol，阳极氧气↑ 1 mol”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
+          "kc_id": "h_chem.u08.t05.s3",
           "prompt_zh": "复原只补氧化铜和水，两者总质量是多少毫克？以mg为单位，填写数值。",
           "action_zh": "补 {qty} mmol氧化铜和 {aux} mmol水，合计质量为80×{qty}＋18×{aux} mg。 结果为 {ok} mg。",
           "why_zh": "补 {qty} mmol氧化铜和 {aux} mmol水，合计质量为80×{qty}＋18×{aux} mg。",
@@ -15751,6 +15800,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u08.t05.s3",
+            "prompt_zh": "后段只电解水。通过8 mol电子时，按阳极、阴极的顺序写产物及物质的量，哪项气体符号和计量都正确？",
+            "action_zh": "阳极每生成1 mol氧气失去4 mol电子，阴极每生成1 mol氢气得到2 mol电子。通过8 mol电子时，两极分别放出2 mol氧气和4 mol氢气，均需标气体符号。正确记录为“氧气↑ 2 mol，氢气↑ 4 mol”。",
+            "why_zh": "阳极每生成1 mol氧气失去4 mol电子，阴极每生成1 mol氢气得到2 mol电子。通过8 mol电子时，两极分别放出2 mol氧气和4 mol氢气，均需标气体符号。",
+            "answer_type": "choice",
+            "expected_answer": "A",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "氧气↑ 2 mol，氢气↑ 4 mol",
+              "B": "氢气↑ 4 mol，氧气↑ 2 mol",
+              "C": "氧气↑ 2 mol，氢气 4 mol",
+              "D": "氧气↑ 4 mol，氢气↑ 4 mol"
+            },
+            "distractor_misconceptions": {
+              "B": "hc_electrochem_pole_swap",
+              "C": "jc_eq_missing_cond_arrow",
+              "D": "hc_redox_e_not_balanced"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "先按顺序列出发生氧化和还原的电极，再按各自半反应算产量并检查两处气体标记。",
+                "text_zh": "先按顺序列出发生氧化和还原的电极，再按各自半反应算产量并检查两处气体标记。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "水中的氧转化为1 mol氧气时，失去多少电子？",
+                "text_zh": "水中的氧转化为1 mol氧气时，失去多少电子？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "4 mol",
+                  "B": "2 mol"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "阳极每生成1 mol氧气失去4 mol电子，阴极每生成1 mol氢气得到2 mol电子。通过8 mol电子时，两极分别放出2 mol氧气和4 mol氢气，均需标气体符号。正确记录为“氧气↑ 2 mol，氢气↑ 4 mol”。",
+                "text_zh": "阳极每生成1 mol氧气失去4 mol电子，阴极每生成1 mol氢气得到2 mol电子。通过8 mol电子时，两极分别放出2 mol氧气和4 mol氢气，均需标气体符号。正确记录为“氧气↑ 2 mol，氢气↑ 4 mol”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u08.t05.s3",
             "prompt_zh": "复原只补氧化铜和水，两者总质量是多少毫克？以mg为单位，填写数值。",
             "action_zh": "补 13 mmol氧化铜和 10 mmol水，合计质量为80×13＋18×10 mg。 结果为 1220 mg。",

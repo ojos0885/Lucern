@@ -1723,6 +1723,56 @@ def test_molecular_equations_require_conditions_and_gas_in_the_live_grader():
     )
 
 
+def _notation_checks(k):
+    subject = k.split(".")[0]
+    spec = next(sp for sp in _banks(subject) if sp["sub_kc_id"] == k)
+    tree = next(t for t in _pack(subject, "trees") if t["sub_kc_id"] == k)
+    assert list(tree["step_branch_index"]) == ["s1", "s2", "s3"]
+    assert tree["step_branch_index"] == {b["step_id"]: b for b in tree["step_branches"]}
+    for part in (spec, spec["unseen_transfer"]):
+        eq, note, result = part["steps"]
+        assert [x["answer_type"] for x in (eq, note, result)] == ["equation", "choice", "numeric"]
+        assert (eq["step_id"], note["step_id"], result["step_id"]) == ("s1", "s2", "s3")
+        assert result["expected_answer"] == part.get(
+            "final_answer_template", part.get("final_answer")
+        )
+        branches = note["distractor_misconceptions"]
+        key = note["expected_answer"]
+        assert set(branches) == set(note["options"]) - {key} and len(set(branches.values())) == 3
+        assert all(
+            tree["misconception_index"][c]["socratic_zh"].endswith("？") for c in branches.values()
+        )
+        assert "jc_eq_missing_cond_arrow" in branches.values()
+        yield note["options"][key], {c: note["options"][label] for label, c in branches.items()}
+
+
+def test_both_electrolysis_products_are_checked_individually_after_equation_entry():
+    # The formula checker only records a set of marker types. The next step
+    # independently distinguishes a missing first or second upward arrow.
+    for k in ("j_chem.u04.t03.s3", "h_chem.u08.t05.s3"):
+        junior = k.startswith(JUNIOR)
+        swap = "jc_electrolysis_h2_o2_pole" if junior else "hc_electrochem_pole_swap"
+        count = "jc_eq_atom_unbalanced" if junior else "hc_redox_e_not_balanced"
+        for i, (right, errors) in enumerate(_notation_checks(k)):
+            assert right.count("↑") == 2
+            missing = errors["jc_eq_missing_cond_arrow"]
+            assert missing == right.replace("氢气↑" if i else "氧气↑", "氢气" if i else "氧气")
+            h, o = 2 << i, 1 << i
+            if junior:
+                assert f"氢气↑（{h}）" in right and f"氧气↑（{o}）" in right
+                assert (2 * h, 2 * o) == (2 * (2 << i), 2 << i)
+            else:
+                assert f"氢气↑ {h} mol" in right and f"氧气↑ {o} mol" in right
+                assert 2 * h == 4 * o == 4 << i
+            assert errors[swap].count("↑") == errors[count].count("↑") == 2
+            if not i:
+                negative, positive = ("负极", "正极") if junior else ("阴极", "阳极")
+                assert negative + "氢气" in right and positive + "氧气" in right
+                assert positive + "氢气" in errors[swap] and negative + "氧气" in errors[swap]
+            else:
+                assert right.startswith("氧气") and errors[swap].startswith("氢气")
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
