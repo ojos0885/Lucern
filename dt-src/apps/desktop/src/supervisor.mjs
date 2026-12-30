@@ -13,6 +13,8 @@ async function stop() {
   if (stopping) return;
   stopping = true;
   try {
+    for (const cancel of requests.values()) cancel();
+    requests.clear();
     await runtime?.stop();
     await log?.close();
     if (process.connected) await new Promise(resolve => process.send({ type: 'services-stopped' }, resolve));
@@ -21,7 +23,7 @@ async function stop() {
 }
 
 process.on('message', async message => {
-  if (message.type === 'cancel-maintenance') return requests.get(message.id)?.abort();
+  if (message.type === 'cancel-maintenance') return requests.get(message.id)?.();
   if (message.type === 'maintenance' && !stopping) {
     if (message.operation === 'log-tail') {
       const value = log?.degraded ? '[Runtime logging paused. Redacted memory tail follows.]\n' + log.tail.toString() : null;
@@ -29,9 +31,17 @@ process.on('message', async message => {
       return;
     }
     const controller = new AbortController();
-    requests.set(message.id, controller);
-    if (message.operation === 'vault-unlock') registerLogSecret(message.payload?.kek_b64);
+    const clearUnlock = () => {
+      if (message.operation === 'vault-unlock' && message.payload) delete message.payload.kek_b64;
+    };
+    // The runtime can take seconds to drain. Drop the incoming key frame
+    // immediately, even if a stalled HTTP request settles after shutdown.
+    requests.set(message.id, () => {
+      clearUnlock();
+      controller.abort();
+    });
     try {
+      if (message.operation === 'vault-unlock') registerLogSecret(message.payload?.kek_b64);
       // During a replacement the old port can have a different listener.
       // Only the signed health probe is safe until ownership is established.
       if (message.operation !== 'runtime-health' && (runtime?.services.backend.recovering ||
@@ -47,17 +57,20 @@ process.on('message', async message => {
           throw new Error('Recovered backend is no longer available.');
         }
       }
+      if (controller.signal.aborted) return;
       const value = message.operation === 'runtime-health'
         ? await runtime.runtimeHealth(controller.signal)
         : await maintenanceRequest(runtime?.settlement, message.operation, message.payload, controller.signal);
+      if (controller.signal.aborted) return;
       if (message.operation === 'vault-unlock' && value?.status === 'unlocked' &&
           /^[a-f0-9]{8}$/.test(value.kid)) {
         runtime.vaultHint = { status: 'locked', kid: value.kid };
       }
       send({type:'maintenance-result', id:message.id, value});
-    } catch (error) { send({type:'maintenance-result', id:message.id, error:redactText(error.message)}); }
-    finally {
-      if (message.operation === 'vault-unlock' && message.payload) delete message.payload.kek_b64;
+    } catch (error) {
+      if (!controller.signal.aborted) send({type:'maintenance-result', id:message.id, error:redactText(error.message)});
+    } finally {
+      clearUnlock();
       requests.delete(message.id);
     }
     return;

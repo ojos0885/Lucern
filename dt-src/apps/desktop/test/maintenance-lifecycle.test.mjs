@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { fork, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { EventEmitter, getEventListeners, once } from 'node:events';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { supervisorRequest } from '../src/backup-host.mjs';
 
@@ -94,3 +96,33 @@ test('a closed cancellation channel preserves the original abort reason', async 
   await assert.rejects(pending, /session ended/);
   assertReleased(child, controller.signal);
 });
+
+for (const reason of ['stop', 'disconnect', 'cancel then stop']) {
+  test(`supervisor cancels active requests before runtime teardown on ${reason}`, async () => {
+    const worker = fork(new URL('./fixtures/stalled-maintenance.mjs', import.meta.url), [], {
+      stdio: ['ignore', 'pipe', 'inherit', 'ipc'], windowsHide: true, cwd: tmpdir(),
+    });
+    let output = '', started = 0;
+    const results = [];
+    worker.stdout.setEncoding('utf8').on('data', text => { output += text; });
+    worker.on('message', message => {
+      if (message.type === 'listening') worker.send({ type: 'start', logPath: 'unused.log' });
+      if (message.type === 'backend-ready') {
+        worker.send({ type: 'maintenance', id: 'probe', operation: 'runtime-health' });
+        worker.send({ type: 'maintenance', id: 'unlock', operation: 'vault-unlock',
+          payload: { kek_b64: randomBytes(32).toString('base64') } });
+      }
+      if (message.type === 'maintenance-result') results.push(message.id);
+      if (message.type === 'stalled' && ++started === 2) {
+        if (reason === 'cancel then stop') worker.send({ type: 'cancel-maintenance', id: 'unlock' });
+        if (reason === 'disconnect') worker.disconnect();
+        else worker.send({ type: 'stop' });
+      }
+    });
+    const [[code]] = await Promise.all([once(worker, 'exit'), once(worker.stdout, 'end')]);
+    assert.equal(code, 0);
+    assert.equal(started, 2);
+    assert.deepEqual(JSON.parse(output), [{ aborts: 2, cleared: true }]);
+    assert.deepEqual(results, []);
+  });
+}
