@@ -1088,9 +1088,10 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "sign_inversion",
         "hm_ineq_endpt_eq_err",
-        "domain_boundary_omitted"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1140,9 +1141,10 @@
         "h_math.m1.k6"
       ],
       "misconception_codes": [
-        "converse_confusion",
         "hm_ineq_endpt_eq_err",
-        "hm_empty_set_omitted"
+        "sign_inversion",
+        "formula_misapplied",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1401,9 +1403,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_quad_ineq_param_a0_miss",
         "hm_ineq_endpt_eq_err",
-        "domain_boundary_omitted"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

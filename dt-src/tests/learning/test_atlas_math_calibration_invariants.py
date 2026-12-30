@@ -2046,7 +2046,134 @@ def test_junior_u01_reciprocals_and_order_of_operations():
     assert seen == {"product": 60, "parentheses": 40}
 
 
-@pytest.mark.parametrize(("subject", "unit"), [(_J, 1)])
+@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1)])
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
         _assert_margin(subject, item)
+
+
+def _assert_all_diagnoses(item, expected):
+    if item["steps"][-1].get("options"):
+        _assert_choice_diagnoses(item, expected)
+    else:
+        _assert_numeric_diagnoses(item, expected)
+
+
+def test_senior_u01_strict_bounds_and_forbidden_poles():
+    for item in _h_questions("h_math.u01.t09.s3"):
+        stem = item["stem_zh"]
+        fraction = re.search(r"frac\{x([+-]\d+)\}\{x([+-]\d+)\}", stem)
+        numerator, pole = -int(fraction[1]), -int(fraction[2])
+        closed = r"\le" in stem
+
+        def interval(include_zero, include_pole):
+            brackets = {numerator: include_zero, pole: include_pole}
+            a, b = sorted(brackets)
+            return (
+                "$"
+                + ("[" if brackets[a] else "(")
+                + f"{a},{b}"
+                + ("]" if brackets[b] else ")")
+                + "$"
+            )
+
+        assert item["final_answer"] == interval(closed, False)
+        _assert_all_diagnoses(
+            item,
+            {
+                interval(not closed, False): "hm_ineq_endpt_eq_err",
+                interval(closed, True): "domain_boundary_omitted",
+                r"$(-\infty,"
+                + str(numerator)
+                + ("]$" if closed else ")$"): "hm_frac_ineq_cross_mul",
+            },
+        )
+
+    for item in _h_questions("h_math.u01.t09.s2"):
+        stem = item["stem_zh"]
+        if "-(x-" in stem:
+            v = int(re.search(r"\(x-(\d+)\)", stem)[1])
+            assert item["final_answer"] == r"$(-\infty,0]$"
+            _assert_all_diagnoses(
+                item,
+                {
+                    r"$(-\infty,0)$": "hm_ineq_endpt_eq_err",
+                    r"$[0,+\infty)$": "sign_inversion",
+                    r"$(-\infty," + str(v * v) + "]$": "converse_confusion",
+                },
+            )
+        else:
+            coefficient = int(re.search(r"x\^2[+-](\d+)x", stem)[1])
+            v = coefficient // 2
+            strict = int(">0" in stem)
+            assert 2 * v == coefficient and int(item["final_answer"]) == v * v + strict
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-v * v + strict): "sign_inversion",
+                    str(v * v + 1 - strict): "hm_ineq_endpt_eq_err",
+                    str(coefficient**2 + strict): "formula_misapplied",
+                },
+            )
+
+    for item in _h_questions("h_math.u01.t09.s1"):
+        stem = item["stem_zh"]
+        if "不同实根" in stem:
+            assert item["final_answer"] == "一个"
+            _assert_all_diagnoses(
+                item,
+                {
+                    "两个": "formula_misapplied",
+                    "没有": "hm_ineq_endpt_eq_err",
+                    "无穷多个": "domain_boundary_omitted",
+                },
+            )
+        else:
+            a, b = map(int, re.findall(r"\(x-(\d+)\)", stem))
+            closed = "非负" in stem
+            assert item["final_answer"] == (f"$[{a},{b}]$" if closed else f"$({a},{b})$")
+            wrong = {
+                text
+                for text in item["steps"][-1]["options"].values()
+                if text != item["final_answer"]
+            }
+            _assert_all_diagnoses(
+                item,
+                {
+                    text: (
+                        "sign_inversion"
+                        if r"\cup" in text
+                        else "domain_boundary_omitted"
+                        if r"\infty" in text
+                        else "hm_ineq_endpt_eq_err"
+                    )
+                    for text in wrong
+                },
+            )
+
+
+def test_senior_u01_root_positions_and_endpoints():
+    for item in _h_questions("h_math.u01.t10.s4"):
+        _assert_no_length_cue(item)
+        if "与 $0$ 的位置关系" in item["stem_zh"]:
+            assert item["final_answer"] == "一负一正"
+            assert "f(0)" in item["steps"][-1]["hints"][-1]["prompt_zh"]
+        elif "开区间" in item["stem_zh"]:
+            assert item["final_answer"] == "零个"
+        else:
+            assert "分别落在" in item["stem_zh"] and "全部" in item["stem_zh"]
+            assert re.fullmatch(r"\$\d+<t<\d+\$", item["final_answer"])
+            _assert_choice_diagnoses(
+                item,
+                {
+                    text: (
+                        "hm_ineq_endpt_eq_err"
+                        if r"\le" in text
+                        else "sign_inversion"
+                        if "或" in text
+                        else "domain_boundary_omitted"
+                    )
+                    for text in item["steps"][-1]["options"].values()
+                    if text != item["final_answer"]
+                },
+            )
