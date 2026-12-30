@@ -5,11 +5,63 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import math
+import re
 from typing import Any
 
 from deeptutor.services.practice.math_verifier import _est_terms
 
 from .base import CalcLevelSpec, CalcProblem
+
+
+def _defined_numeric_parts(expr: Any, sp: Any) -> bool:
+    """Inspect literal subexpressions without assigning a domain to any variable."""
+    # Check inner nodes first. Asking SymPy about the assumptions of an
+    # outer power can itself fail if it contains an unevaluated log(0).
+    for part in sp.postorder_traversal(expr):
+        if part.func == sp.log:
+            if part.args[0].is_nonpositive:
+                return False
+            if len(part.args) == 2 and (part.args[1].is_nonpositive or part.args[1] == 1):
+                return False
+        if not isinstance(part, (sp.Pow, sp.Function)) or part.free_symbols:
+            continue
+        if isinstance(part, sp.Pow) and part.base.is_zero and part.exp.is_nonpositive:
+            return False
+        if part.func in (sp.tan, sp.sec) and sp.cos(part.args[0]).is_zero:
+            return False
+        if part.func in (sp.cot, sp.csc) and sp.sin(part.args[0]).is_zero:
+            return False
+        if part.is_finite is False or part.is_real is False:
+            return False
+    return True
+
+
+_ZERO = r"(?:0+(?:\.0*)?|\.0+)"
+_NON_FINITE = re.compile(r"(?<![A-Za-z])(?:nan|zoo|oo|inf)(?![A-Za-z])", re.IGNORECASE)
+_NON_POSITIVE_LOG = re.compile(rf"\\(?:ln|log)[({{](?:\+?{_ZERO}|-(?:\d+(?:\.\d*)?|\.\d+))[)}}]")
+
+
+def _clean_latex_groups(text: str) -> bool:
+    """Match TeX groups, including nested fractions. Escaped braces are literal."""
+    stack: list[int] = []
+    groups: dict[int, int] = {}
+    for token in re.finditer(r"\\.|[{}]", text):
+        if token[0] == "{":
+            stack.append(token.start())
+        elif token[0] == "}":
+            if not stack:
+                return False
+            start = stack.pop()
+            body = text[start + 1 : token.start()]
+            if not body:
+                return False
+            groups[token.end()] = start
+            if re.fullmatch(rf"[+-]?{_ZERO}", body):
+                # Look behind the whole numerator, not just its final brace.
+                numerator = groups.get(start, start - 1)
+                if re.search(r"\\[td]?frac$", text[:numerator]):
+                    return False
+    return not stack
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +91,7 @@ class UglyNumberFilter:
         return add_depth + child_max
 
     def _check_scalar_expr(self, expr: Any, sp: Any) -> bool:
-        if expr is None:
+        if not isinstance(expr, sp.Expr):
             return False
         if expr.has(sp.oo, -sp.oo, sp.zoo, sp.nan, sp.I):
             return False
@@ -66,13 +118,16 @@ class UglyNumberFilter:
         if _est_terms(expr, self.max_term_count + 1) > self.max_term_count:
             return False
 
-        return True
+        try:
+            return _defined_numeric_parts(expr, sp)
+        except (ArithmeticError, TypeError, ValueError, RecursionError):
+            return False
 
     def is_clean_expr(self, expr: Any) -> bool:
         """Return True iff a SymPy expression / Matrix / sequence passes all numerical & structural bounds."""
         import sympy as sp
 
-        if expr is None:
+        if expr is None or isinstance(expr, bool):
             return False
         if isinstance(expr, (int, float)):
             if isinstance(expr, float) and not math.isfinite(expr):
@@ -93,7 +148,14 @@ class UglyNumberFilter:
 
     def is_clean_latex(self, latex_str: str) -> bool:
         s = str(latex_str or "").strip()
-        return 0 < len(s) <= self.max_latex_len
+        if not s or len(s) > self.max_latex_len or _NON_FINITE.search(s):
+            return False
+        text = re.sub(r"\s+|\\(?:left|right)\b", "", s)
+        return (
+            _clean_latex_groups(text)
+            and not _NON_POSITIVE_LOG.search(text)
+            and not re.search(r"\\sqrt\{-(?:[1-9]\d*|0\.\d*[1-9]\d*)\}", text)
+        )
 
     def is_clean_problem(
         self,
@@ -104,7 +166,11 @@ class UglyNumberFilter:
     ) -> bool:
         if prompt_latex and not self.is_clean_latex(prompt_latex):
             return False
-        if expected_latex and not self.is_clean_latex(expected_latex):
+        if expected_latex and (
+            not self.is_clean_latex(expected_latex)
+            or r"\infty" in expected_latex
+            or "∞" in expected_latex
+        ):
             return False
         for expr in expressions:
             if not self.is_clean_expr(expr):
