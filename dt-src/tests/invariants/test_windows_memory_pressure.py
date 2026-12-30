@@ -89,6 +89,92 @@ def test_first_pressure_does_not_load_unused_retrieval_caches(monkeypatch, level
     release.assert_called_once_with(aggressive=level == guard.CRITICAL)
 
 
+@pytest.mark.parametrize("blocking_step", ["sweep", "reclaim", "callback"])
+def test_pressure_cleanup_allows_other_threads_to_read_state(monkeypatch, blocking_step):
+    import threading
+
+    memory = guard.ResourceGuard()
+    entered, inspected = threading.Event(), threading.Event()
+    levels = []
+    completed = []
+
+    def inspect_from_worker():
+        if entered.wait(3):
+            levels.append(memory.status_snapshot()["level"])
+            inspected.set()
+
+    def unload(*args, **kwargs):
+        # A model can hold its own lock while consulting the guard. An unload
+        # waiting for that worker must not also hold the guard's state lock.
+        entered.set()
+        completed.append(inspected.wait(1))
+
+    monkeypatch.setattr(governor, "sweep", unload if blocking_step == "sweep" else Mock())
+    monkeypatch.setattr(
+        guard, "release_unused_memory", unload if blocking_step == "reclaim" else Mock()
+    )
+    if blocking_step == "callback":
+        memory.add_transition_callback(unload)
+    worker = threading.Thread(target=inspect_from_worker)
+    worker.start()
+    try:
+        assert memory.trigger_external_pressure(guard.PRESSURE) == guard.PRESSURE
+    finally:
+        worker.join(4)
+    assert not worker.is_alive()
+    assert levels == [guard.PRESSURE]
+    assert completed == [True]
+
+
+def test_suspend_during_eviction_is_published_before_unload_finishes(monkeypatch):
+    import threading
+
+    memory = guard.ResourceGuard()
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    started, finish = threading.Event(), threading.Event()
+    seen = []
+
+    def sweep(*, mode):
+        started.set()
+        finish.wait(3)
+
+    monkeypatch.setattr(governor, "sweep", sweep)
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    memory.add_transition_callback(seen.append)
+    worker = threading.Thread(target=memory.trigger_external_pressure, args=(guard.PRESSURE,))
+    worker.start()
+    try:
+        assert started.wait(2)
+        assert memory.on_power_suspend() == memory.level == guard.SUSPENDED
+        assert seen == []
+    finally:
+        finish.set()
+        worker.join(4)
+    assert not worker.is_alive()
+    assert seen == [guard.PRESSURE, guard.SUSPENDED]
+    assert memory.on_power_resume(_host_pressure(256)) == guard.CRITICAL
+    assert seen[-1] == guard.CRITICAL
+
+
+def test_nested_pressure_notifications_are_delivered_in_transition_order(monkeypatch):
+    memory = guard.ResourceGuard()
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    seen = []
+
+    def escalate(level):
+        if level == guard.PRESSURE:
+            memory.trigger_external_pressure(guard.CRITICAL)
+
+    memory.add_transition_callback(escalate)
+    memory.add_transition_callback(seen.append)
+    level = memory.trigger_external_pressure(guard.PRESSURE)
+    assert seen == [guard.PRESSURE, guard.CRITICAL]
+    assert level == memory.level == guard.CRITICAL
+    assert memory.status_snapshot()["transitions"] == 2
+
+
 def test_moderate_pressure_evicts_already_loaded_caches(monkeypatch):
     memory = guard.ResourceGuard()
     release, sweep, clear = Mock(), Mock(), Mock()

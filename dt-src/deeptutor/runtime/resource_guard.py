@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 import ctypes
 from dataclasses import dataclass
 import logging
@@ -226,6 +228,10 @@ class ResourceGuard:
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._critical_callbacks: list[Callable[[str], None]] = []
+        self._actions: deque[
+            tuple[str, str, tuple[Callable[[str], None], ...], HostMemorySample | None]
+        ] = deque()
+        self._dispatching = False
 
     @property
     def level(self) -> str:
@@ -335,7 +341,7 @@ class ResourceGuard:
     ) -> str:
         """Evaluate one memory telemetry sample with 3s enter / 25s exit hysteresis."""
         ts = self._clock() if now is None else float(now)
-        with self._lock:
+        with self._transition():
             if sample is None:
                 sample = self._sampler(self._fresh_host_tree_bytes(ts))
             self._last_sample = sample
@@ -356,10 +362,9 @@ class ResourceGuard:
                     and (ts - self._pending_since) >= self.enter_hold_s
                 ):
                     self._set_level_locked(target, sample=sample)
-                return self._level
 
             # De-escalation path (strict step-wise hysteresis >= 25s)
-            if current == CRITICAL:
+            elif current == CRITICAL:
                 if self._can_exit_critical(sample):
                     if self._pending_level != PRESSURE:
                         self._pending_level = PRESSURE
@@ -372,9 +377,8 @@ class ResourceGuard:
                 else:
                     self._pending_level = None
                     self._pending_since = None
-                return self._level
 
-            if current == PRESSURE:
+            elif current == PRESSURE:
                 if self._can_exit_pressure(sample):
                     if self._pending_level != NORMAL:
                         self._pending_level = NORMAL
@@ -387,11 +391,33 @@ class ResourceGuard:
                 else:
                     self._pending_level = None
                     self._pending_since = None
-                return self._level
+            else:
+                self._pending_level = None
+                self._pending_since = None
+        return self.level
 
-            self._pending_level = None
-            self._pending_since = None
-            return self._level
+    @contextmanager
+    def _transition(self) -> Iterator[None]:
+        # Publish state under the condition lock. Model unloads and cache
+        # sweeps acquire their own locks and may call back into the guard.
+        with self._lock:
+            yield
+            if self._dispatching or not self._actions:
+                return
+            self._dispatching = True
+        try:
+            while True:
+                with self._lock:
+                    if not self._actions:
+                        self._dispatching = False
+                        return
+                    prev, level, callbacks, sample = self._actions.popleft()
+                logger.info("ResourceGuard level transition: %s -> %s", prev, level)
+                self._apply_transition_actions(level, callbacks, sample=sample)
+        except BaseException:
+            with self._lock:
+                self._dispatching = False
+            raise
 
     def _set_level_locked(self, next_level: str, *, sample: HostMemorySample | None = None) -> None:
         prev = self._level
@@ -402,10 +428,7 @@ class ResourceGuard:
         self._pending_since = None
         self._transitions += 1
         self._cond.notify_all()
-        callbacks = tuple(self._critical_callbacks)
-        # Execute side effects outside lock? We trigger lightweight sweeps safely.
-        logger.info("ResourceGuard level transition: %s -> %s", prev, next_level)
-        self._apply_transition_actions(next_level, callbacks, sample=sample)
+        self._actions.append((prev, next_level, tuple(self._critical_callbacks), sample))
 
     def _apply_transition_actions(
         self,
@@ -455,19 +478,20 @@ class ResourceGuard:
         normalized = str(level or "").upper()
         if normalized not in {NORMAL, PRESSURE, CRITICAL}:
             raise ValueError(f"Unsupported pressure level: {level}")
-        with self._lock:
+        with self._transition():
             if self._level != SUSPENDED:
                 self._set_level_locked(normalized)
-            return self._level
+        return self.level
 
     def on_power_suspend(self) -> str:
-        with self._lock:
+        with self._transition():
             self._set_level_locked(SUSPENDED)
-            return self._level
+        return self.level
 
     def on_power_resume(self, sample: HostMemorySample | None = None) -> str:
-        with self._lock:
-            if self._level == SUSPENDED:
+        with self._transition():
+            suspended = self._level == SUSPENDED
+            if suspended:
                 # A short sleep can leave the pre-suspend process tree inside
                 # its TTL. Do not admit background work before sampling afresh.
                 self._host_tree_private_bytes = None
@@ -488,8 +512,7 @@ class ResourceGuard:
                     next_level = PRESSURE
                 self._last_sample = sample
                 self._set_level_locked(next_level, sample=sample)
-                return self._level
-        return self.evaluate(sample)
+        return self.level if suspended else self.evaluate(sample)
 
     def reject_if_critical(self) -> None:
         if self.level == CRITICAL:
