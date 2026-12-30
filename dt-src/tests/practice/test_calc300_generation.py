@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from deeptutor.services.practice.calc_drill import (
@@ -11,6 +13,7 @@ from deeptutor.services.practice.calc_drill import (
     get_level_spec,
 )
 from deeptutor.services.practice.calc_drill.registry import _verify_problem_answer
+from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
 
 
 @pytest.mark.parametrize(
@@ -65,3 +68,24 @@ def test_clean_canonical_fallback_keeps_requested_seed():
     result = generate_with_filter(build, level, 22, max_retries=1)
     assert calls == [22, level.canonical_seed]
     assert result.seed == 22
+
+
+@pytest.mark.parametrize(
+    ("level", "seed"), [(90, 407127514), (93, 421911273), (96, 231131858), (89, 17)]
+)
+def test_high_derivatives_stay_clean_after_expansion(level, seed):
+    import sympy as sp
+
+    problem = generate_problem(level, seed)
+    match = re.fullmatch(r"f\(x\) = (.*),\\; f\^\{\((\d+)\)\}\((x|0)\)", problem.prompt_latex)
+    assert match, problem.prompt_latex
+    function, order, at = match.groups()
+    x = sp.Symbol("x", real=True)
+    derivative = sp.diff(_parse_calc_sympy(function), x, int(order))
+    if at == "0":
+        derivative = derivative.subs(x, 0)
+    key = _parse_calc_sympy(problem.expected_answer)
+    assert key is not None and sp.simplify(key - derivative) == 0
+    assert DEFAULT_UGLY_FILTER.is_clean_expr(sp.expand(key))
+    assert _verify_problem_answer(problem, problem.expected_answer)[0]
+    assert not _verify_problem_answer(problem, f"({problem.expected_answer})+1")[0]

@@ -40,7 +40,9 @@ class DerivImplicitGenerator:
                     Fy_val = sp.diff(F, y).subs({x: x0, y: y0})
                 rhs = int(F.subs({x: x0, y: y0}))
                 ans = sp.Rational(-int(sp.diff(F, x).subs({x: x0, y: y0})), int(Fy_val))
-                prompt_latex = rf"{sp.latex(F)} = {rhs},\; \left.\frac{{dy}}{{dx}}\right|_{{({x0},{y0})}}"
+                prompt_latex = (
+                    rf"{sp.latex(F)} = {rhs},\; \left.\frac{{dy}}{{dx}}\right|_{{({x0},{y0})}}"
+                )
                 hint_zh = "把 y 看成 x 的函数，对方程两边求导，最后再代入点的坐标。"
                 hint_en = "Differentiate both sides with respect to x, treating y as a function of x. Substitute the point last."
             elif variant == 1:
@@ -175,7 +177,9 @@ class DerivParametric2ndGenerator:
                 y_t = b * t**3 + c * t**2
                 d1 = sp.diff(y_t, t) / sp.diff(x_t, t)
                 ans = sp.simplify(sp.diff(d1, t) / sp.diff(x_t, t))
-                prompt_latex = rf"x = {sp.latex(x_t)},\; y = {sp.latex(y_t)},\; \frac{{d^2y}}{{dx^2}}"
+                prompt_latex = (
+                    rf"x = {sp.latex(x_t)},\; y = {sp.latex(y_t)},\; \frac{{d^2y}}{{dx^2}}"
+                )
                 hint_zh = "先看参数每变化一个单位，x 会怎样变化，再对斜率求导。"
                 hint_en = (
                     "Check how the parameter changes x before differentiating the slope again."
@@ -262,7 +266,9 @@ class DerivLogPowerGenerator:
                 expr_p = ((x + a) ** p * (x + b) ** q) / ((x + c) ** r)
                 deriv_p = sp.simplify(sp.diff(expr_p, x).subs(x, d))
                 ans = deriv_p
-                prompt_latex = rf"f(x) = \frac{{(x+{a})^{{{p}}}(x+{b})^{{{q}}}}}{{(x+{c})^{{{r}}}}},\; f'({d})"
+                prompt_latex = (
+                    rf"f(x) = \frac{{(x+{a})^{{{p}}}(x+{b})^{{{q}}}}}{{(x+{c})^{{{r}}}}},\; f'({d})"
+                )
                 hint_zh = "先把乘积和商的对数拆成和与差，再求导。"
                 hint_en = "Expand the logarithm of the product and quotient before differentiating."
                 in_kind = "number"
@@ -372,7 +378,9 @@ class DerivLeibnizNthGenerator:
                 subject_id="u_calc",
                 primary_misconception_code="uc_leibniz_binom_miss",
             )
-            return prob, (ans,)
+            # Multiplying a factored polynomial back out during answer entry
+            # can expose coefficients larger than the printed factors.
+            return prob, (ans, sp.expand(ans))
 
         return generate_with_filter(_build, level, seed, ugly_filter=ugly_filter)
 
