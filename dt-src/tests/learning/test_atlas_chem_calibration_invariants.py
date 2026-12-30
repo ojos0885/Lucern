@@ -883,6 +883,103 @@ def test_sulfuric_acid_dilution_checks_local_heating(layer):
         assert single_errors
 
 
+def test_standard_gas_examples_observe_phase_and_precision():
+    """Recompute the numeric cases from the textbook 0 °C, 1 atm convention."""
+    vm = 22.4
+    expected = {
+        # Prompt fragment, input that controls the precision, displayed result.
+        "22.4 L 氧气": ("物质的量", f"{22.4 / vm:.2f} mol"),
+        "11.2 L 氢气": ("物质的量", f"{11.2 / vm:.3f} mol"),
+        "5.60 L": ("71.0 g/mol", f"{5.60 / vm * 71:.1f} g"),
+        "摩尔氯原子": ("11.2 L", f"{11.2 / vm * 2:.2f} mol"),
+        "2.24 L 氯化氢": ("0.500 L", f"{2.24 / vm / .500:.3f} mol/L"),
+        "4.48 L 氯化氢": ("1.00 L", f"{4.48 / vm / 2:.3f} mol/L"),
+        "1.12 L 干燥氢气": ("锌", f"{1.12 / vm * 2:.3f} mol"),
+        "1.00 mol/L": ("0.100 L", f"{.100 * 1 / 2 * vm:.2f} L"),
+        "等体积的氮气和氧气": ("平均摩尔质量", f"{(28+32)/2:.1f} g/mol"),
+        "体积比为 3∶1": ("平均摩尔质量", f"{(3*28+32)/4:.1f} g/mol"),
+    }
+    seen = set()
+
+    def check(prompt, answer):
+        for q, v in zip(re.split("[①②③④]", prompt), re.split("[①②③④]", answer), strict=True):
+            if "标准状况" not in q:
+                continue
+            assert "0 ℃、1 atm" in q, q
+            if any(name in q for name in ("纯水", "三氧化硫", "四氯化碳")):
+                if "密度" in q:
+                    assert v.strip().lstrip("①②③④").strip() == "能用质量除以密度"
+                else:
+                    assert "不能" in v, (q, v)
+                seen.update(name for name in ("水", "三氧化硫", "四氯化碳") if name in q)
+                continue
+            (key,) = [key for key in expected if key in q]
+            condition, value = expected[key]
+            assert condition in q and value in v, (q, v, value)
+            seen.add(key)
+
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(HIGH) if layer == "banks" else (r["spec"] for r in _pack(HIGH, layer))
+        for spec in specs:
+            if "标准状况" not in str(spec):
+                continue
+            for data, _, ok, error in _enumerate_full_variant_envs(spec["variant_pool"])[0]:
+                assert ok, error
+                if "标准状况" in data.get("sc", ""):
+                    check(data["sc"], data["ok"])
+                    for gas, amount, doubled in (
+                        ("氧气", "1.00", "2.00"),
+                        ("氢气", "0.500", "1.00"),
+                    ):
+                        correct = f"{gas}约为 {amount} mol"
+                        if correct not in data["ok"]:
+                            continue
+                        wrong = data["ok"].replace(correct, f"{gas}约为 {doubled} mol")
+                        for label in ("w1", "w2", "w3"):
+                            if data[label] == wrong:
+                                assert data["tag_" + label] == "hc_molar_mass_na_unit"
+                if "标准状况" in data.get("review", ""):
+                    check(data["review"], data["right"])
+            for part in (spec, spec["unseen_transfer"]):
+                for step in part["steps"]:
+                    prompt = step["prompt_zh"]
+                    if step["answer_type"] != "choice":
+                        continue
+                    if "标准状况" in prompt:
+                        check(prompt, step["options"][step["expected_answer"]])
+                        if "平均摩尔质量" in prompt:
+                            code = "hc_avogadro_tp_cond_miss"
+                            assert set(step["distractor_misconceptions"].values()) == {code}
+                            assert "体积比" in step["why_zh"]
+                        if "锌" in prompt:
+                            assert set(step["distractor_misconceptions"].values()) == {
+                                "hc_atom_not_balanced"
+                            }
+                        if "氯化氢" in prompt and "溶液" in prompt:
+                            assert set(step["distractor_misconceptions"].values()) == {
+                                "hc_conc_dilute_vol_mix"
+                            }
+                    sub = step["hints"][1]
+                    if "标准状况" in sub["prompt_zh"]:
+                        check(sub["prompt_zh"], sub["sub_options"][sub["sub_expected"]])
+    assert seen == expected.keys() | {"水", "四氯化碳", "三氧化硫"}
+
+
+def test_standard_gas_checkpoint_in_both_languages():
+    make = importlib.import_module("deeptutor.learning.atlas.kc_templates.h_chem").TEMPLATES[
+        "h_chem.m1.k3"
+    ]
+    for seed in range(10):
+        for unseen in (True, False):
+            item = make(random.Random(seed), unseen=unseen)
+            for stem in (item.stem_zh, item.stem_en):
+                assert "atm" in stem and "circ" in stem
+                if unseen:
+                    assert "0.500 mol" in stem
+                else:
+                    assert "22.4 L" in stem
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
