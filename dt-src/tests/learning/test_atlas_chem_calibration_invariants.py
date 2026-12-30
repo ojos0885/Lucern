@@ -2906,6 +2906,53 @@ def _kit_states(template, params, *, click=None):
         yield tuple(state["byIdText"] for state in row["states"])
 
 
+@pytest.mark.parametrize(
+    "template,parameter,slider,initial",
+    [
+        ("chem_equilibrium_v1", "q", "eq-q", "3.24523"),
+        ("chem_equilibrium_v1", "q", "eq-q", "2.34525"),
+        ("chem_equilibrium_v1", "q", "eq-q", "0.1000012"),
+        ("chem_equilibrium_v1", "q", "eq-q", "1.00000001"),
+        ("chem_ionic_coexist_mole_v1", "n_mol", "icm-n", "0.505"),
+        ("bio_population_ecosystem_flow_v1", "r_rate", "pef-r", "0.205"),
+    ],
+)
+def test_science_slider_default_is_on_its_own_grid(template, parameter, slider, initial):
+    # Browsers snap range.value to min + n * step before the first draw.
+    # The project's Node DOM accepts invalid defaults without snapping.
+    params = {parameter: float(initial)}
+    if parameter == "q":
+        params["k"] = float(initial)
+    html = render_visualizer_template(template, params)
+    (tag,) = re.findall(rf'<input\b[^>]*\bid="{slider}"[^>]*>', html)
+    fields = dict(re.findall(r'(\w+)="([^"]*)"', tag))
+    value = Fraction(fields["value"])
+    assert value == Fraction(initial)
+    assert (value - Fraction(fields["min"])) % Fraction(fields["step"]) == 0
+    if parameter == "q":
+        ((state,),) = _kit_states(template, [params])
+        assert "Q=K" in state["eq-dir"]
+        assert float(state["eq-qv"]) == float(initial)
+        assert float(state["eq-k-show"].split("=")[1]) == float(initial)
+
+
+@pytest.mark.parametrize(
+    "quotient,constant", [(1.0, 1.000001), (1.00000001, 1.0), (1.0000000008, 1.0000000007)]
+)
+def test_near_equilibrium_displays_resolvable_quotient_and_constant(quotient, constant):
+    params = dict(q=quotient, k=constant)
+    ((state,),) = _kit_states("chem_equilibrium_v1", [params])
+    direction = state["eq-dir"]
+    displayed_q = float(direction.split("，")[0].split("=")[1])
+    displayed_k = float(state["eq-k-show"].split("=")[1])
+    assert ("Q<K" if quotient < constant else "Q>K") in direction
+    assert displayed_q != displayed_k
+    assert displayed_q < constant if quotient < constant else displayed_q > constant
+    assert (displayed_q < displayed_k) == (quotient < constant)
+    assert state["eq-q-svg"] == "Q=" + direction.split("，")[0].split("=")[1].strip()
+    assert state["eq-k-svg"] == "K=" + state["eq-k-show"].split("=")[1].strip()
+
+
 def test_equilibrium_constant_and_reaction_quotient_respond_to_different_controls():
     params = [dict(k=4, q=4, delta_h=-92, inert=mode) for mode in ("const_V", "const_P")]
     # For 2 A(g) ⇌ A₂(g) both partial pressures halve on the constant-P path.

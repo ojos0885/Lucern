@@ -23,6 +23,10 @@ from .h_chem_b import _build_chem_vsepr_crystal_cell as _build_chem_vsepr_crysta
 def _build_chem_equilibrium(params: dict[str, Any]) -> str:
     k_val = _safe_float(params.get("k", 4.0), 4.0, lo=0.1, hi=1000.0)
     q_init = _safe_float(params.get("q", 1.0), 1.0, lo=0.1, hi=10.0)
+    # A range input snaps off-grid values before JS runs. Keep an explicitly
+    # supplied Q = K on the grid even when it has more than four decimal places.
+    q_places = len(str(q_init).partition(".")[2])
+    q_step = 10.0 ** -max(4, q_places)
     delta_h = _safe_float(params.get("delta_h", -92.0), -92.0, lo=-5000.0, hi=5000.0)
     inert = _safe_str(params.get("inert"), "none")
     if inert not in ("none", "const_V", "const_P"):
@@ -34,8 +38,8 @@ def _build_chem_equilibrium(params: dict[str, Any]) -> str:
         inert,
     )
     body = f"""<section class="ctrl-bar">
-  <label for="eq-q">扰动前反应商 <i class="lk-var">Q</i> = <strong id="eq-qv">{q_init:g}</strong>
-    <input id="eq-q" class="lk-slider" type="range" min="0.1" max="10" step="0.0001" value="{q_init:g}" data-param="q" aria-label="调整反应商Q">
+  <label for="eq-q">扰动前反应商 <i class="lk-var">Q</i> = <strong id="eq-qv">{q_init}</strong>
+    <input id="eq-q" class="lk-slider" type="range" min="0.1" max="10" step="{q_step}" value="{q_init}" data-param="q" aria-label="调整反应商Q">
   </label>
   {seg_inert}
   <button type="button" id="eq-heat" aria-pressed="false" aria-label="在原组成和压强下比较两种温度">升温至 510 K</button>
@@ -63,7 +67,7 @@ def _build_chem_equilibrium(params: dict[str, Any]) -> str:
         <text id="eq-k-svg" class="ve-el lk-halo" x="167" y="76" text-anchor="middle">K={k_val:.1f}</text>
         <circle id="eq-q-halo" cx="120" cy="106" r="14" fill="url(#ceq-halo)"/>
         <circle id="eq-q-dot" cx="120" cy="106" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-        <text id="eq-q-svg" class="ts lk-halo" x="120" y="148" text-anchor="middle">Q={q_init:g}</text>
+        <text id="eq-q-svg" class="ts lk-halo" x="120" y="148" text-anchor="middle">Q={q_init}</text>
       </g>
       <g data-s="2" data-ref="qk">
         <rect x="28" y="192" width="278" height="176" rx="8" fill="var(--bg)" fill-opacity="0.55" stroke="var(--border)"/>
@@ -104,9 +108,6 @@ def _build_chem_equilibrium(params: dict[str, Any]) -> str:
         const el = id => document.getElementById('eq-' + id);
         const q = document.getElementById('eq-q'), heat = document.getElementById('eq-heat');
         let heated = false;
-        function fmt(x) {
-            return String(+x.toPrecision(5));
-        }
         // For 2A ⇌ A₂ at fixed T and V, a + 2b = total.
         // Integrate da/dt = total - a - 2 K a² using elapsed relaxation times.
         function rates(a, b, K) {
@@ -134,7 +135,12 @@ def _build_chem_equilibrium(params: dict[str, Any]) -> str:
             const original = +q.value;
             const Q = factor*original;
             const K = K0*Math.exp(heated ? dH*1000/8.314*(1/500-1/510) : 0);
-            const equal = Math.abs(Q-K) <= 1e-10*Math.max(Q,K);
+            const equal = Math.abs(Q-K) <= Number.EPSILON*Math.max(Q,K);
+            let digits = 6;
+            const fmt = x => String(+x.toPrecision(digits));
+            // A nonzero direction must be legible in the displayed numbers.
+            while(digits < 17 && (Number(fmt(original)) !== original ||
+                  (!equal && fmt(Q) === fmt(K)))) digits++;
             const dir = equal ? '平衡态 (Q=K)' : Q<K ? '正向反应 (Q<K)' : '逆向反应 (Q>K)';
             const low = Math.min(-1,Math.log10(K)), high = Math.max(1.35,Math.log10(K));
             const x = v => 75 + 184*(Math.log10(v)-low)/(high-low);

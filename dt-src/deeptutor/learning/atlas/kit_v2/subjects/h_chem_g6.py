@@ -206,6 +206,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
     if ph_env not in ("acid", "neutral", "alkali", "fe3_oxid"):
         ph_env = "acid"
     n_mol = _safe_float(params.get("n_mol"), 1.0, 0.5, 4.0)
+    n_step = 10.0 ** -max(2, len(str(n_mol).partition(".")[2]))
     temp_cond = _safe_str(params.get("temp_cond"), "stp")
     if temp_cond not in ("stp", "non_stp", "liquid"):
         temp_cond = "stp"
@@ -255,7 +256,7 @@ def _build_chem_ionic_coexist_mole(params: dict[str, Any]) -> str:
   {seg_ph}
   {seg_color}
   <div id="icm-gas">
-    {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=0.01)}
+    {_slider("icm-n", "物质的量 n", "icm-nv", f"{n_mol:g} mol", 0.5, 4.0, n_mol, "调节物质的量 n", step=n_step)}
     {seg_cond}
   </div>
   <button type="button" id="icm-reset" data-go="reset" aria-label="重置 Reset">重置</button>

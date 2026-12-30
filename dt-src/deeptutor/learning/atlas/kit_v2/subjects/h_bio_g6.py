@@ -12,7 +12,6 @@ from functools import lru_cache
 import gzip
 from html import escape
 import json
-from pathlib import Path
 from typing import Any
 
 from ..shell import (
@@ -395,6 +394,7 @@ def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
     r = _safe_float(params.get("r_rate"), 0.6, 0.2, 1.0)
+    rate_step = 10.0 ** -max(2, len(str(r).partition(".")[2]))
     k = _safe_int(params.get("k_cap"), 600, 200, 1000)
     eff = _safe_int(params.get("eff_pct"), 15, 10, 20)
     controls = _choice(
@@ -408,7 +408,9 @@ def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
         ],
         params.get("mode"),
     )
-    controls += _slider("pef-r", "内禀增长率 r", "pef-rv", str(r), 0.2, 1, r, "内禀增长率", 0.01)
+    controls += _slider(
+        "pef-r", "内禀增长率 r", "pef-rv", str(r), 0.2, 1, r, "内禀增长率", rate_step
+    )
     controls += _slider("pef-k", "容纳量 K", "pef-kv", str(k), 200, 1000, k, "环境容纳量")
     controls += _slider("pef-eff", "逐级传递效率", "pef-ev", f"{eff}%", 10, 20, eff, "传递效率")
     controls += _slider("pef-day", "观察时刻", "pef-dv", "5", 0, 32, 5, "观察时刻")
