@@ -280,20 +280,37 @@ async def handle_power_event(
         with _STATE_LOCK:
             _SUSPENDED = True
             _SUSPENDED_AT = time.monotonic()
+            suspended_after = _RESUME_COUNT
+
+        def still_suspended() -> bool:
+            with _STATE_LOCK:
+                return _SUSPENDED and _RESUME_COUNT == suspended_after
+
+        def finish_suspend() -> tuple[int, int]:
+            # Recheck on the worker too. It may have waited in the executor
+            # while a new foreground session opened a focus segment.
+            truncated = _truncate_focus_ledger_on_suspend(home) if still_suspended() else 0
+            checkpoints = _passive_wal_checkpoints(home) if still_suspended() else 0
+            return truncated, checkpoints
+
         guard.on_power_suspend()
         await _retire_resume_task(owner)
         with _HOOK_LOCK:
             suspend_hooks = tuple(_SUSPEND_HOOKS)
         for hook in suspend_hooks:
+            if not still_suspended():
+                break
             try:
                 result = hook()
                 if asyncio.iscoroutine(result):
                     await result
             except Exception:
                 logger.debug("Power-suspend hook failed", exc_info=True)
-        await _notify_llama_supervisor("suspend")
-        truncated_focus = await asyncio.to_thread(_truncate_focus_ledger_on_suspend, home)
-        checkpointed = await asyncio.to_thread(_passive_wal_checkpoints, home)
+        if still_suspended():
+            await _notify_llama_supervisor("suspend")
+        truncated_focus, checkpointed = (0, 0)
+        if still_suspended():
+            truncated_focus, checkpointed = await asyncio.to_thread(finish_suspend)
         return {
             "state": "suspend",
             "guard_level": guard.level,

@@ -124,7 +124,6 @@ def simulated_power(tmp_path, monkeypatch):
     monkeypatch.setattr(power, "_renew_coordinator_leases", lambda *args: 0)
     monkeypatch.setattr(power, "_renew_web_source_leases", lambda *args: 0)
     monkeypatch.setattr(power, "_notify_llama_supervisor", notify)
-    monkeypatch.setattr(power, "_truncate_focus_ledger_on_suspend", lambda home: 0)
     original_catchup = power._post_resume_catchup
     monkeypatch.setattr(power, "_post_resume_catchup", catchup)
 
@@ -300,3 +299,59 @@ async def test_resume_uses_running_scheduler_and_retries_only_failed_sync(
         assert scheduler._startup_pull_blocked
     if scenario == "offline-then-online":
         assert not scheduler._startup_pull_blocked
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("blocked", ["hook", "supervisor"])
+async def test_late_suspend_cannot_truncate_post_resume_activity(
+    tmp_path, simulated_power, monkeypatch, blocked
+):
+    from deeptutor.services.focus_ledger.service import record_heartbeat
+    from deeptutor.services.storage.sqlite_conn import SQLITE_POOL_ENV
+
+    env = simulated_power
+    monkeypatch.setenv(SQLITE_POOL_ENV, "0")
+    calls = []
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def slow_step(name):
+        if blocked == name and not entered.is_set():
+            entered.set()
+            await release.wait()
+
+    async def notify(state):
+        calls.append(state)
+        if state == "suspend":
+            await slow_step("supervisor")
+
+    async def hook():
+        await slow_step("hook")
+
+    monkeypatch.setattr(env.power, "_SUSPEND_HOOKS", [hook, lambda: calls.append("second")])
+    monkeypatch.setattr(env.power, "_notify_llama_supervisor", notify)
+    db = tmp_path / "data" / "user" / "learning_profile" / "focus_ledger.sqlite3"
+    stale = asyncio.create_task(env.emit("suspend"))
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        await env.emit("resume", 9000)
+        assert await asyncio.wait_for(env.seen.get(), 2) == 9000
+        record_heartbeat(
+            client_event_id="after-wake", surface_kind="reading", delta_sec=15, db_path=db
+        )
+        release.set()
+        result = await asyncio.wait_for(stale, 3)
+        with closing(sqlite3.connect(db)) as conn:
+            assert conn.execute("SELECT status FROM focus_duration_segments").fetchall() == [
+                ("open",)
+            ]
+        assert calls == (["resume"] if blocked == "hook" else ["second", "suspend", "resume"])
+        assert result["truncated_focus_segments"] == result["checkpointed_dbs"] == 0
+        assert not env.state.power_resume_task.done()
+        assert (await env.emit("suspend"))["truncated_focus_segments"] == 1
+    finally:
+        release.set()
+        tasks = {stale, getattr(env.state, "power_resume_task", None)} - {None}
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
