@@ -2,7 +2,7 @@
 
 Implements:
 - `u_calc`: 43 canonical checkers + 9 legacy aliases, self-contained calculus LaTeX/AST parser,
-  pure additive `+C` AST check, `strip_log_abs` derivative equivalence + multi-point real-domain `sp.log` probe,
+  pure additive `+C` AST check, derivative equivalence with symbolic real-domain restrictions,
   250 ms SymPy soft timeout + arc-length/polar pre-simplification + `mpmath.quad` fallback,
   structured parsers (multi-assign, interval sets, vectors, number sets, zero-denom safe 3D lines, implicit surfaces),
   and 6 calculus step chains in `verify_univ_steps()`.
@@ -1621,175 +1621,194 @@ def _presimplify_integrand(expr: Any, var: Any) -> Any:
         return expr
 
 
+def _mp_real_function(expr: Any, var: Any, mp: Any, deadline: float) -> Any:
+    """Interpret typed, real-valued SymPy nodes without compiling source text."""
+    import sympy as sp
+
+    functions = {
+        sp.Abs: abs,
+        sp.sin: mp.sin,
+        sp.cos: mp.cos,
+        sp.tan: mp.tan,
+        sp.cot: mp.cot,
+        sp.sec: mp.sec,
+        sp.csc: mp.csc,
+        sp.asin: mp.asin,
+        sp.acos: mp.acos,
+        sp.atan: mp.atan,
+        sp.acot: mp.acot,
+        sp.sinh: mp.sinh,
+        sp.cosh: mp.cosh,
+        sp.tanh: mp.tanh,
+        sp.asinh: mp.asinh,
+        sp.acosh: mp.acosh,
+        sp.atanh: mp.atanh,
+        sp.exp: mp.exp,
+        sp.log: mp.log,
+        sp.erf: mp.erf,
+        sp.sign: mp.sign,
+    }
+    nodes_left = _MAX_AST_NODES
+
+    def _build(node: Any, depth: int = 0) -> Any:
+        nonlocal nodes_left
+        nodes_left -= 1
+        if nodes_left < 0 or depth > _MAX_MATH_DEPTH or time.perf_counter() >= deadline:
+            raise ValueError("Quadrature expression budget exceeded")
+        if node == var:
+            return lambda x: x
+        if node == sp.pi:
+            return lambda x: mp.pi
+        if node == sp.E:
+            return lambda x: mp.e
+        if node.is_Rational:
+            value = mp.mpf(int(node.p)) / int(node.q)
+            return lambda x: value
+        if node.is_Float and node.is_finite:
+            value = mp.mpf(str(node))
+            return lambda x: value
+        if isinstance(node, (sp.Add, sp.Mul)):
+            terms = tuple(_build(term, depth + 1) for term in node.args)
+            if isinstance(node, sp.Add):
+                return lambda x: sum(f(x) for f in terms)
+            return lambda x: math.prod(f(x) for f in terms)
+        if isinstance(node, sp.Pow):
+            base, exponent = (_build(arg, depth + 1) for arg in node.args)
+
+            def _power(x: Any) -> Any:
+                a, b = base(x), exponent(x)
+                if abs(b) > 1000 or (a == 0 and b <= 0) or (a < 0 and b != mp.floor(b)):
+                    raise ValueError("Unsupported numeric power")
+                return mp.power(a, b)
+
+            return _power
+        if node.func in functions and len(node.args) == 1:
+            fn = functions[node.func]
+            inner = _build(node.args[0], depth + 1)
+
+            def _apply(x: Any) -> Any:
+                value = inner(x)
+                if (node.func in {sp.exp, sp.sinh, sp.cosh} and abs(value) > 1000) or abs(
+                    value
+                ) > 10**12:
+                    raise ValueError("Oversized function argument")
+                result = fn(value)
+                if not mp.isfinite(result) or mp.im(result):
+                    raise ValueError("Function outside its real domain")
+                return mp.re(result)
+
+            return _apply
+        raise ValueError("Unsupported quadrature operation")
+
+    compute = _build(expr)
+
+    def _evaluate(x: Any) -> Any:
+        if time.perf_counter() >= deadline:
+            raise TimeoutError("Quadrature deadline exceeded")
+        value = compute(x)
+        if not mp.isfinite(value) or mp.im(value):
+            raise ValueError("Non-real or nonfinite integrand")
+        return mp.re(value)
+
+    return _evaluate
+
+
 def _find_non_smooth_interior_zeros_mp(
     pre: Any,
     var: Any,
-    lo_sym: Any,
-    hi_sym: Any,
     lo_mp: Any,
     hi_mp: Any,
     *,
     budget_s: float = 0.15,
+    context: Any = None,
 ) -> list[Any]:
-    """Find sorted, deduplicated interior zeros of Abs(...) and fractional-power bases strictly inside (lo_mp, hi_mp)."""
-    import mpmath as mp
+    """Split the real interval at cusps, with a bounded root count and search time."""
+    import mpmath
     import sympy as sp
 
-    t0 = time.perf_counter()
+    mp = context if context is not None else mpmath.mp.clone()
+    deadline = time.perf_counter() + budget_s
     if not (mp.isfinite(lo_mp) and mp.isfinite(hi_mp)) or lo_mp >= hi_mp:
         return []
 
-    targets: list[Any] = []
-    seen_targets: set[Any] = set()
-    for node in pre.atoms(sp.Abs):
-        arg = node.args[0]
-        if var in arg.free_symbols and arg not in seen_targets:
-            seen_targets.add(arg)
-            targets.append(arg)
+    targets = {node.args[0] for node in pre.atoms(sp.Abs) if node.args[0].has(var)}
     for node in pre.atoms(sp.Pow):
-        exp = node.exp
-        if getattr(exp, "is_Rational", False) and 0 < exp < 1 and var in node.base.free_symbols:
-            if node.base not in seen_targets:
-                seen_targets.add(node.base)
-                targets.append(node.base)
+        if (
+            node.exp.is_Rational
+            and (node.exp < 0 or not node.exp.is_integer)
+            and node.base.has(var)
+        ):
+            targets.add(node.base)
+    if len(targets) > 12:
+        raise ValueError("Too many nonsmooth factors")
+    roots: list[Any] = []
+    width = hi_mp - lo_mp
+    eps = width * mp.mpf("1e-14")
 
-    if not targets:
-        return []
-
-    roots_mp: list[Any] = []
-    eps_tol = max(mp.mpf("1e-12"), (hi_mp - lo_mp) * mp.mpf("1e-12"))
-
-    def _add_root_mp(r_mp: Any) -> None:
-        if lo_mp + eps_tol < r_mp < hi_mp - eps_tol:
-            roots_mp.append(r_mp)
+    def add_root(point: Any) -> None:
+        if lo_mp + eps < point < hi_mp - eps:
+            roots.append(point)
+            if len(roots) > 128:
+                raise ValueError("Too many breakpoints")
 
     for arg in targets:
-        resolved = False
-        if (
-            time.perf_counter() - t0 < budget_s
-            and getattr(lo_sym, "is_real", False)
-            and getattr(hi_sym, "is_real", False)
-        ):
-            try:
-                sol = sp.solveset(arg, var, sp.Interval.open(lo_sym, hi_sym))
-                if sol is sp.S.EmptySet:
-                    resolved = True
-                elif getattr(sol, "is_FiniteSet", False) and len(sol) <= 64:
-                    all_ok = True
-                    cand_roots: list[Any] = []
-                    for r in sol:
-                        try:
-                            rv = complex(sp.N(r, 25))
-                            if abs(rv.imag) <= 1e-12:
-                                cand_roots.append(mp.mpf(str(sp.re(sp.N(r, 25)))))
-                        except Exception:
-                            all_ok = False
-                            break
-                    if all_ok:
-                        for rmp in cand_roots:
-                            _add_root_mp(rmp)
-                        resolved = True
-            except Exception:
-                pass
+        if time.perf_counter() >= deadline:
+            raise TimeoutError("Breakpoint deadline exceeded")
+        # Count affine trigonometric roots before enumerating even one.
+        if arg.func in {sp.sin, sp.cos} and arg.args[0].is_polynomial(var):
+            phase = sp.Poly(arg.args[0], var)
+            if phase.degree() == 1:
+                a, b = (mp.mpf(str(sp.N(c, 25))) for c in phase.all_coeffs())
+                shift = mp.pi / 2 if arg.func == sp.cos else mp.zero
+                left, right = sorted(((a * v + b - shift) / mp.pi for v in (lo_mp, hi_mp)))
+                first, last = mp.ceil(left), mp.floor(right)
+                if last - first > 64 or max(abs(first), abs(last)) > 10**12:
+                    raise ValueError("Too many oscillations for quadrature")
+                for index in range(int(first), int(last) + 1):
+                    add_root((index * mp.pi + shift - b) / a)
+                continue
+        if arg.is_polynomial(var):
+            poly = sp.Poly(arg, var)
+            if poly.degree() == 1:
+                root = -poly.nth(0) / poly.nth(1)
+                add_root(mp.mpf(str(sp.N(root, 25))))
+                continue
+            if poly.degree() <= 4 and (poly.domain.is_ZZ or poly.domain.is_QQ):
+                for root in poly.real_roots(multiple=False):
+                    add_root(mp.mpf(str(sp.N(root[0], 25))))
+                continue
 
-        if resolved:
-            continue
-
-        # Fast uniform sample sign-change scan + bisection fallback for trig / transcendental args
-        try:
-            arg_fn = sp.lambdify(var, arg, modules=["mpmath"])
-            n_samples = 256
-            step = (hi_mp - lo_mp) / n_samples
-            xs = [lo_mp + i * step for i in range(n_samples + 1)]
-            ys: list[Any] = []
-            for xv in xs:
-                try:
-                    yv = arg_fn(xv)
-                    if isinstance(yv, mp.mpc):
-                        yv = yv.real if abs(yv.imag) <= mp.mpf("1e-12") else None
-                    elif yv is not None:
-                        yv = mp.mpf(yv)
-                    if yv is not None and not mp.isfinite(yv):
-                        yv = None
-                except Exception:
-                    yv = None
-                ys.append(yv)
-
-            def _bisect_zero(a: Any, b: Any, fa: Any, fb: Any) -> Any:
+        # For remaining continuous kernels locate sign changes on a fixed grid.
+        # Even-multiplicity roots do not change the branch of an absolute value.
+        f = _mp_real_function(arg, var, mp, deadline)
+        samples = 256
+        step = width / samples
+        left = lo_mp
+        fl = f(left)
+        for i in range(1, samples + 1):
+            right = lo_mp + i * step if i < samples else hi_mp
+            fr = f(right)
+            if fr == 0:
+                add_root(right)
+            elif fl * fr < 0:
+                a, b = left, right
                 for _ in range(55):
                     mid = (a + b) / 2
-                    try:
-                        fm = arg_fn(mid)
-                        if isinstance(fm, mp.mpc):
-                            fm = fm.real if abs(fm.imag) <= mp.mpf("1e-12") else None
-                        elif fm is not None:
-                            fm = mp.mpf(fm)
-                    except Exception:
+                    fm = f(mid)
+                    if fm == 0 or b - a < eps:
                         break
-                    if fm is None or not mp.isfinite(fm):
-                        break
-                    if fm == 0 or (b - a) <= eps_tol:
-                        return mid
-                    if (fa > 0 and fm < 0) or (fa < 0 and fm > 0):
-                        b, fb = mid, fm
+                    if fl * fm < 0:
+                        b = mid
                     else:
-                        a, fa = mid, fm
-                return (a + b) / 2
+                        a = mid
+                add_root(mid)
+            left, fl = right, fr
 
-            for i in range(n_samples):
-                y0, y1 = ys[i], ys[i + 1]
-                if y0 is not None and i > 0 and abs(y0) <= mp.mpf("1e-13"):
-                    _add_root_mp(xs[i])
-                if y0 is not None and y1 is not None:
-                    if (y0 > 0 and y1 < 0) or (y0 < 0 and y1 > 0):
-                        _add_root_mp(_bisect_zero(xs[i], xs[i + 1], y0, y1))
-
-            # Handle tangent / even-multiplicity interior zeros via derivative sign-change refinement
-            try:
-                d_arg = sp.diff(arg, var)
-                if var in d_arg.free_symbols or d_arg != 0:
-                    d_fn = sp.lambdify(var, d_arg, modules=["mpmath"])
-                    for i in range(1, n_samples):
-                        y0, y1 = ys[i], ys[i + 1]
-                        if (
-                            y0 is not None
-                            and y1 is not None
-                            and abs(y0) < mp.mpf("1e-1")
-                            and abs(y1) < mp.mpf("1e-1")
-                        ):
-                            try:
-                                dy0 = mp.mpf(d_fn(xs[i]))
-                                dy1 = mp.mpf(d_fn(xs[i + 1]))
-                                if (dy0 > 0 and dy1 < 0) or (dy0 < 0 and dy1 > 0):
-                                    a_c, b_c, fa_c = xs[i], xs[i + 1], dy0
-                                    for _ in range(50):
-                                        mid = (a_c + b_c) / 2
-                                        fm_c = mp.mpf(d_fn(mid))
-                                        if fm_c == 0 or (b_c - a_c) <= eps_tol:
-                                            a_c = b_c = mid
-                                            break
-                                        if (fa_c > 0 and fm_c < 0) or (fa_c < 0 and fm_c > 0):
-                                            b_c = mid
-                                        else:
-                                            a_c, fa_c = mid, fm_c
-                                    crit = (a_c + b_c) / 2
-                                    if abs(mp.mpf(arg_fn(crit))) <= mp.mpf("1e-10"):
-                                        _add_root_mp(crit)
-                            except Exception:
-                                pass
-            except Exception:
-                pass
-        except Exception:
-            pass
-
-    if not roots_mp:
-        return []
-    roots_mp.sort()
-    deduped: list[Any] = []
-    for r in roots_mp:
-        if not deduped or (r - deduped[-1]) > eps_tol:
-            deduped.append(r)
-    return deduped
+    distinct: list[Any] = []
+    for root in sorted(roots):
+        if not distinct or root - distinct[-1] > eps:
+            distinct.append(root)
+    return distinct
 
 
 def _definite_integral_fields(raw: str) -> tuple[str, str, str, str] | None:
@@ -1872,6 +1891,113 @@ def _rational_divergence(integrand: Any, var: Any, lo: Any, hi: Any) -> bool | N
         return None
 
 
+def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any) -> Any:
+    """Use closed forms with bounded algebra. Avoid an open-ended integration search."""
+    import sympy as sp
+
+    if pre.is_polynomial(var):
+        if pre.is_zero:
+            return sp.S.Zero
+        primitive = sp.Poly(pre, var).integrate()
+        return primitive.eval(hi) - primitive.eval(lo)
+    if pre.is_Add and len(pre.args) <= 6:
+        parts = []
+        for term in pre.args:
+            value = _elementary_integral(term, var, lo, hi)
+            if value is None:
+                return None
+            parts.append(value)
+        return sp.Add(*parts)
+    scale, kernel = pre.as_independent(var, as_Add=False)
+    # A symmetric product is zero over a whole number of half cycles.
+    # Use its exact antiderivative to avoid treating roundoff as a nonzero value.
+    if kernel.is_Mul and len(kernel.args) == 2:
+        left, right = kernel.args
+        if {left.func, right.func} == {sp.sin, sp.cos} and left.args == right.args:
+            phase = left.args[0]
+            if phase.is_polynomial(var):
+                poly = sp.Poly(phase, var)
+                if poly.degree() == 1 and poly.nth(1).is_zero is False:
+                    return (
+                        scale
+                        * (sp.sin(poly.eval(hi)) ** 2 - sp.sin(poly.eval(lo)) ** 2)
+                        / (2 * poly.nth(1))
+                    )
+
+    # Infinite-range quadrature would sample exp() far outside the numeric
+    # argument budget. Use the elementary moments and Gaussian integral here.
+    if lo == sp.oo or hi == -sp.oo:
+        if lo == hi:
+            return None
+        value = _elementary_integral(pre, var, hi, lo)
+        return -value if value is not None else None
+    if hi == sp.oo and lo in (sp.S.Zero, -sp.oo):
+        exponentials = kernel.atoms(sp.exp)
+        if len(exponentials) == 1:
+            exponential = next(iter(exponentials))
+            phase = exponential.args[0]
+            if phase.is_polynomial(var):
+                poly = sp.Poly(phase, var)
+                if (
+                    kernel == exponential
+                    and poly.degree() == 2
+                    and poly.nth(1) == 0
+                    and poly.nth(2).is_negative
+                ):
+                    value = scale * sp.exp(poly.nth(0)) * sp.sqrt(-sp.pi / poly.nth(2))
+                    return value if lo == -sp.oo else value / 2
+                if (
+                    lo == 0
+                    and poly.degree() == 1
+                    and poly.nth(1).is_negative
+                    and exponential in kernel.args
+                ):
+                    moment = kernel / exponential
+                    if moment == var:
+                        return scale * sp.exp(poly.nth(0)) / poly.nth(1) ** 2
+    # A full period of |sin| or |cos| has integral 2 in phase space,
+    # including intervals with very many cycles and translated phases.
+    if kernel.func == sp.Abs and kernel.args[0].func in {sp.sin, sp.cos}:
+        phase = kernel.args[0].args[0]
+        if phase.is_polynomial(var):
+            poly = sp.Poly(phase, var)
+            slope = poly.nth(1)
+            if poly.degree() == 1 and slope.is_zero is False:
+                cycles = sp.cancel(slope * (hi - lo) / sp.pi)
+                if cycles.is_Integer:
+                    return 2 * scale * cycles / slope
+    if kernel.func in {sp.sin, sp.cos, sp.exp}:
+        phase = kernel.args[0]
+        if phase.is_polynomial(var):
+            poly = sp.Poly(phase, var)
+            if poly.degree() == 1 and poly.nth(1).is_zero is False:
+                if kernel.func == sp.sin:
+                    primitive = -sp.cos(phase)
+                elif kernel.func == sp.cos:
+                    primitive = sp.sin(phase)
+                else:
+                    primitive = kernel
+                return scale * (primitive.subs(var, hi) - primitive.subs(var, lo)) / poly.nth(1)
+    if isinstance(kernel, sp.Pow) and kernel.exp.is_Rational and kernel.base.is_polynomial(var):
+        poly = sp.Poly(kernel.base, var)
+        if poly.degree() == 1 and poly.nth(1).is_zero is False:
+            a = poly.eval(lo)
+            b = poly.eval(hi)
+            exponent = kernel.exp + 1
+            if exponent <= 0 and not (
+                (a.is_positive and b.is_positive) or (a.is_negative and b.is_negative)
+            ):
+                return None
+            if kernel.exp.q % 2 == 0 and (a.is_negative or b.is_negative):
+                return None
+            if exponent == 0:
+                value = sp.log(sp.Abs(b)) - sp.log(sp.Abs(a))
+            else:
+                value = (b**exponent - a**exponent) / exponent
+            return scale * value / poly.nth(1)
+    return None
+
+
 def _eval_definite_integral_bounded(
     integrand: Any,
     var: Any,
@@ -1880,107 +2006,73 @@ def _eval_definite_integral_bounded(
     *,
     budget_s: float = 0.25,
 ) -> Any:
-    """Evaluate definite integral with pre-simplification, 250ms SymPy soft budget, and mpmath.quad fallback."""
+    """Evaluate elementary forms or real quadrature under a shared deadline."""
     import sympy as sp
 
-    t0 = time.perf_counter()
+    deadline = time.perf_counter() + budget_s
     if budget_s <= 0 or _rational_divergence(integrand, var, lo, hi) is not False:
         return None
-    pre = _presimplify_integrand(integrand, var)
-    has_numeric_bounds = (
-        not (pre.free_symbols - {var})
-        and not lo.free_symbols
-        and not hi.free_symbols
-        and bool(getattr(lo, "is_finite", False))
-        and bool(getattr(hi, "is_finite", False))
-    )
-    if not (pre.has(sp.Abs) and has_numeric_bounds):
-        try:
-            from sympy.integrals.manualintegrate import manualintegrate
-
-            if time.perf_counter() - t0 < budget_s * 0.6:
-                anti = manualintegrate(pre, var)
-                if anti is not None and not anti.has(sp.Integral):
-                    if not anti.has(sp.Abs):
-                        val = sp.simplify(anti.subs(var, hi) - anti.subs(var, lo))
-                        if not val.has(sp.Integral, sp.nan, sp.zoo):
-                            return val
-        except Exception:
-            pass
-
-        if time.perf_counter() - t0 < budget_s * 0.85:
-            try:
-                res = sp.integrate(pre, (var, lo, hi), meijerg=False, risch=False)
-                if res is not None and not res.has(sp.Integral):
-                    return res
-            except Exception:
-                pass
-
-    # mpmath.quad fallback for non-elementary / slow / Abs integrals (splitting at interior cusps)
-    if not (pre.free_symbols - {var}) and not lo.free_symbols and not hi.free_symbols:
-        try:
-            import mpmath as mp
-
-            def _to_mp(v: Any) -> Any:
-                if v == sp.oo:
-                    return mp.inf
-                if v == -sp.oo:
-                    return -mp.inf
-                return mp.mpf(str(sp.N(v, 25)))
-
-            fn = sp.lambdify(var, pre, modules=["mpmath"])
-            with mp.workdps(20):
-                lo_mp = _to_mp(lo)
-                hi_mp = _to_mp(hi)
-                if lo_mp == hi_mp:
-                    return sp.Integer(0)
-                sign = 1
-                lo_ord, hi_ord = lo, hi
-                if lo_mp > hi_mp:
-                    lo_mp, hi_mp = hi_mp, lo_mp
-                    lo_ord, hi_ord = hi, lo
-                    sign = -1
-                if (
-                    mp.isfinite(lo_mp)
-                    and mp.isfinite(hi_mp)
-                    and (pre.has(sp.Abs) or pre.has(sp.Pow))
-                ):
-                    interior = _find_non_smooth_interior_zeros_mp(
-                        pre,
-                        var,
-                        lo_ord,
-                        hi_ord,
-                        lo_mp,
-                        hi_mp,
-                        budget_s=max(0.05, budget_s * 0.5),
-                    )
-                    breakpoints = [lo_mp, *interior, hi_mp]
-                else:
-                    breakpoints = [lo_mp, hi_mp]
-                qval = sign * mp.quad(lambda v: fn(v), breakpoints)
-                return sp.Float(str(qval))
-        except Exception:
-            pass
-    return None
-
-
-def _eval_limit_bounded(
-    expr: Any, var: Any, pt: Any, dir_str: str = "+-", *, budget_s: float = 0.25
-) -> Any:
-    import sympy as sp
-
-    t0 = time.perf_counter()
     try:
-        if dir_str in ("+", "-"):
-            val = sp.limit(expr, var, pt, dir=dir_str)
-            return val
-        val_r = sp.limit(expr, var, pt, dir="+")
-        if time.perf_counter() - t0 > budget_s:
+        if time.perf_counter() >= deadline:
             return None
-        val_l = sp.limit(expr, var, pt, dir="-")
-        if val_r == val_l:
-            return val_r
-        return "DNE"
+        pre = _presimplify_integrand(integrand, var)
+        if pre.is_rational_function(var) and not pre.is_polynomial(var):
+            pre = sp.cancel(pre)
+        value = _elementary_integral(pre, var, lo, hi)
+        if time.perf_counter() >= deadline:
+            return None
+        if value is not None:
+            if value.has(sp.Integral, sp.nan, sp.zoo, sp.oo, -sp.oo, sp.I, sp.AccumBounds):
+                return None
+            if value.is_real is False or value.is_finite is False:
+                return None
+            return value if time.perf_counter() < deadline else None
+        if pre.free_symbols - {var} or lo.free_symbols or hi.free_symbols:
+            return None
+
+        import mpmath
+
+        # Use a local context: a concurrent check cannot change this precision.
+        mp = mpmath.mp.clone()
+        mp.dps = 24
+
+        def _to_mp(bound: Any) -> Any:
+            if bound == sp.oo:
+                return mp.inf
+            if bound == -sp.oo:
+                return -mp.inf
+            if not bound.is_real or not bound.is_finite:
+                raise ValueError("Non-real endpoint")
+            return mp.mpf(str(sp.N(bound, 28)))
+
+        fn = _mp_real_function(pre, var, mp, deadline)
+        lo_mp, hi_mp = _to_mp(lo), _to_mp(hi)
+        if lo_mp == hi_mp:
+            return sp.S.Zero if lo == hi and lo.is_finite and pre.subs(var, lo).is_finite else None
+        sign = 1
+        if lo_mp > hi_mp:
+            lo, hi = hi, lo
+            lo_mp, hi_mp = hi_mp, lo_mp
+            sign = -1
+        interior = _find_non_smooth_interior_zeros_mp(
+            pre,
+            var,
+            lo_mp,
+            hi_mp,
+            budget_s=min(budget_s * 0.5, deadline - time.perf_counter()),
+            context=mp,
+        )
+        if time.perf_counter() >= deadline:
+            return None
+        result, error = mp.quad(fn, [lo_mp, *interior, hi_mp], error=True, maxdegree=7)
+        if (
+            time.perf_counter() >= deadline
+            or not mp.isfinite(result)
+            or not mp.isfinite(error)
+            or error > abs(result) * mp.mpf("1e-9")
+        ):
+            return None
+        return sp.Float(str(sign * result), 20)
     except Exception:
         return None
 
