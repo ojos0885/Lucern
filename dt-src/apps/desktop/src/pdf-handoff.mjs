@@ -86,7 +86,8 @@ export function createPdfHandoffBridge({
   let importing;
   let handoffGeneration = 0;
   let cancelPendingDelivery = null;
-  const attachedContents = new WeakSet();
+  let attachedContents;
+  let disposed = false;
 
   function clearPendingDelivery() {
     if (typeof cancelPendingDelivery === 'function') {
@@ -318,17 +319,32 @@ export function createPdfHandoffBridge({
     }
   }
 
+  function onLoad() {
+    if (queuedPdf) void flushToTarget(attachedContents?.deref());
+  }
+
   function attachWebContents(contents) {
-    if (!contents || attachedContents.has(contents) || typeof contents.on !== 'function') return;
-    attachedContents.add(contents);
-    contents.on('did-finish-load', () => {
-      if (queuedPdf) {
-        void flushToTarget(contents);
-      }
-    });
+    if (disposed || !contents || typeof contents.on !== 'function') return;
+    const previous = attachedContents?.deref();
+    if (previous === contents) return;
+    previous?.removeListener?.('did-finish-load', onLoad);
+    attachedContents = new WeakRef(contents);
+    contents.on('did-finish-load', onLoad);
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    handoffGeneration++;
+    queuedPdf = pendingConsumer = null;
+    importing?.abort();
+    clearPendingDelivery();
+    attachedContents?.deref()?.removeListener?.('did-finish-load', onLoad);
+    attachedContents = undefined;
   }
 
   function capturePdf(input) {
+    if (disposed) return null;
     const info = extractPdfArgPath(input, { validatePdfPath });
     if (!info) return null;
 
@@ -368,6 +384,7 @@ export function createPdfHandoffBridge({
   return {
     capturePdf,
     attachWebContents,
+    dispose,
     flushToTarget,
     consumePendingPdf,
     peekPendingPdf,

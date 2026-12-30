@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -140,5 +141,61 @@ for (const blocked of ['read', 'upload', 'lookup', 'create']) {
     assert.deepEqual(sent, ['second.pdf']);
     assert.equal(bridge.consumePendingPdf().fileName, 'second.pdf');
     assert.deepEqual(failures, []);
+  });
+}
+
+for (const phase of ['queued', 'upload', 'navigation']) {
+  test('quit releases a PDF handoff during ' + phase + ' and rejects late opens', { timeout: 5000 }, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const file = await samplePdf(t);
+    const contents = new EventEmitter();
+    const reached = Promise.withResolvers(), release = Promise.withResolvers();
+    let loading = phase === 'queued', sends = 0, approvals = 0, uploads = 0;
+    contents.isLoading = () => loading;
+    contents.send = () => { sends++; };
+    const bridge = createPdfHandoffBridge({
+      getTargetWebContents: () => contents,
+      approvePdfFile: () => { approvals++; },
+      getBackendOrigin: () => 'http://127.0.0.1:8001',
+      navigateMainWindow: () => { reached.resolve(); return true; },
+      getFetchImpl: () => async (url, { signal }) => {
+        if (url.includes('/materials')) {
+          uploads++;
+          if (phase === 'upload') {
+            reached.resolve(signal);
+            await release.promise;
+          }
+          return Response.json({ material_id: 'pending' });
+        }
+        return Response.json({ workspaces: [
+          { workspace_id: 'space', tabs: [{ material_id: 'pending' }] },
+        ] });
+      },
+    });
+    bridge.attachWebContents(contents);
+    assert.ok(bridge.capturePdf(file));
+    let signal;
+    try {
+      if (!loading) signal = await reached.promise;
+      assert.equal(contents.listenerCount('did-finish-load'), phase === 'navigation' ? 2 : 1);
+      bridge.dispose();
+      bridge.dispose();
+      if (phase === 'upload') assert.equal(signal.aborted, true);
+      assert.equal(contents.listenerCount('did-finish-load'), 0);
+    } finally {
+      release.resolve();
+    }
+    loading = false;
+    bridge.attachWebContents(contents);
+    contents.emit('did-finish-load');
+    await nextTurn();
+    t.mock.timers.tick(5000);
+    assert.equal(sends, 0);
+    assert.equal(uploads, phase === 'queued' ? 0 : 1);
+    assert.equal(bridge.consumePendingPdf(), null);
+    assert.equal(bridge.peekPendingPdf(), null);
+    assert.equal(bridge.capturePdf(file), null);
+    assert.equal(approvals, 1);
+    assert.equal(contents.listenerCount('did-finish-load'), 0);
   });
 }

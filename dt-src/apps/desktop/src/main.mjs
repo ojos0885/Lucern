@@ -1394,6 +1394,7 @@ if (singleInstanceAction === 'exit-immediately') {
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
     trayQuickReview?.stop();
+    pdfHandoff?.dispose();
     captureShortcut?.dispose();
     captureManager?.dispose();
     popoutManager?.disposeAll();
