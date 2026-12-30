@@ -7374,18 +7374,50 @@ def verify_linalg_answer(
 # ---------------------------------------------------------------------------
 
 
-def _exact_normal_cdf(x: float | str) -> Any:
-    import mpmath as mp
+def _probability_context() -> Any:
+    """Use private local precision even if another request is evaluating a quantile."""
+    import mpmath
 
-    with mp.workdps(30):
-        return mp.mpf("0.5") * (1 + mp.erf(mp.mpf(x) / mp.sqrt(2)))
+    mp = mpmath.mp.clone()
+    mp.dps = 42
+    return mp
+
+
+def _probability_input(raw: Any, mp: Any, *, degrees: bool = False) -> Any:
+    """Validate real arguments before passing any text to mpmath."""
+    if isinstance(raw, str):
+        text = raw.strip()
+        if len(text) > 96:
+            raise ValueError("Invalid distribution argument")
+        match = re.fullmatch(
+            r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]{1,4}))?", text
+        )
+        if not match or (match[1] and abs(int(match[1])) > 300):
+            raise ValueError("Invalid distribution argument")
+        raw = text
+    if isinstance(raw, bool) or (isinstance(raw, int) and raw.bit_length() > 1024):
+        raise ValueError("Invalid distribution argument")
+    try:
+        val = mp.mpf(raw)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ValueError("Invalid distribution argument") from exc
+    if not mp.isfinite(val) or (degrees and not 0 < val <= 100000):
+        raise ValueError("Distribution argument outside the supported range")
+    return val
+
+
+def _normal_tail(x: Any, mp: Any) -> Any:
+    return mp.erfc(x / mp.sqrt(2)) / 2
+
+
+def _exact_normal_cdf(x: float | str) -> Any:
+    mp = _probability_context()
+    return _normal_tail(-_probability_input(x, mp), mp)
 
 
 def _exact_normal_sf(x: float | str) -> Any:
-    import mpmath as mp
-
-    with mp.workdps(30):
-        return mp.mpf("0.5") * mp.erfc(mp.mpf(x) / mp.sqrt(2))
+    mp = _probability_context()
+    return _normal_tail(_probability_input(x, mp), mp)
 
 
 def _exact_normal_quantile(alpha: float | str) -> Any:
@@ -7401,12 +7433,12 @@ def _exact_normal_quantile(alpha: float | str) -> Any:
         if a > mp.mpf("0.5"):
             return -_exact_normal_quantile(1 - a)
         lo, hi = mp.mpf("0"), mp.mpf("2")
-        while _exact_normal_sf(hi) > a:
+        while _normal_tail(hi, mp.mp) > a:
             lo = hi
             hi *= 2
         for _ in range(140):
             mid = (lo + hi) / 2
-            if _exact_normal_sf(mid) > a:
+            if _normal_tail(mid, mp.mp) > a:
                 lo = mid
             else:
                 hi = mid
@@ -7415,14 +7447,13 @@ def _exact_normal_quantile(alpha: float | str) -> Any:
         return (lo + hi) / 2
 
 
-def _exact_chi2_sf(x: float | str, df: int | float) -> Any:
-    import mpmath as mp
+def _chi2_tail(x: Any, df: Any, mp: Any) -> Any:
+    return mp.one if x <= 0 else mp.gammainc(df / 2, x / 2, regularized=True)
 
-    with mp.workdps(30):
-        xv = mp.mpf(x)
-        if xv <= 0:
-            return mp.mpf("1")
-        return mp.gammainc(mp.mpf(df) / 2, xv / 2, regularized=True)
+
+def _exact_chi2_sf(x: float | str, df: int | float) -> Any:
+    mp = _probability_context()
+    return _chi2_tail(_probability_input(x, mp), _probability_input(df, mp, degrees=True), mp)
 
 
 def _exact_chi2_quantile(alpha: float | str, df: int | float) -> Any:
@@ -7434,12 +7465,12 @@ def _exact_chi2_quantile(alpha: float | str, df: int | float) -> Any:
         if not (0 < a < 1):
             raise ValueError("alpha out of (0, 1)")
         lo, hi = mp.mpf("0"), max(mp.mpf(df), mp.mpf("1"))
-        while _exact_chi2_sf(hi, df) > a:
+        while _chi2_tail(hi, mp.mpf(df), mp.mp) > a:
             lo = hi
             hi *= 2
         for _ in range(160):
             mid = (lo + hi) / 2
-            if _exact_chi2_sf(mid, df) > a:
+            if _chi2_tail(mid, mp.mpf(df), mp.mp) > a:
                 lo = mid
             else:
                 hi = mid
@@ -7448,22 +7479,27 @@ def _exact_chi2_quantile(alpha: float | str, df: int | float) -> Any:
         return (lo + hi) / 2
 
 
-def _exact_t_cdf(t: float | str, df: int | float) -> Any:
-    import mpmath as mp
+def _student_tail(t: Any, df: Any, mp: Any) -> Any:
+    if t == 0:
+        return mp.mpf("0.5")
+    square = t * t
+    # Near zero, t**2/(df+t**2) is more accurate than subtracting
+    # df/(df+t**2) from one. In the tail never compute 1-CDF(t).
+    if square < 1:
+        delta = mp.betainc(mp.mpf("0.5"), df / 2, 0, square / (df + square), regularized=True) / 2
+        return mp.mpf("0.5") - mp.sign(t) * delta
+    small = mp.betainc(df / 2, mp.mpf("0.5"), 0, df / (df + square), regularized=True) / 2
+    return small if t > 0 else 1 - small
 
-    with mp.workdps(30):
-        tv, dv = mp.mpf(t), mp.mpf(df)
-        if tv == 0:
-            return mp.mpf("0.5")
-        ib = mp.betainc(dv / 2, mp.mpf("0.5"), 0, dv / (dv + tv * tv), regularized=True)
-        return 1 - ib / 2 if tv > 0 else ib / 2
+
+def _exact_t_cdf(t: float | str, df: int | float) -> Any:
+    mp = _probability_context()
+    return _student_tail(-_probability_input(t, mp), _probability_input(df, mp, degrees=True), mp)
 
 
 def _exact_t_sf(t: float | str, df: int | float) -> Any:
-    import mpmath as mp
-
-    with mp.workdps(30):
-        return 1 - _exact_t_cdf(t, df)
+    mp = _probability_context()
+    return _student_tail(_probability_input(t, mp), _probability_input(df, mp, degrees=True), mp)
 
 
 def _exact_t_quantile(alpha: float | str, df: int | float) -> Any:
@@ -7492,15 +7528,21 @@ def _exact_t_quantile(alpha: float | str, df: int | float) -> Any:
         return mp.sqrt(dv * (1 - u) / u)
 
 
-def _exact_f_sf(f: float | str, d1: int | float, d2: int | float) -> Any:
-    import mpmath as mp
+def _f_tail(f: Any, d1: Any, d2: Any, mp: Any) -> Any:
+    if f <= 0:
+        return mp.one
+    ratio = d1 * f / d2
+    return mp.betainc(d2 / 2, d1 / 2, 0, 1 / (1 + ratio), regularized=True)
 
-    with mp.workdps(30):
-        fv = mp.mpf(f)
-        if fv <= 0:
-            return mp.mpf("1")
-        d1m, d2m = mp.mpf(d1), mp.mpf(d2)
-        return mp.betainc(d2m / 2, d1m / 2, 0, d2m / (d2m + d1m * fv), regularized=True)
+
+def _exact_f_sf(f: float | str, d1: int | float, d2: int | float) -> Any:
+    mp = _probability_context()
+    return _f_tail(
+        _probability_input(f, mp),
+        _probability_input(d1, mp, degrees=True),
+        _probability_input(d2, mp, degrees=True),
+        mp,
+    )
 
 
 def _exact_f_quantile(alpha: float | str, d1: int | float, d2: int | float) -> Any:
