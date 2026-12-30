@@ -164,6 +164,34 @@ test('WP-09: createSafeUpgradeBackup runs SQLite WAL checkpoint and retains stri
   }
 });
 
+for (const missing of ['user directory', 'files']) {
+  test(`incomplete v1 workspace without ${missing} never occupies the final backup path`, async t => {
+    const userRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-stage-incomplete-'));
+    t.after(() => rm(userRoot, { recursive: true, force: true }));
+    const runtimeHome = path.join(userRoot, 'workspace');
+    const runtimeId = 'incomplete';
+    const now = 1700000007000;
+    const snapshot = `before-${runtimeId}-${now}`;
+    const backups = path.join(userRoot, 'backups');
+    const options = { userRoot, runtimeHome, runtimeId, now };
+    const userDir = path.join(runtimeHome, 'data/user');
+    if (missing === 'user directory') {
+      await mkdir(runtimeHome);
+      await writeFile(path.join(runtimeHome, 'config.txt'), 'keep');
+    } else {
+      await mkdir(userDir, { recursive: true });
+    }
+
+    await assert.rejects(createSafeUpgradeBackup(options), /Incomplete v1 runtime tree/);
+    assert.deepEqual(await readdir(backups), []);
+    await mkdir(userDir, { recursive: true });
+    await writeFile(path.join(userDir, 'notes.txt'), 'recovered');
+    const result = await createSafeUpgradeBackup(options);
+    assert.equal(result.backup, path.join(backups, snapshot));
+    assert.deepEqual(await readdir(path.join(result.backup, 'data/user')), ['notes.txt']);
+  });
+}
+
 test('a retry cannot publish stale files from a power-interrupted staging directory', async t => {
   const userRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-stage-retry-'));
   t.after(() => rm(userRoot, { recursive: true, force: true }));

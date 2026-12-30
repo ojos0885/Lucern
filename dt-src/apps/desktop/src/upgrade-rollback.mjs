@@ -112,8 +112,16 @@ async function fullTree(root, relative = '', files = []) {
   return files;
 }
 
+async function requireFullRuntimeTree(backup, entries) {
+  if (!entries.length || !(await inspect(path.join(backup, 'data/user')))?.isDirectory()) {
+    throw new Error('Incomplete v1 runtime tree');
+  }
+}
+
 export async function sealFullSnapshot(backup, runtimeId, snapshotId) {
   const entries = await fullTree(backup);
+  // Reject an incomplete copy while it is still owned by the staging attempt.
+  await requireFullRuntimeTree(backup, entries);
   await writeRecord(path.join(backup, MANIFEST), {
     kind: V1, formatVersion: 1, runtimeId, snapshotId, entries,
   });
@@ -175,8 +183,8 @@ export async function inspectUpgradeBackup(backup, expected = {}) {
     throw new Error('Wrong upgrade runtime for snapshot');
   }
   if (kind === V1) {
-    if (!(await inspect(path.join(backup, 'data/user')))?.isDirectory() ||
-        !entries.length || JSON.stringify(await fullTree(backup)) !== JSON.stringify(entries)) {
+    await requireFullRuntimeTree(backup, entries);
+    if (JSON.stringify(await fullTree(backup)) !== JSON.stringify(entries)) {
       throw new Error('Incomplete v1 runtime tree');
     }
   } else {
