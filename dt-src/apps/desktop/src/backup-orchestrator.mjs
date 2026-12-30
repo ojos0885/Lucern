@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
+import { writeAtomicRecord } from './atomic-record.mjs';
 import { privateDirectory, checkedDirectory } from './private-paths.mjs';
 import { lstat, mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -250,22 +251,10 @@ export class BackupOrchestrator {
     );
   }
   async journalPhase(tx, phase) {
-    tx.phase = phase;
-    const tmp = this.journal + '.' + randomUUID() + '.tmp';
     await mkdir(path.dirname(this.journal), { recursive: true, mode: 0o700 });
-    const file = await open(tmp, 'wx', 0o600);
-    try {
-      await file.writeFile(JSON.stringify(tx));
-      await file.sync();
-    } finally {
-      await file.close();
-    }
-    try {
-      await rename(tmp, this.journal);
-      await syncDirectory(path.dirname(this.journal));
-    } finally {
-      await rm(tmp, { force: true });
-    }
+    await writeAtomicRecord(this.journal, JSON.stringify({ ...tx, phase }));
+    tx.phase = phase;
+    await syncDirectory(path.dirname(this.journal));
   }
   async complete(tx, phase) {
     await this.journalPhase(tx, phase);

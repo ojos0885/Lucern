@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants, createReadStream, lstatSync, realpathSync } from 'node:fs';
 import { copyFile, cp, lstat, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { writeAtomicRecord } from './atomic-record.mjs';
 import { moveDirectory } from './private-paths.mjs';
 
 const MANIFEST = 'backup-manifest.json';
@@ -95,13 +96,7 @@ async function syncParent(file) {
 }
 
 async function writeRecord(file, value) {
-  const tmp = file + '.' + randomUUID() + '.tmp';
-  const handle = await open(tmp, 'wx', 0o600);
-  try {
-    await handle.writeFile(JSON.stringify(value) + '\n');
-    await handle.sync();
-  } finally { await handle.close(); }
-  await rename(tmp, file);
+  await writeAtomicRecord(file, JSON.stringify(value) + '\n');
   await syncParent(file);
 }
 

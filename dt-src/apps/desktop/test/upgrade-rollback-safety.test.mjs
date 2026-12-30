@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -153,6 +155,68 @@ test('A05: a damaged newer entry cannot displace the only verified snapshot', as
   await gcUpgradeBackups(ctx.userRoot, { keepV2: 0 });
   assert.ok(existsSync(good.backup));
 });
+
+function interruptJournal(t, name, step) {
+  const failure = Object.assign(new Error('injected ' + step), { code: step === 'rename' ? 'EPERM' : 'ENOSPC' });
+  const originalOpen = fs.open;
+  const originalRename = fs.rename;
+  let injected = false;
+  t.mock.method(fs, 'open', async (file, ...args) => {
+    const handle = await originalOpen(file, ...args);
+    if (step !== 'rename' && !injected && path.basename(file).startsWith(name + '.') && args[0] === 'wx') {
+      const write = handle.writeFile.bind(handle);
+      handle[step] = async () => {
+        injected = true;
+        if (step === 'writeFile') await write('{');
+        throw failure;
+      };
+    }
+    return handle;
+  });
+  t.mock.method(fs, 'rename', async (from, to) => {
+    if (step === 'rename' && !injected && path.basename(to) === name) {
+      injected = true;
+      throw failure;
+    }
+    return originalRename(from, to);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+  return failure;
+}
+
+for (const step of ['writeFile', 'sync', 'rename']) {
+  test('failed restore journal ' + step + ' retains the previous phase without temporary files', async t => {
+    const ctx = await fixture(t);
+    const profileDir = path.join(ctx.userRoot, 'profile');
+    const restore = new BackupOrchestrator({ dataDir: path.dirname(ctx.data), profileDir });
+    const tx = { id: 'f9c930b3-3826-4e1f-81fa-e904a3341ce2' };
+    await restore.journalPhase(tx, 'preparing');
+    const name = path.basename(restore.journal);
+    const fault = interruptJournal(t, name, step);
+    await assert.rejects(restore.journalPhase(tx, 'draining'), error => error === fault);
+    assert.equal(tx.phase, 'preparing');
+    assert.deepEqual(JSON.parse(await read(restore.journal)), tx);
+    assert.deepEqual(await readdir(profileDir), [name]);
+    await restore.journalPhase(tx, 'draining');
+    assert.equal(JSON.parse(await read(restore.journal)).phase, 'draining');
+  });
+
+  test('failed upgrade journal ' + step + ' leaves no partial record and permits clean re-entry', async t => {
+    const ctx = await fixture(t);
+    const { transaction } = await snapshot(ctx);
+    await liveGroups(ctx);
+    const fault = interruptJournal(t, 'exchange.json', step);
+    await assert.rejects(recoverUpgradeBackup({ ...ctx, transaction }), error => error === fault);
+    await checkGroups(ctx.data);
+    const dir = path.join(ctx.backups, (await readdir(ctx.backups)).find(n => n.startsWith('interrupted-')));
+    assert.deepEqual(await readdir(dir), []);
+    const result = await recoverUpgradeBackup({ ...ctx, transaction });
+    assert.equal(result.interruptedDir, dir);
+    assert.equal(JSON.parse(await read(path.join(dir, 'exchange.json'))).phase, 'complete');
+    await checkGroups(path.join(dir, 'data/user'));
+  });
+}
 
 for (const fault of ['copy', 'rename', 'lost-ack']) {
   test('A11: second ' + fault + ' fault retains main and sidecars, blocks launch and resumes', async t => {
