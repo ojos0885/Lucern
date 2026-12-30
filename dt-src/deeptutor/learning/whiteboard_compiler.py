@@ -384,7 +384,12 @@ def _clean_student_heading(raw: Any) -> str:
     cleaned = _INTERNAL_RESEARCH_PAREN_RE.sub("", text)
     cleaned = _INTERNAL_HEADING_MARKERS_RE.sub("", cleaned)
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    cleaned = re.sub(r"^(?:[·•\-:：]\s*)+|(?:[·•\-:：]\s*)+$", "", cleaned).strip()
+    # A dash attached to a number, symbol or command is a unary minus.
+    cleaned = re.sub(
+        r"^(?:(?:[·•:：]|-(?=\s|$)(?!\s*[\d\\(]))\s*)+|(?:[·•:：]|(?<=\s)-)+$",
+        "",
+        cleaned,
+    ).strip()
     if cleaned.endswith("面积恒等"):
         cleaned = f"{cleaned}式"
     return cleaned
@@ -2423,7 +2428,7 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
     s = re.sub(r"\\[,;:!]", " ", s)
     # Convert \frac{num}{den} using balanced braces
     for _ in range(6):
-        m = re.search(r"\\d?frac\s*\{", s)
+        m = re.search(r"\\[dtc]?frac\s*\{", s)
         if not m:
             break
         b1 = s.find("{", m.start())
@@ -2441,13 +2446,15 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
             break
     # Convert \sqrt{x}
     for _ in range(6):
-        m = re.search(r"\\sqrt(?:\[[^\]]*\])?\s*\{", s)
+        m = re.search(r"\\sqrt(?:\[([^\]]*)\])?\s*\{", s)
         if not m:
             break
         b1 = s.find("{", m.start())
         e1 = _scan_balanced_braces(s, b1)
         inner = _convert_latex_to_spoken_zh(s[b1 + 1 : e1 - 1]).strip()
-        s = s[: m.start()] + f" 根号下 {inner} " + s[e1:]
+        index = _convert_latex_to_spoken_zh(m[1]).strip() if m[1] else ""
+        root = f"{inner} 的 {index} 次方根" if index else f"根号下 {inner}"
+        s = s[: m.start()] + f" {root} " + s[e1:]
     # Unwrap \text/\mathrm/\mathbf/\overline/\bar/\vec/\hat with balanced braces
     for _ in range(10):
         m = re.search(
@@ -2504,7 +2511,8 @@ def _convert_latex_to_spoken_zh(text: str) -> str:
 
 
 def _clean_spoken_text(raw: Any) -> str:
-    s = str(raw or "").replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
+    s = expand_compact_commands(restore_decoded_commands(str(raw or "")))
+    s = s.replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
     if "\\" in s or "$" in s or "{" in s or "^" in s or "_" in s:
         s = _convert_latex_to_spoken_zh(s)
     s = re.sub(r"\\[A-Za-z]+", " ", s)
@@ -2564,7 +2572,9 @@ def _split_sentences_preserving_math(text: str) -> list[str]:
     return parts
 
 
-_SUBTITLE_MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^$]+\$")
+_SUBTITLE_MATH_SPAN_RE = re.compile(
+    _MASK_DISPLAY_MATH_RE.pattern + "|" + _MASK_INLINE_MATH_RE.pattern
+)
 _SUBTITLE_TTS_FRAC_RE = re.compile(
     r"([A-Za-z0-9\)\]\u0391-\u03C9](?:[A-Za-z0-9\s\+\-\(\)\[\]\u0391-\u03C9]{0,20}[A-Za-z0-9\)\]\u0391-\u03C9])?)"
     r"\s*分之\s*"
@@ -2603,8 +2613,9 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
         return f"@@WBSUB_{idx}@@"
 
     masked = _SUBTITLE_MATH_SPAN_RE.sub(_mask_math, s)
-    # Remove any stray unbalanced lone $ in outside prose.
-    masked = masked.replace("$", "")
+    # Keep literal prices out of the delimiter count, including e.g. \$100 before $x$.
+    masked = re.sub(r"(?<!\\)\$(?=\d)", r"\\$", masked)
+    masked = re.sub(r"(?<!\\)\$", "", masked)
 
     if lang != "en":
         # Convert explicit oral TTS leaks (e.g. "b - a分之f(b) - f(a)", "f'(xi)", "Q下标吸", "barX")
@@ -2658,7 +2669,7 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
     unescaped = re.sub(r"\\\$", "", masked)
     unescaped = re.sub(r"\$\$[^$]*\$\$", "", unescaped)
     if (unescaped.count("$") % 2) != 0:
-        masked = masked.replace("$", "")
+        masked = re.sub(r"(?<!\\)\$", "", masked)
 
     return re.sub(r"\s+", " ", masked).strip()
 
@@ -5065,7 +5076,11 @@ def _build_narration(
             if lang == "en"
             else "请结合右侧板书与微图梳理这一步的核心关系。"
         )
-    subtitle_source = raw_subtitle if str(raw_subtitle or "").strip() else spoken
+    # Captions need the original expression, not its lossy speech transcription.
+    subtitle_source = raw_subtitle if str(raw_subtitle or "").strip() else raw_spoken
+    if subtitle_source:
+        norm = normalize_chem_board_text if is_chem else _normalize_board_katex
+        subtitle_source = norm(subtitle_source)
     subtitle = _sanitize_subtitle_display_text(subtitle_source, lang=lang, is_chem=is_chem)
     if not subtitle:
         subtitle = spoken

@@ -97,3 +97,56 @@ def test_director_json_preserves_products_after_a_second_decode():
 )
 def test_compact_repairs_leave_prose_prices_code_and_nested_scripts_intact(text):
     assert board._normalize_board_katex(text) == text
+
+
+@pytest.mark.parametrize(
+    ("source", "formula", "spoken"),
+    [
+        ("-2", "-2", "-2"),
+        (r"-\frac12\times\sqrt2", r"-\frac{1}{2}\times\sqrt{2}", "-1除以2乘以根号下2"),
+        (r"-\tfrac12\times\sqrt2", r"-\tfrac{1}{2}\times\sqrt{2}", "-1除以2乘以根号下2"),
+        ("-\frac12\times\\sqrt2", r"-\frac{1}{2}\times\sqrt{2}", "-1除以2乘以根号下2"),
+        (r"-dfrac13\times\sqrt2", r"-\dfrac{1}{3}\times\sqrt{2}", "-1除以3乘以根号下2"),
+    ],
+)
+def test_single_line_math_is_not_a_bullet_in_board_voice_or_review(source, formula, spoken):
+    item = dict(keypoint="保留符号", board_markdown=source, spoken_narration=source)
+
+    def parse(frames):
+        return lecture._parse_and_validate_llm_lecture(
+            json.dumps({"title": "符号", "frames": frames}),
+            lecture.CustomLectureRequest(question_text="负号放在哪？"),
+            lecture.VerifiedFactSheet(),
+            reasoning_effort_applied="high",
+        )
+
+    first = parse([item] * 4).frames[0]
+    assert first.blocks[1].markdown.strip("$") == formula
+    assert first.narration.spoken_narration_zh.replace(" ", "") == spoken
+    assert "".join(c.text for c in first.narration.captions).strip("$") == formula
+    check = dict(question="原式是多少？", expected_answer=source, worked_solution=source)
+    setup = dict(keypoint="先想", board_markdown="先看符号。")
+    last = parse([setup] * 3 + [dict(item, quick_check=check)]).frames[-1]
+    assert last.quick_check.solution_markdown.strip("$") == formula
+
+
+def test_removing_a_heading_bullet_keeps_the_unary_minus_that_follows():
+    assert board._clean_student_heading("- 比较首项") == "比较首项"
+    assert board._clean_student_heading("- -2 的相反数") == "-2 的相反数"
+    assert board._clean_student_heading("-x 的导数") == "-x 的导数"
+    assert board._clean_student_heading("- 2") == "- 2"
+    assert board._clean_student_heading(r"- \frac12") == r"- \frac12"
+    assert board._clean_student_heading("x → 0-") == "x → 0-"
+
+
+def test_caption_does_not_pair_the_price_with_the_next_expression():
+    raw = r"单价是 \$100，比较 $-x^2$ 与 $\frac12$。"
+    narration = board._build_narration(raw, frame_id="f1", block_id="b1")
+    assert narration.captions[0].text == r"单价是 \$100，比较 $-x^2$ 与 $\frac{1}{2}$。"
+
+
+@pytest.mark.parametrize("raw", [r"\sqrt[3]8", "根式是 $\tfrac12\\times\\sqrt[3]8$"])
+def test_spoken_root_keeps_its_index_and_the_caption_keeps_the_expression(raw):
+    narration = board._build_narration(raw, frame_id="f1", block_id="b1")
+    assert "8的3次方根" in narration.spoken_narration_zh.replace(" ", "")
+    assert r"\sqrt[3]{8}" in narration.captions[0].text
