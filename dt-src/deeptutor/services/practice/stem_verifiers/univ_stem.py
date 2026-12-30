@@ -2412,20 +2412,64 @@ def _check_log_real_domain_probe(
     return admissible_count >= 1
 
 
+def _positive_integration_variable(
+    name: str, question: str, problem_context: dict[str, Any] | None
+) -> bool:
+    """Recognize a positive domain declared for the integration variable only."""
+    domain = problem_context.get("domain") if isinstance(problem_context, dict) else None
+    if isinstance(domain, dict):
+        domain = domain.get(name)
+    declared = isinstance(domain, str) and bool(domain.strip())
+    text = domain if declared else question or ""
+    if len(text) > 2048:
+        return False
+    text = (
+        text.replace(r"\left", "")
+        .replace(r"\right", "")
+        .replace(r"\infty", "∞")
+        .replace(r"\(", "(")
+        .replace(r"\)", ")")
+        .replace("＞", ">")
+        .replace("＜", "<")
+        .replace("，", ",")
+        .replace("（", "(")
+        .replace("）", ")")
+    )
+    text = re.sub(r"\\in\b", "∈", text)
+    if re.search(r"或|∪|\\cup|\\begin\{cases\}|\bor\b", text, re.I):
+        return False
+    var = re.escape(name)
+    interval = r"(?:\(\s*0|[\[(]\s*[1-9]\d*)\s*,\s*\+?(?:(?:∞|oo)\s*\)|[1-9]\d*\s*[\])])"
+    if declared and re.fullmatch(interval, text.strip()):
+        return True
+    positive = rf"(?:{var}\s*>\s*0|0\s*<\s*{var}(?:\s*<\s*[1-9]\d*)?|{var}\s*∈\s*{interval})"
+    if declared:
+        return re.fullmatch(positive, text.strip()) is not None
+    return bool(
+        re.search(
+            rf"(?:^|[\s(,;；:：$]|已知|其中|在|当|若){positive}(?=\s*(?:$|[),;；。:：$]|时|上|内|求))",
+            text,
+        )
+    )
+
+
 def _verify_antideriv_family(
     exp_raw: str,
     ans_raw: str,
     *,
     question: str = "",
     bare_checker: str = "",
+    problem_context: dict[str, Any] | None = None,
     zh: bool = True,
 ) -> StemVerifyResult | None:
     """Pure AST `+C` verification with `strip_log_abs` derivative check and multi-point real-domain `sp.log` probe."""
     import sympy as sp
 
     F_e = _parse_calc_sympy(exp_raw)
+    if F_e is None or not any(s.name in ("C", "C_1", "c") for s in F_e.free_symbols):
+        return None
     F_a = _parse_calc_sympy(ans_raw)
-    if F_e is None or F_a is None:
+    if F_a is None:
         return None
 
     var = _infer_integration_var(F_e, question)
@@ -2439,7 +2483,9 @@ def _verify_antideriv_family(
         # Expected has NO `+C`: NEVER strip `+C`!
         return None
 
-    F_e_core = sp.simplify(F_e.subs(csym_e, 0))
+    # Keep the original domains until odd roots and logarithms are normalized.
+    # simplify(real_root(x, 3) + log(Abs(x))) creates a zoo branch at x=0.
+    F_e_core = F_e.subs(csym_e, 0)
     # Locate student's constant symbol
     free_a = set(getattr(F_a, "free_symbols", set()))
     csym_a = None
@@ -2471,7 +2517,7 @@ def _verify_antideriv_family(
         d2_a = sp.simplify(sp.diff(F_a, csym_a, 2))
     except Exception:
         return None
-    if d1_a == 0 or d1_a.free_symbols or d2_a != 0:
+    if d1_a.is_zero is not False or d1_a.is_real is not True or d1_a.free_symbols or d2_a != 0:
         return _sv_fail(
             "uc_indef_const_c_missing",
             details="不定积分常数 C 必须是纯粹可加常数（不能含变量或高次幂）。",
@@ -2480,7 +2526,7 @@ def _verify_antideriv_family(
             zh=zh,
         )
 
-    F_a_core = sp.simplify(F_a.subs(csym_a, 0))
+    F_a_core = F_a.subs(csym_a, 0)
     # Check for un-substituted trig-subst variable `t`/`u`
     if bare_checker == "check_trig_subst":
         extra_syms = (F_a_core.free_symbols - F_e_core.free_symbols) & {
@@ -2496,7 +2542,24 @@ def _verify_antideriv_family(
                 zh=zh,
             )
 
-    # Derivative equivalence after stripping abs inside log multiplicative args & normalizing odd real roots
+    if _positive_integration_variable(var.name, question, problem_context):
+        positive = sp.Symbol(var.name, positive=True)
+        F_e_core = F_e_core.xreplace({var: positive})
+        F_a_core = F_a_core.xreplace({var: positive})
+        var = positive
+    if F_a_core.free_symbols - F_e_core.free_symbols or F_a_core.has(
+        sp.I, sp.zoo, sp.nan, sp.oo, -sp.oo
+    ):
+        return _sv_fail(
+            _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_indef_const_c_missing"),
+            details="检查原函数中多出的变量或非实数项。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
+
+    # Numeric probes can disprove a real domain, but agreement at a finite
+    # list of points is not proof that two derivatives are identical.
     e_stripped = _strip_log_abs(F_e_core, sp)
     a_stripped = _strip_log_abs(F_a_core, sp)
     diff_d = sp.diff(a_stripped - e_stripped, var)
@@ -2506,27 +2569,6 @@ def _verify_antideriv_family(
             deriv_ok = True
     except Exception:
         pass
-    if not deriv_ok:
-        # Multi-point numerical derivative check for tricky radicals/trig
-        try:
-            extra_p = (e_stripped.free_symbols | a_stripped.free_symbols) - {var}
-            psubs = {
-                p: sp.Rational(idx + 2)
-                for idx, p in enumerate(sorted(extra_p, key=lambda x: x.name))
-            }
-            d_sub = diff_d.subs(psubs)
-            hits = 0
-            for pt in (0.7, 1.3, 2.1):
-                vc = complex(d_sub.subs(var, sp.Float(pt)).evalf(15))
-                if math.isfinite(vc.real) and abs(vc.imag) < 1e-6:
-                    if abs(vc.real) > 1e-5:
-                        hits = -1
-                        break
-                    hits += 1
-            if hits >= 2:
-                deriv_ok = True
-        except Exception:
-            pass
 
     if not deriv_ok:
         if bare_checker == "check_trig_subst" and _sym_equal(F_a_core, -F_e_core):
@@ -2841,6 +2883,7 @@ def verify_univ_calc_answer(
         ans_norm,
         question=question,
         bare_checker=bare_checker,
+        problem_context=problem_context,
         zh=zh,
     )
     if anti_res is not None:
