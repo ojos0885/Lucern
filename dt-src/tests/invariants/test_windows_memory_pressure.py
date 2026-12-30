@@ -39,6 +39,12 @@ def test_critical_host_pressure_preserves_pause_and_cache_eviction(
     memory = guard.ResourceGuard()
     sample = _host_pressure(rss_mb)
     release, sweep, clear, notify = Mock(), Mock(), Mock(), Mock()
+    drain = Mock()
+    monkeypatch.setitem(
+        guard.loaded_modules,
+        "deeptutor.services.storage.sqlite_conn",
+        Mock(close_thread_local_connections=drain),
+    )
     monkeypatch.setattr(guard, "sys", Mock(platform=platform))
     monkeypatch.setenv("LUCERN_RSS_HIGH_WATER_MB", str(high_water_mb))
     monkeypatch.setattr(guard, "release_unused_memory", release)
@@ -57,6 +63,7 @@ def test_critical_host_pressure_preserves_pause_and_cache_eviction(
     clear.assert_called_once_with()
     notify.assert_called_once_with(guard.CRITICAL)
     release.assert_called_once_with(aggressive=aggressive)
+    assert drain.call_count == int(aggressive)
 
 
 @pytest.mark.parametrize("level", [guard.PRESSURE, guard.CRITICAL])
@@ -68,7 +75,7 @@ def test_first_pressure_does_not_load_unused_retrieval_caches(monkeypatch, level
     original = builtins.__import__
 
     def observe(name, *args, **kwargs):
-        if name.startswith("deeptutor.services.rag"):
+        if name.startswith(("deeptutor.services.rag", "deeptutor.services.storage.sqlite_conn")):
             imports.append(name)
             raise ImportError("Retrieval has not been used")
         return original(name, *args, **kwargs)
@@ -81,6 +88,7 @@ def test_first_pressure_does_not_load_unused_retrieval_caches(monkeypatch, level
     with monkeypatch.context() as patch:
         patch.delitem(sys.modules, "deeptutor.services.rag.memory_governor", raising=False)
         patch.delitem(sys.modules, "deeptutor.services.rag.pipelines.native.rerank", raising=False)
+        patch.delitem(sys.modules, "deeptutor.services.storage.sqlite_conn", raising=False)
         patch.setattr(builtins, "__import__", observe)
         assert memory.trigger_external_pressure(level) == level
     assert imports == []
@@ -564,3 +572,19 @@ def test_pending_sample_does_not_overwrite_a_newer_decision(monkeypatch, interru
             release.set()
         assert old.result(timeout=3) == memory.level
     assert memory.last_sample is (newer if interrupt == "reading" else None)
+
+
+def test_sqlite_reclaim_failure_preserves_oom_recovery_and_notifications(monkeypatch):
+    memory = guard.ResourceGuard()
+    notify, release = Mock(), Mock()
+    storage = Mock()
+    storage.close_thread_local_connections.side_effect = OSError("scanner holds the file")
+    monkeypatch.setitem(guard.loaded_modules, "deeptutor.services.storage.sqlite_conn", storage)
+    monkeypatch.setattr(guard, "release_unused_memory", release)
+    memory.add_transition_callback(notify)
+
+    assert memory.trigger_external_pressure(guard.CRITICAL) == guard.CRITICAL
+    assert memory.is_background_paused()
+    storage.close_thread_local_connections.assert_called_once()
+    release.assert_called_once_with(aggressive=True)
+    notify.assert_called_once_with(guard.CRITICAL)

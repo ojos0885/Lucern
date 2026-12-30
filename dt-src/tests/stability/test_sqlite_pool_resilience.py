@@ -246,3 +246,42 @@ def test_long_sqlite_lease_releases_temporary_cursors_but_closes_live_ones(exist
             with pytest.raises(sqlite3.ProgrammingError):
                 cursor.execute("SELECT 1")
         assert later.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+
+
+@pytest.mark.parametrize("readonly", [False, True])
+def test_critical_pressure_releases_other_threads_idle_pages_but_keeps_the_writer(
+    existing_db, monkeypatch, readonly
+):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from deeptutor.runtime import resource_guard as guard
+
+    memory = guard.ResourceGuard()
+    monkeypatch.setattr(guard, "get_resource_guard", lambda: memory)
+    monkeypatch.setattr(guard, "release_unused_memory", lambda **kw: None)
+    target = existing_db.as_uri() + "?mode=ro" if readonly else existing_db
+
+    def warm():
+        with db.open_sqlite(target, uri=readonly) as other:
+            assert other.execute("SELECT body FROM legacy").fetchall() == [("kept",)]
+            return other._entry.raw_conn
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        raw = pool.submit(warm).result(timeout=5)
+        with db.open_sqlite(existing_db) as writer:
+            writer.execute("INSERT INTO legacy VALUES (2, 'preserved')")
+            assert memory.trigger_external_pressure(guard.PRESSURE) == guard.PRESSURE
+            assert pool.submit(warm).result(timeout=5) is raw
+            assert memory.trigger_external_pressure(guard.CRITICAL) == guard.CRITICAL
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                pool.submit(raw.execute, "SELECT 1").result(timeout=5)
+            assert writer.in_transaction
+            assert writer.execute("SELECT COUNT(*) FROM legacy").fetchone() == (2,)
+        with db.open_sqlite(existing_db) as fresh:
+            assert fresh.execute("PRAGMA user_version").fetchone() == (7,)
+            assert fresh.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert fresh.execute("SELECT * FROM legacy ORDER BY id").fetchall() == [
+                (1, "kept"),
+                (2, "preserved"),
+            ]
+            assert fresh.execute("PRAGMA cache_size").fetchone() == (-2000,)

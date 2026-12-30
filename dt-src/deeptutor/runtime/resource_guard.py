@@ -543,6 +543,16 @@ class ResourceGuard:
                 and sample is not None
                 and 0 < sample.python_rss_bytes < get_rss_high_water_mb() * MB
             )
+            if not light_reclaim:
+                # Idle worker threads can retain SQLite pages and mappings
+                # indefinitely. The pool retires active leases on return.
+                try:
+                    storage = loaded_modules.get("deeptutor.services.storage.sqlite_conn")
+                    drain = getattr(storage, "close_thread_local_connections", None)
+                    if callable(drain):
+                        drain()
+                except Exception:
+                    logger.debug("SQLite pool reclaim failed", exc_info=True)
             release_unused_memory(aggressive=not light_reclaim)
         for cb in callbacks:
             try:
