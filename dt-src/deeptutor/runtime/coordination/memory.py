@@ -205,7 +205,9 @@ class MemoryCoordinator:
             waiter = asyncio.get_running_loop().create_future()
             self._event_waiters.setdefault(turn_id, set()).add(waiter)
         try:
-            await asyncio.wait_for(waiter, timeout=timeout)
+            # In 3.11 wait_for can swallow a disconnect that races a notification.
+            async with asyncio.timeout(timeout):
+                await waiter
         except TimeoutError:
             pass  # Periodic durable-state/lease checks still detect recovery.
         finally:
@@ -254,7 +256,8 @@ class MemoryCoordinator:
             # Renewal and disconnect may overlap. Each wait owns its cleanup.
             self._command_waiters.setdefault(turn_id, set()).add(event)
         try:
-            await asyncio.wait_for(event.wait(), timeout=timeout)
+            async with asyncio.timeout(timeout):
+                await event.wait()
         except TimeoutError:
             pass
         finally:
