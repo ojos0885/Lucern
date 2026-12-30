@@ -202,8 +202,12 @@ class MemoryCoordinator:
         """Wait without polling, including publication between read and wait."""
         async with self._lock:
             rows = self._events.get(turn_id, [])
-            if self._closed or (rows and _seq(rows[-1]) > after_seq):
+            if rows and _seq(rows[-1]) > after_seq:
                 return
+            if self._closed:
+                # close() wakes existing readers for a final journal read.
+                # A new wait cannot make progress or invent a terminal event.
+                raise asyncio.CancelledError("Turn coordinator is closed")
             waiter = asyncio.get_running_loop().create_future()
             self._event_waiters.setdefault(turn_id, set()).add(waiter)
         try:

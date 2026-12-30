@@ -209,3 +209,40 @@ async def test_shutdown_retires_the_tail_but_keeps_unacknowledged_recovery_ids()
     assert not await coordinator.read_events("turn")
     assert not coordinator._command_ids
     assert await coordinator.list_expired_turn_ids() == ["turn"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["running", "waiting_input"])
+async def test_shutdown_cancels_live_replay_if_no_terminal_row_was_committed(status):
+    from deeptutor.services.session.turns.subscription import CoordinatedEvents, stream_turn
+
+    class Store:
+        reads = 0
+
+        async def get_turn(self, turn_id):
+            self.reads += 1
+            assert self.reads < 8, "repeated reads after the event producer shut down"
+            return {"id": turn_id, "status": status}
+
+        async def get_events(self, turn_id, after):
+            return []
+
+    coordinator = MemoryCoordinator()
+    assert await coordinator.acquire_turn("turn", "session", "owner")
+    stream = stream_turn(Store(), "turn", 0, CoordinatedEvents(coordinator, "turn"))
+    reader = asyncio.create_task(anext(stream, None))
+    try:
+        await asyncio.sleep(0)
+        assert coordinator._event_waiters
+        await coordinator.close()
+        _, pending = await asyncio.wait({reader}, timeout=1)
+        assert not pending
+        with pytest.raises(asyncio.CancelledError):
+            await reader
+        assert not coordinator._event_waiters
+        assert await coordinator.list_expired_turn_ids() == ["turn"]
+    finally:
+        reader.cancel()
+        await asyncio.gather(reader, return_exceptions=True)
+        await stream.aclose()
+        await coordinator.close()
