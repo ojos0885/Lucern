@@ -83,7 +83,7 @@ export function createPdfHandoffBridge({
   let queuedPdf = null;
   /** Latest flushed handoff payload retrievable by renderer via consumePendingPdf(). */
   let pendingConsumer = null;
-  let importing = false;
+  let importing;
   let handoffGeneration = 0;
   let cancelPendingDelivery = null;
   const attachedContents = new WeakSet();
@@ -96,7 +96,7 @@ export function createPdfHandoffBridge({
     }
   }
 
-  async function resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title) {
+  async function resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title, signal) {
     try {
       const listUrl = new URL('/api/reading/workspaces?navigation=true', backendOrigin).href;
       const listResp = await fetchImpl(listUrl, {
@@ -105,7 +105,7 @@ export function createPdfHandoffBridge({
         redirect: 'error',
         signal: AbortSignal.timeout(10_000),
       });
-      if (listResp?.ok) {
+      if (listResp?.ok && !signal.aborted) {
         const existingId = findMatchingWorkspaceId(await listResp.json(), materialId);
         if (existingId) return existingId;
       } else {
@@ -115,6 +115,7 @@ export function createPdfHandoffBridge({
       // Fall through to workspace creation.
     }
 
+    if (signal.aborted) return '';
     try {
       const createUrl = new URL('/api/reading/workspaces', backendOrigin).href;
       const createResp = await fetchImpl(createUrl, {
@@ -128,7 +129,7 @@ export function createPdfHandoffBridge({
         }),
         signal: AbortSignal.timeout(15_000),
       });
-      if (createResp?.ok) {
+      if (createResp?.ok && !signal.aborted) {
         const created = await createResp.json();
         const wsId = typeof created?.workspace?.workspace_id === 'string'
           ? created.workspace.workspace_id.trim()
@@ -138,19 +139,23 @@ export function createPdfHandoffBridge({
         void discardResponse(createResp);
       }
     } catch (error) {
-      onError(error);
+      if (!signal.aborted) onError(error);
     }
     return '';
   }
 
-  async function importPdfToReading(pdfInfo) {
+  async function importPdfToReading(pdfInfo, signal) {
     const backendOrigin = getBackendOrigin();
-    const fetchImpl = getFetchImpl();
-    if (!backendOrigin || typeof fetchImpl !== 'function') {
+    const transport = getFetchImpl();
+    if (!backendOrigin || typeof transport !== 'function') {
       return { imported: false, retryable: true, reason: 'backend_not_ready' };
     }
+    const fetchImpl = (url, options) => transport(url, {
+      ...options, signal: AbortSignal.any([signal, options.signal]),
+    });
     try {
-      const bytes = await readFileImpl(pdfInfo.path);
+      const bytes = await readFileImpl(pdfInfo.path, { signal });
+      signal.throwIfAborted();
       const form = new FormData();
       const blob = new Blob([bytes], { type: 'application/pdf' });
       form.append('file', blob, pdfInfo.fileName);
@@ -163,11 +168,12 @@ export function createPdfHandoffBridge({
         body: form,
         signal: AbortSignal.timeout(45_000),
       });
-      if (!response || !response.ok) {
+      if (!response || !response.ok || signal.aborted) {
         void discardResponse(response);
         return { imported: false, retryable: false, reason: `http_${response?.status ?? 0}` };
       }
       const detail = await response.json();
+      signal.throwIfAborted();
       const materialId = typeof detail?.material_id === 'string' && detail.material_id.trim()
         ? detail.material_id.trim()
         : '';
@@ -178,7 +184,7 @@ export function createPdfHandoffBridge({
         (typeof detail?.title === 'string' && detail.title.trim()) ||
         pdfInfo.fileName.replace(/\.pdf$/i, '') ||
         pdfInfo.fileName;
-      const workspaceId = await resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title);
+      const workspaceId = await resolveReadingWorkspaceId(backendOrigin, fetchImpl, materialId, title, signal);
       const route = workspaceId
         ? `/learning/reading/${encodeURIComponent(workspaceId)}?material=${encodeURIComponent(materialId)}`
         : '/learning/reading/materials';
@@ -190,7 +196,7 @@ export function createPdfHandoffBridge({
         route,
       };
     } catch (error) {
-      onError(error);
+      if (!signal.aborted) onError(error);
       return { imported: false, retryable: false, reason: 'upload_failed' };
     }
   }
@@ -203,9 +209,9 @@ export function createPdfHandoffBridge({
     // Dequeue BEFORE awaiting async upload/navigation so did-finish-load on the navigated page
     // can never re-upload the same PDF in an infinite loop.
     queuedPdf = null;
-    importing = true;
+    importing = new AbortController();
     try {
-      const importRes = await importPdfToReading(current);
+      const importRes = await importPdfToReading(current, importing.signal);
       // If a newer PDF superseded this one while uploading, discard stale result without navigating or sending.
       if (current.generation !== handoffGeneration) {
         return false;
@@ -300,7 +306,7 @@ export function createPdfHandoffBridge({
       }
       return true;
     } finally {
-      importing = false;
+      importing = undefined;
       // A retryable import requeues the same PDF. Wait for backend readiness
       // instead of starving that event with an endless chain of microtasks.
       if (queuedPdf && queuedPdf !== current) {
@@ -328,6 +334,7 @@ export function createPdfHandoffBridge({
 
     try { approvePdfFile(info.path); } catch {}
     handoffGeneration += 1;
+    importing?.abort();
     clearPendingDelivery();
     const entry = {
       path: info.path,

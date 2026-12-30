@@ -91,3 +91,54 @@ for (const rejected of ['upload', 'lookup', 'create']) {
     }
   });
 }
+
+for (const blocked of ['read', 'upload', 'lookup', 'create']) {
+  test('opening another PDF aborts the previous ' + blocked + ' and only delivers the latest import', { timeout: 5000 }, async t => {
+    const file = await samplePdf(t);
+    const next = path.join(path.dirname(file), 'second.pdf');
+    await writeFile(next, '%PDF-1.7\nnew\n%%EOF');
+    const entered = Promise.withResolvers(), release = Promise.withResolvers();
+    const calls = [], sent = [], failures = [];
+    let first = true;
+    const contents = { send: (_, payload) => sent.push(payload.fileName) };
+    async function visit(step, signal) {
+      calls.push(step);
+      if (step === blocked && first) {
+        first = false;
+        entered.resolve(signal);
+        await release.promise;
+      }
+    }
+    const bridge = createPdfHandoffBridge({
+      getTargetWebContents: () => contents,
+      getBackendOrigin: () => 'http://127.0.0.1:8001',
+      onError: err => failures.push(err),
+      readFileImpl: async (name, options) => {
+        await visit('read', options?.signal);
+        return Buffer.from(name);
+      },
+      getFetchImpl: () => async (url, { signal }) => {
+        const step = url.includes('/materials') ? 'upload' : url.includes('?navigation') ? 'lookup' : 'create';
+        await visit(step, signal);
+        if (step === 'upload') return Response.json({ material_id: 'item' });
+        if (step === 'lookup') return Response.json({ workspaces: [] });
+        return Response.json({ workspace_id: 'space' });
+      },
+    });
+    bridge.capturePdf(file);
+    const signal = await entered.promise;
+    try {
+      assert.ok(bridge.capturePdf(next));
+      assert.equal(signal?.aborted, true);
+    } finally {
+      // Simulate a transport completing successfully despite the abort.
+      release.resolve();
+    }
+    await t.waitFor(() => assert.equal(sent.length, 1), { timeout: 3000 });
+    const complete = ['read', 'upload', 'lookup', 'create'];
+    assert.deepEqual(calls, [...complete.slice(0, complete.indexOf(blocked) + 1), ...complete]);
+    assert.deepEqual(sent, ['second.pdf']);
+    assert.equal(bridge.consumePendingPdf().fileName, 'second.pdf');
+    assert.deepEqual(failures, []);
+  });
+}
