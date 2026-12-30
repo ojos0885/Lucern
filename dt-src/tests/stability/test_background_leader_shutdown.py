@@ -70,6 +70,46 @@ async def test_failure_while_cancelling_does_not_resume_election_or_leak_the_los
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("single_worker", [True, False])
+async def test_cancelled_service_child_does_not_skip_other_shutdown_callbacks(single_worker):
+    coordinator = MemoryCoordinator()
+    ready = asyncio.Event()
+    calls = []
+
+    async def start():
+        ready.set()
+
+    async def stop_first():
+        calls.append("first")
+
+    async def stop_last():
+        calls.append("last")
+        child = asyncio.create_task(asyncio.sleep(3600))
+        child.cancel()
+        await child
+
+    leader = BackgroundLeaderSupervisor(
+        coordinator,
+        "desktop",
+        start_callbacks=[lambda: asyncio.sleep(0), start],
+        stop_callbacks=[stop_first, stop_last],
+        single_worker=single_worker,
+    )
+    await leader.start()
+    try:
+        await asyncio.wait_for(ready.wait(), timeout=2)
+        await leader.close()
+        assert calls == ["last", "first"]
+        assert not leader._services_running
+        assert leader._heartbeat_task is None
+        assert await coordinator.leader_id() is None
+    finally:
+        leader.stop_callbacks = ()
+        await leader.close()
+        await coordinator.close()
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("swallow", [False, True])
 @pytest.mark.parametrize("single_worker", [True, False])
 async def test_shutdown_interrupts_partial_start_before_stopping_its_prefix(single_worker, swallow):

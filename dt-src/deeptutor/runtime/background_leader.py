@@ -231,9 +231,17 @@ class BackgroundLeaderSupervisor:
 
     async def _stop_started_services(self) -> None:
         stop_count = min(self._started_service_count, len(self.stop_callbacks))
+        owner = asyncio.current_task()
         for callback in reversed(self.stop_callbacks[:stop_count]):
-            with contextlib.suppress(Exception):
-                await callback()
+            pending = owner.cancelling() if owner is not None else 0
+            try:
+                with contextlib.suppress(Exception):
+                    await callback()
+            except asyncio.CancelledError:
+                # Awaiting a cancelled child can raise without a cancellation
+                # request on this task. Only the latter interrupts teardown.
+                if owner is None or owner.cancelling() > pending:
+                    raise
         self._started_service_count = 0
 
 
