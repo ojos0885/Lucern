@@ -320,17 +320,24 @@ class _PooledSqliteConnection:
             # Retire changed handles. FK toggles inside a transaction are silent
             # no-ops, so a rollback must precede every PRAGMA check.
             expected = {
-                "foreign_keys": 1, "query_only": int(entry.readonly),
-                "temp_store": 2, "ignore_check_constraints": 0,
-                "writable_schema": 0, "busy_timeout": entry.busy_timeout_ms,
+                "foreign_keys": 1,
+                "query_only": int(entry.readonly),
+                "temp_store": 2,
+                "ignore_check_constraints": 0,
+                "writable_schema": 0,
+                "busy_timeout": entry.busy_timeout_ms,
                 "cache_size": entry.cache_size_pragma,
             }
             if not entry.readonly:
                 expected.update(synchronous=1, wal_autocheckpoint=1000)
-            if (raw.in_transaction or raw.isolation_level != "" or any(
-                raw.execute(f"PRAGMA {name}").fetchone() != (value,)
-                for name, value in expected.items()
-            )):
+            if (
+                raw.in_transaction
+                or raw.isolation_level != ""
+                or any(
+                    raw.execute(f"PRAGMA {name}").fetchone() != (value,)
+                    for name, value in expected.items()
+                )
+            ):
                 entry.retired = True
         except sqlite3.Error:
             entry.retired = True
@@ -524,7 +531,9 @@ def close_thread_local_connections(
             _POOL_EPOCH += 1
         # Finalizers can retire entries while this snapshot is being drained.
         for entry_id, entry in _POOL_REGISTRY.copy().items():
-            if prefix_resolved is not None and not _path_matches_prefix(entry.path_str, prefix_resolved):
+            if prefix_resolved is not None and not _path_matches_prefix(
+                entry.path_str, prefix_resolved
+            ):
                 continue
             if _POOL_REGISTRY.get(entry_id) is not entry:
                 continue
@@ -606,11 +615,11 @@ def _configure_physical_connection(
     conn.execute("PRAGMA temp_store=MEMORY")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute(f"PRAGMA cache_size={cache_size_val}")
-    if mmap_size_val > 0:
-        try:
-            conn.execute(f"PRAGMA mmap_size={mmap_size_val}")
-        except sqlite3.Error:
-            pass
+    # A zero limit must also override a nonzero SQLite build default.
+    try:
+        conn.execute(f"PRAGMA mmap_size={mmap_size_val}")
+    except sqlite3.Error:
+        pass
 
 
 def connect_sqlite(
@@ -693,7 +702,14 @@ def connect_sqlite(
 
             candidate = bucket.idle.pop(key, None)
             if candidate is not None:
-                if candidate.retired or candidate.epoch != _POOL_EPOCH:
+                # SQLite can silently ignore a mapping resize while a statement
+                # is active. Reopen on policy changes, including low-memory mode.
+                if (
+                    candidate.retired
+                    or candidate.epoch != _POOL_EPOCH
+                    or candidate.mmap_size_pragma != mmap_size_val
+                ):
+                    candidate.retired = True
                     _POOL_REGISTRY.pop(id(candidate), None)
                     stale_entries.append(candidate)
                 else:
@@ -748,7 +764,12 @@ def connect_sqlite(
                 raw_conn.row_factory = row_factory
             post_dev, post_ino = _stat_identity(resolved_path)
             if (post_dev, post_ino) != (0, 0):
-                bucket.stat_cache[stat_key] = (post_dev, post_ino, _PATH_CACHE_EPOCH, time.monotonic() + 1.0)
+                bucket.stat_cache[stat_key] = (
+                    post_dev,
+                    post_ino,
+                    _PATH_CACHE_EPOCH,
+                    time.monotonic() + 1.0,
+                )
             final_key = (path_str, readonly, post_dev, post_ino)
             with _POOL_REGISTRY_LOCK:
                 entry = _PoolEntry(
