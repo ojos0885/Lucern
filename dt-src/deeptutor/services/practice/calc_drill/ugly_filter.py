@@ -64,6 +64,20 @@ def _clean_latex_groups(text: str) -> bool:
     return not stack
 
 
+_UNIT_COEFFICIENT = re.compile(
+    r"((?:^|[+(={,\-]|\\\\|\\begin\{cases\})\s*)1(?=[xyzktnuvwXY]|e\^|\(|\\(?:sin|cos|tan)\b)"
+)
+
+
+def _tidy_generated_prompt(latex: str) -> str:
+    """Omit unit multipliers only in generated arithmetic terms.
+
+    Preserve indices, decimal digits, exponents and all integral/sum bounds.
+    The only redundant first powers here are those of parenthesized factors.
+    """
+    return _UNIT_COEFFICIENT.sub(r"\1", latex).replace(")^{1}", ")")
+
+
 @dataclass(frozen=True, slots=True)
 class UglyNumberFilter:
     """Reject ugly coefficients, deep nested radicals, complex/infinite sentinels, and term blowups."""
@@ -152,7 +166,8 @@ class UglyNumberFilter:
             return False
         text = re.sub(r"\s+|\\(?:left|right)\b", "", s)
         return (
-            _clean_latex_groups(text)
+            s == _tidy_generated_prompt(s)
+            and _clean_latex_groups(text)
             and not _NON_POSITIVE_LOG.search(text)
             and not re.search(r"\\sqrt\{-(?:[1-9]\d*|0\.\d*[1-9]\d*)\}", text)
         )
@@ -201,6 +216,7 @@ def generate_with_filter(
                 continue
             seen.add(candidate)
             problem, exprs = builder(candidate)
+            problem.prompt_latex = _tidy_generated_prompt(problem.prompt_latex)
             if flt.is_clean_problem(
                 expressions=exprs,
                 prompt_latex=problem.prompt_latex,
