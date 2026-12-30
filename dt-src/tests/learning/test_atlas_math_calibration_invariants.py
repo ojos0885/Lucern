@@ -4312,3 +4312,103 @@ def test_junior_u03_parallel_angles_fold_diagnoses_focus_on_the_geometry():
                 assert {str(180 - 2 * n), "0", str(180 - n), "180"} == set(
                     item["steps"][1]["options"].values()
                 )
+
+
+def test_senior_u03_logarithm_base_exclusions_and_original_domain():
+    for item in _unit_questions(_H, 3, "t05.s1", "t05.s2", "t05.s3", "t05.s4"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        work = item["steps"][-1]["action_zh"]
+        if ".boss05" in item["problem_id"]:
+            base, doubled = map(int, re.search(r"log_\{(\d+)\}\(x\^2-(\d+)x", st).groups())
+            center = doubled // 2
+            a, b, c = item["steps"]
+            assert base > 1 and doubled == 2 * center
+            assert int(a["options"][a["expected_answer"]]) == center
+            assert int(b["options"][b["expected_answer"]]) == center**2 + 1
+            assert "hm_monotone_interval_union" not in str(c)
+            if "整数 $x$" in st:
+                assert int(ans) == sum(
+                    (x - center) ** 2 + 1 <= base**2
+                    for x in range(center - base, center + base + 1)
+                )
+                assert "偏移" in work and "整数" in work
+            else:
+                assert int(ans) == 2 * center
+        elif "底数参数" in st:
+            a = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == rf"$({a},{a + 1})\cup({a + 1},+\infty)$"
+            assert sum(r"\cup" in v["text"] for v in item["final_options"]) >= 2
+            assert r"\ne" in work
+        elif "横轴" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            assert ans == rf"$({n},+\infty)$，${n + 1}$"
+            assert "真数" in work
+        elif "方程" in st:
+            if r"\log_{1/" in st:
+                a, b = map(int, re.search(r"1/(\d+)\}\(x\+(\d+)", st).groups())
+                assert int(ans) + b == a > 0
+            else:
+                m = int(re.search(r"\(x-(\d+)", st)[1])
+                assert int(ans) == m + 1 and f"x>{m}" in work
+                if r"\log_2" in st:
+                    b, n = map(int, re.search(r"\(x\+(\d+)\).*?log_2 (\d+)", st).groups())
+                    assert (int(ans) - m) * (int(ans) + b) == n
+                    _assert_all_diagnoses(
+                        item,
+                        {
+                            str(-b - 1): "hm_log_arg_domain_drop",
+                            str(m): "hm_ineq_endpt_eq_err",
+                            str(b + 1): "sign_inversion",
+                        },
+                    )
+        elif r"\sqrt" in st:
+            k = int(re.search(r"sqrt\{(\d+)", st)[1])
+            a = math.isqrt(k)
+            assert ans == rf"$2\ln {a}$" and a * a == k and "均为正" in work
+        elif "frac" in st:
+            n = int(re.search(r"frac\{(\d+)", st)[1])
+            assert rf"$(-{n},{n})$" in ans
+            assert "分母" in work and "同号" in work
+            if "性质" in st:
+                assert "奇函数" in ans and "对称" in work
+        elif "值域" in st:
+            n = int(re.search(r"x-(\d+)", st)[1])
+            if "^2+" in st:
+                lower = int(re.search(r"\^2\+(\d+)", st)[1])
+                assert ans == rf"定义域 $\mathbb R$，值域 $[\ln {lower},+\infty)$"
+            else:
+                assert ans == r"定义域 $\mathbb R\setminus\{" + str(n) + r"\}$，值域 $\mathbb R$"
+                assert "取遍" in work
+        elif "最小值" in st:
+            assert ans == "0"
+        else:
+            n = int(re.search(r"\((\d+)-x", st)[1])
+            assert ans == rf"$(-\infty,{n})$"
+
+
+def test_senior_u03_log_checkpoints_keep_base_and_argument_separate():
+    offsets = set()
+    for key in ("h_math.u03.t05.s1", "h_math.m3.k4"):
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                answer = card.correct_zh
+                assert answer == card.correct_en
+                assert all(a == b for a, b, _ in card.distractors)
+                assert len({c for _, _, c in card.distractors}) == 3
+                assert "hm_log_arg_domain_drop" in {c for _, _, c in card.distractors}
+                st = card.stem_zh
+                m = re.search(r"\\log_\{a-(\d+)\}\(x-(\d+)\)", st)
+                if m:
+                    c, k = map(int, m.groups())
+                    offsets.add(c)
+                    assert answer == rf"$a>{c},\ a\ne{c + 1},\ P=({k + 1},0)$"
+                    assert f"x>{k}" in card.explanation_zh
+                elif "-x)" in st:
+                    k = int(re.search(r"\((\d+)-x\)", st)[1])
+                    assert answer == rf"$D=(-\infty,{k}),\ P=({k - 1},2)$"
+                else:
+                    k = int(re.search(r"\(x-(\d+)\)", st)[1])
+                    assert answer == rf"$D=({k},+\infty),\ P=({k + 1},{2 if unseen else 0})$"
+    assert offsets == {1, 2, 3}

@@ -489,36 +489,31 @@ def _hm_m3_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         n = rng.choice((2, 3, 4, 5, 6))
         return _math_choices(
-            stem_zh=rf"当 $a>0$ 且 $a\ne1$ 时，所有曲线 $y=\log_a({n}-x)+2$ 都经过哪个点？",
-            stem_en=rf"Which point lies on every graph $y=\log_a({n}-x)+2$ for $a>0$, $a\ne1$?",
-            choices=(rf"({n - 1},2)", rf"({n},2)", rf"({n + 1},2)", rf"({n - 1},0)"),
-            explanation_zh=rf"令真数 ${n}-x=1$，则 $x={n - 1}$，此时 $y=\log_a 1+2=2$ 与底数无关。",
-            explanation_en=rf"Set the argument ${n}-x$ equal to $1$. Then $x={n - 1}$ and $y=2$ for every allowed base.",
-            misc_codes=(
-                "hm_log_arg_domain_drop",
-                "hm_func_shift_reflect_err",
-                "hm_exp_log_inv_sym_err",
+            stem_zh=rf"设 $a>0$ 且 $a\ne1$。当底数变化时，求 $y=\log_a({n}-x)+2$ 的定义域 $D$ 和所有图像的公共点 $P$。",
+            stem_en=rf"For $a>0$, $a\ne1$, find the domain $D$ of $y=\log_a({n}-x)+2$ and the point $P$ shared by all these graphs.",
+            choices=(
+                rf"D=(-\infty,{n}),\ P=({n - 1},2)",
+                rf"D=(-\infty,{n}],\ P=({n - 1},2)",
+                rf"D=({n},+\infty),\ P=({n + 1},2)",
+                rf"D=(-\infty,{n}),\ P=({n - 1},0)",
             ),
+            explanation_zh=rf"真数 ${n}-x>0$ 给出 $x<{n}$。取 ${n}-x=1$，得 $x={n - 1}$。对所有允许的底数都有 $\log_a1=0$，故纵坐标是 $2$。",
+            explanation_en=rf"The argument must satisfy ${n}-x>0$, so $x<{n}$. At $x={n - 1}$ the argument is $1$. Every allowed base gives $\log_a 1=0$, hence $y=2$.",
+            misc_codes=("hm_log_arg_domain_drop", "sign_inversion", "hm_func_shift_reflect_err"),
         )
-    a = rng.choice([1, 2, 3])
-    return kc_spec(
-        stem_zh=f"对数函数 $f(x) = \\log_{{a}}(x - {a})$（$a>0$ 且 $a\\neq 1$）的定义域及图像恒过的定点分别是：",
-        stem_en=f"Find the domain and common point of $f(x) = \\log_{{a}}(x - {a})$ ($a>0, a\\neq 1$):",
-        correct_zh=f"$({a}, +\\infty)$，定点 $({a + 1}, 0)$",
-        correct_en=f"$({a}, +\\infty)$, common point $({a + 1}, 0)$",
-        distractors_zh=[
-            f"$[{a}, +\\infty)$，定点 $({a + 1}, 0)$",
-            f"$({a}, +\\infty)$，定点 $({a}, 1)$",
-            "$(0, +\\infty)$，定点 $(1, 0)$",
-        ],
-        distractors_en=[
-            f"$[{a}, +\\infty)$, common point $({a + 1}, 0)$",
-            f"$({a}, +\\infty)$, common point $({a}, 1)$",
-            "$(0, +\\infty)$, common point $(1, 0)$",
-        ],
-        explanation_zh=f"真数 $x - {a} > 0 \\implies x > {a}$；令 $x - {a} = 1$ 得 $x = {a + 1}, y = \\log_a 1 = 0$。",
-        explanation_en=f"Argument $x-{a}>0$ gives domain $({a},+\\infty)$; setting $x-{a}=1$ yields common point $({a + 1}, 0)$.",
-        misc_codes=("hm_log_arg_domain_drop", "hm_log_change_base_err", "hm_exp_base_mono_swap"),
+    n = rng.choice((1, 2, 3))
+    return _math_choices(
+        stem_zh=rf"当 $a>0$ 且 $a\ne1$ 时，求 $y=\log_a(x-{n})$ 的定义域 $D$ 和所有图像的公共点 $P$。",
+        stem_en=rf"For $a>0$, $a\ne1$, find the domain $D$ of $y=\log_a(x-{n})$ and the point $P$ shared by all these graphs.",
+        choices=(
+            rf"D=({n},+\infty),\ P=({n + 1},0)",
+            rf"D=[{n},+\infty),\ P=({n + 1},0)",
+            rf"D=({n},+\infty),\ P=({n + 1},1)",
+            r"D=(0,+\infty),\ P=(1,0)",
+        ),
+        explanation_zh=rf"真数满足 $x-{n}>0$，故 $x>{n}$。令 $x-{n}=1$，则 $x={n + 1}$ 且 $y=\log_a1=0$。其他正真数在底数取二与二分之一时给出互为相反数的非零值。",
+        explanation_en=rf"The argument must satisfy $x-{n}>0$. At $x={n + 1}$ we have $\log_a 1=0$. For every other positive argument, bases $2$ and $1/2$ give opposite nonzero values.",
+        misc_codes=("hm_log_arg_domain_drop", "formula_misapplied", "hm_func_shift_reflect_err"),
     )
 
 
@@ -2587,59 +2582,40 @@ def _hm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u03_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([2, 3, 4])
+    k = rng.choice((2, 3, 4))
     if unseen:
-        return kc_spec(
-            stem_zh=rf"函数 $f(x) = \log_a(x - {k}) + 2$（$a > 0$ 且 $a \neq 1$）的定义域及图像恒过的定点分别为：",
-            stem_en=rf"Find the domain and common point of $f(x) = \log_a(x - {k}) + 2$ ($a > 0, a \neq 1$):",
-            correct_zh=rf"$({k}, +\infty)$，定点 $({k + 1}, 2)$",
-            correct_en=rf"$({k}, +\infty)$, common point $({k + 1}, 2)$",
-            distractors_zh=[
-                rf"$[{k}, +\infty)$，定点 $({k + 1}, 2)$",
-                rf"$({k}, +\infty)$，定点 $({k}, 2)$",
-                r"$(0, +\infty)$，定点 $(1, 0)$",
-            ],
-            distractors_en=[
-                rf"$[{k}, +\infty)$, common point $({k + 1}, 2)$",
-                rf"$({k}, +\infty)$, common point $({k}, 2)$",
-                r"$(0, +\infty)$, common point $(1, 0)$",
-            ],
+        return _math_choices(
+            stem_zh=rf"设 $a>0$ 且 $a\ne1$。求 $f(x)=\log_a(x-{k})+2$ 的定义域 $D$ 和所有图像的公共点 $P$。",
+            stem_en=rf"For $a>0$, $a\ne1$, find the domain $D$ of $f(x)=\log_a(x-{k})+2$ and the point $P$ shared by all these graphs.",
+            choices=(
+                rf"D=({k},+\infty),\ P=({k + 1},2)",
+                rf"D=[{k},+\infty),\ P=({k + 1},2)",
+                rf"D=({k},+\infty),\ P=({k + 1},0)",
+                rf"D=({k},+\infty),\ P=({k + 1},3)",
+            ),
             misc_codes=(
                 "hm_log_arg_domain_drop",
-                "hm_exp_base_mono_swap",
-                "domain_boundary_omitted",
+                "hm_func_shift_reflect_err",
+                "formula_misapplied",
             ),
-            explanation_zh=rf"真数严格大于零：$x - {k} > 0 \implies x > {k}$；令真数等于 $1$ 即 $x - {k} = 1 \implies x = {k + 1}$，此时 $f({k + 1}) = 0 + 2 = 2$。",
-            explanation_en=rf"Argument $x - {k} > 0$ gives $({k}, +\infty)$; setting $x - {k} = 1$ gives $({k + 1}, 2)$.",
-            steps_zh=(
-                rf"第1步（定定义域）：真数 $x - {k} > 0$（开区间）。",
-                rf"第2步（令真数为 $1$）：$x = {k + 1}$ 时对数项归零。",
-                rf"第3步（求定点纵坐标）：$y = 0 + 2 = 2$，定点 $({k + 1}, 2)$。",
-            ),
+            explanation_zh=rf"由真数 $x-{k}>0$ 得 $x>{k}$。令 $x-{k}=1$，不论底数怎样变化，对数项都等于零。还要加上 $2$，公共点为 $({k + 1},2)$。",
+            explanation_en=rf"Positivity requires $x>{k}$. At $x={k + 1}$ the argument is $1$ and the logarithm is zero for every allowed base. Adding $2$ gives $P=({k + 1},2)$.",
+            steps_zh=("检验真数为正。", "令真数为一。", "把平移量加到纵坐标上。"),
         )
-    return kc_spec(
-        stem_zh=rf"已知对数型函数 $y = \log_{{a - 1}}(x - {k})$ 有意义且恒过定点，则参数 $a$ 的完整取值范围与定点坐标分别是：",
-        stem_en=rf"For $y = \log_{{a - 1}}(x - {k})$, find the range of the parameter $a$ and the common point:",
-        correct_zh=rf"$a > 1$ 且 $a \neq 2$，定点 $({k + 1}, 0)$",
-        correct_en=rf"$a > 1$ and $a \neq 2$, common point $({k + 1}, 0)$",
-        distractors_zh=[
-            rf"$a > 1$，定点 $({k + 1}, 0)$",
-            rf"$a > 0$ 且 $a \neq 1$，定点 $({k}, 1)$",
-            r"$a > 1$ 且 $a \neq 2$，定点 $(1, 0)$",
-        ],
-        distractors_en=[
-            rf"$a > 1$, common point $({k + 1}, 0)$",
-            rf"$a > 0$ and $a \neq 1$, common point $({k}, 1)$",
-            r"$a > 1$ and $a \neq 2$, common point $(1, 0)$",
-        ],
-        misc_codes=("hm_log_arg_domain_drop", "hm_exp_base_mono_swap", "domain_boundary_omitted"),
-        explanation_zh=rf"对数底数满足 $a - 1 > 0$ 且 $a - 1 \neq 1 \implies a > 1$ 且 $a \neq 2$；令真数 $x - {k} = 1$ 得定点 $({k + 1}, 0)$。",
-        explanation_en=rf"Base $a - 1 > 0, \neq 1 \implies a > 1, a \neq 2$; common point is $({k + 1}, 0)$.",
-        steps_zh=(
-            "第1步（底数双约束）：$a - 1 > 0$ 且 $a - 1 \\neq 1$。",
-            rf"第2步（真数定 $x$）：令 $x - {k} = 1$ 得 $x = {k + 1}$。",
-            rf"第3步（定结论）：$a > 1$ 且 $a \neq 2$，定点 $({k + 1}, 0)$。",
+    c = k - 1
+    return _math_choices(
+        stem_zh=rf"对函数族 $y=\log_{{a-{c}}}(x-{k})$，求使定义域非空的实数 $a$ 的取值范围和所有图像的公共点 $P$。",
+        stem_en=rf"For $y=\log_{{a-{c}}}(x-{k})$, find all real $a$ for which the domain is nonempty and the point $P$ common to the graphs.",
+        choices=(
+            rf"a>{c},\ a\ne{c + 1},\ P=({k + 1},0)",
+            rf"a>{c},\ P=({k + 1},0)",
+            rf"a\ge{c},\ a\ne{c + 1},\ P=({k + 1},0)",
+            rf"a>{c},\ a\ne{c + 1},\ P=({k},0)",
         ),
+        misc_codes=("hm_exp_base_mono_swap", "domain_boundary_omitted", "hm_log_arg_domain_drop"),
+        explanation_zh=rf"底数须满足 $a-{c}>0$ 且 $a-{c}\ne1$，即 $a>{c}$ 且 $a\ne{c + 1}$。真数要求 $x>{k}$，取 $x={k + 1}$ 得 $\log_{{a-{c}}}1=0$。",
+        explanation_en=rf"The base must satisfy $a-{c}>0$ and $a-{c}\ne1$, so $a>{c}$ and $a\ne{c + 1}$. The domain is $x>{k}$. Setting $x={k + 1}$ gives $\log_{{a-{c}}}1=0$.",
+        steps_zh=("先排除不合法的底数。", "检查真数为正的范围。", "令真数为一，求公共点。"),
     )
 
 

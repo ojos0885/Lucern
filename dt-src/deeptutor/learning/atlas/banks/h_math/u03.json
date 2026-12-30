@@ -5595,160 +5595,160 @@
           "val_w": 3,
           "sc": "求 $y=\\log_{2}(x-3)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(3,+\\infty)$，$4$",
-          "w1": "$[3, +\\infty)$，$3$",
+          "w1": "$[3,+\\infty)$，$4$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(3,+\\infty)$，$3$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>3$。与横轴相交时对数为零，真数应等于一，故 $x-3=1$，解得 $x=4$，属于定义域。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "求 $y=\\log_{3}(x-4)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(4,+\\infty)$，$5$",
-          "w1": "$[4, +\\infty)$，$4$",
+          "w1": "$[4,+\\infty)$，$5$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(4,+\\infty)$，$4$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>4$。与横轴相交时对数为零，真数应等于一，故 $x-4=1$，解得 $x=5$，属于定义域。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "求 $y=\\log_{4}(x-5)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(5,+\\infty)$，$6$",
-          "w1": "$[5, +\\infty)$，$5$",
+          "w1": "$[5,+\\infty)$，$6$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(5,+\\infty)$，$5$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>5$。与横轴相交时对数为零，真数应等于一，故 $x-5=1$，解得 $x=6$，属于定义域。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "求 $y=\\log_{5}(x-6)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(6,+\\infty)$，$7$",
-          "w1": "$[6, +\\infty)$，$6$",
+          "w1": "$[6,+\\infty)$，$7$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(6,+\\infty)$，$6$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>6$。与横轴相交时对数为零，真数应等于一，故 $x-6=1$，解得 $x=7$，属于定义域。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "求 $y=\\log_{6}(x-7)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(7,+\\infty)$，$8$",
-          "w1": "$[7, +\\infty)$，$7$",
+          "w1": "$[7,+\\infty)$，$8$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(7,+\\infty)$，$7$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>7$。与横轴相交时对数为零，真数应等于一，故 $x-7=1$，解得 $x=8$，属于定义域。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "求 $y=\\log_{7}(x-8)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(8,+\\infty)$，$9$",
-          "w1": "$[8, +\\infty)$，$8$",
+          "w1": "$[8,+\\infty)$，$9$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(8,+\\infty)$，$8$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>8$。与横轴相交时对数为零，真数应等于一，故 $x-8=1$，解得 $x=9$，属于定义域。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "求 $y=\\log_{8}(x-9)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(9,+\\infty)$，$10$",
-          "w1": "$[9, +\\infty)$，$9$",
+          "w1": "$[9,+\\infty)$，$10$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(9,+\\infty)$，$9$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>9$。与横轴相交时对数为零，真数应等于一，故 $x-9=1$，解得 $x=10$，属于定义域。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "求 $y=\\log_{9}(x-10)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(10,+\\infty)$，$11$",
-          "w1": "$[10, +\\infty)$，$10$",
+          "w1": "$[10,+\\infty)$，$11$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(10,+\\infty)$，$10$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>10$。与横轴相交时对数为零，真数应等于一，故 $x-10=1$，解得 $x=11$，属于定义域。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "求 $y=\\log_{10}(x-11)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(11,+\\infty)$，$12$",
-          "w1": "$[11, +\\infty)$，$11$",
+          "w1": "$[11,+\\infty)$，$12$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(11,+\\infty)$，$11$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>11$。与横轴相交时对数为零，真数应等于一，故 $x-11=1$，解得 $x=12$，属于定义域。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "求 $y=\\log_{11}(x-12)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(12,+\\infty)$，$13$",
-          "w1": "$[12, +\\infty)$，$12$",
+          "w1": "$[12,+\\infty)$，$13$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(12,+\\infty)$，$12$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>12$。与横轴相交时对数为零，真数应等于一，故 $x-12=1$，解得 $x=13$，属于定义域。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "求 $y=\\log_{12}(x-13)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(13,+\\infty)$，$14$",
-          "w1": "$[13, +\\infty)$，$13$",
+          "w1": "$[13,+\\infty)$，$14$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(13,+\\infty)$，$13$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>13$。与横轴相交时对数为零，真数应等于一，故 $x-13=1$，解得 $x=14$，属于定义域。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "求 $y=\\log_{13}(x-14)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(14,+\\infty)$，$15$",
-          "w1": "$[14, +\\infty)$，$14$",
+          "w1": "$[14,+\\infty)$，$15$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(14,+\\infty)$，$14$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>14$。与横轴相交时对数为零，真数应等于一，故 $x-14=1$，解得 $x=15$，属于定义域。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "求 $y=\\log_{2}(x-4)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(4,+\\infty)$，$5$",
-          "w1": "$[4, +\\infty)$，$4$",
+          "w1": "$[4,+\\infty)$，$5$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(4,+\\infty)$，$4$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>4$。与横轴相交时对数为零，真数应等于一，故 $x-4=1$，解得 $x=5$，属于定义域。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "求 $y=\\log_{3}(x-5)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(5,+\\infty)$，$6$",
-          "w1": "$[5, +\\infty)$，$5$",
+          "w1": "$[5,+\\infty)$，$6$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(5,+\\infty)$，$5$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>5$。与横轴相交时对数为零，真数应等于一，故 $x-5=1$，解得 $x=6$，属于定义域。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "求 $y=\\log_{4}(x-6)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(6,+\\infty)$，$7$",
-          "w1": "$[6, +\\infty)$，$6$",
+          "w1": "$[6,+\\infty)$，$7$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(6,+\\infty)$，$6$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>6$。与横轴相交时对数为零，真数应等于一，故 $x-6=1$，解得 $x=7$，属于定义域。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "求 $y=\\log_{5}(x-7)$ 的定义域和图像与横轴交点的横坐标。",
           "ok": "$(7,+\\infty)$，$8$",
-          "w1": "$[7, +\\infty)$，$7$",
+          "w1": "$[7,+\\infty)$，$8$",
           "w2": "$(0,+\\infty)$，$1$",
           "w3": "$(7,+\\infty)$，$7$",
-          "reason": "真数应大于零，函数值为零还要求真数为一。"
+          "reason": "真数为正，要求 $x>7$。与横轴相交时对数为零，真数应等于一，故 $x-7=1$，解得 $x=8$，属于定义域。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5758,46 +5758,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t05.s1",
-          "prompt_zh": "实数对数 $\\log_a x$ 的三个必要限制是什么？",
-          "action_zh": "$a>0,\\ a\\ne1,\\ x>0$。",
-          "why_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+          "prompt_zh": "已知 $u>0$。实数对数 $\\log_b u$ 的底数取值范围是哪一个？",
+          "action_zh": "$(0,1)\\cup(1,+\\infty)$。",
+          "why_zh": "若底数为一，无论指数取何值都输出一，无法唯一反求指数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a\\ne0,\\ x\\ge0$ 即可",
-            "B": "$a>0,\\ a\\ne1,\\ x>0$",
-            "C": "$a>1,\\ x\\ge1$ 才能定义"
+            "A": "$[0,1)\\cup(1,+\\infty)$",
+            "B": "$(0,1)\\cup(1,+\\infty)$",
+            "C": "$(0,+\\infty)$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_log_arg_domain_drop",
+            "A": "hm_ineq_endpt_eq_err",
             "C": "hm_exp_base_mono_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一。",
-              "text_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一。"
+              "prompt_zh": "对任意正数，底数取哪些值才能唯一确定对应指数？",
+              "text_zh": "对任意正数，底数取哪些值才能唯一确定对应指数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "真数等于零时对数值是零吗？",
-              "text_zh": "真数等于零时对数值是零吗？",
+              "prompt_zh": "对数的值等于零时，真数是多少？",
+              "text_zh": "对数的值等于零时，真数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1$",
+                "$0$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$a>0,\\ a\\ne1,\\ x>0$。底数决定单调方向，真数严格为正，等于一时对数才为零。",
-              "text_zh": "$a>0,\\ a\\ne1,\\ x>0$。底数决定单调方向，真数严格为正，等于一时对数才为零。"
+              "prompt_zh": "$(0,1)\\cup(1,+\\infty)$。若底数为一，无论指数取何值都输出一，无法唯一反求指数。",
+              "text_zh": "$(0,1)\\cup(1,+\\infty)$。若底数为一，无论指数取何值都输出一，无法唯一反求指数。"
             }
           ]
         },
@@ -5807,7 +5807,7 @@
           "kc_id": "h_math.u03.t05.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+          "why_zh": "对数的真数必须大于零，底数还必须不等于一。分别找出这两个量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5818,29 +5818,29 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_log_arg_domain_drop",
-            "B": "hm_exp_base_mono_swap",
-            "D": "domain_boundary_omitted"
+            "A": "hm_ineq_endpt_eq_err",
+            "B": "hm_func_shift_reflect_err",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
-              "text_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。"
+              "prompt_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。",
+              "text_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实数对数 $\\log_a x$ 的三个必要限制是什么？",
-              "text_zh": "实数对数 $\\log_a x$ 的三个必要限制是什么？",
+              "prompt_zh": "已知 $u>0$。实数对数 $\\log_b u$ 的底数取值范围是哪一个？",
+              "text_zh": "已知 $u>0$。实数对数 $\\log_b u$ 的底数取值范围是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a\\ne0,\\ x\\ge0$ 即可",
-                "$a>0,\\ a\\ne1,\\ x>0$",
-                "$a>1,\\ x\\ge1$ 才能定义"
+                "$[0,1)\\cup(1,+\\infty)$",
+                "$(0,1)\\cup(1,+\\infty)$",
+                "$(0,+\\infty)$"
               ],
-              "sub_expected": "$a>0,\\ a\\ne1,\\ x>0$",
+              "sub_expected": "$(0,1)\\cup(1,+\\infty)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5856,12 +5856,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "key": "C",
@@ -5871,7 +5871,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5879,13 +5879,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_func_shift_reflect_err"
         },
         {
           "is_correct": true,
@@ -5897,13 +5897,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+          "point_zh": "对数的真数必须大于零，底数还必须不等于一。分别找出这两个量。",
           "required": true
         },
         {
@@ -5913,7 +5913,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一。",
+          "point_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。",
           "required": false
         }
       ],
@@ -5933,13 +5933,13 @@
         "stem_zh": "以 $x-2$ 为底、$3$ 为真数的对数有意义，求底数参数 $x$ 的范围。",
         "expected_answer": "$(2,3)\\cup(3,+\\infty)$",
         "final_answer": "$(2,3)\\cup(3,+\\infty)$",
-        "action_zh": "底数既要为正又不能为一，真数 $3$ 已经为正。",
-        "why_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+        "action_zh": "真数已为正。底数须满足 $x-2>0$ 且 $x-2\\ne1$，所以 $x>2$ 且 $x\\ne3$。底数在零与一之间同样合法。",
+        "why_zh": "对数的真数必须大于零，底数还必须不等于一。分别找出这两个量。",
         "final_options": [
           {
             "key": "A",
-            "text": "$(2,+\\infty)$",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "$[2,3)\\cup(3,+\\infty)$",
+            "misconception_code": "hm_ineq_endpt_eq_err"
           },
           {
             "key": "B",
@@ -5948,13 +5948,13 @@
           },
           {
             "key": "C",
-            "text": "$(3,+\\infty)$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$(2,+\\infty)$",
+            "misconception_code": "hm_exp_base_mono_swap"
           },
           {
             "key": "D",
-            "text": "$[2,+\\infty)$",
-            "misconception_code": "hm_exp_base_mono_swap"
+            "text": "$(3,+\\infty)$",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -5962,14 +5962,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t05.s1",
-            "prompt_zh": "真数等于零时对数值是零吗？",
-            "action_zh": "否。底数决定单调方向，真数严格为正，等于一时对数才为零。",
-            "why_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+            "prompt_zh": "对数的值等于零时，真数是多少？",
+            "action_zh": "$1$。",
+            "why_zh": "合法底数的零次幂为一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$1$",
+              "B": "$0$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -5979,28 +5979,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一",
-                "text_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一"
+                "prompt_zh": "先写出对应的指数等式。",
+                "text_zh": "先写出对应的指数等式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实数对数 $\\log_a x$ 的三个必要限制是什么？",
-                "text_zh": "实数对数 $\\log_a x$ 的三个必要限制是什么？",
+                "prompt_zh": "已知 $u>0$。实数对数 $\\log_b u$ 的底数取值范围是哪一个？",
+                "text_zh": "已知 $u>0$。实数对数 $\\log_b u$ 的底数取值范围是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$a>1,\\ x\\ge1$ 才能定义",
-                  "$a>0,\\ a\\ne1,\\ x>0$",
-                  "$a\\ne0,\\ x\\ge0$ 即可"
+                  "$[0,1)\\cup(1,+\\infty)$",
+                  "$(0,1)\\cup(1,+\\infty)$",
+                  "$(0,+\\infty)$"
                 ],
-                "sub_expected": "$a>0,\\ a\\ne1,\\ x>0$",
+                "sub_expected": "$(0,1)\\cup(1,+\\infty)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。底数决定单调方向，真数严格为正，等于一时对数才为零。",
-                "text_zh": "否。底数决定单调方向，真数严格为正，等于一时对数才为零。"
+                "prompt_zh": "$1$。合法底数的零次幂为一。",
+                "text_zh": "$1$。合法底数的零次幂为一。"
               }
             ]
           },
@@ -6009,47 +6009,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t05.s1",
             "prompt_zh": "以 $x-2$ 为底、$3$ 为真数的对数有意义，求底数参数 $x$ 的范围。",
-            "action_zh": "底数既要为正又不能为一，真数 $3$ 已经为正。",
-            "why_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+            "action_zh": "真数已为正。底数须满足 $x-2>0$ 且 $x-2\\ne1$，所以 $x>2$ 且 $x\\ne3$。底数在零与一之间同样合法。",
+            "why_zh": "对数的真数必须大于零，底数还必须不等于一。分别找出这两个量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$(2,+\\infty)$",
+              "A": "$[2,3)\\cup(3,+\\infty)$",
               "B": "$(2,3)\\cup(3,+\\infty)$",
-              "C": "$(3,+\\infty)$",
-              "D": "$[2,+\\infty)$"
+              "C": "$(2,+\\infty)$",
+              "D": "$(3,+\\infty)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_arg_domain_drop",
-              "C": "domain_boundary_omitted",
-              "D": "hm_exp_base_mono_swap"
+              "A": "hm_ineq_endpt_eq_err",
+              "C": "hm_exp_base_mono_swap",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
-                "text_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。"
+                "prompt_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。",
+                "text_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "真数等于零时对数值是零吗？",
-                "text_zh": "真数等于零时对数值是零吗？",
+                "prompt_zh": "对数的值等于零时，真数是多少？",
+                "text_zh": "对数的值等于零时，真数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1$",
+                  "$0$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "底数既要为正又不能为一，真数 $3$ 已经为正。因此，答案为$(2,3)\\cup(3,+\\infty)$。",
-                "text_zh": "底数既要为正又不能为一，真数 $3$ 已经为正。因此，答案为$(2,3)\\cup(3,+\\infty)$。"
+                "prompt_zh": "真数已为正。底数须满足 $x-2>0$ 且 $x-2\\ne1$，所以 $x>2$ 且 $x\\ne3$。底数在零与一之间同样合法。所以选 $(2,3)\\cup(3,+\\infty)$。",
+                "text_zh": "真数已为正。底数须满足 $x-2>0$ 且 $x-2\\ne1$，所以 $x>2$ 且 $x\\ne3$。底数在零与一之间同样合法。所以选 $(2,3)\\cup(3,+\\infty)$。"
               }
             ]
           }
@@ -6057,17 +6057,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "底数决定单调方向，真数严格为正，等于一时对数才为零。",
+            "point_zh": "对数的真数必须大于零，底数还必须不等于一。分别找出这两个量。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "底数既要为正又不能为一，真数 $3$ 已经为正。",
+            "point_zh": "真数已为正。底数须满足 $x-2>0$ 且 $x-2\\ne1$，所以 $x>2$ 且 $x\\ne3$。底数在零与一之间同样合法。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_{1/2}(1/4)=2$，底数和真数都可以小于一。",
+            "point_zh": "未知数是在底数还是在真数里？先处理含有未知数的限制。",
             "required": false
           }
         ],
@@ -6102,7 +6102,7 @@
           "w1": "-4",
           "w2": "2",
           "w3": "4",
-          "reason": "原式要求 $x>2$。合并后移项得 $(x-3)(x+4)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>2$。合并后有 $(x-2)(x+3)=6$，整理得 $(x-3)(x+4)=0$。解 $-4$ 会让原式两个真数都为负，只有 $3$ 符合。"
         },
         {
           "val_v": 3,
@@ -6112,7 +6112,7 @@
           "w1": "-5",
           "w2": "3",
           "w3": "5",
-          "reason": "原式要求 $x>3$。合并后移项得 $(x-4)(x+5)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>3$。合并后有 $(x-3)(x+4)=8$，整理得 $(x-4)(x+5)=0$。解 $-5$ 会让原式两个真数都为负，只有 $4$ 符合。"
         },
         {
           "val_v": 4,
@@ -6122,7 +6122,7 @@
           "w1": "-6",
           "w2": "4",
           "w3": "6",
-          "reason": "原式要求 $x>4$。合并后移项得 $(x-5)(x+6)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>4$。合并后有 $(x-4)(x+5)=10$，整理得 $(x-5)(x+6)=0$。解 $-6$ 会让原式两个真数都为负，只有 $5$ 符合。"
         },
         {
           "val_v": 5,
@@ -6132,7 +6132,7 @@
           "w1": "-7",
           "w2": "5",
           "w3": "7",
-          "reason": "原式要求 $x>5$。合并后移项得 $(x-6)(x+7)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>5$。合并后有 $(x-5)(x+6)=12$，整理得 $(x-6)(x+7)=0$。解 $-7$ 会让原式两个真数都为负，只有 $6$ 符合。"
         },
         {
           "val_v": 6,
@@ -6142,7 +6142,7 @@
           "w1": "-8",
           "w2": "6",
           "w3": "8",
-          "reason": "原式要求 $x>6$。合并后移项得 $(x-7)(x+8)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>6$。合并后有 $(x-6)(x+7)=14$，整理得 $(x-7)(x+8)=0$。解 $-8$ 会让原式两个真数都为负，只有 $7$ 符合。"
         },
         {
           "val_v": 7,
@@ -6152,7 +6152,7 @@
           "w1": "-9",
           "w2": "7",
           "w3": "9",
-          "reason": "原式要求 $x>7$。合并后移项得 $(x-8)(x+9)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>7$。合并后有 $(x-7)(x+8)=16$，整理得 $(x-8)(x+9)=0$。解 $-9$ 会让原式两个真数都为负，只有 $8$ 符合。"
         },
         {
           "val_v": 8,
@@ -6162,7 +6162,7 @@
           "w1": "-10",
           "w2": "8",
           "w3": "10",
-          "reason": "原式要求 $x>8$。合并后移项得 $(x-9)(x+10)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>8$。合并后有 $(x-8)(x+9)=18$，整理得 $(x-9)(x+10)=0$。解 $-10$ 会让原式两个真数都为负，只有 $9$ 符合。"
         },
         {
           "val_v": 9,
@@ -6172,7 +6172,7 @@
           "w1": "-11",
           "w2": "9",
           "w3": "11",
-          "reason": "原式要求 $x>9$。合并后移项得 $(x-10)(x+11)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>9$。合并后有 $(x-9)(x+10)=20$，整理得 $(x-10)(x+11)=0$。解 $-11$ 会让原式两个真数都为负，只有 $10$ 符合。"
         },
         {
           "val_v": 10,
@@ -6182,7 +6182,7 @@
           "w1": "-12",
           "w2": "10",
           "w3": "12",
-          "reason": "原式要求 $x>10$。合并后移项得 $(x-11)(x+12)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>10$。合并后有 $(x-10)(x+11)=22$，整理得 $(x-11)(x+12)=0$。解 $-12$ 会让原式两个真数都为负，只有 $11$ 符合。"
         },
         {
           "val_v": 11,
@@ -6192,7 +6192,7 @@
           "w1": "-13",
           "w2": "11",
           "w3": "13",
-          "reason": "原式要求 $x>11$。合并后移项得 $(x-12)(x+13)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>11$。合并后有 $(x-11)(x+12)=24$，整理得 $(x-12)(x+13)=0$。解 $-13$ 会让原式两个真数都为负，只有 $12$ 符合。"
         },
         {
           "val_v": 12,
@@ -6202,7 +6202,7 @@
           "w1": "-14",
           "w2": "12",
           "w3": "14",
-          "reason": "原式要求 $x>12$。合并后移项得 $(x-13)(x+14)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>12$。合并后有 $(x-12)(x+13)=26$，整理得 $(x-13)(x+14)=0$。解 $-14$ 会让原式两个真数都为负，只有 $13$ 符合。"
         },
         {
           "val_v": 13,
@@ -6212,7 +6212,7 @@
           "w1": "-15",
           "w2": "13",
           "w3": "15",
-          "reason": "原式要求 $x>13$。合并后移项得 $(x-14)(x+15)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>13$。合并后有 $(x-13)(x+14)=28$，整理得 $(x-14)(x+15)=0$。解 $-15$ 会让原式两个真数都为负，只有 $14$ 符合。"
         },
         {
           "val_v": 2,
@@ -6222,7 +6222,7 @@
           "w1": "-5",
           "w2": "2",
           "w3": "5",
-          "reason": "原式要求 $x>2$。合并后移项得 $(x-3)(x+5)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>2$。合并后有 $(x-2)(x+4)=7$，整理得 $(x-3)(x+5)=0$。解 $-5$ 会让原式两个真数都为负，只有 $3$ 符合。"
         },
         {
           "val_v": 3,
@@ -6232,7 +6232,7 @@
           "w1": "-6",
           "w2": "3",
           "w3": "6",
-          "reason": "原式要求 $x>3$。合并后移项得 $(x-4)(x+6)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>3$。合并后有 $(x-3)(x+5)=9$，整理得 $(x-4)(x+6)=0$。解 $-6$ 会让原式两个真数都为负，只有 $4$ 符合。"
         },
         {
           "val_v": 4,
@@ -6242,7 +6242,7 @@
           "w1": "-7",
           "w2": "4",
           "w3": "7",
-          "reason": "原式要求 $x>4$。合并后移项得 $(x-5)(x+7)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>4$。合并后有 $(x-4)(x+6)=11$，整理得 $(x-5)(x+7)=0$。解 $-7$ 会让原式两个真数都为负，只有 $5$ 符合。"
         },
         {
           "val_v": 5,
@@ -6252,7 +6252,7 @@
           "w1": "-8",
           "w2": "5",
           "w3": "8",
-          "reason": "原式要求 $x>5$。合并后移项得 $(x-6)(x+8)=0$，负根不在定义域内。"
+          "reason": "两真数都须为正，故 $x>5$。合并后有 $(x-5)(x+7)=13$，整理得 $(x-6)(x+8)=0$。解 $-8$ 会让原式两个真数都为负，只有 $6$ 符合。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6262,46 +6262,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t05.s2",
-          "prompt_zh": "两个对数相加时，原定义域应如何确定？",
-          "action_zh": "两个真数分别大于零。",
-          "why_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+          "prompt_zh": "若 $\\ln M+\\ln N$ 在实数范围内有意义，哪组条件是充要的？",
+          "action_zh": "$M>0,N>0$。",
+          "why_zh": "真数各自为正才允许合并，乘积为正并不足够。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "只要其中一个真数大于零",
-            "B": "两个真数之积大于零即可",
-            "C": "两个真数分别大于零"
+            "A": "$M<0,N<0$",
+            "B": "$M\\ge0,N\\ge0$",
+            "C": "$M>0,N>0$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_exp_base_mono_swap",
-            "B": "hm_log_arg_domain_drop"
+            "A": "hm_log_arg_domain_drop",
+            "B": "hm_ineq_endpt_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和。",
-              "text_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和。"
+              "prompt_zh": "乘积为正时，两个因子可能都小于零吗？",
+              "text_zh": "乘积为正时，两个因子可能都小于零吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "先合并成积的对数再解方程，是否还需要检验原方程？",
-              "text_zh": "先合并成积的对数再解方程，是否还需要检验原方程？",
+              "prompt_zh": "若 $M,N$ 都小于零，$\\ln(MN)$ 是否有意义？",
+              "text_zh": "若 $M,N$ 都小于零，$\\ln(MN)$ 是否有意义？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "有",
+                "没有"
               ],
-              "sub_expected": "是",
+              "sub_expected": "有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个真数分别大于零。乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
-              "text_zh": "两个真数分别大于零。乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。"
+              "prompt_zh": "$M>0,N>0$。真数各自为正才允许合并，乘积为正并不足够。",
+              "text_zh": "$M>0,N>0$。真数各自为正才允许合并，乘积为正并不足够。"
             }
           ]
         },
@@ -6311,35 +6311,35 @@
           "kc_id": "h_math.u03.t05.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+          "why_zh": "先对原式中的每个真数列出正值条件。合并对数后得到的解必须逐个代回原式。",
           "answer_type": "numeric",
           "checker": "check_log_domain",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "hm_log_arg_domain_drop",
-            "{w2}": "hm_exp_base_mono_swap",
-            "{w3}": "hm_ineq_endpt_eq_err"
+            "{w2}": "hm_ineq_endpt_eq_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
-              "text_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。"
+              "prompt_zh": "哪些输入会使某一项的真数不再是正数？",
+              "text_zh": "哪些输入会使某一项的真数不再是正数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个对数相加时，原定义域应如何确定？",
-              "text_zh": "两个对数相加时，原定义域应如何确定？",
+              "prompt_zh": "若 $\\ln M+\\ln N$ 在实数范围内有意义，哪组条件是充要的？",
+              "text_zh": "若 $\\ln M+\\ln N$ 在实数范围内有意义，哪组条件是充要的？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只要其中一个真数大于零",
-                "两个真数之积大于零即可",
-                "两个真数分别大于零"
+                "$M<0,N<0$",
+                "$M\\ge0,N\\ge0$",
+                "$M>0,N>0$"
               ],
-              "sub_expected": "两个真数分别大于零",
+              "sub_expected": "$M>0,N>0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6363,7 +6363,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_exp_base_mono_swap"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
@@ -6375,13 +6375,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+          "point_zh": "先对原式中的每个真数列出正值条件。合并对数后得到的解必须逐个代回原式。",
           "required": true
         },
         {
@@ -6391,7 +6391,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和。",
+          "point_zh": "哪些输入会使某一项的真数不再是正数？",
           "required": false
         }
       ],
@@ -6412,22 +6412,22 @@
         "stem_zh": "解方程 $\\log_{1/2}(x+3)=-1$。",
         "expected_answer": "-1",
         "final_answer": "-1",
-        "action_zh": "转为指数式 $x+3=2$，解得的真数为正。",
-        "why_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+        "action_zh": "真数须满足 $x+3>0$。化为指数式得到 $x+3=(1/2)^{-1}=2$。解得 $x=-1$，代入后真数为正。",
+        "why_zh": "先对原式中的每个真数列出正值条件。合并对数后得到的解必须逐个代回原式。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t05.s2",
-            "prompt_zh": "先合并成积的对数再解方程，是否还需要检验原方程？",
-            "action_zh": "是。乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
-            "why_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+            "prompt_zh": "若 $M,N$ 都小于零，$\\ln(MN)$ 是否有意义？",
+            "action_zh": "有。",
+            "why_zh": "此时乘积为正，但它不能拆成两个实对数的和。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "有",
+              "B": "没有"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -6437,28 +6437,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和",
-                "text_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和"
+                "prompt_zh": "看清整个真数中有几个因子。",
+                "text_zh": "看清整个真数中有几个因子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个对数相加时，原定义域应如何确定？",
-                "text_zh": "两个对数相加时，原定义域应如何确定？",
+                "prompt_zh": "若 $\\ln M+\\ln N$ 在实数范围内有意义，哪组条件是充要的？",
+                "text_zh": "若 $\\ln M+\\ln N$ 在实数范围内有意义，哪组条件是充要的？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "只要其中一个真数大于零",
-                  "两个真数之积大于零即可",
-                  "两个真数分别大于零"
+                  "$M<0,N<0$",
+                  "$M\\ge0,N\\ge0$",
+                  "$M>0,N>0$"
                 ],
-                "sub_expected": "两个真数分别大于零",
+                "sub_expected": "$M>0,N>0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
-                "text_zh": "是。乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。"
+                "prompt_zh": "有。此时乘积为正，但它不能拆成两个实对数的和。",
+                "text_zh": "有。此时乘积为正，但它不能拆成两个实对数的和。"
               }
             ]
           },
@@ -6467,42 +6467,42 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t05.s2",
             "prompt_zh": "解方程 $\\log_{1/2}(x+3)=-1$。",
-            "action_zh": "转为指数式 $x+3=2$，解得的真数为正。",
-            "why_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+            "action_zh": "真数须满足 $x+3>0$。化为指数式得到 $x+3=(1/2)^{-1}=2$。解得 $x=-1$，代入后真数为正。",
+            "why_zh": "先对原式中的每个真数列出正值条件。合并对数后得到的解必须逐个代回原式。",
             "answer_type": "numeric",
             "checker": "check_log_domain",
             "options": [],
             "expected_answer": "-1",
             "distractor_misconceptions": {
-              "1": "hm_log_arg_domain_drop",
-              "5": "hm_exp_base_mono_swap",
-              "-5/2": "hm_ineq_endpt_eq_err"
+              "-5/2": "hm_log_change_base_err",
+              "5": "sign_inversion",
+              "-5": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
-                "text_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。"
+                "prompt_zh": "哪些输入会使某一项的真数不再是正数？",
+                "text_zh": "哪些输入会使某一项的真数不再是正数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "先合并成积的对数再解方程，是否还需要检验原方程？",
-                "text_zh": "先合并成积的对数再解方程，是否还需要检验原方程？",
+                "prompt_zh": "若 $M,N$ 都小于零，$\\ln(MN)$ 是否有意义？",
+                "text_zh": "若 $M,N$ 都小于零，$\\ln(MN)$ 是否有意义？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "有",
+                  "没有"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "转为指数式 $x+3=2$，解得的真数为正。因此，答案为$-1$。",
-                "text_zh": "转为指数式 $x+3=2$，解得的真数为正。因此，答案为$-1$。"
+                "prompt_zh": "真数须满足 $x+3>0$。化为指数式得到 $x+3=(1/2)^{-1}=2$。解得 $x=-1$，代入后真数为正。因此，答案为$-1$。",
+                "text_zh": "真数须满足 $x+3>0$。化为指数式得到 $x+3=(1/2)^{-1}=2$。解得 $x=-1$，代入后真数为正。因此，答案为$-1$。"
               }
             ]
           }
@@ -6510,17 +6510,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "乘积为正可能来自两个负数，原式中每一个对数却都要求自己的真数为正。",
+            "point_zh": "先对原式中的每个真数列出正值条件。合并对数后得到的解必须逐个代回原式。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "转为指数式 $x+3=2$，解得的真数为正。",
+            "point_zh": "真数须满足 $x+3>0$。化为指数式得到 $x+3=(1/2)^{-1}=2$。解得 $x=-1$，代入后真数为正。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(-2)(-3)=6$，但不能在实数范围把 $\\ln6$ 拆成这两个负数的对数之和。",
+            "point_zh": "哪些输入会使某一项的真数不再是正数？",
             "required": false
           }
         ],
@@ -6553,160 +6553,160 @@
           "val_w": 3,
           "sc": "判断 $f(x)=\\ln((x-2)^2+3)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 3,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 3,+\\infty)$",
-          "reason": "真数最小值为 $3$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 3,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[3,+\\infty)$",
+          "w3": "定义域 $(2,+\\infty)$，值域 $[\\ln 3,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[3,+\\infty)$，始终为正。自然对数严格递增，在 $x=2$ 取得最小值 $\\ln 3$，且上方无界。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "判断 $f(x)=\\ln((x-3)^2+4)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 4,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(3,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 4,+\\infty)$",
-          "reason": "真数最小值为 $4$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 4,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[4,+\\infty)$",
+          "w3": "定义域 $(3,+\\infty)$，值域 $[\\ln 4,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[4,+\\infty)$，始终为正。自然对数严格递增，在 $x=3$ 取得最小值 $\\ln 4$，且上方无界。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "判断 $f(x)=\\ln((x-4)^2+5)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 5,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(4,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 5,+\\infty)$",
-          "reason": "真数最小值为 $5$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 5,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[5,+\\infty)$",
+          "w3": "定义域 $(4,+\\infty)$，值域 $[\\ln 5,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[5,+\\infty)$，始终为正。自然对数严格递增，在 $x=4$ 取得最小值 $\\ln 5$，且上方无界。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "判断 $f(x)=\\ln((x-5)^2+6)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 6,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(5,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 6,+\\infty)$",
-          "reason": "真数最小值为 $6$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 6,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[6,+\\infty)$",
+          "w3": "定义域 $(5,+\\infty)$，值域 $[\\ln 6,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[6,+\\infty)$，始终为正。自然对数严格递增，在 $x=5$ 取得最小值 $\\ln 6$，且上方无界。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "判断 $f(x)=\\ln((x-6)^2+7)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 7,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(6,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 7,+\\infty)$",
-          "reason": "真数最小值为 $7$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 7,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[7,+\\infty)$",
+          "w3": "定义域 $(6,+\\infty)$，值域 $[\\ln 7,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[7,+\\infty)$，始终为正。自然对数严格递增，在 $x=6$ 取得最小值 $\\ln 7$，且上方无界。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "判断 $f(x)=\\ln((x-7)^2+8)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 8,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(7,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 8,+\\infty)$",
-          "reason": "真数最小值为 $8$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 8,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[8,+\\infty)$",
+          "w3": "定义域 $(7,+\\infty)$，值域 $[\\ln 8,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[8,+\\infty)$，始终为正。自然对数严格递增，在 $x=7$ 取得最小值 $\\ln 8$，且上方无界。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "判断 $f(x)=\\ln((x-8)^2+9)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 9,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(8,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 9,+\\infty)$",
-          "reason": "真数最小值为 $9$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 9,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[9,+\\infty)$",
+          "w3": "定义域 $(8,+\\infty)$，值域 $[\\ln 9,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[9,+\\infty)$，始终为正。自然对数严格递增，在 $x=8$ 取得最小值 $\\ln 9$，且上方无界。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "判断 $f(x)=\\ln((x-9)^2+10)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 10,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(9,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 10,+\\infty)$",
-          "reason": "真数最小值为 $10$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 10,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[10,+\\infty)$",
+          "w3": "定义域 $(9,+\\infty)$，值域 $[\\ln 10,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[10,+\\infty)$，始终为正。自然对数严格递增，在 $x=9$ 取得最小值 $\\ln 10$，且上方无界。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "判断 $f(x)=\\ln((x-10)^2+11)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 11,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(10,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 11,+\\infty)$",
-          "reason": "真数最小值为 $11$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 11,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[11,+\\infty)$",
+          "w3": "定义域 $(10,+\\infty)$，值域 $[\\ln 11,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[11,+\\infty)$，始终为正。自然对数严格递增，在 $x=10$ 取得最小值 $\\ln 11$，且上方无界。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "判断 $f(x)=\\ln((x-11)^2+12)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 12,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(11,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 12,+\\infty)$",
-          "reason": "真数最小值为 $12$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 12,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[12,+\\infty)$",
+          "w3": "定义域 $(11,+\\infty)$，值域 $[\\ln 12,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[12,+\\infty)$，始终为正。自然对数严格递增，在 $x=11$ 取得最小值 $\\ln 12$，且上方无界。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "判断 $f(x)=\\ln((x-12)^2+13)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 13,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(12,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 13,+\\infty)$",
-          "reason": "真数最小值为 $13$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 13,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[13,+\\infty)$",
+          "w3": "定义域 $(12,+\\infty)$，值域 $[\\ln 13,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[13,+\\infty)$，始终为正。自然对数严格递增，在 $x=12$ 取得最小值 $\\ln 13$，且上方无界。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "判断 $f(x)=\\ln((x-13)^2+14)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 14,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(13,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 14,+\\infty)$",
-          "reason": "真数最小值为 $14$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 14,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[14,+\\infty)$",
+          "w3": "定义域 $(13,+\\infty)$，值域 $[\\ln 14,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[14,+\\infty)$，始终为正。自然对数严格递增，在 $x=13$ 取得最小值 $\\ln 14$，且上方无界。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "判断 $f(x)=\\ln((x-2)^2+4)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 4,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 4,+\\infty)$",
-          "reason": "真数最小值为 $4$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 4,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[4,+\\infty)$",
+          "w3": "定义域 $(2,+\\infty)$，值域 $[\\ln 4,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[4,+\\infty)$，始终为正。自然对数严格递增，在 $x=2$ 取得最小值 $\\ln 4$，且上方无界。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "判断 $f(x)=\\ln((x-3)^2+5)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 5,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(3,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 5,+\\infty)$",
-          "reason": "真数最小值为 $5$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 5,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[5,+\\infty)$",
+          "w3": "定义域 $(3,+\\infty)$，值域 $[\\ln 5,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[5,+\\infty)$，始终为正。自然对数严格递增，在 $x=3$ 取得最小值 $\\ln 5$，且上方无界。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "判断 $f(x)=\\ln((x-4)^2+6)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 6,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(4,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 6,+\\infty)$",
-          "reason": "真数最小值为 $6$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 6,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[6,+\\infty)$",
+          "w3": "定义域 $(4,+\\infty)$，值域 $[\\ln 6,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[6,+\\infty)$，始终为正。自然对数严格递增，在 $x=4$ 取得最小值 $\\ln 6$，且上方无界。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "判断 $f(x)=\\ln((x-5)^2+7)$ 的定义域和值域。",
           "ok": "定义域 $\\mathbb R$，值域 $[\\ln 7,+\\infty)$",
-          "w1": "定义域和值域都是 $\\mathbb R$",
-          "w2": "定义域 $(5,+\\infty)$，值域 $\\mathbb R$",
-          "w3": "定义域 $\\mathbb R$，值域 $(\\ln 7,+\\infty)$",
-          "reason": "真数最小值为 $7$，取到后可向上取遍，取对数保留左端点。"
+          "w1": "定义域 $\\mathbb R$，值域 $(\\ln 7,+\\infty)$",
+          "w2": "定义域 $\\mathbb R$，值域 $[7,+\\infty)$",
+          "w3": "定义域 $(5,+\\infty)$，值域 $[\\ln 7,+\\infty)$",
+          "reason": "平方取遍非负实数，真数取遍 $[7,+\\infty)$，始终为正。自然对数严格递增，在 $x=5$ 取得最小值 $\\ln 7$，且上方无界。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6716,46 +6716,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t05.s3",
-          "prompt_zh": "要使 $\\ln(g(x))$ 的值域为全体实数，$g$ 在允许的输入上须取遍什么？",
-          "action_zh": "所有正实数。",
-          "why_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+          "prompt_zh": "若 $\\ln g(x)$ 的值域为全体实数，$g(x)$ 在这个定义域上应取遍哪个集合？",
+          "action_zh": "$(0,+\\infty)$。",
+          "why_zh": "每个实数对应唯一的正真数，真数为零时对数无意义。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "所有负实数",
-            "B": "所有大于等于一的实数即可",
-            "C": "所有正实数"
+            "A": "$[0,+\\infty)$",
+            "B": "$\\mathbb R$",
+            "C": "$(0,+\\infty)$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_log_arg_domain_drop",
-            "B": "hm_quad_ineq_param_a0_miss"
+            "B": "hm_set_rep_var_confused"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值。",
-              "text_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值。"
+              "prompt_zh": "从任意一个实数输出出发，反求它的真数。",
+              "text_zh": "从任意一个实数输出出发，反求它的真数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "如果真数对任意实数输入都为正，对数值域就一定是全体实数吗？",
-              "text_zh": "如果真数对任意实数输入都为正，对数值域就一定是全体实数吗？",
+              "prompt_zh": "若 $g(x)\\ge1$，则 $\\ln g(x)$ 能取到负值吗？",
+              "text_zh": "若 $g(x)\\ge1$，则 $\\ln g(x)$ 能取到负值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "所有正实数。处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
-              "text_zh": "所有正实数。处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。"
+              "prompt_zh": "$(0,+\\infty)$。每个实数对应唯一的正真数，真数为零时对数无意义。",
+              "text_zh": "$(0,+\\infty)$。每个实数对应唯一的正真数，真数为零时对数无意义。"
             }
           ]
         },
@@ -6765,7 +6765,7 @@
           "kc_id": "h_math.u03.t05.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+          "why_zh": "先求内层函数在真数为正时能取到的所有值，再利用对数的单调性确定输出范围。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6776,29 +6776,29 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_composite_mono_domain_miss",
-            "B": "hm_log_arg_domain_drop",
-            "C": "hm_quad_ineq_param_a0_miss"
+            "A": "hm_log_arg_domain_drop",
+            "B": "hm_ineq_endpt_eq_err",
+            "C": "hm_set_rep_var_confused"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
-              "text_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。"
+              "prompt_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？",
+              "text_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要使 $\\ln(g(x))$ 的值域为全体实数，$g$ 在允许的输入上须取遍什么？",
-              "text_zh": "要使 $\\ln(g(x))$ 的值域为全体实数，$g$ 在允许的输入上须取遍什么？",
+              "prompt_zh": "若 $\\ln g(x)$ 的值域为全体实数，$g(x)$ 在这个定义域上应取遍哪个集合？",
+              "text_zh": "若 $\\ln g(x)$ 的值域为全体实数，$g(x)$ 在这个定义域上应取遍哪个集合？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "所有负实数",
-                "所有大于等于一的实数即可",
-                "所有正实数"
+                "$[0,+\\infty)$",
+                "$\\mathbb R$",
+                "$(0,+\\infty)$"
               ],
-              "sub_expected": "所有正实数",
+              "sub_expected": "$(0,+\\infty)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6814,17 +6814,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_composite_mono_domain_miss"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "key": "D",
@@ -6837,19 +6837,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_composite_mono_domain_miss"
+          "misconception_code": "hm_log_arg_domain_drop"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_quad_ineq_param_a0_miss"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": true,
@@ -6861,7 +6861,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+          "point_zh": "先求内层函数在真数为正时能取到的所有值，再利用对数的单调性确定输出范围。",
           "required": true
         },
         {
@@ -6871,7 +6871,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值。",
+          "point_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？",
           "required": false
         }
       ],
@@ -6891,18 +6891,18 @@
         "stem_zh": "函数 $y=\\ln((x-2)^2)$ 的定义域和值域是什么？",
         "expected_answer": "定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$",
         "final_answer": "定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$",
-        "action_zh": "排除真数为零的点 $2$ 后，平方项可取遍所有正数，故对数可取遍所有实数。",
-        "why_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+        "action_zh": "真数为正只须 $x\\ne2$，不能删去整段左半支。对任意实数 $u$，取 $x=2+e^{u/2}$，对数就等于 $u$。因此值域取遍实数。",
+        "why_zh": "先求内层函数在真数为正时能取到的所有值，再利用对数的单调性确定输出范围。",
         "final_options": [
           {
             "key": "A",
-            "text": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
-            "misconception_code": "hm_quad_ineq_param_a0_miss"
+            "text": "定义域 $\\mathbb R$，值域 $\\mathbb R$",
+            "misconception_code": "hm_log_arg_domain_drop"
           },
           {
             "key": "B",
-            "text": "定义域和值域均为 $\\mathbb R$",
-            "misconception_code": "hm_composite_mono_domain_miss"
+            "text": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
+            "misconception_code": "hm_abs_neg_branch_drop"
           },
           {
             "key": "C",
@@ -6911,8 +6911,8 @@
           },
           {
             "key": "D",
-            "text": "定义域 $\\mathbb R$，值域 $[0,+\\infty)$",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "text": "定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $[0,+\\infty)$",
+            "misconception_code": "hm_set_rep_var_confused"
           }
         ],
         "steps": [
@@ -6920,45 +6920,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t05.s3",
-            "prompt_zh": "如果真数对任意实数输入都为正，对数值域就一定是全体实数吗？",
-            "action_zh": "否。处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
-            "why_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+            "prompt_zh": "若 $g(x)\\ge1$，则 $\\ln g(x)$ 能取到负值吗？",
+            "action_zh": "不能。",
+            "why_zh": "自然对数严格递增，一的自然对数为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_arg_domain_drop"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值",
-                "text_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值"
+                "prompt_zh": "用一的自然对数作比较。",
+                "text_zh": "用一的自然对数作比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要使 $\\ln(g(x))$ 的值域为全体实数，$g$ 在允许的输入上须取遍什么？",
-                "text_zh": "要使 $\\ln(g(x))$ 的值域为全体实数，$g$ 在允许的输入上须取遍什么？",
+                "prompt_zh": "若 $\\ln g(x)$ 的值域为全体实数，$g(x)$ 在这个定义域上应取遍哪个集合？",
+                "text_zh": "若 $\\ln g(x)$ 的值域为全体实数，$g(x)$ 在这个定义域上应取遍哪个集合？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "所有负实数",
-                  "所有大于等于一的实数即可",
-                  "所有正实数"
+                  "$[0,+\\infty)$",
+                  "$\\mathbb R$",
+                  "$(0,+\\infty)$"
                 ],
-                "sub_expected": "所有正实数",
+                "sub_expected": "$(0,+\\infty)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
-                "text_zh": "否。处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。"
+                "prompt_zh": "不能。自然对数严格递增，一的自然对数为零。",
+                "text_zh": "不能。自然对数严格递增，一的自然对数为零。"
               }
             ]
           },
@@ -6967,47 +6967,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t05.s3",
             "prompt_zh": "函数 $y=\\ln((x-2)^2)$ 的定义域和值域是什么？",
-            "action_zh": "排除真数为零的点 $2$ 后，平方项可取遍所有正数，故对数可取遍所有实数。",
-            "why_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+            "action_zh": "真数为正只须 $x\\ne2$，不能删去整段左半支。对任意实数 $u$，取 $x=2+e^{u/2}$，对数就等于 $u$。因此值域取遍实数。",
+            "why_zh": "先求内层函数在真数为正时能取到的所有值，再利用对数的单调性确定输出范围。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
-              "B": "定义域和值域均为 $\\mathbb R$",
+              "A": "定义域 $\\mathbb R$，值域 $\\mathbb R$",
+              "B": "定义域 $(2,+\\infty)$，值域 $\\mathbb R$",
               "C": "定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$",
-              "D": "定义域 $\\mathbb R$，值域 $[0,+\\infty)$"
+              "D": "定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $[0,+\\infty)$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_quad_ineq_param_a0_miss",
-              "B": "hm_composite_mono_domain_miss",
-              "D": "hm_log_arg_domain_drop"
+              "A": "hm_log_arg_domain_drop",
+              "B": "hm_abs_neg_branch_drop",
+              "D": "hm_set_rep_var_confused"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
-                "text_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。"
+                "prompt_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？",
+                "text_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "如果真数对任意实数输入都为正，对数值域就一定是全体实数吗？",
-                "text_zh": "如果真数对任意实数输入都为正，对数值域就一定是全体实数吗？",
+                "prompt_zh": "若 $g(x)\\ge1$，则 $\\ln g(x)$ 能取到负值吗？",
+                "text_zh": "若 $g(x)\\ge1$，则 $\\ln g(x)$ 能取到负值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "排除真数为零的点 $2$ 后，平方项可取遍所有正数，故对数可取遍所有实数。因此，答案为定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$。",
-                "text_zh": "排除真数为零的点 $2$ 后，平方项可取遍所有正数，故对数可取遍所有实数。因此，答案为定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$。"
+                "prompt_zh": "真数为正只须 $x\\ne2$，不能删去整段左半支。对任意实数 $u$，取 $x=2+e^{u/2}$，对数就等于 $u$。因此值域取遍实数。所以选 定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$。",
+                "text_zh": "真数为正只须 $x\\ne2$，不能删去整段左半支。对任意实数 $u$，取 $x=2+e^{u/2}$，对数就等于 $u$。因此值域取遍实数。所以选 定义域 $\\mathbb R\\setminus\\{2\\}$，值域 $\\mathbb R$。"
               }
             ]
           }
@@ -7015,17 +7015,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "处处有定义要求真数恒正，能取遍实数则要求真数可以取到每个正数。",
+            "point_zh": "先求内层函数在真数为正时能取到的所有值，再利用对数的单调性确定输出范围。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "排除真数为零的点 $2$ 后，平方项可取遍所有正数，故对数可取遍所有实数。",
+            "point_zh": "真数为正只须 $x\\ne2$，不能删去整段左半支。对任意实数 $u$，取 $x=2+e^{u/2}$，对数就等于 $u$。因此值域取遍实数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\ln(x^2+1)$ 处处有定义，但取不到负值。",
+            "point_zh": "内层函数能取遍全体正数吗？它有没有能取到的最小正值？",
             "required": false
           }
         ],
@@ -7057,145 +7057,145 @@
           "val_v": 2,
           "sc": "函数 $f(x)=\\ln\\dfrac{2-x}{2+x}$ 有何性质？",
           "ok": "定义域 $(-2,2)$，为奇函数",
-          "w1": "定义域 $[-2,2]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-2,2)$，为奇函数",
+          "w2": "定义域 $(-2,2]$，为奇函数",
           "w3": "定义域 $(-2,2)$，为偶函数",
-          "reason": "分式为正要求 $-2<x<2$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $4>0$，不可能同时为负，只能同时为正，即 $-2<x<2$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 3,
           "sc": "函数 $f(x)=\\ln\\dfrac{3-x}{3+x}$ 有何性质？",
           "ok": "定义域 $(-3,3)$，为奇函数",
-          "w1": "定义域 $[-3,3]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-3,3)$，为奇函数",
+          "w2": "定义域 $(-3,3]$，为奇函数",
           "w3": "定义域 $(-3,3)$，为偶函数",
-          "reason": "分式为正要求 $-3<x<3$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $6>0$，不可能同时为负，只能同时为正，即 $-3<x<3$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 4,
           "sc": "函数 $f(x)=\\ln\\dfrac{4-x}{4+x}$ 有何性质？",
           "ok": "定义域 $(-4,4)$，为奇函数",
-          "w1": "定义域 $[-4,4]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-4,4)$，为奇函数",
+          "w2": "定义域 $(-4,4]$，为奇函数",
           "w3": "定义域 $(-4,4)$，为偶函数",
-          "reason": "分式为正要求 $-4<x<4$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $8>0$，不可能同时为负，只能同时为正，即 $-4<x<4$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 5,
           "sc": "函数 $f(x)=\\ln\\dfrac{5-x}{5+x}$ 有何性质？",
           "ok": "定义域 $(-5,5)$，为奇函数",
-          "w1": "定义域 $[-5,5]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-5,5)$，为奇函数",
+          "w2": "定义域 $(-5,5]$，为奇函数",
           "w3": "定义域 $(-5,5)$，为偶函数",
-          "reason": "分式为正要求 $-5<x<5$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $10>0$，不可能同时为负，只能同时为正，即 $-5<x<5$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 6,
           "sc": "函数 $f(x)=\\ln\\dfrac{6-x}{6+x}$ 有何性质？",
           "ok": "定义域 $(-6,6)$，为奇函数",
-          "w1": "定义域 $[-6,6]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-6,6)$，为奇函数",
+          "w2": "定义域 $(-6,6]$，为奇函数",
           "w3": "定义域 $(-6,6)$，为偶函数",
-          "reason": "分式为正要求 $-6<x<6$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $12>0$，不可能同时为负，只能同时为正，即 $-6<x<6$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 7,
           "sc": "函数 $f(x)=\\ln\\dfrac{7-x}{7+x}$ 有何性质？",
           "ok": "定义域 $(-7,7)$，为奇函数",
-          "w1": "定义域 $[-7,7]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-7,7)$，为奇函数",
+          "w2": "定义域 $(-7,7]$，为奇函数",
           "w3": "定义域 $(-7,7)$，为偶函数",
-          "reason": "分式为正要求 $-7<x<7$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $14>0$，不可能同时为负，只能同时为正，即 $-7<x<7$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 8,
           "sc": "函数 $f(x)=\\ln\\dfrac{8-x}{8+x}$ 有何性质？",
           "ok": "定义域 $(-8,8)$，为奇函数",
-          "w1": "定义域 $[-8,8]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-8,8)$，为奇函数",
+          "w2": "定义域 $(-8,8]$，为奇函数",
           "w3": "定义域 $(-8,8)$，为偶函数",
-          "reason": "分式为正要求 $-8<x<8$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $16>0$，不可能同时为负，只能同时为正，即 $-8<x<8$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 9,
           "sc": "函数 $f(x)=\\ln\\dfrac{9-x}{9+x}$ 有何性质？",
           "ok": "定义域 $(-9,9)$，为奇函数",
-          "w1": "定义域 $[-9,9]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-9,9)$，为奇函数",
+          "w2": "定义域 $(-9,9]$，为奇函数",
           "w3": "定义域 $(-9,9)$，为偶函数",
-          "reason": "分式为正要求 $-9<x<9$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $18>0$，不可能同时为负，只能同时为正，即 $-9<x<9$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 10,
           "sc": "函数 $f(x)=\\ln\\dfrac{10-x}{10+x}$ 有何性质？",
           "ok": "定义域 $(-10,10)$，为奇函数",
-          "w1": "定义域 $[-10,10]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-10,10)$，为奇函数",
+          "w2": "定义域 $(-10,10]$，为奇函数",
           "w3": "定义域 $(-10,10)$，为偶函数",
-          "reason": "分式为正要求 $-10<x<10$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $20>0$，不可能同时为负，只能同时为正，即 $-10<x<10$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 11,
           "sc": "函数 $f(x)=\\ln\\dfrac{11-x}{11+x}$ 有何性质？",
           "ok": "定义域 $(-11,11)$，为奇函数",
-          "w1": "定义域 $[-11,11]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-11,11)$，为奇函数",
+          "w2": "定义域 $(-11,11]$，为奇函数",
           "w3": "定义域 $(-11,11)$，为偶函数",
-          "reason": "分式为正要求 $-11<x<11$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $22>0$，不可能同时为负，只能同时为正，即 $-11<x<11$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 12,
           "sc": "函数 $f(x)=\\ln\\dfrac{12-x}{12+x}$ 有何性质？",
           "ok": "定义域 $(-12,12)$，为奇函数",
-          "w1": "定义域 $[-12,12]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-12,12)$，为奇函数",
+          "w2": "定义域 $(-12,12]$，为奇函数",
           "w3": "定义域 $(-12,12)$，为偶函数",
-          "reason": "分式为正要求 $-12<x<12$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $24>0$，不可能同时为负，只能同时为正，即 $-12<x<12$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 13,
           "sc": "函数 $f(x)=\\ln\\dfrac{13-x}{13+x}$ 有何性质？",
           "ok": "定义域 $(-13,13)$，为奇函数",
-          "w1": "定义域 $[-13,13]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-13,13)$，为奇函数",
+          "w2": "定义域 $(-13,13]$，为奇函数",
           "w3": "定义域 $(-13,13)$，为偶函数",
-          "reason": "分式为正要求 $-13<x<13$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $26>0$，不可能同时为负，只能同时为正，即 $-13<x<13$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 14,
           "sc": "函数 $f(x)=\\ln\\dfrac{14-x}{14+x}$ 有何性质？",
           "ok": "定义域 $(-14,14)$，为奇函数",
-          "w1": "定义域 $[-14,14]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-14,14)$，为奇函数",
+          "w2": "定义域 $(-14,14]$，为奇函数",
           "w3": "定义域 $(-14,14)$，为偶函数",
-          "reason": "分式为正要求 $-14<x<14$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $28>0$，不可能同时为负，只能同时为正，即 $-14<x<14$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 15,
           "sc": "函数 $f(x)=\\ln\\dfrac{15-x}{15+x}$ 有何性质？",
           "ok": "定义域 $(-15,15)$，为奇函数",
-          "w1": "定义域 $[-15,15]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-15,15)$，为奇函数",
+          "w2": "定义域 $(-15,15]$，为奇函数",
           "w3": "定义域 $(-15,15)$，为偶函数",
-          "reason": "分式为正要求 $-15<x<15$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $30>0$，不可能同时为负，只能同时为正，即 $-15<x<15$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 16,
           "sc": "函数 $f(x)=\\ln\\dfrac{16-x}{16+x}$ 有何性质？",
           "ok": "定义域 $(-16,16)$，为奇函数",
-          "w1": "定义域 $[-16,16]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-16,16)$，为奇函数",
+          "w2": "定义域 $(-16,16]$，为奇函数",
           "w3": "定义域 $(-16,16)$，为偶函数",
-          "reason": "分式为正要求 $-16<x<16$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $32>0$，不可能同时为负，只能同时为正，即 $-16<x<16$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         },
         {
           "val_v": 17,
           "sc": "函数 $f(x)=\\ln\\dfrac{17-x}{17+x}$ 有何性质？",
           "ok": "定义域 $(-17,17)$，为奇函数",
-          "w1": "定义域 $[-17,17]$，为偶函数",
-          "w2": "定义域 $\\mathbb R$，为奇函数",
+          "w1": "定义域 $[-17,17)$，为奇函数",
+          "w2": "定义域 $(-17,17]$，为奇函数",
           "w3": "定义域 $(-17,17)$，为偶函数",
-          "reason": "分式为正要求 $-17<x<17$。用 $-x$ 代入，真数变为倒数，对数变号。"
+          "reason": "真数为正要求分子和分母同号，分母还不能为零。两者之和为 $34>0$，不可能同时为负，只能同时为正，即 $-17<x<17$。定义域关于原点对称。把 $x$ 换成 $-x$ 后真数变为倒数，故 $f(-x)=-f(x)$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7205,46 +7205,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t05.s4",
-          "prompt_zh": "对正数 $t$，$\\ln(1/t)$ 如何表示？",
-          "action_zh": "$-\\ln t$。",
-          "why_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+          "prompt_zh": "设 $u>0$。$\\ln(1/u)$ 可以化成哪一项？",
+          "action_zh": "$-\\ln u$。",
+          "why_zh": "真数互为倒数，两个对数相加等于一的自然对数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$1/\\ln t$ 恒成立",
-            "B": "$-\\ln t$",
-            "C": "$\\ln t$ 恒成立"
+            "A": "$\\ln u$",
+            "B": "$-\\ln u$",
+            "C": "$1/\\ln u$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_parity_domain_sym_miss",
-            "C": "hm_log_arg_domain_drop"
+            "A": "sign_inversion",
+            "C": "hm_log_change_base_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零。",
-              "text_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零。"
+              "prompt_zh": "把原来的对数与新对数相加试试看。",
+              "text_zh": "把原来的对数与新对数相加试试看。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "检验对数函数的奇偶性时，要先检查定义域是否对称吗？",
-              "text_zh": "检验对数函数的奇偶性时，要先检查定义域是否对称吗？",
+              "prompt_zh": "判断奇偶性时，若定义域中有 $2$ 而没有 $-2$，函数可能是奇函数吗？",
+              "text_zh": "判断奇偶性时，若定义域中有 $2$ 而没有 $-2$，函数可能是奇函数吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不可能",
+                "可能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不可能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$-\\ln t$。若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
-              "text_zh": "$-\\ln t$。若相反输入使真数互为倒数，取对数后函数值就互为相反数。"
+              "prompt_zh": "$-\\ln u$。真数互为倒数，两个对数相加等于一的自然对数。",
+              "text_zh": "$-\\ln u$。真数互为倒数，两个对数相加等于一的自然对数。"
             }
           ]
         },
@@ -7254,7 +7254,7 @@
           "kc_id": "h_math.u03.t05.s4",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+          "why_zh": "先检验真数为正。要判断奇偶性，还要检查定义域是否关于原点对称。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7265,29 +7265,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_parity_domain_sym_miss",
+            "A": "domain_boundary_omitted",
             "C": "hm_log_arg_domain_drop",
-            "D": "hm_log_sum_as_prod_err"
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
-              "text_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。"
+              "prompt_zh": "将变量换成相反数，比较前后两个真数的积。",
+              "text_zh": "将变量换成相反数，比较前后两个真数的积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对正数 $t$，$\\ln(1/t)$ 如何表示？",
-              "text_zh": "对正数 $t$，$\\ln(1/t)$ 如何表示？",
+              "prompt_zh": "设 $u>0$。$\\ln(1/u)$ 可以化成哪一项？",
+              "text_zh": "设 $u>0$。$\\ln(1/u)$ 可以化成哪一项？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1/\\ln t$ 恒成立",
-                "$-\\ln t$",
-                "$\\ln t$ 恒成立"
+                "$\\ln u$",
+                "$-\\ln u$",
+                "$1/\\ln u$"
               ],
-              "sub_expected": "$-\\ln t$",
+              "sub_expected": "$-\\ln u$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7303,7 +7303,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -7318,7 +7318,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -7326,7 +7326,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7344,13 +7344,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+          "point_zh": "先检验真数为正。要判断奇偶性，还要检查定义域是否关于原点对称。",
           "required": true
         },
         {
@@ -7360,7 +7360,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零。",
+          "point_zh": "将变量换成相反数，比较前后两个真数的积。",
           "required": false
         }
       ],
@@ -7380,13 +7380,13 @@
         "stem_zh": "若 $g(t)=\\ln(\\sqrt{4+t^2}+t)$，求 $g(3)+g(-3)$。",
         "expected_answer": "$2\\ln 2$",
         "final_answer": "$2\\ln 2$",
-        "action_zh": "两个真数都为正，乘积为 $4$，把和并为积的对数。",
-        "why_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+        "action_zh": "因为 $\\sqrt{4+t^2}>|t|$，两个真数均为正。利用平方差，它们的乘积为 $4+t^2-t^2=4$，故两对数之和为 $\\ln 4=2\\ln 2$。",
+        "why_zh": "先检验真数为正。要判断奇偶性，还要检查定义域是否关于原点对称。",
         "final_options": [
           {
             "key": "A",
-            "text": "$2\\ln 3$",
-            "misconception_code": "hm_log_sum_as_prod_err"
+            "text": "$0$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -7396,12 +7396,12 @@
           {
             "key": "C",
             "text": "$\\ln 2$",
-            "misconception_code": "hm_log_arg_domain_drop"
+            "misconception_code": "hm_log_sum_as_prod_err"
           },
           {
             "key": "D",
-            "text": "$0$",
-            "misconception_code": "hm_parity_domain_sym_miss"
+            "text": "$-2\\ln 2$",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -7409,14 +7409,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t05.s4",
-            "prompt_zh": "检验对数函数的奇偶性时，要先检查定义域是否对称吗？",
-            "action_zh": "是。若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
-            "why_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+            "prompt_zh": "判断奇偶性时，若定义域中有 $2$ 而没有 $-2$，函数可能是奇函数吗？",
+            "action_zh": "不可能。",
+            "why_zh": "奇函数的定义域关于原点对称。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不可能",
+              "B": "可能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -7426,28 +7426,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零",
-                "text_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零"
+                "prompt_zh": "对应的两个函数值都存在吗？",
+                "text_zh": "对应的两个函数值都存在吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对正数 $t$，$\\ln(1/t)$ 如何表示？",
-                "text_zh": "对正数 $t$，$\\ln(1/t)$ 如何表示？",
+                "prompt_zh": "设 $u>0$。$\\ln(1/u)$ 可以化成哪一项？",
+                "text_zh": "设 $u>0$。$\\ln(1/u)$ 可以化成哪一项？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$1/\\ln t$ 恒成立",
-                  "$-\\ln t$",
-                  "$\\ln t$ 恒成立"
+                  "$\\ln u$",
+                  "$-\\ln u$",
+                  "$1/\\ln u$"
                 ],
-                "sub_expected": "$-\\ln t$",
+                "sub_expected": "$-\\ln u$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
-                "text_zh": "是。若相反输入使真数互为倒数，取对数后函数值就互为相反数。"
+                "prompt_zh": "不可能。奇函数的定义域关于原点对称。",
+                "text_zh": "不可能。奇函数的定义域关于原点对称。"
               }
             ]
           },
@@ -7456,47 +7456,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t05.s4",
             "prompt_zh": "若 $g(t)=\\ln(\\sqrt{4+t^2}+t)$，求 $g(3)+g(-3)$。",
-            "action_zh": "两个真数都为正，乘积为 $4$，把和并为积的对数。",
-            "why_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+            "action_zh": "因为 $\\sqrt{4+t^2}>|t|$，两个真数均为正。利用平方差，它们的乘积为 $4+t^2-t^2=4$，故两对数之和为 $\\ln 4=2\\ln 2$。",
+            "why_zh": "先检验真数为正。要判断奇偶性，还要检查定义域是否关于原点对称。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$2\\ln 3$",
+              "A": "$0$",
               "B": "$2\\ln 2$",
               "C": "$\\ln 2$",
-              "D": "$0$"
+              "D": "$-2\\ln 2$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_sum_as_prod_err",
-              "C": "hm_log_arg_domain_drop",
-              "D": "hm_parity_domain_sym_miss"
+              "A": "formula_misapplied",
+              "C": "hm_log_sum_as_prod_err",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
-                "text_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。"
+                "prompt_zh": "将变量换成相反数，比较前后两个真数的积。",
+                "text_zh": "将变量换成相反数，比较前后两个真数的积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检验对数函数的奇偶性时，要先检查定义域是否对称吗？",
-                "text_zh": "检验对数函数的奇偶性时，要先检查定义域是否对称吗？",
+                "prompt_zh": "判断奇偶性时，若定义域中有 $2$ 而没有 $-2$，函数可能是奇函数吗？",
+                "text_zh": "判断奇偶性时，若定义域中有 $2$ 而没有 $-2$，函数可能是奇函数吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不可能",
+                  "可能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不可能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个真数都为正，乘积为 $4$，把和并为积的对数。因此，答案为$2\\ln 2$。",
-                "text_zh": "两个真数都为正，乘积为 $4$，把和并为积的对数。因此，答案为$2\\ln 2$。"
+                "prompt_zh": "因为 $\\sqrt{4+t^2}>|t|$，两个真数均为正。利用平方差，它们的乘积为 $4+t^2-t^2=4$，故两对数之和为 $\\ln 4=2\\ln 2$。所以选 $2\\ln 2$。",
+                "text_zh": "因为 $\\sqrt{4+t^2}>|t|$，两个真数均为正。利用平方差，它们的乘积为 $4+t^2-t^2=4$，故两对数之和为 $\\ln 4=2\\ln 2$。所以选 $2\\ln 2$。"
               }
             ]
           }
@@ -7504,17 +7504,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "若相反输入使真数互为倒数，取对数后函数值就互为相反数。",
+            "point_zh": "先检验真数为正。要判断奇偶性，还要检查定义域是否关于原点对称。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个真数都为正，乘积为 $4$，把和并为积的对数。",
+            "point_zh": "因为 $\\sqrt{4+t^2}>|t|$，两个真数均为正。利用平方差，它们的乘积为 $4+t^2-t^2=4$，故两对数之和为 $\\ln 4=2\\ln 2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若真数乘积为 $4$，两个自然对数的和是 $\\ln4$ 而非零。",
+            "point_zh": "将变量换成相反数，比较前后两个真数的积。",
             "required": false
           }
         ],
