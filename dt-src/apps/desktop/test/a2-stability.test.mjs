@@ -47,9 +47,18 @@ test('C-01: core-state-v2 upgrade snapshot + in-place rollback preserves 2GB spa
     await mkdir(path.dirname(mediaPath), { recursive: true });
     await mkdir(path.dirname(settingsPath), { recursive: true });
 
-    // Create a 2GB sparse PDF file (takes ~0 disk blocks, tests zero-copy & inode invariance)
+    const pythonPath = detectVenvPython();
+    // Check the NTFS flag before extending the file. A normal truncate can
+    // reserve 2 GiB and exhaust a Windows runner's remaining free space.
     const fh = await open(mediaPath, 'w');
     try {
+      if (process.platform === 'win32') {
+        execFileSync(path.join(process.env.SystemRoot, 'System32', 'fsutil.exe'),
+          ['sparse', 'setflag', mediaPath], { windowsHide: true });
+        execFileSync(pythonPath, ['-c',
+          'import os, stat, sys; assert os.stat(sys.argv[1]).st_file_attributes & stat.FILE_ATTRIBUTE_SPARSE_FILE',
+          mediaPath], { windowsHide: true });
+      }
       await fh.truncate(2 * 1024 * 1024 * 1024);
     } finally {
       await fh.close();
@@ -58,7 +67,6 @@ test('C-01: core-state-v2 upgrade snapshot + in-place rollback preserves 2GB spa
     assert.equal(mediaStatBefore.size, 2 * 1024 * 1024 * 1024);
 
     // Create SQLite DB with uncheckpointed WAL frames
-    const pythonPath = detectVenvPython();
     execFileSync(pythonPath, [
       '-c',
       [

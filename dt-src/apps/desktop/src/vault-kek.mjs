@@ -4,6 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { privateDirectory, privateFile } from './private-paths.mjs';
 import { buildIsolatedPythonEnv, withoutVaultEnv } from './python-env.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 
 export { withoutVaultEnv };
 
@@ -281,6 +282,7 @@ export function vaultIpcGate({ getOrigin, assertTrustedContent, now = Date.now }
       headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000),
     });
     if (response.status !== 200 || response.url !== statusURL || !/^application\/json\b/i.test(response.headers.get('content-type') ?? '')) {
+      void discardResponse(response);
       throw new Error('Desktop vault administrator access is required.');
     }
     const status = await response.json();

@@ -2,6 +2,9 @@ import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-bran
 import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
+import { discardResponse } from './response-cleanup.mjs';
+import { isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
+import { updatePowerPause } from './shell-recovery.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { closeProbeAgent } from './processes.mjs';
 // Native window for an existing local desktop home. The installed edition uses
@@ -21,7 +24,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { attachContextMenu } from './context-menu.mjs';
-import { attachCloseChoices } from './window-lifecycle.mjs';
+import { attachCloseChoices, disposeOnQuit, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +68,10 @@ const workspaceFileGuard = createWorkspaceFileGuard({
 let watchAppearance = () => {};
 let quitting = false, exitAllowed = false, handoffDone = false, revealing = false, pendingMaximize = false, hiddenToTrayAt = 0, language = 'zh';
 const allowedOrigins = new Set();
+// Scope page probes and background notifications to this shell. The service
+// owner and shutdown helper still need to run after quit begins.
+const shellRequests = new AbortController();
+const untilQuit = ms => AbortSignal.any([shellRequests.signal, AbortSignal.timeout(ms)]);
 const label = key => translate(language, key);
 let privateLog;
 const restoreLog = path.join(profile, 'restore.log');
@@ -84,13 +91,13 @@ function sendAttachedPowerEvent(state) {
   if (quitting) return;
   const target = restoreServices?.warmup;
   if (target?.instance && Number.isInteger(target.port)) {
-    void maintenanceRequest(target, 'power-event', { state }).catch(() => {});
+    void maintenanceRequest(target, 'power-event', { state }, shellRequests.signal).catch(() => {});
     return;
   }
   if (!admission) return;
   void admission.then(resolved => {
     if (quitting || !resolved?.warmup?.instance || !Number.isInteger(resolved?.warmup?.port)) return;
-    return maintenanceRequest(resolved.warmup, 'power-event', { state });
+    return maintenanceRequest(resolved.warmup, 'power-event', { state }, shellRequests.signal);
   }).catch(() => {});
 }
 function endServiceOwnerStdin() {
@@ -304,7 +311,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
   if (authEnabled !== false) {
     try {
       const response = await session.defaultSession.fetch(new URL('/api/auth/status', url).href, {
-        credentials: 'include', redirect: 'error', signal: AbortSignal.timeout(2000),
+        credentials: 'include', redirect: 'error', signal: untilQuit(2000),
       });
       if (response.ok) {
         const state = await response.json();
@@ -313,7 +320,7 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
           login.searchParams.set('next', new URL(url).pathname);
           entry = login.href;
         }
-      }
+      } else void discardResponse(response);
     } catch { /* The learning page handles a temporarily unavailable auth service. */ }
   }
   if (quitting || !window || window.isDestroyed()) {
@@ -351,9 +358,10 @@ async function visitLearning(url, warmup, authEnabled, prepared) {
     // The owning native process sends this once, after the page has loaded.
     // The instance credential never enters a URL or the renderer.
     void fetch(`http://127.0.0.1:${warmup.port}/health/desktop-home-ready`, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+      method: 'POST', redirect: 'error', signal: untilQuit(8000),
       headers: { 'x-deeptutor-instance': warmup.instance },
     }).then(response => {
+      void discardResponse(response);
       if (!quitting && !response.ok) void log(`Background retrieval returned HTTP ${response.status}`);
     }).catch(() => { if (!quitting) void log('Could not schedule background retrieval'); });
   }
@@ -406,14 +414,15 @@ async function waitForBackendHealth(port, instance) {
   while (!quitting && Date.now() < deadline) {
     try {
       const response = await fetch("http://127.0.0.1:" + port + "/health/ready", {
-        redirect: "error", signal: AbortSignal.timeout(350),
+        redirect: "error", signal: untilQuit(350),
         headers: instance ? { "x-deeptutor-instance": instance } : {},
       });
       if (response.ok) {
         const state = await response.json();
-        if (state.status === "ready") return state;
-      }
+        if (!quitting && state.status === "ready") return state;
+      } else void discardResponse(response);
     } catch { /* The process may still be initializing. */ }
+    if (quitting) return false;
     attempt += 1;
     const delayMs = attempt <= 15 ? 20 : (attempt <= 30 ? 40 : 70);
     await new Promise(resolve => setTimeout(resolve, delayMs));
@@ -443,10 +452,10 @@ async function boot() {
     // Use the same ready API and real chat HTML as the browser startup page.
     // Older cores and long/failing boots still open the existing diagnostic page.
     if (state.native_probe && state.warmup?.instance && !handoffDone) {
-      prepared = prepareDesktopPage(window.webContents, chat, 'http://127.0.0.1:' + state.backend, ipcMain);
+      prepared = prepareDesktopPage(window.webContents, chat, 'http://127.0.0.1:' + state.backend, ipcMain, untilQuit(240000));
     }
     const [ownedHealth, front] = state.native_probe ? await Promise.all([
-      backendReady, prepared?.available ?? waitForLearningPage(chat),
+      backendReady, prepared?.available ?? waitForLearningPage(chat, untilQuit(12000)),
     ]) : [];
     const directlyReady = Boolean(ownedHealth && front);
     if (state.url === chat || directlyReady) {
@@ -457,12 +466,12 @@ async function boot() {
       let entryReady = false;
       try {
         const probe = await fetch(new URL('/api/entry-state', state.url).href, {
-          cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(200),
+          cache: 'no-store', redirect: 'error', signal: untilQuit(200),
         });
         if (probe.ok) {
           const s = await probe.json();
           entryReady = Boolean(s?.reachable && (s.learning_ready || ((s.status === 'ready' || s.status === 'skipped') && s.frontend_ready)));
-        }
+        } else void discardResponse(probe);
       } catch { /* Splash server may still be starting; fall back to status page. */ }
       if (entryReady) {
         await visitLearning(chat, state.warmup);
@@ -508,7 +517,13 @@ async function boot() {
   }
 }
 
-if (!app.requestSingleInstanceLock()) {
+const singleInstanceAction = resolveQuitFlagAction({
+  hasSingleInstanceLock: app.requestSingleInstanceLock(),
+  argv: process.argv,
+});
+if (singleInstanceAction === 'exit-immediately') {
+  app.exit(0);
+} else if (singleInstanceAction === 'delegate-to-primary') {
   app.quit();
 } else {
   registerLucernProtocolClient(app);
@@ -549,6 +564,12 @@ if (!app.requestSingleInstanceLock()) {
   if (!existsSync(path.join(profile,'restore-transaction.json'))) admission = helper('--services');
   void admission?.catch(() => {}); // boot displays the error once the window exists.
   app.on('second-instance', (_event, argv) => {
+    if (quitting) return;
+    if (isQuitSignalArgv(argv)) {
+      // Only before-quit may take ownership of the asynchronous shutdown.
+      app.quit();
+      return;
+    }
     setupHandoff.captureUri(argv);
     pdfHandoff.capturePdf(argv);
     if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {
@@ -563,55 +584,61 @@ if (!app.requestSingleInstanceLock()) {
     event.preventDefault();
     if (quitting) return;
     quitting = true;
+    shellRequests.abort();
     handoffDone = true;
-    choices?.dispose();
-    if (window && !window.isDestroyed()) {
-      window.hide();
-    }
-    if (splashWindow && !splashWindow.isDestroyed()) {
-      splashWindow.destroy();
-      splashWindow = undefined;
-    }
+    disposeOnQuit(
+      () => choices?.dispose(),
+      () => { if (window && !window.isDestroyed()) window.hide(); },
+      () => { if (splashWindow && !splashWindow.isDestroyed()) splashWindow.destroy(); },
+    );
+    splashWindow = undefined;
     clearTrayTrimTimer();
     clearTimeout(themeDebounce);
     themeDebounce = undefined;
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
-    trayQuickReview?.stop();
-    captureShortcut?.dispose();
-    captureManager?.dispose();
-    popoutManager?.disposeAll();
-    closeProbeAgent();
+    disposeOnQuit(
+      () => trayQuickReview?.stop(),
+      () => pdfHandoff?.dispose(),
+      () => captureShortcut?.dispose(),
+      () => captureManager?.dispose(),
+      () => popoutManager?.disposeAll(),
+      closeProbeAgent,
+    );
     // Preparation may still be launching children. Finish that admission before
     // stopping services, so closing during a cold start cannot leave a late worker.
-    const safetyExit = setTimeout(() => {
+    const finishQuit = () => {
+      // EOF releases the launcher's Windows Job even when --stop fails.
+      // Admission may also have produced an owner after the deadline.
+      endServiceOwnerStdin();
+      if (exitAllowed) return;
       exitAllowed = true;
       app.quit();
-    }, 30000);
+    };
+    const safetyExit = setTimeout(finishQuit, 30000);
     safetyExit.unref?.();
     void (async () => {
       try {
         await admission?.catch(() => {});
-        await Promise.resolve(session.defaultSession.flushStorageData()).catch(() => {});
-        if (window && !window.isDestroyed()) {
-          window.destroy();
-          window = undefined;
-        }
+        if (exitAllowed) return;
+        await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
+        if (exitAllowed) return;
+        disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
+        window = undefined;
         await helper('--stop');
-        endServiceOwnerStdin();
       } catch (error) {
         const ignorableExitError = error?.name === 'AbortError'
           || ['EPIPE', 'ECONNRESET', 'ERR_STREAM_DESTROYED'].includes(error?.code);
         if (!ignorableExitError) await log(error.message).catch(() => {});
       } finally {
         clearTimeout(safetyExit);
-        exitAllowed = true;
-        app.quit();
+        finishQuit();
       }
     })();
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
+    if (quitting) return;
     void markStartup('ready').catch(() => {});
     const useWin32BrandSplash = isWindowsBrandSplashEnabled();
     let brandFinished = !useWin32BrandSplash;
@@ -663,6 +690,9 @@ if (!app.requestSingleInstanceLock()) {
       if (!handoffDone && !quitting) app.quit();
     });
     const splashLoad = splashWindow.loadFile(splash);
+    // Observe an early rejection while reading preferences. Await the
+    // original promise below so startup still reports the navigation error.
+    void splashLoad.catch(() => {});
 
     Menu.setApplicationMenu(null);
     const trusted = createPathPickerHandlers({
@@ -766,6 +796,7 @@ if (!app.requestSingleInstanceLock()) {
       return { theme: prefs.theme, language };
     };
     const prefs = await appearance();
+    if (quitting) return splashLoad;
     nativeTheme.themeSource = resolveNativeThemeSource(prefs.theme);
     const palette = resolveDesktopThemePalette(prefs, nativeTheme.shouldUseDarkColors);
     let currentBg = palette.bg;
@@ -794,8 +825,10 @@ if (!app.requestSingleInstanceLock()) {
     watchAppearance();
 
     await splashLoad;
+    if (quitting) return;
     const boundsFile = path.join(profile, 'window-bounds.json');
     const restoredBounds = await loadWindowBounds(boundsFile, screen.getAllDisplays());
+    if (quitting) return;
     pendingMaximize = Boolean(restoredBounds.maximized);
     window = new BrowserWindow({
       title: 'Lucern',
@@ -834,10 +867,21 @@ if (!app.requestSingleInstanceLock()) {
         getLanguage: () => language,
       }),
     });
-    powerMonitor.on('suspend', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
-    powerMonitor.on('lock-screen', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
-    powerMonitor.on('resume', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
-    powerMonitor.on('unlock-screen', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
+    const pauseReasons = new Set();
+    const onPowerChange = (reason, paused) => {
+      if (quitting || !updatePowerPause(pauseReasons, reason, paused)) return;
+      if (paused) {
+        try { learningBrowserControl?.onPowerSuspend?.(); } catch {}
+        sendAttachedPowerEvent('suspend');
+      } else {
+        try { learningBrowserControl?.onPowerResume?.(); } catch {}
+        sendAttachedPowerEvent('resume');
+      }
+    };
+    powerMonitor.on('suspend', () => onPowerChange('sleep', true));
+    powerMonitor.on('lock-screen', () => onPowerChange('lock', true));
+    powerMonitor.on('resume', () => onPowerChange('sleep', false));
+    powerMonitor.on('unlock-screen', () => onPowerChange('lock', false));
     desktopSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
     desktopSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
       if (permission === 'clipboard-sanitized-write') return callback(true);
@@ -975,8 +1019,9 @@ if (!app.requestSingleInstanceLock()) {
     window.on('page-title-updated', event => event.preventDefault());
     if (!quitting) void boot();
   }).catch(error => {
-    if (!quitting) void log(error.message);
-    dialog.showErrorBox('Lucern', redactText(error.message));
+    if (quitting) return;
+    void log(error?.message ?? error);
+    disposeOnQuit(() => dialog.showErrorBox('Lucern', redactText(error?.message ?? error)));
     app.quit();
   });
 }

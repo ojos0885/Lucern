@@ -91,7 +91,9 @@ def _has_configured_llm(llm_config: Any = None) -> bool:
     model = str(getattr(cfg, "model", "") or "").strip()
     if not model:
         return False
-    binding = str(getattr(cfg, "provider_name", "") or getattr(cfg, "binding", "") or "").strip().lower()
+    binding = (
+        str(getattr(cfg, "provider_name", "") or getattr(cfg, "binding", "") or "").strip().lower()
+    )
     base_url = str(getattr(cfg, "effective_url", "") or getattr(cfg, "base_url", "") or "").strip()
     if binding in {"ollama", "lm_studio", "llama_cpp", "vllm", "lemonade", "ovms"} or (
         base_url and ("localhost" in base_url or "127.0.0.1" in base_url)
@@ -198,9 +200,9 @@ def _load_single_page_excerpt(material_id: str, locator: int, *, max_chars: int 
 
 def _estimate_tokens(text: str) -> int:
     try:
-        import tiktoken
+        from deeptutor.runtime.chat_tokenizer import chat_encoding
 
-        enc = tiktoken.get_encoding("cl100k_base")
+        enc = chat_encoding(text)
         return len(enc.encode(text))
     except Exception:
         return max(1, (len(text) + 1) // 2)
@@ -334,7 +336,9 @@ def _try_offline_prebaked_reply(
     if not atlas_kc_id:
         return None
     step_id = str(followup_question_context.get("step_id") or "").strip() or None
-    misconception_code = str(followup_question_context.get("misconception_code") or "").strip() or None
+    misconception_code = (
+        str(followup_question_context.get("misconception_code") or "").strip() or None
+    )
 
     try:
         from deeptutor.learning.atlas import offline_tutor_store
@@ -677,7 +681,11 @@ async def try_run_teaching_fast_path(
             _positive_viewport_locator(reading_viewport),
             max_chars=1500,
         )
-        if (workspace_mode == WORKSPACE_MODE_READING and not followup_question_context and not side_chat_context)
+        if (
+            workspace_mode == WORKSPACE_MODE_READING
+            and not followup_question_context
+            and not side_chat_context
+        )
         else None
     )
     messages = build_fast_path_messages(
@@ -741,7 +749,11 @@ async def try_run_teaching_fast_path(
                 tools=None,
                 reasoning_effort=effort,
             ):
-                if execution.cancel_requested or execution.shutdown_requested or execution.lease_lost:
+                if (
+                    execution.cancel_requested
+                    or execution.shutdown_requested
+                    or execution.lease_lost
+                ):
                     raise asyncio.CancelledError
                 if not chunk:
                     continue
@@ -808,7 +820,9 @@ async def try_run_teaching_fast_path(
         raise
     except Exception:
         if not stream_called and not visible_emitted and not raw_chunks:
-            logger.debug("Fast-path direct stream fell back to AgentLoop before provider call", exc_info=True)
+            logger.debug(
+                "Fast-path direct stream fell back to AgentLoop before provider call", exc_info=True
+            )
             return False
         raise
 
@@ -833,7 +847,9 @@ async def try_run_teaching_fast_path(
 
     persisted_raw = full_raw
     turn_guard_meta: dict[str, Any] | None = None
-    final_trust_meta = dict(trust_posture_meta) if isinstance(trust_posture_meta, dict) else trust_posture_meta
+    final_trust_meta = (
+        dict(trust_posture_meta) if isinstance(trust_posture_meta, dict) else trust_posture_meta
+    )
     redact_spoiler = False
 
     if spoiler_tripped:
@@ -856,7 +872,11 @@ async def try_run_teaching_fast_path(
         )
         followup_q = build_socratic_followup_from_reference(ref_sol, language=guard_lang)
         db_path = getattr(store, "db_path", None)
-        if db_path and (is_problem_turn or expected_answer or effective_pedagogy_for_guard in ("try_first", "coach", "scratchpad_check")):
+        if db_path and (
+            is_problem_turn
+            or expected_answer
+            or effective_pedagogy_for_guard in ("try_first", "coach", "scratchpad_check")
+        ):
             try:
                 from pathlib import Path
 
@@ -890,7 +910,9 @@ async def try_run_teaching_fast_path(
                     "tutor_consistency": consistency,
                     "student_attempt_graded": False,
                     "student_attempt_correct": None,
-                    "knowledge_point": str((inline_guard.get("reference_solution") or {}).get("knowledge_point") or ""),
+                    "knowledge_point": str(
+                        (inline_guard.get("reference_solution") or {}).get("knowledge_point") or ""
+                    ),
                 }
             except Exception:
                 logger.debug("Fast-path tutor_guard persistence skipped", exc_info=True)

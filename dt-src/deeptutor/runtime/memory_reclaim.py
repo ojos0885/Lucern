@@ -27,19 +27,11 @@ import sys
 import tempfile
 import threading
 import time
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
-from deeptutor.core.pure_math_sandbox import (
-    PureMathExecOutcome,
-    WindowsJobObject,
-    _decode_json_object_at_line_tail,
-    _kill_child_tree,
-    _minimal_child_env,
-    _read_self_peak_rss_bytes,
-    is_heavy_pure_math_workload,
-    run_ephemeral_sympy_worker_async,
-    run_pure_math_inprocess,
-)
+# The desktop resource sampler imports this module before any worker is needed.
+if TYPE_CHECKING:
+    from deeptutor.core.pure_math_sandbox import PureMathExecOutcome
 
 logger = logging.getLogger(__name__)
 _reclaim_tasks: dict[asyncio.AbstractEventLoop, asyncio.Task[tuple[int, bool]]] = {}
@@ -493,6 +485,8 @@ def should_use_ephemeral_worker(
         return True, "rss_high_water"
 
     if workload == "sympy":
+        from deeptutor.core.pure_math_sandbox import is_heavy_pure_math_workload
+
         if is_heavy_pure_math_workload(code):
             return True, "heavy_sympy_workload"
         return False, "lightweight_inprocess"
@@ -524,6 +518,11 @@ async def run_sympy_with_memory_guard(
       subprocess (``PYTHONSAFEPATH=1``, Job Object / process-tree kill) whose
       physical RSS is 100% returned to the OS immediately on exit.
     """
+    from deeptutor.core.pure_math_sandbox import (
+        run_ephemeral_sympy_worker_async,
+        run_pure_math_inprocess,
+    )
+
     use_sub, _reason = should_use_ephemeral_worker(
         "sympy",
         code=code,
@@ -607,6 +606,8 @@ def _parse_pdf_worker_json_frame(out_text: str) -> dict[str, Any] | None:
             return data
     except json.JSONDecodeError:
         pass
+    from deeptutor.core.pure_math_sandbox import _decode_json_object_at_line_tail
+
     fallback_match: dict[str, Any] | None = None
     for line in reversed(cleaned.splitlines()):
         data = _decode_json_object_at_line_tail(line)
@@ -636,6 +637,8 @@ def _pdf_batch_worker_main_from_stdin() -> None:
         orig_stdout.flush()
 
     try:
+        from deeptutor.core.pure_math_sandbox import _read_self_peak_rss_bytes
+
         try:
             payload = json.loads(sys.stdin.read())
             pdf_path = Path(str(payload["pdf_path"]))
@@ -659,7 +662,9 @@ def _pdf_batch_worker_main_from_stdin() -> None:
                     targets = [
                         int(p)
                         for p in raw_pages
-                        if isinstance(p, int) and not isinstance(p, bool) and 1 <= int(p) <= total_pages
+                        if isinstance(p, int)
+                        and not isinstance(p, bool)
+                        and 1 <= int(p) <= total_pages
                     ]
                 else:
                     end_page = min(total_pages, start_page + batch_size - 1)
@@ -697,6 +702,12 @@ async def _run_pdf_batch_subprocess(
     timeout_s: float,
     memory_limit_mb: int | None = None,
 ) -> dict[str, Any]:
+    from deeptutor.core.pure_math_sandbox import (
+        WindowsJobObject,
+        _kill_child_tree,
+        _minimal_child_env,
+    )
+
     package_root = str(Path(__file__).resolve().parents[2])
     harness = (
         "import sys; "
@@ -746,17 +757,21 @@ async def _run_pdf_batch_subprocess(
                 timeout=timeout_s,
             )
         except asyncio.TimeoutError as exc:
-            await _kill_child_tree(process, job=job)
-            with suppress(Exception):
-                await asyncio.wait_for(process.wait(), timeout=3.0)
             with _metrics_lock:
                 _metrics.isolated_worker_timeouts += 1
             raise TimeoutError(f"PDF isolated worker timed out after {timeout_s:.1f}s") from exc
-        except asyncio.CancelledError:
+    except BaseException:
+        # A pipe or allocation failure can also interrupt communicate() before
+        # it joins the worker. The OS may have refused job assignment.
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        async def stop() -> None:
             await _kill_child_tree(process, job=job)
             with suppress(Exception):
                 await asyncio.wait_for(process.wait(), timeout=3.0)
-            raise
+
+        await finish_worker_cleanup(stop())
+        raise
     finally:
         if job is not None:
             job.close()
@@ -831,6 +846,7 @@ async def extract_pdf_pages_isolated_async(
         reason = "frozen_runtime_fallback"
 
     if not use_sub:
+
         def _extract_inproc() -> tuple[dict[int, str], int]:
             from deeptutor.services.pdf_backend import open_pdf
 

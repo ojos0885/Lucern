@@ -7,11 +7,12 @@ import { access, cp, mkdir, readFile, rm, symlink, realpath, readdir, writeFile 
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { maintenanceRequest } from './backup-host.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { validateConfig } from './config.mjs';
-import { ProcessGroup, abortable, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
+import { ProcessGroup, abortable, availablePort, closeProbeAgent, waitReady, waitForExit, probe, stopOnce } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
 
 export function validatePreflightReport(report) {
@@ -140,7 +141,6 @@ export class SourceRuntime extends EventEmitter {
     this.group = new ProcessGroup(log);
     this.controller = new AbortController();
     this.state = { protocolVersion: 1, phase: 'idle' };
-    this.suspended = false;
     this.suspendedAt = 0;
     this.resumeGraceUntil = 0;
     this.services = {
@@ -171,19 +171,23 @@ export class SourceRuntime extends EventEmitter {
   }
 
   _sendPowerEvent(payload) {
-    if (!this._canContactBackend()) return;
+    if (this.controller.signal.aborted || !this._canContactBackend()) return;
     const { port, instance } = this.settlement;
     void fetch(`http://127.0.0.1:${port}/internal/maintenance/power-event`, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(1200),
+      signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(1200)]),
       headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': instance },
       body: JSON.stringify(payload),
-    }).catch(() => {});
+    }).then(discardResponse).catch(() => {});
   }
 
+  get suspended() { return Boolean(this.wake); }
+
   onPowerSuspend() {
-    this.suspended = true;
+    if (this.controller.signal.aborted || this.suspended) return;
+    this.wake = Promise.withResolvers();
+    this.checking?.abort();
     this.suspendedAt = Date.now();
     this.services.backend.misses = this.services.frontend.misses = 0;
     this._sendPowerEvent({ state: 'suspend' });
@@ -198,11 +202,17 @@ export class SourceRuntime extends EventEmitter {
   }
 
   onPowerResume() {
+    if (this.controller.signal.aborted) return;
     const sleepDurationMs = this.suspendedAt ? Math.max(0, Date.now() - this.suspendedAt) : 0;
-    this.suspended = false;
+    this.checking?.abort();
+    this.wake?.resolve();
+    this.wake = undefined;
     this.suspendedAt = 0;
     this.services.backend.misses = this.services.frontend.misses = 0;
     this.resumeGraceUntil = Date.now() + 30000;
+    if (this.state.phase === 'ready' && this.frontend && !this.group.alive(this.frontend)) {
+      void this._recoverChild('frontend');
+    }
     if (this.state.phase === 'ready' && this.backend && !this.group.alive(this.backend)) {
       void this._recoverChild('backend');
       return;
@@ -211,7 +221,7 @@ export class SourceRuntime extends EventEmitter {
       void maintenanceRequest(this.settlement, 'power-event', {
         state: 'resume',
         sleep_duration_ms: sleepDurationMs,
-      }).catch(() => {});
+      }, this.controller.signal).catch(() => {});
     }
   }
 
@@ -223,11 +233,18 @@ export class SourceRuntime extends EventEmitter {
     this.cachePath = cachePath;
     this.launchOptions = launchOptions || {};
     this.group.jobPython = config.pythonPath;
-    this.update({ phase: 'starting', step: 'checking', mode: config.mode });
+    const { signal } = this.controller;
+    const publish = state => {
+      // Shutdown may win an awaited step or run synchronously in a status listener.
+      signal.throwIfAborted();
+      this.update(state);
+      signal.throwIfAborted();
+    };
     try {
+      publish({ phase: 'starting', step: 'checking', mode: config.mode });
       if (config.mode === 'attach') {
-        await waitReady(config.url, { timeout: 10000, signal: this.controller.signal });
-        this.update({ phase: 'ready', step: 'attached', url: config.url, owned: false });
+        await waitReady(config.url, { timeout: 10000, signal });
+        publish({ phase: 'ready', step: 'attached', url: config.url, owned: false });
         return;
       }
       for (const file of [config.pythonPath, config.nodePath]) await access(file, constants.X_OK);
@@ -238,6 +255,7 @@ export class SourceRuntime extends EventEmitter {
       }
       if (config.mode === 'source') await access(path.join(config.sourcePath, 'web', 'node_modules', 'next', 'dist', 'bin', 'next'));
       else await access(path.join(config.webPath, 'server.js'));
+      signal.throwIfAborted();
       await mkdir(config.runtimeHome, { recursive: true, mode: 0o700 });
       validateConfig({ ...config, sourcePath: await realpath(config.sourcePath), runtimeHome: await realpath(config.runtimeHome) });
       const isolated = process.env.OPEN_DEEPTUTOR_ISOLATED === '1' && process.env.OPEN_DEEPTUTOR_TEST_HOME;
@@ -277,6 +295,7 @@ export class SourceRuntime extends EventEmitter {
         throw error;
       }) : null;
       if (auth === null) {
+        signal.throwIfAborted();
         const initialize = desktopServer ? ['-m', 'deeptutor.api.desktop_server', '--initialize']
           : ['-m', 'deeptutor_cli.main', 'init', '--non-interactive', '--home', config.runtimeHome];
         await this.group.run(config.pythonPath, initialize, { cwd: config.runtimeHome, env });
@@ -292,8 +311,7 @@ export class SourceRuntime extends EventEmitter {
         DEEPTUTOR_AUTH_ENABLED: authEnabled, DEEPTUTOR_API_BASE_URL: backendURL,
         NEXT_PUBLIC_API_BASE_EXTERNAL: backendURL, NEXT_PUBLIC_API_BASE: backendURL,
       });
-      this.controller.signal.throwIfAborted();
-      this.update({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
+      publish({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
       let stdinFrame;
       if (vaultBootstrap) {
         this.vaultHint = vaultBootstrap.frame;
@@ -332,16 +350,17 @@ export class SourceRuntime extends EventEmitter {
       const hasChat = config.mode === 'bundled' && await access(path.join(config.webPath, '.next/server/app/chat.html'))
         .then(() => true, () => false);
       const entryURL = hasChat ? url + '/chat' : url;
-      this.update({ step: 'preparingUi', url, backendURL, entryURL });
+      publish({ step: 'preparingUi', url, backendURL, entryURL });
       const webPath = config.mode === 'bundled'
         ? await stageBundledWeb(config.webPath, cachePath, backendURL, authEnabled)
         : await stageWeb(config.sourcePath, cachePath);
-      this.controller.signal.throwIfAborted();
+      signal.throwIfAborted();
       const nodeEnv = config.nodeRunAsNode ? { ...env, ELECTRON_RUN_AS_NODE: '1' } : env;
       if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env: nodeEnv });
-      this.update({ step: 'openingSpace' });
+      publish({ step: 'openingSpace' });
       const cacheHook = path.join(config.sourcePath, 'scripts/desktop-node-cache.cjs');
       const managedWeb = config.mode === 'bundled' && await access(cacheHook).then(() => true, () => false);
+      signal.throwIfAborted();
       const frontendArgs = config.mode === 'bundled' ? [
         ...(managedWeb ? ['--require', cacheHook] : []), path.join(webPath, 'server.js'),
       ] : [path.join(webPath, 'scripts/dev.mjs'), '--webpack', '--hostname', '127.0.0.1', '--port', String(frontendPort)];
@@ -367,32 +386,42 @@ export class SourceRuntime extends EventEmitter {
       });
       const alive = () => this.group.alive(this.frontend) && this.group.alive(this.backend);
       await Promise.all([
-        waitReady(backendURL + '/health/ready', { signal: this.controller.signal, alive }).then(() => this.emit('backend-ready')),
-        waitReady(entryURL, { signal: this.controller.signal, timeout: 240000, alive }),
+        waitReady(backendURL + '/health/ready', { signal, alive }).then(() => {
+          signal.throwIfAborted();
+          this.emit('backend-ready');
+        }),
+        waitReady(entryURL, { signal, timeout: 240000, alive }),
       ]);
+      signal.throwIfAborted();
       const versionFile = await readFile(path.join(config.sourcePath, 'deeptutor/__version__.py'), 'utf8');
       const coreVersion = /__version__\s*=\s*['"]([^'"]+)/.exec(versionFile)?.[1] ?? 'dev';
-      this.update({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
+      publish({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
       this._watchChild('backend', this.backend);
       this._watchChild('frontend', this.frontend);
       this.services.backend.healthy = this.services.frontend.healthy = true;
       this.monitor = setInterval(() => void this._monitorServices(), 5000);
     } catch (error) {
       if (this.state.phase !== 'stopping' && this.state.phase !== 'stopped') await this.fail(error);
+    } finally {
+      // An early quit can precede serialization of the one-shot frame.
+      if (vaultBootstrap?.frame) delete vaultBootstrap.frame.kek_b64;
     }
   }
 
   async _monitorServices() {
     if (this.checking || this.suspended || Date.now() < this.resumeGraceUntil || this.state.phase !== 'ready') return;
-    this.checking = true;
+    this.checking = new AbortController();
+    const signal = AbortSignal.any([this.checking.signal, this.controller.signal]);
     try {
       await Promise.all(['backend', 'frontend'].map(async role => {
         const state = this.services[role];
         if (state.recovering) return;
         const child = this[role];
         if (!this.group.alive(child)) return this._recoverChild(role);
-        const healthy = role === 'backend' ? await this.ownedBackendReady() : await probe(this.frontendLaunchSpec.entryURL);
-        if (this[role] !== child || state.recovering || this.state.phase !== 'ready') return;
+        const healthy = role === 'backend'
+          ? await this.ownedBackendReady({ requestSignal: signal })
+          : await probe(this.frontendLaunchSpec.entryURL, { signal });
+        if (signal.aborted || this[role] !== child || state.recovering || this.state.phase !== 'ready') return;
         state.healthy = healthy;
         state.misses = healthy ? 0 : (state.misses ?? 0) + 1;
         if (healthy) this[role + 'Breaker'].checkHealthyReset();
@@ -401,7 +430,7 @@ export class SourceRuntime extends EventEmitter {
           await this._recoverChild(role, 'probe');
         }
       }));
-    } finally { this.checking = false; }
+    } finally { this.checking = undefined; }
   }
 
   _watchChild(role, child) {
@@ -410,7 +439,7 @@ export class SourceRuntime extends EventEmitter {
     child.done.then(() => {
       if (this.state.phase !== 'ready' || generation !== state.generation || this[role] !== child) return;
       if (state.recovering) { state.pending = true; return; }
-      void this._recoverChild(role);
+      if (!this.suspended) void this._recoverChild(role);
     });
   }
 
@@ -451,6 +480,9 @@ export class SourceRuntime extends EventEmitter {
         stage = 'backoff';
         log(`stage=backoff delayMs=${decision.delayMs}`);
         await delay(decision.delayMs, undefined, { signal: this.controller.signal });
+        // Sleep can begin after a recovery has reserved its retry. Keep that
+        // attempt pending across wake cycles without blocking a quit.
+        while (this.wake) await abortable(this.wake.promise, this.controller.signal);
         if (this.state.phase !== 'ready') return;
         stage = 'spawn';
         const spec = this[role + 'LaunchSpec'];
@@ -541,7 +573,11 @@ export class SourceRuntime extends EventEmitter {
       const response = await fetch(url, {
         headers: { 'x-lucern-health-challenge': nonce }, redirect: 'error', signal,
       });
-      if (!response.ok || (await response.json()).status !== 'ready' || signal.aborted) return false;
+      if (!response.ok) {
+        void discardResponse(response);
+        return false;
+      }
+      if ((await response.json()).status !== 'ready' || signal.aborted) return false;
       const proof = response.headers.get('x-lucern-health-proof');
       if (proof) {
         const expected = createHmac('sha256', owner.instance).update('lucern-health-v1:' + nonce).digest('hex');
@@ -554,7 +590,11 @@ export class SourceRuntime extends EventEmitter {
         const legacy = await fetch(url, {
           headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error', signal,
         });
-        if (!legacy.ok || typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
+        if (!legacy.ok) {
+          void discardResponse(legacy);
+          return false;
+        }
+        if (typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
       }
       return !signal.aborted && this.settlement === owner && child === this.backend && this.group.alive(child);
     } catch (error) {
@@ -587,18 +627,24 @@ export class SourceRuntime extends EventEmitter {
 
   async contentReady() {
     const owned = this.warmup;
-    if (!owned || this.state.phase !== 'ready' || !this._canContactBackend()) return;
+    const { signal } = this.controller;
+    if (signal.aborted || !owned || this.state.phase !== 'ready' || !this._canContactBackend()) return;
     this.warmup = undefined;
     try {
       const response = await fetch(`http://127.0.0.1:${owned.port}/health/desktop-home-ready`, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
         headers: { 'x-deeptutor-instance': owned.instance },
       });
-      if (!response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
-    } catch { this.group.log('Could not schedule background retrieval\n'); }
+      void discardResponse(response);
+      if (!signal.aborted && !response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
+    } catch { if (!signal.aborted) this.group.log('Could not schedule background retrieval\n'); }
   }
 
-  async stop() {
+  stop() {
+    return stopOnce(this, () => this.#stop());
+  }
+
+  async #stop() {
     if (this.state.phase === 'stopped') return;
     clearInterval(this.monitor);
     this.update({ phase: 'stopping', step: 'stopping' });
@@ -625,6 +671,7 @@ export class SourceRuntime extends EventEmitter {
         method:'POST', redirect:'error', headers:{'X-DeepTutor-Instance':instance},
         signal:AbortSignal.timeout(4000),
       }).catch(() => {});
+      void discardResponse(shutdown);
       const deadline = Date.now() + 8000;
       while (shutdown?.status === 202 && this.backend && this.group.alive(this.backend) && Date.now() < deadline) await delay(100);
     }

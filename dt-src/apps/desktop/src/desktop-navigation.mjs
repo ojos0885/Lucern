@@ -53,11 +53,20 @@ async function waitForFrontend(url, signal) {
   while (!signal.aborted) {
     const connected = await new Promise(resolve => {
       const socket = net.createConnection({ host: hostname, port: Number(port) });
-      const end = result => { socket.destroy(); resolve(result); };
+      // Each refused connection must detach from the long-lived preview.
+      const end = result => {
+        signal.removeEventListener('abort', cancel);
+        socket.destroy();
+        resolve(result);
+      };
+      const cancel = () => end(false);
+      signal.addEventListener('abort', cancel, { once: true });
       socket.once('connect', () => end(true));
-      socket.once('error', () => end(false));
-      socket.setTimeout(125, () => end(false));
+      socket.once('error', cancel);
+      socket.once('close', cancel);
+      socket.setTimeout(125, cancel);
     });
+    if (signal.aborted) return false;
     if (connected) return true;
     await delay(60, undefined, { signal }).catch(() => {});
   }
@@ -71,8 +80,9 @@ export async function waitForLearningPage(url, signal = AbortSignal.timeout(1200
   if (entry.protocol !== 'http:' || entry.hostname !== '127.0.0.1' || !entry.port) return false;
   while (!signal.aborted) {
     try {
-      const result = await fetch(entry, { method: 'HEAD', redirect: 'manual',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(1200)]) });
+      const attempt = AbortSignal.any([signal, AbortSignal.timeout(1200)]);
+      const result = await fetch(entry, { method: 'HEAD', redirect: 'manual', signal: attempt });
+      attempt.throwIfAborted();
       if (result.ok && /text\/html/i.test(result.headers.get('content-type') || '')) return true;
       if ([301, 302, 303, 307, 308].includes(result.status)) {
         const location = result.headers.get('location');
@@ -121,7 +131,10 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const watch = () => {
     domReady = true;
     // The renderer has its own observation timeout. Start it only on admission.
-    if (!pending && observing && usable()) contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR);
+    if (!pending && observing && usable()) {
+      try { contents.send('desktop:observe-content', id, DESKTOP_USABLE_SELECTOR, DESKTOP_SETTLING_SELECTOR); }
+      catch { release(false); }
+    }
   };
   const trusted = (event, nonce) => observing && !pending && nonce === id && !contents.isDestroyed() &&
     event.sender === contents && event.senderFrame === contents.mainFrame &&
@@ -131,10 +144,8 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     // From this point forward the only remaining dependency is the host's
     // identity challenge. Keep the background queue out of its way until
     // handoff completes or the observation signal is cancelled.
-    clearTimeout(readsTimer);
+    holdReadsUntilHandoff();
     painted(true);
-    // Keep the background reads queued until the host also completes
-    // its health check and hands the visible window to the learner.
     stopObserving();
   };
   let capturing = false;
@@ -155,11 +166,14 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   function stopObserving() {
     if (!observing) return;
     painted(false);
-    if (observing && !contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
     observing = false;
     ipc.removeListener('desktop:visible-control', verifyControl);
     contents.removeListener('dom-ready', watch);
     ipc.removeListener('desktop:usable-frame', observe);
+    // The renderer can disappear after isDestroyed() but before IPC delivery.
+    try {
+      if (!contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
+    } catch { /* The host still has to release queued requests. */ }
   }
   contents.on('dom-ready', watch);
   ipc.on('desktop:usable-frame', observe);
@@ -169,6 +183,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   const admission = new Promise(resolve => { settle = resolve; });
   let readsTimer, settleReads;
   const reads = new Promise(resolve => { settleReads = resolve; });
+  function holdReadsUntilHandoff() { clearTimeout(readsTimer); }
   function invalidatePreview() {
     if (poisoned) return;
     poisoned = true;
@@ -178,8 +193,9 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
   function finishReads(allowed) {
     if (!settleReads) return;
     clearTimeout(readsTimer);
-    requests.onBeforeRequest(null);
-    requests.onErrorOccurred(null);
+    // Session teardown can invalidate either native handle independently.
+    try { requests.onBeforeRequest(null); } catch {}
+    try { requests.onErrorOccurred(null); } catch {}
     queued.clear();
     settleReads(allowed);
     settleReads = null;
@@ -191,7 +207,9 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
       invalidatePreview();
       signal.removeEventListener('abort', cancel);
       finishReads(false);
-      if (navigating && !contents.isDestroyed()) contents.stop();
+      try {
+        if (navigating && !contents.isDestroyed()) contents.stop();
+      } catch { /* The renderer is gone. Still settle admission below. */ }
     }
     if (!pending) return;
     pending = false;
@@ -219,7 +237,8 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     if (pending || background) queued.add(details.id);
     void (background ? reads : admission).then(allowed => {
       queued.delete(details.id);
-      done({ cancel: !allowed || !usable() });
+      const cancel = !allowed || !usable();
+      try { done({ cancel }); } catch { /* This request has already disappeared. */ }
     });
   });
   if (signal.aborted) cancel();
@@ -229,7 +248,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     navigating = true;
     try {
       await contents.loadURL(url);
-      return true;
+      return usable();
     } catch (error) {
       if (isAbortedNavigationError(error) && !controller.signal.aborted && !contents.isDestroyed() &&
           (contents.getURL?.() || '').startsWith(frontend + '/')) {
@@ -240,7 +259,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
       navigating = false;
     }
   }).catch(() => false);
-  return { available, loaded, release, frame, usable, invalidated, dispose };
+  return { available, loaded, release, frame, usable, invalidated, dispose, holdReadsUntilHandoff };
 }
 
 export async function handoffDesktopPage({ preload, navigate, paint, health, runtimeId, current, mount, timeout = 30000 }) {
@@ -280,6 +299,9 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
           const first = Promise.any([loadedFrame(), positive(preload.frame)]);
           const painted = await (preload.invalidated ? Promise.race([first, preload.invalidated]) : first);
           if (!painted || !reusable()) continue;
+          // The host's own paint check can win before the renderer IPC.
+          // Its fallback timer must not release reads during verification.
+          preload.holdReadsUntilHandoff?.();
         } else {
           preload?.release?.(false);
           if (!await navigate({ forceReload: Boolean(preload) })) throw new Error('Desktop navigation failed');
@@ -316,8 +338,18 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
       }
     }
   };
-  try { return await Promise.race([handoff(), deadline]); }
-  finally { expired = true; clearTimeout(timer); preload?.dispose(); }
+  try {
+    return await Promise.race([handoff(), deadline]);
+  } catch (error) {
+    // Normal disposal admits deferred reads. A failed identity check,
+    // timeout or superseded window must instead cancel the old queue.
+    preload?.release?.(false);
+    throw error;
+  } finally {
+    expired = true;
+    clearTimeout(timer);
+    preload?.dispose();
+  }
 }
 
 // The attached launcher has already established the service identity. It still

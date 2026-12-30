@@ -1,9 +1,9 @@
 import { inspectUpgradeBackup, sealFullSnapshot, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
-import { moveDirectory } from './private-paths.mjs';
+import { checkedDirectory, moveDirectory } from './private-paths.mjs';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readdir, readFile, rm, rmdir, stat } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, rm, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -249,14 +249,35 @@ async function createSnapshot({
 
   // Fallback path when no sourcePath is supplied (legacy direct checkpoint callers).
   const backup = path.join(backupsDir, `before-${runtimeId}-${now}`);
+  await checkedDirectory(runtimeHome);
   const checkpoint = await checkpointSqliteDatabases(runtimeHome, { pythonPath, execFileFn });
   if (checkpoint.errors.length || checkpoint.checkpointed !== checkpoint.checked) {
     throw new Error(`SQLite checkpoint failed (${checkpoint.checkpointed}/${checkpoint.checked}): ${checkpoint.errors.join('; ')}`);
   }
-  await mkdir(backupsDir, { recursive: true });
-  const staging = path.join(backupsDir, '.staging-' + path.basename(backup));
-  await cp(runtimeHome, staging, { recursive: true, force: false, errorOnExist: true });
-  await sealFullSnapshot(staging, runtimeId, path.basename(backup));
-  await moveDirectory(staging, backup, { commitFile: 'backup-manifest.json' });
+  await mkdir(await checkedDirectory(backupsDir), { recursive: true });
+  // An interrupted attempt may have left a full or partial tree behind.
+  // Never merge it into this snapshot or remove another attempt's files.
+  const staging = await mkdtemp(path.join(backupsDir, '.staging-'));
+  const identity = await lstat(await checkedDirectory(staging), { bigint: true });
+  async function ownsStaging() {
+    const current = await lstat(await checkedDirectory(staging), { bigint: true });
+    return current.isDirectory() && current.dev === identity.dev && current.ino === identity.ino;
+  }
+  try {
+    for (const name of await readdir(await checkedDirectory(runtimeHome))) {
+      await cp(path.join(runtimeHome, name), path.join(staging, name), {
+        recursive: true, force: false, errorOnExist: true,
+      });
+    }
+    if (!await ownsStaging()) throw new Error('Upgrade staging directory changed during copy');
+    await sealFullSnapshot(staging, runtimeId, path.basename(backup));
+    if (!await ownsStaging()) throw new Error('Upgrade staging directory changed during sealing');
+    await moveDirectory(staging, backup, { commitFile: 'backup-manifest.json' });
+  } catch (error) {
+    if (await ownsStaging().catch(() => false)) {
+      await rm(staging, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+    }
+    throw error;
+  }
   return finishSnapshot(backupsDir, { backup, checkpoint }, keep);
 }

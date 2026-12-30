@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import aclosing, suppress
 import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import settings as settings_responses
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.services.config import restore_catalog_secrets
 from deeptutor.services.session.usage_statistics import UsageStatistics
@@ -242,15 +244,13 @@ async def preview_service(service: str, payload: ServicePreviewPayload):
             if isinstance(saved, dict)
             else payload.catalog
         )
-        catalog = catalog_service.resolve_connections(
-            restore_catalog_secrets(catalog, current)
-        )
+        catalog = catalog_service.resolve_connections(restore_catalog_secrets(catalog, current))
         selected_catalog(catalog, service, payload.profile_id, payload.model_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     async def stream():
-        async for event in preview_events(
+        events = preview_events(
             catalog,
             service,
             payload.profile_id,
@@ -258,8 +258,10 @@ async def preview_service(service: str, payload: ServicePreviewPayload):
             payload.text,
             audio,
             payload.content_type,
-        ):
-            yield json.dumps(event, ensure_ascii=False) + "\n"
+        )
+        async with aclosing(events):
+            async for event in events:
+                yield json.dumps(event, ensure_ascii=False) + "\n"
 
     return StreamingResponse(
         stream(),
@@ -304,7 +306,7 @@ async def stream_service_test_events(service: str, run_id: str, request: Request
     async def event_stream():
         sent = 0
         while True:
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return
             events = run.snapshot(sent)
             if events:
@@ -599,8 +601,6 @@ def _bind_verified_chat(origin: str, model: str, slots: list[str]) -> None:
     responses={200: {"content": {"text/event-stream": {"schema": {"type": "string"}}}}},
 )
 async def pull_local_model(payload: LocalModelPullPayload, request: Request):
-    from contextlib import aclosing
-
     import httpx
 
     from deeptutor.api.local_origin_guard import (
@@ -625,25 +625,32 @@ async def pull_local_model(payload: LocalModelPullPayload, request: Request):
         return f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
     async def stream():
+        updates = pull_and_verify(origin, model)
         try:
-            async with aclosing(pull_and_verify(origin, model)) as updates:
-                async for kind, data in updates:
-                    if await request.is_disconnected():
-                        return
-                    if kind == "downloaded":
-                        active = "chat" in data["slots"]
-                        if active:
-                            await asyncio.to_thread(
-                                _bind_verified_chat, origin, model, data["slots"]
-                            )
-                            from deeptutor.services.settings.beta_telemetry import record_beta_event
+            async for kind, data in updates:
+                if await stream_disconnected(request):
+                    return
+                if kind == "downloaded":
+                    active = "chat" in data["slots"]
+                    if active:
+                        await asyncio.to_thread(_bind_verified_chat, origin, model, data["slots"])
+                        from deeptutor.services.settings.beta_telemetry import record_beta_event
 
-                            await asyncio.to_thread(record_beta_event, "ollama_local_verified")
-                        yield event("done", {**data, "activated": active})
-                    else:
-                        yield event(kind, data)
+                        await asyncio.to_thread(record_beta_event, "ollama_local_verified")
+                    yield event("done", {**data, "activated": active})
+                else:
+                    yield event(kind, data)
         except (ValueError, OSError, httpx.HTTPError, HTTPException):
+            # Closing the local HTTP stream can replace a pending cancellation.
+            owner = asyncio.current_task()
+            if owner is not None and owner.cancelling():
+                raise asyncio.CancelledError from None
             yield event("error", {"model": model, "status": "local_model_unavailable"})
+        finally:
+            # A failed client send closes this generator at yield. Never try
+            # to emit an error frame if the upstream transport also fails.
+            with suppress(OSError, httpx.TransportError):
+                await updates.aclose()
 
     return StreamingResponse(
         stream(),

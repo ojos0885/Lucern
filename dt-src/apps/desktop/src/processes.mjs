@@ -38,6 +38,19 @@ export async function waitForExit(done, timeout = 5000) {
   } finally { clearTimeout(timer); }
 }
 
+// Publish the attempt before a status listener or child callback can reenter
+// stop(). Only successful release is final. A failed attempt keeps ownership.
+export function stopOnce(owner, release) {
+  if (owner.stopPromise) return owner.stopPromise;
+  const { promise, resolve, reject } = Promise.withResolvers();
+  owner.stopPromise = promise;
+  release().then(resolve, error => {
+    owner.stopPromise = undefined;
+    reject(error);
+  });
+  return promise;
+}
+
 export class ProcessGroup {
   constructor(log = () => {}) { this.children = new Set(); this.log = log; this.stopping = false; }
 
@@ -120,10 +133,9 @@ export class ProcessGroup {
 
   alive(child) { return Boolean(child) && !child.failure && child.exitCode === null && child.signalCode === null; }
 
-  async stop() {
-    if (this.stopPromise) return this.stopPromise;
+  stop() {
     this.stopping = true;
-    this.stopPromise = (async () => {
+    return stopOnce(this, async () => {
       const children = [...this.children];
       for (const child of children) this.signal(child, 'SIGTERM');
       // A leader can exit before its children. Check process groups, not just PIDs.
@@ -136,8 +148,7 @@ export class ProcessGroup {
       await waitForExit(Promise.all(children.map(child => child.done)));
       if (children.some(child => this.running(child))) throw new Error('A desktop service is still running');
       this.children.clear();
-    })();
-    return this.stopPromise;
+    });
   }
 }
 
@@ -182,25 +193,33 @@ export function closeProbeAgent() {
   probeAgent?.destroy?.();
 }
 
-export function probe(url, { timeout = 2500 } = {}) {
+export function probe(url, { timeout = 2500, signal } = {}) {
   // Node HTTP deliberately bypasses shell/system proxy settings for loopback.
   return new Promise(resolve => {
+    if (signal?.aborted || timeout <= 0) return resolve(false);
     let settled = false;
+    let timer;
     const done = value => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       resolve(value);
     };
-    const request = http.get(url, { agent: probeAgent }, response => {
+    const request = http.get(url, { agent: probeAgent, signal }, response => {
+      // A dying child can flush a 200 header and die halfway through the body.
+      response.once('aborted', () => done(false));
+      response.once('error', () => done(false));
+      response.once('end', () => done(
+        response.complete && response.statusCode >= 200 && response.statusCode < 400,
+      ));
       response.resume();
-      done(response.statusCode >= 200 && response.statusCode < 400);
     });
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       request.destroy();
       done(false);
     }, timeout);
     timer.unref?.();
-    request.once('close', () => clearTimeout(timer));
+    request.once('close', () => done(false));
     request.once('error', () => done(false));
   });
 }
@@ -210,8 +229,13 @@ export async function waitReady(url, { signal, alive = () => true, timeout = 180
   while (Date.now() < deadline) {
     signal?.throwIfAborted();
     if (!alive()) throw new Error('A runtime process exited early; see the runtime log');
-    if (await probe(url)) return;
-    await delay(70, undefined, { signal });
+    const ready = await probe(url, { signal, timeout: Math.min(2500, deadline - Date.now()) });
+    signal?.throwIfAborted();
+    if (!alive()) throw new Error('A runtime process exited early; see the runtime log');
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    if (ready) return;
+    await delay(Math.min(70, remaining), undefined, { signal });
   }
   throw new Error(`Timed out waiting for ${url}`);
 }

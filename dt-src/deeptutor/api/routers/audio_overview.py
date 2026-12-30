@@ -11,10 +11,10 @@ import re
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.core.document_boundary import wrap_untrusted_document
 from deeptutor.multi_user.learning_access import assert_learning_material
 
@@ -149,7 +149,11 @@ def _pop_ready_sentence(
             prefix = buf[: idx + 1]
             if _ABBREV_BEFORE_DOT_RE.search(prefix):
                 continue
-            if next_ch and not next_ch.isspace() and next_ch not in ('"', "'", ")", "]", "」", "）"):
+            if (
+                next_ch
+                and not next_ch.isspace()
+                and next_ch not in ('"', "'", ")", "]", "」", "）")
+            ):
                 continue
         sentence = buf[: idx + 1].strip()
         if len(sentence) < min_chars:
@@ -230,20 +234,26 @@ def _assemble_interrupt_context(
             seg = segments[idx]
             if idx > 0:
                 prev_seg = segments[idx - 1]
-                prev_txt = str(prev_seg.get("display_text") or prev_seg.get("spoken_text") or "").strip()
+                prev_txt = str(
+                    prev_seg.get("display_text") or prev_seg.get("spoken_text") or ""
+                ).strip()
                 if prev_txt:
-                    context_parts.append(f"Previous Segment ({prev_seg.get('speaker', 'host')}): {prev_txt[:400]}")
+                    context_parts.append(
+                        f"Previous Segment ({prev_seg.get('speaker', 'host')}): {prev_txt[:400]}"
+                    )
 
             cur_txt = str(seg.get("display_text") or seg.get("spoken_text") or "").strip()
-            context_parts.append(
-                f"Active Segment #{idx} ({seg.get('speaker', 'host')}): {cur_txt}"
-            )
+            context_parts.append(f"Active Segment #{idx} ({seg.get('speaker', 'host')}): {cur_txt}")
 
             if idx + 1 < len(segments):
                 next_seg = segments[idx + 1]
-                next_txt = str(next_seg.get("display_text") or next_seg.get("spoken_text") or "").strip()
+                next_txt = str(
+                    next_seg.get("display_text") or next_seg.get("spoken_text") or ""
+                ).strip()
                 if next_txt:
-                    context_parts.append(f"Next Segment ({next_seg.get('speaker', 'expert')}): {next_txt[:400]}")
+                    context_parts.append(
+                        f"Next Segment ({next_seg.get('speaker', 'expert')}): {next_txt[:400]}"
+                    )
 
             seg_cits = seg.get("citations") or []
             material_pairs: list[tuple[str, int]] = []
@@ -259,7 +269,9 @@ def _assemble_interrupt_context(
                 ).strip()
                 quote = str(cit.get("quote") or src_meta.get("quote") or "").strip()
                 mat_id = str(cit.get("material_id") or src_meta.get("material_id") or "").strip()
-                loc_href = str(cit.get("locator_href") or src_meta.get("locator_href") or "").strip()
+                loc_href = str(
+                    cit.get("locator_href") or src_meta.get("locator_href") or ""
+                ).strip()
 
                 citations_out.append(
                     {
@@ -276,7 +288,11 @@ def _assemble_interrupt_context(
 
                 if mat_id:
                     loc = _parse_locator_int(page_or_ts) or _parse_locator_int(loc_href)
-                    if loc is not None and (mat_id, loc) not in seen_pairs and len(material_pairs) < 2:
+                    if (
+                        loc is not None
+                        and (mat_id, loc) not in seen_pairs
+                        and len(material_pairs) < 2
+                    ):
                         seen_pairs.add((mat_id, loc))
                         material_pairs.append((mat_id, loc))
 
@@ -291,7 +307,9 @@ def _assemble_interrupt_context(
                         for r_loc, r_txt in rows:
                             context_parts.append(f"[Material {mat_id} p.{r_loc}]\n{r_txt}")
                     except Exception as exc:  # noqa: BLE001
-                        logger.debug("ReadingStore read_units skipped for %s p.%s: %s", mat_id, loc, exc)
+                        logger.debug(
+                            "ReadingStore read_units skipped for %s p.%s: %s", mat_id, loc, exc
+                        )
 
     elif payload.inline_segment_fallback is not None:
         fb = payload.inline_segment_fallback
@@ -320,11 +338,15 @@ def _assemble_interrupt_context(
                 from deeptutor.reading.store import ReadingStore
 
                 try:
-                    rows, _ = ReadingStore().read_units(fb.material_id, [fb.locator], max_chars=2400)
+                    rows, _ = ReadingStore().read_units(
+                        fb.material_id, [fb.locator], max_chars=2400
+                    )
                     for r_loc, r_txt in rows:
                         context_parts.append(f"[Material {fb.material_id} p.{r_loc}]\n{r_txt}")
                 except Exception as exc:  # noqa: BLE001
-                    logger.debug("Fallback ReadingStore read skipped for %s: %s", fb.material_id, exc)
+                    logger.debug(
+                        "Fallback ReadingStore read skipped for %s: %s", fb.material_id, exc
+                    )
     else:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -426,7 +448,9 @@ async def interrupt_audio_overview_qa(
 
         voice_plan: VoicePlan | None = None
         try:
-            tts_cfg = resolve_tts_runtime_config(allow_offline_fallback=True, text_hint=payload.question)
+            tts_cfg = resolve_tts_runtime_config(
+                allow_offline_fallback=True, text_hint=payload.question
+            )
             if tts_cfg is not None:
                 voice_plan = await build_voice_plan(
                     tts_config=tts_cfg,
@@ -461,7 +485,7 @@ async def interrupt_audio_overview_qa(
                     },
                 )
             )
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return events
             wav_bytes, mime_type, degraded, tier = await synthesize_interrupt_sentence(
                 spoken,
@@ -480,7 +504,9 @@ async def interrupt_audio_overview_qa(
                             "mime_type": mime_type or "audio/wav",
                             "tts_tier_used": tier,
                             "voice_degraded": degraded,
-                            "speed": voice_plan.expert_speed if voice_plan and voice_plan.expert_speed else 1.07,
+                            "speed": voice_plan.expert_speed
+                            if voice_plan and voice_plan.expert_speed
+                            else 1.07,
                         },
                     )
                 )
@@ -489,7 +515,7 @@ async def interrupt_audio_overview_qa(
         llm_stream = llm_factory.stream(user_prompt, system_prompt=sys_prompt)
         try:
             async for raw_chunk in llm_stream:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 visible = think_filter.feed(str(raw_chunk or ""))
                 if not visible:
@@ -497,7 +523,7 @@ async def interrupt_audio_overview_qa(
                 yield _sse_event("text_delta", {"delta": visible})
                 sentence_buf += visible
                 while True:
-                    if await request.is_disconnected():
+                    if await stream_disconnected(request):
                         return
                     ready, sentence_buf = _pop_ready_sentence(sentence_buf, flush=False)
                     if ready is None:
@@ -507,13 +533,13 @@ async def interrupt_audio_overview_qa(
 
             tail = think_filter.flush()
             if tail:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 yield _sse_event("text_delta", {"delta": tail})
                 sentence_buf += tail
 
             while True:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 ready, sentence_buf = _pop_ready_sentence(sentence_buf, flush=True)
                 if ready is None:
@@ -522,11 +548,11 @@ async def interrupt_audio_overview_qa(
                     yield ev_line
 
             leftover = sentence_buf.strip()
-            if leftover and not await request.is_disconnected():
+            if leftover and not await stream_disconnected(request):
                 for ev_line in await _emit_sentence(leftover):
                     yield ev_line
 
-            if await request.is_disconnected():
+            if await stream_disconnected(request):
                 return
             yield _sse_event(
                 "done",

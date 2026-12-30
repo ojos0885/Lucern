@@ -8,6 +8,7 @@ import { translate } from './i18n.mjs';
 import { BackupOrchestrator } from './backup-orchestrator.mjs';
 import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { targetKey } from './upgrade-rollback.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 
 const execute = promisify(execFile);
 const operations = new Set([
@@ -39,7 +40,10 @@ export async function maintenanceRequest(connection, operation, payload = {}, si
     headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': connection.instance },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) throw new Error('Maintenance request failed (' + response.status + '): ' + operation);
+  if (!response.ok) {
+    void discardResponse(response);
+    throw new Error('Maintenance request failed (' + response.status + '): ' + operation);
+  }
   const raw = await response.text();
   return raw ? JSON.parse(raw) : {};
 }
@@ -50,33 +54,44 @@ export function supervisorRequest(child, operation, payload = {}, signal, recove
     return Promise.reject(new Error('Desktop service is offline.'));
   return new Promise((resolve, reject) => {
     const id = randomUUID();
-    const finish = (fn, value) => {
+    let settled = false;
+    const finish = (fn, value, cancelRemote = false) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       signal?.removeEventListener('abort', cancel);
       child.removeListener('exit', gone);
+      child.removeListener('disconnect', gone);
       child.removeListener('message', received);
       fn(value);
+      // Detach first. A reply or a closing IPC pipe must not replace the
+      // timeout/abort reason or leave listeners on the next supervisor.
+      if (cancelRemote && child.connected) {
+        try { child.send({ type: 'cancel-maintenance', id }, () => {}); } catch {}
+      }
     };
-    const cancel = () => {
-      if (child.connected) child.send({ type: 'cancel-maintenance', id }, () => {});
-      finish(reject, signal.reason);
-    };
-    signal?.addEventListener('abort', cancel, { once: true });
+    const cancel = () => finish(reject, signal.reason, true);
     const gone = () => finish(reject, new Error('Desktop service stopped.'));
     const received = (message) => {
-      if (message.type === 'maintenance-result' && message.id === id) {
+      if (message?.type === 'maintenance-result' && message.id === id) {
         if (message.error) finish(reject, new Error(message.error));
         else finish(resolve, message.value);
       }
     };
-    const timer = setTimeout(() => finish(reject, new Error('Maintenance request timed out.')), 22000);
+    const timer = setTimeout(() => finish(reject, new Error('Maintenance request timed out.'), true), 22000);
+    signal?.addEventListener('abort', cancel, { once: true });
     child.on('message', received);
     child.once('exit', gone);
+    child.once('disconnect', gone);
     const message = { type: 'maintenance', id, operation, payload };
     if (recoveryGeneration !== undefined) message.recoveryGeneration = recoveryGeneration;
-    child.send(message, (error) => {
-      if (error) finish(reject, error);
-    });
+    try {
+      child.send(message, (error) => {
+        if (error) finish(reject, error);
+      });
+    } catch (error) {
+      finish(reject, error);
+    }
   });
 }
 

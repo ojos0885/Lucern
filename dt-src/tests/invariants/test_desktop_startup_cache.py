@@ -176,6 +176,254 @@ def test_packaged_math_workers_use_an_independent_relocatable_cache(tmp_path, mo
             finder.archive.stream.close()
 
 
+def test_lazy_desktop_import_defers_stream_cleanup_and_heavy_providers(tmp_path):
+    """Stream and worker helpers must stay off the desktop readiness path."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[2]
+    env = {
+        **os.environ,
+        "DEEPTUTOR_HOME": str(tmp_path),
+        "DEEPTUTOR_DATA_DIR": str(tmp_path / "data"),
+        "DEEPTUTOR_DESKTOP_LAZY_ROUTERS": "1",
+        "DEEPTUTOR_DESKTOP_WARM_AFTER_HOME": "1",
+        "DEEPTUTOR_DESKTOP_INSTANCE": "startup-test",
+        "PYTHONPATH": str(root),
+    }
+    probe = """
+import sys
+import deeptutor.api.main
+from deeptutor.runtime.memory_reclaim import should_use_ephemeral_worker
+
+assert should_use_ephemeral_worker("pdf", estimated_pages=120, rss_bytes=1)[0]
+cold = {
+    "deeptutor.api.routers._streaming", "deeptutor.api.routers._websocket",
+    "deeptutor.api.routers._stream_cleanup", "deeptutor.core.pure_math_sandbox",
+    "deeptutor.api.routers.unified_ws", "deeptutor.api.routers.mastery_path",
+    "jsonschema", "numpy", "scipy", "pandas", "torch", "onnxruntime",
+    "transformers", "sentence_transformers", "litellm",
+}
+loaded = sorted(cold.intersection(sys.modules))
+if loaded:
+    raise RuntimeError(f"Unexpected cold-start imports: {loaded}")
+assert not should_use_ephemeral_worker("sympy", code="1+1", rss_bytes=1)[0]
+assert "deeptutor.core.pure_math_sandbox" in sys.modules
+"""
+    result = subprocess.run(
+        [sys.executable, "-B", "-c", probe],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.fixture
+def windows_startup_archives(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from zipfile import ZipFile
+
+    from deeptutor.runtime import desktop_imports
+
+    package = tmp_path / "deeptutor"
+    package.mkdir()
+    opened, registered = [], []
+
+    def track(filename):
+        archive = _WindowsBytecode(filename)
+        opened.append(archive.stream)
+        return archive
+
+    def create(index, name="_desktop_startup.zip"):
+        path = package / name
+        with ZipFile(path, "w") as archive:
+            if index is not None:
+                archive.writestr("startup-index.json", index)
+        return path
+
+    monkeypatch.setattr(sys, "meta_path", list(sys.meta_path))
+    monkeypatch.setattr(desktop_imports, "os", SimpleNamespace(name="nt", path=os.path))
+    monkeypatch.setattr(desktop_imports, "atexit", SimpleNamespace(register=registered.append))
+    monkeypatch.setattr(desktop_imports, "_WindowsBytecode", track)
+    try:
+        yield desktop_imports, create, opened, registered
+    finally:
+        for stream in opened:
+            stream.close()
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing",
+        "truncated",
+        "array",
+        "abi",
+        "optimize",
+        "numeric",
+        "boolean",
+        "modules",
+        "shape",
+        "depth",
+    ],
+)
+def test_rejected_windows_startup_zip_is_closed_immediately(
+    tmp_path, windows_startup_archives, fault
+):
+    desktop, create, opened, registered = windows_startup_archives
+    valid = {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize}
+    payload = {
+        "missing": None,
+        "truncated": "{",
+        "array": "[]",
+        "abi": json.dumps({**valid, "magic": "old", "modules": {}}),
+        "optimize": json.dumps({**valid, "optimize": sys.flags.optimize + 1, "modules": {}}),
+        "numeric": json.dumps({**valid, "optimize": float(sys.flags.optimize), "modules": {}}),
+        "boolean": json.dumps({**valid, "optimize": bool(sys.flags.optimize), "modules": {}}),
+        "modules": json.dumps(valid),
+        "shape": json.dumps({**valid, "modules": []}),
+        "depth": "[" * (sys.getrecursionlimit() + 10) + "]" * (sys.getrecursionlimit() + 10),
+    }[fault]
+    path = create(payload)
+    before = list(sys.meta_path)
+    desktop.enable(str(tmp_path))
+    assert sys.meta_path == before
+    assert len(opened) == 1 and opened[0].fp is None
+    assert registered == []
+    # Windows must allow the next verified installation to replace the archive.
+    path.rename(path.with_suffix(".old"))
+
+
+def test_repeated_enable_owns_one_handle_per_distinct_archive(tmp_path, windows_startup_archives):
+    desktop, create, opened, registered = windows_startup_archives
+    payload = json.dumps(
+        {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize, "modules": {}}
+    )
+    create(payload)
+    create(payload, "_desktop_math.zip")
+    before = len(sys.meta_path)
+    for _ in range(3):
+        desktop.enable(str(tmp_path))
+        desktop.enable_math(str(tmp_path))
+    assert len(sys.meta_path) == before + 2
+    assert len(opened) == len(registered) == 2
+    assert all(stream.fp is not None for stream in opened)
+    for close in registered:
+        close()
+    assert all(stream.fp is None for stream in opened)
+
+
+def test_simultaneous_cache_enable_discards_the_losing_handle(
+    tmp_path, monkeypatch, windows_startup_archives
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    desktop, create, opened, registered = windows_startup_archives
+    create(
+        json.dumps(
+            {"magic": util.MAGIC_NUMBER.hex(), "optimize": sys.flags.optimize, "modules": {}}
+        )
+    )
+    factory = desktop._WindowsBytecode
+    barrier = Barrier(2)
+
+    def concurrent_open(filename):
+        archive = factory(filename)
+        barrier.wait(timeout=5)
+        return archive
+
+    monkeypatch.setattr(desktop, "_WindowsBytecode", concurrent_open)
+    before = len(sys.meta_path)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(desktop.enable, str(tmp_path)) for _ in range(2)]
+        for result in results:
+            result.result(timeout=10)
+    assert len(sys.meta_path) == before + 1
+    assert len(registered) == 1
+    assert sum(stream.fp is not None for stream in opened) == 1
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        (None, {}),
+        (None, ["core"]),
+        (0, "missing"),
+        (0, []),
+        (1, None),
+        (1, "demo/other.py"),
+        (1, "demo/../demo/leaf.py"),
+        (4, None),
+        (4, "not-a-digest"),
+        (5, "../mod0"),
+        (5, {}),
+    ],
+)
+def test_malformed_cache_rows_fall_back_without_redirecting_source(tmp_path, field, bad):
+    import hashlib
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    leaf = package / "leaf.py"
+    leaf.write_bytes(b"value = 1\n")
+    (package / "other.py").write_bytes(b"value = 1\n")
+    stat = leaf.stat()
+    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+    row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+    key = "demo.leaf"
+    modules = {key: row.copy()}
+    finder = DesktopImports(None, modules, {"core": str(tmp_path)})
+    assert finder.find_spec(key, [str(package)]).origin == str(leaf)
+    if field is None:
+        modules[key] = bad
+    else:
+        row[field] = bad
+        modules[key] = row
+    assert finder.find_spec(key, [str(package)]) is None
+    assert machinery.PathFinder.find_spec(key, [str(package)]).origin == str(leaf)
+
+
+@pytest.mark.parametrize(
+    "fault", [NotImplementedError("unsupported ZIP method"), RuntimeError("encrypted ZIP record")]
+)
+def test_unreadable_cached_record_uses_same_source_file(tmp_path, monkeypatch, fault):
+    import hashlib
+    from zipfile import ZipFile
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    leaf = package / "leaf.py"
+    leaf.write_bytes(b"value = 42\n")
+    archive_file = tmp_path / "cache.zip"
+    with ZipFile(archive_file, "w") as archive:
+        archive.writestr("mod0.pyc", b"unreadable")
+    archive = _WindowsBytecode(archive_file)
+
+    def fail(_name):
+        raise fault
+
+    try:
+        monkeypatch.setattr(archive.stream, "read", fail)
+        stat = leaf.stat()
+        digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+        row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+        finder = DesktopImports(archive, {"demo.leaf": row}, {"core": str(tmp_path)})
+        spec = finder.find_spec("demo.leaf", [str(package)])
+        module = util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert module.value == 42
+        assert module.__file__ == str(leaf)
+    finally:
+        archive.stream.close()
+
+
 def test_desktop_checks_the_staged_router_index_before_compilation():
     # Check the payload after pruning, including --assemble. The checkout
     # and a previously staged runtime can have different router sources.
@@ -261,3 +509,56 @@ def test_desktop_preview_consumers_cannot_reuse_loaded_without_admission():
         assert re.search(r"\b(handoffDesktopPage|paintAttachedDesktopPage)\s*\(", text), name
         raw_frame = r"\b(?:preload|prepared|preparedPage)\??\.(?:frame|loaded)\b"
         assert not re.search(raw_frame, text), name
+
+
+@pytest.mark.parametrize("archive_factory", [zipimport.zipimporter, _WindowsBytecode])
+def test_misdirected_startup_token_cannot_execute_a_different_module(
+    tmp_path, monkeypatch, archive_factory
+):
+    import hashlib
+    import py_compile
+    from zipfile import ZipFile
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    target = package / "leaf.py"
+    archive_file = tmp_path / "cache.zip"
+    with ZipFile(archive_file, "w") as archive:
+        for i, name in enumerate(("leaf", "other")):
+            path = package / f"{name}.py"
+            path.write_bytes(f"value = {i}\n".encode())
+            bytecode = py_compile.compile(
+                str(path),
+                dfile=f"demo/{name}.py",
+                doraise=True,
+                invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+            )
+            archive.write(bytecode, f"mod{i}.pyc")
+            Path(bytecode).unlink()
+
+    stat = target.stat()
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+    archive = archive_factory(str(archive_file))
+    finder = DesktopImports(archive, {"demo.leaf": row}, {"core": str(tmp_path)})
+    fallbacks = []
+    original = machinery.SourceFileLoader.get_code
+
+    def record(loader, name):
+        if name == "demo.leaf":
+            fallbacks.append(loader.path)
+        return original(loader, name)
+
+    monkeypatch.setattr(machinery.SourceFileLoader, "get_code", record)
+    try:
+        for token in ("mod0", "mod1"):
+            row[-1] = token
+            spec = finder.find_spec("demo.leaf", [str(package)])
+            module = util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            assert module.value == 0
+            assert module.__file__ == str(target)
+            assert fallbacks == ([] if token == "mod0" else [str(target)])
+    finally:
+        if isinstance(archive, _WindowsBytecode):
+            archive.stream.close()

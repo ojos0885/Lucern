@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import suppress
+from asyncio import Queue, create_task
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -14,23 +14,24 @@ import time
 from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
+from deeptutor.api.routers._streaming import StreamingResponse, stream_disconnected
 from deeptutor.multi_user.context import current_account_id
 from deeptutor.multi_user.learning_access import (
-    assigned_reading_material_ids,
     assert_learning_material,
     assert_learning_material_mutation,
     assert_learning_surface,
+    assigned_reading_material_ids,
 )
 from deeptutor.reading.concept_map import _parse_exam_target
 from deeptutor.reading.knowledge_sheet import (
-    assert_sheet_access,
     KnowledgeSheetConflict,
     apply_overrides_patch,
+    assert_sheet_access,
     clear_partial_resume_state,
     delete_deck,
     expand_branch_with_occ,
@@ -79,10 +80,27 @@ class SheetWriteModel(BaseModel):
 class KnowledgeSheetScopeRequest(SheetWriteModel):
     mode: Literal["full", "pages", "chapters", "current_chapter"] = "full"
     page_range: tuple[int, int] | None = None
-    subject_id: Literal[
-        "general", "j_math", "h_math", "u_calc", "u_linalg", "u_prob", "j_phys", "h_phys",
-        "j_chem", "h_chem", "h_bio", "cs", "econ", "history", "law", "med",
-    ] | None = None
+    subject_id: (
+        Literal[
+            "general",
+            "j_math",
+            "h_math",
+            "u_calc",
+            "u_linalg",
+            "u_prob",
+            "j_phys",
+            "h_phys",
+            "j_chem",
+            "h_chem",
+            "h_bio",
+            "cs",
+            "econ",
+            "history",
+            "law",
+            "med",
+        ]
+        | None
+    ) = None
     toc_node_ids: list[str] = Field(default_factory=list, max_length=64)
     include_front_matter: bool = False
     current_locator: int | None = Field(default=None, ge=1)
@@ -95,7 +113,9 @@ class KnowledgeSheetExtraSourceRequest(SheetWriteModel):
 
 class StreamKnowledgeSheetRequest(SheetWriteModel):
     scope: KnowledgeSheetScopeRequest = Field(default_factory=KnowledgeSheetScopeRequest)
-    extra_sources: list[KnowledgeSheetExtraSourceRequest] = Field(default_factory=list, max_length=12)
+    extra_sources: list[KnowledgeSheetExtraSourceRequest] = Field(
+        default_factory=list, max_length=12
+    )
     aspect_target: Literal["a4_landscape", "a3_poster", "infinite_canvas"] = "a4_landscape"
     preferred_archetype: Literal[
         "auto",
@@ -137,6 +157,7 @@ class FigureOverrideInput(SheetWriteModel):
     @model_validator(mode="after")
     def validate_crop(self):
         from deeptutor.reading.knowledge_sheet import _sanitize_figure_override
+
         if _sanitize_figure_override(self.model_dump(exclude_none=True)) is None:
             raise ValueError("Invalid figure reference or crop")
         return self
@@ -272,12 +293,13 @@ def _format_sse(event_name: str, payload: dict[str, Any]) -> str:
 # Single-Flight In-Memory Flight Registry
 # ---------------------------------------------------------------------------
 
+
 @dataclass(slots=True)
 class _InflightFlight:
     key: tuple[str, ...]
     deck_id: str
     events: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    subscribers: set[asyncio.Queue[tuple[str, dict[str, Any]] | None]] = field(default_factory=set)
+    subscribers: set[Queue[tuple[str, dict[str, Any]] | None]] = field(default_factory=set)
     cancel_event: asyncio.Event = field(default_factory=asyncio.Event)
     finished: bool = False
     task: asyncio.Task[None] | None = None
@@ -316,11 +338,16 @@ async def _run_flight(
     partial_saved = False
     saved_deck_id: str | None = None
     try:
+
         async def _on_event(ev: str, data: dict[str, Any]) -> None:
             await flight.publish(ev, data)
 
         effective_resume_state = resume_state
-        if payload.resume_partial and effective_resume_state is None and legacy_resume_deck is not None:
+        if (
+            payload.resume_partial
+            and effective_resume_state is None
+            and legacy_resume_deck is not None
+        ):
             try:
                 legacy_stage0 = await asyncio.to_thread(
                     run_stage0_precheck,
@@ -365,7 +392,9 @@ async def _run_flight(
         if status == "error":
             zh = str(payload.language or "zh").lower().startswith("zh")
             report_dict = _report if isinstance(_report, dict) else {}
-            timed_out = bool(report_dict.get("budget_exhausted") or report_dict.get("stage_timeouts"))
+            timed_out = bool(
+                report_dict.get("budget_exhausted") or report_dict.get("stage_timeouts")
+            )
             if timed_out:
                 err_code = "generation_timeout"
                 err_msg = (
@@ -415,19 +444,22 @@ async def _run_flight(
                 if not flight.cancel_event.is_set():
                     zh = str(payload.language or "zh").lower().startswith("zh")
                     report_dict = _report if isinstance(_report, dict) else {}
-                    await flight.publish("error", {
-                        "code": "partial_generation",
-                        "recoverable": True,
-                        "message": (
-                            "部分分支生成超时或失败，已自动保存可用的阶段草稿，可先查看或点击「继续补全未完成分支」。"
-                            if zh
-                            else "Some branches timed out or failed. A usable partial draft has been saved — review it or resume missing branches."
-                        ),
-                        "partial_deck_saved": True,
-                        "deck_id": saved_deck_id,
-                        "pending_branches": int(report_dict.get("pending_branches") or 0),
-                        "completed_branches": int(report_dict.get("completed_branches") or 0),
-                    })
+                    await flight.publish(
+                        "error",
+                        {
+                            "code": "partial_generation",
+                            "recoverable": True,
+                            "message": (
+                                "部分分支生成超时或失败，已自动保存可用的阶段草稿，可先查看或点击「继续补全未完成分支」。"
+                                if zh
+                                else "Some branches timed out or failed. A usable partial draft has been saved — review it or resume missing branches."
+                            ),
+                            "partial_deck_saved": True,
+                            "deck_id": saved_deck_id,
+                            "pending_branches": int(report_dict.get("pending_branches") or 0),
+                            "completed_branches": int(report_dict.get("completed_branches") or 0),
+                        },
+                    )
             else:
                 await asyncio.to_thread(
                     clear_partial_resume_state,
@@ -452,7 +484,9 @@ async def _run_flight(
                     },
                 )
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Knowledge sheet extraction failed for %s: %s", material_id, exc, exc_info=True)
+        logger.warning(
+            "Knowledge sheet extraction failed for %s: %s", material_id, exc, exc_info=True
+        )
         zh = str(payload.language or "zh").lower().startswith("zh")
         if isinstance(exc, TimeoutError):
             err_code = "generation_timeout"
@@ -572,8 +606,7 @@ async def stream_knowledge_sheet_endpoint(
                 list_material_decks, store, mid, workspace_id=workspace_id, limit=20
             )
             partials = [
-                pm for pm in prior_decks
-                if pm.get("status") == "partial" and pm.get("deck_id")
+                pm for pm in prior_decks if pm.get("status") == "partial" and pm.get("deck_id")
             ]
             chosen = next(
                 (pm for pm in partials if str(pm.get("scope_hash") or "") == scope_hash),
@@ -595,7 +628,9 @@ async def stream_knowledge_sheet_endpoint(
             )
             if existing_meta is not None:
                 if existing_meta.get("primary_material_id") != mid:
-                    raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+                    raise MaterialNotFound(
+                        f"knowledge sheet {rebuild_did!r} not found for material {mid!r}"
+                    )
                 assert_sheet_access(existing_meta)
                 rebuild_target_id = rebuild_did
                 if payload.resume_partial:
@@ -618,7 +653,9 @@ async def stream_knowledge_sheet_endpoint(
                 )
                 rebuild_target_id = None
             else:
-                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+                raise MaterialNotFound(
+                    f"knowledge sheet {rebuild_did!r} not found for material {mid!r}"
+                )
         except Exception as exc:
             raise _map_error(exc) from exc
     elif payload.resume_partial:
@@ -653,7 +690,11 @@ async def stream_knowledge_sheet_endpoint(
     )
 
     # Check reusable cached deck when force_rebuild=False, resume_partial=False, and no active flight
-    if not payload.force_rebuild and not payload.resume_partial and not (x_idempotency_key or "").strip():
+    if (
+        not payload.force_rebuild
+        and not payload.resume_partial
+        and not (x_idempotency_key or "").strip()
+    ):
         async with _INFLIGHT_LOCK:
             active = _INFLIGHT.get(flight_key)
         if active is None:
@@ -709,10 +750,16 @@ async def stream_knowledge_sheet_endpoint(
                             {
                                 "katex_fixed_count": int(vsum.get("katexAutoFixed") or 0),
                                 "katex_failed_ids": list(vsum.get("katexFailedIds") or []),
-                                "downgraded_anchors": int(vsum.get("downgradedToSynthesisCount") or 0),
+                                "downgraded_anchors": int(
+                                    vsum.get("downgradedToSynthesisCount") or 0
+                                ),
                                 "sympy_verified_count": int(vsum.get("sympyCheckedCount") or 0),
                                 "whitespace_ratio": float(
-                                    ((hydrated["pages"][0].get("budgetMetrics") or {}).get("whitespaceRatio"))
+                                    (
+                                        (hydrated["pages"][0].get("budgetMetrics") or {}).get(
+                                            "whitespaceRatio"
+                                        )
+                                    )
                                     or 0.25
                                 ),
                             },
@@ -730,7 +777,10 @@ async def stream_knowledge_sheet_endpoint(
                                 "ai_base_rev": int(meta["active_ai_rev"]),
                                 "etag": etag,
                                 "elapsed_ms": 1,
-                                "token_usage": {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0},
+                                "token_usage": {
+                                    "estimated_prompt_tokens": 0,
+                                    "estimated_completion_tokens": 0,
+                                },
                             },
                         )
 
@@ -742,42 +792,43 @@ async def stream_knowledge_sheet_endpoint(
                 except Exception:
                     pass
 
-    # Join existing Single-Flight or start a new one
-    sub_queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
-    async with _INFLIGHT_LOCK:
-        flight = _INFLIGHT.get(flight_key)
-        if flight is None or flight.cancel_event.is_set() or flight.finished:
-            deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
-            flight = _InflightFlight(key=flight_key, deck_id=deck_id)
-            _INFLIGHT[flight_key] = flight
-            flight.subscribers.add(sub_queue)
-            replay_snapshot: list[tuple[str, dict[str, Any]]] = []
-            flight.task = asyncio.create_task(
-                _run_flight(
-                    flight,
-                    store=store,
-                    material_id=mid,
-                    db_path=db_path,
-                    workspace_id=workspace_id,
-                    scope_hash=scope_hash,
-                    payload=payload,
-                    explicit_scope=explicit_scope,
-                    current_locator=effective_locator,
-                    resume_state=resume_state,
-                    legacy_resume_deck=legacy_resume_deck,
-                )
-            )
-        else:
-            replay_snapshot = list(flight.events)
-            flight.subscribers.add(sub_queue)
-
     async def _event_stream():
+        # Register only after headers are delivered. Closing an unstarted async
+        # generator never runs its finally block, leaving a phantom subscriber.
+        sub_queue: Queue[tuple[str, dict[str, Any]] | None] = Queue()
+        async with _INFLIGHT_LOCK:
+            flight = _INFLIGHT.get(flight_key)
+            if flight is None or flight.cancel_event.is_set() or flight.finished:
+                deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
+                flight = _InflightFlight(key=flight_key, deck_id=deck_id)
+                _INFLIGHT[flight_key] = flight
+                flight.subscribers.add(sub_queue)
+                replay_snapshot: list[tuple[str, dict[str, Any]]] = []
+                flight.task = create_task(
+                    _run_flight(
+                        flight,
+                        store=store,
+                        material_id=mid,
+                        db_path=db_path,
+                        workspace_id=workspace_id,
+                        scope_hash=scope_hash,
+                        payload=payload,
+                        explicit_scope=explicit_scope,
+                        current_locator=effective_locator,
+                        resume_state=resume_state,
+                        legacy_resume_deck=legacy_resume_deck,
+                    )
+                )
+            else:
+                replay_snapshot = list(flight.events)
+                flight.subscribers.add(sub_queue)
+
         # The producer may already have enqueued the skeleton while this subscriber
         # is resuming from a timeout. Start its heartbeat only after first delivery.
         last_sent: float | None = None
         try:
             for ev_name, ev_payload in replay_snapshot:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 yield _format_sse(ev_name, ev_payload)
                 last_sent = time.monotonic()
@@ -788,7 +839,7 @@ async def stream_knowledge_sheet_endpoint(
                 return
 
             while True:
-                if await request.is_disconnected():
+                if await stream_disconnected(request):
                     return
                 poll_timeout = min(DISCONNECT_POLL_SECONDS, max(0.05, HEARTBEAT_INTERVAL_SECONDS))
                 try:
@@ -901,6 +952,7 @@ async def get_knowledge_sheet_figure_crop_endpoint(
         state = await asyncio.to_thread(source_state, kb_dir, record)
         manifest = await asyncio.to_thread(store.manifest, mid)
         from deeptutor.reading.figure_locator import asset_matches_material
+
         if state != "current" or not asset_matches_material(record, manifest.source_hash):
             raise HTTPException(status_code=404, detail="visual asset source changed or missing")
         media_type = str(record.get("mime_type") or "image/png")
@@ -926,7 +978,9 @@ async def get_knowledge_sheet_figure_crop_endpoint(
     if not all(math.isfinite(v) for v in (x0, y0, x1, y1)):
         raise HTTPException(status_code=422, detail="bbox coordinates must be finite")
     if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
-        raise HTTPException(status_code=422, detail="bbox must satisfy 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1")
+        raise HTTPException(
+            status_code=422, detail="bbox must satisfy 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1"
+        )
 
     from deeptutor.reading.page_render import render_studio_region_png
 
@@ -1108,7 +1162,9 @@ async def patch_material_knowledge_sheet_overrides_endpoint(
             else:
                 nodes_dict[nid] = patch_item.model_dump(exclude_unset=True)
 
-        detached_dict = payload.detached_action.model_dump() if payload.detached_action is not None else None
+        detached_dict = (
+            payload.detached_action.model_dump() if payload.detached_action is not None else None
+        )
         return await asyncio.to_thread(
             apply_overrides_patch,
             store,
@@ -1121,7 +1177,8 @@ async def patch_material_knowledge_sheet_overrides_endpoint(
             expected_version=payload.expected_version,
             detached_overrides=(
                 [note.model_dump(exclude_unset=True) for note in payload.detached_overrides]
-                if payload.detached_overrides is not None else None
+                if payload.detached_overrides is not None
+                else None
             ),
             label=payload.label,
             workspace_id=workspace_id,
@@ -1190,6 +1247,7 @@ async def expand_material_knowledge_sheet_branch_endpoint(
         workspace_id = resolve_workspace_id()
         db_path = _db_path()
         from deeptutor.services.llm import complete
+
         return await expand_branch_with_occ(
             store,
             db_path,
@@ -1393,7 +1451,11 @@ async def save_material_knowledge_sheet_outcome_endpoint(
                     if not isinstance(n, dict):
                         continue
                     for a in n.get("sourceAnchors") or ():
-                        if isinstance(a, dict) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
+                        if (
+                            isinstance(a, dict)
+                            and isinstance(a.get("locator"), int)
+                            and a["locator"] >= 1
+                        ):
                             ref = (str(a.get("materialId") or mid), int(a["locator"]))
                             if ref not in unique_locs:
                                 unique_locs.append(ref)
@@ -1403,7 +1465,12 @@ async def save_material_knowledge_sheet_outcome_endpoint(
                     break
                 try:
                     snap = source_snapshot(
-                        store, {"material_id": source_id, "locator": loc, "revision": store.manifest(source_id).revision}
+                        store,
+                        {
+                            "material_id": source_id,
+                            "locator": loc,
+                            "revision": store.manifest(source_id).revision,
+                        },
                     )
                     snapshots.append(snap)
                 except ReadingError:

@@ -1,5 +1,7 @@
 import asyncio
 import base64
+from collections import Counter
+from contextlib import suppress
 from datetime import datetime
 import logging
 from pathlib import Path
@@ -7,8 +9,12 @@ import re
 import sys
 import traceback
 
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from starlette.requests import ClientDisconnect
 
+from deeptutor.api.routers._stream_cleanup import cancel_and_drain
+from deeptutor.api.routers._websocket import finish_websocket, run_until_disconnect, websocket_io
 from deeptutor.api.utils.task_id_manager import TaskIDManager
 from deeptutor.logging import (
     ProcessLogEvent,
@@ -69,21 +75,20 @@ async def websocket_mimic_generate(websocket: WebSocket):
         "max_questions": 5  // optional
     }
     """
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
-
-    await websocket.accept()
 
     pusher_task = None
     original_stdout = sys.stdout
 
     try:
         # 1. Wait for config
-        data = await websocket.receive_json()
+        with websocket_io():
+            data = await websocket.receive_json()
         mode = data.get("mode", "parsed")  # "upload" or "parsed"
         kb_name = data.get("kb_name", "ai_textbook")
         max_questions = data.get("max_questions")
@@ -94,6 +99,11 @@ async def websocket_mimic_generate(websocket: WebSocket):
         log_queue = asyncio.Queue()
         loop = asyncio.get_running_loop()
         task_id = f"question_mimic_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}"
+        send_failed = loop.create_future()
+
+        def disconnected():
+            if not send_failed.done():
+                send_failed.set_result(None)
 
         def emit_process_log(event: ProcessLogEvent) -> None:
             loop.call_soon_threadsafe(log_queue.put_nowait, event.to_dict())
@@ -102,10 +112,14 @@ async def websocket_mimic_generate(websocket: WebSocket):
             while True:
                 entry = await log_queue.get()
                 try:
-                    await websocket.send_json(entry)
+                    await _send_question_frame(websocket, entry)
+                except WebSocketDisconnect:
+                    disconnected()
+                    return
                 except Exception:
-                    break
-                log_queue.task_done()
+                    return
+                finally:
+                    log_queue.task_done()
 
         pusher_task = asyncio.create_task(log_pusher())
 
@@ -157,9 +171,9 @@ async def websocket_mimic_generate(websocket: WebSocket):
         # SEC-H3: Never mutate process-wide sys.stdout inside an async WebSocket handler
         # (leaks concurrent user stdout across sessions and races on restore). Progress
         # updates flow exclusively through per-connection ``ws_callback``.
-        try:
-            await websocket.send_json(
-                {"type": "status", "stage": "init", "content": "Initializing..."}
+        async def run_mimic():
+            await _send_question_frame(
+                websocket, {"type": "status", "stage": "init", "content": "Initializing..."}
             )
 
             pdf_path = None
@@ -171,16 +185,18 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 pdf_name = data.get("pdf_name", "exam.pdf")
 
                 if not pdf_data:
-                    await websocket.send_json(
-                        {"type": "error", "content": "PDF data is required for upload mode"}
+                    await _send_question_frame(
+                        websocket,
+                        {"type": "error", "content": "PDF data is required for upload mode"},
                     )
                     return
 
                 # Bound raw base64 payload size BEFORE decoding into RAM (<= 50MB decoded)
                 max_b64_chars = 70 * 1024 * 1024
                 if not isinstance(pdf_data, str) or len(pdf_data) > max_b64_chars:
-                    await websocket.send_json(
-                        {"type": "error", "content": "PDF upload exceeds the 50 MB size limit"}
+                    await _send_question_frame(
+                        websocket,
+                        {"type": "error", "content": "PDF upload exceeds the 50 MB size limit"},
                     )
                     return
 
@@ -188,8 +204,8 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 try:
                     pdf_bytes = base64.b64decode(pdf_data, validate=True)
                 except Exception as e:
-                    await websocket.send_json(
-                        {"type": "error", "content": f"Invalid base64 PDF data: {e}"}
+                    await _send_question_frame(
+                        websocket, {"type": "error", "content": f"Invalid base64 PDF data: {e}"}
                     )
                     return
 
@@ -199,7 +215,7 @@ async def websocket_mimic_generate(websocket: WebSocket):
                         pdf_name, len(pdf_bytes), {".pdf"}
                     )
                 except ValueError as e:
-                    await websocket.send_json({"type": "error", "content": str(e)})
+                    await _send_question_frame(websocket, {"type": "error", "content": str(e)})
                     return
 
                 # Create batch directory for this mimic session
@@ -211,8 +227,9 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 # Save uploaded PDF in batch directory
                 pdf_path = batch_dir / safe_name
 
-                await websocket.send_json(
-                    {"type": "status", "stage": "upload", "content": f"Saving PDF: {safe_name}"}
+                await _send_question_frame(
+                    websocket,
+                    {"type": "status", "stage": "upload", "content": f"Saving PDF: {safe_name}"},
                 )
 
                 # Write the validated PDF bytes
@@ -225,15 +242,16 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 except (ValueError, FileNotFoundError, PermissionError) as e:
                     # Clean up invalid or inaccessible file
                     pdf_path.unlink(missing_ok=True)
-                    await websocket.send_json({"type": "error", "content": str(e)})
+                    await _send_question_frame(websocket, {"type": "error", "content": str(e)})
                     return
 
-                await websocket.send_json(
+                await _send_question_frame(
+                    websocket,
                     {
                         "type": "status",
                         "stage": "parsing",
                         "content": "Parsing PDF exam paper (MinerU)...",
-                    }
+                    },
                 )
                 logger.info(f"Saved and validated uploaded PDF to: {pdf_path}")
 
@@ -244,8 +262,9 @@ async def websocket_mimic_generate(websocket: WebSocket):
             elif mode == "parsed":
                 paper_path = data.get("paper_path")
                 if not paper_path or not isinstance(paper_path, str):
-                    await websocket.send_json(
-                        {"type": "error", "content": "paper_path is required for parsed mode"}
+                    await _send_question_frame(
+                        websocket,
+                        {"type": "error", "content": "paper_path is required for parsed mode"},
                     )
                     return
 
@@ -253,29 +272,32 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 mimic_root = _mimic_output_dir().resolve()
                 raw_rel = Path(paper_path)
                 candidate = (
-                    raw_rel.resolve()
-                    if raw_rel.is_absolute()
-                    else (mimic_root / raw_rel).resolve()
+                    raw_rel.resolve() if raw_rel.is_absolute() else (mimic_root / raw_rel).resolve()
                 )
                 if not candidate.is_relative_to(mimic_root) or not candidate.is_dir():
-                    await websocket.send_json(
+                    await _send_question_frame(
+                        websocket,
                         {
                             "type": "error",
                             "content": "Invalid paper_path: directory must exist inside the mimic workspace.",
-                        }
+                        },
                     )
                     return
                 paper_dir = str(candidate)
 
                 # Create batch directory for parsed mode too
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                safe_paper_name = re.sub(r"[^a-zA-Z0-9._-]+", "_", candidate.name).strip("._") or "paper"
+                safe_paper_name = (
+                    re.sub(r"[^a-zA-Z0-9._-]+", "_", candidate.name).strip("._") or "paper"
+                )
                 batch_dir = mimic_root / f"mimic_{timestamp}_{safe_paper_name}"
                 batch_dir.mkdir(parents=True, exist_ok=True)
                 output_dir = str(batch_dir)
 
             else:
-                await websocket.send_json({"type": "error", "content": f"Unknown mode: {mode}"})
+                await _send_question_frame(
+                    websocket, {"type": "error", "content": f"Unknown mode: {mode}"}
+                )
                 return
 
             # Create WebSocket callback for real-time progress updates
@@ -283,17 +305,20 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 """Send progress updates to the frontend via WebSocket."""
                 try:
                     message = {"type": event_type, **data}
-                    await websocket.send_json(message)
+                    await _send_question_frame(websocket, message)
+                except WebSocketDisconnect:
+                    disconnected()
                 except Exception as e:
                     logger.debug(f"WebSocket send failed: {e}")
 
             # Run the complete mimic workflow with callback
-            await websocket.send_json(
+            await _send_question_frame(
+                websocket,
                 {
                     "type": "status",
                     "stage": "processing",
                     "content": "Executing question generation workflow...",
-                }
+                },
             )
 
             with bind_log_context(task_id=task_id, capability="deep_question", sink="ui"):
@@ -319,19 +344,18 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 )
 
                 try:
-                    await websocket.send_json({"type": "complete"})
+                    await _send_question_frame(websocket, {"type": "complete"})
                 except (RuntimeError, WebSocketDisconnect):
                     logger.debug("WebSocket closed before complete signal could be sent")
             else:
                 error_msg = result.get("error", "Unknown error")
                 try:
-                    await websocket.send_json({"type": "error", "content": error_msg})
+                    await _send_question_frame(websocket, {"type": "error", "content": error_msg})
                 except (RuntimeError, WebSocketDisconnect):
                     pass
                 logger.error(f"Mimic generation failed: {error_msg}")
 
-        finally:
-            pass
+        await run_until_disconnect(websocket, run_mimic(), send_failed=send_failed)
 
     except WebSocketDisconnect:
         logger.debug("Client disconnected during mimic generation")
@@ -340,81 +364,117 @@ async def websocket_mimic_generate(websocket: WebSocket):
         error_msg = format_exception_message(e)
         try:
             await websocket.send_json({"type": "error", "content": error_msg})
-        except (RuntimeError, WebSocketDisconnect):
+        except (
+            RuntimeError,
+            WebSocketDisconnect,
+            ClientDisconnect,
+            BrokenResourceError,
+            ClosedResourceError,
+            EndOfStream,
+        ):
             logger.debug("WebSocket closed, cannot send error event")
+        except OSError as send_error:
+            logger.warning("Failed to send error event to client: %s", send_error)
         except Exception:
             logger.warning("Failed to send error event to client", exc_info=True)
     finally:
-        # Clean up pusher task
-        if pusher_task:
-            try:
-                pusher_task.cancel()
-                await pusher_task
-            except asyncio.CancelledError:
-                pass  # Expected when cancelling
-            except Exception:
-                pass
-
-        # Drain any remaining items in the queue
         try:
-            while not log_queue.empty():
-                log_queue.get_nowait()
-        except Exception:
-            pass
+            if pusher_task is not None:
+                await cancel_and_drain(pusher_task)
+            with suppress(Exception):
+                await finish_websocket(websocket)
+        finally:
+            if user_token is not None:
+                try:
+                    reset_current_user(user_token)
+                except (TypeError, ValueError, RuntimeError):
+                    logger.warning("Failed to reset user context after mimic generation")
 
-        # Close WebSocket
-        try:
-            await websocket.close()
-        except Exception:
-            pass
 
-        if user_token is not None:
+async def _send_question_frame(websocket: WebSocket, payload: dict) -> None:
+    with websocket_io():
+        await websocket.send_json(payload)
+
+
+async def _generate_with_progress(websocket: WebSocket, queue: asyncio.Queue, generate):
+    """A failed writer stops generation. A successful run flushes before its summary."""
+
+    async def push():
+        while True:
+            entry = await queue.get()
             try:
-                reset_current_user(user_token)
-            except Exception:
-                pass
+                if entry is None:
+                    return
+                await _send_question_frame(websocket, entry)
+            finally:
+                queue.task_done()
+
+    writer = asyncio.create_task(push())
+    producer = asyncio.create_task(generate)
+    try:
+        await asyncio.wait((producer, writer), return_when=asyncio.FIRST_COMPLETED)
+        if writer.done():
+            writer.result()  # Propagate a broken send even if the producer is still busy.
+        result = producer.result()
+        # Thread-safe log callbacks already scheduled on this loop precede the sentinel.
+        asyncio.get_running_loop().call_soon(queue.put_nowait, None)
+        await writer
+        return result
+    finally:
+        await cancel_and_drain(producer, writer)
+
+
+# The task manager reuses active IDs. Only the last connected owner can retire one.
+_question_connections: Counter[str] = Counter()
 
 
 @ws_router.websocket("/generate")
 async def websocket_question_generate(websocket: WebSocket):
-    from deeptutor.agents.question import AgentCoordinator
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
-    from deeptutor.services.llm.config import get_llm_config
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
 
-    await websocket.accept()
-
-    # Get task ID manager
-    task_manager = TaskIDManager.get_instance()
-
     try:
-        # 1. Wait for config
-        data = await websocket.receive_json()
+        with websocket_io():
+            data = await websocket.receive_json()
+        await run_until_disconnect(websocket, _run_generation(websocket, data))
+    except WebSocketDisconnect:
+        logger.debug("Client disconnected")
+    except Exception as exc:
+        logger.error("WebSocket error: %s", format_exception_message(exc))
+    finally:
+        try:
+            await finish_websocket(websocket)
+        finally:
+            if user_token is not None:
+                reset_current_user(user_token)
+
+
+async def _run_generation(websocket: WebSocket, data: dict):
+    from deeptutor.agents.question import AgentCoordinator
+    from deeptutor.services.llm.config import get_llm_config
+
+    task_id = None
+    try:
+        task_manager = TaskIDManager.get_instance()
         requirement = data.get("requirement")
         kb_name = data.get("kb_name", "ai_textbook")
         count = data.get("count", 1)
 
         if not requirement:
-            try:
-                await websocket.send_json({"type": "error", "content": "Requirement is required"})
-            except (RuntimeError, WebSocketDisconnect):
-                pass
+            await _send_question_frame(
+                websocket, {"type": "error", "content": "Requirement is required"}
+            )
             return
 
         # Generate task ID
         task_key = f"question_{kb_name}_{hash(str(requirement))}"
         task_id = task_manager.generate_task_id("question_gen", task_key)
-
-        # Send task ID to frontend
-        try:
-            await websocket.send_json({"type": "task_id", "task_id": task_id})
-        except (RuntimeError, WebSocketDisconnect):
-            logger.debug("WebSocket closed, cannot send task_id")
-            return
+        _question_connections[task_id] += 1
+        await _send_question_frame(websocket, {"type": "task_id", "task_id": task_id})
 
         logger.info(
             f"[{task_id}] Starting question generation: {requirement.get('knowledge_point', 'Unknown')}"
@@ -462,27 +522,11 @@ async def websocket_question_generate(websocket: WebSocket):
 
         coordinator.set_ws_callback(ws_callback)
 
-        # 4. Define background pusher for logs
-        async def log_pusher():
-            while True:
-                entry = await log_queue.get()
-                try:
-                    await websocket.send_json(entry)
-                except Exception:
-                    break
-                log_queue.task_done()
-
-        pusher_task = asyncio.create_task(log_pusher())
-
-        # 5. Run generation while streaming logs bound to this task.
+        # Run generation while streaming logs bound to this task.
         try:
             with bind_log_context(task_id=task_id, capability="deep_question", sink="ui"):
                 with capture_process_logs(emit_process_log, task_id=task_id):
-                    try:
-                        await websocket.send_json({"type": "status", "content": "started"})
-                    except (RuntimeError, WebSocketDisconnect):
-                        logger.debug("WebSocket closed, stopping question generation")
-                        return
+                    await _send_question_frame(websocket, {"type": "status", "content": "started"})
 
                     # Extract fields from requirement dict
                     user_topic = (
@@ -506,46 +550,39 @@ async def websocket_question_generate(websocket: WebSocket):
                         f"Starting question generation for {count} question(s), topic: {user_topic}"
                     )
 
-                    batch_result = await coordinator.generate_from_topic(
-                        user_topic=user_topic,
-                        preference=preference,
-                        num_questions=count,
-                        difficulty=difficulty,
-                        question_type=question_type,
+                    batch_result = await _generate_with_progress(
+                        websocket,
+                        log_queue,
+                        coordinator.generate_from_topic(
+                            user_topic=user_topic,
+                            preference=preference,
+                            num_questions=count,
+                            difficulty=difficulty,
+                            question_type=question_type,
+                        ),
                     )
 
-                    # Send batch summary
-                    try:
-                        await websocket.send_json(
-                            {
-                                "type": "batch_summary",
-                                "requested": count,
-                                "completed": batch_result.get("completed", 0),
-                                "failed": batch_result.get("failed", 0),
-                            }
-                        )
-                    except (RuntimeError, WebSocketDisconnect):
-                        pass
+                    await _send_question_frame(
+                        websocket,
+                        {
+                            "type": "batch_summary",
+                            "requested": count,
+                            "completed": batch_result.get("completed", 0),
+                            "failed": batch_result.get("failed", 0),
+                        },
+                    )
 
                     if not batch_result.get("success"):
                         logger.warning(
                             f"Question generation had failures: {batch_result.get('failed', 0)} failed"
                         )
 
-                    # Wait for any pending messages in the queue to be sent
-                    # Give the pusher a moment to process remaining messages
-                    await asyncio.sleep(0.1)
-                    while not log_queue.empty():
-                        await asyncio.sleep(0.05)
+                    await _send_question_frame(websocket, {"type": "complete"})
+                    logger.info(f"[{task_id}] Question generation completed")
+                    task_manager.update_task_status(task_id, "completed")
 
-                    # Send complete signal
-                    try:
-                        await websocket.send_json({"type": "complete"})
-                        logger.info(f"[{task_id}] Question generation completed")
-                        task_manager.update_task_status(task_id, "completed")
-                    except (RuntimeError, WebSocketDisconnect):
-                        logger.debug("WebSocket closed, cannot send complete signal")
-
+        except WebSocketDisconnect:
+            raise
         except Exception as e:
             error_msg = format_exception_message(e)
             error_traceback = traceback.format_exc()
@@ -573,28 +610,20 @@ async def websocket_question_generate(websocket: WebSocket):
             except Exception as context_error:
                 logger.warning(f"Failed to log error context: {context_error}")
 
-            try:
-                await websocket.send_json({"type": "error", "content": error_msg})
-            except (RuntimeError, WebSocketDisconnect):
-                logger.debug("WebSocket closed, cannot send error message")
             task_manager.update_task_status(task_id, "error", error=error_msg)
-
-        finally:
-            pusher_task.cancel()
-            try:
-                await pusher_task
-            except asyncio.CancelledError:
-                pass
-            await websocket.close()
+            await _send_question_frame(websocket, {"type": "error", "content": error_msg})
 
     except WebSocketDisconnect:
-        logger.debug("Client disconnected")
+        raise
     except Exception as e:
         error_msg = format_exception_message(e)
         logger.error(f"WebSocket error: {error_msg}")
+        if task_id is not None:
+            task_manager.update_task_status(task_id, "error", error=error_msg)
     finally:
-        if user_token is not None:
-            try:
-                reset_current_user(user_token)
-            except Exception:
-                pass
+        if task_id is not None:
+            _question_connections[task_id] -= 1
+            if not _question_connections[task_id]:
+                del _question_connections[task_id]
+                if task_manager.get_task_metadata(task_id).get("status") == "running":
+                    task_manager.update_task_status(task_id, "cancelled")

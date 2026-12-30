@@ -154,7 +154,7 @@ def gc_parse_cache(
 
 
 def gc_sqlite_incremental_vacuum(db_path: Path, *, pages: int = 512) -> dict[str, Any]:
-    """Run PRAGMA incremental_vacuum(N).fetchall() + PASSIVE checkpoint + optimize."""
+    """Compact free pages on an owned connection, then checkpoint and optimize."""
     db_path = Path(db_path)
     if not db_path.is_file():
         return {"skipped": True}
@@ -164,8 +164,9 @@ def gc_sqlite_incremental_vacuum(db_path: Path, *, pages: int = 512) -> dict[str
         auto_vac = int(conn.execute("PRAGMA auto_vacuum").fetchone()[0])
         freelist = int(conn.execute("PRAGMA freelist_count").fetchone()[0])
         if auto_vac == 2 and freelist > 0:
-            # CRITICAL (ADR-A2 §3.3): .fetchall() is required for SQLite to advance past 1 page!
-            conn.execute(f"PRAGMA incremental_vacuum({int(pages)})").fetchall()
+            # Some sqlite3 builds stop a column-less PRAGMA after the first
+            # page even with fetchall(). executescript steps it through SQLITE_DONE.
+            conn.executescript(f"PRAGMA incremental_vacuum({int(pages)});")
             after_freelist = int(conn.execute("PRAGMA freelist_count").fetchone()[0])
             reclaimed_pages = max(0, freelist - after_freelist)
         try:
@@ -224,10 +225,16 @@ def gc_ai_artifact_cache(
                 cur = conn.execute(f"DELETE FROM {table} WHERE {ts_col} < ?", (cutoff,))  # nosec B608
                 deleted += max(0, cur.rowcount)
         if db_path.stat().st_size > max_bytes:
-            for lru_table in ("page_bilingual_cache", "matrix_paper_rows_v2", "citation_stance_edges"):
+            for lru_table in (
+                "page_bilingual_cache",
+                "matrix_paper_rows_v2",
+                "citation_stance_edges",
+            ):
                 if lru_table not in tables or db_path.stat().st_size <= max_bytes:
                     continue
-                cols = {row[1] for row in conn.execute(f"PRAGMA table_info({lru_table})").fetchall()}
+                cols = {
+                    row[1] for row in conn.execute(f"PRAGMA table_info({lru_table})").fetchall()
+                }
                 order_col = (
                     "last_accessed_at"
                     if "last_accessed_at" in cols
@@ -239,7 +246,9 @@ def gc_ai_artifact_cache(
                 )
                 evict_limit = 200
                 if lru_table == "matrix_paper_rows_v2":
-                    total_rows = int(conn.execute("SELECT COUNT(*) FROM matrix_paper_rows_v2").fetchone()[0])
+                    total_rows = int(
+                        conn.execute("SELECT COUNT(*) FROM matrix_paper_rows_v2").fetchone()[0]
+                    )
                     if total_rows <= 0:
                         continue
                     evict_limit = max(1, min(200, total_rows // 2 if total_rows >= 2 else 1))
@@ -275,7 +284,9 @@ def gc_paper_api_cache(data_root: Path, *, now: float | None = None) -> dict[str
     return {"deleted_rows": deleted, **vac}
 
 
-def gc_sync_blobs(data_root: Path, *, now: float | None = None, grace_days: int = 7) -> dict[str, Any]:
+def gc_sync_blobs(
+    data_root: Path, *, now: float | None = None, grace_days: int = 7
+) -> dict[str, Any]:
     """Mark-and-Sweep orphan sync_blobs older than 7 days when unreferenced by pocket_captures."""
     now_ts = time.time() if now is None else float(now)
     blobs_dir = Path(data_root) / "user" / "sync_blobs"
@@ -288,7 +299,9 @@ def gc_sync_blobs(data_root: Path, *, now: float | None = None, grace_days: int 
     sync_db = Path(data_root) / "user" / "deterministic_sync.sqlite3"
     if sync_db.is_file():
         try:
-            with closing(connect_sqlite(sync_db.resolve().as_uri() + "?mode=ro", uri=True, timeout=5.0)) as conn:
+            with closing(
+                connect_sqlite(sync_db.resolve().as_uri() + "?mode=ro", uri=True, timeout=5.0)
+            ) as conn:
                 if conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pocket_captures'"
                 ).fetchone():
@@ -535,7 +548,11 @@ def run_backend_disk_gc(
     }
     if data_root.is_dir():
         for db_path in data_root.rglob("*"):
-            if not db_path.is_file() or db_path.suffix.lower() not in {".sqlite3", ".sqlite", ".db"}:
+            if not db_path.is_file() or db_path.suffix.lower() not in {
+                ".sqlite3",
+                ".sqlite",
+                ".db",
+            }:
                 continue
             if any(part in {"parse_cache", ".quarantine", "backups"} for part in db_path.parts):
                 continue

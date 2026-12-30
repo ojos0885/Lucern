@@ -11,6 +11,7 @@ import sqlite3
 import sys
 import threading
 import time
+from types import SimpleNamespace
 from typing import Any
 
 from deeptutor.runtime.resource_guard import get_resource_guard
@@ -27,6 +28,7 @@ _SUSPENDED_AT: float | None = None
 _LAST_RESUME_AT: float = 0.0
 _RESUME_COUNT = 0
 _TRAY_BACKGROUND = False
+_STANDALONE_STATE = SimpleNamespace(power_resume_task=None)
 
 
 def register_power_resume_hook(callback: Callable[[float], Any]) -> None:
@@ -77,9 +79,15 @@ def _passive_wal_checkpoints(home: Path) -> int:
         if not db.is_file():
             continue
         try:
-            with closing(connect_sqlite(db, timeout=1.0)) as conn:
-                conn.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchall()
-            count += 1
+            # Suspend maintenance must not leave a pooled handle behind on Windows.
+            with closing(connect_sqlite(db, timeout=1.0, pooled=False)) as conn:
+                row = conn.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+            # PASSIVE can return normally despite a competing checkpoint or a
+            # reader pinning frames. Leave those frames for a later checkpoint.
+            if row is not None:
+                busy, frames, written = row
+                if busy == 0 and frames >= 0 and written == frames:
+                    count += 1
         except sqlite3.Error:
             continue
     return count
@@ -133,44 +141,52 @@ def _reset_outbound_pools() -> bool:
     return False
 
 
+async def _retire_resume_task(owner: Any) -> None:
+    previous = getattr(owner, "power_resume_task", None)
+    if previous is None or previous is asyncio.current_task():
+        return
+    if not previous.done():
+        if not previous.cancelling():
+            previous.cancel()
+        await asyncio.gather(previous, return_exceptions=True)
+    if owner.power_resume_task is previous:
+        owner.power_resume_task = None
+
+
 async def _post_resume_catchup(
     sleep_duration_ms: float,
     *,
     retry_delays: tuple[float, ...] = (3.0, 5.0, 15.0, 45.0),
+    is_current: Callable[[], bool] = lambda: True,
+    scheduler: Any = None,
 ) -> None:
     """Delayed post-wake catch-up with backoff (3s initial settle, then 5s/15s/45s retries)."""
     if retry_delays:
         await asyncio.sleep(retry_delays[0])
     backoffs = retry_delays[1:] if len(retry_delays) > 1 else ()
 
-    # 1. WebDAV auto-sync pull/push with retry backoff for waking Wi-Fi
+    # Reuse only the leader's running scheduler. It owns opt-in settings, the
+    # sync lock, push protection after a failed pull and reminder deduplication.
     for attempt in range(len(backoffs) + 1):
-        try:
-            from deeptutor.services.practice.webdav_sync import (
-                load_webdav_config,
-                pull_webdav_snapshot,
-            )
-
-            cfg = load_webdav_config()
-            if cfg.get("enabled") and cfg.get("auto_sync"):
-                await asyncio.to_thread(pull_webdav_snapshot)
+        if not is_current():
+            return
+        if scheduler is None or not scheduler.stats["running"]:
             break
+        try:
+            result = await scheduler.run_startup_webdav_pull()
+            if not result.get("skipped") or result.get("reason") != "error":
+                break
         except Exception:
-            if attempt < len(backoffs):
-                await asyncio.sleep(backoffs[attempt])
-            else:
-                logger.debug("Post-resume WebDAV catch-up exhausted retries", exc_info=True)
+            logger.debug("Post-resume WebDAV pull failed", exc_info=True)
+        if attempt < len(backoffs) and scheduler.stats["running"] and is_current():
+            await asyncio.sleep(backoffs[attempt])
 
     # 2. Dispatch any due reminders missed while sleeping
+    if not is_current():
+        return
     try:
-        from deeptutor.services.practice.due_reminders import (
-            dispatch_due_reminder,
-            load_reminder_config,
-        )
-
-        rcfg = load_reminder_config()
-        if rcfg.get("enabled"):
-            await asyncio.to_thread(dispatch_due_reminder)
+        if scheduler is not None and scheduler.stats["running"]:
+            await scheduler.tick_reminders()
     except Exception:
         logger.debug("Post-resume reminder dispatch skipped", exc_info=True)
 
@@ -178,6 +194,8 @@ async def _post_resume_catchup(
     with _HOOK_LOCK:
         hooks = tuple(_RESUME_HOOKS)
     for hook in hooks:
+        if not is_current():
+            return
         try:
             result = hook(sleep_duration_ms)
             if asyncio.iscoroutine(result):
@@ -186,6 +204,8 @@ async def _post_resume_catchup(
             logger.debug("Power-resume hook failed", exc_info=True)
 
     # 4. Resume interrupted local_ocr_jobs when ResourceGuard is NORMAL
+    if not is_current():
+        return
     try:
         from deeptutor.reading.vision_ocr import resume_interrupted_local_ocr_jobs
 
@@ -194,6 +214,8 @@ async def _post_resume_catchup(
         logger.debug("Post-resume local_ocr_jobs check skipped", exc_info=True)
 
     # 5. Resume paused/interrupted AudioOverview 2.0 synthesis jobs when ResourceGuard is NORMAL
+    if not is_current():
+        return
     try:
         from deeptutor.capabilities.audio_overview.checkpoint import (
             resume_interrupted_audio_overview_jobs,
@@ -252,24 +274,46 @@ async def handle_power_event(
     global _SUSPENDED, _SUSPENDED_AT, _LAST_RESUME_AT, _RESUME_COUNT, _TRAY_BACKGROUND
     normalized = str(state or "").strip().lower()
     guard = get_resource_guard()
+    owner = getattr(app, "state", _STANDALONE_STATE)
 
     if normalized == "suspend":
+        # The ledger uses wall time, while sleep duration uses the monotonic
+        # clock. Capture the cutoff before hooks or a busy writer can delay us.
+        cutoff = time.time()
         with _STATE_LOCK:
             _SUSPENDED = True
             _SUSPENDED_AT = time.monotonic()
+            suspended_after = _RESUME_COUNT
+
+        def still_suspended() -> bool:
+            with _STATE_LOCK:
+                return _SUSPENDED and _RESUME_COUNT == suspended_after
+
+        def finish_suspend() -> tuple[int, int]:
+            # Recheck on the worker too. It may have waited in the executor
+            # while a new foreground session opened a focus segment.
+            truncated = _truncate_focus_ledger_on_suspend(home, cutoff) if still_suspended() else 0
+            checkpoints = _passive_wal_checkpoints(home) if still_suspended() else 0
+            return truncated, checkpoints
+
         guard.on_power_suspend()
+        await _retire_resume_task(owner)
         with _HOOK_LOCK:
             suspend_hooks = tuple(_SUSPEND_HOOKS)
         for hook in suspend_hooks:
+            if not still_suspended():
+                break
             try:
                 result = hook()
                 if asyncio.iscoroutine(result):
                     await result
             except Exception:
                 logger.debug("Power-suspend hook failed", exc_info=True)
-        await _notify_llama_supervisor("suspend")
-        truncated_focus = await asyncio.to_thread(_truncate_focus_ledger_on_suspend, home)
-        checkpointed = await asyncio.to_thread(_passive_wal_checkpoints, home)
+        if still_suspended():
+            await _notify_llama_supervisor("suspend")
+        truncated_focus, checkpointed = (0, 0)
+        if still_suspended():
+            truncated_focus, checkpointed = await asyncio.to_thread(finish_suspend)
         return {
             "state": "suspend",
             "guard_level": guard.level,
@@ -284,6 +328,26 @@ async def handle_power_event(
             _SUSPENDED_AT = None
             _LAST_RESUME_AT = time.monotonic()
             _RESUME_COUNT += 1
+            generation = _RESUME_COUNT
+
+        def is_current() -> bool:
+            # A slow supervisor acknowledgement may outlive another sleep/wake cycle.
+            with _STATE_LOCK:
+                return (
+                    not _SUSPENDED and generation == _RESUME_COUNT and getattr(owner, "ready", True)
+                )
+
+        async def catchup() -> None:
+            try:
+                await _post_resume_catchup(
+                    inferred_ms,
+                    is_current=is_current,
+                    scheduler=getattr(owner, "practice_bg_scheduler", None),
+                )
+            finally:
+                if owner.power_resume_task is asyncio.current_task():
+                    owner.power_resume_task = None
+
         inferred_ms = (
             float(sleep_duration_ms)
             if sleep_duration_ms > 0
@@ -293,13 +357,13 @@ async def handle_power_event(
         turn_leases = _renew_coordinator_leases(app, inferred_ms / 1000.0)
         web_leases = _renew_web_source_leases(app, inferred_ms / 1000.0)
         guard_level = guard.on_power_resume()
-        await _notify_llama_supervisor("resume")
-        if schedule_catchup:
-            task = asyncio.create_task(
-                _post_resume_catchup(inferred_ms), name="lucern-power-resume-catchup"
+        await _retire_resume_task(owner)
+        if is_current():
+            await _notify_llama_supervisor("resume")
+        if schedule_catchup and is_current():
+            owner.power_resume_task = asyncio.create_task(
+                catchup(), name="lucern-power-resume-catchup"
             )
-            if app is not None and hasattr(app, "state"):
-                app.state.power_resume_task = task
         return {
             "state": "resume",
             "sleep_duration_ms": round(inferred_ms, 1),
@@ -314,7 +378,9 @@ async def handle_power_event(
             _TRAY_BACKGROUND = True
         on_battery = _read_on_battery()
         sup_timeout = await _notify_llama_supervisor("tray_background", on_battery=on_battery)
-        timeout_s = float(sup_timeout) if sup_timeout is not None else (90.0 if on_battery else 120.0)
+        timeout_s = (
+            float(sup_timeout) if sup_timeout is not None else (90.0 if on_battery else 120.0)
+        )
         return {
             "state": "tray_background",
             "idle_timeout_s": timeout_s,

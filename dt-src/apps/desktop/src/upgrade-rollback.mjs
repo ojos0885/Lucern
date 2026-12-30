@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants, createReadStream, lstatSync, realpathSync } from 'node:fs';
 import { copyFile, cp, lstat, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { writeAtomicRecord } from './atomic-record.mjs';
 import { moveDirectory } from './private-paths.mjs';
 
 const MANIFEST = 'backup-manifest.json';
@@ -95,13 +96,7 @@ async function syncParent(file) {
 }
 
 async function writeRecord(file, value) {
-  const tmp = file + '.' + randomUUID() + '.tmp';
-  const handle = await open(tmp, 'wx', 0o600);
-  try {
-    await handle.writeFile(JSON.stringify(value) + '\n');
-    await handle.sync();
-  } finally { await handle.close(); }
-  await rename(tmp, file);
+  await writeAtomicRecord(file, JSON.stringify(value) + '\n');
   await syncParent(file);
 }
 
@@ -117,8 +112,16 @@ async function fullTree(root, relative = '', files = []) {
   return files;
 }
 
+async function requireFullRuntimeTree(backup, entries) {
+  if (!entries.length || !(await inspect(path.join(backup, 'data/user')))?.isDirectory()) {
+    throw new Error('Incomplete v1 runtime tree');
+  }
+}
+
 export async function sealFullSnapshot(backup, runtimeId, snapshotId) {
   const entries = await fullTree(backup);
+  // Reject an incomplete copy while it is still owned by the staging attempt.
+  await requireFullRuntimeTree(backup, entries);
   await writeRecord(path.join(backup, MANIFEST), {
     kind: V1, formatVersion: 1, runtimeId, snapshotId, entries,
   });
@@ -180,8 +183,8 @@ export async function inspectUpgradeBackup(backup, expected = {}) {
     throw new Error('Wrong upgrade runtime for snapshot');
   }
   if (kind === V1) {
-    if (!(await inspect(path.join(backup, 'data/user')))?.isDirectory() ||
-        !entries.length || JSON.stringify(await fullTree(backup)) !== JSON.stringify(entries)) {
+    await requireFullRuntimeTree(backup, entries);
+    if (JSON.stringify(await fullTree(backup)) !== JSON.stringify(entries)) {
       throw new Error('Incomplete v1 runtime tree');
     }
   } else {
@@ -254,20 +257,27 @@ async function rollbackTargets(snapshot, runtimeHome) {
   return [...targets.values()];
 }
 
-async function prepareCopy(src, file, expected, copy) {
+async function prepareCopy(src, file, expected, copy, copyId) {
   const current = await hashFile(file);
   if (current === expected) return;
   if (current !== null) throw new Error('Rollback copy changed: ' + file);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = file + '.' + randomUUID() + '.tmp';
+  const tmp = file + '.' + copyId + '.tmp';
+  const prior = await inspect(tmp);
+  if (prior && (!prior.isFile() || prior.nlink !== 1n)) throw new Error('Unsafe rollback scratch file');
+  const reusable = prior && await hashFile(tmp) === expected;
+  if (prior && !reusable) await rm(tmp);
   try {
-    await copy(src, tmp, constants.COPYFILE_EXCL);
-    if (await hashFile(tmp) !== expected) throw new Error('Rollback copy checksum mismatch');
+    if (!reusable) {
+      await copy(src, tmp, constants.COPYFILE_EXCL);
+      if (await hashFile(tmp) !== expected) throw new Error('Rollback copy checksum mismatch');
+    }
     await syncFile(tmp);
     await rename(tmp, file);
     await syncParent(file);
-  } finally {
-    await rm(tmp, { force: true });
+  } catch (error) {
+    if (error.code !== 'EEXIST') await rm(tmp, { force: true }).catch(() => {});
+    throw error;
   }
 }
 
@@ -287,6 +297,7 @@ async function exchange(snapshot, {
     record = JSON.parse(await readFile(journal, 'utf8'));
     if (record.manifestSha256 !== snapshot.manifestSha256 || record.snapshotId !== snapshot.snapshotId ||
         record.home !== targetKey(runtimeHome) || !['staging', 'switching', 'complete'].includes(record.phase) ||
+        (record.copyNonce !== undefined && !isHash(record.copyNonce)) ||
         !Array.isArray(record.files) || record.files.length !== items.length) {
       throw new Error('Rollback journal conflicts with snapshot');
     }
@@ -299,7 +310,7 @@ async function exchange(snapshot, {
     }
     record = {
       snapshotId: snapshot.snapshotId, manifestSha256: snapshot.manifestSha256,
-      home: targetKey(runtimeHome), phase: 'staging', files,
+      home: targetKey(runtimeHome), phase: 'staging', files, copyNonce: digest(randomUUID()),
     };
     await writeRecord(journal, record);
   }
@@ -330,18 +341,25 @@ async function exchange(snapshot, {
     }
   }
 
+  // Persist a nonce before the first copy, including for older journals.
+  // Only derive a fixed hex suffix. Never glob the workspace for stale files.
+  if (!record.copyNonce && record.phase !== 'complete') {
+    record.copyNonce = digest(randomUUID());
+    await writeRecord(journal, record);
+  }
+  const copyId = digest(snapshot.manifestSha256 + (record.copyNonce ?? '')).slice(0, 32);
   // All candidates are verified on the target volume before the first live
   // rename. Snapshot the complete old groups (including WAL) before switching.
   for (const { row, entry, src, next, target } of items) {
     if (row.state === 'installed') continue;
     if (row.state === 'switching' && await hashFile(target) === entry.sha256 && !await inspect(next)) continue;
-    await prepareCopy(src, next, entry.sha256, copyFileFn);
+    await prepareCopy(src, next, entry.sha256, copyFileFn, copyId);
   }
   if (record.phase === 'staging') {
     for (const { row, entry, target, saved } of items) {
       for (const suffix of suffixes(entry.kind)) {
         const before = row.original[suffix];
-        if (before !== null) await prepareCopy(target + suffix, saved + suffix, before, copyFile);
+        if (before !== null) await prepareCopy(target + suffix, saved + suffix, before, copyFile, copyId);
         if (await hashFile(target + suffix) !== before) throw new Error('Live group changed during staging');
       }
     }

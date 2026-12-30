@@ -3,95 +3,51 @@
 import asyncio
 from contextlib import contextmanager
 from datetime import datetime
-import json
 import logging
-import mimetypes
-import os
 from pathlib import Path
-import re
-import shutil
-import traceback
 from typing import Annotated, Any
-from uuid import uuid4
 
 from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
-    File,
     Form,
     HTTPException,
-    Query,
-    UploadFile,
     WebSocket,
     WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
+from starlette.requests import ClientDisconnect
 
 from deeptutor.api.contracts.responses import knowledge as knowledge_responses
+from deeptutor.api.routers._stream_cleanup import wait_for_cleanup
+from deeptutor.api.routers._websocket import websocket_io
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
 from deeptutor.api.utils.task_id_manager import TaskIDManager
-from deeptutor.api.utils.task_log_stream import capture_task_logs, get_task_stream_manager
+from deeptutor.api.utils.task_log_stream import get_task_stream_manager
 from deeptutor.core.errors import AccessError
-from deeptutor.knowledge.add_documents import (
-    DocumentAdder,
-    hashes_for_indexed_files,
-    remove_raw_document,
-)
-from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
-from deeptutor.knowledge.kb_types import is_connected_kb, supports_local_raw_files
 from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.knowledge.naming import validate_knowledge_base_name
 from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
-from deeptutor.logging import PROCESS_LOG_PRIVATE_ATTR
 from deeptutor.multi_user.context import (
     get_current_user,
-    get_current_user_or_none,
     reset_current_user,
-    set_current_user,
 )
 from deeptutor.multi_user.knowledge_access import (
-    assert_writable,
-    current_kb_base_dir,
-    current_kb_manager,
     manager_for_resource,
     resolve_kb,
 )
-from deeptutor.multi_user.knowledge_access import (
-    list_visible_knowledge_bases as list_visible_kb_access,
-)
-from deeptutor.services.config import PROJECT_ROOT, load_config_with_main
 from deeptutor.services.config.lightrag_roles import (
     LightRagIndexingSelection,
-    LightRagRoleModels,
 )
-from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.rag.factory import (
     DEFAULT_PROVIDER,
-    GRAPHRAG_PROVIDER,
     LIGHTRAG_PROVIDER,
-    PAGEINDEX_OSS_PROVIDER,
-    PAGEINDEX_PROVIDER,
     normalize_provider_name,
     provider_uses_embedding_versions,
 )
-from deeptutor.services.rag.linked_kb import (
-    LINKABLE_PROVIDERS,
-    assert_path_allowed,
-    probe_linked_folder,
-)
-from deeptutor.services.rag.visual_assets import VisualAssetStore
 from deeptutor.services.web_source.scheduler import get_web_source_sync_scheduler
 from deeptutor.services.workspace.knowledge import workspace_id_for_kb_base_dir
-from deeptutor.utils.document_extractor import (
-    MAX_EXTRACTED_CHARS_PER_DOC,
-    DocumentExtractionError,
-    extract_text_from_path,
-    extract_text_from_path_isolated,
-)
-from deeptutor.utils.document_validator import DocumentValidator
 from deeptutor.utils.error_utils import format_exception_message
 from deeptutor.utils.file_types import FileTypeRouter
 
@@ -99,8 +55,8 @@ logger = logging.getLogger(__name__)
 
 from .shared import (
     IndexingLLMSelectionRequest,
-    LinkFolderRequest,
     LinkedFolderInfo,
+    LinkFolderRequest,
     SyncFolderResponse,
     _assert_kb_writable_or_409,
     _assert_not_connected_kb,
@@ -108,7 +64,6 @@ from .shared import (
     _build_unique_task_id,
     _current_kb_base_dir,
     _freeze_append_indexing,
-    _freeze_default_indexing_llm,
     _load_kb_entry_or_404,
     _mark_kb_queued_for_processing,
     _matching_index_is_valid,
@@ -123,9 +78,9 @@ from .tasks import (
     run_upload_processing_task,
 )
 
-
 router = APIRouter()
 ws_router = APIRouter()
+
 
 @router.get("/knowledge-bases/{kb_name}/reindex-config")
 def get_reindex_config(kb_name: str, embedding_model: str = "") -> dict[str, Any]:
@@ -441,9 +396,7 @@ def resume_indexing_run(kb_name: str, task_id: str, background_tasks: Background
             "message": "Every document of this run is already published.",
         }
     kb_entry = _load_kb_entry_or_404(manager, resolved_name)
-    kb_provider = _validate_registered_provider(
-        kb_entry.get("rag_provider") or DEFAULT_PROVIDER
-    )
+    kb_provider = _validate_registered_provider(kb_entry.get("rag_provider") or DEFAULT_PROVIDER)
     new_task_id = _build_unique_task_id("kb_resume", resolved_name)
     get_task_stream_manager().ensure_task(new_task_id)
     background_tasks.add_task(
@@ -578,23 +531,63 @@ def _progress_age_seconds(timestamp: object) -> float | None:
         return None
 
 
+class _ProgressSubscription:
+    """Give the router ownership of sends made under the broadcaster's lock."""
+
+    def __init__(self, websocket: WebSocket):
+        self.websocket = websocket
+        self.closed = False
+        self._lock = asyncio.Lock()
+        self._writing: asyncio.Task[None] | None = None
+
+    async def send_json(self, frame: dict) -> None:
+        async with self._lock:
+            if self.closed:
+                raise WebSocketDisconnect()
+            self._writing = asyncio.create_task(self.websocket.send_json(frame))
+            try:
+                with websocket_io():
+                    async with asyncio.timeout(10):
+                        await self._writing
+            except asyncio.CancelledError:
+                # Cancelling just this send must not cancel the shared broadcast.
+                caller = asyncio.current_task()
+                if self.closed and caller is not None and not caller.cancelling():
+                    raise WebSocketDisconnect() from None
+                raise
+            except WebSocketDisconnect:
+                self.closed = True
+                raise
+            finally:
+                self._writing = None
+
+    def stop(self) -> None:
+        self.closed = True
+        if self._writing is not None:
+            self._writing.cancel()
+
+
 @ws_router.websocket("/knowledge-bases/{kb_name}/progress")
 async def websocket_progress(websocket: WebSocket, kb_name: str):
     """WebSocket endpoint for real-time progress updates"""
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
 
-    await websocket.accept()
-
-    broadcaster = ProgressBroadcaster.get_instance()
+    broadcaster = None
     subscription_key = kb_name
+    subscriber = _ProgressSubscription(websocket)
+
+    async def receive_text():
+        with websocket_io():
+            return await websocket.receive_text()
 
     try:
         from deeptutor.services.workspace.knowledge import parse_kb_id
 
+        broadcaster = ProgressBroadcaster.get_instance()
         if parse_kb_id(kb_name) is not None:
             resource = resolve_kb(kb_name)
             base_dir, kb_name = resource.base_dir, resource.name
@@ -603,7 +596,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             subscription_key = f"{base_dir}/{kb_name}"
         else:
             base_dir = _current_kb_base_dir()
-        await broadcaster.connect(subscription_key, websocket)
+        await broadcaster.connect(subscription_key, subscriber)
         progress_tracker = ProgressTracker(kb_name, base_dir)
         initial_progress = progress_tracker.get_progress()
         expected_task_id = websocket.query_params.get("task_id")
@@ -623,7 +616,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             # A terminal snapshot is durable and authoritative. Always replay
             # it, including completed snapshots for already-ready KBs.
             if progress_task_id == expected_task_id and stage in {"completed", "error"}:
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
                 return
 
             if not task_metadata:
@@ -668,7 +661,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     error_code="knowledge_task_interrupted",
                     retryable=True,
                 )
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
                 return
 
             task_status = str(task_metadata.get("status") or "")
@@ -697,7 +690,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                             "retryable": True,
                         }
                     )
-                await websocket.send_json({"type": "progress", "data": terminal_progress})
+                await subscriber.send_json({"type": "progress", "data": terminal_progress})
                 return
 
         # Fast path: no active task — send current state and close immediately
@@ -717,7 +710,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
 
         if not has_active_task and not expected_task_id:
             if kb_is_ready:
-                await websocket.send_json(
+                await subscriber.send_json(
                     {
                         "type": "progress",
                         "data": {
@@ -730,7 +723,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     }
                 )
             else:
-                await websocket.send_json(
+                await subscriber.send_json(
                     {
                         "type": "progress",
                         "data": initial_progress
@@ -767,14 +760,15 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                     should_send = True
 
             if should_send:
-                await websocket.send_json({"type": "progress", "data": initial_progress})
+                await subscriber.send_json({"type": "progress", "data": initial_progress})
 
         last_timestamp = initial_progress.get("timestamp") if initial_progress else None
 
-        while True:
+        while not subscriber.closed:
             try:
                 try:
-                    await asyncio.wait_for(websocket.receive_text(), timeout=1.0)
+                    async with asyncio.timeout(1.0):
+                        await receive_text()
                 except asyncio.TimeoutError:
                     current_progress = progress_tracker.get_progress()
                     if current_progress:
@@ -787,7 +781,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                             continue
                         current_timestamp = current_progress.get("timestamp")
                         if current_timestamp != last_timestamp:
-                            await websocket.send_json(
+                            await subscriber.send_json(
                                 {"type": "progress", "data": current_progress}
                             )
                             last_timestamp = current_timestamp
@@ -808,7 +802,7 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
                                     or "Knowledge-base processing failed."
                                 )
                             )
-                            await websocket.send_json(
+                            await subscriber.send_json(
                                 {
                                     "type": "progress",
                                     "data": {
@@ -837,31 +831,51 @@ async def websocket_progress(websocket: WebSocket, kb_name: str):
             except Exception:
                 break
 
+    except WebSocketDisconnect:
+        pass
     except Exception as e:
         logger.debug(f"Progress WS error: {e}")
         try:
-            await websocket.send_json({"type": "error", "message": str(e)})
+            await subscriber.send_json({"type": "error", "message": str(e)})
         except Exception as send_error:
             # Usually a client that is already gone; trace it so a genuinely
             # broken send path cannot vanish.
             logger.debug("Failed to deliver error frame on progress WS: %s", send_error)
     finally:
-        await broadcaster.disconnect(subscription_key, websocket)
-        try:
-            await websocket.close()
-        except Exception as close_error:
-            # Closing an already-disconnected socket is expected; keep a trace
-            # for anything else.
-            logger.debug("Failed to close progress WS: %s", close_error)
-        if user_token is not None:
+        # A stalled broadcast can itself own the lock needed by disconnect().
+        subscriber.stop()
+
+        async def detach():
             try:
-                reset_current_user(user_token)
-            except Exception as reset_error:
-                # Leaking the user context is a real fault, not a disconnect.
-                logger.warning("Failed to reset user context after progress WS: %s", reset_error)
+                if broadcaster is not None:
+                    await broadcaster.disconnect(subscription_key, subscriber)
+            except (ClientDisconnect, WebSocketDisconnect):
+                pass
+            finally:
+                try:
+                    async with asyncio.timeout(2):
+                        await websocket.close()
+                except Exception as close_error:
+                    logger.debug("Failed to close progress WS: %s", close_error)
+
+        try:
+            await wait_for_cleanup(detach())
+        finally:
+            # Context tokens must be reset in the task that authenticated the socket.
+            if user_token is not None:
+                try:
+                    reset_current_user(user_token)
+                except Exception as reset_error:
+                    logger.warning(
+                        "Failed to reset user context after progress WS: %s", reset_error
+                    )
 
 
-@router.post("/knowledge-bases/{kb_name}/link-folder", response_model=LinkedFolderInfo, dependencies=[Depends(require_admin)])
+@router.post(
+    "/knowledge-bases/{kb_name}/link-folder",
+    response_model=LinkedFolderInfo,
+    dependencies=[Depends(require_admin)],
+)
 def link_folder(kb_name: str, request: LinkFolderRequest):
     """
     Link a local folder to a knowledge base.
@@ -1113,6 +1127,7 @@ class WebSourceSyncJobInfo(BaseModel):
 def _knowledge_source_errors(kb_name: str, *, validation_status: int = 404):
     """Translate source-service failures without duplicating route ladders."""
     from deeptutor.knowledge.lifecycle import IndexingBusyError, IndexingCancelled
+
     try:
         yield
     except (HTTPException, AccessError):

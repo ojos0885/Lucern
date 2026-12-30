@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureVideoAudio } from './learning-audio.mjs';
+import { discardResponse, resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
 import { applyFocusMode } from './learning-focus-css.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
@@ -286,6 +287,30 @@ export function sampledSeconds(best) {
     ? best.currentTime : undefined;
 }
 
+// Electron partitions outlive their windows. Keep their callbacks outside the
+// view closure so neither native permissions nor requests pin a retired window.
+function activateStudyPolicy(ses, sites) {
+  let guard = ses.__learningRequestGuard;
+  if (!guard) {
+    guard = {};
+    const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
+    const permitted = (_wc, permission) => Boolean(guard.active?.sites && allowedPerms.has(permission));
+    ses.setPermissionCheckHandler(permitted);
+    ses.setPermissionRequestHandler((wc, permission, done) => done(permitted(wc, permission)));
+    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, done) => {
+      const current = guard.active?.sites;
+      if (!current || isP2pMcdnUrl(details.url)) return done({ cancel: true });
+      if (publicRequest(details.url)) return done({ cancel: false });
+      // Only explicitly confirmed campus origins. Loopback and metadata stay blocked.
+      done({ cancel: !matchCampusIntranetSite(details.url, current) });
+    });
+    ses.on('will-download', (event) => event.preventDefault());
+    ses.__learningRequestGuard = guard;
+  }
+  guard.active = { sites };
+  return guard.active;
+}
+
 /** Only the app-owned learning route can operate this sandboxed, account-specific view. */
 export function attachLearningBrowser(window, getOwner, { header = 0, onWebContents } = {}) {
   let view, account, rect, shown = false, hiddenSince = 0, suspendTimer, statsTimer, generation = 0, proxyAuth, opening = Promise.resolve();
@@ -298,6 +323,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let cachedPrimaryFrame = null; // { frame, expiresAt }
   let qrAuthWindow = null;
   let powerSuspended = false;
+  let closed = false;
+  let lastHideGeneration = 0;
+  let routeProbe;
+  let statusProbe;
+  let restartTimer;
+  let sessionPolicy;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
     visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
@@ -538,6 +569,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
 
   // Unified route guard: only active on /learning/video-browser or /learning/watching?tab=browser (or ?url=...)
   const onRoute = () => {
+    if (closed) return false;
     const u = ownerURL();
     if (!u) return false;
     const p = u.pathname || '';
@@ -731,6 +763,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }
 
   function disposeView() {
+    statusProbe?.abort();
+    clearTimeout(restartTimer);
+    if (sessionPolicy) sessionPolicy.sites = null;
+    sessionPolicy = undefined;
     beginNavigation();
     surfaceVisible = false;
     autoBoardWatcher.resetLecture('');
@@ -742,16 +778,38 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     pendingSsoHost = '';
     pendingSsoUrl = '';
     closeQrWindow();
-    if (view) {
-      if (!window.isDestroyed()) window.contentView.removeChildView(view);
-      if (!view.webContents.isDestroyed()) view.webContents.close();
-      view = undefined;
-    }
     proxyAuth = undefined;
     routeKey = undefined;
     requestedURL = '';
     failedURL = '';
+    if (view) {
+      const retiring = view;
+      try {
+        if (!window.isDestroyed()) window.contentView.removeChildView(retiring);
+      } catch (error) {
+        if (!closed) throw error;
+        // The parent may already be gone. Its child still needs closing.
+      }
+      const contents = retiring.webContents;
+      // The native child may already be gone, or close synchronously below.
+      view = undefined;
+      try {
+        if (contents && !contents.isDestroyed()) contents.close();
+      } catch (error) {
+        if (!closed) {
+          view ??= retiring;
+          throw error;
+        }
+        // Retry once outside the native window's close callback. Do not
+        // restore a detached child or block the rest of shutdown on it.
+        setImmediate(() => {
+          try { if (!contents.isDestroyed()) contents.close(); } catch { /* Native teardown. */ }
+        });
+      }
+    }
   }
+
+  const reclaimCache = () => runPressureCleanup(() => session.fromPartition('persist:learning-video-' + account).clearCache());
 
   function scheduleRetentionDispose() {
     clearTimeout(suspendTimer);
@@ -762,17 +820,17 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     suspendTimer = setTimeout(() => {
       if (shown) return;
       disposeView();
-      if (resourceGuardLevel === 'CRITICAL' && account) {
-        const ses = session.fromPartition('persist:learning-video-' + account);
-        void ses.clearCache().catch(() => {});
-      }
+      if (resourceGuardLevel === 'CRITICAL' && account) void reclaimCache();
     }, remaining);
     suspendTimer.unref?.();
   }
 
   function hide() {
+    clearTimeout(restartTimer);
     captureScope.clear();
-    generation++;
+    lastHideGeneration = ++generation;
+    statusProbe?.abort();
+    routeProbe?.abort();
     shown = false;
     surfaceVisible = false;
     invalidateBoard();
@@ -781,7 +839,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     rect = null;
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);
-    if (view && !view.webContents.isDestroyed()) {
+    if (view?.webContents && !view.webContents.isDestroyed()) {
       view.setVisible(false);
       setVisibilityMute(view.webContents, true);
       void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
@@ -797,10 +855,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     } else if (view && !shown) {
       scheduleRetentionDispose();
     }
-    if (account) {
-      const ses = session.fromPartition('persist:learning-video-' + account);
-      await ses.clearCache().catch(() => {});
-    }
+    if (account) await reclaimCache();
     emit();
   }
 
@@ -847,25 +902,28 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     powerSuspended = false;
     layout();
     if (account) {
-      const ses = session.fromPartition('persist:learning-video-' + account);
-      void ses.closeAllConnections?.().catch(() => {});
+      void resetConnectionsOnResume(() => session.fromPartition('persist:learning-video-' + account));
     }
     emitEvent({ type: 'power-resume' });
   }
 
-  async function localJSON(apiPath, { method = 'GET', body, timeoutMs = 15000 } = {}) {
+  async function localJSON(apiPath, { method = 'GET', body, timeoutMs = 15000, signal } = {}) {
     const owner = getOwner(), url = ownerURL();
     if (!owner || !url || !onRoute()) throw new Error('browser_untrusted');
     const headers = body !== undefined ? { 'Content-Type': 'application/json' } : undefined;
+    const deadline = AbortSignal.timeout(timeoutMs);
     const response = await owner.session.fetch(new URL(apiPath, url.origin).href, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'include',
       redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
     });
-    if (!response.ok) throw new Error('browser_connection_failed');
+    if (!response.ok) {
+      void discardResponse(response);
+      throw new Error('browser_connection_failed');
+    }
     return response.json();
   }
 
@@ -1015,7 +1073,29 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     };
   }
 
+  function trackPage() {
+    const owner = getOwner();
+    const frame = owner?.mainFrame;
+    return () => !closed && owner && owner === getOwner() && !owner.isDestroyed() &&
+      frame === owner.mainFrame && onRoute();
+  }
+
+  function queueOpen(url, options) {
+    const queuedAt = generation;
+    const samePage = trackPage();
+    opening = opening.catch(() => {}).then(() => {
+      // Preserve ordered opens from the same page, including rapid clicks.
+      if (queuedAt < lastHideGeneration || !samePage()) return;
+      // A manual open may already be in flight when the previous renderer dies.
+      if (options?.restart && (view || !shown || failedURL !== url ||
+          powerSuspended || resourceGuardLevel === 'SUSPENDED')) return;
+      return open(url, options);
+    });
+    return opening;
+  }
+
   async function open(rawUrl, { force = false, recover = true, refresh = false } = {}) {
+    const samePage = trackPage();
     const url = cleanBrowserInputUrl(rawUrl);
     if (!allowShorts() && isBlockedShortsUrl(url)) {
       update({ error: 'browser_shorts_blocked', errorDetail: '' });
@@ -1025,7 +1105,13 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     const target = learningSite(url, opts);
     if (!target) throw new Error('browser_unsupported_site');
     const domesticTarget = isDomesticLearningUrl(target, opts);
+    clearTimeout(restartTimer);
     const version = ++generation;
+    const current = () => version === generation && samePage();
+    statusProbe?.abort();
+    routeProbe?.abort();
+    const probe = new AbortController();
+    routeProbe = probe;
     let auth, route;
     try {
       const qs = new URLSearchParams();
@@ -1033,21 +1119,25 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       qs.set('target_url', target);
       const connPath = `/api/reading/browser-connection?${qs.toString()}`;
       [auth, route] = await Promise.all([
-        localJSON('/api/auth/status', { timeoutMs: 6000 }),
-        localJSON(connPath, { timeoutMs: 14000 }),
+        localJSON('/api/auth/status', { timeoutMs: 6000, signal: probe.signal }),
+        localJSON(connPath, { timeoutMs: 14000, signal: probe.signal }),
       ]);
     } catch (error) {
-      if (version !== generation || !onRoute()) return state;
+      // Abort the sibling fetch before retrying or leaving the route.
+      probe.abort();
+      if (!current()) return;
       requestedURL = target;
       failedURL = target;
       update({ url: target, video: null, loading: false, error: 'browser_connection_failed', errorDetail: 'backend_route_error' });
       if (recover && error.message !== 'browser_untrusted') {
         await new Promise((resolve) => setTimeout(resolve, 350));
-        if (version === generation && onRoute()) return open(target, { force: true, recover: false, refresh: true });
+        if (current()) return open(target, { force: true, recover: false, refresh: true });
       }
       throw error;
+    } finally {
+      if (routeProbe === probe) routeProbe = undefined;
     }
-    if (version !== generation || !onRoute()) return;
+    if (!current()) return;
     if (!auth.authenticated || !auth.user_id) throw new Error('browser_sign_in');
     const identity = createHash('sha256').update(String(auth.user_id)).digest('hex').slice(0, 24);
     if (account !== identity) {
@@ -1095,8 +1185,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     const nextKey = createHash('sha256')
       .update(JSON.stringify([route.mode, route.proxy_url || '', domesticTarget]))
       .digest('hex');
-    if (refresh || routeKey !== nextKey) {
-      let config, nextAuth;
+    const resetRoute = refresh || routeKey !== nextKey;
+    let nextAuth;
+    if (resetRoute) {
+      let config;
       if (route.mode === 'proxy') {
         const proxy = new URL(route.proxy_url);
         if (!['http:', 'https:', 'socks5:'].includes(proxy.protocol)) throw new Error('browser_connection_failed');
@@ -1117,36 +1209,22 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       } else {
         config = { mode: route.mode === 'direct' ? 'direct' : 'system' };
       }
+      // Chromium may already have switched before a later reset fails.
+      // Don't reuse the old route or answer challenges until all steps pass.
+      routeKey = undefined;
+      proxyAuth = undefined;
       await ses.setProxy(config);
       await ses.clearAuthCache();
       await ses.clearHostResolverCache?.();
       await ses.closeAllConnections();
+    }
+    if (!current()) return;
+    if (resetRoute) {
       routeKey = nextKey;
       proxyAuth = nextAuth;
     }
-    if (version !== generation || !onRoute()) return;
 
-    const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
-    ses.setPermissionCheckHandler((_wc, permission) => allowedPerms.has(permission));
-    ses.setPermissionRequestHandler((_wc, permission, done) => done(allowedPerms.has(permission)));
-
-    if (!ses.__learningRequestGuard) {
-      ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, done) => {
-        if (isP2pMcdnUrl(details.url)) return done({ cancel: true });
-        if (publicRequest(details.url)) return done({ cancel: false });
-        // D-VID-2b: Strictly allow explicitly confirmed Campus Intranet host:port inside Learning Browser ONLY
-        // (loopback 127.0.0.0/8, localhost, ::1, and cloud metadata 169.254.0.0/16 stay permanently blocked).
-        if (matchCampusIntranetSite(details.url, campusIntranetSites)) {
-          return done({ cancel: false });
-        }
-        return done({ cancel: true });
-      });
-      ses.__learningRequestGuard = true;
-    }
-    if (!ses.__learningDownloadsBlocked) {
-      ses.on('will-download', (event) => event.preventDefault());
-      ses.__learningDownloadsBlocked = true;
-    }
+    sessionPolicy = activateStudyPolicy(ses, campusIntranetSites);
 
     clearTimeout(suspendTimer);
     shown = true;
@@ -1168,6 +1246,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       view.setVisible(false);
       window.contentView.addChildView(view);
       const wc = view.webContents;
+      const attached = view;
+      wc.once('destroyed', () => {
+        if (view === attached) disposeView();
+      });
       onWebContents?.(wc);
       wc.setUserAgent(cleanChromeUserAgent(wc.getUserAgent()));
       wc.on('will-attach-webview', (event) => event.preventDefault());
@@ -1263,6 +1345,11 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
 
       wc.on('login', (event, _details, info, callback) => {
         event.preventDefault();
+        // An old partition may still deliver a challenge after account switch.
+        if (closed || view?.webContents !== wc || account !== identity || wc.isDestroyed()) {
+          callback();
+          return;
+        }
         const p = proxyAuth;
         if (info.isProxy && p && info.host === p.host && Number(info.port) === p.port) {
           callback(p.username, p.password);
@@ -1322,21 +1409,23 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       });
       wc.on('render-process-gone', (_event, details) => {
         if (wc !== view?.webContents) return;
-        const targetUrl = learningSite(wc.getURL(), policyOpts()) || requestedURL;
+        let previous;
+        try { previous = wc.getURL(); } catch { /* Already destroyed. */ }
+        const targetUrl = learningSite(previous, policyOpts()) || requestedURL;
         const reason = details?.reason || 'renderer_gone';
-        if (reason === 'oom' && account) {
-          void session.fromPartition('persist:learning-video-' + account).clearCache().catch(() => {});
-        }
+        if (reason === 'oom' && account) void reclaimCache();
         const decision = videoBreaker.recordFailure();
         disposeView();
         failedURL = targetUrl;
         update({ loading: false, error: 'browser_load_failed', errorDetail: reason });
-        if (decision.allowRestart && targetUrl && onRoute()) {
-          setTimeout(() => {
-            if (onRoute() && failedURL === targetUrl) {
-              void open(targetUrl, { force: true, recover: false }).catch(() => {});
+        if (decision.allowRestart && targetUrl && shown && onRoute()) {
+          restartTimer = setTimeout(() => {
+            restartTimer = undefined;
+            if (samePage()) {
+              void queueOpen(targetUrl, { force: true, recover: false, restart: true }).catch(() => {});
             }
           }, decision.delayMs);
+          restartTimer.unref?.();
         }
       });
       wc.on('enter-html-full-screen', () =>
@@ -1368,7 +1457,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       try {
         await wc.loadURL(target);
       } catch (error) {
-        if (version !== generation || wc !== view?.webContents || error.errno === -3 || error.code === 'ERR_ABORTED') {
+        if (!current() || wc !== view?.webContents || error.errno === -3 || error.code === 'ERR_ABORTED') {
           return state;
         }
         failedURL = target;
@@ -1380,7 +1469,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         });
         if (recover) {
           await new Promise((resolve) => setTimeout(resolve, 350));
-          if (version === generation && onRoute()) {
+          if (current()) {
             return open(target, { force: true, recover: false, refresh: true });
           }
         }
@@ -1440,7 +1529,20 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       trusted(event);
 
       if (action === 'state') {
-        const auth = await localJSON('/api/auth/status', { timeoutMs: 6000 });
+        statusProbe?.abort();
+        const probe = new AbortController();
+        statusProbe = probe;
+        let auth;
+        try {
+          auth = await localJSON('/api/auth/status', { timeoutMs: 6000, signal: probe.signal });
+        } catch (error) {
+          if (!probe.signal.aborted) throw error;
+        } finally {
+          if (statusProbe === probe) statusProbe = undefined;
+        }
+        // A retired page must neither see the new account nor log it out.
+        if (probe.signal.aborted) return { ok: true };
+        trusted(event);
         const identity =
           auth.authenticated && auth.user_id
             ? createHash('sha256').update(String(auth.user_id)).digest('hex').slice(0, 24)
@@ -1505,6 +1607,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       if (action === 'untrust-campus-intranet') {
         const norm = normalizeCampusIntranetOrigin(payload?.origin || payload?.url);
         campusIntranetSites = campusIntranetSites.filter((s) => !norm || s.origin !== norm.origin);
+        if (sessionPolicy) sessionPolicy.sites = campusIntranetSites;
         saveTrustedSiteSettings();
         emit();
         return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
@@ -1522,8 +1625,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         };
         pendingSsoHost = '';
         pendingSsoUrl = '';
-        opening = opening.catch(() => {}).then(() => open(targetUrl, { force: true }));
-        await opening;
+        await queueOpen(targetUrl, { force: true });
         return { ok: true, state };
       }
       if (action === 'dismiss-ephemeral-auth') {
@@ -1544,6 +1646,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         return { ok: true, state, diagnostics };
       }
       if (action === 'repair') {
+        const version = generation;
+        const owner = getOwner();
+        const current = () => version === generation && owner === getOwner() && onRoute();
         const opts = policyOpts();
         const prevTarget =
           learningSite(payload?.url, opts) ||
@@ -1559,6 +1664,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
           body: repairBody,
           timeoutMs: 22000,
         });
+        // A completed repair belongs to its caller. Never dispose a newer view.
+        if (!current()) return { ok: true, state, repair };
         const ses = account ? session.fromPartition('persist:learning-video-' + account) : undefined;
         disposeView();
         if (ses) {
@@ -1566,9 +1673,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
           await ses.clearHostResolverCache?.();
           await ses.closeAllConnections();
         }
-        if (repair?.repaired !== false && prevTarget) {
-          opening = opening.catch(() => {}).then(() => open(prevTarget, { force: true, recover: false, refresh: false }));
-          await opening;
+        if (current() && repair?.repaired !== false && prevTarget) {
+          await queueOpen(prevTarget, { force: true, recover: false, refresh: false });
         }
         return { ok: true, state, repair };
       }
@@ -1583,8 +1689,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         return { ok: true };
       }
       if (action === 'open') {
-        opening = opening.catch(() => {}).then(() => open(payload?.url));
-        await opening;
+        await queueOpen(payload?.url);
+        trusted(event);
         return { ok: true, state };
       }
       if (action === 'clear') {
@@ -1603,8 +1709,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         const target = failedURL || learningSite(view?.webContents.getURL(), policyOpts()) || requestedURL;
         if (!target) throw new Error('browser_not_open');
         const shouldRefresh = Boolean(failedURL || state.error);
-        opening = opening.catch(() => {}).then(() => open(target, { force: true, refresh: shouldRefresh }));
-        await opening;
+        await queueOpen(target, { force: true, refresh: shouldRefresh });
+        trusted(event);
         return { ok: true, state };
       }
       if (!view) throw new Error('browser_not_open');
@@ -1775,12 +1881,14 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }, 400);
   timer.unref();
   window.once('closed', () => {
+    closed = true;
+    routeProbe?.abort();
     clearInterval(timer);
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);
-    disposeView();
     ipcMain.removeHandler('learning-browser:command');
     ipcMain.removeListener('lucern-guest:telemetry', handleGuestTelemetry);
+    disposeView();
   });
 
   return {

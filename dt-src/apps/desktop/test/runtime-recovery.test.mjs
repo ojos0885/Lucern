@@ -64,12 +64,79 @@ function fixture(t, onSpawn) {
   t.mock.method(http, 'get', (_, __, respond) => {
     const request = new EventEmitter();
     queueMicrotask(() => {
-      respond({ statusCode: 200, resume() {} });
+      const response = new EventEmitter();
+      respond(Object.assign(response, { statusCode: 200, complete: true, resume() {} }));
+      response.emit('end');
       request.emit('close');
     });
     return request;
   });
   return { runtime, old, backend, logs, delays, signals, children, recovered, launches, advance: ms => { now += ms; } };
+}
+
+for (const action of ['suspend', 'resume', 'suspend-resume']) {
+  test(`a health check spanning ${action} cannot change health or consume a retry`, async t => {
+    const { runtime, backend, launches } = fixture(t);
+    backend.healthy = true;
+    backend.misses = 5;
+    const answer = Promise.withResolvers();
+    let probeSignal;
+    runtime.ownedBackendReady = ({ requestSignal } = {}) => {
+      probeSignal = requestSignal;
+      return answer.promise;
+    };
+    const checking = runtime._monitorServices();
+    if (action.includes('suspend')) runtime.onPowerSuspend();
+    if (action.includes('resume')) runtime.onPowerResume();
+    runtime.resumeGraceUntil = 0; // Even a long-delayed pre-sleep result is stale.
+    answer.resolve(false);
+    await checking;
+    assert.equal(backend.misses, 0);
+    assert.equal(backend.healthy, true);
+    assert.equal(probeSignal.aborted, true);
+    assert.equal(runtime.services.frontend.healthy, false);
+    assert.equal(launches.length, 0);
+    if (action === 'suspend') runtime.onPowerResume();
+    runtime.resumeGraceUntil = 0;
+    await runtime._monitorServices();
+    assert.equal(backend.misses, 1);
+  });
+}
+
+test('workers lost during sleep restart once on wake without spending retries while asleep', async t => {
+  const { runtime, old, backend, launches, delays, recovered } = fixture(t);
+  runtime._watchChild('frontend', runtime.frontend);
+  runtime.onPowerSuspend();
+  old.exit({ code: 2 });
+  runtime.frontend.exit({ code: 2 });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(backend.generation, 0);
+  assert.deepEqual(launches, []);
+  assert.deepEqual(delays, []);
+  runtime.onPowerResume();
+  runtime.onPowerResume();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(launches.length, 2);
+  assert.equal(recovered.length, 1);
+  assert.equal(backend.healthy, true);
+  assert.equal(runtime.services.frontend.healthy, true);
+  assert.equal(runtime.services.frontend.generation, 1);
+});
+
+for (const action of ['resume', 'stop']) {
+  test(`suspend during recovery pauses the pending spawn until ${action}`, async t => {
+    const { runtime, old, launches, recovered } = fixture(t);
+    old.exit({ code: 2 });
+    const pending = runtime._recoverChild('backend');
+    runtime.onPowerSuspend();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(launches.length, 0);
+    if (action === 'stop') await runtime.stop();
+    else runtime.onPowerResume();
+    await pending;
+    assert.equal(launches.length, action === 'stop' ? 0 : 1);
+    assert.equal(recovered.length, launches.length);
+  });
 }
 
 test('six misses retire the old watcher before SIGTERM and recover once', async t => {
@@ -160,17 +227,61 @@ test('resume of a dead unmanaged worker keeps stdin disabled and ignores duplica
   assert.equal(backend.pending, false);
 });
 
+async function bundledPaths(t) {
+  const root = await mkdtemp(path.join(tmpdir(), 'lucern-recovery-hint-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const sourcePath = path.join(root, 'source'), webPath = path.join(root, 'web');
+  await mkdir(path.join(sourcePath, 'deeptutor/api'), { recursive: true });
+  await mkdir(webPath);
+  await writeFile(path.join(sourcePath, 'deeptutor/api/desktop_server.py'), '');
+  await writeFile(path.join(sourcePath, 'deeptutor/__version__.py'), '');
+  await writeFile(path.join(webPath, 'server.js'), '');
+  await writeFile(path.join(webPath, '.desktop-relative-api'), '1');
+  return { root, sourcePath, webPath };
+}
+
+for (const [step, expectedLaunches] of [
+  ['checking', 0], ['startingCore', 0], ['preparingUi', 1], ['openingSpace', 1],
+  ['backend-ready', 2], ['ready', 2],
+]) {
+  test('quit at ' + step + ' cannot finish startup or leave a monitor running', async t => {
+    const { root, sourcePath, webPath } = await bundledPaths(t);
+    const { runtime, launches } = fixture(t);
+    const statuses = [];
+    let stop;
+    let initializations = 0;
+    runtime.group.run = async () => { initializations++; };
+    runtime._canContactBackend = () => false;
+    runtime.on('status', state => {
+      statuses.push(state.step);
+      if (state.step === step) stop = runtime.stop();
+    });
+    if (step === 'backend-ready') runtime.once('backend-ready', () => { stop = runtime.stop(); });
+    t.after(() => clearInterval(runtime.monitor));
+    const bootstrap = expectedLaunches ? undefined : {
+      file: path.join(root, 'fixture-vault'),
+      frame: { status: 'unlocked', kid: 'abcd1234', kek_b64: 'fixture-secret' },
+    };
+    await runtime.start({
+      schemaVersion: 1, mode: 'bundled', pythonPath: process.execPath, nodePath: process.execPath,
+      sourcePath, webPath, runtimeHome: path.join(root, 'home'),
+    }, path.join(root, 'cache'), bootstrap);
+    assert.ok(stop);
+    await stop;
+    assert.equal(bootstrap?.frame.kek_b64, undefined);
+    assert.equal(runtime.state.phase, 'stopped', statuses.join(', '));
+    assert.deepEqual(statuses.slice(statuses.indexOf('stopping')), ['stopping', 'stopped']);
+    assert.equal(initializations, step === 'checking' ? 0 : 1);
+    assert.equal(launches.length, expectedLaunches);
+    assert.equal(runtime.monitor, undefined);
+    assert.equal(runtime.services.backend.healthy, false);
+    assert.equal(runtime.services.frontend.healthy, false);
+  });
+}
+
 for (const status of ['locked', 'unlocked', 'unconfigured']) {
   test(`managed startup in ${status} state retains only the public hint for a replacement`, async t => {
-    const root = await mkdtemp(path.join(tmpdir(), 'lucern-recovery-hint-'));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    const sourcePath = path.join(root, 'source'), webPath = path.join(root, 'web');
-    await mkdir(path.join(sourcePath, 'deeptutor/api'), { recursive: true });
-    await mkdir(webPath);
-    await writeFile(path.join(sourcePath, 'deeptutor/api/desktop_server.py'), '');
-    await writeFile(path.join(sourcePath, 'deeptutor/__version__.py'), '');
-    await writeFile(path.join(webPath, 'server.js'), '');
-    await writeFile(path.join(webPath, '.desktop-relative-api'), '1');
+    const { root, sourcePath, webPath } = await bundledPaths(t);
     const { runtime, launches, logs } = fixture(t);
     runtime.group.run = async () => {};
     const frame = { status, kid: status === 'unconfigured' ? null : 'abcd1234', reason: 'fixture-secret' };

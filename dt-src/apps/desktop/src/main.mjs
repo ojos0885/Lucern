@@ -4,8 +4,10 @@ import {
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
 import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
+import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
+import { resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -16,7 +18,7 @@ import * as electron from 'electron';
 const { app, clipboard, crashReporter, desktopCapturer, globalShortcut, nativeImage, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } = electron;
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
-import { lstat, mkdir, readFile, writeFile, rename, rm, appendFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, rm, appendFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
@@ -47,7 +49,7 @@ import {
   resolveUpdateCapabilities,
 } from './store-channel.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
-import { attachCloseChoices } from './window-lifecycle.mjs';
+import { attachCloseChoices, disposeOnQuit, flushStorageOnQuit } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
 import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
@@ -185,6 +187,7 @@ let active;
 let lastLaunchOptions = {};
 let learningBrowserControl;
 const foregroundRetry = createForegroundRetry(boot);
+let hostMetrics;
 let hostMetricsTimer;
 let diskGcTimer;
 let trayTrimTimer;
@@ -197,13 +200,6 @@ const supervisorBreaker = new CrashLoopBreaker({ windowMs: 300_000, maxFailures:
 const gpuCrashTimestamps = [];
 
 const t = (key, values) => translate(ui.language, key, values);
-
-async function writeJSON(file, data, check = () => {}) {
-  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2), { mode: 0o600 });
-  check();
-  await rename(`${file}.tmp`, file);
-}
 
 async function readJSON(file) {
   try { return JSON.parse(await readFile(file, 'utf8')); }
@@ -382,8 +378,11 @@ function hideContent() {
   preparedPage?.release(false);
   preparedPage = undefined;
   if (!view) return;
-  window?.contentView.removeChildView(view);
-  view.webContents.close();
+  if (window && !window.isDestroyed()) window.contentView.removeChildView(view);
+  // Electron clears webContents after its native child has closed. A
+  // destroyed parent, conversely, may still leave a live child to close.
+  const contents = view.webContents;
+  if (contents && !contents.isDestroyed()) contents.close();
   view = undefined;
 }
 
@@ -488,10 +487,12 @@ function createContent(url) {
     if (view?.webContents !== content || rendererOwner !== worker || quitting) return;
     const reason = details?.reason ?? 'crashed';
     void logStartupFailure(new Error(`Main renderer gone (${reason})`));
-    const lastUrl = content.getURL() || state.entryURL || state.url;
+    let previous;
+    try { previous = content.getURL(); } catch { /* Already destroyed. */ }
+    const lastUrl = previous || state.entryURL || state.url;
     if (reason === 'oom') {
-      void session.fromPartition('persist:deeptutor').clearCache().catch(() => {});
-      void learningBrowserControl?.handleMemoryCritical?.();
+      void runPressureCleanup(() => session.fromPartition('persist:deeptutor').clearCache());
+      void runPressureCleanup(() => learningBrowserControl?.handleMemoryCritical?.());
       if (worker?.connected) void supervisorRequest(worker, 'memory-pressure', { level: 'CRITICAL' }).catch(() => {});
     }
     const decision = rendererBreaker.recordFailure();
@@ -607,26 +608,47 @@ let unconfirmedStop = false;
 async function stopWorker({ requireRelease = false } = {}) {
   if (stoppingWorker) await stoppingWorker;
   launchGeneration++;
-  cancelLaunchPage();
+  try { cancelLaunchPage(); }
+  catch (error) {
+    // Quit destroys the host window first. A dead preview must not skip
+    // supervisor shutdown, but a restart or restore still needs clean detach.
+    if (!quitting || requireRelease) throw error;
+  }
   const previous = worker;
   worker = undefined;
+  hostMetrics?.cancel();
   if (previous) unconfirmedStop = true;
   if (previous && previous.exitCode === null && previous.signalCode === null) {
     stoppingWorker = (async () => {
       let stopped = false;
       const acknowledge = message => { if (message.type === 'services-stopped') stopped = true; };
       previous.on('message', acknowledge);
-      const exited = new Promise(resolve => previous.once('exit', resolve));
+      const { promise: exited, resolve: onExit } = Promise.withResolvers();
+      previous.once('exit', onExit);
+      const disconnectOnFailure = error => {
+        // The supervisor also drains on parent disconnect. Losing IPC is
+        // never an acknowledgement that recovery files can be released.
+        if (error && previous.connected && previous.exitCode === null && previous.signalCode === null) {
+          try { previous.disconnect(); } catch { /* Retain the bounded exit wait. */ }
+        }
+      };
       try {
-        if (previous.connected) previous.send({ type: 'stop' }, () => {});
-        try { await waitForExit(exited, previous.connected ? 39000 : 1); }
+        const waiting = waitForExit(exited, previous.connected ? 39000 : 1);
+        if (previous.connected) {
+          try { previous.send({ type: 'stop' }, disconnectOnFailure); }
+          catch (error) { disconnectOnFailure(error); }
+        }
+        try { await waiting; }
         catch {
           if (WINDOWS) killTree(previous);
           else previous.kill('SIGTERM');
           await waitForExit(exited);
         }
         unconfirmedStop = !stopped || previous.exitCode !== 0;
-      } finally { previous.removeListener('message', acknowledge); }
+      } finally {
+        previous.removeListener('exit', onExit);
+        previous.removeListener('message', acknowledge);
+      }
     })().finally(() => { stoppingWorker = undefined; });
     await stoppingWorker;
   }
@@ -1390,42 +1412,38 @@ if (singleInstanceAction === 'exit-immediately') {
     if (quitting) return;
     quitting = true;
     clearInterval(hostMetricsTimer);
+    hostMetrics?.pause('quit', true);
     clearTimeout(diskGcTimer);
     clearTimeout(trayTrimTimer);
     trayTrimTimer = undefined;
     clearTimeout(interfaceTimer);
     try { interfaceWatcher?.close(); } catch {}
     interfaceWatcher = undefined;
-    trayQuickReview?.stop();
-    captureShortcut?.dispose();
-    captureManager?.dispose();
-    popoutManager?.disposeAll();
-    closeProbeAgent();
-    desktopVault?.dispose();
     handoffDone = true;
-    if (splashWindow && !splashWindow.isDestroyed()) {
-      splashWindow.destroy();
-      splashWindow = undefined;
-    }
-    closeChoices?.dispose();
-    // Hide the main window immediately so closing feels instantaneous instead of
-    // lingering on a "Stopping local services" screen while the backend drains.
-    if (window && !window.isDestroyed()) {
-      window.hide();
-    }
+    disposeOnQuit(
+      () => trayQuickReview?.stop(),
+      () => pdfHandoff?.dispose(),
+      () => captureShortcut?.dispose(),
+      () => captureManager?.dispose(),
+      () => popoutManager?.disposeAll(),
+      closeProbeAgent,
+      () => desktopVault?.dispose(),
+      () => { if (splashWindow && !splashWindow.isDestroyed()) splashWindow.destroy(); },
+      () => closeChoices?.dispose(),
+      // Hide before the backend drains, even if another window disappeared.
+      () => { if (window && !window.isDestroyed()) window.hide(); },
+    );
+    splashWindow = undefined;
     const safetyExit = setTimeout(() => { exitAllowed = true; app.quit(); }, 44000);
     safetyExit.unref?.();
     void (async () => {
       try {
-        await Promise.all([
-          zoomWrite,
-          Promise.resolve(session.fromPartition('persist:deeptutor').flushStorageData()).catch(() => {}),
-        ]);
-        if (window && !window.isDestroyed()) {
-          window.destroy();
-          window = undefined;
-        }
+        await flushStorageOnQuit(() => session.fromPartition('persist:deeptutor').flushStorageData(), zoomWrite);
+        disposeOnQuit(() => { if (window && !window.isDestroyed()) window.destroy(); });
+        window = undefined;
         await stopWorker();
+      } catch (error) {
+        console.error('Service shutdown could not be confirmed:', redactText(error?.message ?? error));
       } finally {
         clearTimeout(safetyExit);
         exitAllowed = true;
@@ -1437,9 +1455,11 @@ if (singleInstanceAction === 'exit-immediately') {
   // Electron waits for ESM evaluation before emitting ready; do not await ready
   // at module scope or the packaged application deadlocks before its first window.
   app.whenReady().then(async () => {
+    if (quitting) return;
     void markStartup('ready').catch(() => {});
   if (WINDOWS) {
     const savedZoom = await readJSON(zoomFile).catch(() => null);
+    if (quitting) return;
     contentZoom = createContentZoom(savedZoom?.factor, factor => {
       zoomWrite = zoomWrite.then(() => writeJSON(zoomFile, { factor })).catch(() => {});
     });
@@ -1490,6 +1510,9 @@ if (singleInstanceAction === 'exit-immediately') {
   })) ipcMain.handle(`desktop:${channel}`, (event, ...args) => { trustedShell(event); return handler(...args); });
   if (WINDOWS && splashWindow && !splashWindow.isDestroyed()) {
     splashLoad = splashWindow.loadURL(buildShellURL(ui.theme, ui.language));
+    // Navigation may fail before proxy setup finishes. Keep the original
+    // promise for the startup error handler below.
+    void splashLoad.catch(() => {});
   }
   nativeTheme.on('updated', () => void refreshInterface());
   const coreSession = session.fromPartition('persist:deeptutor');
@@ -1501,8 +1524,35 @@ if (singleInstanceAction === 'exit-immediately') {
     void Promise.resolve(coreSession?.clearCache?.()).catch(() => {});
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
-  await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' }).catch(() => {});
-  const hostMetrics = createHostMetricsPoller({
+  async function configureCoreProxy() {
+    // Repeat only the same system rules. A late native completion cannot
+    // switch the session to another route after a network service restart.
+    const apply = async () => {
+      try {
+        await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' });
+        return true;
+      } catch { return false; }
+    };
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    app.once('before-quit', cancel);
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        controller.signal.throwIfAborted();
+        let timer;
+        const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), 5000); });
+        try {
+          if (await abortable(Promise.race([apply(), timeout]), controller.signal)) return;
+        } finally { clearTimeout(timer); }
+      }
+      throw new Error(t('proxySetupFailed'));
+    } finally {
+      app.removeListener('before-quit', cancel);
+    }
+  }
+  await configureCoreProxy();
+  if (quitting) return splashLoad;
+  hostMetrics = createHostMetricsPoller({
     readyWorker: () => !quitting && state.phase === 'ready' ? worker : undefined,
     getMetrics: () => app.getAppMetrics(),
     onSnapshot: snap => {
@@ -1529,7 +1579,7 @@ if (singleInstanceAction === 'exit-immediately') {
   powerMonitor.on('lock-screen', () => onPowerChange('lock', true));
   powerMonitor.on('unlock-screen', () => onPowerChange('lock', false));
   powerMonitor.on('resume', () => {
-    void coreSession.closeAllConnections().catch(() => {});
+    void resetConnectionsOnResume(() => coreSession);
     onPowerChange('sleep', false);
   });
   hostMetricsTimer = setInterval(hostMetrics.poll, 10_000);
@@ -1546,7 +1596,9 @@ if (singleInstanceAction === 'exit-immediately') {
     callback(result.response === 1);
   });
   if (splashLoad) await splashLoad;
+  if (quitting) return;
   const restoredBounds = await loadWindowBounds(windowBoundsFile, screen.getAllDisplays());
+  if (quitting) return;
   pendingMaximize = WINDOWS && Boolean(restoredBounds.maximized);
   window = new BrowserWindow({
     title: app.getName(),
@@ -2081,11 +2133,13 @@ if (singleInstanceAction === 'exit-immediately') {
   shellReady();
   if (!regularBoot) void boot();
   await Promise.all([splashLoad, chromeLoad]);
-  if (!splashWindow) void markStartup('splash').catch(() => {});
-  }).catch(async error => {
-    await logStartupFailure(error);
-    dialog.showErrorBox('Lucern', redactText(error.message));
-    exitAllowed = true;
+  if (!quitting && !splashWindow) void markStartup('splash').catch(() => {});
+  }).catch(error => {
+    if (quitting) return;
+    // Boot may already own a supervisor. Diagnostic failures must not skip
+    // the normal before-quit handshake or block it on a locked log file.
+    void logStartupFailure(error).catch(() => {});
+    disposeOnQuit(() => dialog.showErrorBox('Lucern', redactText(error?.message ?? error)));
     app.quit();
   });
 }

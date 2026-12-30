@@ -24,7 +24,7 @@ class _WindowsBytecode:
 
         try:
             return self.stream.read(name)
-        except BadZipFile as exc:
+        except (BadZipFile, RuntimeError) as exc:
             raise ImportError("Damaged desktop bytecode archive") from exc
 
     def get_code(self, token):
@@ -44,31 +44,54 @@ class _WindowsBytecode:
 
 
 class _CachedSource(machinery.SourceFileLoader):
-    def __init__(self, fullname, origin, archive, token):
+    def __init__(self, fullname, origin, archive, token, relative):
         super().__init__(fullname, origin)
         self.archive = archive
         self.token = token
+        self.relative = relative
 
     def get_code(self, fullname):
         try:
             code = self.archive.get_code(self.token)
         except (ImportError, OSError, ValueError, EOFError, KeyError):
             return super().get_code(fullname)
+        # The compiler records the relative source path. Check it before
+        # relocating filenames so a swapped token cannot load another module.
+        if code is None or code.co_filename != self.relative:
+            return super().get_code(fullname)
         _imp._fix_co_filename(code, self.path)
         return code
 
 
 class DesktopImports:
-    def __init__(self, archive, modules, roots):
+    def __init__(self, archive, modules, roots, *, filename=None):
         self.archive = archive
+        self.filename = filename
         self.modules = modules
         self.roots = roots
 
     def find_spec(self, fullname, path, target=None):
         row = self.modules.get(fullname)
-        if row is None:
+        if not isinstance(row, (list, tuple)) or len(row) != 6:
             return None
         kind, relative, size, stamp, digest, token = row
+        # Validate a row only when requested. A damaged cache must not break
+        # unrelated imports or redirect the fallback loader to another source.
+        base = fullname.replace(".", "/")
+        if (
+            not isinstance(kind, str)
+            or kind not in self.roots
+            or not all(part.isidentifier() for part in fullname.split("."))
+            or relative not in (base + ".py", base + "/__init__.py")
+            or type(size) is not int
+            or type(stamp) is not int
+            or not isinstance(digest, str)
+            or len(digest) != 64
+            or digest.strip("0123456789abcdef")
+            or not isinstance(token, str)
+            or not token.isidentifier()
+        ):
+            return None
         origin = os.path.join(self.roots[kind], *relative.split("/"))
         if path is None:
             # Preserve normal sys.path precedence for top-level packages.
@@ -95,7 +118,7 @@ class DesktopImports:
         except OSError:
             return None
         return util.spec_from_file_location(
-            fullname, origin, loader=_CachedSource(fullname, origin, self.archive, token)
+            fullname, origin, loader=_CachedSource(fullname, origin, self.archive, token, relative)
         )
 
 
@@ -108,8 +131,16 @@ def enable_math(core):
     _enable_archive(core, "_desktop_math.zip")
 
 
+def _already_enabled(key):
+    return any(isinstance(f, DesktopImports) and f.filename == key for f in sys.meta_path)
+
+
 def _enable_archive(core, basename):
     filename = os.path.join(core, "deeptutor", basename)
+    key = os.path.normcase(os.path.abspath(filename))
+    if _already_enabled(key):
+        return
+    pending_stream = None
     try:
         if os.name == "nt":
             from zipfile import BadZipFile
@@ -118,19 +149,43 @@ def _enable_archive(core, basename):
                 archive = _WindowsBytecode(filename)
             except BadZipFile:
                 return
-            atexit.register(archive.stream.close)
+            pending_stream = archive.stream
         else:
             archive = zipimport.zipimporter(filename)
-        index = json.loads(archive.get_data("startup-index.json"))
-        if index["magic"] != util.MAGIC_NUMBER.hex() or index["optimize"] != sys.flags.optimize:
+        data = archive.get_data("startup-index.json")
+        try:
+            index = json.loads(data)
+        except RecursionError:
+            # An excessively nested index is unusable. Keep normal imports.
             return
-    except (ImportError, KeyError, OSError, ValueError):
+        if (
+            not isinstance(index, dict)
+            or index.get("magic") != util.MAGIC_NUMBER.hex()
+            or type(index.get("optimize")) is not int
+            or index["optimize"] != sys.flags.optimize
+            or not isinstance(index.get("modules"), dict)
+        ):
+            return
+        roots = {
+            "core": core,
+            "stdlib": sysconfig.get_path("stdlib"),
+            "site": sysconfig.get_path("purelib"),
+        }
+        finder = DesktopImports(archive, index["modules"], roots, filename=key)
+        # A concurrent activation can finish while we read the ZIP. Serialize
+        # publication with imports, keeping disk I/O outside the import lock.
+        _imp.acquire_lock()
+        try:
+            if _already_enabled(key):
+                return
+            sys.meta_path.insert(sys.meta_path.index(machinery.PathFinder), finder)
+            if pending_stream is not None:
+                atexit.register(pending_stream.close)
+                pending_stream = None
+        finally:
+            _imp.release_lock()
+    except (ImportError, KeyError, OSError, ValueError, EOFError):
         return
-    roots = {
-        "core": core,
-        "stdlib": sysconfig.get_path("stdlib"),
-        "site": sysconfig.get_path("purelib"),
-    }
-    sys.meta_path.insert(
-        sys.meta_path.index(machinery.PathFinder), DesktopImports(archive, index["modules"], roots)
-    )
+    finally:
+        if pending_stream is not None:
+            pending_stream.close()

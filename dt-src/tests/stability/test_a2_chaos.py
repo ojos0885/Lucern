@@ -597,8 +597,29 @@ def test_c09_local_ocr_jobs_checkpoint_persists_and_lists_remaining_pages(tmp_pa
     assert interrupted[0]["remaining_pages"] == [3, 4, 5]
 
 
+def test_incremental_vacuum_honors_page_budget_on_existing_databases(tmp_path: Path) -> None:
+    db = tmp_path / "existing.sqlite3"
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("PRAGMA auto_vacuum=INCREMENTAL")
+        conn.execute("PRAGMA user_version=17")
+        conn.execute("CREATE TABLE notes(id INTEGER PRIMARY KEY, body BLOB)")
+        conn.executemany("INSERT INTO notes VALUES (?, zeroblob(4096))", [(i,) for i in range(80)])
+        conn.execute("DELETE FROM notes WHERE id > 1")
+        conn.commit()
+        before = conn.execute("PRAGMA freelist_count").fetchone()[0]
+        assert before > 40
+
+    result = gc_sqlite_incremental_vacuum(db, pages=17)
+    with closing(sqlite3.connect(db)) as conn:
+        after = conn.execute("PRAGMA freelist_count").fetchone()[0]
+        assert conn.execute("PRAGMA user_version").fetchone() == (17,)
+        assert conn.execute("SELECT id FROM notes ORDER BY id").fetchall() == [(0,), (1,)]
+        assert conn.execute("PRAGMA quick_check").fetchone() == ("ok",)
+    assert before - after == result["reclaimed_pages"] == 17
+
+
 def test_c11_disk_gc_parse_cache_and_incremental_vacuum_shrinks_real_sqlite(tmp_path: Path) -> None:
-    """C-11: parse_cache GC purges stale .failed-* & enforces LRU quota; incremental_vacuum.fetchall() shrinks DB."""
+    """C-11: parse_cache GC purges stale .failed-* & enforces LRU quota; incremental vacuum shrinks DB."""
     data_root = tmp_path / "data"
     cache = data_root / "parse_cache"
     old_failed = cache / ".doc1.failed-abc"
@@ -619,7 +640,7 @@ def test_c11_disk_gc_parse_cache_and_incremental_vacuum_shrinks_real_sqlite(tmp_
     assert not old_failed.exists()
     assert gc_res["remaining_bytes"] <= 300_000
 
-    # Real SQLite incremental_vacuum(512).fetchall() physically shrinks DB after bulk delete
+    # Real SQLite incremental_vacuum(512) physically shrinks DB after bulk delete
     db_path = data_root / "user" / "shrink_test.sqlite3"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect_sqlite(db_path)) as conn, conn:

@@ -37,11 +37,11 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import memory as memory_responses
+from deeptutor.api.routers._streaming import StreamingResponse
 from deeptutor.api.routers.auth import require_admin
 from deeptutor.services.memory import (
     L3_SLOTS,

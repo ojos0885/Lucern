@@ -3,16 +3,22 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Callable, Iterator
+from concurrent.futures import CancelledError as WorkerCancelledError
+from contextlib import contextmanager
 import ctypes
 from dataclasses import dataclass
 import logging
 import os
 from pathlib import Path
 import sys
+from sys import modules as loaded_modules
 import threading
 import time
+from types import MethodType
 from typing import Any
+import weakref
 
 from deeptutor.runtime.memory_reclaim import (
     active_turn_count,
@@ -55,6 +61,16 @@ class HostMemorySample:
     python_rss_bytes: int
     tree_private_bytes: int | None
     cgroup_utilization: float | None
+
+
+def _has_capacity_reading(sample: HostMemorySample) -> bool:
+    # A small local working set cannot establish that host pressure has cleared.
+    return (
+        sample.avail_phys_bytes is not None
+        or sample.avail_commit_bytes is not None
+        or sample.macos_vm_pressure is not None
+        or sample.cgroup_utilization is not None
+    )
 
 
 def _read_windows_memory() -> tuple[int | None, int | None, int | None]:
@@ -198,6 +214,30 @@ def sample_host_memory(tree_private_bytes: int | None = None) -> HostMemorySampl
     )
 
 
+class _BoundTransitionCallback:
+    """Keep model owners out of the process-wide guard's lifetime."""
+
+    def __init__(self, callback: MethodType, guard: ResourceGuard) -> None:
+        owner = weakref.ref(guard)
+
+        def discard(dead: weakref.WeakMethod) -> None:
+            guard = owner()
+            if guard is not None:
+                with guard._lock:
+                    guard._critical_callbacks[:] = [
+                        cb
+                        for cb in guard._critical_callbacks
+                        if not isinstance(cb, _BoundTransitionCallback) or cb.method is not dead
+                    ]
+
+        self.method = weakref.WeakMethod(callback, discard)
+
+    def __call__(self, level: str) -> None:
+        callback = self.method()
+        if callback is not None:
+            callback(level)
+
+
 class ResourceGuard:
     """Three-tier hysteresis memory guard (`NORMAL` / `PRESSURE` / `CRITICAL` / `SUSPENDED`)."""
 
@@ -215,16 +255,22 @@ class ResourceGuard:
         self.exit_hold_s = float(exit_hold_s)
         self._lock = threading.RLock()
         self._cond = threading.Condition(self._lock)
+        self._async_waiters: dict[asyncio.Event, asyncio.AbstractEventLoop] = {}
         self._level: str = NORMAL
         self._pending_level: str | None = None
         self._pending_since: float | None = None
         self._last_sample: HostMemorySample | None = None
+        self._sampling: object | None = None
         self._host_tree_private_bytes: int | None = None
         self._host_metrics_at: float = 0.0
         self._transitions = 0
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._critical_callbacks: list[Callable[[str], None]] = []
+        self._actions: deque[
+            tuple[str, str, tuple[Callable[[str], None], ...], HostMemorySample | None]
+        ] = deque()
+        self._dispatching = False
 
     @property
     def level(self) -> str:
@@ -241,17 +287,31 @@ class ResourceGuard:
 
     def add_transition_callback(self, callback: Callable[[str], None]) -> None:
         with self._lock:
+            if isinstance(callback, MethodType):
+                try:
+                    listener = _BoundTransitionCallback(callback, self)
+                except TypeError:
+                    # A slotted owner without __weakref__ needs a strong callback.
+                    pass
+                else:
+                    self._critical_callbacks.append(listener)
+                    return
             self._critical_callbacks.append(callback)
 
     def record_host_metrics(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Ingest deduplicated Electron app.getAppMetrics() totals pushed every 10s."""
-        private_bytes = payload.get("total_private_bytes")
-        if private_bytes is None:
-            private_bytes = payload.get("total_working_set_bytes")
-        with self._lock:
-            if isinstance(private_bytes, (int, float)) and private_bytes >= 0:
-                self._host_tree_private_bytes = int(private_bytes)
+        # Empty Electron samples report zero. Only a positive, lossless JS
+        # byte count can replace a good reading or extend its lifetime.
+        for key in ("total_private_bytes", "total_working_set_bytes"):
+            value = payload.get(key)
+            if isinstance(value, float) and value.is_integer():
+                value = int(value)
+            if type(value) is not int or not 0 < value < 2**53:
+                continue
+            with self._lock:
+                self._host_tree_private_bytes = value
                 self._host_metrics_at = self._clock()
+            break
         return self.status_snapshot()
 
     def _fresh_host_tree_bytes(self, now: float) -> int | None:
@@ -295,6 +355,8 @@ class ResourceGuard:
         return NORMAL
 
     def _can_exit_critical(self, sample: HostMemorySample) -> bool:
+        if not _has_capacity_reading(sample):
+            return False
         total = sample.total_phys_bytes or (16 * GB)
         exit_phys = max(int(2.0 * GB), int(0.13 * total)) if total >= 12 * GB else int(1.3 * GB)
         exit_rss = int(1.5 * GB) if total >= 12 * GB else int(1.0 * GB)
@@ -311,6 +373,8 @@ class ResourceGuard:
         return True
 
     def _can_exit_pressure(self, sample: HostMemorySample) -> bool:
+        if not _has_capacity_reading(sample):
+            return False
         total = sample.total_phys_bytes or (16 * GB)
         exit_phys = max(int(3.5 * GB), int(0.22 * total)) if total >= 12 * GB else int(2.2 * GB)
         exit_rss = int(1.0 * GB) if total >= 12 * GB else int(700 * MB)
@@ -326,6 +390,13 @@ class ResourceGuard:
             return False
         return True
 
+    def _collect_sample(self, tree: int | None) -> HostMemorySample | None:
+        try:
+            return self._sampler(tree)
+        except OSError:
+            logger.debug("Memory sample unavailable", exc_info=True)
+            return None
+
     def evaluate(
         self,
         sample: HostMemorySample | None = None,
@@ -334,12 +405,24 @@ class ResourceGuard:
     ) -> str:
         """Evaluate one memory telemetry sample with 3s enter / 25s exit hysteresis."""
         ts = self._clock() if now is None else float(now)
+        # OS probes (including first-time imports) may block. Keep the state
+        # readable and discard the result if a newer poll or power event wins.
         with self._lock:
-            if sample is None:
-                sample = self._sampler(self._fresh_host_tree_bytes(ts))
+            if self._level == SUSPENDED or self._stop_event.is_set():
+                return self._level
+            token = self._sampling = object()
+            tree = self._fresh_host_tree_bytes(ts)
+        if sample is None:
+            sample = self._collect_sample(tree)
+        with self._transition():
+            if token is not self._sampling:
+                return self._level
+            self._sampling = None
             self._last_sample = sample
-            if self._level == SUSPENDED:
-                return SUSPENDED
+            if sample is None:
+                self._pending_level = None
+                self._pending_since = None
+                return self._level
 
             instant = self._classify_instant(sample)
             current = self._level
@@ -355,10 +438,9 @@ class ResourceGuard:
                     and (ts - self._pending_since) >= self.enter_hold_s
                 ):
                     self._set_level_locked(target, sample=sample)
-                return self._level
 
             # De-escalation path (strict step-wise hysteresis >= 25s)
-            if current == CRITICAL:
+            elif current == CRITICAL:
                 if self._can_exit_critical(sample):
                     if self._pending_level != PRESSURE:
                         self._pending_level = PRESSURE
@@ -371,9 +453,8 @@ class ResourceGuard:
                 else:
                     self._pending_level = None
                     self._pending_since = None
-                return self._level
 
-            if current == PRESSURE:
+            elif current == PRESSURE:
                 if self._can_exit_pressure(sample):
                     if self._pending_level != NORMAL:
                         self._pending_level = NORMAL
@@ -386,11 +467,33 @@ class ResourceGuard:
                 else:
                     self._pending_level = None
                     self._pending_since = None
-                return self._level
+            else:
+                self._pending_level = None
+                self._pending_since = None
+        return self.level
 
-            self._pending_level = None
-            self._pending_since = None
-            return self._level
+    @contextmanager
+    def _transition(self) -> Iterator[None]:
+        # Publish state under the condition lock. Model unloads and cache
+        # sweeps acquire their own locks and may call back into the guard.
+        with self._lock:
+            yield
+            if self._dispatching or not self._actions:
+                return
+            self._dispatching = True
+        try:
+            while True:
+                with self._lock:
+                    if not self._actions:
+                        self._dispatching = False
+                        return
+                    prev, level, callbacks, sample = self._actions.popleft()
+                logger.info("ResourceGuard level transition: %s -> %s", prev, level)
+                self._apply_transition_actions(level, callbacks, sample=sample)
+        except BaseException:
+            with self._lock:
+                self._dispatching = False
+            raise
 
     def _set_level_locked(self, next_level: str, *, sample: HostMemorySample | None = None) -> None:
         prev = self._level
@@ -400,11 +503,9 @@ class ResourceGuard:
         self._pending_level = None
         self._pending_since = None
         self._transitions += 1
-        self._cond.notify_all()
-        callbacks = tuple(self._critical_callbacks)
-        # Execute side effects outside lock? We trigger lightweight sweeps safely.
-        logger.info("ResourceGuard level transition: %s -> %s", prev, next_level)
-        self._apply_transition_actions(next_level, callbacks, sample=sample)
+        if next_level == NORMAL:
+            self._wake_waiters_locked()
+        self._actions.append((prev, next_level, tuple(self._critical_callbacks), sample))
 
     def _apply_transition_actions(
         self,
@@ -413,24 +514,21 @@ class ResourceGuard:
         *,
         sample: HostMemorySample | None = None,
     ) -> None:
-        if level == PRESSURE:
+        # Importing unused retrieval providers to reclaim an empty cache costs
+        # memory and can block on the import lock during desktop startup.
+        if level in (PRESSURE, CRITICAL):
             try:
-                from deeptutor.services.rag.memory_governor import governor
-
-                governor.sweep(mode="half")
+                module = loaded_modules.get("deeptutor.services.rag.memory_governor")
+                governor = getattr(module, "governor", None)
+                if governor is not None:
+                    governor.sweep(mode="half" if level == PRESSURE else "clear")
             except Exception:
-                logger.debug("PRESSURE governor half sweep failed", exc_info=True)
+                logger.debug("%s governor sweep failed", level, exc_info=True)
+        if level == PRESSURE:
             release_unused_memory(aggressive=False)
         elif level == CRITICAL:
             try:
-                from deeptutor.services.rag.memory_governor import governor
-
-                governor.sweep(mode="clear")
-            except Exception:
-                logger.debug("CRITICAL governor clear sweep failed", exc_info=True)
-            try:
-                from deeptutor.services.rag.pipelines.native import rerank as rerank_mod
-
+                rerank_mod = loaded_modules.get("deeptutor.services.rag.pipelines.native.rerank")
                 clear_cache = getattr(rerank_mod, "clear_reranker_cache", None)
                 if callable(clear_cache):
                     clear_cache()
@@ -445,6 +543,16 @@ class ResourceGuard:
                 and sample is not None
                 and 0 < sample.python_rss_bytes < get_rss_high_water_mb() * MB
             )
+            if not light_reclaim:
+                # Idle worker threads can retain SQLite pages and mappings
+                # indefinitely. The pool retires active leases on return.
+                try:
+                    storage = loaded_modules.get("deeptutor.services.storage.sqlite_conn")
+                    drain = getattr(storage, "close_thread_local_connections", None)
+                    if callable(drain):
+                        drain()
+                except Exception:
+                    logger.debug("SQLite pool reclaim failed", exc_info=True)
             release_unused_memory(aggressive=not light_reclaim)
         for cb in callbacks:
             try:
@@ -457,61 +565,111 @@ class ResourceGuard:
         normalized = str(level or "").upper()
         if normalized not in {NORMAL, PRESSURE, CRITICAL}:
             raise ValueError(f"Unsupported pressure level: {level}")
-        with self._lock:
+        with self._transition():
             if self._level != SUSPENDED:
+                self._sampling = None
                 self._set_level_locked(normalized)
-            return self._level
+        return self.level
 
     def on_power_suspend(self) -> str:
-        with self._lock:
+        with self._transition():
+            self._sampling = None
             self._set_level_locked(SUSPENDED)
-            return self._level
+        return self.level
 
     def on_power_resume(self, sample: HostMemorySample | None = None) -> str:
         with self._lock:
-            if self._level == SUSPENDED:
-                self._level = NORMAL
-                self._pending_level = None
-                self._pending_since = None
-                self._cond.notify_all()
-        return self.evaluate(sample)
+            if self._stop_event.is_set():
+                return self._level
+            suspended = self._level == SUSPENDED
+            if suspended:
+                # A short sleep can leave the pre-suspend process tree inside
+                # its TTL. Do not admit background work before sampling afresh.
+                self._host_tree_private_bytes = None
+                token = self._sampling = object()
+        if not suspended:
+            return self.evaluate(sample)
+        if sample is None:
+            sample = self._collect_sample(None)
+        with self._transition():
+            if token is not self._sampling:
+                return self._level
+            self._sampling = None
+            next_level = PRESSURE
+            if sample is not None:
+                next_level = self._classify_instant(sample)
+                if next_level == NORMAL and not _has_capacity_reading(sample):
+                    next_level = PRESSURE
+            self._last_sample = sample
+            self._set_level_locked(next_level, sample=sample)
+        return self.level
 
     def reject_if_critical(self) -> None:
         if self.level == CRITICAL:
             raise MemoryCriticalError()
 
+    def _wake_waiters_locked(self) -> None:
+        self._cond.notify_all()
+        for wake, loop in tuple(self._async_waiters.items()):
+            try:
+                loop.call_soon_threadsafe(wake.set)
+            except RuntimeError:
+                # The async owner may have already torn down its loop.
+                self._async_waiters.pop(wake, None)
+
     def wait_background_slot_sync(
         self, *, timeout: float | None = None, poll_interval: float = 0.25
     ) -> bool:
-        """Block a background worker thread cleanly while level != NORMAL."""
+        """Wait for NORMAL. Timeouts return False, shutdown cancels the worker."""
         deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
         with self._cond:
-            while self._level != NORMAL:
+            stopped = self._stop_event
+            while not stopped.is_set():
+                if self._level == NORMAL:
+                    return True
                 if deadline is not None:
                     remaining = deadline - self._clock()
                     if remaining <= 0:
                         return False
                     self._cond.wait(timeout=min(poll_interval, remaining))
                 else:
-                    self._cond.wait(timeout=poll_interval)
-            return True
+                    self._cond.wait()
+            # Unbounded callers continue rendering if we simply return False.
+            raise WorkerCancelledError("Resource guard stopped")
 
     async def wait_background_slot(
         self, *, timeout: float | None = None, poll_interval: float = 0.25
     ) -> bool:
-        """Suspend an async background task at a safe document/page boundary until NORMAL returns."""
-        if self.level == NORMAL:
-            return True
+        """Wait at a safe page boundary and propagate cancellation on shutdown."""
         deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
-        while self.level != NORMAL:
-            if deadline is not None:
+        with self._lock:
+            stopped = self._stop_event
+            if self._level == NORMAL and not stopped.is_set():
+                return True
+            wake = asyncio.Event()
+            self._async_waiters[wake] = asyncio.get_running_loop()
+        try:
+            while True:
+                with self._lock:
+                    if stopped.is_set():
+                        raise asyncio.CancelledError("Resource guard stopped")
+                    if self._level == NORMAL:
+                        return True
+                    wake.clear()
+                if deadline is None:
+                    await wake.wait()
+                    continue
                 remaining = deadline - self._clock()
                 if remaining <= 0:
                     return False
-                await asyncio.sleep(min(poll_interval, remaining))
-            else:
-                await asyncio.sleep(poll_interval)
-        return True
+                try:
+                    async with asyncio.timeout(min(poll_interval, remaining)):
+                        await wake.wait()
+                except TimeoutError:
+                    pass
+        finally:
+            with self._lock:
+                self._async_waiters.pop(wake, None)
 
     def effective_ollama_num_ctx(
         self, requested: int | None = None, *, default: int = 16384
@@ -535,31 +693,34 @@ class ResourceGuard:
         with self._lock:
             if self._thread is not None and self._thread.is_alive():
                 return
-            self._stop_event.clear()
+            if self._stop_event.is_set():
+                # Never revive waiters or a slow monitor from an earlier run.
+                self._stop_event = threading.Event()
             self._thread = threading.Thread(
                 target=self._monitor_loop,
+                args=(self._stop_event,),
                 daemon=True,
                 name="lucern-resource-guard",
             )
             self._thread.start()
 
     def stop(self) -> None:
-        self._stop_event.set()
         with self._cond:
-            self._cond.notify_all()
-        thread = self._thread
+            self._sampling = None
+            self._stop_event.set()
+            self._wake_waiters_locked()
+            thread, self._thread = self._thread, None
         if thread is not None and thread.is_alive() and thread is not threading.current_thread():
             thread.join(timeout=2.0)
-        self._thread = None
 
-    def _monitor_loop(self) -> None:
-        while not self._stop_event.is_set():
+    def _monitor_loop(self, stopped: threading.Event) -> None:
+        while not stopped.is_set():
             try:
                 self.evaluate()
             except Exception:
                 logger.debug("ResourceGuard poll failed", exc_info=True)
             interval = 10.0 if active_turn_count() > 0 else 5.0
-            self._stop_event.wait(interval)
+            stopped.wait(interval)
 
     def status_snapshot(self) -> dict[str, Any]:
         with self._lock:
@@ -570,7 +731,7 @@ class ResourceGuard:
                 "avail_phys_bytes": sample.avail_phys_bytes if sample else None,
                 "avail_commit_bytes": sample.avail_commit_bytes if sample else None,
                 "python_rss_bytes": sample.python_rss_bytes if sample else 0,
-                "tree_private_bytes": self._host_tree_private_bytes,
+                "tree_private_bytes": self._fresh_host_tree_bytes(self._clock()),
                 "vector_scan_concurrency": self.vector_scan_concurrency(),
                 "effective_ollama_num_ctx": self.effective_ollama_num_ctx(),
             }

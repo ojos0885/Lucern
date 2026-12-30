@@ -7,6 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildPlanBInstaller, computePePayloadOffset } from '../platforms/windows-x64/setup-ui/build-installer.mjs';
+import { buildIsolatedInstaller, installerProfile } from './fixtures/installer-profile.mjs';
 
 const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const setupUiDir = path.join(desktopRoot, 'platforms/windows-x64/setup-ui');
@@ -72,48 +73,6 @@ test('Plan B WPF installer & uninstaller enforce ADR-A2 safety invariants and cl
 test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgrades/uninstalls cleanly in Chinese+space paths', {
   skip: process.platform !== 'win32',
 }, async () => {
-  // Snapshot existing HKCU\Software\Lucern\InstallDir so we never clobber a developer's real install
-  const regRead = (key, val) => {
-    try {
-      const out = execFileSync('reg.exe', val === '' ? ['query', key, '/ve'] : ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-      const m = out.match(/REG_\w+\s+([^\r\n]+)/);
-      const parsed = m ? m[1].trim() : null;
-      // On a clean Windows host (e.g. GitHub Actions), creating a subkey like `.pdf\OpenWithProgids`
-      // leaves the parent key's unnamed (Default) value unset, which `reg.exe /ve` prints as a
-      // localized placeholder (`(value not set)`, `(数值未设置)`, etc.). Confirm via .NET Registry
-      // so unset defaults always normalize to `null` regardless of OS locale.
-      if (val === '' && parsed !== null && /^\(.+\)$/.test(parsed) && /^HKCU\\/i.test(key)) {
-        const subKey = key.replace(/^HKCU\\/i, '');
-        const ps = [
-          '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
-          `$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($env:LUCERN_REG_SUBKEY)`,
-          'if ($null -eq $k) { exit 0 }',
-          '$v = $k.GetValue("", $null)',
-          'if ($null -ne $v) { [Console]::Out.Write("SET:" + [string]$v) }',
-        ].join('; ');
-        const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], {
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'],
-          env: { ...process.env, LUCERN_REG_SUBKEY: subKey },
-        });
-        return raw.startsWith('SET:') ? raw.slice(4) : null;
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
-  };
-  const prevInstallDir = regRead('HKCU\\Software\\Lucern', 'InstallDir');
-  const prevSchemeCmd = regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '');
-  const prevPdfDefault = regRead('HKCU\\Software\\Classes\\.pdf', '');
-  const prevPdfOpenWith = regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF');
-  const prevPdfCmd = regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', '');
-  const prevRegApp = regRead('HKCU\\Software\\RegisteredApplications', 'Lucern');
-  const desktopLnk = path.join(os.homedir(), 'Desktop', 'Lucern.lnk');
-  const startMenuLnk = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Lucern.lnk');
-  const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
-  const prevStartMenuLnk = (await pathExists(startMenuLnk)) ? await readFile(startMenuLnk) : null;
-
   // Deliberately NOT realpath(): on CI os.tmpdir() is an 8.3 short path (RUNNER~1); the installer must
   // record exactly the path passed via /D= (smoke-installer.ps1 compares the lucern:// command verbatim).
   const longWorkRoot = await mkdtemp(path.join(os.tmpdir(), 'Lucern 安装测试 '));
@@ -124,11 +83,12 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     if (short.includes('~') && await pathExists(short)) workRoot = short;
   } catch { /* keep long path */ }
   const fakeBuilt = path.join(workRoot, 'built');
-  const fakeLocalAppData = path.join(workRoot, 'fake_localappdata');
+  const { env: testEnv, regRead, local: fakeLocalAppData, shortcuts } = await installerProfile(workRoot);
+  const prevPdfDefault = regRead('HKCU\\Software\\Classes\\.pdf', '');
+  assert.equal(prevPdfDefault, 'Fixture.Reader');
   const installDir = path.join(workRoot, '目标 目录 app');
   const collisionDir = path.join(workRoot, '冲突 目录');
   const outExe = path.join(workRoot, 'Lucern-Windows-v1.3.0-Setup.exe');
-  const testEnv = { ...process.env, LOCALAPPDATA: fakeLocalAppData };
 
   try {
     await mkdir(path.join(fakeBuilt, 'resources', 'seed'), { recursive: true });
@@ -162,7 +122,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     await writeFile(wsModel, 'model-bytes', 'utf8');
     await writeFile(wsUser, '{"ok":true}', 'utf8');
 
-    await buildPlanBInstaller({
+    await buildIsolatedInstaller({
       sourceDir: fakeBuilt,
       outFile: outExe,
       iconPath: path.join(desktopRoot, 'assets/icon.ico'),
@@ -190,6 +150,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.ok(deepInstalled.length > 260, `deep path fixture too short: ${deepInstalled.length}`);
     assert.equal(await readFile(deepInstalled, 'utf8'), 'module.exports = 1;');
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
+    for (const shortcut of shortcuts) assert.equal(await pathExists(shortcut), true);
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), installDir);
     assert.equal(regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', ''), `"${path.join(installDir, 'Lucern.exe')}" "%1"`);
     // Verify non-hijacking user-level .pdf association (ProgID + OpenWithProgids + Capabilities)
@@ -229,6 +190,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await pathExists(path.join(installDir, 'NOTICE')), false);
     assert.equal(await pathExists(path.join(installDir, 'resources')), false);
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
+    for (const shortcut of shortcuts) assert.equal(await pathExists(shortcut), false);
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), null);
     assert.equal(regRead('HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', ''), null);
     assert.equal(regRead('HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', 'Lucern.PDF'), null);
@@ -241,36 +203,9 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await pathExists(wsModel), true);
     assert.equal(await pathExists(wsUser), true);
   } finally {
-    // Wait briefly for delayed uninstaller self-delete cmd, then clean temp dir and restore any prior registry keys & shortcuts
+    // The uninstaller schedules its own deletion after it exits.
     await new Promise(r => setTimeout(r, 1500));
     await rm(workRoot, { recursive: true, force: true }).catch(() => {});
-    if (prevDesktopLnk) await writeFile(desktopLnk, prevDesktopLnk).catch(() => {});
-    if (prevStartMenuLnk) await writeFile(startMenuLnk, prevStartMenuLnk).catch(() => {});
-    if (prevInstallDir) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Lucern', '/v', 'InstallDir', '/t', 'REG_SZ', '/d', prevInstallDir, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
-    if (prevSchemeCmd) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevSchemeCmd, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
-    if (prevPdfCmd) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\Lucern.PDF\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevPdfCmd, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
-    if (prevPdfOpenWith !== null) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', '/v', 'Lucern.PDF', '/t', 'REG_SZ', '/d', prevPdfOpenWith, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
-    if (prevRegApp) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\RegisteredApplications', '/v', 'Lucern', '/t', 'REG_SZ', '/d', prevRegApp, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
   }
 });
 
@@ -313,25 +248,9 @@ test('LZMA2 packaging leaves the already archived portable payload unchanged', {
 test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompressible chunks, RLE, empty files, tamper rejection, and beats LUCSFX01 ZIP', {
   skip: process.platform !== 'win32',
 }, async () => {
-  const regRead = (key, val) => {
-    try {
-      const out = execFileSync('reg.exe', val === '' ? ['query', key, '/ve'] : ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-      const m = out.match(/REG_\w+\s+([^\r\n]+)/);
-      return m ? m[1].trim() : null;
-    } catch {
-      return null;
-    }
-  };
-  const prevInstallDir = regRead('HKCU\\Software\\Lucern', 'InstallDir');
-  const prevSchemeCmd = regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '');
-  const desktopLnk = path.join(os.homedir(), 'Desktop', 'Lucern.lnk');
-  const startMenuLnk = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Lucern.lnk');
-  const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
-  const prevStartMenuLnk = (await pathExists(startMenuLnk)) ? await readFile(startMenuLnk) : null;
-
   const workRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-lzma2-stress-'));
   const fakeBuilt = path.join(workRoot, 'built');
-  const fakeLocalAppData = path.join(workRoot, 'fake_localappdata');
+  const { env: testEnv } = await installerProfile(workRoot);
   const installLzma2 = path.join(workRoot, 'install-lzma2');
   const installLzma2Parallel = path.join(workRoot, 'install-lzma2-parallel');
   const installZip = path.join(workRoot, 'install-zip');
@@ -340,7 +259,6 @@ test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompress
   const outLzma2Parallel = path.join(workRoot, 'Lucern-LZMA2-Parallel-Setup.exe');
   const outZip = path.join(workRoot, 'Lucern-ZIP-Setup.exe');
   const outTampered = path.join(workRoot, 'Lucern-Tampered-Setup.exe');
-  const testEnv = { ...process.env, LOCALAPPDATA: fakeLocalAppData };
 
   const sha = buf => createHash('sha256').update(buf).digest('hex');
 
@@ -386,7 +304,7 @@ test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompress
     await put('resources/runtime/one_byte.txt', Buffer.from([0x7a]));
 
     // Build LUCSFX02 (solid LZMA2 with 64 KiB dict to force heavy ring-buffer wraparound)
-    const lzmaRes = await buildPlanBInstaller({
+    const lzmaRes = await buildIsolatedInstaller({
       sourceDir: fakeBuilt,
       outFile: outLzma2,
       iconPath: path.join(desktopRoot, 'assets/icon.ico'),
@@ -402,7 +320,7 @@ test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompress
     assert.equal(lzmaRes.payloadMeta.blocks, 1);
 
     // Build parallel multi-block LUCSFX02 (exercises cross-block LZMA2 reset boundaries + uncompressed chunks)
-    const lzmaParallelRes = await buildPlanBInstaller({
+    const lzmaParallelRes = await buildIsolatedInstaller({
       sourceDir: fakeBuilt,
       outFile: outLzma2Parallel,
       iconPath: path.join(desktopRoot, 'assets/icon.ico'),
@@ -419,7 +337,7 @@ test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompress
     assert.ok(lzmaParallelRes.payloadMeta.blocks >= 4, `Expected >= 4 parallel blocks, got ${lzmaParallelRes.payloadMeta.blocks}`);
 
     // Build LUCSFX01 (ZIP) from identical sourceDir for size & backward-compat comparison
-    const zipRes = await buildPlanBInstaller({
+    const zipRes = await buildIsolatedInstaller({
       sourceDir: fakeBuilt,
       outFile: outZip,
       iconPath: path.join(desktopRoot, 'assets/icon.ico'),
@@ -520,17 +438,5 @@ test('LUCSFX02 solid LZMA2 handles multi-chunk dictionary wraparound, incompress
   } finally {
     await new Promise(r => setTimeout(r, 1500));
     await rm(workRoot, { recursive: true, force: true }).catch(() => {});
-    if (prevDesktopLnk) await writeFile(desktopLnk, prevDesktopLnk).catch(() => {});
-    if (prevStartMenuLnk) await writeFile(startMenuLnk, prevStartMenuLnk).catch(() => {});
-    if (prevInstallDir) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Lucern', '/v', 'InstallDir', '/t', 'REG_SZ', '/d', prevInstallDir, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
-    if (prevSchemeCmd) {
-      try {
-        execFileSync('reg.exe', ['add', 'HKCU\\Software\\Classes\\lucern\\shell\\open\\command', '/ve', '/t', 'REG_SZ', '/d', prevSchemeCmd, '/f'], { stdio: 'ignore' });
-      } catch { /* ignore */ }
-    }
   }
 });

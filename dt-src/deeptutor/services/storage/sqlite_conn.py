@@ -24,6 +24,7 @@ CLOUD_SYNC_PATHS_ENV = "LUCERN_CLOUD_SYNC_PATHS"
 READONLY_SCHEMA_MODE_ENV = "DEEPTUTOR_READONLY_SCHEMA_MODE"
 SQLITE_POOL_ENV = "LUCERN_SQLITE_POOL"
 SQLITE_MMAP_SIZE_ENV = "LUCERN_SQLITE_MMAP_SIZE"
+_MAX_IDLE_PER_THREAD = 16
 
 # Capture original sqlite3.connect at import time so monkeypatching in lifetime tests
 # (e.g. test_catalog_connection_lifetime.py) bypasses pooling deterministically.
@@ -288,7 +289,35 @@ class _PooledSqliteConnection:
         self._bucket = bucket
         self._owner_tid = entry.owner_tid
         self._start_total_changes = entry.raw_conn.total_changes
+        self._cursors: list[weakref.ReferenceType[sqlite3.Cursor]] = []
+        self._compact_at = 32
         self._closed = False
+
+    def _track(self, cursor: sqlite3.Cursor) -> sqlite3.Cursor:
+        # Batch removal of dead references on long leases. Most statements
+        # are short-lived and need neither a callback nor a dictionary.
+        if isinstance(cursor, sqlite3.Cursor):
+            if len(self._cursors) >= self._compact_at:
+                self._cursors = [ref for ref in self._cursors if ref() is not None]
+                self._compact_at = max(32, 2 * len(self._cursors))
+            self._cursors.append(weakref.ref(cursor))
+        else:
+            # An opaque factory wrapper cannot safely share its handle.
+            self._entry.retired = True
+        return cursor
+
+    def _close_cursors(self) -> None:
+        # Even closing the physical connection can leave a partially stepped
+        # statement pinning a WAL snapshot until its cursor is collected.
+        for ref in self._cursors:
+            cursor = ref()
+            if cursor is None:
+                continue
+            try:
+                sqlite3.Cursor.close(cursor)
+            except sqlite3.Error:
+                self._entry.retired = True
+        self._cursors.clear()
 
     def _check_open_and_thread(self) -> sqlite3.Connection:
         if self._closed:
@@ -309,6 +338,7 @@ class _PooledSqliteConnection:
         self._closed = True
         entry = self._entry
         raw = entry.raw_conn
+        self._close_cursors()
         try:
             if raw.in_transaction:
                 raw.rollback()
@@ -320,21 +350,40 @@ class _PooledSqliteConnection:
             # Retire changed handles. FK toggles inside a transaction are silent
             # no-ops, so a rollback must precede every PRAGMA check.
             expected = {
-                "foreign_keys": 1, "query_only": int(entry.readonly),
-                "temp_store": 2, "ignore_check_constraints": 0,
-                "writable_schema": 0, "busy_timeout": entry.busy_timeout_ms,
+                "foreign_keys": 1,
+                "query_only": int(entry.readonly),
+                "temp_store": 2,
+                "ignore_check_constraints": 0,
+                "writable_schema": 0,
+                "busy_timeout": entry.busy_timeout_ms,
                 "cache_size": entry.cache_size_pragma,
             }
             if not entry.readonly:
                 expected.update(synchronous=1, wal_autocheckpoint=1000)
-            if (raw.in_transaction or raw.isolation_level != "" or any(
-                raw.execute(f"PRAGMA {name}").fetchone() != (value,)
-                for name, value in expected.items()
-            )):
+            if (
+                raw.in_transaction
+                or raw.isolation_level != ""
+                or any(
+                    raw.execute(f"PRAGMA {name}").fetchone() != (value,)
+                    for name, value in expected.items()
+                )
+            ):
                 entry.retired = True
         except sqlite3.Error:
             entry.retired = True
 
+        # Keep exclusive ownership until all SQLite calls finish. A concurrent
+        # pool drain may retire an active lease but can close an idle one.
+        checkpoint_attempted = False
+        if not entry.readonly and not entry.retired:
+            try:
+                if (raw.total_changes - self._start_total_changes) >= 100:
+                    checkpoint_attempted = True
+                    raw.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            except sqlite3.Error:
+                pass
+
+        evicted = None
         with _POOL_REGISTRY_LOCK:
             should_close = (
                 entry.retired
@@ -346,16 +395,19 @@ class _PooledSqliteConnection:
             if should_close:
                 _POOL_REGISTRY.pop(id(entry), None)
             else:
-                self._bucket.idle[entry.key] = entry
+                # Checkout removes the key, so insertion order is last use.
+                # Only idle handles count against this worker's cache limit.
+                idle = self._bucket.idle
+                idle[entry.key] = entry
+                if len(idle) > _MAX_IDLE_PER_THREAD:
+                    evicted = idle.pop(next(iter(idle)))
+                    evicted.retired = True
+                    _POOL_REGISTRY.pop(id(evicted), None)
 
+        if evicted is not None:
+            _close_raw_entry(evicted, checkpoint=False)
         if should_close:
-            _close_raw_entry(entry, checkpoint=True)
-        elif not entry.readonly:
-            try:
-                if (raw.total_changes - self._start_total_changes) >= 100:
-                    raw.execute("PRAGMA wal_checkpoint(PASSIVE)")
-            except sqlite3.Error:
-                pass
+            _close_raw_entry(entry, checkpoint=not checkpoint_attempted)
 
     def __del__(self) -> None:
         if getattr(self, "_closed", True) or sys.is_finalizing():
@@ -365,6 +417,7 @@ class _PooledSqliteConnection:
         if entry is None:
             return
         try:
+            self._close_cursors()
             with _POOL_REGISTRY_LOCK:
                 entry.checked_out = False
                 entry.retired = True
@@ -384,15 +437,15 @@ class _PooledSqliteConnection:
 
     def execute(self, sql: str, parameters: Any = (), /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.execute(sql, parameters)
+        return self._track(raw.execute(sql, parameters))
 
     def executemany(self, sql: str, seq_of_parameters: Any, /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.executemany(sql, seq_of_parameters)
+        return self._track(raw.executemany(sql, seq_of_parameters))
 
     def executescript(self, sql_script: str, /) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
-        return raw.executescript(sql_script)
+        return self._track(raw.executescript(sql_script))
 
     def commit(self) -> None:
         raw = self._check_open_and_thread()
@@ -405,8 +458,8 @@ class _PooledSqliteConnection:
     def cursor(self, factory: Any = None) -> sqlite3.Cursor:
         raw = self._check_open_and_thread()
         if factory is None:
-            return raw.cursor()
-        return raw.cursor(factory)
+            return self._track(raw.cursor())
+        return self._track(raw.cursor(factory))
 
     def backup(self, target: Any, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
@@ -437,14 +490,20 @@ class _PooledSqliteConnection:
     def set_authorizer(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_authorizer(*args, **kwargs)
+        # These hooks belong to a single request. Keep them in force through
+        # rollback, then close the handle instead of sharing callbacks or
+        # previously authorized statements with the next lease.
+        self._entry.retired = True
 
     def set_progress_handler(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_progress_handler(*args, **kwargs)
+        self._entry.retired = True
 
     def set_trace_callback(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_trace_callback(*args, **kwargs)
+        self._entry.retired = True
 
     def enable_load_extension(self, enabled: bool, /) -> None:
         raw = self._check_open_and_thread()
@@ -524,7 +583,9 @@ def close_thread_local_connections(
             _POOL_EPOCH += 1
         # Finalizers can retire entries while this snapshot is being drained.
         for entry_id, entry in _POOL_REGISTRY.copy().items():
-            if prefix_resolved is not None and not _path_matches_prefix(entry.path_str, prefix_resolved):
+            if prefix_resolved is not None and not _path_matches_prefix(
+                entry.path_str, prefix_resolved
+            ):
                 continue
             if _POOL_REGISTRY.get(entry_id) is not entry:
                 continue
@@ -606,11 +667,11 @@ def _configure_physical_connection(
     conn.execute("PRAGMA temp_store=MEMORY")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute(f"PRAGMA cache_size={cache_size_val}")
-    if mmap_size_val > 0:
-        try:
-            conn.execute(f"PRAGMA mmap_size={mmap_size_val}")
-        except sqlite3.Error:
-            pass
+    # A zero limit must also override a nonzero SQLite build default.
+    try:
+        conn.execute(f"PRAGMA mmap_size={mmap_size_val}")
+    except sqlite3.Error:
+        pass
 
 
 def connect_sqlite(
@@ -693,7 +754,14 @@ def connect_sqlite(
 
             candidate = bucket.idle.pop(key, None)
             if candidate is not None:
-                if candidate.retired or candidate.epoch != _POOL_EPOCH:
+                # SQLite can silently ignore a mapping resize while a statement
+                # is active. Reopen on policy changes, including low-memory mode.
+                if (
+                    candidate.retired
+                    or candidate.epoch != _POOL_EPOCH
+                    or candidate.mmap_size_pragma != mmap_size_val
+                ):
+                    candidate.retired = True
                     _POOL_REGISTRY.pop(id(candidate), None)
                     stale_entries.append(candidate)
                 else:
@@ -748,7 +816,12 @@ def connect_sqlite(
                 raw_conn.row_factory = row_factory
             post_dev, post_ino = _stat_identity(resolved_path)
             if (post_dev, post_ino) != (0, 0):
-                bucket.stat_cache[stat_key] = (post_dev, post_ino, _PATH_CACHE_EPOCH, time.monotonic() + 1.0)
+                bucket.stat_cache[stat_key] = (
+                    post_dev,
+                    post_ino,
+                    _PATH_CACHE_EPOCH,
+                    time.monotonic() + 1.0,
+                )
             final_key = (path_str, readonly, post_dev, post_ino)
             with _POOL_REGISTRY_LOCK:
                 entry = _PoolEntry(

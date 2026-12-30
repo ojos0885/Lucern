@@ -42,35 +42,49 @@ def _clean_answers(value: Any) -> list[dict[str, Any]] | None:
 
 @router.websocket("/ws")
 async def unified_websocket(ws: WebSocket) -> None:
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers._stream_cleanup import cancel_and_drain
+    from deeptutor.api.routers._websocket import websocket_io
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.app.container import get_application_container
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(ws)
+    user_token = await ws_authenticate_and_accept(ws)
     if user_token is ws_auth_failed:
         return
 
-    await ws.accept()
-    closed = False
+    closed = asyncio.get_running_loop().create_future()
     subscription_tasks: dict[str, asyncio.Task[None]] = {}
+    closing: set[asyncio.Future[Any]] = set()
 
-    # Resolve once after authentication. Context variables are copied into
-    # subscription tasks, so the socket remains in one stable StoreScope.
-    container = getattr(ws.app.state, "application_container", None)
-    if container is None:
-        container = get_application_container()
-        await container.start()
-    turns = container.turns
+    def mark_closed() -> None:
+        if not closed.done():
+            closed.set_result(None)
+
+    async def receive_command() -> str:
+        # A replay writer can lose the socket while receive_text is idle.
+        # Only race reads while there is a background writer.
+        with websocket_io():
+            if not subscription_tasks:
+                return await ws.receive_text()
+            reader = asyncio.create_task(ws.receive_text())
+            try:
+                await asyncio.wait((reader, closed), return_when=asyncio.FIRST_COMPLETED)
+                if closed.done():
+                    raise WebSocketDisconnect()
+                return reader.result()
+            finally:
+                await cancel_and_drain(reader)
 
     async def safe_send(data: dict[str, Any]) -> None:
-        nonlocal closed
-        if closed:
+        if closed.done():
             return
+        payload = {**data, "protocol_version": PROTOCOL_VERSION}
+        text = json.dumps(payload, ensure_ascii=False, default=str)
         try:
-            payload = {**data, "protocol_version": PROTOCOL_VERSION}
-            await ws.send_text(json.dumps(payload, ensure_ascii=False, default=str))
-        except Exception:
-            closed = True
+            with websocket_io():
+                await ws.send_text(text)
+        except WebSocketDisconnect:
+            mark_closed()
 
     async def send_protocol_error(
         message: str,
@@ -131,17 +145,30 @@ async def unified_websocket(ws: WebSocket) -> None:
         task = subscription_tasks.pop(key, None)
         if task is None:
             return
-        task.cancel()
+        await cancel_and_drain(task, finishing=closing)
+
+    async def forward(events) -> None:
         try:
-            await task
-        except asyncio.CancelledError:
-            pass
+            async for event in events:
+                await safe_send(event)
+                if closed.done():
+                    break
+        finally:
+            # A failed write wakes the reader before this iterator has
+            # finished releasing its resources. Drain it in the owning task.
+            task = asyncio.current_task()
+            if task is not None:
+                closing.add(task)
+            try:
+                await events.aclose()
+            finally:
+                if task is not None:
+                    closing.discard(task)
 
     async def subscribe_turn(turn_id: str, after_seq: int = 0) -> None:
         async def _forward() -> None:
             try:
-                async for event in turns.subscribe_turn(turn_id, after_seq=after_seq):
-                    await safe_send(event)
+                await forward(turns.subscribe_turn(turn_id, after_seq=after_seq))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -152,6 +179,9 @@ async def unified_websocket(ws: WebSocket) -> None:
                     turn_id=turn_id,
                     retryable=True,
                 )
+            finally:
+                if subscription_tasks.get(turn_id) is asyncio.current_task():
+                    del subscription_tasks[turn_id]
 
         await stop_subscription(turn_id)
         subscription_tasks[turn_id] = asyncio.create_task(_forward())
@@ -159,8 +189,7 @@ async def unified_websocket(ws: WebSocket) -> None:
     async def subscribe_session(session_id: str, after_seq: int = 0) -> None:
         async def _forward() -> None:
             try:
-                async for event in turns.subscribe_session(session_id, after_seq=after_seq):
-                    await safe_send(event)
+                await forward(turns.subscribe_session(session_id, after_seq=after_seq))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -171,14 +200,23 @@ async def unified_websocket(ws: WebSocket) -> None:
                     session_id=session_id,
                     retryable=True,
                 )
+            finally:
+                if subscription_tasks.get(key) is asyncio.current_task():
+                    del subscription_tasks[key]
 
         key = f"session:{session_id}"
         await stop_subscription(key)
         subscription_tasks[key] = asyncio.create_task(_forward())
 
     try:
-        while not closed:
-            raw = await ws.receive_text()
+        # Resolve after authentication, within the identity cleanup boundary.
+        container = getattr(ws.app.state, "application_container", None)
+        if container is None:
+            container = get_application_container()
+            await container.start()
+        turns = container.turns
+        while not closed.done():
+            raw = await receive_command()
             try:
                 decoded = json.loads(raw)
             except json.JSONDecodeError:
@@ -296,7 +334,9 @@ async def unified_websocket(ws: WebSocket) -> None:
                 )
                 if accepted is None:
                     await send_command_ack(
-                        msg, accepted=False, error_code="coordination_unavailable",
+                        msg,
+                        accepted=False,
+                        error_code="coordination_unavailable",
                         message="Timed out waiting for turn cancellation. Retry Stop.",
                     )
                 elif not accepted:
@@ -386,8 +426,9 @@ async def unified_websocket(ws: WebSocket) -> None:
         logger.error("Unified WS error: %s", exc, exc_info=True)
         await send_error(str(exc), error_code="internal_error", retryable=True)
     finally:
-        closed = True
-        for key in list(subscription_tasks):
-            await stop_subscription(key)
-        if user_token is not None:
-            reset_current_user(user_token)
+        mark_closed()
+        try:
+            await cancel_and_drain(*subscription_tasks.values(), finishing=closing)
+        finally:
+            if user_token is not None:
+                reset_current_user(user_token)

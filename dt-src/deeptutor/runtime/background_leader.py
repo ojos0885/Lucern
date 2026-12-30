@@ -45,17 +45,40 @@ class BackgroundLeaderSupervisor:
         self._task: asyncio.Task[None] | None = None
         self._heartbeat_task: asyncio.Task[None] | None = None
         self._leadership_lost = asyncio.Event()
+        self._close_lock = asyncio.Lock()
         self._services_running = False
         self._started_service_count = 0
 
     async def start(self) -> None:
+        if self._close_lock.locked():
+            raise RuntimeError("Background services are stopping")
         if self.single_worker:
-            await self._start_services()
+            if self._services_running:
+                return
+            if self._task is not None:
+                await asyncio.shield(self._task)
+                return
+            # Desktop skips election, but close() still needs ownership of
+            # a partial startup so it can cancel and join it before teardown.
+            task = self._task = asyncio.create_task(self._start_services(), name="background-start")
+            try:
+                await task
+            finally:
+                if self._task is task:
+                    self._task = None
             return
         if self._task is None or self._task.done():
             self._task = asyncio.create_task(self._run(), name="background-leader")
 
     async def close(self) -> None:
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        # Keep the lease and heartbeat until every started service has stopped.
+        # Concurrent shutdown callers must not run the same callbacks twice.
+        async with self._close_lock:
+            await finish_worker_cleanup(self._close())
+
+    async def _close(self) -> None:
         task = self._task
         self._task = None
         if task is not None and not task.done():
@@ -91,13 +114,12 @@ class BackgroundLeaderSupervisor:
                     await self._while_leader(self.recovery_callback())
                     next_recovery = now + self.recovery_interval_seconds
                 try:
-                    await asyncio.wait_for(
-                        self._leadership_lost.wait(),
-                        timeout=min(
-                            self.election_interval_seconds,
-                            self.renew_interval_seconds / 2,
-                        ),
-                    )
+                    # Do not lose close() cancellation when the heartbeat fails
+                    # in the same loop iteration (Python 3.11 wait_for).
+                    async with asyncio.timeout(
+                        min(self.election_interval_seconds, self.renew_interval_seconds / 2)
+                    ):
+                        await self._leadership_lost.wait()
                     raise _LeadershipLost
                 except TimeoutError:
                     pass
@@ -173,22 +195,25 @@ class BackgroundLeaderSupervisor:
         finally:
             if not operation_task.done():
                 operation_task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await operation_task
             lost_task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await lost_task
-
+            # Drain both children without letting a cleanup error replace the
+            # supervisor's cancellation and restart the election loop.
+            await asyncio.gather(operation_task, lost_task, return_exceptions=True)
 
     async def _start_services(self) -> None:
         if self._services_running:
             return
+        startup = asyncio.current_task()
         try:
             for callback in self.start_callbacks:
                 # Count before awaiting so cancellation during a partial start still
                 # invokes the matching cleanup callback.
                 self._started_service_count += 1
                 await callback()
+                # A service can consume cancellation while finishing its own
+                # cleanup. Do not start the next one after shutdown.
+                if startup is not None and startup.cancelling():
+                    raise asyncio.CancelledError
         except asyncio.CancelledError:
             await self._stop_started_services()
             raise
@@ -201,14 +226,29 @@ class BackgroundLeaderSupervisor:
         if not self._services_running and not self._started_service_count:
             return
         await self._stop_started_services()
-        self._services_running = False
 
     async def _stop_started_services(self) -> None:
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        # Lease loss or a failed startup can begin rollback before close()
+        # cancels the owner. Finish that rollback instead of replaying stops.
+        await finish_worker_cleanup(self._drain_started_services())
+
+    async def _drain_started_services(self) -> None:
         stop_count = min(self._started_service_count, len(self.stop_callbacks))
+        owner = asyncio.current_task()
         for callback in reversed(self.stop_callbacks[:stop_count]):
-            with contextlib.suppress(Exception):
-                await callback()
+            pending = owner.cancelling() if owner is not None else 0
+            try:
+                with contextlib.suppress(Exception):
+                    await callback()
+            except asyncio.CancelledError:
+                # Awaiting a cancelled child can raise without a cancellation
+                # request on this task. Only the latter interrupts teardown.
+                if owner is None or owner.cancelling() > pending:
+                    raise
         self._started_service_count = 0
+        self._services_running = False
 
 
 __all__ = ["BackgroundLeaderSupervisor"]

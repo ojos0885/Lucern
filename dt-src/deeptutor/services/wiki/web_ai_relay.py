@@ -221,22 +221,34 @@ def build_web_ai_relay_prompt(
 
     context_lines: list[str] = []
     if clean_kc:
-        context_lines.append(f"- Knowledge Point: {clean_kc}" if lang_en else f"- 知识点：{clean_kc}")
+        context_lines.append(
+            f"- Knowledge Point: {clean_kc}" if lang_en else f"- 知识点：{clean_kc}"
+        )
     if clean_mid:
         loc_suffix = f" p.{int(locator)}" if locator is not None else ""
         context_lines.append(
-            f"- Material: {clean_mid}{loc_suffix}" if lang_en else f"- 教材出处：{clean_mid}{loc_suffix}"
+            f"- Material: {clean_mid}{loc_suffix}"
+            if lang_en
+            else f"- 教材出处：{clean_mid}{loc_suffix}"
         )
     elif locator is not None:
-        context_lines.append(f"- Page: p.{int(locator)}" if lang_en else f"- 页码：p.{int(locator)}")
+        context_lines.append(
+            f"- Page: p.{int(locator)}" if lang_en else f"- 页码：p.{int(locator)}"
+        )
     if clean_q:
         context_lines.append(f"- Question:\n{clean_q}" if lang_en else f"- 题目内容：\n{clean_q}")
     if clean_ans:
         context_lines.append(
             f"- My Current Attempt:\n{clean_ans}" if lang_en else f"- 我的作答：\n{clean_ans}"
         )
-    context_block = "\n".join(context_lines) if context_lines else (
-        "- (No additional question excerpt attached)" if lang_en else "- （未附带额外题干，请结合上下文引导）"
+    context_block = (
+        "\n".join(context_lines)
+        if context_lines
+        else (
+            "- (No additional question excerpt attached)"
+            if lang_en
+            else "- （未附带额外题干，请结合上下文引导）"
+        )
     )
 
     if lang_en:
@@ -291,7 +303,7 @@ def build_web_ai_relay_prompt(
         prompt_text = (
             f"{goal}\n\n"
             f"题目与上下文：\n{context_block}\n\n"
-            "请使用清晰 Markdown（或 JSON：`{\"summary\": \"...\", \"cards\": [{\"question\": \"...\", \"answer\": \"...\"}]}`）输出。"
+            '请使用清晰 Markdown（或 JSON：`{"summary": "...", "cards": [{"question": "...", "answer": "..."}]}`）输出。'
         )
 
     prompt_digest = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()[:16]
@@ -356,8 +368,12 @@ def _extract_cards_from_items(
             u_val = str(item.get(url_key) or "").strip()
             if u_val and not safe_link(u_val) and u_val not in dropped_urls:
                 dropped_urls.append(u_val)
-        q_clean = _sanitize_text_and_collect_urls(q_raw, workspace_id=workspace_id, dropped_urls=dropped_urls)
-        a_clean = _sanitize_text_and_collect_urls(a_raw, workspace_id=workspace_id, dropped_urls=dropped_urls)
+        q_clean = _sanitize_text_and_collect_urls(
+            q_raw, workspace_id=workspace_id, dropped_urls=dropped_urls
+        )
+        a_clean = _sanitize_text_and_collect_urls(
+            a_raw, workspace_id=workspace_id, dropped_urls=dropped_urls
+        )
         expl_clean = _sanitize_text_and_collect_urls(
             expl_raw, workspace_id=workspace_id, dropped_urls=dropped_urls
         )
@@ -456,7 +472,14 @@ def _parse_json_obj(
             )
 
         summary_parts: list[str] = []
-        for text_key in ("summary_markdown", "summary", "diagnosis", "analysis", "explanation", "hint"):
+        for text_key in (
+            "summary_markdown",
+            "summary",
+            "diagnosis",
+            "analysis",
+            "explanation",
+            "hint",
+        ):
             val = json_obj.get(text_key)
             if isinstance(val, str) and val.strip():
                 cleaned_part = _sanitize_text_and_collect_urls(
@@ -481,9 +504,7 @@ def _parse_json_obj(
         if summary_parts or cards:
             summary_md = "\n\n".join(summary_parts).strip()
             if not summary_md and cards:
-                summary_md = "\n".join(
-                    f"- **{c['question']}**: {c['answer']}" for c in cards
-                )
+                summary_md = "\n".join(f"- **{c['question']}**: {c['answer']}" for c in cards)
             summary_md = _sanitize_text_and_collect_urls(
                 summary_md,
                 workspace_id=workspace_id,
@@ -599,11 +620,9 @@ def _stage_relay_cards_to_inbox(
         )
         quality_score = int(audit.get("score") or 80)
         quality_issues = list(audit.get("issues") or [])
-        fp_raw = (
-            f"{source_kind}|{material_id.strip().casefold()}|"
-            f"{re.sub(r'\\s+', ' ', q_clean.casefold())[:240]}|"
-            f"{re.sub(r'\\s+', ' ', a_clean.casefold())[:160]}"
-        )
+        fp_question = re.sub(r"\\s+", " ", q_clean.casefold())[:240]
+        fp_answer = re.sub(r"\\s+", " ", a_clean.casefold())[:160]
+        fp_raw = f"{source_kind}|{material_id.strip().casefold()}|{fp_question}|{fp_answer}"
         fp = hashlib.sha256(fp_raw.encode("utf-8")).hexdigest()[:24]
 
         existing = conn.execute(
@@ -677,7 +696,11 @@ def import_web_ai_relay_reply(
         raise ValueError("raw_reply is required")
 
     explicit_mid = str(material_id or "").strip()
-    if explicit_mid and allowed_material_ids is not None and explicit_mid not in allowed_material_ids:
+    if (
+        explicit_mid
+        and allowed_material_ids is not None
+        and explicit_mid not in allowed_material_ids
+    ):
         raise PermissionError("This reading material is not assigned to this learning account.")
 
     entry_row: dict[str, Any] | None = None
@@ -696,7 +719,11 @@ def import_web_ai_relay_reply(
     eff_locator = (
         int(locator)
         if locator is not None
-        else (int(entry_row["locator"]) if entry_row and entry_row.get("locator") is not None else None)
+        else (
+            int(entry_row["locator"])
+            if entry_row and entry_row.get("locator") is not None
+            else None
+        )
     )
 
     relay_id = f"wrel_{uuid.uuid4().hex[:16]}"
@@ -839,9 +866,7 @@ def import_web_ai_relay_reply(
         relay_body = (summary_markdown or san.clean_text).strip()
         relay_block = f"[外部 AI 接力解析]\n{relay_body}"
         new_expl = (
-            f"{existing_expl.rstrip()}\n\n{relay_block}"
-            if existing_expl.strip()
-            else relay_block
+            f"{existing_expl.rstrip()}\n\n{relay_block}" if existing_expl.strip() else relay_block
         )
         conn.execute(
             "UPDATE notebook_entries SET explanation = ?, updated_at = ? WHERE id = ?",

@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { realpathSync } from 'node:fs';
-import { copyFile, cp, lstat, mkdir, open, readFile, realpath, rename, rm, unlink, chmod } from 'node:fs/promises';
+import { constants, realpathSync } from 'node:fs';
+import { copyFile, cp, lstat, mkdir, open, readFile, readdir, realpath, rename, rm, unlink, chmod } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -250,29 +250,47 @@ export async function moveDirectory(
   const commitKey = commitSrc
     ? (process.platform === 'win32' ? path.resolve(commitSrc).toLowerCase() : path.resolve(commitSrc))
     : '';
+  // Claim the destination before cleanup is allowed. A different installer
+  // can take over either name during a long copy.
+  const srcInfo = await lstat(await checkedDirectory(srcAbs), { bigint: true });
+  await checkedDirectory(path.dirname(dstAbs));
   await mkdir(path.dirname(dstAbs), { recursive: true, mode: 0o700 });
+  await mkdir(dstAbs, { mode: 0o700 });
+  const dstInfo = await lstat(await checkedDirectory(dstAbs), { bigint: true });
+  async function unchanged(directory, expected) {
+    await checkedDirectory(directory);
+    const current = await lstat(directory, { bigint: true });
+    if (!current.isDirectory() || current.dev !== expected.dev || current.ino !== expected.ino) {
+      throw new Error('Directory changed during cross-device copy.');
+    }
+  }
   try {
-    await cpFn(srcAbs, dstAbs, {
-      recursive: true,
-      force: false,
-      errorOnExist: true,
-      verbatimSymlinks: true,
-      ...(commitKey
-        ? {
-            filter: item => {
-              const resolved = process.platform === 'win32'
-                ? path.resolve(item).toLowerCase()
-                : path.resolve(item);
-              return resolved !== commitKey;
-            },
-          }
-        : {}),
-    });
+    const include = item => !commitKey || (process.platform === 'win32'
+      ? path.resolve(item).toLowerCase()
+      : path.resolve(item)) !== commitKey;
+    // With errorOnExist the claimed root is itself a conflict on some Node versions.
+    for (const name of await readdir(srcAbs)) {
+      const item = path.join(srcAbs, name);
+      if (!include(item)) continue;
+      await cpFn(item, path.join(dstAbs, name), {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+        verbatimSymlinks: true,
+        ...(commitKey ? { filter: include } : {}),
+      });
+    }
+    await unchanged(srcAbs, srcInfo);
+    await unchanged(dstAbs, dstInfo);
     if (commitSrc && await pathInfo(commitSrc)) {
-      await copyFileFn(commitSrc, commitDst);
+      await copyFileFn(commitSrc, commitDst, constants.COPYFILE_EXCL);
+      await unchanged(srcAbs, srcInfo);
+      await unchanged(dstAbs, dstInfo);
     }
   } catch (copyError) {
-    await rmFn(dstAbs, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+    await unchanged(dstAbs, dstInfo)
+      .then(() => rmFn(dstAbs, { recursive: true, force: true, maxRetries: 3 }))
+      .catch(() => {});
     throw copyError;
   }
   await rmFn(srcAbs, { recursive: true, force: true, maxRetries: 3 });

@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import asyncio
 import base64 as _b64
-from contextlib import aclosing
+from contextlib import aclosing, suppress
 import logging
-import re
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from deeptutor.api.routers._websocket import finish_websocket, run_until_disconnect, websocket_io
 from deeptutor.services.config import PROJECT_ROOT, load_config_with_main
 from deeptutor.services.llm import stream as llm_stream
 from deeptutor.services.llm.metrics import operation_usage_scope
@@ -207,7 +207,6 @@ SUPPORTED_JUDGE_LANGUAGES: frozenset[str] = frozenset(_JUDGE_SYSTEM_PROMPTS)
 
 from deeptutor.services.practice.grading import (  # noqa: E402
     evaluate_deterministic_quiz_grade,
-    extract_quiz_choice_set as _extract_choice_set,
 )
 
 
@@ -243,7 +242,11 @@ def _format_deterministic_fast_response(
     category = det["category"]
     zh = language == "zh"
     if verdict == "correct":
-        header = "✅ 正确 — 答案与标准答案经确定性核验等价。" if zh else "✅ Correct — Verified equivalent to the reference answer."
+        header = (
+            "✅ 正确 — 答案与标准答案经确定性核验等价。"
+            if zh
+            else "✅ Correct — Verified equivalent to the reference answer."
+        )
     elif verdict == "partial":
         header = (
             "⚠️ 部分正确 — 核心结果接近，但遗漏了部分条件或常数项（如 +C 或多选题漏选）。"
@@ -459,33 +462,33 @@ def _guess_image_mime(filename: str | None) -> str:
 @router.websocket("/questions/judge")
 async def websocket_quiz_judge(websocket: WebSocket):
     """Keep account scope balanced on every input, disconnect and error path."""
-    from deeptutor.api.routers.auth import ws_auth_failed, ws_require_auth
+    from deeptutor.api.routers.auth import ws_auth_failed, ws_authenticate_and_accept
     from deeptutor.multi_user.context import reset_current_user
 
-    user_token = await ws_require_auth(websocket)
+    user_token = await ws_authenticate_and_accept(websocket)
     if user_token is ws_auth_failed:
         return
     try:
-        await websocket.accept()
         await _run_quiz_judge(websocket)
     except WebSocketDisconnect:
         pass
     except Exception:
         logger.exception("AI judge request failed")
         try:
-            await websocket.send_json({"type": "error", "content": "AI judge request failed."})
+            with websocket_io():
+                await websocket.send_json({"type": "error", "content": "AI judge request failed."})
         except (WebSocketDisconnect, RuntimeError, ConnectionError):
             pass
     finally:
         try:
-            await websocket.close()
-        except Exception:
-            pass
-        if user_token is not None:
-            try:
-                reset_current_user(user_token)
-            except Exception:
-                logger.debug("AI judge context cleanup failed", exc_info=True)
+            with suppress(Exception):
+                await finish_websocket(websocket)
+        finally:
+            if user_token is not None:
+                try:
+                    reset_current_user(user_token)
+                except Exception:
+                    logger.debug("AI judge context cleanup failed", exc_info=True)
 
 
 async def _run_quiz_judge(websocket: WebSocket):
@@ -524,23 +527,25 @@ async def _run_quiz_judge(websocket: WebSocket):
 
     async def safe_send(payload: dict[str, Any]) -> bool:
         try:
-            await websocket.send_json(payload)
+            with websocket_io():
+                await websocket.send_json(payload)
             return True
         except (WebSocketDisconnect, RuntimeError, ConnectionError):
             return False
 
     try:
-        data = await websocket.receive_json()
+        with websocket_io():
+            data = await websocket.receive_json()
     except WebSocketDisconnect:
         return
     except Exception as exc:
         await safe_send({"type": "error", "content": f"Invalid request: {exc}"})
-        try:
-            await websocket.close()
-        except Exception:
-            pass
         return
 
+    await run_until_disconnect(websocket, _judge_answer(data, safe_send))
+
+
+async def _judge_answer(data, safe_send):
     if not isinstance(data, dict):
         await safe_send({"type": "error", "content": "Expected a request object."})
         return
@@ -559,10 +564,6 @@ async def _run_quiz_judge(websocket: WebSocket):
     question_text = (data.get("question") or "").strip()
     if not question_text:
         await safe_send({"type": "error", "content": "Question is required"})
-        try:
-            await websocket.close()
-        except Exception:
-            pass
         return
 
     requested_language = (data.get("language") or "").strip().lower()
@@ -657,10 +658,6 @@ async def _run_quiz_judge(websocket: WebSocket):
                 "content": ("No answer to judge — submit a typed answer or attach an image."),
             }
         )
-        try:
-            await websocket.close()
-        except Exception:
-            pass
         return
 
     if not await safe_send({"type": "started"}):
@@ -692,10 +689,6 @@ async def _run_quiz_judge(websocket: WebSocket):
                 )
                 if await safe_send({"type": "text", "content": fast_text}):
                     await safe_send({"type": "done", "usage_receipt": fast_op.receipt()})
-            try:
-                await websocket.close()
-            except Exception:
-                pass
             return
         user_prompt = user_prompt + _format_deterministic_prompt_note(det_grade, requested_language)
 
@@ -771,8 +764,3 @@ async def _run_quiz_judge(websocket: WebSocket):
                 "usage_receipt": operation.receipt() if operation else None,
             }
         )
-    finally:
-        try:
-            await websocket.close()
-        except Exception:
-            pass

@@ -4,6 +4,7 @@ import { lstat, open, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { redactText } from './log-redactor.mjs';
 import { checkedDirectory, privateFile } from './private-paths.mjs';
+import { discardResponse } from './response-cleanup.mjs';
 
 const maxTail = 256 * 1024;
 
@@ -74,6 +75,7 @@ export async function exportDesktopDiagnostics({ origin, session, logPath, memor
   const preview = await session.fetch(previewURL, { ...fetchOptions, headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(30000) });
   if (preview.status !== 200 || preview.url !== previewURL || !/^application\/json\b/i.test(preview.headers.get('content-type') ?? '')) {
+    void discardResponse(preview);
     throw new Error('Diagnostics export requires a local administrator.');
   }
   const gate = (await preview.json())?.redaction_gate;
@@ -89,11 +91,15 @@ export async function exportDesktopDiagnostics({ origin, session, logPath, memor
   const response = await session.fetch(url, { ...fetchOptions, method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/zip' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
   if (response.status !== 200 || response.url !== url || !/^application\/zip(?:;|$)/i.test(response.headers.get('content-type') ?? '')) {
+    void discardResponse(response);
     throw new Error('Diagnostics privacy checks failed.');
   }
   const disposition = response.headers.get('content-disposition') ?? '';
   const name = /\bfilename="?((?:lucern-diagnostics-)\d{8}\.zip)"?(?:;|$)/i.exec(disposition)?.[1];
-  if (!name) throw new Error('Invalid diagnostics filename.');
+  if (!name) {
+    void discardResponse(response);
+    throw new Error('Invalid diagnostics filename.');
+  }
   const archive = Buffer.from(await response.arrayBuffer());
   try {
     if (archive.length < 22 || archive.readUInt32LE(0) !== 0x04034b50) throw new Error('Invalid diagnostics archive.');

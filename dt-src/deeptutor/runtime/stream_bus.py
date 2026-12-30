@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from contextvars import Context
 from dataclasses import replace
 import json
 from threading import Lock
@@ -29,6 +30,38 @@ from typing import Any, AsyncIterator
 
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.trace import merge_trace_metadata
+
+
+class _SubscriberQueue(asyncio.Queue[StreamEvent | None]):
+    """Stage cross-loop deliveries in publication order until the owner runs."""
+
+    def __init__(self, lock: Lock) -> None:
+        super().__init__()
+        self.lock = lock
+        self.pending: list[StreamEvent] = []
+
+    def deliver(
+        self,
+        event: StreamEvent,
+        loop: asyncio.AbstractEventLoop,
+        current_loop: asyncio.AbstractEventLoop | None,
+    ) -> None:
+        # The bus holds lock. A local emit must queue behind any earlier
+        # foreign emit, even if this loop has not run its wakeup yet.
+        if not self.pending:
+            if loop is current_loop:
+                self.put_nowait(event)
+                return
+            # The callback only moves data. Do not capture the worker's
+            # request context or schedule one callback per buffered frame.
+            loop.call_soon_threadsafe(self._drain, context=Context())
+        self.pending.append(event)
+
+    def _drain(self) -> None:
+        with self.lock:
+            batch, self.pending = self.pending, []
+        for event in batch:
+            self.put_nowait(event)
 
 
 class StreamBus:
@@ -44,9 +77,7 @@ class StreamBus:
         # uvicorn loop, but desktop/TestClient hosts can serve sockets on
         # different loops; writing an asyncio.Queue from another loop does not
         # reliably wake its waiter.
-        self._subscribers: list[
-            tuple[asyncio.Queue[StreamEvent | None], asyncio.AbstractEventLoop]
-        ] = []
+        self._subscribers: list[tuple[_SubscriberQueue, asyncio.AbstractEventLoop]] = []
         self._closed = False
         self._history: list[StreamEvent] = []
         self._input_listeners: list[tuple[asyncio.Queue[str], asyncio.AbstractEventLoop]] = []
@@ -114,11 +145,19 @@ class StreamBus:
             current_loop = asyncio.get_running_loop()
         except RuntimeError:
             current_loop = None
-        for q, loop in list(self._subscribers):
-            if loop is current_loop:
-                q.put_nowait(event)
-            elif not loop.is_closed():
-                loop.call_soon_threadsafe(q.put_nowait, event)
+        for subscriber in list(self._subscribers):
+            q, loop = subscriber
+            if not loop.is_closed():
+                try:
+                    q.deliver(event, loop, current_loop)
+                    continue
+                except RuntimeError:
+                    if not loop.is_closed():
+                        raise
+            # A retiring WS loop cannot run its generator's finally block.
+            # Drop its queue without interrupting delivery to other clients.
+            q.pending.clear()
+            self._subscribers.remove(subscriber)
 
     def _flush_pending(self) -> None:
         if self._timer is not None:
@@ -168,12 +207,14 @@ class StreamBus:
             self._pending_bytes += size
             if self._timer is None:
                 self._timer = asyncio.get_running_loop().call_later(
-                    max(0, 0.016 - (monotonic() - self._last_delivery)), self.flush
+                    max(0, 0.016 - (monotonic() - self._last_delivery)),
+                    self.flush,
+                    context=Context(),
                 )
 
     async def subscribe(self, *, after_seq: int = 0) -> AsyncIterator[StreamEvent]:
         """Yield events until the bus is closed."""
-        q: asyncio.Queue[StreamEvent | None] = asyncio.Queue()
+        q = _SubscriberQueue(self._delivery_lock)
         subscriber = (q, asyncio.get_running_loop())
         # Pair snapshot and registration across producer/consumer event loops.
         with self._delivery_lock:
@@ -195,6 +236,7 @@ class StreamBus:
                 yield event
         finally:
             with self._delivery_lock:
+                q.pending.clear()
                 if subscriber in self._subscribers:
                     self._subscribers.remove(subscriber)
 
@@ -211,12 +253,16 @@ class StreamBus:
                 return
             self._closed = True
             subscribers = tuple(self._subscribers)
+            self._subscribers.clear()
+        # A parked capability may be waiting indefinitely for a client
+        # that can no longer reply. Keep already submitted answers intact.
+        self.submit_input("")
         for q, loop in subscribers:
             try:
-                if loop.is_running():
-                    loop.call_soon_threadsafe(q.put_nowait, None)
-                elif not loop.is_closed():
-                    q.put_nowait(None)
+                # A paused loop can already have final events queued by
+                # call_soon_threadsafe. Post EOF behind them even while paused.
+                if not loop.is_closed():
+                    loop.call_soon_threadsafe(q.put_nowait, None, context=Context())
             except RuntimeError:
                 continue
 
@@ -419,14 +465,16 @@ class StreamBus:
     ) -> str:
         """Pause capability execution and wait for user input from the frontend.
 
-        Returns the user's input, or an empty string if *timeout* seconds elapse
-        with no input (e.g. when running from a CLI that cannot send input).
+        Returns the user's input, or an empty string if the bus closes or
+        *timeout* seconds elapse with no input.
         Pass ``timeout=None`` (the default) to wait indefinitely for interactive
         clients; pass a finite value for headless/CLI entry points.
         """
         input_queue: asyncio.Queue[str] = asyncio.Queue()
         listener = (input_queue, asyncio.get_running_loop())
         with self._input_lock:
+            if self._closed:
+                return ""
             self._input_listeners.append(listener)
         try:
             await self.emit(
@@ -437,7 +485,8 @@ class StreamBus:
                     content=prompt,
                 )
             )
-            return await asyncio.wait_for(input_queue.get(), timeout=timeout)
+            async with asyncio.timeout(timeout):
+                return await input_queue.get()
         except asyncio.TimeoutError:
             return ""
         finally:
@@ -448,14 +497,14 @@ class StreamBus:
     def submit_input(self, content: str) -> None:
         """Receive user input from the frontend/WS and deliver to waiters."""
         with self._input_lock:
+            if self._closed:
+                content = ""
             listeners = self._input_listeners[:]
             self._input_listeners.clear()
         for q, loop in listeners:
             try:
-                if loop.is_running():
-                    loop.call_soon_threadsafe(q.put_nowait, content)
-                elif not loop.is_closed():
-                    q.put_nowait(content)
+                if not loop.is_closed():
+                    loop.call_soon_threadsafe(q.put_nowait, content, context=Context())
             except RuntimeError:
                 continue
 

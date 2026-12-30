@@ -1,69 +1,51 @@
 """Knowledge Base CRUD, raw files, visual assets, source pages & upload routes."""
 
 import asyncio
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from datetime import datetime
 import json
 import logging
 import mimetypes
-import os
 from pathlib import Path
 import re
 import shutil
 import traceback
-from typing import Annotated, Any, Literal
-from uuid import uuid4
+from typing import Any, Literal
 
 from fastapi import (
     APIRouter,
     BackgroundTasks,
-    Depends,
     File,
     Form,
     HTTPException,
     Query,
     UploadFile,
-    WebSocket,
-    WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import knowledge as knowledge_responses
-from deeptutor.api.routers.auth import require_admin
-from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
-from deeptutor.api.utils.task_id_manager import TaskIDManager
-from deeptutor.api.utils.task_log_stream import capture_task_logs, get_task_stream_manager
+from deeptutor.api.routers._streaming import StreamingResponse
+from deeptutor.api.utils.task_log_stream import get_task_stream_manager
 from deeptutor.core.errors import AccessError
 from deeptutor.knowledge.add_documents import (
-    DocumentAdder,
-    hashes_for_indexed_files,
     remove_raw_document,
 )
 from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
 from deeptutor.knowledge.kb_types import is_connected_kb, supports_local_raw_files
-from deeptutor.knowledge.manager import KnowledgeBaseManager
 from deeptutor.knowledge.naming import validate_knowledge_base_name
 from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
-from deeptutor.logging import PROCESS_LOG_PRIVATE_ATTR
 from deeptutor.multi_user.context import (
     get_current_user,
-    get_current_user_or_none,
-    reset_current_user,
-    set_current_user,
-)
-from deeptutor.multi_user.knowledge_access import (
-    assert_writable,
-    current_kb_base_dir,
-    current_kb_manager,
-    manager_for_resource,
-    resolve_kb,
 )
 from deeptutor.multi_user.knowledge_access import (
     list_visible_knowledge_bases as list_visible_kb_access,
 )
-from deeptutor.services.config import PROJECT_ROOT, load_config_with_main
+from deeptutor.multi_user.knowledge_access import (
+    manager_for_resource,
+    resolve_kb,
+)
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.rag.factory import (
     DEFAULT_PROVIDER,
@@ -71,13 +53,7 @@ from deeptutor.services.rag.factory import (
     PAGEINDEX_OSS_PROVIDER,
     normalize_provider_name,
 )
-from deeptutor.services.rag.linked_kb import (
-    LINKABLE_PROVIDERS,
-    assert_path_allowed,
-    probe_linked_folder,
-)
 from deeptutor.services.rag.visual_assets import VisualAssetStore
-from deeptutor.services.web_source.scheduler import get_web_source_sync_scheduler
 from deeptutor.services.workspace.knowledge import qualified_kb_id, workspace_id_for_kb_base_dir
 from deeptutor.utils.document_extractor import (
     MAX_EXTRACTED_CHARS_PER_DOC,
@@ -92,9 +68,9 @@ from deeptutor.utils.file_types import FileTypeRouter
 logger = logging.getLogger(__name__)
 
 from .shared import (
+    _DEFAULT_EXTRACT_TEXT_FROM_PATH,
     KnowledgeBaseInfo,
     UpdateKbSubjectRequest,
-    _DEFAULT_EXTRACT_TEXT_FROM_PATH,
     _assert_kb_writable_or_409,
     _assert_not_connected_kb,
     _assert_provider_ready,
@@ -122,8 +98,8 @@ from .tasks import (
     run_upload_processing_task,
 )
 
-
 router = APIRouter()
+
 
 def _resource_knowledge_bases() -> list[KnowledgeBaseInfo]:
     result = []
@@ -530,9 +506,7 @@ def list_kb_raw_files(kb_name: str):
         return {"files": []}
 
     kb_dir = raw_dir.parent
-    roles_map, role_sources = resolve_kb_document_roles(
-        kb_dir, persist_auto=False, sync_hub=False
-    )
+    roles_map, role_sources = resolve_kb_document_roles(kb_dir, persist_auto=False, sync_hub=False)
 
     files = []
     for entry in sorted(raw_dir.rglob("*"), key=lambda p: str(p).lower()):
@@ -652,9 +626,7 @@ def move_kb_file(kb_name: str, payload: MoveFilePayload):
     dest_dir.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), str(dest))
     new_rel = dest.relative_to(raw_dir.resolve()).as_posix()
-    VisualAssetStore(manager.get_knowledge_base_path(kb_name)).move_source(
-        source_rel, new_rel
-    )
+    VisualAssetStore(manager.get_knowledge_base_path(kb_name)).move_source(source_rel, new_rel)
     from deeptutor.knowledge.doc_roles import relocate_kb_document_role
 
     relocate_kb_document_role(manager.get_knowledge_base_path(kb_name), source_rel, new_rel)
@@ -950,9 +922,13 @@ def _delete_kb(kb_name: str) -> dict[str, str]:
         manager, resolved_name, _ = _writable_kb(kb_name)
         success = manager.delete_knowledge_base(resolved_name, confirm=True)
     except IndexingBusyError as exc:
-        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=409, detail={"code": "kb_busy", "message": str(exc)}
+        ) from exc
     except CleanupIncomplete as exc:
-        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}
+        ) from exc
     except (HTTPException, AccessError):
         # Re-raised before the catch-all below, which used to turn a 404 from
         # ``_writable_kb`` into a 500 whose detail read "404: ... not found".
@@ -1146,9 +1122,13 @@ async def upload_files(
             "task_id": task_id,
         }
     except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
-        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=409, detail={"code": "kb_busy", "message": str(exc)}
+        ) from exc
     except lifecycle.CleanupIncomplete as exc:
-        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}
+        ) from exc
     except (HTTPException, AccessError):
         raise
     except ValueError:
@@ -1259,7 +1239,9 @@ async def _create_knowledge_base_owned(
                 logger.info(f"Replacing empty KB shell '{name}' during re-import")
                 manager.delete_knowledge_base(name, confirm=True)
             else:
-                raise HTTPException(status_code=400, detail=f"Knowledge base '{name}' already exists")
+                raise HTTPException(
+                    status_code=400, detail=f"Knowledge base '{name}' already exists"
+                )
 
         rag_provider = _validate_registered_provider(rag_provider)
         embedding_selection, embedding_config = _resolve_embedding_form(
@@ -1439,9 +1421,13 @@ async def _create_knowledge_base_owned(
         }
 
     except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
-        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=409, detail={"code": "kb_busy", "message": str(exc)}
+        ) from exc
     except lifecycle.CleanupIncomplete as exc:
-        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}
+        ) from exc
     except (HTTPException, AccessError):
         raise
     except Exception as e:

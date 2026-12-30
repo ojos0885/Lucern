@@ -1,8 +1,9 @@
 """Auth router — login, logout, status, registration, profile, and user-management endpoints."""
 
+import asyncio
+from concurrent.futures import Future
 from contextlib import contextmanager
 from contextvars import Token as _CtxToken
-import asyncio
 import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -435,9 +436,7 @@ class LearnerProfileRequest(BaseModel):
 # Markers settable through PUT /profile. Image markers ("img:<version>") are
 # managed exclusively by the upload endpoint so users cannot point their
 # avatar at a file that was never validated.
-_ICON_MARKER_RE = re.compile(
-    r"^(?:icon:[a-z0-9-]{1,32}:[a-z0-9-]{1,32}|preset:[a-z0-9-]{1,32})$"
-)
+_ICON_MARKER_RE = re.compile(r"^(?:icon:[a-z0-9-]{1,32}:[a-z0-9-]{1,32}|preset:[a-z0-9-]{1,32})$")
 
 # User ids are generated as "u_<uuid hex>" (plus the "local-admin" /
 # "env-admin" sentinels); reject anything else before it reaches the
@@ -526,7 +525,9 @@ def _family_access():
     try:
         yield
     except FamilyProfileRevoked as exc:
-        raise HTTPException(status_code=409, detail="Profile removed. Select a profile again.") from exc
+        raise HTTPException(
+            status_code=409, detail="Profile removed. Select a profile again."
+        ) from exc
     except FamilyRegistryError as exc:
         raise HTTPException(status_code=503, detail="Family profile registry unavailable.") from exc
 
@@ -667,7 +668,9 @@ ws_auth_failed: _WsAuthFailed = _WsAuthFailed()
 # leaking memory when sockets disconnect normally.
 _SocketEntry = tuple[weakref.ref[WebSocket], str, asyncio.AbstractEventLoop | None]
 _ACTIVE_USER_WEBSOCKETS: dict[str, list[_SocketEntry]] = {}
-_ACTIVE_WS_LOCK = threading.Lock()
+# A final reference can disappear while another entry is being detached.
+_ACTIVE_WS_LOCK = threading.RLock()
+_WS_CLOSE_TIMEOUT_SECONDS = 2.0
 
 
 def _register_active_websocket(
@@ -678,8 +681,20 @@ def _register_active_websocket(
 ) -> None:
     if not user_id:
         return
+
+    def forget(dead: weakref.ref[WebSocket]) -> None:
+        # Do not retain the user's event loop until their next login. Compare
+        # registrations by identity so a stale callback cannot detach a new device.
+        with _ACTIVE_WS_LOCK:
+            entries = _ACTIVE_USER_WEBSOCKETS.get(user_id)
+            if entries is None:
+                return
+            entries[:] = [entry for entry in entries if entry[0] is not dead]
+            if not entries:
+                _ACTIVE_USER_WEBSOCKETS.pop(user_id, None)
+
     try:
-        ref = weakref.ref(ws)
+        ref = weakref.ref(ws, forget)
     except TypeError:
         return
     try:
@@ -715,13 +730,37 @@ def _detach_sockets(
 
 async def _close_socket(ws: WebSocket, code: int, reason: str) -> int:
     try:
-        try:
-            await ws.close(code=code, reason=reason[:120])
-        except TypeError:
-            await ws.close(code=code)
+        async with asyncio.timeout(_WS_CLOSE_TIMEOUT_SECONDS):
+            try:
+                await ws.close(code=code, reason=reason[:120])
+            except TypeError:
+                await ws.close(code=code)
         return 1
     except Exception:  # Connection may already be gone.
         return 0
+
+
+def _queue_socket_close(
+    loop: asyncio.AbstractEventLoop, ws: WebSocket, code: int, reason: str
+) -> Future[int]:
+    """Queue the close on its owner, independently of the caller's wait for delivery."""
+    receipt: Future[int] = Future()
+    pending = weakref.ref(receipt)
+
+    def finished(task: asyncio.Task[int]) -> None:
+        waiting = pending()
+        if waiting is not None and waiting.set_running_or_notify_cancel():
+            waiting.set_result(0 if task.cancelled() else task.result())
+
+    def start() -> None:
+        # A stopped loop can discard this callback without leaking a coroutine.
+        asyncio.create_task(_close_socket(ws, code, reason)).add_done_callback(finished)
+
+    try:
+        loop.call_soon_threadsafe(start)
+    except RuntimeError:  # The owner shut down between is_running() and scheduling.
+        receipt.set_result(0)
+    return receipt
 
 
 async def revoke_user_websockets(
@@ -732,15 +771,29 @@ async def revoke_user_websockets(
     device_credential_id: str | None = None,
 ) -> int:
     """Close live WebSockets on their respective ASGI loops."""
-    closed = 0
+    from deeptutor.api.routers._stream_cleanup import wait_for_cleanup
+
     current = asyncio.get_running_loop()
-    for ws, loop in _detach_sockets(user_id, device_credential_id):
+    targets = _detach_sockets(user_id, device_credential_id)
+    if not targets:
+        return 0
+
+    async def close_on_owner(ws: WebSocket, loop: asyncio.AbstractEventLoop | None) -> int:
         if loop is not None and loop is not current and loop.is_running():
-            task = asyncio.run_coroutine_threadsafe(_close_socket(ws, code, reason), loop)
-            closed += await asyncio.wrap_future(task)
-        else:
-            closed += await _close_socket(ws, code, reason)
-    return closed
+            receipt = _queue_socket_close(loop, ws, code, reason)
+            try:
+                async with asyncio.timeout(_WS_CLOSE_TIMEOUT_SECONDS):
+                    return await asyncio.wrap_future(receipt)
+            except TimeoutError:
+                # The owner may be suspended. It must still close the socket on wake.
+                return 0
+        return await _close_socket(ws, code, reason)
+
+    # These sockets have already left the registry. Start every close before
+    # waiting and finish them even if the requester disconnects in the meantime.
+    closing = asyncio.gather(*(close_on_owner(ws, loop) for ws, loop in targets))
+    await wait_for_cleanup(closing)
+    return sum(closing.result())
 
 
 def _disconnect_disabled_user(user_id: str) -> None:
@@ -752,13 +805,12 @@ def _disconnect_disabled_user(user_id: str) -> None:
         current = None
     for ws, loop in _detach_sockets(user_id):
         owner = loop if loop and loop.is_running() else current
-        close = _close_socket(ws, 4401, "Account disabled")
         if owner is None:
-            asyncio.run(close)
+            asyncio.run(_close_socket(ws, 4401, "Account disabled"))
         elif owner is current:
-            current.create_task(close)
+            current.create_task(_close_socket(ws, 4401, "Account disabled"))
         else:
-            asyncio.run_coroutine_threadsafe(close, owner)
+            _queue_socket_close(owner, ws, 4401, "Account disabled")
 
 
 register_disabled_user_handler(_disconnect_disabled_user)
@@ -776,10 +828,9 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
 
     Usage::
 
-        user_token = await ws_require_auth(ws)
+        user_token = await ws_authenticate_and_accept(ws)
         if user_token is ws_auth_failed:
             return
-        await ws.accept()
         try:
             ...
         finally:
@@ -789,8 +840,10 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
 
     ws_ok, ws_reason = validate_websocket_handshake(ws)
     if not ws_ok:
-        ws_code = 4001 if "paired device token" in ws_reason or "LAN companion" in ws_reason else 4003
-        await ws.close(code=ws_code)
+        ws_code = (
+            4001 if "paired device token" in ws_reason or "LAN companion" in ws_reason else 4003
+        )
+        await _close_socket(ws, ws_code, "")
         return ws_auth_failed
 
     payload = None
@@ -799,20 +852,20 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
         token = ws.query_params.get("token") or ws.cookies.get(_COOKIE_NAME)
         payload = decode_token(token) if token else None
         if not payload:
-            await ws.close(code=4001)
+            await _close_socket(ws, 4001, "")
             return ws_auth_failed
     else:
         try:
             local_user = resolve_local_family_user(ws)
         except (FamilyProfileRevoked, FamilyRegistryError):
-            await ws.close(code=4401)
+            await _close_socket(ws, 4401, "")
             return ws_auth_failed
     user_token = _install_current_user(payload, local_user=local_user)
     try:
         _install_request_workspace(ws)
     except HTTPException:
         reset_current_user(user_token)
-        await ws.close(code=4004)
+        await _close_socket(ws, 4004, "")
         return ws_auth_failed
     if payload is not None and payload.user_id:
         _register_active_websocket(
@@ -835,6 +888,29 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
         await _close_socket(ws, 4401, "Session revoked")
         return ws_auth_failed
     return user_token
+
+
+async def ws_authenticate_and_accept(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
+    """Transfer the identity to the handler only after a successful handshake."""
+    from starlette.websockets import WebSocketDisconnect
+
+    from deeptutor.api.routers._websocket import websocket_io
+    from deeptutor.multi_user import context
+
+    token = await ws_require_auth(ws)
+    if token is ws_auth_failed:
+        return token
+    accepted = False
+    try:
+        with websocket_io():
+            await ws.accept()
+        accepted = True
+        return token
+    except WebSocketDisconnect:
+        return ws_auth_failed
+    finally:
+        if not accepted and token is not None:
+            context.reset_current_user(token)
 
 
 async def require_admin(
@@ -1017,15 +1093,13 @@ async def require_learning_surface(
     # Cross-device sync (/api/sync/*) operates strictly inside the caller's own
     # per-user scope; admit any learner account that holds at least one active
     # learning surface.
-    if (
-        (request.url.path == "/api/sync" or request.url.path.startswith("/api/sync/"))
-        and any(learning_surface_allowed(surface) for surface in ("books", "chat", "reading"))
+    if (request.url.path == "/api/sync" or request.url.path.startswith("/api/sync/")) and any(
+        learning_surface_allowed(surface) for surface in ("books", "chat", "reading")
     ):
         return
 
-    if (
-        (request.url.path == "/api/wiki" or request.url.path.startswith("/api/wiki/"))
-        and any(learning_surface_allowed(surface) for surface in ("reading", "chat"))
+    if (request.url.path == "/api/wiki" or request.url.path.startswith("/api/wiki/")) and any(
+        learning_surface_allowed(surface) for surface in ("reading", "chat")
     ):
         return
 
@@ -1090,8 +1164,7 @@ def auth_status(
                     ],
                 )
         profiles = [
-            identity_responses.FamilyProfileSummary(**item)
-            for item in profiles_data["profiles"]
+            identity_responses.FamilyProfileSummary(**item) for item in profiles_data["profiles"]
         ]
         return AuthStatusResponse(
             enabled=False,
@@ -1192,7 +1265,9 @@ async def manage_family_profiles(
         affected = await asyncio.to_thread(_manage_family_profiles, body, request, response)
         if body.action == "delete":
             # Close immediately after commit, even if reading the response fails.
-            await revoke_user_websockets(str(body.profile_id).strip(), reason="Family profile removed")
+            await revoke_user_websockets(
+                str(body.profile_id).strip(), reason="Family profile removed"
+            )
         registry = await asyncio.to_thread(list_family_profiles)
     selected = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip()
     if body.action == "switch" and affected is not None:
@@ -1313,7 +1388,9 @@ def _manage_family_profiles(
                 detail="Cannot delete the primary local-admin profile.",
             )
         _verify_family_guardian_pin(body.guardian_pin)
-        was_active_cookie = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip() == target_id
+        was_active_cookie = (
+            str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip() == target_id
+        )
         try:
             removed = delete_family_profile(target_id)
         except ValueError as exc:
@@ -1459,7 +1536,6 @@ def login(body: LoginRequest, request: Request, response: Response) -> dict:
     _no_store(response)
     client_ip = _login_client_ip(request)
     _check_login_rate_limit(client_ip, body.username)
-
 
     # Standard JWT + bcrypt mode
     result = authenticate(body.username, body.password)
@@ -1679,6 +1755,7 @@ def complete_session_handoff(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Handoff request has no valid frontend host",
         )
+
     def issue(claims: dict) -> str:
         return create_token(
             claims["username"],
@@ -2319,7 +2396,6 @@ def _create_admin_user(
 ) -> dict:
     """Create one ordinary account through the shared admin provision path."""
     actor = current.username if current else "local"
-
 
     if any(item.get("username") == body.username for item in list_users()):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already taken")

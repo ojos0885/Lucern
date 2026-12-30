@@ -43,7 +43,7 @@ class MemoryCoordinator:
         self._events: dict[str, list[dict[str, Any]]] = {}
         self._event_waiters: dict[str, set[asyncio.Future[None]]] = {}
         self._commands: dict[str, list[tuple[str, TurnCommand]]] = {}
-        self._command_waiters: dict[str, asyncio.Event] = {}
+        self._command_waiters: dict[str, set[asyncio.Event]] = {}
         self._command_ids: dict[str, str] = {}
         # Released turns, oldest first, with when their tail may be dropped.
         self._retired: OrderedDict[str, float] = OrderedDict()
@@ -83,6 +83,8 @@ class MemoryCoordinator:
 
     async def acquire_turn(self, turn_id: str, session_id: str, owner_id: str) -> TurnLease | None:
         async with self._lock:
+            if self._closed:
+                return None
             current_turn_id = self._session_turns.get(session_id)
             current = self._turn_leases.get(current_turn_id or "")
             if self._active(current):
@@ -200,12 +202,18 @@ class MemoryCoordinator:
         """Wait without polling, including publication between read and wait."""
         async with self._lock:
             rows = self._events.get(turn_id, [])
-            if self._closed or (rows and _seq(rows[-1]) > after_seq):
+            if rows and _seq(rows[-1]) > after_seq:
                 return
+            if self._closed:
+                # close() wakes existing readers for a final journal read.
+                # A new wait cannot make progress or invent a terminal event.
+                raise asyncio.CancelledError("Turn coordinator is closed")
             waiter = asyncio.get_running_loop().create_future()
             self._event_waiters.setdefault(turn_id, set()).add(waiter)
         try:
-            await asyncio.wait_for(waiter, timeout=timeout)
+            # In 3.11 wait_for can swallow a disconnect that races a notification.
+            async with asyncio.timeout(timeout):
+                await waiter
         except TimeoutError:
             pass  # Periodic durable-state/lease checks still detect recovery.
         finally:
@@ -233,13 +241,13 @@ class MemoryCoordinator:
     ) -> TurnCommand | None:
         command = TurnCommand.create(turn_id, kind, payload, command_id=command_id)
         async with self._lock:
-            if command.command_id in self._command_ids:
+            if self._closed or command.command_id in self._command_ids:
                 return None
             self._command_ids[command.command_id] = turn_id
             rows = self._commands.setdefault(turn_id, [])
             stream_id = f"{len(rows) + 1}-0"
             rows.append((stream_id, command))
-            if waiter := self._command_waiters.get(turn_id):
+            for waiter in self._command_waiters.pop(turn_id, ()):
                 waiter.set()
             self._retire_if_unleased(turn_id)
             return command
@@ -251,15 +259,20 @@ class MemoryCoordinator:
             if self._closed or (rows and rows[-1][0] != after_id):
                 return
             event = asyncio.Event()
-            self._command_waiters[turn_id] = event
+            # Renewal and disconnect may overlap. Each wait owns its cleanup.
+            self._command_waiters.setdefault(turn_id, set()).add(event)
         try:
-            await asyncio.wait_for(event.wait(), timeout=timeout)
+            async with asyncio.timeout(timeout):
+                await event.wait()
         except TimeoutError:
             pass
         finally:
             async with self._lock:
-                if self._command_waiters.get(turn_id) is event:
-                    self._command_waiters.pop(turn_id)
+                waiters = self._command_waiters.get(turn_id)
+                if waiters is not None:
+                    waiters.discard(event)
+                    if not waiters:
+                        self._command_waiters.pop(turn_id)
 
     async def read_commands(
         self, turn_id: str, after_id: str = "0-0"
@@ -269,18 +282,19 @@ class MemoryCoordinator:
         except (TypeError, ValueError):
             after = 0
         async with self._lock:
+            if self._closed:
+                # The owner treats a failed read as lease loss. Empty batches
+                # would make it immediately re-enter the closed wait forever.
+                raise RuntimeError("Turn coordinator is closed")
             return [
                 (stream_id, command)
                 for stream_id, command in self._commands.get(turn_id, [])
                 if int(stream_id.split("-", 1)[0]) > after
             ]
 
-
-
-
     async def acquire_leader(self, owner_id: str) -> LeaderLease | None:
         async with self._lock:
-            if self._active(self._leader):
+            if self._closed or self._active(self._leader):
                 return None
             self._fencing_token += 1
             self._leader = LeaderLease(owner_id, self._fencing_token, self._expires_at())
@@ -316,8 +330,17 @@ class MemoryCoordinator:
     async def close(self) -> None:
         async with self._lock:
             self._closed = True
-            for waiter in self._command_waiters.values():
-                waiter.set()
+            # Wake readers only after revoking ownership. Retain the same
+            # replay window as release_turn and leave recovery IDs intact.
+            self._leader = None
+            self._session_turns.clear()
+            while self._turn_leases:
+                turn_id, _ = self._turn_leases.popitem()
+                self._retire(turn_id)
+            for waiters in self._command_waiters.values():
+                for waiter in waiters:
+                    waiter.set()
+            self._command_waiters.clear()
             for turn_id in list(self._event_waiters):
                 self._wake_event_waiters(turn_id)
 

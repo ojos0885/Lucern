@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
+import { EventEmitter, getEventListeners } from 'node:events';
 import { createServer } from 'node:http';
+import net from 'node:net';
 import { test } from 'node:test';
 import {
   captureControlPixels,
@@ -534,4 +535,238 @@ test('the attached launcher rechecks an interrupted preview before revealing the
     assert.deepEqual(calls, mode === 'clean' ? ['paint', 'dispose'] :
       mode === 'timeout' ? ['load', 'paint', 'dispose'] : ['paint', 'load', 'paint', 'dispose']);
   }
+});
+
+for (const broken of ['desktop:observe-content', 'desktop:end-content-observation']) {
+  test(`a renderer disappearing on ${broken} releases queued preview requests and observers`, async t => {
+    const server = createServer();
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const ipc = new EventEmitter();
+    let intercept, failed;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, mainFrame: { url: origin + '/chat' }, isDestroyed: () => false,
+      session: { webRequest: {
+        onBeforeRequest(_filter, fn) { intercept = fn; },
+        onErrorOccurred(_filter, fn) { failed = fn; },
+      } },
+      send(channel) { if (channel === broken) throw new Error('renderer disconnected'); },
+      loadURL: async () => { contents.emit('dom-ready'); },
+    });
+    const page = prepareDesktopPage(contents, contents.mainFrame.url, origin, ipc);
+    assert.equal(await page.loaded, true);
+    const replies = [];
+    for (const path of ['/api/auth/status', '/api/sessions']) {
+      intercept({ id: path, url: origin + path, method: 'GET', webContentsId: 1 }, r => replies.push(r));
+    }
+    assert.doesNotThrow(() => page.release(broken === 'desktop:observe-content'));
+    assert.equal(await page.frame, false);
+    assert.equal(page.usable(), false);
+    assert.deepEqual(replies, [{ cancel: true }, { cancel: true }]);
+    assert.equal(ipc.listenerCount('desktop:usable-frame'), 0);
+    assert.equal(ipc.listenerCount('desktop:visible-control'), 0);
+    assert.equal(contents.listenerCount('dom-ready'), 0);
+    assert.equal(intercept, undefined);
+    assert.equal(failed, undefined);
+    page.dispose();
+  });
+}
+
+for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success', 'slow-valid', 'slow-invalid']) {
+  test(`handoff (${failure}) releases deferred reads only after verified mount`, async t => {
+    const slow = failure.startsWith('slow-');
+    const success = failure === 'success' || failure === 'slow-valid';
+    const server = createServer();
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const ipc = new EventEmitter();
+    let intercept, nonce, active = true, mounted = false;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 7, mainFrame: { url: origin + '/chat' }, isDestroyed: () => false,
+      session: { webRequest: {
+        onBeforeRequest(_filter, fn) { intercept = fn; },
+        onErrorOccurred() {},
+      } },
+      send(_name, id) { nonce = id; },
+      loadURL: async () => { contents.emit('dom-ready'); },
+    });
+    const preload = prepareDesktopPage(contents, origin + '/chat', origin, ipc);
+    assert.equal(await preload.loaded, true);
+    let admittedEarly = false;
+    const read = new Promise(resolve =>
+      intercept({ id: 3, method: 'GET', url: origin + '/api/sessions', webContentsId: 7 }, result => {
+        admittedEarly = !result.cancel && !mounted;
+        resolve(result);
+      }));
+    if (slow) t.mock.timers.enable({ apis: ['setTimeout'] });
+    preload.release(true);
+    // If the host proves paint first, the renderer never sends a frame IPC.
+    if (!slow) ipc.emit('desktop:usable-frame', { sender: contents, senderFrame: contents.mainFrame }, nonce);
+    const result = handoffDesktopPage({
+      preload, runtimeId: 'local', current: () => active, timeout: slow ? 30000 : 200,
+      navigate: () => assert.fail('unexpected navigation'), paint: async () => true,
+      health: async () => {
+        if (failure === 'offline') throw new Error('offline');
+        if (failure === 'timeout') return new Promise(() => {});
+        if (failure === 'superseded') active = false;
+        if (slow) t.mock.timers.tick(8000);
+        const wrong = failure === 'identity' || failure === 'slow-invalid';
+        return { healthy: true, runtimeId: wrong ? 'foreign' : 'local' };
+      },
+      mount: async check => { check(); mounted = true; },
+    });
+    if (success) assert.equal(await result, true);
+    else await assert.rejects(result, /identity mismatch|offline|timed out|superseded/);
+    assert.equal(mounted, success);
+    assert.deepEqual(await read, { cancel: !success });
+    assert.equal(admittedEarly, false);
+    assert.equal(intercept, undefined);
+  });
+}
+
+for (const race of ['pending', 'connected', 'closed']) {
+  test(`cancelled preview rejects a ${race} loopback probe and releases the socket`, async t => {
+    let socket, navigations = 0;
+    t.mock.method(net.Socket.prototype, 'connect', function () {
+      socket = this;
+      return this; // Keep the real socket and timers, without dialing a port.
+    });
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, isDestroyed: () => false, send() {},
+      session: { webRequest: { onBeforeRequest() {}, onErrorOccurred() {} } },
+      loadURL: async () => { ++navigations; },
+    });
+    const lifetime = new AbortController();
+    const origin = 'http://127.0.0.1:18627';
+    const page = prepareDesktopPage(contents, origin + '/chat', origin, new EventEmitter(), lifetime.signal);
+    assert.ok(socket);
+    t.after(() => socket.destroy());
+    if (race === 'connected') socket.emit('connect');
+    if (race === 'closed') socket.destroy();
+    lifetime.abort();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(socket.destroyed, true);
+    const deadline = new Promise(resolve => setImmediate(() => resolve('pending')));
+    assert.equal(await Promise.race([page.available, deadline]), false);
+    assert.equal(await page.loaded, false);
+    assert.equal(navigations, 0);
+    assert.equal(page.usable(), false);
+  });
+}
+
+test('refused frontend probes release abort listeners between retries', async t => {
+  const lifetime = new AbortController();
+  const Controller = AbortController;
+  let probe;
+  t.mock.method(globalThis, 'AbortController', function () {
+    const controller = new Controller();
+    probe ??= controller.signal;
+    return controller;
+  });
+  const listeners = [];
+  t.mock.method(net.Socket.prototype, 'connect', function () {
+    setImmediate(() => {
+      listeners.push(getEventListeners(probe, 'abort').length);
+      this.destroy(new Error('connection refused'));
+      if (listeners.length === 4) lifetime.abort();
+    });
+    return this;
+  });
+  const contents = Object.assign(new EventEmitter(), {
+    id: 1, isDestroyed: () => false, send() {},
+    session: { webRequest: { onBeforeRequest() {}, onErrorOccurred() {} } },
+  });
+  const origin = 'http://127.0.0.1:18627';
+  const page = prepareDesktopPage(contents, origin + '/chat', origin, new EventEmitter(), lifetime.signal);
+  t.after(() => lifetime.abort());
+  assert.equal(await page.available, false);
+  assert.deepEqual(listeners, [1, 1, 1, 1]);
+  assert.equal(getEventListeners(probe, 'abort').length, 0);
+});
+
+for (const failure of ['stop', 'request', 'error', 'reply']) {
+  test(`a lost ${failure} handle cannot strand other requests when cancelling navigation`, async t => {
+    t.mock.method(net.Socket.prototype, 'connect', function () {
+      setImmediate(() => this.emit('connect'));
+      return this;
+    });
+    const ipc = new EventEmitter();
+    const origin = 'http://127.0.0.1:18627';
+    const dropped = [];
+    const gone = name => {
+      dropped.push(name);
+      if (name === failure) throw new Error('Object has been destroyed');
+    };
+    let intercept, finish;
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, isDestroyed: () => false, send() {},
+      session: { webRequest: {
+        onBeforeRequest(filter, fn) {
+          if (filter === null) gone('request');
+          intercept = fn;
+        },
+        onErrorOccurred(filter) { if (filter === null) gone('error'); },
+      } },
+      loadURL: () => new Promise(resolve => { finish = resolve; }),
+      stop: () => gone('stop'),
+    });
+    const page = prepareDesktopPage(contents, origin + '/chat', origin, ipc);
+    assert.equal(await page.available, true);
+    assert.equal(typeof finish, 'function');
+    t.after(() => finish());
+    const replies = [];
+    for (const path of ['/api/auth/status', '/api/sessions', '/api/settings/current']) {
+      intercept({ id: path, url: origin + path, method: 'GET', webContentsId: 1 }, result => {
+        if (path === '/api/auth/status') gone('reply');
+        replies.push([path, result.cancel]);
+      });
+    }
+    assert.doesNotThrow(() => page.release(false));
+    page.release(true);
+    page.dispose();
+    assert.equal(await page.invalidated, false);
+    assert.equal(await page.frame, false);
+    assert.equal(page.usable(), false);
+    assert.equal(ipc.listenerCount('desktop:usable-frame'), 0);
+    assert.deepEqual(dropped.sort(), ['error', 'reply', 'request', 'stop']);
+    assert.deepEqual(replies.sort(), [
+      ...(failure === 'reply' ? [] : [['/api/auth/status', true]]),
+      ['/api/sessions', true], ['/api/settings/current', true],
+    ]);
+    finish();
+    assert.equal(await page.loaded, false);
+  });
+}
+
+for (const status of [200, 307]) {
+  test(`cancelling a learning page probe invalidates pending HEAD ${status} results`, async t => {
+    const lifetime = new AbortController();
+    const url = 'http://127.0.0.1:18627/chat';
+    const headers = status === 200 ? { 'content-type': 'text/html' } : { location: '/login' };
+    const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status, headers }));
+    const ready = waitForLearningPage(url, lifetime.signal);
+    lifetime.abort();
+    assert.equal(await ready, false);
+    assert.equal(fetch.mock.callCount(), 1);
+    const [, options] = fetch.mock.calls[0].arguments;
+    assert.equal(options.method, 'HEAD');
+    assert.equal(options.redirect, 'manual');
+    assert.equal(options.signal.aborted, true);
+  });
+}
+
+test('a late HTML response after the attempt deadline requires a fresh probe', async t => {
+  const lifetime = new AbortController();
+  const expired = new AbortController();
+  let attempts = 0;
+  t.mock.method(AbortSignal, 'timeout', () => attempts ? lifetime.signal : expired.signal);
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++attempts === 1) expired.abort();
+    if (attempts > 2) lifetime.abort();
+    return new Response(null, { headers: { 'content-type': 'text/html' } });
+  });
+  assert.equal(await waitForLearningPage('http://127.0.0.1:18627/chat', lifetime.signal), true);
+  assert.equal(attempts, 2);
 });
