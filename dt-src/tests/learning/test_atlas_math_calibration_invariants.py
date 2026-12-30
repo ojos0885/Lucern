@@ -3507,3 +3507,51 @@ def test_senior_u02_power_coefficients_domains_and_parity():
             power = int(re.search(r"x\^\{(\d+)\}", stem).group(1))
             assert power > 0 and power % 2 == 0
             assert answer == "偶函数，在负半轴递减"
+
+
+def test_senior_u02_whole_number_price_and_fee_boundaries():
+    from fractions import Fraction
+
+    checked = Counter()
+    for item in _unit_questions(_H, 2, "t10.s3"):
+        stem, answer = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        nums = list(map(int, re.findall(r"\d+", stem)))
+        if ".boss09" in item["problem_id"]:
+            capacity, low, high = nums[:3]
+            assert low == 1 and high < capacity / 2
+            assert "限价" not in str(item["steps"])
+            values = [x * (capacity - x) for x in range(1, high + 1)]
+            assert int(answer) == (
+                (capacity // 2) ** 2 - max(values) if "放宽" in stem else max(values)
+            )
+            _, axis, _ = item["steps"]
+            assert axis["options"][axis["expected_answer"]] == str(capacity // 2)
+            assert len(set(axis["distractor_misconceptions"].values())) == 3
+            if "放宽" not in stem:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str((capacity // 2) ** 2): "domain_boundary_omitted",
+                        str(high * (capacity + high)): "sign_inversion",
+                        str(high**2): "hm_am_gm_eq_unverified",
+                    },
+                )
+        elif "销量" in stem:
+            assert "整数" in item["steps"][0]["prompt_zh"]
+            cost, capacity = nums
+            scores = [(x - cost) * (capacity - x) for x in range(cost, capacity + 1)]
+            assert int(answer) == max(scores)
+            if (cost + capacity) % 2:
+                assert scores.count(max(scores)) == 2
+                assert Fraction((capacity - cost) ** 2, 4) in {
+                    _rational_option(o["text"]) for o in item["final_options"]
+                }
+                checked["integer"] += 1
+        else:
+            cap, base, rate, duration = nums
+            assert "费" in item["steps"][0]["prompt_zh"]
+            assert "共收" in stem
+            assert int(answer) == base + max(0, duration - cap) * rate
+            checked["equal" if cap == duration else "above" if duration > cap else "below"] += 1
+    assert set(checked) == {"integer", "equal", "above", "below"}

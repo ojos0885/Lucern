@@ -1429,6 +1429,7 @@
       "misconception_codes": [
         "hm_piecewise_branch_err",
         "domain_boundary_omitted",
+        "formula_misapplied",
         "hm_am_gm_eq_unverified"
       ],
       "verifier_binding": {
