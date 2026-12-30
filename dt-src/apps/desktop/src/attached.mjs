@@ -3,6 +3,7 @@ import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitF
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
 import { discardResponse } from './response-cleanup.mjs';
+import { isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { updatePowerPause } from './shell-recovery.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { closeProbeAgent } from './processes.mjs';
@@ -516,7 +517,13 @@ async function boot() {
   }
 }
 
-if (!app.requestSingleInstanceLock()) {
+const singleInstanceAction = resolveQuitFlagAction({
+  hasSingleInstanceLock: app.requestSingleInstanceLock(),
+  argv: process.argv,
+});
+if (singleInstanceAction === 'exit-immediately') {
+  app.exit(0);
+} else if (singleInstanceAction === 'delegate-to-primary') {
   app.quit();
 } else {
   registerLucernProtocolClient(app);
@@ -557,6 +564,12 @@ if (!app.requestSingleInstanceLock()) {
   if (!existsSync(path.join(profile,'restore-transaction.json'))) admission = helper('--services');
   void admission?.catch(() => {}); // boot displays the error once the window exists.
   app.on('second-instance', (_event, argv) => {
+    if (quitting) return;
+    if (isQuitSignalArgv(argv)) {
+      // Only before-quit may take ownership of the asynchronous shutdown.
+      app.quit();
+      return;
+    }
     setupHandoff.captureUri(argv);
     pdfHandoff.capturePdf(argv);
     if (!handoffDone && splashWindow && !splashWindow.isDestroyed()) {

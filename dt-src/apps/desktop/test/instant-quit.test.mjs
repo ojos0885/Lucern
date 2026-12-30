@@ -24,8 +24,15 @@ app.setName = () => {};
 app.setPath = () => {};
 app.setAppUserModelId = () => {};
 app.commandLine = { appendSwitch: () => {} };
-app.requestSingleInstanceLock = () => true;
-app.whenReady = () => Promise.resolve();
+app.requestSingleInstanceLock = () => process.env.MOCK_QUIT_FLAG !== 'delegate';
+app.exit = code => events.push('app.exit:' + code);
+app.whenReady = () => {
+  if (['fresh', 'delegate'].includes(process.env.MOCK_QUIT_FLAG)) {
+    events.push('unexpected boot');
+    return new Promise(() => {});
+  }
+  return Promise.resolve();
+};
 app.quit = () => {
   events.push('app.quit');
   const ev = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
@@ -164,7 +171,7 @@ export function spawn(cmd, args) {
 `;
 
 async function runAttachedQuitScenario(tmpRoot, {
-  stopFails = false, flush = '', broken = '', expire = false, power = [], stall = '',
+  stopFails = false, flush = '', broken = '', expire = false, power = [], stall = '', quitFlag = '',
 } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
@@ -212,7 +219,12 @@ async function runAttachedQuitScenario(tmpRoot, {
       `  }`,
       `  return Response.json({ status: 'ready', auth_enabled: false });`,
       `};`,
+      `const quitOnly = ['fresh', 'delegate'].includes(process.env.MOCK_QUIT_FLAG);`,
+      `if (quitOnly) process.argv.push('--quit-if-running');`,
       `await import(${JSON.stringify(attachedUrl)});`,
+      `if (quitOnly) {`,
+      `  console.log(JSON.stringify({ events: globalThis.__mockElectron.events }));`,
+      `} else {`,
       `await globalThis.__mockElectron.mainCreated;`,
       `const power = ${JSON.stringify(power)};`,
       `if (power.length) await globalThis.__mockElectron.admitted.promise;`,
@@ -233,12 +245,17 @@ async function runAttachedQuitScenario(tmpRoot, {
       `}`,
       `if (process.env.MOCK_STALL) await started.promise;`,
       `const t0 = Date.now();`,
-      `globalThis.__mockElectron.app.quit();`,
+      `if (process.env.MOCK_QUIT_FLAG === 'running') {`,
+      `  const { app, events } = globalThis.__mockElectron;`,
+      `  app.emit('second-instance', {}, ['Lucern.exe', '--quit-if-running']);`,
+      `  if (!events.includes('app.quit')) { events.push('ignored'); app.quit(); }`,
+      `} else globalThis.__mockElectron.app.quit();`,
       `const syncCount = globalThis.__mockElectron.events.length;`,
       `const syncElapsedMs = Date.now() - t0;`,
       `globalThis.__mockElectron.flushResolve();`,
       `await globalThis.__mockElectron.quitAccepted;`,
       `console.log(JSON.stringify({ events: globalThis.__mockElectron.events, syncCount, syncElapsedMs }));`,
+      `}`,
     ].join('\n'),
     'utf8',
   );
@@ -251,6 +268,7 @@ async function runAttachedQuitScenario(tmpRoot, {
       MOCK_BROKEN: broken,
       MOCK_FLUSH: flush,
       MOCK_STALL: stall,
+      MOCK_QUIT_FLAG: quitFlag,
     },
     timeout: 15000,
   });
@@ -288,6 +306,21 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const quitFlag of ['fresh', 'delegate', 'running']) {
+  test(`attached --quit-if-running respects the instance lock (${quitFlag})`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-lock-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { quitFlag });
+    if (quitFlag === 'fresh') return assert.deepEqual(events, ['app.exit:0']);
+    if (quitFlag === 'delegate') return assert.deepEqual(events, ['app.quit', 'before-quit-prevented:false']);
+    assert.ok(!events.includes('ignored'), events.join(', '));
+    assert.equal(events.filter(event => event === 'spawn:--services').length, 1);
+    assert.equal(events.filter(event => event === 'spawn:--stop').length, 1);
+    assert.ok(events.includes('serviceOwner.stdin.end'));
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
 
 for (const broken of ['main.hide', 'splash.destroy', 'main.destroy']) {
   test(`a failed ${broken} cannot prevent storage flush or leave the owner running`, async t => {
