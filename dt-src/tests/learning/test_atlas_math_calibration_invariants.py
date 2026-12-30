@@ -3202,3 +3202,126 @@ def test_junior_parallel_line_does_not_force_equal_angles(angle, mode):
         assert "pair='f'" in html
         assert "ap-right" in html and "ap-split-up" in html
         assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", html))
+
+
+def test_senior_u02_monotonicity_requires_one_interval_and_ordered_inputs():
+
+    for item in _unit_questions(_H, 2, "t04.s1", "t04.s2", "t04.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        k = item["sub_kc_id"][-6:]
+        ans = item["final_answer"]
+        st = item["steps"][-1]
+        if k == "t04.s1":
+            if "反驳" in stem:
+                n = int(re.search(r"x-(\d+)", stem).group(1))
+                for key, opt in st["options"].items():
+                    x, y = map(int, re.findall(r"-?\d+", opt))
+                    assert x < y and n not in (x, y)
+                    valid = 1 / (x - n) < 1 / (y - n)
+                    assert valid == (key == st["expected_answer"])
+            elif "-1/(x+" in stem:
+                n, x, y = map(int, re.search(r"x\+(\d+)\).*?x=(-?\d+).*?x=(-?\d+)", stem).groups())
+                assert x < -n < y and ans == f"$g({x})>0>g({y})$"
+            else:
+                assert "递减" in ans and "整体无单调性" in ans
+                assert sum("整体" in opt for opt in st["options"].values()) >= 3
+                assert "跨" in st["action_zh"]
+        elif ".boss04" in item["problem_id"]:
+            assert "移项得" not in str(item["steps"])
+            assert "hm_monotone_interval_union" not in str(item["steps"])
+            if "改为" in stem:
+                assert ans == "85/2" and "递增" in st["action_zh"]
+            else:
+                n = int(re.search(r"x\+(\d+)/x", stem).group(1))
+                root = math.isqrt(n)
+                assert root**2 == n and int(ans) == 2 * root
+                assert "st" in st["action_zh"]
+        elif k == "t04.s2":
+            if "a<b" in stem:
+                n, m = map(int, re.search(r"\(x-(\d+)\)\^2.*?(\d+)\\le a", stem).groups())
+                assert m > n and f"(b-a)(a+b-{2 * n})>0" in ans
+                assert all("(b-a)" in opt or "(a-b)" in opt for opt in st["options"].values())
+            elif "x<y" in stem:
+                assert ans == "$g(x)>g(y)$"
+            else:
+                m, n = map(int, re.search(r"f\((\d+)\)-f\((\d+)\)", stem).groups())
+                assert int(ans) == m - n
+        else:
+            limit, x = map(int, re.search(r"0,(\d+)\].*?[fg]\((\d+)\)", stem).groups())
+            assert x < limit
+            decreasing = "递减" in stem
+            closed = r"\le" in stem
+            expected = (
+                f"$[0,{x})$"
+                if not decreasing
+                else (f"$[{x},{limit}]$" if closed else f"$({x},{limit}]$")
+            )
+            assert ans == expected
+            codes = st["distractor_misconceptions"]
+            assert set(codes.values()) == {
+                "hm_ineq_endpt_eq_err",
+                "domain_boundary_omitted",
+                "sign_inversion",
+            }
+
+
+def test_senior_u02_extrema_require_an_attainable_point():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 2, "t05.s1", "t05.s2", "t05.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        k = item["sub_kc_id"][-6:]
+        ans = item["final_answer"]
+        st = item["steps"][-1]
+        if k == "t05.s1":
+            assert all("最大值" in opt and "最小值" in opt for opt in st["options"].values())
+            if "温度" in stem:
+                lo, hi = map(int, re.search(r"\[(\d+),(\d+)\)", stem).groups())
+                assert "无最小值" in ans and [int(v) for v in re.findall(r"\d+", ans)] == [hi - lo]
+            else:
+                shift, right = map(int, re.search(r"x\+(\d+).*?0,(\d+)", stem).groups())
+                closed = "[0," in stem
+                assert ("无最大值" if closed else "无最小值") in ans.replace("没有", "无")
+                assert [int(v) for v in re.findall(r"\d+", ans)] == [
+                    shift if closed else right + shift
+                ]
+        elif k == "t05.s2":
+            if r"0<x\le" in stem:
+                limit, p = map(int, re.search(r"0<x\\le (\d+).*?x\+(\d+)/x", stem).groups())
+                root = math.isqrt(p)
+                assert p == root**2 and 0 < limit < root
+                assert _rational_option(ans) == limit + Fraction(p, limit)
+                assert "st" in st["action_zh"] and "递减" in st["action_zh"]
+                assert (
+                    st["distractor_misconceptions"][
+                        next(
+                            code for code, value in st["options"].items() if value == str(2 * root)
+                        )
+                    ]
+                    == "hm_am_gm_eq_unverified"
+                )
+            elif "负半轴" in stem:
+                p = int(re.search(r"t\+(\d+)/t", stem).group(1))
+                assert int(ans) < 0 and int(ans) ** 2 == p
+                assert "s=-t" in st["action_zh"]
+            else:
+                a, b = map(int, re.search(r"y=(\d+)x\+\\dfrac\{(\d+)", stem).groups())
+                assert _rational_option(ans) > 0 and _rational_option(ans) ** 2 == Fraction(b, a)
+        elif "求 $t$ 的最大值" in stem:
+            lo, hi = map(int, re.search(r"\[(\d+),(\d+)\]", stem).groups())
+            assert int(ans) == hi
+            errors = {
+                _rational_option(o["text_zh"])
+                for o in item.get("eedi_choices", [])
+                if not o["is_correct"]
+            }
+            if errors:
+                assert errors == {lo, hi + lo, Fraction(hi + lo, 2)}
+        elif "求 $t$ 的最小值" in stem:
+            vertex, width = map(int, re.search(r"x-(\d+).*?t\+(\d+)", stem).groups())
+            assert int(ans) == vertex - width
+        else:
+            vertex, lo, hi = map(int, re.search(r"x-(\d+).*?\[(\d+),(\d+)\]", stem).groups())
+            assert int(ans) == max((lo - vertex) ** 2, (hi - vertex) ** 2)
