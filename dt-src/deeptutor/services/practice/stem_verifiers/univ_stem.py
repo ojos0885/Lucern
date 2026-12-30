@@ -5627,6 +5627,36 @@ def _mat_zero(mat: Any) -> bool:
         return mat.is_zero_matrix
 
 
+def _matrix_elimination_ok(mat: Any) -> bool:
+    """Bound coefficient growth before a determinant, factorization or rank."""
+    order = min(mat.rows, mat.cols)
+    bits = 0
+    sizes = []
+    factors = set()
+    operations = 0
+    for value in mat:
+        if value.is_Rational:
+            bits += int(value.p).bit_length() + int(value.q).bit_length()
+            if bits > 32768:
+                return False
+            continue
+        # Distinct algebraic products survive coefficient collection. Even a
+        # 5x5 dense matrix of square roots can produce 120 separate products.
+        if order > 4:
+            return False
+        factors.add(value.as_coeff_Mul()[1])
+        if order == 4 and len(factors) > 4:
+            return False
+        operations += int(value.count_ops())
+        if operations > 64:
+            return False
+        sizes.append(_est_calc_terms(value, _MUL_TERM_CAP))
+    if not sizes:
+        return True
+    # At most one entry per row in a term of the determinant expansion.
+    return math.factorial(order) * math.prod(sorted(sizes, reverse=True)[:order]) <= _MUL_TERM_CAP
+
+
 def _symmetric_inertia(mat: Any) -> tuple[int, int, int] | None:
     """Count positive, negative and zero eigenvalues using exact signs only."""
     if (
@@ -5635,6 +5665,16 @@ def _symmetric_inertia(mat: Any) -> tuple[int, int, int] | None:
         or not _mat_all_real(mat)
         or not _mat_zero(mat.T - mat)
     ):
+        return None
+    if mat.is_diagonal():
+        diagonal = mat.diagonal()
+        positives = sum(v.is_positive is True for v in diagonal)
+        negatives = sum(v.is_negative is True for v in diagonal)
+        zeroes = sum(v.is_zero is True for v in diagonal)
+        if positives + negatives + zeroes != mat.rows:
+            return None
+        return positives, negatives, zeroes
+    if not _matrix_elimination_ok(mat):
         return None
     # A real symmetric matrix has only real eigenvalues. For a real-rooted
     # polynomial Descartes' sign rule is exact. The trailing zero coefficients
@@ -5668,8 +5708,12 @@ def _matrices_similar(m1: Any, m2: Any) -> bool | None:
 
     if m1.shape != m2.shape or m1.rows != m1.cols:
         return False
-    if m1 == m2:
+    if m1 == m2 or (
+        m1.is_diagonal() and m2.is_diagonal() and Counter(m1.diagonal()) == Counter(m2.diagonal())
+    ):
         return True
+    if not (_matrix_elimination_ok(m1) and _matrix_elimination_ok(m2)):
+        return None
     deadline = time.perf_counter() + 0.25
     try:
         c1 = m1.charpoly().all_coeffs()
@@ -5726,6 +5770,8 @@ def _construction_shape_ok(
 ) -> bool:
     """Check only dimensions the problem explicitly specifies."""
     if a is None or b is None or a.shape != b.shape or a.rows != a.cols:
+        return False
+    if not (_matrix_elimination_ok(a) and _matrix_elimination_ok(b)):
         return False
     if a.free_symbols or b.free_symbols or not (_mat_all_real(a) and _mat_all_real(b)):
         return False
@@ -6467,11 +6513,9 @@ def _verify_linalg_json(
                 if target_rel == "congruent_not_similar":
                     in_a = _symmetric_inertia(Aa)
                     in_b = _symmetric_inertia(Ba)
-                    t_cp = sp.Symbol("_cp_t")
-                    diff_eigs = (
-                        _simplify_checked(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr())
-                        != 0
-                    )
+                    # Real symmetric matrices are similar exactly when their
+                    # spectra agree. Do not treat an inconclusive result as false.
+                    diff_eigs = _matrices_similar(Aa, Ba) is False
                     if in_a is not None and in_b is not None and in_a == in_b and diff_eigs:
                         return _sv_ok(
                             "stem_univ_linalg",
@@ -6654,7 +6698,7 @@ def _matches_prescribed_spectrum(matrix: Any, roots: Any, defective: Any, sp: An
             return False
         if matrix.is_diagonal() and Counter(matrix.diagonal()) == multiplicities:
             return not defective
-        if matrix.free_symbols or (n > 8 and any(not v.is_Rational for v in matrix)):
+        if matrix.free_symbols or not _matrix_elimination_ok(matrix):
             return False
         # Synthetic division by each prescribed linear factor. Exact zero
         # remainders establish the characteristic polynomial with multiplicities.
@@ -6667,7 +6711,7 @@ def _matches_prescribed_spectrum(matrix: Any, roots: Any, defective: Any, sp: An
                 for coefficient in coeffs[1:-1]:
                     quotient.append(coefficient + root * quotient[-1])
                 remainder = coeffs[-1] + root * quotient[-1]
-                if not _sym_equal(remainder, sp.S.Zero):
+                if remainder.is_zero is False or not _sym_equal(remainder, sp.S.Zero):
                     return False
                 coeffs = quotient
         # Distinct roots have a one-dimensional eigenspace automatically.
