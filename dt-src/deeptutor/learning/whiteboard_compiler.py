@@ -2337,8 +2337,14 @@ class PendingQuickChecks:
             for value in [check.expected_answer_canonical, *check.accepted_variants]
             if (form := _answer_form(value))
         }
+        # Older decks copy the prompt or just the key into the review field.
+        # Only a distinct worked solution is safe to match as a substring.
         self._solutions = {
-            form for check in checks if (form := _answer_form(check.solution_markdown or ""))
+            form
+            for check in checks
+            if (form := _answer_form(check.solution_markdown or ""))
+            and form not in self._answers
+            and form != _answer_form(check.question_zh)
         }
         self._numbers = {
             Fraction(a)
