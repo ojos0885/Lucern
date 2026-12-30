@@ -1746,6 +1746,39 @@ def _find_non_smooth_interior_zeros_mp(
     return deduped
 
 
+def _definite_integral_fields(raw: str) -> tuple[str, str, str, str] | None:
+    """Read one entire integral. A prefix, trailing term or second integral changes its value."""
+    text = raw.strip("$ ")
+    header = re.match(r"(?:\\displaystyle\s*)?(?:\\int|∫)(?:\s*\\limits)?", text)
+    if not header or "=" in text:
+        return None
+    rest = text[header.end() :].lstrip()
+    bounds = []
+    for marker in ("_", "^"):
+        if not rest.startswith(marker):
+            return None
+        rest = rest[1:].lstrip()
+        if rest.startswith("{"):
+            group = _scan_balanced(rest, 0, "{", "}")
+            if not group or not group[0].strip():
+                return None
+            bound, end = group
+        else:
+            simple = re.match(r"[+-]?(?:\d+(?:\.\d+)?|\\(?:pi|infty)|∞|[a-zA-Z])", rest)
+            if not simple:
+                return None
+            bound, end = simple[0], simple.end()
+        bounds.append(bound)
+        rest = rest[end:].lstrip()
+    differential = re.search(r"(?:\\mathrm\{d\}|d)\s*([a-zA-Z])$", rest)
+    if not differential:
+        return None
+    integrand = rest[: differential.start()].strip().removesuffix(r"\,").strip()
+    if r"\int" in integrand or "∫" in integrand:
+        return None
+    return bounds[0], bounds[1], integrand or "1", differential[1]
+
+
 def _eval_definite_integral_bounded(
     integrand: Any,
     var: Any,
@@ -3016,21 +3049,19 @@ def verify_univ_calc_answer(
     ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
 
     # Definite integral expression in expected vs numeric/symbolic answer (250ms timeout + mpmath.quad)
-    m_def_exp = re.search(
-        r"(?:\\int|∫)\s*_\{?\s*([^}\s]+)\s*\}?\s*\^\{?\s*([^}\s]+)\s*\}?\s*(.+?)\s*(?:\\mathrm\{d\}|d)\s*([a-zA-Z])",
-        exp_raw,
-    )
+    m_def_exp = _definite_integral_fields(exp_raw)
     if m_def_exp and r"\int" not in ans_raw and "∫" not in ans_raw:
         import sympy as sp
 
-        lo_e = _parse_calc_sympy(m_def_exp.group(1))
-        hi_e = _parse_calc_sympy(m_def_exp.group(2))
-        integ_e = _parse_calc_sympy(m_def_exp.group(3))
+        lower, upper, body, var_name = m_def_exp
+        lo_e = _parse_calc_sympy(lower)
+        hi_e = _parse_calc_sympy(upper)
+        integ_e = _parse_calc_sympy(body)
         sa_v = _parse_calc_sympy(ans_norm)
         if lo_e is not None and hi_e is not None and integ_e is not None and sa_v is not None:
             v_sym = next(
-                (s for s in integ_e.free_symbols if s.name == m_def_exp.group(4)),
-                sp.Symbol(m_def_exp.group(4), real=True),
+                (s for s in integ_e.free_symbols if s.name == var_name),
+                sp.Symbol(var_name, real=True),
             )
             val_int = _eval_definite_integral_bounded(integ_e, v_sym, lo_e, hi_e)
             if val_int is not None:
