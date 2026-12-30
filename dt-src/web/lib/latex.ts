@@ -7,6 +7,7 @@
  */
 
 import { mapMarkdownProse } from "./markdown-fences";
+import { repairCompactLatex } from "./latex-commands";
 import { normalizeAtxHeadings } from "./markdown-display";
 import { resolveDocumentEquationRefs } from "./math-equation-refs";
 import {
@@ -133,8 +134,9 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
     // display block with each fence on its own line, so move them there.
     if (trimmed.startsWith("$$") && countFences(trimmed) === 1) {
       const endIdx = findDisplayClose(lines, i + 1);
-      const first = trimmed.slice(2).trim();
-      const last = endIdx === -1 ? "" : lines[endIdx].trim().slice(0, -2).trim();
+      // A leading tab or form feed can be the prefix of a decoded TeX command.
+      const first = repairCompactLatex(trimmed.slice(2)).trim();
+      const last = endIdx === -1 ? "" : repairCompactLatex(lines[endIdx].trimEnd().slice(0, -2)).trim();
       if (endIdx !== -1 && (first || last)) {
         result.push("$$");
         if (first) result.push(first);
@@ -152,7 +154,7 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
       /^\$\$[\s\S]+\$\$$/.test(trimmed) &&
       (trimmed.match(/\$\$/g)?.length ?? 0) === 2
     ) {
-      const inner = trimmed.slice(2, -2).trim();
+      const inner = repairCompactLatex(trimmed.slice(2, -2)).trim();
       result.push(`$$\n${inner}\n$$`);
       continue;
     }
@@ -171,7 +173,7 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
       if (/\\begin\s*\{\s*(?:align|alignedat|alignat|equation|gather|multline|flalign|eqnarray)\*?\s*\}|\\(?:tag|label)\b/.test(expr)) {
         return match;
       }
-      return `$${expr.trim()}$`;
+      return `$${repairCompactLatex(expr).trim()}$`;
     });
     result.push(
       codeSpans.length > 0

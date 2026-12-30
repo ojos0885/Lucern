@@ -23,7 +23,7 @@
 
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Nodes } from "mdast";
-import { isKnownLatexCommand, isMathTriggerCommand } from "./latex-commands";
+import { isKnownLatexCommand, isMathTriggerCommand, repairCompactLatex } from "./latex-commands";
 import { mapMarkdownProse } from "./markdown-fences";
 
 export { mapMarkdownProse };
@@ -188,6 +188,7 @@ function bracesBalanced(fragment: string): boolean {
  * `$` is overwhelmingly currency.
  */
 const WINDOWS_PATH_RE = /(?:^|[\s(])[A-Za-z]:\\|\\(?:Users|Windows|Program\s+Files|AppData)\\/i;
+const WINDOWS_FILE_TOKEN = /\b[A-Za-z]:\\[^\s<>"，。！？；]+/g;
 
 function plausibleMathBody(body: string, tight: boolean): boolean {
   const value = body.trim();
@@ -414,6 +415,9 @@ function convertParenDelimiters(text: string): string {
 const MATH_PUNCTUATION = new Set([
   "+",
   "-",
+  "−",
+  "×",
+  "·",
   "*",
   "/",
   "=",
@@ -446,7 +450,7 @@ function continuesAfterSpace(line: string, spaceIndex: number): boolean {
     return !cmd || isKnownLatexCommand(cmd[1]);
   }
   if (/[0-9]/.test(next)) return true;
-  if ("+-*/=^_<>".includes(next)) return true;
+  if ("+-−×·*/=^_<>".includes(next)) return true;
   if (/[A-Za-z]/.test(next)) {
     const after = line[spaceIndex + 2];
     return !after || !/[A-Za-z]/.test(after);
@@ -524,6 +528,7 @@ function scanFragmentEnd(
 function scanFragmentStart(line: string, commandIndex: number): number {
   let i = commandIndex;
   while (i > 0 && /[0-9]/.test(line[i - 1])) i -= 1;
+  if (i > 0 && /[-−]/.test(line[i - 1]) && !/[A-Za-z0-9_)}\]\\]/.test(line[i - 2] ?? "")) i -= 1;
   return i;
 }
 
@@ -1316,7 +1321,8 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
   );
 
   const code = maskSpans(result, INLINE_CODE_SPAN_RE, "CODE");
-  result = code.masked;
+  const paths = maskSpans(code.masked, WINDOWS_FILE_TOKEN, "PATH");
+  result = repairCompactLatex(paths.masked);
 
   const abandoned = placeholders
     ? { masked: result, restore: (value: string) => value }
@@ -1334,11 +1340,12 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
 
   result = result.replace(MATH_SPAN_RE, (span) => {
     if (/\\begin\b|\\end\b|&/.test(span)) return span;
-    return span.replace(
+    const unescaped = span.replace(
       /(^|[\s$=(\[{,:;+\-])\\\\([a-zA-Z]+)(?![a-zA-Z])/g,
       (command, prefix: string, name: string) =>
         name.length > 1 && isKnownLatexCommand(name) ? `${prefix}\\${name}` : command,
     );
+    return unescaped === span ? span : repairCompactLatex(unescaped);
   });
   const math = maskSpans(result, MATH_SPAN_RE, "MATH");
   const afterLatex = math.restore(wrapBareLatex(math.masked));
@@ -1349,7 +1356,7 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
   }
   result = escapeStrayDollars(result, placeholders);
 
-  return code.restore(abandoned.restore(result));
+  return code.restore(paths.restore(abandoned.restore(result)));
 }
 
 function maskStreamingUnclosedMathInProse(
@@ -1454,11 +1461,8 @@ export function ensureMathDelimited(raw: string): string {
  * over-reporting only costs a plugin load.
  */
 export function hasBareLatexTrigger(content: string): boolean {
-  if (!content.includes("\\")) return false;
-  for (const match of content.matchAll(/\\([a-zA-Z]+)/g)) {
-    if (isMathTriggerCommand(match[1])) return true;
-  }
-  return false;
+  if (!content.includes("\\") && !/[\t\f\x08\r]|frac|sqrt/.test(content)) return false;
+  return hasTriggerCommand(repairCompactLatex(content.replace(WINDOWS_FILE_TOKEN, "")));
 }
 
 /**
