@@ -3222,6 +3222,18 @@ def test_aerobic_atp_carbon_dioxide_and_oxygen_are_assigned_to_the_right_stages(
     assert water in card["why_invent_zh"] and why[water] in card["why_invent_zh"]
 
 
+def test_oxygen_diffusion_endpoints_do_not_relocate_the_respiratory_chain():
+    facts, options, why = _scenario_choices()
+    for start, layers in (("细胞质基质", 2), ("组织液", 3)):
+        (q,) = [q for q in facts if q.startswith(f"氧分子从{start}") and "线粒体基质" in q]
+        assert facts[q] == f"{layers}层" and options[q] == {f"{layers*2}层"}
+        assert f"{layers}层生物膜" in why[q] and f"{layers*2}层磷脂分子" in why[q]
+        assert "外膜" in why[q] and "内膜" in why[q] and "氧" in why[q]
+        assert "不表示" in why[q] or "不能由扩散终点" in why[q]
+    card = offline_tutor_store.get_feynman_card("h_bio.u08.t02.s3")
+    assert "2层生物膜" in card["why_invent_zh"] and "4层磷脂分子" in card["why_invent_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
