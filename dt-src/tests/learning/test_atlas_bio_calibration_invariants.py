@@ -3207,6 +3207,21 @@ def test_glycolysis_end_and_later_fermentation_have_distinct_atp_roles():
     assert seen == 1
 
 
+def test_aerobic_atp_carbon_dioxide_and_oxygen_are_assigned_to_the_right_stages():
+    facts, options, why = _scenario_choices()
+    (atp,) = [q for q in facts if "氧化磷酸化正常时，合成ATP最多" in q]
+    (co2,) = [q for q in facts if "氧化脱羧等反应主要在哪里" in q]
+    (water,) = [q for q in facts if "第二阶段与丙酮酸一同写在反应物" in q]
+    oxygen = "氧气在有氧呼吸中直接参与哪个阶段？"
+    assert facts[atp] == facts[oxygen] == "第三阶段"
+    assert facts[co2] == "线粒体基质" and "通过外膜" in why[co2]
+    assert facts[water] == "水" and options[water] == {"分子氧"}
+    assert "质子梯度" in why[atp] and "第二阶段" in why[water]
+    assert all(s in why[oxygen] for s in ("不直接消耗分子氧", "内膜", "接受电子", "水"))
+    card = offline_tutor_store.get_feynman_card("h_bio.u03.t02.s2")
+    assert water in card["why_invent_zh"] and why[water] in card["why_invent_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
