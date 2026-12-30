@@ -7596,11 +7596,16 @@ def _parse_prob_sympy(raw: str) -> Any:
     return _parse_calc_sympy(_preprocess_prob_expr(raw))
 
 
+def _prob_relation_tokens(s: str) -> str:
+    s = re.sub(r"\\le(?:qslant|q)?(?![A-Za-z])|≤", "<=", s)
+    s = re.sub(r"\\ge(?:qslant|q)?(?![A-Za-z])|≥", ">=", s)
+    return s
+
+
 def _parse_prob_inequality(raw: str) -> tuple[Any, ...] | None:
     """Parse single (`theta >= 4.2` / `4.2 <= theta`) or chained (`0 <= x <= 1` / `1 >= x >= 0`) inequalities."""
     s = _preprocess_prob_expr(raw)
-    s = re.sub(r"\\le(?:qslant|q)?(?![A-Za-z])|≤", "<=", s)
-    s = re.sub(r"\\ge(?:qslant|q)?(?![A-Za-z])|≥", ">=", s)
+    s = _prob_relation_tokens(s)
     m_ch = re.fullmatch(
         r"(.+?)\s*(<=|>=|<|>)\s*([a-zA-Z\\][a-zA-Z0-9_{}\\]*)\s*(<=|>=|<|>)\s*(.+)", s
     )
@@ -7829,6 +7834,35 @@ def _prob_numeric_or_sym_match(
     ans_p = _preprocess_prob_expr(ans_raw)
     se, sa, domain_ok = _parse_comparison(exp_p, ans_p)
     return domain_ok and _sym_equal(se, sa, numeric_tol=tol_rel), se, sa
+
+
+def _event_field(raw: str) -> tuple[str, str] | None:
+    """Read P(A), P(A|B) and event inequalities as labels, never as calls."""
+    text = raw.strip().strip("$").strip().replace(r"\left", "").replace(r"\right", "")
+    match = re.fullmatch(r"(?:P|Pr)\s*\(([^()]{1,128})\)\s*=\s*(.+)", text)
+    if not match:
+        return None
+    label = _prob_relation_tokens(match[1])
+    for command, mark in ((r"\mid", "|"), (r"\cap", "∩"), (r"\cup", "∪")):
+        label = re.sub(re.escape(command) + r"(?![A-Za-z])", mark, label)
+    label = re.sub(r"\s+", "", label)
+    return label, match[2]
+
+
+def _named_event_matches(expected: str, actual: str) -> bool | None:
+    reference = _event_field(expected)
+    if reference is None:
+        return None
+    answer = _event_field(actual)
+    if not reference[0] or (answer and answer[0] != reference[0]):
+        return False
+    ok, se, sa = _prob_numeric_or_sym_match(reference[1], answer[1] if answer else actual)
+    if not ok:
+        return False
+    for value in (se, sa):
+        if value.is_finite is False or value.is_negative or (value - 1).is_positive:
+            return False
+    return True
 
 
 def _prob_check_bounds_if_wrong(
@@ -8587,6 +8621,18 @@ def verify_prob_answer(
     # Compound multi-part comparator (`"{msa} 和 {mse}"`, `"E(X)=... 和 E(X^2)=..."`, `"a<=x<=b 且 0<=y<=c-x"`)
     parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
     parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
+    if len(parts_e) == len(parts_a) == 1:
+        event_ok = _named_event_matches(parts_e[0], parts_a[0])
+        if event_ok is True:
+            return _sv_ok("stem_univ_prob", "概率事件和数值等价。", exp_raw, ans_raw)
+        if event_ok is False:
+            return _sv_fail(
+                primary_code,
+                details="请核对事件、条件概率的方向和概率范围。",
+                tier="stem_univ_prob",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
     if (
         len(parts_e) >= 2
         and len(parts_a) >= 2
@@ -8604,6 +8650,12 @@ def verify_prob_answer(
         for pe_i, pa_i in zip(parts_e, parts_a):
             pe_c = pe_i.strip().strip("$").strip()
             pa_c = pa_i.strip().strip("$").strip()
+            event_ok = _named_event_matches(pe_c, pa_c)
+            if event_ok is True:
+                continue
+            if event_ok is False:
+                all_parts_ok = False
+                break
             # Handle `LHS = RHS` inside sub-parts
             if "=" in pe_c and "=" in pa_c and pe_c.count("=") == 1 and pa_c.count("=") == 1:
                 le_i, re_i = pe_c.split("=", 1)
@@ -8622,7 +8674,11 @@ def verify_prob_answer(
             if iq_ei is not None and iq_ai is not None:
                 if _prob_inequalities_equal(iq_ei, iq_ai):
                     continue
-            ok_sub, _, _ = _prob_numeric_or_sym_match(pe_c, pa_c)
+            ok_sub, _, value = _prob_numeric_or_sym_match(pe_c, pa_c)
+            if ok_sub:
+                error = _prob_check_bounds_if_wrong(value, bare_checker, question, pe_c, zh)
+                if error is not None:
+                    return error
             if ok_sub or _safe_text_match(pe_c, pa_c):
                 continue
             all_parts_ok = False
