@@ -2047,7 +2047,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
     assert seen == {"product": 60, "parentheses": 40}
 
 
-@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2)])
+@pytest.mark.parametrize(("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3)])
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
         _assert_margin(subject, item)
@@ -3728,3 +3728,71 @@ def test_junior_u03_vertical_angles_need_opposite_rays():
             assert "对顶角之和" in st
             assert int(ans) == 180 - numbers[0] // 2
     assert len(targets) == 4
+
+
+def test_senior_u03_distinguishes_radical_signs_and_negative_powers():
+    from fractions import Fraction
+
+    signs = set()
+    for item in _unit_questions(_H, 3, "t01.s1", "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        ans = _rational_option(item["final_answer"])
+        _assert_no_length_cue(item)
+        if ".boss01" in item["problem_id"]:
+            total, base = map(int, re.search(r"\^\{-x\}=(\d+).*?\(-(\d+)\)", st).groups())
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == base
+            assert int(b["options"][b["expected_answer"]]) == 1
+            assert ans == base * (total**2 - (4 if "a^x-a" in st else 2))
+            assert r"a>0" in st
+            delta = 4 if "a^x-a" in st else 2
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-ans): "hm_even_root_abs_drop",
+                    str(base * (total**2 + delta)): "sign_inversion",
+                    str(base * total**2): "formula_misapplied",
+                },
+            )
+        elif "sqrt[" in st:
+            n, neg, k = map(int, re.search(r"sqrt\[(\d+)\]\{\((-\d+)\)\^\{(\d+)\}", st).groups())
+            assert k == n and n >= 2
+            assert ans == (neg if n % 2 else abs(neg))
+            assert {_rational_option(o["text"]) for o in item["final_options"]} == {
+                neg,
+                -neg,
+                neg**2,
+                -(neg**2),
+            }
+        elif r"\sqrt{x^2}" in st:
+            value = int(re.search(r"x=(-\d+)", st)[1])
+            assert ans == abs(value) - value
+        elif "cdot" in st:
+
+            def exact_power(base, exp):
+                exponent = Fraction(exp)
+                n = int(base)
+                root = round(n ** (1 / exponent.denominator))
+                assert root**exponent.denominator == n
+                return Fraction(root) ** exponent.numerator
+
+            terms = re.findall(r"(\d+)\^\{(-?\d+/\d+)\}", st)
+            assert len(terms) == 2 and ans == exact_power(*terms[0]) * exact_power(*terms[1])
+        elif r"\left(" in st:
+            cube = int(re.search(r"\((\d+)", st)[1])
+            assert ans > 0 and ans**3 == Fraction(1, cube**2)
+        else:
+            total = int(re.search(r"=(\d+)", st)[1])
+            assert total >= 2
+            if "t/2" in st:
+                assert ")^2" not in st
+                assert ans**2 == total - 2 and (ans > 0) == ("t>0" in st)
+                signs.add(ans > 0)
+            elif "2^x-2" in st:
+                assert ans == total**2 - 4
+            else:
+                assert ans == total**2 - 2
+        for step in item["steps"]:
+            for hint in step["hints"]:
+                assert all("成立" not in s and "结果" not in s for s in hint.get("sub_options", []))
+    assert signs == {True, False}

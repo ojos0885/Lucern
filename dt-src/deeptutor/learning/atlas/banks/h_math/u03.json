@@ -27,8 +27,8 @@
           "ok": "3",
           "w1": "-3",
           "w2": "9",
-          "w3": "2",
-          "reason": "偶次根号表示非负的算术根，结果是 $-3$ 的绝对值。"
+          "w3": "-9",
+          "reason": "根指数 $4$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-3\\rvert=3$。"
         },
         {
           "val_v": 3,
@@ -37,8 +37,8 @@
           "ok": "4",
           "w1": "-4",
           "w2": "16",
-          "w3": "3",
-          "reason": "偶次根号表示非负的算术根，结果是 $-4$ 的绝对值。"
+          "w3": "-16",
+          "reason": "根指数 $6$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-4\\rvert=4$。"
         },
         {
           "val_v": 4,
@@ -47,8 +47,8 @@
           "ok": "5",
           "w1": "-5",
           "w2": "25",
-          "w3": "4",
-          "reason": "偶次根号表示非负的算术根，结果是 $-5$ 的绝对值。"
+          "w3": "-25",
+          "reason": "根指数 $8$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-5\\rvert=5$。"
         },
         {
           "val_v": 5,
@@ -57,8 +57,8 @@
           "ok": "6",
           "w1": "-6",
           "w2": "36",
-          "w3": "5",
-          "reason": "偶次根号表示非负的算术根，结果是 $-6$ 的绝对值。"
+          "w3": "-36",
+          "reason": "根指数 $10$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-6\\rvert=6$。"
         },
         {
           "val_v": 6,
@@ -67,8 +67,8 @@
           "ok": "7",
           "w1": "-7",
           "w2": "49",
-          "w3": "6",
-          "reason": "偶次根号表示非负的算术根，结果是 $-7$ 的绝对值。"
+          "w3": "-49",
+          "reason": "根指数 $12$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-7\\rvert=7$。"
         },
         {
           "val_v": 7,
@@ -77,8 +77,8 @@
           "ok": "8",
           "w1": "-8",
           "w2": "64",
-          "w3": "7",
-          "reason": "偶次根号表示非负的算术根，结果是 $-8$ 的绝对值。"
+          "w3": "-64",
+          "reason": "根指数 $14$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-8\\rvert=8$。"
         },
         {
           "val_v": 8,
@@ -87,8 +87,8 @@
           "ok": "9",
           "w1": "-9",
           "w2": "81",
-          "w3": "8",
-          "reason": "偶次根号表示非负的算术根，结果是 $-9$ 的绝对值。"
+          "w3": "-81",
+          "reason": "根指数 $16$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-9\\rvert=9$。"
         },
         {
           "val_v": 9,
@@ -97,8 +97,8 @@
           "ok": "10",
           "w1": "-10",
           "w2": "100",
-          "w3": "9",
-          "reason": "偶次根号表示非负的算术根，结果是 $-10$ 的绝对值。"
+          "w3": "-100",
+          "reason": "根指数 $18$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-10\\rvert=10$。"
         },
         {
           "val_v": 10,
@@ -107,8 +107,8 @@
           "ok": "11",
           "w1": "-11",
           "w2": "121",
-          "w3": "10",
-          "reason": "偶次根号表示非负的算术根，结果是 $-11$ 的绝对值。"
+          "w3": "-121",
+          "reason": "根指数 $20$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-11\\rvert=11$。"
         },
         {
           "val_v": 11,
@@ -117,8 +117,8 @@
           "ok": "12",
           "w1": "-12",
           "w2": "144",
-          "w3": "11",
-          "reason": "偶次根号表示非负的算术根，结果是 $-12$ 的绝对值。"
+          "w3": "-144",
+          "reason": "根指数 $22$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-12\\rvert=12$。"
         },
         {
           "val_v": 12,
@@ -127,8 +127,8 @@
           "ok": "13",
           "w1": "-13",
           "w2": "169",
-          "w3": "12",
-          "reason": "偶次根号表示非负的算术根，结果是 $-13$ 的绝对值。"
+          "w3": "-169",
+          "reason": "根指数 $24$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-13\\rvert=13$。"
         },
         {
           "val_v": 13,
@@ -137,8 +137,8 @@
           "ok": "14",
           "w1": "-14",
           "w2": "196",
-          "w3": "13",
-          "reason": "偶次根号表示非负的算术根，结果是 $-14$ 的绝对值。"
+          "w3": "-196",
+          "reason": "根指数 $26$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-14\\rvert=14$。"
         },
         {
           "val_v": 2,
@@ -147,8 +147,8 @@
           "ok": "4",
           "w1": "-4",
           "w2": "16",
-          "w3": "2",
-          "reason": "偶次根号表示非负的算术根，结果是 $-4$ 的绝对值。"
+          "w3": "-16",
+          "reason": "根指数 $4$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-4\\rvert=4$。"
         },
         {
           "val_v": 3,
@@ -157,8 +157,8 @@
           "ok": "5",
           "w1": "-5",
           "w2": "25",
-          "w3": "3",
-          "reason": "偶次根号表示非负的算术根，结果是 $-5$ 的绝对值。"
+          "w3": "-25",
+          "reason": "根指数 $6$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-5\\rvert=5$。"
         },
         {
           "val_v": 4,
@@ -167,8 +167,8 @@
           "ok": "6",
           "w1": "-6",
           "w2": "36",
-          "w3": "4",
-          "reason": "偶次根号表示非负的算术根，结果是 $-6$ 的绝对值。"
+          "w3": "-36",
+          "reason": "根指数 $8$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-6\\rvert=6$。"
         },
         {
           "val_v": 5,
@@ -177,8 +177,8 @@
           "ok": "7",
           "w1": "-7",
           "w2": "49",
-          "w3": "5",
-          "reason": "偶次根号表示非负的算术根，结果是 $-7$ 的绝对值。"
+          "w3": "-49",
+          "reason": "根指数 $10$ 为正偶数。根号取非负值，所以开同次方得 $\\lvert-7\\rvert=7$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -188,46 +188,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t01.s1",
-          "prompt_zh": "实数 $a$ 的偶次幂再开同次方，应得到什么？",
+          "prompt_zh": "实数 $a$ 的 $2n$ 次幂再开 $2n$ 次算术根，$n$ 为正整数。对每个 $a$ 都正确的表达式是哪一个？",
           "action_zh": "$\\lvert a\\rvert$。",
-          "why_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+          "why_zh": "偶次幂消去了原来的符号信息，而根号取非负值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\pm a$ 两个结果",
+            "A": "$a$",
             "B": "$\\lvert a\\rvert$",
-            "C": "$a$ 恒成立"
+            "C": "$\\pm a$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
-            "C": "hm_even_root_abs_drop"
+            "A": "hm_even_root_abs_drop",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根。",
-              "text_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根。"
+              "prompt_zh": "分别用正数、负数和零检验。",
+              "text_zh": "分别用正数、负数和零检验。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "算术平方根允许取负值吗？",
-              "text_zh": "算术平方根允许取负值吗？",
+              "prompt_zh": "负实数在实数范围内有唯一的立方根吗？",
+              "text_zh": "负实数在实数范围内有唯一的立方根吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "没有",
+                "有"
               ],
-              "sub_expected": "否",
+              "sub_expected": "有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\lvert a\\rvert$。区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
-              "text_zh": "$\\lvert a\\rvert$。区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。"
+              "prompt_zh": "$\\lvert a\\rvert$。偶次幂消去了原来的符号信息，而根号取非负值。",
+              "text_zh": "$\\lvert a\\rvert$。偶次幂消去了原来的符号信息，而根号取非负值。"
             }
           ]
         },
@@ -237,7 +237,7 @@
           "kc_id": "h_math.u03.t01.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+          "why_zh": "在实数范围内，奇次根保留原数符号，偶次根号表示非负的算术根。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -248,27 +248,27 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_abs_neg_branch_drop",
-            "C": "domain_boundary_omitted",
+            "B": "sign_inversion",
+            "C": "formula_misapplied",
             "D": "hm_even_root_abs_drop"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
-              "text_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。"
+              "prompt_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。",
+              "text_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实数 $a$ 的偶次幂再开同次方，应得到什么？",
-              "text_zh": "实数 $a$ 的偶次幂再开同次方，应得到什么？",
+              "prompt_zh": "实数 $a$ 的 $2n$ 次幂再开 $2n$ 次算术根，$n$ 为正整数。对每个 $a$ 都正确的表达式是哪一个？",
+              "text_zh": "实数 $a$ 的 $2n$ 次幂再开 $2n$ 次算术根，$n$ 为正整数。对每个 $a$ 都正确的表达式是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pm a$ 两个结果",
+                "$a$",
                 "$\\lvert a\\rvert$",
-                "$a$ 恒成立"
+                "$\\pm a$"
               ],
               "sub_expected": "$\\lvert a\\rvert$",
               "sub_checker": "check_closed_choice"
@@ -276,8 +276,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -291,12 +291,12 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_abs_neg_branch_drop"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -315,13 +315,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_abs_neg_branch_drop"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -333,7 +333,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+          "point_zh": "在实数范围内，奇次根保留原数符号，偶次根号表示非负的算术根。",
           "required": true
         },
         {
@@ -343,7 +343,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根。",
+          "point_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。",
           "required": false
         }
       ],
@@ -364,18 +364,18 @@
         "stem_zh": "计算 $\\sqrt[5]{(-3)^{5}}$。",
         "expected_answer": "-3",
         "final_answer": "-3",
-        "action_zh": "奇次方根在实数内唯一，开奇次方保留原数符号。",
-        "why_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+        "action_zh": "根指数 $5$ 为奇数。实数的奇次方根唯一，$-3$ 的 $5$ 次幂就是根号内的数，故结果为 $-3$。",
+        "why_zh": "在实数范围内，奇次根保留原数符号，偶次根号表示非负的算术根。",
         "final_options": [
           {
             "key": "A",
-            "text": "-2",
-            "misconception_code": "hm_abs_neg_branch_drop"
+            "text": "3",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "5",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "-9",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -384,8 +384,8 @@
           },
           {
             "key": "D",
-            "text": "3",
-            "misconception_code": "hm_even_root_abs_drop"
+            "text": "9",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -393,36 +393,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t01.s1",
-            "prompt_zh": "算术平方根允许取负值吗？",
-            "action_zh": "否。区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
-            "why_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+            "prompt_zh": "负实数在实数范围内有唯一的立方根吗？",
+            "action_zh": "有。",
+            "why_zh": "立方保留符号，每个负数恰有一个负的立方根。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "没有",
+              "B": "有"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_even_root_abs_drop"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根",
-                "text_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根"
+                "prompt_zh": "先想想负二的立方是多少。",
+                "text_zh": "先想想负二的立方是多少。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实数 $a$ 的偶次幂再开同次方，应得到什么？",
-                "text_zh": "实数 $a$ 的偶次幂再开同次方，应得到什么？",
+                "prompt_zh": "实数 $a$ 的 $2n$ 次幂再开 $2n$ 次算术根，$n$ 为正整数。对每个 $a$ 都正确的表达式是哪一个？",
+                "text_zh": "实数 $a$ 的 $2n$ 次幂再开 $2n$ 次算术根，$n$ 为正整数。对每个 $a$ 都正确的表达式是哪一个？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pm a$ 两个结果",
-                  "$a$ 恒成立",
-                  "$\\lvert a\\rvert$"
+                  "$a$",
+                  "$\\lvert a\\rvert$",
+                  "$\\pm a$"
                 ],
                 "sub_expected": "$\\lvert a\\rvert$",
                 "sub_checker": "check_closed_choice"
@@ -430,8 +430,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
-                "text_zh": "否。区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。"
+                "prompt_zh": "有。立方保留符号，每个负数恰有一个负的立方根。",
+                "text_zh": "有。立方保留符号，每个负数恰有一个负的立方根。"
               }
             ]
           },
@@ -440,47 +440,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t01.s1",
             "prompt_zh": "计算 $\\sqrt[5]{(-3)^{5}}$。",
-            "action_zh": "奇次方根在实数内唯一，开奇次方保留原数符号。",
-            "why_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+            "action_zh": "根指数 $5$ 为奇数。实数的奇次方根唯一，$-3$ 的 $5$ 次幂就是根号内的数，故结果为 $-3$。",
+            "why_zh": "在实数范围内，奇次根保留原数符号，偶次根号表示非负的算术根。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-2",
-              "B": "5",
+              "A": "3",
+              "B": "-9",
               "C": "-3",
-              "D": "3"
+              "D": "9"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_abs_neg_branch_drop",
-              "B": "domain_boundary_omitted",
-              "D": "hm_even_root_abs_drop"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
-                "text_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。"
+                "prompt_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。",
+                "text_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "算术平方根允许取负值吗？",
-                "text_zh": "算术平方根允许取负值吗？",
+                "prompt_zh": "负实数在实数范围内有唯一的立方根吗？",
+                "text_zh": "负实数在实数范围内有唯一的立方根吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "没有",
+                  "有"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "奇次方根在实数内唯一，开奇次方保留原数符号。因此，答案为$-3$。",
-                "text_zh": "奇次方根在实数内唯一，开奇次方保留原数符号。因此，答案为$-3$。"
+                "prompt_zh": "根指数 $5$ 为奇数。实数的奇次方根唯一，$-3$ 的 $5$ 次幂就是根号内的数，故结果为 $-3$。所以选 -3。",
+                "text_zh": "根指数 $5$ 为奇数。实数的奇次方根唯一，$-3$ 的 $5$ 次幂就是根号内的数，故结果为 $-3$。所以选 -3。"
               }
             ]
           }
@@ -488,17 +488,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "区分方程的全部实根与根号所指定的一个值，偶次根号取非负值。",
+            "point_zh": "在实数范围内，奇次根保留原数符号，偶次根号表示非负的算术根。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "奇次方根在实数内唯一，开奇次方保留原数符号。",
+            "point_zh": "根指数 $5$ 为奇数。实数的奇次方根唯一，$-3$ 的 $5$ 次幂就是根号内的数，故结果为 $-3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sqrt{(-3)^2}=3$，而 $x^2=9$ 有两个实根。",
+            "point_zh": "先判断根指数是奇数还是偶数，再确定根号的结果允许取什么符号。",
             "required": false
           }
         ],
@@ -530,9 +530,9 @@
           "sc": "计算 $8^{2/3}\\cdot 9^{1/2}$。",
           "ok": "12",
           "w1": "6",
-          "w2": "7",
-          "w3": "18",
-          "reason": "先开三次方得 $2$，平方后乘以 $3$。"
+          "w2": "36",
+          "w3": "-12",
+          "reason": "第一项为 $({\\sqrt[3]{8}})^2=2^2$，第二项为 $\\sqrt{9}=3$，乘积为 $4\\times3$。"
         },
         {
           "val_v": 3,
@@ -540,9 +540,9 @@
           "sc": "计算 $27^{2/3}\\cdot 16^{1/2}$。",
           "ok": "36",
           "w1": "12",
-          "w2": "13",
-          "w3": "48",
-          "reason": "先开三次方得 $3$，平方后乘以 $4$。"
+          "w2": "144",
+          "w3": "-36",
+          "reason": "第一项为 $({\\sqrt[3]{27}})^2=3^2$，第二项为 $\\sqrt{16}=4$，乘积为 $9\\times4$。"
         },
         {
           "val_v": 4,
@@ -550,9 +550,9 @@
           "sc": "计算 $64^{2/3}\\cdot 25^{1/2}$。",
           "ok": "80",
           "w1": "20",
-          "w2": "21",
-          "w3": "100",
-          "reason": "先开三次方得 $4$，平方后乘以 $5$。"
+          "w2": "400",
+          "w3": "-80",
+          "reason": "第一项为 $({\\sqrt[3]{64}})^2=4^2$，第二项为 $\\sqrt{25}=5$，乘积为 $16\\times5$。"
         },
         {
           "val_v": 5,
@@ -560,9 +560,9 @@
           "sc": "计算 $125^{2/3}\\cdot 36^{1/2}$。",
           "ok": "150",
           "w1": "30",
-          "w2": "31",
-          "w3": "180",
-          "reason": "先开三次方得 $5$，平方后乘以 $6$。"
+          "w2": "900",
+          "w3": "-150",
+          "reason": "第一项为 $({\\sqrt[3]{125}})^2=5^2$，第二项为 $\\sqrt{36}=6$，乘积为 $25\\times6$。"
         },
         {
           "val_v": 6,
@@ -570,9 +570,9 @@
           "sc": "计算 $216^{2/3}\\cdot 49^{1/2}$。",
           "ok": "252",
           "w1": "42",
-          "w2": "43",
-          "w3": "294",
-          "reason": "先开三次方得 $6$，平方后乘以 $7$。"
+          "w2": "1764",
+          "w3": "-252",
+          "reason": "第一项为 $({\\sqrt[3]{216}})^2=6^2$，第二项为 $\\sqrt{49}=7$，乘积为 $36\\times7$。"
         },
         {
           "val_v": 7,
@@ -580,9 +580,9 @@
           "sc": "计算 $343^{2/3}\\cdot 64^{1/2}$。",
           "ok": "392",
           "w1": "56",
-          "w2": "57",
-          "w3": "448",
-          "reason": "先开三次方得 $7$，平方后乘以 $8$。"
+          "w2": "3136",
+          "w3": "-392",
+          "reason": "第一项为 $({\\sqrt[3]{343}})^2=7^2$，第二项为 $\\sqrt{64}=8$，乘积为 $49\\times8$。"
         },
         {
           "val_v": 8,
@@ -590,9 +590,9 @@
           "sc": "计算 $512^{2/3}\\cdot 81^{1/2}$。",
           "ok": "576",
           "w1": "72",
-          "w2": "73",
-          "w3": "648",
-          "reason": "先开三次方得 $8$，平方后乘以 $9$。"
+          "w2": "5184",
+          "w3": "-576",
+          "reason": "第一项为 $({\\sqrt[3]{512}})^2=8^2$，第二项为 $\\sqrt{81}=9$，乘积为 $64\\times9$。"
         },
         {
           "val_v": 9,
@@ -600,9 +600,9 @@
           "sc": "计算 $729^{2/3}\\cdot 100^{1/2}$。",
           "ok": "810",
           "w1": "90",
-          "w2": "91",
-          "w3": "900",
-          "reason": "先开三次方得 $9$，平方后乘以 $10$。"
+          "w2": "8100",
+          "w3": "-810",
+          "reason": "第一项为 $({\\sqrt[3]{729}})^2=9^2$，第二项为 $\\sqrt{100}=10$，乘积为 $81\\times10$。"
         },
         {
           "val_v": 10,
@@ -610,9 +610,9 @@
           "sc": "计算 $1000^{2/3}\\cdot 121^{1/2}$。",
           "ok": "1100",
           "w1": "110",
-          "w2": "111",
-          "w3": "1210",
-          "reason": "先开三次方得 $10$，平方后乘以 $11$。"
+          "w2": "12100",
+          "w3": "-1100",
+          "reason": "第一项为 $({\\sqrt[3]{1000}})^2=10^2$，第二项为 $\\sqrt{121}=11$，乘积为 $100\\times11$。"
         },
         {
           "val_v": 11,
@@ -620,9 +620,9 @@
           "sc": "计算 $1331^{2/3}\\cdot 144^{1/2}$。",
           "ok": "1452",
           "w1": "132",
-          "w2": "133",
-          "w3": "1584",
-          "reason": "先开三次方得 $11$，平方后乘以 $12$。"
+          "w2": "17424",
+          "w3": "-1452",
+          "reason": "第一项为 $({\\sqrt[3]{1331}})^2=11^2$，第二项为 $\\sqrt{144}=12$，乘积为 $121\\times12$。"
         },
         {
           "val_v": 12,
@@ -630,9 +630,9 @@
           "sc": "计算 $1728^{2/3}\\cdot 169^{1/2}$。",
           "ok": "1872",
           "w1": "156",
-          "w2": "157",
-          "w3": "2028",
-          "reason": "先开三次方得 $12$，平方后乘以 $13$。"
+          "w2": "24336",
+          "w3": "-1872",
+          "reason": "第一项为 $({\\sqrt[3]{1728}})^2=12^2$，第二项为 $\\sqrt{169}=13$，乘积为 $144\\times13$。"
         },
         {
           "val_v": 13,
@@ -640,9 +640,9 @@
           "sc": "计算 $2197^{2/3}\\cdot 196^{1/2}$。",
           "ok": "2366",
           "w1": "182",
-          "w2": "183",
-          "w3": "2548",
-          "reason": "先开三次方得 $13$，平方后乘以 $14$。"
+          "w2": "33124",
+          "w3": "-2366",
+          "reason": "第一项为 $({\\sqrt[3]{2197}})^2=13^2$，第二项为 $\\sqrt{196}=14$，乘积为 $169\\times14$。"
         },
         {
           "val_v": 2,
@@ -650,9 +650,9 @@
           "sc": "计算 $8^{2/3}\\cdot 16^{1/2}$。",
           "ok": "16",
           "w1": "8",
-          "w2": "32",
-          "w3": "17",
-          "reason": "先开三次方得 $2$，平方后乘以 $4$。"
+          "w2": "64",
+          "w3": "-16",
+          "reason": "第一项为 $({\\sqrt[3]{8}})^2=2^2$，第二项为 $\\sqrt{16}=4$，乘积为 $4\\times4$。"
         },
         {
           "val_v": 3,
@@ -660,9 +660,9 @@
           "sc": "计算 $27^{2/3}\\cdot 25^{1/2}$。",
           "ok": "45",
           "w1": "15",
-          "w2": "14",
-          "w3": "75",
-          "reason": "先开三次方得 $3$，平方后乘以 $5$。"
+          "w2": "225",
+          "w3": "-45",
+          "reason": "第一项为 $({\\sqrt[3]{27}})^2=3^2$，第二项为 $\\sqrt{25}=5$，乘积为 $9\\times5$。"
         },
         {
           "val_v": 4,
@@ -670,9 +670,9 @@
           "sc": "计算 $64^{2/3}\\cdot 36^{1/2}$。",
           "ok": "96",
           "w1": "24",
-          "w2": "22",
-          "w3": "144",
-          "reason": "先开三次方得 $4$，平方后乘以 $6$。"
+          "w2": "576",
+          "w3": "-96",
+          "reason": "第一项为 $({\\sqrt[3]{64}})^2=4^2$，第二项为 $\\sqrt{36}=6$，乘积为 $16\\times6$。"
         },
         {
           "val_v": 5,
@@ -680,9 +680,9 @@
           "sc": "计算 $125^{2/3}\\cdot 49^{1/2}$。",
           "ok": "175",
           "w1": "35",
-          "w2": "32",
-          "w3": "245",
-          "reason": "先开三次方得 $5$，平方后乘以 $7$。"
+          "w2": "1225",
+          "w3": "-175",
+          "reason": "第一项为 $({\\sqrt[3]{125}})^2=5^2$，第二项为 $\\sqrt{49}=7$，乘积为 $25\\times7$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -692,46 +692,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t01.s2",
-          "prompt_zh": "正数 $b$ 的 $m/n$ 次幂怎样化为根式？其中 $m,n$ 是正整数。",
+          "prompt_zh": "设 $b>0$，$m,n$ 均为大于一的整数。哪个根式恒等于 $b^{m/n}$？",
           "action_zh": "$\\sqrt[n]{b^m}$。",
-          "why_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+          "why_zh": "分母是根指数，分子是乘方次数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\sqrt[n]{mb}$ 对任意 $b$ 都成立",
-            "B": "$\\sqrt[m]{b^n}$ 对任意 $m,n$ 都成立",
+            "A": "$\\sqrt[m]{b^n}$",
+            "B": "$\\sqrt[n]{mb}$",
             "C": "$\\sqrt[n]{b^m}$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "formula_misapplied",
-            "B": "hm_even_root_abs_drop"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负。",
-              "text_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负。"
+              "prompt_zh": "把分数指数乘以分母，结果是多少？",
+              "text_zh": "把分数指数乘以分母，结果是多少？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负分数指数的幂可以写成相应正分数指数幂的倒数吗？",
-              "text_zh": "负分数指数的幂可以写成相应正分数指数幂的倒数吗？",
+              "prompt_zh": "若 $b>0$ 且 $r>0$，$b^{-r}$ 等于什么？",
+              "text_zh": "若 $b>0$ 且 $r>0$，$b^{-r}$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1/b^r$",
+                "$-b^r$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$1/b^r$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\sqrt[n]{b^m}$。分母给开方次数，分子给乘方次数，负号给倒数。",
-              "text_zh": "$\\sqrt[n]{b^m}$。分母给开方次数，分子给乘方次数，负号给倒数。"
+              "prompt_zh": "$\\sqrt[n]{b^m}$。分母是根指数，分子是乘方次数。",
+              "text_zh": "$\\sqrt[n]{b^m}$。分母是根指数，分子是乘方次数。"
             }
           ]
         },
@@ -741,32 +741,32 @@
           "kc_id": "h_math.u03.t01.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+          "why_zh": "正底数的分数次幂可先按分母开方、再按分子乘方，指数为负时还要取倒数。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_even_root_abs_drop",
+            "{w1}": "domain_boundary_omitted",
             "{w2}": "formula_misapplied",
-            "{w3}": "domain_boundary_omitted"
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
-              "text_zh": "分母给开方次数，分子给乘方次数，负号给倒数。"
+              "prompt_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？",
+              "text_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正数 $b$ 的 $m/n$ 次幂怎样化为根式？其中 $m,n$ 是正整数。",
-              "text_zh": "正数 $b$ 的 $m/n$ 次幂怎样化为根式？其中 $m,n$ 是正整数。",
+              "prompt_zh": "设 $b>0$，$m,n$ 均为大于一的整数。哪个根式恒等于 $b^{m/n}$？",
+              "text_zh": "设 $b>0$，$m,n$ 均为大于一的整数。哪个根式恒等于 $b^{m/n}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sqrt[n]{mb}$ 对任意 $b$ 都成立",
-                "$\\sqrt[m]{b^n}$ 对任意 $m,n$ 都成立",
+                "$\\sqrt[m]{b^n}$",
+                "$\\sqrt[n]{mb}$",
                 "$\\sqrt[n]{b^m}$"
               ],
               "sub_expected": "$\\sqrt[n]{b^m}$",
@@ -787,7 +787,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -799,7 +799,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
@@ -811,7 +811,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+          "point_zh": "正底数的分数次幂可先按分母开方、再按分子乘方，指数为负时还要取倒数。",
           "required": true
         },
         {
@@ -821,7 +821,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负。",
+          "point_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？",
           "required": false
         }
       ],
@@ -842,44 +842,44 @@
         "stem_zh": "求 $4^{-1/2}\\cdot 27^{1/3}$。",
         "expected_answer": "3/2",
         "final_answer": "3/2",
-        "action_zh": "负指数表示取倒数，前一项为 $1/2$，后一项为 $3$。",
-        "why_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+        "action_zh": "负指数只作用于第一项，故其值为 $1/\\sqrt{4}=1/2$。第二项等于 $\\sqrt[3]{27}=3$，相乘得 $3/2$。",
+        "why_zh": "正底数的分数次幂可先按分母开方、再按分子乘方，指数为负时还要取倒数。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t01.s2",
-            "prompt_zh": "负分数指数的幂可以写成相应正分数指数幂的倒数吗？",
-            "action_zh": "是。分母给开方次数，分子给乘方次数，负号给倒数。",
-            "why_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+            "prompt_zh": "若 $b>0$ 且 $r>0$，$b^{-r}$ 等于什么？",
+            "action_zh": "$1/b^r$。",
+            "why_zh": "相反指数的两个幂的乘积为一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$1/b^r$",
+              "B": "$-b^r$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_even_root_abs_drop"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负",
-                "text_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负"
+                "prompt_zh": "把这两个候选式分别乘以正指数幂。",
+                "text_zh": "把这两个候选式分别乘以正指数幂。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正数 $b$ 的 $m/n$ 次幂怎样化为根式？其中 $m,n$ 是正整数。",
-                "text_zh": "正数 $b$ 的 $m/n$ 次幂怎样化为根式？其中 $m,n$ 是正整数。",
+                "prompt_zh": "设 $b>0$，$m,n$ 均为大于一的整数。哪个根式恒等于 $b^{m/n}$？",
+                "text_zh": "设 $b>0$，$m,n$ 均为大于一的整数。哪个根式恒等于 $b^{m/n}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sqrt[n]{mb}$ 对任意 $b$ 都成立",
-                  "$\\sqrt[n]{b^m}$",
-                  "$\\sqrt[m]{b^n}$ 对任意 $m,n$ 都成立"
+                  "$\\sqrt[m]{b^n}$",
+                  "$\\sqrt[n]{mb}$",
+                  "$\\sqrt[n]{b^m}$"
                 ],
                 "sub_expected": "$\\sqrt[n]{b^m}$",
                 "sub_checker": "check_closed_choice"
@@ -887,8 +887,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。分母给开方次数，分子给乘方次数，负号给倒数。",
-                "text_zh": "是。分母给开方次数，分子给乘方次数，负号给倒数。"
+                "prompt_zh": "$1/b^r$。相反指数的两个幂的乘积为一。",
+                "text_zh": "$1/b^r$。相反指数的两个幂的乘积为一。"
               }
             ]
           },
@@ -897,14 +897,14 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t01.s2",
             "prompt_zh": "求 $4^{-1/2}\\cdot 27^{1/3}$。",
-            "action_zh": "负指数表示取倒数，前一项为 $1/2$，后一项为 $3$。",
-            "why_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+            "action_zh": "负指数只作用于第一项，故其值为 $1/\\sqrt{4}=1/2$。第二项等于 $\\sqrt[3]{27}=3$，相乘得 $3/2$。",
+            "why_zh": "正底数的分数次幂可先按分母开方、再按分子乘方，指数为负时还要取倒数。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
             "expected_answer": "3/2",
             "distractor_misconceptions": {
-              "2/3": "hm_even_root_abs_drop",
+              "2/3": "sign_inversion",
               "6": "formula_misapplied",
               "1/6": "domain_boundary_omitted"
             },
@@ -912,27 +912,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
-                "text_zh": "分母给开方次数，分子给乘方次数，负号给倒数。"
+                "prompt_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？",
+                "text_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负分数指数的幂可以写成相应正分数指数幂的倒数吗？",
-                "text_zh": "负分数指数的幂可以写成相应正分数指数幂的倒数吗？",
+                "prompt_zh": "若 $b>0$ 且 $r>0$，$b^{-r}$ 等于什么？",
+                "text_zh": "若 $b>0$ 且 $r>0$，$b^{-r}$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1/b^r$",
+                  "$-b^r$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$1/b^r$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "负指数表示取倒数，前一项为 $1/2$，后一项为 $3$。因此，答案为$3/2$。",
-                "text_zh": "负指数表示取倒数，前一项为 $1/2$，后一项为 $3$。因此，答案为$3/2$。"
+                "prompt_zh": "负指数只作用于第一项，故其值为 $1/\\sqrt{4}=1/2$。第二项等于 $\\sqrt[3]{27}=3$，相乘得 $3/2$。因此，答案为$3/2$。",
+                "text_zh": "负指数只作用于第一项，故其值为 $1/\\sqrt{4}=1/2$。第二项等于 $\\sqrt[3]{27}=3$，相乘得 $3/2$。因此，答案为$3/2$。"
               }
             ]
           }
@@ -940,17 +940,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "分母给开方次数，分子给乘方次数，负号给倒数。",
+            "point_zh": "正底数的分数次幂可先按分母开方、再按分子乘方，指数为负时还要取倒数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "负指数表示取倒数，前一项为 $1/2$，后一项为 $3$。",
+            "point_zh": "负指数只作用于第一项，故其值为 $1/\\sqrt{4}=1/2$。第二项等于 $\\sqrt[3]{27}=3$，相乘得 $3/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$8^{-2/3}=1/4$，负指数没有使正底数的幂变负。",
+            "point_zh": "先圈出每个指数实际作用的底数。负号位于底数前还是指数里？",
             "required": false
           }
         ],
@@ -1022,46 +1022,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t01.s3",
-          "prompt_zh": "已知 $u>0$，为什么 $(u+1/u)^2$ 中的交叉项可以直接算出？",
-          "action_zh": "两项乘积为 $1$。",
-          "why_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+          "prompt_zh": "设 $u>0$，展开 $(u+1/u)^2$ 时交叉项等于多少？",
+          "action_zh": "$2$。",
+          "why_zh": "两项相乘得 $1$，展开平方时这项乘积出现两次。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两项之差为 $1$",
-            "B": "两项恒相等",
-            "C": "两项乘积为 $1$"
+            "A": "$1$",
+            "B": "$-2$",
+            "C": "$2$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_even_root_abs_drop",
-            "B": "formula_misapplied"
+            "A": "formula_misapplied",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号。",
-              "text_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号。"
+              "prompt_zh": "完全平方公式的交叉项带有哪个系数？",
+              "text_zh": "完全平方公式的交叉项带有哪个系数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $0<u<1$，则 $u-1/u$ 为负吗？",
-              "text_zh": "若 $0<u<1$，则 $u-1/u$ 为负吗？",
+              "prompt_zh": "当 $0<u<1$ 时，$u-1/u$ 的符号是什么？",
+              "text_zh": "当 $0<u<1$ 时，$u-1/u$ 的符号是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "负",
+                "正"
               ],
-              "sub_expected": "是",
+              "sub_expected": "负",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两项乘积为 $1$。和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
-              "text_zh": "两项乘积为 $1$。和或差的平方都含两倍乘积，反求未平方的差还要判断符号。"
+              "prompt_zh": "$2$。两项相乘得 $1$，展开平方时这项乘积出现两次。",
+              "text_zh": "$2$。两项相乘得 $1$，展开平方时这项乘积出现两次。"
             }
           ]
         },
@@ -1071,35 +1071,35 @@
           "kc_id": "h_math.u03.t01.s3",
           "prompt_zh": "已知 $2^x+2^{-x}={val_v}$，求 $2^{2x}+2^{-2x}$。",
           "action_zh": "平方时交叉项为 $2\\cdot2^x2^{-x}=2$，从 ${part_1}$ 中扣去它。",
-          "why_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+          "why_zh": "正底数相同、指数互为相反数的两项互为倒数。平方前后要区分平方和、和的平方与差的平方。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_even_root_abs_drop",
-            "{w2}": "formula_misapplied",
-            "{w3}": "sign_inversion"
+            "{w1}": "formula_misapplied",
+            "{w2}": "sign_inversion",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
-              "text_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。"
+              "prompt_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。",
+              "text_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $u>0$，为什么 $(u+1/u)^2$ 中的交叉项可以直接算出？",
-              "text_zh": "已知 $u>0$，为什么 $(u+1/u)^2$ 中的交叉项可以直接算出？",
+              "prompt_zh": "设 $u>0$，展开 $(u+1/u)^2$ 时交叉项等于多少？",
+              "text_zh": "设 $u>0$，展开 $(u+1/u)^2$ 时交叉项等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两项之差为 $1$",
-                "两项恒相等",
-                "两项乘积为 $1$"
+                "$1$",
+                "$-2$",
+                "$2$"
               ],
-              "sub_expected": "两项乘积为 $1$",
+              "sub_expected": "$2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1123,25 +1123,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_even_root_abs_drop"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+          "point_zh": "正底数相同、指数互为相反数的两项互为倒数。平方前后要区分平方和、和的平方与差的平方。",
           "required": true
         },
         {
@@ -1151,7 +1151,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号。",
+          "point_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。",
           "required": false
         }
       ],
@@ -1169,56 +1169,56 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若 $3^t+3^{-t}=3$ 且 $t<0$，计算 $(3^{t/2}-3^{-t/2})^2$。",
-        "expected_answer": "1",
-        "final_answer": "1",
-        "action_zh": "展开平方得到 $3^t+3^{-t}-2$。原括号为负，平方后为正。",
-        "why_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+        "stem_zh": "实数 $t$ 满足 $3^t+3^{-t}=18$ 且 $t<0$，求 $3^{t/2}-3^{-t/2}$。",
+        "expected_answer": "-4",
+        "final_answer": "-4",
+        "action_zh": "两项乘积为 $1$，所以差的平方为 $18-2=16$。由 $t<0$ 知第一项小于第二项，故取负根 $-4$。",
+        "why_zh": "正底数相同、指数互为相反数的两项互为倒数。平方前后要区分平方和、和的平方与差的平方。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t01.s3",
-            "prompt_zh": "若 $0<u<1$，则 $u-1/u$ 为负吗？",
-            "action_zh": "是。和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
-            "why_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+            "prompt_zh": "当 $0<u<1$ 时，$u-1/u$ 的符号是什么？",
+            "action_zh": "负。",
+            "why_zh": "正数 $u$ 小于一时，倒数大于一，故 $u<1/u$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "负",
+              "B": "正"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_even_root_abs_drop"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号",
-                "text_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号"
+                "prompt_zh": "先比较这两项和一的大小。",
+                "text_zh": "先比较这两项和一的大小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $u>0$，为什么 $(u+1/u)^2$ 中的交叉项可以直接算出？",
-                "text_zh": "已知 $u>0$，为什么 $(u+1/u)^2$ 中的交叉项可以直接算出？",
+                "prompt_zh": "设 $u>0$，展开 $(u+1/u)^2$ 时交叉项等于多少？",
+                "text_zh": "设 $u>0$，展开 $(u+1/u)^2$ 时交叉项等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两项乘积为 $1$",
-                  "两项恒相等",
-                  "两项之差为 $1$"
+                  "$1$",
+                  "$-2$",
+                  "$2$"
                 ],
-                "sub_expected": "两项乘积为 $1$",
+                "sub_expected": "$2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
-                "text_zh": "是。和或差的平方都含两倍乘积，反求未平方的差还要判断符号。"
+                "prompt_zh": "负。正数 $u$ 小于一时，倒数大于一，故 $u<1/u$。",
+                "text_zh": "负。正数 $u$ 小于一时，倒数大于一，故 $u<1/u$。"
               }
             ]
           },
@@ -1226,43 +1226,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u03.t01.s3",
-            "prompt_zh": "若 $3^t+3^{-t}=3$ 且 $t<0$，计算 $(3^{t/2}-3^{-t/2})^2$。",
-            "action_zh": "展开平方得到 $3^t+3^{-t}-2$。原括号为负，平方后为正。",
-            "why_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+            "prompt_zh": "实数 $t$ 满足 $3^t+3^{-t}=18$ 且 $t<0$，求 $3^{t/2}-3^{-t/2}$。",
+            "action_zh": "两项乘积为 $1$，所以差的平方为 $18-2=16$。由 $t<0$ 知第一项小于第二项，故取负根 $-4$。",
+            "why_zh": "正底数相同、指数互为相反数的两项互为倒数。平方前后要区分平方和、和的平方与差的平方。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
-            "expected_answer": "1",
+            "expected_answer": "-4",
             "distractor_misconceptions": {
-              "5": "hm_even_root_abs_drop",
-              "7": "formula_misapplied",
-              "-1": "sign_inversion"
+              "4": "sign_inversion",
+              "-16": "formula_misapplied",
+              "16": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
-                "text_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。"
+                "prompt_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。",
+                "text_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $0<u<1$，则 $u-1/u$ 为负吗？",
-                "text_zh": "若 $0<u<1$，则 $u-1/u$ 为负吗？",
+                "prompt_zh": "当 $0<u<1$ 时，$u-1/u$ 的符号是什么？",
+                "text_zh": "当 $0<u<1$ 时，$u-1/u$ 的符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "负",
+                  "正"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开平方得到 $3^t+3^{-t}-2$。原括号为负，平方后为正。因此，答案为$1$。",
-                "text_zh": "展开平方得到 $3^t+3^{-t}-2$。原括号为负，平方后为正。因此，答案为$1$。"
+                "prompt_zh": "两项乘积为 $1$，所以差的平方为 $18-2=16$。由 $t<0$ 知第一项小于第二项，故取负根 $-4$。因此，答案为$-4$。",
+                "text_zh": "两项乘积为 $1$，所以差的平方为 $18-2=16$。由 $t<0$ 知第一项小于第二项，故取负根 $-4$。因此，答案为$-4$。"
               }
             ]
           }
@@ -1270,21 +1270,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "和或差的平方都含两倍乘积，反求未平方的差还要判断符号。",
+            "point_zh": "正底数相同、指数互为相反数的两项互为倒数。平方前后要区分平方和、和的平方与差的平方。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "展开平方得到 $3^t+3^{-t}-2$。原括号为负，平方后为正。",
+            "point_zh": "两项乘积为 $1$，所以差的平方为 $18-2=16$。由 $t<0$ 知第一项小于第二项，故取负根 $-4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$2$ 与 $1/2$ 的和不因交换而变，交换后两者的差却变号。",
+            "point_zh": "先计算两项的积。如果要求的是差，开平方时还要判断正负。",
             "required": false
           }
         ],
-        "reference_solver": "sympy:expand((x-1/x)**2).subs(x,sqrt((3-sqrt(3**2-4))/2))"
+        "reference_solver": "sympy:-sqrt(18-2)"
       },
       "variants_count": 24,
       "verified_50_seeds": true,

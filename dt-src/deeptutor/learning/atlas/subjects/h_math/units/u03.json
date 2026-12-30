@@ -48,8 +48,9 @@
       ],
       "misconception_codes": [
         "hm_even_root_abs_drop",
-        "domain_boundary_omitted",
-        "hm_abs_neg_branch_drop"
+        "formula_misapplied",
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -92,8 +93,8 @@
         "h_math.m3.k1"
       ],
       "misconception_codes": [
-        "hm_even_root_abs_drop",
         "formula_misapplied",
+        "sign_inversion",
         "domain_boundary_omitted"
       ],
       "verifier_binding": {
@@ -135,9 +136,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_even_root_abs_drop",
         "formula_misapplied",
-        "sign_inversion"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "hm_even_root_abs_drop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
