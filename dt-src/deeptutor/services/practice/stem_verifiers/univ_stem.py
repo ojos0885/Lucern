@@ -1218,6 +1218,63 @@ def _record_domain(conditions: _Domain | None, relation: str, arg: Any) -> None:
         conditions.add((relation, arg))
 
 
+def _large_log_arithmetic(expr: Any, sp: Any) -> bool:
+    if not isinstance(expr, sp.Basic) or not expr.has(sp.log):
+        return False
+    # Rational denominators can become integer multipliers when a sum
+    # is brought to a common denominator during simplification.
+    return any(abs(r.p) > 4096 or r.q > 4096 for r in expr.atoms(sp.Rational))
+
+
+def _simplify_checked(expr: Any) -> Any:
+    """Keep logcombine from evaluating a**n for oversized integer multipliers."""
+    import sympy as sp
+
+    if isinstance(expr, (str, bytes)):
+        raise ValueError("Expected a parsed symbolic expression")
+    if not _large_log_arithmetic(expr, sp):
+        return sp.simplify(expr)
+    small = {}
+    for node in expr.atoms(sp.log):
+        arg = node.args[0]
+        if arg.is_Rational and arg.is_positive and max(arg.p, arg.q) <= 4096:
+            small[node] = sp.expand_log(node)
+    expr = expr.xreplace(small)
+    protected = {log: sp.Dummy() for log in expr.atoms(sp.log)}
+    value = sp.simplify(expr.xreplace(protected))
+    return value.xreplace({symbol: log for log, symbol in protected.items()})
+
+
+def _check_exponent_offset(power: Any, limit: int, sp: Any) -> None:
+    """Bound the constant part even in a symbolic exponent like t + 5000."""
+    if power.has(sp.log):
+        for term in power.atoms(sp.Mul):
+            coefficient, factor = term.as_coeff_Mul()
+            if not factor.has(sp.log):
+                continue
+            if abs(coefficient) > 4096:
+                raise ValueError("Oversized logarithmic power")
+            if coefficient.is_Integer:
+                for node in factor.atoms(sp.log):
+                    arg = node.args[0]
+                    if (
+                        arg.is_Rational
+                        and max(int(arg.p).bit_length(), int(arg.q).bit_length()) * abs(coefficient)
+                        > 4096
+                    ):
+                        raise ValueError("Oversized logarithmic power")
+    if not power.is_Add or not power.free_symbols:
+        return
+    constant, _ = power.as_independent(*power.free_symbols, as_Add=True)
+    if not constant.is_number:
+        return
+    if _large_log_arithmetic(constant, sp):
+        raise ValueError("Oversized logarithmic exponent")
+    value = float(abs(constant))
+    if not math.isfinite(value) or value > limit:
+        raise ValueError("Oversized exponent offset")
+
+
 def _fold_constant_logs(expr: Any, sp: Any) -> Any:
     """Combine only bounded, positive rational logarithms before larger operations.
 
@@ -1360,6 +1417,8 @@ def _calc_ast_to_sympy(
                 > _MUL_TERM_CAP
             ):
                 raise ValueError("Expression expansion too large")
+        if isinstance(node.op, ast.Pow):
+            _check_exponent_offset(right, 100, sp)
         if isinstance(node.op, ast.Pow) and right.is_number:
             if right.is_nonpositive and (
                 left.is_zero or (left.is_number and left.is_zero is not False)
@@ -1454,6 +1513,8 @@ def _calc_ast_to_sympy(
                 "abs": sp.Abs,
                 "erf": sp.erf,
             }
+            if fn in {"exp", "sinh", "cosh", "tanh"}:
+                _check_exponent_offset(args[0], 300, sp)
             if (
                 fn in {"exp", "sinh", "cosh", "tanh"}
                 and args[0].is_number
@@ -1579,8 +1640,12 @@ def _sym_equal(e1: Any, e2: Any, *, numeric_tol: float | None = None) -> bool:
         delta = e1 - e2
         if delta.has(sp.acos) and delta.has(sp.asin):
             delta = delta.replace(sp.acos, lambda v: sp.pi / 2 - sp.asin(v))
-        delta = sp.simplify(delta)
-        if delta.is_zero is True or (delta.is_zero is None and e1.equals(e2) is True):
+        delta = _simplify_checked(delta)
+        if delta.is_zero is True or (
+            delta.is_zero is None
+            and not _large_log_arithmetic(delta, sp)
+            and delta.equals(sp.S.Zero) is True
+        ):
             return True
         if numeric_tol is None or e1.free_symbols or e2.free_symbols:
             return False
@@ -2855,7 +2920,7 @@ def parse_vector_tuple(raw: str) -> Any:
             )
             exp_e = sp.expand(expr)
             c1, c2, c3 = exp_e.coeff(u1), exp_e.coeff(u2), exp_e.coeff(u3)
-            rem = sp.simplify(exp_e - c1 * u1 - c2 * u2 - c3 * u3)
+            rem = _simplify_checked(exp_e - c1 * u1 - c2 * u2 - c3 * u3)
             if rem == 0:
                 return sp.Matrix([c1, c2, c3])
 
@@ -2964,11 +3029,11 @@ def _parse_symm_line_3d(raw: str) -> tuple[Any, Any] | None:
             return None
         v_sym = sp.Symbol(vars_expected[idx], real=True)
         # num_e should be linear in v_sym: coeff*(v - p_i)
-        c_v = sp.simplify(sp.diff(num_e, v_sym))
+        c_v = _simplify_checked(sp.diff(num_e, v_sym))
         if c_v == 0 or sp.diff(num_e, v_sym, 2) != 0:
             return None
-        p_i = sp.simplify(-num_e.subs(v_sym, 0) / c_v)
-        d_i = sp.simplify(den_e / c_v)
+        p_i = _simplify_checked(-num_e.subs(v_sym, 0) / c_v)
+        d_i = _simplify_checked(den_e / c_v)
         coords.append(p_i)
         dirs.append(d_i)
     d_vec = sp.Matrix(dirs)
@@ -3023,7 +3088,7 @@ def _implicit_eqs_equiv(f_e: Any, f_a: Any) -> bool:
             return True
         if not f_e.free_symbols or not f_a.free_symbols:
             return False
-        ratio = sp.simplify(f_a / f_e)
+        ratio = _simplify_checked(f_a / f_e)
         if ratio != 0 and not ratio.free_symbols and not ratio.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
             return True
         # Check if polynomial factors differ by non-zero constant
@@ -3032,13 +3097,13 @@ def _implicit_eqs_equiv(f_e: Any, f_a: Any) -> bool:
             pts = [{v: sp.Rational(k + idx + 2) for idx, v in enumerate(syms)} for k in range(3)]
             ratios = []
             for pt in pts:
-                ve = sp.simplify(f_e.subs(pt))
-                va = sp.simplify(f_a.subs(pt))
+                ve = _simplify_checked(f_e.subs(pt))
+                va = _simplify_checked(f_a.subs(pt))
                 if ve != 0:
-                    ratios.append(sp.simplify(va / ve))
+                    ratios.append(_simplify_checked(va / ve))
             if len(ratios) >= 2 and all(r != 0 and _sym_equal(r, ratios[0]) for r in ratios):
                 # Also verify zero sets agree at test check
-                return sp.simplify(f_a - ratios[0] * f_e) == 0
+                return _simplify_checked(f_a - ratios[0] * f_e) == 0
     except Exception:
         pass
     return False
@@ -3087,8 +3152,8 @@ def _find_pure_additive_const(expr: Any, var: Any, integrand_params: set[Any]) -
         cand = next((s for s in free if s.name == cname and s not in integrand_params), None)
         if cand is not None:
             try:
-                d1 = sp.simplify(sp.diff(expr, cand))
-                d2 = sp.simplify(sp.diff(expr, cand, 2))
+                d1 = _simplify_checked(sp.diff(expr, cand))
+                d2 = _simplify_checked(sp.diff(expr, cand, 2))
                 if d1 != 0 and not d1.free_symbols and d2 == 0:
                     return cand
             except Exception:
@@ -3471,7 +3536,7 @@ def _verify_antideriv_family(
         # Check if F_a is a valid antiderivative missing `+C`
         diff_core = sp.diff(_strip_log_abs(F_a, sp) - _strip_log_abs(F_e_core, sp), var)
         try:
-            if sp.simplify(diff_core) == 0 or sp.trigsimp(diff_core) == 0:
+            if _simplify_checked(diff_core) == 0 or sp.trigsimp(diff_core) == 0:
                 return _sv_fail(
                     "uc_indef_const_c_missing",
                     details="不定积分结果遗漏任意常数 +C。",
@@ -3485,8 +3550,8 @@ def _verify_antideriv_family(
 
     # Validate student's constant is purely additive (d1 != 0, no free symbols, d2 == 0)
     try:
-        d1_a = sp.simplify(sp.diff(F_a, csym_a))
-        d2_a = sp.simplify(sp.diff(F_a, csym_a, 2))
+        d1_a = _simplify_checked(sp.diff(F_a, csym_a))
+        d2_a = _simplify_checked(sp.diff(F_a, csym_a, 2))
     except Exception:
         return None
     if d1_a.is_zero is not False or d1_a.is_real is not True or d1_a.free_symbols or d2_a != 0:
@@ -3538,7 +3603,7 @@ def _verify_antideriv_family(
     diff_d = sp.diff(a_stripped - e_stripped, var)
     deriv_ok = False
     try:
-        if sp.simplify(diff_d) == 0 or sp.trigsimp(diff_d) == 0:
+        if _simplify_checked(diff_d) == 0 or sp.trigsimp(diff_d) == 0:
             deriv_ok = True
     except Exception:
         pass
@@ -4174,7 +4239,7 @@ def verify_univ_calc_answer(
                     import sympy as sp
 
                     if (
-                        vec_e.cross(vec_a).applyfunc(sp.simplify).is_zero_matrix
+                        vec_e.cross(vec_a).applyfunc(_simplify_checked).is_zero_matrix
                         and not vec_a.is_zero_matrix
                     ):
                         return _sv_ok(
@@ -4237,7 +4302,10 @@ def verify_univ_calc_answer(
             import sympy as sp
 
             try:
-                if iv_e == iv_a or sp.simplify(iv_e.symmetric_difference(iv_a)) == sp.EmptySet:
+                if (
+                    iv_e == iv_a
+                    or _simplify_checked(iv_e.symmetric_difference(iv_a)) == sp.EmptySet
+                ):
                     return _sv_ok(
                         "stem_univ_calc",
                         "区间/集合表示完全等价。",
@@ -4289,13 +4357,13 @@ def verify_univ_calc_answer(
             )
             if len(c_syms_a) >= 2 and len(c_syms_e) >= 2:
                 var = _infer_integration_var(se_ode, question)
-                basis_a = [sp.simplify(sp.diff(sa_ode, cs)) for cs in c_syms_a]
+                basis_a = [_simplify_checked(sp.diff(sa_ode, cs)) for cs in c_syms_a]
                 # Check if basis functions in answer are linearly dependent (`Wronskian == 0`)
                 n_b = len(basis_a)
                 W = sp.Matrix(
                     [[sp.diff(basis_a[j], var, i) for j in range(n_b)] for i in range(n_b)]
                 )
-                if sp.simplify(W.det()) == 0:
+                if _simplify_checked(W.det()) == 0:
                     return _sv_fail(
                         "uc_ode_char_root_mult",
                         details="重根或常系数齐次解基函数线性相关（朗斯基行列式 W=0），应乘 x^k。",
@@ -4305,7 +4373,7 @@ def verify_univ_calc_answer(
                         extra=extra_meta,
                     )
                 # Check if student basis spans the same solution space (up to constant linear comb)
-                basis_e = [sp.simplify(sp.diff(se_ode, cs)) for cs in c_syms_e]
+                basis_e = [_simplify_checked(sp.diff(se_ode, cs)) for cs in c_syms_e]
                 if len(basis_a) == len(basis_e):
                     # Verify each b_a satisfies same characteristic ODE via Wronskian with basis_e = 0
                     all_in_span = True
@@ -4317,7 +4385,7 @@ def verify_univ_calc_answer(
                                 for i in range(len(cols))
                             ]
                         )
-                        if sp.simplify(m_ext.det()) != 0:
+                        if _simplify_checked(m_ext.det()) != 0:
                             all_in_span = False
                             break
                     if all_in_span:
@@ -4447,7 +4515,7 @@ def verify_univ_calc_answer(
         if bare_checker == "check_curvature":
             # Detect missing 3/2 power (using 1/2 power -> ratio `(1+y'^2)`), or missing abs
             try:
-                ratio = sp.simplify(sa / se) if se != 0 else None
+                ratio = _simplify_checked(sa / se) if se != 0 else None
                 if ratio is not None and ratio != 1 and (ratio.has(sp.Add) or _sym_equal(sa, -se)):
                     return _sv_fail(
                         "uc_curvature_denom_power",
@@ -4472,7 +4540,7 @@ def verify_univ_calc_answer(
 
         if bare_checker == "check_grad_lagrange":
             try:
-                ratio = sp.simplify(sa / se) if se != 0 else None
+                ratio = _simplify_checked(sa / se) if se != 0 else None
                 if ratio is not None and ratio.is_number and ratio > 1:
                     return _sv_fail(
                         "uc_grad_dir_deriv_unit",
@@ -4550,7 +4618,7 @@ def verify_univ_calc_answer(
             )
 
         try:
-            ratio = sp.simplify(se / sa) if sa != 0 else None
+            ratio = _simplify_checked(se / sa) if sa != 0 else None
             if (
                 ratio is not None
                 and ratio.is_number
@@ -4934,7 +5002,7 @@ def _parse_multiset_list(raw: str | list[Any], sp: Any) -> list[Any] | None:
         vals = _matrix_from_cells([[str(el) for el in raw]])
     else:
         vals = _parse_coordinate_list(str(raw or ""), spectrum=True)
-    return [sp.simplify(v) for v in vals] if vals else None
+    return [_simplify_checked(v) for v in vals] if vals else None
 
 
 _MAT_TOKEN_RE = re.compile(
@@ -5539,10 +5607,9 @@ def _mat_all_real(mat: Any) -> bool:
 
 
 def _mat_zero(mat: Any) -> bool:
-    import sympy as sp
 
     try:
-        return mat.applyfunc(sp.simplify).is_zero_matrix
+        return mat.applyfunc(_simplify_checked).is_zero_matrix
     except Exception:
         return mat.is_zero_matrix
 
@@ -6001,7 +6068,7 @@ def _verify_linalg_json(
                     and len(b_exp) == len(b_ans)
                     and sp.Matrix.hstack(me, ma).rank() == me.rank()
                 ):
-                    gram = (ma.T * ma).applyfunc(sp.simplify)
+                    gram = (ma.T * ma).applyfunc(_simplify_checked)
                     if gram == sp.eye(ma.cols):
                         return _sv_ok(
                             "stem_univ_linalg",
@@ -6229,7 +6296,9 @@ def _verify_linalg_json(
                     pos = neg = zero = 0
                     try:
                         for ev, mult in mat.eigenvals().items():
-                            if ev == 0 or (not isinstance(ev, sp.CRootOf) and sp.simplify(ev) == 0):
+                            if ev == 0 or (
+                                not isinstance(ev, sp.CRootOf) and _simplify_checked(ev) == 0
+                            ):
                                 zero += int(mult)
                                 continue
                             cv = complex(ev.evalf(30))
@@ -6251,7 +6320,9 @@ def _verify_linalg_json(
                     t_cp = sp.Symbol("_cp_t")
                     try:
                         if (
-                            sp.simplify(m1.charpoly(t_cp).as_expr() - m2.charpoly(t_cp).as_expr())
+                            _simplify_checked(
+                                m1.charpoly(t_cp).as_expr() - m2.charpoly(t_cp).as_expr()
+                            )
                             != 0
                         ):
                             return False
@@ -6266,7 +6337,7 @@ def _verify_linalg_json(
                             n_j = J.rows
                             start = 0
                             for idx_j in range(n_j):
-                                if idx_j == n_j - 1 or sp.simplify(J[idx_j, idx_j + 1]) == 0:
+                                if idx_j == n_j - 1 or _simplify_checked(J[idx_j, idx_j + 1]) == 0:
                                     blocks.append(
                                         (sp.nsimplify(J[start, start]), idx_j - start + 1)
                                     )
@@ -6336,7 +6407,8 @@ def _verify_linalg_json(
                     in_b = _symm_inertia(Ba)
                     t_cp = sp.Symbol("_cp_t")
                     diff_eigs = (
-                        sp.simplify(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr()) != 0
+                        _simplify_checked(Aa.charpoly(t_cp).as_expr() - Ba.charpoly(t_cp).as_expr())
+                        != 0
                     )
                     if in_a is not None and in_b is not None and in_a == in_b and diff_eigs:
                         return _sv_ok(
@@ -6421,7 +6493,7 @@ def _verify_linalg_json(
                     prev_sv = None
                     for i in range(Sa.rows):
                         for j in range(Sa.cols):
-                            el = sp.simplify(Sa[i, j])
+                            el = _simplify_checked(Sa[i, j])
                             if i != j:
                                 if el != 0:
                                     diag_ok = False
@@ -6476,21 +6548,21 @@ def _is_ref_only(mat: Any, sp: Any) -> bool:
     for r in range(rows):
         piv = None
         for c in range(cols):
-            if sp.simplify(mat[r, c]) != 0:
+            if _simplify_checked(mat[r, c]) != 0:
                 piv = c
                 break
         if piv is None:
             for r2 in range(r + 1, rows):
-                if any(sp.simplify(mat[r2, c]) != 0 for c in range(cols)):
+                if any(_simplify_checked(mat[r2, c]) != 0 for c in range(cols)):
                     return False
             break
         if piv <= last_piv:
             return False
         last_piv = piv
-        if sp.simplify(mat[r, piv]) != 1:
+        if _simplify_checked(mat[r, piv]) != 1:
             has_non_rref = True
         for r_above in range(r):
-            if sp.simplify(mat[r_above, piv]) != 0:
+            if _simplify_checked(mat[r_above, piv]) != 0:
                 has_non_rref = True
     return has_non_rref
 
@@ -6586,7 +6658,7 @@ def verify_linalg_answer(
                 )
                 if not t_map and isinstance(target_eigs, dict):
                     t_map = {_parse_calc_sympy(str(k)): int(v) for k, v in target_eigs.items()}
-                a_eigs = {sp.simplify(k): int(v) for k, v in ma.eigenvals().items()}
+                a_eigs = {_simplify_checked(k): int(v) for k, v in ma.eigenvals().items()}
                 if a_eigs == dict(t_map) and (not ma.is_diagonalizable()) == bool(require_non_diag):
                     return _sv_ok(
                         "stem_univ_linalg",
@@ -7730,9 +7802,7 @@ def _prob_verify_estimator_criteria(
     if ctx.get("require_sum_one"):
         ns_a = parse_number_set(ans_raw)
         if ns_a is not None:
-            import sympy as sp
-
-            tot = sp.simplify(sum(ns_a))
+            tot = _simplify_checked(sum(ns_a))
             if tot == 1:
                 return _sv_ok("stem_univ_prob", "无偏线性组合系数之和为 1。", exp_raw, ans_raw)
             return _sv_fail(
@@ -8451,7 +8521,7 @@ def verify_univ_steps(
                             if t_sym is not None:
                                 import sympy as sp
 
-                                trail_nonzero = sp.simplify(t_sym) != 0
+                                trail_nonzero = _simplify_checked(t_sym) != 0
                             else:
                                 trail_nonzero = True
                         if trail_nonzero:
@@ -8466,7 +8536,7 @@ def verify_univ_steps(
                         import sympy as sp
 
                         if (
-                            sp.simplify(
+                            _simplify_checked(
                                 sp.Rational(a_val.numerator, a_val.denominator) ** 2
                                 - (
                                     sp.Rational(rhs_coeff.numerator, rhs_coeff.denominator)
@@ -8581,7 +8651,7 @@ def verify_univ_steps(
                         match_u = [s for s in u_expr.free_symbols if s.name == m_du.group(2)]
                         v_u = match_u[0] if match_u else var_sym
                         expected_du = sp.diff(u_expr, v_u)
-                        if sp.simplify(expected_du - du_expr) != 0:
+                        if _simplify_checked(expected_du - du_expr) != 0:
                             errors.append(
                                 {
                                     "step_index": idx,
@@ -8644,14 +8714,14 @@ def verify_univ_steps(
                     )
                     if len(c_syms) >= 2:
                         x_v = _infer_integration_var(ode_s, q)
-                        basis = [sp.simplify(sp.diff(ode_s, cs)) for cs in c_syms]
+                        basis = [_simplify_checked(sp.diff(ode_s, cs)) for cs in c_syms]
                         W = sp.Matrix(
                             [
                                 [sp.diff(basis[j], x_v, i) for j in range(len(basis))]
                                 for i in range(len(basis))
                             ]
                         )
-                        if sp.simplify(W.det()) == 0:
+                        if _simplify_checked(W.det()) == 0:
                             errors.append(
                                 {
                                     "step_index": idx,
