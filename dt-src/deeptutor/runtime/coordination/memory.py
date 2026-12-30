@@ -43,7 +43,7 @@ class MemoryCoordinator:
         self._events: dict[str, list[dict[str, Any]]] = {}
         self._event_waiters: dict[str, set[asyncio.Future[None]]] = {}
         self._commands: dict[str, list[tuple[str, TurnCommand]]] = {}
-        self._command_waiters: dict[str, asyncio.Event] = {}
+        self._command_waiters: dict[str, set[asyncio.Event]] = {}
         self._command_ids: dict[str, str] = {}
         # Released turns, oldest first, with when their tail may be dropped.
         self._retired: OrderedDict[str, float] = OrderedDict()
@@ -239,7 +239,7 @@ class MemoryCoordinator:
             rows = self._commands.setdefault(turn_id, [])
             stream_id = f"{len(rows) + 1}-0"
             rows.append((stream_id, command))
-            if waiter := self._command_waiters.get(turn_id):
+            for waiter in self._command_waiters.pop(turn_id, ()):
                 waiter.set()
             self._retire_if_unleased(turn_id)
             return command
@@ -251,15 +251,19 @@ class MemoryCoordinator:
             if self._closed or (rows and rows[-1][0] != after_id):
                 return
             event = asyncio.Event()
-            self._command_waiters[turn_id] = event
+            # Renewal and disconnect may overlap. Each wait owns its cleanup.
+            self._command_waiters.setdefault(turn_id, set()).add(event)
         try:
             await asyncio.wait_for(event.wait(), timeout=timeout)
         except TimeoutError:
             pass
         finally:
             async with self._lock:
-                if self._command_waiters.get(turn_id) is event:
-                    self._command_waiters.pop(turn_id)
+                waiters = self._command_waiters.get(turn_id)
+                if waiters is not None:
+                    waiters.discard(event)
+                    if not waiters:
+                        self._command_waiters.pop(turn_id)
 
     async def read_commands(
         self, turn_id: str, after_id: str = "0-0"
@@ -274,9 +278,6 @@ class MemoryCoordinator:
                 for stream_id, command in self._commands.get(turn_id, [])
                 if int(stream_id.split("-", 1)[0]) > after
             ]
-
-
-
 
     async def acquire_leader(self, owner_id: str) -> LeaderLease | None:
         async with self._lock:
@@ -316,8 +317,10 @@ class MemoryCoordinator:
     async def close(self) -> None:
         async with self._lock:
             self._closed = True
-            for waiter in self._command_waiters.values():
-                waiter.set()
+            for waiters in self._command_waiters.values():
+                for waiter in waiters:
+                    waiter.set()
+            self._command_waiters.clear()
             for turn_id in list(self._event_waiters):
                 self._wake_event_waiters(turn_id)
 
