@@ -145,14 +145,13 @@ def is_runtime_pid_alive(meta: dict[str, Any] | None) -> bool:
             if abs(float(proc.create_time()) - float(expected_ct)) > 2.5:
                 return False
         return True
-    except ImportError:
-        try:
-            os.kill(raw_pid, 0)
-            return True
-        except OSError:
-            return False
     except Exception:
-        return False
+        # psutil can be unavailable or denied access. Windows signal zero can
+        # terminate the process. Only confirmed exit permits a backup or
+        # migration to treat this writer as gone.
+        from deeptutor.runtime.process import probe_process_liveness
+
+        return probe_process_liveness(raw_pid) != "dead"
 
 
 def mark_startup_dirty(home: Path) -> None:
