@@ -460,37 +460,28 @@ def _hm_m3_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
             choices=(
                 rf"x=\sqrt{{{n * n + 1}}}",
                 rf"x=\pm\sqrt{{{n * n + 1}}}",
-                rf"x={n}",
+                rf"x={fmt_frac(Fraction(n * n, 2))}",
                 rf"x=\sqrt{{{n * n - 1}}}",
             ),
             explanation_zh=rf"两个真数均为正要求 $x>1$。合并对数得 $x^2-1={n * n}$，只有正根 $\sqrt{{{n * n + 1}}}$ 满足条件。",
-            explanation_en=rf"Both arguments must be positive, so $x>1$. Combining the logs gives $x^2-1={n * n}$ and only $\sqrt{{{n * n + 1}}}$ is admissible.",
-            misc_codes=(
-                "hm_log_arg_domain_drop",
-                "hm_log_sum_as_prod_err",
-                "hm_log_change_base_err",
-            ),
+            explanation_en=rf"Both arguments must be positive, so $x>1$. Combining the logarithms gives $x^2-1={n * n}$. Only $\sqrt{{{n * n + 1}}}$ satisfies the domain condition.",
+            misc_codes=("hm_log_arg_domain_drop", "hm_log_sum_as_prod_err", "sign_inversion"),
         )
-    p, q = rng.choice([(2, 3), (2, 5), (3, 5), (4, 3), (4, 5)])
-    ans = Fraction(q, p)
-    return kc_spec(
-        stem_zh=f"利用对数换底公式化简计算 $\\log_{{2^{{{p}}}}} 2^{{{q}}} \\cdot \\log_3 9$ 的值为：",
-        stem_en=f"Evaluate $\\log_{{2^{{{p}}}}} 2^{{{q}}} \\cdot \\log_3 9$:",
-        correct_zh=f"${fmt_frac(2 * ans)}$",
-        correct_en=f"${fmt_frac(2 * ans)}$",
-        distractors_zh=[
-            f"${fmt_frac(ans)}$",
-            f"${fmt_frac(Fraction(2 * p, q))}$",
-            f"${2 * p * q}$",
-        ],
-        distractors_en=[
-            f"${fmt_frac(ans)}$",
-            f"${fmt_frac(Fraction(2 * p, q))}$",
-            f"${2 * p * q}$",
-        ],
-        explanation_zh=f"由换底公式 $\\log_{{a^m}} b^n = \\frac{{n}}{{m}}\\log_a b$，得 $\\frac{{{q}}}{{{p}}} \\times 2 = {fmt_frac(2 * ans)}$。",
-        explanation_en=f"$\\log_{{2^{{{p}}}}} 2^{{{q}}} = {q}/{p}$ and $\\log_3 9 = 2$, product is ${fmt_frac(2 * ans)}$.",
-        misc_codes=("hm_log_change_base_err", "hm_log_arg_domain_drop", "hm_exp_base_mono_swap"),
+    p, q = rng.choice([(2, 3), (2, -5), (3, 5), (4, -3), (4, 5)])
+    a = Fraction(q, p)
+    expr = rf"\log_{{2^{{{p}}}}}(2^{{{q}}})\cdot\log_3 9"
+    return _math_choices(
+        stem_zh=rf"计算 ${expr}$。",
+        stem_en=rf"Evaluate ${expr}$.",
+        choices=(fmt_frac(2 * a), fmt_frac(a), fmt_frac(2 / a), fmt_frac(-2 * a)),
+        misc_codes=("formula_misapplied", "hm_log_change_base_err", "sign_inversion"),
+        explanation_zh=rf"两个底数都为正且不为一，两个真数都为正。第一项是 ${fmt_frac(a)}$，第二项是 $2$，相乘得 ${fmt_frac(2 * a)}$。",
+        explanation_en=rf"Both bases are positive and different from one, and both arguments are positive. The first factor is ${fmt_frac(a)}$ and the second is $2$, so the product is ${fmt_frac(2 * a)}$.",
+        steps_zh=(
+            rf"将第一项写为 $\frac{{{q}\ln 2}}{{{p}\ln 2}}$。",
+            r"用 $3^2=9$ 求第二个对数。",
+            "将两个因子相乘。",
+        ),
     )
 
 
@@ -2560,51 +2551,37 @@ def _hm_u02_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u03_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    p, q = rng.choice([(2, 3), (2, 5), (3, 5), (3, 7)])
     if unseen:
-        return kc_spec(
-            stem_zh=rf"利用换底公式计算连乘消元式 $\log_2 3 \cdot \log_3 5 \cdot \log_5 {2**p}$ 的精确值为：",
-            stem_en=rf"Use the change-of-base formula to evaluate $\log_2 3 \cdot \log_3 5 \cdot \log_5 {2**p}$:",
-            correct_zh=rf"${p}$",
-            correct_en=rf"${p}$",
-            distractors_zh=[rf"${2**p}$", rf"$\frac{{1}}{{{p}}}$", rf"${p + 1}$"],
-            distractors_en=[rf"${2**p}$", rf"$\frac{{1}}{{{p}}}$", rf"${p + 1}$"],
-            misc_codes=(
-                "hm_log_change_base_err",
-                "hm_log_sum_as_prod_err",
-                "hm_log_arg_domain_drop",
-            ),
-            explanation_zh=rf"换底为自然对数连乘消元：$\frac{{\ln 3}}{{\ln 2}}\cdot\frac{{\ln 5}}{{\ln 3}}\cdot\frac{{\ln 2^{{{p}}}}}{{\ln 5}} = \log_2 2^{{{p}}} = {p}$。",
-            explanation_en=rf"Telescoping via change of base gives $\log_2 2^{{{p}}} = {p}$.",
+        p = rng.choice((-4, -3, -2, 2, 3, 4))
+        x = fmt_frac(Fraction(2) ** p)
+        expr = rf"\log_2 3\cdot\log_3 5\cdot\log_5\left({x}\right)"
+        return _math_choices(
+            stem_zh=rf"计算 ${expr}$。",
+            stem_en=rf"Evaluate ${expr}$.",
+            choices=(str(p), x, fmt_frac(Fraction(1, p)), str(-p)),
+            misc_codes=("formula_misapplied", "hm_log_change_base_err", "sign_inversion"),
+            explanation_zh=rf"各底数均为正且不等于一，真数均为正。统一用自然对数换底，中间的 $\ln 3$ 和 $\ln 5$ 非零，可约去。剩下 $\log_2\left({x}\right)={p}$。",
+            explanation_en=rf"All bases are positive and different from one. The arguments are positive. After a change of base the nonzero factors $\ln 3$ and $\ln 5$ cancel, leaving $\log_2\left({x}\right)={p}$.",
             steps_zh=(
-                "第1步（统一换底）：全部改写为 $\\frac{\\ln b}{\\ln a}$。",
-                "第2步（约分消元）：中间项 $\\ln 3, \\ln 5$ 消去，剩 $\\log_2 2^p$。",
-                rf"第3步（求值）：结果为 ${p}$。",
+                r"把每个对数写成自然对数的商。",
+                r"约去 $\ln 3$ 与 $\ln 5$。",
+                rf"由 $2^{{{p}}}={x}$ 得到指数。",
             ),
         )
-    ans = Fraction(q, p)
-    return kc_spec(
-        stem_zh=rf"利用对数换底公式推论 $\log_{{a^m}} b^n = \frac{{n}}{{m}}\log_a b$，计算 $\log_{{2^{{{p}}}}} 3^{{{q}}} \cdot \log_3 2$ 的值为：",
-        stem_en=rf"Evaluate $\log_{{2^{{{p}}}}} 3^{{{q}}} \cdot \log_3 2$ using the change-of-base formula:",
-        correct_zh=rf"${fmt_frac(ans)}$",
-        correct_en=rf"${fmt_frac(ans)}$",
-        distractors_zh=[
-            rf"${fmt_frac(Fraction(p, q))}$",
-            rf"${p * q}$",
-            rf"${q - p}$",
-        ],
-        distractors_en=[
-            rf"${fmt_frac(Fraction(p, q))}$",
-            rf"${p * q}$",
-            rf"${q - p}$",
-        ],
-        misc_codes=("hm_log_change_base_err", "hm_log_sum_as_prod_err", "hm_log_arg_domain_drop"),
-        explanation_zh=rf"$\log_{{2^{{{p}}}}} 3^{{{q}}} = \frac{{{q}}}{{{p}}}\log_2 3$，乘以 $\log_3 2 = \frac{{1}}{{\log_2 3}}$ 后相消得 ${fmt_frac(ans)}$。",
-        explanation_en=rf"$\frac{{{q}}}{{{p}}}\log_2 3 \cdot \log_3 2 = {fmt_frac(ans)}$.",
+    p, q = rng.choice([(2, 3), (2, -5), (3, 5), (3, -7)])
+    a = Fraction(q, p)
+    expr = rf"\log_{{2^{{{p}}}}}(3^{{{q}}})\cdot\log_3 2"
+    return _math_choices(
+        stem_zh=rf"计算 ${expr}$。",
+        stem_en=rf"Evaluate ${expr}$.",
+        choices=(fmt_frac(a), fmt_frac(1 / a), str(p * q), fmt_frac(-a)),
+        misc_codes=("hm_log_change_base_err", "formula_misapplied", "sign_inversion"),
+        explanation_zh=rf"底数和真数都满足条件。换底得 $\frac{{{q}\ln 3}}{{{p}\ln 2}}\cdot\frac{{\ln 2}}{{\ln 3}}$。约去非零因子，得 ${fmt_frac(a)}$。",
+        explanation_en=rf"Changing base gives $\frac{{{q}\ln 3}}{{{p}\ln 2}}\cdot\frac{{\ln 2}}{{\ln 3}}$. The logarithms are nonzero, so cancellation gives ${fmt_frac(a)}$.",
         steps_zh=(
-            rf"第1步（提指数）：$\log_{{2^{{{p}}}}} 3^{{{q}}} = \frac{{{q}}}{{{p}}}\log_2 3$。",
-            "第2步（互倒消元）：$\\log_2 3 \\cdot \\log_3 2 = 1$。",
-            rf"第3步（得结果）：${fmt_frac(ans)}$。",
+            "检验两个对数的底数和真数。",
+            "把真数的指数放在分子，底数的指数放在分母。",
+            "约去相同的非零因子。",
         ),
     )
 

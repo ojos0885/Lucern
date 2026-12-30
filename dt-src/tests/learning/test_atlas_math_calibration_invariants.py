@@ -4105,3 +4105,123 @@ def test_junior_u03_parallel_tests_in_both_checkpoint_languages():
                     assert "判定" in card.explanation_zh and "性质" in card.explanation_zh
                     assert zh[-1] != zh[0]
                     assert values[0] == (zh[-1] if unseen else 180 - zh[-1])
+
+
+def test_senior_u03_change_of_base_nonunit_and_reciprocal():
+    from fractions import Fraction
+
+    signs = set()
+    magnitudes = set()
+    for item in _unit_questions(_H, 3, "t04.s1", "t04.s2", "t04.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        first = item["steps"][0]
+        if ".boss04" in item["problem_id"]:
+            value = int(re.search(r"8\^z=(\d+)", st)[1])
+            m = value.bit_length() - 1
+            assert 2**m == value and m > 0
+            assert int(first["options"][first["expected_answer"]]) == 3
+            assert "L(" in st and "L(" in item["steps"][2]["prompt_zh"]
+            expected = Fraction(11 * m, 2) if "x+y+z" in st else Fraction(18, m)
+            assert _rational_option(ans) == expected
+        elif "比较" in st:
+            a, b, p = map(int, re.search(r"(\d+)\^x=(\d+)\^y=(\d+)\^z", st).groups())
+            assert 1 < a < b and p == a * b and (">1" in st or "0<" in st and "<1" in st)
+            assert ans == "$1/z=1/x+1/y$"
+            assert r"\ln" in item["steps"][-1]["action_zh"]
+        elif "x+y" in st:
+            n = int(re.search(r"=2\^\{(-?\d+)\}", st)[1])
+            assert _rational_option(ans) == Fraction(3 * n, 2)
+        elif "1/x+1/y" in st:
+            n = int(re.search(r"=6\^\{(\d+)\}", st)[1])
+            assert _rational_option(ans) == Fraction(1, n)
+        elif r"\ln" in st:
+            a, b, c = map(int, re.findall(r"\d+", st))
+            assert a == c and a > 1 and b > 1 and ans == rf"$\ln {b}$"
+        elif "cdot" in st:
+            factors = re.search(r"log_\{(\d+)\}(\d+)\\cdot\\log_\{(1/\d+|\d+)\}", st)
+            assert factors, st
+            a, b, mid = factors.groups()
+            arg = st[factors.end() :].split("$")[0]
+            if arg.isdigit():
+                base = a
+                power = 0
+                while int(a) ** power < int(arg):
+                    power += 1
+                assert int(a) ** power == int(arg)
+            else:
+                factor = re.fullmatch(r"\((\d+)\^\{(\d+)\}\)", arg)
+                assert factor, st
+                base, power = factor.groups()
+            magnitudes.add(int(power))
+            assert a == base and int(a) > 1 and int(b) > 1
+            assert mid in (b, "1/" + b)
+            expected = (-1 if "/" in mid else 1) * int(power)
+            assert int(ans) == expected
+            signs.add(expected > 0)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-expected): "sign_inversion",
+                    str(Fraction(1, expected)): "hm_log_change_base_err",
+                    "1": "formula_misapplied",
+                },
+            )
+        elif "log_2 a=" in st:
+            p, q = map(int, re.findall(r"=(\d+)", st))
+            assert _rational_option(ans) == (p * q if r"\log_a b=" in st else Fraction(q, p))
+        else:
+            base, a, b = map(int, re.findall(r"\d+", st))
+            assert base == a * a and _rational_option(ans) == Fraction(b, 2)
+        for step in item["steps"]:
+            for h in step["hints"]:
+                assert all("恒成立" not in opt for opt in h.get("sub_options", []))
+    assert signs == {False, True}
+    assert len(magnitudes) >= 4
+
+
+def test_senior_u03_base_change_checkpoints_require_the_exponent_and_its_sign():
+    from fractions import Fraction
+
+    for key in ("h_math.u03.t04.s2", "h_math.m3.k3"):
+        for unseen in (False, True):
+            stems = set()
+            signs = set()
+            for card in _checkpoints(key, unseen):
+                st = card.stem_zh
+                assert st not in stems and r"\log_{a^m}" not in st
+                stems.add(st)
+                assert card.correct_zh == card.correct_en
+                assert all(zh == en for zh, en, _ in card.distractors)
+                if "x-1" in st:
+                    n = int(re.search(r"\{(\d+)\}", st)[1])
+                    assert card.correct_zh == rf"$x=\sqrt{{{n * n + 1}}}$"
+                    assert "x>1" in card.explanation_zh
+                    ((_, _, arg), (add, _, product), (_, _, sign)) = card.distractors
+                    assert (arg, product, sign) == (
+                        "hm_log_arg_domain_drop",
+                        "hm_log_sum_as_prod_err",
+                        "sign_inversion",
+                    )
+                    assert _rational_option(add.strip("$").removeprefix("x=")) == Fraction(n * n, 2)
+                    continue
+                assert {code for _, _, code in card.distractors} == {
+                    "hm_log_change_base_err",
+                    "formula_misapplied",
+                    "sign_inversion",
+                }
+                result = _rational_option(card.correct_zh)
+                signs.add(result > 0)
+                wrong = {code: _rational_option(zh) for zh, _, code in card.distractors}
+                assert len({result, *wrong.values()}) == 4 and wrong["sign_inversion"] == -result
+                if unseen:
+                    v = _rational_option(re.search(r"\\left\((.*)\\right\)", st)[1])
+                    assert v == Fraction(2) ** int(result) and wrong["formula_misapplied"] == v
+                    assert result * wrong["hm_log_change_base_err"] == 1
+                else:
+                    p, q = map(int, re.findall(r"\^\{(-?\d+)\}", st))
+                    factor = 2 if "9" in st else 1
+                    assert result == Fraction(factor * q, p)
+                    assert wrong["hm_log_change_base_err"] == Fraction(factor * p, q)
+            if not unseen or key.endswith("t04.s2"):
+                assert signs == {True, False}

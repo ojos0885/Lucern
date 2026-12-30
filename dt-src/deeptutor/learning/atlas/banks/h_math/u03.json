@@ -4120,7 +4120,7 @@
           "w1": "2/3",
           "w2": "6",
           "w3": "3",
-          "reason": "换成以 $2$ 为底的两个对数之商，分子为 $3$，分母为 $2$。"
+          "reason": "底数为 $2^2$。以 $2$ 为公共底数，真数的对数为 $3$，底数的对数为 $2$。相除得 $3/2$。"
         },
         {
           "val_v": 3,
@@ -4130,7 +4130,7 @@
           "w1": "1/2",
           "w2": "8",
           "w3": "4",
-          "reason": "换成以 $3$ 为底的两个对数之商，分子为 $4$，分母为 $2$。"
+          "reason": "底数为 $3^2$。以 $3$ 为公共底数，真数的对数为 $4$，底数的对数为 $2$。相除得 $4/2$。"
         },
         {
           "val_v": 4,
@@ -4140,7 +4140,7 @@
           "w1": "2/5",
           "w2": "10",
           "w3": "5",
-          "reason": "换成以 $4$ 为底的两个对数之商，分子为 $5$，分母为 $2$。"
+          "reason": "底数为 $4^2$。以 $4$ 为公共底数，真数的对数为 $5$，底数的对数为 $2$。相除得 $5/2$。"
         },
         {
           "val_v": 5,
@@ -4150,7 +4150,7 @@
           "w1": "1/3",
           "w2": "12",
           "w3": "6",
-          "reason": "换成以 $5$ 为底的两个对数之商，分子为 $6$，分母为 $2$。"
+          "reason": "底数为 $5^2$。以 $5$ 为公共底数，真数的对数为 $6$，底数的对数为 $2$。相除得 $6/2$。"
         },
         {
           "val_v": 6,
@@ -4160,7 +4160,7 @@
           "w1": "2/7",
           "w2": "14",
           "w3": "7",
-          "reason": "换成以 $6$ 为底的两个对数之商，分子为 $7$，分母为 $2$。"
+          "reason": "底数为 $6^2$。以 $6$ 为公共底数，真数的对数为 $7$，底数的对数为 $2$。相除得 $7/2$。"
         },
         {
           "val_v": 7,
@@ -4170,7 +4170,7 @@
           "w1": "1/4",
           "w2": "16",
           "w3": "8",
-          "reason": "换成以 $7$ 为底的两个对数之商，分子为 $8$，分母为 $2$。"
+          "reason": "底数为 $7^2$。以 $7$ 为公共底数，真数的对数为 $8$，底数的对数为 $2$。相除得 $8/2$。"
         },
         {
           "val_v": 8,
@@ -4180,7 +4180,7 @@
           "w1": "2/9",
           "w2": "18",
           "w3": "9",
-          "reason": "换成以 $8$ 为底的两个对数之商，分子为 $9$，分母为 $2$。"
+          "reason": "底数为 $8^2$。以 $8$ 为公共底数，真数的对数为 $9$，底数的对数为 $2$。相除得 $9/2$。"
         },
         {
           "val_v": 9,
@@ -4190,7 +4190,7 @@
           "w1": "1/5",
           "w2": "20",
           "w3": "10",
-          "reason": "换成以 $9$ 为底的两个对数之商，分子为 $10$，分母为 $2$。"
+          "reason": "底数为 $9^2$。以 $9$ 为公共底数，真数的对数为 $10$，底数的对数为 $2$。相除得 $10/2$。"
         },
         {
           "val_v": 10,
@@ -4200,7 +4200,7 @@
           "w1": "2/11",
           "w2": "22",
           "w3": "11",
-          "reason": "换成以 $10$ 为底的两个对数之商，分子为 $11$，分母为 $2$。"
+          "reason": "底数为 $10^2$。以 $10$ 为公共底数，真数的对数为 $11$，底数的对数为 $2$。相除得 $11/2$。"
         },
         {
           "val_v": 11,
@@ -4210,7 +4210,7 @@
           "w1": "1/6",
           "w2": "24",
           "w3": "12",
-          "reason": "换成以 $11$ 为底的两个对数之商，分子为 $12$，分母为 $2$。"
+          "reason": "底数为 $11^2$。以 $11$ 为公共底数，真数的对数为 $12$，底数的对数为 $2$。相除得 $12/2$。"
         },
         {
           "val_v": 12,
@@ -4220,7 +4220,7 @@
           "w1": "2/13",
           "w2": "26",
           "w3": "13",
-          "reason": "换成以 $12$ 为底的两个对数之商，分子为 $13$，分母为 $2$。"
+          "reason": "底数为 $12^2$。以 $12$ 为公共底数，真数的对数为 $13$，底数的对数为 $2$。相除得 $13/2$。"
         },
         {
           "val_v": 13,
@@ -4230,7 +4230,7 @@
           "w1": "1/7",
           "w2": "28",
           "w3": "14",
-          "reason": "换成以 $13$ 为底的两个对数之商，分子为 $14$，分母为 $2$。"
+          "reason": "底数为 $13^2$。以 $13$ 为公共底数，真数的对数为 $14$，底数的对数为 $2$。相除得 $14/2$。"
         },
         {
           "val_v": 2,
@@ -4240,7 +4240,7 @@
           "w1": "1/2",
           "w2": "8",
           "w3": "4",
-          "reason": "换成以 $2$ 为底的两个对数之商，分子为 $4$，分母为 $2$。"
+          "reason": "底数为 $2^2$。以 $2$ 为公共底数，真数的对数为 $4$，底数的对数为 $2$。相除得 $4/2$。"
         },
         {
           "val_v": 3,
@@ -4250,7 +4250,7 @@
           "w1": "2/5",
           "w2": "10",
           "w3": "5",
-          "reason": "换成以 $3$ 为底的两个对数之商，分子为 $5$，分母为 $2$。"
+          "reason": "底数为 $3^2$。以 $3$ 为公共底数，真数的对数为 $5$，底数的对数为 $2$。相除得 $5/2$。"
         },
         {
           "val_v": 4,
@@ -4260,7 +4260,7 @@
           "w1": "1/3",
           "w2": "12",
           "w3": "6",
-          "reason": "换成以 $4$ 为底的两个对数之商，分子为 $6$，分母为 $2$。"
+          "reason": "底数为 $4^2$。以 $4$ 为公共底数，真数的对数为 $6$，底数的对数为 $2$。相除得 $6/2$。"
         },
         {
           "val_v": 5,
@@ -4270,7 +4270,7 @@
           "w1": "2/7",
           "w2": "14",
           "w3": "7",
-          "reason": "换成以 $5$ 为底的两个对数之商，分子为 $7$，分母为 $2$。"
+          "reason": "底数为 $5^2$。以 $5$ 为公共底数，真数的对数为 $7$，底数的对数为 $2$。相除得 $7/2$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4280,46 +4280,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t04.s1",
-          "prompt_zh": "用自然对数写出 $\\log_a b$ 的换底式，已知 $a,b>1$。",
-          "action_zh": "$\\dfrac{\\ln b}{\\ln a}$。",
-          "why_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+          "prompt_zh": "设 $a>0,a\\ne1,b>0$。用自然对数表示 $\\log_a b$，哪个式子恒等？",
+          "action_zh": "$\\ln b/\\ln a$。",
+          "why_zh": "由 $a^u=b$ 得 $u\\ln a=\\ln b$，且 $\\ln a\\ne0$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\ln b-\\ln a$ 对任意 $a,b$ 成立",
-            "B": "$\\dfrac{\\ln a}{\\ln b}$ 对任意 $a,b$ 成立",
-            "C": "$\\dfrac{\\ln b}{\\ln a}$"
+            "A": "$\\ln a/\\ln b$",
+            "B": "$\\ln b-\\ln a$",
+            "C": "$\\ln b/\\ln a$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_log_sum_as_prod_err",
-            "B": "hm_log_change_base_err"
+            "A": "hm_log_change_base_err",
+            "B": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$。",
-              "text_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$。"
+              "prompt_zh": "先把对数式还原成指数式，两边取自然对数。",
+              "text_zh": "先把对数式还原成指数式，两边取自然对数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "换底所用的公共底数也必须大于零且不能等于一吗？",
-              "text_zh": "换底所用的公共底数也必须大于零且不能等于一吗？",
+              "prompt_zh": "自然对数 $\\ln a$ 为零时，$a$ 等于多少？",
+              "text_zh": "自然对数 $\\ln a$ 为零时，$a$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$0$",
+                "$1$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\dfrac{\\ln b}{\\ln a}$。设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
-              "text_zh": "$\\dfrac{\\ln b}{\\ln a}$。设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。"
+              "prompt_zh": "$\\ln b/\\ln a$。由 $a^u=b$ 得 $u\\ln a=\\ln b$，且 $\\ln a\\ne0$。",
+              "text_zh": "$\\ln b/\\ln a$。由 $a^u=b$ 得 $u\\ln a=\\ln b$，且 $\\ln a\\ne0$。"
             }
           ]
         },
@@ -4329,7 +4329,7 @@
           "kc_id": "h_math.u03.t04.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+          "why_zh": "换底时，真数的对数放在分子，底数的对数放在分母。公共底数和原底数都不能等于一。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4341,35 +4341,35 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "hm_log_change_base_err",
-            "C": "hm_log_sum_as_prod_err",
-            "D": "formula_misapplied"
+            "C": "formula_misapplied",
+            "D": "hm_log_sum_as_prod_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
-              "text_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。"
+              "prompt_zh": "给原底数和真数分别做标记，再确定谁在分母上。",
+              "text_zh": "给原底数和真数分别做标记，再确定谁在分母上。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用自然对数写出 $\\log_a b$ 的换底式，已知 $a,b>1$。",
-              "text_zh": "用自然对数写出 $\\log_a b$ 的换底式，已知 $a,b>1$。",
+              "prompt_zh": "设 $a>0,a\\ne1,b>0$。用自然对数表示 $\\log_a b$，哪个式子恒等？",
+              "text_zh": "设 $a>0,a\\ne1,b>0$。用自然对数表示 $\\log_a b$，哪个式子恒等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\ln b-\\ln a$ 对任意 $a,b$ 成立",
-                "$\\dfrac{\\ln a}{\\ln b}$ 对任意 $a,b$ 成立",
-                "$\\dfrac{\\ln b}{\\ln a}$"
+                "$\\ln a/\\ln b$",
+                "$\\ln b-\\ln a$",
+                "$\\ln b/\\ln a$"
               ],
-              "sub_expected": "$\\dfrac{\\ln b}{\\ln a}$",
+              "sub_expected": "$\\ln b/\\ln a$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -4388,12 +4388,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "hm_log_sum_as_prod_err"
         }
       ],
       "eedi_choices": [
@@ -4413,19 +4413,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "hm_log_sum_as_prod_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+          "point_zh": "换底时，真数的对数放在分子，底数的对数放在分母。公共底数和原底数都不能等于一。",
           "required": true
         },
         {
@@ -4435,7 +4435,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$。",
+          "point_zh": "给原底数和真数分别做标记，再确定谁在分母上。",
           "required": false
         }
       ],
@@ -4456,8 +4456,8 @@
         "stem_zh": "已知 $\\log_2 a=2$，$\\log_2 b=3$，求 $\\log_a b$。",
         "expected_answer": "3/2",
         "final_answer": "3/2",
-        "action_zh": "把分子分母换成以 $2$ 为底的对数，得 $3/2$。",
-        "why_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+        "action_zh": "由已知得 $a=2^{2}>1$ 且 $b=2^{3}>0$。换底为二，$\\log_a b=\\log_2 b/\\log_2 a=3/2$。",
+        "why_zh": "换底时，真数的对数放在分子，底数的对数放在分母。公共底数和原底数都不能等于一。",
         "final_options": [
           {
             "key": "A",
@@ -4466,8 +4466,8 @@
           },
           {
             "key": "B",
-            "text": "1",
-            "misconception_code": "hm_log_sum_as_prod_err"
+            "text": "6",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -4476,8 +4476,8 @@
           },
           {
             "key": "D",
-            "text": "6",
-            "misconception_code": "formula_misapplied"
+            "text": "-3/2",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -4485,45 +4485,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t04.s1",
-            "prompt_zh": "换底所用的公共底数也必须大于零且不能等于一吗？",
-            "action_zh": "是。设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
-            "why_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+            "prompt_zh": "自然对数 $\\ln a$ 为零时，$a$ 等于多少？",
+            "action_zh": "$1$。",
+            "why_zh": "自然对数是以自然常数为底的对数，正数的零次幂等于一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$0$",
+              "B": "$1$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_change_base_err"
+              "A": "hm_log_arg_domain_drop"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$",
-                "text_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$"
+                "prompt_zh": "先考虑对数的真数能否为零。",
+                "text_zh": "先考虑对数的真数能否为零。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用自然对数写出 $\\log_a b$ 的换底式，已知 $a,b>1$。",
-                "text_zh": "用自然对数写出 $\\log_a b$ 的换底式，已知 $a,b>1$。",
+                "prompt_zh": "设 $a>0,a\\ne1,b>0$。用自然对数表示 $\\log_a b$，哪个式子恒等？",
+                "text_zh": "设 $a>0,a\\ne1,b>0$。用自然对数表示 $\\log_a b$，哪个式子恒等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\dfrac{\\ln a}{\\ln b}$ 对任意 $a,b$ 成立",
-                  "$\\ln b-\\ln a$ 对任意 $a,b$ 成立",
-                  "$\\dfrac{\\ln b}{\\ln a}$"
+                  "$\\ln a/\\ln b$",
+                  "$\\ln b-\\ln a$",
+                  "$\\ln b/\\ln a$"
                 ],
-                "sub_expected": "$\\dfrac{\\ln b}{\\ln a}$",
+                "sub_expected": "$\\ln b/\\ln a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
-                "text_zh": "是。设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。"
+                "prompt_zh": "$1$。自然对数是以自然常数为底的对数，正数的零次幂等于一。",
+                "text_zh": "$1$。自然对数是以自然常数为底的对数，正数的零次幂等于一。"
               }
             ]
           },
@@ -4532,47 +4532,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t04.s1",
             "prompt_zh": "已知 $\\log_2 a=2$，$\\log_2 b=3$，求 $\\log_a b$。",
-            "action_zh": "把分子分母换成以 $2$ 为底的对数，得 $3/2$。",
-            "why_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+            "action_zh": "由已知得 $a=2^{2}>1$ 且 $b=2^{3}>0$。换底为二，$\\log_a b=\\log_2 b/\\log_2 a=3/2$。",
+            "why_zh": "换底时，真数的对数放在分子，底数的对数放在分母。公共底数和原底数都不能等于一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "2/3",
-              "B": "1",
+              "B": "6",
               "C": "3/2",
-              "D": "6"
+              "D": "-3/2"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hm_log_change_base_err",
-              "B": "hm_log_sum_as_prod_err",
-              "D": "formula_misapplied"
+              "B": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
-                "text_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。"
+                "prompt_zh": "给原底数和真数分别做标记，再确定谁在分母上。",
+                "text_zh": "给原底数和真数分别做标记，再确定谁在分母上。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "换底所用的公共底数也必须大于零且不能等于一吗？",
-                "text_zh": "换底所用的公共底数也必须大于零且不能等于一吗？",
+                "prompt_zh": "自然对数 $\\ln a$ 为零时，$a$ 等于多少？",
+                "text_zh": "自然对数 $\\ln a$ 为零时，$a$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$0$",
+                  "$1$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把分子分母换成以 $2$ 为底的对数，得 $3/2$。因此，答案为$3/2$。",
-                "text_zh": "把分子分母换成以 $2$ 为底的对数，得 $3/2$。因此，答案为$3/2$。"
+                "prompt_zh": "由已知得 $a=2^{2}>1$ 且 $b=2^{3}>0$。换底为二，$\\log_a b=\\log_2 b/\\log_2 a=3/2$。所以选 3/2。",
+                "text_zh": "由已知得 $a=2^{2}>1$ 且 $b=2^{3}>0$。换底为二，$\\log_a b=\\log_2 b/\\log_2 a=3/2$。所以选 3/2。"
               }
             ]
           }
@@ -4580,17 +4580,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "设结果为 $t$，从 $a^t=b$ 两边取同底对数，就能看出原底数对应分母。",
+            "point_zh": "换底时，真数的对数放在分子，底数的对数放在分母。公共底数和原底数都不能等于一。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "把分子分母换成以 $2$ 为底的对数，得 $3/2$。",
+            "point_zh": "由已知得 $a=2^{2}>1$ 且 $b=2^{3}>0$。换底为二，$\\log_a b=\\log_2 b/\\log_2 a=3/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2 8=3$，而 $\\ln 2/\\ln 8=1/3$。",
+            "point_zh": "给原底数和真数分别做标记，再确定谁在分母上。",
             "required": false
           }
         ],
@@ -4620,162 +4620,178 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "求 $\\log_{2}3\\cdot\\log_{3}8$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $3$ 的因子相消，剩下 $\\log_{2}(2^3)$。"
+          "sc": "求 $\\log_{2}3\\cdot\\log_{3}(2^{5})$。",
+          "ok": "5",
+          "w1": "-5",
+          "w2": "1/5",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 3$ 在分子与分母中各出现一次。约去非零因子后得到 $5$。",
+          "val_p": 5
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "求 $\\log_{3}4\\cdot\\log_{4}27$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $4$ 的因子相消，剩下 $\\log_{3}(3^3)$。"
+          "sc": "求 $\\log_{3}4\\cdot\\log_{4}(3^{6})$。",
+          "ok": "6",
+          "w1": "-6",
+          "w2": "1/6",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 4$ 在分子与分母中各出现一次。约去非零因子后得到 $6$。",
+          "val_p": 6
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "求 $\\log_{4}5\\cdot\\log_{5}64$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $5$ 的因子相消，剩下 $\\log_{4}(4^3)$。"
+          "sc": "求 $\\log_{4}5\\cdot\\log_{5}(4^{2})$。",
+          "ok": "2",
+          "w1": "-2",
+          "w2": "1/2",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 5$ 在分子与分母中各出现一次。约去非零因子后得到 $2$。",
+          "val_p": 2
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "求 $\\log_{5}6\\cdot\\log_{6}125$。",
+          "sc": "求 $\\log_{5}6\\cdot\\log_{6}(5^{3})$。",
           "ok": "3",
-          "w1": "1",
+          "w1": "-3",
           "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $6$ 的因子相消，剩下 $\\log_{5}(5^3)$。"
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 6$ 在分子与分母中各出现一次。约去非零因子后得到 $3$。",
+          "val_p": 3
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "求 $\\log_{6}7\\cdot\\log_{7}216$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $7$ 的因子相消，剩下 $\\log_{6}(6^3)$。"
+          "sc": "求 $\\log_{6}7\\cdot\\log_{7}(6^{4})$。",
+          "ok": "4",
+          "w1": "-4",
+          "w2": "1/4",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 7$ 在分子与分母中各出现一次。约去非零因子后得到 $4$。",
+          "val_p": 4
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "求 $\\log_{7}8\\cdot\\log_{8}343$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $8$ 的因子相消，剩下 $\\log_{7}(7^3)$。"
+          "sc": "求 $\\log_{7}8\\cdot\\log_{8}(7^{5})$。",
+          "ok": "5",
+          "w1": "-5",
+          "w2": "1/5",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 8$ 在分子与分母中各出现一次。约去非零因子后得到 $5$。",
+          "val_p": 5
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "求 $\\log_{8}9\\cdot\\log_{9}512$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $9$ 的因子相消，剩下 $\\log_{8}(8^3)$。"
+          "sc": "求 $\\log_{8}9\\cdot\\log_{9}(8^{6})$。",
+          "ok": "6",
+          "w1": "-6",
+          "w2": "1/6",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 9$ 在分子与分母中各出现一次。约去非零因子后得到 $6$。",
+          "val_p": 6
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "求 $\\log_{9}10\\cdot\\log_{10}729$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $10$ 的因子相消，剩下 $\\log_{9}(9^3)$。"
+          "sc": "求 $\\log_{9}10\\cdot\\log_{10}(9^{2})$。",
+          "ok": "2",
+          "w1": "-2",
+          "w2": "1/2",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 10$ 在分子与分母中各出现一次。约去非零因子后得到 $2$。",
+          "val_p": 2
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "求 $\\log_{10}11\\cdot\\log_{11}1000$。",
+          "sc": "求 $\\log_{10}11\\cdot\\log_{11}(10^{3})$。",
           "ok": "3",
-          "w1": "1",
+          "w1": "-3",
           "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $11$ 的因子相消，剩下 $\\log_{10}(10^3)$。"
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 11$ 在分子与分母中各出现一次。约去非零因子后得到 $3$。",
+          "val_p": 3
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "求 $\\log_{11}12\\cdot\\log_{12}1331$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $12$ 的因子相消，剩下 $\\log_{11}(11^3)$。"
+          "sc": "求 $\\log_{11}12\\cdot\\log_{12}(11^{4})$。",
+          "ok": "4",
+          "w1": "-4",
+          "w2": "1/4",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 12$ 在分子与分母中各出现一次。约去非零因子后得到 $4$。",
+          "val_p": 4
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "求 $\\log_{12}13\\cdot\\log_{13}1728$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $13$ 的因子相消，剩下 $\\log_{12}(12^3)$。"
+          "sc": "求 $\\log_{12}13\\cdot\\log_{13}(12^{5})$。",
+          "ok": "5",
+          "w1": "-5",
+          "w2": "1/5",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 13$ 在分子与分母中各出现一次。约去非零因子后得到 $5$。",
+          "val_p": 5
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "求 $\\log_{13}14\\cdot\\log_{14}2197$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $14$ 的因子相消，剩下 $\\log_{13}(13^3)$。"
+          "sc": "求 $\\log_{13}14\\cdot\\log_{14}(13^{6})$。",
+          "ok": "6",
+          "w1": "-6",
+          "w2": "1/6",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 14$ 在分子与分母中各出现一次。约去非零因子后得到 $6$。",
+          "val_p": 6
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "求 $\\log_{2}4\\cdot\\log_{4}8$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $4$ 的因子相消，剩下 $\\log_{2}(2^3)$。"
+          "sc": "求 $\\log_{2}4\\cdot\\log_{4}(2^{5})$。",
+          "ok": "5",
+          "w1": "-5",
+          "w2": "1/5",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 4$ 在分子与分母中各出现一次。约去非零因子后得到 $5$。",
+          "val_p": 5
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "求 $\\log_{3}5\\cdot\\log_{5}27$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $5$ 的因子相消，剩下 $\\log_{3}(3^3)$。"
+          "sc": "求 $\\log_{3}5\\cdot\\log_{5}(3^{6})$。",
+          "ok": "6",
+          "w1": "-6",
+          "w2": "1/6",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 5$ 在分子与分母中各出现一次。约去非零因子后得到 $6$。",
+          "val_p": 6
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "求 $\\log_{4}6\\cdot\\log_{6}64$。",
-          "ok": "3",
-          "w1": "1",
-          "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $6$ 的因子相消，剩下 $\\log_{4}(4^3)$。"
+          "sc": "求 $\\log_{4}6\\cdot\\log_{6}(4^{2})$。",
+          "ok": "2",
+          "w1": "-2",
+          "w2": "1/2",
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 6$ 在分子与分母中各出现一次。约去非零因子后得到 $2$。",
+          "val_p": 2
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "求 $\\log_{5}7\\cdot\\log_{7}125$。",
+          "sc": "求 $\\log_{5}7\\cdot\\log_{7}(5^{3})$。",
           "ok": "3",
-          "w1": "1",
+          "w1": "-3",
           "w2": "1/3",
-          "w3": "2",
-          "reason": "换底后关于 $7$ 的因子相消，剩下 $\\log_{5}(5^3)$。"
+          "w3": "1",
+          "reason": "两底数均为正且不等于一。用自然对数换底，相同的中间对数 $\\ln 7$ 在分子与分母中各出现一次。约去非零因子后得到 $3$。",
+          "val_p": 3
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4785,14 +4801,14 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t04.s2",
-          "prompt_zh": "连乘 $\\log_a b\\cdot\\log_b c$ 消去中间底数后得到什么？",
+          "prompt_zh": "设 $a,b>0$ 且 $a,b$ 都不等于一，$c>0$。$\\log_a b\\cdot\\log_b c$ 恒等于什么？",
           "action_zh": "$\\log_a c$。",
-          "why_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+          "why_zh": "换成自然对数后，中间对数在分子与分母各出现一次且不为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "$\\log_a c$",
-            "B": "$\\log_c a$ 为一般结果",
+            "B": "$\\log_b a$",
             "C": "$\\log_a(bc)$"
           },
           "expected_answer": "A",
@@ -4804,27 +4820,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘。",
-              "text_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘。"
+              "prompt_zh": "把两个因子都写成自然对数的商。",
+              "text_zh": "把两个因子都写成自然对数的商。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若两个底数都合法，$\\log_a b$ 与 $\\log_b a$ 是否互为倒数？",
-              "text_zh": "若两个底数都合法，$\\log_a b$ 与 $\\log_b a$ 是否互为倒数？",
+              "prompt_zh": "当 $b>1$ 时，$\\ln(1/b)$ 等于什么？",
+              "text_zh": "当 $b>1$ 时，$\\ln(1/b)$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$-\\ln b$",
+                "$1/\\ln b$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$-\\ln b$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\log_a c$。换到同一个底数后，把相邻分式的相同非零因子约去。",
-              "text_zh": "$\\log_a c$。换到同一个底数后，把相邻分式的相同非零因子约去。"
+              "prompt_zh": "$\\log_a c$。换成自然对数后，中间对数在分子与分母各出现一次且不为零。",
+              "text_zh": "$\\log_a c$。换成自然对数后，中间对数在分子与分母各出现一次且不为零。"
             }
           ]
         },
@@ -4834,32 +4850,32 @@
           "kc_id": "h_math.u03.t04.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+          "why_zh": "将各项换成同一底数，约分时要确认作为分母的对数不为零。互为倒数的正数取对数后互为相反数。",
           "answer_type": "numeric",
           "checker": "check_log_domain",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_log_change_base_err",
-            "{w2}": "hm_log_sum_as_prod_err",
-            "{w3}": "hm_log_arg_domain_drop"
+            "{w1}": "sign_inversion",
+            "{w2}": "hm_log_change_base_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
-              "text_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。"
+              "prompt_zh": "先检查所有底数是否合法，然后把每个因子分别换底。",
+              "text_zh": "先检查所有底数是否合法，然后把每个因子分别换底。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "连乘 $\\log_a b\\cdot\\log_b c$ 消去中间底数后得到什么？",
-              "text_zh": "连乘 $\\log_a b\\cdot\\log_b c$ 消去中间底数后得到什么？",
+              "prompt_zh": "设 $a,b>0$ 且 $a,b$ 都不等于一，$c>0$。$\\log_a b\\cdot\\log_b c$ 恒等于什么？",
+              "text_zh": "设 $a,b>0$ 且 $a,b$ 都不等于一，$c>0$。$\\log_a b\\cdot\\log_b c$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\log_a c$",
-                "$\\log_c a$ 为一般结果",
+                "$\\log_b a$",
                 "$\\log_a(bc)$"
               ],
               "sub_expected": "$\\log_a c$",
@@ -4886,25 +4902,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_log_arg_domain_drop"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "hm_log_change_base_err"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+          "point_zh": "将各项换成同一底数，约分时要确认作为分母的对数不为零。互为倒数的正数取对数后互为相反数。",
           "required": true
         },
         {
@@ -4914,11 +4930,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘。",
+          "point_zh": "先检查所有底数是否合法，然后把每个因子分别换底。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:log(val_w,val_v)*log(val_v**3,val_w)",
+      "reference_solver": "sympy:log(val_w,val_v)*log(val_v**val_p,val_w)",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u03.t04.s2",
         "atlas_kc_id": "h_math.u03.t04.s2",
@@ -4935,22 +4951,22 @@
         "stem_zh": "若 $\\log_2 a=3,\\ \\log_a b=2$，求 $\\log_2 b$。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "由 $a=2^{3}$、$b=a^{2}$ 得 $b=2^{6}$。",
-        "why_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+        "action_zh": "由 $a=2^{3}>1$ 知换底合法。$\\log_2 b=(\\log_2 a)(\\log_a b)=3\\times 2$。",
+        "why_zh": "将各项换成同一底数，约分时要确认作为分母的对数不为零。互为倒数的正数取对数后互为相反数。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t04.s2",
-            "prompt_zh": "若两个底数都合法，$\\log_a b$ 与 $\\log_b a$ 是否互为倒数？",
-            "action_zh": "是。换到同一个底数后，把相邻分式的相同非零因子约去。",
-            "why_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+            "prompt_zh": "当 $b>1$ 时，$\\ln(1/b)$ 等于什么？",
+            "action_zh": "$-\\ln b$。",
+            "why_zh": "由对数的商法则和一的对数等于零可得。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$-\\ln b$",
+              "B": "$1/\\ln b$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -4960,19 +4976,19 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘",
-                "text_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘"
+                "prompt_zh": "把真数写成一除以原数，再使用对数的商法则。",
+                "text_zh": "把真数写成一除以原数，再使用对数的商法则。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "连乘 $\\log_a b\\cdot\\log_b c$ 消去中间底数后得到什么？",
-                "text_zh": "连乘 $\\log_a b\\cdot\\log_b c$ 消去中间底数后得到什么？",
+                "prompt_zh": "设 $a,b>0$ 且 $a,b$ 都不等于一，$c>0$。$\\log_a b\\cdot\\log_b c$ 恒等于什么？",
+                "text_zh": "设 $a,b>0$ 且 $a,b$ 都不等于一，$c>0$。$\\log_a b\\cdot\\log_b c$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\log_c a$ 为一般结果",
-                  "$\\log_a(bc)$",
-                  "$\\log_a c$"
+                  "$\\log_a c$",
+                  "$\\log_b a$",
+                  "$\\log_a(bc)$"
                 ],
                 "sub_expected": "$\\log_a c$",
                 "sub_checker": "check_closed_choice"
@@ -4980,8 +4996,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。换到同一个底数后，把相邻分式的相同非零因子约去。",
-                "text_zh": "是。换到同一个底数后，把相邻分式的相同非零因子约去。"
+                "prompt_zh": "$-\\ln b$。由对数的商法则和一的对数等于零可得。",
+                "text_zh": "$-\\ln b$。由对数的商法则和一的对数等于零可得。"
               }
             ]
           },
@@ -4990,8 +5006,8 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t04.s2",
             "prompt_zh": "若 $\\log_2 a=3,\\ \\log_a b=2$，求 $\\log_2 b$。",
-            "action_zh": "由 $a=2^{3}$、$b=a^{2}$ 得 $b=2^{6}$。",
-            "why_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+            "action_zh": "由 $a=2^{3}>1$ 知换底合法。$\\log_2 b=(\\log_2 a)(\\log_a b)=3\\times 2$。",
+            "why_zh": "将各项换成同一底数，约分时要确认作为分母的对数不为零。互为倒数的正数取对数后互为相反数。",
             "answer_type": "numeric",
             "checker": "check_log_domain",
             "options": [],
@@ -4999,33 +5015,33 @@
             "distractor_misconceptions": {
               "3/2": "hm_log_change_base_err",
               "5": "hm_log_sum_as_prod_err",
-              "1": "hm_log_arg_domain_drop"
+              "-6": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
-                "text_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。"
+                "prompt_zh": "先检查所有底数是否合法，然后把每个因子分别换底。",
+                "text_zh": "先检查所有底数是否合法，然后把每个因子分别换底。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若两个底数都合法，$\\log_a b$ 与 $\\log_b a$ 是否互为倒数？",
-                "text_zh": "若两个底数都合法，$\\log_a b$ 与 $\\log_b a$ 是否互为倒数？",
+                "prompt_zh": "当 $b>1$ 时，$\\ln(1/b)$ 等于什么？",
+                "text_zh": "当 $b>1$ 时，$\\ln(1/b)$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$-\\ln b$",
+                  "$1/\\ln b$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$-\\ln b$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由 $a=2^{3}$、$b=a^{2}$ 得 $b=2^{6}$。因此，答案为$6$。",
-                "text_zh": "由 $a=2^{3}$、$b=a^{2}$ 得 $b=2^{6}$。因此，答案为$6$。"
+                "prompt_zh": "由 $a=2^{3}>1$ 知换底合法。$\\log_2 b=(\\log_2 a)(\\log_a b)=3\\times 2$。因此，答案为$6$。",
+                "text_zh": "由 $a=2^{3}>1$ 知换底合法。$\\log_2 b=(\\log_2 a)(\\log_a b)=3\\times 2$。因此，答案为$6$。"
               }
             ]
           }
@@ -5033,17 +5049,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "换到同一个底数后，把相邻分式的相同非零因子约去。",
+            "point_zh": "将各项换成同一底数，约分时要确认作为分母的对数不为零。互为倒数的正数取对数后互为相反数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由 $a=2^{3}$、$b=a^{2}$ 得 $b=2^{6}$。",
+            "point_zh": "由 $a=2^{3}>1$ 知换底合法。$\\log_2 b=(\\log_2 a)(\\log_a b)=3\\times 2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\log_2 3\\cdot\\log_3 4=2$，而不是把两个真数直接相乘。",
+            "point_zh": "先检查所有底数是否合法，然后把每个因子分别换底。",
             "required": false
           }
         ],
@@ -5073,12 +5089,12 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "设 $2^x=3^y=6^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<2^x=3^y=6^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 6=\\ln 2+\\ln 3$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 6/\\ln K=(\\ln 2+\\ln 3)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 3,
@@ -5086,19 +5102,19 @@
           "sc": "设 $3^x=4^y=12^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 12=\\ln 3+\\ln 4$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 12/\\ln K=(\\ln 3+\\ln 4)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "设 $4^x=5^y=20^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<4^x=5^y=20^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 20=\\ln 4+\\ln 5$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 20/\\ln K=(\\ln 4+\\ln 5)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 5,
@@ -5106,19 +5122,19 @@
           "sc": "设 $5^x=6^y=30^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 30=\\ln 5+\\ln 6$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 30/\\ln K=(\\ln 5+\\ln 6)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "设 $6^x=7^y=42^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<6^x=7^y=42^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 42=\\ln 6+\\ln 7$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 42/\\ln K=(\\ln 6+\\ln 7)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 7,
@@ -5126,19 +5142,19 @@
           "sc": "设 $7^x=8^y=56^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 56=\\ln 7+\\ln 8$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 56/\\ln K=(\\ln 7+\\ln 8)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "设 $8^x=9^y=72^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<8^x=9^y=72^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 72=\\ln 8+\\ln 9$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 72/\\ln K=(\\ln 8+\\ln 9)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 9,
@@ -5146,19 +5162,19 @@
           "sc": "设 $9^x=10^y=90^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 90=\\ln 9+\\ln 10$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 90/\\ln K=(\\ln 9+\\ln 10)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "设 $10^x=11^y=110^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<10^x=11^y=110^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 110=\\ln 10+\\ln 11$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 110/\\ln K=(\\ln 10+\\ln 11)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 11,
@@ -5166,19 +5182,19 @@
           "sc": "设 $11^x=12^y=132^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 132=\\ln 11+\\ln 12$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 132/\\ln K=(\\ln 11+\\ln 12)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "设 $12^x=13^y=156^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<12^x=13^y=156^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 156=\\ln 12+\\ln 13$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 156/\\ln K=(\\ln 12+\\ln 13)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 13,
@@ -5186,19 +5202,19 @@
           "sc": "设 $13^x=14^y=182^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 182=\\ln 13+\\ln 14$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 182/\\ln K=(\\ln 13+\\ln 14)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "设 $2^x=4^y=8^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<2^x=4^y=8^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 8=\\ln 2+\\ln 4$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 8/\\ln K=(\\ln 2+\\ln 4)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 3,
@@ -5206,19 +5222,19 @@
           "sc": "设 $3^x=5^y=15^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 15=\\ln 3+\\ln 5$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 15/\\ln K=(\\ln 3+\\ln 5)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "设 $4^x=6^y=24^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
+          "sc": "设 $0<4^x=6^y=24^z<1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 24=\\ln 4+\\ln 6$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 24/\\ln K=(\\ln 4+\\ln 6)/\\ln K=1/x+1/y$。"
         },
         {
           "val_v": 5,
@@ -5226,9 +5242,9 @@
           "sc": "设 $5^x=7^y=35^z>1$，比较 $1/z$ 与 $1/x,1/y$ 的关系。",
           "ok": "$1/z=1/x+1/y$",
           "w1": "$1/z=1/x-1/y$",
-          "w2": "$1/z=1/y-1/x$",
+          "w2": "$1/z=2(1/x+1/y)$",
           "w3": "$1/z=(1/x+1/y)/2$",
-          "reason": "设公共值为 $K$。两边取对数，利用 $\\ln 35=\\ln 5+\\ln 7$ 并同除以 $\\ln K$。"
+          "reason": "设公共值为 $K$。由 $K>0$ 且 $K\\ne1$，可除以 $\\ln K$。于是 $1/z=\\ln 35/\\ln K=(\\ln 5+\\ln 7)/\\ln K=1/x+1/y$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5238,14 +5254,14 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u03.t04.s3",
-          "prompt_zh": "已知 $a^x=K$，$a>1,K>1$，用自然对数表示 $1/x$。",
+          "prompt_zh": "设 $a>1$ 且 $a^x=K$，其中 $K>0,K\\ne1$。怎样表示 $1/x$？",
           "action_zh": "$\\ln a/\\ln K$。",
-          "why_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+          "why_zh": "两边取自然对数得 $x\\ln a=\\ln K$，两边非零，可以取倒数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\ln K/\\ln a$ 恒成立",
-            "B": "$\\ln K-\\ln a$ 恒成立",
+            "A": "$\\ln K/\\ln a$",
+            "B": "$\\ln a-\\ln K$",
             "C": "$\\ln a/\\ln K$"
           },
           "expected_answer": "C",
@@ -5257,27 +5273,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$2^0=3^0=1$，但指数零没有倒数。",
-              "text_zh": "$2^0=3^0=1$，但指数零没有倒数。"
+              "prompt_zh": "先表示指数本身，再检查能否取倒数。",
+              "text_zh": "先表示指数本身，再检查能否取倒数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "公共值为 $1$ 时能直接除以它的对数吗？",
-              "text_zh": "公共值为 $1$ 时能直接除以它的对数吗？",
+              "prompt_zh": "设 $a>1$。若 $a^x=1$，则 $1/x$ 有实数值吗？",
+              "text_zh": "设 $a>1$。若 $a^x=1$，则 $1/x$ 有实数值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "有",
+                "没有"
               ],
-              "sub_expected": "否",
+              "sub_expected": "没有",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\ln a/\\ln K$。先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
-              "text_zh": "$\\ln a/\\ln K$。先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。"
+              "prompt_zh": "$\\ln a/\\ln K$。两边取自然对数得 $x\\ln a=\\ln K$，两边非零，可以取倒数。",
+              "text_zh": "$\\ln a/\\ln K$。两边取自然对数得 $x\\ln a=\\ln K$，两边非零，可以取倒数。"
             }
           ]
         },
@@ -5287,7 +5303,7 @@
           "kc_id": "h_math.u03.t04.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+          "why_zh": "先检查公共值是否为正且不等于一，再决定是否能对各指数取倒数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5298,26 +5314,26 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_log_sum_as_prod_err",
-            "B": "formula_misapplied",
-            "D": "hm_log_change_base_err"
+            "A": "formula_misapplied",
+            "B": "hm_log_sum_as_prod_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
-              "text_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。"
+              "prompt_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？",
+              "text_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知 $a^x=K$，$a>1,K>1$，用自然对数表示 $1/x$。",
-              "text_zh": "已知 $a^x=K$，$a>1,K>1$，用自然对数表示 $1/x$。",
+              "prompt_zh": "设 $a>1$ 且 $a^x=K$，其中 $K>0,K\\ne1$。怎样表示 $1/x$？",
+              "text_zh": "设 $a>1$ 且 $a^x=K$，其中 $K>0,K\\ne1$。怎样表示 $1/x$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\ln K/\\ln a$ 恒成立",
-                "$\\ln K-\\ln a$ 恒成立",
+                "$\\ln K/\\ln a$",
+                "$\\ln a-\\ln K$",
                 "$\\ln a/\\ln K$"
               ],
               "sub_expected": "$\\ln a/\\ln K$",
@@ -5336,12 +5352,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "hm_log_sum_as_prod_err"
         },
         {
           "key": "C",
@@ -5351,7 +5367,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -5359,13 +5375,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_log_sum_as_prod_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "hm_log_sum_as_prod_err"
         },
         {
           "is_correct": true,
@@ -5377,13 +5393,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_log_change_base_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+          "point_zh": "先检查公共值是否为正且不等于一，再决定是否能对各指数取倒数。",
           "required": true
         },
         {
@@ -5393,7 +5409,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$2^0=3^0=1$，但指数零没有倒数。",
+          "point_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？",
           "required": false
         }
       ],
@@ -5413,18 +5429,18 @@
         "stem_zh": "已知 $2^x=3^y=6^{2}$，求 $1/x+1/y$。",
         "expected_answer": "1/2",
         "final_answer": "1/2",
-        "action_zh": "两倒数相加为 $(\\ln2+\\ln3)/(2\\ln6)$。",
-        "why_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+        "action_zh": "公共值大于一，指数均非零。两式取自然对数后，$1/x+1/y=(\\ln 2+\\ln 3)/(2\\ln 6)=1/2$。",
+        "why_zh": "先检查公共值是否为正且不等于一，再决定是否能对各指数取倒数。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
-            "misconception_code": "formula_misapplied"
+            "text": "2",
+            "misconception_code": "hm_log_change_base_err"
           },
           {
             "key": "B",
-            "text": "1",
-            "misconception_code": "hm_log_sum_as_prod_err"
+            "text": "1/4",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -5433,8 +5449,8 @@
           },
           {
             "key": "D",
-            "text": "2",
-            "misconception_code": "hm_log_change_base_err"
+            "text": "-1/2",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -5442,35 +5458,35 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u03.t04.s3",
-            "prompt_zh": "公共值为 $1$ 时能直接除以它的对数吗？",
-            "action_zh": "否。先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
-            "why_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+            "prompt_zh": "设 $a>1$。若 $a^x=1$，则 $1/x$ 有实数值吗？",
+            "action_zh": "没有。",
+            "why_zh": "指数只能为零，不能用它作分母。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "有",
+              "B": "没有"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_log_change_base_err"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$2^0=3^0=1$，但指数零没有倒数",
-                "text_zh": "$2^0=3^0=1$，但指数零没有倒数"
+                "prompt_zh": "使这个幂等于一的指数是多少？",
+                "text_zh": "使这个幂等于一的指数是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知 $a^x=K$，$a>1,K>1$，用自然对数表示 $1/x$。",
-                "text_zh": "已知 $a^x=K$，$a>1,K>1$，用自然对数表示 $1/x$。",
+                "prompt_zh": "设 $a>1$ 且 $a^x=K$，其中 $K>0,K\\ne1$。怎样表示 $1/x$？",
+                "text_zh": "设 $a>1$ 且 $a^x=K$，其中 $K>0,K\\ne1$。怎样表示 $1/x$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\ln K/\\ln a$ 恒成立",
-                  "$\\ln K-\\ln a$ 恒成立",
+                  "$\\ln K/\\ln a$",
+                  "$\\ln a-\\ln K$",
                   "$\\ln a/\\ln K$"
                 ],
                 "sub_expected": "$\\ln a/\\ln K$",
@@ -5479,8 +5495,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
-                "text_zh": "否。先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。"
+                "prompt_zh": "没有。指数只能为零，不能用它作分母。",
+                "text_zh": "没有。指数只能为零，不能用它作分母。"
               }
             ]
           },
@@ -5489,47 +5505,47 @@
             "step_index": 2,
             "kc_id": "h_math.u03.t04.s3",
             "prompt_zh": "已知 $2^x=3^y=6^{2}$，求 $1/x+1/y$。",
-            "action_zh": "两倒数相加为 $(\\ln2+\\ln3)/(2\\ln6)$。",
-            "why_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+            "action_zh": "公共值大于一，指数均非零。两式取自然对数后，$1/x+1/y=(\\ln 2+\\ln 3)/(2\\ln 6)=1/2$。",
+            "why_zh": "先检查公共值是否为正且不等于一，再决定是否能对各指数取倒数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
-              "B": "1",
+              "A": "2",
+              "B": "1/4",
               "C": "1/2",
-              "D": "2"
+              "D": "-1/2"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "formula_misapplied",
-              "B": "hm_log_sum_as_prod_err",
-              "D": "hm_log_change_base_err"
+              "A": "hm_log_change_base_err",
+              "B": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
-                "text_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。"
+                "prompt_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？",
+                "text_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "公共值为 $1$ 时能直接除以它的对数吗？",
-                "text_zh": "公共值为 $1$ 时能直接除以它的对数吗？",
+                "prompt_zh": "设 $a>1$。若 $a^x=1$，则 $1/x$ 有实数值吗？",
+                "text_zh": "设 $a>1$。若 $a^x=1$，则 $1/x$ 有实数值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "有",
+                  "没有"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "没有",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两倒数相加为 $(\\ln2+\\ln3)/(2\\ln6)$。因此，答案为$1/2$。",
-                "text_zh": "两倒数相加为 $(\\ln2+\\ln3)/(2\\ln6)$。因此，答案为$1/2$。"
+                "prompt_zh": "公共值大于一，指数均非零。两式取自然对数后，$1/x+1/y=(\\ln 2+\\ln 3)/(2\\ln 6)=1/2$。所以选 1/2。",
+                "text_zh": "公共值大于一，指数均非零。两式取自然对数后，$1/x+1/y=(\\ln 2+\\ln 3)/(2\\ln 6)=1/2$。所以选 1/2。"
               }
             ]
           }
@@ -5537,17 +5553,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先检查公共值与各指数是否允许取对数和取倒数，再把连等关系分开处理。",
+            "point_zh": "先检查公共值是否为正且不等于一，再决定是否能对各指数取倒数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两倒数相加为 $(\\ln2+\\ln3)/(2\\ln6)$。",
+            "point_zh": "公共值大于一，指数均非零。两式取自然对数后，$1/x+1/y=(\\ln 2+\\ln 3)/(2\\ln 6)=1/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$2^0=3^0=1$，但指数零没有倒数。",
+            "point_zh": "把公共值记作同一个字母。取自然对数后，哪些量不能为零？",
             "required": false
           }
         ],
