@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { AnchoredDialog } from '@/shared/ui/AnchoredDialog'
 import { ChevronDown, Coins, DatabaseZap, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAnimatedNumber } from '@/lib/use-animated-number'
@@ -70,43 +70,33 @@ export function UsageFooter({ turn, session }: { turn: UsageSummary; session: Us
       const box = panel.current?.getBoundingClientRect()
       if (!rect || !box) return
       const above = rect.top - box.height - 8
-      setPosition({
+      const next = {
         left: Math.max(12, Math.min(rect.right - box.width, window.innerWidth - box.width - 12)),
         top: Math.max(
           12,
           above >= 12 ? above : Math.min(rect.bottom + 8, window.innerHeight - box.height - 12)
         ),
+      }
+      setPosition(previous => previous.left === next.left && previous.top === next.top ? previous : next)
+    }
+    let frame: number | null = null
+    const schedule = (event: Event) => {
+      if (event.target instanceof Node && panel.current?.contains(event.target)) return
+      if (frame !== null) return
+      frame = window.requestAnimationFrame(() => {
+        frame = null
+        place()
       })
     }
     place()
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, true)
     return () => {
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule, true)
+      if (frame !== null) window.cancelAnimationFrame(frame)
     }
   }, [open, scope, calls.length])
-
-  useEffect(() => {
-    if (!open) return
-    const dismiss = (e: PointerEvent) => {
-      if (!panel.current?.contains(e.target as Node) && !anchor.current?.contains(e.target as Node))
-        setOpen(false)
-    }
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        anchor.current?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', dismiss)
-    document.addEventListener('keydown', escape)
-    panel.current?.focus()
-    return () => {
-      document.removeEventListener('pointerdown', dismiss)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
 
   const rows = [
     [t('Input tokens'), number(shown.prompt_tokens)],
@@ -164,14 +154,14 @@ export function UsageFooter({ turn, session }: { turn: UsageSummary; session: Us
           className={`-ml-1 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {open &&
-        createPortal(
-          <div
-            ref={panel}
+      {open && (
+          <AnchoredDialog
+            anchor={anchor}
+            panel={panel}
             id={id}
-            role="dialog"
-            aria-label={t('Token usage and performance')}
-            tabIndex={-1}
+            focusPanel
+            onDismiss={() => setOpen(false)}
+            label={t('Token usage and performance')}
             style={position}
             className="fixed z-modal w-[272px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-xs text-[var(--foreground)] shadow-lg outline-none"
           >
@@ -274,8 +264,7 @@ export function UsageFooter({ turn, session }: { turn: UsageSummary; session: Us
                 )}
               </section>
             ) : null}
-          </div>,
-          document.body
+          </AnchoredDialog>
         )}
     </>
   )

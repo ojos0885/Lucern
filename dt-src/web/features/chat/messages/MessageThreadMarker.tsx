@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { AnchoredDialog } from "@/shared/ui/AnchoredDialog";
 import { useTranslation } from "react-i18next";
 import { MessagesSquare, Trash2, Unlink } from "lucide-react";
 
@@ -63,11 +63,10 @@ export default function MessageThreadMarker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  const close = useCallback((restoreFocus = false) => {
+  const close = useCallback(() => {
     setOpen(false);
     setPosition(null);
     setConfirming(null);
-    if (restoreFocus) triggerRef.current?.focus();
   }, []);
 
   const toggle = useCallback(() => {
@@ -99,19 +98,6 @@ export default function MessageThreadMarker({
 
   useEffect(() => {
     if (!open) return;
-    const onPointer = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (popoverRef.current?.contains(target) || triggerRef.current?.contains(target)) {
-        return;
-      }
-      close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      close(true);
-    };
     const onScroll = (event: Event) => {
       if (event.target instanceof Node && popoverRef.current?.contains(event.target)) {
         return;
@@ -119,13 +105,9 @@ export default function MessageThreadMarker({
       close();
     };
     const onResize = () => close();
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, true);
     return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
     };
@@ -183,11 +165,13 @@ export default function MessageThreadMarker({
         {t("Little Tutor ×{{count}}", { count: threads.length })}
       </button>
       {open && position
-        ? createPortal(
-            <div
-              ref={popoverRef}
-              role="dialog"
-              aria-label={t("Tutor threads on this message")}
+        ? (
+            <AnchoredDialog
+              anchor={triggerRef}
+              panel={popoverRef}
+              onDismiss={close}
+              outsidePress="mousedown"
+              label={t("Tutor threads on this message")}
               style={{
                 position: "fixed",
                 left: position.left,
@@ -230,8 +214,7 @@ export default function MessageThreadMarker({
                   />
                 ))}
               </div>
-            </div>,
-            document.body,
+            </AnchoredDialog>
           )
         : null}
     </div>
