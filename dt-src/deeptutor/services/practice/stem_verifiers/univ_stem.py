@@ -1779,6 +1779,53 @@ def _definite_integral_fields(raw: str) -> tuple[str, str, str, str] | None:
     return bounds[0], bounds[1], integrand or "1", differential[1]
 
 
+def _rational_divergence(integrand: Any, var: Any, lo: Any, hi: Any) -> bool | None:
+    """Check poles and infinite tails of a reduced univariate rational function.
+
+    A real pole of a rational function makes at least one one-sided integral
+    divergent. None means that a rational denominator could not be certified
+    within this check. Other families still need their own integration checks.
+    """
+    import sympy as sp
+
+    try:
+        if not integrand.is_rational_function(var):
+            return False
+        infinite = lo in (sp.oo, -sp.oo) or hi in (sp.oo, -sp.oo)
+        if not infinite and integrand.is_polynomial(var):
+            return False
+        if integrand.free_symbols - {var} or not (lo.is_extended_real and hi.is_extended_real):
+            return None
+        if lo == hi:
+            return None if not integrand.subs(var, lo).is_finite else False
+        if hi < lo:
+            lo, hi = hi, lo
+        numerator, denominator = sp.cancel(integrand).as_numer_denom()
+        if infinite:
+            # With t=1/x the Jacobian contributes another t**(-2).
+            # Each tail must converge independently, even for odd integrands.
+            if numerator.is_zero:
+                return False
+            if sp.degree(numerator, var) >= sp.degree(denominator, var) - 1:
+                return True
+        if not denominator.has(var):
+            return False
+        poly = sp.Poly(denominator, var)
+        if poly.degree() == 1:
+            root = -poly.nth(0) / poly.nth(1)
+            return bool(lo <= root <= hi)
+        if poly.degree() > 16:
+            return None
+        if all(v.is_Rational or v in (sp.oo, -sp.oo) for v in (lo, hi)) and (
+            poly.domain.is_ZZ or poly.domain.is_QQ
+        ):
+            return bool(poly.count_roots(lo, hi))
+        # For irrational endpoints compare each real root exactly.
+        return any(lo <= root <= hi for root in poly.real_roots())
+    except Exception:
+        return None
+
+
 def _eval_definite_integral_bounded(
     integrand: Any,
     var: Any,
@@ -1791,6 +1838,8 @@ def _eval_definite_integral_bounded(
     import sympy as sp
 
     t0 = time.perf_counter()
+    if budget_s <= 0 or _rational_divergence(integrand, var, lo, hi) is not False:
+        return None
     pre = _presimplify_integrand(integrand, var)
     has_numeric_bounds = (
         not (pre.free_symbols - {var})
@@ -3058,11 +3107,33 @@ def verify_univ_calc_answer(
         hi_e = _parse_calc_sympy(upper)
         integ_e = _parse_calc_sympy(body)
         sa_v = _parse_calc_sympy(ans_norm)
-        if lo_e is not None and hi_e is not None and integ_e is not None and sa_v is not None:
+        if (
+            lo_e is not None
+            and hi_e is not None
+            and integ_e is not None
+            and (sa_v is not None or spec_a == "DNE")
+        ):
             v_sym = next(
                 (s for s in integ_e.free_symbols if s.name == var_name),
                 sp.Symbol(var_name, real=True),
             )
+            if spec_a == "DNE":
+                if _rational_divergence(integ_e, v_sym, lo_e, hi_e) is True:
+                    return _sv_ok(
+                        "stem_univ_calc",
+                        "约分后仍有实极点或在无穷远处衰减过慢，反常积分发散。",
+                        exp_raw,
+                        ans_raw,
+                        extra=extra_meta,
+                    )
+                return _sv_fail(
+                    primary_code,
+                    details="未能验证该积分发散。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
             val_int = _eval_definite_integral_bounded(integ_e, v_sym, lo_e, hi_e)
             if val_int is not None:
                 if _sym_equal(val_int, sa_v, numeric_tol=calc_num_tol):
