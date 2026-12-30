@@ -207,7 +207,9 @@ class StreamBus:
             self._pending_bytes += size
             if self._timer is None:
                 self._timer = asyncio.get_running_loop().call_later(
-                    max(0, 0.016 - (monotonic() - self._last_delivery)), self.flush
+                    max(0, 0.016 - (monotonic() - self._last_delivery)),
+                    self.flush,
+                    context=Context(),
                 )
 
     async def subscribe(self, *, after_seq: int = 0) -> AsyncIterator[StreamEvent]:
@@ -260,7 +262,7 @@ class StreamBus:
                 # A paused loop can already have final events queued by
                 # call_soon_threadsafe. Post EOF behind them even while paused.
                 if not loop.is_closed():
-                    loop.call_soon_threadsafe(q.put_nowait, None)
+                    loop.call_soon_threadsafe(q.put_nowait, None, context=Context())
             except RuntimeError:
                 continue
 
@@ -502,7 +504,7 @@ class StreamBus:
         for q, loop in listeners:
             try:
                 if not loop.is_closed():
-                    loop.call_soon_threadsafe(q.put_nowait, content)
+                    loop.call_soon_threadsafe(q.put_nowait, content, context=Context())
             except RuntimeError:
                 continue
 

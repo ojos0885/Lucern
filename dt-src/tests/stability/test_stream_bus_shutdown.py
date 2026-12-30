@@ -223,3 +223,62 @@ def test_paused_subscriber_does_not_pin_each_worker_context_until_resume():
         client.run_until_complete(stream.aclose())
         client.close()
         worker.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["eof", "input", "timer"])
+async def test_deferred_stream_callbacks_leave_request_context_with_the_sender(monkeypatch, kind):
+    from contextvars import ContextVar
+    import weakref
+
+    from deeptutor.runtime import stream_bus
+
+    class Request:
+        pass
+
+    monkeypatch.setattr(stream_bus, "monotonic", lambda: 100.0)
+    bus = StreamBus()
+    context = ContextVar("request")
+    stream = bus.subscribe()
+    reader = None
+    if kind == "eof":
+        await bus.progress("initial")
+        await anext(stream)
+    elif kind == "input":
+        reader = asyncio.create_task(bus.wait_for_input("question"))
+        await asyncio.sleep(0)
+        assert bus._input_listeners
+    else:
+        await bus.content("first")
+
+    try:
+        request = Request()
+        ref = weakref.ref(request)
+        token = context.set(request)
+        try:
+            if kind == "input":
+                bus.submit_input("answer")
+            elif kind == "timer":
+                await bus.content("second")
+                assert bus._timer is not None
+            else:
+                bus.mark_closed()
+        finally:
+            context.reset(token)
+        del request
+        # The receiving loop may now be suspended for an arbitrary duration.
+        assert ref() is None
+        bus.mark_closed()
+        async with asyncio.timeout(1):
+            if reader is not None:
+                assert await reader == "answer"
+            elif kind == "timer":
+                assert [event.content async for event in stream] == ["first", "second"]
+            else:
+                assert await anext(stream, None) is None
+    finally:
+        bus.mark_closed()
+        if reader is not None:
+            reader.cancel()
+            await asyncio.gather(reader, return_exceptions=True)
+        await stream.aclose()
