@@ -3117,15 +3117,17 @@ def test_fixed_mendelian_segregation_and_selection():
             ),
             "排除互换和突变时，一对同源染色体上的等位基因随何种事件分开？": "减数第一次分裂后期同源染色体分离",
             "正常配子通常得到一对核等位基因中的几个？": len(next(iter(_gametes("Aa")))),
-            "没有选择和分离异常时，Aa个体形成的配子中携带隐性基因的比例是多少？": F(
+            "A对a完全显性。Aa个体减数分裂正常且无配子选择，配子中携带隐性等位基因a的比例是多少？": F(
                 "Aa".count("a"), 2
             ),
             "一个杂合位点与着丝粒之间发生一次互换，姐妹染色单体的标记不同。两种等位基因最后可能在哪个阶段才彻底分到不同细胞？": "减数第二次分裂",
-            "杂合子Aa与隐性纯合子aa杂交，随机受精且无选择，后代为杂合子的理论概率是多少？": hetero(
+            "一对常染色体等位基因正常分离。Aa与aa杂交，随机受精且无选择，子代为杂合子的理论概率是多少？": hetero(
                 testcross
             ),
             "AA与aa杂交，子代杂合比例是多少？": hetero(_progeny("AA", "aa")),
-            "Aa与Aa杂交，子代隐性纯合比例是多少？": _fraction(outcomes, "aa"),
+            "一对常染色体等位基因正常分离。Aa与Aa杂交，配子随机结合且无选择，子代中aa占多少？": _fraction(
+                outcomes, "aa"
+            ),
             "A完全显性，AA与Aa杂交，后代显性比例是多少？": 1
             - _fraction(_progeny("AA", "Aa"), "aa"),
             "只考虑一对常染色体等位基因，不分正反交，三种基因型共可组成几种亲本组合？": len(
@@ -3134,7 +3136,9 @@ def test_fixed_mendelian_segregation_and_selection():
             "两个隐性纯合亲本杂交，无突变时后代有多少种基因型？": len(_progeny("aa", "aa")),
             "完全显性、配子机会均等且无致死的模型中，两个显性亲本所生子代出现隐性表型。双亲应是什么组合？": "两者均为杂合子",
             "完全显性时一株显性豌豆自交出现隐性后代，母株最可能是什么？": "杂合子",
-            "杂合子与隐性纯合子测交，理论上隐性子代占多少？": _fraction(testcross, "aa"),
+            "常染色体上的A对a完全显性。Aa与aa测交，等位基因正常分离，随机受精且无选择。隐性表型占多少？": _fraction(
+                testcross, "aa"
+            ),
             "显性纯合子与隐性纯合子测交，后代基因型有几种？": len(_progeny("AA", "aa")),
             "仅观察到两个测交子代都是显性，能否严格排除亲本杂合？": "不能"
             if hetero(testcross) ** 2
@@ -3143,11 +3147,13 @@ def test_fixed_mendelian_segregation_and_selection():
                 testcross
             )
             ** 4,
-            "AA和Aa各占一半，等量自交后代中隐性纯合子占多少？": _fraction(_self(half), "aa"),
-            "雌雄亲本中AA和Aa均各占一半，配子贡献相同，随机交配时配子中隐性等位基因频率是多少？": _recessive_frequency(
+            "AA和Aa各占一半，等位基因正常分离。每株自交并贡献等量后代，若无选择，子代中aa占多少？": _fraction(
+                _self(half), "aa"
+            ),
+            "雌雄亲本中AA和Aa均各占一半，正常分离且配子贡献相同。若a为隐性等位基因，它在配子中的频率是多少？": _recessive_frequency(
                 half
             ),
-            "雌雄亲本中AA和Aa均各占一半，配子贡献相同，随机交配后隐性纯合子占多少？": _fraction(
+            "雌雄亲本中AA和Aa均各占一半，等位基因正常分离，每个亲本的配子贡献相同。随机交配且无选择时，子代中aa占多少？": _fraction(
                 _cross_pool(half), "aa"
             ),
             "所有亲本均为Aa且无选择，自交与随机交配的第一代基因型频率是否相同？": "相同"
@@ -3160,29 +3166,38 @@ def test_fixed_mendelian_segregation_and_selection():
                 hetero(_self(fixed)),
                 hetero(_cross_pool(fixed)),
             ),
-            "一个Aa自交，在无选择条件下，杂合子占后代的比例是多少？": hetero(outcomes),
-            "从Aa开始等量自交两代，第二代的杂合子比例是多少？": hetero(_self(pop, 2)),
-            "从Aa开始等量自交三代，第三代的纯合子总比例是多少？": 1 - hetero(_self(pop, 3)),
-            "纯合子自交且无突变，子代中杂合子占多少？": hetero(_self(fixed)),
-            "从Aa开始等量自交两代且无选择，隐性等位基因频率是多少？": _recessive_frequency(
+            "Aa植株自交，等位基因正常分离，配子随机结合且无选择，杂合子占后代的比例是多少？": hetero(
+                outcomes
+            ),
+            "从Aa开始，按分离定律连续等量自交两代且无选择。第二代中杂合子占多少？": hetero(
                 _self(pop, 2)
             ),
-            "从Aa开始等量自交两代且无选择，显性纯合子所占比例是多少？": _fraction(
+            "从Aa开始，按分离定律连续等量自交三代且无选择。第三代纯合子共占多少？": 1
+            - hetero(_self(pop, 3)),
+            "纯合子自交且无突变，子代中杂合子占多少？": hetero(_self(fixed)),
+            "从Aa开始，A对a完全显性。按分离定律等量自交两代且无选择，a的频率是多少？": _recessive_frequency(
+                _self(pop, 2)
+            ),
+            "从Aa开始，按分离定律等量自交两代且无选择，AA植株占多少？": _fraction(
                 _self(pop, 2), "AA"
             ),
-            "纯种选育中，从全为杂合子的群体连续等量自交4代且无选择。第四代两种纯合子合计占多少？": 1
+            "某位点起初全为杂合子，等位基因正常分离。连续等量自交4代且无选择，第四代两种纯合子共占多少？": 1
             - hetero(_self(pop, 4)),
-            "Aa自交得到的子代剔除aa后，保留群体中杂合子占多少？": hetero(first),
-            "从Aa开始，每代等量自交并淘汰aa，第一代中AA占保留个体的多少？": _fraction(first, "AA"),
-            "保留亲本中AA与Aa为1比2，等量自交产生的新后代在筛选前有多少为aa？": _fraction(
+            "Aa按分离定律自交，只淘汰aa子代，其余全部保留。保留者中杂合子占多少？": hetero(first),
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第一代保留者中AA占多少？": _fraction(
+                first, "AA"
+            ),
+            "保留的亲本中AA与Aa为1∶2，按分离定律等量自交。筛选前新形成的合子中aa占多少？": _fraction(
                 _self(first), "aa"
             ),
-            "从Aa开始，每代等量自交后剔除aa，第二代保留者中Aa占多少？": hetero(second),
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第二代保留者中Aa占多少？": hetero(
+                second
+            ),
             "刚淘汰全部aa时，保留群体中aa的比例是多少？": _fraction(first, "aa"),
-            "从Aa开始每代等量自交后淘汰aa，第3代保留者中杂合比例是多少？": hetero(
+            "从Aa开始，每代按分离定律等量自交，淘汰所有aa并保留其余子代。第3代保留者中杂合子占多少？": hetero(
                 _self(pop, 3, "aa")
             ),
-            "从Aa开始，每代等量自交并在繁殖前淘汰所有aa。第二代筛选后的群体中，显性纯合子所占比例是多少？": _fraction(
+            "从Aa开始，每代按分离定律等量自交并在繁殖前淘汰全部aa，其余均存活。第二代保留者中AA占多少？": _fraction(
                 second, "AA"
             ),
             "一对常染色体等位基因中，雌配子携带a的概率为0.2，雄配子为0.4。随机结合得到aa的概率是多少？": _fraction(
@@ -3361,10 +3376,16 @@ def test_fixed_viability_before_and_after_fertilization():
     assert _fraction(_progeny("Aa", "aa"), "Aa") == F(1, 2)
     _expect_claims(
         {
-            "Aa自交且AA合子致死，配子都能受精。受精时AA占全部合子多少？": _fraction(z, "AA"),
-            "Aa自交且只有AA合子致死，存活比例是多少？": F(sum(survived.values()), sum(z.values())),
-            "Aa自交且只有AA致死，存活子代中杂合子占多少？": _fraction(survived, "Aa"),
-            "Aa自交且只有aa致死，存活子代中显性纯合子占多少？": _fraction(
+            "Aa自交，雌雄配子中A和a均等量且随机结合。若AA合子随后致死，受精时AA占全部合子多少？": _fraction(
+                z, "AA"
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有AA合子致死，全部合子中存活的比例是多少？": F(
+                sum(survived.values()), sum(z.values())
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有AA合子致死，存活子代中Aa占多少？": _fraction(
+                survived, "Aa"
+            ),
+            "Aa自交，雌雄配子中A和a均等量且随机结合。只有aa合子致死，存活子代中AA占多少？": _fraction(
                 _self({"Aa": 1}, discard="aa"), "AA"
             ),
             "两独立位点分别有四分之一合子因对应纯合而致死，存活需同时避开两种致死，存活率是多少？": F(
@@ -3373,10 +3394,12 @@ def test_fixed_viability_before_and_after_fertilization():
             "AaBb自交且两位点独立，只要有一个位点为显性纯合，合子就死亡，其余合子均存活。双杂合子占存活个体的比例是多少？": F(
                 viable.count("AaBb"), len(viable)
             ),
-            "存活亲本中Aa占三分之二、aa占三分之一，各个体等量产生配子，A在配子中占多少？": 1
+            "存活亲本中Aa占三分之二、aa占三分之一。等位基因正常分离且各个体等量产生配子，A在配子中占多少？": 1
             - _recessive_frequency(survived),
             "雌雄配子中A均占三分之一，随机结合所得AA合子占多少？": _fraction(second, "AA"),
-            "雌雄配子中A均占三分之一，随机结合所得Aa合子占多少？": _fraction(second, "Aa"),
+            "在只有A和a两种等位基因的位点，雌雄配子中A均占三分之一，随机结合所得Aa合子占多少？": _fraction(
+                second, "Aa"
+            ),
             "随机结合的合子中AA占九分之一，只有AA致死，存活率是多少？": 1 - _fraction(second, "AA"),
             "AA致死时，存活Aa与aa各半，每个个体的配子贡献相同，配子中A的频率是多少？": 1
             - _recessive_frequency(equal),
@@ -3386,14 +3409,16 @@ def test_fixed_viability_before_and_after_fertilization():
             "Aa植株中A花粉全可育，a花粉半数败育，两类花粉原为等量。可育花粉中a占多少？": F(
                 pollen.count("a"), len(pollen)
             ),
-            "只有雄配子发生败育，杂合母本正常卵细胞中a占多少？": _recessive_frequency({"Aa": 1}),
-            "Aa自交时，雌配子a占一半，可育雄配子a占三分之一，aa合子占多少？": _fraction(
+            "Aa植株仅雄配子出现败育，形成卵细胞时等位基因正常分离且无选择。卵细胞中携带a的占多少？": _recessive_frequency(
+                {"Aa": 1}
+            ),
+            "Aa自交时，雌配子中a占一半，可育雄配子中a占三分之一。可育配子随机结合，aa占合子总数的多少？": _fraction(
                 _progeny("Aa", pollen), "aa"
             ),
-            "杂合父本可育花粉中A占三分之二，与aa母本杂交，杂合子占多少？": _fraction(
+            "Aa父本的可育花粉中A占三分之二，各可育花粉受精机会均等。与aa母本杂交，杂合子在合子中占多少？": _fraction(
                 _progeny("aa", pollen), "Aa"
             ),
-            "杂合母本产生等量配子，父本为aa且有足量可育花粉，隐性纯合后代占多少？": _fraction(
+            "Aa母本产生等量的两类雌配子，aa父本产生足量可育花粉。随机受精且无选择，aa子代占多少？": _fraction(
                 _progeny("Aa", "aa"), "aa"
             ),
             "Aa植株仅a花粉全部败育，雌配子正常。若无合子致死，其自交后子代的基因型比例怎样？": "显性纯合与杂合各半",
@@ -5008,7 +5033,7 @@ def test_fixed_additional_contexts():
             ),
             "某二倍体植物一对核基因为Aa，两类配子存活机会相同，正常形成配子。若观察到一千个花粉粒，按分离定律预期其中含A的有多少个？": 1000
             * F("Aa".count("A"), len("Aa")),
-            "红花对白花完全显性，单对常染色体基因控制。红花植株的基因型未知，它与白花植株杂交，子代红白花均有且都可育。若两株这样的红花子代相互杂交，白花比例预期为多少？": _fraction(
+            "花色由一对常染色体等位基因控制，红花对白花完全显性。红花与白花植株杂交，子代有红花和白花。两株红花子代相互杂交，若等位基因正常分离、随机受精且无选择，白花比例预期为多少？": _fraction(
                 _progeny("Aa", "Aa"), "aa"
             ),
             "某二倍体生物的核基因型为AaBbCc，三对基因分属三对同源染色体。正常减数分裂产生大量配子，若只统计带a的类型，可有几种不同的标记组合？": sum(
