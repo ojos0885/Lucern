@@ -4873,3 +4873,56 @@ def test_senior_u03_exponential_substitutions_recover_all_legal_roots():
                 assert r"e^{\ln x}" in st and "x>0" in st
                 n = int(re.search(r"x\}.*?=(\d+)", st)[1])
                 assert ans == n * n
+
+
+def test_senior_u03_exponent_checkpoints_identify_reciprocals_signs_and_both_bases():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m3.k1", unseen):
+            assert {m for _, _, m in card.distractors} == {
+                "hm_even_root_abs_drop",
+                "sign_inversion",
+                "formula_misapplied",
+            }
+            term = re.search(r"\\sqrt\{\(-(\d+)\)\^2\}", card.stem_zh)
+            assert term, card.stem_zh
+            n = int(term[1])
+            correct = _rational_option(card.correct_zh)
+            assert card.correct_zh == card.correct_en
+            wrong = {m: _rational_option(z) for z, e, m in card.distractors if z == e}
+            assert correct == (n - Fraction(1, n * n) if unseen else n * n + n - 1)
+            assert wrong["hm_even_root_abs_drop"] == correct - 2 * n
+            assert wrong["sign_inversion"] == correct + (Fraction(2, n * n) if unseen else 2)
+            assert wrong["formula_misapplied"] == (n - n * n if unseen else n * n + n)
+            assert min(abs(q - correct) for q in wrong.values()) > 0.01
+        for card in _checkpoints("h_math.m3.k2", unseen):
+            assert card.correct_zh == card.correct_en and "a>0" in card.stem_zh
+            wrong = {m: z for z, e, m in card.distractors if z == e}
+            assert set(wrong) == {
+                "hm_exp_base_mono_swap",
+                "formula_misapplied",
+                "domain_boundary_omitted",
+            }
+            if unseen:
+                v = _rational_option(card.correct_zh)
+                assert 0 < v < 1 and v**2 == _rational_option(wrong["formula_misapplied"])
+                assert v * _rational_option(wrong["hm_exp_base_mono_swap"]) == 1
+                assert _rational_option(wrong["domain_boundary_omitted"]) == -v
+            else:
+                assert "所有可能值" in card.stem_zh and "all possible" in card.stem_en
+
+                def bases(expr):
+                    return sorted(
+                        map(
+                            _rational_option,
+                            expr.removeprefix(r"$\{").removesuffix(r"\}$").split(","),
+                        )
+                    )
+
+                lo, hi = bases(card.correct_zh)
+                assert 0 < lo < 1 < hi and lo * hi == 1
+                assert lo + hi == _rational_option(card.stem_zh.split("之和为 ")[1].split("。")[0])
+                assert bases(wrong["hm_exp_base_mono_swap"]) == [hi]
+                assert bases(wrong["domain_boundary_omitted"]) == [-hi, -lo]
+                assert bases(wrong["formula_misapplied"]) == [(hi + lo) / 2]

@@ -370,79 +370,49 @@ def _hm_m2_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m3_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    n = rng.choice((2, 3, 4, 5, 6, 7))
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
-        return _math_choices(
-            stem_zh=rf"计算 $({n * n * n})^{{-2/3}}$。",
-            stem_en=rf"Evaluate $({n * n * n})^{{-2/3}}$.",
-            choices=(
-                rf"\frac{{1}}{{{n * n}}}",
-                rf"{n * n}",
-                rf"-\frac{{1}}{{{n * n}}}",
-                rf"\frac{{1}}{{{n}}}",
-            ),
-            explanation_zh=rf"正数 ${n * n * n}$ 的立方根是 ${n}$，负指数表示取倒数，故原式 $={n}^{{-2}}=\frac{{1}}{{{n * n}}}$。",
-            explanation_en=rf"Take the cube root ${n}$ and then the reciprocal of its square, giving ${n}^{{-2}}=\frac{{1}}{{{n * n}}}$.",
-            misc_codes=(
-                "hm_exp_base_mono_swap",
-                "hm_power_func_quad_dom_err",
-                "hm_even_root_abs_drop",
-            ),
-        )
-    base = rng.choice([3, 4, 5])
-    return kc_spec(
-        stem_zh=f"计算分数指数幂 $({base}^3)^{{2/3}} + {base}^0$ 的精确值为：",
-        stem_en=f"Evaluate $({base}^3)^{{2/3}} + {base}^0$:",
-        correct_zh=f"${base * base + 1}$",
-        correct_en=f"${base * base + 1}$",
-        distractors_zh=[f"${base * base}$", f"${base * 2 + 1}$", f"${base**3 + 1}$"],
-        distractors_en=[f"${base * base}$", f"${base * 2 + 1}$", f"${base**3 + 1}$"],
-        explanation_zh=f"$({base}^3)^{{2/3}} = {base}^2 = {base * base}$，且 ${base}^0 = 1$，相加得 ${base * base + 1}$。",
-        explanation_en=f"$({base}^3)^{{2/3}} = {base}^2 = {base * base}$ and ${base}^0 = 1$, sum $= {base * base + 1}$.",
-        misc_codes=("hm_even_root_abs_drop", "hm_power_func_quad_dom_err", "hm_exp_base_mono_swap"),
+        value = Fraction(1, n * n)
+        expr = rf"\sqrt{{(-{n})^2}}-({n**3})^{{-2/3}}"
+        choices = (n - value, -n - value, n + value, n - n * n)
+        zh = rf"算术平方根是 $\lvert -{n}\rvert={n}$。先取立方根再平方，负指数还要取倒数，故 $({n**3})^{{-2/3}}=\frac{{1}}{{{n * n}}}$。相减得 ${fmt_frac(n - value)}$。"
+        en = rf"The principal square root is $\lvert -{n}\rvert={n}$. Take the cube root, square it, and take the reciprocal for the negative exponent. This gives $({n**3})^{{-2/3}}=\frac{{1}}{{{n * n}}}$, so the difference is ${fmt_frac(n - value)}$."
+    else:
+        expr = rf"({n}^3)^{{2/3}}+\sqrt{{(-{n})^2}}-{n}^0"
+        choices = (n * n + n - 1, n * n - n - 1, n * n + n + 1, n * n + n)
+        zh = rf"底数为正，$({n}^3)^{{2/3}}={n}^2={n * n}$。算术平方根是 $\lvert -{n}\rvert={n}$，且 ${n}^0=1$，原式为 ${n * n}+{n}-1={n * n + n - 1}$。"
+        en = rf"The base is positive, so $({n}^3)^{{2/3}}={n}^2={n * n}$. The principal square root is $\lvert -{n}\rvert={n}$ and ${n}^0=1$, giving ${n * n}+{n}-1={n * n + n - 1}$."
+    return _math_choices(
+        stem_zh=rf"计算 ${expr}$。",
+        stem_en=rf"Evaluate ${expr}$.",
+        choices=tuple(fmt_frac(Fraction(v)) for v in choices),
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("hm_even_root_abs_drop", "sign_inversion", "formula_misapplied"),
     )
 
 
 def _hm_m3_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    n = rng.choice((2, 3, 4, 5, 6))
+    inv = fmt_frac(Fraction(1, n))
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6))
         return _math_choices(
-            stem_zh=rf"已知 $a>0$，$a\ne1$，$y=a^x$ 在 $[0,2]$ 上的最小值是 $\dfrac{{1}}{{{n * n}}}$，求 $a$。",
-            stem_en=rf"For $a>0$, $a\ne1$, the minimum of $a^x$ on $[0,2]$ is $\dfrac{{1}}{{{n * n}}}$. Find $a$.",
-            choices=(
-                rf"\frac{{1}}{{{n}}}",
-                rf"{n}",
-                rf"\frac{{1}}{{{n * n}}}",
-                rf"-\frac{{1}}{{{n}}}",
-            ),
-            explanation_zh=rf"最小值小于 $a^0=1$，所以 $0<a<1$，在右端点有 $a^2=1/{n * n}$，取正根得 $a=1/{n}$。",
-            explanation_en=rf"The minimum lies below $a^0=1$, so $0<a<1$. Thus $a^2=1/{n * n}$ at the right endpoint and $a=1/{n}$.",
-            misc_codes=(
-                "hm_exp_base_mono_swap",
-                "hm_even_root_abs_drop",
-                "domain_boundary_omitted",
-            ),
+            stem_zh=rf"已知 $a>0$，$a\ne 1$，$y=a^x$ 在 $[0,2]$ 上的最小值是 $\dfrac{{1}}{{{n * n}}}$，求 $a$。",
+            stem_en=rf"For $a>0$, $a\ne 1$, the minimum of $a^x$ on $[0,2]$ is $\dfrac{{1}}{{{n * n}}}$. Find $a$.",
+            choices=(inv, str(n), fmt_frac(Fraction(1, n * n)), "-" + inv),
+            explanation_zh=rf"最小值小于 $a^0=1$，所以 $0<a<1$。最小值在右端点取得，由 $a^2=1/{n * n}$ 取正根得 $a={inv}$。",
+            explanation_en=rf"The minimum is below $a^0=1$, so $0<a<1$. The right endpoint gives $a^2=1/{n * n}$. Only $a={inv}$ is positive.",
+            misc_codes=("hm_exp_base_mono_swap", "formula_misapplied", "domain_boundary_omitted"),
         )
-    k = rng.choice([2, 3])
-    rhs = Fraction(k * k + 1, k)
-    return kc_spec(
-        stem_zh=f"指数函数 $y = a^x$（$a>0, a\\neq 1$）在 $[-1, 1]$ 上的最大值与最小值之和为 ${fmt_frac(rhs)}$，则底数 $a$ 等于：",
-        stem_en=f"If $y = a^x$ ($a>0, a\\neq 1$) on $[-1, 1]$ satisfies $\\max y + \\min y = {fmt_frac(rhs)}$, find $a$:",
-        correct_zh=f"${k}$ 或 $\\frac{{1}}{{{k}}}$",
-        correct_en=f"${k}$ or $\\frac{{1}}{{{k}}}$",
-        distractors_zh=[
-            f"仅 ${k}$",
-            f"仅 $\\frac{{1}}{{{k}}}$",
-            f"${k + 1}$ 或 $\\frac{{1}}{{{k + 1}}}$",
-        ],
-        distractors_en=[
-            f"Only ${k}$",
-            f"Only $\\frac{{1}}{{{k}}}$",
-            f"${k + 1}$ or $\\frac{{1}}{{{k + 1}}}$",
-        ],
-        explanation_zh=f"无论 $a>1$ 还是 $0<a<1$，最值均在 $x=\\pm 1$ 取到，故 $a + \\frac{{1}}{{a}} = {fmt_frac(rhs)}$，解得 $a = {k}$ 或 $a = \\frac{{1}}{{{k}}}$。",
-        explanation_en=f"Extrema occur at $x=\\pm 1$, so $a + 1/a = {fmt_frac(rhs)} \\implies a = {k}$ or $1/{k}$.",
-        misc_codes=("hm_exp_base_mono_swap", "hm_func_shift_reflect_err", "hm_log_arg_domain_drop"),
+    total = fmt_frac(Fraction(n * n + 1, n))
+    half = fmt_frac(Fraction(n * n + 1, 2 * n))
+    return _math_choices(
+        stem_zh=rf"指数函数 $y=a^x$（$a>0$，$a\ne 1$）在 $[-1,1]$ 上的最大值与最小值之和为 ${total}$。求 $a$ 的所有可能值组成的集合。",
+        stem_en=rf"For $a>0$, $a\ne 1$, the maximum and minimum of $a^x$ on $[-1,1]$ sum to ${total}$. Find the set of all possible values of $a$.",
+        choices=(rf"\{{{inv},{n}\}}", rf"\{{{n}\}}", rf"\{{{half}\}}", rf"\{{-{n},-{inv}\}}"),
+        explanation_zh=rf"不论 $a>1$ 还是 $0<a<1$，两个端点值之和都是 $a+1/a={total}$。整理得 $(a-{n})(a-{inv})=0$，两个根都为正且不等于一，故均保留。",
+        explanation_en=rf"Both increasing and decreasing cases give the endpoint sum $a+1/a={total}$. Thus $(a-{n})(a-{inv})=0$. Both roots are positive and distinct from one.",
+        misc_codes=("hm_exp_base_mono_swap", "formula_misapplied", "domain_boundary_omitted"),
     )
 
 
