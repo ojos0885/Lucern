@@ -77,9 +77,15 @@ def _passive_wal_checkpoints(home: Path) -> int:
         if not db.is_file():
             continue
         try:
-            with closing(connect_sqlite(db, timeout=1.0)) as conn:
-                conn.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchall()
-            count += 1
+            # Suspend maintenance must not leave a pooled handle behind on Windows.
+            with closing(connect_sqlite(db, timeout=1.0, pooled=False)) as conn:
+                row = conn.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+            # PASSIVE can return normally despite a competing checkpoint or a
+            # reader pinning frames. Leave those frames for a later checkpoint.
+            if row is not None:
+                busy, frames, written = row
+                if busy == 0 and frames >= 0 and written == frames:
+                    count += 1
         except sqlite3.Error:
             continue
     return count
@@ -314,7 +320,9 @@ async def handle_power_event(
             _TRAY_BACKGROUND = True
         on_battery = _read_on_battery()
         sup_timeout = await _notify_llama_supervisor("tray_background", on_battery=on_battery)
-        timeout_s = float(sup_timeout) if sup_timeout is not None else (90.0 if on_battery else 120.0)
+        timeout_s = (
+            float(sup_timeout) if sup_timeout is not None else (90.0 if on_battery else 120.0)
+        )
         return {
             "state": "tray_background",
             "idle_timeout_s": timeout_s,
