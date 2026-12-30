@@ -204,7 +204,7 @@
       ],
       "misconception_codes": [
         "jm_abs_neg_sign_drop",
-        "jm_neg_num_order",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -1475,8 +1475,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_eq_param_coeff_zero",
-        "jm_transposition_no_flip",
-        "sign_inversion"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_transposition_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1855,9 +1856,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_word_rate_work_unit",
-        "jm_transposition_no_flip",
-        "jm_paren_minus_partial"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_word_rate_work_unit"
       ],
       "verifier_binding": {
         "plugin": "math_school",

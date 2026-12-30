@@ -1801,3 +1801,111 @@ def test_pep_2024_junior_math_revised_chapter_boundaries():
     assert positions["j_math.u12.t11.s1"][0] == "grade9_b"
     assert _later_prerequisites(_J, positions) == {("j_math.u13.t02.s1", "j_math.u12.t02.s2")}
     assert "先学原点对称" in positions["j_math.u13.t02.s1"][2]
+
+
+def _option_width(text):
+    # Compare visible symbols, discounting TeX command names, grouping and delimiters.
+    text = re.sub(r"[\s$\{\}]|\\(?:left|right|[dt]?frac|mathrm|text)", "", text)
+    text = re.sub(r"\\[a-zA-Z]+", "x", text)
+    return sum(1 if ch.isascii() else 2 for ch in text)
+
+
+def _assert_no_length_cue(item):
+    def check(options, correct):
+        width = _option_width(correct)
+        other = max(_option_width(option) for option in options if option != correct)
+        assert width - other < 4 or width < 1.35 * other, (item["problem_id"], correct, options)
+
+    for step in item["steps"]:
+        options = step.get("options")
+        if isinstance(options, dict) and options and step["step_id"] != "s_matrix_blank":
+            check(options.values(), options[step["expected_answer"]])
+        for hint in step["hints"]:
+            if hint.get("sub_options"):
+                check(hint["sub_options"], hint["sub_expected"])
+    if item.get("eedi_choices"):
+        check([o["text_zh"] for o in item["eedi_choices"]], item["final_answer"])
+
+
+def _assert_numeric_diagnoses(item, by_value):
+    step = item["steps"][-1]
+    expected = {str(value): code for value, code in by_value.items()}
+    assert len(expected) == len(set(expected.values())) == 3
+    assert item["final_answer"] not in expected
+    assert step["distractor_misconceptions"] == expected
+    if "eedi_choices" in item:
+        assert {
+            opt["text_zh"]: opt["misconception_code"]
+            for opt in item["eedi_choices"]
+            if not opt["is_correct"]
+        } == expected
+
+
+@pytest.mark.parametrize("topic", ["t02.s2", "t12.s1", "t15.s2"])
+def test_junior_u01_short_options_and_reproducible_mistakes(topic):
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == f"j_math.u01.{topic}")
+    transfer = spec["unseen_transfer"]
+    _assert_no_length_cue(transfer)
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        _assert_no_length_cue(item)
+        v, w = env["val_v"], env["val_w"]
+        if topic == "t02.s2":
+            assert v < w and int(item["final_answer"]) == abs(v - w) - abs(-v)
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    v - w - v: "jm_abs_neg_sign_drop",
+                    w - v: "formula_misapplied",
+                    w - v + v: "sign_inversion",
+                },
+            )
+        elif topic == "t12.s1":
+            assert w != 0 and int(item["final_answer"]) == v
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(-v): "jm_transposition_no_flip",
+                    str(w): "formula_misapplied",
+                    "0": "domain_boundary_omitted",
+                },
+            )
+        else:
+            cost = 2 * v + 4 * w
+            assert cost > 2 * v and int(item["final_answer"]) == v + (cost - 2 * v) / 4
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    (cost - 2 * v) // 4: "domain_boundary_omitted",
+                    cost // 2: "formula_misapplied",
+                    w - v: "sign_inversion",
+                },
+            )
+    if topic == "t02.s2":
+        _assert_numeric_diagnoses(
+            transfer,
+            {
+                -1: "jm_abs_neg_sign_drop",
+                3: "formula_misapplied",
+                5: "sign_inversion",
+            },
+        )
+    elif topic == "t12.s1":
+        assert transfer["final_answer"] == "全体实数" and "0x=0" in transfer["action_zh"]
+        _assert_choice_diagnoses(
+            transfer,
+            {
+                "无实数解": "domain_boundary_omitted",
+                "仅 $x=1$": "jm_eq_param_coeff_zero",
+                "仅 $x=0$": "formula_misapplied",
+            },
+        )
+    else:
+        _assert_numeric_diagnoses(
+            transfer,
+            {
+                3: "domain_boundary_omitted",
+                "10/3": "formula_misapplied",
+                5: "jm_word_rate_work_unit",
+            },
+        )
