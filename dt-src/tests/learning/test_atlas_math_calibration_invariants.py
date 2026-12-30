@@ -3594,3 +3594,42 @@ def test_senior_u01_am_gm_product_is_not_the_equality_condition():
             assert set(first["hints"][1]["sub_options"]) == {"底数为正", "底数为负", "底数为零"}
             reviewed.add(item["problem_id"])
     assert reviewed == {"bank_h_math_u01_t07_s3", "h_math.u01.t07.s3__ctx_c_transfer"}
+
+
+def _check_prerequisite_labels(subject, positions):
+    later = _later_prerequisites(subject, positions)
+    needed = {positions[kc] for kc, _ in later}
+    labelled = {where for where in positions.values() if where[2].startswith("先学")}
+    assert needed == labelled, (needed - labelled, labelled - needed)
+    assert all("·" in title and not title.endswith("·") for _, _, title in labelled)
+
+
+def test_bnu_junior_revised_variables_and_geometry():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "bnu_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [6, 6, 7, 6, 6, 3]
+    assert view["volumes"][1]["chapters"][5]["title_zh"].endswith("变量之间的关系")
+    assert view["volumes"][2]["chapters"][6]["title_zh"].endswith("命题与证明")
+    positions = _edition_positions(_J, "bnu_2024")
+    for name, loc in {
+        "u02.t01.s1": ("grade7_a", "ch01"),
+        "u12.t11.s1": ("grade7_b", "ch03"),
+        "u06.t08.s1": ("grade7_b", "ch05"),
+        "u10.t01.s3": ("grade7_b", "ch06"),
+        "u08.t05.s1": ("grade8_a", "ch01"),
+        "u08.t07.s1": ("grade8_a", "ch02"),
+        "u08.t08.s1": ("grade8_a", "ch03"),
+        "u10.t01.s1": ("grade8_a", "ch04"),
+        "u10.t05.s1": ("grade8_a", "ch05"),
+        "u03.t07.s2": ("grade8_a", "ch07"),
+        "u10.t05.s2": ("grade8_b", "ch02"),
+        "u03.t08.s1": ("grade8_b", "ch03"),
+        "u06.t03.s1": ("grade8_b", "ch06"),
+        "u12.t11.s3": ("grade9_a", "ch03"),
+        "u13.t01.s1": ("grade9_a", "ch06"),
+        "u11.t07.s1": ("grade9_b", "ch02"),
+    }.items():
+        assert positions[f"j_math.{name}"][:2] == loc, name
+    assert "先学根式化简" in positions["j_math.u08.t05.s1"][2]
+    _check_prerequisite_labels(_J, positions)
