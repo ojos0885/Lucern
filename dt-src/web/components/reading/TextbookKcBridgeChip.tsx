@@ -4,7 +4,7 @@ import Tooltip from "@/shared/ui/Tooltip";
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { readSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 import { textbookSubject } from "./textbook-subject";
 import type { AtlasPackCatalogItem } from "@/features/pedagogy/transport/atlas-packs-api";
@@ -16,10 +16,7 @@ import type { TextbookKcLinkResponse } from "@/lib/learning-api";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { normalizeWorkspaceId } from "@/shared/reading/pdf-precise-anchor";
-
-const InlineMathText = lazy(() =>
-  import("@/shared/ui/InlineMathText").then((module) => ({ default: module.InlineMathText })),
-);
+import { LazyInlineMathText as InlineMathText } from "@/shared/ui/LazyInlineMathText";
 
 const TextbookPackDownload = dynamic(
   () => import("./TextbookPackDownload").then((m) => m.TextbookPackDownload),

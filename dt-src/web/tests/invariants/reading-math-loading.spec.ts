@@ -9,6 +9,12 @@ vi.mock("@/lib/katex-config", async (loadOriginal) => {
   return loadOriginal();
 });
 
+const loadLab = vi.hoisted(() => vi.fn());
+vi.mock("@/features/lab/components/LabWorkspaceShell", () => {
+  loadLab();
+  return { LabWorkspaceShell: () => null };
+});
+
 it("keeps formula rendering out of the workspace and idle reading tools", async () => {
   const { ReadingWorkspacePage } = await import("@/components/reading/workspace/ReadingWorkspace");
   const { FastAskThread } = await import("@/components/reading/workspace/FastAskThread");
@@ -18,4 +24,20 @@ it("keeps formula rendering out of the workspace and idle reading tools", async 
   expect(FastAskThread).toBeTypeOf("function");
   expect(FormulaAnatomyHost).toBeTypeOf("function");
   expect(loadMath).not.toHaveBeenCalled();
+});
+
+it("leaves the composer, quiz trigger and PDF overlays ready without a renderer", async () => {
+  const { ReadingComposer } = await import("@/components/reading/workspace/ReadingComposer");
+  const { OrbitMicroQuizBar } = await import("@/features/reading-orbit/components/OrbitMicroQuizBar");
+  const { PdfRegionPatchOverlay } = await import("@/features/reading-patches/components/PdfRegionPatchOverlay");
+  expect(ReadingComposer).toBeTypeOf("function");
+  expect(OrbitMicroQuizBar).toBeTypeOf("function");
+  expect(PdfRegionPatchOverlay).toBeTypeOf("function");
+  expect(loadMath).not.toHaveBeenCalled();
+});
+
+it("can receive lab intents without importing the lab workspace", async () => {
+  const { default: LabCompanionDrawer } = await import("@/features/lab/components/LabCompanionDrawer");
+  expect(LabCompanionDrawer).toBeTypeOf("function");
+  expect(loadLab).not.toHaveBeenCalled();
 });

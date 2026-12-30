@@ -129,7 +129,7 @@ describe("ADR-LAB-2.0 Phase 3 Send-to-Lab, Companion Drawer & 3-Way Socratic Loo
 
   it("LabCompanionDrawer opens on dt:lab-open event, handles receipt, and closes on Escape", async () => {
     const onRequestOpen = vi.fn();
-    render(<LabCompanionDrawer onRequestCompanionOpen={onRequestOpen} />);
+    const { unmount } = render(<LabCompanionDrawer onRequestCompanionOpen={onRequestOpen} />);
     expect(screen.queryByTestId("lab-companion-drawer")).toBeNull();
 
     const nav = vi.fn();
@@ -150,10 +150,16 @@ describe("ADR-LAB-2.0 Phase 3 Send-to-Lab, Companion Drawer & 3-Way Socratic Loo
 
     expect(nav).not.toHaveBeenCalled();
     expect(onRequestOpen).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("lab-companion-drawer")).toBeInTheDocument();
+    expect(await screen.findByTestId("lab-companion-drawer")).toHaveTextContent("Sin Wave");
+    expect(screen.getByTestId("lab-workspace-shell")).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("lab-companion-drawer")).toBeNull();
+    unmount();
+    const detail = { intent: { mode: "math" }, handled: false };
+    window.dispatchEvent(new CustomEvent("dt:lab-open", { detail }));
+    expect(detail.handled).toBe(false);
+    expect(onRequestOpen).toHaveBeenCalledTimes(1);
   });
 
   it("registers lab_snapshot in learning-kinds.ts for L3-C Notes compatibility", () => {

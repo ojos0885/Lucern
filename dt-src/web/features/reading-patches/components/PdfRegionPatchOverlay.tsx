@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Code2, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { isApiError } from "@/shared/api/errors";
-import { InlineMathText } from "@/shared/ui/InlineMathText";
+import {
+  LazyInlineMathText as InlineMathText,
+  preloadInlineMathText,
+} from "@/shared/ui/LazyInlineMathText";
 import {
   decidePageRegionPatch,
   listPageRegionPatches,
@@ -471,49 +474,8 @@ export function PdfRegionPatchOverlay({
     ? draftMarkdown
     : selectedPatch?.repaired_markdown || "";
 
-  return (
-    <div
-      ref={rootRef}
-      data-testid={`pdf-region-patch-overlay-${locator}`}
-      className={
-        overlayStyle
-          ? "pointer-events-none absolute"
-          : "pointer-events-none absolute inset-0"
-      }
-      style={overlayStyle}
-    >
-      {visiblePatches.map((patch) => {
-        const [x0, y0, x1, y1] = patch.bbox;
-        const isConfirmed = patch.status === "confirmed";
-        const isSelected = selectedPatch?.patch_id === patch.patch_id;
-        return (
-          <button
-            key={patch.patch_id}
-            type="button"
-            data-testid={`region-patch-box-${patch.patch_id}`}
-            data-patch-status={patch.status}
-            aria-label={t("m9Flow.regionPatches.boxAriaLabel", {
-              defaultValue: "低置信区域：点击查看或触发局部精修",
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSelectPatch(patch);
-            }}
-            style={{
-              left: `${x0 * 100}%`,
-              top: `${y0 * 100}%`,
-              width: `${Math.max(0.04, x1 - x0) * 100}%`,
-              height: `${Math.max(0.03, y1 - y0) * 100}%`,
-            }}
-            className={`pointer-events-auto absolute min-h-[44px] cursor-pointer rounded-dt-sm text-left transition-opacity duration-short ease-standard motion-reduce:transition-none ${
-              isConfirmed
-                ? "border border-success/55 bg-success-surface/20 hover:bg-success-surface/35"
-                : "border-[1.5px] border-dashed border-warning bg-warning-surface/45 hover:bg-warning-surface/65"
-            } ${isSelected ? "ring-2 ring-ring" : ""}`}
-          />
-        );
-      })}
-
+  const details = (
+    <Suspense fallback={null}>
       {selectedPatch && (
         <div
           role="region"
@@ -761,6 +723,55 @@ export function PdfRegionPatchOverlay({
           </div>
         </div>
       )}
+    </Suspense>
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      data-testid={`pdf-region-patch-overlay-${locator}`}
+      className={
+        overlayStyle
+          ? "pointer-events-none absolute"
+          : "pointer-events-none absolute inset-0"
+      }
+      style={overlayStyle}
+    >
+      {visiblePatches.map((patch) => {
+        const [x0, y0, x1, y1] = patch.bbox;
+        const isConfirmed = patch.status === "confirmed";
+        const isSelected = selectedPatch?.patch_id === patch.patch_id;
+        return (
+          <button
+            key={patch.patch_id}
+            type="button"
+            data-testid={`region-patch-box-${patch.patch_id}`}
+            data-patch-status={patch.status}
+            onPointerEnter={preloadInlineMathText}
+            onFocus={preloadInlineMathText}
+            aria-label={t("m9Flow.regionPatches.boxAriaLabel", {
+              defaultValue: "低置信区域：点击查看或触发局部精修",
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSelectPatch(patch);
+            }}
+            style={{
+              left: `${x0 * 100}%`,
+              top: `${y0 * 100}%`,
+              width: `${Math.max(0.04, x1 - x0) * 100}%`,
+              height: `${Math.max(0.03, y1 - y0) * 100}%`,
+            }}
+            className={`pointer-events-auto absolute min-h-[44px] cursor-pointer rounded-dt-sm text-left transition-opacity duration-short ease-standard motion-reduce:transition-none ${
+              isConfirmed
+                ? "border border-success/55 bg-success-surface/20 hover:bg-success-surface/35"
+                : "border-[1.5px] border-dashed border-warning bg-warning-surface/45 hover:bg-warning-surface/65"
+            } ${isSelected ? "ring-2 ring-ring" : ""}`}
+          />
+        );
+      })}
+
+      {details}
     </div>
   );
 }
