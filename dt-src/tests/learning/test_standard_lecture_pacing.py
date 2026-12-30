@@ -1,10 +1,126 @@
 """A director cannot turn an entire lesson into a series of quizzes."""
 
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import json
+from threading import Barrier
 
 import pytest
 
 from deeptutor.learning import custom_lecture_compiler as lecture
+from deeptutor.learning.models import LearningProgress
+from deeptutor.learning.storage import LearningStore
+from deeptutor.services.practice import quick_check_grader as grader
+
+
+def _director_deck(frames, *, pace="standard", lang="zh", facts=None, **fields):
+    return lecture._parse_and_validate_llm_lecture(
+        json.dumps({"title": "对照" if lang == "zh" else "Compare", "frames": frames, **fields}),
+        lecture.CustomLectureRequest(
+            question_text="比较两个量" if lang == "zh" else "Compare the two quantities",
+            language=lang,
+            pace_mode=pace,
+        ),
+        facts or lecture.VerifiedFactSheet(),
+        reasoning_effort_applied="high",
+    )
+
+
+def test_simultaneous_submissions_commit_the_same_issued_check_once(tmp_path):
+    step = dict(keypoint="分拆", board_markdown="先算十位，再看个位。")
+    check = dict(question="$23+14$ 是多少？", expected_answer="37", worked_solution="$23+14=37$")
+    compiled = _director_deck([step] * 3 + [dict(step, quick_check=check)])
+    assert compiled
+    deck = compiled.to_whiteboard_deck().model_copy(update={"path_id": "pace_test"})
+    store = LearningStore(tmp_path)
+    store.save(LearningProgress(book_id=deck.path_id, mastery_levels={deck.kp_id: 0.2}))
+    before = store.load(deck.path_id)
+    grader.remember_whiteboard_deck(store, deck)
+    issued = deck.frames[-1].quick_check
+    start = Barrier(5)
+
+    def submit(_):
+        start.wait(timeout=20)
+        return asyncio.run(
+            grader.grade_quick_check(
+                path_id=deck.path_id,
+                kp_id=deck.kp_id,
+                deck_id=deck.deck_id,
+                check_id=issued.check_id,
+                frame_id=issued.anchor_frame_id,
+                learner_answer="37",
+                guidance_policy="guided_flexible",
+                learning_store=store,
+            )
+        )
+
+    with ThreadPoolExecutor(max_workers=start.parties) as pool:
+        results = list(pool.map(submit, range(start.parties)))
+    assert all(r.verdict == "correct" and r.familiar_progress == 1.0 for r in results)
+    after = store.load(deck.path_id)
+    assert after.version == before.version + 1
+    assert after.quick_check_passed_ids[deck.kp_id] == [issued.check_id]
+    assert after.mastery_levels == before.mastery_levels
+    assert after.repetition_states == before.repetition_states
+
+
+@pytest.mark.parametrize("lang", ["zh", "en"])
+@pytest.mark.parametrize(
+    ("pace", "count"),
+    [
+        ("fast_45s", 3),
+        ("standard", 4),
+        ("standard", 5),
+        ("socratic", 4),
+        ("socratic", 5),
+        ("socratic", 6),
+    ],
+)
+def test_all_director_quiz_placements_follow_the_selected_pace(pace, count, lang):
+    for mask in range(1 << count):
+        frames = []
+        for i in range(count):
+            label = f"观察第 {i + 1} 项" if lang == "zh" else f"Inspect term {i + 1}"
+            item = dict(keypoint=label, board_markdown=label, lesson_phase="p2_build")
+            if mask & (1 << i):
+                item["quick_check"] = {
+                    "question": f"$a_{i + 1}$ 是什么？"
+                    if lang == "zh"
+                    else f"What is $a_{i + 1}$?",
+                    "expected_answer": f"Result{i + 1}",
+                    "worked_solution": f"Review{i + 1}",
+                }
+            frames.append(item)
+        deck = _director_deck(frames, pace=pace, lang=lang)
+        assert deck and len(deck.frames) == count
+        active = [i for i, f in enumerate(deck.frames) if f.quick_check]
+        if pace == "socratic":
+            assert 1 <= len(active) <= 2
+            assert any(
+                ("微停顿" if lang == "zh" else "Pause") in f.keypoint_zh for f in deck.frames
+            )
+            if mask == (1 << count) - 1:
+                assert active == [1, count - 1]
+        elif pace == "standard" and mask & (1 << (count - 1)):
+            assert active == [count - 1]
+            assert deck.frames[-1].lesson_phase == "p3_l0_demo"
+        else:
+            assert not active
+        for i, frame in enumerate(deck.frames):
+            anchors = [b for b in frame.blocks if b.kind == "quick_check_anchor"]
+            if not frame.quick_check:
+                assert not anchors
+                assert frames[i]["board_markdown"] in frame.model_dump_json()
+                continue
+            check = frame.quick_check
+            assert check.anchor_frame_id == frame.frame_id
+            assert len(anchors) == 1 and anchors[0].check_id == check.check_id
+            assert check.anchor_block_id in {b.id for b in frame.blocks}
+            if mask:
+                assert check.expected_answer_canonical == f"Result{i + 1}"
+                assert check.solution_markdown == f"Review{i + 1}"
+            public = frame.model_dump_json(exclude={"quick_check"})
+            assert "Result" not in public and "Review" not in public
 
 
 @pytest.mark.parametrize("lang", ["zh", "en"])

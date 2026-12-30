@@ -3567,10 +3567,29 @@ def _protect_custom_checks(
 ) -> list[WhiteboardLessonFrame]:
     """Expose the question, never a worked board or audio, before a custom check."""
     is_en = language == "en"
+    slots = [i for i, frame in enumerate(frames) if frame.quick_check is not None]
+    pause = None
+    if pace_mode == "socratic" and slots:
+        # Keep the director's inflection and closing exercise on their original
+        # boards. If every frame is marked, give the opening example room first.
+        early = slots[:-1] or slots
+        pause = next(
+            (
+                i
+                for i in early
+                if re.search(r"微停顿|拐点|micro[- ]?pause", frames[i].keypoint_zh, re.I)
+            ),
+            next((i for i in early if i > 0), early[0]),
+        )
+        keep = {pause, slots[-1]}
+    elif pace_mode == "standard":
+        keep = {len(frames) - 1}
+    else:
+        keep = set()
     protected = []
     for index, frame in enumerate(frames):
         qc = frame.quick_check
-        if pace_mode == "standard" and index < len(frames) - 1 and qc is not None:
+        if index not in keep and qc is not None:
             # An overeager director can attach a quiz to every worked step.
             # Keep the original board, charts and voice. Do not move a quiz
             # to an unrelated step or leave an interactive anchor behind.
@@ -3617,7 +3636,7 @@ def _protect_custom_checks(
                 question = "$" + stem + "$\n" + question
         label = (
             ("Pause and try" if is_en else "拐点微停顿")
-            if "微停顿" in frame.keypoint_zh or "Micro-Pause" in frame.keypoint_zh
+            if index == pause
             else ("Quick check" if is_en else "10 秒快检")
         )
         solution = qc.solution_markdown or board or qc.expected_answer_canonical
@@ -3641,6 +3660,9 @@ def _protect_custom_checks(
                     "blocks": blocks,
                     "narration": narration,
                     "keypoint_zh": label,
+                    "lesson_phase": "p3_l0_demo"
+                    if index == len(frames) - 1
+                    else frame.lesson_phase,
                     "quick_check": check,
                 }
             )
@@ -4079,9 +4101,9 @@ def _build_director_prompts(
     )
     pace_guide = {
         "fast_45s": (
-            f"Exactly {default_f} frames (fast 45-second express walkthrough: framing -> core verified step -> final takeaway)."
+            f"Exactly {default_f} frames (fast 45-second express walkthrough: framing -> core verified step -> final takeaway). Set quick_check to null in every frame."
             if is_en
-            else f"严格输出 {default_f} 幕（45 秒速通：破题锁条件 → 核心一步推导 → 结论与避坑速记），每幕精炼直击重点。"
+            else f"严格输出 {default_f} 幕（45 秒速通：破题锁条件 → 核心一步推导 → 结论与避坑速记），每幕精炼直击重点，quick_check 均为 null。"
         ),
         "standard": (
             f"{min_f}-{max_f} frames (default {default_f}): full derivation covering framing, main steps, pitfall verification, and synthesis. "
@@ -4092,7 +4114,7 @@ def _build_director_prompts(
             "仅最后一幕可设一道迁移快检。此前各幕的 quick_check 必须为 null，板书和口播都要保留完整推导。"
         ),
         "socratic": (
-            f"{min_f}-{max_f} frames (default {default_f}): include an inflection micro-pause frame and at least one 10-second quick_check anchor."
+            f"{min_f}-{max_f} frames (default {default_f}): include an inflection micro-pause frame and one or two 10-second quick_check anchors."
             if is_en
             else f"输出 {min_f}–{max_f} 幕（推荐 {default_f} 幕）：包含至少 1 处拐点微停顿引导与 1–2 个 10 秒 quick_check 小测锚点。"
         ),
