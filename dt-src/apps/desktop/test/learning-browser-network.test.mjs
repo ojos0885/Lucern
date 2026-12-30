@@ -157,6 +157,50 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+for (const phase of ['probe', 'proxy', 'failed probe', 'new document']) {
+  test(`a study open abandons a replaced main renderer during ${phase}`, async t => {
+    const guest = studySession();
+    guest.route = { mode: 'proxy', proxy_url: 'http://fixture:test@proxy.invalid:3128' };
+    const { owner, open, replaceOwner } = await fixture(t, guest);
+    const fetch = owner.session.fetch;
+    const started = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    let loads = 0, resets = 0, probes = 0;
+    guest.contents.loadURL = async () => { ++loads; };
+    guest.setProxy = async () => {
+      ++resets;
+      if (phase === 'proxy') {
+        started.resolve();
+        await resume.promise;
+      }
+    };
+    owner.session.fetch = async (url, options) => {
+      ++probes;
+      if (phase !== 'proxy' && url.endsWith('/auth/status')) {
+        started.resolve();
+        await resume.promise;
+        if (phase === 'failed probe') throw new Error('offline');
+      }
+      return fetch(url, options);
+    };
+    const result = open();
+    assert.equal(await Promise.race([started.promise.then(() => 'started'), result]), 'started');
+    if (phase === 'new document') owner.mainFrame = {};
+    else replaceOwner({ ...owner, mainFrame: {} });
+    resume.resolve();
+    const stale = await result;
+    assert.equal(probes, 2);
+    assert.equal(resets, phase === 'proxy' ? 1 : 0);
+    assert.equal(loads, 0);
+    assert.equal(stale.state, undefined);
+    replaceOwner(owner);
+    owner.session.fetch = fetch;
+    assert.equal((await open()).ok, true);
+    assert.equal(loads, 1);
+    assert.deepEqual(proxyChallenge(guest.contents), ['fixture', 'test']);
+  });
+}
+
 test('a newer study status retires a pending request without losing the current account', async t => {
   const guest = studySession();
   const { open, owner, run } = await fixture(t, guest);
