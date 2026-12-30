@@ -20918,10 +20918,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(qty/aux,2), 8)",
-          "w1": "round(round(qty*aux, 9), 2)",
-          "w2": "round(round(qty, 9), 2)",
-          "w3": "round(round(qty/(aux*60), 9), 2)"
+          "ok": "'%.2f' % (round(round(qty/aux,2), 8))",
+          "w1_value": "round(round(qty*aux, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(qty, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty/(aux*60), 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3"
         }
       },
       "stem_zh_template": "选择固液常温装置，用过氧化氢溶液和二氧化锰制氧气。比较相同条件下的平均产气速率时，{aux} min收集到 {qty} mL气体。平均每分钟收集气体多少毫升？保留两位小数。",
@@ -20986,7 +20992,13 @@
           "distractor_misconceptions": {
             "{w1}": "jc_heating_tube_angle_err",
             "{w2}": "jc_o2_collect_stop_order",
-            "{w3}": "jc_airtight_check_no_seal"
+            "{w3}": "jc_airtight_check_no_seal",
+            "{w1_value}": "jc_heating_tube_angle_err",
+            "{w1_tenth}": "jc_heating_tube_angle_err",
+            "{w2_value}": "jc_o2_collect_stop_order",
+            "{w2_tenth}": "jc_o2_collect_stop_order",
+            "{w3_value}": "jc_airtight_check_no_seal",
+            "{w3_tenth}": "jc_airtight_check_no_seal"
           },
           "hints": [
             {
@@ -21031,8 +21043,8 @@
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "选择固液常温装置，用过氧化氢溶液和二氧化锰制氧气。比较相同条件下的平均产气速率时，10 min收集到 180 mL气体。平均每分钟收集气体多少毫升？保留两位小数。",
-        "final_answer": "18",
-        "expected_answer": "18",
+        "final_answer": "18.00",
+        "expected_answer": "18.00",
         "final_options": [],
         "steps": [
           {
@@ -21085,14 +21097,19 @@
             "step_index": 2,
             "kc_id": "j_chem.u02.t07.s1",
             "prompt_zh": "平均每分钟收集气体多少毫升？保留两位小数。以mL/min为单位，填写数值。",
-            "action_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18 mL/min。",
+            "action_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18.00 mL/min。",
             "why_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。",
             "answer_type": "numeric",
-            "expected_answer": "18",
+            "expected_answer": "18.00",
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
+              "1800.00": "jc_heating_tube_angle_err",
+              "180.00": "jc_o2_collect_stop_order",
+              "0.30": "jc_airtight_check_no_seal",
+              "1800.0": "jc_heating_tube_angle_err",
               "1800": "jc_heating_tube_angle_err",
+              "180.0": "jc_o2_collect_stop_order",
               "180": "jc_o2_collect_stop_order",
               "0.3": "jc_airtight_check_no_seal"
             },
@@ -21119,8 +21136,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18 mL/min。",
-                "text_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18 mL/min。"
+                "prompt_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18.00 mL/min。",
+                "text_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18.00 mL/min。"
               }
             ],
             "unit_suffix": "mL/min"
@@ -21128,7 +21145,7 @@
         ],
         "symbolic_proof_mode": "plugin_proved",
         "why_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。",
-        "action_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18 mL/min。",
+        "action_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18.00 mL/min。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -21142,7 +21159,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18 mL/min。",
+            "point_zh": "这种方法无需加热，测得的气体体积除以对应时间，即 180÷10。 结果为 18.00 mL/min。",
             "required": false
           }
         ],

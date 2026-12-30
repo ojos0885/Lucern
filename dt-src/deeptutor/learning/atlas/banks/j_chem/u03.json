@@ -19775,10 +19775,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(64*qty/24,2), 8)",
-          "w1": "round(round(24*qty/64, 9), 2)",
-          "w2": "round(round(qty, 9), 2)",
-          "w3": "round(round(qty*64, 9), 2)",
+          "ok": "'%.2f' % (round(round(64*qty/24,2), 8))",
+          "w1_value": "round(round(24*qty/64, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(qty, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty*64, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(64*qty,8)",
           "error1": "round(24*qty,8)"
         }
@@ -19842,7 +19848,13 @@
           "distractor_misconceptions": {
             "{w1}": "jc_atom_mass_unit_gram",
             "{w2}": "jc_atom_struct_proton_id",
-            "{w3}": "jc_quant_ratio_unit_err"
+            "{w3}": "jc_quant_ratio_unit_err",
+            "{w1_value}": "jc_atom_mass_unit_gram",
+            "{w1_tenth}": "jc_atom_mass_unit_gram",
+            "{w2_value}": "jc_atom_struct_proton_id",
+            "{w2_tenth}": "jc_atom_struct_proton_id",
+            "{w3_value}": "jc_quant_ratio_unit_err",
+            "{w3_tenth}": "jc_quant_ratio_unit_err"
           },
           "hints": [
             {
@@ -19886,8 +19898,8 @@
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "等质量的纯镁和纯铜，相对原子质量分别取24和64。若把铜的原子总数记作 12 个计数单位，镁的原子总数相当于多少个相同的计数单位？结果保留两位小数。",
-        "final_answer": "32",
-        "expected_answer": "32",
+        "final_answer": "32.00",
+        "expected_answer": "32.00",
         "final_options": [],
         "steps": [
           {
@@ -19937,15 +19949,20 @@
             "step_index": 2,
             "kc_id": "j_chem.u03.t06.s3",
             "prompt_zh": "若把铜的原子总数记作 12 个计数单位，镁的原子总数相当于多少个相同的计数单位？结果保留两位小数。只填数值。",
-            "action_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32。",
+            "action_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32.00。",
             "why_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。",
             "answer_type": "numeric",
-            "expected_answer": "32",
+            "expected_answer": "32.00",
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
+              "4.50": "jc_atom_mass_unit_gram",
+              "12.00": "jc_atom_struct_proton_id",
+              "768.00": "jc_quant_ratio_unit_err",
               "4.5": "jc_atom_mass_unit_gram",
+              "12.0": "jc_atom_struct_proton_id",
               "12": "jc_atom_struct_proton_id",
+              "768.0": "jc_quant_ratio_unit_err",
               "768": "jc_quant_ratio_unit_err"
             },
             "hints": [
@@ -19971,15 +19988,15 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32。",
-                "text_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32。"
+                "prompt_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32.00。",
+                "text_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32.00。"
               }
             ]
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
         "why_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。",
-        "action_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32。",
+        "action_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32.00。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -19993,7 +20010,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32。",
+            "point_zh": "相同质量下原子数与相对原子质量成反比，故用 12×64÷24。 结果为 32.00。",
             "required": false
           }
         ],

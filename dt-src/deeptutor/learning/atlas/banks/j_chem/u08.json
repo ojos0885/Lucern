@@ -14185,10 +14185,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(qty*100/(100+qty),2), 8)",
-          "w1": "round(round(qty*100/(100+qty)/100, 9), 2)",
-          "w2": "round(round(qty*100/(200+qty), 9), 2)",
-          "w3": "round(round(qty*100/(100+qty)/2, 9), 2)",
+          "ok": "'%.2f' % (round(round(qty*100/(100+qty),2), 8))",
+          "w1_value": "round(round(qty*100/(100+qty)/100, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(qty*100/(200+qty), 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty*100/(100+qty)/2, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(100+qty,8)",
           "error1": "round(100,8)"
         }
@@ -14253,7 +14259,13 @@
           "distractor_misconceptions": {
             "{w1}": "jc_solubility_per_100g_solution",
             "{w2}": "jc_dilute_solvent_not_solution",
-            "{w3}": "jc_formula_mass_frac_100"
+            "{w3}": "jc_formula_mass_frac_100",
+            "{w1_value}": "jc_solubility_per_100g_solution",
+            "{w1_tenth}": "jc_solubility_per_100g_solution",
+            "{w2_value}": "jc_dilute_solvent_not_solution",
+            "{w2_tenth}": "jc_dilute_solvent_not_solution",
+            "{w3_value}": "jc_formula_mass_frac_100",
+            "{w3_tenth}": "jc_formula_mass_frac_100"
           },
           "hints": [
             {
@@ -22927,10 +22939,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(2.34*100/(qty-4.66),2), 8)",
-          "w1": "round(round(234/qty, 9), 2)",
-          "w2": "round(round(234/(qty+4.66), 9), 2)",
-          "w3": "round(round(466/qty, 9), 2)",
+          "ok": "'%.2f' % (round(round(2.34*100/(qty-4.66),2), 8))",
+          "w1_value": "round(round(234/qty, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(234/(qty+4.66), 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(466/qty, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(qty-4.66,8)",
           "error1": "round(qty+4.66,8)"
         }
@@ -22995,7 +23013,13 @@
           "distractor_misconceptions": {
             "{w1}": "jc_dilute_solvent_not_solution",
             "{w2}": "jc_eq_stoich_impurity_raw",
-            "{w3}": "jc_solubility_per_100g_solution"
+            "{w3}": "jc_solubility_per_100g_solution",
+            "{w1_value}": "jc_dilute_solvent_not_solution",
+            "{w1_tenth}": "jc_dilute_solvent_not_solution",
+            "{w2_value}": "jc_eq_stoich_impurity_raw",
+            "{w2_tenth}": "jc_eq_stoich_impurity_raw",
+            "{w3_value}": "jc_solubility_per_100g_solution",
+            "{w3_tenth}": "jc_solubility_per_100g_solution"
           },
           "hints": [
             {

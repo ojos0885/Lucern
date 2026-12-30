@@ -19373,10 +19373,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(((qty/2)**2+200**2)**0.5,2), 8)",
-          "w1": "round(round(sqrt(qty*qty+160000), 9), 2)",
-          "w2": "round(round((qty+400)/2, 9), 2)",
-          "w3": "round(round(qty/2, 9), 2)",
+          "ok": "'%.2f' % (round(round(((qty/2)**2+200**2)**0.5,2), 8))",
+          "w1_value": "round(round(sqrt(qty*qty+160000), 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round((qty+400)/2, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(qty/2, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(qty/2,8)",
           "error1": "round(qty,8)"
         }
@@ -19441,7 +19447,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_frac_coord_proj_err",
             "{w2}": "hc_cell_density_unit_pm",
-            "{w3}": "hc_unit_cell_share_err"
+            "{w3}": "hc_unit_cell_share_err",
+            "{w1_value}": "hc_frac_coord_proj_err",
+            "{w1_tenth}": "hc_frac_coord_proj_err",
+            "{w2_value}": "hc_cell_density_unit_pm",
+            "{w2_tenth}": "hc_cell_density_unit_pm",
+            "{w3_value}": "hc_unit_cell_share_err",
+            "{w3_tenth}": "hc_unit_cell_share_err"
           },
           "hints": [
             {
@@ -19546,7 +19558,11 @@
             "options": [],
             "distractor_misconceptions": {
               "672.01": "hc_frac_coord_proj_err",
+              "470.00": "hc_cell_density_unit_pm",
+              "270.00": "hc_unit_cell_share_err",
+              "470.0": "hc_cell_density_unit_pm",
               "470": "hc_cell_density_unit_pm",
+              "270.0": "hc_unit_cell_share_err",
               "270": "hc_unit_cell_share_err"
             },
             "hints": [

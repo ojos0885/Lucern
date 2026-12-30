@@ -29294,10 +29294,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(qty*10/aux,2), 8)",
-          "w1": "round(round(qty/aux, 9), 2)",
-          "w2": "round(round(aux/(10*qty), 9), 2)",
-          "w3": "round(round(100*qty/aux, 9), 2)"
+          "ok": "'%.2f' % (round(round(qty*10/aux,2), 8))",
+          "w1_value": "round(round(qty/aux, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(aux/(10*qty), 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(100*qty/aux, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3"
         }
       },
       "stem_zh_template": "同温下，两种一比一型银盐AgX与AgY的溶度积分别为 {qty}×10⁻⁹和 {aux}×10⁻¹⁰。AgX与Y⁻转化为AgY和X⁻的平衡常数是多少？结果保留两位小数。",
@@ -29359,7 +29365,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_ksp_precip_conv_err",
             "{w2}": "hc_ksp_step_precip_err",
-            "{w3}": "hc_eq_solid_in_k_expr"
+            "{w3}": "hc_eq_solid_in_k_expr",
+            "{w1_value}": "hc_ksp_precip_conv_err",
+            "{w1_tenth}": "hc_ksp_precip_conv_err",
+            "{w2_value}": "hc_ksp_step_precip_err",
+            "{w2_tenth}": "hc_ksp_step_precip_err",
+            "{w3_value}": "hc_eq_solid_in_k_expr",
+            "{w3_tenth}": "hc_eq_solid_in_k_expr"
           },
           "hints": [
             {

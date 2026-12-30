@@ -26785,10 +26785,17 @@
           ]
         },
         "derived": {
-          "ok": "round(round(100*qty/aux,2), 8)",
-          "w1": "round(round(ok/100, 9), 2)",
-          "w2": "round(round(ok/2, 9), 2)",
-          "w3": "round(round(ok/10, 9), 2)",
+          "raw_ok": "round(round(100*qty/aux,2), 8)",
+          "ok": "'%.2f' % (raw_ok)",
+          "w1_value": "round(round(raw_ok/100, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(raw_ok/2, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(raw_ok/10, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(aux-qty,8)",
           "error1": "round(aux+qty,8)"
         }
@@ -26853,7 +26860,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_atom_economy_yield_mix",
             "{w2}": "hc_flow_crystal_wash_err",
-            "{w3}": "hc_flow_leach_rate_err"
+            "{w3}": "hc_flow_leach_rate_err",
+            "{w1_value}": "hc_atom_economy_yield_mix",
+            "{w1_tenth}": "hc_atom_economy_yield_mix",
+            "{w2_value}": "hc_flow_crystal_wash_err",
+            "{w2_tenth}": "hc_flow_crystal_wash_err",
+            "{w3_value}": "hc_flow_leach_rate_err",
+            "{w3_tenth}": "hc_flow_leach_rate_err"
           },
           "hints": [
             {
@@ -26898,8 +26911,8 @@
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
         "stem_zh": "某回收流程从废液中的 200 g铜理论上可回收等质量的金属铜。收得的纯铜为 75 g，实际回收率为百分之几？结果保留两位小数。",
-        "final_answer": "37.5",
-        "expected_answer": "37.5",
+        "final_answer": "37.50",
+        "expected_answer": "37.50",
         "final_options": [],
         "steps": [
           {
@@ -26950,10 +26963,10 @@
             "step_index": 2,
             "kc_id": "h_chem.u13.t08.s3",
             "prompt_zh": "收得的纯铜为 75 g，实际回收率为百分之几？结果保留两位小数。只填百分号前的数值。",
-            "action_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.5 %。",
+            "action_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.50 %。",
             "why_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。",
             "answer_type": "numeric",
-            "expected_answer": "37.5",
+            "expected_answer": "37.50",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
@@ -26984,8 +26997,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.5 %。",
-                "text_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.5 %。"
+                "prompt_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.50 %。",
+                "text_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.50 %。"
               }
             ],
             "unit_suffix": "%"
@@ -26993,7 +27006,7 @@
         ],
         "symbolic_proof_mode": "sympy_proved",
         "why_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。",
-        "action_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.5 %。",
+        "action_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.50 %。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -27007,7 +27020,7 @@
           },
           {
             "id": "r3",
-            "point_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.5 %。",
+            "point_zh": "用收得的纯铜质量 75 g除以理论质量 200 g，所得比值乘100。 结果为 37.50 %。",
             "required": false
           }
         ],

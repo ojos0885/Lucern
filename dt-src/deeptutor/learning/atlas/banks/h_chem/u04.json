@@ -10758,10 +10758,16 @@
           ]
         },
         "derived": {
-          "ok": "round(round(1000/qty,2), 8)",
-          "w1": "round(round(1000/qty/2, 9), 2)",
-          "w2": "round(round(2000/qty, 9), 2)",
-          "w3": "round(round(100/qty, 9), 2)",
+          "ok": "'%.2f' % (round(round(1000/qty,2), 8))",
+          "w1_value": "round(round(1000/qty/2, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(2000/qty, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round(100/qty, 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(1000,8)",
           "error1": "round(1,8)"
         }
@@ -10826,7 +10832,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_fountain_no2_vol_err",
             "{w2}": "hc_exp_gas_purify_order",
-            "{w3}": "hc_conc_dilute_vol_mix"
+            "{w3}": "hc_conc_dilute_vol_mix",
+            "{w1_value}": "hc_fountain_no2_vol_err",
+            "{w1_tenth}": "hc_fountain_no2_vol_err",
+            "{w2_value}": "hc_exp_gas_purify_order",
+            "{w2_tenth}": "hc_exp_gas_purify_order",
+            "{w3_value}": "hc_conc_dilute_vol_mix",
+            "{w3_tenth}": "hc_conc_dilute_vol_mix"
           },
           "hints": [
             {

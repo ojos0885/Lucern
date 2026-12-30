@@ -19252,10 +19252,16 @@
           ]
         },
         "derived": {
-          "ok": "round((round((2*qty+32*aux)/(qty+aux),2)), 8)",
-          "w1": "round(round(2, 9), 2)",
-          "w2": "round(round(32, 9), 2)",
-          "w3": "round(round((2*qty+16*aux)/(qty+aux), 9), 2)",
+          "ok": "'%.2f' % (round((round((2*qty+32*aux)/(qty+aux),2)), 8))",
+          "w1_value": "round(round(2, 9), 2)",
+          "w1": "'%.2f' % w1_value",
+          "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
+          "w2_value": "round(round(32, 9), 2)",
+          "w2": "'%.2f' % w2_value",
+          "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
+          "w3_value": "round(round((2*qty+16*aux)/(qty+aux), 9), 2)",
+          "w3": "'%.2f' % w3_value",
+          "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(2*qty+32*aux,8)",
           "error1": "round(2*qty+16*aux,8)"
         }
@@ -19320,7 +19326,13 @@
           "distractor_misconceptions": {
             "{w1}": "hc_molar_mass_na_unit",
             "{w2}": "hc_stp_224_non_gas",
-            "{w3}": "hc_mole_micro_scope_err"
+            "{w3}": "hc_mole_micro_scope_err",
+            "{w1_value}": "hc_molar_mass_na_unit",
+            "{w1_tenth}": "hc_molar_mass_na_unit",
+            "{w2_value}": "hc_stp_224_non_gas",
+            "{w2_tenth}": "hc_stp_224_non_gas",
+            "{w3_value}": "hc_mole_micro_scope_err",
+            "{w3_tenth}": "hc_mole_micro_scope_err"
           },
           "hints": [
             {
@@ -19424,8 +19436,14 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
+              "2.00": "hc_molar_mass_na_unit",
+              "32.00": "hc_stp_224_non_gas",
+              "8.00": "hc_mole_micro_scope_err",
+              "2.0": "hc_molar_mass_na_unit",
               "2": "hc_molar_mass_na_unit",
+              "32.0": "hc_stp_224_non_gas",
               "32": "hc_stp_224_non_gas",
+              "8.0": "hc_mole_micro_scope_err",
               "8": "hc_mole_micro_scope_err"
             },
             "hints": [

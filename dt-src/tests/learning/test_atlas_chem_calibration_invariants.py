@@ -1793,6 +1793,101 @@ def test_ionic_equations_grade_precipitate_and_gas_separately_from_splitting():
             assert checker in {"chemistry.check_ionic_splitting", "chemistry.check_charge_balance"}
 
 
+def _decimal_misconceptions(canonical):
+    """Numeric input accepts omitted zeros. Only the canonical keys are shown as choices."""
+    assert len(canonical) == 3
+    accepted = canonical.copy()
+    for value, code in canonical.items():
+        assert re.fullmatch(r"\d+\.\d{2}", value), value
+        if value.endswith("0"):
+            accepted[value[:-1]] = code
+        if value.endswith(".00"):
+            accepted[value[:-3]] = code
+    return accepted
+
+
+def test_two_decimal_answers_and_distractors_retain_trailing_zeros():
+    from decimal import ROUND_HALF_UP, Decimal
+
+    rules = {
+        "j_chem.u02.t07.s1": lambda v, t: v / t,
+        "j_chem.u03.t06.s3": lambda n, _: 64 * n / 24,
+        "j_chem.u07.t08.s2": lambda m, p: m * p * 70 / (100 * 96),
+        "j_chem.u08.t05.s2": lambda sol, _: sol * 100 / (100 + sol),
+        "j_chem.u08.t08.s3": lambda m, _: 234 / (m - Decimal("4.66")),
+        "h_chem.u02.t07.s2": lambda h, o: (2 * h + 32 * o) / (h + o),
+        "h_chem.u04.t04.s2": lambda v, _: 1000 / v,
+        "h_chem.u07.t11.s1": lambda x, y: 10 * x / y,
+        "h_chem.u10.t07.s3": lambda length, _: ((length / 2) ** 2 + 200**2).sqrt(),
+        "h_chem.u13.t08.s3": lambda m, total: 100 * m / total,
+    }
+    reached = Counter()
+    for subject in (JUNIOR, HIGH):
+        for sp in _banks(subject):
+            k = sp["sub_kc_id"]
+            if (
+                sp["steps"][-1]["answer_type"] != "numeric"
+                or "两位小数" not in sp["stem_zh_template"]
+            ):
+                continue
+            sample = sp["unseen_transfer"]
+            fields = {
+                name: sp[name]
+                for name in ("steps", "final_answer_template", "eedi_choices", "concept_rubric")
+            }
+            cases = _enumerate_full_variant_envs(sp["variant_pool"])[0]
+            for params, env, valid, error in [
+                *cases,
+                (sample["instantiated_params"], None, True, None),
+            ]:
+                assert valid, error
+                data = (
+                    sample
+                    if env is None
+                    else AtlasRegistry._format_bank_nested(fields, params, env)
+                )
+                step = data["steps"][-1]
+                value = rules[k](Decimal(str(params["qty"])), Decimal(str(params.get("aux", 1))))
+                result = str(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+                assert (
+                    data.get("final_answer_template", data.get("final_answer"))
+                    == step["expected_answer"]
+                    == result
+                ), (k, params)
+                tags = step["distractor_misconceptions"]
+                visible = dict(list(tags.items())[:3])
+                assert tags == _decimal_misconceptions(visible), (k, params, tags)
+                shown = [result, *visible]
+                for answer, code in tags.items():
+                    if answer in visible:
+                        continue
+                    grade = _grade_step_answer(
+                        expected_answer=result,
+                        user_answer=answer,
+                        answer_type="numeric",
+                        options=[],
+                        distractor_misconceptions=tags,
+                        step_checker=step["checker"],
+                        kc_default_checker=step["checker"],
+                        kc_default_plugin="chemistry",
+                        subject_id=subject,
+                        prompt_zh=step["prompt_zh"],
+                        language="zh",
+                        unit_suffix=step.get("unit_suffix"),
+                    )
+                    assert not grade.is_correct and grade.misconception_code == code, (k, answer)
+                assert len(set(shown)) == 4 and all(
+                    re.fullmatch(r"\d+\.\d{2}", x) for x in shown
+                ), (k, shown)
+                assert "结果为 " + result in step["action_zh"] == step["hints"][-1]["text_zh"]
+                assert any(step["action_zh"] in row["point_zh"] for row in data["concept_rubric"])
+                if env is not None:
+                    assert {x["text_zh"] for x in data["eedi_choices"]} == set(shown)
+                reached[k] += 1
+    assert reached.keys() == rules.keys()
+    assert sum(reached.values()) == 1139
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -2298,9 +2393,13 @@ def _check_exercise(review, layer, k, data, holdout):
         eedi = data["eedi_choices"]
         assert len(eedi) == 4, k
         assert [e["text_zh"] for e in eedi if e["is_correct"]] == [final], k
-        assert {
+        expected_codes = {
             e["answer_value"]: e["misconception_code"] for e in eedi if not e["is_correct"]
-        } == codes, k
+        }
+        if step["answer_type"] == "numeric" and "保留两位小数" in stem:
+            assert set(expected_codes) == set(list(codes)[:3]), k
+            expected_codes = _decimal_misconceptions(expected_codes)
+        assert expected_codes == codes, k
         if options:
             assert {e["answer_value"]: e["text_zh"] for e in eedi} == options, k
         _choice({e["answer_value"]: e["text_zh"] for e in eedi}, key, k)
