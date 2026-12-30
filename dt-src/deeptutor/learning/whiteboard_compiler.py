@@ -2615,16 +2615,23 @@ def _answer_form(text: str) -> str:
 
 
 _RESULT_START = re.compile(
-    r"^|=>|[=≈⇒→:：]|(?:答案|结果|结论|得出|得到|算得|解得|算出|所以得?|可得|为|是|趋于|一共)|"
-    r"(?:answer|result|solution|value|limit)(?:is|equals)?|equals|therefore|hence|thisgives|weget|因此|于是|故"
+    r"^|=>|[=≈⇒→:：]|"
+    # Consume the whole verb: 算得 must not take the first half of 计算得到.
+    r"(?:(?:所以|可|因此|由此|从而|化简|整理|算|解)得(?:到|出)?|得[到出]|[解算]出来?)了?|"
+    r"(?:答案|结果|结论|所以|为|是|趋于|一共|共计|合计|也即|即|因此|于是|故)[,，]?|"
+    r"(?:answer|result|solution|value|limit|total)(?:is|equals|willbe|shouldbe|comesto)?|"
+    r"equals|(?:therefore|hence|thus|finally|(?<![a-z])so)[,，]?|"
+    r"(?:this|that|it)(?:is|gives|yields)|we(?:get|obtain|have)|yielding"
 )
 _RESULT_END = re.compile(
     rf"(?:(?P<unit>(?>{_RESULT_UNIT_RE}))(?![力米安每秒时]))?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
     r"|[(（](?:δ|\\delta|discriminant|判别式)="
 )
-_NON_RESULT_PREFIX = re.compile(r"(?:是否|能否|[不未](?:能|可|应|应当|得|恒|一定|可能)?)$")
+_NON_RESULT_PREFIX = re.compile(
+    r"(?:是否|能否|没|没有|无法|未必|not|假(?:设|定)(?:待定系数)?|[不未](?:能|可|应|应当|得|恒|会|该|一定|可能)?)$"
+)
 _GIVEN_ASSIGNMENT = re.compile(
-    r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?!?$"
+    r"(?:已知|当|设|给定|假定|取|若|令|将驻点|given|when|let|if|consider|criticalpoint)[a-z](?:_?\d+)?!?$"
     r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
 )
 _SCALAR_ANSWER = re.compile(rf"{_DECIMAL_TOKEN}(?:/{_DECIMAL_TOKEN})?")
@@ -2736,9 +2743,7 @@ class PendingQuickChecks:
         for marker in _RESULT_START.finditer(s):
             # A nonzero denominator or a question about it is a condition.
             # Continue scanning for an actual result in the same sentence.
-            if marker[0] in {"为", "是", "=", "趋于"} and _NON_RESULT_PREFIX.search(
-                s, max(0, marker.start() - 3), marker.start()
-            ):
+            if _NON_RESULT_PREFIX.search(s, max(0, marker.start() - 8), marker.start()):
                 continue
             if marker[0] == "=" and _GIVEN_ASSIGNMENT.search(
                 s, max(0, marker.start() - 40), marker.start()
