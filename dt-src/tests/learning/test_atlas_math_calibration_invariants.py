@@ -4754,3 +4754,75 @@ def test_senior_u03_growth_checkpoints_distinguish_decay_and_ratio_from_differen
                 assert card.correct_zh == ("$A>B>C$" if inc else "$B>C>A$")
                 assert options["hm_exp_base_mono_swap"] == ("$B>C>A$" if inc else "$A>B>C$")
         assert directions == {True, False}
+
+
+def test_senior_u03_proportions_start_at_time_zero_and_check_previous_period():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t08.s3", "t10.s1", "t10.s4"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        assert not re.search(r"\^\d{2}", str(item["steps"]))
+        work = item["steps"][-1]["action_zh"]
+        if ".boss08" in item["problem_id"]:
+            initial, first, threshold = map(int, re.findall(r"\d+", st))
+            n = int(ans)
+            a, b, c = item["steps"]
+            assert initial == 2 * first > 0
+            assert _rational_option(a["options"][a["expected_answer"]]) == Fraction(1, 2)
+            assert int(b["options"][b["expected_answer"]]) == initial // 4
+            last, current = Fraction(initial, 2 ** (n - 1)), Fraction(initial, 2**n)
+            if "不大于" in st:
+                assert current <= threshold < last
+                earlier = n + 1
+            else:
+                assert current < threshold <= last
+                earlier = n - 1
+            assert "上一期" in work
+            assert (
+                c["distractor_misconceptions"][
+                    next(k for k, v in c["options"].items() if int(v) == earlier)
+                ]
+                == "hm_ineq_endpt_eq_err"
+            )
+        elif "依次为" in st:
+            values = list(map(int, re.findall(r"\d+", st)[-4:]))
+            v = values[0]
+            if "面积" in st:
+                ratio = values[1] // v
+                assert [v * ratio**i for i in range(4)] == values
+                assert ans == rf"$A(t)={v}\cdot {ratio}^t$"
+            else:
+                d = values[1] - v
+                assert [v + d * i for i in range(4)] == values
+                assert ans == f"$y={d}t+{v}$"
+            assert "等时间" in work
+        elif "第五个" in st:
+            values = list(map(int, re.findall(r"\d+", st)))
+            assert [values[0] * 2**j for j in range(5)] == values + [int(ans)]
+        elif "摄氏度" in st:
+            room, diff, cycle, elapsed = map(int, re.findall(r"\d+", st))
+            assert int(ans) == room + Fraction(diff, 2 ** (elapsed // cycle))
+            assert "温差" in work and "室温" in work
+        elif "两年" in st:
+            initial, percent = map(int, re.findall(r"\d+", st))
+            expected = initial * (1 + Fraction(percent, 100)) ** 2
+            assert int(ans) == expected
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(initial * (1 + Fraction(2 * percent, 100))): "formula_misapplied",
+                    str(initial * (1 + Fraction(percent, 100))): "domain_boundary_omitted",
+                    str(expected - initial): "hm_set_rep_var_confused",
+                },
+            )
+        elif "电量" in st:
+            percent, initial = map(int, re.findall(r"\d+", st))
+            assert int(ans) == initial * (1 - Fraction(percent, 100)) ** 2
+        elif "保温箱" in st:
+            assert int(ans) * 4 == int(re.search(r"\d+", st)[0])
+        else:
+            cycle = int(re.search(r"\d+", st)[0])
+            assert int(ans) == 3 * cycle
+            assert "连续三个" not in item["steps"][0]["prompt_zh"]
