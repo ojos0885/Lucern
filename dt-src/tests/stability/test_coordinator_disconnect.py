@@ -133,3 +133,79 @@ async def test_closed_coordinator_rejects_commands_that_no_owner_can_receive():
     assert await coordinator.submit_command("turn", "cancel", command_id="late") is None
     assert not coordinator._commands
     assert not coordinator._command_ids
+
+
+@pytest.mark.asyncio
+async def test_shutdown_ends_ownership_before_a_reader_reconciles_its_final_tail():
+    from deeptutor.services.session.turns.subscription import CoordinatedEvents, stream_turn
+
+    class Store:
+        async def get_turn(self, turn_id):
+            return {"id": turn_id, "status": "completed"}
+
+        async def get_events(self, turn_id, after):
+            return [] if after else [{"seq": 1, "type": "done"}]
+
+    class BoundedSource(CoordinatedEvents):
+        waits = 0
+
+        async def wait(self, after):
+            self.waits += 1
+            assert self.waits <= 2, "still polling a completed turn after coordinator close"
+            await super().wait(after)
+
+    coordinator = MemoryCoordinator()
+    lease = await coordinator.acquire_turn("turn", "session", "owner")
+    assert lease is not None
+    source = BoundedSource(coordinator, "turn")
+    stream = stream_turn(Store(), "turn", 0, source)
+    reader = None
+    try:
+        assert (await anext(stream))["type"] == "done"
+        reader = asyncio.create_task(anext(stream, None))
+        await asyncio.sleep(0)
+        assert source.waits == 1
+        await coordinator.close()
+        async with asyncio.timeout(1):
+            assert await reader is None
+        assert source.waits == 1
+        assert not coordinator._event_waiters
+    finally:
+        await coordinator.close()
+        if reader is not None:
+            reader.cancel()
+            await asyncio.gather(reader, return_exceptions=True)
+        await stream.aclose()
+
+
+@pytest.mark.asyncio
+async def test_shutdown_invalidates_grants_and_refuses_new_owners():
+    coordinator = MemoryCoordinator()
+    turn = await coordinator.acquire_turn("turn", "session", "owner")
+    leader = await coordinator.acquire_leader("owner")
+    assert turn and leader
+    await coordinator.close()
+    await coordinator.close()
+
+    assert await coordinator.get_lease("turn") is None
+    assert await coordinator.get_session_lease("session") is None
+    assert await coordinator.leader_id() is None
+    assert await coordinator.renew_turn(turn) is None
+    assert await coordinator.renew_leader(leader) is None
+    assert await coordinator.acquire_turn("new", "other", "owner") is None
+    assert await coordinator.acquire_leader("other") is None
+    assert await coordinator.list_expired_turn_ids() == ["turn"]
+
+
+@pytest.mark.asyncio
+async def test_shutdown_retires_the_tail_but_keeps_unacknowledged_recovery_ids():
+    coordinator = MemoryCoordinator()
+    coordinator.retention_seconds = 0
+    assert await coordinator.acquire_turn("turn", "session", "owner")
+    await coordinator.publish_event("turn", {"type": "delta"})
+    await coordinator.submit_command("turn", "cancel", command_id="cancel")
+    assert await coordinator.read_events("turn")
+    await coordinator.close()
+    assert not await coordinator.read_events("turn")
+    assert not coordinator._command_ids
+    assert await coordinator.list_expired_turn_ids() == ["turn"]

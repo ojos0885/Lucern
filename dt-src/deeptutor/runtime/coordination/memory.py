@@ -83,6 +83,8 @@ class MemoryCoordinator:
 
     async def acquire_turn(self, turn_id: str, session_id: str, owner_id: str) -> TurnLease | None:
         async with self._lock:
+            if self._closed:
+                return None
             current_turn_id = self._session_turns.get(session_id)
             current = self._turn_leases.get(current_turn_id or "")
             if self._active(current):
@@ -288,7 +290,7 @@ class MemoryCoordinator:
 
     async def acquire_leader(self, owner_id: str) -> LeaderLease | None:
         async with self._lock:
-            if self._active(self._leader):
+            if self._closed or self._active(self._leader):
                 return None
             self._fencing_token += 1
             self._leader = LeaderLease(owner_id, self._fencing_token, self._expires_at())
@@ -324,6 +326,13 @@ class MemoryCoordinator:
     async def close(self) -> None:
         async with self._lock:
             self._closed = True
+            # Wake readers only after revoking ownership. Retain the same
+            # replay window as release_turn and leave recovery IDs intact.
+            self._leader = None
+            self._session_turns.clear()
+            while self._turn_leases:
+                turn_id, _ = self._turn_leases.popitem()
+                self._retire(turn_id)
             for waiters in self._command_waiters.values():
                 for waiter in waiters:
                     waiter.set()
