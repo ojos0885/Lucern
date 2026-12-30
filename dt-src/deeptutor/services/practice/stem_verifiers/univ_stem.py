@@ -3923,7 +3923,7 @@ def _parse_multiset_list(raw: str | list[Any], sp: Any) -> list[Any] | None:
 _MAT_TOKEN_RE = re.compile(
     r"\s*(?:"
     r"\\(?:mathbf|mathrm|boldsymbol|text)\{\s*(Lambda|[A-Z](?:_[0-9]+)?)\s*\}|"
-    r"(\^\{?(?:-1|[Tt]|\*|[Hh])\}?)|"
+    r"(\^(?:\{(?:-1|[Tt*Hh])\}|-1(?![\d.])|[Tt*Hh]))|"
     r"(Lambda)|"
     r"([A-Z](?:_[0-9]+)?)|"
     r"(\d+(?:\.\d+)?)|"
@@ -4051,9 +4051,50 @@ def _tokenize_noncomm_matrix(expr: str) -> list[tuple[str, str]] | None:
     return tokens
 
 
+def _matrix_power_node(base: Any, exponent: Any) -> Any:
+    """Preserve exact integer powers and defer parameterized exponents."""
+    if _has_matrix_node(exponent):
+        return None
+    pending = [exponent]
+    while pending:
+        part = pending.pop()
+        if part[0] in ("POW", "POW_EXPR"):
+            return None
+        pending.extend(child for child in part[1:] if isinstance(child, tuple))
+    sign = -1 if exponent[0] == "NEG" else 1
+    term = exponent[1] if sign == -1 else exponent
+    if term[0] != "NUM":
+        return ("POW_EXPR", base, exponent)
+    power = sign * Fraction(term[1])
+    if power.denominator != 1 or abs(power) > 30:
+        return None
+    return ("INV", base) if power == -1 else ("POW", base, int(power))
+
+
+def _bounded_matrix_tree(root: Any) -> bool:
+    # Limit the effective work along each path, including powers of powers
+    # and repeated determinant/adjugate applications on matrices up to 4x4.
+    pending = [(root, 1, 0)]
+    while pending:
+        node, weight, depth = pending.pop()
+        if node[0] == "POW":
+            weight *= max(1, abs(node[2]))
+        elif node[0] == "POW_EXPR":
+            weight *= 30
+        elif node[0] in ("ADJ", "DET"):
+            weight *= 4
+        if weight > 120 or depth > _MAX_MATH_DEPTH:
+            return False
+        pending.extend((child, weight, depth + 1) for child in node[1:] if isinstance(child, tuple))
+    return True
+
+
 def _parse_noncomm_matrix_expr(expr: str) -> Any:
+    if not _bounded_math_text(expr, _MAX_SCALAR_CHARS):
+        return None
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     tokens = _tokenize_noncomm_matrix(expr)
-    if not tokens:
+    if not tokens or len(tokens) > 128 or any(len(token) > 64 for _, token in tokens):
         return None
     idx = 0
     n = len(tokens)
@@ -4129,40 +4170,31 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
                 idx += 1
                 if not peek():
                     return None
-                if peek()[0] == "MINUS":
+                negative = peek()[0] == "MINUS"
+                if negative:
                     idx += 1
-                    if peek() and peek()[0] == "NUM" and peek()[1] == "1":
-                        idx += 1
-                        node = ("INV", node)
-                        continue
-                    if peek() and peek()[0] == "SCAL":
-                        sv = peek()[1]
-                        idx += 1
-                        node = ("POW_EXPR", node, ("NEG", ("SCAL", sv)))
-                        continue
+                if not peek():
                     return None
-                if peek()[0] == "NUM":
-                    exp = int(float(peek()[1]))
+                if peek()[0] in ("NUM", "SCAL"):
+                    exponent = peek()
                     idx += 1
-                    node = ("POW", node, exp)
-                elif peek()[0] == "SCAL":
-                    sv = peek()[1]
-                    idx += 1
-                    node = ("POW_EXPR", node, ("SCAL", sv))
                 elif peek()[0] == "LPAREN":
                     idx += 1
-                    sub_exp = parse_expr()
-                    if sub_exp is None or not peek() or peek()[0] != "RPAREN":
+                    exponent = parse_expr()
+                    if exponent is None or not peek() or peek()[0] != "RPAREN":
                         return None
                     idx += 1
-                    if _has_matrix_node(sub_exp):
-                        return None
-                    node = ("POW_EXPR", node, sub_exp)
-                elif peek()[0] == "MAT" and peek()[1] in ("T", "H"):
+                elif not negative and peek()[0] == "MAT" and peek()[1] in ("T", "H"):
                     op = "T" if peek()[1] == "T" else "ADJ"
                     idx += 1
                     node = (op, node)
+                    continue
                 else:
+                    return None
+                if negative:
+                    exponent = ("NEG", exponent)
+                node = _matrix_power_node(node, exponent)
+                if node is None or (peek() and peek()[0] == "POW"):
                     return None
             else:
                 break
@@ -4194,7 +4226,7 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
         return None
 
     res = parse_expr()
-    if res is None or idx != n:
+    if res is None or idx != n or not _bounded_matrix_tree(res) or time.monotonic() >= deadline:
         return None
     return res
 
@@ -5834,7 +5866,14 @@ def verify_linalg_answer(
         )
     if db_eq is True:
         return _sv_ok("stem_univ_linalg", "非交换矩阵代数表达式等价。", exp_raw, ans_raw)
-    if db_eq is False:
+    # Never retry an unsupported matrix expression as commutative scalar algebra.
+    matrix_checker = bare_checker in (
+        "check_noncommutativity",
+        "check_reverse_order_law",
+        "check_matmul_dims",
+        "check_matrix_eq_and_block_inv",
+    ) or (not bare_checker and re.search(r"\^|\*\*", exp_norm + ans_norm))
+    if db_eq is False or (db_eq is None and matrix_checker and re.search(r"[A-Z]", exp_norm)):
         has_inv_or_trans = any(
             tok in (exp_norm + ans_norm) for tok in ("^{-1}", "^-1", "^T", "^t", "^*", "^H")
         )
