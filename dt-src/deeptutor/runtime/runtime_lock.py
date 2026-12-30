@@ -227,8 +227,19 @@ class DesktopRuntimeLock:
         except OSError:
             os.close(fd)
             return False
+        try:
+            self._publish_owner(lock_file)
+        except BaseException:
+            # __exit__ will not run when acquisition fails during __enter__.
+            _release_os_lock(fd)
+            with contextlib.suppress(OSError):
+                os.close(fd)
+            raise
         self._fd = fd
         self._acquired = True
+        return True
+
+    def _publish_owner(self, lock_file: Path) -> None:
         ensure_private_file(lock_file)
         mark_startup_dirty(self.home)
         meta: dict[str, Any] = {
@@ -242,16 +253,17 @@ class DesktopRuntimeLock:
             "started_at": datetime.now(timezone.utc).isoformat(),
         }
         _atomic_write_json(runtime_meta_path(self.home), meta)
-        return True
 
     def release(self, *, clean: bool = True) -> None:
         if not self._acquired:
             return
         try:
-            if clean:
-                mark_clean_shutdown(self.home)
-            with contextlib.suppress(OSError):
-                runtime_meta_path(self.home).unlink(missing_ok=True)
+            try:
+                if clean:
+                    mark_clean_shutdown(self.home)
+            finally:
+                with contextlib.suppress(OSError):
+                    runtime_meta_path(self.home).unlink(missing_ok=True)
         finally:
             if self._fd >= 0:
                 _release_os_lock(self._fd)
