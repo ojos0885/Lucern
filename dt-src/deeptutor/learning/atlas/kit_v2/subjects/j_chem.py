@@ -14,6 +14,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 from .j_chem_g6 import (
     _build_jchem_atom_ion_valence as _build_jchem_atom_ion_valence,
 )
@@ -25,6 +26,7 @@ from .j_chem_g6 import (
 )
 
 
+@bilingual("jchem_micro_balance_v1")
 def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
     rxn = _safe_str(params.get("reaction_id"), "h2_o2")
     if rxn not in ("h2_o2", "ch4_o2", "kmno4"):
@@ -178,6 +180,7 @@ def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("jchem_solubility_curve_v1")
 def _build_jchem_solubility_curve(params: dict[str, Any]) -> str:
     solute = _safe_str(params.get("solute"), "KNO3")
     if solute not in ("KNO3", "NaCl", "Ca(OH)2"):
@@ -303,6 +306,7 @@ def _build_jchem_solubility_curve(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("jchem_gas_apparatus_v1")
 def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
     gas = _safe_str(params.get("target_gas"), "CO2")
     if gas not in ("O2", "CO2", "H2", "NH3"):
@@ -478,6 +482,7 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("jchem_acid_base_salt_wheel_v1")
 def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
     pair = _safe_str(params.get("pair"), "CuSO4+NaOH")
     if pair not in ("CuSO4+NaOH", "FeCl3+NaOH", "BaCl2+H2SO4", "KNO3+NaCl"):
@@ -598,6 +603,7 @@ def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("jchem_metal_activity_rack_v1")
 def _build_jchem_metal_activity_rack(params: dict[str, Any]) -> str:
     added_metal = _safe_str(params.get("added_metal"), "Zn")
     if added_metal not in ("Zn", "Fe"):

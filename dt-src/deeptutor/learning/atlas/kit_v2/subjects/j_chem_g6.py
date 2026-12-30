@@ -1,6 +1,6 @@
 """Junior chemistry labs for water, separation, atomic structure and combustion.
 
-Pure headless module: imports only stdlib and ``..shell`` craft helpers.
+Uses the shared Kit shell and the science label dictionary.
 """
 
 from __future__ import annotations
@@ -18,10 +18,12 @@ from ..shell import (
     _seg_group_extra,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 
 J_CHEM_G6_TEMPLATE_IDS: tuple[str, ...] = ("jchem_water_electrolysis_lab_v1",)
 
 
+@bilingual("jchem_water_electrolysis_lab_v1")
 def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "electrolysis")
     if mode not in ("electrolysis", "purify", "hard_soft"):
@@ -198,6 +200,7 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("jchem_separation_inference_flow_v1")
 def _build_jchem_separation_inference_flow(
     params: dict[str, Any],
     *,
@@ -372,6 +375,7 @@ def _build_jchem_separation_inference_flow(
     )
 
 
+@bilingual("jchem_atom_ion_valence_v1")
 def _build_jchem_atom_ion_valence(
     params: dict[str, Any],
     *,
@@ -543,6 +547,7 @@ def _build_jchem_atom_ion_valence(
     )
 
 
+@bilingual("jchem_combustion_carbon_cycle_v1")
 def _build_jchem_combustion_carbon_cycle(
     params: dict[str, Any],
     *,

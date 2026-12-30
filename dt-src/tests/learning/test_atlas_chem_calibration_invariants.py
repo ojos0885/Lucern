@@ -1194,6 +1194,119 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
     assert len(trees) == 13
 
 
+@pytest.mark.parametrize(
+    ("template", "heading", "control", "reading"),
+    [
+        (
+            "jchem_water_electrolysis_lab_v1",
+            "Water composition, purification and hardness",
+            "Choose a water experiment",
+            "H₂ to O₂ volume ratio 2 : 1",
+        ),
+        (
+            "jchem_combustion_carbon_cycle_v1",
+            "Combustion, carbon conversions and oxygen measurements",
+            "Choose a combustion or carbon model",
+            "Only A reaches ignition",
+        ),
+        (
+            "jchem_solubility_curve_v1",
+            "Solubility curves and mass fraction",
+            "Choose a solute",
+            "Solute mass fraction",
+        ),
+        (
+            "jchem_micro_balance_v1",
+            "Balance an equation by element",
+            "Choose a reaction",
+            "Balanced in the lowest ratio",
+        ),
+        (
+            "jchem_gas_apparatus_v1",
+            "Gas collection in a two-port bottle",
+            "Choose the gas",
+            "Denser than air",
+        ),
+        (
+            "jchem_separation_inference_flow_v1",
+            "Salt purification, impurity removal and identification",
+            "Choose separation, purification or identification",
+            "Method works",
+        ),
+        (
+            "jchem_atom_ion_valence_v1",
+            "Atoms, ions and valency",
+            "Choose an atom, ion or valency model",
+            "Protons 11",
+        ),
+        (
+            "jchem_metal_activity_rack_v1",
+            "Metals in mixed salt solutions and dilute HCl",
+            "Choose the metal",
+            "Added Zn",
+        ),
+        (
+            "jchem_acid_base_salt_wheel_v1",
+            "Precipitation and neutralization",
+            "Choose two solutions",
+            "Blue Cu(OH)₂ precipitate",
+        ),
+    ],
+)
+def test_chem_lab_english_controls_and_results(template, heading, control, reading):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    # Exercise the actual document after metadata replacement and the first
+    # draw. Static headings alone miss captions rebuilt on clicks and reset.
+    raw = render_visualizer_template(template, {}, lang="en")
+    if template == "jchem_separation_inference_flow_v1":
+        # A sample's color is a scientific observation, never an SVG paint.
+        assert all("black" not in tag.lower() for tag in re.findall(r"<text\b[^>]*>", raw))
+    dom, scripts, _ = _parse_html_for_node(raw)
+    scripts.append(
+        """
+        (function(expected){
+            const labels = [];
+            function collect(node){
+                const name=node.getAttribute('aria-label');
+                if(name) labels.push(name);
+                for(const child of node.childNodes)collect(child);
+            }
+            collect(document.body);
+            if(document.querySelector("h1").textContent!==expected[0]) throw Error("Heading: "+document.querySelector("h1").textContent);
+            if(!labels.includes(expected[1])) throw Error("Controls: "+JSON.stringify(labels));
+        })("""
+        + json.dumps([heading, control])
+        + ");"
+    )
+    [item] = _run_node_templates(
+        [dict(id=template, dom=dom, scripts=[*scripts, _CHECK_RESET_CONTROLS], exerciseAll=True)]
+    )
+    assert item["ok"], item.get("error")
+    _assert_lab_reset(item)
+    first = item["states"][0]
+    assert reading in " ".join(v["text"] for v in first["kpis"])
+    if template == "jchem_separation_inference_flow_v1":
+        assert any(v["text"] == "Black solid" for state in item["states"] for v in state["texts"])
+    for state in item["states"]:
+        labels = [node["text"] for node in state["texts"] + state["kpis"]]
+        labels.extend(state["byIdText"].values())
+        if template == "jchem_gas_apparatus_v1":
+            # The lamp leaves only 85 SVG units for its status text.
+            assert state["byIdText"]["ga-badge-txt"] in {"Works", "Try again"}
+        for label in labels:
+            assert not re.search(
+                r"[\u3400-\u9fff，。、；：！？（）]|\b(?:undefined|NaN|Infinity)\b", label
+            ), (
+                template,
+                state["tag"],
+                label,
+            )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -2851,7 +2964,12 @@ def _visuals(review, catalog, *, exhaustive=False):
 
     subject = review.subject
     sources = sorted((ATLAS / "kit_v2" / "subjects").glob(subject + "*.py"))
-    assert len(sources) == (3 if subject == HIGH else 2)
+    expected_sources = (
+        {"h_chem_a", "h_chem_b", "h_chem_g6", "h_chem_kit_text"}
+        if subject == HIGH
+        else {"j_chem", "j_chem_g6"}
+    )
+    assert {path.stem for path in sources} == expected_sources
     for file in sources:
         tree = ast.parse(file.read_text("utf-8"))
         for node in ast.walk(tree):
