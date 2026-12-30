@@ -227,17 +227,61 @@ test('resume of a dead unmanaged worker keeps stdin disabled and ignores duplica
   assert.equal(backend.pending, false);
 });
 
+async function bundledPaths(t) {
+  const root = await mkdtemp(path.join(tmpdir(), 'lucern-recovery-hint-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const sourcePath = path.join(root, 'source'), webPath = path.join(root, 'web');
+  await mkdir(path.join(sourcePath, 'deeptutor/api'), { recursive: true });
+  await mkdir(webPath);
+  await writeFile(path.join(sourcePath, 'deeptutor/api/desktop_server.py'), '');
+  await writeFile(path.join(sourcePath, 'deeptutor/__version__.py'), '');
+  await writeFile(path.join(webPath, 'server.js'), '');
+  await writeFile(path.join(webPath, '.desktop-relative-api'), '1');
+  return { root, sourcePath, webPath };
+}
+
+for (const [step, expectedLaunches] of [
+  ['checking', 0], ['startingCore', 0], ['preparingUi', 1], ['openingSpace', 1],
+  ['backend-ready', 2], ['ready', 2],
+]) {
+  test('quit at ' + step + ' cannot finish startup or leave a monitor running', async t => {
+    const { root, sourcePath, webPath } = await bundledPaths(t);
+    const { runtime, launches } = fixture(t);
+    const statuses = [];
+    let stop;
+    let initializations = 0;
+    runtime.group.run = async () => { initializations++; };
+    runtime._canContactBackend = () => false;
+    runtime.on('status', state => {
+      statuses.push(state.step);
+      if (state.step === step) stop = runtime.stop();
+    });
+    if (step === 'backend-ready') runtime.once('backend-ready', () => { stop = runtime.stop(); });
+    t.after(() => clearInterval(runtime.monitor));
+    const bootstrap = expectedLaunches ? undefined : {
+      file: path.join(root, 'fixture-vault'),
+      frame: { status: 'unlocked', kid: 'abcd1234', kek_b64: 'fixture-secret' },
+    };
+    await runtime.start({
+      schemaVersion: 1, mode: 'bundled', pythonPath: process.execPath, nodePath: process.execPath,
+      sourcePath, webPath, runtimeHome: path.join(root, 'home'),
+    }, path.join(root, 'cache'), bootstrap);
+    assert.ok(stop);
+    await stop;
+    assert.equal(bootstrap?.frame.kek_b64, undefined);
+    assert.equal(runtime.state.phase, 'stopped', statuses.join(', '));
+    assert.deepEqual(statuses.slice(statuses.indexOf('stopping')), ['stopping', 'stopped']);
+    assert.equal(initializations, step === 'checking' ? 0 : 1);
+    assert.equal(launches.length, expectedLaunches);
+    assert.equal(runtime.monitor, undefined);
+    assert.equal(runtime.services.backend.healthy, false);
+    assert.equal(runtime.services.frontend.healthy, false);
+  });
+}
+
 for (const status of ['locked', 'unlocked', 'unconfigured']) {
   test(`managed startup in ${status} state retains only the public hint for a replacement`, async t => {
-    const root = await mkdtemp(path.join(tmpdir(), 'lucern-recovery-hint-'));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    const sourcePath = path.join(root, 'source'), webPath = path.join(root, 'web');
-    await mkdir(path.join(sourcePath, 'deeptutor/api'), { recursive: true });
-    await mkdir(webPath);
-    await writeFile(path.join(sourcePath, 'deeptutor/api/desktop_server.py'), '');
-    await writeFile(path.join(sourcePath, 'deeptutor/__version__.py'), '');
-    await writeFile(path.join(webPath, 'server.js'), '');
-    await writeFile(path.join(webPath, '.desktop-relative-api'), '1');
+    const { root, sourcePath, webPath } = await bundledPaths(t);
     const { runtime, launches, logs } = fixture(t);
     runtime.group.run = async () => {};
     const frame = { status, kid: status === 'unconfigured' ? null : 'abcd1234', reason: 'fixture-secret' };

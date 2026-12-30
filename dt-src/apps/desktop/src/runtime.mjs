@@ -232,11 +232,18 @@ export class SourceRuntime extends EventEmitter {
     this.cachePath = cachePath;
     this.launchOptions = launchOptions || {};
     this.group.jobPython = config.pythonPath;
-    this.update({ phase: 'starting', step: 'checking', mode: config.mode });
+    const { signal } = this.controller;
+    const publish = state => {
+      // Shutdown may win an awaited step or run synchronously in a status listener.
+      signal.throwIfAborted();
+      this.update(state);
+      signal.throwIfAborted();
+    };
     try {
+      publish({ phase: 'starting', step: 'checking', mode: config.mode });
       if (config.mode === 'attach') {
-        await waitReady(config.url, { timeout: 10000, signal: this.controller.signal });
-        this.update({ phase: 'ready', step: 'attached', url: config.url, owned: false });
+        await waitReady(config.url, { timeout: 10000, signal });
+        publish({ phase: 'ready', step: 'attached', url: config.url, owned: false });
         return;
       }
       for (const file of [config.pythonPath, config.nodePath]) await access(file, constants.X_OK);
@@ -247,6 +254,7 @@ export class SourceRuntime extends EventEmitter {
       }
       if (config.mode === 'source') await access(path.join(config.sourcePath, 'web', 'node_modules', 'next', 'dist', 'bin', 'next'));
       else await access(path.join(config.webPath, 'server.js'));
+      signal.throwIfAborted();
       await mkdir(config.runtimeHome, { recursive: true, mode: 0o700 });
       validateConfig({ ...config, sourcePath: await realpath(config.sourcePath), runtimeHome: await realpath(config.runtimeHome) });
       const isolated = process.env.OPEN_DEEPTUTOR_ISOLATED === '1' && process.env.OPEN_DEEPTUTOR_TEST_HOME;
@@ -286,6 +294,7 @@ export class SourceRuntime extends EventEmitter {
         throw error;
       }) : null;
       if (auth === null) {
+        signal.throwIfAborted();
         const initialize = desktopServer ? ['-m', 'deeptutor.api.desktop_server', '--initialize']
           : ['-m', 'deeptutor_cli.main', 'init', '--non-interactive', '--home', config.runtimeHome];
         await this.group.run(config.pythonPath, initialize, { cwd: config.runtimeHome, env });
@@ -301,8 +310,7 @@ export class SourceRuntime extends EventEmitter {
         DEEPTUTOR_AUTH_ENABLED: authEnabled, DEEPTUTOR_API_BASE_URL: backendURL,
         NEXT_PUBLIC_API_BASE_EXTERNAL: backendURL, NEXT_PUBLIC_API_BASE: backendURL,
       });
-      this.controller.signal.throwIfAborted();
-      this.update({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
+      publish({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
       let stdinFrame;
       if (vaultBootstrap) {
         this.vaultHint = vaultBootstrap.frame;
@@ -341,16 +349,17 @@ export class SourceRuntime extends EventEmitter {
       const hasChat = config.mode === 'bundled' && await access(path.join(config.webPath, '.next/server/app/chat.html'))
         .then(() => true, () => false);
       const entryURL = hasChat ? url + '/chat' : url;
-      this.update({ step: 'preparingUi', url, backendURL, entryURL });
+      publish({ step: 'preparingUi', url, backendURL, entryURL });
       const webPath = config.mode === 'bundled'
         ? await stageBundledWeb(config.webPath, cachePath, backendURL, authEnabled)
         : await stageWeb(config.sourcePath, cachePath);
-      this.controller.signal.throwIfAborted();
+      signal.throwIfAborted();
       const nodeEnv = config.nodeRunAsNode ? { ...env, ELECTRON_RUN_AS_NODE: '1' } : env;
       if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env: nodeEnv });
-      this.update({ step: 'openingSpace' });
+      publish({ step: 'openingSpace' });
       const cacheHook = path.join(config.sourcePath, 'scripts/desktop-node-cache.cjs');
       const managedWeb = config.mode === 'bundled' && await access(cacheHook).then(() => true, () => false);
+      signal.throwIfAborted();
       const frontendArgs = config.mode === 'bundled' ? [
         ...(managedWeb ? ['--require', cacheHook] : []), path.join(webPath, 'server.js'),
       ] : [path.join(webPath, 'scripts/dev.mjs'), '--webpack', '--hostname', '127.0.0.1', '--port', String(frontendPort)];
@@ -376,18 +385,25 @@ export class SourceRuntime extends EventEmitter {
       });
       const alive = () => this.group.alive(this.frontend) && this.group.alive(this.backend);
       await Promise.all([
-        waitReady(backendURL + '/health/ready', { signal: this.controller.signal, alive }).then(() => this.emit('backend-ready')),
-        waitReady(entryURL, { signal: this.controller.signal, timeout: 240000, alive }),
+        waitReady(backendURL + '/health/ready', { signal, alive }).then(() => {
+          signal.throwIfAborted();
+          this.emit('backend-ready');
+        }),
+        waitReady(entryURL, { signal, timeout: 240000, alive }),
       ]);
+      signal.throwIfAborted();
       const versionFile = await readFile(path.join(config.sourcePath, 'deeptutor/__version__.py'), 'utf8');
       const coreVersion = /__version__\s*=\s*['"]([^'"]+)/.exec(versionFile)?.[1] ?? 'dev';
-      this.update({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
+      publish({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
       this._watchChild('backend', this.backend);
       this._watchChild('frontend', this.frontend);
       this.services.backend.healthy = this.services.frontend.healthy = true;
       this.monitor = setInterval(() => void this._monitorServices(), 5000);
     } catch (error) {
       if (this.state.phase !== 'stopping' && this.state.phase !== 'stopped') await this.fail(error);
+    } finally {
+      // An early quit can precede serialization of the one-shot frame.
+      if (vaultBootstrap?.frame) delete vaultBootstrap.frame.kek_b64;
     }
   }
 
