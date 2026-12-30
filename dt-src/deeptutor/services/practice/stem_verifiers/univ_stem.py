@@ -1199,6 +1199,16 @@ def _est_calc_terms(expr: Any, cap: int) -> int:
     return 1
 
 
+_Domain = set[tuple[str, Any]]
+
+
+def _record_domain(conditions: _Domain | None, relation: str, arg: Any) -> None:
+    # Constants are checked immediately by the interpreter. Retain restrictions
+    # on symbols before constructing e.g. x/x or exp(log(x)), which SymPy folds.
+    if conditions is not None and arg.free_symbols:
+        conditions.add((relation, arg))
+
+
 def _calc_ast_to_sympy(
     node: ast.AST,
     sym_cache: dict[str, Any],
@@ -1206,6 +1216,7 @@ def _calc_ast_to_sympy(
     *,
     source: str,
     deadline: float,
+    conditions: _Domain | None = None,
     allow_abstract_uvw: bool = False,
     i_as_imaginary: bool = False,
 ) -> Any:
@@ -1220,6 +1231,7 @@ def _calc_ast_to_sympy(
             sp,
             source=source,
             deadline=deadline,
+            conditions=conditions,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -1287,6 +1299,14 @@ def _calc_ast_to_sympy(
     if isinstance(node, ast.BinOp) and type(node.op) in _BINOPS:
         left = visit(node.left)
         right = visit(node.right)
+        if conditions is not None:
+            if isinstance(node.op, ast.Div):
+                _record_domain(conditions, "nonzero", right)
+            elif isinstance(node.op, ast.Pow) and right.is_number:
+                if right.is_negative:
+                    _record_domain(conditions, "nonzero", left)
+                if right.is_Rational and right.q % 2 == 0:
+                    _record_domain(conditions, "nonnegative", left)
         if isinstance(node.op, ast.Div) and right.is_zero:
             raise ValueError("Zero divisor")
         if isinstance(node.op, (ast.Mult, ast.Div)) and (left.has(sp.Add) or right.has(sp.Add)):
@@ -1339,6 +1359,17 @@ def _calc_ast_to_sympy(
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         fn = node.func.id
         args = [visit(a) for a in node.args]
+        if conditions is not None and args:
+            if fn in {"log", "ln", "log10"}:
+                _record_domain(conditions, "positive", args[0])
+                if len(args) == 2:
+                    _record_domain(conditions, "positive", args[1])
+                    _record_domain(conditions, "nonzero", args[1] - 1)
+            elif fn == "sqrt":
+                _record_domain(conditions, "nonnegative", args[0])
+            elif fn in {"tan", "sec", "cot", "csc"} and args[0].free_symbols:
+                denominator = sp.cos(args[0]) if fn in {"tan", "sec"} else sp.sin(args[0])
+                _record_domain(conditions, "nonzero", denominator)
         if len(args) == 1:
             sp_funcs = {
                 "sin": sp.sin,
@@ -1422,6 +1453,7 @@ def _classify_special_calc_value(raw: str) -> str | None:
 def _parse_calc_sympy(
     raw: str,
     *,
+    conditions: _Domain | None = None,
     allow_abstract_uvw: bool = False,
     i_as_imaginary: bool = False,
 ) -> Any:
@@ -1452,6 +1484,7 @@ def _parse_calc_sympy(
             sp,
             source=py_s,
             deadline=deadline,
+            conditions=conditions,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -2326,7 +2359,7 @@ def _labelled_calc_scalar(text: str) -> tuple[str, str] | None:
     return None
 
 
-def _parse_implicit_eq(raw: str) -> Any:
+def _parse_implicit_eq(raw: str, *, conditions: _Domain | None = None) -> Any:
     s = str(raw or "").strip().strip("$").strip()
     if "=" not in s or s.count("=") != 1:
         return None
@@ -2334,8 +2367,8 @@ def _parse_implicit_eq(raw: str) -> Any:
     if label and "(" in label[0]:
         return None  # Function and derivative labels are not products of coordinates.
     lhs_s, rhs_s = s.split("=", 1)
-    le = _parse_calc_sympy(lhs_s)
-    re_ = _parse_calc_sympy(rhs_s)
+    le = _parse_calc_sympy(lhs_s, conditions=conditions)
+    re_ = _parse_calc_sympy(rhs_s, conditions=conditions)
     if le is None or re_ is None:
         return None
     return le - re_
@@ -2582,17 +2615,15 @@ def _check_log_real_domain_probe(
     return admissible_count >= 1
 
 
-def _positive_integration_variable(
-    name: str, question: str, problem_context: dict[str, Any] | None
-) -> bool:
-    """Recognize a positive domain declared for the integration variable only."""
+def _declared_sign(name: str, question: str, problem_context: dict[str, Any] | None) -> str | None:
+    """Only use an explicit sign condition on the named variable."""
     domain = problem_context.get("domain") if isinstance(problem_context, dict) else None
     if isinstance(domain, dict):
         domain = domain.get(name)
     declared = isinstance(domain, str) and bool(domain.strip())
     text = domain if declared else question or ""
     if len(text) > 2048:
-        return False
+        return None
     text = (
         text.replace(r"\left", "")
         .replace(r"\right", "")
@@ -2607,20 +2638,142 @@ def _positive_integration_variable(
     )
     text = re.sub(r"\\in\b", "∈", text)
     if re.search(r"或|∪|\\cup|\\begin\{cases\}|\bor\b", text, re.I):
-        return False
+        return None
     var = re.escape(name)
     interval = r"(?:\(\s*0|[\[(]\s*[1-9]\d*)\s*,\s*\+?(?:(?:∞|oo)\s*\)|[1-9]\d*\s*[\])])"
     if declared and re.fullmatch(interval, text.strip()):
-        return True
-    positive = rf"(?:{var}\s*>\s*0|0\s*<\s*{var}(?:\s*<\s*[1-9]\d*)?|{var}\s*∈\s*{interval})"
-    if declared:
-        return re.fullmatch(positive, text.strip()) is not None
-    return bool(
-        re.search(
-            rf"(?:^|[\s(,;；:：$]|已知|其中|在|当|若){positive}(?=\s*(?:$|[),;；。:：$]|时|上|内|求))",
+        return "positive"
+    patterns = {
+        "positive": rf"(?:{var}\s*>\s*0|0\s*<\s*{var}(?:\s*<\s*[1-9]\d*)?|{var}\s*∈\s*{interval})",
+        "negative": rf"(?:{var}\s*<\s*0|0\s*>\s*{var})",
+        "nonzero": rf"{var}\s*(?:!=|≠|\\neq?)\s*0",
+        "nonnegative": rf"{var}\s*(?:>=|≥|\\geq?)\s*0",
+    }
+    for sign, pattern in patterns.items():
+        if declared:
+            if re.fullmatch(pattern, text.strip()):
+                return sign
+        elif re.search(
+            rf"(?:^|[\s(,;；:：$]|已知|其中|在|当|若|假设){pattern}(?=\s*(?:$|[),;；。:：$]|时|上|内|求))",
             text,
+        ):
+            return sign
+    return None
+
+
+def _real_domain_conditions(conditions: _Domain, symbols: dict[Any, Any]) -> _Domain:
+    """Normalize elementary sign and nonzero requirements, without solving systems."""
+    import sympy as sp
+
+    result: _Domain = set()
+    pending = [(mode, expr.xreplace(symbols)) for mode, expr in conditions]
+    while pending:
+        mode, arg = pending.pop()
+        if mode == "positive":
+            pending.extend([("nonzero", arg), ("nonnegative", arg)])
+            continue
+        if mode == "nonnegative":
+            if arg.is_nonnegative is False:
+                raise ValueError("Outside real domain")
+            if not arg.is_nonnegative:
+                coeff, rest = arg.as_coeff_Mul()
+                result.add((mode, -rest if coeff < 0 else rest))
+            continue
+        if arg.is_zero is True:
+            raise ValueError("Empty domain")
+        if arg.is_zero is False:
+            continue
+        if arg.is_Mul:
+            pending.extend((mode, v) for v in arg.args)
+        elif (arg.is_Pow and arg.exp.is_number) or arg.func == sp.Abs:
+            pending.append((mode, arg.args[0]))
+        else:
+            # Equal low-degree polynomials may be printed expanded or factored.
+            if arg.is_Add and len(arg.free_symbols) == 1 and sp.count_ops(arg) <= 12:
+                (variable,) = arg.free_symbols
+                if arg.is_polynomial(variable):
+                    poly = sp.Poly(arg, variable)
+                    if poly.degree() <= 6 and (poly.domain.is_ZZ or poly.domain.is_QQ):
+                        factors = poly.factor_list()[1]
+                        for factor, _ in factors:
+                            if factor.degree() != 1 and factor.count_roots(-sp.oo, sp.oo) == 0:
+                                continue
+                            result.add((mode, factor.monic().as_expr()))
+                        continue
+            result.add((mode, -arg if arg.could_extract_minus_sign() else arg))
+    return result
+
+
+def _domain_substitutions(
+    expected: Any,
+    answer: Any,
+    expected_domain: _Domain,
+    answer_domain: _Domain,
+    question: str,
+    context: dict[str, Any] | None,
+) -> dict[Any, Any] | None:
+    """An equivalent answer must be defined wherever the original is required."""
+    import sympy as sp
+
+    assumed: dict[Any, Any] = {}
+    try:
+        if question or context:
+            variables = expected.free_symbols | answer.free_symbols
+            for _, arg in expected_domain | answer_domain:
+                variables |= arg.free_symbols
+            declaration = context.get("domain") if context else None
+            # A bare interval describes the independent variable, never +C.
+            independent = {v.name for v in variables if v.name not in {"C", "C_1", "C_2"}}
+            sole_name = next(iter(independent)) if len(independent) == 1 else "x"
+            for var in variables:
+                if (
+                    isinstance(declaration, str)
+                    and declaration.strip().startswith(("(", "["))
+                    and var.name != sole_name
+                ):
+                    continue
+                sign = _declared_sign(var.name, question, context)
+                if sign:
+                    assumed[var] = sp.Symbol(var.name, **{sign: True})
+        if answer_domain - expected_domain or assumed:
+            needed = _real_domain_conditions(answer_domain, assumed)
+            provided = _real_domain_conditions(expected_domain, assumed)
+            if not needed <= provided:
+                return None
+        return assumed
+    except Exception:
+        return None
+
+
+def _parse_comparison(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    context: dict[str, Any] | None = None,
+    allow_abstract_uvw: bool = False,
+    implicit: bool = False,
+) -> tuple[Any, Any, bool]:
+    exp_domain: _Domain = set()
+    ans_domain: _Domain = set()
+    if implicit:
+        left = _parse_implicit_eq(expected, conditions=exp_domain)
+        right = _parse_implicit_eq(answer, conditions=ans_domain)
+    else:
+        left = _parse_calc_sympy(
+            expected, conditions=exp_domain, allow_abstract_uvw=allow_abstract_uvw
         )
-    )
+        right = _parse_calc_sympy(
+            answer, conditions=ans_domain, allow_abstract_uvw=allow_abstract_uvw
+        )
+    if left is None or right is None:
+        return left, right, False
+    substitutions = _domain_substitutions(left, right, exp_domain, ans_domain, question, context)
+    if substitutions is None:
+        return left, right, False
+    if substitutions:
+        left, right = left.xreplace(substitutions), right.xreplace(substitutions)
+    return left, right, True
 
 
 def _verify_antideriv_family(
@@ -2635,10 +2788,12 @@ def _verify_antideriv_family(
     """Pure AST `+C` verification with `strip_log_abs` derivative check and multi-point real-domain `sp.log` probe."""
     import sympy as sp
 
-    F_e = _parse_calc_sympy(exp_raw)
+    expected_domain: _Domain = set()
+    answer_domain: _Domain = set()
+    F_e = _parse_calc_sympy(exp_raw, conditions=expected_domain)
     if F_e is None or not any(s.name in ("C", "C_1", "c") for s in F_e.free_symbols):
         return None
-    F_a = _parse_calc_sympy(ans_raw)
+    F_a = _parse_calc_sympy(ans_raw, conditions=answer_domain)
     if F_a is None:
         return None
 
@@ -2712,7 +2867,7 @@ def _verify_antideriv_family(
                 zh=zh,
             )
 
-    if _positive_integration_variable(var.name, question, problem_context):
+    if _declared_sign(var.name, question, problem_context) == "positive":
         positive = sp.Symbol(var.name, positive=True)
         F_e_core = F_e_core.xreplace({var: positive})
         F_a_core = F_a_core.xreplace({var: positive})
@@ -2774,6 +2929,18 @@ def _verify_antideriv_family(
                 expected_answer=exp_raw,
                 zh=zh,
             )
+
+    if (
+        _domain_substitutions(F_e, F_a, expected_domain, answer_domain, question, problem_context)
+        is None
+    ):
+        return _sv_fail(
+            _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "uc_indef_const_c_missing"),
+            details="原函数引入了额外的未定义点，请检查分母、根号和对数。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     return _sv_ok(
         "stem_univ_calc",
@@ -2907,7 +3074,9 @@ def _calc_quantity_match(
         return None
     if stated and target and stated != target:
         return False
-    reference = _parse_calc_sympy(left)
+    exp_domain: _Domain = set()
+    ans_domain: _Domain = set()
+    reference = _parse_calc_sympy(left, conditions=exp_domain)
     if reference is None or reference.free_symbols or reference.is_finite is not True:
         return None
     right, supplied = _split_calc_quantity(answer, allow_attached=True)
@@ -2915,8 +3084,10 @@ def _calc_quantity_match(
         return False
     if ctx.get("enforce_target_unit") and not supplied and not ctx.get("unit_suffix"):
         return False
-    actual = _parse_calc_sympy(right)
+    actual = _parse_calc_sympy(right, conditions=ans_domain)
     if actual is None or actual.free_symbols or actual.is_finite is not True:
+        return False
+    if _domain_substitutions(reference, actual, exp_domain, ans_domain, question, ctx) is None:
         return False
     rounded = re.fullmatch(r"[+-]?(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?", right.strip("$ "))
     return _sym_equal(
@@ -3552,9 +3723,10 @@ def verify_univ_calc_answer(
         and exp_norm.count("=") == 1
         and ans_norm.count("=") == 1
     ):
-        fe = _parse_implicit_eq(exp_norm)
-        fa = _parse_implicit_eq(ans_norm)
-        if fe is not None and fa is not None:
+        fe, fa, domain_ok = _parse_comparison(
+            exp_norm, ans_norm, question=question, context=problem_context, implicit=True
+        )
+        if domain_ok:
             if _implicit_eqs_equiv(fe, fa):
                 return _sv_ok(
                     "stem_univ_calc",
@@ -3566,14 +3738,15 @@ def verify_univ_calc_answer(
 
     # Standard symbolic / numeric expression comparison
     allow_uvw = bare_checker in ("check_leibniz_deriv", "check_ode_substitution")
-    se = _parse_calc_sympy(exp_norm, allow_abstract_uvw=allow_uvw)
-    sa = _parse_calc_sympy(ans_norm, allow_abstract_uvw=allow_uvw)
+    se, sa, domain_ok = _parse_comparison(
+        exp_norm, ans_norm, question=question, context=problem_context, allow_abstract_uvw=allow_uvw
+    )
     if se is not None and sa is not None:
         decimal_answer = re.fullmatch(
             r"[+-]?(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?", ans_norm.strip("$ ")
         )
         rounding = calc_num_tol if decimal_answer and not se.is_Integer else None
-        if _sym_equal(se, sa, numeric_tol=rounding):
+        if domain_ok and _sym_equal(se, sa, numeric_tol=rounding):
             return _sv_ok(
                 "stem_univ_calc", "微积分表达式精确等价。", exp_raw, ans_raw, extra=extra_meta
             )
@@ -3744,9 +3917,14 @@ def verify_univ_calc_answer(
         left = _labelled_calc_scalar(exp_norm)
         right = _labelled_calc_scalar(ans_norm)
         if left and right and (not left[0] or not right[0] or left[0] == right[0]):
-            se_r = _parse_calc_sympy(left[1], allow_abstract_uvw=allow_uvw)
-            sa_r = _parse_calc_sympy(right[1], allow_abstract_uvw=allow_uvw)
-            if se_r is not None and sa_r is not None and _sym_equal(se_r, sa_r):
+            se_r, sa_r, domain_ok = _parse_comparison(
+                left[1],
+                right[1],
+                question=question,
+                context=problem_context,
+                allow_abstract_uvw=allow_uvw,
+            )
+            if domain_ok and _sym_equal(se_r, sa_r):
                 return _sv_ok(
                     "stem_univ_calc",
                     "微积分表达式/方程符号等价。",
@@ -3809,6 +3987,20 @@ _MATRIX_MAX_CELLS = 256
 _MATRIX_MAX_FACTORS = 6
 
 
+def _matrix_scalar(token: str) -> Any:
+    """A polynomial or numeric entry may have lost a domain restriction."""
+    conditions: _Domain = set()
+    value = _parse_calc_sympy(token, conditions=conditions)
+    if value is not None and conditions:
+        try:
+            if not value.free_symbols or value.is_polynomial():
+                if _real_domain_conditions(conditions, {}):
+                    return None
+        except Exception:
+            return None
+    return value
+
+
 def _matrix_from_cells(rows: list[list[str]]) -> Any:
     import sympy as sp
 
@@ -3825,7 +4017,7 @@ def _matrix_from_cells(rows: list[list[str]]) -> Any:
                 token = token[1:-1]
             if not token or len(token) > 512:
                 return None
-            value = _parse_calc_sympy(token)
+            value = _matrix_scalar(token)
             if value is None or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
                 return None
             values.append(value)
@@ -3899,7 +4091,7 @@ def parse_matrix_literal(raw: str) -> Any:
     )
     if m_frac_mat:
         m_inner = parse_matrix_literal(m_frac_mat.group(1))
-        den_s = _parse_calc_sympy(m_frac_mat.group(2))
+        den_s = _matrix_scalar(m_frac_mat.group(2))
         if m_inner is not None and den_s is not None and den_s != 0:
             return m_inner / den_s
 
@@ -3949,7 +4141,7 @@ def parse_matrix_literal(raw: str) -> Any:
                         pre_clean = "-1"
                     elif pre_clean == "+":
                         pre_clean = "1"
-                    scal_pre = _parse_calc_sympy(pre_clean)
+                    scal_pre = _matrix_scalar(pre_clean)
                     if scal_pre is None:
                         return None
                     prod = scal_pre * prod
@@ -3958,12 +4150,12 @@ def parse_matrix_literal(raw: str) -> Any:
                     m_div = re.match(r"^/\s*(.+)$", post_str)
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
-                        scal_post = _parse_calc_sympy(m_div.group(1))
+                        scal_post = _matrix_scalar(m_div.group(1))
                         if scal_post is None or scal_post == 0:
                             return None
                         prod = prod / scal_post
                     elif m_mul:
-                        scal_post = _parse_calc_sympy(m_mul.group(1))
+                        scal_post = _matrix_scalar(m_mul.group(1))
                         if scal_post is None:
                             return None
                         prod = prod * scal_post
@@ -6044,10 +6236,11 @@ def verify_linalg_answer(
             )
 
     # Scalar / Symbolic polynomial equivalence (`det`, `rank_nullity`, `det_scalar_pow`, equations like `1+a=0`)
-    se = _parse_calc_sympy(exp_norm)
-    sa = _parse_calc_sympy(ans_norm)
+    se, sa, domain_ok = _parse_comparison(
+        exp_norm, ans_norm, question=question, context=problem_context
+    )
     if se is not None and sa is not None:
-        if _sym_equal(se, sa):
+        if domain_ok and _sym_equal(se, sa):
             return _sv_ok("stem_univ_linalg", "线代标量/多项式精确等价。", exp_raw, ans_raw)
         if bare_checker == "check_det_scalar_pow":
             return _sv_fail(
@@ -6090,9 +6283,10 @@ def verify_linalg_answer(
         and exp_norm.count("=") == 1
         and ans_norm.count("=") == 1
     ):
-        fe = _parse_implicit_eq(exp_norm)
-        fa = _parse_implicit_eq(ans_norm)
-        if fe is not None and fa is not None and _implicit_eqs_equiv(fe, fa):
+        fe, fa, domain_ok = _parse_comparison(
+            exp_norm, ans_norm, question=question, context=problem_context, implicit=True
+        )
+        if domain_ok and _implicit_eqs_equiv(fe, fa):
             return _sv_ok("stem_univ_linalg", "线性代数方程等价。", exp_raw, ans_raw)
 
     if _safe_text_match(exp_norm, ans_norm):
@@ -6503,9 +6697,8 @@ def _prob_numeric_or_sym_match(
     """Compare scalar/symbolic expressions in `u_prob`. Returns `(matched, se, sa)`."""
     exp_p = _preprocess_prob_expr(exp_raw)
     ans_p = _preprocess_prob_expr(ans_raw)
-    se = _parse_calc_sympy(exp_p)
-    sa = _parse_calc_sympy(ans_p)
-    return _sym_equal(se, sa, numeric_tol=tol_rel), se, sa
+    se, sa, domain_ok = _parse_comparison(exp_p, ans_p)
+    return domain_ok and _sym_equal(se, sa, numeric_tol=tol_rel), se, sa
 
 
 def _prob_check_bounds_if_wrong(
