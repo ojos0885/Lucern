@@ -3633,3 +3633,31 @@ def test_bnu_junior_revised_variables_and_geometry():
         assert positions[f"j_math.{name}"][:2] == loc, name
     assert "先学根式化简" in positions["j_math.u08.t05.s1"][2]
     _check_prerequisite_labels(_J, positions)
+
+
+@pytest.mark.parametrize(("base", "limit"), [(0.2, 4), (0.9, 20), (1, 6), (1.1, 12), (4, 20)])
+def test_senior_inverse_lab_respects_base_one_and_reflects_on_one_scale(base, limit):
+    tid = "hmath_exp_log_inv_v1"
+    params = {"a": base, "x_max": limit, "show_pow": True, "show_diag": False}
+    zh = render_visualizer_template(tid, params=params)
+    assert float(_kit_attrs(zh, "el-a")["value"]) == base
+    assert "常函数" in zh and "没有反函数" in zh
+    en = render_visualizer_template(tid, params=params, lang="en")
+    view = _check_kit_copy(_H, tid, en)
+    assert "no inverse" in view["terms"]["invalid"]
+    assert "log" in view["terms"]["noLog"].lower() and "undefined" not in view["terms"]["noLog"]
+    for html in (zh, en):
+        assert float(_kit_attrs(html, "el-a")["step"]) == 0.1
+        assert _kit_attrs(html, "el-xm")["value"] == str(limit)
+        assert _kit_attrs(html, "el-t")["value"] == "0.5"
+        assert "control.value=control.defaultValue" in html
+        assert "control.checked=control.defaultChecked" in html
+        assert "lastA" not in html and "a!==1" in html
+        assert "point(u,v)" in html and "point(v,u)" in html
+        for name, hue in (("exp", "accent"), ("log", "info"), ("pow", "ok")):
+            assert _kit_attrs(html, f"el-{name}-key")["fill"] == f"var(--{hue})"
+        assert "show('pow-key',checks[1].checked)" in html
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", html))
+    if base == 1:
+        assert "a=1" in zh and "无定义" in zh
+        assert "常函数" in re.search(r'id="el-k-m">([^<]+)', zh)[1]

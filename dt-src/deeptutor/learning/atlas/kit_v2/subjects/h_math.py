@@ -144,125 +144,164 @@ def _build_hmath_trig_wave(params: dict[str, Any]) -> str:
 
 
 def _build_hmath_exp_log_inv(params: dict[str, Any]) -> str:
-    a_val = _safe_float(params.get("a", 2.0), 2.0, lo=0.2, hi=4.0)
-    a_val = round(a_val * 10) / 10
-    if a_val == 1.0:
-        a_val = 1.2
-    show_diag = _parse_flag(params.get("show_diag"), True)
-    show_pow = _parse_flag(params.get("show_pow"))
-    x_max = _safe_int(params.get("x_max", 6), 6, lo=4, hi=20)
-    body = f"""<section class="ctrl-bar">
-  <label for="el-a">底数 <i>a</i> (<i>a</i>&gt;0, <i>a</i>&ne;1): <strong id="el-av">{a_val:.1f}</strong>
-    <input class="lk-slider" id="el-a" type="range" min="2" max="40" value="{int(round(a_val * 10))}" aria-label="调整底数 a">
+    from .j_math import _math_script
+
+    a = round(_safe_float(params.get("a"), 2.0, lo=0.2, hi=4.0) * 10) / 10
+    xm = _safe_int(params.get("x_max"), 6, lo=4, hi=20)
+    diag = " checked" if _parse_flag(params.get("show_diag"), True) else ""
+    power = " checked" if _parse_flag(params.get("show_pow")) else ""
+    direction = "常函数" if a == 1 else ("严格递增" if a > 1 else "严格递减")
+    style = """<style>
+#el-panel label[for=el-a],#el-panel label[for=el-xm],#el-panel label[for=el-t]{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;flex:1 1 155px;min-width:0
+}
+#el-panel .lk-slider{grid-column:1/-1;min-width:0;width:100%;margin:3px 0}
+#el-pair{display:flex;flex-wrap:wrap;gap:5px 16px;justify-content:center;font-variant-numeric:tabular-nums}
+#el-pair strong{white-space:nowrap;font-size:14px}
+#el-e-txt{color:var(--accent)}
+#el-exp-key{fill:var(--accent)}
+#el-log-key{fill:var(--info)}
+#el-pow-key{fill:var(--ok)}
+#el-l-txt{color:var(--info)}
+#el-kpis .lk-kpi{white-space:normal;max-width:100%;flex-wrap:wrap}
+#el-mono,#el-cmp{display:block;line-height:1.5;margin:4px 0}
+#el-cmp[hidden]{display:none}
+@media(max-width:520px){.frame:not(.lk-expanded) .ve-svg text{font-size:24px}}
+</style>"""
+    body = f"""<section class="ctrl-bar" id="el-panel">
+  <label for="el-a">底数 a <strong id="el-av">{a:.1f}</strong>
+    <input class="lk-slider" id="el-a" type="range" min="0.2" max="4" step="0.1" value="{a:.1f}" aria-label="调整底数 a">
   </label>
-  <label for="el-xm">视窗上限 <i>x</i><sub>max</sub>: <strong id="el-xmv">{x_max}</strong>
-    <input class="lk-slider" id="el-xm" type="range" min="4" max="20" value="{x_max}" aria-label="调整x轴视窗">
+  <label for="el-t">取点 t <strong id="el-tv">0.5</strong>
+    <input class="lk-slider" id="el-t" type="range" min="0" max="1" step="0.1" value="0.5" aria-label="调整指数曲线上点 A 的横坐标">
   </label>
-  <label for="el-diag"><input id="el-diag" type="checkbox"{" checked" if show_diag else ""} aria-label="显示 y=x 对称轴"> 显示 <i>y</i>=<i>x</i></label>
-  <label for="el-pow"><input id="el-pow" type="checkbox"{" checked" if show_pow else ""} aria-label="显示 x² 增长对比"> 对比 <i>x</i><sup>2</sup></label>
+  <label for="el-xm">坐标上限 <strong id="el-xmv">{xm}</strong>
+    <input class="lk-slider" id="el-xm" type="range" min="4" max="20" step="1" value="{xm}" aria-label="同时调整两轴上限">
+  </label>
+  <label for="el-diag"><input id="el-diag" type="checkbox"{diag} aria-label="显示对称轴及连线"> 显示 y=x</label>
+  <label for="el-pow"><input id="el-pow" type="checkbox"{power} aria-label="加入二次函数对比"> 对比 x²</label>
   <button type="button" id="el-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>底数 a</span><strong id="el-k-a">{a_val:.1f}</strong></div>
-  <div class="lk-kpi"><span>单调性</span><strong id="el-k-m">{"递增 (a&gt;1)" if a_val > 1 else "递减 (0&lt;a&lt;1)"}</strong></div>
-  <div class="lk-kpi"><span id="el-x-label">x={x_max} 时 aˣ</span><strong id="el-k-e">{a_val**x_max:.5g}</strong></div>
+<div class="lk-kpi-bar" id="el-kpis" aria-live="polite">
+  <div class="lk-kpi"><span id="el-k-a">a={a:.1f}</span><strong id="el-k-m">{direction}</strong></div>
+  <div class="lk-kpi"><span id="el-x-label">x={xm}</span><strong id="el-k-e">aˣ ≈ {a**xm:.5g}</strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
+  <div id="el-pair" aria-live="polite"><strong id="el-e-txt">A(t, aᵗ)</strong><strong id="el-l-txt">B(aᵗ, t)</strong></div>
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="指数与对数函数互为反函数图像">
-      <title>指数函数、对数函数对称与幂增长对比</title>
-      <desc>动态渲染 y=aˣ 与 y=logₐ(x) 关于 y=x 镜像及 (0,1)/(1,0) 定点与渐近线</desc>
+    <svg class="ve-svg" viewBox="0 0 550 558" role="img" aria-label="指数与对数图像的对称关系">
+      <title>交换横纵坐标</title>
+      <desc>两轴等比例。底数为一时保留常函数，不画对数曲线。</desc>
       {_defs_4layer("el")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#el-dots)"></rect>
-      <line x1="60" y1="230" x2="584" y2="230" stroke="var(--border-bright,#8a8175)" stroke-width="1.8" marker-end="url(#el-ah-txt)"></line>
-      <line x1="230" y1="364" x2="230" y2="32" stroke="var(--border-bright,#8a8175)" stroke-width="1.8" marker-end="url(#el-ah-txt)"></line>
-      <g id="el-diag-l" stroke="var(--border-bright,#8a8175)" stroke-dasharray="5 4" stroke-width="1.6">
-        <line x1="96" y1="364" x2="129.2" y2="330.8"></line>
-        <line x1="129.2" y1="330.8" x2="162.4" y2="297.6"></line>
-        <line x1="162.4" y1="297.6" x2="195.6" y2="264.4"></line>
-        <line x1="195.6" y1="264.4" x2="228.8" y2="231.2"></line>
-        <line x1="228.8" y1="231.2" x2="262.0" y2="198.0"></line>
-        <line x1="262.0" y1="198.0" x2="295.2" y2="164.8"></line>
-        <line x1="295.2" y1="164.8" x2="328.4" y2="131.6"></line>
-        <line x1="328.4" y1="131.6" x2="361.6" y2="98.4"></line>
-        <line x1="361.6" y1="98.4" x2="394.8" y2="65.2"></line>
-        <line x1="394.8" y1="65.2" x2="428.0" y2="32.0"></line>
+      <rect x="40" y="48" width="448" height="448" fill="url(#el-dots)"/>
+      <path d="M40 48H488V496H40Z" stroke="var(--border-bright)" stroke-dasharray="3 6" fill="none"/>
+      <g stroke="var(--text)" stroke-width="1.7" marker-end="url(#el-ah-txt)">
+        <path d="M30 368H510"/><path d="M168 502V24"/>
       </g>
-      <g data-s="1">
-        <path id="el-exp" class="ve-e" d="M80 228" fill="none" stroke-width="3"></path>
-        <circle id="el-e-dot" cx="230" cy="198" r="5.5" fill="var(--accent)" filter="url(#el-glow)"></circle>
-        <text id="el-e-txt" class="ve-el lk-var lk-halo" x="216" y="182" text-anchor="end">(0,1)</text>
+      <text class="t lk-halo" x="519" y="375">x</text>
+      <text class="t lk-halo" x="185" y="30">y</text>
+      <text class="t lk-halo" x="155" y="395" text-anchor="end">O</text>
+      <text class="t lk-halo" id="el-max-x" x="488" y="398" text-anchor="middle">{xm}</text>
+      <text class="t lk-halo" id="el-max-y" x="149" y="56" text-anchor="end">{xm}</text>
+      <g id="el-diag-l" stroke="var(--text)" stroke-width="2" opacity="0.72">
+        <path d="M40 496L488 48" stroke-dasharray="8 6"/>
+        <line id="el-join" stroke-dasharray="4 4"/>
       </g>
-      <g data-s="2">
-        <path id="el-log" fill="none" stroke="var(--info)" stroke-width="2.6" d="M235 320"></path>
-        <circle id="el-l-dot" cx="262" cy="230" r="5.5" fill="var(--info)" filter="url(#el-glow)"></circle>
-        <text id="el-l-txt" class="t lk-var lk-halo" x="276" y="258">(1,0)</text>
+      <path id="el-pow-p" fill="none" stroke="var(--ok)" stroke-dasharray="8 5" stroke-width="3"/>
+      <g data-s="1" fill="var(--accent)">
+        <path id="el-exp" d="M168 315" fill="none" stroke="var(--accent)" stroke-width="3.8"/>
+        <circle id="el-e-dot" cx="168" cy="{368 - 320 / xm:.4f}" r="4.5"/>
+        <circle id="el-a-dot" r="7" stroke="var(--text)" stroke-width="1.6"/>
+      </g>
+      <g data-s="2" id="el-log-curve" fill="var(--info)">
+        <path id="el-log" d="M221 368" fill="none" stroke="var(--info)" stroke-width="3.8"/>
+        <circle id="el-l-dot" cx="{168 + 320 / xm:.4f}" cy="368" r="4.5"/>
+        <circle id="el-b-dot" r="7" stroke="var(--text)" stroke-width="1.6"/>
       </g>
       <g data-s="3">
-        <path id="el-pow-p" fill="none" stroke="var(--ok)" stroke-dasharray="6 3" stroke-width="2.2" d=""></path>
-        <text class="th" x="514" y="64" text-anchor="middle">y=a<tspan dy="-0.35em" font-size="0.72em">x</tspan><tspan dy="0.35em"> 与 y=log</tspan><tspan dy="0.25em" font-size="0.72em">a</tspan><tspan dy="-0.25em">(x) 对称</tspan></text>
-        <text class="ts" x="514" y="366" text-anchor="middle">真数 x 必须为正</text>
+        <text class="th lk-halo" id="el-exp-key" x="47" y="536" fill="var(--accent)">y=aˣ</text>
+        <text class="th lk-halo" id="el-pow-key" x="260" y="536" text-anchor="middle" fill="var(--ok)">y=x²</text>
+        <text class="th lk-halo" id="el-log-key" x="480" y="536" text-anchor="end" fill="var(--info)">y=logₐ x</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>同底 <i>y</i>=<i>a<sup>x</sup></i> 与 <i>y</i>=log<sub><i>a</i></sub><i>x</i> 互为反函数且关于 <i>y</i>=<i>x</i> 对称；底数 <i>a</i>&gt;1 递增、0&lt;<i>a</i>&lt;1 递减。</figcaption>
+  <figcaption><span class="fig-n"></span>图中的小圆点标出 (0, 1) 和反函数存在时的 (1, 0)。</figcaption>
+  <span id="el-mono" aria-live="polite">改变取点位置，观察 A、B 的坐标。</span>
+  <span id="el-cmp" hidden></span>
   <ol class="ve-cap">
-    <li>指数函数过定点 (0, 1)，值域恒为 (0, +&infin;)。</li>
-    <li>对数函数过定点 (1, 0)，定义域真数必满足 <i>x</i> &gt; 0。</li>
-    <li>当 <i>a</i> &gt; 1 且 <i>x</i> 足够大时，指数函数 <i>a<sup>x</sup></i> 增长速度必反超幂函数 <i>x</i><sup>2</sup>。</li>
+    <li>底数 a&gt;0 且 a≠1 时，指数函数过 (0, 1)，值域是全体正数。对数函数过 (1, 0)，真数必须为正。</li>
+    <li>底数大于一时，两函数都严格递增。底数介于零与一之间时，两函数都严格递减。</li>
+    <li>底数为一时，y=1 是常函数，没有反函数。对数以一为底无定义。</li>
+    <li>对于给定的 a&gt;1，x 足够大时 aˣ 会超过 x²。一次比较只能说明当前取值处的大小关系。</li>
   </ol>
-</figure>
-<div class="readout">
-  <span class="pill" id="el-mono">底数决定单调性</span>
-  <span class="pill" id="el-cmp">比较 aˣ 和 x²</span>
-</div>"""
-    js = (
-        "(function(){var sa=document.getElementById('el-a'),sx=document.getElementById('el-xm'),"
-        "cd=document.getElementById('el-diag'),cp=document.getElementById('el-pow'),"
-        "av=document.getElementById('el-av'),xmv=document.getElementById('el-xmv'),"
-        "pe=document.getElementById('el-exp'),pl=document.getElementById('el-log'),"
-        "pp=document.getElementById('el-pow-p'),dl=document.getElementById('el-diag-l'),"
-        "ka=document.getElementById('el-k-a'),km=document.getElementById('el-k-m'),ke=document.getElementById('el-k-e'),"
-        "mo=document.getElementById('el-mono'),cm=document.getElementById('el-cmp'),btn=document.getElementById('el-reset');"
-        "var lastA=sa.value/10;function upd(){var rawA=sa?(+sa.value)/10:2.0;if(rawA===1){rawA=lastA>1?0.9:1.1;sa.value=String(10*rawA);}lastA=rawA;"
-        "var xm=sx?+sx.value:6;if(av)av.textContent=rawA.toFixed(1);if(xmv)xmv.textContent=String(xm);"
-        # Sample (t, a^t) and (a^t, t) at the same scale to preserve y=x symmetry.
-        "var sc=310/xm,ox=230,oy=230,ePts=[],lPts=[],qPts=[];"
-        "function point(path,u,v){path.push((path.length?'L':'M')+(ox+u).toFixed(2)+' '+(oy-v).toFixed(2));}"
-        "for(var i=-170;i<=310;i++){var t=i/sc,h=sc*Math.pow(rawA,t);"
-        "if(h<=198)point(ePts,i,h);"
-        "if(i>=-134&&i<=198&&h<=310)point(lPts,h,i);"
-        "if(i*t<=198)point(qPts,i,i*t);}"
-        "pe.setAttribute('d',ePts.join(' '));pl.setAttribute('d',lPts.join(' '));"
-        "document.getElementById('el-e-dot').setAttribute('cy',oy-sc);"
-        "document.getElementById('el-l-dot').setAttribute('cx',ox+sc);"
-        "document.getElementById('el-e-txt').setAttribute('y',oy-sc-12);"
-        "document.getElementById('el-l-txt').setAttribute('x',ox+sc+12);"
-        "document.getElementById('el-x-label').textContent='x='+xm+' 时 aˣ';"
-        "dl.style.display=cd.checked?'inline':'none';"
-        "pp.setAttribute('d',qPts.join(' '));pp.style.display=cp.checked?'inline':'none';"
-        "if(mo)mo.textContent=rawA>1?'单调性: a > 1 严格递增':'单调性: 0 < a < 1 严格递减';"
-        "var ev=Math.pow(rawA,xm),pv=xm*xm;"
-        "if(ka)ka.textContent=rawA.toFixed(1);if(km)km.textContent=rawA>1?'递增 (a>1)':'递减 (0<a<1)';"
-        "var evText=ev<0.1||ev>1e6?ev.toExponential(3):String(+ev.toPrecision(6));if(ke)ke.textContent=evText+' (vs x²='+pv.toFixed(1)+')';"
-        "if(cm)cm.textContent='x='+xm+': aˣ='+evText+' vs x²='+pv.toFixed(1);}"
-        "[sa,sx,cd,cp].forEach(function(el){if(el)el.addEventListener('input',upd);if(el)el.addEventListener('change',upd);});"
-        "if(btn)btn.addEventListener('click',function(){if(sa)sa.value='"
-        + str(int(round(a_val * 10)))
-        + "';if(sx)sx.value='"
-        + str(x_max)
-        + "';if(cd)cd.checked="
-        + ("true" if show_diag else "false")
-        + ";if(cp)cp.checked="
-        + ("true" if show_pow else "false")
-        + ";upd();});upd();})();"
-    )
+</figure>"""
+    js = """
+var get=function(id){return document.getElementById('el-'+id);};
+var sliders=[get('a'),get('t'),get('xm')], checks=[get('diag'),get('pow')];
+function show(id,flag){get(id).style.display=flag?'':'none';}
+function put(id,text){get(id).textContent=text;}
+function coord(id,x,y){
+  var p=get(id);p.setAttribute('cx',x);p.setAttribute('cy',y);
+}
+function draw(){
+  var a=+sliders[0].value,t=+sliders[1].value,xm=+sliders[2].value;
+  var valid=a!==1,scale=320/xm,ox=168,oy=368;
+  var exp=[],log=[],square=[];
+  function point(u,v){return (ox+u)+' '+(oy-v);}
+  // Exchange each sampled point's coordinates. Both axes have the same scale and bounds.
+  for(var u=-128;u<=320;u++){
+    var x=u/scale,v=scale*Math.pow(a,x),q=scale*x*x;
+    if(v<=320){
+      exp.push(point(u,v));
+      if(valid)log.push(point(v,u));
+    }
+    if(q<=320)square.push(point(u,q));
+  }
+  function curve(id,points){get(id).setAttribute('d',points.length?'M'+points.join('L'):'');}
+  curve('exp',exp);curve('log',log);curve('pow-p',square);
+  coord('e-dot',ox,oy-scale);coord('l-dot',ox+scale,oy);
+  var y=Math.pow(a,t),ax=ox+scale*t,ay=oy-scale*y,bx=ox+scale*y,by=oy-scale*t;
+  coord('a-dot',ax,ay);coord('b-dot',bx,by);
+  var link=get('join');
+  link.setAttribute('x1',ax);link.setAttribute('y1',ay);
+  link.setAttribute('x2',bx);link.setAttribute('y2',by);
+  show('log-curve',valid);show('log-key',valid);show('join',valid);
+  show('diag-l',checks[0].checked);show('pow-p',checks[1].checked);
+  show('pow-key',checks[1].checked);
+  put('av',a.toFixed(1));put('tv',t.toFixed(1));put('xmv',xm);
+  put('max-x',xm);put('max-y',xm);put('k-a','a='+a.toFixed(1));
+  var yt=String(+y.toFixed(3)),xt=String(t);
+  put('e-txt','A ('+xt+', '+yt+')');
+  put('l-txt',valid?'B ('+yt+', '+xt+')':(en?en.noLog:'对数无定义'));
+  var inc=en?en.inc:'严格递增',dec=en?en.dec:'严格递减',flat=en?en.flat:'常函数';
+  put('k-m',valid?(a>1?inc:dec):flat);
+  var note=en?en.swap:'交换 A 的横、纵坐标得到 B。两条曲线关于 y=x 对称。坐标最多保留三位小数。';
+  var invalid=en?en.invalid:'a=1 时所有输入的输出都是 1。交换坐标得到直线 x=1，常函数没有反函数。';
+  put('mono',valid?note:invalid);
+  var value=Math.pow(a,xm),other=xm*xm;
+  var shown=value<0.001||value>=1e6?value.toExponential(4):String(+value.toPrecision(6));
+  put('x-label','x='+xm);put('k-e','aˣ '+(+shown===value?'= ':'≈ ')+shown);
+  get('cmp').hidden=!checks[1].checked;
+  var cmp=value===other?' = ':value>other?' > ':' < ';
+  put('cmp','x='+xm+' · aˣ'+cmp+'x² · x²='+other);
+}
+sliders.concat(checks).forEach(function(control){
+  control.addEventListener('input',draw);
+  control.addEventListener('change',draw);
+});
+get('reset').addEventListener('click',function(){
+  sliders.forEach(function(control){control.value=control.defaultValue;});
+  checks.forEach(function(control){control.checked=control.defaultChecked;});
+  draw();
+});
+draw();
+"""
     return _doc(
         register="paper",
-        title="指对互为反函数与幂增长对比仪",
-        subtitle="调节底数和视窗上限，观察反函数的对称性与函数增长速度",
-        body_html=body,
-        script_js=js,
+        title="指数与对数的镜像",
+        subtitle="调整底数，移动点 A，再观察交换坐标后的点 B。",
+        body_html=style + body,
+        script_js=_math_script("hmath_exp_log_inv_v1", js),
     )
 
 
