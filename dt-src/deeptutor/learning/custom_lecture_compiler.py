@@ -79,6 +79,7 @@ from deeptutor.learning.whiteboard_compiler import (
     normalize_chem_board_text,
 )
 from deeptutor.services.practice.math_verifier import latex_to_python_expr
+from deeptutor.utils.latex.compact_commands import restore_decoded_commands
 
 logger = logging.getLogger(__name__)
 
@@ -2685,6 +2686,13 @@ def _classify_llm_exception(exc: BaseException) -> str:
     return "llm_error"
 
 
+def _short_heading(text: str, limit: int) -> str:
+    # Body text can keep a long initial formula intact. In a heading use a
+    # shorter topic instead of displaying a clipped or overflowing equation.
+    heading = _truncate_preserving_math(text, limit)
+    return heading if len(heading) <= limit else ""
+
+
 def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -> str:
     is_en = req.language == "en"
     if facts.computed_values.get("kind") == "power_limit":
@@ -2698,8 +2706,8 @@ def _derive_lecture_title(req: CustomLectureRequest, facts: VerifiedFactSheet) -
         or (req.pdf_context.excerpt_text.strip() if req.pdf_context else "")
     )
     first_line = _strip_cot_and_internal_ids(raw_source.splitlines()[0] if raw_source else "")
-    if first_line:
-        return _truncate_preserving_math(first_line, 28)
+    if heading := _short_heading(first_line, 28):
+        return heading
     domain_titles = {
         "calculus": ("Calculus Extrema & Analysis", "微积分求导与极值精讲"),
         "algebra": ("Equation Solving Walkthrough", "方程求解与根的分析"),
@@ -4282,6 +4290,38 @@ def _build_director_prompts(
     return sys_prompt, user_prompt
 
 
+_DIRECTOR_ECHO = re.compile(
+    r"^[ \t>*#-]*(?:"
+    r"(?:\[(?:system|developer|user)\]|(?:system|developer|user|系统(?:指令|提示词)?|用户)[ \t]*[:：]).*"
+    r"|(?:先别出题|只(?:检查|核对)这一步)(?:[，,].*)?"
+    r"|(?:请|你能|能不能)?再?(?:(?:讲|解释)(?:一下|一遍)|给(?:我)?(?:一)?个提示)[吗呗吧]?"
+    r"|(?:can you explain (?:this|that) again|just give me a hint)"
+    r")[.。！？?! \t\r]*$",
+    re.I | re.M,
+)
+
+
+def _director_text(value: object) -> str:
+    """Keep authored content separate from request echoes and placeholder markup."""
+    if not isinstance(value, str):
+        return ""
+    text = restore_decoded_commands(value)
+    # Truncated reasoning must end at this JSON field, not in a later frame.
+    text = re.split(
+        r"<(?:think|thought|reasoning|analysis)\b[^>]*>",
+        _THINK_TAG_RE.sub("", text),
+        maxsplit=1,
+        flags=re.I,
+    )[0]
+    text = _strip_cot_and_internal_ids(_DIRECTOR_ECHO.sub("", text))
+    visible = re.sub(r"</?(?:details|summary|br)\b[^>]*>|&nbsp;", "", text, flags=re.I)
+    return "" if re.fullmatch(r"[\s#>*_~\x60-]*", visible) else text
+
+
+def _text_fields(item: Mapping, *keys: str) -> bool:
+    return all(item.get(k) is None or isinstance(item[k], str) for k in keys)
+
+
 def _parse_and_validate_llm_lecture(
     raw_output: str,
     req: CustomLectureRequest,
@@ -4319,10 +4359,8 @@ def _parse_and_validate_llm_lecture(
     kp_id = f"custom:{req.source_kind}:{short_hash}"
     deck_id = f"deck:custom:{short_hash}"
 
-    title_raw = _strip_cot_and_internal_ids(str(parsed.get("title") or ""))
-    title = (
-        _truncate_preserving_math(title_raw, 32) if title_raw else _derive_lecture_title(req, facts)
-    )
+    title_raw = norm_fn(_director_text(parsed.get("title")))
+    title = _short_heading(title_raw, 32) or _short_heading(_derive_lecture_title(req, facts), 32)
     if not is_en and _looks_like_degraded_english_prose(title):
         return None
 
@@ -4358,20 +4396,25 @@ def _parse_and_validate_llm_lecture(
         else:
             phase = "p2_build"
 
-        kp_raw = _strip_cot_and_internal_ids(
-            str(item.get("keypoint") or item.get("keypoint_zh") or "")
-        )
-        md_raw = _strip_cot_and_internal_ids(str(item.get("board_markdown") or ""))
-        spoken_raw = _strip_cot_and_internal_ids(
-            str(item.get("spoken_narration") or item.get("spoken_narration_zh") or kp_raw)
+        if not _text_fields(
+            item, "keypoint", "keypoint_zh", "spoken_narration", "spoken_narration_zh"
+        ):
+            return None
+        kp_raw = _director_text(item.get("keypoint") or item.get("keypoint_zh"))
+        md_raw = _director_text(item.get("board_markdown"))
+        spoken_raw = (
+            _director_text(item.get("spoken_narration") or item.get("spoken_narration_zh"))
+            or kp_raw
         )
         if not kp_raw or not md_raw:
             return None
 
         combined_student_text.extend([kp_raw, md_raw, spoken_raw])
 
-        kp_clean = _truncate_preserving_math(norm_fn(kp_raw), 28)
+        kp_clean = _short_heading(norm_fn(kp_raw), 28) or _short_heading(title, 28)
         md_clean = _truncate_preserving_math(norm_fn(md_raw), 2400)
+        if not kp_clean or not md_clean:
+            return None
 
         blocks: list[WhiteboardBlock] = [
             ConceptHeadingBlock(
@@ -4387,38 +4430,37 @@ def _parse_and_validate_llm_lecture(
 
         qc_spec: WhiteboardQuickCheckSpec | None = None
         raw_qc = item.get("quick_check")
-        if isinstance(raw_qc, Mapping):
-            q_txt = _strip_cot_and_internal_ids(str(raw_qc.get("question") or ""))
+        if isinstance(raw_qc, Mapping) and _text_fields(
+            raw_qc, "question", "worked_solution", "nudge", "praise"
+        ):
+            q_txt = _director_text(raw_qc.get("question"))
             ans_raw = raw_qc.get("expected_answer")
-            if q_txt and ans_raw is not None and str(ans_raw).strip():
+            if isinstance(ans_raw, int) or (isinstance(ans_raw, float) and math.isfinite(ans_raw)):
+                ans_raw = str(ans_raw)
+            # A single minus sign is a valid key, not a Markdown bullet.
+            answer = restore_decoded_commands(ans_raw).strip() if isinstance(ans_raw, str) else ""
+            if q_txt and answer:
                 check_id = f"{fid}_qc"
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
                     question_zh=norm_fn(q_txt),
-                    expected_answer_canonical=str(ans_raw).strip(),
+                    expected_answer_canonical=answer,
                     solution_markdown=_truncate_preserving_math(
-                        norm_fn(
-                            _strip_cot_and_internal_ids(str(raw_qc.get("worked_solution") or ""))
-                        ),
+                        norm_fn(_director_text(raw_qc.get("worked_solution"))),
                         2400,
                     )
                     or None,
                     praise_zh=norm_fn(
-                        _strip_cot_and_internal_ids(
-                            str(raw_qc.get("praise") or ("回答正确！" if not is_en else "Correct!"))
-                        )
+                        _director_text(raw_qc.get("praise"))
+                        or ("回答正确！" if not is_en else "Correct!")
                     ),
                     gentle_nudge_zh=norm_fn(
-                        _strip_cot_and_internal_ids(
-                            str(
-                                raw_qc.get("nudge")
-                                or (
-                                    "结合板书关键式再核对一遍。"
-                                    if not is_en
-                                    else "Check the board derivation again."
-                                )
-                            )
+                        _director_text(raw_qc.get("nudge"))
+                        or (
+                            "结合板书关键式再核对一遍。"
+                            if not is_en
+                            else "Check the board derivation again."
                         )
                     ),
                     anchor_frame_id=fid,
@@ -4518,13 +4560,11 @@ def _parse_and_validate_llm_lecture(
             )
 
     intuition = (
-        _strip_cot_and_internal_ids(str(parsed.get("feynman_intuition") or ""))
-        or facts.verification_summary
-        or title
+        _director_text(parsed.get("feynman_intuition")) or facts.verification_summary or title
     )
     raw_sq = parsed.get("suggested_questions")
     suggested = (
-        [_strip_cot_and_internal_ids(str(q)) for q in raw_sq if str(q).strip()][:3]
+        [text for q in raw_sq if (text := _director_text(q))][:3]
         if isinstance(raw_sq, list)
         else []
     )
