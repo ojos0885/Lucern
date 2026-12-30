@@ -1218,6 +1218,35 @@ def _record_domain(conditions: _Domain | None, relation: str, arg: Any) -> None:
         conditions.add((relation, arg))
 
 
+def _fold_constant_logs(expr: Any, sp: Any) -> Any:
+    """Combine only bounded, positive rational logarithms before larger operations.
+
+    SymPy can leave log(2)+log(3)-log(6) undecided. Delaying cancellation
+    until after division or a zero multiplier can lose the domain entirely.
+    """
+    if not expr.is_Add or len(expr.args) > 16 or not expr.has(sp.log):
+        return expr
+    remaining = []
+    product = sp.S.One
+    used = 0
+    budget = 1024
+    for term in expr.args:
+        coeff, fn = term.as_coeff_Mul()
+        if fn.func != sp.log or not coeff.is_Integer or abs(coeff) > 32:
+            remaining.append(term)
+            continue
+        arg = fn.args[0]
+        if not arg.is_Rational or not arg.is_positive:
+            remaining.append(term)
+            continue
+        budget -= abs(int(coeff)) * (int(arg.p).bit_length() + int(arg.q).bit_length())
+        if budget < 0:
+            return expr
+        product *= arg**coeff
+        used += 1
+    return sp.Add(*remaining, sp.log(product)) if used >= 2 else expr
+
+
 def _calc_ast_to_sympy(
     node: ast.AST,
     sym_cache: dict[str, Any],
@@ -1316,7 +1345,9 @@ def _calc_ast_to_sympy(
                     _record_domain(conditions, "nonzero", left)
                 if right.is_Rational and right.q % 2 == 0:
                     _record_domain(conditions, "nonnegative", left)
-        if isinstance(node.op, ast.Div) and right.is_zero:
+        if isinstance(node.op, ast.Div) and (
+            right.is_zero or (right.is_number and right.is_zero is not False)
+        ):
             raise ValueError("Zero divisor")
         if isinstance(node.op, (ast.Mult, ast.Div)) and (left.has(sp.Add) or right.has(sp.Add)):
             lt = _est_calc_terms(left, _MUL_TERM_CAP)
@@ -1330,7 +1361,9 @@ def _calc_ast_to_sympy(
             ):
                 raise ValueError("Expression expansion too large")
         if isinstance(node.op, ast.Pow) and right.is_number:
-            if left.is_zero and right.is_nonpositive:
+            if right.is_nonpositive and (
+                left.is_zero or (left.is_number and left.is_zero is not False)
+            ):
                 raise ValueError("Undefined zero power")
             _UNIT_BASES = (sp.Integer(0), sp.Integer(1), sp.Integer(-1), sp.I, -sp.I)
             try:
@@ -1362,14 +1395,19 @@ def _calc_ast_to_sympy(
                     > _EXP_TERM_CAP
                 ):
                     raise ValueError("Exponent too large")
-        return _BINOPS[type(node.op)](left, right)
+        result = _BINOPS[type(node.op)](left, right)
+        return (
+            _fold_constant_logs(result, sp) if isinstance(node.op, (ast.Add, ast.Sub)) else result
+        )
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
         return _UNARY[type(node.op)](visit(node.operand))
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         fn = node.func.id
         args = [visit(a) for a in node.args]
         if not i_as_imaginary and args:
-            if fn in {"log", "ln", "log10"} and args[0].is_nonpositive:
+            if fn in {"log", "ln", "log10"} and (
+                args[0].is_nonpositive or (args[0].is_number and not args[0].is_positive)
+            ):
                 raise ValueError("Logarithm has no real domain")
             if fn == "sqrt" and args[0].is_negative:
                 raise ValueError("Square root has no real domain")
@@ -1440,7 +1478,14 @@ def _calc_ast_to_sympy(
                     raise ValueError("Invalid binomial arguments")
                 return sp.binomial(args[0], args[1])
             if fn == "log":
-                if args[1] == 1 or args[1].is_positive is False:
+                if (
+                    args[1] == 1
+                    or args[1].is_positive is False
+                    or (
+                        args[1].is_number
+                        and (not args[1].is_positive or (args[1] - 1).is_zero is not False)
+                    )
+                ):
                     raise ValueError("Invalid log base")
                 return sp.log(args[0], args[1])
             if fn == "max":
