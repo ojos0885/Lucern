@@ -24,17 +24,11 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Nodes } from "mdast";
 import { isKnownLatexCommand, isMathTriggerCommand, repairCompactLatex } from "./latex-commands";
-import { mapMarkdownProse } from "./markdown-fences";
+import { displayFenceLine, DOLLAR_MATH_SPAN_RE as MATH_SPAN_RE, mapMarkdownProse } from "./markdown-fences";
 
 export { mapMarkdownProse };
 
 const INLINE_CODE_SPAN_RE = /(?<!`)(`+)(?!`)((?:(?!\1)[^\n])+?)\1(?!`)/g;
-// `$$...$$` first so a display span is never split into two inline ones.
-// Escaped dollars (`\$`, written by `escapeStrayDollars`) are literal text,
-// not delimiters; an unclosed `$$` must also never let its second `$` pair
-// with a later inline `$...$`.
-const MATH_SPAN_RE =
-  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^\\$\n])+?(?<!\s)\$/g;
 const CJK_RE =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[，。、；：？！（）《》「」【】…—]/u;
 const LATEX_STRUCTURE_RE = /\\[a-zA-Z]+|[\^_]|\\\\/;
@@ -195,7 +189,8 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
   if (!value || value.includes("\n\n")) return false;
   if (value.includes(MASK_PREFIX)) return false;
   // A comparison can end immediately before the real opener, as in "$5=$x$".
-  if (/^\d[\d.,]*\s*[=<>≤≥≠≈×÷−]+$/.test(value)) return false;
+  if (/^\d[\d.,]*\s*[:：=<>≤≥≠≈×÷−]+$/.test(value)) return false;
+  if (/^\d[\d.,]*\s*[-+*/]\s*\p{Script=Han}+[，。；：！？]/u.test(value)) return false;
   // A mixed escape in a range, as in "$5-\$10；计算$x$".
   if (/^\d[\d.,]*\s*[-+–—/]\s*\\\$\d[\d.,]*(?:[，。；：！？]|[.,:;!?]\s)/.test(body)) {
     return false;
@@ -944,7 +939,7 @@ const DISPLAY_FENCE_BARE_RE = /^ {0,3}\$\$\s*$/;
 // A complete multiline display can end directly after its final TeX token.
 // Requiring a line of its own made the opening fence look abandoned, while
 // another full display on a later line must not be mistaken for its close.
-const DISPLAY_FENCE_CLOSE_RE = /^(?: {0,3}\${2,}|[^$]*[^\\$]\$\$)\s*$/;
+const DISPLAY_FENCE_CLOSE_RE = /^(?: {0,3}\${2,}|[^$]*[^\\$]\$\$)\s*(?:$|[，。！？；,.!?;])/;
 
 /**
  * Keep an abandoned `$$` from eating the rest of the answer.
@@ -967,7 +962,15 @@ function maskUnclosedDisplayFences(text: string): Mask {
     let escape = false;
     if (ESCAPED_DISPLAY_FENCE_OPEN_RE.test(lines[i])) {
       abandoned = true;
-    } else if (DISPLAY_FENCE_OPEN_RE.test(lines[i]) || DISPLAY_FENCE_BARE_RE.test(lines[i])) {
+    } else if (lines[i].includes("$$")) {
+      const leading = DISPLAY_FENCE_OPEN_RE.test(lines[i]) || DISPLAY_FENCE_BARE_RE.test(lines[i]);
+      // "求 $$" may also start a multi-line display. Its closing fence
+      // must not be escaped as a new abandoned opener.
+      if (!leading) {
+        const markers = displayFenceLine(lines[i]);
+        const first = markers.indexOf("$$");
+        if (first === -1 || first !== markers.lastIndexOf("$$")) continue;
+      }
       let close = -1;
       for (let j = i + 1; j < lines.length; j += 1) {
         if (DISPLAY_FENCE_CLOSE_RE.test(lines[j])) {
@@ -975,11 +978,13 @@ function maskUnclosedDisplayFences(text: string): Mask {
           break;
         }
         if (/^ {0,3}\$\$/.test(lines[j])) break;
+        if (!leading && (!lines[j].trim() || displayFenceLine(lines[j]).includes("$$"))) break;
       }
       if (close !== -1) {
         i = close;
         continue;
       }
+      if (!leading) continue;
       abandoned = true;
       escape = true;
     }
@@ -1095,14 +1100,18 @@ export function bufferStreamingInlineMath(
  * Apply only at render time so storage, copy and source lines stay intact.
  */
 export function protectMathDollarsForRemark(content: string): string {
-  if (!content.includes("\\$")) return content;
+  if (!content.includes("\\$") && !content.includes("$$")) return content;
   return mapMarkdownProse(content, (text) => {
     const code = maskSpans(text, INLINE_CODE_SPAN_RE, "CODE");
     const safe = code.masked.replace(MATH_SPAN_RE, (span) => {
       if (span.startsWith("$$")) return span;
-      const body = span.slice(1, -1);
-      if (!body.includes("\\$") || !plausibleMathBody(body, true)) return span;
-      return "$$ " + body + " $$";
+      // Split $x$$y$ only for micromark. The original TeX and copied
+      // Markdown stay intact, including literal dollars inside a formula.
+      return span.slice(1, -1).split(/(?<!\\)\$\$/).map((body) =>
+        body.includes("\\$") && plausibleMathBody(body, true)
+          ? "$$ " + body + " $$"
+          : "$" + body + "$",
+      ).join("\u200B");
     });
     return code.restore(safe);
   });
@@ -1306,12 +1315,20 @@ export function wrapBareScriptMath(content: string): string {
   const parseSource = content.replace(scriptedSymbol, (symbol) => symbol.replaceAll("_", "\uE000"));
   visit(fromMarkdown(parseSource));
   const protectedRanges: [number, number][] = [];
+  // Literal dollars in code must not pair with real math outside it.
+  // Keep the same positions as the Markdown AST.
+  const hideCode = (span: string) => span.replace(/[^\n]/g, " ");
+  const proseOnly = mapMarkdownProse(
+    content,
+    (text) => text.replace(INLINE_CODE_SPAN_RE, hideCode),
+    hideCode,
+  );
   for (const pattern of [
     MATH_SPAN_RE,
     /<code\b[^>]*>[\s\S]*?<\/code>|<pre\b[^>]*>[\s\S]*?<\/pre>|\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+/gi,
     /^ {0,3}\\\$\\\$(?!\s*$)(?!.*\$\$)[^\n]*/gm,
   ]) {
-    for (const match of content.matchAll(pattern)) {
+    for (const match of proseOnly.matchAll(pattern)) {
       protectedRanges.push([match.index, match.index + match[0].length]);
     }
   }

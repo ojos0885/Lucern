@@ -9,7 +9,8 @@ import RichInlineMarkdown from "@/components/common/RichInlineMarkdown";
 import RichMarkdownRenderer from "@/components/common/RichMarkdownRenderer";
 import { initI18n } from "@/i18n/init";
 import { hasMarkdownMath, processMarkdownContent } from "@/lib/latex";
-import { normalizeMathMarkup } from "@/lib/latex-normalize";
+import { normalizeMathMarkup, protectMathDollarsForRemark } from "@/lib/latex-normalize";
+import { normalizeMarkdownForDisplay, stabilizeStreamingMarkdown } from "@/lib/markdown-display";
 
 initI18n("en");
 afterEach(cleanup);
@@ -361,4 +362,97 @@ describe("streaming formula boundaries", () => {
       expect(processMarkdownContent(text, { isStreaming: true })).toBe(text);
     }
   });
+});
+
+
+describe("adjacent inline math and display fences", () => {
+  it("protects the second formula from citation links and empty HTML cleanup", () => {
+    for (const formula of ["$x$$x_{i} = [12, 15]$", "$x$$\\text{<details></details>}$"]) {
+      const result = normalizeMarkdownForDisplay("参见 [3]，代入 " + formula + "。");
+      expect(result).toContain("[3](#references");
+      expect(result).toContain(formula);
+      expect(normalizeMarkdownForDisplay(result)).toBe(result);
+    }
+  });
+
+  it.each(["", "求 ", "前面是 $x$$y$，再算 ", "示例 `$$`，求 "])(
+    "does not escape the closing fence after %s",
+    (prefix) => {
+      for (const end of ["。", "，求值。", ", then evaluate.", "!"]) {
+        const source = prefix + "$$\nx^2+1\n$$" + end;
+        expect(normalizeMathMarkup(source)).toBe(source);
+      }
+    },
+  );
+
+  it.each(Object.entries(renderers))("preserves every formula in %s", async (_, view) => {
+    const source = [
+      "代入 $x$$y$$z$，再算 $2\\times x$$-\\frac12$$\\sqrt2$。",
+      "价格$100，再算$\\$5$$\\$10$$x_1$。",
+      "例 `$x$$y$`，然后 $u$$v$$w$$z$。",
+    ].join("\n\n");
+    const { container } = render(view(source));
+    const expected = [
+      "x",
+      "y",
+      "z",
+      "2\\times x",
+      "-\\frac{1}{2}",
+      "\\sqrt{2}",
+      "\\$5",
+      "\\$10",
+      "x_1",
+      "u",
+      "v",
+      "w",
+      "z",
+    ];
+    await waitFor(() =>
+      expect(
+        Array.from(container.querySelectorAll(".katex annotation"), (node) => node.textContent),
+      ).toEqual(expected),
+    );
+    expect(container).toHaveTextContent("价格$100");
+    expect(container.querySelector("code")).toHaveTextContent("$x$$y$");
+    expect(container.querySelector(".katex-error, .dt-math-error, .katex-display")).toBeNull();
+  });
+
+  it.each([
+    "示例 `$$`，求",
+    "示例 ``a$``，再算",
+    "~~~md\n$$x$$\n~~~\n",
+    "成本 $100，计算",
+    "另付$10+运费，算",
+    "$100:",
+    "预算 $50-$100，另算",
+  ])("distinguishes touching dollars and display math after %s", async (prefix) => {
+    const source = prefix + "$2\\times x$$\\frac12$$e^x$，求$$\nx^2+1\n$$，取正值。";
+    expect(stabilizeStreamingMarkdown(source)).toBe(source);
+    const math = normalizeMathMarkup(source);
+    expect(normalizeMathMarkup(math)).toBe(math);
+    const text = processMarkdownContent(source, { isStreaming: true });
+    expect(processMarkdownContent(text, { isStreaming: true })).toBe(text);
+    expect(text).not.toContain("\u200B");
+    const safe = protectMathDollarsForRemark(text);
+    expect(protectMathDollarsForRemark(safe)).toBe(safe);
+    const { container } = render(<RichMarkdownRenderer content={source} isStreaming enableMath />);
+    await waitFor(() =>
+      expect(Array.from(container.querySelectorAll(".katex annotation"), (n) => n.textContent)).toEqual(
+        ["2\\times x", "\\frac{1}{2}", "e^x", "x^2+1"],
+      ),
+    );
+    expect(container.querySelectorAll(".katex-display")).toHaveLength(1);
+    expect(container).toHaveTextContent("取正值。");
+    expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
+  });
+
+  it.each(["`$$`", "``x$y``", "~~~\n$$\n~~~"])(
+    "keeps the code %s out of later display formulas",
+    (code) => {
+      const source = code + "\n$x$$e^x$\n$$\nx^2\n$$";
+      expect(normalizeMathMarkup(source)).toBe(source);
+      expect(stabilizeStreamingMarkdown(source)).toBe(source);
+      expect(processMarkdownContent(source, { isStreaming: true })).toBe(source);
+    },
+  );
 });

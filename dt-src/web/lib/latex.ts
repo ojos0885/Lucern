@@ -6,7 +6,7 @@
  * This utility converts between formats.
  */
 
-import { mapMarkdownProse } from "./markdown-fences";
+import { displayFenceLine, mapMarkdownProse } from "./markdown-fences";
 import { repairCompactLatex } from "./latex-commands";
 import { normalizeAtxHeadings } from "./markdown-display";
 import { resolveDocumentEquationRefs } from "./math-equation-refs";
@@ -86,16 +86,17 @@ function countFences(line: string): number {
 
 /**
  * The line that closes a display block opened above `start`: the next line
- * with a single `$$`, at its end. A blank line or a line that opens another
- * block first means there is nothing to close.
+ * with a single `$$` at its end or before punctuation. A blank line or
+ * another block opener means there is nothing to close.
  */
 function findDisplayClose(lines: string[], start: number): number {
   for (let j = start; j < lines.length; j++) {
     const trimmed = lines[j].trim();
     if (!trimmed) return -1;
-    const fences = countFences(trimmed);
+    const markers = displayFenceLine(trimmed);
+    const fences = countFences(markers);
     if (fences === 0) continue;
-    return fences === 1 && trimmed.endsWith("$$") ? j : -1;
+    return fences === 1 && /\$\$(?:$|[ \t]*[，。！？；,.!?;])/.test(markers) ? j : -1;
   }
   return -1;
 }
@@ -135,12 +136,18 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
     // `$$` hugging a formula that spans several lines, e.g.
     // `$$a = b\\` / `c = d$$` (#1623). remark-math only reads a multi-line
     // display block with each fence on its own line, so move them there.
-    if (trimmed.startsWith("$$") && countFences(trimmed) === 1) {
+    const markers = displayFenceLine(line);
+    const openAt = markers.indexOf("$$");
+    if (openAt !== -1 && countFences(markers) === 1) {
       const endIdx = findDisplayClose(lines, i + 1);
+      const prefix = line.slice(0, openAt).trimEnd();
+      const closeAt = endIdx === -1 ? -1 : displayFenceLine(lines[endIdx]).lastIndexOf("$$");
+      const suffix = endIdx === -1 ? "" : lines[endIdx].slice(closeAt + 2).trim();
       // A leading tab or form feed can be the prefix of a decoded TeX command.
-      const first = repairCompactLatex(trimmed.slice(2)).trim();
-      const last = endIdx === -1 ? "" : repairCompactLatex(lines[endIdx].trimEnd().slice(0, -2)).trim();
-      if (endIdx !== -1 && (first || last)) {
+      const first = repairCompactLatex(line.slice(openAt + 2)).trim();
+      const last = endIdx === -1 ? "" : repairCompactLatex(lines[endIdx].slice(0, closeAt)).trim();
+      if (endIdx !== -1 && (prefix || first || last || suffix)) {
+        if (prefix) result.push(prefix);
         result.push("$$");
         if (first) result.push(first);
         for (let j = i + 1; j < endIdx; j++) {
@@ -148,6 +155,7 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
         }
         if (last) result.push(last);
         result.push("$$");
+        if (suffix) result.push(suffix);
         i = endIdx;
         continue;
       }
@@ -172,7 +180,9 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
           return `\uE000EDCODE_${idx}\uE001`;
         })
       : line;
-    const rewritten = maskedLine.replace(/\$\$((?:\\.|[^$\\\n])+?)\$\$/g, (match, expr: string) => {
+    const maskedMarkers = line === maskedLine ? markers : displayFenceLine(maskedLine);
+    const rewritten = maskedLine.replace(/\$\$((?:\\.|[^$\\\n])+?)\$\$/g, (match, expr: string, offset: number) => {
+      if (!maskedMarkers.startsWith("$$", offset)) return match;
       if (/\\begin\s*\{\s*(?:align|alignedat|alignat|equation|gather|multline|flalign|eqnarray)\*?\s*\}|\\(?:tag|label)\b/.test(expr)) {
         return match;
       }

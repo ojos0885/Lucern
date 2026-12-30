@@ -1,6 +1,6 @@
 "use client";
 
-import { mapMarkdownProse } from "./markdown-fences";
+import { displayFenceLine, DOLLAR_MATH_SPAN_RE, mapMarkdownProse } from "./markdown-fences";
 
 const INVISIBLE_CONTROL_REGEX =
   /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
@@ -144,8 +144,10 @@ const INLINE_CODE_SPAN_REGEX = /(?<!`)(`+)(?!`)(?:(?!\1)[^\n])+?\1(?!`)/g;
 // The inline form mirrors remark-math's "tight" rule — no space just inside the
 // delimiters — so prose currency like "$5 and $10" is not swallowed, while real
 // inline math ($x = [1, 5, 9]$) is protected from citation linkification.
-const MATH_SPAN_REGEX =
-  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
+const MATH_SPAN_REGEX = new RegExp(
+  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/.source + "|" + DOLLAR_MATH_SPAN_RE.source,
+  "g",
+);
 
 /** Look only at tags in prose. Literal examples inside code and math are inert. */
 export function hasAllowedHtmlTag(source: string): boolean {
@@ -1140,6 +1142,7 @@ export function stabilizeStreamingMarkdown(content: string): string {
     }
 
     // Track display math delimiters outside fenced code and inline backtick spans.
+    const markers = mathOpenToken ? line : displayFenceLine(line);
     let idx = 0;
     while (idx < line.length) {
       if (!mathOpenToken && line[idx] === "`") {
@@ -1174,7 +1177,7 @@ export function stabilizeStreamingMarkdown(content: string): string {
         idx += 2;
         continue;
       }
-      if (line[idx] === "$" && line[idx + 1] === "$") {
+      if (markers[idx] === "$" && markers[idx + 1] === "$") {
         if (!mathOpenToken) {
           mathOpenToken = "$$";
           mathOpenLine = i;
