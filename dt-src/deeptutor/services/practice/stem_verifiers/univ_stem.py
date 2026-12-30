@@ -4673,17 +4673,21 @@ def _parse_checked_scalar(token: str) -> Any:
     return value
 
 
-def _matrix_from_cells(rows: list[list[str]]) -> Any:
+def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) -> Any:
     import sympy as sp
 
     if not rows or not rows[0] or max(len(rows), len(rows[0])) > _MATRIX_MAX_DIM:
         return None
     if len(rows) * len(rows[0]) > _MATRIX_MAX_CELLS or any(len(r) != len(rows[0]) for r in rows):
         return None
+    if deadline is None:
+        deadline = time.monotonic() + _CALC_PARSE_SECONDS
     parsed = []
     for row in rows:
         values = []
         for cell in row:
+            if time.monotonic() >= deadline:
+                return None
             token = cell.strip()
             if len(token) >= 2 and token[0] in ("'", '"') and token[0] == token[-1]:
                 token = token[1:-1]
@@ -4694,17 +4698,17 @@ def _matrix_from_cells(rows: list[list[str]]) -> Any:
                 return None
             values.append(value)
         parsed.append(values)
-    return sp.Matrix(parsed)
+    return sp.Matrix(parsed) if time.monotonic() < deadline else None
 
 
-def _parse_single_matrix_env(body: str) -> Any:
+def _parse_single_matrix_env(body: str, deadline: float) -> Any:
     rows = body.strip().split(r"\\")
     if rows and not rows[-1].strip():
         rows.pop()  # LaTeX permits an explicit break after the last row.
-    return _matrix_from_cells([row.split("&") for row in rows])
+    return _matrix_from_cells([row.split("&") for row in rows], deadline=deadline)
 
 
-def _parse_bracket_matrix(s: str) -> Any:
+def _parse_bracket_matrix(s: str, deadline: float) -> Any:
     transpose = re.search(r"\^\s*(?:[Tt]|\\top|\{\s*(?:[Tt]|\\top)\s*\})$", s)
     if transpose:
         s = s[: transpose.start()].rstrip()
@@ -4741,12 +4745,39 @@ def _parse_bracket_matrix(s: str) -> Any:
             )
         else:
             return None
-    matrix = _matrix_from_cells(rows)
+    matrix = _matrix_from_cells(rows, deadline=deadline)
     return matrix.T if transpose and matrix is not None else matrix
+
+
+def _matrix_divisor_ok(value: Any) -> bool:
+    return (
+        value is not None
+        and value.is_zero is not True
+        and (not value.is_number or value.is_zero is False)
+    )
+
+
+def _matrix_product_ok(left: Any, right: Any) -> bool:
+    if left.cols != right.rows or left.rows * right.cols > _MATRIX_MAX_CELLS:
+        return False
+    if not left.free_symbols and not right.free_symbols:
+        return True
+
+    # A compact product of matrices of sums can be enormous when expanded.
+    def terms(matrix: Any) -> int:
+        return max(_est_calc_terms(cell, _MUL_TERM_CAP) for cell in matrix)
+
+    return left.cols * terms(left) * terms(right) <= _MUL_TERM_CAP
 
 
 def parse_matrix_literal(raw: str) -> Any:
     """Parse LaTeX matrix (incl. pre/post scalar factors, matrix products, LHS labels), nested list, or `(1,2,3)^T`."""
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    value = _read_matrix_literal(raw, deadline)
+    return value if time.monotonic() < deadline else None
+
+
+def _read_matrix_literal(raw: str, deadline: float) -> Any:
     s = str(raw or "").strip().strip("$").strip()
     if not s or len(s) > 4096:
         return None
@@ -4762,9 +4793,9 @@ def parse_matrix_literal(raw: str) -> Any:
         flags=re.S,
     )
     if m_frac_mat:
-        m_inner = parse_matrix_literal(m_frac_mat.group(1))
+        m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline)
         den_s = _parse_checked_scalar(m_frac_mat.group(2))
-        if m_inner is not None and den_s is not None and den_s != 0:
+        if m_inner is not None and _matrix_divisor_ok(den_s):
             return m_inner / den_s
 
     env_pat = re.compile(
@@ -4787,13 +4818,15 @@ def parse_matrix_literal(raw: str) -> Any:
                     valid_chain = False
                     break
             body = mm.group("body")
+            columns = None
             if mm.group("env") == "array":
                 spec = re.match(r"\s*\{[clr|\s]+\}", body)
                 if not spec:
                     return None
+                columns = len(re.findall(r"[clr]", spec[0]))
                 body = body[spec.end() :]
-            mat_i = _parse_single_matrix_env(body)
-            if mat_i is None:
+            mat_i = _parse_single_matrix_env(body, deadline)
+            if mat_i is None or (columns is not None and mat_i.cols != columns):
                 valid_chain = False
                 break
             mats.append(mat_i)
@@ -4801,7 +4834,7 @@ def parse_matrix_literal(raw: str) -> Any:
             try:
                 prod = mats[0]
                 for mat_i in mats[1:]:
-                    if prod.cols != mat_i.rows:
+                    if time.monotonic() >= deadline or not _matrix_product_ok(prod, mat_i):
                         return None
                     prod = prod * mat_i
                 # Pre-factor (e.g. `\frac{1}{ad-bc}`, `-2`, `1/2 *`)
@@ -4823,7 +4856,7 @@ def parse_matrix_literal(raw: str) -> Any:
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
                         scal_post = _parse_checked_scalar(m_div.group(1))
-                        if scal_post is None or scal_post == 0:
+                        if not _matrix_divisor_ok(scal_post):
                             return None
                         prod = prod / scal_post
                     elif m_mul:
@@ -4836,7 +4869,7 @@ def parse_matrix_literal(raw: str) -> Any:
                 return prod
             except Exception:
                 return None
-    return _parse_bracket_matrix(s)
+    return _parse_bracket_matrix(s, deadline)
 
 
 def _parse_coordinate_list(raw: str, *, spectrum: bool = False) -> list[Any] | None:
