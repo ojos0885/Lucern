@@ -45,11 +45,12 @@ async function fixture(t, guest) {
   ipcMain.handle = (name, fn) => { if (name === 'learning-browser:command') command = fn; };
   ipcMain.removeHandler = () => { command = undefined; };
   session.fromPartition = () => guest;
-  const browser = attachLearningBrowser(window, () => owner);
+  let current = owner;
+  const browser = attachLearningBrowser(window, () => current);
   t.after(() => window.emit('closed'));
   const run = (action, payload) => command({ sender: owner, senderFrame: owner.mainFrame }, action, payload);
   const open = () => run('open', { url: 'https://www.youtube.com/watch?v=testfixture' });
-  return { browser, events, open, owner, window, run };
+  return { browser, events, open, owner, window, run, replaceOwner(next) { current = next; } };
 }
 
 for (const fault of ['throw', 'reject', 'stall', 'partition']) {
@@ -153,6 +154,49 @@ for (const action of ['hide', 'navigate', 'close']) {
       assert.equal((await open()).ok, true);
       assert.equal(setups, 2);
     }
+  });
+}
+
+for (const step of ['active', 'already hidden', 'hide', 'close', 'new page', 'new open', 'opening', 'sleep', 'suspended']) {
+  test(`an OOM retry belongs to the visible study page on ${step}`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const guest = studySession();
+    guest.clearCache = async () => {};
+    const { browser, owner, open, window, replaceOwner } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    const previous = guest.contents;
+    guest.contents = studySession().contents;
+    const fetch = owner.session.fetch;
+    const hold = Promise.withResolvers();
+    let probes = 0, loads = 0;
+    owner.session.fetch = async (...args) => {
+      ++probes;
+      if (step === 'new open' || step === 'opening') await hold.promise;
+      return fetch(...args);
+    };
+    guest.contents.loadURL = async () => { ++loads; };
+    if (step === 'already hidden') browser.hide();
+    let manual;
+    if (step === 'opening') {
+      manual = open();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(probes, 2);
+    }
+    previous.emit('render-process-gone', {}, { reason: 'oom' });
+    if (step === 'hide') browser.hide();
+    if (step === 'close') window.emit('closed');
+    if (step === 'new page') replaceOwner({ ...owner, mainFrame: {} });
+    if (step === 'sleep') browser.onPowerSuspend();
+    if (step === 'suspended') browser.onResourceGuardLevel('SUSPENDED');
+    if (step === 'new open') manual = open();
+    await new Promise(resolve => setImmediate(resolve));
+    t.mock.timers.tick(1500);
+    hold.resolve();
+    await manual;
+    await new Promise(resolve => setImmediate(resolve));
+    const expected = step === 'active' || manual;
+    assert.equal(probes, expected ? 2 : 0);
+    assert.equal(loads, expected ? 1 : 0);
   });
 }
 

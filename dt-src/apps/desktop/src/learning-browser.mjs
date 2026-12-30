@@ -302,6 +302,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let closed = false;
   let lastHideGeneration = 0;
   let routeProbe;
+  let restartTimer;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
     visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
@@ -736,6 +737,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }
 
   function disposeView() {
+    clearTimeout(restartTimer);
     beginNavigation();
     surfaceVisible = false;
     autoBoardWatcher.resetLecture('');
@@ -783,6 +785,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }
 
   function hide() {
+    clearTimeout(restartTimer);
     captureScope.clear();
     lastHideGeneration = ++generation;
     routeProbe?.abort();
@@ -1034,6 +1037,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     opening = opening.catch(() => {}).then(() => {
       // Preserve ordered opens from the same page, including rapid clicks.
       if (queuedAt < lastHideGeneration || getOwner() !== owner || !onRoute()) return;
+      // A manual open may already be in flight when the previous renderer dies.
+      if (options?.restart && (view || !shown || failedURL !== url ||
+          powerSuspended || resourceGuardLevel === 'SUSPENDED')) return;
       return open(url, options);
     });
     return opening;
@@ -1049,6 +1055,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     const target = learningSite(url, opts);
     if (!target) throw new Error('browser_unsupported_site');
     const domesticTarget = isDomesticLearningUrl(target, opts);
+    clearTimeout(restartTimer);
     const version = ++generation;
     routeProbe?.abort();
     const probe = new AbortController();
@@ -1208,6 +1215,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       window.contentView.addChildView(view);
       const wc = view.webContents;
       const attached = view;
+      const owner = getOwner();
       wc.once('destroyed', () => {
         if (view === attached) disposeView();
       });
@@ -1379,12 +1387,14 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
         disposeView();
         failedURL = targetUrl;
         update({ loading: false, error: 'browser_load_failed', errorDetail: reason });
-        if (decision.allowRestart && targetUrl && onRoute()) {
-          setTimeout(() => {
-            if (onRoute() && failedURL === targetUrl) {
-              void open(targetUrl, { force: true, recover: false }).catch(() => {});
+        if (decision.allowRestart && targetUrl && shown && onRoute()) {
+          restartTimer = setTimeout(() => {
+            restartTimer = undefined;
+            if (getOwner() === owner) {
+              void queueOpen(targetUrl, { force: true, recover: false, restart: true }).catch(() => {});
             }
           }, decision.delayMs);
+          restartTimer.unref?.();
         }
       });
       wc.on('enter-html-full-screen', () =>
