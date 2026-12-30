@@ -5803,6 +5803,38 @@ def _load_linalg_json(raw: str) -> Any:
     )
 
 
+def _finite_matrix_entries(matrix: Any) -> bool:
+    return all(
+        not entry.free_symbols or (entry.is_finite is True and entry.is_real is True)
+        for entry in matrix
+    )
+
+
+def _proved_invertible(matrix: Any) -> bool:
+    """A generic determinant may vanish at a permitted parameter value."""
+    if (
+        matrix.rows != matrix.cols
+        or not _matrix_elimination_ok(matrix)
+        or not _finite_matrix_entries(matrix)
+    ):
+        return False
+    det = matrix.det()
+    if det.is_zero is None:
+        det = _simplify_checked(det)
+    return det.is_zero is False
+
+
+def _parameterized_columns_ok(matrix: Any) -> bool:
+    """For real columns, independence is equivalent to an invertible Gram matrix."""
+    if not matrix.free_symbols:
+        return True
+    if matrix.rows == matrix.cols:
+        return _proved_invertible(matrix)
+    if not _finite_matrix_entries(matrix) or not _matrix_product_ok(matrix.T, matrix):
+        return False
+    return _proved_invertible(matrix.T * matrix)
+
+
 def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
     """Reject oversized and ragged vector collections before stacking or reducing."""
     if not isinstance(raw, list) or len(raw) > _MATRIX_MAX_DIM:
@@ -5816,8 +5848,10 @@ def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
         if v is None or v.rows < len(raw) or (vectors and v.rows != vectors[0].rows):
             return None
         vectors.append(v)
-    if vectors and not _matrix_elimination_ok(sp.Matrix.hstack(*vectors)):
-        return None
+    if vectors:
+        matrix = sp.Matrix.hstack(*vectors)
+        if not _matrix_elimination_ok(matrix) or not _parameterized_columns_ok(matrix):
+            return None
     return vectors if time.monotonic() < deadline else None
 
 
@@ -6291,7 +6325,7 @@ def _verify_linalg_json(
             if A_mat is None:
                 Pe = _get_mat(exp_obj, "P")
                 Le = _get_mat(exp_obj, "Lambda")
-                if Pe is not None and Le is not None and Pe.det() != 0:
+                if Pe is not None and Le is not None and _proved_invertible(Pe):
                     A_mat = Pe * Le * Pe.inv()
             if Pa is not None and La is not None and A_mat is not None:
                 if (
@@ -6299,7 +6333,7 @@ def _verify_linalg_json(
                     and La.shape == A_mat.shape
                     and La.is_diagonal()
                 ):
-                    if Pa.det() == 0:
+                    if not _proved_invertible(Pa):
                         return _sv_fail(
                             "ul_eigvec_zero_accepted",
                             details="对角化矩阵 P 必须可逆（列向量线性无关）。",
@@ -6472,6 +6506,8 @@ def _verify_linalg_json(
                 if (
                     Fa.shape == (A_mat.rows, r)
                     and Ga.shape == (r, A_mat.cols)
+                    and _finite_matrix_entries(Fa)
+                    and _finite_matrix_entries(Ga)
                     and Fa.rank() == r
                     and Ga.rank() == r
                     and _mat_zero(Fa * Ga - A_mat)
@@ -6499,7 +6535,11 @@ def _verify_linalg_json(
                     std_form = Pe * A_mat * Qe
             if Pa is not None and Qa is not None and A_mat is not None and std_form is not None:
                 if Pa.rows == Pa.cols == A_mat.rows and Qa.rows == Qa.cols == A_mat.cols:
-                    if Pa.det() != 0 and Qa.det() != 0 and _mat_zero(Pa * A_mat * Qa - std_form):
+                    if (
+                        _proved_invertible(Pa)
+                        and _proved_invertible(Qa)
+                        and _mat_zero(Pa * A_mat * Qa - std_form)
+                    ):
                         return _sv_ok(
                             "stem_univ_linalg",
                             "矩阵等价标准形变换 PAQ = B 验证通过。",
@@ -6521,13 +6561,13 @@ def _verify_linalg_json(
             if A_mat is None:
                 Ce = _get_mat(exp_obj, "C")
                 De = _get_mat(exp_obj, "D")
-                if Ce is not None and De is not None and Ce.det() != 0:
+                if Ce is not None and De is not None and _proved_invertible(Ce):
                     A_mat = (Ce.T).inv() * De * Ce.inv()
             if Ca is not None and Da is not None and A_mat is not None:
                 if (
                     Ca.rows == Ca.cols == A_mat.rows
                     and Da.shape == A_mat.shape
-                    and Ca.det() != 0
+                    and _proved_invertible(Ca)
                     and Da.is_diagonal()
                 ):
                     if _mat_zero(Ca.T * A_mat * Ca - Da):
