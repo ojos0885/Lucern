@@ -67,3 +67,67 @@ async def test_failure_while_cancelling_does_not_resume_election_or_leak_the_los
         await asyncio.gather(*pending, return_exceptions=True)
         await leader.close()
         await coordinator.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("single_worker", [True, False])
+@pytest.mark.parametrize("interrupt", ["cancel", "second_close"])
+async def test_shutdown_finishes_each_cleanup_once_before_releasing_the_lease(
+    single_worker, interrupt
+):
+    coordinator = MemoryCoordinator()
+    started = asyncio.Event()
+    stopping = asyncio.Event()
+    unlock = asyncio.Event()
+    calls = []
+
+    async def start():
+        started.set()
+
+    async def stop_first():
+        calls.append("first")
+
+    async def stop_last():
+        calls.append("last")
+        stopping.set()
+        await unlock.wait()
+        calls.append("unlocked")
+
+    leader = BackgroundLeaderSupervisor(
+        coordinator,
+        "desktop",
+        start_callbacks=[lambda: asyncio.sleep(0), start],
+        stop_callbacks=[stop_first, stop_last],
+        single_worker=single_worker,
+    )
+    await leader.start()
+    await asyncio.wait_for(started.wait(), timeout=2)
+    closing = asyncio.create_task(leader.close())
+    other = None
+    try:
+        await asyncio.wait_for(stopping.wait(), timeout=2)
+        if interrupt == "cancel":
+            closing.cancel()
+            await asyncio.sleep(0)
+            closing.cancel()
+        else:
+            other = asyncio.create_task(leader.close())
+        await asyncio.sleep(0)
+        assert not closing.done()
+        if not single_worker:
+            assert await coordinator.leader_id() == "desktop"
+        unlock.set()
+        if interrupt == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await closing
+        else:
+            await asyncio.wait_for(asyncio.gather(closing, other), timeout=2)
+        assert calls == ["last", "unlocked", "first"]
+        assert await coordinator.leader_id() is None
+        assert leader._heartbeat_task is None
+    finally:
+        unlock.set()
+        pending = [task for task in (closing, other) if task is not None]
+        await asyncio.gather(*pending, return_exceptions=True)
+        await leader.close()
+        await coordinator.close()

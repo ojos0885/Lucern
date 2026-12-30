@@ -45,6 +45,7 @@ class BackgroundLeaderSupervisor:
         self._task: asyncio.Task[None] | None = None
         self._heartbeat_task: asyncio.Task[None] | None = None
         self._leadership_lost = asyncio.Event()
+        self._close_lock = asyncio.Lock()
         self._services_running = False
         self._started_service_count = 0
 
@@ -56,6 +57,14 @@ class BackgroundLeaderSupervisor:
             self._task = asyncio.create_task(self._run(), name="background-leader")
 
     async def close(self) -> None:
+        from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
+
+        # Keep the lease and heartbeat until every started service has stopped.
+        # Concurrent shutdown callers must not run the same callbacks twice.
+        async with self._close_lock:
+            await finish_worker_cleanup(self._close())
+
+    async def _close(self) -> None:
         task = self._task
         self._task = None
         if task is not None and not task.done():
