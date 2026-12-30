@@ -157,6 +157,74 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+test('a newer study status retires a pending request without losing the current account', async t => {
+  const guest = studySession();
+  const { open, owner, run } = await fixture(t, guest);
+  assert.equal((await open()).ok, true);
+  const fetch = owner.session.fetch;
+  const delayed = Promise.withResolvers();
+  let signal;
+  owner.session.fetch = (_url, options) => {
+    signal = options.signal;
+    signal.addEventListener('abort', () => delayed.reject(signal.reason), { once: true });
+    return delayed.promise;
+  };
+  const previous = run('state');
+  owner.session.fetch = fetch;
+  const current = await run('state');
+  delayed.resolve(Response.json({ authenticated: false }));
+  assert.deepEqual(await previous, { ok: true });
+  assert.equal(signal.aborted, true);
+  assert.equal(current.ok, true);
+  assert.match(current.state.url, /testfixture/);
+});
+
+for (const step of ['hide', 'close', 'navigate', 'new owner', 'new account', 'logout']) {
+  test(`a stale study status cannot retire another view on ${step}`, async t => {
+    const guest = studySession();
+    const { open, owner, replaceOwner, run, browser, window } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    let closes = 0;
+    guest.contents.close = () => { ++closes; };
+    const resume = Promise.withResolvers();
+    const fetch = owner.session.fetch;
+    let pending;
+    owner.session.fetch = async (_url, { signal }) => {
+      pending = signal;
+      await resume.promise; // Simulate a late success even after abort.
+      return Response.json({ authenticated: false });
+    };
+    const status = run('state');
+    assert.ok(pending);
+    owner.session.fetch = fetch;
+    if (step === 'hide') browser.hide();
+    if (step === 'close') window.emit('closed');
+    if (step === 'navigate') owner.getURL = () => 'http://127.0.0.1:18627/chat';
+    if (step === 'new owner') replaceOwner({ ...owner, mainFrame: {} });
+    if (step === 'new account') {
+      guest.userId = 'next';
+      guest.route = { mode: 'proxy', proxy_url: 'http://next:fixture@proxy.invalid:3128' };
+      const second = studySession();
+      second.contents.close = () => { ++closes; };
+      session.fromPartition = () => second;
+      assert.equal((await open()).ok, true);
+      guest.contents = second.contents;
+    }
+    const cancelled = pending.aborted;
+    resume.resolve();
+    const response = await status;
+    assert.equal(closes, ['close', 'new account', 'logout'].includes(step) ? 1 : 0);
+    if (step === 'logout') {
+      assert.equal(response.ok, true);
+      assert.equal(response.state.url, '');
+    } else {
+      assert.equal(response.state, undefined);
+      if (!['navigate', 'new owner'].includes(step)) assert.equal(cancelled, true);
+    }
+    if (step === 'new account') assert.deepEqual(proxyChallenge(guest.contents), ['next', 'fixture']);
+  });
+}
+
 for (const step of ['active', 'already hidden', 'hide', 'close', 'new page', 'new open', 'opening', 'sleep', 'suspended']) {
   test(`an OOM retry belongs to the visible study page on ${step}`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] });

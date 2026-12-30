@@ -302,6 +302,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   let closed = false;
   let lastHideGeneration = 0;
   let routeProbe;
+  let statusProbe;
   let restartTimer;
   const captureScope = createCaptureScope(() => ({
     owner: getOwner(), guest: view?.webContents, navigationId,
@@ -737,6 +738,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
   }
 
   function disposeView() {
+    statusProbe?.abort();
     clearTimeout(restartTimer);
     beginNavigation();
     surfaceVisible = false;
@@ -788,6 +790,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     clearTimeout(restartTimer);
     captureScope.clear();
     lastHideGeneration = ++generation;
+    statusProbe?.abort();
     routeProbe?.abort();
     shown = false;
     surfaceVisible = false;
@@ -1057,6 +1060,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     const domesticTarget = isDomesticLearningUrl(target, opts);
     clearTimeout(restartTimer);
     const version = ++generation;
+    statusProbe?.abort();
     routeProbe?.abort();
     const probe = new AbortController();
     routeProbe = probe;
@@ -1498,7 +1502,20 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       trusted(event);
 
       if (action === 'state') {
-        const auth = await localJSON('/api/auth/status', { timeoutMs: 6000 });
+        statusProbe?.abort();
+        const probe = new AbortController();
+        statusProbe = probe;
+        let auth;
+        try {
+          auth = await localJSON('/api/auth/status', { timeoutMs: 6000, signal: probe.signal });
+        } catch (error) {
+          if (!probe.signal.aborted) throw error;
+        } finally {
+          if (statusProbe === probe) statusProbe = undefined;
+        }
+        // A retired page must neither see the new account nor log it out.
+        if (probe.signal.aborted) return { ok: true };
+        trusted(event);
         const identity =
           auth.authenticated && auth.user_id
             ? createHash('sha256').update(String(auth.user_id)).digest('hex').slice(0, 24)
