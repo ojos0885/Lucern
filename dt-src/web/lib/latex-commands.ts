@@ -240,10 +240,11 @@ export function hasCompleteMathOperands(body: string, bracket = false): boolean 
   // A partial command can have balanced braces ("\\frac{1}") and still
   // cause KaTeX to fail if we synthesize a closing fence.
   if (!text || /[\\$^_+=−×÷*/-]$/.test(text)) return false;
-  // A single Greek letter is already a complete script operand, as in x_\alpha.
+  // A Greek letter or named constant is a complete operand, even at the
+  // end of a fragment. Other trailing commands may still be arriving.
   if (
     /\\[a-zA-Z]+$/.test(text) &&
-    !/[_^]\\(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega)$/i.test(text)
+    !/\\(?:alpha|beta|gamma|delta|(?:var)?epsilon|zeta|eta|(?:var)?theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|(?:var)?rho|(?:var)?sigma|tau|upsilon|(?:var)?phi|chi|psi|omega|infty|ell|hbar|partial)$/i.test(text)
   ) return false;
   // Bracketed reference numbers are literal in the final normalizer.
   // Only synthesize a close if it can actually route to the renderer.

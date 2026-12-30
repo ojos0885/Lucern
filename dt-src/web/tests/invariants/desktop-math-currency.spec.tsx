@@ -787,3 +787,76 @@ describe("bare scripts after prices and beside identifiers", () => {
     expect(container.querySelector(".katex-error, .dt-math-error")).toBeNull();
   });
 });
+
+describe("partial bare TeX operands", () => {
+  it("defers incomplete atoms until their final argument arrives", () => {
+    for (const fragment of [
+      "\\frac",
+      "\\frac1",
+      "-\\frac{a+b}",
+      "\\dfrac1",
+      "\\tfrac{\\sqrt{2}}",
+      "\\binom{n}",
+      "\\mathrm",
+      "\\mathrm{g}\\fr",
+      "\\sqrt",
+      "\\sqrt[",
+      "\\sqrt[3",
+      "\\sqrt[3]",
+      "\\frac{1}{2}\\times\\s",
+      "\\sqrt{2}\\cos\\t",
+      "\\sqrt{2}\\times\\sq",
+    ]) {
+      const source = "先看 " + fragment;
+      expect(normalizeMathMarkup(source), source).toBe(source);
+      expect(processMarkdownContent(source, { isStreaming: true }), source).toBe(source);
+    }
+  });
+  it.each(["计算 ", "价格 $100，比较 ", "Price $10 - $50, compare ", "先算 $x$，再算 "])(
+    "checks every prefix of an expression after %s",
+    (start) => {
+      for (const expression of [
+        "-\\frac12",
+        "\\dfrac13",
+        "\\tfrac32",
+        "\\sqrt[3]2",
+        "\\sqrt{x^2+1}",
+        "\\frac{a+b}{c+d}",
+        "-\\frac{\\sqrt{2}}{x+2}",
+        "\\dfrac{2x-1}{x+1}",
+        "\\frac{\\frac12}{x_1^2}",
+        "\\frac{1}{2}\\times\\sqrt2",
+        "\\frac12\\times\\beta",
+        "\\frac12\\pi",
+        "\\sqrt2\\cos\\theta",
+        "\\sqrt2\\times\\sqrt3",
+        "\\sqrt{\\frac{1}{x^2}}",
+        "\\frac12 x_{i_j}^2",
+        "\\binom{n}{k}",
+        "\\mathrm{g}\\frac{1}{2}",
+        "x_{i_j}^2\\times\\frac12",
+        "\\frac{a^2}{b^2}",
+        "\\frac a b",
+        "dfrac12",
+        "sqrt2",
+        "\\frac{1}{1+\\frac12}",
+        "\\frac{\\sin x}{x}",
+      ]) {
+        for (let n = 1; n <= expression.length; n++) {
+          const source = start + expression.slice(0, n);
+          const result = normalizeMathMarkup(source);
+          expect(normalizeMathMarkup(result), source).toBe(result);
+          for (const text of [result, processMarkdownContent(source, { isStreaming: true })]) {
+            for (const [, tex] of text.matchAll(/(?<!\\)\$([^$\n]+)\$/g)) {
+              expect(
+                () => katex.renderToString(tex, { strict: "ignore", throwOnError: true }),
+                source,
+              ).not.toThrow();
+            }
+          }
+        }
+        expect(normalizeMathMarkup(start + expression), expression).toMatch(/\$[^$\n]+\$$/);
+      }
+    },
+  );
+});

@@ -607,13 +607,26 @@ function wrapBareLatexInLine(line: string): string {
     const end = scanFragmentEnd(line, i, stopAtPipe);
     const fragment = line.slice(start, end);
 
+    // Reconsider this whole fragment on the next chunk. Retrying an inner
+    // command now could wrap a suffix (e.g. \times\s) on its own.
+    if (
+      end > i &&
+      !blocked[start] &&
+      (/[_^]\s*$/.test(fragment) ||
+        (/\\(?:[dtc]?frac|sqrt|[dt]?binom|overset|underset|math(?:rm|bf|sf|bb|it|cal|frak|tt)|[A-Za-z]{1,2}$)(?![A-Za-z])/.test(fragment) &&
+          !hasCompleteMathOperands(fragment)))
+    ) {
+      out += line.slice(i, end);
+      i = end;
+      continue;
+    }
+
     if (
       end <= i ||
       blocked[start] ||
       fragment.includes("$") ||
       fragment.includes("`") ||
       fragment.includes(MASK_PREFIX) ||
-      /[_^]\s*$/.test(fragment) ||
       !commandsAreKnown(fragment) ||
       !bracesBalanced(fragment)
     ) {
