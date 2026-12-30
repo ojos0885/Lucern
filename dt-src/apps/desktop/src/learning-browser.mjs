@@ -784,15 +784,27 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     failedURL = '';
     if (view) {
       const retiring = view;
-      if (!window.isDestroyed()) window.contentView.removeChildView(retiring);
+      try {
+        if (!window.isDestroyed()) window.contentView.removeChildView(retiring);
+      } catch (error) {
+        if (!closed) throw error;
+        // The parent may already be gone. Its child still needs closing.
+      }
       const contents = retiring.webContents;
       // The native child may already be gone, or close synchronously below.
       view = undefined;
       try {
         if (contents && !contents.isDestroyed()) contents.close();
       } catch (error) {
-        view ??= retiring;
-        throw error;
+        if (!closed) {
+          view ??= retiring;
+          throw error;
+        }
+        // Retry once outside the native window's close callback. Do not
+        // restore a detached child or block the rest of shutdown on it.
+        setImmediate(() => {
+          try { if (!contents.isDestroyed()) contents.close(); } catch { /* Native teardown. */ }
+        });
       }
     }
   }
@@ -1874,9 +1886,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     clearInterval(timer);
     clearTimeout(suspendTimer);
     clearTimeout(statsTimer);
-    disposeView();
     ipcMain.removeHandler('learning-browser:command');
     ipcMain.removeListener('lucern-guest:telemetry', handleGuestTelemetry);
+    disposeView();
   });
 
   return {

@@ -157,6 +157,36 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+for (const fault of ['detach', 'close once', 'close twice', 'manual']) {
+  test(`study teardown detaches IPC on native ${fault} failure`, async t => {
+    const guest = studySession();
+    guest.route = { mode: 'proxy', proxy_url: 'http://fixture:test@proxy.invalid:3128' };
+    const { window, open, run } = await fixture(t, guest);
+    assert.equal((await open()).ok, true);
+    const expected = ipcMain.listenerCount('lucern-guest:telemetry') - 1;
+    let attempts = 0, closed = 0;
+    guest.contents.close = () => {
+      ++attempts;
+      if (fault === 'close twice' || (attempts === 1 && fault !== 'detach')) {
+        throw new Error('native child busy');
+      }
+      ++closed;
+    };
+    if (fault === 'manual') {
+      assert.equal((await run('clear')).error, 'browser_connection_failed');
+      assert.equal(ipcMain.listenerCount('lucern-guest:telemetry'), expected + 1);
+    }
+    if (fault === 'detach') window.contentView.removeChildView = () => { throw new Error('parent gone'); };
+    assert.doesNotThrow(() => window.emit('closed'));
+    assert.equal(ipcMain.listenerCount('lucern-guest:telemetry'), expected);
+    assert.throws(() => run('state'), TypeError);
+    assert.deepEqual(proxyChallenge(guest.contents), []);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(attempts, fault === 'detach' ? 1 : 2);
+    assert.equal(closed, fault === 'close twice' ? 0 : 1);
+  });
+}
+
 test('a persistent study partition releases the retired window policy before reuse', async t => {
   const guest = studySession();
   let before, check, request;
