@@ -947,7 +947,7 @@ export function CommandPalette({
           <span aria-hidden><kbd>↑</kbd><kbd>↓</kbd> {t('navigation.paletteSelect')}</span>
           <span aria-hidden><kbd>↵</kbd> {t('navigation.paletteOpen')}</span>
           <button ref={closeButtonRef} type="button" onClick={onClose}>
-            <kbd aria-hidden>esc</kbd> {t('navigation.paletteClose')}
+            <kbd aria-hidden>{t('esc')}</kbd> {t('navigation.paletteClose')}
           </button>
         </div>
       </div>

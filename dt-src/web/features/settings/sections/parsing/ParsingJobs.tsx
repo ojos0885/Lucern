@@ -233,7 +233,7 @@ export function NotInstalledSection({
                 "Add this optional parser extra in your container deployment configuration, preserving other extras, then recreate the service.",
               )}
             </p>
-            <code className={commandClass}>parse-{engineId}</code>
+            <code className={commandClass}>{t("parse-{{engineId}}", { engineId })}</code>
             <p className="mt-1">
               {t(
                 "Startup reapplies extras. Installation failures do not stop the server: inspect startup logs, then recheck availability. Data mounts preserve user data, not installed Python packages.",
@@ -245,7 +245,7 @@ export function NotInstalledSection({
             <p>
               {t("Stop Lucern, run the extra installer in the server's Python environment, then restart.")}
             </p>
-            <code className={commandClass}>python scripts/install_extras.py parse-{engineId}</code>
+            <code className={commandClass}>{t("python scripts/install_extras.py parse-{{engineId}}", { engineId })}</code>
           </div>
           <div>
             <h3 className="font-medium text-[var(--foreground)]">{t("Wheel installation")}</h3>
@@ -254,7 +254,7 @@ export function NotInstalledSection({
                 "Stop Lucern, install the parser module in the server's Python environment, then restart with the same runtime home.",
               )}
             </p>
-            <code className={commandClass}>lucern module install parser-{engineId}</code>
+            <code className={commandClass}>{t("lucern module install parser-{{engineId}}", { engineId })}</code>
           </div>
         </div>
       </details>

@@ -120,7 +120,7 @@ export function PracticeUndoBar({
               aria-hidden="true"
               className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block"
             >
-              Ctrl+Z
+              {t('shortcuts.undo')}
             </kbd>
           </button>
         </div>

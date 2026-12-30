@@ -291,8 +291,7 @@ export default function DataMigrationSettingsSection() {
                     {row.sessions !== undefined
                       ? `${counted(row.sessions, '{{count}} conversations', '个对话')} · `
                       : ''}
-                    {counted(row.files, '{{count}} files', '个文件')} · {(row.bytes / 1024 / 1024).toFixed(1)}{' '}
-                    MB
+                    {counted(row.files, '{{count}} files', '个文件')} · {t('units.megabytes', { value: (row.bytes / 1024 / 1024).toFixed(1) })}
                   </span>
                   <span className="mt-1 block break-all text-[11px] text-[var(--muted-foreground)]">
                     {row.error || row.path}
@@ -350,7 +349,7 @@ export default function DataMigrationSettingsSection() {
           <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
             <p className="text-sm">
               {counted(preview.sessions, '{{count}} conversations', '个对话')} ·{' '}
-              {counted(preview.files, '{{count}} files', '个文件')} · {(preview.bytes / 1024 / 1024).toFixed(1)} MB
+              {counted(preview.files, '{{count}} files', '个文件')} · {t('units.megabytes', { value: (preview.bytes / 1024 / 1024).toFixed(1) })}
             </p>
             <p className="text-sm">
               {text('Included features', '包含功能')}: {preview.features.map(label).join(zh ? '、' : ', ')}

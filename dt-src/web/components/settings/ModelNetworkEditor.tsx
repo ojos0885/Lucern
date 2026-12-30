@@ -12,14 +12,14 @@ import zh from '@/locales/zh/model-network.json';
 import en from '@/locales/en/model-network.json';
 
 function useNetworkCopy() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const copy: Record<string, string> = (i18n?.resolvedLanguage ?? i18n?.language)?.startsWith('zh') ? zh : en;
-  return (key: string) => copy[key] ?? key;
+  return { t, copy: (key: string) => copy[key] ?? key };
 }
 
 type Detection = { status: 'checked' | 'partial'; candidates: { proxy_url: string; application: string; verified?: boolean }[]; checked_at: string };
 export function ModelNetworkEditor({ value, onChange }: { value?: ModelNetwork; onChange: (value: ModelNetwork) => void }) {
-  const copy = useNetworkCopy();
+  const { t, copy } = useNetworkCopy();
   const id = useId();
   const mode = value?.mode ?? 'inherit';
   const [running, setRunning] = useState(false);
@@ -58,7 +58,7 @@ export function ModelNetworkEditor({ value, onChange }: { value?: ModelNetwork; 
     <p className="max-w-prose text-sm leading-6 text-[var(--muted-foreground)]">{copy('This applies to this provider’s chat and task models. Local models always connect directly.')}</p>
     {mode === 'proxy' && <div className="space-y-3">
       <label htmlFor={`${id}-address`} className="block text-sm">{copy('Local HTTP / mixed proxy address')}</label>
-      <input id={`${id}-address`} type="url" inputMode="url" autoComplete="off" spellCheck={false} value={value?.proxy_url ?? ''} placeholder="http://127.0.0.1:7897" onChange={event => onChange({ mode: 'proxy', proxy_url: event.target.value })} className={`${inputClass} w-full`} aria-describedby={`${id}-hint`} aria-invalid={invalid || undefined} />
+      <input id={`${id}-address`} type="url" inputMode="url" autoComplete="off" spellCheck={false} value={value?.proxy_url ?? ''} placeholder={t('settings.example.proxyUrl')} onChange={event => onChange({ mode: 'proxy', proxy_url: event.target.value })} className={`${inputClass} w-full`} aria-describedby={`${id}-hint`} aria-invalid={invalid || undefined} />
       <p id={`${id}-hint`} className="text-sm leading-6 text-[var(--muted-foreground)]">{copy(invalid ? 'Enter a local HTTP address and port, such as http://127.0.0.1:7897.' : 'Detection stays on this device and does not call a model.')}</p>
       <button type="button" className={registryButton} onClick={running ? cancel : () => void detect()}><Search size={15} aria-hidden="true" />{copy(running ? 'Cancel detection' : 'Detect local proxy')}</button>
       {running && <QuietLoading />}
@@ -86,7 +86,7 @@ export function ModelNetworkEditor({ value, onChange }: { value?: ModelNetwork; 
 }
 
 export function ModelNetworkOverview() {
-  const copy = useNetworkCopy();
+  const { copy } = useNetworkCopy();
   return <section data-model-network-overview className="mb-7 border-b border-[var(--border)] pb-5">
     <h2 className="flex items-center gap-2 text-base font-semibold"><Cable size={18} aria-hidden="true" />{copy('Set connection per provider')}</h2>
     <p className="mt-2 max-w-prose text-sm leading-6 text-[var(--muted-foreground)]">{copy('Choose a provider to use a direct connection or an existing local proxy. No extra proxy app is bundled.')}</p>

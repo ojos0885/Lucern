@@ -560,7 +560,7 @@ export function LlamaIndexForm({
               data-testid="llamaindex-reranker-api-url"
               value={form.reranker_api_url ?? ""}
               maxLength={500}
-              placeholder="https://api.siliconflow.cn/v1/rerank"
+              placeholder={t("settings.example.rerankUrl")}
               onChange={(e) => set({ reranker_api_url: e.target.value })}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-foreground/25"
             />

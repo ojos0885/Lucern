@@ -441,7 +441,7 @@ export function WebDavSettings() {
             >
               {wd.rolling_backups.map((bk) => (
                 <option key={bk.filename} value={bk.filename} className={selectOptionClass}>
-                  {bk.filename} ({Math.max(1, Math.round(bk.size_bytes / 1024))} KB)
+                  {bk.filename} ({t("units.kilobytes", { value: Math.max(1, Math.round(bk.size_bytes / 1024)) })})
                 </option>
               ))}
             </select>

@@ -512,7 +512,7 @@ export default function AboutSettingsPage() {
             description={t("privateUpdates.sourceHelp")}
             control={
               <span className="text-[12.5px] text-[var(--foreground)]">
-                Lucern Desktop · main
+                {t("settings.about.desktopMain")}
               </span>
             }
           />
