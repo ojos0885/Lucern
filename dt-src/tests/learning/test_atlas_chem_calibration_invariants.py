@@ -1227,6 +1227,8 @@ def _check_exercise(review, layer, k, data, holdout):
     matrix_steps = [s for s in data["steps"] if s.get("step_id") == "s_matrix_blank"]
     review.visit(layer, k, {**data, "steps": regular_steps}, claim=False)
     for mstep in matrix_steps:
+        review.steps[k].add(mstep["step_id"])
+        review.codes[k].update(mstep["distractor_misconceptions"].values())
         assert mstep["answer_type"] == "short" and mstep.get("expected_answer"), (k, mstep)
         declared_slots = set((mstep.get("options") or {}).keys())
         unresolved = set(_find_unresolved_placeholders(mstep.get("prompt_zh") or ""))
@@ -1868,6 +1870,82 @@ def test_whiteboard_bar_labels_keep_their_units_and_chemical_amounts(subject):
         bars = {b["label"]: b["value"] for b in data["bars"]}
         assert unit == data["unit"] and len(bars) == len(data["bars"]), topic
         assert bars == pytest.approx(values, abs=1e-8), topic
+
+
+@pytest.mark.parametrize("k", ["j_chem.u05.t04.s1", "h_chem.u01.t10.s1"])
+def test_chem_matrix_grading_after_shuffle(k):
+    """Route every submitted matrix to its first failed conservation or mass check."""
+    registry = get_atlas_registry()
+    binding = registry.get_kc(k).verifier_binding
+    shown, _ = _prepare_problem_spec(registry.get_sub_kc_bank_spec(k, seed=0), seed=5)
+    step = shown.steps[-1]
+    assert step.step_id == "s_matrix_blank" and step.answer_type == "short"
+    assert step.expected_answer in step.hints[-1].prompt_zh
+    tree = offline_tutor_store.get_tutor_tree(k)
+    (branch,) = [b for b in tree["step_branches"] if b["step_id"] == step.step_id]
+    assert (
+        branch
+        == tree["step_branch_index"][step.step_id]
+        == offline_tutor_store.get_step_branch(k, step.step_id)
+    )
+    errors = {}
+    junior = k.startswith("j_")
+    if junior:
+        assert "分子个数比" in step.prompt_zh and "相对原子质量" in step.prompt_zh
+    else:
+        assert "稀" in step.prompt_zh and "水中的氮" not in step.hints[1].sub_options
+        assert "硝酸铜" in step.hints[1].sub_expected
+    slots = ("n1", "n2", "m1", "m3") if junior else ("c1", "c2", "c3", "c4")
+    choices = [list(map(int, step.options[key].split("|"))) for key in slots]
+    for values in itertools.product(*choices):
+        code = ""
+        if junior:
+            h2, o2, hydrogen_mass, water_mass = values
+            answer = r"\begin{bmatrix}%d & %d & 2 \\ %d & 32 & %d\end{bmatrix}" % values
+            if h2 != 2 or o2 != 1:
+                code = (
+                    "jc_formula_subscript_mix"
+                    if h2 == 4 or (h2 == 2 and o2 == 2)
+                    else "jc_eq_atom_unbalanced"
+                )
+            elif hydrogen_mass != h2 * 2 or water_mass != 2 * 18:
+                code = (
+                    "jc_eq_stoich_ratio_coef_miss"
+                    if hydrogen_mass == 2 or (hydrogen_mass == 4 and water_mass == 18)
+                    else "jc_formula_mr_add_mul_err"
+                )
+        else:
+            cu, acid, no, water = values
+            answer = r"\begin{bmatrix}%d & %d \\ %d & %d\end{bmatrix}" % values
+            if 2 * cu != 3 * no:
+                code = "hc_redox_e_not_balanced"
+            elif cu != 3 or acid != 3 * 2 + no or acid != 2 * water:
+                code = "hc_atom_not_balanced"
+        result = _grade_step_answer(
+            expected_answer=step.expected_answer,
+            user_answer=answer,
+            answer_type=step.answer_type,
+            options=step.options,
+            distractor_misconceptions=step.distractor_misconceptions,
+            step_checker=step.checker,
+            kc_default_checker=binding["checker"],
+            kc_default_plugin=binding["plugin"],
+            subject_id=shown.subject_id,
+            prompt_zh=step.prompt_zh,
+            language="zh",
+        )
+        assert result.is_correct == (not code), (k, answer, result)
+        assert result.misconception_code == code, (k, answer, result)
+        if code:
+            assert result.grading_tier == "stem_distractor"
+            errors[answer] = code
+        else:
+            assert answer == step.expected_answer
+    assert len(errors) == 80 and errors == step.distractor_misconceptions
+    for code in set(errors.values()):
+        assert code in MISCONCEPTION_TAXONOMY
+        question = offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        assert question.endswith("？") and step.expected_answer not in question
 
 
 def _check_grading(exercise, binding, *, seed):

@@ -42,8 +42,10 @@ from deeptutor.learning.atlas.quality_gate import run_quality_gate
 from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.step_scaffold_runtime import (
+    _grade_step_answer,
     _materialize_variant_row_spec,
     _normalize_raw_transfer_entry,
+    _prepare_problem_spec,
 )
 from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
 from tests.learning.matrix_steps import check_matrix, conclusion, matrix_answers
@@ -929,6 +931,66 @@ def test_bio_choices_distinguish_evidence_from_figure_decoration(layer):
         spec = row["spec"]
         for field, value in _strings(spec):
             assert not irrelevant.search(value), (spec["sub_kc_id"], field, value)
+
+
+def test_bio_matrix_grading_after_shuffle():
+    """A 1:2:1 count alone cannot identify the parents of each allele."""
+    k = "h_bio.u06.t01.s1"
+    registry = get_atlas_registry()
+    binding = registry.get_kc(k).verifier_binding
+    shown, _ = _prepare_problem_spec(registry.get_sub_kc_bank_spec(k, seed=0), seed=5)
+    step = shown.steps[-1]
+    assert step.step_id == "s_matrix_blank" and step.answer_type == "short"
+    assert step.expected_answer in step.hints[-1].prompt_zh
+    tree = offline_tutor_store.get_tutor_tree(k)
+    (branch,) = [b for b in tree["step_branches"] if b["step_id"] == step.step_id]
+    assert (
+        branch
+        == tree["step_branch_index"][step.step_id]
+        == offline_tutor_store.get_step_branch(k, step.step_id)
+    )
+    errors = {}
+    check_matrix(step)
+    expected = tuple("".join(sorted(pair)) for pair in product("Dd", repeat=2))
+    choices = [
+        [v.strip() for v in step.options[key].split("|")] for key in ("g11", "g12", "g21", "g22")
+    ]
+    assert all(sorted(opts) == ["DD", "Dd", "dd"] for opts in choices)
+    for cells in product(*choices):
+        answer = r"\begin{bmatrix}%s & %s \\ %s & %s\end{bmatrix}" % cells
+        code = ""
+        if cells != expected:
+            code = (
+                "hb_mendel_hypo_deduct_step_err"
+                if sorted(cells) == sorted(expected)
+                else "hb_concept_wording_causal_gap"
+            )
+        result = _grade_step_answer(
+            expected_answer=step.expected_answer,
+            user_answer=answer,
+            answer_type=step.answer_type,
+            options=step.options,
+            distractor_misconceptions=step.distractor_misconceptions,
+            step_checker=step.checker,
+            kc_default_checker=binding["checker"],
+            kc_default_plugin=binding["plugin"],
+            subject_id=shown.subject_id,
+            prompt_zh=step.prompt_zh,
+            language="zh",
+        )
+        assert result.is_correct == (not code), (k, answer, result)
+        assert result.misconception_code == code, (k, answer, result)
+        if code:
+            assert result.grading_tier == "stem_distractor"
+            errors[answer] = code
+        else:
+            assert answer == step.expected_answer
+    assert len(errors) == 80 and errors == step.distractor_misconceptions
+    assert "随机结合" in step.prompt_zh and "等比例" in step.prompt_zh
+    for code in set(errors.values()):
+        assert code in MISCONCEPTION_TAXONOMY
+        question = offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        assert question.endswith("？") and step.expected_answer not in question
 
 
 def test_no_full_distractor_is_a_valid_combination():
