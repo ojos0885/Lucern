@@ -688,6 +688,20 @@ def _nonzero_result(value: Fraction | float, nonzero: bool) -> Fraction | float:
     return value
 
 
+def _quadrantal_component(fn: str, ratio: Fraction) -> Fraction | None:
+    """Exact values only when the AST proved that the argument is k*pi/2."""
+    if ratio.denominator not in {1, 2}:
+        return None
+    index = int(2 * ratio) % 4
+    if fn == "sin":
+        return Fraction((0, 1, 0, -1)[index])
+    if fn == "cos":
+        return Fraction((1, 0, -1, 0)[index])
+    if index % 2:
+        raise ValueError("Tangent pole")
+    return Fraction(0)
+
+
 def _safe_eval_numeric(expr: str) -> Fraction | float | None:
     """Safe AST numeric evaluator supporting rationals, scientific notation, sqrt, pi."""
     s = expr.strip()
@@ -704,10 +718,15 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
     except (SyntaxError, ValueError, OverflowError, RecursionError):
         return None
 
+    # Propagate exact rational multiples of pi alongside the bounded arithmetic.
+    pi_ratios: dict[ast.AST, Fraction] = {}
+
     def _eval(node: ast.AST) -> Fraction | float:
         if time.monotonic() >= deadline:
             raise ValueError("Arithmetic time limit")
         value = _compute(node)
+        if node in pi_ratios and not _bounded_physics_value(pi_ratios[node]):
+            raise ValueError("Oversized multiple of pi")
         if not _bounded_physics_value(value):
             raise ValueError("Nonfinite or oversized value")
         return value
@@ -723,6 +742,9 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
             return Fraction(_number_token(s, node))
         if isinstance(node, ast.UnaryOp):
             val = _eval(node.operand)
+            if node.operand in pi_ratios:
+                ratio = pi_ratios[node.operand]
+                pi_ratios[node] = -ratio if isinstance(node.op, ast.USub) else ratio
             if isinstance(node.op, ast.UAdd):
                 return val
             if isinstance(node.op, ast.USub):
@@ -731,6 +753,21 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
         if isinstance(node, ast.BinOp):
             left = _eval(node.left)
             right = _eval(node.right)
+            a, b = pi_ratios.get(node.left), pi_ratios.get(node.right)
+            if a is not None and b is not None and isinstance(node.op, (ast.Add, ast.Sub)):
+                pi_ratios[node] = a + b if isinstance(node.op, ast.Add) else a - b
+            elif isinstance(node.op, ast.Mult):
+                if a is not None and isinstance(right, Fraction):
+                    pi_ratios[node] = a * right
+                elif b is not None and isinstance(left, Fraction):
+                    pi_ratios[node] = left * b
+            elif (
+                isinstance(node.op, ast.Div)
+                and a is not None
+                and isinstance(right, Fraction)
+                and right
+            ):
+                pi_ratios[node] = a / right
             if isinstance(node.op, ast.Add):
                 return left + right
             if isinstance(node.op, ast.Sub):
@@ -760,6 +797,7 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
             raise ValueError("Unsupported bin op")
         if isinstance(node, ast.Name):
             if node.id == "pi":
+                pi_ratios[node] = Fraction(1)
                 return math.pi
             raise ValueError(f"Unknown name {node.id}")
         if (
@@ -782,6 +820,10 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
                     ):
                         return Fraction(numerator, denominator)
                 return math.sqrt(float(value))
+            if fn in {"sin", "cos", "tan"} and node.args[0] in pi_ratios:
+                exact = _quadrantal_component(fn, pi_ratios[node.args[0]])
+                if exact is not None:
+                    return exact
             arg = float(value)
             if fn == "sin":
                 return math.sin(arg)
