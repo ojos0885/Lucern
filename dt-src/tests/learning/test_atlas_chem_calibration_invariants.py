@@ -1154,6 +1154,46 @@ def test_chemistry_specific_feedback_and_offline_question(subject, kc, prompt, c
     assert focus[code] in question
 
 
+def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
+    unit = _read(ATLAS / "subjects" / HIGH / "units" / "u10.json")
+    lesson = next(row for row in unit["sub_kcs"] if row["sub_kc_id"] == "h_chem.u10.t05.s3")
+    binding = lesson["visualizer_binding"]
+    raw = render_visualizer_template(binding["template_id"], binding["default_params"])
+    assert "干冰在常压下升华" in raw
+    assert "金刚石在适当高压下熔化" in raw
+    assert "熔融氯化铯" in raw
+
+    # One question also appears in generated pairs, review tables and hints.
+    prompt = "在适当高压下，金刚石直接熔化时主要破坏哪种作用？"
+    counts = Counter()
+    for layer, records in [
+        ("bank", _banks(HIGH)),
+        ("variants", (r["spec"] for r in _pack(HIGH, "variants"))),
+    ]:
+        for item in records:
+            if ".u10.t03." not in item["sub_kc_id"]:
+                continue
+            for _, value in _fields(item):
+                assert "金刚石熔化需" not in value
+                counts[layer] += value.count(prompt)
+            for step in item["steps"] + item["unseen_transfer"]["steps"]:
+                for hint in step["hints"]:
+                    if hint.get("prompt_zh") == prompt:
+                        opts = hint["sub_options"]
+                        expected = hint["sub_expected"]
+                        assert (opts[expected] if isinstance(opts, dict) else expected) == "共价键"
+                        counts["hints"] += 1
+    assert counts["bank"] == 3 and counts["variants"] == 51 and counts["hints"] > 0
+
+    trees = set()
+    for tree in _pack(HIGH, "trees"):
+        for field, value in _fields(tree):
+            if field == "socratic_zh" and "金刚石" in value and "干冰" in value:
+                assert "金刚石在适当高压下熔化" in value and "干冰在常压下升华" in value
+                trees.add(tree["sub_kc_id"])
+    assert len(trees) == 13
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

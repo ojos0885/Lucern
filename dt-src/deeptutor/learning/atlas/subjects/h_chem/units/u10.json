@@ -724,7 +724,7 @@
           "tab": "crystal",
           "mol": "CO2",
           "cell": "CsCl",
-          "subtitle_zh": "比较氯化铯、金刚石和干冰。先看组成微粒，再分析熔化时要克服的作用力和熔融后的导电性。"
+          "subtitle_zh": "比较氯化铯熔化、干冰在常压下升华和金刚石在适当高压下熔化。各自主要克服哪种作用？熔融氯化铯为什么能导电？"
         },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u10.cscl_crystal_cell"
