@@ -7556,7 +7556,8 @@ def _preprocess_prob_expr(raw: str) -> str:
     s = s.replace(r"\left", "").replace(r"\right", "")
     s = re.sub(r"\\text\{\s*([A-Za-z0-9_]+)\s*\}", r"\1", s)
     s = _expand_binom_cmds(s)
-    s = re.sub(r"(?<![A-Za-z_])(\d+(?:\.\d+)?)\s*%", r"(\1/100)", s)
+    s = s.replace(r"\%", "%").replace("％", "%")
+    s = re.sub(r"(?<![\w.])((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*%", r"(\1/100)", s)
     return s
 
 
@@ -7567,8 +7568,8 @@ def _parse_prob_sympy(raw: str) -> Any:
 def _parse_prob_inequality(raw: str) -> tuple[Any, ...] | None:
     """Parse single (`theta >= 4.2` / `4.2 <= theta`) or chained (`0 <= x <= 1` / `1 >= x >= 0`) inequalities."""
     s = _preprocess_prob_expr(raw)
-    s = s.replace(r"\le", "<=").replace(r"\leq", "<=").replace("≤", "<=")
-    s = s.replace(r"\ge", ">=").replace(r"\geq", ">=").replace("≥", ">=")
+    s = re.sub(r"\\le(?:qslant|q)?(?![A-Za-z])|≤", "<=", s)
+    s = re.sub(r"\\ge(?:qslant|q)?(?![A-Za-z])|≥", ">=", s)
     m_ch = re.fullmatch(
         r"(.+?)\s*(<=|>=|<|>)\s*([a-zA-Z\\][a-zA-Z0-9_{}\\]*)\s*(<=|>=|<|>)\s*(.+)", s
     )
@@ -7579,28 +7580,28 @@ def _parse_prob_inequality(raw: str) -> tuple[Any, ...] | None:
             op in g1 or op in g5 for op in ("<", ">")
         ):
             if op1 in ("<=", "<") and op2 in ("<=", "<"):
-                lo = _parse_prob_sympy(g1)
-                hi = _parse_prob_sympy(g5)
+                lo = _parse_checked_scalar(g1)
+                hi = _parse_checked_scalar(g5)
                 if lo is not None and hi is not None:
                     return (var_s, op1, lo, op2, hi)
             elif op1 in (">=", ">") and op2 in (">=", ">"):
                 flip = {">=": "<=", ">": "<"}
-                lo = _parse_prob_sympy(g5)
-                hi = _parse_prob_sympy(g1)
+                lo = _parse_checked_scalar(g5)
+                hi = _parse_checked_scalar(g1)
                 if lo is not None and hi is not None:
                     return (var_s, flip[op2], lo, flip[op1], hi)
     m1 = re.fullmatch(r"([a-zA-Z\\][a-zA-Z0-9_{}\\]*)\s*(>=|>|<=|<)\s*(.+)", s)
     if m1:
         var_s = _preprocess_calc_latex(m1.group(1)).strip()
         op = m1.group(2)
-        val = _parse_prob_sympy(m1.group(3))
+        val = _parse_checked_scalar(m1.group(3))
         if val is not None and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var_s):
             return (var_s, op, val)
     m2 = re.fullmatch(r"(.+?)\s*(>=|>|<=|<)\s*([a-zA-Z\\][a-zA-Z0-9_{}\\]*)", s)
     if m2:
         flip = {">=": "<=", ">": "<", "<=": ">=", "<": ">"}[m2.group(2)]
         var_s = _preprocess_calc_latex(m2.group(3)).strip()
-        val = _parse_prob_sympy(m2.group(1))
+        val = _parse_checked_scalar(m2.group(1))
         if val is not None and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var_s):
             return (var_s, flip, val)
     return None
@@ -8438,14 +8439,14 @@ def verify_prob_answer(
     # Compound multi-part comparator (`"{msa} 和 {mse}"`, `"E(X)=... 和 E(X^2)=..."`, `"a<=x<=b 且 0<=y<=c-x"`)
     # Do NOT intercept `check_estimator_criteria` when `require_sum_one` is truthy so `_prob_verify_estimator_criteria` runs
     if not (bare_checker == "check_estimator_criteria" and ctx.get("require_sum_one")):
-        parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE)
-        parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE)
+        parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
+        parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
         if (
             len(parts_e) >= 2
             and len(parts_a) >= 2
             and not re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ "))
         ):
-            if len(parts_e) != len(parts_a):
+            if len(parts_e) != len(parts_a) or not all(parts_e) or not all(parts_a):
                 return _sv_fail(
                     primary_code,
                     details="复合多部分作答数量不匹配。",
@@ -8479,7 +8480,7 @@ def verify_prob_answer(
                     if _prob_inequalities_equal(iq_ei, iq_ai):
                         continue
                 ok_sub, _, _ = _prob_numeric_or_sym_match(pe_c, pa_c)
-                if ok_sub or re.sub(r"[\s$]+", "", pe_c) == re.sub(r"[\s$]+", "", pa_c):
+                if ok_sub or _safe_text_match(pe_c, pa_c):
                     continue
                 all_parts_ok = False
                 break
