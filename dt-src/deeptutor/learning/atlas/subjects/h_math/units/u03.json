@@ -775,8 +775,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_exp_log_inv_sym_err",
-        "hm_func_shift_reflect_err",
-        "domain_boundary_omitted"
+        "sign_inversion",
+        "hm_log_arg_domain_drop",
+        "hm_func_shift_reflect_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -820,8 +821,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_exp_log_inv_sym_err",
-        "hm_log_arg_domain_drop",
-        "hm_func_shift_reflect_err"
+        "formula_misapplied",
+        "sign_inversion",
+        "hm_log_arg_domain_drop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -866,8 +868,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_composite_mono_domain_miss",
+        "hm_exp_base_mono_swap",
         "hm_log_arg_domain_drop",
-        "hm_monotone_interval_union"
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",

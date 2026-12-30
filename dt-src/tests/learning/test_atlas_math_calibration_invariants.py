@@ -4454,3 +4454,46 @@ def test_junior_u03_propositions_reverse_conditions_and_test_boundaries():
                 assert ans == "这两个角相等"
                 tasks["conclusion"] += 1
     assert sorted(tasks.values()) == [8, 8, 8, 8, 16]
+
+
+def test_senior_u03_inverse_points_require_positive_arguments_and_unique_roots():
+    from fractions import Fraction
+
+    for item in _unit_questions(_H, 3, "t06.s1", "t06.s2", "t06.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        _assert_no_length_cue(item)
+        if ".boss06" in item["problem_id"]:
+            total, base = map(int, re.search(r"C=(\d+).*?(\d+)\^x", st).groups())
+            a, b, c = item["steps"]
+            n = int(b["options"][b["expected_answer"]])
+            assert base > 1 and base**n + n == total
+            assert "中点" in a["prompt_zh"]
+            assert _rational_option(a["options"][a["expected_answer"]]) == Fraction(total, 2)
+            assert int(ans) == base**n * (n if "积" in st else 1)
+            assert "唯一" in a["action_zh"] and "正" in c["action_zh"]
+        elif "逆变换" in st:
+            assert "正数" in st and "1/" in st and int(ans) < 0
+            base, cube = map(int, re.search(r"(\d+)\^t.*?1/(\d+)", st).groups())
+            assert Fraction(base) ** int(ans) == Fraction(1, cube)
+        elif "对应点" in st:
+            base = int(re.search(r"y=(\d+)", st)[1])
+            assert ans == f"$(2,{base**2})$ 对应 $({base**2},2)$"
+        elif "对称点" in st:
+            base = int(re.search(r"y=(\d+)", st)[1])
+            assert "横坐标为 $-2$" in st and _rational_option(ans) == Fraction(1, base**2)
+        elif "方程" in st:
+            assert "严格递增" in work and "唯一" in work and ">0" in work
+            if "表示" in st:
+                assert ans == "$3-t$"
+            else:
+                base, n = map(int, re.search(r"(\d+)\^x\+x=(\d+)", st).groups())
+                assert base > 1 and n > 1 and "连续" in work
+                assert "2uv" in st and int(ans) == n * (n - 1)
+        elif "如何变化" in st:
+            assert ans == "严格递增" and "递减" in work and "正" in work
+        else:
+            negative = "1/" in st
+            n = int(re.search(r"\((?:t-)?(\d+)", st)[1])
+            assert ans == (rf"$({n},+\infty)$" if negative else rf"$(-\infty,{n})$")
+            assert "真数" in work and "递减" in work
