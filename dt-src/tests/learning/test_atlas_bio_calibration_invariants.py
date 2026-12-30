@@ -2647,6 +2647,125 @@ def test_card_questions_work_without_the_original_choice_list():
     assert all(x in reason for x in ["Ab", "aB", "AB", "亲本型"])
 
 
+@pytest.mark.parametrize(
+    ("template", "heading", "control", "reading"),
+    [
+        (
+            "bio_dna_pcr_sim_v1",
+            "Semiconservative replication and ideal doubling",
+            "Choose a counting model",
+            "Duplexes 8",
+        ),
+        (
+            "bio_membrane_transport_enzyme_v1",
+            "Membrane transport and enzyme activity",
+            "Choose a graph",
+            "Pump powered",
+        ),
+        (
+            "bio_photo_resp_v1",
+            "Light and the CO₂ balance of a leaf",
+            "Choose a condition",
+            "Net 22.82",
+        ),
+        (
+            "bio_cell_division_sync_v1",
+            "Counting chromosomes, DNA and chromatids",
+            "Choose a division type",
+            "Anaphase I",
+        ),
+        (
+            "bio_punnett_pedigree_v1",
+            "Check inheritance probabilities with a Punnett square",
+            "Choose a single-locus model",
+            "Zygotes AA 1/4",
+        ),
+        (
+            "bio_homeostasis_loop_v1",
+            "Hormone control and negative feedback",
+            "Choose a regulated variable",
+            "TRH · Stable",
+        ),
+        (
+            "bio_action_potential_v1",
+            "Action potentials and meter deflections",
+            "Choose a stimulus site relative to the electrodes",
+            "Rest -70.0 mV",
+        ),
+        (
+            "bio_population_ecosystem_flow_v1",
+            "Population growth, energy and carbon",
+            "Choose an ecological model",
+            "Peak growth 90.0",
+        ),
+        (
+            "bio_plasmid_digest_gel_v1",
+            "Circular DNA fragments and band positions",
+            "Choose a circular DNA map",
+            "1200 + 3600 = 4800 bp",
+        ),
+    ],
+)
+def test_bio_lab_english_controls_and_results(template, heading, control, reading):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    # Exercise the actual document after metadata replacement and the first
+    # draw. Static headings alone miss captions rebuilt on clicks and reset.
+    raw = render_visualizer_template(template, {}, lang="en")
+    dom, scripts, _ = _parse_html_for_node(raw)
+    scripts.append(
+        """
+        (function(expected){
+            const labels = [];
+            function collect(node){
+                const name=node.getAttribute('aria-label');
+                if(name) labels.push(name);
+                for(const child of node.childNodes)collect(child);
+            }
+            collect(document.body);
+            if(document.querySelector("h1").textContent!==expected[0]) throw Error("Heading: "+document.querySelector("h1").textContent);
+            if(!labels.includes(expected[1])) throw Error("Controls: "+JSON.stringify(labels));
+        })("""
+        + json.dumps([heading, control])
+        + ");"
+    )
+    [item] = _run_node_templates([dict(id=template, dom=dom, scripts=scripts, exerciseAll=True)])
+    assert item["ok"], item.get("error")
+    first, *states = item["states"]
+    reset = [s for s in states if s["tag"] == "reset"]
+    assert reset
+    for state in reset:
+        for field in ("kpis", "texts", "byIdText", "elements", "allSvgGeom"):
+            assert first[field] == state[field], (template, field)
+    assert reading in " ".join(v["text"] for v in first["kpis"])
+    # Keep the labels clear of the subsequent color swatch or graph origin.
+    if template == "bio_membrane_transport_enzyme_v1":
+        assert first["byIdText"]["bte-legend-1"] == "Facilitated diffusion"
+    if template == "bio_photo_resp_v1":
+        assert {"Gross uptake", "Net uptake"} <= {v["text"] for v in first["texts"]}
+    if template == "bio_cell_division_sync_v1":
+        from xml.etree import ElementTree
+
+        svg = ElementTree.fromstring(re.search(r"<svg\b.*?</svg>", raw, re.S)[0])
+        axes = [g for g in svg.iter("g") if g.find("polyline") is not None]
+        assert len(axes) == 3
+        for axis in axes:
+            label = axis.find("text")
+            left = float(re.search(r"M(\d+)", axis.find("path").get("d"))[1])
+            assert left - float(label.get("x")) >= 6
+            assert "text-anchor:end" in label.get("style", "")
+    for state in item["states"]:
+        labels = [node["text"] for node in state["texts"] + state["kpis"]]
+        labels.extend(state["byIdText"].values())
+        for label in labels:
+            assert not re.search(
+                r"[\u3400-\u9fff，。、；：！？（）]|\b(?:undefined|NaN|Infinity)\b", label
+            ), (template, state["tag"], label)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()

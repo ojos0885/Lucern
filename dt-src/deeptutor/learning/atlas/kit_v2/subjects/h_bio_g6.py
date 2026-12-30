@@ -25,6 +25,7 @@ from ..shell import (
     _seg_group,
     _slider,
 )
+from .h_chem_kit_text import bilingual
 
 H_BIO_G6_TEMPLATE_IDS: tuple[str, ...] = (
     "bio_membrane_transport_enzyme_v1",
@@ -275,6 +276,7 @@ def _choice(cid: str, label: str, options: list[tuple[str, str]], default: Any) 
     return _seg_group(cid, label, options, chosen if chosen in dict(options) else options[0][0])
 
 
+@bilingual("bio_membrane_transport_enzyme_v1")
 def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
@@ -390,6 +392,7 @@ def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_population_ecosystem_flow_v1")
 def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison

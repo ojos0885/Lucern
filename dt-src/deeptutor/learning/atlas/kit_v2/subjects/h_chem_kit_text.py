@@ -189,6 +189,9 @@ def bilingual(template_id: str) -> Callable[[_Builder], _Builder]:
         @wraps(build)
         def localized(params: dict[str, Any]) -> str:
             html = build(params)
+            if 'id="bc-point"' in html:
+                # Concept cards use topic-specific labels instead of model controls.
+                return html
             words = _book(subject).get("templates", {}).get(template_id)
             if not words:
                 return html

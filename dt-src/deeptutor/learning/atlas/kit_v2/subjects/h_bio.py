@@ -6,8 +6,10 @@ from typing import Any
 
 from ..shell import _js_str, _safe_int, _safe_str, _slider
 from .h_bio_g6 import _choice, _panel, _topic_view
+from .h_chem_kit_text import bilingual
 
 
+@bilingual("bio_punnett_pedigree_v1")
 def _build_bio_punnett_pedigree(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "paper"):
         return comparison
@@ -154,6 +156,7 @@ def _build_bio_punnett_pedigree(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_photo_resp_v1")
 def _build_bio_photo_resp(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
@@ -259,6 +262,7 @@ def _build_bio_photo_resp(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_action_potential_v1")
 def _build_bio_action_potential(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
@@ -344,6 +348,7 @@ def _build_bio_action_potential(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_cell_division_sync_v1")
 def _build_bio_cell_division_sync(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "instrument"):
         return comparison
@@ -361,7 +366,7 @@ def _build_bio_cell_division_sync(params: dict[str, Any]) -> str:
     )
     axes = "".join(
         f"""<g>
-<text class="ts" x="244" y="{82+86*i}">{name}</text>
+<text class="ts" x="301" y="{82+86*i}" style="text-anchor:end">{name}</text>
 <path d="M308 {y-56} V{y} H606" fill="none" stroke="var(--border-bright)"/>
 <path d="M308 {y-28} H606" stroke="var(--border)" stroke-dasharray="4 3"/>
 <text class="ts" x="296" y="{y-50}">8</text><text class="ts" x="296" y="{y+3}">0</text>
@@ -477,6 +482,7 @@ def _build_bio_cell_division_sync(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_dna_pcr_sim_v1")
 def _build_bio_dna_pcr_sim(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "blueprint"):
         return comparison
@@ -559,6 +565,7 @@ def _build_bio_dna_pcr_sim(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_homeostasis_loop_v1")
 def _build_bio_homeostasis_loop(params: dict[str, Any]) -> str:
     if comparison := _topic_view(params, "paper"):
         return comparison
@@ -667,6 +674,7 @@ def _build_bio_homeostasis_loop(params: dict[str, Any]) -> str:
     )
 
 
+@bilingual("bio_plasmid_digest_gel_v1")
 def _build_bio_plasmid_digest_gel(params: dict[str, Any]) -> str:
     """Read four abstract restriction maps. All examples conserve total length."""
     if comparison := _topic_view(params, "instrument"):
