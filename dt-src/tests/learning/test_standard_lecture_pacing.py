@@ -2,6 +2,7 @@
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from itertools import product
 import json
 from threading import Barrier
 
@@ -24,6 +25,216 @@ def _director_deck(frames, *, pace="standard", lang="zh", facts=None, **fields):
         facts or lecture.VerifiedFactSheet(),
         reasoning_effort_applied="high",
     )
+
+
+def _visible_until(deck, index):
+    parts = [deck.feynman_intuition_zh, *deck.suggested_questions_zh]
+    if deck.persistent_visual:
+        parts.append(deck.persistent_visual.model_dump_json())
+    for frame in deck.frames[: index + 1]:
+        parts.append(frame.model_dump_json(exclude={"quick_check"}))
+        if frame.quick_check:
+            parts.extend([frame.quick_check.question_zh, frame.quick_check.gentle_nudge_zh])
+    return "\n".join(parts)
+
+
+@pytest.mark.parametrize("pace", ["standard", "socratic"])
+@pytest.mark.parametrize(
+    "leak",
+    [
+        r"由此可得 $u=-\dfrac{1}{2}$。",
+        r"答案是 $\boxed{-\frac12}$。",
+        r"结果为 $\displaystyle -\frac{1}{2}$。",
+        r"$$\lim_{x\to0}g(x)\to -\tfrac12$$",
+        "试算得 -1/2。",
+        "答案是负二分之一。",
+        "所以结果为 −0.5。",
+        "The answer is -1/2.",
+        "核对用的私有解法",
+    ],
+)
+def test_future_check_protects_earlier_boards_cues_and_summary(pace, leak):
+    first = dict(
+        keypoint="观察符号",
+        board_markdown="先看 $u^2$ 的系数。\n" + leak,
+        spoken_narration="保留负号。" + leak,
+    )
+    step = dict(keypoint="化简", board_markdown="先通分，后约分。")
+    check = dict(
+        question="求 $u$ 的值？",
+        expected_answer="-1/2",
+        worked_solution="核对用的私有解法",
+        nudge=leak,
+    )
+    frames = [first, step, dict(step, keypoint=leak), dict(step, quick_check=check)]
+    deck = _director_deck(
+        frames,
+        pace=pace,
+        title=leak,
+        feynman_intuition=leak,
+        suggested_questions=["为什么要通分？", leak],
+    )
+    assert deck
+    visible = _visible_until(deck, 3)
+    assert "先看" in visible and "保留负号" in visible and "为什么要通分" in visible
+    for token in ("-1/2", "−0.5", "frac", "boxed", "私有解法", "除以 2", "负二分之一"):
+        assert token not in visible
+    issued = deck.frames[-1].quick_check
+    assert issued.expected_answer_canonical == "-1/2"
+    assert issued.solution_markdown == check["worked_solution"]
+    assert "$u$" in issued.question_zh
+
+
+def test_pending_answers_cover_result_phrases_without_swallowing_equations():
+    prefixes = [
+        "",
+        "答案：",
+        "结果为 ",
+        "解得 ",
+        "代入可得 ",
+        "算出 ",
+        "答案应该是 ",
+        "The answer is ",
+        "The result equals ",
+        "所以 $x=",
+        "Thus $x=",
+        r"因此 $a\approx ",
+        "所以",
+        "=> ",
+        "u = ",
+    ]
+    for answer, forms in [
+        (
+            "1/2",
+            [
+                "1/2",
+                "0.5",
+                "０.５",
+                r"\frac12",
+                r"\frac{1}{2}",
+                r"\tfrac{1}2",
+                r"\boxed{\frac12}",
+                "二分之一",
+                r"\dfrac12",
+                "1 除以 2",
+                "2 分之 1",
+            ],
+        ),
+        ("37", ["37", "37.00", r"\boxed{37}", r"\text{37}"]),
+        ("Result4", ["Result4"]),
+    ]:
+        qc = lecture.WhiteboardQuickCheckSpec(
+            check_id="q",
+            kc_id="k",
+            anchor_frame_id="f",
+            anchor_block_id="b",
+            question_zh="结果是多少？",
+            expected_answer_canonical=answer,
+        )
+        pending = lecture.PendingQuickChecks([qc])
+        for prefix, form in product(prefixes, forms):
+            conclusion = prefix + form + ("$" if "$" in prefix else "") + "。"
+            assert pending.discloses(conclusion), conclusion
+    pending = lecture.PendingQuickChecks([qc.model_copy(update={"expected_answer_canonical": "0"})])
+    for given in [r"令 $f'(x)=0$ 找到驻点。", r"先化为 $x^2-3x=0$。", r"先看 $0/0$ 型。"]:
+        assert not pending.discloses(given)
+    assert pending.discloses("令 $f'(x)=0$，解得 $x=0$。")
+
+
+def test_socratic_pending_answers_are_scoped_to_each_check():
+    def step(text, **kw):
+        return dict(keypoint="核对", board_markdown=text, spoken_narration=text, **kw)
+
+    a = dict(question="求 $a$ 的值？答案是 137。", expected_answer="137")
+    b = dict(question="求 $b$ 的值？", expected_answer="239")
+    frames = [
+        step("先写出关系式。\n$a=137$"),
+        step("继续代入。", quick_check=a),
+        step("代入 $a=137$。\n得到 $b=239$。"),
+        step("核对", quick_check=b),
+        step("回顾 $b=239$。"),
+    ]
+    deck = _director_deck(frames, pace="socratic")
+    assert deck
+    assert "137" not in _visible_until(deck, 1)
+    assert "239" not in _visible_until(deck, 3)
+    assert "$a$" in deck.frames[1].quick_check.question_zh
+    assert "137" in deck.frames[2].model_dump_json()
+    assert "239" in deck.frames[4].model_dump_json()
+
+
+def test_a_director_cannot_issue_an_empty_question_after_redaction():
+    step = dict(keypoint="代入", board_markdown="先列出等式")
+    check = dict(question="答案为 37。", expected_answer=37)
+    assert _director_deck([step] * 3 + [dict(step, quick_check=check)]) is None
+
+
+def test_pending_value_does_not_erase_exponents_givens_or_longer_numbers():
+    board = r"已知 $f(x)=2x^2-2$，考察 $x=20$ 与 $x=-2$，保留 $\lim_{x\to2}f(x)$。"
+    step = dict(keypoint="对照", board_markdown=board)
+    check = dict(question="计算 $f(1)+2$。", expected_answer="2")
+    deck = _director_deck([step] * 3 + [dict(step, quick_check=check)])
+    assert deck
+    assert all(
+        any(getattr(block, "markdown", "") == board for block in frame.blocks)
+        for frame in deck.frames[:3]
+    )
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "当 $x=2$ 时，求 $x^2-2$ 的值？",
+        "Given $x=2$, what is $x^2-2$?",
+        "将驻点 $x=2$ 代回原函数，$f(2)$ 是多少？",
+    ],
+)
+def test_givens_and_list_numbers_are_not_worked_answers(question):
+    board = "1. 已知 $x=2$，先代入。\n2. **计算平方**，再作差。"
+    step = dict(keypoint="代入", board_markdown=board)
+    check = dict(question=question, expected_answer=2)
+    deck = _director_deck([step] * 3 + [dict(step, quick_check=check)])
+    assert deck
+    assert deck.frames[-1].quick_check.question_zh == question
+    assert any(getattr(b, "markdown", "") == board for b in deck.frames[0].blocks)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("stem", "leaks", "retain"),
+    [
+        (r"求极限 $\lim_{x\to0}\frac{1-\cos x}{x^2}$", ("1/2", "frac{1}{2}"), "cos"),
+        ("求函数 f(x)=x^3-3x^2+2 的极值点。", ("f(0) = 2", "f(0)=2", "(0, 2)"), "导数"),
+        ("解方程 2x^2-5x-3=0。", ("-1/2", "frac{1}{2}", "x = 3", "x=3"), "判别式"),
+    ],
+)
+async def test_verified_boards_defer_values_including_chart_labels(stem, leaks, retain):
+    req = lecture.CustomLectureRequest(question_text=stem, pace_mode="socratic")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    for pace in ("standard", "socratic", "fast_45s"):
+        deck = lecture._compile_deterministic_custom_deck(
+            req.model_copy(update={"pace_mode": pace}),
+            facts,
+            degraded=True,
+            degraded_reason="no_llm_configured",
+            reasoning_effort_applied="high",
+        )
+        assert deck.persistent_visual
+        if pace == "fast_45s":
+            assert any(token in _visible_until(deck, 2) for token in leaks)
+            continue
+        visible = _visible_until(deck, 3)
+        assert retain in visible
+        assert deck.frames[3].quick_check
+        for token in leaks:
+            assert token not in visible
+        if pace == "socratic":
+            before_pause = _visible_until(deck, 1)
+            assert "3*x**2 - 6*x" not in before_pause
+            assert "Δ = 49" not in before_pause
+            if "极值点" in stem:
+                assert any("一阶导数" in getattr(b, "markdown", "") for b in deck.frames[2].blocks)
 
 
 def test_simultaneous_submissions_commit_the_same_issued_check_once(tmp_path):

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from collections import deque
+from fractions import Fraction
 import hashlib
 import logging
 import math
@@ -2285,6 +2286,99 @@ class WhiteboardQuickCheckSpec(StrictWhiteboardModel):
     trap_patterns: list[str] = Field(default_factory=list)
     anchor_frame_id: str
     anchor_block_id: str
+
+
+_SPOKEN_DIGITS = str.maketrans("负零一二三四五六七八九", "-0123456789")
+_RESULT_CHARS = str.maketrans("０１２３４５６７８９．／－−＝", "0123456789./--=")
+
+
+def _answer_form(text: str) -> str:
+    """Comparable spellings for the board, captions and spoken numbers."""
+    s = expand_compact_commands(restore_decoded_commands(text)).casefold()
+    s = re.sub(r"(?m)^[ \t]*(?:\d+[.)]|[-+*])[ \t]+", "", s)
+    s = s.translate(_RESULT_CHARS).replace("除以", "/").replace("等于", "=")
+    s = re.sub(
+        r"负?[零一二三四五六七八九]分之[零一二三四五六七八九]",
+        lambda m: m[0].translate(_SPOKEN_DIGITS),
+        s,
+    )
+    s = re.sub(r"\\[dtc]?frac\s*{([+-]?\d+)}\s*{(\d+)}", r"\1/\2", s)
+    s = re.sub(r"(\d+)\s*分之\s*(\d+)", r"\2/\1", s)
+    s = re.sub(r"\\lim\s*_\s*{[^{}]*}", r"\\lim", s)
+    s = re.sub(r"\\(?:boxed|fbox|approx|rightarrow|to)(?![a-z])", "=", s)
+    s = re.sub(
+        r"\\(?:left|right|cdot|times|quad|qquad|displaystyle|textstyle|text)\b|\\[,;! ]", "", s
+    )
+    s = re.sub(r"(?<=[a-z0-9)])\*\*(?=[\d(])", "^", s)
+    return re.sub(r"[\s{}$*]", "", s)
+
+
+_RESULT_START = re.compile(
+    r"^|=>|[=≈⇒→:：]|(?:答案|结果|结论|得出|得到|算得|解得|算出|所以|可得|为|是|趋于)|"
+    r"(?:answer|result|solution|value|limit)(?:is|equals)?|equals"
+)
+_RESULT_END = re.compile(
+    r"$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d)|(?:m/s|[navω°])(?:$|\W)"
+)
+_GIVEN_ASSIGNMENT = re.compile(
+    r"(?:已知|当|设|给定|取|若|将驻点|given|when|let|if|criticalpoint)[a-z](?:_?\d+)?$"
+    r"|(?:令|化为|set)[^=，,。：:；;]{0,30}[-+^'()][^=，,。：:；;]{0,30}$"
+)
+_SCALAR_ANSWER = re.compile(r"[+-]?\d{1,24}(?:/\d{1,24}|\.\d{1,24})?", re.ASCII)
+
+
+class PendingQuickChecks:
+    """Filter explicit results for the checks that are still ahead of the reader."""
+
+    def __init__(self, checks: list[WhiteboardQuickCheckSpec]):
+        self._answers = {
+            form
+            for check in checks
+            for value in [check.expected_answer_canonical, *check.accepted_variants]
+            if (form := _answer_form(value))
+        }
+        self._solutions = {
+            form for check in checks if (form := _answer_form(check.solution_markdown or ""))
+        }
+        self._numbers = {
+            Fraction(a)
+            for a in self._answers
+            if _SCALAR_ANSWER.fullmatch(a) and not re.search(r"/0+$", a)
+        }
+
+    def discloses(self, text: str) -> bool:
+        if not text or not self._answers:
+            return False
+        s = _answer_form(text)
+        if any(solution in s for solution in self._solutions):
+            return True
+        # Match a complete result. A coefficient, exponent, target of \lim or
+        # the prefix of a longer number is not an answer to the pending check.
+        for marker in _RESULT_START.finditer(s):
+            if marker[0] == "=" and _GIVEN_ASSIGNMENT.search(
+                s, max(0, marker.start() - 40), marker.start()
+            ):
+                continue
+            start = marker.end()
+            if any(
+                s.startswith(a, start) and _RESULT_END.match(s, start + len(a))
+                for a in self._answers
+            ):
+                return True
+            if self._numbers and (number := _SCALAR_ANSWER.match(s, start)):
+                if _RESULT_END.match(s, number.end()) and not re.search(r"/0+$", number[0]):
+                    if Fraction(number[0]) in self._numbers:
+                        return True
+        return False
+
+    def visible(self, text: str) -> str:
+        if not self.discloses(text):
+            return text
+        cleaned = "\n".join(
+            part for part in _split_sentences_preserving_math(text) if not self.discloses(part)
+        )
+        # A worked solution may span multiple sentences.
+        return "" if self.discloses(cleaned) else cleaned
 
 
 class WhiteboardLessonFrame(StrictWhiteboardModel):

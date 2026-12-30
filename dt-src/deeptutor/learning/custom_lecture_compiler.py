@@ -63,6 +63,7 @@ from deeptutor.learning.whiteboard_compiler import (
     LessonPhaseLiteral,
     MatrixGridTransformSpec,
     MicroChartBlock,
+    PendingQuickChecks,
     QuickCheckAnchorBlock,
     VectorAngleItem,
     VectorArrowItem,
@@ -3559,12 +3560,113 @@ def _source_context_intro_md(req: CustomLectureRequest) -> str:
     return "\n".join(lines)
 
 
+def _preview_chart(chart: MicroChartBlock, pending: PendingQuickChecks) -> MicroChartBlock:
+    """Preserve the plot and givens, deferring annotations that solve the exercise."""
+    spec = chart.normalized_spec
+    if isinstance(spec, FunctionMicroElementSpec):
+        shade = spec.shaded_area
+        if shade:
+            shade = shade.model_copy(update={"label": pending.visible(shade.label)})
+        spec = spec.model_copy(
+            update={
+                "annotations": [
+                    a
+                    for a in spec.annotations
+                    if not pending.discloses(a.text) and not pending.discloses(str(a.y))
+                ],
+                "process_steps": [
+                    step for step in spec.process_steps if not pending.discloses(step.description)
+                ],
+                "shaded_area": shade,
+            }
+        )
+    elif isinstance(spec, FormulaAnatomyCardSpec):
+        spec = spec.model_copy(
+            update={
+                "intuition_one_liner_zh": pending.visible(spec.intuition_one_liner_zh),
+                "hero_formula_latex": pending.visible(spec.hero_formula_latex),
+                "symbol_breakdowns": [
+                    item.model_copy(update={"explanation_zh": pending.visible(item.explanation_zh)})
+                    for item in spec.symbol_breakdowns
+                    if not pending.discloses(item.symbol_latex)
+                ],
+            }
+        )
+    elif isinstance(spec, KpiComparisonBarSpec):
+        spec = spec.model_copy(
+            update={
+                "subtitle_zh": pending.visible(spec.subtitle_zh),
+                "callout": None
+                if spec.callout and pending.discloses(spec.callout.value)
+                else spec.callout,
+            }
+        )
+    elif isinstance(spec, VectorForceDiagramSpec):
+        spec = spec.model_copy(
+            update={
+                "vectors": [
+                    v.model_copy(update={"label": pending.visible(v.label)}) for v in spec.vectors
+                ]
+            }
+        )
+    return chart.model_copy(
+        update={"normalized_spec": spec, "subtitle_zh": pending.visible(chart.subtitle_zh)}
+    )
+
+
+def _preview_step(
+    frame: WhiteboardLessonFrame, pending: PendingQuickChecks, language: CustomLectureLanguage
+) -> WhiteboardLessonFrame:
+    keypoint = pending.visible(frame.keypoint_zh) or ("Check" if language == "en" else "核对")
+    blocks: list[WhiteboardBlock] = []
+    for block in frame.blocks:
+        if isinstance(block, ConceptHeadingBlock):
+            block = block.model_copy(
+                update={"title": keypoint, "subtitle": pending.visible(block.subtitle)}
+            )
+        elif isinstance(block, BoardMarkdownBlock):
+            text = pending.visible(block.markdown)
+            if not text and block.id.endswith("_verified_fact_note"):
+                continue
+            block = block.model_copy(update={"markdown": text or keypoint})
+        elif isinstance(block, MicroChartBlock):
+            block = _preview_chart(block, pending)
+        elif isinstance(block, QuickCheckAnchorBlock):
+            continue
+        blocks.append(block)
+    narration = frame.narration
+    if any(
+        pending.discloses(s)
+        for s in (
+            narration.spoken_narration_zh,
+            narration.subtitle_zh,
+            *(c.text for c in narration.captions),
+        )
+    ):
+        # A stale audio URL or timed cue would still read out the removed result.
+        narration = _build_narration(
+            pending.visible(narration.subtitle_zh) or keypoint,
+            frame_id=frame.frame_id,
+            block_id=f"{frame.frame_id}_board",
+            raw_duration_ms=narration.duration_ms,
+            lang=language,
+        )
+    return frame.model_copy(
+        update={
+            "keypoint_zh": keypoint,
+            "blocks": blocks,
+            "narration": narration,
+            "quick_check": None,
+        }
+    )
+
+
 def _protect_custom_checks(
     frames: list[WhiteboardLessonFrame],
     facts: VerifiedFactSheet,
     language: CustomLectureLanguage,
     pace_mode: CustomLecturePaceMode,
-) -> list[WhiteboardLessonFrame]:
+) -> tuple[list[WhiteboardLessonFrame], PendingQuickChecks]:
     """Expose the question, never a worked board or audio, before a custom check."""
     is_en = language == "en"
     slots = [i for i, frame in enumerate(frames) if frame.quick_check is not None]
@@ -3586,25 +3688,20 @@ def _protect_custom_checks(
         keep = {len(frames) - 1}
     else:
         keep = set()
+    checks = {i: f.quick_check for i, f in enumerate(frames) if i in keep and f.quick_check}
+    pending = initial = PendingQuickChecks(list(checks.values()))
     protected = []
     for index, frame in enumerate(frames):
-        qc = frame.quick_check
-        if index not in keep and qc is not None:
-            # An overeager director can attach a quiz to every worked step.
-            # Keep the original board, charts and voice. Do not move a quiz
-            # to an unrelated step or leave an interactive anchor behind.
-            blocks = [b for b in frame.blocks if not isinstance(b, QuickCheckAnchorBlock)]
-            protected.append(frame.model_copy(update={"blocks": blocks, "quick_check": None}))
-            continue
+        qc = checks.get(index)
         if qc is None:
-            protected.append(frame)
+            protected.append(_preview_step(frame, pending, language))
             continue
         board = "\n\n".join(
             b.markdown
             for b in frame.blocks
             if b.kind == "board_markdown" and b.id == qc.anchor_block_id
         )
-        question = qc.question_zh
+        question = pending.visible(qc.question_zh)
         # Older directors put the exercise on the board, then ask only "this limit?".
         # Keep the entire left operand, never the steps to the right of a relation.
         if r"\lim" not in question and re.search(r"极限|\blimit\b", question, re.I):
@@ -3640,7 +3737,13 @@ def _protect_custom_checks(
             else ("Quick check" if is_en else "10 秒快检")
         )
         solution = qc.solution_markdown or board or qc.expected_answer_canonical
-        check = qc.model_copy(update={"question_zh": question, "solution_markdown": solution})
+        check = qc.model_copy(
+            update={
+                "question_zh": question,
+                "solution_markdown": solution,
+                "gentle_nudge_zh": pending.visible(qc.gentle_nudge_zh),
+            }
+        )
         blocks: list[WhiteboardBlock] = [
             BoardMarkdownBlock(id=qc.anchor_block_id, markdown=question),
             QuickCheckAnchorBlock(
@@ -3667,7 +3770,8 @@ def _protect_custom_checks(
                 }
             )
         )
-    return protected
+        pending = PendingQuickChecks([q for i, q in checks.items() if i > index])
+    return protected, initial
 
 
 def _compile_deterministic_custom_deck(
@@ -3701,7 +3805,7 @@ def _compile_deterministic_custom_deck(
 
     intro_md = norm_fn(_source_context_intro_md(req))
     step_md, pitfall_md = _format_verified_derivation_markdown(
-        facts, req.language, defer_limit_value=req.pace_mode == "standard"
+        facts, req.language, defer_limit_value=req.pace_mode != "fast_45s"
     )
     step_md = norm_fn(step_md)
     pitfall_md = norm_fn(pitfall_md)
@@ -4037,7 +4141,7 @@ def _compile_deterministic_custom_deck(
             )
         )
 
-    frames = _protect_custom_checks(frames, facts, req.language, req.pace_mode)
+    frames, pending = _protect_custom_checks(frames, facts, req.language, req.pace_mode)
     total_ms = sum(f.narration.duration_ms for f in frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
@@ -4069,9 +4173,9 @@ def _compile_deterministic_custom_deck(
         total_frames=len(frames),
         frames=frames,
         estimated_minutes=estimated_minutes,
-        persistent_visual=None if req.data_saver_mode else sympy_chart,
+        persistent_visual=_preview_chart(sympy_chart, pending) if sympy_chart else None,
         pinned_lab=None,
-        feynman_intuition_zh=facts.verification_summary or title,
+        feynman_intuition_zh=pending.visible(facts.verification_summary) or pending.visible(title),
         suggested_questions_zh=suggested_qs,
         custom_meta=CustomLectureMeta(
             source_kind=req.source_kind,
@@ -4416,7 +4520,9 @@ def _parse_and_validate_llm_lecture(
         if isinstance(raw_sq, list)
         else []
     )
-    built_frames = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
+    built_frames, pending = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
+    if any(f.quick_check and not f.quick_check.question_zh.strip() for f in built_frames):
+        return None
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     estimated_minutes = (
         0.8 if req.pace_mode == "fast_45s" else max(1.0, round(total_ms / 60000.0, 1))
@@ -4435,10 +4541,10 @@ def _parse_and_validate_llm_lecture(
         total_frames=len(built_frames),
         frames=built_frames,
         estimated_minutes=estimated_minutes,
-        persistent_visual=None if req.data_saver_mode else sympy_chart,
+        persistent_visual=_preview_chart(sympy_chart, pending) if sympy_chart else None,
         pinned_lab=None,
-        feynman_intuition_zh=norm_fn(intuition),
-        suggested_questions_zh=suggested,
+        feynman_intuition_zh=pending.visible(norm_fn(intuition)) or pending.visible(title),
+        suggested_questions_zh=[q for q in suggested if not pending.discloses(q)],
         custom_meta=CustomLectureMeta(
             source_kind=req.source_kind,
             pace_mode=req.pace_mode,
