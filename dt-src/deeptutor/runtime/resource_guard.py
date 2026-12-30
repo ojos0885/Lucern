@@ -468,10 +468,27 @@ class ResourceGuard:
     def on_power_resume(self, sample: HostMemorySample | None = None) -> str:
         with self._lock:
             if self._level == SUSPENDED:
-                self._level = NORMAL
-                self._pending_level = None
-                self._pending_since = None
-                self._cond.notify_all()
+                # A short sleep can leave the pre-suspend process tree inside
+                # its TTL. Do not admit background work before sampling afresh.
+                self._host_tree_private_bytes = None
+                try:
+                    if sample is None:
+                        sample = self._sampler(None)
+                    next_level = self._classify_instant(sample)
+                    if (
+                        next_level == NORMAL
+                        and sample.avail_phys_bytes is None
+                        and sample.avail_commit_bytes is None
+                        and sample.macos_vm_pressure is None
+                        and sample.cgroup_utilization is None
+                    ):
+                        next_level = PRESSURE
+                except OSError:
+                    logger.debug("Memory sample unavailable on resume", exc_info=True)
+                    next_level = PRESSURE
+                self._last_sample = sample
+                self._set_level_locked(next_level, sample=sample)
+                return self._level
         return self.evaluate(sample)
 
     def reject_if_critical(self) -> None:

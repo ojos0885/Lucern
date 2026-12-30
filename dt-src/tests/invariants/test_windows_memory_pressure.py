@@ -101,6 +101,57 @@ def test_moderate_pressure_evicts_already_loaded_caches(monkeypatch):
     release.assert_called_once_with(aggressive=False)
 
 
+@pytest.mark.parametrize(
+    ("available_mb", "expected"),
+    [(512, guard.CRITICAL), (1900, guard.PRESSURE), (8192, guard.NORMAL)],
+)
+def test_resume_publishes_only_the_fresh_memory_level(monkeypatch, available_mb, expected):
+    sample = replace(_host_pressure(220), avail_phys_bytes=available_mb * guard.MB)
+    sampler = Mock(return_value=sample)
+    memory = guard.ResourceGuard(sampler=sampler)
+    levels = []
+    memory.add_transition_callback(levels.append)
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    monkeypatch.setattr(rerank, "clear_reranker_cache", Mock())
+    memory.record_host_metrics({"total_private_bytes": 4 * guard.GB})
+    assert memory.on_power_suspend() == guard.SUSPENDED
+    assert memory.on_power_resume() == expected
+    assert levels == [guard.SUSPENDED, expected]
+    assert memory.last_sample is sample
+    sampler.assert_called_once_with(None)
+    assert memory.wait_background_slot_sync(timeout=0) is (expected == guard.NORMAL)
+    if expected == guard.CRITICAL:
+        with pytest.raises(guard.MemoryCriticalError):
+            memory.reject_if_critical()
+        # A duplicate wake notification must not reset de-escalation hysteresis.
+        healthy = replace(sample, avail_phys_bytes=8 * guard.GB)
+        assert memory.on_power_resume(healthy) == guard.CRITICAL
+
+
+def test_failed_resume_sample_defers_background_work_until_recovery(monkeypatch):
+    memory = guard.ResourceGuard(sampler=Mock(side_effect=OSError("host telemetry unavailable")))
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    memory.on_power_suspend()
+    assert memory.on_power_resume() == guard.PRESSURE
+    assert memory.is_background_paused()
+    healthy = replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB)
+    assert memory.evaluate(healthy, now=0) == guard.PRESSURE
+    assert memory.evaluate(healthy, now=24.99) == guard.PRESSURE
+    assert memory.evaluate(healthy, now=25) == guard.NORMAL
+
+
+def test_resume_when_both_os_and_psutil_cannot_report_capacity(monkeypatch):
+    unknown = guard.HostMemorySample(None, None, None, None, 0, None, None)
+    memory = guard.ResourceGuard(sampler=lambda _: unknown)
+    monkeypatch.setattr(guard, "release_unused_memory", Mock())
+    monkeypatch.setattr(governor, "sweep", Mock())
+    memory.on_power_suspend()
+    assert memory.on_power_resume() == guard.PRESSURE
+    assert memory.last_sample == unknown
+
+
 def test_explicit_renderer_pressure_never_reuses_a_stale_small_rss(monkeypatch):
     memory = guard.ResourceGuard()
     release = Mock()
