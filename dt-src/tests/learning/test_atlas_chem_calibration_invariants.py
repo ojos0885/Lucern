@@ -1773,6 +1773,26 @@ def test_both_electrolysis_products_are_checked_individually_after_equation_entr
                 assert right.startswith("氧气") and errors[swap].startswith("氢气")
 
 
+def test_ionic_equations_grade_precipitate_and_gas_separately_from_splitting():
+    for topic, (product, related) in {
+        "u01.t06.s2": ("碳酸钙↓", "hc_acid_salt_ratio_err"),
+        "u02.t01.s2": ("氢气↑", "hc_redox_e_not_balanced"),
+        "u02.t01.s3": ("氢氧化铜↓", "hc_weak_electrolyte_split"),
+        "u03.t03.s2": ("氢氧化铝↓", "hc_al_amphoteric_curve_err"),
+        "u03.t03.s3": ("氢氧化铝↓", "hc_al_amphoteric_curve_err"),
+    }.items():
+        k = f"h_chem.{topic}"
+        for right, errors in _notation_checks(k):
+            assert product in right and related in errors
+            assert right.translate(str.maketrans("↓↑", "↑↓")) == errors["jc_eq_missing_cond_arrow"]
+            if topic in {"u02.t01.s3", "u03.t03.s2", "u03.t03.s3"}:
+                assert "拆" in errors["hc_weak_electrolyte_split"]
+        spec = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+        for part in (spec, spec["unseen_transfer"]):
+            checker = part["steps"][0]["checker"]
+            assert checker in {"chemistry.check_ionic_splitting", "chemistry.check_charge_balance"}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

@@ -16743,6 +16743,55 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u01.t06.s2",
+          "prompt_zh": "只考察反应初期，钙离子和碳酸氢根都足量。每消耗1 mol氢氧根，哪项物质的量和符号都正确？",
+          "action_zh": "一个氢氧根接受一个质子，使一个碳酸氢根变为碳酸根。它与一个钙离子形成难溶的碳酸钙，要标下降箭头。正确记录为“耗1 mol碳酸氢根，得1 mol碳酸钙↓”。",
+          "why_zh": "一个氢氧根接受一个质子，使一个碳酸氢根变为碳酸根。它与一个钙离子形成难溶的碳酸钙，要标下降箭头。",
+          "answer_type": "choice",
+          "expected_answer": "C",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "耗2 mol碳酸氢根，得1 mol碳酸钙↓",
+            "B": "耗1 mol碳酸氢根，得2 mol碳酸钙↓",
+            "C": "耗1 mol碳酸氢根，得1 mol碳酸钙↓",
+            "D": "耗1 mol碳酸氢根，得1 mol碳酸钙↑"
+          },
+          "distractor_misconceptions": {
+            "A": "hc_acid_salt_ratio_err",
+            "B": "hc_atom_not_balanced",
+            "D": "jc_eq_missing_cond_arrow"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "先看氢氧根能接受几个质子，再看生成物在水中的状态。",
+              "text_zh": "先看氢氧根能接受几个质子，再看生成物在水中的状态。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "碳酸氢根变成碳酸根时，每个离子失去几个质子？",
+              "text_zh": "碳酸氢根变成碳酸根时，每个离子失去几个质子？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "一个",
+                "B": "两个"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "一个氢氧根接受一个质子，使一个碳酸氢根变为碳酸根。它与一个钙离子形成难溶的碳酸钙，要标下降箭头。正确记录为“耗1 mol碳酸氢根，得1 mol碳酸钙↓”。",
+              "text_zh": "一个氢氧根接受一个质子，使一个碳酸氢根变为碳酸根。它与一个钙离子形成难溶的碳酸钙，要标下降箭头。正确记录为“耗1 mol碳酸氢根，得1 mol碳酸钙↓”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
+          "kc_id": "h_chem.u01.t06.s2",
           "prompt_zh": "生成碳酸钙多少？以mmol为单位，填写数值。",
           "action_zh": "氢氧根和碳酸氢根按1∶1生成碳酸根，钙离子至多沉淀 {qty} mmol。取 {aux} 和 {qty} 中较小的数。 结果为 {ok} mmol。",
           "why_zh": "氢氧根和碳酸氢根按1∶1生成碳酸根，钙离子至多沉淀 {qty} mmol。取 {aux} 和 {qty} 中较小的数。",
@@ -16848,6 +16897,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u01.t06.s2",
+            "prompt_zh": "先单独核对钙离子充足时的沉淀反应。每转化2 mmol碳酸氢根，哪项耗碱量与产物记录都正确？",
+            "action_zh": "转化2 mmol碳酸氢根要消耗2 mmol氢氧根。钙离子充足时，这部分碳全部形成碳酸钙沉淀，应用下降箭头。正确记录为“耗2 mmol氢氧根，得2 mmol碳酸钙↓”。",
+            "why_zh": "转化2 mmol碳酸氢根要消耗2 mmol氢氧根。钙离子充足时，这部分碳全部形成碳酸钙沉淀，应用下降箭头。",
+            "answer_type": "choice",
+            "expected_answer": "B",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "耗2 mmol氢氧根，得1 mmol碳酸钙↓",
+              "B": "耗2 mmol氢氧根，得2 mmol碳酸钙↓",
+              "C": "耗2 mmol氢氧根，得2 mmol碳酸钙↑",
+              "D": "耗1 mmol氢氧根，得2 mmol碳酸钙↓"
+            },
+            "distractor_misconceptions": {
+              "A": "hc_atom_not_balanced",
+              "C": "jc_eq_missing_cond_arrow",
+              "D": "hc_acid_salt_ratio_err"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "将碳酸氢根转化为碳酸根后，先按钙离子充足的情况追踪碳，再回到题中实际用量。",
+                "text_zh": "将碳酸氢根转化为碳酸根后，先按钙离子充足的情况追踪碳，再回到题中实际用量。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "碳酸钙在水中以哪种形式从溶液中析出？",
+                "text_zh": "碳酸钙在水中以哪种形式从溶液中析出？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "固体",
+                  "B": "气体"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "转化2 mmol碳酸氢根要消耗2 mmol氢氧根。钙离子充足时，这部分碳全部形成碳酸钙沉淀，应用下降箭头。正确记录为“耗2 mmol氢氧根，得2 mmol碳酸钙↓”。",
+                "text_zh": "转化2 mmol碳酸氢根要消耗2 mmol氢氧根。钙离子充足时，这部分碳全部形成碳酸钙沉淀，应用下降箭头。正确记录为“耗2 mmol氢氧根，得2 mmol碳酸钙↓”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u01.t06.s2",
             "prompt_zh": "生成碳酸钙多少？以mmol为单位，填写数值。",
             "action_zh": "氢氧根和碳酸氢根按1∶1生成碳酸根，钙离子至多沉淀 16 mmol。取 20 和 16 中较小的数。 结果为 16 mmol。",

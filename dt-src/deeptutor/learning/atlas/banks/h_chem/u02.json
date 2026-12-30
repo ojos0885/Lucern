@@ -1208,6 +1208,55 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u02.t01.s2",
+          "prompt_zh": "2 mol钠与足量水反应，哪一项同时记对了气体符号、产气量和溶液中新生成的氢氧根量？",
+          "action_zh": "2 mol钠失去2 mol电子，生成1 mol氢气并标上升箭头。溶液中新增2 mol钠离子，需要相同物质的量的氢氧根平衡电荷。正确记录为“氢气↑ 1 mol，氢氧根2 mol”。",
+          "why_zh": "2 mol钠失去2 mol电子，生成1 mol氢气并标上升箭头。溶液中新增2 mol钠离子，需要相同物质的量的氢氧根平衡电荷。",
+          "answer_type": "choice",
+          "expected_answer": "A",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "氢气↑ 1 mol，氢氧根2 mol",
+            "B": "氢气↓ 1 mol，氢氧根2 mol",
+            "C": "氢气↑ 2 mol，氢氧根2 mol",
+            "D": "氢气↑ 1 mol，氢氧根1 mol"
+          },
+          "distractor_misconceptions": {
+            "B": "jc_eq_missing_cond_arrow",
+            "C": "hc_redox_e_not_balanced",
+            "D": "hc_charge_not_balanced"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "把钠失去的电子数和水中氢得到的电子数对应起来，再检查溶液是否电中性。",
+              "text_zh": "把钠失去的电子数和水中氢得到的电子数对应起来，再检查溶液是否电中性。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "每个钠原子变为钠离子时失去几个电子？",
+              "text_zh": "每个钠原子变为钠离子时失去几个电子？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "一个",
+                "B": "两个"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "2 mol钠失去2 mol电子，生成1 mol氢气并标上升箭头。溶液中新增2 mol钠离子，需要相同物质的量的氢氧根平衡电荷。正确记录为“氢气↑ 1 mol，氢氧根2 mol”。",
+              "text_zh": "2 mol钠失去2 mol电子，生成1 mol氢气并标上升箭头。溶液中新增2 mol钠离子，需要相同物质的量的氢氧根平衡电荷。正确记录为“氢气↑ 1 mol，氢氧根2 mol”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
+          "kc_id": "h_chem.u02.t01.s2",
           "prompt_zh": "理论上生成氢气多少？以mmol为单位，填写数值。",
           "action_zh": "钠失电子与水中氢得电子的总数相等，2 mmol钠产生1 mmol氢气，故计算 {qty}÷2。 结果为 {ok} mmol。",
           "why_zh": "钠失电子与水中氢得电子的总数相等，2 mmol钠产生1 mmol氢气，故计算 {qty}÷2。",
@@ -1312,6 +1361,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u02.t01.s2",
+            "prompt_zh": "反应中若恰好放出2 mmol氢气，哪项同时标对了氢气符号和溶液中新生成的两种离子的量？",
+            "action_zh": "2 mmol氢气对应4 mmol电子的转移，故生成4 mmol钠离子和4 mmol氢氧根。金属钠和水都不是气体，氢气需标上升箭头。正确记录为“氢气↑，钠离子和氢氧根各4 mmol”。",
+            "why_zh": "2 mmol氢气对应4 mmol电子的转移，故生成4 mmol钠离子和4 mmol氢氧根。金属钠和水都不是气体，氢气需标上升箭头。",
+            "answer_type": "choice",
+            "expected_answer": "D",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "氢气↓，钠离子和氢氧根各4 mmol",
+              "B": "氢气↑，钠离子和氢氧根各2 mmol",
+              "C": "氢气↑，钠离子4 mmol、氢氧根2 mmol",
+              "D": "氢气↑，钠离子和氢氧根各4 mmol"
+            },
+            "distractor_misconceptions": {
+              "A": "jc_eq_missing_cond_arrow",
+              "B": "hc_redox_e_not_balanced",
+              "C": "hc_charge_not_balanced"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "先用氢气量求接受的电子量，再按正负电荷相抵检查两种离子的量。",
+                "text_zh": "先用氢气量求接受的电子量，再按正负电荷相抵检查两种离子的量。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "每生成一个氢分子，需要有几个氢原子从正一价降到零价？",
+                "text_zh": "每生成一个氢分子，需要有几个氢原子从正一价降到零价？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "两个",
+                  "B": "一个"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "2 mmol氢气对应4 mmol电子的转移，故生成4 mmol钠离子和4 mmol氢氧根。金属钠和水都不是气体，氢气需标上升箭头。正确记录为“氢气↑，钠离子和氢氧根各4 mmol”。",
+                "text_zh": "2 mmol氢气对应4 mmol电子的转移，故生成4 mmol钠离子和4 mmol氢氧根。金属钠和水都不是气体，氢气需标上升箭头。正确记录为“氢气↑，钠离子和氢氧根各4 mmol”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u02.t01.s2",
             "prompt_zh": "理论上生成氢气多少？以mmol为单位，填写数值。",
             "action_zh": "钠失电子与水中氢得电子的总数相等，2 mmol钠产生1 mmol氢气，故计算 13÷2。 结果为 6.5 mmol。",
@@ -1518,6 +1616,55 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u02.t01.s3",
+          "prompt_zh": "只考虑生成蓝色沉淀这一步。每沉淀1 mol铜离子，应消耗多少氢氧根，固态产物怎样标注？",
+          "action_zh": "一份二价铜离子结合两份氢氧根。氢氧化铜是难溶物，保留完整化学式并标下降箭头。正确记录为“耗2 mol氢氧根，写氢氧化铜↓”。",
+          "why_zh": "一份二价铜离子结合两份氢氧根。氢氧化铜是难溶物，保留完整化学式并标下降箭头。",
+          "answer_type": "choice",
+          "expected_answer": "D",
+          "checker": "choice.exact_with_misconception",
+          "options": {
+            "A": "耗2 mol氢氧根，写氢氧化铜↑",
+            "B": "耗1 mol氢氧根，写氢氧化铜↓",
+            "C": "耗2 mol氢氧根，拆写为游离离子",
+            "D": "耗2 mol氢氧根，写氢氧化铜↓"
+          },
+          "distractor_misconceptions": {
+            "A": "jc_eq_missing_cond_arrow",
+            "B": "hc_charge_not_balanced",
+            "C": "hc_weak_electrolyte_split"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "用铜离子的电荷数判断需要几个氢氧根，并区分固体与溶液中的自由离子。",
+              "text_zh": "用铜离子的电荷数判断需要几个氢氧根，并区分固体与溶液中的自由离子。"
+            },
+            {
+              "level": 2,
+              "kind": "sub_scaffold",
+              "prompt_zh": "水溶液中铜离子带几个单位正电荷？",
+              "text_zh": "水溶液中铜离子带几个单位正电荷？",
+              "sub_answer_type": "choice",
+              "sub_expected": "A",
+              "sub_checker": "choice.exact_with_misconception",
+              "sub_options": {
+                "A": "两个",
+                "B": "一个"
+              }
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "一份二价铜离子结合两份氢氧根。氢氧化铜是难溶物，保留完整化学式并标下降箭头。正确记录为“耗2 mol氢氧根，写氢氧化铜↓”。",
+              "text_zh": "一份二价铜离子结合两份氢氧根。氢氧化铜是难溶物，保留完整化学式并标下降箭头。正确记录为“耗2 mol氢氧根，写氢氧化铜↓”。"
+            }
+          ]
+        },
+        {
+          "step_id": "s3",
+          "step_index": 3,
+          "kc_id": "h_chem.u02.t01.s3",
           "prompt_zh": "忽略沉淀受热分解和溶解损失，生成氢氧化铜多少？以mmol为单位，填写数值。",
           "action_zh": "每摩尔钠与水反应生成1 mol氢氧根，每摩尔铜离子沉淀需要2 mol氢氧根，故沉淀量为 {qty}÷2 mmol。 结果为 {ok} mmol。",
           "why_zh": "每摩尔钠与水反应生成1 mol氢氧根，每摩尔铜离子沉淀需要2 mol氢氧根，故沉淀量为 {qty}÷2 mmol。",
@@ -1623,6 +1770,55 @@
           {
             "step_id": "s2",
             "step_index": 2,
+            "kc_id": "h_chem.u02.t01.s3",
+            "prompt_zh": "若有6 mmol氢氧根恰好全部用于沉淀铜离子，哪项既符合电荷守恒又正确记录了这一步的产物？",
+            "action_zh": "每个铜离子需两个氢氧根抵消电荷，6 mmol氢氧根恰好沉淀3 mmol铜离子。沉淀不拆写，并应标下降箭头。正确记录为“耗3 mmol铜离子，写氢氧化铜↓”。",
+            "why_zh": "每个铜离子需两个氢氧根抵消电荷，6 mmol氢氧根恰好沉淀3 mmol铜离子。沉淀不拆写，并应标下降箭头。",
+            "answer_type": "choice",
+            "expected_answer": "B",
+            "checker": "choice.exact_with_misconception",
+            "options": {
+              "A": "耗3 mmol铜离子，拆写为游离离子",
+              "B": "耗3 mmol铜离子，写氢氧化铜↓",
+              "C": "耗3 mmol铜离子，写氢氧化铜↑",
+              "D": "耗6 mmol铜离子，写氢氧化铜↓"
+            },
+            "distractor_misconceptions": {
+              "A": "hc_weak_electrolyte_split",
+              "C": "jc_eq_missing_cond_arrow",
+              "D": "hc_charge_not_balanced"
+            },
+            "hints": [
+              {
+                "level": 1,
+                "kind": "text_hint",
+                "prompt_zh": "只追踪氢氧根进入沉淀的过程，不把上一步生成的气体计入。",
+                "text_zh": "只追踪氢氧根进入沉淀的过程，不把上一步生成的气体计入。"
+              },
+              {
+                "level": 2,
+                "kind": "sub_scaffold",
+                "prompt_zh": "氢氧化铜在该溶液中应按什么状态书写？",
+                "text_zh": "氢氧化铜在该溶液中应按什么状态书写？",
+                "sub_answer_type": "choice",
+                "sub_expected": "A",
+                "sub_checker": "choice.exact_with_misconception",
+                "sub_options": {
+                  "A": "难溶固体",
+                  "B": "游离离子"
+                }
+              },
+              {
+                "level": 3,
+                "kind": "worked_step",
+                "prompt_zh": "每个铜离子需两个氢氧根抵消电荷，6 mmol氢氧根恰好沉淀3 mmol铜离子。沉淀不拆写，并应标下降箭头。正确记录为“耗3 mmol铜离子，写氢氧化铜↓”。",
+                "text_zh": "每个铜离子需两个氢氧根抵消电荷，6 mmol氢氧根恰好沉淀3 mmol铜离子。沉淀不拆写，并应标下降箭头。正确记录为“耗3 mmol铜离子，写氢氧化铜↓”。"
+              }
+            ]
+          },
+          {
+            "step_id": "s3",
+            "step_index": 3,
             "kc_id": "h_chem.u02.t01.s3",
             "prompt_zh": "忽略沉淀受热分解和溶解损失，生成氢氧化铜多少？以mmol为单位，填写数值。",
             "action_zh": "每摩尔钠与水反应生成1 mol氢氧根，每摩尔铜离子沉淀需要2 mol氢氧根，故沉淀量为 26÷2 mmol。 结果为 13 mmol。",
