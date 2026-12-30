@@ -2471,3 +2471,40 @@ def test_senior_u02_principal_square_root_not_both_real_roots():
     for item in _h_questions("h_math.u02.t02.s1", "h_math.u02.t02.s2"):
         words = str(item["steps"])
         assert not re.search(r"(?<!算术)平方根(?:一定|总是|是|为|必须)?(?:非负|大于零|为正)", words)
+
+
+def test_junior_solid_net_data_survives_english_and_reset():
+    template = "math_solid_net_view_v1"
+
+    def grids(doc):
+        return json.JSONDecoder().raw_decode(doc.split("var nets=", 1)[1])[0]
+
+    zh = render_visualizer_template(template)
+    en = render_visualizer_template(template, lang="en")
+    # An empty English grid used to pass SVG audits: the labels were also the face IDs.
+    assert grids(en) == grids(zh)
+    assert {name: len(grids(en)[name]) for name in grids(en)} == {
+        "141": 6,
+        "231": 3,
+        "222": 1,
+        "33": 1,
+    }
+    view = _check_kit_copy(_J, template, en)
+    assert view["terms"]["faces"] == ["Top", "Base", "Front", "Back", "Left", "Right"]
+    for doc in (zh, en):
+        assert _kit_attrs(doc, "snv-show")["type"] == "checkbox"
+        assert "show.checked=show.defaultChecked" in doc
+        assert "tx.setAttribute('class','th')" in doc
+        assert "#snv-cells text" in doc
+        front, left, top = [
+            dict(
+                re.findall(
+                    r'([\w:-]+)="([^"]*)"',
+                    doc.split(f'id="snv-v-{face}"', 1)[1].split("<rect", 1)[1].split(">", 1)[0],
+                )
+            )
+            for face in ("front", "left", "top")
+        ]
+        assert front["x"] == top["x"] and front["width"] == top["width"]
+        assert front["y"] == left["y"] and front["height"] == left["height"]
+        assert left["width"] == top["height"]

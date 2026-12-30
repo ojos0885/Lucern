@@ -14,6 +14,7 @@ from ..shell import (
     _safe_str,
     _seg_group,
 )
+from .j_math import _math_script
 
 
 def _build_math_angle_parallel(params: dict[str, Any]) -> str:
@@ -404,7 +405,7 @@ def _build_math_solid_net_view(params: dict[str, Any]) -> str:
     seg_view = _seg_group(
         "snv-view",
         "高亮观察视图方向",
-        [("all", "三视图联立"), ("front", "主视"), ("left", "左视"), ("top", "俯视")],
+        [("all", "全部"), ("front", "主视"), ("left", "左视"), ("top", "俯视")],
         view_focus,
     )
     # Leading spaces align the rows. Fold adjacent squares through 90° to read opposite faces.
@@ -425,68 +426,79 @@ def _build_math_solid_net_view(params: dict[str, Any]) -> str:
         "222": [["后上", " 左前", "  下右"]],
         "33": [["后左前", "  下右上"]],
     }
-    body = f"""<section class="ctrl-bar">
+    compact = """<style>
+#snv-panel .lk-seg{border-radius:10px}
+@media(max-width:520px){
+  #snv-panel .lk-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #snv-panel #snv-mode{grid-template-columns:1fr 1fr}
+  #snv-panel .lk-seg button{padding:6px 2px}
+  .frame:not(.lk-expanded) .ve-svg text{font-size:26px}
+  .frame:not(.lk-expanded) #snv-cells text{font-size:30px}
+}
+</style>"""
+    body = f"""<section class="ctrl-bar" id="snv-panel">
   {seg_mode}
   {seg_pat}
   <button type="button" id="snv-next" aria-label="切换到下一张正方体展开图">下一张展开图</button>
+  <label for="snv-show" id="snv-show-label"><input type="checkbox" id="snv-show" checked> 显示相对面</label>
   {seg_view}
   <button type="button" id="snv-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>展开构型</span><strong id="snv-k-p">{pattern} 型</strong></div>
-  <div class="lk-kpi"><span>相对面判据</span><strong id="snv-k-r">折叠后同色面相对</strong></div>
-  <div class="lk-kpi"><span>投影规则</span><strong id="snv-k-v">长对正 · 高平齐 · 宽相等</strong></div>
+  <div class="lk-kpi" id="snv-set"><span>构型</span><strong id="snv-k-p">{pattern} 型</strong></div>
+  <div class="lk-kpi" id="snv-key"><span>编号</span><strong id="snv-k-r">折叠后同色面相对</strong></div>
+  <div class="lk-kpi" id="snv-view-key"><span>投影</span><strong id="snv-k-v">长对正 · 高平齐 · 宽相等</strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="正方体展开图相对面与立体图形三视图">
+    <svg class="ve-svg" viewBox="0 0 640 426" role="img" aria-label="正方体展开图相对面与立体图形三视图">
       <title>立体展开图与三视图投影实验室</title>
       <desc>交互切换 1-4-1/2-3-1/2-2-2/3-3 展开图相对面配对与主视左视俯视投影</desc>
       {_defs_4layer("snv")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#snv-dots)"></rect>
+      <rect x="0" y="0" width="640" height="426" fill="url(#snv-dots)"></rect>
       <g id="snv-g-net" data-s="1">
-        <text class="th" x="180" y="42" text-anchor="middle">正方体平面展开图 (同色相对)</text>
+        <text class="th" id="snv-net-title" x="180" y="58" text-anchor="middle">正方体展开图</text>
         <g id="snv-cells"></g>
-        <rect x="372" y="88" width="212" height="196" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
-        <text class="th" x="478" y="116" text-anchor="middle">相对面配对核验</text>
-        <text class="ts lk-halo" id="snv-pair1" x="478" y="156" text-anchor="middle">上 ↔ 下</text>
-        <text class="ts lk-halo" id="snv-pair2" x="478" y="192" text-anchor="middle">前 ↔ 后</text>
-        <text class="ts lk-halo" id="snv-pair3" x="478" y="228" text-anchor="middle">左 ↔ 右</text>
-        <text class="ve-el lk-halo" id="snv-rule" x="478" y="264" text-anchor="middle">沿公共边折起 90°</text>
+        <rect x="346" y="88" width="288" height="210" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+        <text class="th" id="snv-pair-title" x="490" y="121" text-anchor="middle">相对面</text>
+        <text class="ts lk-halo" id="snv-pair1" x="490" y="159" text-anchor="middle">上 ↔ 下</text>
+        <text class="ts lk-halo" id="snv-pair2" x="490" y="195" text-anchor="middle">前 ↔ 后</text>
+        <text class="ts lk-halo" id="snv-pair3" x="490" y="231" text-anchor="middle">左 ↔ 右</text>
+        <text class="ve-el lk-halo" id="snv-rule" x="490" y="274" text-anchor="middle">沿公共边折起 90°</text>
       </g>
       <g id="snv-g-views" style="display:none" data-s="2">
         <g id="snv-v-front">
-          <rect x="92" y="76" width="128" height="112" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
+          <rect x="92" y="76" width="128" height="112" rx="0" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
           <path d="M92 132 H220 M156 76 V188" stroke="var(--info)" stroke-width="1.8"></path>
-          <text class="th" x="156" y="212" text-anchor="middle">主视图 (长×高)</text>
+          <text class="th" x="156" y="218" text-anchor="middle">主视 长×高</text>
         </g>
         <g id="snv-v-left">
-          <rect x="278" y="76" width="100" height="112" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
+          <rect x="278" y="76" width="100" height="112" rx="0" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
           <path d="M278 132 H378" stroke="var(--accent)" stroke-width="1.8"></path>
-          <text class="th" x="328" y="212" text-anchor="middle">左视图 (宽×高)</text>
+          <text class="th" x="328" y="218" text-anchor="middle">左视 宽×高</text>
         </g>
         <g id="snv-v-top">
-          <rect x="92" y="236" width="128" height="100" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
+          <rect x="92" y="236" width="128" height="100" rx="0" fill="var(--surface)" stroke="var(--text)" stroke-width="2"></rect>
           <path d="M156 236 V336" stroke="var(--ok)" stroke-width="1.8"></path>
-          <text class="th" x="156" y="362" text-anchor="middle">俯视图 (长×宽)</text>
+          <text class="th" x="156" y="366" text-anchor="middle">俯视 长×宽</text>
         </g>
         <line x1="220" y1="132" x2="278" y2="132" stroke="var(--border-bright)" stroke-dasharray="4 3" stroke-width="1.4"/>
-        <line x1="156" y1="188" x2="156" y2="236" stroke="var(--border-bright)" stroke-dasharray="4 3" stroke-width="1.4"/>
-        <rect x="424" y="96" width="176" height="196" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
-        <text class="th" x="512" y="128" text-anchor="middle">三视图口诀</text>
+        <line x1="92" y1="188" x2="92" y2="236" stroke="var(--border-bright)" stroke-dasharray="4 3" stroke-width="1.4"/>
+        <rect x="404" y="96" width="216" height="196" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.6"/>
+        <text class="th" x="512" y="128" text-anchor="middle">尺寸对应</text>
         <text class="ts" x="512" y="166" text-anchor="middle">主俯 长对正</text>
         <text class="ts" x="512" y="200" text-anchor="middle">主左 高平齐</text>
         <text class="ts" x="512" y="234" text-anchor="middle">俯左 宽相等</text>
-        <text class="ve-el" x="512" y="270" text-anchor="middle">可见实线 / 遮挡虚线</text>
+        <text class="ve-el" x="512" y="270" text-anchor="middle">对应尺寸相同</text>
       </g>
-      <text class="th" id="snv-foot" x="320" y="384" text-anchor="middle">折叠后同色面相对</text>
+      <text class="th" id="snv-foot" x="320" y="408" text-anchor="middle">折叠后同色面相对</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>正方体共有 11 种有效展开图（1-4-1 六种、2-3-1 三种、2-2-2 一种、3-3 一种），旋转或翻转后能重合的算同一种。沿公共边折起，观察同色的两个面如何变成相对面。</figcaption>
+  <figcaption><span class="fig-n"></span>取消勾选“显示相对面”，先猜哪两格相对，再勾选核验。切到三视图，比较每两幅图共有的尺寸。</figcaption>
   <ol class="ve-cap">
-    <li>“隔一相对”指同一直线上的三格中，第 1 格与第 3 格折叠后必定相对。</li>
-    <li>若两个面不在同一直线上，先选一个面作底面，依次沿公共边折起其余各面，找出与它平行的另一个面。</li>
-    <li>图中四个相同的长方体排成两列两层，可在左视图和俯视图中比较它们的宽。三视图遵循“长对正、高平齐、宽相等”，被遮挡的棱线须画虚线。</li>
+    <li>旋转、翻转后能重合的图算同一种。正方体有 11 种展开图，1-4-1 型有 6 种，2-3-1 型有 3 种，另两型各 1 种。</li>
+    <li>在有效展开图中，连续排成直线的三格，首尾两格折起后相对。若不在同一直线上，可沿公共边逐格折起找与它平行的另一面。</li>
+    <li>图中四个相同的长方体紧靠在一起，沿长度方向排成两列，沿高度方向叠成两层。主视图和俯视图的长对正，主视图和左视图的高平齐，左视图和俯视图的宽相等。</li>
   </ol>
 </figure>"""
     js = (
@@ -497,34 +509,51 @@ def _build_math_solid_net_view(params: dict[str, Any]) -> str:
         "vf=document.getElementById('snv-v-front'),vl=document.getElementById('snv-v-left'),vt=document.getElementById('snv-v-top'),"
         "ft=document.getElementById('snv-foot'),btn=document.getElementById('snv-reset');"
         "var md=" + _js_str(mode) + ",pt=" + _js_str(pattern) + ",vw=" + _js_str(view_focus) + ";"
-        "var nets=" + json.dumps(nets, ensure_ascii=False) + ";"
+        # These letters are structural face IDs. Protect them from text localization.
+        "var nets=" + json.dumps(nets, ensure_ascii=True) + ";"
+        "var sides=" + json.dumps("上下前后左右", ensure_ascii=True) + ";"
+        "var show=document.getElementById('snv-show');"
+        "function visible(id,on){var el=document.getElementById(id);if(el&&el.style)el.style.display=on?'':'none';}"
         "var NS=(document.querySelector('svg')||{}).namespaceURI||'';"
         "function syncGrp(el,val){if(!el)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===val?'true':'false');});}"
         "function upd(){if(gn)gn.style.display=md==='cube_net'?'inline':'none';if(gv)gv.style.display=md==='three_view'?'inline':'none';"
-        "if(kp)kp.textContent=pt+' 型 '+(index+1)+'/'+nets[pt].length;next.disabled=md!=='cube_net';if(kr)kr.textContent=md==='cube_net'?'折叠后同色面相对':'主视、左视和俯视';"
-        "if(kv)kv.textContent=vw==='all'?'长对正 · 高平齐 · 宽相等':('观察'+({front:'主视图',left:'左视图',top:'俯视图'})[vw]);"
-        "if(cells){while(cells.firstChild)cells.removeChild(cells.firstChild);var rows=nets[pt][index],arr=[],sz=48,ox=64,oy=102;"
+        "var net=md==='cube_net',reveal=show.checked,families={'141':'1-4-1','231':'2-3-1','222':'2-2-2','33':'3-3'};"
+        "['snv-pat','snv-next','snv-show-label','snv-set','snv-key'].forEach(function(id){visible(id,net);});"
+        "visible('snv-view',!net);visible('snv-view-key',!net);next.disabled=!net;"
+        "kp.textContent=families[pt]+' · '+(index+1)+'/'+nets[pt].length;"
+        "kr.textContent=reveal?(en?en.revealed:'同色面相对'):(en?en.predict:'试找三对相对面');"
+        "var labels=en?en.views:{front:'主视图',left:'左视图',top:'俯视图',all:'长对正 · 高平齐 · 宽相等'};"
+        "kv.textContent=labels[vw];"
+        "if(cells){while(cells.firstChild)cells.removeChild(cells.firstChild);"
+        "var rows=nets[pt][index],arr=[],numbers=[],sz=62,width=Math.max.apply(null,rows.map(function(row){return row.length;}));"
+        "var ox=178-width*sz/2,oy=195-rows.length*sz/2;"
         "rows.forEach(function(row,y){row.split('').forEach(function(face,x){if(face!==' '){"
-        "var color='上下'.includes(face)?'acc':'左右'.includes(face)?'ok':'info';arr.push([x,y,face,color]);}});});"
+        "var code=sides.indexOf(face);numbers[code]=arr.length+1;"
+        "arr.push([x,y,arr.length+1,reveal?['acc','info','ok'][Math.floor(code/2)]:'']);}});});"
+        "var hidden=en?en.clues:['选一个面','沿边折起邻面','哪一格与它相对？'];"
+        "function faceName(k){return (en?en.faces[k]:sides[k])+' '+numbers[k];}"
+        "for(var pair=0;pair<3;pair++){var id='snv-pair'+(pair+1);"
+        "document.getElementById(id).textContent=reveal?faceName(2*pair)+' ↔ '+faceName(2*pair+1):hidden[pair];}"
+        "document.getElementById('snv-pair-title').textContent=reveal?(en?en.pairs:'相对面'):(en?en.tryIt:'折一折');"
         "var cols={'acc':'url(#snv-g-acc)','info':'url(#snv-g-info)','ok':'url(#snv-g-ok)'};"
         "var strk={'acc':'var(--accent)','info':'var(--info)','ok':'var(--ok)'};"
         "for(var i=0;i<arr.length;i++){var item=arr[i],rx=ox+item[0]*sz,ry=oy+item[1]*sz;"
         "var r=document.createElementNS(NS,'rect');r.setAttribute('x',String(rx));r.setAttribute('y',String(ry));"
-        "r.setAttribute('width',String(sz));r.setAttribute('height',String(sz));r.setAttribute('rx','4');"
+        "r.setAttribute('width',String(sz));r.setAttribute('height',String(sz));r.setAttribute('rx','1');"
         "r.setAttribute('fill',cols[item[3]]||'var(--surface)');r.setAttribute('stroke',strk[item[3]]||'var(--text)');r.setAttribute('stroke-width','2');"
-        "var tx=document.createElementNS(NS,'text');tx.setAttribute('x',String(rx+sz/2));tx.setAttribute('y',String(ry+sz/2+5));"
+        "var tx=document.createElementNS(NS,'text');tx.setAttribute('x',String(rx+sz/2));tx.setAttribute('y',String(ry+sz/2+9));"
         "tx.setAttribute('text-anchor','middle');tx.setAttribute('class','th');tx.style.fill='var(--text)';tx.textContent=item[2];"
         "cells.appendChild(r);cells.appendChild(tx);}}"
         "var vmap={front:vf,left:vl,top:vt};"
         "for(var k in vmap){var g=vmap[k];if(g){var rc=g.querySelector('rect');var on=(vw==='all'||vw===k);"
         "if(rc){rc.setAttribute('stroke',on&&vw!=='all'?'var(--accent)':'var(--text)');rc.setAttribute('stroke-width',on&&vw!=='all'?'3':'2');rc.setAttribute('opacity',on?'1':'0.35');}}}"
-        ""
-        "if(ft)ft.textContent=md==='cube_net'?(pt+' 型: 同色面折叠相对'):'长对正 · 高平齐 · 宽相等';}"
+        "if(ft)ft.textContent=net?(en?en.foot:'相对面没有公共棱，也没有公共顶点'):labels.all;}"
+        "show.addEventListener('change',upd);"
         "function wire(el,setFn){if(!el)return;el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setFn(b.getAttribute('data-val')||'');syncGrp(sm,md);syncGrp(sp,pt);syncGrp(sv,vw);upd();});}"
         "wire(sm,function(v){if(v)md=v;});wire(sp,function(v){if(v){pt=v;index=0;}});wire(sv,function(v){if(v)vw=v;});"
         "next.addEventListener('click',function(){var order=['141','231','222','33'];index++;"
         "if(index>=nets[pt].length){index=0;pt=order[(order.indexOf(pt)+1)%order.length];}syncGrp(sp,pt);upd();});"
-        "if(btn)btn.addEventListener('click',function(){index=0;md="
+        "if(btn)btn.addEventListener('click',function(){index=0;show.checked=show.defaultChecked;md="
         + _js_str(mode)
         + ";pt="
         + _js_str(pattern)
@@ -535,8 +564,8 @@ def _build_math_solid_net_view(params: dict[str, Any]) -> str:
     )
     return _doc(
         register="blueprint",
-        title="正方体平面展开图与三视图对齐实验室",
-        subtitle="逐一折叠 11 种展开图，对照主视图、左视图和俯视图的尺寸",
-        body_html=body,
-        script_js=js,
+        title="正方体展开图与三视图",
+        subtitle="从 11 种展开图中找相对面，再核对三视图中的长、宽、高",
+        body_html=compact + body,
+        script_js=_math_script("math_solid_net_view_v1", js),
     )

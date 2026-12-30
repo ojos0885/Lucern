@@ -45,6 +45,84 @@
         "solution": "Solution",
         "sum": "Minimum sum"
       }
+    },
+    "math_solid_net_view_v1": {
+      "labels": [
+        "Show pairs"
+      ],
+      "texts": {
+        "head title, h1": "Cube nets and three views",
+        ".kit-sub": "Find opposite faces in 11 cube nets. Compare length, width and height across three views.",
+        "svg.ve-svg title": "Fold a cube net or compare three views",
+        "svg.ve-svg desc": "Numbers identify squares on a net. In three views, follow the same dimensions across the drawings.",
+        "figcaption": "Hide the pairs and predict the opposite faces. Show the pairs to check, or switch to three views to match dimensions.",
+        ".ve-cap li": [
+          "There are 11 nets up to rotation and reflection. Six are of type 1-4-1, three are 2-3-1 and one belongs to each remaining family.",
+          "In any valid net, the ends of three consecutive squares in a straight row fold into opposite faces. For other pairs, follow the folds along shared edges.",
+          "Four identical blocks form two columns and two layers. Front and top share length, front and left share height, and left and top share width."
+        ],
+        ".lk-seg button": [
+          "Cube nets",
+          "Three views",
+          "1-4-1",
+          "2-3-1",
+          "2-2-2",
+          "3-3",
+          "All",
+          "Front",
+          "Left",
+          "Top"
+        ],
+        "#snv-next": "Next net",
+        "#snv-set span": "Net",
+        "#snv-key span": "Faces",
+        "#snv-view-key span": "Views",
+        "#snv-rule": "Fold edges by 90°",
+        "#snv-net-title": "Cube net",
+        "#snv-g-views text": [
+          "Front L × H",
+          "Left W × H",
+          "Top L × W",
+          "Dimensions",
+          "Front/top · L",
+          "Front/left · H",
+          "Left/top · W",
+          "Match in pairs"
+        ]
+      },
+      "aria": {
+        "svg.ve-svg": "Cube nets and orthographic views",
+        "#snv-mode": "Choose cube nets or three views",
+        "#snv-pat": "Choose a net family",
+        "#snv-next": "Go to the next cube net",
+        "#snv-view": "Highlight a view"
+      },
+      "terms": {
+        "faces": [
+          "Top",
+          "Base",
+          "Front",
+          "Back",
+          "Left",
+          "Right"
+        ],
+        "clues": [
+          "Pick a face.",
+          "Fold its neighbors.",
+          "Which is opposite?"
+        ],
+        "views": {
+          "front": "Front view",
+          "left": "Left view",
+          "top": "Top view",
+          "all": "Match common dimensions"
+        },
+        "pairs": "Opposite faces",
+        "tryIt": "Fold the net",
+        "predict": "Find three pairs",
+        "revealed": "Match colors",
+        "foot": "Opposite faces share no edges or vertices."
+      }
     }
   }
 }
