@@ -426,7 +426,9 @@ _CALC_KNOWN_WORDS: frozenset[str] = (
     | _DIFF_SYMS
     | {"pi", "oo", "lg", "lam", "eps", "x_bar", "y_bar", "z_bar"}
 )
-_CALC_SCI_LITERAL_RE = re.compile(r"(?<![A-Za-z0-9_.])(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+")
+_CALC_NUMBER = r"(?<![A-Za-z0-9_.])(?:\d+(?:\.\d*)?|\.\d+)"
+_CALC_SCI_LITERAL_RE = re.compile(rf"{_CALC_NUMBER}[eE][+-]?\d+")
+_NUMBER_BEFORE_GROUP = re.compile(rf"({_CALC_NUMBER}(?:[eE][+-]?\d+)?)\s*(?=\()")
 _MAX_CALC_SCI_EXP = 300
 
 
@@ -843,12 +845,14 @@ def _preprocess_calc_latex(raw: str) -> str:
     s = re.sub(r"\\bar\s+([a-zA-Z])\b", r"\1_bar", s)
     s = re.sub(
         r"\\hat\{\s*\\([a-zA-Z]+)\s*\}(?:_\{?([a-zA-Z0-9]+)\}?)?",
-        lambda m: f"{_CALC_GREEK_MAP.get(m.group(1), m.group(1))}{('_'+m.group(2)) if m.group(2) else ''}_hat",
+        lambda m: (
+            f"{_CALC_GREEK_MAP.get(m.group(1), m.group(1))}{('_' + m.group(2)) if m.group(2) else ''}_hat"
+        ),
         s,
     )
     s = re.sub(
         r"\\hat\{\s*([a-zA-Z])(?:_\{?([a-zA-Z0-9]+)\}?)?\s*\}",
-        lambda m: f"{m.group(1)}{('_'+m.group(2)) if m.group(2) else ''}_hat",
+        lambda m: f"{m.group(1)}{('_' + m.group(2)) if m.group(2) else ''}_hat",
         s,
     )
     s = re.sub(r"\\hat\s+([a-zA-Z])\b", r"\1_hat", s)
@@ -910,9 +914,11 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
         rf"(?<![A-Za-z_\\])([a-zA-Z]{{1,2}}?)({_PREF_ALT})(?=\s*\(|\s*(?:\^|\*\*)|\s+[A-Za-z0-9\\]|[0-9]|_)"
     )
     s = _PREFIX_FN_RE.sub(
-        lambda m: m.group(0)
-        if (m.group(1) + m.group(2)).lower() in (_CALC_KNOWN_WORDS | {"lg"})
-        else f"{m.group(1)}*{m.group(2)}",
+        lambda m: (
+            m.group(0)
+            if (m.group(1) + m.group(2)).lower() in (_CALC_KNOWN_WORDS | {"lg"})
+            else f"{m.group(1)}*{m.group(2)}"
+        ),
         s,
     )
     s = re.sub(
@@ -1073,9 +1079,11 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
     )
     s = re.sub(
         rf"(?<![A-Za-z_])([a-zA-Z]{{1,2}}?)({_PREF_ALT})(?=\s*\()",
-        lambda m: m.group(0)
-        if (m.group(1) + m.group(2)).lower() in _CALC_KNOWN_WORDS
-        else f"{m.group(1)}*{m.group(2)}",
+        lambda m: (
+            m.group(0)
+            if (m.group(1) + m.group(2)).lower() in _CALC_KNOWN_WORDS
+            else f"{m.group(1)}*{m.group(2)}"
+        ),
         s,
     )
 
@@ -1105,7 +1113,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
     s = re.sub(r"\)\s*(?=[A-Za-z0-9(])", ")*", s)
     for idx, repl in enumerate(sci_literals):
         s = s.replace(f"0\x01SCI{idx}\x010", repl)
-    return s.strip()
+    # SymPy prints e.g. 2 \left(x+1\right). Match whole numeric tokens only:
+    # the digits in log10(...) and subscripted identifiers are not factors.
+    return _NUMBER_BEFORE_GROUP.sub(r"\1*", s).strip()
 
 
 def _est_calc_terms(expr: Any, cap: int) -> int:
@@ -1444,9 +1454,9 @@ def _presimplify_integrand(expr: Any, var: Any) -> Any:
                 try:
                     pyth_inner = sp.expand(
                         exp_inner.replace(
-                            lambda e: isinstance(e, sp.Pow)
-                            and e.exp == 2
-                            and e.base.func == sp.sin,
+                            lambda e: (
+                                isinstance(e, sp.Pow) and e.exp == 2 and e.base.func == sp.sin
+                            ),
                             lambda e: 1 - sp.cos(e.base.args[0]) ** 2,
                         )
                     )
@@ -7059,7 +7069,7 @@ def verify_univ_steps(
                             {
                                 "step_index": idx,
                                 "error_type": err_code,
-                                "detail": f"矩阵代数等式链第 {k+1} 处非等价: {lhs_p} ≠ {rhs_p}。",
+                                "detail": f"矩阵代数等式链第 {k + 1} 处非等价: {lhs_p} ≠ {rhs_p}。",
                             }
                         )
                         all_links_ok = False
@@ -7149,7 +7159,7 @@ def verify_univ_steps(
                                 {
                                     "step_index": idx,
                                     "error_type": "up_var_scale_no_square",
-                                    "detail": f"方差缩放系数未平方：Var({a_val}{var_sym_ch}) 应等于 {a_val*a_val}Var({var_sym_ch})，而非 {rhs_coeff}Var({var_sym_ch})。",
+                                    "detail": f"方差缩放系数未平方：Var({a_val}{var_sym_ch}) 应等于 {a_val * a_val}Var({var_sym_ch})，而非 {rhs_coeff}Var({var_sym_ch})。",
                                 }
                             )
                             break
@@ -7426,7 +7436,7 @@ def verify_univ_steps(
                                         "error_type": _CHECKER_TO_PRIMARY_CODE.get(
                                             bare_checker, "uc_limit_arith_exist_req"
                                         ),
-                                        "detail": f"微积分推导等式不成立：{c_parts[k]} ≠ {c_parts[k+1]}。",
+                                        "detail": f"微积分推导等式不成立：{c_parts[k]} ≠ {c_parts[k + 1]}。",
                                     }
                                 )
                                 all_c_ok = False
