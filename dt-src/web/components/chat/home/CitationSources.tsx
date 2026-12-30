@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
@@ -145,7 +146,7 @@ function CitationPreview({ url, x, y }: { url: string; x: number; y: number }) {
       style={{ left, top }}
     >
       {image ? (
-        <img src={image} alt={t("Citation page preview")} className="block w-full" />
+        <SourceImage src={image} alt={t("Citation page preview")} className="block h-auto w-full" />
       ) : (
         <div role="status" className="p-3 text-[11px] text-[var(--dt-color-ink-3)]">
           {state.kind === "error"

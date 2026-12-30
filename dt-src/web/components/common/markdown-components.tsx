@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import React from "react";
 import type { Components, ExtraProps } from "react-markdown";
 import { useTranslation } from "react-i18next";
@@ -332,15 +333,15 @@ export function createMarkdownComponents({
         );
       }
       const rawSrc = typeof src === "string" ? src.trim() : "";
-      if (!imagePolicy(rawSrc)) {
+      if (!rawSrc || !imagePolicy(rawSrc)) {
         return <BlockedImage src={rawSrc} alt={alt} />;
       }
       return (
-        <img
+        <SourceImage
           src={rawSrc}
           alt={alt || ""}
           loading="lazy"
-          className={className}
+          className={[className, !props.width && "w-auto", !props.height && "h-auto"].filter(Boolean).join(" ")}
           {...lineAttr(node)}
           {...props}
         />

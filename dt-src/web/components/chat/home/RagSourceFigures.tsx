@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { BookImage, Maximize2, ShieldCheck, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -76,12 +77,14 @@ const RagFigureCard = memo(function RagFigureCard({
       <div className="relative flex h-[112px] w-full items-center justify-center overflow-hidden bg-[var(--dt-color-surface-2,var(--muted))]">
         {objectUrl ? (
           <>
-            <img
+            <SourceImage
+              width={184}
+              height={112}
               src={objectUrl}
               alt={label}
               loading="lazy"
               decoding="async"
-              onError={() => onFailed(figure.key)}
+              onErrorCapture={() => onFailed(figure.key)}
               className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
             <span className="pointer-events-none absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100">
@@ -237,14 +240,14 @@ const RagSourceFigures = memo(function RagSourceFigures({
               </button>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-black/15 p-4">
-              <img
+              <SourceImage
                 src={activeLightbox.objectUrl}
                 alt={
                   activeLightbox.figure.caption ||
                   activeLightbox.figure.title ||
                   t("ragFigures.defaultCaption")
                 }
-                className="max-h-[75vh] max-w-full rounded-lg object-contain"
+                className="h-auto w-auto max-h-[75vh] max-w-full rounded-lg object-contain"
               />
             </div>
           </div>

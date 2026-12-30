@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from "@/shared/ui/SourceImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -486,13 +487,13 @@ export default function CitationPeekDrawer({
               </div>
             ) : imageState.objectUrl ? (
               <div className="relative mx-auto w-fit overflow-hidden rounded-lg border border-[var(--border)] bg-white shadow-sm">
-                <img
+                <SourceImage
                   src={imageState.objectUrl}
                   alt={t("Page {{page}} of {{title}}", {
                     page,
                     title: citation.title,
                   })}
-                  className="block max-w-full"
+                  className="block h-auto w-auto max-w-full"
                 />
                 {overlayBox && (
                   <div

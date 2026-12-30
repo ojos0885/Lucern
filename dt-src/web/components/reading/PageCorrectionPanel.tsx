@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceImage } from '@/shared/ui/SourceImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -215,7 +216,7 @@ export default function PageCorrectionPanel({ material, locator, onNavigate, onC
           <div className={styles.source}>
             {image ? (
               <div ref={cropStageRef} className={styles.cropStage} data-testid="visual-crop-stage">
-                <img src={image} alt={t('Original page {{page}}', { page: locator })} />
+                <SourceImage src={image} alt={t('Original page {{page}}', { page: locator })} />
                 <div
                   data-testid="visual-crop-box"
                   className={styles.cropBox}
