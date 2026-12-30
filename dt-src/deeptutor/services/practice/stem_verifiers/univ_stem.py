@@ -8150,6 +8150,46 @@ def _prob_verify_mom_and_mle(
     return None
 
 
+def _estimator_weights(raw: str) -> list[Any] | None:
+    """Read a complete vector, preserving repetitions and counting every coordinate."""
+    import sympy as sp
+
+    text = _preprocess_prob_expr(raw).translate(_MATH_PUNCTUATION)
+    if text.startswith(r"\{") and text.endswith(r"\}"):
+        text = "{" + text[2:-2] + "}"
+    parts = _split_top_level(text, _UNIV_CONJ_SEP_RE, keep_empty=True)
+    if len(parts) == 1 and len(text) >= 2 and text[0] + text[-1] in ("()", "[]", "{}"):
+        parts = _split_top_level(text[1:-1], _UNIV_CONJ_SEP_RE, keep_empty=True)
+    if not 1 <= len(parts) <= _MATRIX_MAX_DIM or not all(parts):
+        return None
+    result = []
+    labels = set()
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    for cell in parts:
+        if time.monotonic() >= deadline:
+            return None
+        match = re.fullmatch(r"([a-zA-Z])(?:_?(?:\{(\d{1,3})\}|(\d{1,3})))?\s*=\s*(.+)", cell)
+        if match:
+            name = (match[1], match[2] or match[3])
+            if name in labels:
+                return None
+            labels.add(name)
+            cell = match[4]
+        domain: _Domain = set()
+        value = _parse_calc_sympy(cell, conditions=domain)
+        if (
+            value is None
+            or value.has(sp.zoo, sp.oo, -sp.oo, sp.nan)
+            or value.is_finite is False
+            or _real_domain_conditions(domain, {})
+        ):
+            return None
+        result.append(value)
+    if labels and len(labels) != len(result):
+        return None
+    return result if time.monotonic() < deadline else None
+
+
 def _prob_verify_estimator_criteria(
     exp_raw: str,
     ans_raw: str,
@@ -8159,22 +8199,25 @@ def _prob_verify_estimator_criteria(
     zh: bool,
     ctx: dict[str, Any],
 ) -> StemVerifyResult | None:
-    ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
+    if ctx.get("require_sum_one"):
+        expected = _estimator_weights(exp_raw)
+        actual = _estimator_weights(ans_raw)
+        if expected and actual and len(expected) == len(actual):
+            try:
+                if _simplify_checked(sum(actual)) == 1:
+                    return _sv_ok("stem_univ_prob", "系数个数正确且总和为 1。", exp_raw, ans_raw)
+            except (ArithmeticError, TypeError, ValueError):
+                pass
+        return _sv_fail(
+            "up_unbiased_lin_comb_sum1",
+            details="无偏线性组合的系数个数须与题目一致，且总和为 1。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
+    ok, _, _ = _prob_numeric_or_sym_match(exp_raw, ans_raw)
     if ok:
         return _sv_ok("stem_univ_prob", "点估计评选标准结果等价。", exp_raw, ans_raw)
-    if ctx.get("require_sum_one"):
-        ns_a = parse_number_set(ans_raw)
-        if ns_a is not None:
-            tot = _simplify_checked(sum(ns_a))
-            if tot == 1:
-                return _sv_ok("stem_univ_prob", "无偏线性组合系数之和为 1。", exp_raw, ans_raw)
-            return _sv_fail(
-                "up_unbiased_lin_comb_sum1",
-                details="线性组合无偏估计量要求各系数之和 ∑ c_i = 1。",
-                tier="stem_univ_prob",
-                expected_answer=exp_raw,
-                zh=zh,
-            )
     return None
 
 
@@ -8451,6 +8494,14 @@ def verify_prob_answer(
             zh=zh,
         )
 
+    if bare_checker == "check_estimator_criteria" and ctx.get("require_sum_one"):
+        # Parentheses and square brackets here enclose coefficients, not a confidence interval.
+        result = _prob_verify_estimator_criteria(
+            exp_raw, ans_raw, question=question, bare_checker=bare_checker, zh=zh, ctx=ctx
+        )
+        if result is not None:
+            return result
+
     # Shared Hypothesis-Testing Target-Polarity-Fallacy FSM
     if bare_checker in (
         "check_hypothesis_decision",
@@ -8510,64 +8561,60 @@ def verify_prob_answer(
         )
 
     # Compound multi-part comparator (`"{msa} 和 {mse}"`, `"E(X)=... 和 E(X^2)=..."`, `"a<=x<=b 且 0<=y<=c-x"`)
-    # Do NOT intercept `check_estimator_criteria` when `require_sum_one` is truthy so `_prob_verify_estimator_criteria` runs
-    if not (bare_checker == "check_estimator_criteria" and ctx.get("require_sum_one")):
-        parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
-        parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
-        if (
-            len(parts_e) >= 2
-            and len(parts_a) >= 2
-            and not re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ "))
-        ):
-            if len(parts_e) != len(parts_a) or not all(parts_e) or not all(parts_a):
-                return _sv_fail(
-                    primary_code,
-                    details="复合多部分作答数量不匹配。",
-                    tier="stem_univ_prob",
-                    expected_answer=exp_raw,
-                    zh=zh,
-                )
-            all_parts_ok = True
-            for pe_i, pa_i in zip(parts_e, parts_a):
-                pe_c = pe_i.strip().strip("$").strip()
-                pa_c = pa_i.strip().strip("$").strip()
-                # Handle `LHS = RHS` inside sub-parts
-                if "=" in pe_c and "=" in pa_c and pe_c.count("=") == 1 and pa_c.count("=") == 1:
-                    le_i, re_i = pe_c.split("=", 1)
-                    la_i, ra_i = pa_c.split("=", 1)
-                    if re.sub(r"[\s$]+", "", _preprocess_prob_expr(le_i)) == re.sub(
-                        r"[\s$]+", "", _preprocess_prob_expr(la_i)
-                    ):
-                        ok_sub, _, _ = _prob_numeric_or_sym_match(re_i, ra_i)
-                        if ok_sub:
-                            continue
-                if bare_checker in ("check_mle", "check_mom_estimator"):
-                    ok_sub, _, _ = _prob_numeric_or_sym_match(
-                        _strip_estimator_lhs(pe_c), _strip_estimator_lhs(pa_c)
-                    )
-                    if ok_sub:
-                        continue
-                iq_ei = _parse_prob_inequality(pe_c)
-                iq_ai = _parse_prob_inequality(pa_c)
-                if iq_ei is not None and iq_ai is not None:
-                    if _prob_inequalities_equal(iq_ei, iq_ai):
-                        continue
-                ok_sub, _, _ = _prob_numeric_or_sym_match(pe_c, pa_c)
-                if ok_sub or _safe_text_match(pe_c, pa_c):
-                    continue
-                all_parts_ok = False
-                break
-            if all_parts_ok:
-                return _sv_ok(
-                    "stem_univ_prob", "复合多部分概率统计作答完全匹配。", exp_raw, ans_raw
-                )
+    parts_e = _split_top_level(exp_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
+    parts_a = _split_top_level(ans_raw.strip("$ "), _UNIV_MULTI_SEP_RE, keep_empty=True)
+    if (
+        len(parts_e) >= 2
+        and len(parts_a) >= 2
+        and not re.fullmatch(r"[\[(].*[\])]", exp_raw.strip("$ "))
+    ):
+        if len(parts_e) != len(parts_a) or not all(parts_e) or not all(parts_a):
             return _sv_fail(
                 primary_code,
-                details="复合多部分作答顺序或数值不匹配。",
+                details="复合多部分作答数量不匹配。",
                 tier="stem_univ_prob",
                 expected_answer=exp_raw,
                 zh=zh,
             )
+        all_parts_ok = True
+        for pe_i, pa_i in zip(parts_e, parts_a):
+            pe_c = pe_i.strip().strip("$").strip()
+            pa_c = pa_i.strip().strip("$").strip()
+            # Handle `LHS = RHS` inside sub-parts
+            if "=" in pe_c and "=" in pa_c and pe_c.count("=") == 1 and pa_c.count("=") == 1:
+                le_i, re_i = pe_c.split("=", 1)
+                la_i, ra_i = pa_c.split("=", 1)
+                if re.sub(r"[\s$]+", "", _preprocess_prob_expr(le_i)) == re.sub(
+                    r"[\s$]+", "", _preprocess_prob_expr(la_i)
+                ):
+                    ok_sub, _, _ = _prob_numeric_or_sym_match(re_i, ra_i)
+                    if ok_sub:
+                        continue
+            if bare_checker in ("check_mle", "check_mom_estimator"):
+                ok_sub, _, _ = _prob_numeric_or_sym_match(
+                    _strip_estimator_lhs(pe_c), _strip_estimator_lhs(pa_c)
+                )
+                if ok_sub:
+                    continue
+            iq_ei = _parse_prob_inequality(pe_c)
+            iq_ai = _parse_prob_inequality(pa_c)
+            if iq_ei is not None and iq_ai is not None:
+                if _prob_inequalities_equal(iq_ei, iq_ai):
+                    continue
+            ok_sub, _, _ = _prob_numeric_or_sym_match(pe_c, pa_c)
+            if ok_sub or _safe_text_match(pe_c, pa_c):
+                continue
+            all_parts_ok = False
+            break
+        if all_parts_ok:
+            return _sv_ok("stem_univ_prob", "复合多部分概率统计作答完全匹配。", exp_raw, ans_raw)
+        return _sv_fail(
+            primary_code,
+            details="复合多部分作答顺序或数值不匹配。",
+            tier="stem_univ_prob",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Dispatch to specialized engine if registered
     engine = _PROB_CHECKER_ENGINE.get(bare_checker)
