@@ -4497,3 +4497,52 @@ def test_senior_u03_inverse_points_require_positive_arguments_and_unique_roots()
             n = int(re.search(r"\((?:t-)?(\d+)", st)[1])
             assert ans == (rf"$({n},+\infty)$" if negative else rf"$(-\infty,{n})$")
             assert "真数" in work and "递减" in work
+
+
+def test_junior_u03_translation_direction_and_overlap_area():
+    seen = Counter()
+    opposites = {"东北": "西南", "西南": "东北", "东南": "西北", "西北": "东南"}
+    for item in _unit_questions(_J, 3, "t08.s1", "t08.s2", "t02.s1"):
+        if item["sub_kc_id"].endswith("t02.s1") and ".boss06" not in item["problem_id"]:
+            continue
+        st, answer = item["stem_zh"], item["final_answer"]
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        vals = list(map(int, re.findall(r"\d+", st)))
+        if "草坪" in st:
+            length, width, along, *other = vals
+            across = other[0] if other else along
+            assert length > width > along > 0 and 0 < across < length
+            assert "垂直" in st
+            roads = length * along + width * across - along * across
+            remain = length * width - roads
+            assert remain == (length - across) * (width - along)
+            if ".boss06" in item["problem_id"]:
+                a, b, _ = item["steps"]
+                assert int(a["options"][a["expected_answer"]]) == along * across
+                assert int(b["options"][b["expected_answer"]]) == length - across
+                if "合计占地" in st:
+                    assert along != across and int(answer) == roads
+                    seen["unequal"] += 1
+                else:
+                    assert int(answer) == remain
+                    seen["boss"] += 1
+            else:
+                assert int(answer) == remain
+                pool = {int(o["text_zh"]) for o in item["eedi_choices"]}
+                assert pool == {remain, remain - along**2, length * width, length * (width - along)}
+                seen["road"] += 1
+        elif "三角形" in st:
+            base, height = vals[:2]
+            assert int(answer) * 2 == base * height
+        elif "阶梯" in st:
+            assert int(answer) == sum(vals)
+            assert "向右" in st and "向上" in st
+        else:
+            direction = re.search("东北|东南|西北|西南", st)[0]
+            reverse = "从 $B'$ 到 $B$" in st
+            assert reverse or "从 $B$ 到 $B'$" in st
+            expected = opposites[direction] if reverse else direction
+            assert answer == f"向{expected} ${vals[0]}$ 厘米"
+            seen["reverse" if reverse else "forward"] += 1
+    assert seen == {"road": 72, "boss": 40, "unequal": 1, "forward": 8, "reverse": 8}

@@ -919,7 +919,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_coord_translate_sign_flip",
-        "jm_seg_point_order_omit"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -960,8 +962,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_coord_translate_sign_flip",
-        "jm_paren_minus_partial"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "jm_word_rate_work_unit",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
