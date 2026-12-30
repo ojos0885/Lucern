@@ -2681,6 +2681,77 @@ def _match_distractors(
     return None
 
 
+_CALC_UNIT = re.compile(r"(?:(?:mm|cm|dm|km|m)(?:\^[23])?|m/s(?:\^2)?|km/h|rad|s|ms|kg|g|N|J|Hz|°)")
+_UNIT_HINT = re.compile(
+    r"(?:单位\s*(?:是|为|[:：])|(?:answer\s+)?units?\s*[:：])\s*([^\s，。,;；)）]+)", re.I
+)
+
+
+def _canonical_calc_unit(token: str) -> str | None:
+    """Recognize a bounded unit vocabulary, without interpreting strings as algebra."""
+    if not token or len(token) > 48:
+        return None
+    from .physics import _strip_latex_phys
+
+    name = _strip_latex_phys(token)
+    return name if _CALC_UNIT.fullmatch(name) else None
+
+
+def _split_calc_quantity(raw: str, *, allow_attached: bool) -> tuple[str, str | None]:
+    s = raw.strip("$ ").strip()
+    # A bare "3m" is ambiguous in algebra. Only an explicit target unit
+    # makes it safe to split an attached Latin suffix from a number.
+    for pos in range(max(1, len(s) - 48), len(s)):
+        if not (s[pos].isalpha() or s[pos] in "\\°"):
+            continue
+        if not (allow_attached or s[pos - 1].isspace() or s[pos] == "\\" or not s[pos].isascii()):
+            continue
+        if s[pos - 1].isalpha() and s[pos - 1].isascii() and s[pos].isascii() and s[pos] != "\\":
+            continue
+        if not allow_attached and re.fullmatch(r"[A-Za-z](?:\^\{?\d\}?)?", s[pos:]):
+            # Spaces around a single variable are common in SymPy's LaTeX.
+            continue
+        unit = _canonical_calc_unit(s[pos:])
+        if unit:
+            number = re.sub(r"(?:\\[,;!]|\\quad)\s*$", "", s[:pos].strip()).strip()
+            if number:
+                return number, unit
+    return raw, None
+
+
+def _calc_quantity_match(
+    expected: str, answer: str, question: str, context: dict[str, Any] | None, tolerance: float
+) -> bool | None:
+    """Compare numeric values in an explicitly stated unit. No implicit conversions."""
+    ctx = context if isinstance(context, dict) else {}
+    hint = ctx.get("unit_suffix") or ctx.get("expected_unit") or ctx.get("unit")
+    if not hint and (m := _UNIT_HINT.search(question or "")):
+        hint = m[1]
+    if not hint and not re.search(r"\s|\\(?:mathrm|text)|[\u4e00-\u9fff]", expected):
+        return None
+    target = _canonical_calc_unit(str(hint or ""))
+    left, stated = _split_calc_quantity(expected, allow_attached=target is not None)
+    if stated is None and target is None:
+        return None
+    if stated and target and stated != target:
+        return False
+    reference = _parse_calc_sympy(left)
+    if reference is None or reference.free_symbols or reference.is_finite is not True:
+        return None
+    right, supplied = _split_calc_quantity(answer, allow_attached=True)
+    if supplied is not None and supplied != (stated or target):
+        return False
+    if ctx.get("enforce_target_unit") and not supplied and not ctx.get("unit_suffix"):
+        return False
+    actual = _parse_calc_sympy(right)
+    if actual is None or actual.free_symbols or actual.is_finite is not True:
+        return False
+    rounded = re.fullmatch(r"[+-]?(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?", right.strip("$ "))
+    return _sym_equal(
+        reference, actual, numeric_tol=tolerance if rounded and not reference.is_Integer else None
+    )
+
+
 def verify_univ_calc_answer(
     expected: str,
     answer: str,
@@ -2825,6 +2896,21 @@ def verify_univ_calc_answer(
                 zh=zh,
                 extra=extra_meta,
             )
+
+    quantity = _calc_quantity_match(exp_raw, ans_raw, question, problem_context, calc_num_tol)
+    if quantity is not None:
+        if quantity:
+            return _sv_ok(
+                "stem_univ_calc", "数值与指定单位匹配。", exp_raw, ans_raw, extra=extra_meta
+            )
+        return _sv_fail(
+            primary_code,
+            details="请检查数值、单位及其幂次。",
+            tier="stem_univ_calc",
+            expected_answer=exp_raw,
+            zh=zh,
+            extra=extra_meta,
+        )
 
     exp_norm, _ = normalize_colloquial_math(exp_raw, math_scripts=True)
     ans_norm, _ = normalize_colloquial_math(ans_raw, math_scripts=True)
