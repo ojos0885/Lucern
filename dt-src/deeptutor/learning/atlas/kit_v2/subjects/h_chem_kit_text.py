@@ -182,6 +182,30 @@ def _script(js: str, words: dict[str, str], heads: list[str], labels: list[str])
     )
 
 
+def localized_document(
+    html: str, params: dict[str, Any], subject: str, words: dict[str, str]
+) -> str:
+    """Attach labels to either a simulation or its topic-specific concept card."""
+    if not words:
+        return html
+    if "</header>" not in html or "<script>" not in html:
+        raise ValueError(f"Missing Kit shell for {subject}")
+    lead, _, content = html.partition("</header>")
+    body, _, scripts = content.partition("<script>")
+    primary, _, bridge = scripts.partition("</script>")
+    heads = _headers(html, params, subject, words)
+    body, labels = _static(body, words)
+    return (
+        lead
+        + "</header>"
+        + body
+        + "<script>"
+        + _script(primary, words, heads, labels)
+        + "</script>"
+        + bridge
+    )
+
+
 def bilingual(template_id: str) -> Callable[[_Builder], _Builder]:
     subject = _SUBJECTS[template_id.partition("_")[0]]
 
@@ -193,24 +217,7 @@ def bilingual(template_id: str) -> Callable[[_Builder], _Builder]:
                 # Concept cards use topic-specific labels instead of model controls.
                 return html
             words = _book(subject).get("templates", {}).get(template_id)
-            if not words:
-                return html
-            if "</header>" not in html or "<script>" not in html:
-                raise ValueError(f"Missing Kit shell for {template_id}")
-            lead, _, content = html.partition("</header>")
-            body, _, scripts = content.partition("<script>")
-            primary, _, bridge = scripts.partition("</script>")
-            heads = _headers(html, params, subject, words)
-            body, labels = _static(body, words)
-            return (
-                lead
-                + "</header>"
-                + body
-                + "<script>"
-                + _script(primary, words, heads, labels)
-                + "</script>"
-                + bridge
-            )
+            return localized_document(html, params, subject, words or {})
 
         return localized
 

@@ -2766,6 +2766,153 @@ def test_bio_lab_english_controls_and_results(template, heading, control, readin
             ), (template, state["tag"], label)
 
 
+_CHECK_LOCALIZED_CARD = """
+(function(expected) {
+  function equal(actual, wanted, field) {
+    if(actual!==wanted) throw Error(field+' · '+actual+' / '+wanted);
+  }
+  const get=id=>document.getElementById('bc-'+id);
+  const click=el=>el.dispatchEvent(new Event("click",{bubbles:true}));
+  const text=id=>get(id).textContent;
+  equal(document.querySelector('h1').textContent,expected.title,'title');
+  equal(document.querySelector('title').textContent,expected.title,'page title');
+  if (!expected.topic) return;
+  equal(document.querySelector('.kit-sub').textContent,expected.topic,'topic');
+  equal(get('point').getAttribute('aria-label'),'Choose a concept','selector');
+  const points=Array.from(get('point').querySelectorAll('button'));
+  const sides=Array.from(get('side').querySelectorAll('button'));
+  const side=id=>click(sides.find(b=>b.getAttribute('data-val')===id));
+  function hidden(){
+    equal(text('answer'),'','hidden answer');
+    equal(get('check').getAttribute('aria-expanded'),'false','closed');
+    equal(get('answer').style.display,'none','hidden');
+    equal(text('check'),'Show answer','control');
+  }
+  equal(points.length,expected.items.length,'point count');
+  const notes=Array.from(document.querySelector('.ve-cap').querySelectorAll('li'));
+  equal(notes[0].textContent,expected.intuition,'intuition');
+  equal(notes[1].textContent,expected.bridge,'lesson order');
+  equal(notes[2].textContent,expected.counterexample,'shared counterexample');
+  const checkInitial=()=>{
+    equal(text('current'),expected.title,'current');
+    equal(text('detail'),expected.first,'explanation');
+    equal(get('check').style.display,'none','hidden control');
+    hidden();
+  };
+  checkInitial();
+  if (!expected.exercise) return;
+  const labels=Array.from(document.querySelectorAll("text")).map(n=>n.textContent);
+  for(const [i,pt] of expected.items.entries()) {
+    if(!labels.includes(pt.term)||!labels.includes(pt.criterion)) throw Error('Missing diagram label '+pt.term);
+    click(points[i]); hidden();
+    equal(text('current'),pt.title,'sibling');
+    side('idea');
+    equal(text('detail'),pt.idea,'idea');
+    side('boundary');
+    equal(text('detail'),pt.boundary,'boundary');
+    side('example'); hidden();
+    equal(text('detail'),pt.prompt,'question');
+    if(get('check').style.display==='none') throw Error('Check unavailable');
+    click(get('check'));
+    equal(text('answer'),pt.answer+' '+pt.idea,'answer');
+    equal(get('check').getAttribute('aria-expanded'),'true','opened');
+    equal(text('check'),'Hide answer','control');
+    click(get('check')); hidden();
+    click(get('check'));
+    click(points[(i+1)%points.length]); hidden();
+    click(get('check')); side('idea'); hidden();
+  }
+  side('example'); click(get('check')); click(get('reset')); checkInitial();
+})
+"""
+
+
+def test_english_biology_labs_and_concept_cards_keep_kc_identity_and_hide_answers():
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    book = _json(SUBJECT / "kit_en.json")
+    cards = book["cards"]
+    captions = book["captions"]
+    chapters = {w["topic_name_zh"]: w for w in _rows("whiteboard_frames")}
+    lessons = {r["sub_kc_id"]: r for r in _rows("feynman")}
+    pending = []
+    seen = set()
+    triggered = set()
+    counts = Counter()
+    for kc, record in _kcs().items():
+        binding = record["visualizer_binding"]
+        tid = binding["template_id"]
+        if tid == "bio_cell_evidence_v1":
+            continue  # This extension builds its two languages directly.
+        params = binding["default_params"]
+        title = params["title_zh"]
+        seen.add(title)
+        expected = {"title": captions[title]}
+        if topic := params.get("subtitle_zh"):
+            seen.add(topic)
+            card = cards[topic]
+            points = card["points"]
+            ids = chapters[topic]["sub_kc_ids"]
+            assert kc in ids
+            assert set(points) == {k.removeprefix("h_bio.") for k in ids}
+            items = []
+            for key in ids:
+                name = lessons[key]["name_zh"]
+                point = points[key.removeprefix("h_bio.")]
+                assert point["prompt"].endswith("?") and point["answer"].strip()
+                assert not re.search(r"[\u3400-\u9fff]", " ".join(point.values()))
+                assert point["answer"] not in point["prompt"]
+                items.append(dict(title=captions[name], **point))
+            panel = chapters[topic]["formula_anatomy_card"]
+            cells = chapters[topic]["declarative_micro_chart"]["data"]["nodes"][1:]
+            terms = {node["name"]: item["term"] for node, item in zip(cells, items, strict=True)}
+            terms.update(
+                {
+                    lessons[key]["name_zh"]: item["term"]
+                    for key, item in zip(ids, items, strict=True)
+                }
+            )
+            refs = re.findall("“([^”]+)”", panel["prev_next_bridge_zh"])
+            first, last, check = [terms[name] for name in refs]
+            trap = panel["top_trap"]["counterexample_zh"]
+            example = next(
+                item["boundary"]
+                for key, item in zip(ids, items, strict=True)
+                if lessons[key]["boundary_counterexample_zh"] == trap
+            )
+            expected.update(
+                topic=captions[topic],
+                items=items,
+                intuition=card["intuition"],
+                bridge=f"Compare “{first}” with “{last}”. Use “{check}” to check your reasoning.",
+                counterexample=example,
+                first=items[ids.index(kc)]["idea"],
+                exercise=topic not in triggered,
+            )
+            counts["cards"] += 1
+            if topic not in triggered:
+                counts["questions"] += len(items)
+            triggered.add(topic)
+        else:
+            counts["models"] += 1
+        raw = render_visualizer_template(tid, kc_id=kc, lang="en")
+        dom, scripts, _ = _parse_html_for_node(raw)
+        scripts.append(_CHECK_LOCALIZED_CARD + "(" + json.dumps(expected) + ");")
+        pending.append(dict(id=kc, dom=dom, scripts=scripts))
+    assert set(cards) == triggered and len(cards) == 98
+    assert set(captions) == seen
+    assert counts == Counter(cards=265, models=91, questions=322)
+    for start in range(0, len(pending), 20):
+        batch = pending[start : start + 20]
+        results = _run_node_templates(batch)
+        assert len(results) == len(batch)
+        for result in results:
+            assert result["ok"], (result["id"], result.get("error"))
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
