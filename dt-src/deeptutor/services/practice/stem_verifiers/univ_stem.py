@@ -2057,10 +2057,10 @@ def _nonnegative_integrand_factor(arg: Any, var: Any, interval: Any, sp: Any) ->
         arg = 1 - (-arg).args[0]
     if arg.is_polynomial(var):
         poly = sp.Poly(arg, var)
-        if not (poly.domain.is_ZZ or poly.domain.is_QQ) or poly.degree() > 8:
-            return False
         if poly.degree() <= 2:
             return _holds_on_interval("nonnegative", arg, {var.name: interval}, sp)
+        if poly.degree() > 8 or not (poly.domain.is_ZZ or poly.domain.is_QQ):
+            return False
         # The sign flips precisely at real roots of odd multiplicity.
         positive = poly.LC() > 0
         right = sp.oo
@@ -3239,7 +3239,14 @@ def _holds_on_interval(relation: str, expr: Any, ranges: dict[str, Any], sp: Any
     if interval is None or sp.count_ops(expr) > 16 or not expr.is_polynomial(var):
         return False
     poly = sp.Poly(expr, var)
-    if poly.degree() not in (1, 2) or not (poly.domain.is_ZZ or poly.domain.is_QQ):
+    if poly.degree() not in (1, 2):
+        return False
+    # Exact real constants such as pi and square roots are admissible.
+    # Leave unknown signs to the conservative fallback, without rounding roots.
+    if not (poly.domain.is_ZZ or poly.domain.is_QQ) and any(
+        not (c.is_real and c.is_finite and c.is_number) or c.has(sp.Function)
+        for c in poly.all_coeffs()
+    ):
         return False
     a, b, c = poly.nth(2), poly.nth(1), poly.nth(0)
     if relation == "nonzero":
