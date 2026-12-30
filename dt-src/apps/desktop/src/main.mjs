@@ -1519,7 +1519,33 @@ if (singleInstanceAction === 'exit-immediately') {
     void Promise.resolve(coreSession?.clearCache?.()).catch(() => {});
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
-  await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' }).catch(() => {});
+  async function configureCoreProxy() {
+    // Repeat only the same system rules. A late native completion cannot
+    // switch the session to another route after a network service restart.
+    const apply = async () => {
+      try {
+        await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' });
+        return true;
+      } catch { return false; }
+    };
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    app.once('before-quit', cancel);
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        controller.signal.throwIfAborted();
+        let timer;
+        const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), 5000); });
+        try {
+          if (await abortable(Promise.race([apply(), timeout]), controller.signal)) return;
+        } finally { clearTimeout(timer); }
+      }
+      throw new Error(t('proxySetupFailed'));
+    } finally {
+      app.removeListener('before-quit', cancel);
+    }
+  }
+  await configureCoreProxy();
   if (quitting) return splashLoad;
   hostMetrics = createHostMetricsPoller({
     readyWorker: () => !quitting && state.phase === 'ready' ? worker : undefined,

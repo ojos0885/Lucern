@@ -21,7 +21,8 @@ const quitAccepted = new Promise(resolve => { onQuitAccepted = resolve; });
 const flushPromise = new Promise(r => { flushResolve = r; });
 const app = new EventEmitter();
 const ready = Promise.withResolvers();
-const racing = ['ready', 'bounds'].includes(process.env.MOCK_STARTUP);
+const proxyCase = process.env.MOCK_STARTUP.startsWith('proxy-');
+const racing = proxyCase || ['ready', 'bounds'].includes(process.env.MOCK_STARTUP);
 app.getAppPath = () => process.env.MOCK_DESKTOP_DIR;
 app.getVersion = () => '0.0.0';
 app.getPath = () => process.env.OPEN_DEEPTUTOR_TEST_HOME;
@@ -111,7 +112,18 @@ class BrowserWindow extends EventEmitter {
 const session = {
   fromPartition: () => session.defaultSession,
   defaultSession: {
-    setProxy: () => new Promise(resolve => setImmediate(resolve)),
+    setProxy(config) {
+      if (!proxyCase) return new Promise(resolve => setImmediate(resolve));
+      events.push('proxy:' + JSON.stringify(config));
+      const attempt = events.filter(value => value.startsWith('proxy:')).length;
+      const mode = process.env.MOCK_STARTUP;
+      if (mode === 'proxy-quit') app.quit();
+      if (mode === 'proxy-denied') return Promise.reject(new Error('policy'));
+      if (mode === 'proxy-ok' || (attempt === 2 && mode !== 'proxy-stall')) return Promise.resolve();
+      if (mode === 'proxy-throw') throw new Error('service restarting');
+      if (mode === 'proxy-reject') return Promise.reject(new Error('unavailable'));
+      return new Promise((_resolve, reject) => { globalThis.__mockElectron.late = reject; });
+    },
     closeAllConnections() {
       events.push('reset connections');
       if (process.env.MOCK_STARTUP === 'resume-throw') throw new Error('session unavailable');
@@ -151,6 +163,7 @@ const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
 const nativeTheme = Object.assign(new EventEmitter(), { themeSource: 'system', shouldUseDarkColors: false });
 const powerMonitor = new EventEmitter();
 const screen = { getAllDisplays() {
+  if (proxyCase) { events.push('bounds'); app.quit(); }
   if (process.env.MOCK_STARTUP === 'bounds') { events.push('bounds'); app.quit(); }
   if (process.env.MOCK_STARTUP.startsWith('resume-')) {
     powerMonitor.emit('suspend');
@@ -171,7 +184,7 @@ class Tray extends EventEmitter {
   setContextMenu() {}
 }
 globalThis.__mockElectron = {
-  ready, racing,
+  ready, racing, proxyCase,
   app, events, mainCreated, quitAccepted, powerMonitor, admitted: Promise.withResolvers(),
   flushResolve: () => flushResolve(),
 };
@@ -282,9 +295,17 @@ async function runAttachedQuitScenario(tmpRoot, {
       `if (process.env.MOCK_STARTUP) {`,
       `  const mock = globalThis.__mockElectron;`,
       `  if (mock.racing) {`,
+      `    const schedule = globalThis.setTimeout;`,
+      `    if (mock.proxyCase) globalThis.setTimeout = (fn, ms, ...args) => schedule(fn, ms === 5000 ? 5 : ms, ...args);`,
       `    if (process.env.MOCK_STARTUP === 'ready') mock.app.quit();`,
       `    mock.ready.resolve();`,
-      `    await mock.started.catch(() => {});`,
+      `    let guard;`,
+      `    try {`,
+      `      await Promise.race([mock.started.catch(() => {}), new Promise((_, reject) => {`,
+      `        guard = schedule(() => reject(new Error('startup stuck')), 2000);`,
+      `      })]);`,
+      `    } finally { clearTimeout(guard); globalThis.setTimeout = schedule; }`,
+      `    mock.late?.(new Error('stale proxy result'));`,
       `  }`,
       `  globalThis.__mockElectron.flushResolve();`,
       `  await globalThis.__mockElectron.quitAccepted;`,
@@ -378,6 +399,23 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const fault of ['ok', 'throw', 'reject', 'retry', 'stall', 'denied', 'quit']) {
+  test(`core system proxy initialization stays bounded and preserves loopback rules on ${fault}`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-boot-proxy-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { startup: 'proxy-' + fault, bundled: true });
+    const calls = events.filter(event => event.startsWith('proxy:'));
+    assert.equal(calls.length, ['ok', 'quit'].includes(fault) ? 1 : 2, events.join(', '));
+    for (const call of calls) assert.deepEqual(JSON.parse(call.slice(6)), {
+      mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]',
+    });
+    const failed = ['stall', 'denied'].includes(fault);
+    assert.equal(events.includes('bounds'), !(failed || fault === 'quit'), events.join(', '));
+    assert.equal(events.some(event => event.startsWith('errorBox:')), failed, events.join(', '));
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
 
 for (const fault of ['throw', 'reject', 'stall']) {
   test(`resume survives a connection reset ${fault} during a proxy change`, async t => {
