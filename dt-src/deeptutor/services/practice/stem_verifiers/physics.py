@@ -582,6 +582,18 @@ _UNIT_CN_ALIASES_RE = re.compile(
 )
 
 
+def _physics_latex_math(text: str) -> str:
+    """Expand only balanced, innermost fractions and square roots."""
+    text = re.sub(r"\\(?:[,;:!]|quad\b|qquad\b)", " ", text)
+    for _ in range(6):
+        prev = text
+        text = re.sub(r"\\sqrt\s*\{([^{}]+)\}", r"sqrt(\1)", text)
+        text = re.sub(r"\\(?:d|t)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"((\1)/(\2))", text)
+        if text == prev:
+            break
+    return re.sub(r"\\pi(?![A-Za-z])|π", "pi ", text)
+
+
 def _strip_latex_phys(s: str) -> str:
     t = " ".join(str(s or "").split())
     t = t.replace("$", "")
@@ -606,9 +618,7 @@ def _strip_latex_phys(s: str) -> str:
     t = t.replace("° C", "°C").replace("° F", "°F")
     t = t.replace(r"\times", "*").replace(r"\cdot", "*")
     t = t.replace(r"\left", "").replace(r"\right", "")
-    t = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", t)
-    t = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", t)
-    t = t.replace(r"\pi", "pi")
+    t = _physics_latex_math(t)
     t = _UNIT_CN_ALIASES_RE.sub(lambda m: _UNIT_CN_ALIAS_MAP[m.group(1)], t)
     # Collapse ^{...} -> ^... for simple integers
     t = re.sub(r"\^\{([+-]?\d+)\}", r"^\1", t)
@@ -1280,9 +1290,7 @@ def _preprocess_phys_symbolic(raw: str) -> str:
     t = re.sub(r"\blambda\b", "lambda_", t)
     t = t.replace(r"\left", "").replace(r"\right", "")
     t = t.replace(r"\times", "*").replace(r"\cdot", "*")
-    t = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", t)
-    t = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", t)
-    t = t.replace(r"\pi", "pi")
+    t = _physics_latex_math(t)
     t = re.sub(r"\^\{([^{}]+)\}", r"^(\1)", t)
     t = t.replace("^", "**")
 
