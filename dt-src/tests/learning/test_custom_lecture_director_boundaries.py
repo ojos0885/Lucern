@@ -162,3 +162,144 @@ def test_sign_keys_are_not_markdown_list_markers(sign):
         closing={"quick_check": {"question": "这一项前的符号是什么？", "expected_answer": sign}}
     )
     assert deck and deck.frames[-1].quick_check.expected_answer_canonical == sign
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        r"$x^2",
+        r"$1/2",
+        r"$2+\frac1",
+        r"$\frac{}{}$",
+        r"$\sqrt{}$",
+        r"$\frac{\sqrt{a}}{}$",
+        r"$\sqrt[3{x}$",
+        r"$$\sqrt{",
+        r"\[x^2",
+        r"\(a+b\]",
+        r"$x^{2$",
+        r"$x_{i_j}^{k+1$",
+        r"$x_^2$",
+        r"$x^$",
+        r"$x_{1}^$",
+        r"$\frac1$",
+        r"$\frac{x_{i}}$",
+        r"$\frac{1}{$",
+        r"$\tfrac{a}{\sqrt}$",
+        r"$\sqrt[3]$",
+        r"$\sqrt$",
+        r"$\left(x$",
+        r"$\left(x\right$",
+        r"$\left(\frac{a}\right)$",
+        r"$\begin{matrix}a&b\\ c&\sqrt\end{matrix}$",
+        r"代入 \frac{1}{",
+        r"先求 \sqrt",
+        r"写出 \frac{1}",
+        r"$\right)$",
+        r"$$\begin{aligned}x&=y$$",
+        r"$$\begin{aligned}x&=y\end{cases}$$",
+        r"原式为 $x$，推导到 $-\frac{1}",
+    ],
+)
+@pytest.mark.parametrize("field", ["board_markdown", "spoken_narration", "keypoint"])
+def test_a_finished_director_step_with_broken_math_is_rejected(field, fragment):
+    assert _parse(change={field: fragment}) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        r"代入 $x_{i_j}^{n^{k+1}}$，可得 $-\frac12$。",
+        r"比较 $\frac{x_i}2$ 与 $\sqrt[3]8$。",
+        r"$\frac{\sqrt{x_{i}}}{1+x^2}$",
+        r"$\left.\frac{df}{dx}\right|_{x=0}$",
+        r"$$\begin{aligned}x&=y\\z&=1\end{aligned}$$",
+        r"若 $x\in\{1,2\}$，则 $x>0$。",
+        r"从 $1/2$ 到 $3/4$，原价 \$100，现价 $80。",
+        r"原价$100，现价$80，比例$x^2$。",
+        r"Cost $5. x=$x$",
+        r"先计算 \frac12 和 \sqrt2。",
+        r"设 $x_\mathrm{old}$ 与 $x_{\rm new}$。",
+        r"参考 [表格](https://example.com/$price)，取 $x$。",
+        r"取 $\left[x\right\rangle$。",
+        r"取 $2\cdot\frac12$$\sqrt2$。",
+        r"单价 $9.99 或 $1,100.50，算 $x_i$。",
+        r"一件 $5/件，另一件 $2。",
+        r"Price $100-$200. Now $x_{i_j}^{k+1}$.",
+        r"比较 $\sqrt \pi$ 和 $\frac\pi2$。",
+        r"$x^\alpha + x_\beta$",
+        r"$\left\{x\mid x\geq 1\right\}$",
+        r"\(\text{价格 \$100}\)",
+        "这是示例 \x60$\\frac1\x60，真正的式子是 $x^2$。",
+        "~~~~txt\n$$\\frac{\n~~~~\n实际是 $x$。",
+    ],
+)
+def test_balanced_formulas_currency_and_code_are_not_truncated_math(text):
+    assert _parse(change={"board_markdown": text}) is not None
+
+
+@pytest.mark.parametrize(
+    "key", ["question", "worked_solution", "nudge", "praise", "expected_answer"]
+)
+def test_incomplete_math_in_the_quiz_is_not_published(key):
+    spec = {"question": "怎样验证？", "expected_answer": "反向代入", key: r"求 $\frac{a}$"}
+    result = _parse(closing={"quick_check": spec})
+    assert result is None or result.frames[-1].quick_check is None
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["title", "feynman_intuition", "suggested_questions"],
+)
+def test_optional_text_does_not_publish_partial_formulas(field):
+    fragment = r"未完 $\sqrt{"
+    result = _parse(**{field: [fragment] if field == "suggested_questions" else fragment})
+    assert result is None or r"\sqrt{" not in str(result.model_dump())
+
+
+@pytest.mark.parametrize(
+    "expression", ["x", "5", "x=2", "3+5", "-x^2", r"\frac12", r"\sqrt2", r"x_{\alpha}"]
+)
+@pytest.mark.parametrize("prefix", ["原价 $20，代入 ", "单价 $5/件，比较"])
+@pytest.mark.parametrize("left,right", [(" ", ""), ("", " "), (" ", " ")])
+def test_whitespace_inside_director_math_does_not_split_its_delimiters(
+    expression, prefix, left, right
+):
+    raw = prefix + "$" + left + expression + right + "$。"
+    expected = (
+        "$" + expression.replace(r"\frac12", r"\frac{1}{2}").replace(r"\sqrt2", r"\sqrt{2}") + "$。"
+    )
+    result = _parse(change={"board_markdown": raw, "spoken_narration": raw})
+    assert result
+    frame = result.frames[0]
+    assert _board(frame) == prefix + expected
+    assert frame.narration.subtitle_zh == prefix.replace("$", r"\$") + expected
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    ["单价 $100，比较 ", "单价 $5/件，代入", "示例 " + "\x60$1\x60 之后 ", "花费 " + r"\$5，计算 "],
+)
+@pytest.mark.parametrize("expression", [r"$x_{i_j}^{k+1}$", r"$\frac{1}{2}$", r"$1/2$"])
+def test_clipping_a_completed_step_after_a_price_does_not_split_the_next_formula(
+    prefix, expression
+):
+    # Place the limit three characters into the formula, after a dollar in prose or code.
+    start = prefix.rjust(2396, "长")
+    deck = _parse(change={"board_markdown": start + expression + "。"})
+    assert deck
+    assert _board(deck.frames[0]) == start.rstrip() + "…"
+
+
+@pytest.mark.parametrize(
+    "expression,expected", [("dfrac13", r"\dfrac{1}{3}"), ("sqrt2", r"\sqrt{2}")]
+)
+@pytest.mark.parametrize("pad", ["", " "])
+def test_a_padded_compact_command_survives_a_preceding_currency_amount(expression, expected, pad):
+    prefix = "原价$5/件，计算"
+    raw = prefix + "$" + pad + expression + pad + "$。"
+    result = _parse(change={"board_markdown": raw, "spoken_narration": raw})
+    assert result
+    frame = result.frames[0]
+    assert _board(frame) == prefix + "$" + expected + "$。"
+    assert frame.narration.subtitle_zh == prefix.replace("$", r"\$") + "$" + expected + "$。"

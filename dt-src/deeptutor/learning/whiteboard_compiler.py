@@ -21,9 +21,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
+from deeptutor.utils.latex.balanced import incomplete_math_body
 from deeptutor.utils.latex.compact_commands import expand_compact_commands, restore_decoded_commands
 from deeptutor.utils.latex.scanner import scan_spans
-from deeptutor.utils.latex.text_safe import iter_math_segments
 
 wb_logger = logging.getLogger(__name__)
 
@@ -249,9 +249,15 @@ _MASK_INLINE_MATH_RE = re.compile(
     r"(?!\d[\d,.]*(?:[-+–—/到至]\$"
     r"|[ \t]*(?:[-+–—/到至]|or|and)[ \t]*\\\$\d[\d,.]*(?=[，。；：;.!?]|$)"
     r"|(?:[ \t]+[A-Z]{3})?"
-    r"(?:[，。；：]|[.,:;!?][ \t]|/[一-鿿])[^$\n]*\$(?=[a-zA-Z0-9{+−\\-])))"
+    r"(?:[，。；：]|[.,:;!?][ \t]|/[一-鿿])[^$\n]*\$"
+    r"(?=[a-zA-Z0-9{+−\\-]|[ \t]+(?:[a-zA-Z](?![a-zA-Z])|[0-9{+−\\-]|[dt]?frac\d|sqrt\d))))"
     r"(?:\\.|[^\\$\n])+?(?<!\s)\$"
-    r"|(?<!\\)\$\s+(?:\\[A-Za-z]+|[^$\n]*[=^_<>+\-*/])[^$\n]*?\s+\$"
+    # A single variable, TeX command or expression can have inner padding
+    # on just one side. Do not pair a price gap such as "$5 + $10".
+    r"|(?<!\\)\$[ \t]*(?:[a-zA-Z]|[dt]?frac\d\d|sqrt\d|[-+−]?\\[A-Za-z](?:\\.|[^\\$\n])*?"
+    r"|\d+(?:\.\d+)?(?=[ \t]*\$(?![a-zA-Z0-9{+−\\-]))"
+    r"|(?=[-+−(a-zA-Z0-9])(?=[^$\n]*[=^_<>+\-*/])"
+    r"[-+−a-zA-Z0-9\\^_=(){}\[\].<>*/ \t]*[a-zA-Z0-9)}\]])[ \t]*\$"
 )
 _BOARD_MATH_RE = re.compile(
     _MASK_DISPLAY_MATH_RE.pattern
@@ -1264,13 +1270,22 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
     return "".join(out_parts)
 
 
-def _mask_board_code(text: str, masks: list[str], prefix: str) -> str:
+def _trim_inline_math(formula: str) -> str:
+    if formula.startswith("$") and not formula.startswith("$$"):
+        return "$" + formula[1:-1].strip() + "$"
+    return formula
+
+
+def _mask_board_code(text: str, masks: list[str] | None = None, prefix: str = "") -> str:
     """Match the Markdown scanner's fence lengths, open fences and inline literals."""
     if not any(marker in text for marker in ("`", "~~~", r"\verb")):
         return text
     parts = []
     for span in scan_spans(text):
-        if span.kind == "code":
+        if span.kind == "code" and masks is None:
+            # Preserve exact source offsets when checking and clipping a completed step.
+            parts.append(" " * (span.end - span.start))
+        elif span.kind == "code" and masks is not None:
             parts.append(f"@@{prefix}{len(masks)}@@")
             masks.append(span.body)
         else:
@@ -1298,7 +1313,7 @@ def _normalize_board_katex(text: str) -> str:
         if match["unfinished"]:
             return _mask(match)
         idx = len(masks)
-        formula = expand_compact_commands(match.group(0))
+        formula = expand_compact_commands(_trim_inline_math(match[0]))
         masks.append(_fix_text_equiv(_normalize_combining_overline(formula)))
         return f"@@KM_{idx}@@"
 
@@ -1738,17 +1753,18 @@ def normalize_chem_board_text(text: str) -> str:
     return normalized
 
 
+def _math_source(text: str) -> str:
+    return _MASK_URL_RE.sub(lambda m: " " * len(m[0]), _mask_board_code(text))
+
+
 def _truncate_preserving_math(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     cut = max(1, limit - 1)
-    offset = 0
-    for is_math, segment in iter_math_segments(text):
-        end = offset + len(segment)
-        if is_math and offset < cut < end:
-            cut = offset if offset >= 4 else end
+    for match in _BOARD_MATH_RE.finditer(_math_source(text)):
+        if match.start() < cut < match.end():
+            cut = match.start() if match.start() >= 4 else match.end()
             break
-        offset = end
     if cut >= len(text):
         return text
     return text[:cut].rstrip() + "…"
@@ -2765,7 +2781,7 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
 
     def _mask_math(m: re.Match[str]) -> str:
         idx = len(preserved)
-        preserved.append(m.group(0))
+        preserved.append(_trim_inline_math(m[0]))
         return f"@@WBSUB_{idx}@@"
 
     masked = _SUBTITLE_MATH_SPAN_RE.sub(_mask_math, s)
@@ -7414,18 +7430,36 @@ def compile_whiteboard_deck(
 
 _AI_PHASES: tuple[LessonPhaseLiteral, ...] = ("p1_hook", "p2_build", "p2_build", "p3_l0_demo")
 _MATH_DELIMITER = re.compile(r"(?<!\\)(?:\$|\\[()[\]])")
+_BOARD_PRICE = re.compile(
+    r"(?<!\\)\$[+-]?\d+(?:,\d{3})*(?:\.\d+)?"
+    r"(?=$|[\s，。；：！？、)）:;!?元到至]|[,.](?!\d)|[-+–—]\\?\$|/(?!\d))"
+)
+
+
+def has_incomplete_board_math(text: str) -> bool:
+    """Check finished output with the same code, URL and math spans as the renderer."""
+    if not _MATH_DELIMITER.search(text):
+        return False
+    text = _math_source(text)
+    cursor = 0
+    for match in _BOARD_MATH_RE.finditer(text):
+        if match["unfinished"] or _MATH_DELIMITER.search(
+            _BOARD_PRICE.sub("", text[cursor : match.start()])
+        ):
+            return True
+        formula = match[0]
+        width = 1 if formula.startswith("$") and not formula.startswith("$$") else 2
+        body = formula[width:-width]
+        if not body.strip() or _MATH_DELIMITER.search(body) or incomplete_math_body(body):
+            return True
+        cursor = match.end()
+    return bool(_MATH_DELIMITER.search(_BOARD_PRICE.sub("", text[cursor:])))
 
 
 def _checked_board_text(text: str) -> str:
     """Reject stray, nested or mismatched delimiters before normalization/truncation."""
-    for is_math, part in iter_math_segments(text):
-        if is_math:
-            width = 1 if part.startswith("$") and not part.startswith("$$") else 2
-            part = part[width:-width]
-            if not part.strip():
-                raise ValueError("empty formula")
-        if _MATH_DELIMITER.search(part):
-            raise ValueError("unbalanced formula")
+    if has_incomplete_board_math(text):
+        raise ValueError("unbalanced formula")
     return text
 
 
@@ -7437,7 +7471,7 @@ def _ai_text(item: Mapping[str, Any], key: str, default: str = "") -> str:
         return default
     if not isinstance(value, str):
         raise ValueError(f"invalid {key}")
-    return _checked_board_text(value.strip())
+    return _checked_board_text(restore_decoded_commands(value).strip())
 
 
 async def compile_ai_whiteboard_deck(

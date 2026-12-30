@@ -76,6 +76,7 @@ from deeptutor.learning.whiteboard_compiler import (
     _clean_student_heading,
     _normalize_board_katex,
     _truncate_preserving_math,
+    has_incomplete_board_math,
     normalize_chem_board_text,
 )
 from deeptutor.services.practice.math_verifier import latex_to_python_expr
@@ -4360,6 +4361,8 @@ def _parse_and_validate_llm_lecture(
     deck_id = f"deck:custom:{short_hash}"
 
     title_raw = norm_fn(_director_text(parsed.get("title")))
+    if has_incomplete_board_math(title_raw):
+        title_raw = ""
     title = _short_heading(title_raw, 32) or _short_heading(_derive_lecture_title(req, facts), 32)
     if not is_en and _looks_like_degraded_english_prose(title):
         return None
@@ -4411,8 +4414,13 @@ def _parse_and_validate_llm_lecture(
 
         combined_student_text.extend([kp_raw, md_raw, spoken_raw])
 
-        kp_clean = _short_heading(norm_fn(kp_raw), 28) or _short_heading(title, 28)
-        md_clean = _truncate_preserving_math(norm_fn(md_raw), 2400)
+        # Validate before shortening. A clipped heading or an optional ellipsis
+        # must not conceal broken source math from the director fallback.
+        kp_math, md_math = norm_fn(kp_raw), norm_fn(md_raw)
+        if any(has_incomplete_board_math(s) for s in (kp_math, md_math, norm_fn(spoken_raw))):
+            return None
+        kp_clean = _short_heading(kp_math, 28) or _short_heading(title, 28)
+        md_clean = _truncate_preserving_math(md_math, 2400)
         if not kp_clean or not md_clean:
             return None
 
@@ -4433,35 +4441,36 @@ def _parse_and_validate_llm_lecture(
         if isinstance(raw_qc, Mapping) and _text_fields(
             raw_qc, "question", "worked_solution", "nudge", "praise"
         ):
-            q_txt = _director_text(raw_qc.get("question"))
+            q_txt, solution, praise, nudge = (
+                norm_fn(_director_text(raw_qc.get(key)))
+                for key in ("question", "worked_solution", "praise", "nudge")
+            )
             ans_raw = raw_qc.get("expected_answer")
             if isinstance(ans_raw, int) or (isinstance(ans_raw, float) and math.isfinite(ans_raw)):
                 ans_raw = str(ans_raw)
             # A single minus sign is a valid key, not a Markdown bullet.
             answer = restore_decoded_commands(ans_raw).strip() if isinstance(ans_raw, str) else ""
-            if q_txt and answer:
+            if (
+                q_txt
+                and answer
+                and not any(
+                    has_incomplete_board_math(s)
+                    for s in (q_txt, solution, praise, nudge, norm_fn(answer))
+                )
+            ):
                 check_id = f"{fid}_qc"
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
-                    question_zh=norm_fn(q_txt),
+                    question_zh=q_txt,
                     expected_answer_canonical=answer,
-                    solution_markdown=_truncate_preserving_math(
-                        norm_fn(_director_text(raw_qc.get("worked_solution"))),
-                        2400,
-                    )
-                    or None,
-                    praise_zh=norm_fn(
-                        _director_text(raw_qc.get("praise"))
-                        or ("回答正确！" if not is_en else "Correct!")
-                    ),
-                    gentle_nudge_zh=norm_fn(
-                        _director_text(raw_qc.get("nudge"))
-                        or (
-                            "结合板书关键式再核对一遍。"
-                            if not is_en
-                            else "Check the board derivation again."
-                        )
+                    solution_markdown=_truncate_preserving_math(solution, 2400) or None,
+                    praise_zh=praise or ("回答正确！" if not is_en else "Correct!"),
+                    gentle_nudge_zh=nudge
+                    or (
+                        "结合板书关键式再核对一遍。"
+                        if not is_en
+                        else "Check the board derivation again."
                     ),
                     anchor_frame_id=fid,
                     anchor_block_id=board_id,
@@ -4559,14 +4568,16 @@ def _parse_and_validate_llm_lecture(
                 update={"blocks": [*sol_frame.blocks, verified_note]}
             )
 
+    def optional_text(value: object) -> str:
+        text = _director_text(value)
+        return "" if has_incomplete_board_math(norm_fn(text)) else text
+
     intuition = (
-        _director_text(parsed.get("feynman_intuition")) or facts.verification_summary or title
+        optional_text(parsed.get("feynman_intuition")) or facts.verification_summary or title
     )
     raw_sq = parsed.get("suggested_questions")
     suggested = (
-        [text for q in raw_sq if (text := _director_text(q))][:3]
-        if isinstance(raw_sq, list)
-        else []
+        [text for q in raw_sq if (text := optional_text(q))][:3] if isinstance(raw_sq, list) else []
     )
     built_frames, pending = _protect_custom_checks(built_frames, facts, req.language, req.pace_mode)
     if any(f.quick_check and not f.quick_check.question_zh.strip() for f in built_frames):
