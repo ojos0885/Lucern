@@ -28,7 +28,7 @@
           "w1": "$\\{(2,0),(2,1)\\}$",
           "w2": "$\\{(3,1)\\}$",
           "w3": "$\\{(2,1),(3,1),(3,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $2$、$3$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 3,
@@ -38,7 +38,7 @@
           "w1": "$\\{(3,0),(3,1)\\}$",
           "w2": "$\\{(4,1)\\}$",
           "w3": "$\\{(3,1),(4,1),(4,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $3$、$4$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 4,
@@ -48,7 +48,7 @@
           "w1": "$\\{(4,0),(4,1)\\}$",
           "w2": "$\\{(5,1)\\}$",
           "w3": "$\\{(4,1),(5,1),(5,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $4$、$5$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 5,
@@ -58,7 +58,7 @@
           "w1": "$\\{(5,0),(5,1)\\}$",
           "w2": "$\\{(6,1)\\}$",
           "w3": "$\\{(5,1),(6,1),(6,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $5$、$6$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 6,
@@ -68,7 +68,7 @@
           "w1": "$\\{(6,0),(6,1)\\}$",
           "w2": "$\\{(7,1)\\}$",
           "w3": "$\\{(6,1),(7,1),(7,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $6$、$7$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 7,
@@ -78,7 +78,7 @@
           "w1": "$\\{(7,0),(7,1)\\}$",
           "w2": "$\\{(8,1)\\}$",
           "w3": "$\\{(7,1),(8,1),(8,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $7$、$8$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 8,
@@ -88,7 +88,7 @@
           "w1": "$\\{(8,0),(8,1)\\}$",
           "w2": "$\\{(9,1)\\}$",
           "w3": "$\\{(8,1),(9,1),(9,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $8$、$9$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 9,
@@ -98,7 +98,7 @@
           "w1": "$\\{(9,0),(9,1)\\}$",
           "w2": "$\\{(10,1)\\}$",
           "w3": "$\\{(9,1),(10,1),(10,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $9$、$10$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 10,
@@ -108,7 +108,7 @@
           "w1": "$\\{(10,0),(10,1)\\}$",
           "w2": "$\\{(11,1)\\}$",
           "w3": "$\\{(10,1),(11,1),(11,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $10$、$11$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 11,
@@ -118,7 +118,7 @@
           "w1": "$\\{(11,0),(11,1)\\}$",
           "w2": "$\\{(12,1)\\}$",
           "w3": "$\\{(11,1),(12,1),(12,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $11$、$12$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 12,
@@ -128,7 +128,7 @@
           "w1": "$\\{(12,0),(12,1)\\}$",
           "w2": "$\\{(13,1)\\}$",
           "w3": "$\\{(12,1),(13,1),(13,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $12$、$13$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 13,
@@ -138,7 +138,7 @@
           "w1": "$\\{(13,0),(13,1)\\}$",
           "w2": "$\\{(14,1)\\}$",
           "w3": "$\\{(13,1),(14,1),(14,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $13$、$14$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 2,
@@ -148,7 +148,7 @@
           "w1": "$\\{(2,0),(2,1)\\}$",
           "w2": "$\\{(4,1)\\}$",
           "w3": "$\\{(2,1),(4,1),(4,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $2$、$4$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 3,
@@ -158,7 +158,7 @@
           "w1": "$\\{(3,0),(3,1)\\}$",
           "w2": "$\\{(5,1)\\}$",
           "w3": "$\\{(3,1),(5,1),(5,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $3$、$5$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 4,
@@ -168,7 +168,7 @@
           "w1": "$\\{(4,0),(4,1)\\}$",
           "w2": "$\\{(6,1)\\}$",
           "w3": "$\\{(4,1),(6,1),(6,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $4$、$6$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         },
         {
           "val_v": 5,
@@ -178,7 +178,7 @@
           "w1": "$\\{(5,0),(5,1)\\}$",
           "w2": "$\\{(7,1)\\}$",
           "w3": "$\\{(5,1),(7,1),(7,0)\\}$",
-          "reason": "每个输入都必须出现且只能对应一个值。两个不同的输入可以有相同的输出。"
+          "reason": "两个输入 $5$、$7$ 都各有一个输出。输出可以相同，同一个输入却不能对应两个不同的值。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -188,46 +188,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t01.s1",
-          "prompt_zh": "在给定定义域内，函数图像与每条竖直直线应有几个交点？",
-          "action_zh": "恰有一个。",
-          "why_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+          "prompt_zh": "若图像表示函数，任取定义域内的 $a$，直线 $x=a$ 与图像有几个交点？",
+          "action_zh": "恰好一个。",
+          "why_zh": "交点的纵坐标是该输入的函数值，必须存在且唯一。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "恰有一个",
-            "B": "至少一个，允许多个",
-            "C": "至多一个，也可以没有"
+            "A": "恰好一个",
+            "B": "可以有多个",
+            "C": "可以没有"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_set_rep_var_confused",
-            "C": "hm_func_same_dom_only_rule"
+            "B": "converse_confusion",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数。",
-              "text_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数。"
+              "prompt_zh": "想一想，横坐标固定之后，纵坐标还能不能任选？",
+              "text_zh": "想一想，横坐标固定之后，纵坐标还能不能任选？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "不同的自变量可以对应相同的函数值吗？",
-              "text_zh": "不同的自变量可以对应相同的函数值吗？",
+              "prompt_zh": "一个函数能否给不同输入分配同一个输出？",
+              "text_zh": "一个函数能否给不同输入分配同一个输出？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "是",
+              "sub_expected": "能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "恰有一个。函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
-              "text_zh": "恰有一个。函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。"
+              "prompt_zh": "恰好一个。交点的纵坐标是该输入的函数值，必须存在且唯一。",
+              "text_zh": "恰好一个。交点的纵坐标是该输入的函数值，必须存在且唯一。"
             }
           ]
         },
@@ -237,7 +237,7 @@
           "kc_id": "h_math.u02.t01.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+          "why_zh": "函数给每个允许的输入恰好分配一个输出。不同输入的输出可以相同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -248,29 +248,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_func_same_dom_only_rule",
-            "C": "domain_boundary_omitted",
-            "D": "hm_set_rep_var_confused"
+            "A": "hm_set_rep_var_confused",
+            "C": "converse_confusion",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
-              "text_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。"
+              "prompt_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？",
+              "text_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在给定定义域内，函数图像与每条竖直直线应有几个交点？",
-              "text_zh": "在给定定义域内，函数图像与每条竖直直线应有几个交点？",
+              "prompt_zh": "若图像表示函数，任取定义域内的 $a$，直线 $x=a$ 与图像有几个交点？",
+              "text_zh": "若图像表示函数，任取定义域内的 $a$，直线 $x=a$ 与图像有几个交点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "恰有一个",
-                "至少一个，允许多个",
-                "至多一个，也可以没有"
+                "恰好一个",
+                "可以有多个",
+                "可以没有"
               ],
-              "sub_expected": "恰有一个",
+              "sub_expected": "恰好一个",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -286,7 +286,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "key": "B",
@@ -296,12 +296,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_set_rep_var_confused"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -309,7 +309,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": true,
@@ -321,19 +321,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_set_rep_var_confused"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+          "point_zh": "函数给每个允许的输入恰好分配一个输出。不同输入的输出可以相同。",
           "required": true
         },
         {
@@ -343,7 +343,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数。",
+          "point_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？",
           "required": false
         }
       ],
@@ -363,23 +363,23 @@
         "stem_zh": "某设备只能读入 $3$ 或 $4$。哪份读数记录能完整确定输入与输出的函数关系？",
         "expected_answer": "$3\\mapsto 4,\\ 4\\mapsto 3$",
         "final_answer": "$3\\mapsto 4,\\ 4\\mapsto 3$",
-        "action_zh": "逐一检查允许的输入，每个输入的输出都要存在且唯一。",
-        "why_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+        "action_zh": "允许的输入 $3$ 与 $4$ 都要有读数，且同一个输入的读数必须唯一。核对每个箭头左边的数，只有一组记录满足这两个条件。",
+        "why_zh": "函数给每个允许的输入恰好分配一个输出。不同输入的输出可以相同。",
         "final_options": [
           {
             "key": "A",
             "text": "$3\\mapsto 4,\\ 3\\mapsto 3$",
-            "misconception_code": "hm_func_same_dom_only_rule"
+            "misconception_code": "hm_set_rep_var_confused"
           },
           {
             "key": "B",
-            "text": "$3\\mapsto 0,\\ 4\\mapsto 3,\\ 4\\mapsto 0$",
+            "text": "$4\\mapsto 3$",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "只有 $4\\mapsto 3$",
-            "misconception_code": "hm_set_rep_var_confused"
+            "text": "$3\\mapsto 0,\\ 4\\mapsto 3,\\ 4\\mapsto 0$",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
@@ -392,45 +392,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t01.s1",
-            "prompt_zh": "不同的自变量可以对应相同的函数值吗？",
-            "action_zh": "是。函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
-            "why_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+            "prompt_zh": "一个函数能否给不同输入分配同一个输出？",
+            "action_zh": "能。",
+            "why_zh": "常函数把所有输入都映为同一个数，仍然符合函数的定义。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_func_same_dom_only_rule"
+              "A": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数",
-                "text_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数"
+                "prompt_zh": "唯一性约束的是每个输入，还是每个输出？",
+                "text_zh": "唯一性约束的是每个输入，还是每个输出？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在给定定义域内，函数图像与每条竖直直线应有几个交点？",
-                "text_zh": "在给定定义域内，函数图像与每条竖直直线应有几个交点？",
+                "prompt_zh": "若图像表示函数，任取定义域内的 $a$，直线 $x=a$ 与图像有几个交点？",
+                "text_zh": "若图像表示函数，任取定义域内的 $a$，直线 $x=a$ 与图像有几个交点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "至多一个，也可以没有",
-                  "恰有一个",
-                  "至少一个，允许多个"
+                  "恰好一个",
+                  "可以有多个",
+                  "可以没有"
                 ],
-                "sub_expected": "恰有一个",
+                "sub_expected": "恰好一个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
-                "text_zh": "是。函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。"
+                "prompt_zh": "能。常函数把所有输入都映为同一个数，仍然符合函数的定义。",
+                "text_zh": "能。常函数把所有输入都映为同一个数，仍然符合函数的定义。"
               }
             ]
           },
@@ -439,47 +439,47 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t01.s1",
             "prompt_zh": "某设备只能读入 $3$ 或 $4$。哪份读数记录能完整确定输入与输出的函数关系？",
-            "action_zh": "逐一检查允许的输入，每个输入的输出都要存在且唯一。",
-            "why_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+            "action_zh": "允许的输入 $3$ 与 $4$ 都要有读数，且同一个输入的读数必须唯一。核对每个箭头左边的数，只有一组记录满足这两个条件。",
+            "why_zh": "函数给每个允许的输入恰好分配一个输出。不同输入的输出可以相同。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$3\\mapsto 4,\\ 3\\mapsto 3$",
-              "B": "$3\\mapsto 0,\\ 4\\mapsto 3,\\ 4\\mapsto 0$",
-              "C": "只有 $4\\mapsto 3$",
+              "B": "$4\\mapsto 3$",
+              "C": "$3\\mapsto 0,\\ 4\\mapsto 3,\\ 4\\mapsto 0$",
               "D": "$3\\mapsto 4,\\ 4\\mapsto 3$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_func_same_dom_only_rule",
+              "A": "hm_set_rep_var_confused",
               "B": "domain_boundary_omitted",
-              "C": "hm_set_rep_var_confused"
+              "C": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
-                "text_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。"
+                "prompt_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？",
+                "text_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "不同的自变量可以对应相同的函数值吗？",
-                "text_zh": "不同的自变量可以对应相同的函数值吗？",
+                "prompt_zh": "一个函数能否给不同输入分配同一个输出？",
+                "text_zh": "一个函数能否给不同输入分配同一个输出？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "逐一检查允许的输入，每个输入的输出都要存在且唯一。因此，答案为$3\\mapsto 4,\\ 4\\mapsto 3$。",
-                "text_zh": "逐一检查允许的输入，每个输入的输出都要存在且唯一。因此，答案为$3\\mapsto 4,\\ 4\\mapsto 3$。"
+                "prompt_zh": "允许的输入 $3$ 与 $4$ 都要有读数，且同一个输入的读数必须唯一。核对每个箭头左边的数，只有一组记录满足这两个条件。所以选 $3\\mapsto 4,\\ 4\\mapsto 3$。",
+                "text_zh": "允许的输入 $3$ 与 $4$ 都要有读数，且同一个输入的读数必须唯一。核对每个箭头左边的数，只有一组记录满足这两个条件。所以选 $3\\mapsto 4,\\ 4\\mapsto 3$。"
               }
             ]
           }
@@ -487,17 +487,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "函数对每个输入指定唯一输出，反过来一个输出可以有多个原像。",
+            "point_zh": "函数给每个允许的输入恰好分配一个输出。不同输入的输出可以相同。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "逐一检查允许的输入，每个输入的输出都要存在且唯一。",
+            "point_zh": "允许的输入 $3$ 与 $4$ 都要有读数，且同一个输入的读数必须唯一。核对每个箭头左边的数，只有一组记录满足这两个条件。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "圆 $x^2+y^2=1$ 与直线 $x=0$ 有两个交点，整圆不能表示 $y$ 关于 $x$ 的函数。",
+            "point_zh": "先按输入分组。同一个输入有没有多个不同的输出？有没有漏掉的输入？",
             "required": false
           }
         ]
@@ -530,7 +530,7 @@
           "w1": "$g(x)=x+2,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-2,\\ x\\ne 2$",
           "w3": "$g(x)=x+2,\\ x\\ne-2$",
-          "reason": "约分得到 $x+2$，原分母要求 $x\\ne 2$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 2$。在该范围内，分子可写成 $(x-2)(x+2)$，约分得到 $x+2$，还要保留原来的限制。"
         },
         {
           "val_v": 3,
@@ -539,7 +539,7 @@
           "w1": "$g(x)=x+3,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-3,\\ x\\ne 3$",
           "w3": "$g(x)=x+3,\\ x\\ne-3$",
-          "reason": "约分得到 $x+3$，原分母要求 $x\\ne 3$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 3$。在该范围内，分子可写成 $(x-3)(x+3)$，约分得到 $x+3$，还要保留原来的限制。"
         },
         {
           "val_v": 4,
@@ -548,7 +548,7 @@
           "w1": "$g(x)=x+4,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-4,\\ x\\ne 4$",
           "w3": "$g(x)=x+4,\\ x\\ne-4$",
-          "reason": "约分得到 $x+4$，原分母要求 $x\\ne 4$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 4$。在该范围内，分子可写成 $(x-4)(x+4)$，约分得到 $x+4$，还要保留原来的限制。"
         },
         {
           "val_v": 5,
@@ -557,7 +557,7 @@
           "w1": "$g(x)=x+5,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-5,\\ x\\ne 5$",
           "w3": "$g(x)=x+5,\\ x\\ne-5$",
-          "reason": "约分得到 $x+5$，原分母要求 $x\\ne 5$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 5$。在该范围内，分子可写成 $(x-5)(x+5)$，约分得到 $x+5$，还要保留原来的限制。"
         },
         {
           "val_v": 6,
@@ -566,7 +566,7 @@
           "w1": "$g(x)=x+6,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-6,\\ x\\ne 6$",
           "w3": "$g(x)=x+6,\\ x\\ne-6$",
-          "reason": "约分得到 $x+6$，原分母要求 $x\\ne 6$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 6$。在该范围内，分子可写成 $(x-6)(x+6)$，约分得到 $x+6$，还要保留原来的限制。"
         },
         {
           "val_v": 7,
@@ -575,7 +575,7 @@
           "w1": "$g(x)=x+7,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-7,\\ x\\ne 7$",
           "w3": "$g(x)=x+7,\\ x\\ne-7$",
-          "reason": "约分得到 $x+7$，原分母要求 $x\\ne 7$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 7$。在该范围内，分子可写成 $(x-7)(x+7)$，约分得到 $x+7$，还要保留原来的限制。"
         },
         {
           "val_v": 8,
@@ -584,7 +584,7 @@
           "w1": "$g(x)=x+8,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-8,\\ x\\ne 8$",
           "w3": "$g(x)=x+8,\\ x\\ne-8$",
-          "reason": "约分得到 $x+8$，原分母要求 $x\\ne 8$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 8$。在该范围内，分子可写成 $(x-8)(x+8)$，约分得到 $x+8$，还要保留原来的限制。"
         },
         {
           "val_v": 9,
@@ -593,7 +593,7 @@
           "w1": "$g(x)=x+9,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-9,\\ x\\ne 9$",
           "w3": "$g(x)=x+9,\\ x\\ne-9$",
-          "reason": "约分得到 $x+9$，原分母要求 $x\\ne 9$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 9$。在该范围内，分子可写成 $(x-9)(x+9)$，约分得到 $x+9$，还要保留原来的限制。"
         },
         {
           "val_v": 10,
@@ -602,7 +602,7 @@
           "w1": "$g(x)=x+10,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-10,\\ x\\ne 10$",
           "w3": "$g(x)=x+10,\\ x\\ne-10$",
-          "reason": "约分得到 $x+10$，原分母要求 $x\\ne 10$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 10$。在该范围内，分子可写成 $(x-10)(x+10)$，约分得到 $x+10$，还要保留原来的限制。"
         },
         {
           "val_v": 11,
@@ -611,7 +611,7 @@
           "w1": "$g(x)=x+11,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-11,\\ x\\ne 11$",
           "w3": "$g(x)=x+11,\\ x\\ne-11$",
-          "reason": "约分得到 $x+11$，原分母要求 $x\\ne 11$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 11$。在该范围内，分子可写成 $(x-11)(x+11)$，约分得到 $x+11$，还要保留原来的限制。"
         },
         {
           "val_v": 12,
@@ -620,7 +620,7 @@
           "w1": "$g(x)=x+12,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-12,\\ x\\ne 12$",
           "w3": "$g(x)=x+12,\\ x\\ne-12$",
-          "reason": "约分得到 $x+12$，原分母要求 $x\\ne 12$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 12$。在该范围内，分子可写成 $(x-12)(x+12)$，约分得到 $x+12$，还要保留原来的限制。"
         },
         {
           "val_v": 13,
@@ -629,7 +629,7 @@
           "w1": "$g(x)=x+13,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-13,\\ x\\ne 13$",
           "w3": "$g(x)=x+13,\\ x\\ne-13$",
-          "reason": "约分得到 $x+13$，原分母要求 $x\\ne 13$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 13$。在该范围内，分子可写成 $(x-13)(x+13)$，约分得到 $x+13$，还要保留原来的限制。"
         },
         {
           "val_v": 14,
@@ -638,7 +638,7 @@
           "w1": "$g(x)=x+14,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-14,\\ x\\ne 14$",
           "w3": "$g(x)=x+14,\\ x\\ne-14$",
-          "reason": "约分得到 $x+14$，原分母要求 $x\\ne 14$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 14$。在该范围内，分子可写成 $(x-14)(x+14)$，约分得到 $x+14$，还要保留原来的限制。"
         },
         {
           "val_v": 15,
@@ -647,7 +647,7 @@
           "w1": "$g(x)=x+15,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-15,\\ x\\ne 15$",
           "w3": "$g(x)=x+15,\\ x\\ne-15$",
-          "reason": "约分得到 $x+15$，原分母要求 $x\\ne 15$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 15$。在该范围内，分子可写成 $(x-15)(x+15)$，约分得到 $x+15$，还要保留原来的限制。"
         },
         {
           "val_v": 16,
@@ -656,7 +656,7 @@
           "w1": "$g(x)=x+16,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-16,\\ x\\ne 16$",
           "w3": "$g(x)=x+16,\\ x\\ne-16$",
-          "reason": "约分得到 $x+16$，原分母要求 $x\\ne 16$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 16$。在该范围内，分子可写成 $(x-16)(x+16)$，约分得到 $x+16$，还要保留原来的限制。"
         },
         {
           "val_v": 17,
@@ -665,7 +665,7 @@
           "w1": "$g(x)=x+17,\\ x\\in\\mathbb R$",
           "w2": "$g(x)=x-17,\\ x\\ne 17$",
           "w3": "$g(x)=x+17,\\ x\\ne-17$",
-          "reason": "约分得到 $x+17$，原分母要求 $x\\ne 17$，要把原定义域一起写出。"
+          "reason": "原分母要求 $x\\ne 17$。在该范围内，分子可写成 $(x-17)(x+17)$，约分得到 $x+17$，还要保留原来的限制。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -675,46 +675,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t01.s2",
-          "prompt_zh": "比较两个函数是否相同，最关键的两项是什么？",
-          "action_zh": "定义域与对应关系。",
-          "why_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+          "prompt_zh": "比较两个实函数是否相同，须同时核对哪两点？",
+          "action_zh": "定义域与对应规则。",
+          "why_zh": "允许的输入集合及逐点对应的输出决定函数，使用的字母可改变。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "值域与自变量的字母",
-            "B": "定义域与对应关系",
-            "C": "解析式的外观与函数名"
+            "A": "值域与变量字母",
+            "B": "定义域与对应规则",
+            "C": "函数名与表达形式"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "hm_func_same_dom_only_rule",
-            "C": "domain_boundary_omitted"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果。",
-              "text_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果。"
+              "prompt_zh": "给相同的输入，两条规则是否都能计算，算出的数是否相同？",
+              "text_zh": "给相同的输入，两条规则是否都能计算，算出的数是否相同？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个函数的值域相同就能确定它们相同吗？",
-              "text_zh": "两个函数的值域相同就能确定它们相同吗？",
+              "prompt_zh": "两个实函数的值域相同，能否断定它们相同？",
+              "text_zh": "两个实函数的值域相同，能否断定它们相同？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "定义域与对应关系。确定了定义域和各点的函数值，值域也就随之确定。",
-              "text_zh": "定义域与对应关系。确定了定义域和各点的函数值，值域也就随之确定。"
+              "prompt_zh": "定义域与对应规则。允许的输入集合及逐点对应的输出决定函数，使用的字母可改变。",
+              "text_zh": "定义域与对应规则。允许的输入集合及逐点对应的输出决定函数，使用的字母可改变。"
             }
           ]
         },
@@ -724,7 +724,7 @@
           "kc_id": "h_math.u02.t01.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+          "why_zh": "先比较定义域，再检查每个允许输入对应的输出是否完全相同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -735,29 +735,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
+            "A": "formula_misapplied",
             "C": "hm_func_same_dom_only_rule",
-            "D": "hm_ineq_endpt_eq_err"
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
-              "text_zh": "确定了定义域和各点的函数值，值域也就随之确定。"
+              "prompt_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。",
+              "text_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "比较两个函数是否相同，最关键的两项是什么？",
-              "text_zh": "比较两个函数是否相同，最关键的两项是什么？",
+              "prompt_zh": "比较两个实函数是否相同，须同时核对哪两点？",
+              "text_zh": "比较两个实函数是否相同，须同时核对哪两点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "值域与自变量的字母",
-                "定义域与对应关系",
-                "解析式的外观与函数名"
+                "值域与变量字母",
+                "定义域与对应规则",
+                "函数名与表达形式"
               ],
-              "sub_expected": "定义域与对应关系",
+              "sub_expected": "定义域与对应规则",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -773,7 +773,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -788,7 +788,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -796,7 +796,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -814,13 +814,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+          "point_zh": "先比较定义域，再检查每个允许输入对应的输出是否完全相同。",
           "required": true
         },
         {
@@ -830,7 +830,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果。",
+          "point_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。",
           "required": false
         }
       ],
@@ -850,23 +850,23 @@
         "stem_zh": "某仪器按 $y=t^2$ 换算读数，输入限于 $[2,3)$。哪条规则给出了同一个函数？",
         "expected_answer": "$h(u)=u^2,\\ 2\\le u<3$",
         "final_answer": "$h(u)=u^2,\\ 2\\le u<3$",
-        "action_zh": "输入符号可以改变，定义域和每一个输入对应的输出必须一致。",
-        "why_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+        "action_zh": "字母可由 $t$ 改为 $u$。输入仍须覆盖 $[2,3)$，且每个输入的输出均为该数的平方。",
+        "why_zh": "先比较定义域，再检查每个允许输入对应的输出是否完全相同。",
         "final_options": [
           {
             "key": "A",
-            "text": "$h(u)=2u,\\ 2\\le u<3$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$h(u)=u^2,\\ 2<u\\le 3$",
+            "misconception_code": "hm_ineq_endpt_eq_err"
           },
           {
             "key": "B",
-            "text": "$h(u)=u^2,\\ 2<u\\le 3$",
-            "misconception_code": "hm_func_same_dom_only_rule"
+            "text": "$h(u)=2u,\\ 2\\le u<3$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "$h(u)=u^2,\\ 2\\le u\\le 3$",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "hm_func_same_dom_only_rule"
           },
           {
             "key": "D",
@@ -879,14 +879,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t01.s2",
-            "prompt_zh": "两个函数的值域相同就能确定它们相同吗？",
-            "action_zh": "否。确定了定义域和各点的函数值，值域也就随之确定。",
-            "why_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+            "prompt_zh": "两个实函数的值域相同，能否断定它们相同？",
+            "action_zh": "不能。",
+            "why_zh": "在实数集上，$x$ 与 $-x$ 的取值范围相同，但代入 $1$ 的结果不同。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -896,28 +896,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果",
-                "text_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果"
+                "prompt_zh": "把自变量固定在同一个数上，两个函数的结果一定相同吗？",
+                "text_zh": "把自变量固定在同一个数上，两个函数的结果一定相同吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较两个函数是否相同，最关键的两项是什么？",
-                "text_zh": "比较两个函数是否相同，最关键的两项是什么？",
+                "prompt_zh": "比较两个实函数是否相同，须同时核对哪两点？",
+                "text_zh": "比较两个实函数是否相同，须同时核对哪两点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "值域与自变量的字母",
-                  "定义域与对应关系",
-                  "解析式的外观与函数名"
+                  "值域与变量字母",
+                  "定义域与对应规则",
+                  "函数名与表达形式"
                 ],
-                "sub_expected": "定义域与对应关系",
+                "sub_expected": "定义域与对应规则",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。确定了定义域和各点的函数值，值域也就随之确定。",
-                "text_zh": "否。确定了定义域和各点的函数值，值域也就随之确定。"
+                "prompt_zh": "不能。在实数集上，$x$ 与 $-x$ 的取值范围相同，但代入 $1$ 的结果不同。",
+                "text_zh": "不能。在实数集上，$x$ 与 $-x$ 的取值范围相同，但代入 $1$ 的结果不同。"
               }
             ]
           },
@@ -926,47 +926,47 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t01.s2",
             "prompt_zh": "某仪器按 $y=t^2$ 换算读数，输入限于 $[2,3)$。哪条规则给出了同一个函数？",
-            "action_zh": "输入符号可以改变，定义域和每一个输入对应的输出必须一致。",
-            "why_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+            "action_zh": "字母可由 $t$ 改为 $u$。输入仍须覆盖 $[2,3)$，且每个输入的输出均为该数的平方。",
+            "why_zh": "先比较定义域，再检查每个允许输入对应的输出是否完全相同。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$h(u)=2u,\\ 2\\le u<3$",
-              "B": "$h(u)=u^2,\\ 2<u\\le 3$",
+              "A": "$h(u)=u^2,\\ 2<u\\le 3$",
+              "B": "$h(u)=2u,\\ 2\\le u<3$",
               "C": "$h(u)=u^2,\\ 2\\le u\\le 3$",
               "D": "$h(u)=u^2,\\ 2\\le u<3$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "B": "hm_func_same_dom_only_rule",
-              "C": "hm_ineq_endpt_eq_err"
+              "A": "hm_ineq_endpt_eq_err",
+              "B": "formula_misapplied",
+              "C": "hm_func_same_dom_only_rule"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
-                "text_zh": "确定了定义域和各点的函数值，值域也就随之确定。"
+                "prompt_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。",
+                "text_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个函数的值域相同就能确定它们相同吗？",
-                "text_zh": "两个函数的值域相同就能确定它们相同吗？",
+                "prompt_zh": "两个实函数的值域相同，能否断定它们相同？",
+                "text_zh": "两个实函数的值域相同，能否断定它们相同？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "输入符号可以改变，定义域和每一个输入对应的输出必须一致。因此，答案为$h(u)=u^2,\\ 2\\le u<3$。",
-                "text_zh": "输入符号可以改变，定义域和每一个输入对应的输出必须一致。因此，答案为$h(u)=u^2,\\ 2\\le u<3$。"
+                "prompt_zh": "字母可由 $t$ 改为 $u$。输入仍须覆盖 $[2,3)$，且每个输入的输出均为该数的平方。所以选 $h(u)=u^2,\\ 2\\le u<3$。",
+                "text_zh": "字母可由 $t$ 改为 $u$。输入仍须覆盖 $[2,3)$，且每个输入的输出均为该数的平方。所以选 $h(u)=u^2,\\ 2\\le u<3$。"
               }
             ]
           }
@@ -974,17 +974,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "确定了定义域和各点的函数值，值域也就随之确定。",
+            "point_zh": "先比较定义域，再检查每个允许输入对应的输出是否完全相同。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "输入符号可以改变，定义域和每一个输入对应的输出必须一致。",
+            "point_zh": "字母可由 $t$ 改为 $u$。输入仍须覆盖 $[2,3)$，且每个输入的输出均为该数的平方。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x$ 与 $-x$ 在实数集上的值域相同，在 $x=1$ 处却给出不同结果。",
+            "point_zh": "比较端点或分母为零的位置，再看两式在公共定义域内是否处处同值。",
             "required": false
           }
         ]
@@ -1018,7 +1018,7 @@
           "w1": "$(3,+\\infty)$",
           "w2": "$[2,+\\infty)$",
           "w3": "$(-\\infty,3]$",
-          "reason": "配成 $(x-2)^2+3$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-2)^2+3$，最小值在 $x=2$ 处取得。对每个 $y\\ge 3$，取 $x=2+\\sqrt{y-3}$ 即可得到 $y$。"
         },
         {
           "val_v": 3,
@@ -1028,7 +1028,7 @@
           "w1": "$(4,+\\infty)$",
           "w2": "$[3,+\\infty)$",
           "w3": "$(-\\infty,4]$",
-          "reason": "配成 $(x-3)^2+4$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-3)^2+4$，最小值在 $x=3$ 处取得。对每个 $y\\ge 4$，取 $x=3+\\sqrt{y-4}$ 即可得到 $y$。"
         },
         {
           "val_v": 4,
@@ -1038,7 +1038,7 @@
           "w1": "$(5,+\\infty)$",
           "w2": "$[4,+\\infty)$",
           "w3": "$(-\\infty,5]$",
-          "reason": "配成 $(x-4)^2+5$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-4)^2+5$，最小值在 $x=4$ 处取得。对每个 $y\\ge 5$，取 $x=4+\\sqrt{y-5}$ 即可得到 $y$。"
         },
         {
           "val_v": 5,
@@ -1048,7 +1048,7 @@
           "w1": "$(6,+\\infty)$",
           "w2": "$[5,+\\infty)$",
           "w3": "$(-\\infty,6]$",
-          "reason": "配成 $(x-5)^2+6$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-5)^2+6$，最小值在 $x=5$ 处取得。对每个 $y\\ge 6$，取 $x=5+\\sqrt{y-6}$ 即可得到 $y$。"
         },
         {
           "val_v": 6,
@@ -1058,7 +1058,7 @@
           "w1": "$(7,+\\infty)$",
           "w2": "$[6,+\\infty)$",
           "w3": "$(-\\infty,7]$",
-          "reason": "配成 $(x-6)^2+7$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-6)^2+7$，最小值在 $x=6$ 处取得。对每个 $y\\ge 7$，取 $x=6+\\sqrt{y-7}$ 即可得到 $y$。"
         },
         {
           "val_v": 7,
@@ -1068,7 +1068,7 @@
           "w1": "$(8,+\\infty)$",
           "w2": "$[7,+\\infty)$",
           "w3": "$(-\\infty,8]$",
-          "reason": "配成 $(x-7)^2+8$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-7)^2+8$，最小值在 $x=7$ 处取得。对每个 $y\\ge 8$，取 $x=7+\\sqrt{y-8}$ 即可得到 $y$。"
         },
         {
           "val_v": 8,
@@ -1078,7 +1078,7 @@
           "w1": "$(9,+\\infty)$",
           "w2": "$[8,+\\infty)$",
           "w3": "$(-\\infty,9]$",
-          "reason": "配成 $(x-8)^2+9$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-8)^2+9$，最小值在 $x=8$ 处取得。对每个 $y\\ge 9$，取 $x=8+\\sqrt{y-9}$ 即可得到 $y$。"
         },
         {
           "val_v": 9,
@@ -1088,7 +1088,7 @@
           "w1": "$(10,+\\infty)$",
           "w2": "$[9,+\\infty)$",
           "w3": "$(-\\infty,10]$",
-          "reason": "配成 $(x-9)^2+10$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-9)^2+10$，最小值在 $x=9$ 处取得。对每个 $y\\ge 10$，取 $x=9+\\sqrt{y-10}$ 即可得到 $y$。"
         },
         {
           "val_v": 10,
@@ -1098,7 +1098,7 @@
           "w1": "$(11,+\\infty)$",
           "w2": "$[10,+\\infty)$",
           "w3": "$(-\\infty,11]$",
-          "reason": "配成 $(x-10)^2+11$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-10)^2+11$，最小值在 $x=10$ 处取得。对每个 $y\\ge 11$，取 $x=10+\\sqrt{y-11}$ 即可得到 $y$。"
         },
         {
           "val_v": 11,
@@ -1108,7 +1108,7 @@
           "w1": "$(12,+\\infty)$",
           "w2": "$[11,+\\infty)$",
           "w3": "$(-\\infty,12]$",
-          "reason": "配成 $(x-11)^2+12$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-11)^2+12$，最小值在 $x=11$ 处取得。对每个 $y\\ge 12$，取 $x=11+\\sqrt{y-12}$ 即可得到 $y$。"
         },
         {
           "val_v": 12,
@@ -1118,7 +1118,7 @@
           "w1": "$(13,+\\infty)$",
           "w2": "$[12,+\\infty)$",
           "w3": "$(-\\infty,13]$",
-          "reason": "配成 $(x-12)^2+13$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-12)^2+13$，最小值在 $x=12$ 处取得。对每个 $y\\ge 13$，取 $x=12+\\sqrt{y-13}$ 即可得到 $y$。"
         },
         {
           "val_v": 13,
@@ -1128,7 +1128,7 @@
           "w1": "$(14,+\\infty)$",
           "w2": "$[13,+\\infty)$",
           "w3": "$(-\\infty,14]$",
-          "reason": "配成 $(x-13)^2+14$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-13)^2+14$，最小值在 $x=13$ 处取得。对每个 $y\\ge 14$，取 $x=13+\\sqrt{y-14}$ 即可得到 $y$。"
         },
         {
           "val_v": 2,
@@ -1138,7 +1138,7 @@
           "w1": "$(4,+\\infty)$",
           "w2": "$[2,+\\infty)$",
           "w3": "$(-\\infty,4]$",
-          "reason": "配成 $(x-2)^2+4$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-2)^2+4$，最小值在 $x=2$ 处取得。对每个 $y\\ge 4$，取 $x=2+\\sqrt{y-4}$ 即可得到 $y$。"
         },
         {
           "val_v": 3,
@@ -1148,7 +1148,7 @@
           "w1": "$(5,+\\infty)$",
           "w2": "$[3,+\\infty)$",
           "w3": "$(-\\infty,5]$",
-          "reason": "配成 $(x-3)^2+5$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-3)^2+5$，最小值在 $x=3$ 处取得。对每个 $y\\ge 5$，取 $x=3+\\sqrt{y-5}$ 即可得到 $y$。"
         },
         {
           "val_v": 4,
@@ -1158,7 +1158,7 @@
           "w1": "$(6,+\\infty)$",
           "w2": "$[4,+\\infty)$",
           "w3": "$(-\\infty,6]$",
-          "reason": "配成 $(x-4)^2+6$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-4)^2+6$，最小值在 $x=4$ 处取得。对每个 $y\\ge 6$，取 $x=4+\\sqrt{y-6}$ 即可得到 $y$。"
         },
         {
           "val_v": 5,
@@ -1168,7 +1168,7 @@
           "w1": "$(7,+\\infty)$",
           "w2": "$[5,+\\infty)$",
           "w3": "$(-\\infty,7]$",
-          "reason": "配成 $(x-5)^2+7$，平方项可取任意非负实数。"
+          "reason": "配成 $(x-5)^2+7$，最小值在 $x=5$ 处取得。对每个 $y\\ge 7$，取 $x=5+\\sqrt{y-7}$ 即可得到 $y$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1178,46 +1178,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t01.s3",
-          "prompt_zh": "要证明某集合恰为值域，除了证明函数值都在其中，还要做什么？",
-          "action_zh": "逐个说明其中的值都能取到。",
-          "why_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+          "prompt_zh": "已证全部函数值属于集合 $S$，还需验证什么才能断定值域就是 $S$？",
+          "action_zh": "每个元素都能取到。",
+          "why_zh": "前一步只排除了集合外的值，反过来还要证明集合内的每个值都能实现。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "说明定义域有无穷多个点",
-            "B": "说明函数有解析式",
-            "C": "逐个说明其中的值都能取到"
+            "A": "至少一项能取到",
+            "B": "每个输入都在其中",
+            "C": "每个元素都能取到"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
-            "B": "hm_ineq_endpt_eq_err"
+            "A": "formula_misapplied",
+            "B": "hm_set_rep_var_confused"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1/x$ 在正半轴上始终为正，却不能取到零。",
-              "text_zh": "$1/x$ 在正半轴上始终为正，却不能取到零。"
+              "prompt_zh": "试设 $y$ 是集合中任意一个数，能否找到允许的 $x$ 使 $f(x)=y$？",
+              "text_zh": "试设 $y$ 是集合中任意一个数，能否找到允许的 $x$ 使 $f(x)=y$？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给出一个下界就一定找到了最小值吗？",
-              "text_zh": "给出一个下界就一定找到了最小值吗？",
+              "prompt_zh": "给出了函数值的下界，就一定找到了最小值吗？",
+              "text_zh": "给出了函数值的下界，就一定找到了最小值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "逐个说明其中的值都能取到。值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
-              "text_zh": "逐个说明其中的值都能取到。值域要求既不混入取不到的数，也不遗漏实际能取到的数。"
+              "prompt_zh": "每个元素都能取到。前一步只排除了集合外的值，反过来还要证明集合内的每个值都能实现。",
+              "text_zh": "每个元素都能取到。前一步只排除了集合外的值，反过来还要证明集合内的每个值都能实现。"
             }
           ]
         },
@@ -1227,7 +1227,7 @@
           "kc_id": "h_math.u02.t01.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+          "why_zh": "证明值域既要排除范围外的输出，也要给出范围内任意值的合法输入。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1238,29 +1238,29 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_ineq_endpt_eq_err",
-            "B": "hm_func_same_dom_only_rule",
-            "C": "domain_boundary_omitted"
+            "A": "hm_set_rep_var_confused",
+            "B": "sign_inversion",
+            "C": "hm_ineq_endpt_eq_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
-              "text_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。"
+              "prompt_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。",
+              "text_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要证明某集合恰为值域，除了证明函数值都在其中，还要做什么？",
-              "text_zh": "要证明某集合恰为值域，除了证明函数值都在其中，还要做什么？",
+              "prompt_zh": "已证全部函数值属于集合 $S$，还需验证什么才能断定值域就是 $S$？",
+              "text_zh": "已证全部函数值属于集合 $S$，还需验证什么才能断定值域就是 $S$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "说明定义域有无穷多个点",
-                "说明函数有解析式",
-                "逐个说明其中的值都能取到"
+                "至少一项能取到",
+                "每个输入都在其中",
+                "每个元素都能取到"
               ],
-              "sub_expected": "逐个说明其中的值都能取到",
+              "sub_expected": "每个元素都能取到",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1276,17 +1276,17 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "D",
@@ -1299,19 +1299,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": true,
@@ -1323,7 +1323,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+          "point_zh": "证明值域既要排除范围外的输出，也要给出范围内任意值的合法输入。",
           "required": true
         },
         {
@@ -1333,7 +1333,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$1/x$ 在正半轴上始终为正，却不能取到零。",
+          "point_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。",
           "required": false
         }
       ],
@@ -1353,8 +1353,8 @@
         "stem_zh": "函数 $y=3+\\dfrac{1}{x-4}$ 的自变量取遍定义域时，哪个实数取不到？",
         "expected_answer": "3",
         "final_answer": "3",
-        "action_zh": "右边的分式不为零。对任意 $y\\ne 3$，令 $x=4+1/(y-3)$ 即能得到对应的 $y$。",
-        "why_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+        "action_zh": "右边的分式非零，故 $y\\ne 3$。对于任意 $y\\ne 3$，可取 $x=4+1/(y-3)$。它不等于 $4$，代回原式即得 $y$。",
+        "why_zh": "证明值域既要排除范围外的输出，也要给出范围内任意值的合法输入。",
         "final_options": [
           {
             "key": "A",
@@ -1363,18 +1363,18 @@
           },
           {
             "key": "B",
-            "text": "0",
-            "misconception_code": "hm_func_same_dom_only_rule"
+            "text": "4",
+            "misconception_code": "hm_set_rep_var_confused"
           },
           {
             "key": "C",
             "text": "-3",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "4",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "0",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -1382,45 +1382,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t01.s3",
-            "prompt_zh": "给出一个下界就一定找到了最小值吗？",
-            "action_zh": "否。值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
-            "why_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+            "prompt_zh": "给出了函数值的下界，就一定找到了最小值吗？",
+            "action_zh": "不一定。",
+            "why_zh": "最小值必须取得。例如 $x>0$ 时，$y=x$ 的一个下界是零，却不能取到零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "一定",
+              "B": "不一定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted"
+              "A": "hm_ineq_endpt_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$1/x$ 在正半轴上始终为正，却不能取到零",
-                "text_zh": "$1/x$ 在正半轴上始终为正，却不能取到零"
+                "prompt_zh": "这个下界是否真的有输入与它对应？",
+                "text_zh": "这个下界是否真的有输入与它对应？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要证明某集合恰为值域，除了证明函数值都在其中，还要做什么？",
-                "text_zh": "要证明某集合恰为值域，除了证明函数值都在其中，还要做什么？",
+                "prompt_zh": "已证全部函数值属于集合 $S$，还需验证什么才能断定值域就是 $S$？",
+                "text_zh": "已证全部函数值属于集合 $S$，还需验证什么才能断定值域就是 $S$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "说明定义域有无穷多个点",
-                  "说明函数有解析式",
-                  "逐个说明其中的值都能取到"
+                  "至少一项能取到",
+                  "每个输入都在其中",
+                  "每个元素都能取到"
                 ],
-                "sub_expected": "逐个说明其中的值都能取到",
+                "sub_expected": "每个元素都能取到",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
-                "text_zh": "否。值域要求既不混入取不到的数，也不遗漏实际能取到的数。"
+                "prompt_zh": "不一定。最小值必须取得。例如 $x>0$ 时，$y=x$ 的一个下界是零，却不能取到零。",
+                "text_zh": "不一定。最小值必须取得。例如 $x>0$ 时，$y=x$ 的一个下界是零，却不能取到零。"
               }
             ]
           },
@@ -1429,47 +1429,47 @@
             "step_index": 2,
             "kc_id": "h_math.u02.t01.s3",
             "prompt_zh": "函数 $y=3+\\dfrac{1}{x-4}$ 的自变量取遍定义域时，哪个实数取不到？",
-            "action_zh": "右边的分式不为零。对任意 $y\\ne 3$，令 $x=4+1/(y-3)$ 即能得到对应的 $y$。",
-            "why_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+            "action_zh": "右边的分式非零，故 $y\\ne 3$。对于任意 $y\\ne 3$，可取 $x=4+1/(y-3)$。它不等于 $4$，代回原式即得 $y$。",
+            "why_zh": "证明值域既要排除范围外的输出，也要给出范围内任意值的合法输入。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "3",
-              "B": "0",
+              "B": "4",
               "C": "-3",
-              "D": "4"
+              "D": "0"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_func_same_dom_only_rule",
-              "C": "hm_ineq_endpt_eq_err",
-              "D": "domain_boundary_omitted"
+              "B": "hm_set_rep_var_confused",
+              "C": "sign_inversion",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
-                "text_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。"
+                "prompt_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。",
+                "text_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给出一个下界就一定找到了最小值吗？",
-                "text_zh": "给出一个下界就一定找到了最小值吗？",
+                "prompt_zh": "给出了函数值的下界，就一定找到了最小值吗？",
+                "text_zh": "给出了函数值的下界，就一定找到了最小值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "右边的分式不为零。对任意 $y\\ne 3$，令 $x=4+1/(y-3)$ 即能得到对应的 $y$。因此，答案为$3$。",
-                "text_zh": "右边的分式不为零。对任意 $y\\ne 3$，令 $x=4+1/(y-3)$ 即能得到对应的 $y$。因此，答案为$3$。"
+                "prompt_zh": "右边的分式非零，故 $y\\ne 3$。对于任意 $y\\ne 3$，可取 $x=4+1/(y-3)$。它不等于 $4$，代回原式即得 $y$。所以选 3。",
+                "text_zh": "右边的分式非零，故 $y\\ne 3$。对于任意 $y\\ne 3$，可取 $x=4+1/(y-3)$。它不等于 $4$，代回原式即得 $y$。所以选 3。"
               }
             ]
           }
@@ -1477,17 +1477,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "值域要求既不混入取不到的数，也不遗漏实际能取到的数。",
+            "point_zh": "证明值域既要排除范围外的输出，也要给出范围内任意值的合法输入。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "右边的分式不为零。对任意 $y\\ne 3$，令 $x=4+1/(y-3)$ 即能得到对应的 $y$。",
+            "point_zh": "右边的分式非零，故 $y\\ne 3$。对于任意 $y\\ne 3$，可取 $x=4+1/(y-3)$。它不等于 $4$，代回原式即得 $y$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1/x$ 在正半轴上始终为正，却不能取到零。",
+            "point_zh": "先找输出不可能越过的界限或不能取到的数，再反求输入，特别检查端点。",
             "required": false
           }
         ],
@@ -2567,9 +2567,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+2)=x^2+3$。求 $f(3)$。",
           "ok": "4",
           "w1": "12",
-          "w2": "7",
+          "w2": "28",
           "w3": "1",
-          "reason": "令 $x+2=3$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+2=3$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(3)=1^2+3$。"
         },
         {
           "val_v": 3,
@@ -2577,9 +2577,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+3)=x^2+4$。求 $f(4)$。",
           "ok": "5",
           "w1": "20",
-          "w2": "13",
+          "w2": "53",
           "w3": "1",
-          "reason": "令 $x+3=4$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+3=4$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(4)=1^2+4$。"
         },
         {
           "val_v": 4,
@@ -2587,9 +2587,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+4)=x^2+5$。求 $f(5)$。",
           "ok": "6",
           "w1": "30",
-          "w2": "21",
+          "w2": "86",
           "w3": "1",
-          "reason": "令 $x+4=5$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+4=5$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(5)=1^2+5$。"
         },
         {
           "val_v": 5,
@@ -2597,9 +2597,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+5)=x^2+6$。求 $f(6)$。",
           "ok": "7",
           "w1": "42",
-          "w2": "31",
+          "w2": "127",
           "w3": "1",
-          "reason": "令 $x+5=6$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+5=6$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(6)=1^2+6$。"
         },
         {
           "val_v": 6,
@@ -2607,9 +2607,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+6)=x^2+7$。求 $f(7)$。",
           "ok": "8",
           "w1": "56",
-          "w2": "43",
+          "w2": "176",
           "w3": "1",
-          "reason": "令 $x+6=7$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+6=7$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(7)=1^2+7$。"
         },
         {
           "val_v": 7,
@@ -2617,9 +2617,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+7)=x^2+8$。求 $f(8)$。",
           "ok": "9",
           "w1": "72",
-          "w2": "57",
+          "w2": "233",
           "w3": "1",
-          "reason": "令 $x+7=8$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+7=8$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(8)=1^2+8$。"
         },
         {
           "val_v": 8,
@@ -2627,9 +2627,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+8)=x^2+9$。求 $f(9)$。",
           "ok": "10",
           "w1": "90",
-          "w2": "73",
+          "w2": "298",
           "w3": "1",
-          "reason": "令 $x+8=9$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+8=9$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(9)=1^2+9$。"
         },
         {
           "val_v": 9,
@@ -2637,9 +2637,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+9)=x^2+10$。求 $f(10)$。",
           "ok": "11",
           "w1": "110",
-          "w2": "91",
+          "w2": "371",
           "w3": "1",
-          "reason": "令 $x+9=10$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+9=10$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(10)=1^2+10$。"
         },
         {
           "val_v": 10,
@@ -2647,9 +2647,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+10)=x^2+11$。求 $f(11)$。",
           "ok": "12",
           "w1": "132",
-          "w2": "111",
+          "w2": "452",
           "w3": "1",
-          "reason": "令 $x+10=11$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+10=11$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(11)=1^2+11$。"
         },
         {
           "val_v": 11,
@@ -2657,9 +2657,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+11)=x^2+12$。求 $f(12)$。",
           "ok": "13",
           "w1": "156",
-          "w2": "133",
+          "w2": "541",
           "w3": "1",
-          "reason": "令 $x+11=12$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+11=12$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(12)=1^2+12$。"
         },
         {
           "val_v": 12,
@@ -2667,9 +2667,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+12)=x^2+13$。求 $f(13)$。",
           "ok": "14",
           "w1": "182",
-          "w2": "157",
+          "w2": "638",
           "w3": "1",
-          "reason": "令 $x+12=13$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+12=13$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(13)=1^2+13$。"
         },
         {
           "val_v": 13,
@@ -2677,9 +2677,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+13)=x^2+14$。求 $f(14)$。",
           "ok": "15",
           "w1": "210",
-          "w2": "183",
+          "w2": "743",
           "w3": "1",
-          "reason": "令 $x+13=14$，解出 $x=1$ 后代入右式。"
+          "reason": "令 $x+13=14$，解得 $x=1$。因为已知关系对任意实数成立，所以 $f(14)=1^2+14$。"
         },
         {
           "val_v": 2,
@@ -2687,9 +2687,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+2)=x^2+4$。求 $f(4)$。",
           "ok": "8",
           "w1": "20",
-          "w2": "2",
-          "w3": "9",
-          "reason": "令 $x+2=4$，解出 $x=2$ 后代入右式。"
+          "w2": "40",
+          "w3": "4",
+          "reason": "令 $x+2=4$，解得 $x=2$。因为已知关系对任意实数成立，所以 $f(4)=2^2+4$。"
         },
         {
           "val_v": 3,
@@ -2697,9 +2697,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+3)=x^2+5$。求 $f(5)$。",
           "ok": "9",
           "w1": "30",
-          "w2": "14",
-          "w3": "2",
-          "reason": "令 $x+3=5$，解出 $x=2$ 后代入右式。"
+          "w2": "69",
+          "w3": "4",
+          "reason": "令 $x+3=5$，解得 $x=2$。因为已知关系对任意实数成立，所以 $f(5)=2^2+5$。"
         },
         {
           "val_v": 4,
@@ -2707,9 +2707,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+4)=x^2+6$。求 $f(6)$。",
           "ok": "10",
           "w1": "42",
-          "w2": "22",
-          "w3": "2",
-          "reason": "令 $x+4=6$，解出 $x=2$ 后代入右式。"
+          "w2": "106",
+          "w3": "4",
+          "reason": "令 $x+4=6$，解得 $x=2$。因为已知关系对任意实数成立，所以 $f(6)=2^2+6$。"
         },
         {
           "val_v": 5,
@@ -2717,9 +2717,9 @@
           "sc": "已知对所有实数 $x$ 都有 $f(x+5)=x^2+7$。求 $f(7)$。",
           "ok": "11",
           "w1": "56",
-          "w2": "32",
-          "w3": "2",
-          "reason": "令 $x+5=7$，解出 $x=2$ 后代入右式。"
+          "w2": "151",
+          "w3": "4",
+          "reason": "令 $x+5=7$，解得 $x=2$。因为已知关系对任意实数成立，所以 $f(7)=2^2+7$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -2729,46 +2729,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u02.t02.s3",
-          "prompt_zh": "用换元法由 $f(g(x))$ 求 $f(t)$ 时，新变量 $t$ 的取值由什么决定？",
-          "action_zh": "内层函数在给定范围上的值域。",
-          "why_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+          "prompt_zh": "要从已知 $f(g(x))$ 求 $f(t)$，目标 $t$ 须属于什么集合才能直接代入换元？",
+          "action_zh": "内层函数的值域。",
+          "why_zh": "必须能在原变量的允许范围内找到 $x$ 满足 $g(x)=t$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "原自变量的取值范围直接照抄",
-            "B": "外层函数的函数名",
-            "C": "内层函数在给定范围上的值域"
+            "A": "原变量的取值集",
+            "B": "复合函数的值域",
+            "C": "内层函数的值域"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "formula_misapplied",
-            "B": "domain_boundary_omitted"
+            "A": "hm_set_rep_var_confused",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$。",
-              "text_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$。"
+              "prompt_zh": "将括号内的整体看成新变量，它能取哪些值？",
+              "text_zh": "将括号内的整体看成新变量，它能取哪些值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知所有实数 $x$ 对应的 $f(x^2)$ 就一定能确定 $f(-1)$ 吗？",
-              "text_zh": "已知所有实数 $x$ 对应的 $f(x^2)$ 就一定能确定 $f(-1)$ 吗？",
+              "prompt_zh": "设 $f$ 定义在实数集上。仅知道所有实数 $x$ 对应的 $f(x^2)$，能否确定 $f(-1)$？",
+              "text_zh": "设 $f$ 定义在实数集上。仅知道所有实数 $x$ 对应的 $f(x^2)$，能否确定 $f(-1)$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "内层函数在给定范围上的值域。要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
-              "text_zh": "内层函数在给定范围上的值域。要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。"
+              "prompt_zh": "内层函数的值域。必须能在原变量的允许范围内找到 $x$ 满足 $g(x)=t$。",
+              "text_zh": "内层函数的值域。必须能在原变量的允许范围内找到 $x$ 满足 $g(x)=t$。"
             }
           ]
         },
@@ -2778,35 +2778,35 @@
           "kc_id": "h_math.u02.t02.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+          "why_zh": "先让函数括号里的整体等于目标输入，解出原变量，确认取值允许后代回等式右边。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "domain_boundary_omitted",
-            "{w2}": "formula_misapplied",
-            "{w3}": "hm_func_same_dom_only_rule"
+            "{w1}": "hm_set_rep_var_confused",
+            "{w2}": "sign_inversion",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
-              "text_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。"
+              "prompt_zh": "在已知等式中，哪个量整体充当了函数的输入？",
+              "text_zh": "在已知等式中，哪个量整体充当了函数的输入？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用换元法由 $f(g(x))$ 求 $f(t)$ 时，新变量 $t$ 的取值由什么决定？",
-              "text_zh": "用换元法由 $f(g(x))$ 求 $f(t)$ 时，新变量 $t$ 的取值由什么决定？",
+              "prompt_zh": "要从已知 $f(g(x))$ 求 $f(t)$，目标 $t$ 须属于什么集合才能直接代入换元？",
+              "text_zh": "要从已知 $f(g(x))$ 求 $f(t)$，目标 $t$ 须属于什么集合才能直接代入换元？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "原自变量的取值范围直接照抄",
-                "外层函数的函数名",
-                "内层函数在给定范围上的值域"
+                "原变量的取值集",
+                "复合函数的值域",
+                "内层函数的值域"
               ],
-              "sub_expected": "内层函数在给定范围上的值域",
+              "sub_expected": "内层函数的值域",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2824,13 +2824,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_set_rep_var_confused"
         },
         {
           "is_correct": true,
@@ -2842,13 +2842,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_func_same_dom_only_rule"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+          "point_zh": "先让函数括号里的整体等于目标输入，解出原变量，确认取值允许后代回等式右边。",
           "required": true
         },
         {
@@ -2858,7 +2858,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$。",
+          "point_zh": "在已知等式中，哪个量整体充当了函数的输入？",
           "required": false
         }
       ],
@@ -2876,25 +2876,25 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "函数 $f$ 满足 $f(2t-3)=t+4$，$t\\in\\mathbb R$。求 $f(3)$。",
-        "expected_answer": "7",
-        "final_answer": "7",
-        "action_zh": "先令 $2t-3=3$，得到 $t=3$，再把它代入等式右边。",
-        "why_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+        "stem_zh": "函数 $f$ 满足 $f(2t-3)=t+4$，$t\\in\\mathbb R$。求 $f(5)$。",
+        "expected_answer": "8",
+        "final_answer": "8",
+        "action_zh": "先让括号内的整体等于目标输入。解 $2t-3=5$ 得 $t=4$。原等式对它成立，故 $f(5)=4+4$。",
+        "why_zh": "先让函数括号里的整体等于目标输入，解出原变量，确认取值允许后代回等式右边。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u02.t02.s3",
-            "prompt_zh": "已知所有实数 $x$ 对应的 $f(x^2)$ 就一定能确定 $f(-1)$ 吗？",
-            "action_zh": "否。要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
-            "why_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+            "prompt_zh": "设 $f$ 定义在实数集上。仅知道所有实数 $x$ 对应的 $f(x^2)$，能否确定 $f(-1)$？",
+            "action_zh": "不能。",
+            "why_zh": "平方只能覆盖非负输入，不能给出负输入处的函数值。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -2904,28 +2904,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$",
-                "text_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$"
+                "prompt_zh": "有实数 $x$ 满足 $x^2=-1$ 吗？",
+                "text_zh": "有实数 $x$ 满足 $x^2=-1$ 吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用换元法由 $f(g(x))$ 求 $f(t)$ 时，新变量 $t$ 的取值由什么决定？",
-                "text_zh": "用换元法由 $f(g(x))$ 求 $f(t)$ 时，新变量 $t$ 的取值由什么决定？",
+                "prompt_zh": "要从已知 $f(g(x))$ 求 $f(t)$，目标 $t$ 须属于什么集合才能直接代入换元？",
+                "text_zh": "要从已知 $f(g(x))$ 求 $f(t)$，目标 $t$ 须属于什么集合才能直接代入换元？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "内层函数在给定范围上的值域",
-                  "外层函数的函数名",
-                  "原自变量的取值范围直接照抄"
+                  "原变量的取值集",
+                  "复合函数的值域",
+                  "内层函数的值域"
                 ],
-                "sub_expected": "内层函数在给定范围上的值域",
+                "sub_expected": "内层函数的值域",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
-                "text_zh": "否。要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。"
+                "prompt_zh": "不能。平方只能覆盖非负输入，不能给出负输入处的函数值。",
+                "text_zh": "不能。平方只能覆盖非负输入，不能给出负输入处的函数值。"
               }
             ]
           },
@@ -2933,43 +2933,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u02.t02.s3",
-            "prompt_zh": "函数 $f$ 满足 $f(2t-3)=t+4$，$t\\in\\mathbb R$。求 $f(3)$。",
-            "action_zh": "先令 $2t-3=3$，得到 $t=3$，再把它代入等式右边。",
-            "why_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+            "prompt_zh": "函数 $f$ 满足 $f(2t-3)=t+4$，$t\\in\\mathbb R$。求 $f(5)$。",
+            "action_zh": "先让括号内的整体等于目标输入。解 $2t-3=5$ 得 $t=4$。原等式对它成立，故 $f(5)=4+4$。",
+            "why_zh": "先让函数括号里的整体等于目标输入，解出原变量，确认取值允许后代回等式右边。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
-            "expected_answer": "7",
+            "expected_answer": "8",
             "distractor_misconceptions": {
-              "4": "domain_boundary_omitted",
-              "10": "formula_misapplied",
-              "1": "hm_func_same_dom_only_rule"
+              "9": "hm_set_rep_var_confused",
+              "5": "sign_inversion",
+              "12": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
-                "text_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。"
+                "prompt_zh": "在已知等式中，哪个量整体充当了函数的输入？",
+                "text_zh": "在已知等式中，哪个量整体充当了函数的输入？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知所有实数 $x$ 对应的 $f(x^2)$ 就一定能确定 $f(-1)$ 吗？",
-                "text_zh": "已知所有实数 $x$ 对应的 $f(x^2)$ 就一定能确定 $f(-1)$ 吗？",
+                "prompt_zh": "设 $f$ 定义在实数集上。仅知道所有实数 $x$ 对应的 $f(x^2)$，能否确定 $f(-1)$？",
+                "text_zh": "设 $f$ 定义在实数集上。仅知道所有实数 $x$ 对应的 $f(x^2)$，能否确定 $f(-1)$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先令 $2t-3=3$，得到 $t=3$，再把它代入等式右边。因此，答案为$7$。",
-                "text_zh": "先令 $2t-3=3$，得到 $t=3$，再把它代入等式右边。因此，答案为$7$。"
+                "prompt_zh": "先让括号内的整体等于目标输入。解 $2t-3=5$ 得 $t=4$。原等式对它成立，故 $f(5)=4+4$。因此，答案为$8$。",
+                "text_zh": "先让括号内的整体等于目标输入。解 $2t-3=5$ 得 $t=4$。原等式对它成立，故 $f(5)=4+4$。因此，答案为$8$。"
               }
             ]
           }
@@ -2977,21 +2977,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "要把括号中的整个表达式当成输入，换元后只能断言已覆盖输入上的关系。",
+            "point_zh": "先让函数括号里的整体等于目标输入，解出原变量，确认取值允许后代回等式右边。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先令 $2t-3=3$，得到 $t=3$，再把它代入等式右边。",
+            "point_zh": "先让括号内的整体等于目标输入。解 $2t-3=5$ 得 $t=4$。原等式对它成立，故 $f(5)=4+4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$f(x^2)=x^2+1$ 只确定 $t\\ge0$ 时 $f(t)=t+1$。",
+            "point_zh": "在已知等式中，哪个量整体充当了函数的输入？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:solve(2*x-2*3,x)[0]+4"
+        "reference_solver": "sympy:solve(2*x-3-5,x)[0]+4"
       },
       "variants_count": 16,
       "verified_50_seeds": true,

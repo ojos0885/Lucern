@@ -3117,3 +3117,67 @@ def test_l2_bilingual_choices_do_not_single_out_the_solution(subject):
                         high, low, gap = map(int, match.groups())
                         assert high - low == gap
     assert not flagged, sorted(flagged)
+
+
+def test_senior_u02_function_inputs_and_output_witnesses():
+    for item in _unit_questions(_H, 2, "t01.s1", "t01.s2", "t01.s3", "t02.s3"):
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        last = item["steps"][-1]
+        opts = last["options"]
+        answer = item["final_answer"]
+        key = item["sub_kc_id"][-6:]
+        if key == "t01.s1":
+            if "y^2" in stem:
+                n = int(re.search(r"y\^2=x-(\d+)", stem).group(1))
+                assert f"$x={n + 1}$" in stem
+                assert answer == "$1,2$"
+                assert "两个" in last["action_zh"]
+                assert set(opts.values()) == {"$1,2$", "$1,1$", "$0,2$", "$2,2$"}
+            else:
+                inputs = set(map(int, re.findall(r"\d+", stem)))
+                assert len(inputs) == 2
+                for k, opt in opts.items():
+                    pairs = list(map(int, re.findall(r"\d+", opt)))
+                    assert len(pairs) % 2 == 0
+                    assert (Counter(pairs[::2]) == Counter(inputs)) == (
+                        k == last["expected_answer"]
+                    )
+        elif key == "t01.s2":
+            if "自然定义域" in stem:
+                assert answer == "定义域不同，公共部分同值"
+                assert "无定义" in last["action_zh"]
+            elif "仪器" in stem:
+                assert r"\le u<" in answer
+            else:
+                v = int(re.search(r"x\^2-\d+\}\{x-(\d+)", stem).group(1))
+                assert rf"x+{v}" in answer and rf"\ne {v}" in answer
+        elif key == "t01.s3":
+            if r"\dfrac" in stem:
+                assert int(answer) == int(re.search(r"y=(\d+)\+", stem).group(1))
+                assert r"\ne" in last["action_zh"]
+            elif "x<" in stem:
+                assert answer.startswith("$(") and "不能" in last["action_zh"]
+            else:
+                p, q = map(int, re.search(r"x\^2-(\d+)x\+(\d+)", stem).groups())
+                assert answer == rf"$[{q - (p // 2) ** 2},+\infty)$"
+        elif ".boss02" in item["problem_id"]:
+            a, b, c = map(int, re.search(r"f\(x\+(\d+)\)=x\^2-(\d+)x\+(\d+)", stem).groups())
+            target = a + b // 2
+            assert int(answer) == (a * a + a * b + c if "求 $f(0)" in stem else target)
+            assert "hm_ineq_endpt_eq_err" not in str(item["steps"])
+        elif "2t-" in stem:
+            d, b, y = map(int, re.search(r"2t-(\d+)\)=t\+(\d+).*?f\((\d+)\)", stem).groups())
+            assert (y + d) % 2 == 0 and y != d
+            assert int(answer) == (y + d) // 2 + b
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(y + b): "hm_set_rep_var_confused",
+                    str((y - d) // 2 + b): "sign_inversion",
+                    str(y + d + b): "formula_misapplied",
+                },
+            )
+        else:
+            d, b, y = map(int, re.search(r"x\+(\d+)\)=x\^2\+(\d+).*?f\((\d+)\)", stem).groups())
+            assert int(answer) == (y - d) ** 2 + b
