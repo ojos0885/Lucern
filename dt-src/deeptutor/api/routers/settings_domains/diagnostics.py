@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import aclosing
 import json
 from typing import Any
 
@@ -249,7 +250,7 @@ async def preview_service(service: str, payload: ServicePreviewPayload):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     async def stream():
-        async for event in preview_events(
+        events = preview_events(
             catalog,
             service,
             payload.profile_id,
@@ -257,8 +258,10 @@ async def preview_service(service: str, payload: ServicePreviewPayload):
             payload.text,
             audio,
             payload.content_type,
-        ):
-            yield json.dumps(event, ensure_ascii=False) + "\n"
+        )
+        async with aclosing(events):
+            async for event in events:
+                yield json.dumps(event, ensure_ascii=False) + "\n"
 
     return StreamingResponse(
         stream(),
@@ -598,8 +601,6 @@ def _bind_verified_chat(origin: str, model: str, slots: list[str]) -> None:
     responses={200: {"content": {"text/event-stream": {"schema": {"type": "string"}}}}},
 )
 async def pull_local_model(payload: LocalModelPullPayload, request: Request):
-    from contextlib import aclosing
-
     import httpx
 
     from deeptutor.api.local_origin_guard import (

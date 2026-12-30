@@ -8,6 +8,7 @@ public endpoint path.
 from __future__ import annotations
 
 import asyncio
+from contextlib import aclosing
 import hashlib
 import json as _json
 import re as _re
@@ -784,14 +785,14 @@ async def ask_browser_sidecar_stream(
 
         emitted_any = False
         try:
-            async for chunk in llm_stream(
-                "", messages=wire_messages, temperature=0.3, max_tokens=1400
-            ):
-                if await request.is_disconnected():
-                    return
-                if chunk:
-                    emitted_any = True
-                    yield _sse_event("delta", {"text": chunk})
+            chunks = llm_stream("", messages=wire_messages, temperature=0.3, max_tokens=1400)
+            async with aclosing(chunks):
+                async for chunk in chunks:
+                    if await request.is_disconnected():
+                        return
+                    if chunk:
+                        emitted_any = True
+                        yield _sse_event("delta", {"text": chunk})
             steps[3]["status"] = "done"
             yield _snap()
             yield _sse_event(
