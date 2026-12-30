@@ -112,6 +112,12 @@ const session = {
   fromPartition: () => session.defaultSession,
   defaultSession: {
     setProxy: () => new Promise(resolve => setImmediate(resolve)),
+    closeAllConnections() {
+      events.push('reset connections');
+      if (process.env.MOCK_STARTUP === 'resume-throw') throw new Error('session unavailable');
+      if (process.env.MOCK_STARTUP === 'resume-reject') return Promise.reject(new Error('offline'));
+      return new Promise(() => {});
+    },
     getUserAgent: () => 'fixture',
     setUserAgent() {},
     setPermissionCheckHandler() {},
@@ -146,6 +152,12 @@ const nativeTheme = Object.assign(new EventEmitter(), { themeSource: 'system', s
 const powerMonitor = new EventEmitter();
 const screen = { getAllDisplays() {
   if (process.env.MOCK_STARTUP === 'bounds') { events.push('bounds'); app.quit(); }
+  if (process.env.MOCK_STARTUP.startsWith('resume-')) {
+    powerMonitor.emit('suspend');
+    powerMonitor.emit('resume');
+    events.push('resume complete');
+    app.quit();
+  }
   return [];
 } };
 const shell = { openExternal: async () => {} };
@@ -366,6 +378,18 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const fault of ['throw', 'reject', 'stall']) {
+  test(`resume survives a connection reset ${fault} during a proxy change`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-resume-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const { events } = await runAttachedQuitScenario(tmpRoot, { startup: 'resume-' + fault, bundled: true });
+    assert.equal(events.filter(event => event === 'reset connections').length, 1);
+    assert.ok(events.includes('resume complete'), events.join(', '));
+    assert.ok(!events.some(event => event.startsWith('errorBox:')), events.join(', '));
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
 
 for (const bundled of [false, true]) {
   for (const startup of ['ready', 'bounds']) {

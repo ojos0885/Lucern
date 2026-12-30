@@ -7,6 +7,7 @@ import { startupMetrics } from './startup-metrics.mjs';
 import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
+import { resetConnectionsOnResume } from './response-cleanup.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -1547,7 +1548,7 @@ if (singleInstanceAction === 'exit-immediately') {
   powerMonitor.on('lock-screen', () => onPowerChange('lock', true));
   powerMonitor.on('unlock-screen', () => onPowerChange('lock', false));
   powerMonitor.on('resume', () => {
-    void coreSession.closeAllConnections().catch(() => {});
+    void resetConnectionsOnResume(() => coreSession);
     onPowerChange('sleep', false);
   });
   hostMetricsTimer = setInterval(hostMetrics.poll, 10_000);

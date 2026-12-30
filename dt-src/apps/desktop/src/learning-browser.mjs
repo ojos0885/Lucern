@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureVideoAudio } from './learning-audio.mjs';
-import { discardResponse } from './response-cleanup.mjs';
+import { discardResponse, resetConnectionsOnResume } from './response-cleanup.mjs';
 import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
 import { applyFocusMode } from './learning-focus-css.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
@@ -848,8 +848,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
     powerSuspended = false;
     layout();
     if (account) {
-      const ses = session.fromPartition('persist:learning-video-' + account);
-      void ses.closeAllConnections?.().catch(() => {});
+      void resetConnectionsOnResume(() => session.fromPartition('persist:learning-video-' + account));
     }
     emitEvent({ type: 'power-resume' });
   }
