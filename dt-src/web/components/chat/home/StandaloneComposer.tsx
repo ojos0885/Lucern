@@ -424,12 +424,14 @@ function StandaloneComposerImpl({
   >([]);
 
   // ── Picker dialog visibility ──────────────────────────────────
-  const [showNotebookPicker, setShowNotebookPicker] = useState(false);
+  // null keeps the chunk cold until first use. false lets the mounted picker
+  // finish its close transition and retain its state for the next open.
+  const [showNotebookPicker, setShowNotebookPicker] = useState<boolean | null>(null);
   const [showBookPicker, setShowBookPicker] = useState(false);
-  const [showHistoryPicker, setShowHistoryPicker] = useState(false);
-  const [showQuestionBankPicker, setShowQuestionBankPicker] = useState(false);
-  const [showPersonaPicker, setShowPersonaPicker] = useState(false);
-  const [showMemoryPicker, setShowMemoryPicker] = useState(false);
+  const [showHistoryPicker, setShowHistoryPicker] = useState<boolean | null>(null);
+  const [showQuestionBankPicker, setShowQuestionBankPicker] = useState<boolean | null>(null);
+  const [showPersonaPicker, setShowPersonaPicker] = useState<boolean | null>(null);
+  const [showMemoryPicker, setShowMemoryPicker] = useState<boolean | null>(null);
   // Chrome for the toolbar's persona chip. Local even when the value itself is
   // the caller's: whether a dropdown is open is nobody else's business.
   const [personaSelectorOpen, setPersonaSelectorOpen] = useState(false);
@@ -1016,64 +1018,74 @@ function StandaloneComposerImpl({
         scopeSelector={scopeSelector}
       />
 
-      <NotebookRecordPicker
-        open={showNotebookPicker}
-        onClose={() => {
-          setShowNotebookPicker(false);
-          setSpaceMenuOpen(true);
-        }}
-        onApply={(records: SelectedRecord[]) => {
-          setSelectedNotebookRecords(records);
-          setShowNotebookPicker(false);
-        }}
-      />
-      <HistorySessionPicker
-        open={showHistoryPicker}
-        onClose={() => {
-          setShowHistoryPicker(false);
-          setSpaceMenuOpen(true);
-        }}
-        onApply={(sessions: SelectedHistorySession[]) => {
-          setSelectedHistorySessions(sessions);
-          setShowHistoryPicker(false);
-        }}
-      />
-      <QuestionBankPicker
-        open={showQuestionBankPicker}
-        initialSelected={selectedQuestionEntries}
-        onClose={() => {
-          setShowQuestionBankPicker(false);
-          setSpaceMenuOpen(true);
-        }}
-        onApply={(entries: SelectedQuestionEntry[]) => {
-          setSelectedQuestionEntries(entries);
-          setShowQuestionBankPicker(false);
-        }}
-      />
-      <PersonaPicker
-        open={showPersonaPicker}
-        initialPersona={selectedPersona}
-        onClose={() => {
-          setShowPersonaPicker(false);
-          setSpaceMenuOpen(true);
-        }}
-        onApply={(persona: string | null) => {
-          setSelectedPersona(persona);
-          setShowPersonaPicker(false);
-        }}
-      />
-      <MemoryPicker
-        open={showMemoryPicker}
-        initialFiles={selectedMemoryFiles}
-        onClose={() => {
-          setShowMemoryPicker(false);
-          setSpaceMenuOpen(true);
-        }}
-        onApply={(files: SpaceMemoryFile[]) => {
-          setSelectedMemoryFiles(files);
-          setShowMemoryPicker(false);
-        }}
-      />
+      {showNotebookPicker !== null && (
+        <NotebookRecordPicker
+          open={showNotebookPicker}
+          onClose={() => {
+            setShowNotebookPicker(false);
+            setSpaceMenuOpen(true);
+          }}
+          onApply={(records: SelectedRecord[]) => {
+            setSelectedNotebookRecords(records);
+            setShowNotebookPicker(false);
+          }}
+        />
+      )}
+      {showHistoryPicker !== null && (
+        <HistorySessionPicker
+          open={showHistoryPicker}
+          onClose={() => {
+            setShowHistoryPicker(false);
+            setSpaceMenuOpen(true);
+          }}
+          onApply={(sessions: SelectedHistorySession[]) => {
+            setSelectedHistorySessions(sessions);
+            setShowHistoryPicker(false);
+          }}
+        />
+      )}
+      {showQuestionBankPicker !== null && (
+        <QuestionBankPicker
+          open={showQuestionBankPicker}
+          initialSelected={selectedQuestionEntries}
+          onClose={() => {
+            setShowQuestionBankPicker(false);
+            setSpaceMenuOpen(true);
+          }}
+          onApply={(entries: SelectedQuestionEntry[]) => {
+            setSelectedQuestionEntries(entries);
+            setShowQuestionBankPicker(false);
+          }}
+        />
+      )}
+      {showPersonaPicker !== null && (
+        <PersonaPicker
+          open={showPersonaPicker}
+          initialPersona={selectedPersona}
+          onClose={() => {
+            setShowPersonaPicker(false);
+            setSpaceMenuOpen(true);
+          }}
+          onApply={(persona: string | null) => {
+            setSelectedPersona(persona);
+            setShowPersonaPicker(false);
+          }}
+        />
+      )}
+      {showMemoryPicker !== null && (
+        <MemoryPicker
+          open={showMemoryPicker}
+          initialFiles={selectedMemoryFiles}
+          onClose={() => {
+            setShowMemoryPicker(false);
+            setSpaceMenuOpen(true);
+          }}
+          onApply={(files: SpaceMemoryFile[]) => {
+            setSelectedMemoryFiles(files);
+            setShowMemoryPicker(false);
+          }}
+        />
+      )}
     </ResourceReuseContext.Provider>
   );
 }

@@ -2519,13 +2519,14 @@ function ChatComposer({
 
 // A delayed restore and the in-memory input belong to a single identity epoch.
 export default memo(function ScopedChatComposer(props: Parameters<typeof ChatComposer>[0]) {
+  const { attachments, onRemoveAttachment } = props;
   const version = useSyncExternalStore(subscribeRecoveryPrincipal, recoveryPrincipalVersion, () => 0);
   const previous = useRef(version);
   useLayoutEffect(() => {
     if (previous.current !== version && previous.current > 0) {
-      for (let i = props.attachments.length - 1; i >= 0; i--) props.onRemoveAttachment(i);
+      for (let i = attachments.length - 1; i >= 0; i--) onRemoveAttachment(i);
     }
     previous.current = version;
-  }, [version, props.attachments, props.onRemoveAttachment]);
+  }, [version, attachments, onRemoveAttachment]);
   return <ChatComposer key={version} {...props} />;
 });
