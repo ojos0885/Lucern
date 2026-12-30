@@ -152,11 +152,17 @@ def _enable_archive(core, basename):
             pending_stream = archive.stream
         else:
             archive = zipimport.zipimporter(filename)
-        index = json.loads(archive.get_data("startup-index.json"))
+        data = archive.get_data("startup-index.json")
+        try:
+            index = json.loads(data)
+        except RecursionError:
+            # An excessively nested index is unusable. Keep normal imports.
+            return
         if (
             not isinstance(index, dict)
             or index.get("magic") != util.MAGIC_NUMBER.hex()
-            or index.get("optimize") != sys.flags.optimize
+            or type(index.get("optimize")) is not int
+            or index["optimize"] != sys.flags.optimize
             or not isinstance(index.get("modules"), dict)
         ):
             return

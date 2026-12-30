@@ -259,7 +259,19 @@ def windows_startup_archives(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "fault", ["missing", "truncated", "array", "abi", "optimize", "modules", "shape"]
+    "fault",
+    [
+        "missing",
+        "truncated",
+        "array",
+        "abi",
+        "optimize",
+        "numeric",
+        "boolean",
+        "modules",
+        "shape",
+        "depth",
+    ],
 )
 def test_rejected_windows_startup_zip_is_closed_immediately(
     tmp_path, windows_startup_archives, fault
@@ -272,8 +284,11 @@ def test_rejected_windows_startup_zip_is_closed_immediately(
         "array": "[]",
         "abi": json.dumps({**valid, "magic": "old", "modules": {}}),
         "optimize": json.dumps({**valid, "optimize": sys.flags.optimize + 1, "modules": {}}),
+        "numeric": json.dumps({**valid, "optimize": float(sys.flags.optimize), "modules": {}}),
+        "boolean": json.dumps({**valid, "optimize": bool(sys.flags.optimize), "modules": {}}),
         "modules": json.dumps(valid),
         "shape": json.dumps({**valid, "modules": []}),
+        "depth": "[" * (sys.getrecursionlimit() + 10) + "]" * (sys.getrecursionlimit() + 10),
     }[fault]
     path = create(payload)
     before = list(sys.meta_path)
