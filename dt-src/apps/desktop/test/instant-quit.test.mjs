@@ -41,6 +41,7 @@ class BrowserWindow extends EventEmitter {
     this._destroyed = false;
     if (this._id === 'main') onMainCreated();
     this.webContents = new EventEmitter();
+    this.webContents.isDestroyed = () => this._destroyed;
     this.webContents.setWindowOpenHandler = () => {};
     this.webContents.setBackgroundThrottling = () => {};
     this.webContents.getURL = () => 'http://127.0.0.1:3782/chat';
@@ -105,7 +106,10 @@ class Tray extends EventEmitter {
   setToolTip() {}
   setContextMenu() {}
 }
-globalThis.__mockElectron = { app, events, mainCreated, quitAccepted, flushResolve: () => flushResolve() };
+globalThis.__mockElectron = {
+  app, events, mainCreated, quitAccepted, powerMonitor, admitted: Promise.withResolvers(),
+  flushResolve: () => flushResolve(),
+};
 export { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
 `;
 
@@ -133,7 +137,9 @@ export function spawn(cmd, args) {
       child.stdout.emit('data', JSON.stringify({
         frontend: 3782, backend: 8001, splash: 3783,
         url: 'http://127.0.0.1:3782/chat', native_probe: false,
+        warmup: { port: 8001, instance: 'fixture' },
       }) + '\\n');
+      globalThis.__mockElectron.admitted.resolve();
     } else if (op === '--stop') {
       globalThis.__expireShutdown?.();
       if (process.env.MOCK_STOP_FAILS === '1') {
@@ -152,7 +158,9 @@ export function spawn(cmd, args) {
 }
 `;
 
-async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '', broken = '', expire = false } = {}) {
+async function runAttachedQuitScenario(tmpRoot, {
+  stopFails = false, flush = '', broken = '', expire = false, power = [],
+} = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
   await mkdir(desktopDir, { recursive: true });
@@ -181,8 +189,21 @@ async function runAttachedQuitScenario(tmpRoot, { stopFails = false, flush = '',
     [
       `import { register } from 'node:module';`,
       `register(${JSON.stringify(pathToFileURL(loaderPath).href)});`,
+      `globalThis.fetch = async (url, options) => {`,
+      `  if (url.endsWith('/power-event')) {`,
+      `    globalThis.__mockElectron.events.push('power:' + JSON.parse(options.body).state);`,
+      `  }`,
+      `  return Response.json({ status: 'ready', auth_enabled: false });`,
+      `};`,
       `await import(${JSON.stringify(attachedUrl)});`,
       `await globalThis.__mockElectron.mainCreated;`,
+      `const power = ${JSON.stringify(power)};`,
+      `if (power.length) await globalThis.__mockElectron.admitted.promise;`,
+      `for (const event of power) {`,
+      `  globalThis.__mockElectron.events.push('os:' + event);`,
+      `  globalThis.__mockElectron.powerMonitor.emit(event);`,
+      `  await Promise.resolve();`,
+      `}`,
       `if (${expire}) {`,
       `  const schedule = globalThis.setTimeout;`,
       `  globalThis.setTimeout = (callback, ms, ...args) => {`,
@@ -273,6 +294,22 @@ for (const flush of ['throw', 'reject', 'stall']) {
     assert.ok(start >= 0 && destroy > start && events.indexOf('spawn:--stop') > destroy, events.join(', '));
     assert.equal(events.filter(event => event === 'spawn:--stop').length, 1);
     assert.equal(events.at(-1), 'before-quit-prevented:false');
+  });
+}
+
+for (const [first, second, early, final] of [
+  ['lock-screen', 'suspend', 'resume', 'unlock-screen'],
+  ['suspend', 'lock-screen', 'unlock-screen', 'resume'],
+]) {
+  test(`attached waits for ${final} even after an earlier ${early}`, async t => {
+    const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-power-'));
+    t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+    const power = [first, first, second, early, early, final, final];
+    const { events, restoreLog } = await runAttachedQuitScenario(tmpRoot, { power });
+    assert.deepEqual(events.filter(event => event.startsWith('power:')), ['power:suspend', 'power:resume'],
+      events.join(', ') + ' ' + restoreLog);
+    assert.ok(events.indexOf('power:suspend') < events.indexOf('os:' + second));
+    assert.ok(events.indexOf('power:resume') > events.indexOf('os:' + final));
   });
 }
 

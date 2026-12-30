@@ -3,6 +3,7 @@ import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitF
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
 import { discardResponse } from './response-cleanup.mjs';
+import { updatePowerPause } from './shell-recovery.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { closeProbeAgent } from './processes.mjs';
 // Native window for an existing local desktop home. The installed edition uses
@@ -840,10 +841,21 @@ if (!app.requestSingleInstanceLock()) {
         getLanguage: () => language,
       }),
     });
-    powerMonitor.on('suspend', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
-    powerMonitor.on('lock-screen', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
-    powerMonitor.on('resume', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
-    powerMonitor.on('unlock-screen', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
+    const pauseReasons = new Set();
+    const onPowerChange = (reason, paused) => {
+      if (quitting || !updatePowerPause(pauseReasons, reason, paused)) return;
+      if (paused) {
+        try { learningBrowserControl?.onPowerSuspend?.(); } catch {}
+        sendAttachedPowerEvent('suspend');
+      } else {
+        try { learningBrowserControl?.onPowerResume?.(); } catch {}
+        sendAttachedPowerEvent('resume');
+      }
+    };
+    powerMonitor.on('suspend', () => onPowerChange('sleep', true));
+    powerMonitor.on('lock-screen', () => onPowerChange('lock', true));
+    powerMonitor.on('resume', () => onPowerChange('sleep', false));
+    powerMonitor.on('unlock-screen', () => onPowerChange('lock', false));
     desktopSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
     desktopSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
       if (permission === 'clipboard-sanitized-write') return callback(true);

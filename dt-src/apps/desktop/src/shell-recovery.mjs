@@ -19,6 +19,13 @@ export function createForegroundRetry(boot, now = Date.now) {
 }
 
 // A screen lock can span sleep. Wait for both to end before resuming.
+export function updatePowerPause(reasons, reason, active) {
+  const wasPaused = reasons.size > 0;
+  if (active) reasons.add(reason);
+  else reasons.delete(reason);
+  return wasPaused !== (reasons.size > 0);
+}
+
 export function createHostMetricsPoller({ readyWorker, getMetrics, onSnapshot }) {
   const paused = new Set();
   let inFlight;
@@ -30,10 +37,7 @@ export function createHostMetricsPoller({ readyWorker, getMetrics, onSnapshot })
   return {
     cancel,
     pause(reason, active) {
-      const wasPaused = paused.size > 0;
-      if (active) paused.add(reason);
-      else paused.delete(reason);
-      if (wasPaused === (paused.size > 0)) return false;
+      if (!updatePowerPause(paused, reason, active)) return false;
       if (active) cancel();
       return true;
     },
