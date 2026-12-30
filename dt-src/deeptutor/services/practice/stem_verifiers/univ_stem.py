@@ -2016,12 +2016,81 @@ def _integral_divergence(
         return None
 
 
+def _log_power_integral(
+    expr: Any, var: Any, lo: Any, hi: Any, *, evaluate: bool = False
+) -> tuple[bool | None, Any] | None:
+    """Classify k*x**p*(s*log(x))**q on x > 0, including the borderline p=-1."""
+    import sympy as sp
+
+    if (
+        not expr.has(sp.log)
+        or expr.free_symbols - {var}
+        or not (lo.is_extended_real and hi.is_extended_real)
+    ):
+        return None
+    scale, body = expr.as_independent(var, as_Add=False)
+    if scale.is_real is not True or scale.is_zero is not False:
+        return None
+    powers = dict(body.as_powers_dict())
+    p = powers.pop(var, sp.S.Zero)
+    if len(powers) != 1 or not p.is_Rational:
+        return None
+    ((base, q),) = powers.items()
+    if base not in (sp.log(var), -sp.log(var)) or not q.is_Rational:
+        return None
+    sign = 1 if base == sp.log(var) else -1
+    if hi < lo:
+        lo, hi = hi, lo
+        scale = -scale
+    if lo == hi:
+        return None
+    if lo < 0 or (not q.is_integer and (lo < 1 if sign == 1 else hi > 1)):
+        return (None, None)
+    # At x=1 use log(x) ~ x-1. At 0 and infinity the power of x
+    # controls convergence, except for dx/x where t=log(x) is exact.
+    if (
+        (lo <= 1 <= hi and q <= -1)
+        or (lo == 0 and (p < -1 or (p == -1 and q >= -1)))
+        or (hi == sp.oo and (p > -1 or (p == -1 and q >= -1)))
+    ):
+        return (True, None)
+    if not evaluate:
+        return (False, None)
+
+    if p == -1:
+
+        def primitive(x: Any) -> Any:
+            if x in (sp.S.Zero, sp.oo):
+                return sp.S.Zero
+            t = sign * sp.log(x)
+            if q == -1:
+                return sign * sp.log(sp.Abs(t))
+            return sign * t ** (q + 1) / (q + 1)
+    elif q.is_Integer and 0 <= q <= 8:
+
+        def primitive(x: Any) -> Any:
+            if x in (sp.S.Zero, sp.oo):
+                return sp.S.Zero
+            # Repeated integration by parts with a small fixed degree.
+            log_x = sp.log(x)
+            polynomial = 1 / (p + 1)
+            for k in range(1, int(q) + 1):
+                polynomial = (log_x**k - k * polynomial) / (p + 1)
+            return sign**q * x ** (p + 1) * polynomial
+    else:
+        return (False, None)
+    return (False, scale * (primitive(hi) - primitive(lo)))
+
+
 def _check_integral_poles(
     integrand: Any, var: Any, lo: Any, hi: Any, deadline: float
 ) -> bool | None:
     """Test ordinary one-sided convergence before subtracting endpoint values."""
     import sympy as sp
 
+    log_power = _log_power_integral(integrand, var, lo, hi)
+    if log_power is not None:
+        return log_power[0]
     if integrand.is_rational_function(var):
         return _rational_divergence(integrand, var, lo, hi)
     if integrand.free_symbols - {var} or not (lo.is_extended_real and hi.is_extended_real):
@@ -2150,6 +2219,9 @@ def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any, deadline: float) 
 
     if time.perf_counter() >= deadline:
         return None
+    log_power = _log_power_integral(pre, var, lo, hi, evaluate=True)
+    if log_power is not None:
+        return log_power[1]
     if pre.is_polynomial(var):
         if pre.is_zero:
             return sp.S.Zero
