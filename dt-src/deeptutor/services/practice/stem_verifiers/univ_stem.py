@@ -1145,6 +1145,7 @@ def _calc_ast_to_sympy(
     sym_cache: dict[str, Any],
     sp: Any,
     *,
+    source: str,
     allow_abstract_uvw: bool = False,
     i_as_imaginary: bool = False,
 ) -> Any:
@@ -1164,6 +1165,7 @@ def _calc_ast_to_sympy(
             node.body,
             sym_cache,
             sp,
+            source=source,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -1176,12 +1178,14 @@ def _calc_ast_to_sympy(
             return sp.Integer(node.value)
         if not math.isfinite(node.value):
             raise ValueError("Non-finite float constant")
-        s_val = str(node.value)
-        return (
-            sp.Rational(s_val)
-            if ("e" in s_val.lower() or len(s_val) <= 12)
-            else sp.Float(node.value)
-        )
+        # Recover the literal before Python's binary float rounding (1.000...001
+        # can otherwise silently become the integer 1).
+        literal = ast.get_source_segment(source, node)
+        if not literal or not re.fullmatch(rf"{_CALC_NUMBER}(?:[eE][+-]?\d+)?", literal):
+            raise ValueError("Invalid decimal constant")
+        if _has_oversized_sci_exp(literal):
+            raise ValueError("Exponent too large")
+        return sp.Rational(literal)
     if isinstance(node, ast.Name):
         if node.id == "pi":
             return sp.pi
@@ -1206,6 +1210,7 @@ def _calc_ast_to_sympy(
             node.left,
             sym_cache,
             sp,
+            source=source,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -1213,6 +1218,7 @@ def _calc_ast_to_sympy(
             node.right,
             sym_cache,
             sp,
+            source=source,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -1265,6 +1271,7 @@ def _calc_ast_to_sympy(
                 node.operand,
                 sym_cache,
                 sp,
+                source=source,
                 allow_abstract_uvw=allow_abstract_uvw,
                 i_as_imaginary=i_as_imaginary,
             )
@@ -1276,6 +1283,7 @@ def _calc_ast_to_sympy(
                 a,
                 sym_cache,
                 sp,
+                source=source,
                 allow_abstract_uvw=allow_abstract_uvw,
                 i_as_imaginary=i_as_imaginary,
             )
@@ -1380,6 +1388,7 @@ def _parse_calc_sympy(
             tree.body,
             sym_cache,
             sp,
+            source=py_s,
             allow_abstract_uvw=allow_abstract_uvw,
             i_as_imaginary=i_as_imaginary,
         )
@@ -1391,29 +1400,36 @@ def _parse_scalar_sympy(raw: str) -> Any:
     return _parse_calc_sympy(raw, allow_abstract_uvw=False)
 
 
-def _sym_equal(e1: Any, e2: Any, *, numeric_tol: float = 1e-6) -> bool:
+def _sym_equal(e1: Any, e2: Any, *, numeric_tol: float | None = None) -> bool:
+    """Compare exactly unless the caller explicitly permits relative rounding."""
     try:
         import sympy as sp
 
         if e1 is None or e2 is None:
             return False
-        # Short-circuit infinities BEFORE e1 - e2 (oo - oo == nan!)
-        if e1 in (sp.oo, -sp.oo, sp.zoo) or e2 in (sp.oo, -sp.oo, sp.zoo):
+        if e1.has(sp.nan, sp.zoo) or e2.has(sp.nan, sp.zoo):
+            return False
+        if e1 in (sp.oo, -sp.oo) or e2 in (sp.oo, -sp.oo):
             return e1 == e2
-        if sp.simplify(e1 - e2) == 0:
+        if e1 == e2:
             return True
-        if bool(e1.equals(e2)):
+        if e1.is_Integer and e2.is_Integer:
+            return False
+        delta = sp.simplify(e1 - e2)
+        if delta.is_zero is True or (delta.is_zero is None and e1.equals(e2) is True):
             return True
-        if not getattr(e1, "free_symbols", set()) and not getattr(e2, "free_symbols", set()):
-            v1 = complex(e1.evalf(30))
-            v2 = complex(e2.evalf(30))
-            if abs(v1.imag) < 1e-12 and abs(v2.imag) < 1e-12:
-                tol = max(numeric_tol, 1e-6 * max(abs(v1.real), abs(v2.real)))
-                if abs(v1.real - v2.real) <= tol:
-                    return True
-            elif abs(v1 - v2) <= max(numeric_tol, 1e-6 * max(abs(v1), abs(v2))):
-                return True
-        return False
+        if numeric_tol is None or e1.free_symbols or e2.free_symbols:
+            return False
+        # An absolute floor would identify exp(-45) with zero and even with
+        # negative answers. Underflow and non-real values cannot prove a match.
+        v1, v2 = float(e1.evalf(30)), float(e2.evalf(30))
+        return (
+            math.isfinite(v1)
+            and math.isfinite(v2)
+            and v1 != 0
+            and v2 != 0
+            and abs(v1 - v2) <= numeric_tol * abs(v1)
+        )
     except Exception:
         return False
 
@@ -3225,7 +3241,11 @@ def verify_univ_calc_answer(
     se = _parse_calc_sympy(exp_norm, allow_abstract_uvw=allow_uvw)
     sa = _parse_calc_sympy(ans_norm, allow_abstract_uvw=allow_uvw)
     if se is not None and sa is not None:
-        if _sym_equal(se, sa):
+        decimal_answer = re.fullmatch(
+            r"[+-]?(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?", ans_norm.strip("$ ")
+        )
+        rounding = calc_num_tol if decimal_answer and not se.is_Integer else None
+        if _sym_equal(se, sa, numeric_tol=rounding):
             return _sv_ok(
                 "stem_univ_calc", "微积分表达式精确等价。", exp_raw, ans_raw, extra=extra_meta
             )
@@ -6075,27 +6095,13 @@ def _prob_numeric_or_sym_match(
     ans_raw: str,
     *,
     tol_rel: float = 1e-3,
-    tol_abs: float = 1e-6,
 ) -> tuple[bool, Any, Any]:
     """Compare scalar/symbolic expressions in `u_prob`. Returns `(matched, se, sa)`."""
     exp_p = _preprocess_prob_expr(exp_raw)
     ans_p = _preprocess_prob_expr(ans_raw)
     se = _parse_calc_sympy(exp_p)
     sa = _parse_calc_sympy(ans_p)
-    if se is not None and sa is not None:
-        if _sym_equal(se, sa):
-            return True, se, sa
-        try:
-            if not se.free_symbols and not sa.free_symbols:
-                fe = float(se.evalf(30))
-                fa = float(sa.evalf(30))
-                if math.isfinite(fe) and math.isfinite(fa):
-                    tol = max(tol_abs, tol_rel * abs(fe))
-                    if abs(fe - fa) <= tol:
-                        return True, se, sa
-        except Exception:
-            pass
-    return False, se, sa
+    return _sym_equal(se, sa, numeric_tol=tol_rel), se, sa
 
 
 def _prob_check_bounds_if_wrong(
@@ -6122,7 +6128,7 @@ def _prob_check_bounds_if_wrong(
     if sa is not None and not getattr(sa, "free_symbols", set()):
         try:
             fa = float(sa.evalf(30))
-            if math.isfinite(fa) and (fa < -1e-12 or fa > 1.0 + 1e-12):
+            if math.isfinite(fa) and (fa < 0 or fa > 1 or sa.is_negative or (sa - 1).is_positive):
                 return _sv_fail(
                     "up_prob_out_of_bounds",
                     details=f"概率值 {fa} 超出 [0, 1] 合法范围。",
@@ -6145,11 +6151,11 @@ def _prob_verify_bayes_tree_exact(
     ctx: dict[str, Any],
 ) -> StemVerifyResult | None:
     ok, se, sa = _prob_numeric_or_sym_match(exp_raw, ans_raw)
-    if ok:
-        return _sv_ok("stem_univ_prob", "概率/事件运算表达式精确等价。", exp_raw, ans_raw)
     b_res = _prob_check_bounds_if_wrong(sa, bare_checker, question, exp_raw, zh)
     if b_res is not None:
         return b_res
+    if ok:
+        return _sv_ok("stem_univ_prob", "概率/事件运算表达式精确等价。", exp_raw, ans_raw)
     # Context-aware Bayes / conditional-vs-joint diagnostics
     if ctx:
         inv_c = ctx.get("inverse_cond")
@@ -6818,14 +6824,13 @@ def verify_prob_answer(
     if iv_res is not None and re.fullmatch(r"[\[(][^,]+,[^,]+[\])]", exp_norm.strip("$ ")):
         return iv_res
 
-    # Generic symbolic / numeric equivalence (check equivalence BEFORE [0, 1] bounds!)
+    # Validate event probabilities before accepting a rounded numeric match.
     ok, se, sa = _prob_numeric_or_sym_match(exp_norm, ans_norm)
-    if ok:
-        return _sv_ok("stem_univ_prob", "概率统计表达精确等价。", exp_raw, ans_raw)
-
     b_res = _prob_check_bounds_if_wrong(sa, bare_checker, question, exp_raw, zh)
     if b_res is not None:
         return b_res
+    if ok:
+        return _sv_ok("stem_univ_prob", "概率统计表达精确等价。", exp_raw, ans_raw)
 
     if se is not None and sa is not None:
         return _sv_fail(
