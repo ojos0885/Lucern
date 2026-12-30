@@ -119,3 +119,86 @@ async def test_sidecar_closes_llm_on_first_token_disconnect(monkeypatch, tmp_pat
     finally:
         for iterator in streams:
             await iterator.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("exit_path", ["disconnect", "complete", "upstream_error"])
+async def test_family_proxy_closes_nested_streams_before_accounting(monkeypatch, exit_path):
+    from starlette.requests import ClientDisconnect
+
+    from deeptutor.api.routers import family_proxy
+    from deeptutor.services.llm import factory
+    from deeptutor.services.practice import family_proxy_server as service
+
+    streams, events, frames = [], [], []
+
+    async def provider(**kwargs):
+        owner = asyncio.current_task()
+        try:
+            yield "first"
+            if exit_path == "disconnect":
+                pytest.fail("advanced the model stream after a failed send")
+            if exit_path == "upstream_error":
+                raise RuntimeError("upstream unavailable")
+            kwargs["outcome"].usage = {"total_tokens": 19}
+        finally:
+            await asyncio.sleep(0)
+            events.append("closed" if asyncio.current_task() is owner else "late")
+
+    def track(source):
+        def open_stream(**kwargs):
+            # Keep strong references so GC cannot hide a missing aclose().
+            streams.append(source(**kwargs))
+            return streams[-1]
+
+        return open_stream
+
+    async def send(message):
+        if message["type"] == "http.response.body" and message["body"]:
+            frames.append(message["body"])
+            if exit_path == "disconnect":
+                raise ClientDisconnect()
+
+    parent = dict.fromkeys(
+        (
+            "default_model",
+            "api_key",
+            "base_url",
+            "api_version",
+            "binding",
+            "extra_headers",
+            "llm_network",
+        )
+    )
+    monkeypatch.setattr(service, "_resolve_parent_llm_kwargs", lambda: parent)
+    monkeypatch.setattr(
+        service, "stream_parent_chat_completion", track(service.stream_parent_chat_completion)
+    )
+    monkeypatch.setattr(factory, "stream", track(provider))
+    monkeypatch.setattr(
+        service, "record_family_proxy_tokens", lambda device, n: events.append((device, n))
+    )
+    monkeypatch.setattr(
+        family_proxy, "prepare_family_proxy_stream", lambda *_: ("local", "", [], 4, 0, 1)
+    )
+    response = await family_proxy.create_family_proxy_chat_completion(
+        family_proxy.FamilyProxyChatCompletionRequest(
+            model="local", messages=[{"role": "user", "content": "test"}], stream=True
+        ),
+        family_proxy.Response(),
+        device=SimpleNamespace(device_id="test-device"),
+    )
+    try:
+        await asyncio.wait_for(response({"type": "http"}, _idle, send), timeout=2)
+        tokens = 19 if exit_path == "complete" else 4 + service._estimate_tokens("first")
+        assert events == ["closed", ("test-device", tokens)]
+        assert len(streams) == 2 and all(stream.ag_frame is None for stream in streams)
+        assert b"first" in frames[0]
+        if exit_path == "disconnect":
+            assert len(frames) == 1
+        else:
+            assert frames[-1] == b"data: [DONE]\n\n"
+            assert (b"upstream_error" in frames[-2]) == (exit_path == "upstream_error")
+    finally:
+        for source in streams:
+            await source.aclose()

@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncGenerator
 from concurrent.futures import Future
+from contextlib import aclosing
 import json
 import logging
 import re
@@ -122,7 +123,11 @@ def _normalize_chat_messages(raw_messages: Any) -> tuple[str, list[dict[str, Any
         content = item.get("content")
         if not isinstance(content, (str, list)):
             raise FamilyProxyError(422, "Message content must be a string or content list")
-        if role == "system" and isinstance(content, str) and system_prompt == "You are a helpful assistant.":
+        if (
+            role == "system"
+            and isinstance(content, str)
+            and system_prompt == "You are a helpful assistant."
+        ):
             system_prompt = content
         cleaned.append({"role": role, "content": content})
     return system_prompt, cleaned
@@ -134,7 +139,9 @@ def _resolve_parent_llm_kwargs() -> dict[str, Any]:
     try:
         cfg = get_llm_config()
     except Exception as exc:
-        raise FamilyProxyError(503, f"Parent LLM channel is not configured: {sanitize_proxy_error(exc)}") from exc
+        raise FamilyProxyError(
+            503, f"Parent LLM channel is not configured: {sanitize_proxy_error(exc)}"
+        ) from exc
 
     api_key = cfg.get_api_key() if hasattr(cfg, "get_api_key") else getattr(cfg, "api_key", "")
     if not api_key and not getattr(cfg, "base_url", None):
@@ -219,7 +226,7 @@ async def stream_parent_chat_completion(
     if max_tokens is not None:
         call_kwargs["max_tokens"] = int(max_tokens)
 
-    async for chunk in factory.stream(
+    chunks = factory.stream(
         prompt="",
         system_prompt=system_prompt,
         model=model or parent["default_model"],
@@ -232,8 +239,10 @@ async def stream_parent_chat_completion(
         llm_network=parent["llm_network"],
         outcome=outcome,
         **call_kwargs,
-    ):
-        yield chunk
+    )
+    async with aclosing(chunks):
+        async for chunk in chunks:
+            yield chunk
 
 
 async def run_family_proxy_chat_completion(
@@ -261,7 +270,9 @@ async def run_family_proxy_chat_completion(
     except FamilyProxyError:
         raise
     except Exception as exc:
-        raise FamilyProxyUpstreamError(f"Upstream completion failed: {sanitize_proxy_error(exc)}") from exc
+        raise FamilyProxyUpstreamError(
+            f"Upstream completion failed: {sanitize_proxy_error(exc)}"
+        ) from exc
 
     completion_tokens = _estimate_tokens(reply_text)
     total_tokens = prompt_tokens + completion_tokens
@@ -327,38 +338,42 @@ async def stream_prepared_family_proxy_sse(
     outcome = StreamOutcome()
     collected: list[str] = []
     try:
-        async for chunk in stream_parent_chat_completion(
+        chunks = stream_parent_chat_completion(
             model=model,
             system_prompt=system_prompt,
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
             outcome=outcome,
-        ):
-            if not chunk:
-                continue
-            collected.append(chunk)
-            event_payload = {
-                "id": completion_id,
-                "object": "chat.completion.chunk",
-                "created": created,
-                "model": model,
-                "choices": [
-                    {
-                        "index": 0,
-                        "delta": {"role": "assistant", "content": chunk},
-                        "finish_reason": None,
-                    }
-                ],
-            }
-            yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n".encode("utf-8")
+        )
+        async with aclosing(chunks):
+            async for chunk in chunks:
+                if not chunk:
+                    continue
+                collected.append(chunk)
+                event_payload = {
+                    "id": completion_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": model,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "delta": {"role": "assistant", "content": chunk},
+                            "finish_reason": None,
+                        }
+                    ],
+                }
+                yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n".encode("utf-8")
 
         done_payload = {
             "id": completion_id,
             "object": "chat.completion.chunk",
             "created": created,
             "model": model,
-            "choices": [{"index": 0, "delta": {}, "finish_reason": outcome.finish_reason or "stop"}],
+            "choices": [
+                {"index": 0, "delta": {}, "finish_reason": outcome.finish_reason or "stop"}
+            ],
         }
         yield f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n".encode("utf-8")
         yield b"data: [DONE]\n\n"
@@ -566,9 +581,7 @@ async def _handle_family_proxy_client(
                     required_scope="family_proxy",
                 )
             except PairingRateLimitedError as exc:
-                await _write_json_response(
-                    writer, 429, "Too Many Requests", {"detail": str(exc)}
-                )
+                await _write_json_response(writer, 429, "Too Many Requests", {"detail": str(exc)})
                 return
             except PairingScopeError as exc:
                 await _write_json_response(writer, 403, "Forbidden", {"detail": str(exc)})
@@ -656,9 +669,7 @@ async def _handle_family_proxy_client(
         try:
             payload = json.loads(body.decode("utf-8")) if body else {}
         except Exception:
-            await _write_json_response(
-                writer, 400, "Bad Request", {"detail": "Invalid JSON body"}
-            )
+            await _write_json_response(writer, 400, "Bad Request", {"detail": "Invalid JSON body"})
             return
         if not isinstance(payload, dict):
             await _write_json_response(
@@ -693,8 +704,12 @@ async def _handle_family_proxy_client(
                     model=model,
                     system_prompt=system_prompt,
                     messages=messages,
-                    temperature=float(temperature) if isinstance(temperature, (int, float)) else None,
-                    max_tokens=int(max_tokens) if isinstance(max_tokens, int) and max_tokens > 0 else None,
+                    temperature=float(temperature)
+                    if isinstance(temperature, (int, float))
+                    else None,
+                    max_tokens=int(max_tokens)
+                    if isinstance(max_tokens, int) and max_tokens > 0
+                    else None,
                     outcome=outcome,
                 ):
                     if not chunk:
@@ -713,7 +728,9 @@ async def _handle_family_proxy_client(
                             }
                         ],
                     }
-                    writer.write(f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n".encode("utf-8"))
+                    writer.write(
+                        f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n".encode("utf-8")
+                    )
                     await writer.drain()
 
                 done_payload = {
@@ -725,14 +742,18 @@ async def _handle_family_proxy_client(
                         {"index": 0, "delta": {}, "finish_reason": outcome.finish_reason or "stop"}
                     ],
                 }
-                writer.write(f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n".encode("utf-8"))
+                writer.write(
+                    f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n".encode("utf-8")
+                )
                 writer.write(b"data: [DONE]\n\n")
                 await writer.drain()
             except Exception as exc:
                 err_payload = {
                     "error": {"message": sanitize_proxy_error(exc), "type": "upstream_error"}
                 }
-                writer.write(f"data: {json.dumps(err_payload, ensure_ascii=False)}\n\n".encode("utf-8"))
+                writer.write(
+                    f"data: {json.dumps(err_payload, ensure_ascii=False)}\n\n".encode("utf-8")
+                )
                 writer.write(b"data: [DONE]\n\n")
                 await writer.drain()
             finally:
