@@ -2289,6 +2289,121 @@ def test_chem_kit_modules_stay_below_950_lines(subject):
         assert lines < 950, (file.name, lines)
 
 
+# The shared DOM recorder captures SVG and readouts but omits form values.
+# Compare range values numerically, including defaults authored as "5.00".
+_CHECK_RESET_CONTROLS = """
+(function () {
+  function controls() {
+    return ['input','button','select'].flatMap(function(tag){
+      return Array.from(document.querySelectorAll(tag)).map(function(el) {
+        return [el.id, el.getAttribute('type')==='range'?Number(el.value):el.value, el.checked, el.disabled, el.getAttribute('aria-pressed'),
+          el.getAttribute('aria-valuetext'), el.getAttribute('aria-selected')];
+      });
+    });
+  }
+  const start=controls();
+  document.querySelectorAll('button').forEach(function(button){
+    if(button.getAttribute('data-go')==='reset'){
+      button.addEventListener('click', function(){
+        const end=controls();
+        start.forEach(function(before,i){
+          if (JSON.stringify(before)!==JSON.stringify(end[i])) {
+            throw new Error('Reset mismatch '+JSON.stringify([before,end[i]]));
+          }
+        });
+      });
+    }
+  });
+})();
+"""
+
+
+def _assert_lab_reset(item):
+    name = item["id"]
+    assert item["ok"], (name, item.get("error"))
+    first, *rest = item["states"]
+    reset = [s for s in rest if s["tag"] == "reset"]
+    assert reset, name
+    for state in reset:
+        for field in ("kpis", "texts", "byIdText", "elements", "allSvgGeom"):
+            assert first[field] == state[field], (name, field)
+
+
+@pytest.mark.parametrize(
+    "template,params,buttons",
+    [
+        ("jchem_water_electrolysis_lab_v1", dict(mode="electrolysis", charge_q=5), ()),
+        ("jchem_separation_inference_flow_v1", dict(mode="filter", step=2), ()),
+        ("jchem_atom_ion_valence_v1", dict(mode="ion", z=11, pair=1), ()),
+        ("jchem_combustion_carbon_cycle_v1", dict(mode="carbon"), ("jcc-cool", "jcc-reset")),
+        ("chem_aqueous_delta_ph_v1", dict(acid="CH3COOH", ph=4.75), ()),
+        (
+            "chem_periodic_amphoteric_v1",
+            dict(tab="amphoteric_al", naoh=4),
+            ("pa-reverse", "pa-reset"),
+        ),
+        ("chem_periodic_amphoteric_v1", dict(tab="radius_i1", naoh=2), ()),
+        (
+            "chem_organic_retrosyn_mech_v1",
+            dict(mode="elim_add", step=3, temp=170),
+            ("orm-substrate", "orm-low", "orm-reset"),
+        ),
+        ("chem_ionic_coexist_mole_v1", dict(mode="coexist", ph_env="alkali"), ()),
+        (
+            "chem_conc_acid_lab_v1",
+            dict(acid="conc_H2SO4", metal="Fe", heated=False),
+            ("cca-heat", "cca-reset"),
+        ),
+    ],
+)
+def test_chem_lab_reset_after_mode_changes(template, params, buttons):
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
+        _parse_html_for_node,
+        _run_node_templates,
+    )
+
+    raw = render_visualizer_template(template, params)
+    dom, scripts, _ = _parse_html_for_node(raw)
+    actions = []
+    for button in buttons:
+        if button == "jcc-cool":
+            actions.append(dict(type="setSeg", segId="jcc-mode", value="o2"))
+        if button == "orm-substrate":
+            actions.append(dict(type="setSeg", segId="orm-mode", value="sn2_sn1"))
+        if button == "orm-low":
+            actions.append(dict(type="setSeg", segId="orm-mode", value="elim_add"))
+        actions.append(dict(type="click", id=button))
+    if actions:
+        assert all(f'id="{button}"' in raw for button in buttons)
+        actions.append(dict(type="snapshot", tag="reset"))
+    (result,) = _run_node_templates(
+        [
+            dict(
+                id=template,
+                dom=dom,
+                scripts=[*scripts, _CHECK_RESET_CONTROLS],
+                exerciseAll=True,
+                customActions=actions,
+            )
+        ]
+    )
+    _assert_lab_reset(result)
+
+
+def test_liquid_volume_stays_unset_without_density():
+    from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import _exec_single_template
+
+    item = _exec_single_template(
+        "chem_ionic_coexist_mole_v1",
+        dict(mode="na_stp", n_mol=2, temp_cond="liquid"),
+    )
+    elements = item["states"][0]["elements"]
+    volume = elements["icm-vol-bar"]
+    assert volume["display"] == "none" and float(volume["attrs"]["height"]) == 0
+    assert float(elements["icm-na-bar"]["attrs"]["height"]) > 0
+    assert elements["icm-factor"]["text"] == "V = m / ρ"
+
+
 def _visuals(review, catalog, *, exhaustive=False):
     """Use the project's existing DOM harness, including content generated after a click."""
     from tests.learning.test_v1_1_g1_kit_and_diagram_fixes import (
@@ -2332,7 +2447,12 @@ def _visuals(review, catalog, *, exhaustive=False):
             ("jchem_micro_balance_v1", dict(reaction_id=r, c1=x, c2=y, c3=z))
             for r, x, y, z in (("h2_o2", 2, 1, 2), ("kmno4", 2, 1, 1), ("ch4_o2", 1, 2, 2))
         )
+    exercised = set()
     for i, (template, params) in enumerate(initial):
+        controls = {k: v for k, v in params.items() if k not in ("title_zh", "subtitle_zh")}
+        signature = (template, json.dumps(controls, sort_keys=True))
+        exercise_all = exhaustive or signature not in exercised
+        exercised.add(signature)
         raw = render_visualizer_template(template, params)
         # Do not treat the regex anchors in the shared JS shell as TeX.
         review.visit(11, template, _visible_labels(raw))
@@ -2348,17 +2468,19 @@ def _visuals(review, catalog, *, exhaustive=False):
             dict(
                 id=f"{template}:{i}",
                 dom=dom,
-                scripts=scripts,
-                exerciseAll=exhaustive or not params,
+                scripts=[*scripts, _CHECK_RESET_CONTROLS] if exercise_all else scripts,
+                exerciseAll=exercise_all,
                 customActions=_click_actions(extra_click),
             )
         )
         if len(cases) == 16 or i + 1 == len(initial):
             results = _run_node_templates(cases)
             assert len(results) == len(cases)
-            for item in results:
+            for case, item in zip(cases, results, strict=True):
                 name = item["id"]
                 assert item["ok"] and item["states"], (name, item.get("error"))
+                if case["exerciseAll"]:
+                    _assert_lab_reset(item)
                 for state in item["states"]:
                     texts = {
                         key: v

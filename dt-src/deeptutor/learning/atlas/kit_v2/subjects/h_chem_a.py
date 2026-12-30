@@ -633,11 +633,8 @@ def _build_chem_aqueous_delta_ph(params: dict[str, Any]) -> str:
                 const path=el('c'+j);
                 const show=j<names.length;
                 path.style.display=el('series'+j).style.display=show?'inline':'none';
-                if(!show)el('label'+j).textContent='';
-                if(show){
-                    path.setAttribute('d',points[j].join(' '));
-                    el('label'+j).textContent=labels[j]+'  '+names[j];
-                }
+                path.setAttribute('d',show?points[j].join(' '):'');
+                el('label'+j).textContent=show?labels[j]+'  '+names[j]:'';
             }
             const diprotic=names.length===3;
             el('pka-lbl').textContent=diprotic ? 'pKa₁ = '+pK[0]+'     pKa₂ = '+pK[1] : 'pKa = '+pK[0];

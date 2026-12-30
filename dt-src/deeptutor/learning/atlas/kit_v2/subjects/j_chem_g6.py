@@ -151,24 +151,24 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
             el('g-pur').style.display=pur?'inline':'none';
             el('g-hs').style.display=mode==='hard_soft'?'inline':'none';
             el('qv').textContent=q+' 份';el('sv').textContent='第 '+s+' 项';
+            el('pur-hl').setAttribute('x',42+(s-1)*142);
+            for(const [id,v] of [['h2',4*q],['o2',2*q]]){
+                const h=v*6,water=98+h;
+                el(id+'-gas').setAttribute('height',h);
+                el(id+'-liq').setAttribute('height',162-h);
+                el(id+'-liq').setAttribute('y',water);
+                el(id+'-mark').setAttribute('y1',water);el(id+'-mark').setAttribute('y2',water);
+            }
             let kpis;
             if(!pur)el('pur-what').textContent=el('pur-how').textContent=el('pur-limit').textContent='';
             if(electro){
                 el('title').textContent='2H₂O —通电→ 2H₂↑ + O₂↑';
-                for(const [id,v] of [['h2',4*q],['o2',2*q]]){
-                    const h=v*6,water=98+h;
-                    el(id+'-gas').setAttribute('height',h);
-                    el(id+'-liq').setAttribute('height',162-h);
-                    el(id+'-liq').setAttribute('y',water);
-                    el(id+'-mark').setAttribute('y1',water);el(id+'-mark').setAttribute('y2',water);
-                }
                 kpis=['氢气与氧气的体积比 2 : 1','H₂ '+4*q+' mL | O₂ '+2*q+' mL','氢气与氧气的质量比 1 : 8'];
                 el('foot').textContent='水由氢元素和氧元素组成';
                 el('detail').textContent='左图示意同温同压下的理论读数，每份电量对应 4 mL 氢气和 2 mL 氧气。右图按最简分子数比画出反应前后各 4 个氢原子、2 个氧原子。';
             }else if(pur){
                 const [name,what,how,limit,detail]=methods[s-1];
                 el('title').textContent='比较四种净水方法的作用';
-                el('pur-hl').setAttribute('x',42+(s-1)*142);
                 el('pur-what').textContent=what;el('pur-how').textContent=how;el('pur-limit').textContent=limit;
                 el('foot').textContent='根据杂质的性质选择净水方法';
                 el('detail').textContent=detail;kpis=[name,what,limit];
@@ -325,32 +325,32 @@ def _build_jchem_separation_inference_flow(
             el('pur-g').style.display=pur?'inline':'none';
             el('infer-g').style.display=mode==='infer'?'inline':'none';
             el('top').textContent=pur?'除杂方案比较':flt?'除去粗盐中的难溶性杂质':'根据连续现象推断物质';
-            if(!pur)for(const id of ['mix','rgt','out','p1t','p2t','p3t'])el(id).textContent='';
+            el('funnel').setAttribute('opacity',i<2?1:.52);
+            el('dish').setAttribute('opacity',i<2 ? .52:1);
+            for(let k=0;k<3;k++)el('n'+(k+1)).setAttribute('stroke-width',i===3||i===k?3:1.5);
+            const [mix,reagent,result,ok,notes,planReason]=plans[j];
+            notes.forEach((note,k)=>{
+                const id='p'+(k+1);
+                el(id).setAttribute('fill',ok[k]?'url(#jcs-wash-o)':'url(#jcs-wash-r)');
+                el(id).setAttribute('stroke',ok[k]?'var(--ok)':'var(--risk)');
+                el(id+'t').textContent=pur?note:'';
+            });
+            if(!pur)for(const id of ['mix','rgt','out'])el(id).textContent='';
             if(!flt)el('flttxt').textContent='';
             if(mode!=='infer')el('itip').textContent='';
             if(pur){
-                const [mix,reagent,result,ok,notes,reason]=plans[j];
                 el('mix').textContent=el('k1').textContent=mix;
                 el('rgt').textContent=el('k2').textContent=reagent;
-                el('out').textContent=result;el('detail').textContent=reason;
+                el('out').textContent=result;el('detail').textContent=planReason;
                 el('k3').textContent=ok.every(v=>v)?'方案可行':'需要更换试剂';
-                notes.forEach((note,k)=>{
-                    const id='p'+(k+1);
-                    el(id).setAttribute('fill',ok[k]?'url(#jcs-wash-o)':'url(#jcs-wash-r)');
-                    el(id).setAttribute('stroke',ok[k]?'var(--ok)':'var(--risk)');
-                    el(id+'t').textContent=note;
-                });
             }else{
                 const [action,summary,reason]=(flt?filter:inference)[i];
                 el('k1').textContent='第 '+(i+1)+' 步';el('k2').textContent=action;el('k3').textContent=summary;
                 el('detail').textContent=reason;
                 if(flt){
                     el('flttxt').textContent=i<2?'':summary;
-                    el('funnel').setAttribute('opacity',i<2?1:.52);
-                    el('dish').setAttribute('opacity',i<2 ? .52:1);
                 }else{
                     el('itip').textContent=summary;
-                    for(let k=0;k<3;k++)el('n'+(k+1)).setAttribute('stroke-width',i===3||i===k?3:1.5);
                 }
             }
         }
@@ -456,7 +456,7 @@ def _build_jchem_atom_ion_valence(
         ];
         const radii=[56,92,128,160];
         const gcd=(a,b)=>b?gcd(b,a%b):a;
-        function atom(z){
+        function atom(z,active){
             let rest=z;
             const layers=[];
             for(const capacity of [2,8,8,2]){
@@ -464,11 +464,12 @@ def _build_jchem_atom_ion_valence(
                 const count=Math.min(capacity,rest);layers.push(count);rest-=count;
             }
             const outer=layers.length-1,stable=[2,10,18].includes(z);
-            el('nuc').textContent='+'+z;
+            el('nuc').textContent=active?'+'+z:'';
             el('ring-ok').setAttribute('r',radii[outer]+12);
             el('ring-ok').style.display=stable?'inline':'none';
             radii.forEach((r,i)=>el('s'+(i+1)).style.display=i<=outer?'inline':'none');
             while(dots.firstChild)dots.removeChild(dots.firstChild);
+            if(!active)return;
             layers.forEach((n,i)=>{
                 for(let e=0;e<n;e++){
                     const a=2*Math.PI*e/n-Math.PI/2;
@@ -516,12 +517,12 @@ def _build_jchem_atom_ion_valence(
                 for(let i=0;i<4;i++)el('donor'+i).textContent=el('accept'+i).textContent='';
             }
             if(mode!=='cross')for(const id of ['cL','cR','index1','index2','cF','sum'])el(id).textContent='';
-            if(mode!=='atom')el('nuc').textContent='';
             document.getElementById('jca-atom-tool').style.display=mode==='atom'?'block':'none';
             document.getElementById('jca-pair-tool').style.display=mode==='atom'?'none':'block';
             el('zv').textContent=z;el('pv').textContent=pairs[p-1].slice(0,2).join('、');
             ['atom','ion','cross'].forEach(k=>el(k+'-g').style.display=mode===k?'inline':'none');
-            const values=mode==='atom'?atom(z):compound(p,mode==='ion');
+            const atomValues=atom(z,mode==='atom');
+            const values=mode==='atom'?atomValues:compound(p,mode==='ion');
             values.forEach((s,i)=>el('k'+(i+1)).textContent=s);
         }
         _bs('jca-mode',update);
@@ -658,12 +659,14 @@ def _build_jchem_combustion_carbon_cycle(
             let kpis;
             if(!fire)el('fmsg').textContent='';
             if(mode!=='o2')el('o2-theory').textContent=el('o2-res').textContent=el('o2-note').textContent='';
+            const air=oxygen===21,burn=material&&air;
+            el('samples').style.display=material?'inline':'none';
+            el('fl-w').style.display=burn&&temp>=40?'inline':'none';
+            el('fl-r').style.display=burn&&temp>=240?'inline':'none';
+            const removed=Math.min(oxygen,material?100:10),h=removed*2.5;
+            el('water').setAttribute('height',h);el('water').setAttribute('y',322-h);
             if(fire){
                 el('top').textContent='同样条件下比较两种假想可燃物';
-                const air=oxygen===21,burn=material&&air;
-                el('samples').style.display=material?'inline':'none';
-                el('fl-w').style.display=burn&&temp>=40?'inline':'none';
-                el('fl-r').style.display=burn&&temp>=240?'inline':'none';
                 const status=!material?'无可燃物':oxygen===0?'无氧气，不能燃烧':
                     !air?'非空气组成，条件不足以判定':temp<40?'两者均未达到着火点':
                     temp<240?'只有甲达到着火点':'两者均达到着火点';
@@ -675,10 +678,8 @@ def _build_jchem_combustion_carbon_cycle(
                 kpis=['碳是单质','CO 有毒','CO₂ 一般不支持燃烧','碳酸钙是盐'];
                 el('detail').textContent='CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O。石灰石的主要成分是碳酸钙。CaCO₃ —高温→ CaO + CO₂↑。';
             }else{
-                const removed=Math.min(oxygen,material?100:10),residual=oxygen-removed;
+                const residual=oxygen-removed;
                 el('top').textContent='用体积减少量测定样品中的氧气';
-                const h=removed*2.5;
-                el('water').setAttribute('height',h);el('water').setAttribute('y',322-h);
                 el('o2-theory').textContent='样品含氧气 '+oxygen+' mL';
                 el('o2-res').textContent='冷却后进水 '+removed+' mL';
                 const note=!cooled?'恢复初温后再读数':residual?'仍有氧气，测定结果偏小':'耗氧完全，结果等于给定值';

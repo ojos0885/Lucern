@@ -468,13 +468,24 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
             el('g-al').style.display=atomic?'none':'inline';
             el('ion').style.display=atomic?'inline-flex':'none';
             document.getElementById('pa-dose').style.display=atomic?'none':'block';
-            if(!atomic)el('ion-t').textContent=el('ion-z').textContent='';
+            const [symbol,z,r]=ions[_gs('pa-ion',ion0)];
+            el('ring').setAttribute('r',r);
+            // The same slider position covers 0–5 mol NaOH or 0–1.25 mol AlCl₃.
+            const s=+slider.value,dose=reversed?s/4:s, reagent=reversed?'AlCl₃':'NaOH';
+            const n=reversed?Math.max(0,Math.min(s-3,1)):Math.max(0,Math.min(s/3,4-s));
+            const line=reversed?'M80 296 H368 L464 100 H560':'M80 296 L368 100 L464 296 H560';
+            const amount=Number(dose.toFixed(4))+' mol';
+            el('nv').textContent=amount;
+            slider.setAttribute('aria-valuetext',amount+' '+reagent);
+            el('solute').textContent='加入 '+reagent;
+            flip.setAttribute('aria-pressed',String(reversed));
+            el('line').setAttribute('d',line);el('fill').setAttribute('d',line+' V296 Z');
+            el('cur').setAttribute('x1',80+96*s);el('cur').setAttribute('x2',80+96*s);
+            el('dot').setAttribute('cx',80+96*s);el('dot').setAttribute('cy',296-196*n);
+            for(let i=0;i<=5;i++)el('tick'+i).textContent=String(reversed?i/4:i);
             if(atomic){
                 el('start').textContent=el('axis').textContent=el('al-svg').textContent='';
-                for(let i=0;i<=5;i++)el('tick'+i).textContent=String(i);
-                const [s,z,r]=ions[_gs('pa-ion',ion0)];
-                el('ring').setAttribute('r',r);
-                el('ion-t').textContent=el('k-i').textContent=s;
+                el('ion-t').textContent=el('k-i').textContent=symbol;
                 el('ion-z').textContent=el('k-n').textContent='核电荷数 '+z;
                 el('k-p').textContent='核外电子数 10';
                 el('comment').textContent='左图只表示半径大小顺序。右图比较第二周期中性原子的第一电离能，数值取近似整数。';
@@ -482,26 +493,14 @@ def _build_chem_periodic_amphoteric(params: dict[str, Any]) -> str:
                 el('out2').textContent='N 的 2p 亚层半满，O 有成对的 2p 电子，电子间排斥使其中一个更易失去。';
                 return;
             }
-            // The same slider position covers 0–5 mol NaOH or 0–1.25 mol AlCl₃.
-            const s=+slider.value,dose=reversed?s/4:s, reagent=reversed?'AlCl₃':'NaOH';
-            const n=reversed?Math.max(0,Math.min(s-3,1)):Math.max(0,Math.min(s/3,4-s));
-            const line=reversed?'M80 296 H368 L464 100 H560':'M80 296 L368 100 L464 296 H560';
+            el('ion-t').textContent=el('ion-z').textContent='';
             const phase=reversed?(s===0?'尚未滴加':s<=3?'铝以配离子形式存在':s<4?'沉淀量增加':'沉淀量达到最大值'):
                 (s===0?'尚未滴加':s<3?'沉淀量增加':s===3?'沉淀量达到最大值':s<4?'沉淀逐渐溶解':'沉淀已完全溶解');
-            const amount=Number(dose.toFixed(4))+' mol';
-            el('nv').textContent=amount;
-            slider.setAttribute('aria-valuetext',amount+' '+reagent);
-            el('solute').textContent='加入 '+reagent;
-            flip.setAttribute('aria-pressed',String(reversed));
             el('axis').textContent='加入的 '+reagent+' 的物质的量 / mol';
             el('start').textContent=reversed?'向含 3 mol NaOH 的溶液中滴加':'向含 1 mol AlCl₃ 的溶液中滴加';
             el('k-i').textContent='已加 '+amount+' '+reagent;
             el('k-n').textContent='沉淀 '+Number(n.toFixed(4))+' mol';
             el('al-svg').textContent=el('k-p').textContent=phase;
-            document.getElementById('pa-line').setAttribute('d',line);document.getElementById('pa-fill').setAttribute('d',line+' V296 Z');
-            el('cur').setAttribute('x1',80+96*s);el('cur').setAttribute('x2',80+96*s);
-            el('dot').setAttribute('cx',80+96*s);el('dot').setAttribute('cy',296-196*n);
-            for(let i=0;i<=5;i++)el('tick'+i).textContent=String(reversed?i/4:i);
             el('comment').textContent='各段按化学计量关系作图。交换滴加顺序时，横轴的物质和刻度同时改变。';
             el('out1').textContent=reversed?'Al³⁺ + 4OH⁻ → [Al(OH)₄]⁻':'Al³⁺ + 3OH⁻ → Al(OH)₃↓';
             el('out2').textContent=reversed?'Al³⁺ + 3[Al(OH)₄]⁻ → 4Al(OH)₃↓':'Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻';
