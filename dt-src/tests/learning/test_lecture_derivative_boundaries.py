@@ -214,3 +214,57 @@ async def test_combined_interval_and_tangent_still_fit_the_math_sandbox(expr, sl
     values = facts.computed_values
     assert values["eval_point"]["slope"] == slope
     assert (values["global_min"]["y"], values["global_max"]["y"]) == (low, high)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr,bounds,xmin,ymin,xmax,ymax",
+    [
+        (r"\sin x", r"2\pi,4\pi", "7*pi/2", "-1", "5*pi/2", "1"),
+        (r"\cos x", r"2\pi,7\pi/2", "3*pi", "-1", "2*pi", "1"),
+        ("x^2", "0,1/1000000000", "0", "0", "1/1000000000", "1/1000000000000000000"),
+        ("x^2", "-0.000001,0.000002", "0", "0", "1/500000", "1/250000000000"),
+        (
+            "x^2",
+            "0.0000000001,0.0000000002",
+            "1/10000000000",
+            "1/100000000000000000000",
+            "1/5000000000",
+            "1/25000000000000000000",
+        ),
+        ("(x-0.0000002)^2", "0,0.0000003", "1/5000000", "0", "0", "1/25000000000000"),
+        (r"\sqrt{x^2-2x+1}", "0,2", "1", "0", "0", "1"),
+    ],
+)
+async def test_verified_extrema_use_exact_bounds_and_all_stationary_points(
+    expr, bounds, xmin, ymin, xmax, ymax
+):
+    req = lecture.CustomLectureRequest(
+        question_text=f"求函数 $f(x)={expr}$ 在 $[{bounds}]$ 上的最大值和最小值。"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    values = facts.computed_values
+    assert (values["global_min"]["x"], values["global_min"]["y"]) == (xmin, ymin)
+    assert (values["global_max"]["x"], values["global_max"]["y"]) == (xmax, ymax)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lo, hi", [(0, 1), (1, 1), (0.000002, 0.000003), (-1.123456, -1.123451)])
+async def test_closed_interval_chart_and_stationary_points_respect_exact_bounds(lo, hi):
+    req = lecture.CustomLectureRequest(
+        question_text=f"Find the extrema of $f(x)=x^2$ on $[{lo:.6f},{hi:.6f}]$."
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    data = facts.computed_values
+    assert data["x_range"] == [lo, hi]
+    points = data["curve_points"]
+    if lo == hi:
+        assert len(points) < 4
+    else:
+        assert len(points) >= 4
+        assert points[0][0] == lo and points[-1][0] == hi
+        assert all(lo <= x <= hi for x, _ in points)
+    if lo > 0 or hi < 0:
+        assert not data["critical_points"]

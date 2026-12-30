@@ -1299,29 +1299,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "d1_fac = sp.factor(d1) if polynomial else d1",
             f"d2_raw = sp.diff(d1, {var})",
             "d2 = sp.expand(d2_raw) if polynomial else sp.simplify(d2_raw)",
-            f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})",
-            "crit_pts = []",
-            "for r in raw_crit:",
-            "    if r.is_real is True and r.is_finite is True:",
-            "        y_val = sp.simplify(expr.subs(" + var + ", r))",
-            "        d2_val = sp.simplify(d2.subs(" + var + ", r))",
-            "        if y_val.is_real is True and y_val.is_finite is True and d2_val.is_real is True and d2_val.is_finite is True:",
-            "            rx_f = float(sp.N(r))",
-            "            ry_f = float(sp.N(y_val))",
-            "            d2_num = float(sp.N(d2_val))",
-            "            if math.isfinite(rx_f) and math.isfinite(ry_f) and math.isfinite(d2_num):",
-            "                nature = 'local_min' if d2_num > 1e-9 else ('local_max' if d2_num < -1e-9 else 'stationary')",
-            "                crit_pts.append({",
-            "                    'x': str(r),",
-            "                    'x_latex': sp.latex(r),",
-            "                    'x_float': round(rx_f, 6),",
-            "                    'y': str(y_val),",
-            "                    'y_latex': sp.latex(y_val),",
-            "                    'y_float': round(ry_f, 6),",
-            "                    'd2_at_x': str(d2_val),",
-            "                    'nature': nature,",
-            "                })",
-            "crit_pts.sort(key=lambda item: item['x_float'])",
+            "global_min = global_max = None",
             "x_min, x_max = -3.0, 3.0",
         ]
         if interval or eval_at:
@@ -1334,11 +1312,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 [
                     f"lo_v = sp.simplify({lo_code})",
                     f"hi_v = sp.simplify({hi_code})",
-                    "lo_f = float(sp.N(lo_v)) if (lo_v.is_real is True and lo_v.is_finite is True) else None",
-                    "hi_f = float(sp.N(hi_v)) if (hi_v.is_real is True and hi_v.is_finite is True) else None",
-                    "global_max = None",
-                    "global_min = None",
-                    "interval_ok = lo_f is not None and hi_f is not None and math.isfinite(lo_f) and math.isfinite(hi_f) and lo_v <= hi_v",
+                    "interval_ok = all(v.is_real is True and v.is_finite is True for v in (lo_v, hi_v)) and lo_v <= hi_v",
                     "if interval_ok:",
                     "    closed = sp.Interval(lo_v, hi_v)",
                     "    for term, rule in domain_terms:",
@@ -1346,29 +1320,68 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     f"        if part.subs({var}, lo_v).is_real is not True or sp.calculus.util.continuous_domain(part, {var}, closed) != closed:",
                     "            interval_ok = False",
                     "            break",
+                    # Solve on the requested interval, including translated periods.
+                    # Points where the derivative is undefined can also be extrema.
+                    f"raw_crit = sp.solveset(d1, {var}, closed) if interval_ok and d1 != 0 else sp.S.EmptySet",
+                    f"edges = closed - sp.calculus.util.continuous_domain(d1, {var}, closed) if interval_ok and not polynomial else sp.S.EmptySet",
+                    "if raw_crit.is_finite_set is not True or edges.is_finite_set is not True:",
+                    "    interval_ok = False",
+                    "    raw_crit = []",
+                ]
+            )
+        else:
+            lines.append(f"raw_crit = sp.solve(sp.Eq(d1, 0), {var})")
+        lines.extend(
+            [
+                "crit_pts = []",
+                "for r in raw_crit:",
+                "    if r.is_real is True and r.is_finite is True:",
+                "        y_val = sp.simplify(expr.subs(" + var + ", r))",
+                "        d2_val = sp.simplify(d2.subs(" + var + ", r))",
+                "        if y_val.is_real is True and y_val.is_finite is True and d2_val.is_real is True and d2_val.is_finite is True:",
+                "            rx_f = float(sp.N(r))",
+                "            ry_f = float(sp.N(y_val))",
+                "            d2_num = float(sp.N(d2_val))",
+                "            if math.isfinite(rx_f) and math.isfinite(ry_f) and math.isfinite(d2_num):",
+                "                nature = 'local_min' if d2_num > 1e-9 else ('local_max' if d2_num < -1e-9 else 'stationary')",
+                "                crit_pts.append({",
+                "                    'x': str(r),",
+                "                    'x_latex': sp.latex(r),",
+                "                    'x_float': rx_f,"
+                if interval
+                else "                    'x_float': round(rx_f, 6),",
+                "                    'y': str(y_val),",
+                "                    'y_latex': sp.latex(y_val),",
+                "                    'y_float': ry_f,"
+                if interval
+                else "                    'y_float': round(ry_f, 6),",
+                "                    'd2_at_x': str(d2_val),",
+                "                    'nature': nature,",
+                "                })",
+                "crit_pts.sort(key=lambda item: item['x_float'])",
+            ]
+        )
+        if interval:
+            # Compare exact ordinates. Floats for plotting can tie or even fall
+            # outside a short interval after rounding.
+            lines.extend(
+                [
                     "if interval_ok:",
-                    "    x_min = lo_f",
-                    "    x_max = hi_f",
-                    "    crit_in_interval = [p for p in crit_pts if lo_f - 1e-9 <= p['x_float'] <= hi_f + 1e-9]",
-                    "    crit_pts = crit_in_interval",
-                    "    interval_candidates = []",
-                    "    for end in (lo_v, hi_v):",
-                    f"        y_end = sp.simplify(expr.subs({var}, end))",
-                    "        if y_end.is_real is True and y_end.is_finite is True:",
-                    "            interval_candidates.append({'x': str(end), 'x_float': round(float(end), 6), 'y': str(y_end), 'y_float': round(float(y_end), 6), 'source': 'endpoint'})",
-                    "    endpoints_ok = len(interval_candidates) == 2",
-                    "    for p in crit_pts:",
-                    "        interval_candidates.append({'x': p['x'], 'x_float': p['x_float'], 'y': p['y'], 'y_float': p['y_float'], 'source': p['nature']})",
-                    "    if endpoints_ok:",
-                    "        global_max = max(interval_candidates, key=lambda c: c['y_float'])",
-                    "        global_min = min(interval_candidates, key=lambda c: c['y_float'])",
+                    "    x_min, x_max = float(lo_v), float(hi_v)",
+                    "    locations = [lo_v, hi_v] + list(raw_crit) + list(edges)",
+                    f"    candidates = [(r, sp.simplify(expr.subs({var}, r))) for r in locations]",
+                    "    if all(v.is_real is True and v.is_finite is True for r, v in candidates):",
+                    "        sources = {p['x']: p['nature'] for p in crit_pts}",
+                    "        extrema = []",
+                    "        for r, v in (min(candidates, key=lambda item: item[1]), max(candidates, key=lambda item: item[1])):",
+                    "            src = 'endpoint' if r in (lo_v, hi_v) else sources.get(str(r), 'critical')",
+                    "            extrema.append({'x': str(r), 'x_float': float(r), 'y': str(v), 'y_float': float(v), 'source': src})",
+                    "        global_min, global_max = extrema",
                 ]
             )
         else:
             lines.extend(
                 [
-                    "global_max = None",
-                    "global_min = None",
                     "if crit_pts:",
                     "    x_min = crit_pts[0]['x_float'] - 2.0",
                     "    x_max = crit_pts[-1]['x_float'] + 2.0",
@@ -1403,16 +1416,18 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
 
         lines.extend(
             [
-                "span = max(2.0, x_max - x_min)",
+                "span = x_max - x_min",
                 "steps = 24",
                 "curve_pts = []",
-                "for idx in range(steps + 1):",
-                "    xv = x_min + span * idx / steps",
+                "for idx in range(steps + 1 if span > 0 else 0):",
+                "    xv = x_max if idx == steps else x_min + span * idx / steps",
                 f"    yv_raw = sp.N(expr.subs({var}, sp.Float(xv)))",
                 "    if yv_raw.is_real is True:",
                 "        yv = float(yv_raw)",
                 "        if abs(yv) < 1e6:",
-                "            curve_pts.append([round(xv, 4), round(yv, 4)])",
+                "            curve_pts.append([xv, yv])"
+                if interval
+                else "            curve_pts.append([round(xv, 4), round(yv, 4)])",
                 "out = {",
                 "    'domain': 'calculus',",
                 f"    'variable': {var!r},",
@@ -1429,8 +1444,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 "    'global_min': global_min,",
                 "    'eval_point': eval_point,",
                 "    'curve_points': curve_pts,",
-                "    'x_range': [round(x_min, 3), round(x_max, 3)],",
-                "}",
+                "    'x_range': [x_min, x_max],}",
                 f"print({_FACT_PREFIX!r} + repr(out))",
             ]
         )
