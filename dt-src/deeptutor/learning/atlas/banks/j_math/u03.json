@@ -2822,22 +2822,6 @@
         "mode": "cartesian",
         "params": {
           "val_v": [
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
             18,
             19,
             20,
@@ -2845,14 +2829,30 @@
             22,
             23,
             24,
-            25
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
           ]
         },
         "derived": {
           "ok": "180-val_v",
           "w1": "val_v",
           "w2": "90-val_v",
-          "w3": "180+val_v"
+          "w3": "90+val_v"
         }
       },
       "stem_zh_template": "两条平行直线被第三条直线所截，一对同旁内角中较小的角为 ${val_v}^\\circ$。求另一个角的度数。",
@@ -2862,9 +2862,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t03.s1",
-          "prompt_zh": "两角都在两条被截线之间，分居截线两侧且顶点不同，叫什么角？",
+          "prompt_zh": "两角位于被截线之间，分居截线两侧，顶点不同，叫什么角？",
           "action_zh": "内错角。",
-          "why_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
+          "why_zh": "两个角的顶点分别在两条被截线上。同为内角但在截线两侧，所以是内错角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2881,8 +2881,8 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两条不平行的直线也可以被同一条直线截出内错角。",
-              "text_zh": "两条不平行的直线也可以被同一条直线截出内错角。"
+              "prompt_zh": "先确定顶点，再看两角在截线的同侧还是异侧。",
+              "text_zh": "先确定顶点，再看两角在截线的同侧还是异侧。"
             },
             {
               "level": 2,
@@ -2891,8 +2891,8 @@
               "text_zh": "只有两条被截线平行时才能谈同位角吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "否",
+                "是"
               ],
               "sub_expected": "否",
               "sub_checker": "check_closed_choice"
@@ -2900,8 +2900,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "内错角。先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
-              "text_zh": "内错角。先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。"
+              "prompt_zh": "内错角。两个角的顶点分别在两条被截线上。同为内角但在截线两侧，所以是内错角。",
+              "text_zh": "内错角。两个角的顶点分别在两条被截线上。同为内角但在截线两侧，所以是内错角。"
             }
           ]
         },
@@ -2918,21 +2918,21 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_parallel_transversal_mix",
-            "{w2}": "jm_vertical_angle_nonline",
-            "{w3}": "jm_angle_ray_in_out_omit"
+            "{w2}": "jm_comp_supp_swap",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
-              "text_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。"
+              "prompt_zh": "找出两角相对于截线的位置，再用题中的平行条件。",
+              "text_zh": "找出两角相对于截线的位置，再用题中的平行条件。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两角都在两条被截线之间，分居截线两侧且顶点不同，叫什么角？",
-              "text_zh": "两角都在两条被截线之间，分居截线两侧且顶点不同，叫什么角？",
+              "prompt_zh": "两角位于被截线之间，分居截线两侧，顶点不同，叫什么角？",
+              "text_zh": "两角位于被截线之间，分居截线两侧，顶点不同，叫什么角？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "内错角",
@@ -2963,13 +2963,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "jm_comp_supp_swap"
         },
         {
           "is_correct": true,
@@ -3018,17 +3018,17 @@
           {
             "key": "A",
             "text": "4",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
             "text": "176",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "jm_comp_supp_swap"
           },
           {
             "key": "C",
             "text": "178",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "misconception_code": "jm_parallel_transversal_mix"
           },
           {
             "key": "D",
@@ -3042,8 +3042,8 @@
             "step_index": 1,
             "kc_id": "j_math.u03.t03.s1",
             "prompt_zh": "只有两条被截线平行时才能谈同位角吗？",
-            "action_zh": "否。先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
-            "why_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
+            "action_zh": "否。",
+            "why_zh": "同位角是位置关系。没有平行条件时，一般不能推出它们相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -3052,25 +3052,25 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_parallel_transversal_mix"
+              "B": "jm_parallel_prop_vs_judge"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两条不平行的直线也可以被同一条直线截出内错角",
-                "text_zh": "两条不平行的直线也可以被同一条直线截出内错角"
+                "prompt_zh": "同位角这个名称描述的是位置还是大小？",
+                "text_zh": "同位角这个名称描述的是位置还是大小？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两角都在两条被截线之间，分居截线两侧且顶点不同，叫什么角？",
-                "text_zh": "两角都在两条被截线之间，分居截线两侧且顶点不同，叫什么角？",
+                "prompt_zh": "两角位于被截线之间，分居截线两侧，顶点不同，叫什么角？",
+                "text_zh": "两角位于被截线之间，分居截线两侧，顶点不同，叫什么角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "内错角",
                   "同旁内角",
-                  "对顶角",
-                  "内错角"
+                  "对顶角"
                 ],
                 "sub_expected": "内错角",
                 "sub_checker": "check_closed_choice"
@@ -3078,8 +3078,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
-                "text_zh": "否。先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。"
+                "prompt_zh": "否。同位角是位置关系。没有平行条件时，一般不能推出它们相等。",
+                "text_zh": "否。同位角是位置关系。没有平行条件时，一般不能推出它们相等。"
               }
             ]
           },
@@ -3100,16 +3100,16 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_parallel_transversal_mix",
-              "B": "jm_angle_ray_in_out_omit",
-              "C": "jm_vertical_angle_nonline"
+              "A": "formula_misapplied",
+              "B": "jm_comp_supp_swap",
+              "C": "jm_parallel_transversal_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。",
-                "text_zh": "先找穿过两个顶点的截线，再用相对位置认同位角、内错角和同旁内角，平行性用于推出数量关系。"
+                "prompt_zh": "这组角是同旁内角还是内错角？在平行时大小有什么关系？",
+                "text_zh": "这组角是同旁内角还是内错角？在平行时大小有什么关系？"
               },
               {
                 "level": 2,
@@ -3118,8 +3118,8 @@
                 "text_zh": "只有两条被截线平行时才能谈同位角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "否",
+                  "是"
                 ],
                 "sub_expected": "否",
                 "sub_checker": "check_closed_choice"
@@ -3178,219 +3178,219 @@
         "scenarios": [
           {
             "val_v": 2,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=2^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的左下角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 3,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=3^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的右上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 4,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=4^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的左上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 5,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=5^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的右下角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 6,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=6^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的左上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 7,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=7^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $a$ 在 $b$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的右上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 8,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=8^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左上角与下交点的左上角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 9,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=9^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的右上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 10,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=10^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的左上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 11,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=11^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右上角与下交点的右上角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 12,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=12^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的左上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 13,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=13^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $c$ 在 $d$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的右上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 14,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=14^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的左下角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 15,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=15^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的右上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 16,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=16^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的左下角与下交点的左上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 17,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=17^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的右下角是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 18,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=18^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向左上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的左上角是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 19,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=19^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "水平线 $m$ 在 $n$ 上方，一条向右上方倾斜的截线与它们相交。左右按截线两侧区分，上下按各自的水平线区分。上交点的右下角与下交点的右上角是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "两角都在两条水平线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 20,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=20^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。延长 $DA$ 到点 $E$，则 $\\angle EAB$ 与 $\\angle ADC$ 是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "以直线 $AD$ 为截线。两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 21,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=21^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。连接对角线 $AC$，则 $\\angle BAC$ 与 $\\angle ACD$ 是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "以直线 $AC$ 为截线。两角都在两条底边所在的直线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 22,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=22^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。取腰 $AD$ 为截线，则 $\\angle DAB$ 与 $\\angle ADC$ 是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "以直线 $AD$ 为截线。两角都在两条底边所在的直线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           },
           {
             "val_v": 23,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=23^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。延长 $CB$ 到点 $E$，则 $\\angle EBA$ 与 $\\angle BCD$ 是什么位置关系？",
+            "ok": "同位角",
+            "w1": "内错角",
+            "w2": "同旁内角",
+            "w3": "对顶角",
+            "reason": "以直线 $BC$ 为截线。两角在各自交点处的相对位置相同。因此，这两个角是同位角。"
           },
           {
             "val_v": 24,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=24^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。连接对角线 $BD$，则 $\\angle ABD$ 与 $\\angle BDC$ 是什么位置关系？",
             "ok": "内错角",
             "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "w2": "同位角",
+            "w3": "对顶角",
+            "reason": "以直线 $BD$ 为截线。两角都在两条底边所在的直线之间，分居截线两侧。因此，这两个角是内错角。"
           },
           {
             "val_v": 25,
-            "sc": "梯形 $ABCD$ 中 $AB\\parallel CD$，对角线 $AC$ 与底边 $AB$ 所成的 $\\angle BAC=25^\\circ$。$\\angle BAC$ 与 $\\angle ACD$ 属于哪一类？",
-            "ok": "内错角",
-            "w1": "同旁内角",
-            "w2": "对顶角",
-            "w3": "邻补角",
-            "reason": "抽出 $AB,CD$ 和截线 $AC$，两角在底边之间且分居 $AC$ 两侧。"
+            "sc": "在凸梯形 $ABCD$ 中，$AB\\parallel CD$。取腰 $BC$ 为截线，则 $\\angle CBA$ 与 $\\angle BCD$ 是什么位置关系？",
+            "ok": "同旁内角",
+            "w1": "同位角",
+            "w2": "内错角",
+            "w3": "对顶角",
+            "reason": "以直线 $BC$ 为截线。两角都在两条底边所在的直线之间，并且位于截线同一侧。因此，这两个角是同旁内角。"
           }
         ],
         "params": {}
@@ -3402,46 +3402,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t03.s2",
-          "prompt_zh": "认同旁内角时，“同旁”是相对于哪条线？",
+          "prompt_zh": "判断同旁内角时，“同旁”相对于哪条直线？",
           "action_zh": "截线。",
-          "why_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
+          "why_zh": "两内角位于同一条截线的同一侧。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两个角的平分线",
-            "B": "任选一条被截线",
+            "A": "被截线",
+            "B": "角平分线",
             "C": "截线"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "B": "jm_parallel_transversal_mix"
+            "A": "jm_parallel_transversal_mix",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两平行线之间的两角若在截线异侧且顶点不同，则为内错角。",
-              "text_zh": "两平行线之间的两角若在截线异侧且顶点不同，则为内错角。"
+              "prompt_zh": "先找出同时经过两个角顶点的直线。",
+              "text_zh": "先找出同时经过两个角顶点的直线。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "删除与目标两角无关的线条，能帮助看清位置关系吗？",
-              "text_zh": "删除与目标两角无关的线条，能帮助看清位置关系吗？",
+              "prompt_zh": "三个角型的名称取决于角的位置还是度数？",
+              "text_zh": "三个角型的名称取决于角的位置还是度数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "位置",
+                "度数"
               ],
-              "sub_expected": "是",
+              "sub_expected": "位置",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "截线。从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
-              "text_zh": "截线。从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。"
+              "prompt_zh": "截线。两内角位于同一条截线的同一侧。",
+              "text_zh": "截线。两内角位于同一条截线的同一侧。"
             }
           ]
         },
@@ -3451,7 +3451,7 @@
           "kc_id": "j_math.u03.t03.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
+          "why_zh": "在各自交点比较位置。若两角都是内角，再看它们在截线的同侧还是异侧。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3462,26 +3462,26 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "C": "jm_angle_ray_in_out_omit",
+            "A": "formula_misapplied",
+            "C": "jm_vertical_angle_nonline",
             "D": "jm_parallel_transversal_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
-              "text_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。"
+              "prompt_zh": "先只看上交点，再在下交点标出相同位置，比较题目所给的角。",
+              "text_zh": "先只看上交点，再在下交点标出相同位置，比较题目所给的角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "认同旁内角时，“同旁”是相对于哪条线？",
-              "text_zh": "认同旁内角时，“同旁”是相对于哪条线？",
+              "prompt_zh": "判断同旁内角时，“同旁”相对于哪条直线？",
+              "text_zh": "判断同旁内角时，“同旁”相对于哪条直线？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两个角的平分线",
-                "任选一条被截线",
+                "被截线",
+                "角平分线",
                 "截线"
               ],
               "sub_expected": "截线",
@@ -3500,7 +3500,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -3510,7 +3510,7 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_vertical_angle_nonline"
         },
         {
           "key": "D",
@@ -3523,7 +3523,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -3535,7 +3535,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_vertical_angle_nonline"
         },
         {
           "is_correct": false,
@@ -3547,7 +3547,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
+          "point_zh": "在各自交点比较位置。若两角都是内角，再看它们在截线的同侧还是异侧。",
           "required": true
         },
         {
@@ -3557,7 +3557,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "两平行线之间的两角若在截线异侧且顶点不同，则为内错角。",
+          "point_zh": "先只看上交点，再在下交点标出相同位置，比较题目所给的角。",
           "required": false
         }
       ],
@@ -3583,17 +3583,17 @@
           {
             "key": "A",
             "text": "同旁内角",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "misconception_code": "jm_parallel_transversal_mix"
           },
           {
             "key": "B",
-            "text": "邻补角",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "text": "内错角",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "对顶角",
-            "misconception_code": "jm_angle_ray_in_out_omit"
+            "misconception_code": "jm_vertical_angle_nonline"
           },
           {
             "key": "D",
@@ -3606,36 +3606,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t03.s2",
-            "prompt_zh": "删除与目标两角无关的线条，能帮助看清位置关系吗？",
-            "action_zh": "是。从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
-            "why_zh": "从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
+            "prompt_zh": "三个角型的名称取决于角的位置还是度数？",
+            "action_zh": "位置。",
+            "why_zh": "同位角、内错角、同旁内角都由位置确定。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "位置",
+              "B": "度数"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_parallel_transversal_mix"
+              "B": "jm_parallel_prop_vs_judge"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两平行线之间的两角若在截线异侧且顶点不同，则为内错角",
-                "text_zh": "两平行线之间的两角若在截线异侧且顶点不同，则为内错角"
+                "prompt_zh": "如果保持角的位置并略微转动截线，名称会变吗？",
+                "text_zh": "如果保持角的位置并略微转动截线，名称会变吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "认同旁内角时，“同旁”是相对于哪条线？",
-                "text_zh": "认同旁内角时，“同旁”是相对于哪条线？",
+                "prompt_zh": "判断同旁内角时，“同旁”相对于哪条直线？",
+                "text_zh": "判断同旁内角时，“同旁”相对于哪条直线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "任选一条被截线",
-                  "截线",
-                  "两个角的平分线"
+                  "被截线",
+                  "角平分线",
+                  "截线"
                 ],
                 "sub_expected": "截线",
                 "sub_checker": "check_closed_choice"
@@ -3643,8 +3643,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。",
-                "text_zh": "是。从复杂图形中抽出决定这两个角的三条直线，先定内外再定同侧或异侧。"
+                "prompt_zh": "位置。同位角、内错角、同旁内角都由位置确定。",
+                "text_zh": "位置。同位角、内错角、同旁内角都由位置确定。"
               }
             ]
           },
@@ -3659,15 +3659,15 @@
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "同旁内角",
-              "B": "邻补角",
+              "B": "内错角",
               "C": "对顶角",
               "D": "同位角"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_vertical_angle_nonline",
-              "B": "jm_parallel_transversal_mix",
-              "C": "jm_angle_ray_in_out_omit"
+              "A": "jm_parallel_transversal_mix",
+              "B": "formula_misapplied",
+              "C": "jm_vertical_angle_nonline"
             },
             "hints": [
               {
@@ -3679,14 +3679,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "删除与目标两角无关的线条，能帮助看清位置关系吗？",
-                "text_zh": "删除与目标两角无关的线条，能帮助看清位置关系吗？",
+                "prompt_zh": "三个角型的名称取决于角的位置还是度数？",
+                "text_zh": "三个角型的名称取决于角的位置还是度数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "位置",
+                  "度数"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "位置",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -3739,147 +3739,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=2^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
+          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线。研究 $\\angle ABC$ 与 $\\angle BCD$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $BC$",
           "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "w2": "直线 $AC$",
+          "w3": "直线 $AD$",
+          "reason": "顶点分别是 $B$ 和 $C$。直线 $BC$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 3,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=3^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线。研究 $\\angle BCD$ 与 $\\angle CDA$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $CD$",
+          "w1": "直线 $BC$",
+          "w2": "直线 $BD$",
+          "w3": "直线 $BA$",
+          "reason": "顶点分别是 $C$ 和 $D$。直线 $CD$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 4,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=4^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线。研究 $\\angle CDA$ 与 $\\angle DAB$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $DA$",
+          "w1": "直线 $CD$",
+          "w2": "直线 $CA$",
+          "w3": "直线 $CB$",
+          "reason": "顶点分别是 $D$ 和 $A$。直线 $DA$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 5,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=5^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线。研究 $\\angle DAB$ 与 $\\angle ABC$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $AB$",
+          "w1": "直线 $DA$",
+          "w2": "直线 $DB$",
+          "w3": "直线 $DC$",
+          "reason": "顶点分别是 $A$ 和 $B$。直线 $AB$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 6,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=6^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $E,F,G,H$ 四点中任意三点不共线。研究 $\\angle EFG$ 与 $\\angle FGH$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $FG$",
+          "w1": "直线 $EF$",
+          "w2": "直线 $EG$",
+          "w3": "直线 $EH$",
+          "reason": "顶点分别是 $F$ 和 $G$。直线 $FG$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 7,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=7^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $E,F,G,H$ 四点中任意三点不共线。研究 $\\angle FGH$ 与 $\\angle GHE$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $GH$",
+          "w1": "直线 $FG$",
+          "w2": "直线 $FH$",
+          "w3": "直线 $FE$",
+          "reason": "顶点分别是 $G$ 和 $H$。直线 $GH$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 8,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=8^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $E,F,G,H$ 四点中任意三点不共线。研究 $\\angle GHE$ 与 $\\angle HEF$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $HE$",
+          "w1": "直线 $GH$",
+          "w2": "直线 $GE$",
+          "w3": "直线 $GF$",
+          "reason": "顶点分别是 $H$ 和 $E$。直线 $HE$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 9,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=9^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $E,F,G,H$ 四点中任意三点不共线。研究 $\\angle HEF$ 与 $\\angle EFG$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $EF$",
+          "w1": "直线 $HE$",
+          "w2": "直线 $HF$",
+          "w3": "直线 $HG$",
+          "reason": "顶点分别是 $E$ 和 $F$。直线 $EF$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 10,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=10^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $M,N,P,Q$ 四点中任意三点不共线。研究 $\\angle MNP$ 与 $\\angle NPQ$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $NP$",
+          "w1": "直线 $MN$",
+          "w2": "直线 $MP$",
+          "w3": "直线 $MQ$",
+          "reason": "顶点分别是 $N$ 和 $P$。直线 $NP$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 11,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=11^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $M,N,P,Q$ 四点中任意三点不共线。研究 $\\angle NPQ$ 与 $\\angle PQM$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $PQ$",
+          "w1": "直线 $NP$",
+          "w2": "直线 $NQ$",
+          "w3": "直线 $NM$",
+          "reason": "顶点分别是 $P$ 和 $Q$。直线 $PQ$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 12,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=12^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $M,N,P,Q$ 四点中任意三点不共线。研究 $\\angle PQM$ 与 $\\angle QMN$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $QM$",
+          "w1": "直线 $PQ$",
+          "w2": "直线 $PM$",
+          "w3": "直线 $PN$",
+          "reason": "顶点分别是 $Q$ 和 $M$。直线 $QM$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 13,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=13^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $M,N,P,Q$ 四点中任意三点不共线。研究 $\\angle QMN$ 与 $\\angle MNP$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $MN$",
+          "w1": "直线 $QM$",
+          "w2": "直线 $QN$",
+          "w3": "直线 $QP$",
+          "reason": "顶点分别是 $M$ 和 $N$。直线 $MN$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 14,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=14^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $R,S,T,U$ 四点中任意三点不共线。研究 $\\angle RST$ 与 $\\angle STU$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $ST$",
+          "w1": "直线 $RS$",
+          "w2": "直线 $RT$",
+          "w3": "直线 $RU$",
+          "reason": "顶点分别是 $S$ 和 $T$。直线 $ST$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 15,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=15^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $R,S,T,U$ 四点中任意三点不共线。研究 $\\angle STU$ 与 $\\angle TUR$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $TU$",
+          "w1": "直线 $ST$",
+          "w2": "直线 $SU$",
+          "w3": "直线 $SR$",
+          "reason": "顶点分别是 $T$ 和 $U$。直线 $TU$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 16,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=16^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $R,S,T,U$ 四点中任意三点不共线。研究 $\\angle TUR$ 与 $\\angle URS$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $UR$",
+          "w1": "直线 $TU$",
+          "w2": "直线 $TR$",
+          "w3": "直线 $TS$",
+          "reason": "顶点分别是 $U$ 和 $R$。直线 $UR$ 经过这两个点，并分别包含两个角各自的一条边。"
         },
         {
           "val_v": 17,
-          "sc": "平面上 $A,B,C,D$ 四点中任意三点不共线，$\\angle BAC=17^\\circ$。研究 $\\angle BAC$ 与 $\\angle ACD$ 的位置关系时，截线是哪一条？",
-          "ok": "直线 $AC$",
-          "w1": "直线 $AB$",
-          "w2": "直线 $CD$",
-          "w3": "直线 $BD$",
-          "reason": "截线经过两个角的顶点，并各提供一条边所在的直线。"
+          "sc": "平面上 $R,S,T,U$ 四点中任意三点不共线。研究 $\\angle URS$ 与 $\\angle RST$ 的位置关系时，截线是哪一条？",
+          "ok": "直线 $RS$",
+          "w1": "直线 $UR$",
+          "w2": "直线 $US$",
+          "w3": "直线 $UT$",
+          "reason": "顶点分别是 $R$ 和 $S$。直线 $RS$ 经过这两个点，并分别包含两个角各自的一条边。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3889,46 +3889,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u03.t03.s3",
-          "prompt_zh": "从顶点不同的两个角倒找截线，应先找哪条直线？",
-          "action_zh": "经过两个顶点并各含一条角边的直线。",
-          "why_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
+          "prompt_zh": "若两个角分别在截线上的不同交点处，哪一条线是截线？",
+          "action_zh": "两顶点所在直线。",
+          "why_zh": "截线同时经过两个顶点，还各自包含一条角边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "通过两顶点连线中点的任意直线",
-            "B": "经过两个顶点并各含一条角边的直线",
-            "C": "两条角平分线之一"
+            "A": "第一个角的平分线",
+            "B": "两顶点所在直线",
+            "C": "两顶点连线的中垂线"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_vertical_angle_nonline",
-            "C": "jm_parallel_transversal_mix"
+            "A": "jm_parallel_transversal_mix",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\angle ABC$ 的边 $BC$ 与 $\\angle BCD$ 的边 $CB$ 是方向相反的两条射线，所在直线都是 $BC$。",
-              "text_zh": "$\\angle ABC$ 的边 $BC$ 与 $\\angle BCD$ 的边 $CB$ 是方向相反的两条射线，所在直线都是 $BC$。"
+              "prompt_zh": "把两个角的顶点标出来。",
+              "text_zh": "把两个角的顶点标出来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只要两个角相等，就一定能唯一确定所讨论的三条线吗？",
-              "text_zh": "只要两个角相等，就一定能唯一确定所讨论的三条线吗？",
+              "prompt_zh": "单凭两个角度数相等，能唯一确定截线及被截线吗？",
+              "text_zh": "单凭两个角度数相等，能唯一确定截线及被截线吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不能",
+                "能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "经过两个顶点并各含一条角边的直线。角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
-              "text_zh": "经过两个顶点并各含一条角边的直线。角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。"
+              "prompt_zh": "两顶点所在直线。截线同时经过两个顶点，还各自包含一条角边。",
+              "text_zh": "两顶点所在直线。截线同时经过两个顶点，还各自包含一条角边。"
             }
           ]
         },
@@ -3950,28 +3950,28 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "jm_parallel_transversal_mix",
-            "C": "jm_vertical_angle_nonline",
-            "D": "jm_comp_supp_swap"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
-              "text_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。"
+              "prompt_zh": "在每个角的三个字母中，哪个是顶点？",
+              "text_zh": "在每个角的三个字母中，哪个是顶点？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "从顶点不同的两个角倒找截线，应先找哪条直线？",
-              "text_zh": "从顶点不同的两个角倒找截线，应先找哪条直线？",
+              "prompt_zh": "若两个角分别在截线上的不同交点处，哪一条线是截线？",
+              "text_zh": "若两个角分别在截线上的不同交点处，哪一条线是截线？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "通过两顶点连线中点的任意直线",
-                "经过两个顶点并各含一条角边的直线",
-                "两条角平分线之一"
+                "第一个角的平分线",
+                "两顶点所在直线",
+                "两顶点连线的中垂线"
               ],
-              "sub_expected": "经过两个顶点并各含一条角边的直线",
+              "sub_expected": "两顶点所在直线",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3997,12 +3997,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -4022,13 +4022,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_vertical_angle_nonline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -4075,7 +4075,7 @@
           {
             "key": "B",
             "text": "$AB,EF$",
-            "misconception_code": "jm_comp_supp_swap"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -4084,8 +4084,8 @@
           },
           {
             "key": "D",
-            "text": "$BF,EF$",
-            "misconception_code": "jm_vertical_angle_nonline"
+            "text": "$AF,BE$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -4093,45 +4093,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u03.t03.s3",
-            "prompt_zh": "只要两个角相等，就一定能唯一确定所讨论的三条线吗？",
-            "action_zh": "否。角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
-            "why_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
+            "prompt_zh": "单凭两个角度数相等，能唯一确定截线及被截线吗？",
+            "action_zh": "不能。",
+            "why_zh": "角的大小无法确定角边的位置。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不能",
+              "B": "能"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_parallel_transversal_mix"
+              "B": "jm_parallel_prop_vs_judge"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\angle ABC$ 的边 $BC$ 与 $\\angle BCD$ 的边 $CB$ 是方向相反的两条射线，所在直线都是 $BC$",
-                "text_zh": "$\\angle ABC$ 的边 $BC$ 与 $\\angle BCD$ 的边 $CB$ 是方向相反的两条射线，所在直线都是 $BC$"
+                "prompt_zh": "把两个角分别移动，度数会变吗？",
+                "text_zh": "把两个角分别移动，度数会变吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "从顶点不同的两个角倒找截线，应先找哪条直线？",
-                "text_zh": "从顶点不同的两个角倒找截线，应先找哪条直线？",
+                "prompt_zh": "若两个角分别在截线上的不同交点处，哪一条线是截线？",
+                "text_zh": "若两个角分别在截线上的不同交点处，哪一条线是截线？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "通过两顶点连线中点的任意直线",
-                  "经过两个顶点并各含一条角边的直线",
-                  "两条角平分线之一"
+                  "第一个角的平分线",
+                  "两顶点所在直线",
+                  "两顶点连线的中垂线"
                 ],
-                "sub_expected": "经过两个顶点并各含一条角边的直线",
+                "sub_expected": "两顶点所在直线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
-                "text_zh": "否。角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。"
+                "prompt_zh": "不能。角的大小无法确定角边的位置。",
+                "text_zh": "不能。角的大小无法确定角边的位置。"
               }
             ]
           },
@@ -4148,32 +4148,32 @@
               "A": "$AE,EF$",
               "B": "$AB,EF$",
               "C": "$AE,BF$",
-              "D": "$BF,EF$"
+              "D": "$AF,BE$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "jm_parallel_transversal_mix",
-              "B": "jm_comp_supp_swap",
-              "D": "jm_vertical_angle_nonline"
+              "B": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。",
-                "text_zh": "角边所在直线中通过两个交点的是截线，另外两条是被截线，角的度数不能替代位置信息。"
+                "prompt_zh": "连接两个顶点，排除这条直线后观察剩下的角边。",
+                "text_zh": "连接两个顶点，排除这条直线后观察剩下的角边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只要两个角相等，就一定能唯一确定所讨论的三条线吗？",
-                "text_zh": "只要两个角相等，就一定能唯一确定所讨论的三条线吗？",
+                "prompt_zh": "单凭两个角度数相等，能唯一确定截线及被截线吗？",
+                "text_zh": "单凭两个角度数相等，能唯一确定截线及被截线吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不能",
+                  "能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {

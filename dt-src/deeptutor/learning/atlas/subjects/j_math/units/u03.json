@@ -284,8 +284,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_parallel_transversal_mix",
-        "jm_vertical_angle_nonline",
-        "jm_angle_ray_in_out_omit"
+        "jm_comp_supp_swap",
+        "jm_parallel_prop_vs_judge",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -328,7 +329,8 @@
       "misconception_codes": [
         "jm_parallel_transversal_mix",
         "jm_vertical_angle_nonline",
-        "jm_angle_ray_in_out_omit"
+        "jm_parallel_prop_vs_judge",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -368,7 +370,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_parallel_transversal_mix",
-        "jm_vertical_angle_nonline"
+        "domain_boundary_omitted",
+        "jm_parallel_prop_vs_judge",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

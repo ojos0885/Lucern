@@ -3912,3 +3912,59 @@ def test_senior_u03_exponential_direction_and_attainable_endpoints():
             assert n % 2 == 0 and n > 0 and int(ans) == -((n // 2) ** 2)
             assert "可以取到" in item["steps"][-1]["action_zh"]
     assert signs == {True, False}
+
+
+def test_junior_u03_find_the_transversal_before_naming_angle_pairs():
+    kinds = Counter()
+    cuts = set()
+    for item in _unit_questions(_J, 3, "t03.s1", "t03.s2", "t03.s3"):
+        if ".boss04" in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        if item["sub_kc_id"].endswith("t03.s2"):
+            assert set(item["steps"][-1]["options"].values()) == {
+                "同位角",
+                "内错角",
+                "同旁内角",
+                "对顶角",
+            }
+        if "下交点" in st:
+            upper, lower = re.findall(r"交点的([左右][上下])角", st)
+            if upper == lower:
+                relation = "同位角"
+            else:
+                assert upper[1] == "下" and lower[1] == "上"
+                relation = "同旁内角" if upper[0] == lower[0] else "内错角"
+            assert ans == relation
+            kinds[ans] += 1
+        elif "凸梯形" in st:
+            pair = tuple(re.findall(r"\\angle ([A-Z]{3})", st))
+            assert (
+                ans
+                == {
+                    ("EAB", "ADC"): "同位角",
+                    ("EBA", "BCD"): "同位角",
+                    ("BAC", "ACD"): "内错角",
+                    ("ABD", "BDC"): "内错角",
+                    ("DAB", "ADC"): "同旁内角",
+                    ("CBA", "BCD"): "同旁内角",
+                }[pair]
+            )
+            kinds[ans] += 1
+        elif "截线是哪一条" in st:
+            a, b = re.findall(r"\\angle ([A-Z]{3})", st)
+            assert "任意三点不共线" in st
+            edge = a[1] + b[1]
+            assert edge == a[1:] == b[:2] and len(set(a + b)) == 4
+            assert ans == "直线 $" + edge + "$"
+            cuts.add(edge)
+        elif "被截线" in st:
+            assert ans == "$AE,BF$"
+        elif "右上方" in st:
+            assert ans == "同位角"
+        else:
+            n = int(re.search(r"\d+", st)[0])
+            assert int(ans) == (180 - n if "同旁内角" in st else n // 2)
+    assert kinds == {"同位角": 8, "内错角": 8, "同旁内角": 8}
+    assert len(cuts) >= 8
