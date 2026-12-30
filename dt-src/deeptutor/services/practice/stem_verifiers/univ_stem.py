@@ -2897,6 +2897,7 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
         lhs, rhs = p.split("=", 1)
         lhs_clean = re.sub(r"[\s$]+", "", _preprocess_calc_latex(lhs))
         lhs_clean = re.sub(r"\(\((\w+)\)/\((\w+)\)\)", r"\1/\2", lhs_clean)
+        lhs_clean = re.sub(r"_\{(\d{1,4})\}", r"_\1", lhs_clean)
         # Normalize \frac{dx}{dt} -> dx/dt
         lhs_clean = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", lhs_clean)
         rhs_clean = rhs.strip().strip("$").strip()
@@ -3082,8 +3083,8 @@ def parse_vector_tuple(raw: str) -> Any:
     return vector if vector is not None and vector.rows in (2, 3, 4) else None
 
 
-def parse_number_set(raw: str) -> list[Any] | None:
-    """Parse unordered solution/root sets like `\\{-1, 2\\}`, `-1, 2`, `x=-1 或 x=2`, `x=-c/(3a) 和 x=b/(3a)`."""
+def _solution_entries(raw: str) -> list[tuple[str, Any]] | None:
+    """Read root labels before comparing values, keeping every separator significant."""
     if not _bounded_math_text(str(raw or ""), _MAX_ANSWER_CHARS):
         return None
     s = str(raw or "").strip().strip("$").strip()
@@ -3094,20 +3095,58 @@ def parse_number_set(raw: str) -> list[Any] | None:
         s = s[1:-1].strip()
     elif s.startswith(r"\{") and s.endswith(r"\}"):
         s = s[2:-2].strip()
-    parts = _split_top_level(s, _UNIV_MULTI_SEP_RE)
-    if not parts or len(parts) > _MATRIX_MAX_DIM:
+    parts = _split_top_level(s, _UNIV_MULTI_SEP_RE, keep_empty=True)
+    if not parts or len(parts) > _MATRIX_MAX_DIM or not all(parts):
         return None
-    vals: list[Any] = []
-    for p in parts:
-        pc = p.strip().strip("$").strip()
-        m_eq = re.match(r"^[a-zA-Z](?:_\{?\d+\}?)?\s*=\s*(.+)$", pc)
-        if m_eq:
-            pc = m_eq.group(1).strip()
-        v = _parse_checked_scalar(pc)
-        if v is None:
+    entries = []
+    indexed = set()
+    for part in parts:
+        text = part.strip().strip("$").strip()
+        assignment = re.fullmatch(r"([A-Za-z](?:_(?:\d{1,4}|\{\d{1,4}\}))?)\s*=\s*(.+)", text)
+        value = _parse_checked_scalar(assignment[2] if assignment else text)
+        if value is None:
             return None
-        vals.append(v)
-    return vals if vals else None
+        label = assignment[1].replace("{", "").replace("}", "") if assignment else ""
+        if "_" in label:
+            if label in indexed:
+                return None
+            indexed.add(label)
+        entries.append((label, value))
+    return entries
+
+
+def parse_number_set(raw: str) -> list[Any] | None:
+    """Read solution values for callers that do not compare variable names."""
+    entries = _solution_entries(raw)
+    return [value for _, value in entries] if entries else None
+
+
+def _same_solution_entries(left: list[tuple[str, Any]], right: list[tuple[str, Any]]) -> bool:
+    if len(left) != len(right):
+        return False
+    lhs = {name for name, _ in left if name}
+    rhs = {name for name, _ in right if name}
+    # x_1 and x_2 can enumerate the roots of x, but cannot replace
+    # different coordinates when the reference explicitly names them.
+    if len(lhs) <= 1 and not any("_" in n for n in lhs) and len(right) > 1:
+        if all("_" in n for n, _ in right):
+            roots = {n.split("_", 1)[0] for n, _ in right}
+            if len(roots) == 1:
+                rhs = roots
+    if lhs and rhs and lhs != rhs:
+        return False
+    # Roots of a single variable may be listed in any order. When distinct
+    # variables are supplied, an unlabeled tuple follows reference order.
+    if len(lhs | rhs) <= 1:
+        return _sets_equal_unordered([v for _, v in left], [v for _, v in right])
+    if (lhs and not all(k for k, _ in left)) or (rhs and not all(k for k, _ in right)):
+        return False
+    if not lhs or not rhs:
+        return all(_sym_equal(a, b) for (_, a), (_, b) in zip(left, right, strict=True))
+    return all(
+        _sets_equal_unordered([v for n, v in left if n == name], [v for n, v in right if n == name])
+        for name in lhs
+    )
 
 
 def _sets_equal_unordered(s1: list[Any], s2: list[Any]) -> bool:
@@ -4575,8 +4614,8 @@ def verify_univ_calc_answer(
         )
         or is_plain_multi_set_pair
     ):
-        ns_e = parse_number_set(exp_raw)
-        ns_a = parse_number_set(ans_raw)
+        ns_e = _solution_entries(exp_raw)
+        ns_a = _solution_entries(ans_raw)
         if (
             ns_e is not None
             and ns_a is not None
@@ -4599,7 +4638,7 @@ def verify_univ_calc_answer(
                 )
             )
         ):
-            if _sets_equal_unordered(ns_e, ns_a):
+            if _same_solution_entries(ns_e, ns_a):
                 return _sv_ok(
                     "stem_univ_calc", "解集/根集合匹配。", exp_raw, ans_raw, extra=extra_meta
                 )
@@ -7444,10 +7483,10 @@ def verify_linalg_answer(
                 expected_answer=exp_raw,
                 zh=zh,
             )
-        ns_e = parse_number_set(exp_norm)
-        ns_a = parse_number_set(ans_norm)
+        ns_e = _solution_entries(exp_norm)
+        ns_a = _solution_entries(ans_norm)
         if ns_e is not None and ns_a is not None and (len(ns_e) > 1 or len(ns_a) > 1):
-            if _sets_equal_unordered(ns_e, ns_a):
+            if _same_solution_entries(ns_e, ns_a):
                 return _sv_ok("stem_univ_linalg", "参数集合匹配。", exp_raw, ans_raw)
             return _sv_fail(
                 primary_code,
