@@ -81,7 +81,7 @@ export default function SelectionActions({
   }, [menuOpen, onDismiss]);
 
   const segment =
-    "inline-flex h-full items-center gap-1.5 px-2.5 text-[12.5px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--background)_14%,transparent)] focus-visible:outline-none focus-visible:bg-[color-mix(in_srgb,var(--background)_18%,transparent)]";
+    "inline-flex h-full items-center gap-1.5 px-2.5 text-[12.5px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--background)_14%,transparent)] focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:bg-[color-mix(in_srgb,var(--background)_18%,transparent)]";
 
   return (
     <div

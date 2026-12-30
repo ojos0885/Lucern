@@ -357,7 +357,7 @@ export default function MyAgentsSection() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("Search conversations...")}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] outline-none focus-visible:outline-none placeholder:text-muted-foreground/55"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] outline-none focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] placeholder:text-muted-foreground/55"
                 />
               </label>
             </div>

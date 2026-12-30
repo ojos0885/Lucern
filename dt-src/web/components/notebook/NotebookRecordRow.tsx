@@ -231,7 +231,7 @@ export default function NotebookRecordRow({
         <button
           type="button"
           onClick={onToggle}
-          className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left focus-visible:outline-none"
+          className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight]"
           aria-label={badgeLabel + " " + plainMathLabel(record.title)}
           aria-expanded={expanded}
         >
@@ -265,7 +265,7 @@ export default function NotebookRecordRow({
                 if (!expanded) onToggle();
                 startEditing();
               }}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] opacity-60 transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] hover:opacity-100 focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-none disabled:opacity-30"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] opacity-60 transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.97] hover:bg-[var(--muted)] hover:text-[var(--foreground)] hover:opacity-100 focus-visible:bg-[var(--muted)] focus-visible:text-[var(--foreground)] focus-visible:opacity-100 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] disabled:opacity-30"
             >
               <Pencil size={14} />
             </button>

@@ -54,7 +54,7 @@ export default function TaskColorPicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(value => !value)}
-        className={`dt-page-action inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40 ${open ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}
+        className={`dt-page-action inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40 ${open ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}
       >
         <Palette size={15} strokeWidth={1.7} />
         {t('tasks.colors')}
@@ -125,7 +125,7 @@ function ColorPanel({
           aria-label={t('Close')}
           disabled={busy}
           onClick={onClose}
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <X size={14} strokeWidth={1.7} />
         </button>
@@ -147,7 +147,7 @@ function ColorPanel({
                 setStatus(key)
                 setHex(draft[key])
               }}
-              className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${status === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40 ${status === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
@@ -168,7 +168,7 @@ function ColorPanel({
                 aria-pressed={selected}
                 disabled={busy}
                 onClick={() => choose(color)}
-                className="group flex h-10 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40"
+                className="group flex h-10 items-center justify-center rounded-lg focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40"
               >
                 <span
                   className={`flex h-7 w-7 items-center justify-center rounded-full text-white transition-transform duration-150 group-hover:scale-110 ${selected ? 'ring-2 ring-foreground/65 ring-offset-[3px] ring-offset-popover' : ''}`}
@@ -229,7 +229,7 @@ function ColorPanel({
             setDraft({ ...DEFAULT_TASK_COLORS })
             setHex(DEFAULT_TASK_COLORS[status])
           }}
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <RotateCcw size={12} strokeWidth={1.7} /> {t('Reset')}
         </button>
@@ -237,7 +237,7 @@ function ColorPanel({
           type="button"
           disabled={busy || !validHex || !changed}
           onClick={() => onSave(draft, onClose)}
-          className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 disabled:opacity-40"
+          className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-transparent forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 disabled:opacity-40"
         >
           {t('kanban.save')}
         </button>
