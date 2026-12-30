@@ -1,5 +1,7 @@
 import asyncio
 import base64
+from collections import Counter
+from contextlib import suppress
 from datetime import datetime
 import logging
 from pathlib import Path
@@ -7,8 +9,10 @@ import re
 import sys
 import traceback
 
+from anyio import CancelScope
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from deeptutor.api.routers._websocket import websocket_io
 from deeptutor.api.utils.task_id_manager import TaskIDManager
 from deeptutor.logging import (
     ProcessLogEvent,
@@ -373,6 +377,46 @@ async def websocket_mimic_generate(websocket: WebSocket):
                 pass
 
 
+async def _send_question_frame(websocket: WebSocket, payload: dict) -> None:
+    with websocket_io():
+        await websocket.send_json(payload)
+
+
+async def _generate_with_progress(websocket: WebSocket, queue: asyncio.Queue, generate):
+    """A failed writer stops generation. A successful run flushes before its summary."""
+
+    async def push():
+        while True:
+            entry = await queue.get()
+            try:
+                if entry is None:
+                    return
+                await _send_question_frame(websocket, entry)
+            finally:
+                queue.task_done()
+
+    writer = asyncio.create_task(push())
+    producer = asyncio.create_task(generate)
+    try:
+        await asyncio.wait((producer, writer), return_when=asyncio.FIRST_COMPLETED)
+        if writer.done():
+            writer.result()  # Propagate a broken send even if the producer is still busy.
+        result = producer.result()
+        # Thread-safe log callbacks already scheduled on this loop precede the sentinel.
+        asyncio.get_running_loop().call_soon(queue.put_nowait, None)
+        await writer
+        return result
+    finally:
+        producer.cancel()
+        writer.cancel()
+        with CancelScope(shield=True):
+            await asyncio.gather(producer, writer, return_exceptions=True)
+
+
+# The task manager reuses active IDs. Only the last connected owner can retire one.
+_question_connections: Counter[str] = Counter()
+
+
 @ws_router.websocket("/generate")
 async def websocket_question_generate(websocket: WebSocket):
     from deeptutor.agents.question import AgentCoordinator
@@ -384,31 +428,27 @@ async def websocket_question_generate(websocket: WebSocket):
     if user_token is ws_auth_failed:
         return
 
+    task_id = None
     try:
         task_manager = TaskIDManager.get_instance()
         # 1. Wait for config
-        data = await websocket.receive_json()
+        with websocket_io():
+            data = await websocket.receive_json()
         requirement = data.get("requirement")
         kb_name = data.get("kb_name", "ai_textbook")
         count = data.get("count", 1)
 
         if not requirement:
-            try:
-                await websocket.send_json({"type": "error", "content": "Requirement is required"})
-            except (RuntimeError, WebSocketDisconnect):
-                pass
+            await _send_question_frame(
+                websocket, {"type": "error", "content": "Requirement is required"}
+            )
             return
 
         # Generate task ID
         task_key = f"question_{kb_name}_{hash(str(requirement))}"
         task_id = task_manager.generate_task_id("question_gen", task_key)
-
-        # Send task ID to frontend
-        try:
-            await websocket.send_json({"type": "task_id", "task_id": task_id})
-        except (RuntimeError, WebSocketDisconnect):
-            logger.debug("WebSocket closed, cannot send task_id")
-            return
+        _question_connections[task_id] += 1
+        await _send_question_frame(websocket, {"type": "task_id", "task_id": task_id})
 
         logger.info(
             f"[{task_id}] Starting question generation: {requirement.get('knowledge_point', 'Unknown')}"
@@ -456,27 +496,11 @@ async def websocket_question_generate(websocket: WebSocket):
 
         coordinator.set_ws_callback(ws_callback)
 
-        # 4. Define background pusher for logs
-        async def log_pusher():
-            while True:
-                entry = await log_queue.get()
-                try:
-                    await websocket.send_json(entry)
-                except Exception:
-                    break
-                log_queue.task_done()
-
-        pusher_task = asyncio.create_task(log_pusher())
-
-        # 5. Run generation while streaming logs bound to this task.
+        # Run generation while streaming logs bound to this task.
         try:
             with bind_log_context(task_id=task_id, capability="deep_question", sink="ui"):
                 with capture_process_logs(emit_process_log, task_id=task_id):
-                    try:
-                        await websocket.send_json({"type": "status", "content": "started"})
-                    except (RuntimeError, WebSocketDisconnect):
-                        logger.debug("WebSocket closed, stopping question generation")
-                        return
+                    await _send_question_frame(websocket, {"type": "status", "content": "started"})
 
                     # Extract fields from requirement dict
                     user_topic = (
@@ -500,46 +524,39 @@ async def websocket_question_generate(websocket: WebSocket):
                         f"Starting question generation for {count} question(s), topic: {user_topic}"
                     )
 
-                    batch_result = await coordinator.generate_from_topic(
-                        user_topic=user_topic,
-                        preference=preference,
-                        num_questions=count,
-                        difficulty=difficulty,
-                        question_type=question_type,
+                    batch_result = await _generate_with_progress(
+                        websocket,
+                        log_queue,
+                        coordinator.generate_from_topic(
+                            user_topic=user_topic,
+                            preference=preference,
+                            num_questions=count,
+                            difficulty=difficulty,
+                            question_type=question_type,
+                        ),
                     )
 
-                    # Send batch summary
-                    try:
-                        await websocket.send_json(
-                            {
-                                "type": "batch_summary",
-                                "requested": count,
-                                "completed": batch_result.get("completed", 0),
-                                "failed": batch_result.get("failed", 0),
-                            }
-                        )
-                    except (RuntimeError, WebSocketDisconnect):
-                        pass
+                    await _send_question_frame(
+                        websocket,
+                        {
+                            "type": "batch_summary",
+                            "requested": count,
+                            "completed": batch_result.get("completed", 0),
+                            "failed": batch_result.get("failed", 0),
+                        },
+                    )
 
                     if not batch_result.get("success"):
                         logger.warning(
                             f"Question generation had failures: {batch_result.get('failed', 0)} failed"
                         )
 
-                    # Wait for any pending messages in the queue to be sent
-                    # Give the pusher a moment to process remaining messages
-                    await asyncio.sleep(0.1)
-                    while not log_queue.empty():
-                        await asyncio.sleep(0.05)
+                    await _send_question_frame(websocket, {"type": "complete"})
+                    logger.info(f"[{task_id}] Question generation completed")
+                    task_manager.update_task_status(task_id, "completed")
 
-                    # Send complete signal
-                    try:
-                        await websocket.send_json({"type": "complete"})
-                        logger.info(f"[{task_id}] Question generation completed")
-                        task_manager.update_task_status(task_id, "completed")
-                    except (RuntimeError, WebSocketDisconnect):
-                        logger.debug("WebSocket closed, cannot send complete signal")
-
+        except WebSocketDisconnect:
+            raise
         except Exception as e:
             error_msg = format_exception_message(e)
             error_traceback = traceback.format_exc()
@@ -567,28 +584,26 @@ async def websocket_question_generate(websocket: WebSocket):
             except Exception as context_error:
                 logger.warning(f"Failed to log error context: {context_error}")
 
-            try:
-                await websocket.send_json({"type": "error", "content": error_msg})
-            except (RuntimeError, WebSocketDisconnect):
-                logger.debug("WebSocket closed, cannot send error message")
             task_manager.update_task_status(task_id, "error", error=error_msg)
-
-        finally:
-            pusher_task.cancel()
-            try:
-                await pusher_task
-            except asyncio.CancelledError:
-                pass
-            await websocket.close()
+            await _send_question_frame(websocket, {"type": "error", "content": error_msg})
 
     except WebSocketDisconnect:
         logger.debug("Client disconnected")
     except Exception as e:
         error_msg = format_exception_message(e)
         logger.error(f"WebSocket error: {error_msg}")
+        if task_id is not None:
+            task_manager.update_task_status(task_id, "error", error=error_msg)
     finally:
-        if user_token is not None:
-            try:
+        try:
+            if task_id is not None:
+                _question_connections[task_id] -= 1
+                if not _question_connections[task_id]:
+                    del _question_connections[task_id]
+                    if task_manager.get_task_metadata(task_id).get("status") == "running":
+                        task_manager.update_task_status(task_id, "cancelled")
+            with suppress(WebSocketDisconnect), websocket_io():
+                await websocket.close()
+        finally:
+            if user_token is not None:
                 reset_current_user(user_token)
-            except Exception:
-                pass

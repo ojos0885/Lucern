@@ -1,0 +1,196 @@
+"""A broken question progress channel must not leave a producer or task ID running."""
+
+import asyncio
+from contextlib import nullcontext
+from types import SimpleNamespace
+
+import pytest
+from starlette.requests import ClientDisconnect
+from starlette.websockets import WebSocketDisconnect
+
+
+class Socket:
+    def __init__(self, fail_at="", failure=None):
+        self.fail_at = fail_at
+        self.failure = failure or WebSocketDisconnect(code=1006)
+        self.closed = 0
+        self.sent = []
+        self.sending = asyncio.Event()
+        self.resume = asyncio.Event()
+        self.disconnected = asyncio.Event()
+
+    async def accept(self):
+        pass
+
+    async def receive_json(self):
+        return {"requirement": {"knowledge_point": "algebra"}}
+
+    async def receive(self):
+        await self.disconnected.wait()
+        return {"type": "websocket.disconnect", "code": 1001}
+
+    async def send_json(self, payload):
+        kind = payload["type"]
+        if kind == self.fail_at:
+            raise self.failure
+        if kind == "progress" and self.fail_at == "block":
+            self.sending.set()
+            await self.resume.wait()
+        self.sent.append(kind)
+
+    async def close(self):
+        self.closed += 1
+
+
+@pytest.fixture
+def generation(monkeypatch, tmp_path):
+    from deeptutor.agents import question as agents
+    from deeptutor.api.routers import auth, question
+    from deeptutor.api.utils.task_id_manager import TaskIDManager
+    from deeptutor.multi_user import context
+    from deeptutor.services.llm import config
+
+    identity = object()
+    reset = []
+    manager = TaskIDManager()
+    manager._task_ids = {}
+    manager._task_metadata = {}
+    state = SimpleNamespace(
+        run=question.websocket_question_generate,
+        manager=manager,
+        running=asyncio.Event(),
+        stopped=asyncio.Event(),
+        stall=False,
+        error=None,
+        reset=reset,
+    )
+
+    async def authenticate(ws):
+        return identity
+
+    class Coordinator:
+        def __init__(self, **kwargs):
+            pass
+
+        def set_ws_callback(self, callback):
+            self.callback = callback
+
+        async def generate_from_topic(self, **kwargs):
+            state.running.set()
+            try:
+                if state.error is not None:
+                    raise state.error
+                await self.callback({"type": "progress"})
+                await self.callback({"type": "progress"})
+                if state.stall:
+                    await asyncio.Event().wait()
+                return {"success": True, "completed": 1}
+            finally:
+                await asyncio.sleep(0)
+                state.stopped.set()
+
+    monkeypatch.setattr(auth, "ws_require_auth", authenticate)
+    monkeypatch.setattr(context, "reset_current_user", reset.append)
+    monkeypatch.setattr(TaskIDManager, "_instance", manager)
+    monkeypatch.setitem(vars(agents), "AgentCoordinator", Coordinator)
+    monkeypatch.setattr(config, "get_llm_config", lambda: SimpleNamespace(api_key="", base_url=""))
+    monkeypatch.setattr(
+        question,
+        "get_path_service",
+        lambda: SimpleNamespace(get_question_batch_dir=lambda key: tmp_path / key),
+    )
+    monkeypatch.setattr(question, "get_response_language", lambda **kw: "en")
+    monkeypatch.setattr(question, "load_config_with_main", lambda *args: {})
+    monkeypatch.setattr(question, "capture_process_logs", lambda *args, **kw: nullcontext())
+    monkeypatch.setattr(question, "bind_log_context", lambda **kw: nullcontext())
+    yield state
+    assert reset and all(item is identity for item in reset)
+
+
+def _status(generation):
+    (record,) = generation.manager._task_metadata.values()
+    return record["status"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("frame", "failure", "stall"),
+    [
+        ("task_id", ClientDisconnect(), False),
+        ("status", BrokenPipeError(), False),
+        ("progress", WebSocketDisconnect(code=1006), False),
+        ("progress", TimeoutError("writer stopped"), True),
+        ("batch_summary", ConnectionResetError(), False),
+        ("complete", ClientDisconnect(), False),
+    ],
+)
+async def test_failed_send_unblocks_generation_and_retires_task(
+    generation, frame, failure, stall, caplog
+):
+    socket = Socket(frame, failure)
+    generation.stall = stall
+    await asyncio.wait_for(generation.run(socket), 1)
+    assert _status(generation) == "cancelled"
+    assert socket.closed == 1
+    assert len(generation.reset) == 1
+    if generation.running.is_set():
+        assert generation.stopped.is_set()
+    assert "error" not in socket.sent and "complete" not in socket.sent
+    assert not [record for record in caplog.records if record.levelno >= 40]
+
+
+@pytest.mark.asyncio
+async def test_summary_and_completion_wait_for_the_last_inflight_progress_frame(generation):
+    socket = Socket("block")
+    task = asyncio.create_task(generation.run(socket))
+    try:
+        await asyncio.wait_for(socket.sending.wait(), 1)
+        await asyncio.wait_for(generation.stopped.wait(), 1)
+        await asyncio.sleep(0)
+        assert socket.sent == ["task_id", "status"]
+    finally:
+        socket.resume.set()
+        await asyncio.wait_for(task, 1)
+
+    assert socket.sent == ["task_id", "status", "progress", "progress", "batch_summary", "complete"]
+    assert socket.closed == 1
+    assert _status(generation) == "completed"
+
+
+@pytest.mark.asyncio
+async def test_storage_error_during_generation_is_reported_to_the_live_peer(generation):
+    socket = Socket()
+    generation.error = OSError("disk full")
+    await generation.run(socket)
+    assert socket.sent == ["task_id", "status", "error"]
+    assert _status(generation) == "error"
+    assert socket.closed == 1
+
+
+@pytest.mark.asyncio
+async def test_shutdown_awaits_generator_and_progress_writer(generation):
+    socket = Socket("block")
+    generation.stall = True
+    task = asyncio.create_task(generation.run(socket))
+    await asyncio.wait_for(socket.sending.wait(), 1)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(task, 1)
+    assert generation.stopped.is_set()
+    assert _status(generation) == "cancelled"
+    assert socket.closed == 1
+
+
+@pytest.mark.asyncio
+async def test_disconnect_cannot_cancel_a_task_id_still_used_by_another_generation(generation):
+    first = Socket("block")
+    task = asyncio.create_task(generation.run(first))
+    try:
+        await asyncio.wait_for(first.sending.wait(), 1)
+        await generation.run(Socket("task_id"))
+        assert _status(generation) == "running"
+    finally:
+        first.resume.set()
+        await asyncio.wait_for(task, 1)
+    assert _status(generation) == "completed"
+    assert len(generation.reset) == 2
