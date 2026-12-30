@@ -3084,3 +3084,36 @@ def test_senior_u02_guaranteed_period_and_which_axis():
             else:
                 assert _rational_option(answer) == Fraction(c) * int(b) / int(a)
     assert len(seen) == 4 and min(seen.values()) > 45
+
+
+@pytest.mark.parametrize("subject", [_J, _H])
+def test_l2_bilingual_choices_do_not_single_out_the_solution(subject):
+    flagged = set()
+    for key in KC_TEMPLATE_REGISTRY:
+        if not key.startswith(subject + "."):
+            continue
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                for lang_index, lang in enumerate(("zh", "en")):
+                    answer = getattr(card, "correct_" + lang)
+                    others = [o[lang_index] for o in card.distractors]
+                    width = _option_width(answer)
+                    longest = max(map(_option_width, others))
+                    if width - longest >= 4 and width >= 1.35 * longest:
+                        flagged.add((key, unseen, lang))
+                if key == "h_math.u12.t06.s3" and not unseen:
+                    a, n = map(
+                        int, re.search(r"a_1\s*=\s*(\d+).*?S_\{(\d+)\}", card.stem_zh).groups()
+                    )
+                    assert card.correct_zh == card.correct_en == f"${a * n}$"
+                if key == "h_math.u14.t01.s1" and unseen:
+                    assert "times" not in card.correct_en
+                if key == "j_math.u11.t09.s1" and not unseen:
+                    assert all("vertex" in en and "顶点" in zh for zh, en, _ in card.distractors)
+                if key == "j_math.u11.t11.s2" and not unseen:
+                    for text in [card.correct_en, *(o[1] for o in card.distractors)]:
+                        match = re.fullmatch(r"max (-?\d+), min (-?\d+), diff (\d+)", text)
+                        assert match, text
+                        high, low, gap = map(int, match.groups())
+                        assert high - low == gap
+    assert not flagged, sorted(flagged)
