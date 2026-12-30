@@ -2177,3 +2177,25 @@ def test_senior_u01_root_positions_and_endpoints():
                     if text != item["final_answer"]
                 },
             )
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_school_math_kit_size_and_explicit_svg_text_paint(subject):
+    folder = _ATLAS / "kit_v2" / "subjects"
+    files = sorted(folder.glob(f"{subject}*.py"))
+    assert files
+    for path in files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        assert len(lines) < 950, (path.name, len(lines))
+
+    def check_text(markup, key):
+        for tag in re.findall(r"<text(?=[\s>])[^>]*>", markup, flags=re.I):
+            assert re.search(r"""\s(?:class|fill)\s*=\s*["'][^"']+["']""", tag), (key, tag)
+
+    prefix = "hmath_" if subject == _H else "math_"
+    for key in TEMPLATE_BUILDERS:
+        if key.startswith(prefix):
+            for language in ("zh", "en"):
+                check_text(render_visualizer_template(key, lang=language), key)
+    for diagram in _pack(subject, "diagrams_v2"):
+        check_text(diagram["diagram_svg"], diagram["target_id"])
