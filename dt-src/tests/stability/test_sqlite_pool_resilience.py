@@ -131,3 +131,45 @@ def test_workspace_churn_bounds_idle_handles_and_keeps_hot_and_active_leases(
     assert db.close_thread_local_connections(tmp_path) == 16
     with closing(sqlite3.connect(existing_db)) as check:
         assert check.execute("SELECT body FROM legacy").fetchone() == ("pending",)
+
+
+@pytest.mark.parametrize("readonly", [False, True])
+@pytest.mark.parametrize("hook", ["progress", "trace", "authorizer"])
+def test_returned_lease_does_not_carry_request_callbacks_into_the_next_query(
+    existing_db, readonly, hook
+):
+    import weakref
+
+    target = existing_db.as_uri() + "?mode=ro" if readonly else existing_db
+    returned = False
+    observed = []
+
+    class Observer:
+        def __call__(self, *args):
+            if returned:
+                observed.append(args)
+                if hook == "authorizer":
+                    return sqlite3.SQLITE_DENY
+                if hook == "progress":
+                    return 1
+            return sqlite3.SQLITE_OK
+
+    owner = Observer()
+    reference = weakref.ref(owner)
+    with db.open_sqlite(target, uri=readonly) as first:
+        if hook == "authorizer":
+            first.set_authorizer(owner)
+        elif hook == "progress":
+            first.set_progress_handler(owner, 1)
+        else:
+            first.set_trace_callback(owner)
+        assert first.execute("SELECT id FROM legacy").fetchone() == (1,)
+
+    returned = True
+    del owner
+    with db.open_sqlite(target, uri=readonly) as second:
+        assert second.execute("SELECT body FROM legacy").fetchall() == [("kept",)]
+        assert second.execute("PRAGMA query_only").fetchone() == (int(readonly),)
+        assert second.execute("PRAGMA user_version").fetchone() == (7,)
+    assert not observed
+    assert reference() is None

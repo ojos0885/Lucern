@@ -460,14 +460,20 @@ class _PooledSqliteConnection:
     def set_authorizer(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_authorizer(*args, **kwargs)
+        # These hooks belong to a single request. Keep them in force through
+        # rollback, then close the handle instead of sharing callbacks or
+        # previously authorized statements with the next lease.
+        self._entry.retired = True
 
     def set_progress_handler(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_progress_handler(*args, **kwargs)
+        self._entry.retired = True
 
     def set_trace_callback(self, *args: Any, **kwargs: Any) -> None:
         raw = self._check_open_and_thread()
         raw.set_trace_callback(*args, **kwargs)
+        self._entry.retired = True
 
     def enable_load_extension(self, enabled: bool, /) -> None:
         raw = self._check_open_and_thread()
