@@ -757,17 +757,16 @@ async def _run_pdf_batch_subprocess(
                 timeout=timeout_s,
             )
         except asyncio.TimeoutError as exc:
-            await _kill_child_tree(process, job=job)
-            with suppress(Exception):
-                await asyncio.wait_for(process.wait(), timeout=3.0)
             with _metrics_lock:
                 _metrics.isolated_worker_timeouts += 1
             raise TimeoutError(f"PDF isolated worker timed out after {timeout_s:.1f}s") from exc
-        except asyncio.CancelledError:
-            await _kill_child_tree(process, job=job)
-            with suppress(Exception):
-                await asyncio.wait_for(process.wait(), timeout=3.0)
-            raise
+    except BaseException:
+        # A pipe or allocation failure can also interrupt communicate() before
+        # it joins the worker. The OS may have refused job assignment.
+        await _kill_child_tree(process, job=job)
+        with suppress(Exception):
+            await asyncio.wait_for(process.wait(), timeout=3.0)
+        raise
     finally:
         if job is not None:
             job.close()
