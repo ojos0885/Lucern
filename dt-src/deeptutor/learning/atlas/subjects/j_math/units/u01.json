@@ -25,7 +25,7 @@
       ],
       "misconception_codes": [
         "jm_neg_num_order",
-        "jm_numline_dist_one_side",
+        "domain_boundary_omitted",
         "sign_inversion"
       ],
       "verifier_binding": {

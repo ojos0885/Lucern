@@ -1656,3 +1656,53 @@ def test_math_quality_gate_full_symbolic_without_exemptions(subject):
             stage.warnings[:4],
         )
     assert result.passed
+
+
+def _assert_choice_diagnoses(item, by_text):
+    step = item["steps"][-1]
+    by_key = {key: by_text[text] for key, text in step["options"].items() if text in by_text}
+    assert len(by_key) == len(by_text) == len(step["options"]) - 1
+    assert step["expected_answer"] not in by_key
+    assert step["distractor_misconceptions"] == by_key
+    assert {
+        opt["key"]: opt["misconception_code"]
+        for opt in item["final_options"]
+        if opt.get("misconception_code")
+    } == by_key
+    if "eedi_choices" in item:
+        assert {
+            opt["answer_value"]: opt["misconception_code"]
+            for opt in item["eedi_choices"]
+            if not opt["is_correct"]
+        } == by_key
+
+
+def test_signed_mass_and_zero_boundary_diagnoses():
+    spec = next(_bank(_J))
+    for params, env in _instances(spec):
+        item = _render_problem(spec, params, env)
+        lighter = [int(n) for n in re.findall(r"\$(\d+)\$", item["stem_zh"]) if int(n) < 100]
+        assert len(lighter) == 2 and "低于" in item["stem_zh"]
+        delta = max(lighter) - 100
+        assert item["final_answer"] == str(delta)
+        _assert_choice_diagnoses(
+            item,
+            {
+                str(-delta): "sign_inversion",
+                "0": "domain_boundary_omitted",
+                str(min(lighter) - 100): "jm_neg_num_order",
+            },
+        )
+    transfer = spec["unseen_transfer"]
+    numbers = [int(n) for n in re.findall(r"-?\d+", transfer["stem_zh"])]
+    nonpositive = sorted(n for n in numbers if n <= 0)
+    assert nonpositive == [-5, -2, 0] and "非正整数" in transfer["stem_zh"]
+    assert transfer["final_answer"] == "$-5,-2,0$"
+    _assert_choice_diagnoses(
+        transfer,
+        {
+            "$-2,-5,0$": "jm_neg_num_order",
+            "$-5,-2$": "domain_boundary_omitted",
+            "$0,2,5$": "sign_inversion",
+        },
+    )
