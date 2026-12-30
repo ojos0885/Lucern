@@ -955,6 +955,9 @@ def _calc_latex_to_python(raw: str, *, allow_abstract_uvw: bool = False) -> str:
     if not s:
         return ""
 
+    # SymPy prints Abs(x). Normalize just that call to the existing abs token.
+    s = re.sub(r"(?<![A-Za-z_\\])Abs(?=\s*\()", "abs", s)
+
     # Subscript normalization (`C_{1}` -> `C_1`, `x_{1}y` -> `x_1*y`, `x_1` stays `x_1`)
     _SUB_BASE = rf"(?:{_CALC_GREEK_ALT}|[a-zA-Z])"
     s = re.sub(rf"({_SUB_BASE})(?<!log)_\{{([0-9]{{1,4}})\}}(?=[a-zA-Z])", r"\1_\2*", s)
