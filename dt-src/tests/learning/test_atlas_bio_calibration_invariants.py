@@ -861,7 +861,7 @@ def _split_claims(question, answer):
 
 
 @lru_cache(maxsize=1)
-def _scenario_evidence():
+def _scenario_choices():
     facts = {}
     explanations = {}
     singles = defaultdict(set)
@@ -917,7 +917,56 @@ def _scenario_evidence():
     for prompt, correct in facts.items():
         _answers([correct, *sorted(singles[prompt])], correct)
     assert facts.keys() == explanations.keys(), sorted(set(facts) - explanations.keys())[:10]
-    return facts
+    return facts, singles, explanations
+
+
+def _scenario_evidence():
+    return _scenario_choices()[0]
+
+
+def test_bio_single_choices_resist_length_cues():
+    # Compare the claims in numbered options separately. Padding from other
+    # claims can hide an outlier when the complete options are compared.
+    facts, wrong, _ = _scenario_choices()
+    outliers = {
+        q: (v, wrong[q])
+        for q, v in facts.items()
+        if len(v) >= 10 and 5 * len(v) > 7 * max(map(len, wrong[q]))
+    }
+    assert not outliers, (len(outliers), list(outliers.items())[:4])
+
+
+def test_bio_options_separate_competing_interpretations_of_evidence():
+    facts, wrong, reasons = _scenario_choices()
+
+    def question(answer):
+        (q,) = [p for p, v in facts.items() if v == answer]
+        return q
+
+    q = question("甲组有叶绿体成分也有线粒体成分")
+    assert not {"甲组只含叶绿体", "甲组不含线粒体成分"} <= wrong[q]
+    assert all(any(word in w for w in wrong[q]) for word in ("纯", "数量", "完整"))
+    assert all(word in reasons[q] for word in ("纯", "数量", "完整"))
+    q = question("甲组受抑制可恢复，乙组可能已变性")
+    assert all(word in reasons[q] for word in ("底物", "结构", "肽键"))
+    q = question("乙可能有更多脂肪参与氧化")
+    assert all(word in reasons[q] for word in ("空白", "0.7", "呼吸商"))
+    q = question("遗传信息的来源与接收关系")
+    assert "遗传信息来源还是" not in q and "个体大小" not in wrong[q]
+    q = question("未加检测试剂的同种果汁")
+    assert q == "对深色果汁做显色鉴定时，应额外保留什么对照？"
+    assert any("另一种" in option for option in wrong[q])
+    assert "颜色" in reasons[q] and "同种" in reasons[q]
+
+
+def test_revised_bio_variants_fit_offline_shards():
+    from scripts.sync_cloud_assets import MAX_SHARD_BYTES, _validate_hydrated_rows
+
+    files = sorted((PACKS / "variants").glob("h_bio_part*.jsonl.gz"))
+    assert files
+    for path in files:
+        assert 0 < path.stat().st_size <= MAX_SHARD_BYTES, path
+    _validate_hydrated_rows(_rows("variants"), asset_id="h_bio/variants", kind="variants")
 
 
 @pytest.mark.parametrize("layer", ["banks", "variants", "boss"])
