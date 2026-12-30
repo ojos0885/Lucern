@@ -295,8 +295,9 @@ export function createPdfHandoffBridge({
       return true;
     } finally {
       importing = false;
-      // If a newer PDF arrived while this import was in flight, flush it next.
-      if (queuedPdf) {
+      // A retryable import requeues the same PDF. Wait for backend readiness
+      // instead of starving that event with an endless chain of microtasks.
+      if (queuedPdf && queuedPdf !== current) {
         const nextTarget = getTargetWebContents();
         if (nextTarget && !nextTarget.isDestroyed?.() && !nextTarget.isLoading?.()) {
           void flushToTarget(nextTarget);
