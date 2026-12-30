@@ -17,24 +17,26 @@ the interceptor triggers a targeted retry instead of rendering a false diagram.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
 import ast
+from collections.abc import Mapping, Sequence
 import copy
 from dataclasses import dataclass, field
+import json
 import math
+import operator
+from pathlib import Path
+import re
+import subprocess
+import sys
+import threading
+import time
 from typing import Any, Final
 
 import sympy as sp
-from sympy.parsing.sympy_parser import (
-    convert_xor,
-    parse_expr,
-    standard_transformations,
-)
 
 from .geom_solver import solve_scene
 
 SYMPY_HARD_TOL: Final[float] = 1e-6
-_PARSE_TRANSFORMS: Final[tuple[Any, ...]] = standard_transformations + (convert_xor,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,102 +93,193 @@ def _hypot_sym(a: Any, b: Any) -> Any:
     return sp.sqrt(a * a + b * b)
 
 
-def _pow_sym(a: Any, b: Any) -> Any:
-    return a**b
+_GEOM_CALLS: Final = {
+    "sqrt": (sp.sqrt, 1, 1),
+    "sin": (sp.sin, 1, 1),
+    "cos": (sp.cos, 1, 1),
+    "tan": (sp.tan, 1, 1),
+    "asin": (sp.asin, 1, 1),
+    "acos": (sp.acos, 1, 1),
+    "atan": (sp.atan, 1, 1),
+    "atan2": (sp.atan2, 2, 2),
+    "sinh": (sp.sinh, 1, 1),
+    "cosh": (sp.cosh, 1, 1),
+    "tanh": (sp.tanh, 1, 1),
+    "exp": (sp.exp, 1, 1),
+    "log": (sp.log, 1, 2),
+    "ln": (sp.log, 1, 2),
+    "abs": (sp.Abs, 1, 1),
+    "Abs": (sp.Abs, 1, 1),
+    "pow": (operator.pow, 2, 2),
+    "hypot": (_hypot_sym, 2, 2),
+    "min": (sp.Min, 1, 8),
+    "max": (sp.Max, 1, 8),
+}
+_GEOM_OPS: Final = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+    ast.Mod: operator.mod,
+}
+_GEOM_PARSE_SECONDS: Final = 0.25
+_GEOM_MAX_POWER: Final = 32
 
 
-_SAFE_AST_NODES: Final[tuple[type[ast.AST], ...]] = (
-    ast.Expression,
-    ast.BinOp,
-    ast.UnaryOp,
-    ast.Constant,
-    ast.Name,
-    ast.Load,
-    ast.Call,
-    ast.Add,
-    ast.Sub,
-    ast.Mult,
-    ast.Div,
-    ast.Pow,
-    ast.Mod,
-    ast.UAdd,
-    ast.USub,
-)
+def _is_power(node: ast.AST) -> bool:
+    return (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow)) or (
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "pow"
+    )
 
 
-def _assert_safe_math_expr(expr: str) -> None:
-    """Reject any non-mathematical Python syntax (dunders, attributes, subscripts, lambdas)."""
-    if len(expr) > 400:
+def _assert_safe_math_expr(expr: str) -> ast.Expression:
+    """Validate every operation before doing any symbolic arithmetic."""
+    if (
+        not expr
+        or len(expr) > 400
+        or not re.fullmatch(r"[A-Za-z0-9_ .,\t()+*/%^\-]+", expr)
+        or "__" in expr
+    ):
+        raise ValueError("Invalid mathematical expression")
+    if any(abs(int(exp)) > 100 for exp in re.findall(r"\d[eE]([+-]?\d+)", expr)):
+        raise ValueError("Scientific exponent too large")
+    depth = 0
+    for ch in expr:
+        depth += (ch == "(") - (ch == ")")
+        if not 0 <= depth <= 16:
+            raise ValueError("Invalid grouping or excessive nesting")
+    try:
+        tree = ast.parse(expr.replace("^", "**"), mode="eval")
+    except (SyntaxError, RecursionError, ValueError, OverflowError) as exc:
+        raise ValueError("Invalid mathematical expression") from exc
+    if sum(1 for _ in ast.walk(tree)) > 96:
+        raise ValueError("Expression too complex")
+
+    def validate(node: ast.AST, level: int, power_depth: int = 0) -> None:
+        if level > 16:
+            raise ValueError("Expression too deep")
+        if isinstance(node, ast.Name) and not node.id.startswith("_"):
+            return
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            if abs(node.value) > 10**12 or not math.isfinite(node.value):
+                raise ValueError("Number out of range")
+            return
+        if isinstance(node, ast.BinOp) and type(node.op) in _GEOM_OPS:
+            args = [node.left, node.right]
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            args = [node.operand]
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and not node.keywords
+            and node.func.id in _GEOM_CALLS
+        ):
+            _, minimum, maximum = _GEOM_CALLS[node.func.id]
+            if not minimum <= len(node.args) <= maximum:
+                raise ValueError("Invalid argument count")
+            args = node.args
+        else:
+            raise ValueError("Disallowed operation")
+        if _is_power(node):
+            power_depth += 1
+            exponent = args[1]
+            if power_depth > 2 or any(_is_power(n) for n in ast.walk(exponent)):
+                raise ValueError("Nested exponent")
+            if isinstance(exponent, ast.UnaryOp):
+                exponent = exponent.operand
+            if (
+                isinstance(exponent, ast.Constant)
+                and type(exponent.value) in (int, float)
+                and abs(exponent.value) > _GEOM_MAX_POWER
+            ):
+                raise ValueError("Exponent too large")
+        for arg in args:
+            validate(arg, level + 1, power_depth)
+
+    validate(tree.body, 0)
+    return tree
+
+
+def _clean_geom_expr(expr_str: str) -> str:
+    raw = str(expr_str or "")
+    if len(raw) > 402:
         raise ValueError("Expression too long")
-    if "__" in expr or ";" in expr or "\n" in expr or "\r" in expr:
-        raise ValueError("Forbidden token in mathematical expression")
-    py_syntax = expr.replace("^", "**")
-    tree = ast.parse(py_syntax, mode="eval")
-    for node in ast.walk(tree):
-        if not isinstance(node, _SAFE_AST_NODES):
-            raise ValueError(f"Forbidden syntax in mathematical expression: {type(node).__name__}")
-        if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float)):
-            raise ValueError("Non-numeric constant in mathematical expression")
-        if isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name) or node.keywords:
-                raise ValueError("Only direct positional math function calls are allowed")
+    cleaned = raw.strip()
+    if cleaned.startswith("$") and cleaned.endswith("$"):
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
 
 
 def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) -> sp.Expr:
-    """Safely parse a mathematical expression string into a SymPy ``Expr``."""
-    x, y, z, t = sp.symbols("x y z t", real=True)
-    local_dict: dict[str, Any] = {
-        "x": x,
-        "y": y,
-        "z": z,
-        "t": t,
-        "pi": sp.pi,
-        "e": sp.E,
-        "E": sp.E,
-        "sqrt": sp.sqrt,
-        "sin": sp.sin,
-        "cos": sp.cos,
-        "tan": sp.tan,
-        "asin": sp.asin,
-        "acos": sp.acos,
-        "atan": sp.atan,
-        "atan2": sp.atan2,
-        "sinh": sp.sinh,
-        "cosh": sp.cosh,
-        "tanh": sp.tanh,
-        "exp": sp.exp,
-        "log": sp.log,
-        "ln": sp.log,
-        "abs": sp.Abs,
-        "Abs": sp.Abs,
-        "pow": _pow_sym,
-        "hypot": _hypot_sym,
-        "min": sp.Min,
-        "max": sp.Max,
-    }
-    if extra_locals:
-        for k, v in extra_locals.items():
-            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
-                local_dict[str(k)] = sp.nsimplify(float(v), rational=False)
-            elif isinstance(v, sp.Basic):
-                local_dict[str(k)] = v
-    cleaned = str(expr_str or "").strip().replace("$", "")
-    _assert_safe_math_expr(cleaned)
-    safe_globals: dict[str, Any] = {
-        "__builtins__": {},
-        "Symbol": sp.Symbol,
-        "Integer": sp.Integer,
-        "Float": sp.Float,
-        "Rational": sp.Rational,
-        "Function": sp.Function,
-    }
-    return parse_expr(
-        cleaned,
-        local_dict=local_dict,
-        global_dict=safe_globals,
-        transformations=_PARSE_TRANSFORMS,
-        evaluate=True,
-    )
+    """Interpret a small numeric AST with no Python evaluation or automatic symbols."""
+    deadline = time.monotonic() + _GEOM_PARSE_SECONDS
+    tree = _assert_safe_math_expr(_clean_geom_expr(expr_str))
+    names = {name: sp.Symbol(name, real=True) for name in ("x", "y", "z", "t")}
+    names.update({"pi": sp.pi, "e": sp.E, "E": sp.E})
+
+    def read_name(name: str) -> sp.Expr:
+        if name in names:
+            return names[name]
+        value = extra_locals.get(name) if extra_locals else None
+        if type(value) in (int, float) and abs(value) <= 10**12 and math.isfinite(value):
+            return sp.Rational(str(value))
+        if isinstance(value, (sp.Rational, sp.Float)) and value.is_finite and abs(value) <= 10**12:
+            return value
+        raise ValueError("Undeclared variable or non-numeric parameter")
+
+    def interpret(node: ast.AST) -> sp.Expr:
+        if time.monotonic() >= deadline:
+            raise ValueError("Expression exceeded its time budget")
+        if isinstance(node, ast.Constant):
+            return sp.Rational(str(node.value))
+        if isinstance(node, ast.Name):
+            return read_name(node.id)
+        if isinstance(node, ast.UnaryOp):
+            operand = interpret(node.operand)
+            return -operand if isinstance(node.op, ast.USub) else operand
+        if isinstance(node, ast.BinOp):
+            args = [interpret(node.left), interpret(node.right)]
+            function = _GEOM_OPS[type(node.op)]
+            if isinstance(node.op, (ast.Div, ast.Mod)) and args[1].is_zero:
+                raise ValueError("Zero divisor")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            args = [interpret(child) for child in node.args]
+            function = _GEOM_CALLS[node.func.id][0]
+            if (
+                node.func.id in {"sinh", "cosh", "tanh", "exp"}
+                and args[0].is_number
+                and abs(float(args[0])) > 100
+            ):
+                raise ValueError("Exponential argument too large")
+        else:
+            raise ValueError("Invalid expression")
+        if _is_power(node):
+            base, exponent = args
+            if exponent.is_number:
+                if abs(float(exponent)) > _GEOM_MAX_POWER or (
+                    base.is_zero and exponent.is_nonpositive
+                ):
+                    raise ValueError("Invalid exponent")
+            elif not exponent.is_Symbol:
+                raise ValueError("Unsupported symbolic exponent")
+        result = function(*args)
+        if result.has(sp.zoo, sp.nan, sp.oo, -sp.oo, sp.I) or result.is_real is False:
+            raise ValueError("Non-real or undefined value")
+        if any(
+            max(int(r.p).bit_length(), int(r.q).bit_length()) > 1024
+            for r in result.atoms(sp.Rational)
+        ):
+            raise ValueError("Oversized result")
+        return result
+
+    try:
+        result = interpret(tree.body)
+        if time.monotonic() >= deadline:
+            raise ValueError("Expression exceeded its time budget")
+        return result
+    except (TypeError, ArithmeticError, NotImplementedError, RecursionError) as exc:
+        raise ValueError("Invalid mathematical expression") from exc
 
 
 def _as_real_float(val: Any) -> float | None:
@@ -313,15 +406,17 @@ def _add_failure(
     fix_hint: str,
 ) -> None:
     checks.append(SymPyCheck(name, category, residual, tol, False, expected, actual, message))
-    diags.append({
-        "code": code,
-        "target": target,
-        "residual": residual,
-        "expected": expected,
-        "actual": actual,
-        "message": message,
-        "fix_hint": fix_hint,
-    })
+    diags.append(
+        {
+            "code": code,
+            "target": target,
+            "residual": residual,
+            "expected": expected,
+            "actual": actual,
+            "message": message,
+            "fix_hint": fix_hint,
+        }
+    )
 
 
 _CONSTRAINT_KIND_ALIASES: Final[dict[str, str]] = {
@@ -354,7 +449,11 @@ def _eval_constraint_residual_readonly(
         pa, pb = _pt_coords(sol, aid), _pt_coords(sol, bid)
         if not (pa and pb):
             return (bid or aid, math.inf, f"dist({aid},{bid})")
-        return (bid, abs(math.hypot(pb[0] - pa[0], pb[1] - pa[1]) - float(c["value"])), f"dist({aid},{bid})={c['value']}")
+        return (
+            bid,
+            abs(math.hypot(pb[0] - pa[0], pb[1] - pa[1]) - float(c["value"])),
+            f"dist({aid},{bid})={c['value']}",
+        )
     if kind == "collinear":
         aid, bid, cid = str(c.get("a") or ""), str(c.get("b") or ""), str(c.get("c") or "")
         pa, pb, pc = _pt_coords(sol, aid), _pt_coords(sol, bid), _pt_coords(sol, cid)
@@ -364,7 +463,11 @@ def _eval_constraint_residual_readonly(
         ab_len = math.hypot(abx, aby)
         if ab_len < 1e-12:
             return (aid, math.inf, f"collinear({aid},{bid},{cid})")
-        return (cid, abs(abx * (pc[1] - pa[1]) - aby * (pc[0] - pa[0])) / ab_len, f"collinear({aid},{bid},{cid})")
+        return (
+            cid,
+            abs(abx * (pc[1] - pa[1]) - aby * (pc[0] - pa[0])) / ab_len,
+            f"collinear({aid},{bid},{cid})",
+        )
     if kind == "perpendicular":
         aid = str(c.get("a") or "")
         vid = str(c["vertex"]) if c.get("vertex") else str(c.get("b") or "")
@@ -440,7 +543,10 @@ def _eval_constraint_residual_readonly(
         fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
         if kind == "fn_extremum":
             df_val = _as_real_float(sp.diff(f_sym, x).subs(x, sp.Float(pp[0])))
-            res = max(abs(df_val) if df_val is not None else math.inf, abs(pp[1] - fy_val) if fy_val is not None else math.inf)
+            res = max(
+                abs(df_val) if df_val is not None else math.inf,
+                abs(pp[1] - fy_val) if fy_val is not None else math.inf,
+            )
         elif kind == "fn_root":
             res = max(abs(fy_val) if fy_val is not None else math.inf, abs(pp[1]))
         else:
@@ -449,7 +555,108 @@ def _eval_constraint_residual_readonly(
     return None
 
 
+# User-supplied functions can reach solve/integrate. A parser deadline alone
+# cannot interrupt a single slow CAS operation. Keep these checks out of the
+# server process, with a fixed entry point and JSON-only input/output.
+_GEOM_WORKERS = threading.BoundedSemaphore(2)
+_GEOM_WORKER = """
+import json, sys
+from dataclasses import asdict
+sys.path.insert(0, sys.argv[1])
+from deeptutor.learning.atlas.kit_v2.geom_sympy_verifier import _check_geom_scene
+payload = json.loads(sys.stdin.buffer.read())
+try:
+    result = _check_geom_scene(**payload)
+except Exception:
+    print("null")
+else:
+    print(json.dumps(asdict(result), ensure_ascii=True))
+"""
+
+
+def _geom_failure(code: str) -> SymPyVerificationResult:
+    message = (
+        "Symbolic check timed out."
+        if code == "SYMPY_TIMEOUT"
+        else "Invalid or unsupported geometry expression."
+    )
+    diagnostic = {
+        "code": code,
+        "target": "scene",
+        "message": message,
+        "fix_hint": "Check the expression syntax, size and real domain.",
+    }
+    return SymPyVerificationResult(False, 0.0, diagnostics=[diagnostic], needs_retry=True)
+
+
 def verify_and_repair_geom_scene(
+    scene: Mapping[str, Any],
+    *,
+    constraints: Sequence[Mapping[str, Any]] | None = None,
+    tol: float = SYMPY_HARD_TOL,
+) -> SymPyVerificationResult:
+    """Verify trusted geometric primitives locally and isolate user-defined expressions."""
+    try:
+        items = list(constraints or ())
+        all_constraints = [*items, *(scene.get("sympy_constraints") or ())]
+        if len(all_constraints) > 128 or not math.isfinite(tol) or tol <= 0:
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
+        formulas = [
+            str(c[key]) for c in all_constraints for key in ("fn", "equation") if c.get(key)
+        ]
+        if (
+            not formulas
+            and not scene.get("invariants")
+            and not any("expr" in node for node in scene.get("nodes") or ())
+            and not any(c.get("fn_id") for c in all_constraints)
+        ):
+            return _check_geom_scene(scene, constraints=items, tol=tol)
+        for raw in formulas:
+            _assert_safe_math_expr(_clean_geom_expr(raw))
+        data = json.dumps(
+            {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
+        ).encode()
+        if len(data) > 256 * 1024 or not _GEOM_WORKERS.acquire(blocking=False):
+            return _geom_failure("SYMPY_UNAVAILABLE")
+        try:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    "-c",
+                    _GEOM_WORKER,
+                    str(Path(__file__).resolve().parents[4]),
+                ],
+                input=data,
+                capture_output=True,
+                timeout=6.0,
+                check=True,
+            )
+        finally:
+            _GEOM_WORKERS.release()
+        result = json.loads(proc.stdout)
+        if not isinstance(result, dict):
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
+        result["checks"] = [SymPyCheck(**entry) for entry in result["checks"]]
+        result["repairs"] = [SymPyRepair(**entry) for entry in result["repairs"]]
+        return SymPyVerificationResult(**result)
+    except subprocess.TimeoutExpired:
+        return _geom_failure("SYMPY_TIMEOUT")
+    except (
+        OSError,
+        subprocess.SubprocessError,
+        TypeError,
+        ValueError,
+        KeyError,
+        AttributeError,
+        ArithmeticError,
+        RecursionError,
+    ):
+        return _geom_failure("INVALID_GEOM_EXPRESSION")
+
+
+def _check_geom_scene(
     scene: Mapping[str, Any],
     *,
     constraints: Sequence[Mapping[str, Any]] | None = None,
@@ -470,30 +677,55 @@ def verify_and_repair_geom_scene(
         sol = solve_scene(working)
     except Exception as exc:
         _add_failure(
-            checks, diags,
-            name="scene_solve", category="solver", residual=math.inf, tol=tol,
-            expected="acyclic valid scene", actual=str(exc), target="scene",
-            code="SOLVER_EXCEPTION", message=f"Scene failed to solve: {exc}",
+            checks,
+            diags,
+            name="scene_solve",
+            category="solver",
+            residual=math.inf,
+            tol=tol,
+            expected="acyclic valid scene",
+            actual=str(exc),
+            target="scene",
+            code="SOLVER_EXCEPTION",
+            message=f"Scene failed to solve: {exc}",
             fix_hint="Ensure node DAG has no cycles and expressions are syntactically valid.",
         )
-        return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+        return SymPyVerificationResult(
+            False, math.inf, checks, repairs, None, diags, needs_retry=True
+        )
 
     engine = str(working.get("engine") or "euclid2d")
-    param_env = {k: float(v) for k, v in sol.env.items() if isinstance(v, (int, float)) and math.isfinite(float(v))}
+    param_env = {
+        k: float(v)
+        for k, v in sol.env.items()
+        if isinstance(v, (int, float)) and math.isfinite(float(v))
+    }
 
     def _resolve() -> Any:
         nonlocal sol, param_env
         sol = solve_scene(working)
-        param_env = {k: float(v) for k, v in sol.env.items() if isinstance(v, (int, float)) and math.isfinite(float(v))}
+        param_env = {
+            k: float(v)
+            for k, v in sol.env.items()
+            if isinstance(v, (int, float)) and math.isfinite(float(v))
+        }
         return sol
 
     def _require_pt(pid: str, cname: str, category: str = "geometry") -> tuple[float, float] | None:
         pt = _pt_coords(sol, pid)
         if pt is None:
             _add_failure(
-                checks, diags, name=cname, category=category, residual=math.inf, tol=tol,
-                expected=f"defined point '{pid}'", actual="missing/undefined", target=pid or cname,
-                code="MISSING_POINT_NODE", message=f"Constraint '{cname}' references missing or undefined point '{pid}'.",
+                checks,
+                diags,
+                name=cname,
+                category=category,
+                residual=math.inf,
+                tol=tol,
+                expected=f"defined point '{pid}'",
+                actual="missing/undefined",
+                target=pid or cname,
+                code="MISSING_POINT_NODE",
+                message=f"Constraint '{cname}' references missing or undefined point '{pid}'.",
                 fix_hint=f"Ensure point node '{pid}' exists in scene nodes and evaluates to finite coordinates.",
             )
         return pt
@@ -513,7 +745,11 @@ def verify_and_repair_geom_scene(
                 dist_by_point.setdefault(aid, []).append((idx, bid, val))
     handled_dist_indices: set[int] = set()
     for pid, items in dist_by_point.items():
-        if len(items) == 2 and items[0][0] not in handled_dist_indices and items[1][0] not in handled_dist_indices:
+        if (
+            len(items) == 2
+            and items[0][0] not in handled_dist_indices
+            and items[1][0] not in handled_dist_indices
+        ):
             (i1, o1, r1), (i2, o2, r2) = items
             pa = _pt_coords(sol, o1)
             pb = _pt_coords(sol, o2)
@@ -523,8 +759,16 @@ def verify_and_repair_geom_scene(
                 d2_err = abs(math.hypot(pp[0] - pb[0], pp[1] - pb[1]) - r2)
                 if max(d1_err, d2_err) >= tol:
                     xs, ys = sp.symbols("xs ys", real=True)
-                    eq1 = (xs - sp.Float(pa[0])) ** 2 + (ys - sp.Float(pa[1])) ** 2 - sp.Float(r1) ** 2
-                    eq2 = (xs - sp.Float(pb[0])) ** 2 + (ys - sp.Float(pb[1])) ** 2 - sp.Float(r2) ** 2
+                    eq1 = (
+                        (xs - sp.Float(pa[0])) ** 2
+                        + (ys - sp.Float(pa[1])) ** 2
+                        - sp.Float(r1) ** 2
+                    )
+                    eq2 = (
+                        (xs - sp.Float(pb[0])) ** 2
+                        + (ys - sp.Float(pb[1])) ** 2
+                        - sp.Float(r2) ** 2
+                    )
                     raw_sols = sp.solve([eq1, eq2], (xs, ys), dict=True)
                     real_pts: list[tuple[float, float]] = []
                     for sdict in raw_sols:
@@ -535,25 +779,49 @@ def verify_and_repair_geom_scene(
                     if not real_pts:
                         d_ab = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
                         _add_failure(
-                            checks, diags,
-                            name=f"coupled_distance_{pid}", category="geometry",
-                            residual=abs(d_ab - (r1 + r2)), tol=tol,
-                            expected=f"|r1-r2| <= d <= r1+r2 ({abs(r1-r2):.3f}..{r1+r2:.3f})",
-                            actual=f"d={d_ab:.4f}", target=pid, code="INFEASIBLE_DISTANCES",
+                            checks,
+                            diags,
+                            name=f"coupled_distance_{pid}",
+                            category="geometry",
+                            residual=abs(d_ab - (r1 + r2)),
+                            tol=tol,
+                            expected=f"|r1-r2| <= d <= r1+r2 ({abs(r1 - r2):.3f}..{r1 + r2:.3f})",
+                            actual=f"d={d_ab:.4f}",
+                            target=pid,
+                            code="INFEASIBLE_DISTANCES",
                             message=f"Point '{pid}' cannot simultaneously satisfy d({o1},{pid})={r1} and d({o2},{pid})={r2} (center distance {d_ab:.4f}).",
                             fix_hint="Verify triangle inequality / circle radii so the two distance circles intersect.",
                         )
                         handled_dist_indices.update((i1, i2))
                     else:
                         best = min(real_pts, key=lambda q: math.hypot(q[0] - pp[0], q[1] - pp[1]))
-                        if _update_free_point(working, pid, best[0], best[1], repairs, "SymPy circle-circle distance repair"):
+                        if _update_free_point(
+                            working,
+                            pid,
+                            best[0],
+                            best[1],
+                            repairs,
+                            "SymPy circle-circle distance repair",
+                        ):
                             _resolve()
                             pp2 = _pt_coords(sol, pid) or best
                             res_new = max(
                                 abs(math.hypot(pp2[0] - pa[0], pp2[1] - pa[1]) - r1),
                                 abs(math.hypot(pp2[0] - pb[0], pp2[1] - pb[1]) - r2),
                             )
-                            checks.append(SymPyCheck(f"coupled_distance_{pid}", "geometry", res_new, tol, res_new < tol, f"({r1},{r2})", f"res={res_new:.2e}", "Auto-repaired via SymPy", auto_fixed=True))
+                            checks.append(
+                                SymPyCheck(
+                                    f"coupled_distance_{pid}",
+                                    "geometry",
+                                    res_new,
+                                    tol,
+                                    res_new < tol,
+                                    f"({r1},{r2})",
+                                    f"res={res_new:.2e}",
+                                    "Auto-repaired via SymPy",
+                                    auto_fixed=True,
+                                )
+                            )
                             handled_dist_indices.update((i1, i2))
 
     # 2. Process explicit constraints
@@ -569,9 +837,17 @@ def verify_and_repair_geom_scene(
             pa, pb = _pt_coords(sol, aid), _pt_coords(sol, bid)
             if pa is None or pb is None or target_d <= 0.0:
                 _add_failure(
-                    checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol,
-                    expected=f"d={target_d} > 0", actual="undefined", target=bid or aid,
-                    code="INVALID_DISTANCE", message=f"Distance constraint {aid}-{bid} has invalid/undefined point or non-positive distance.",
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected=f"d={target_d} > 0",
+                    actual="undefined",
+                    target=bid or aid,
+                    code="INVALID_DISTANCE",
+                    message=f"Distance constraint {aid}-{bid} has invalid/undefined point or non-positive distance.",
                     fix_hint="Provide finite point coordinates and positive target distance.",
                 )
                 continue
@@ -581,20 +857,70 @@ def verify_and_repair_geom_scene(
                 dx, dy = pb[0] - pa[0], pb[1] - pa[1]
                 ux, uy = (dx / cur_d, dy / cur_d) if cur_d > 1e-12 else (1.0, 0.0)
                 nx, ny = pa[0] + target_d * ux, pa[1] + target_d * uy
-                if _update_free_point(working, bid, nx, ny, repairs, f"SymPy snapped dist({aid},{bid})={target_d}"):
+                if _update_free_point(
+                    working, bid, nx, ny, repairs, f"SymPy snapped dist({aid},{bid})={target_d}"
+                ):
                     _resolve()
                     pb2 = _pt_coords(sol, bid) or (nx, ny)
                     res2 = abs(math.hypot(pb2[0] - pa[0], pb2[1] - pa[1]) - target_d)
-                    checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, f"{target_d}", f"{math.hypot(pb2[0]-pa[0], pb2[1]-pa[1]):.8f}", "Auto-repaired distance", auto_fixed=True))
-                elif _update_free_point(working, aid, pb[0] - target_d * ux, pb[1] - target_d * uy, repairs, f"SymPy snapped dist({aid},{bid})={target_d}"):
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "geometry",
+                            res2,
+                            tol,
+                            res2 < tol,
+                            f"{target_d}",
+                            f"{math.hypot(pb2[0] - pa[0], pb2[1] - pa[1]):.8f}",
+                            "Auto-repaired distance",
+                            auto_fixed=True,
+                        )
+                    )
+                elif _update_free_point(
+                    working,
+                    aid,
+                    pb[0] - target_d * ux,
+                    pb[1] - target_d * uy,
+                    repairs,
+                    f"SymPy snapped dist({aid},{bid})={target_d}",
+                ):
                     _resolve()
                     pa2 = _pt_coords(sol, aid) or (pb[0] - target_d * ux, pb[1] - target_d * uy)
                     res2 = abs(math.hypot(pb[0] - pa2[0], pb[1] - pa2[1]) - target_d)
-                    checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, f"{target_d}", f"{math.hypot(pb[0]-pa2[0], pb[1]-pa2[1]):.8f}", "Auto-repaired distance", auto_fixed=True))
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "geometry",
+                            res2,
+                            tol,
+                            res2 < tol,
+                            f"{target_d}",
+                            f"{math.hypot(pb[0] - pa2[0], pb[1] - pa2[1]):.8f}",
+                            "Auto-repaired distance",
+                            auto_fixed=True,
+                        )
+                    )
                 else:
-                    _add_failure(checks, diags, name=cname, category="geometry", residual=res, tol=tol, expected=f"{target_d}", actual=f"{cur_d:.6f}", target=bid, code="DISTANCE_RESIDUAL", message=f"dist({aid},{bid})={cur_d:.6f} != {target_d}", fix_hint=f"Adjust coordinates of '{bid}' so dist({aid},{bid}) = {target_d}.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="geometry",
+                        residual=res,
+                        tol=tol,
+                        expected=f"{target_d}",
+                        actual=f"{cur_d:.6f}",
+                        target=bid,
+                        code="DISTANCE_RESIDUAL",
+                        message=f"dist({aid},{bid})={cur_d:.6f} != {target_d}",
+                        fix_hint=f"Adjust coordinates of '{bid}' so dist({aid},{bid}) = {target_d}.",
+                    )
             else:
-                checks.append(SymPyCheck(cname, "geometry", res, tol, True, f"{target_d}", f"{cur_d:.8f}", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        cname, "geometry", res, tol, True, f"{target_d}", f"{cur_d:.8f}", "ok"
+                    )
+                )
 
         elif kind == "collinear":
             aid, bid, cid = str(c.get("a") or ""), str(c.get("b") or ""), str(c.get("c") or "")
@@ -606,24 +932,75 @@ def verify_and_repair_geom_scene(
             abx, aby = pb[0] - pa[0], pb[1] - pa[1]
             ab_len = math.hypot(abx, aby)
             if ab_len < 1e-12:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol, expected="distinct A, B", actual="coincident", target=aid, code="DEGENERATE_LINE", message=f"Collinearity base points {aid}, {bid} coincide.", fix_hint="Separate A and B.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="distinct A, B",
+                    actual="coincident",
+                    target=aid,
+                    code="DEGENERATE_LINE",
+                    message=f"Collinearity base points {aid}, {bid} coincide.",
+                    fix_hint="Separate A and B.",
+                )
                 continue
             dist_perp = abs(abx * (pc[1] - pa[1]) - aby * (pc[0] - pa[0])) / ab_len
             if dist_perp >= tol:
                 ts = sp.Symbol("t", real=True)
                 px_e = sp.Float(pa[0]) + ts * sp.Float(abx)
                 py_e = sp.Float(pa[1]) + ts * sp.Float(aby)
-                dot_eq = (px_e - sp.Float(pc[0])) * sp.Float(abx) + (py_e - sp.Float(pc[1])) * sp.Float(aby)
+                dot_eq = (px_e - sp.Float(pc[0])) * sp.Float(abx) + (
+                    py_e - sp.Float(pc[1])
+                ) * sp.Float(aby)
                 t_sol = _real_roots_of(dot_eq, ts)
-                if t_sol and _update_free_point(working, cid, pa[0] + t_sol[0] * abx, pa[1] + t_sol[0] * aby, repairs, f"SymPy projected {cid} onto line {aid}{bid}"):
+                if t_sol and _update_free_point(
+                    working,
+                    cid,
+                    pa[0] + t_sol[0] * abx,
+                    pa[1] + t_sol[0] * aby,
+                    repairs,
+                    f"SymPy projected {cid} onto line {aid}{bid}",
+                ):
                     _resolve()
                     pc2 = _pt_coords(sol, cid) or pc
                     res2 = abs(abx * (pc2[1] - pa[1]) - aby * (pc2[0] - pa[0])) / ab_len
-                    checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, "0", f"{res2:.2e}", "Auto-repaired collinearity", auto_fixed=True))
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "geometry",
+                            res2,
+                            tol,
+                            res2 < tol,
+                            "0",
+                            f"{res2:.2e}",
+                            "Auto-repaired collinearity",
+                            auto_fixed=True,
+                        )
+                    )
                 else:
-                    _add_failure(checks, diags, name=cname, category="geometry", residual=dist_perp, tol=tol, expected="0", actual=f"{dist_perp:.6e}", target=cid, code="NOT_COLLINEAR", message=f"Point {cid} is {dist_perp:.4e} off line {aid}{bid}.", fix_hint=f"Move '{cid}' onto line {aid}{bid}.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="geometry",
+                        residual=dist_perp,
+                        tol=tol,
+                        expected="0",
+                        actual=f"{dist_perp:.6e}",
+                        target=cid,
+                        code="NOT_COLLINEAR",
+                        message=f"Point {cid} is {dist_perp:.4e} off line {aid}{bid}.",
+                        fix_hint=f"Move '{cid}' onto line {aid}{bid}.",
+                    )
             else:
-                checks.append(SymPyCheck(cname, "geometry", dist_perp, tol, True, "0", f"{dist_perp:.2e}", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        cname, "geometry", dist_perp, tol, True, "0", f"{dist_perp:.2e}", "ok"
+                    )
+                )
 
         elif kind == "perpendicular":
             aid = str(c.get("a") or "")
@@ -642,41 +1019,136 @@ def verify_and_repair_geom_scene(
             u2x, u2y = pc[0] - pv[0], pc[1] - pv[1]
             n1, n2 = math.hypot(u1x, u1y), math.hypot(u2x, u2y)
             if n1 < 1e-12 or n2 < 1e-12:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol, expected="non-zero legs", actual="degenerate", target=vid, code="DEGENERATE_PERP", message="Perpendicular constraint has zero-length leg.", fix_hint="Ensure vertices are distinct.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="non-zero legs",
+                    actual="degenerate",
+                    target=vid,
+                    code="DEGENERATE_PERP",
+                    message="Perpendicular constraint has zero-length leg.",
+                    fix_hint="Ensure vertices are distinct.",
+                )
                 continue
             cos_err = abs((u1x * u2x + u1y * u2y) / (n1 * n2))
             if cos_err >= tol:
                 p_pos = (pv[0] - (u1y / n1) * n2, pv[1] + (u1x / n1) * n2)
                 p_neg = (pv[0] + (u1y / n1) * n2, pv[1] - (u1x / n1) * n2)
-                best = p_pos if math.hypot(p_pos[0] - pc[0], p_pos[1] - pc[1]) <= math.hypot(p_neg[0] - pc[0], p_neg[1] - pc[1]) else p_neg
-                if _update_free_point(working, cid, best[0], best[1], repairs, f"SymPy snapped ∠{aid}{vid}{cid} to 90°"):
+                best = (
+                    p_pos
+                    if math.hypot(p_pos[0] - pc[0], p_pos[1] - pc[1])
+                    <= math.hypot(p_neg[0] - pc[0], p_neg[1] - pc[1])
+                    else p_neg
+                )
+                if _update_free_point(
+                    working,
+                    cid,
+                    best[0],
+                    best[1],
+                    repairs,
+                    f"SymPy snapped ∠{aid}{vid}{cid} to 90°",
+                ):
                     _resolve()
                     pc2 = _pt_coords(sol, cid) or best
                     u2x2, u2y2 = pc2[0] - pv[0], pc2[1] - pv[1]
-                    res2 = abs((u1x * u2x2 + u1y * u2y2) / (n1 * max(1e-12, math.hypot(u2x2, u2y2))))
-                    checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, "90°", f"cos={res2:.2e}", "Auto-repaired right angle", auto_fixed=True))
+                    res2 = abs(
+                        (u1x * u2x2 + u1y * u2y2) / (n1 * max(1e-12, math.hypot(u2x2, u2y2)))
+                    )
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "geometry",
+                            res2,
+                            tol,
+                            res2 < tol,
+                            "90°",
+                            f"cos={res2:.2e}",
+                            "Auto-repaired right angle",
+                            auto_fixed=True,
+                        )
+                    )
                 else:
                     # Fallback: try moving free point `aid` perpendicular to `u2`
                     q_pos = (pv[0] - (u2y / n2) * n1, pv[1] + (u2x / n2) * n1)
                     q_neg = (pv[0] + (u2y / n2) * n1, pv[1] - (u2x / n2) * n1)
-                    best_a = q_pos if math.hypot(q_pos[0] - pa[0], q_pos[1] - pa[1]) <= math.hypot(q_neg[0] - pa[0], q_neg[1] - pa[1]) else q_neg
-                    if _update_free_point(working, aid, best_a[0], best_a[1], repairs, f"SymPy snapped ∠{aid}{vid}{cid} to 90° via {aid}"):
+                    best_a = (
+                        q_pos
+                        if math.hypot(q_pos[0] - pa[0], q_pos[1] - pa[1])
+                        <= math.hypot(q_neg[0] - pa[0], q_neg[1] - pa[1])
+                        else q_neg
+                    )
+                    if _update_free_point(
+                        working,
+                        aid,
+                        best_a[0],
+                        best_a[1],
+                        repairs,
+                        f"SymPy snapped ∠{aid}{vid}{cid} to 90° via {aid}",
+                    ):
                         _resolve()
                         pa2 = _pt_coords(sol, aid) or best_a
                         u1x2, u1y2 = pa2[0] - pv[0], pa2[1] - pv[1]
-                        res2 = abs((u1x2 * u2x + u1y2 * u2y) / (max(1e-12, math.hypot(u1x2, u1y2)) * n2))
-                        checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, "90°", f"cos={res2:.2e}", "Auto-repaired right angle", auto_fixed=True))
+                        res2 = abs(
+                            (u1x2 * u2x + u1y2 * u2y) / (max(1e-12, math.hypot(u1x2, u1y2)) * n2)
+                        )
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "geometry",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                "90°",
+                                f"cos={res2:.2e}",
+                                "Auto-repaired right angle",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="geometry", residual=cos_err, tol=tol, expected="90° (cos=0)", actual=f"cos={cos_err:.6e}", target=cid, code="NOT_PERPENDICULAR", message=f"Angle {aid}-{vid}-{cid} deviates from 90° (|cos|={cos_err:.4e}).", fix_hint=f"Make vector {vid}{cid} perpendicular to {vid}{aid}.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="geometry",
+                            residual=cos_err,
+                            tol=tol,
+                            expected="90° (cos=0)",
+                            actual=f"cos={cos_err:.6e}",
+                            target=cid,
+                            code="NOT_PERPENDICULAR",
+                            message=f"Angle {aid}-{vid}-{cid} deviates from 90° (|cos|={cos_err:.4e}).",
+                            fix_hint=f"Make vector {vid}{cid} perpendicular to {vid}{aid}.",
+                        )
             else:
-                checks.append(SymPyCheck(cname, "geometry", cos_err, tol, True, "90°", f"cos={cos_err:.2e}", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        cname, "geometry", cos_err, tol, True, "90°", f"cos={cos_err:.2e}", "ok"
+                    )
+                )
 
         elif kind == "angle_deg":
             aid = str(c.get("a") or "")
             vid = str(c.get("vertex") or c.get("b") or "")
             cid = str(c.get("c") or (c.get("b") if c.get("vertex") else "") or "")
             if c.get("value") is None:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol, expected="angle value", actual="missing", target=cname, code="MISSING_ANGLE_VALUE", message="angle_deg constraint missing 'value'.", fix_hint="Provide numeric angle in degrees.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="angle value",
+                    actual="missing",
+                    target=cname,
+                    code="MISSING_ANGLE_VALUE",
+                    message="angle_deg constraint missing 'value'.",
+                    fix_hint="Provide numeric angle in degrees.",
+                )
                 continue
             target_deg = float(c["value"])
             pa = _require_pt(aid, cname)
@@ -688,39 +1160,133 @@ def verify_and_repair_geom_scene(
             u2x, u2y = pc[0] - pv[0], pc[1] - pv[1]
             n1, n2 = math.hypot(u1x, u1y), math.hypot(u2x, u2y)
             if n1 < 1e-12 or n2 < 1e-12:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol, expected="non-zero legs", actual="degenerate", target=vid, code="DEGENERATE_ANGLE", message="Angle constraint has zero-length leg.", fix_hint="Ensure vertices are distinct.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="non-zero legs",
+                    actual="degenerate",
+                    target=vid,
+                    code="DEGENERATE_ANGLE",
+                    message="Angle constraint has zero-length leg.",
+                    fix_hint="Ensure vertices are distinct.",
+                )
                 continue
-            cur_deg = math.degrees(math.acos(max(-1.0, min(1.0, (u1x * u2x + u1y * u2y) / (n1 * n2)))))
+            cur_deg = math.degrees(
+                math.acos(max(-1.0, min(1.0, (u1x * u2x + u1y * u2y) / (n1 * n2))))
+            )
             res = abs(cur_deg - target_deg)
             if res >= tol:
                 base_a = math.atan2(u1y, u1x)
                 rad = math.radians(target_deg)
                 p1 = (pv[0] + n2 * math.cos(base_a + rad), pv[1] + n2 * math.sin(base_a + rad))
                 p2 = (pv[0] + n2 * math.cos(base_a - rad), pv[1] + n2 * math.sin(base_a - rad))
-                best = p1 if math.hypot(p1[0] - pc[0], p1[1] - pc[1]) <= math.hypot(p2[0] - pc[0], p2[1] - pc[1]) else p2
-                if _update_free_point(working, cid, best[0], best[1], repairs, f"SymPy snapped ∠{aid}{vid}{cid}={target_deg}°"):
+                best = (
+                    p1
+                    if math.hypot(p1[0] - pc[0], p1[1] - pc[1])
+                    <= math.hypot(p2[0] - pc[0], p2[1] - pc[1])
+                    else p2
+                )
+                if _update_free_point(
+                    working,
+                    cid,
+                    best[0],
+                    best[1],
+                    repairs,
+                    f"SymPy snapped ∠{aid}{vid}{cid}={target_deg}°",
+                ):
                     _resolve()
                     pc2 = _pt_coords(sol, cid) or best
                     v2x, v2y = pc2[0] - pv[0], pc2[1] - pv[1]
-                    new_deg = math.degrees(math.acos(max(-1.0, min(1.0, (u1x * v2x + u1y * v2y) / (n1 * math.hypot(v2x, v2y))))))
+                    new_deg = math.degrees(
+                        math.acos(
+                            max(
+                                -1.0,
+                                min(1.0, (u1x * v2x + u1y * v2y) / (n1 * math.hypot(v2x, v2y))),
+                            )
+                        )
+                    )
                     res2 = abs(new_deg - target_deg)
-                    checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, f"{target_deg}°", f"{new_deg:.8f}°", "Auto-repaired angle", auto_fixed=True))
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "geometry",
+                            res2,
+                            tol,
+                            res2 < tol,
+                            f"{target_deg}°",
+                            f"{new_deg:.8f}°",
+                            "Auto-repaired angle",
+                            auto_fixed=True,
+                        )
+                    )
                 else:
                     base_c = math.atan2(u2y, u2x)
                     q1 = (pv[0] + n1 * math.cos(base_c + rad), pv[1] + n1 * math.sin(base_c + rad))
                     q2 = (pv[0] + n1 * math.cos(base_c - rad), pv[1] + n1 * math.sin(base_c - rad))
-                    best_a = q1 if math.hypot(q1[0] - pa[0], q1[1] - pa[1]) <= math.hypot(q2[0] - pa[0], q2[1] - pa[1]) else q2
-                    if _update_free_point(working, aid, best_a[0], best_a[1], repairs, f"SymPy snapped ∠{aid}{vid}{cid}={target_deg}° via {aid}"):
+                    best_a = (
+                        q1
+                        if math.hypot(q1[0] - pa[0], q1[1] - pa[1])
+                        <= math.hypot(q2[0] - pa[0], q2[1] - pa[1])
+                        else q2
+                    )
+                    if _update_free_point(
+                        working,
+                        aid,
+                        best_a[0],
+                        best_a[1],
+                        repairs,
+                        f"SymPy snapped ∠{aid}{vid}{cid}={target_deg}° via {aid}",
+                    ):
                         _resolve()
                         pa2 = _pt_coords(sol, aid) or best_a
                         v1x, v1y = pa2[0] - pv[0], pa2[1] - pv[1]
-                        new_deg = math.degrees(math.acos(max(-1.0, min(1.0, (v1x * u2x + v1y * u2y) / (math.hypot(v1x, v1y) * n2)))))
+                        new_deg = math.degrees(
+                            math.acos(
+                                max(
+                                    -1.0,
+                                    min(1.0, (v1x * u2x + v1y * u2y) / (math.hypot(v1x, v1y) * n2)),
+                                )
+                            )
+                        )
                         res2 = abs(new_deg - target_deg)
-                        checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, f"{target_deg}°", f"{new_deg:.8f}°", "Auto-repaired angle", auto_fixed=True))
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "geometry",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                f"{target_deg}°",
+                                f"{new_deg:.8f}°",
+                                "Auto-repaired angle",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="geometry", residual=res, tol=tol, expected=f"{target_deg}°", actual=f"{cur_deg:.6f}°", target=cid, code="ANGLE_MISMATCH", message=f"∠{aid}{vid}{cid}={cur_deg:.4f}° != {target_deg}°", fix_hint=f"Rotate '{cid}' about '{vid}' to exact angle {target_deg}°.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="geometry",
+                            residual=res,
+                            tol=tol,
+                            expected=f"{target_deg}°",
+                            actual=f"{cur_deg:.6f}°",
+                            target=cid,
+                            code="ANGLE_MISMATCH",
+                            message=f"∠{aid}{vid}{cid}={cur_deg:.4f}° != {target_deg}°",
+                            fix_hint=f"Rotate '{cid}' about '{vid}' to exact angle {target_deg}°.",
+                        )
             else:
-                checks.append(SymPyCheck(cname, "geometry", res, tol, True, f"{target_deg}°", f"{cur_deg:.8f}°", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        cname, "geometry", res, tol, True, f"{target_deg}°", f"{cur_deg:.8f}°", "ok"
+                    )
+                )
 
         elif kind == "tangent_circle":
             tid = str(c.get("point") or "")
@@ -739,34 +1305,122 @@ def verify_and_repair_geom_scene(
             if not (po and pt and pf):
                 continue
             if r_val <= 0.0:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=math.inf, tol=tol, expected="r > 0", actual=str(r_val), target=tid, code="INVALID_RADIUS", message=f"Circle tangent radius {r_val} must be positive.", fix_hint="Provide positive circle radius.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="r > 0",
+                    actual=str(r_val),
+                    target=tid,
+                    code="INVALID_RADIUS",
+                    message=f"Circle tangent radius {r_val} must be positive.",
+                    fix_hint="Provide positive circle radius.",
+                )
                 continue
             d_pf = math.hypot(pf[0] - po[0], pf[1] - po[1])
             if d_pf < r_val - tol:
-                _add_failure(checks, diags, name=cname, category="geometry", residual=r_val - d_pf, tol=tol, expected=f"dist({fid},O) >= {r_val}", actual=f"{d_pf:.6f}", target=fid, code="TANGENT_POINT_INSIDE_CIRCLE", message=f"External point '{fid}' lies strictly inside circle (d={d_pf:.4f} < r={r_val}).", fix_hint=f"Move '{fid}' outside the circle so d >= {r_val}.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="geometry",
+                    residual=r_val - d_pf,
+                    tol=tol,
+                    expected=f"dist({fid},O) >= {r_val}",
+                    actual=f"{d_pf:.6f}",
+                    target=fid,
+                    code="TANGENT_POINT_INSIDE_CIRCLE",
+                    message=f"External point '{fid}' lies strictly inside circle (d={d_pf:.4f} < r={r_val}).",
+                    fix_hint=f"Move '{fid}' outside the circle so d >= {r_val}.",
+                )
                 continue
             res_on = abs(math.hypot(pt[0] - po[0], pt[1] - po[1]) - r_val)
             res_perp = abs((pt[0] - po[0]) * (pt[0] - pf[0]) + (pt[1] - po[1]) * (pt[1] - pf[1]))
             res = max(res_on, res_perp)
             if res >= tol:
                 xs, ys = sp.symbols("xs ys", real=True)
-                eq_c = (xs - sp.Float(po[0])) ** 2 + (ys - sp.Float(po[1])) ** 2 - sp.Float(r_val) ** 2
-                eq_t = (xs - sp.Float(po[0])) * (xs - sp.Float(pf[0])) + (ys - sp.Float(po[1])) * (ys - sp.Float(pf[1]))
+                eq_c = (
+                    (xs - sp.Float(po[0])) ** 2 + (ys - sp.Float(po[1])) ** 2 - sp.Float(r_val) ** 2
+                )
+                eq_t = (xs - sp.Float(po[0])) * (xs - sp.Float(pf[0])) + (ys - sp.Float(po[1])) * (
+                    ys - sp.Float(pf[1])
+                )
                 sols = sp.solve([eq_c, eq_t], (xs, ys), dict=True)
-                real_t = [(rx, ry) for sd in sols if (rx := _as_real_float(sd.get(xs))) is not None and (ry := _as_real_float(sd.get(ys))) is not None]
+                real_t = [
+                    (rx, ry)
+                    for sd in sols
+                    if (rx := _as_real_float(sd.get(xs))) is not None
+                    and (ry := _as_real_float(sd.get(ys))) is not None
+                ]
                 if not real_t:
-                    _add_failure(checks, diags, name=cname, category="geometry", residual=res, tol=tol, expected="real tangent", actual="none", target=tid, code="NO_REAL_TANGENT", message="SymPy found no real tangent point.", fix_hint="Ensure source point is outside circle.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="geometry",
+                        residual=res,
+                        tol=tol,
+                        expected="real tangent",
+                        actual="none",
+                        target=tid,
+                        code="NO_REAL_TANGENT",
+                        message="SymPy found no real tangent point.",
+                        fix_hint="Ensure source point is outside circle.",
+                    )
                 else:
                     best = min(real_t, key=lambda q: math.hypot(q[0] - pt[0], q[1] - pt[1]))
-                    if _update_free_point(working, tid, best[0], best[1], repairs, "SymPy exact circle tangency repair"):
+                    if _update_free_point(
+                        working,
+                        tid,
+                        best[0],
+                        best[1],
+                        repairs,
+                        "SymPy exact circle tangency repair",
+                    ):
                         _resolve()
                         pt2 = _pt_coords(sol, tid) or best
-                        res2 = max(abs(math.hypot(pt2[0] - po[0], pt2[1] - po[1]) - r_val), abs((pt2[0] - po[0]) * (pt2[0] - pf[0]) + (pt2[1] - po[1]) * (pt2[1] - pf[1])))
-                        checks.append(SymPyCheck(cname, "geometry", res2, tol, res2 < tol, "0", f"{res2:.2e}", "Auto-repaired circle tangent", auto_fixed=True))
+                        res2 = max(
+                            abs(math.hypot(pt2[0] - po[0], pt2[1] - po[1]) - r_val),
+                            abs(
+                                (pt2[0] - po[0]) * (pt2[0] - pf[0])
+                                + (pt2[1] - po[1]) * (pt2[1] - pf[1])
+                            ),
+                        )
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "geometry",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                "0",
+                                f"{res2:.2e}",
+                                "Auto-repaired circle tangent",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="geometry", residual=res, tol=tol, expected="0", actual=f"{res:.4e}", target=tid, code="TANGENCY_RESIDUAL", message=f"Tangent point '{tid}' residual={res:.4e}.", fix_hint="Use tangent_points op or exact tangent coordinates.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="geometry",
+                            residual=res,
+                            tol=tol,
+                            expected="0",
+                            actual=f"{res:.4e}",
+                            target=tid,
+                            code="TANGENCY_RESIDUAL",
+                            message=f"Tangent point '{tid}' residual={res:.4e}.",
+                            fix_hint="Use tangent_points op or exact tangent coordinates.",
+                        )
             else:
-                checks.append(SymPyCheck(cname, "geometry", res, tol, True, "0", f"{res:.2e}", "ok"))
+                checks.append(
+                    SymPyCheck(cname, "geometry", res, tol, True, "0", f"{res:.2e}", "ok")
+                )
 
         elif kind in ("conic_on_curve", "conic_tangent"):
             pid = str(c.get("point") or "")
@@ -787,23 +1441,75 @@ def verify_and_repair_geom_scene(
                     for xr in _real_roots_of(f_conic.subs(y, sp.Float(pp[1])), x, hint=pp[0]):
                         cand_pts.append((xr, pp[1]))
                 if not cand_pts:
-                    _add_failure(checks, diags, name=cname, category="conic", residual=res_curve, tol=tol, expected="F(x,y)=0", actual=f"{res_curve:.4e}", target=pid, code="CONIC_NO_REAL_POINT", message=f"Point '{pid}' cannot be projected onto conic {f_conic}=0.", fix_hint="Choose coordinates within the conic's real domain.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="conic",
+                        residual=res_curve,
+                        tol=tol,
+                        expected="F(x,y)=0",
+                        actual=f"{res_curve:.4e}",
+                        target=pid,
+                        code="CONIC_NO_REAL_POINT",
+                        message=f"Point '{pid}' cannot be projected onto conic {f_conic}=0.",
+                        fix_hint="Choose coordinates within the conic's real domain.",
+                    )
                     continue
                 best = min(cand_pts, key=lambda q: math.hypot(q[0] - pp[0], q[1] - pp[1]))
-                if _update_free_point(working, pid, best[0], best[1], repairs, f"SymPy snapped {pid} onto conic F(x,y)=0"):
+                if _update_free_point(
+                    working,
+                    pid,
+                    best[0],
+                    best[1],
+                    repairs,
+                    f"SymPy snapped {pid} onto conic F(x,y)=0",
+                ):
                     _resolve()
                     pp = _pt_coords(sol, pid) or best
-                    val_sub2 = _as_real_float(f_conic.subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])}))
+                    val_sub2 = _as_real_float(
+                        f_conic.subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])})
+                    )
                     res_curve = abs(val_sub2) if val_sub2 is not None else math.inf
                     fixed_here = True
                 else:
-                    _add_failure(checks, diags, name=cname, category="conic", residual=res_curve, tol=tol, expected="0", actual=f"{res_curve:.4e}", target=pid, code="CONIC_RESIDUAL", message=f"Point '{pid}' off conic (residual={res_curve:.4e}).", fix_hint="Adjust point expression to satisfy conic equation.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="conic",
+                        residual=res_curve,
+                        tol=tol,
+                        expected="0",
+                        actual=f"{res_curve:.4e}",
+                        target=pid,
+                        code="CONIC_RESIDUAL",
+                        message=f"Point '{pid}' off conic (residual={res_curve:.4e}).",
+                        fix_hint="Adjust point expression to satisfy conic equation.",
+                    )
                     continue
             if kind == "conic_tangent":
-                fx = _as_real_float(sp.diff(f_conic, x).subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])}))
-                fy = _as_real_float(sp.diff(f_conic, y).subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])}))
+                fx = _as_real_float(
+                    sp.diff(f_conic, x).subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])})
+                )
+                fy = _as_real_float(
+                    sp.diff(f_conic, y).subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])})
+                )
                 if fx is None or fy is None or (abs(fx) < 1e-12 and abs(fy) < 1e-12):
-                    _add_failure(checks, diags, name=cname, category="conic", residual=math.inf, tol=tol, expected="non-singular gradient", actual="0", target=pid, code="SINGULAR_CONIC_PT", message="Conic gradient vanishes at tangent point.", fix_hint="Pick a regular point on the conic.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="conic",
+                        residual=math.inf,
+                        tol=tol,
+                        expected="non-singular gradient",
+                        actual="0",
+                        target=pid,
+                        code="SINGULAR_CONIC_PT",
+                        message="Conic gradient vanishes at tangent point.",
+                        fix_hint="Pick a regular point on the conic.",
+                    )
                     continue
                 if c.get("line_end"):
                     eid = str(c["line_end"])
@@ -814,28 +1520,88 @@ def verify_and_repair_geom_scene(
                         t_res = abs(fx * (pe[0] - pp[0]) + fy * (pe[1] - pp[1])) / g_norm
                         if t_res >= tol:
                             # Project pe onto exact tangent line through pp with normal (fx, fy)
-                            signed = (fx * (pe[0] - pp[0]) + fy * (pe[1] - pp[1])) / (g_norm * g_norm)
+                            signed = (fx * (pe[0] - pp[0]) + fy * (pe[1] - pp[1])) / (
+                                g_norm * g_norm
+                            )
                             nx, ny = pe[0] - signed * fx, pe[1] - signed * fy
-                            if _update_free_point(working, eid, nx, ny, repairs, f"SymPy aligned tangent endpoint {eid} to conic gradient"):
+                            if _update_free_point(
+                                working,
+                                eid,
+                                nx,
+                                ny,
+                                repairs,
+                                f"SymPy aligned tangent endpoint {eid} to conic gradient",
+                            ):
                                 _resolve()
                                 pe2 = _pt_coords(sol, eid) or (nx, ny)
                                 t_res = abs(fx * (pe2[0] - pp[0]) + fy * (pe2[1] - pp[1])) / g_norm
                                 fixed_here = True
                             else:
-                                _add_failure(checks, diags, name=cname, category="conic", residual=t_res, tol=tol, expected="0", actual=f"{t_res:.4e}", target=eid, code="CONIC_TANGENT_RESIDUAL", message=f"Tangent line residual={t_res:.4e}.", fix_hint="Align line with conic normal gradient.")
+                                _add_failure(
+                                    checks,
+                                    diags,
+                                    name=cname,
+                                    category="conic",
+                                    residual=t_res,
+                                    tol=tol,
+                                    expected="0",
+                                    actual=f"{t_res:.4e}",
+                                    target=eid,
+                                    code="CONIC_TANGENT_RESIDUAL",
+                                    message=f"Tangent line residual={t_res:.4e}.",
+                                    fix_hint="Align line with conic normal gradient.",
+                                )
                                 continue
                         res_curve = max(res_curve, t_res)
                 elif "slope" in c:
                     if abs(fy) <= 1e-12:
-                        _add_failure(checks, diags, name=cname, category="conic", residual=math.inf, tol=tol, expected="vertical tangent (undefined slope)", actual=str(c["slope"]), target=pid, code="CONIC_VERTICAL_TANGENT", message=f"Conic tangent at '{pid}' is vertical (fy=0); finite slope {c['slope']} is invalid.", fix_hint="Use line_end on the vertical tangent line x = const instead of finite slope.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="conic",
+                            residual=math.inf,
+                            tol=tol,
+                            expected="vertical tangent (undefined slope)",
+                            actual=str(c["slope"]),
+                            target=pid,
+                            code="CONIC_VERTICAL_TANGENT",
+                            message=f"Conic tangent at '{pid}' is vertical (fy=0); finite slope {c['slope']} is invalid.",
+                            fix_hint="Use line_end on the vertical tangent line x = const instead of finite slope.",
+                        )
                         continue
                     exact_slope = -fx / fy
                     s_err = abs(float(c["slope"]) - exact_slope)
                     if s_err >= tol:
-                        _add_failure(checks, diags, name=cname, category="conic", residual=s_err, tol=tol, expected=f"{exact_slope:.8f}", actual=f"{float(c['slope']):.8f}", target=pid, code="CONIC_SLOPE_MISMATCH", message=f"Conic tangent slope {c['slope']} != exact {exact_slope:.6f}.", fix_hint=f"Use exact tangent slope {exact_slope:.6f}.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="conic",
+                            residual=s_err,
+                            tol=tol,
+                            expected=f"{exact_slope:.8f}",
+                            actual=f"{float(c['slope']):.8f}",
+                            target=pid,
+                            code="CONIC_SLOPE_MISMATCH",
+                            message=f"Conic tangent slope {c['slope']} != exact {exact_slope:.6f}.",
+                            fix_hint=f"Use exact tangent slope {exact_slope:.6f}.",
+                        )
                         continue
                     res_curve = max(res_curve, s_err)
-            checks.append(SymPyCheck(cname, "conic", res_curve, tol, res_curve < tol, "0", f"{res_curve:.2e}", "Auto-repaired" if fixed_here else "ok", auto_fixed=fixed_here))
+            checks.append(
+                SymPyCheck(
+                    cname,
+                    "conic",
+                    res_curve,
+                    tol,
+                    res_curve < tol,
+                    "0",
+                    f"{res_curve:.2e}",
+                    "Auto-repaired" if fixed_here else "ok",
+                    auto_fixed=fixed_here,
+                )
+            )
 
         elif kind in ("fn_extremum", "fn_root", "fn_on_curve", "fn_tangent"):
             x = sp.Symbol("x", real=True)
@@ -845,7 +1611,20 @@ def verify_and_repair_geom_scene(
                 if fn_node and fn_node.get("expr"):
                     fn_expr_str = str(fn_node["expr"])
             if not fn_expr_str:
-                _add_failure(checks, diags, name=cname, category="calculus", residual=math.inf, tol=tol, expected="function expression", actual="empty", target=cname, code="MISSING_FN_EXPR", message=f"Constraint '{cname}' is missing 'fn' or valid 'fn_id'.", fix_hint="Provide 'fn' expression string or 'fn_id' referencing an fn_explicit node.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="calculus",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="function expression",
+                    actual="empty",
+                    target=cname,
+                    code="MISSING_FN_EXPR",
+                    message=f"Constraint '{cname}' is missing 'fn' or valid 'fn_id'.",
+                    fix_hint="Provide 'fn' expression string or 'fn_id' referencing an fn_explicit node.",
+                )
                 continue
             f_sym = _sympify_expr(fn_expr_str, param_env)
             df_sym = sp.diff(f_sym, x)
@@ -857,25 +1636,77 @@ def verify_and_repair_geom_scene(
                     continue
                 df_val = _as_real_float(df_sym.subs(x, sp.Float(pp[0])))
                 fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
-                res = max(abs(df_val) if df_val is not None else math.inf, abs(pp[1] - fy_val) if fy_val is not None else math.inf)
+                res = max(
+                    abs(df_val) if df_val is not None else math.inf,
+                    abs(pp[1] - fy_val) if fy_val is not None else math.inf,
+                )
                 if res >= tol:
                     crit_xs = _real_roots_of(df_sym, x, hint=pp[0])
                     if not crit_xs:
-                        _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected="f'(x)=0", actual="no real critical point", target=pid, code="NO_REAL_EXTREMUM", message=f"Function f(x)={fn_expr_str} has no real extremum (f'(x)=0 has no real root).", fix_hint="Verify function expression or remove extremum annotation.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="calculus",
+                            residual=res,
+                            tol=tol,
+                            expected="f'(x)=0",
+                            actual="no real critical point",
+                            target=pid,
+                            code="NO_REAL_EXTREMUM",
+                            message=f"Function f(x)={fn_expr_str} has no real extremum (f'(x)=0 has no real root).",
+                            fix_hint="Verify function expression or remove extremum annotation.",
+                        )
                         continue
                     best_x = min(crit_xs, key=lambda rx: abs(rx - pp[0]))
                     best_y = _as_real_float(f_sym.subs(x, sp.Float(best_x)))
-                    if best_y is not None and _update_free_point(working, pid, best_x, best_y, repairs, f"SymPy solved exact extremum f'(x)=0 -> ({best_x:.6f}, {best_y:.6f})"):
+                    if best_y is not None and _update_free_point(
+                        working,
+                        pid,
+                        best_x,
+                        best_y,
+                        repairs,
+                        f"SymPy solved exact extremum f'(x)=0 -> ({best_x:.6f}, {best_y:.6f})",
+                    ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (best_x, best_y)
                         df2 = abs(_as_real_float(df_sym.subs(x, sp.Float(pp2[0]))) or 0.0)
-                        fy2 = abs(pp2[1] - (_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or pp2[1]))
+                        fy2 = abs(
+                            pp2[1] - (_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or pp2[1])
+                        )
                         res2 = max(df2, fy2)
-                        checks.append(SymPyCheck(cname, "calculus", res2, tol, res2 < tol, "f'(x)=0", f"{res2:.2e}", "Auto-repaired extremum", auto_fixed=True))
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "calculus",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                "f'(x)=0",
+                                f"{res2:.2e}",
+                                "Auto-repaired extremum",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected=f"({best_x:.6f},{best_y})", actual=f"{pp}", target=pid, code="EXTREMUM_RESIDUAL", message=f"Extremum '{pid}' deviates by {res:.4e}.", fix_hint=f"Set '{pid}' to ({best_x:.6f}, {best_y}).")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="calculus",
+                            residual=res,
+                            tol=tol,
+                            expected=f"({best_x:.6f},{best_y})",
+                            actual=f"{pp}",
+                            target=pid,
+                            code="EXTREMUM_RESIDUAL",
+                            message=f"Extremum '{pid}' deviates by {res:.4e}.",
+                            fix_hint=f"Set '{pid}' to ({best_x:.6f}, {best_y}).",
+                        )
                 else:
-                    checks.append(SymPyCheck(cname, "calculus", res, tol, True, "0", f"{res:.2e}", "ok"))
+                    checks.append(
+                        SymPyCheck(cname, "calculus", res, tol, True, "0", f"{res:.2e}", "ok")
+                    )
 
             elif kind == "fn_root":
                 pid = str(c.get("point") or "")
@@ -887,18 +1718,67 @@ def verify_and_repair_geom_scene(
                 if res >= tol:
                     root_xs = _real_roots_of(f_sym, x, hint=pp[0])
                     if not root_xs:
-                        _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected="f(x)=0", actual="no real root", target=pid, code="NO_REAL_ROOT", message=f"Function f(x)={fn_expr_str} has no real zero.", fix_hint="Check discriminant/equation; do not plot nonexistent real roots.")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="calculus",
+                            residual=res,
+                            tol=tol,
+                            expected="f(x)=0",
+                            actual="no real root",
+                            target=pid,
+                            code="NO_REAL_ROOT",
+                            message=f"Function f(x)={fn_expr_str} has no real zero.",
+                            fix_hint="Check discriminant/equation; do not plot nonexistent real roots.",
+                        )
                         continue
                     best_x = min(root_xs, key=lambda rx: abs(rx - pp[0]))
-                    if _update_free_point(working, pid, best_x, 0.0, repairs, f"SymPy solved exact root f(x)=0 -> ({best_x:.6f}, 0)"):
+                    if _update_free_point(
+                        working,
+                        pid,
+                        best_x,
+                        0.0,
+                        repairs,
+                        f"SymPy solved exact root f(x)=0 -> ({best_x:.6f}, 0)",
+                    ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (best_x, 0.0)
-                        res2 = max(abs(_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or 0.0), abs(pp2[1]))
-                        checks.append(SymPyCheck(cname, "calculus", res2, tol, res2 < tol, "f(x)=0", f"{res2:.2e}", "Auto-repaired root", auto_fixed=True))
+                        res2 = max(
+                            abs(_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or 0.0), abs(pp2[1])
+                        )
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "calculus",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                "f(x)=0",
+                                f"{res2:.2e}",
+                                "Auto-repaired root",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected=f"({best_x:.6f},0)", actual=f"{pp}", target=pid, code="ROOT_RESIDUAL", message=f"Root '{pid}' residual={res:.4e}.", fix_hint=f"Set root '{pid}' to ({best_x:.6f}, 0).")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="calculus",
+                            residual=res,
+                            tol=tol,
+                            expected=f"({best_x:.6f},0)",
+                            actual=f"{pp}",
+                            target=pid,
+                            code="ROOT_RESIDUAL",
+                            message=f"Root '{pid}' residual={res:.4e}.",
+                            fix_hint=f"Set root '{pid}' to ({best_x:.6f}, 0).",
+                        )
                 else:
-                    checks.append(SymPyCheck(cname, "calculus", res, tol, True, "0", f"{res:.2e}", "ok"))
+                    checks.append(
+                        SymPyCheck(cname, "calculus", res, tol, True, "0", f"{res:.2e}", "ok")
+                    )
 
             elif kind == "fn_on_curve":
                 pid = str(c.get("point") or "")
@@ -907,27 +1787,89 @@ def verify_and_repair_geom_scene(
                     continue
                 fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
                 if fy_val is None:
-                    _add_failure(checks, diags, name=cname, category="calculus", residual=math.inf, tol=tol, expected="finite f(x)", actual="undefined", target=pid, code="FN_DOMAIN_ERR", message=f"f({pp[0]}) is undefined.", fix_hint="Keep x inside function domain.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="calculus",
+                        residual=math.inf,
+                        tol=tol,
+                        expected="finite f(x)",
+                        actual="undefined",
+                        target=pid,
+                        code="FN_DOMAIN_ERR",
+                        message=f"f({pp[0]}) is undefined.",
+                        fix_hint="Keep x inside function domain.",
+                    )
                     continue
                 res = abs(pp[1] - fy_val)
                 if res >= tol:
-                    if _update_free_point(working, pid, pp[0], fy_val, repairs, f"SymPy snapped {pid}.y = f({pp[0]}) = {fy_val:.6f}"):
+                    if _update_free_point(
+                        working,
+                        pid,
+                        pp[0],
+                        fy_val,
+                        repairs,
+                        f"SymPy snapped {pid}.y = f({pp[0]}) = {fy_val:.6f}",
+                    ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (pp[0], fy_val)
                         fy2 = _as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or fy_val
                         res2 = abs(pp2[1] - fy2)
-                        checks.append(SymPyCheck(cname, "calculus", res2, tol, res2 < tol, f"{fy2:.6f}", f"{pp2[1]:.6f}", "Auto-repaired curve point", auto_fixed=True))
+                        checks.append(
+                            SymPyCheck(
+                                cname,
+                                "calculus",
+                                res2,
+                                tol,
+                                res2 < tol,
+                                f"{fy2:.6f}",
+                                f"{pp2[1]:.6f}",
+                                "Auto-repaired curve point",
+                                auto_fixed=True,
+                            )
+                        )
                     else:
-                        _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected=f"{fy_val:.6f}", actual=f"{pp[1]:.6f}", target=pid, code="CURVE_PT_RESIDUAL", message=f"Point '{pid}' y={pp[1]} != f({pp[0]})={fy_val:.6f}.", fix_hint="Fix y coordinate to f(x).")
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=cname,
+                            category="calculus",
+                            residual=res,
+                            tol=tol,
+                            expected=f"{fy_val:.6f}",
+                            actual=f"{pp[1]:.6f}",
+                            target=pid,
+                            code="CURVE_PT_RESIDUAL",
+                            message=f"Point '{pid}' y={pp[1]} != f({pp[0]})={fy_val:.6f}.",
+                            fix_hint="Fix y coordinate to f(x).",
+                        )
                 else:
-                    checks.append(SymPyCheck(cname, "calculus", res, tol, True, f"{fy_val:.6f}", f"{pp[1]:.6f}", "ok"))
+                    checks.append(
+                        SymPyCheck(
+                            cname, "calculus", res, tol, True, f"{fy_val:.6f}", f"{pp[1]:.6f}", "ok"
+                        )
+                    )
 
             elif kind == "fn_tangent":
                 x0 = float(c["x0"])
                 exact_y0 = _as_real_float(f_sym.subs(x, sp.Float(x0)))
                 exact_k = _as_real_float(df_sym.subs(x, sp.Float(x0)))
                 if exact_y0 is None or exact_k is None:
-                    _add_failure(checks, diags, name=cname, category="calculus", residual=math.inf, tol=tol, expected="differentiable", actual="undefined", target=cname, code="NON_DIFF", message=f"f or f' undefined at x0={x0}.", fix_hint="Choose a differentiable x0.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="calculus",
+                        residual=math.inf,
+                        tol=tol,
+                        expected="differentiable",
+                        actual="undefined",
+                        target=cname,
+                        code="NON_DIFF",
+                        message=f"f or f' undefined at x0={x0}.",
+                        fix_hint="Choose a differentiable x0.",
+                    )
                     continue
                 err = 0.0
                 if "slope" in c:
@@ -935,9 +1877,33 @@ def verify_and_repair_geom_scene(
                 if "y0" in c:
                     err = max(err, abs(float(c["y0"]) - exact_y0))
                 if err >= tol:
-                    _add_failure(checks, diags, name=cname, category="calculus", residual=err, tol=tol, expected=f"y0={exact_y0:.6f}, k={exact_k:.6f}", actual=f"y0={c.get('y0')}, k={c.get('slope')}", target=cname, code="TANGENT_SLOPE_ERR", message=f"Tangent mismatch at x0={x0}: exact y0={exact_y0:.6f}, slope={exact_k:.6f}.", fix_hint=f"Use exact slope f'({x0})={exact_k:.6f}.")
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="calculus",
+                        residual=err,
+                        tol=tol,
+                        expected=f"y0={exact_y0:.6f}, k={exact_k:.6f}",
+                        actual=f"y0={c.get('y0')}, k={c.get('slope')}",
+                        target=cname,
+                        code="TANGENT_SLOPE_ERR",
+                        message=f"Tangent mismatch at x0={x0}: exact y0={exact_y0:.6f}, slope={exact_k:.6f}.",
+                        fix_hint=f"Use exact slope f'({x0})={exact_k:.6f}.",
+                    )
                 else:
-                    checks.append(SymPyCheck(cname, "calculus", err, tol, True, f"k={exact_k:.6f}", f"err={err:.2e}", "ok"))
+                    checks.append(
+                        SymPyCheck(
+                            cname,
+                            "calculus",
+                            err,
+                            tol,
+                            True,
+                            f"k={exact_k:.6f}",
+                            f"err={err:.2e}",
+                            "ok",
+                        )
+                    )
 
         elif kind == "definite_integral":
             x = sp.Symbol("x", real=True)
@@ -945,19 +1911,63 @@ def verify_and_repair_geom_scene(
             a_v, b_v = float(c["a"]), float(c["b"])
             exact_i = _as_real_float(sp.integrate(f_sym, (x, sp.Float(a_v), sp.Float(b_v))))
             if exact_i is None:
-                _add_failure(checks, diags, name=cname, category="calculus", residual=math.inf, tol=tol, expected="finite integral", actual="divergent/undefined", target=cname, code="INTEGRAL_UNDEFINED", message=f"Definite integral of {c['fn']} on [{a_v}, {b_v}] did not evaluate to a finite real.", fix_hint="Check integrand and limits.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="calculus",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="finite integral",
+                    actual="divergent/undefined",
+                    target=cname,
+                    code="INTEGRAL_UNDEFINED",
+                    message=f"Definite integral of {c['fn']} on [{a_v}, {b_v}] did not evaluate to a finite real.",
+                    fix_hint="Check integrand and limits.",
+                )
                 continue
             claimed_i = float(c["value"])
             res = abs(claimed_i - exact_i)
             if res >= tol:
-                _add_failure(checks, diags, name=cname, category="calculus", residual=res, tol=tol, expected=f"{exact_i:.8f}", actual=f"{claimed_i:.8f}", target=cname, code="INTEGRAL_MISMATCH", message=f"Definite integral claimed {claimed_i} != exact {exact_i:.8f}.", fix_hint=f"Use exact definite integral {exact_i:.6f}.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=cname,
+                    category="calculus",
+                    residual=res,
+                    tol=tol,
+                    expected=f"{exact_i:.8f}",
+                    actual=f"{claimed_i:.8f}",
+                    target=cname,
+                    code="INTEGRAL_MISMATCH",
+                    message=f"Definite integral claimed {claimed_i} != exact {exact_i:.8f}.",
+                    fix_hint=f"Use exact definite integral {exact_i:.6f}.",
+                )
             else:
-                checks.append(SymPyCheck(cname, "calculus", res, tol, True, f"{exact_i:.8f}", f"{claimed_i:.8f}", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        cname,
+                        "calculus",
+                        res,
+                        tol,
+                        True,
+                        f"{exact_i:.8f}",
+                        f"{claimed_i:.8f}",
+                        "ok",
+                    )
+                )
 
         else:
             _add_failure(
-                checks, diags, name=cname, category="constraint", residual=math.inf, tol=tol,
-                expected="known sympy_constraint kind", actual=str(c.get("kind")), target=cname,
+                checks,
+                diags,
+                name=cname,
+                category="constraint",
+                residual=math.inf,
+                tol=tol,
+                expected="known sympy_constraint kind",
+                actual=str(c.get("kind")),
+                target=cname,
                 code="UNKNOWN_CONSTRAINT_KIND",
                 message=f"Unsupported sympy_constraint kind {c.get('kind')!r}.",
                 fix_hint="Use one of: distance, collinear, perpendicular, angle_deg, tangent_circle, conic_on_curve, conic_tangent, fn_extremum, fn_root, fn_on_curve, fn_tangent, definite_integral.",
@@ -978,17 +1988,68 @@ def verify_and_repair_geom_scene(
                         if cos_err >= tol:
                             p_pos = (pv[0] - (u1y / n1) * n2, pv[1] + (u1x / n1) * n2)
                             p_neg = (pv[0] + (u1y / n1) * n2, pv[1] - (u1x / n1) * n2)
-                            best = p_pos if math.hypot(p_pos[0] - pc[0], p_pos[1] - pc[1]) <= math.hypot(p_neg[0] - pc[0], p_neg[1] - pc[1]) else p_neg
-                            if _update_free_point(working, cid, best[0], best[1], repairs, f"SymPy snapped right_angle mark {aid}-{vid}-{cid} to 90°"):
+                            best = (
+                                p_pos
+                                if math.hypot(p_pos[0] - pc[0], p_pos[1] - pc[1])
+                                <= math.hypot(p_neg[0] - pc[0], p_neg[1] - pc[1])
+                                else p_neg
+                            )
+                            if _update_free_point(
+                                working,
+                                cid,
+                                best[0],
+                                best[1],
+                                repairs,
+                                f"SymPy snapped right_angle mark {aid}-{vid}-{cid} to 90°",
+                            ):
                                 _resolve()
                                 pc2 = _pt_coords(sol, cid) or best
                                 u2x2, u2y2 = pc2[0] - pv[0], pc2[1] - pv[1]
-                                res2 = abs((u1x * u2x2 + u1y * u2y2) / (n1 * max(1e-12, math.hypot(u2x2, u2y2))))
-                                checks.append(SymPyCheck(f"mark_right_angle_{mi}", "geometry", res2, tol, res2 < tol, "90°", f"cos={res2:.2e}", "Auto-repaired right-angle mark", auto_fixed=True))
+                                res2 = abs(
+                                    (u1x * u2x2 + u1y * u2y2)
+                                    / (n1 * max(1e-12, math.hypot(u2x2, u2y2)))
+                                )
+                                checks.append(
+                                    SymPyCheck(
+                                        f"mark_right_angle_{mi}",
+                                        "geometry",
+                                        res2,
+                                        tol,
+                                        res2 < tol,
+                                        "90°",
+                                        f"cos={res2:.2e}",
+                                        "Auto-repaired right-angle mark",
+                                        auto_fixed=True,
+                                    )
+                                )
                             else:
-                                _add_failure(checks, diags, name=f"mark_right_angle_{mi}", category="geometry", residual=cos_err, tol=tol, expected="90°", actual=f"cos={cos_err:.4e}", target=vid, code="RIGHT_ANGLE_MARK_FALSE", message=f"Right-angle mark at {aid}-{vid}-{cid} is not 90° (|cos|={cos_err:.4e}).", fix_hint="Construct perpendicular point using foot_perp or exact coordinates.")
+                                _add_failure(
+                                    checks,
+                                    diags,
+                                    name=f"mark_right_angle_{mi}",
+                                    category="geometry",
+                                    residual=cos_err,
+                                    tol=tol,
+                                    expected="90°",
+                                    actual=f"cos={cos_err:.4e}",
+                                    target=vid,
+                                    code="RIGHT_ANGLE_MARK_FALSE",
+                                    message=f"Right-angle mark at {aid}-{vid}-{cid} is not 90° (|cos|={cos_err:.4e}).",
+                                    fix_hint="Construct perpendicular point using foot_perp or exact coordinates.",
+                                )
                         else:
-                            checks.append(SymPyCheck(f"mark_right_angle_{mi}", "geometry", cos_err, tol, True, "90°", f"cos={cos_err:.2e}", "ok"))
+                            checks.append(
+                                SymPyCheck(
+                                    f"mark_right_angle_{mi}",
+                                    "geometry",
+                                    cos_err,
+                                    tol,
+                                    True,
+                                    "90°",
+                                    f"cos={cos_err:.2e}",
+                                    "ok",
+                                )
+                            )
 
         # Check pure tangent_secant slopes against exact SymPy derivative f'(x0) with strict < tol gate
         node_map = {str(n["id"]): n for n in (working.get("nodes") or []) if isinstance(n, Mapping)}
@@ -1008,9 +2069,33 @@ def verify_and_repair_geom_scene(
                             err = abs(sn.value - exact_k)
                             passed = err < tol
                             if passed:
-                                checks.append(SymPyCheck(f"tangent_deriv_{nid}", "calculus", err, tol, True, f"{exact_k:.8f}", f"{sn.value:.8f}", "ok"))
+                                checks.append(
+                                    SymPyCheck(
+                                        f"tangent_deriv_{nid}",
+                                        "calculus",
+                                        err,
+                                        tol,
+                                        True,
+                                        f"{exact_k:.8f}",
+                                        f"{sn.value:.8f}",
+                                        "ok",
+                                    )
+                                )
                             else:
-                                _add_failure(checks, diags, name=f"tangent_deriv_{nid}", category="calculus", residual=err, tol=tol, expected=f"{exact_k:.8f}", actual=f"{sn.value:.8f}", target=nid, code="TANGENT_DERIV_DRIFT", message=f"Tangent slope at '{nid}' drifted by {err:.3e} >= {tol:.1e}.", fix_hint="Check function smoothness / differentiability at x0.")
+                                _add_failure(
+                                    checks,
+                                    diags,
+                                    name=f"tangent_deriv_{nid}",
+                                    category="calculus",
+                                    residual=err,
+                                    tol=tol,
+                                    expected=f"{exact_k:.8f}",
+                                    actual=f"{sn.value:.8f}",
+                                    target=nid,
+                                    code="TANGENT_DERIV_DRIFT",
+                                    message=f"Tangent slope at '{nid}' drifted by {err:.3e} >= {tol:.1e}.",
+                                    fix_hint="Check function smoothness / differentiability at x0.",
+                                )
                     except Exception:
                         pass
 
@@ -1021,11 +2106,32 @@ def verify_and_repair_geom_scene(
                 n_hat = sn.extra.get("normal")
                 if pts3 and n_hat:
                     d0 = sum(n_hat[k] * pts3[0][k] for k in range(3))
-                    max_coplanar = max(abs(sum(n_hat[k] * p[k] for k in range(3)) - d0) for p in pts3)
+                    max_coplanar = max(
+                        abs(sum(n_hat[k] * p[k] for k in range(3)) - d0) for p in pts3
+                    )
                     passed = max_coplanar < tol
-                    checks.append(SymPyCheck(f"section_coplanar_{nid}", "spatial3d", max_coplanar, tol, passed, "0", f"{max_coplanar:.2e}", "ok" if passed else "non-coplanar section"))
+                    checks.append(
+                        SymPyCheck(
+                            f"section_coplanar_{nid}",
+                            "spatial3d",
+                            max_coplanar,
+                            tol,
+                            passed,
+                            "0",
+                            f"{max_coplanar:.2e}",
+                            "ok" if passed else "non-coplanar section",
+                        )
+                    )
                     if not passed:
-                        diags.append({"code": "SECTION_NON_COPLANAR", "target": nid, "residual": max_coplanar, "message": "3D section vertices are non-coplanar.", "fix_hint": "Check plane_3pt non-collinearity."})
+                        diags.append(
+                            {
+                                "code": "SECTION_NON_COPLANAR",
+                                "target": nid,
+                                "residual": max_coplanar,
+                                "message": "3D section vertices are non-coplanar.",
+                                "fix_hint": "Check plane_3pt non-collinearity.",
+                            }
+                        )
 
     # 3b. Post-repair global consistency re-verification (catches conflicting constraints overwriting each other!)
     if repairs and not diags:
@@ -1035,9 +2141,16 @@ def verify_and_repair_geom_scene(
                 tgt, res_final, desc = re_eval
                 if not math.isfinite(res_final) or res_final >= tol:
                     _add_failure(
-                        checks, diags, name=f"reverify_{idx}", category="consistency",
-                        residual=res_final, tol=tol, expected=f"< {tol:.1e}", actual=f"{res_final:.4e}",
-                        target=tgt, code="CONFLICTING_CONSTRAINTS",
+                        checks,
+                        diags,
+                        name=f"reverify_{idx}",
+                        category="consistency",
+                        residual=res_final,
+                        tol=tol,
+                        expected=f"< {tol:.1e}",
+                        actual=f"{res_final:.4e}",
+                        target=tgt,
+                        code="CONFLICTING_CONSTRAINTS",
                         message=f"Multi-constraint conflict: after repairing later constraints, '{desc}' failed with residual {res_final:.4e}.",
                         fix_hint="Remove contradictory constraints or make one point dependent via a geometric op.",
                     )
@@ -1047,19 +2160,58 @@ def verify_and_repair_geom_scene(
 
     for inv in working.get("invariants") or []:
         skip_ids = inv.get("skip_if_undefined") or []
-        if any(sol.nodes.get(str(sid)) is None or sol.nodes[str(sid)].state != "ok" for sid in skip_ids):
+        if any(
+            sol.nodes.get(str(sid)) is None or sol.nodes[str(sid)].state != "ok" for sid in skip_ids
+        ):
             continue
         raw_inv_tol = float(inv.get("tol", tol))
         eff_tol = min(tol, raw_inv_tol) if raw_inv_tol > 0.0 else tol
         val = compile_safe_geom_expr(str(inv["expr"]))(sol.env)
         if not math.isfinite(val):
-            _add_failure(checks, diags, name=f"inv_{inv['name']}", category="invariant", residual=math.inf, tol=eff_tol, expected="0", actual="NaN/Inf", target=str(inv["name"]), code="INVARIANT_NAN", message=f"Invariant {inv['name']} evaluated to non-finite value.", fix_hint="Check denominators and square root domains.")
+            _add_failure(
+                checks,
+                diags,
+                name=f"inv_{inv['name']}",
+                category="invariant",
+                residual=math.inf,
+                tol=eff_tol,
+                expected="0",
+                actual="NaN/Inf",
+                target=str(inv["name"]),
+                code="INVARIANT_NAN",
+                message=f"Invariant {inv['name']} evaluated to non-finite value.",
+                fix_hint="Check denominators and square root domains.",
+            )
         else:
             res = abs(val)
             if res >= eff_tol:
-                _add_failure(checks, diags, name=f"inv_{inv['name']}", category="invariant", residual=res, tol=eff_tol, expected="0", actual=f"{res:.4e}", target=str(inv["name"]), code="INVARIANT_RESIDUAL", message=f"Invariant {inv['name']} residual {res:.4e} >= {eff_tol:.1e}.", fix_hint="Recompute dependent coordinates or parameters.")
+                _add_failure(
+                    checks,
+                    diags,
+                    name=f"inv_{inv['name']}",
+                    category="invariant",
+                    residual=res,
+                    tol=eff_tol,
+                    expected="0",
+                    actual=f"{res:.4e}",
+                    target=str(inv["name"]),
+                    code="INVARIANT_RESIDUAL",
+                    message=f"Invariant {inv['name']} residual {res:.4e} >= {eff_tol:.1e}.",
+                    fix_hint="Recompute dependent coordinates or parameters.",
+                )
             else:
-                checks.append(SymPyCheck(f"inv_{inv['name']}", "invariant", res, eff_tol, True, "0", f"{res:.2e}", "ok"))
+                checks.append(
+                    SymPyCheck(
+                        f"inv_{inv['name']}",
+                        "invariant",
+                        res,
+                        eff_tol,
+                        True,
+                        "0",
+                        f"{res:.2e}",
+                        "ok",
+                    )
+                )
 
     max_res = max((c.residual for c in checks if math.isfinite(c.residual)), default=0.0)
     ok = all(c.passed for c in checks) and not diags
@@ -1090,8 +2242,16 @@ def verify_and_repair_physics_spec(
     key = str(primitive or "").strip().lower()
     if key not in PHYSICS_PRIMITIVE_SPECS:
         return SymPyVerificationResult(
-            ok=False, max_residual=math.inf,
-            diagnostics=[{"code": "UNKNOWN_PRIMITIVE", "target": key, "message": f"Unknown physics primitive {key!r}.", "fix_hint": f"Use one of {list(PHYSICS_PRIMITIVE_SPECS)}."}],
+            ok=False,
+            max_residual=math.inf,
+            diagnostics=[
+                {
+                    "code": "UNKNOWN_PRIMITIVE",
+                    "target": key,
+                    "message": f"Unknown physics primitive {key!r}.",
+                    "fix_hint": f"Use one of {list(PHYSICS_PRIMITIVE_SPECS)}.",
+                }
+            ],
             needs_retry=True,
         )
 
@@ -1103,7 +2263,20 @@ def verify_and_repair_physics_spec(
 
     def _check_positive(name: str, val: float, *, strict: bool = True) -> bool:
         if not math.isfinite(val) or (val <= 0.0 if strict else val < 0.0):
-            _add_failure(checks, diags, name=f"pos_{name}", category="physics", residual=math.inf, tol=tol, expected="> 0" if strict else ">= 0", actual=str(val), target=name, code="INVALID_PHYSICAL_PARAM", message=f"Physical parameter '{name}'={val} must be {'positive' if strict else 'non-negative'}.", fix_hint=f"Set '{name}' to a valid physical value.")
+            _add_failure(
+                checks,
+                diags,
+                name=f"pos_{name}",
+                category="physics",
+                residual=math.inf,
+                tol=tol,
+                expected="> 0" if strict else ">= 0",
+                actual=str(val),
+                target=name,
+                code="INVALID_PHYSICAL_PARAM",
+                message=f"Physical parameter '{name}'={val} must be {'positive' if strict else 'non-negative'}.",
+                fix_hint=f"Set '{name}' to a valid physical value.",
+            )
             return False
         return True
 
@@ -1117,11 +2290,36 @@ def verify_and_repair_physics_spec(
             return
         res = abs(cv - exact_val)
         if res >= tol:
-            repairs.append(SymPyRepair(key, field_name, cv, round(exact_val, 10), f"SymPy solved {eq_desc}"))
+            repairs.append(
+                SymPyRepair(key, field_name, cv, round(exact_val, 10), f"SymPy solved {eq_desc}")
+            )
             p[field_name] = round(exact_val, 10)
-            checks.append(SymPyCheck(f"phys_{field_name}", "physics", 0.0, tol, True, f"{exact_val:.8f}", f"{cv:.8f} -> {exact_val:.8f}", f"Auto-repaired {eq_desc}", auto_fixed=True))
+            checks.append(
+                SymPyCheck(
+                    f"phys_{field_name}",
+                    "physics",
+                    0.0,
+                    tol,
+                    True,
+                    f"{exact_val:.8f}",
+                    f"{cv:.8f} -> {exact_val:.8f}",
+                    f"Auto-repaired {eq_desc}",
+                    auto_fixed=True,
+                )
+            )
         else:
-            checks.append(SymPyCheck(f"phys_{field_name}", "physics", res, tol, True, f"{exact_val:.8f}", f"{cv:.8f}", "ok"))
+            checks.append(
+                SymPyCheck(
+                    f"phys_{field_name}",
+                    "physics",
+                    res,
+                    tol,
+                    True,
+                    f"{exact_val:.8f}",
+                    f"{cv:.8f}",
+                    "ok",
+                )
+            )
 
     if key == "inclined_plane":
         m = float(p.get("m", 2.0))
@@ -1129,11 +2327,32 @@ def verify_and_repair_physics_spec(
         theta_deg = float(p.get("theta_deg", 30.0))
         mu = float(p.get("mu", 0.25))
         applied_f = float(p.get("applied_f", 0.0))
-        if not (_check_positive("m", m) and _check_positive("g", g) and _check_positive("mu", mu, strict=False)):
-            return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+        if not (
+            _check_positive("m", m)
+            and _check_positive("g", g)
+            and _check_positive("mu", mu, strict=False)
+        ):
+            return SymPyVerificationResult(
+                False, math.inf, checks, repairs, None, diags, needs_retry=True
+            )
         if not (0.0 < theta_deg < 90.0):
-            _add_failure(checks, diags, name="theta_range", category="physics", residual=abs(theta_deg - 45.0), tol=tol, expected="0 < theta_deg < 90", actual=str(theta_deg), target="theta_deg", code="INVALID_INCLINE_ANGLE", message=f"Incline angle {theta_deg}° out of (0°, 90°).", fix_hint="Use an incline angle strictly between 0° and 90°.")
-            return SymPyVerificationResult(False, abs(theta_deg - 45.0), checks, repairs, None, diags, needs_retry=True)
+            _add_failure(
+                checks,
+                diags,
+                name="theta_range",
+                category="physics",
+                residual=abs(theta_deg - 45.0),
+                tol=tol,
+                expected="0 < theta_deg < 90",
+                actual=str(theta_deg),
+                target="theta_deg",
+                code="INVALID_INCLINE_ANGLE",
+                message=f"Incline angle {theta_deg}° out of (0°, 90°).",
+                fix_hint="Use an incline angle strictly between 0° and 90°.",
+            )
+            return SymPyVerificationResult(
+                False, abs(theta_deg - 45.0), checks, repairs, None, diags, needs_retry=True
+            )
 
         th_s = sp.rad(sp.nsimplify(theta_deg, rational=False))
         mg_s = sp.Float(m) * sp.Float(g)
@@ -1141,7 +2360,18 @@ def verify_and_repair_physics_spec(
         gy_s = mg_s * sp.cos(th_s)
         # Symbolic Pythagorean identity & normal equilibrium check
         decomp_res = abs(float(sp.N(gx_s**2 + gy_s**2 - mg_s**2, 24)))
-        checks.append(SymPyCheck("gravity_vector_sum", "physics", decomp_res, tol, decomp_res < tol, "0", f"{decomp_res:.2e}", "mg² = (mg sinθ)² + (mg cosθ)²"))
+        checks.append(
+            SymPyCheck(
+                "gravity_vector_sum",
+                "physics",
+                decomp_res,
+                tol,
+                decomp_res < tol,
+                "0",
+                f"{decomp_res:.2e}",
+                "mg² = (mg sinθ)² + (mg cosθ)²",
+            )
+        )
         mg_v = float(sp.N(mg_s, 20))
         gx_v = float(sp.N(gx_s, 20))
         gy_v = float(sp.N(gy_s, 20))
@@ -1151,7 +2381,18 @@ def verify_and_repair_physics_spec(
         f_v = abs(net_drive) if abs(net_drive) <= f_max + 1e-12 else f_max
         a_v = 0.0 if abs(net_drive) <= f_max + 1e-12 else (abs(net_drive) - f_max) / m
         eq_res = abs(n_v - gy_v)
-        checks.append(SymPyCheck("normal_equilibrium", "physics", eq_res, tol, eq_res < tol, "0", f"{eq_res:.2e}", "N - mg cosθ = 0"))
+        checks.append(
+            SymPyCheck(
+                "normal_equilibrium",
+                "physics",
+                eq_res,
+                tol,
+                eq_res < tol,
+                "0",
+                f"{eq_res:.2e}",
+                "N - mg cosθ = 0",
+            )
+        )
         _verify_or_repair_claimed("mg", mg_v, "mg = m*g")
         _verify_or_repair_claimed("N", n_v, "N = mg cosθ")
         _verify_or_repair_claimed("Gx", gx_v, "Gx = mg sinθ")
@@ -1162,8 +2403,15 @@ def verify_and_repair_physics_spec(
     elif key == "pulley_rope":
         m1, m2, g, mu = float(p["m1"]), float(p["m2"]), float(p["g"]), float(p.get("mu", 0.0))
         mode = str(p.get("mode") or "atwood").lower()
-        if not (_check_positive("m1", m1) and _check_positive("m2", m2) and _check_positive("g", g) and _check_positive("mu", mu, strict=False)):
-            return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+        if not (
+            _check_positive("m1", m1)
+            and _check_positive("m2", m2)
+            and _check_positive("g", g)
+            and _check_positive("mu", mu, strict=False)
+        ):
+            return SymPyVerificationResult(
+                False, math.inf, checks, repairs, None, diags, needs_retry=True
+            )
         t_sym, a_sym = sp.symbols("T a", real=True)
         if mode == "table_pulley":
             f_max = mu * m1 * g
@@ -1171,20 +2419,59 @@ def verify_and_repair_physics_spec(
                 a_exact = 0.0
                 t_exact = m2 * g
                 res_n = abs(t_exact - m2 * g)
-                checks.append(SymPyCheck("pulley_static_equilibrium", "physics", res_n, tol, res_n < tol, "0", f"{res_n:.2e}", "Static friction holds system at rest (a=0, T=m₂g)"))
+                checks.append(
+                    SymPyCheck(
+                        "pulley_static_equilibrium",
+                        "physics",
+                        res_n,
+                        tol,
+                        res_n < tol,
+                        "0",
+                        f"{res_n:.2e}",
+                        "Static friction holds system at rest (a=0, T=m₂g)",
+                    )
+                )
             else:
                 eq1 = t_sym - sp.Float(f_max) - sp.Float(m1) * a_sym
                 eq2 = sp.Float(m2 * g) - t_sym - sp.Float(m2) * a_sym
                 sol_ta = sp.solve([eq1, eq2], (t_sym, a_sym), dict=True)[0]
                 t_exact = float(sp.N(sol_ta[t_sym], 20))
                 a_exact = float(sp.N(sol_ta[a_sym], 20))
-                res_n = max(abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20))))
-                checks.append(SymPyCheck("pulley_newton_coupled", "physics", res_n, tol, res_n < tol, "0", f"{res_n:.2e}", "Coupled Newton 2nd law (table pulley)"))
+                res_n = max(
+                    abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20)))
+                )
+                checks.append(
+                    SymPyCheck(
+                        "pulley_newton_coupled",
+                        "physics",
+                        res_n,
+                        tol,
+                        res_n < tol,
+                        "0",
+                        f"{res_n:.2e}",
+                        "Coupled Newton 2nd law (table pulley)",
+                    )
+                )
         elif mode == "incline_pulley":
             theta_deg = float(p.get("theta_deg", 30.0))
             if not (0.0 < theta_deg < 90.0):
-                _add_failure(checks, diags, name="theta_range", category="physics", residual=abs(theta_deg - 45.0), tol=tol, expected="0 < theta_deg < 90", actual=str(theta_deg), target="theta_deg", code="INVALID_INCLINE_ANGLE", message=f"Incline pulley angle {theta_deg}° out of (0°, 90°).", fix_hint="Use an incline angle strictly between 0° and 90°.")
-                return SymPyVerificationResult(False, abs(theta_deg - 45.0), checks, repairs, None, diags, needs_retry=True)
+                _add_failure(
+                    checks,
+                    diags,
+                    name="theta_range",
+                    category="physics",
+                    residual=abs(theta_deg - 45.0),
+                    tol=tol,
+                    expected="0 < theta_deg < 90",
+                    actual=str(theta_deg),
+                    target="theta_deg",
+                    code="INVALID_INCLINE_ANGLE",
+                    message=f"Incline pulley angle {theta_deg}° out of (0°, 90°).",
+                    fix_hint="Use an incline angle strictly between 0° and 90°.",
+                )
+                return SymPyVerificationResult(
+                    False, abs(theta_deg - 45.0), checks, repairs, None, diags, needs_retry=True
+                )
             th_s = sp.rad(sp.nsimplify(theta_deg, rational=False))
             w1_par = float(sp.N(sp.Float(m1 * g) * sp.sin(th_s), 20))
             f_max = float(sp.N(sp.Float(mu * m1 * g) * sp.cos(th_s), 20))
@@ -1194,34 +2481,96 @@ def verify_and_repair_physics_spec(
                 a_exact = 0.0
                 t_exact = w2
                 res_n = abs(t_exact - w2)
-                checks.append(SymPyCheck("pulley_incline_static", "physics", res_n, tol, res_n < tol, "0", f"{res_n:.2e}", "Static equilibrium on incline pulley (a=0, T=m₂g)"))
+                checks.append(
+                    SymPyCheck(
+                        "pulley_incline_static",
+                        "physics",
+                        res_n,
+                        tol,
+                        res_n < tol,
+                        "0",
+                        f"{res_n:.2e}",
+                        "Static equilibrium on incline pulley (a=0, T=m₂g)",
+                    )
+                )
             else:
                 fric_sign = 1.0 if net > 0.0 else -1.0  # friction opposes actual sliding direction
-                eq1 = t_sym - sp.Float(m1 * g) * (sp.sin(th_s) + sp.Float(fric_sign * mu) * sp.cos(th_s)) - sp.Float(m1) * a_sym
+                eq1 = (
+                    t_sym
+                    - sp.Float(m1 * g) * (sp.sin(th_s) + sp.Float(fric_sign * mu) * sp.cos(th_s))
+                    - sp.Float(m1) * a_sym
+                )
                 eq2 = sp.Float(m2 * g) - t_sym - sp.Float(m2) * a_sym
                 sol_ta = sp.solve([eq1, eq2], (t_sym, a_sym), dict=True)[0]
                 t_exact = float(sp.N(sol_ta[t_sym], 20))
                 a_exact = float(sp.N(sol_ta[a_sym], 20))
-                res_n = max(abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20))))
-                checks.append(SymPyCheck("pulley_newton_coupled", "physics", res_n, tol, res_n < tol, "0", f"{res_n:.2e}", "Coupled Newton 2nd law (incline pulley)"))
+                res_n = max(
+                    abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20)))
+                )
+                checks.append(
+                    SymPyCheck(
+                        "pulley_newton_coupled",
+                        "physics",
+                        res_n,
+                        tol,
+                        res_n < tol,
+                        "0",
+                        f"{res_n:.2e}",
+                        "Coupled Newton 2nd law (incline pulley)",
+                    )
+                )
         else:
             eq1 = t_sym - sp.Float(m1 * g) - sp.Float(m1) * a_sym
             eq2 = sp.Float(m2 * g) - t_sym - sp.Float(m2) * a_sym
             sol_ta = sp.solve([eq1, eq2], (t_sym, a_sym), dict=True)[0]
             t_exact = float(sp.N(sol_ta[t_sym], 20))
             a_exact = float(sp.N(sol_ta[a_sym], 20))
-            res_n = max(abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20))))
-            checks.append(SymPyCheck("pulley_newton_coupled", "physics", res_n, tol, res_n < tol, "0", f"{res_n:.2e}", "Coupled Newton 2nd law (Atwood)"))
+            res_n = max(
+                abs(float(sp.N(eq1.subs(sol_ta), 20))), abs(float(sp.N(eq2.subs(sol_ta), 20)))
+            )
+            checks.append(
+                SymPyCheck(
+                    "pulley_newton_coupled",
+                    "physics",
+                    res_n,
+                    tol,
+                    res_n < tol,
+                    "0",
+                    f"{res_n:.2e}",
+                    "Coupled Newton 2nd law (Atwood)",
+                )
+            )
         _verify_or_repair_claimed("T", t_exact, "coupled tension T")
         _verify_or_repair_claimed("a", a_exact, "coupled acceleration a")
 
     elif key == "spring_oscillator":
         k, m, amp, xv = float(p["k"]), float(p["m"]), float(p["amplitude"]), float(p["x"])
-        if not (_check_positive("k", k) and _check_positive("m", m) and _check_positive("amplitude", amp)):
-            return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+        if not (
+            _check_positive("k", k)
+            and _check_positive("m", m)
+            and _check_positive("amplitude", amp)
+        ):
+            return SymPyVerificationResult(
+                False, math.inf, checks, repairs, None, diags, needs_retry=True
+            )
         if abs(xv) > amp + tol:
-            _add_failure(checks, diags, name="disp_bounds", category="physics", residual=abs(xv) - amp, tol=tol, expected=f"|x| <= {amp}", actual=str(xv), target="x", code="SHM_DISPLACEMENT_EXCEEDS_AMP", message=f"Displacement |x|={abs(xv)} exceeds amplitude A={amp}.", fix_hint=f"Ensure -{amp} <= x <= {amp}.")
-            return SymPyVerificationResult(False, abs(xv) - amp, checks, repairs, None, diags, needs_retry=True)
+            _add_failure(
+                checks,
+                diags,
+                name="disp_bounds",
+                category="physics",
+                residual=abs(xv) - amp,
+                tol=tol,
+                expected=f"|x| <= {amp}",
+                actual=str(xv),
+                target="x",
+                code="SHM_DISPLACEMENT_EXCEEDS_AMP",
+                message=f"Displacement |x|={abs(xv)} exceeds amplitude A={amp}.",
+                fix_hint=f"Ensure -{amp} <= x <= {amp}.",
+            )
+            return SymPyVerificationResult(
+                False, abs(xv) - amp, checks, repairs, None, diags, needs_retry=True
+            )
         f_exact = -k * xv
         omega_exact = float(sp.N(sp.sqrt(sp.Float(k) / sp.Float(m)), 20))
         t_exact = float(sp.N(2 * sp.pi / omega_exact, 20))
@@ -1229,7 +2578,18 @@ def verify_and_repair_physics_spec(
         ep = 0.5 * k * xv * xv
         ek = max(0.0, e_tot - ep)
         e_res = abs((ek + ep) - e_tot)
-        checks.append(SymPyCheck("shm_energy_conservation", "physics", e_res, tol, e_res < tol, f"{e_tot:.6f}", f"{ek + ep:.6f}", "E_k + E_p = 1/2 k A²"))
+        checks.append(
+            SymPyCheck(
+                "shm_energy_conservation",
+                "physics",
+                e_res,
+                tol,
+                e_res < tol,
+                f"{e_tot:.6f}",
+                f"{ek + ep:.6f}",
+                "E_k + E_p = 1/2 k A²",
+            )
+        )
         _verify_or_repair_claimed("F", f_exact, "Hooke F = -kx")
         _verify_or_repair_claimed("T", t_exact, "SHM period T = 2π√(m/k)")
 
@@ -1242,30 +2602,59 @@ def verify_and_repair_physics_spec(
         c_uf = float(p.get("C_uF", 100.0))
         freq = float(p.get("freq_Hz", 50.0))
         topo = str(p.get("topology") or "rlc_series").lower()
-        if not (_check_positive("emf", emf) and _check_positive("R", r1) and _check_positive("r_internal", r_int, strict=False)):
-            return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+        if not (
+            _check_positive("emf", emf)
+            and _check_positive("R", r1)
+            and _check_positive("r_internal", r_int, strict=False)
+        ):
+            return SymPyVerificationResult(
+                False, math.inf, checks, repairs, None, diags, needs_retry=True
+            )
         if topo == "dc_parallel":
             if not _check_positive("R2", r2):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             z_exact = (r1 * r2) / (r1 + r2) + r_int
         elif topo == "dc_series":
             if not _check_positive("R2", r2):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             z_exact = r1 + r2 + r_int
         elif topo == "rc_circuit":
             if not _check_positive("C_uF", c_uf):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             z_exact = r1 + r_int
         else:
-            if not (_check_positive("L_mH", l_mh) and _check_positive("C_uF", c_uf) and _check_positive("freq_Hz", freq)):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+            if not (
+                _check_positive("L_mH", l_mh)
+                and _check_positive("C_uF", c_uf)
+                and _check_positive("freq_Hz", freq)
+            ):
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             om = 2 * sp.pi * sp.Float(freq)
             xl = om * sp.Float(l_mh * 1e-3)
             xc = 1 / (om * sp.Float(c_uf * 1e-6))
             z_exact = float(sp.N(sp.sqrt(sp.Float(r1) ** 2 + (xl - xc) ** 2), 20))
         i_exact = (emf / z_exact) if bool(p.get("switch_closed", True)) else 0.0
         kvl_res = abs(emf - i_exact * z_exact) if bool(p.get("switch_closed", True)) else 0.0
-        checks.append(SymPyCheck("circuit_ohm_kvl", "physics", kvl_res, tol, kvl_res < tol, "0", f"{kvl_res:.2e}", "E - I*Z = 0"))
+        checks.append(
+            SymPyCheck(
+                "circuit_ohm_kvl",
+                "physics",
+                kvl_res,
+                tol,
+                kvl_res < tol,
+                "0",
+                f"{kvl_res:.2e}",
+                "E - I*Z = 0",
+            )
+        )
         _verify_or_repair_claimed("Z", z_exact, "circuit impedance Z")
         _verify_or_repair_claimed("I", i_exact, "Ohm's law I = U/Z")
 
@@ -1274,33 +2663,93 @@ def verify_and_repair_physics_spec(
         q, m, v0 = float(p["q"]), float(p["m"]), float(p["v0"])
         b_mag, e_mag = float(p.get("B", 1.5)), float(p.get("E", 2.0))
         if abs(q) < 1e-12:
-            _add_failure(checks, diags, name="nonzero_q", category="physics", residual=1.0, tol=tol, expected="q != 0", actual="0", target="q", code="ZERO_CHARGE", message="Particle charge q must be non-zero for EM deflection.", fix_hint="Use non-zero charge q.")
-            return SymPyVerificationResult(False, 1.0, checks, repairs, None, diags, needs_retry=True)
+            _add_failure(
+                checks,
+                diags,
+                name="nonzero_q",
+                category="physics",
+                residual=1.0,
+                tol=tol,
+                expected="q != 0",
+                actual="0",
+                target="q",
+                code="ZERO_CHARGE",
+                message="Particle charge q must be non-zero for EM deflection.",
+                fix_hint="Use non-zero charge q.",
+            )
+            return SymPyVerificationResult(
+                False, 1.0, checks, repairs, None, diags, needs_retry=True
+            )
         if not (_check_positive("m", m) and _check_positive("v0", v0)):
-            return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+            return SymPyVerificationResult(
+                False, math.inf, checks, repairs, None, diags, needs_retry=True
+            )
         if mode == "electric_deflection":
             plate_l = float(p.get("plate_length", 4.0))
             if not (_check_positive("E", e_mag) and _check_positive("plate_length", plate_l)):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             a_exact = float(sp.N(sp.Float(q * e_mag) / sp.Float(m), 20))
             t_exact = float(sp.N(sp.Float(plate_l) / sp.Float(v0), 20))
-            y_exact = float(sp.N(sp.Rational(1, 2) * sp.Float(a_exact) * sp.Float(t_exact) ** 2, 20))
+            y_exact = float(
+                sp.N(sp.Rational(1, 2) * sp.Float(a_exact) * sp.Float(t_exact) ** 2, 20)
+            )
             e_res = abs(y_exact - 0.5 * (q * e_mag / m) * (plate_l / v0) ** 2)
-            checks.append(SymPyCheck("electric_deflection_kinematics", "physics", e_res, tol, e_res < tol, "0", f"{e_res:.2e}", "y = 1/2 (qE/m)(L/v₀)²"))
+            checks.append(
+                SymPyCheck(
+                    "electric_deflection_kinematics",
+                    "physics",
+                    e_res,
+                    tol,
+                    e_res < tol,
+                    "0",
+                    f"{e_res:.2e}",
+                    "y = 1/2 (qE/m)(L/v₀)²",
+                )
+            )
             _verify_or_repair_claimed("a", abs(a_exact), "electric acceleration |qE/m|")
             _verify_or_repair_claimed("y", abs(y_exact), "electric deflection |y|")
             _verify_or_repair_claimed("t", t_exact, "flight time t = L/v₀")
         else:
             deflect_deg = float(p.get("deflect_deg", 180.0))
             if not _check_positive("B", b_mag):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             if not (0.0 < deflect_deg <= 360.0):
-                _add_failure(checks, diags, name="deflect_deg_range", category="physics", residual=abs(deflect_deg - 180.0), tol=tol, expected="0 < deflect_deg <= 360", actual=str(deflect_deg), target="deflect_deg", code="INVALID_DEFLECT_ANGLE", message=f"Magnetic deflection angle {deflect_deg}° out of (0°, 360°].", fix_hint="Set deflect_deg in (0, 360].")
-                return SymPyVerificationResult(False, abs(deflect_deg - 180.0), checks, repairs, None, diags, needs_retry=True)
+                _add_failure(
+                    checks,
+                    diags,
+                    name="deflect_deg_range",
+                    category="physics",
+                    residual=abs(deflect_deg - 180.0),
+                    tol=tol,
+                    expected="0 < deflect_deg <= 360",
+                    actual=str(deflect_deg),
+                    target="deflect_deg",
+                    code="INVALID_DEFLECT_ANGLE",
+                    message=f"Magnetic deflection angle {deflect_deg}° out of (0°, 360°].",
+                    fix_hint="Set deflect_deg in (0, 360].",
+                )
+                return SymPyVerificationResult(
+                    False, abs(deflect_deg - 180.0), checks, repairs, None, diags, needs_retry=True
+                )
             r_exact = float(sp.N(sp.Float(m * v0) / sp.Float(abs(q) * b_mag), 20))
             t_exact = float(sp.N(2 * sp.pi * sp.Float(m) / sp.Float(abs(q) * b_mag), 20))
             lorentz_res = abs(abs(q) * v0 * b_mag - m * v0 * v0 / r_exact)
-            checks.append(SymPyCheck("lorentz_centripetal", "physics", lorentz_res, tol, lorentz_res < tol, "0", f"{lorentz_res:.2e}", "|q|vB - mv²/R = 0"))
+            checks.append(
+                SymPyCheck(
+                    "lorentz_centripetal",
+                    "physics",
+                    lorentz_res,
+                    tol,
+                    lorentz_res < tol,
+                    "0",
+                    f"{lorentz_res:.2e}",
+                    "|q|vB - mv²/R = 0",
+                )
+            )
             _verify_or_repair_claimed("R", r_exact, "cyclotron radius R = mv/(|q|B)")
             _verify_or_repair_claimed("T", t_exact, "cyclotron period T = 2πm/(|q|B)")
 
@@ -1308,38 +2757,148 @@ def verify_and_repair_physics_spec(
         mode = str(p.get("mode") or "convex_lens").lower()
         if mode == "snell_refraction":
             n1, n2, th1_deg = float(p["n1"]), float(p["n2"]), float(p["theta1_deg"])
-            if not (_check_positive("n1", n1) and _check_positive("n2", n2)) or n1 < 1.0 - tol or n2 < 1.0 - tol:
-                _add_failure(checks, diags, name="refractive_index", category="physics", residual=1.0, tol=tol, expected="n >= 1.0", actual=f"n1={n1}, n2={n2}", target="n1/n2", code="INVALID_REFRACTIVE_INDEX", message="Refractive indices must satisfy n >= 1.0.", fix_hint="Set n1, n2 >= 1.0.")
-                return SymPyVerificationResult(False, 1.0, checks, repairs, None, diags, needs_retry=True)
+            if (
+                not (_check_positive("n1", n1) and _check_positive("n2", n2))
+                or n1 < 1.0 - tol
+                or n2 < 1.0 - tol
+            ):
+                _add_failure(
+                    checks,
+                    diags,
+                    name="refractive_index",
+                    category="physics",
+                    residual=1.0,
+                    tol=tol,
+                    expected="n >= 1.0",
+                    actual=f"n1={n1}, n2={n2}",
+                    target="n1/n2",
+                    code="INVALID_REFRACTIVE_INDEX",
+                    message="Refractive indices must satisfy n >= 1.0.",
+                    fix_hint="Set n1, n2 >= 1.0.",
+                )
+                return SymPyVerificationResult(
+                    False, 1.0, checks, repairs, None, diags, needs_retry=True
+                )
             if not (0.0 <= th1_deg < 90.0):
-                _add_failure(checks, diags, name="incident_angle", category="physics", residual=abs(th1_deg - 45.0), tol=tol, expected="0 <= theta1_deg < 90", actual=str(th1_deg), target="theta1_deg", code="INVALID_INCIDENT_ANGLE", message=f"Incident angle {th1_deg}° out of [0°, 90°).", fix_hint="Use an incident angle in [0°, 90°).")
-                return SymPyVerificationResult(False, abs(th1_deg - 45.0), checks, repairs, None, diags, needs_retry=True)
+                _add_failure(
+                    checks,
+                    diags,
+                    name="incident_angle",
+                    category="physics",
+                    residual=abs(th1_deg - 45.0),
+                    tol=tol,
+                    expected="0 <= theta1_deg < 90",
+                    actual=str(th1_deg),
+                    target="theta1_deg",
+                    code="INVALID_INCIDENT_ANGLE",
+                    message=f"Incident angle {th1_deg}° out of [0°, 90°).",
+                    fix_hint="Use an incident angle in [0°, 90°).",
+                )
+                return SymPyVerificationResult(
+                    False, abs(th1_deg - 45.0), checks, repairs, None, diags, needs_retry=True
+                )
             sin2 = (n1 / n2) * math.sin(math.radians(th1_deg))
             if sin2 <= 1.0 + 1e-12:
                 th2_exact = math.degrees(math.asin(min(1.0, sin2)))
-                snell_res = abs(n1 * math.sin(math.radians(th1_deg)) - n2 * math.sin(math.radians(th2_exact)))
-                checks.append(SymPyCheck("snell_law", "physics", snell_res, tol, snell_res < tol, "0", f"{snell_res:.2e}", "n₁ sinθ₁ = n₂ sinθ₂"))
+                snell_res = abs(
+                    n1 * math.sin(math.radians(th1_deg)) - n2 * math.sin(math.radians(th2_exact))
+                )
+                checks.append(
+                    SymPyCheck(
+                        "snell_law",
+                        "physics",
+                        snell_res,
+                        tol,
+                        snell_res < tol,
+                        "0",
+                        f"{snell_res:.2e}",
+                        "n₁ sinθ₁ = n₂ sinθ₂",
+                    )
+                )
                 _verify_or_repair_claimed("theta2_deg", th2_exact, "Snell's law")
             elif cl.get("theta2_deg") is not None and not bool(cl.get("expect_tir", False)):
-                _add_failure(checks, diags, name="snell_tir_conflict", category="physics", residual=sin2 - 1.0, tol=tol, expected="sin(θ₂) <= 1", actual=f"{sin2:.4f}", target="theta1_deg", code="TOTAL_INTERNAL_REFLECTION", message=f"sin(θ₂)={sin2:.4f} > 1: total internal reflection occurs, no refracted ray exists.", fix_hint="Reduce incident angle below critical angle arcsin(n₂/n₁).")
-                return SymPyVerificationResult(False, sin2 - 1.0, checks, repairs, None, diags, needs_retry=True)
+                _add_failure(
+                    checks,
+                    diags,
+                    name="snell_tir_conflict",
+                    category="physics",
+                    residual=sin2 - 1.0,
+                    tol=tol,
+                    expected="sin(θ₂) <= 1",
+                    actual=f"{sin2:.4f}",
+                    target="theta1_deg",
+                    code="TOTAL_INTERNAL_REFLECTION",
+                    message=f"sin(θ₂)={sin2:.4f} > 1: total internal reflection occurs, no refracted ray exists.",
+                    fix_hint="Reduce incident angle below critical angle arcsin(n₂/n₁).",
+                )
+                return SymPyVerificationResult(
+                    False, sin2 - 1.0, checks, repairs, None, diags, needs_retry=True
+                )
             else:
-                checks.append(SymPyCheck("snell_tir_valid", "physics", 0.0, tol, True, "TIR", f"sin(θ₂)={sin2:.4f} > 1", "Valid total internal reflection"))
+                checks.append(
+                    SymPyCheck(
+                        "snell_tir_valid",
+                        "physics",
+                        0.0,
+                        tol,
+                        True,
+                        "TIR",
+                        f"sin(θ₂)={sin2:.4f} > 1",
+                        "Valid total internal reflection",
+                    )
+                )
         else:
             f_abs = abs(float(p["f"]))
             u = float(p["u"])
             h_obj = float(p.get("h_obj", 1.3))
-            if not (_check_positive("f", f_abs) and _check_positive("u", u) and _check_positive("h_obj", h_obj)):
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+            if not (
+                _check_positive("f", f_abs)
+                and _check_positive("u", u)
+                and _check_positive("h_obj", h_obj)
+            ):
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             f_signed = -f_abs if mode == "concave_lens" else f_abs
             if mode == "convex_lens" and abs(u - f_abs) < 1e-6:
-                _add_failure(checks, diags, name="lens_focal_singularity", category="physics", residual=math.inf, tol=tol, expected="u != f", actual=f"u={u}, f={f_abs}", target="u", code="LENS_SINGULAR_U_EQ_F", message="Object at focal plane (u = f) produces image at infinity; finite image distance undefined.", fix_hint="Choose u > f (real image) or u < f (virtual image).")
-                return SymPyVerificationResult(False, math.inf, checks, repairs, None, diags, needs_retry=True)
+                _add_failure(
+                    checks,
+                    diags,
+                    name="lens_focal_singularity",
+                    category="physics",
+                    residual=math.inf,
+                    tol=tol,
+                    expected="u != f",
+                    actual=f"u={u}, f={f_abs}",
+                    target="u",
+                    code="LENS_SINGULAR_U_EQ_F",
+                    message="Object at focal plane (u = f) produces image at infinity; finite image distance undefined.",
+                    fix_hint="Choose u > f (real image) or u < f (virtual image).",
+                )
+                return SymPyVerificationResult(
+                    False, math.inf, checks, repairs, None, diags, needs_retry=True
+                )
             v_s = sp.Symbol("v", real=True)
-            v_sol = sp.solve(sp.Rational(1, 1) / sp.Float(u) + sp.Rational(1, 1) / v_s - sp.Rational(1, 1) / sp.Float(f_signed), v_s)[0]
+            v_sol = sp.solve(
+                sp.Rational(1, 1) / sp.Float(u)
+                + sp.Rational(1, 1) / v_s
+                - sp.Rational(1, 1) / sp.Float(f_signed),
+                v_s,
+            )[0]
             v_exact = float(sp.N(v_sol, 20))
             gauss_res = abs(1.0 / u + 1.0 / v_exact - 1.0 / f_signed)
-            checks.append(SymPyCheck("thin_lens_gauss", "physics", gauss_res, tol, gauss_res < tol, "0", f"{gauss_res:.2e}", "1/u + 1/v = 1/f"))
+            checks.append(
+                SymPyCheck(
+                    "thin_lens_gauss",
+                    "physics",
+                    gauss_res,
+                    tol,
+                    gauss_res < tol,
+                    "0",
+                    f"{gauss_res:.2e}",
+                    "1/u + 1/v = 1/f",
+                )
+            )
             _verify_or_repair_claimed("v", v_exact, "Gauss thin-lens 1/u + 1/v = 1/f")
             _verify_or_repair_claimed("M", -v_exact / u, "magnification M = -v/u")
 
