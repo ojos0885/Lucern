@@ -65,3 +65,15 @@ for (const action of ['quit', 'replace', 'disconnect']) {
     assert.equal(events.includes('http://127.0.0.1:3782/chat'), false);
   });
 }
+
+test('main renderer lost before URL lookup still triggers pressure and uses the runtime entry', () => {
+  const { context, crash, events, timers } = renderer();
+  context.state = { entryURL: 'http://127.0.0.1:3782/chat', url: 'http://127.0.0.1:3782' };
+  context.content.isDestroyed = () => true;
+  context.content.getURL = () => { throw new Error('Object has been destroyed'); };
+  crash();
+  assert.ok(events.includes('memory-pressure/CRITICAL'));
+  assert.equal(timers.length, 1);
+  timers[0].callback();
+  assert.equal(events.at(-1), context.state.entryURL);
+});

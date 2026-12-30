@@ -1358,7 +1358,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
       });
       wc.on('render-process-gone', (_event, details) => {
         if (wc !== view?.webContents) return;
-        const targetUrl = learningSite(wc.getURL(), policyOpts()) || requestedURL;
+        let previous;
+        try { previous = wc.getURL(); } catch { /* Already destroyed. */ }
+        const targetUrl = learningSite(previous, policyOpts()) || requestedURL;
         const reason = details?.reason || 'renderer_gone';
         if (reason === 'oom' && account) void reclaimCache();
         const decision = videoBreaker.recordFailure();

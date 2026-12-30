@@ -484,7 +484,9 @@ function createContent(url) {
     if (view?.webContents !== content || rendererOwner !== worker || quitting) return;
     const reason = details?.reason ?? 'crashed';
     void logStartupFailure(new Error(`Main renderer gone (${reason})`));
-    const lastUrl = content.getURL() || state.entryURL || state.url;
+    let previous;
+    try { previous = content.getURL(); } catch { /* Already destroyed. */ }
+    const lastUrl = previous || state.entryURL || state.url;
     if (reason === 'oom') {
       void runPressureCleanup(() => session.fromPartition('persist:deeptutor').clearCache());
       void runPressureCleanup(() => learningBrowserControl?.handleMemoryCritical?.());

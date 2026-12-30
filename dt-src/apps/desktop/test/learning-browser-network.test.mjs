@@ -156,6 +156,21 @@ for (const action of ['hide', 'navigate', 'close']) {
   });
 }
 
+test('a destroyed study renderer cannot block OOM teardown by losing its URL', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const guest = studySession();
+  const { open, window } = await fixture(t, guest);
+  assert.equal((await open()).ok, true);
+  let removed = 0, cleared = 0;
+  window.contentView.removeChildView = () => { ++removed; };
+  guest.clearCache = async () => { ++cleared; };
+  guest.contents.isDestroyed = () => true;
+  guest.contents.getURL = () => { throw new Error('Object has been destroyed'); };
+  guest.contents.emit('render-process-gone', {}, { reason: 'oom' });
+  assert.equal(removed, 1);
+  assert.equal(cleared, 1);
+});
+
 for (const stage of ['oom', 'pressure', 'retention']) {
   for (const fault of ['partition', 'throw', 'reject']) {
     test(`study memory cleanup survives cache ${fault} during ${stage}`, async t => {
