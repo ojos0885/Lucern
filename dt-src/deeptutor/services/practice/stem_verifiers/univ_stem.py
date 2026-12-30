@@ -1999,6 +1999,87 @@ def _integrand_order(node: Any, var: Any, point: Any, sp: Any, deadline: float) 
     return None
 
 
+def _nonnegative_integrand_factor(arg: Any, var: Any, interval: Any, sp: Any) -> bool:
+    """Prove a real sign condition everywhere, including gaps shorter than a sampling grid."""
+    if arg.is_nonnegative:
+        return True
+    if arg.free_symbols != {var} or sp.count_ops(arg) > 24:
+        return False
+    lo, hi = interval.start, interval.end
+    if arg.func == sp.log:
+        arg = arg.args[0] - 1
+    elif (-arg).func == sp.log:
+        arg = 1 - (-arg).args[0]
+    if arg.is_polynomial(var):
+        poly = sp.Poly(arg, var)
+        if not (poly.domain.is_ZZ or poly.domain.is_QQ) or poly.degree() > 8:
+            return False
+        if poly.degree() <= 2:
+            return _holds_on_interval("nonnegative", arg, {var.name: interval}, sp)
+        # The sign flips precisely at real roots of odd multiplicity.
+        positive = poly.LC() > 0
+        right = sp.oo
+        for root, multiplicity in reversed(poly.real_roots(multiple=False)):
+            if not positive and hi > root and lo < right:
+                return False
+            if multiplicity % 2:
+                positive = not positive
+            right = root
+        return bool(positive or lo >= right)
+    waves = arg.atoms(sp.sin, sp.cos)
+    if len(waves) != 1:
+        return False
+    (wave,) = waves
+    u = sp.Dummy("u", real=True)
+    if _holds_on_interval("nonnegative", arg.xreplace({wave: u}), {u.name: sp.Interval(-1, 1)}, sp):
+        return True
+    phase = wave.args[0]
+    if arg not in (wave, -wave) or not phase.is_polynomial(var) or sp.degree(phase, var) != 1:
+        return False
+    phase += sp.pi / 2 if wave.func == sp.cos else 0
+    phase += sp.pi if arg == -wave else 0
+    start, end = sorted(phase.subs(var, x) / sp.pi for x in (lo, hi))
+    return bool(start.is_finite and end.is_finite and end <= 2 * sp.floor(start / 2) + 1)
+
+
+def _integrand_domain_valid(conditions: _Domain, var: Any, lo: Any, hi: Any) -> bool:
+    """Ignore isolated holes only. Folding cannot repair an interval outside the real domain."""
+    if not conditions:
+        return True
+    import sympy as sp
+
+    deadline = time.perf_counter() + 0.25
+    try:
+        if hi < lo:
+            lo, hi = hi, lo
+        if lo == hi:
+            return not _real_domain_conditions(conditions, {var: lo})
+        interval = sp.Interval(lo, hi)
+        for mode, arg in _real_domain_conditions(conditions, {}):
+            if time.perf_counter() >= deadline:
+                return False
+            if mode == "nonnegative":
+                if not _nonnegative_integrand_factor(arg, var, interval, sp):
+                    return False
+                continue
+            # An analytic denominator can have isolated zeros (poles are
+            # checked separately). Detect identically vanishing branches too.
+            if arg.has(sp.sin, sp.cos) and sp.count_ops(arg) <= 10 and sp.trigsimp(arg).is_zero:
+                return False
+            for node in arg.atoms(sp.Abs):
+                value = node.args[0]
+                if not value.is_polynomial(var) or sp.degree(value, var) != 1:
+                    return False
+                for signed in (value, -value):
+                    if arg.xreplace({node: signed}).is_zero and not _holds_on_interval(
+                        "nonnegative", -signed, {var.name: interval}, sp
+                    ):
+                        return False
+        return time.perf_counter() < deadline
+    except Exception:
+        return False
+
+
 def _integral_divergence(
     integrand: Any, var: Any, lo: Any, hi: Any, *, deadline: float | None = None
 ) -> bool | None:
@@ -3726,7 +3807,8 @@ def verify_univ_calc_answer(
         lower, upper, body, var_name = m_def_exp
         lo_e = _parse_calc_sympy(lower)
         hi_e = _parse_calc_sympy(upper)
-        integ_e = _parse_calc_sympy(body)
+        restrictions: _Domain = set()
+        integ_e = _parse_calc_sympy(body, conditions=restrictions)
         student_domain: _Domain = set()
         sa_v = _parse_calc_sympy(ans_norm, conditions=student_domain)
         if (
@@ -3739,6 +3821,15 @@ def verify_univ_calc_answer(
                 (s for s in integ_e.free_symbols if s.name == var_name),
                 sp.Symbol(var_name, real=True),
             )
+            if not _integrand_domain_valid(restrictions, v_sym, lo_e, hi_e):
+                return _sv_fail(
+                    primary_code,
+                    details="无法确认被积函数在积分区间上的实数定义域。",
+                    tier="stem_univ_calc",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                    extra=extra_meta,
+                )
             if spec_a == "DNE":
                 if _integral_divergence(integ_e, v_sym, lo_e, hi_e) is True:
                     return _sv_ok(
