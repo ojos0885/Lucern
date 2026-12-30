@@ -2094,10 +2094,12 @@ if (singleInstanceAction === 'exit-immediately') {
   if (!regularBoot) void boot();
   await Promise.all([splashLoad, chromeLoad]);
   if (!splashWindow) void markStartup('splash').catch(() => {});
-  }).catch(async error => {
-    await logStartupFailure(error);
-    dialog.showErrorBox('Lucern', redactText(error.message));
-    exitAllowed = true;
+  }).catch(error => {
+    if (quitting) return;
+    // Boot may already own a supervisor. Diagnostic failures must not skip
+    // the normal before-quit handshake or block it on a locked log file.
+    void logStartupFailure(error).catch(() => {});
+    disposeOnQuit(() => dialog.showErrorBox('Lucern', redactText(error?.message ?? error)));
     app.quit();
   });
 }

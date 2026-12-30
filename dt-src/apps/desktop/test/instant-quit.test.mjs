@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const attachedUrl = pathToFileURL(path.join(desktopRoot, 'src/attached.mjs')).href;
+const bundledUrl = pathToFileURL(path.join(desktopRoot, 'src/main.mjs')).href;
 
 const ELECTRON_MOCK_SOURCE = `
 import { EventEmitter } from 'node:events';
@@ -20,6 +21,8 @@ const quitAccepted = new Promise(resolve => { onQuitAccepted = resolve; });
 const flushPromise = new Promise(r => { flushResolve = r; });
 const app = new EventEmitter();
 app.getAppPath = () => process.env.MOCK_DESKTOP_DIR;
+app.getPath = () => process.env.OPEN_DEEPTUTOR_TEST_HOME;
+app.getName = () => 'Lucern';
 app.setName = () => {};
 app.setPath = () => {};
 app.setAppUserModelId = () => {};
@@ -40,10 +43,14 @@ app.quit = () => {
   events.push('before-quit-prevented:' + ev.defaultPrevented);
   if (!ev.defaultPrevented) onQuitAccepted();
 };
+function checkStartup() {
+  if (process.env.MOCK_STARTUP) throw new Error('window startup failed');
+}
 class BrowserWindow extends EventEmitter {
   static getAllWindows() { return []; }
   constructor(opts) {
     super();
+    checkStartup();
     this._id = opts?.frame === false ? 'splash' : 'main';
     this._destroyed = false;
     if (this._id === 'main') onMainCreated();
@@ -83,6 +90,7 @@ class BrowserWindow extends EventEmitter {
   }
 }
 const session = {
+  fromPartition: () => session.defaultSession,
   defaultSession: {
     setPermissionCheckHandler() {},
     setPermissionRequestHandler() {},
@@ -102,8 +110,15 @@ const session = {
   },
 };
 const clipboard = { readText: () => '' };
-const dialog = { showMessageBox: async () => ({ response: 1 }), showErrorBox: (_t, m) => events.push('errorBox:' + m) };
-const ipcMain = Object.assign(new EventEmitter(), { handle: () => {}, removeHandler: () => {} });
+const dialog = {
+  showMessageBox: async () => ({ response: 1 }),
+  showErrorBox(_title, message) {
+    events.push('errorBox:' + message);
+    if (process.env.MOCK_STARTUP === 'dialog') throw new Error('dialog unavailable');
+  },
+};
+const ipcMain = Object.assign(new EventEmitter(), { handle: checkStartup, removeHandler: () => {} });
+export const crashReporter = { start() {} };
 const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
 const nativeTheme = { themeSource: 'system', shouldUseDarkColors: false };
 const powerMonitor = new EventEmitter();
@@ -127,6 +142,7 @@ export { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powe
 
 const CHILD_PROCESS_MOCK_SOURCE = `
 import { EventEmitter } from 'node:events';
+export function fork() { throw new Error('unexpected supervisor fork'); }
 export function execFile(_cmd, _args, _opts, cb) {
   const callback = typeof _opts === 'function' ? _opts : cb;
   if (typeof callback === 'function') {
@@ -172,10 +188,13 @@ export function spawn(cmd, args) {
 
 async function runAttachedQuitScenario(tmpRoot, {
   stopFails = false, flush = '', broken = '', expire = false, power = [], stall = '', quitFlag = '',
+  startup = '', bundled = false,
 } = {}) {
   const homeDir = path.join(tmpRoot, 'home');
   const desktopDir = path.join(homeDir, 'desktop');
   await mkdir(desktopDir, { recursive: true });
+  // The bundled entry waits for the shell before attempting recovery.
+  if (bundled) await writeFile(path.join(homeDir, 'restore-transaction.json'), '{}');
   await writeFile(path.join(desktopDir, 'splash.html'), '<html></html>', 'utf8');
 
   const loaderPath = path.join(tmpRoot, 'loader.mjs');
@@ -221,8 +240,12 @@ async function runAttachedQuitScenario(tmpRoot, {
       `};`,
       `const quitOnly = ['fresh', 'delegate'].includes(process.env.MOCK_QUIT_FLAG);`,
       `if (quitOnly) process.argv.push('--quit-if-running');`,
-      `await import(${JSON.stringify(attachedUrl)});`,
-      `if (quitOnly) {`,
+      `await import(${JSON.stringify(bundled ? bundledUrl : attachedUrl)});`,
+      `if (process.env.MOCK_STARTUP) {`,
+      `  globalThis.__mockElectron.flushResolve();`,
+      `  await globalThis.__mockElectron.quitAccepted;`,
+      `}`,
+      `if (quitOnly || process.env.MOCK_STARTUP) {`,
       `  console.log(JSON.stringify({ events: globalThis.__mockElectron.events }));`,
       `} else {`,
       `await globalThis.__mockElectron.mainCreated;`,
@@ -264,6 +287,11 @@ async function runAttachedQuitScenario(tmpRoot, {
     env: {
       ...process.env,
       MOCK_DESKTOP_DIR: desktopDir,
+      OPEN_DEEPTUTOR_ISOLATED: '1',
+      OPEN_DEEPTUTOR_TEST_HOME: homeDir,
+      LOCALAPPDATA: path.join(tmpRoot, 'local'),
+      APPDATA: path.join(tmpRoot, 'roaming'),
+      MOCK_STARTUP: startup,
       MOCK_STOP_FAILS: stopFails ? '1' : '0',
       MOCK_BROKEN: broken,
       MOCK_FLUSH: flush,
@@ -306,6 +334,24 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
     await rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+for (const bundled of [false, true]) {
+  for (const startup of ['window', 'dialog']) {
+    test(`${bundled ? 'bundled' : 'attached'} startup failure (${startup}) drains before quitting`, async t => {
+      const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-startup-'));
+      t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+      const { events } = await runAttachedQuitScenario(tmpRoot, { startup, bundled });
+      assert.ok(events.includes('errorBox:window startup failed'), events.join(', '));
+      assert.ok(events.includes('before-quit-prevented:true'), events.join(', '));
+      assert.ok(events.includes('flushStorageData.done'), events.join(', '));
+      if (!bundled) {
+        assert.equal(events.filter(event => event === 'spawn:--stop').length, 1);
+        assert.ok(events.includes('serviceOwner.stdin.end'));
+      }
+      assert.equal(events.at(-1), 'before-quit-prevented:false');
+    });
+  }
+}
 
 for (const quitFlag of ['fresh', 'delegate', 'running']) {
   test(`attached --quit-if-running respects the instance lock (${quitFlag})`, async t => {

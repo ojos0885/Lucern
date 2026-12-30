@@ -1012,8 +1012,9 @@ if (singleInstanceAction === 'exit-immediately') {
     window.on('page-title-updated', event => event.preventDefault());
     if (!quitting) void boot();
   }).catch(error => {
-    if (!quitting) void log(error.message);
-    dialog.showErrorBox('Lucern', redactText(error.message));
+    if (quitting) return;
+    void log(error?.message ?? error);
+    disposeOnQuit(() => dialog.showErrorBox('Lucern', redactText(error?.message ?? error)));
     app.quit();
   });
 }
