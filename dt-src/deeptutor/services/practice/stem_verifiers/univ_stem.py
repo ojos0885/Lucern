@@ -1891,6 +1891,148 @@ def _rational_divergence(integrand: Any, var: Any, lo: Any, hi: Any) -> bool | N
         return None
 
 
+def _integrand_order(node: Any, var: Any, point: Any, sp: Any, deadline: float) -> Any:
+    """Order of a local power at a candidate pole, or None if not certified."""
+    if time.perf_counter() >= deadline:
+        raise TimeoutError("Local order calculation exceeded its budget")
+    if node.is_Mul:
+        orders = [_integrand_order(factor, var, point, sp, deadline) for factor in node.args]
+        return None if None in orders else sum(orders)
+    if node.is_Pow and node.exp.is_Rational:
+        order = _integrand_order(node.base, var, point, sp, deadline)
+        return None if order is None else order * node.exp
+    if node.func == sp.Abs:
+        return _integrand_order(node.args[0], var, point, sp, deadline)
+    if node.func in {sp.tan, sp.cot, sp.sec, sp.csc}:
+        arg = node.args[0]
+        sin_order = _integrand_order(sp.sin(arg), var, point, sp, deadline)
+        cos_order = _integrand_order(sp.cos(arg), var, point, sp, deadline)
+        if sin_order is None or cos_order is None:
+            return None
+        return {
+            sp.tan: sin_order - cos_order,
+            sp.cot: cos_order - sin_order,
+            sp.sec: -cos_order,
+            sp.csc: -sin_order,
+        }[node.func]
+    value = node.subs(var, point)
+    if value.is_finite and value.is_zero is False:
+        return 0
+    if value.is_zero is not True:
+        return None
+    if node.func in {sp.sin, sp.cos, sp.sinh, sp.tanh, sp.log}:
+        arg = node.args[0]
+        return _integrand_order(arg - arg.subs(var, point), var, point, sp, deadline)
+    if not node.is_polynomial(var):
+        return None
+    poly = sp.Poly(node, var)
+    for order in range(1, min(16, poly.degree()) + 1):
+        poly = poly.diff()
+        is_zero = poly.eval(point).is_zero
+        if is_zero is False:
+            return order
+        if is_zero is None:
+            return None
+    return None
+
+
+def _integral_divergence(
+    integrand: Any, var: Any, lo: Any, hi: Any, *, deadline: float | None = None
+) -> bool | None:
+    """A timeout or indeterminate order never certifies divergence."""
+    import sympy as sp
+
+    if deadline is None:
+        deadline = time.perf_counter() + 0.25
+    try:
+        if time.perf_counter() >= deadline or sp.count_ops(integrand) > 80:
+            return None
+        result = _check_integral_poles(integrand, var, lo, hi, deadline)
+        return result if time.perf_counter() < deadline else None
+    except Exception:
+        return None
+
+
+def _check_integral_poles(
+    integrand: Any, var: Any, lo: Any, hi: Any, deadline: float
+) -> bool | None:
+    """Test ordinary one-sided convergence before subtracting endpoint values."""
+    import sympy as sp
+
+    if integrand.is_rational_function(var):
+        return _rational_divergence(integrand, var, lo, hi)
+    if integrand.free_symbols - {var} or not (lo.is_extended_real and hi.is_extended_real):
+        return False
+    if hi < lo:
+        lo, hi = hi, lo
+    if lo == hi:
+        return None if not integrand.subs(var, lo).is_finite else False
+    scale, core = integrand.as_independent(var, as_Add=False)
+    if (
+        hi == sp.oo
+        and lo >= 0
+        and core.is_Pow
+        and core.base == var
+        and core.exp.is_Rational
+        and scale.is_zero is False
+        and scale.is_real
+        and core.exp >= -1
+    ):
+        return True
+    candidates = set()
+
+    remaining = 32
+
+    def zeros(arg: Any) -> None:
+        nonlocal remaining
+        remaining -= 1
+        if remaining < 0 or len(candidates) > 24 or time.perf_counter() >= deadline:
+            raise ValueError("Pole search budget exceeded")
+        if not arg.has(var):
+            return
+        if arg.func in {sp.Abs, sp.sinh, sp.tanh}:
+            zeros(arg.args[0])
+        elif arg.func == sp.log:
+            zeros(arg.args[0] - 1)
+        elif arg.func in {sp.sin, sp.cos, sp.tan, sp.cot}:
+            phase = arg.args[0]
+            if not phase.is_polynomial(var):
+                return
+            poly = sp.Poly(phase, var)
+            if poly.degree() != 1:
+                return
+            a, b = poly.all_coeffs()
+            offset = 0 if arg.func in {sp.sin, sp.tan} else sp.pi / 2
+            lower, upper = sorted(((a * v + b - offset) / sp.pi for v in (lo, hi)))
+            first, last = sp.ceiling(lower), sp.floor(upper)
+            if first == -sp.oo:
+                first = 0 if last == sp.oo else last
+            if first.is_Integer and first <= last:
+                candidates.add((offset + first * sp.pi - b) / a)
+                if first + 1 <= last:
+                    candidates.add((offset + (first + 1) * sp.pi - b) / a)
+        elif arg.is_polynomial(var):
+            poly = sp.Poly(arg, var)
+            if poly.degree() == 1:
+                candidates.add(-poly.nth(0) / poly.nth(1))
+            elif poly.degree() <= 4 and (poly.domain.is_QQ or poly.domain.is_ZZ):
+                candidates.update(poly.real_roots())
+
+    for power in integrand.atoms(sp.Pow):
+        if power.exp.is_Rational and power.exp < 0:
+            zeros(power.base)
+    for node in integrand.atoms(sp.tan, sp.sec):
+        zeros(sp.cos(node.args[0]))
+    for node in integrand.atoms(sp.cot, sp.csc):
+        zeros(sp.sin(node.args[0]))
+    for point in candidates:
+        if lo <= point <= hi:
+            order = _integrand_order(integrand, var, point, sp, deadline)
+            if order is not None and order <= -1:
+                return True
+    return False
+
+
 def _elementary_integral(pre: Any, var: Any, lo: Any, hi: Any) -> Any:
     """Use closed forms with bounded algebra. Avoid an open-ended integration search."""
     import sympy as sp
@@ -2010,7 +2152,10 @@ def _eval_definite_integral_bounded(
     import sympy as sp
 
     deadline = time.perf_counter() + budget_s
-    if budget_s <= 0 or _rational_divergence(integrand, var, lo, hi) is not False:
+    if (
+        budget_s <= 0
+        or _integral_divergence(integrand, var, lo, hi, deadline=deadline) is not False
+    ):
         return None
     try:
         if time.perf_counter() >= deadline:
@@ -3399,10 +3544,10 @@ def verify_univ_calc_answer(
                 sp.Symbol(var_name, real=True),
             )
             if spec_a == "DNE":
-                if _rational_divergence(integ_e, v_sym, lo_e, hi_e) is True:
+                if _integral_divergence(integ_e, v_sym, lo_e, hi_e) is True:
                     return _sv_ok(
                         "stem_univ_calc",
-                        "约分后仍有实极点或在无穷远处衰减过慢，反常积分发散。",
+                        "被积函数在区间内存在不可积奇点，或在无穷远处衰减过慢，反常积分发散。",
                         exp_raw,
                         ans_raw,
                         extra=extra_meta,
