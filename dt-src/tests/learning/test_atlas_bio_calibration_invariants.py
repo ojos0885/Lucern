@@ -2913,6 +2913,45 @@ def test_english_biology_labs_and_concept_cards_keep_kc_identity_and_hide_answer
             assert result["ok"], (result["id"], result.get("error"))
 
 
+def test_biology_choice_feedback_uses_the_selected_scenario_not_the_topic_summary():
+    """The same reasoning is shown with and without the final answer reveal."""
+    counts = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            spec = row["spec"]
+            transfer = spec["unseen_transfer"]
+            for step in spec["steps"] + transfer["steps"]:
+                if step["answer_type"] != "choice":
+                    continue
+                answer = step["options"][step["expected_answer"]]
+                assert step["why_zh"] + "因此选择“" + answer + "”。" == step["action_zh"], (
+                    spec["sub_kc_id"],
+                    step["prompt_zh"],
+                    step["why_zh"],
+                )
+                if step["prompt_zh"] == "{sc}":
+                    assert step["why_zh"] == "{reason}"
+                    counts["dynamic"] += 1
+                    counts["scenarios"] += len(spec["variant_pool"]["scenarios"])
+                else:
+                    counts["fixed"] += 1
+            assert transfer["why_zh"] == transfer["steps"][-1]["why_zh"]
+            counts["transfer"] += 1
+            # Also check the rendered result. The option shuffler must not
+            # substitute the letter for the option text in the explanation.
+            item = _sample(row, seed=17)
+            for st in item.steps:
+                if st.answer_type != "choice":
+                    continue
+                reason = st.why_zh
+                assert reason.endswith("。") and "{reason}" not in reason
+                assert st.action_zh == reason + "因此选择“" + st.options[st.expected_answer] + "”。"
+                assert len(list(_split_claims(st.prompt_zh, reason))) == len(
+                    list(_split_claims(st.prompt_zh, st.options[st.expected_answer]))
+                )
+    assert counts == Counter(dynamic=970, scenarios=40220, fixed=3621, transfer=1177)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
