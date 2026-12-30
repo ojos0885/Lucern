@@ -651,6 +651,33 @@ def _bounded_physics_value(value: Fraction | float) -> bool:
         return False
 
 
+def _same_magnitude(expected: Fraction | float, actual: Fraction | float, rel_tol: float) -> bool:
+    """Compare within a relative error at the scale of the expected SI value."""
+    if expected == actual:
+        return True
+    if expected == 0 or actual == 0 or (expected > 0) != (actual > 0):
+        return False
+    if isinstance(expected, Fraction) and isinstance(actual, Fraction):
+        return abs(expected - actual) <= Fraction(str(rel_tol)) * abs(expected)
+    return abs(float(expected) - float(actual)) <= rel_tol * abs(float(expected))
+
+
+def _si_values_match(expected: dict[str, Any], actual: dict[str, Any], rel_tol: float) -> bool:
+    """Compare quantities after dimension and family checks."""
+    ev, av = expected["si_value"], actual["si_value"]
+    # The velocity readout defines a 1 nm/s resolution at rest. It does
+    # not supply an absolute tolerance for charge, energy or other units.
+    if ev == 0 and expected["unit_family"] == "speed":
+        return abs(av) <= Fraction(1, 10**9)
+    return _same_magnitude(ev, av, rel_tol)
+
+
+def _nonzero_result(value: Fraction | float, nonzero: bool) -> Fraction | float:
+    if nonzero and value == 0:
+        raise ValueError("Floating-point underflow")
+    return value
+
+
 def _safe_eval_numeric(expr: str) -> Fraction | float | None:
     """Safe AST numeric evaluator supporting rationals, scientific notation, sqrt, pi."""
     s = expr.strip()
@@ -699,13 +726,13 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
             if isinstance(node.op, ast.Sub):
                 return left - right
             if isinstance(node.op, ast.Mult):
-                return left * right
+                return _nonzero_result(left * right, left != 0 and right != 0)
             if isinstance(node.op, ast.Div):
                 if right == 0:
                     raise ZeroDivisionError()
                 if isinstance(left, Fraction) and isinstance(right, Fraction):
                     return left / right
-                return float(left) / float(right)
+                return _nonzero_result(float(left) / float(right), left != 0)
             if isinstance(node.op, ast.Pow):
                 _check_physics_power(node, right)
                 if left == 0 and right <= 0:
@@ -719,7 +746,7 @@ def _safe_eval_numeric(expr: str) -> Fraction | float | None:
                     if (size - 1) * abs(right.numerator) > 1024:
                         raise ValueError("Power too large")
                     return left**right.numerator
-                return math.pow(float(left), float(right))
+                return _nonzero_result(math.pow(float(left), float(right)), left != 0)
             raise ValueError("Unsupported bin op")
         if isinstance(node, ast.Name):
             if node.id == "pi":
@@ -961,11 +988,12 @@ def parse_quantity_with_unit_meta(raw: str) -> dict[str, Any] | None:
     if pct_m:
         num_val = _safe_eval_numeric(pct_m.group(1))
         if num_val is not None:
+            scaled = num_val * Fraction(1, 100) if isinstance(num_val, Fraction) else num_val * 0.01
+            if not _bounded_physics_value(scaled) or (scaled == 0 and num_val != 0):
+                return None
             return {
                 "raw_num": num_val,
-                "si_value": (num_val * Fraction(1, 100))
-                if isinstance(num_val, Fraction)
-                else (num_val * 0.01),
+                "si_value": scaled,
                 "scale": Fraction(1, 100),
                 "dim": DIM_ZERO,
                 "unit": "%",
@@ -1026,7 +1054,7 @@ def parse_quantity_with_unit_meta(raw: str) -> dict[str, Any] | None:
         si_val = (
             (num_val * scale) if isinstance(num_val, Fraction) else (float(num_val) * float(scale))
         )
-        if not _bounded_physics_value(si_val):
+        if not _bounded_physics_value(si_val) or (si_val == 0 and num_val != 0):
             return None
         return {
             "raw_num": num_val,
@@ -1047,7 +1075,7 @@ def parse_quantity_with_unit(raw: str) -> tuple[Fraction, tuple[int, ...], str] 
         return None
     si_val = meta["si_value"]
     if not isinstance(si_val, Fraction):
-        si_val = Fraction(str(round(float(si_val), 12)))
+        si_val = Fraction(str(si_val))
     return si_val, meta["dim"], meta["unit"]
 
 
@@ -1743,7 +1771,7 @@ def _check_physics_misconception(
         )
 
     # Same numeric magnitude except sign flip (vector direction / below-zero thermometer error)
-    if ev != 0 and abs(av + ev) <= max(1e-9, 1e-6 * abs(ev)):
+    if ev != 0 and _same_magnitude(-ev, av, 1e-6):
         sign_code = (
             primary_code
             if bare
@@ -1945,10 +1973,12 @@ def _components_equiv(exp_c: str, ans_c: str) -> bool:
     em = parse_quantity_with_unit_meta(ec)
     am = parse_quantity_with_unit_meta(ac)
     if em is not None and am is not None:
-        if em["dim"] == am["dim"] and em["unit_family"] == am["unit_family"]:
-            ev_f, av_f = float(em["si_value"]), float(am["si_value"])
-            if abs(ev_f - av_f) <= max(1e-9, 1e-3 * abs(ev_f)):
-                return True
+        if em["dim"] != am["dim"] or em["unit_family"] != am["unit_family"]:
+            return False
+        if _si_values_match(em, am, 1e-3):
+            return True
+        if em["has_unit"] or am["has_unit"]:
+            return False
     sym = _check_symbolic_physics_equiv(ec, ac)
     if sym is True:
         return True
@@ -2153,7 +2183,7 @@ def _handle_instrument_reading(
         if exp_m is not None and ans_m is not None and exp_m["dim"] == ans_m["dim"]:
             ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
             if "游标卡尺" in question and exp_m["dim"] == (0, 1, 0, 0, 0, 0, 0):
-                if abs(ev - av) <= 1e-9:
+                if _same_magnitude(ev, av, 1e-9):
                     exp_dec = _extract_decimal_places(exp_raw)
                     ans_dec = _extract_decimal_places(ans_raw)
                     if (
@@ -2231,7 +2261,7 @@ def _handle_instrument_reading(
                 )
 
             if ("欧姆" in question or "多用电表" in question or "倍率" in question) and ev != 0:
-                if abs(ev - av) <= max(1e-9, 1e-3 * abs(ev)):
+                if _same_magnitude(ev, av, 1e-3):
                     return _sv_ok("stem_physics", "欧姆表读数及倍率换算正确。", exp_raw, ans_raw)
                 ratio = av / ev
                 if any(
@@ -2282,7 +2312,7 @@ def _handle_instrument_reading(
             )
         # Missing ruler estimation digit when value is exact match e.g. "2.40 cm" vs "2.4 cm"
         if (
-            abs(ev - av) <= 1e-9
+            _same_magnitude(ev, av, 1e-9)
             and exp_m["dim"] == (0, 1, 0, 0, 0, 0, 0)
             and ("刻度尺" in question or "估读" in question)
         ):
@@ -2556,7 +2586,7 @@ def _handle_vector_sign(
 ) -> StemVerifyResult | None:
     if exp_m is not None and ans_m is not None and exp_m["dim"] == ans_m["dim"]:
         ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
-        if ev != 0 and abs(av + ev) <= max(1e-9, 1e-6 * abs(ev)):
+        if ev != 0 and _same_magnitude(-ev, av, 1e-6):
             return _make_phys_fail(
                 "hp_vector_sign_unassigned",
                 "矢量正方向设定遗漏或符号相反（大小相同但方向相反）。",
@@ -2591,7 +2621,7 @@ def _handle_brake_stop_time(
 ) -> StemVerifyResult | None:
     if exp_m is not None and ans_m is not None and exp_m["dim"] == ans_m["dim"]:
         ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
-        if abs(ev - av) > max(1e-9, 1e-3 * abs(ev)):
+        if not _same_magnitude(ev, av, 1e-3):
             return _make_phys_fail(
                 "hp_brake_stop_overshoot",
                 "汽车刹车停止后不再倒退，须先判停下时刻 t0 = v0/|a|。",
@@ -2671,7 +2701,7 @@ def _handle_friction_regime(
             )
     if exp_m is not None and ans_m is not None and exp_m["dim"] == ans_m["dim"]:
         ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
-        if ev != 0 and abs(av + ev) <= max(1e-9, 1e-6 * abs(ev)):
+        if ev != 0 and _same_magnitude(-ev, av, 1e-6):
             return _make_phys_fail(
                 "hp_fric_dir_vs_motion_dir",
                 "摩擦力方向判断反向。",
@@ -2679,7 +2709,7 @@ def _handle_friction_regime(
                 checker=raw_checker or "check_friction_regime",
                 zh=zh,
             )
-        if abs(ev - av) > max(1e-9, 1e-3 * abs(ev)):
+        if not _same_magnitude(ev, av, 1e-3):
             return _make_phys_fail(
                 "hp_static_vs_kinetic_fric",
                 "未先判断静/滑动摩擦状态，错把 μN 直接代入静摩擦情形。",
@@ -2863,7 +2893,7 @@ def _handle_energy_dissipation(
     if rc == "check_spring_energy" or ("弹簧" in question and "弹力做功" in question):
         if exp_m is not None and ans_m is not None and exp_m["dim"] == ans_m["dim"]:
             ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
-            if ev != 0 and abs(av + ev) <= max(1e-9, 1e-6 * abs(ev)):
+            if ev != 0 and _same_magnitude(-ev, av, 1e-6):
                 return _make_phys_fail(
                     "hp_elastic_pe_work_err",
                     "弹簧弹力做功与弹性势能变化反号（W弹 = -ΔEp）。",
@@ -2920,7 +2950,7 @@ def _handle_momentum_vector(
         and exp_m["dim"] == ans_m["dim"] == (1, 1, -1, 0, 0, 0, 0)
     ):
         ev, av = float(exp_m["si_value"]), float(ans_m["si_value"])
-        if ev != 0 and abs(av - ev) > max(1e-9, 1e-3 * abs(ev)):
+        if ev != 0 and not _same_magnitude(ev, av, 1e-3):
             return _make_phys_fail(
                 "hp_momentum_scalar_add",
                 "动量与冲量均为矢量，须先定正方向再做矢量差 p2 - p1，不可标量直接加减。",
@@ -4603,11 +4633,7 @@ def verify_physics_answer(
         # Fallback numeric equality for pure dimensionless rationals like "10000" or "3/4"
         n_e = _safe_eval_numeric(_strip_latex_phys(exp_s))
         n_a = _safe_eval_numeric(_strip_latex_phys(ans_s))
-        if (
-            n_e is not None
-            and n_a is not None
-            and abs(float(n_e) - float(n_a)) <= max(1e-9, 1e-4 * abs(float(n_e)))
-        ):
+        if n_e is not None and n_a is not None and _same_magnitude(n_e, n_a, 1e-4):
             return _sv_ok("stem_physics", "无量纲物理数值等价。", exp_s, ans_s)
         return _make_phys_fail(
             _default_error_code(raw_bare_checker, subject_id),
@@ -4744,8 +4770,7 @@ def verify_physics_answer(
                 rel_tol = 2e-3
             else:
                 rel_tol = 5e-4 if exp_m["unit_family"] == "pressure" else 1e-3
-            tol = 1e-9 if ev_f == 0 else rel_tol * abs(ev_f)
-            if abs(ev_f - av_f) <= tol:
+            if _si_values_match(exp_m, ans_m, rel_tol):
                 return _sv_ok(
                     "stem_physics",
                     f"物理量与单位等价（误差 {abs(ev_f - av_f):.2e}）。",
