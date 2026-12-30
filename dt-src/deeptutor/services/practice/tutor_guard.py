@@ -1910,10 +1910,16 @@ def _quotes_an_input(text: str, prompt: str, start: int) -> bool:
             prompt[max(0, source.start() - 48) : source.start()]
         ) and _RESTATE_CUE.search(before):
             return True
-        if (
-            not _CONFIRMS_RESULT.search(text)
-            and re.search(r"(?:把(?:你的)?|将|代入|substitute|plug in)\s*\$?\s*$", before, re.I)
-            and re.match(r"\$?\s*(?:代回|代入|验算|into\b|in\b)", text[eq.end() :], re.I)
+        # "Does it hold?" after a trial asks the learner to verify it.
+        if _CONFIRMS_RESULT.search(re.sub(r"成立(?=[吗么]\s*[?？])", "", text)):
+            continue
+        tail = text[eq.end() :]
+        if re.search(
+            r"(?:把(?:你的)?|将|代入|substitute|plug in)\s*\$?\s*$", before, re.I
+        ) and re.match(r"\$?\s*(?:代回|代入|验算|into\b|in\b)", tail, re.I):
+            return True
+        if re.search(r"\btry\s*\$?\s*$", before, re.I) and re.match(
+            r"\$?\s*[,;:]\s*(?:does|do|what|how)\b", tail, re.I
         ):
             return True
     return False
@@ -2694,11 +2700,11 @@ def detect_runtime_answer_leakage(
     # B10: Layer 2.5 Regime B — unlocked OUTSIDE `if clean_exp:` for no-reference conceptual/proof turns!
     step_correction = False
     if scoped_hint and not partial:
-        # The generic condition mask blanks "当 x→a 时" on the previous
-        # line. Check the full displayed equation before losing that cue.
+        # Scaffolding can hide a solved value behind a question mark. Inspect
+        # the original sentence here, preserving trials and stated premises.
         for conclusion in (
             _EVALUATED_DISPLAY_LIMIT.search(visible),
-            _step_conclusion(text, user_prompt),
+            _step_conclusion(visible, user_prompt),
         ):
             if not conclusion or (
                 first_leak_pos is not None and conclusion.start() >= first_leak_pos

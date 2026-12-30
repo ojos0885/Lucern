@@ -1310,3 +1310,49 @@ def test_explicit_hint_is_protected_without_the_session_flag(prompt):
 def test_step_inference_respects_another_scope_or_explicit_policy(prompt, policy):
     gate = StreamingSpoilerGate(user_prompt=prompt, guidance_policy=policy)
     assert not gate.requested_step
+
+
+@pytest.mark.parametrize("reference", ["", "5"])
+@pytest.mark.parametrize(
+    ("question", "allowed"),
+    [
+        ("你觉得 $x=5$ 吗？", False),
+        ("那不就是 $x=5$ 吗？", False),
+        ("如果 $x=5$，等式成立吗？", False),
+        ("把 $x=5$ 代回去看看？", False),
+        ("把 $x=2$ 代回去看看？", True),
+        ("你能想一想为什么 $x=5$ 吗？", False),
+        ("试试把 $x=2$ 代回去看一下，原式成立吗？", True),
+        ("你说得没错。试试把 $x=2$ 代回去看一下，原式成立吗？", False),
+        ("所以 $x=5$，对不对？", False),
+        ("再核对 $2x+3=13$ 的符号，好吗？", True),
+        ("Would $x=5$ be the answer?", False),
+        ("So $x=5$, right?", False),
+        ("Try $x=2$, does that work?", True),
+        ("Try $x=5$, does that work?", False),
+        ("Can you see why $x=5$?", False),
+        ("What if $x=5$?", False),
+        ("Would you substitute $x=5$ into the equation?", False),
+        ("Would you substitute $x=2$ into the equation?", True),
+        ("Could $x=5$ be the solution?", False),
+        ("Check the constants in $2x+3=13$?", True),
+    ],
+)
+def test_a_question_can_quote_a_trial_but_cannot_supply_the_solution(question, allowed, reference):
+    english = question.isascii()
+    prompt = "I guess $x=2$. Just a hint please." if english else "我猜 $x=2$，只给我提示。"
+    options = dict(
+        user_prompt=prompt, guidance_policy="guided_flexible", language="en" if english else "zh"
+    )
+    audit = detect_runtime_answer_leakage(question, expected_answer=reference, **options)
+    assert audit["leaked"] is not allowed
+    shown = question if allowed else question[: audit["leak_fold_char_offset"]]
+    if not allowed:
+        assert "=" not in shown
+    for size in (1, 4, len(question)):
+        gate = StreamingSpoilerGate(**options)
+        partial = "".join(
+            gate.feed(question[i : i + size], expected_answer=reference)
+            for i in range(0, len(question), size)
+        )
+        assert partial + gate.flush(expected_answer=reference) == shown
