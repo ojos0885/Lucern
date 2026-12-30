@@ -20,7 +20,10 @@ const mainCreated = new Promise(resolve => { onMainCreated = resolve; });
 const quitAccepted = new Promise(resolve => { onQuitAccepted = resolve; });
 const flushPromise = new Promise(r => { flushResolve = r; });
 const app = new EventEmitter();
+const ready = Promise.withResolvers();
+const racing = ['ready', 'bounds'].includes(process.env.MOCK_STARTUP);
 app.getAppPath = () => process.env.MOCK_DESKTOP_DIR;
+app.getVersion = () => '0.0.0';
 app.getPath = () => process.env.OPEN_DEEPTUTOR_TEST_HOME;
 app.getName = () => 'Lucern';
 app.setName = () => {};
@@ -30,6 +33,13 @@ app.commandLine = { appendSwitch: () => {} };
 app.requestSingleInstanceLock = () => process.env.MOCK_QUIT_FLAG !== 'delegate';
 app.exit = code => events.push('app.exit:' + code);
 app.whenReady = () => {
+  if (racing) return {
+    then(callback) {
+      const started = ready.promise.then(callback);
+      globalThis.__mockElectron.started = started;
+      return started;
+    },
+  };
   if (['fresh', 'delegate'].includes(process.env.MOCK_QUIT_FLAG)) {
     events.push('unexpected boot');
     return new Promise(() => {});
@@ -44,7 +54,11 @@ app.quit = () => {
   if (!ev.defaultPrevented) onQuitAccepted();
 };
 function checkStartup() {
-  if (process.env.MOCK_STARTUP) throw new Error('window startup failed');
+  if (racing && events.includes('app.quit')) {
+    events.push('resumed startup');
+    throw new Error('resumed startup');
+  }
+  if (['window', 'dialog'].includes(process.env.MOCK_STARTUP)) throw new Error('window startup failed');
 }
 class BrowserWindow extends EventEmitter {
   static getAllWindows() { return []; }
@@ -92,6 +106,9 @@ class BrowserWindow extends EventEmitter {
 const session = {
   fromPartition: () => session.defaultSession,
   defaultSession: {
+    setProxy: async () => {},
+    getUserAgent: () => 'fixture',
+    setUserAgent() {},
     setPermissionCheckHandler() {},
     setPermissionRequestHandler() {},
     fetch: async (url, options) => {
@@ -120,9 +137,12 @@ const dialog = {
 const ipcMain = Object.assign(new EventEmitter(), { handle: checkStartup, removeHandler: () => {} });
 export const crashReporter = { start() {} };
 const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
-const nativeTheme = { themeSource: 'system', shouldUseDarkColors: false };
+const nativeTheme = Object.assign(new EventEmitter(), { themeSource: 'system', shouldUseDarkColors: false });
 const powerMonitor = new EventEmitter();
-const screen = { getAllDisplays: () => [] };
+const screen = { getAllDisplays() {
+  if (process.env.MOCK_STARTUP === 'bounds') { events.push('bounds'); app.quit(); }
+  return [];
+} };
 const shell = { openExternal: async () => {} };
 class WebContentsView extends EventEmitter {
   constructor() { super(); this.webContents = new EventEmitter(); }
@@ -134,6 +154,7 @@ class Tray extends EventEmitter {
   setContextMenu() {}
 }
 globalThis.__mockElectron = {
+  ready, racing,
   app, events, mainCreated, quitAccepted, powerMonitor, admitted: Promise.withResolvers(),
   flushResolve: () => flushResolve(),
 };
@@ -242,6 +263,12 @@ async function runAttachedQuitScenario(tmpRoot, {
       `if (quitOnly) process.argv.push('--quit-if-running');`,
       `await import(${JSON.stringify(bundled ? bundledUrl : attachedUrl)});`,
       `if (process.env.MOCK_STARTUP) {`,
+      `  const mock = globalThis.__mockElectron;`,
+      `  if (mock.racing) {`,
+      `    if (process.env.MOCK_STARTUP === 'ready') mock.app.quit();`,
+      `    mock.ready.resolve();`,
+      `    await mock.started.catch(() => {});`,
+      `  }`,
       `  globalThis.__mockElectron.flushResolve();`,
       `  await globalThis.__mockElectron.quitAccepted;`,
       `}`,
@@ -336,6 +363,18 @@ test('attached.mjs before-quit hides window, destroys splash synchronously, flus
 });
 
 for (const bundled of [false, true]) {
+  for (const startup of ['ready', 'bounds']) {
+    test(`${bundled ? 'bundled' : 'attached'} quit during ${startup} cannot recreate windows`, async t => {
+      const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-race-'));
+      t.after(() => rm(tmpRoot, { recursive: true, force: true }));
+      const { events } = await runAttachedQuitScenario(tmpRoot, { startup, bundled });
+      assert.equal(events.includes('bounds'), startup === 'bounds', events.join(', '));
+      assert.ok(!events.includes('resumed startup'), events.join(', '));
+      assert.ok(!events.some(event => event.startsWith('errorBox:')), events.join(', '));
+      assert.equal(events.filter(event => event === 'flushStorageData.done').length, 1);
+      assert.equal(events.at(-1), 'before-quit-prevented:false');
+    });
+  }
   for (const startup of ['window', 'dialog']) {
     test(`${bundled ? 'bundled' : 'attached'} startup failure (${startup}) drains before quitting`, async t => {
       const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-quit-startup-'));

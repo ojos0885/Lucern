@@ -1449,9 +1449,11 @@ if (singleInstanceAction === 'exit-immediately') {
   // Electron waits for ESM evaluation before emitting ready; do not await ready
   // at module scope or the packaged application deadlocks before its first window.
   app.whenReady().then(async () => {
+    if (quitting) return;
     void markStartup('ready').catch(() => {});
   if (WINDOWS) {
     const savedZoom = await readJSON(zoomFile).catch(() => null);
+    if (quitting) return;
     contentZoom = createContentZoom(savedZoom?.factor, factor => {
       zoomWrite = zoomWrite.then(() => writeJSON(zoomFile, { factor })).catch(() => {});
     });
@@ -1514,6 +1516,7 @@ if (singleInstanceAction === 'exit-immediately') {
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
   await coreSession.setProxy({ mode: 'system', proxyBypassRules: '<-loopback>;127.0.0.1;localhost;[::1]' }).catch(() => {});
+  if (quitting) return splashLoad;
   hostMetrics = createHostMetricsPoller({
     readyWorker: () => !quitting && state.phase === 'ready' ? worker : undefined,
     getMetrics: () => app.getAppMetrics(),
@@ -1558,7 +1561,9 @@ if (singleInstanceAction === 'exit-immediately') {
     callback(result.response === 1);
   });
   if (splashLoad) await splashLoad;
+  if (quitting) return;
   const restoredBounds = await loadWindowBounds(windowBoundsFile, screen.getAllDisplays());
+  if (quitting) return;
   pendingMaximize = WINDOWS && Boolean(restoredBounds.maximized);
   window = new BrowserWindow({
     title: app.getName(),
@@ -2093,7 +2098,7 @@ if (singleInstanceAction === 'exit-immediately') {
   shellReady();
   if (!regularBoot) void boot();
   await Promise.all([splashLoad, chromeLoad]);
-  if (!splashWindow) void markStartup('splash').catch(() => {});
+  if (!quitting && !splashWindow) void markStartup('splash').catch(() => {});
   }).catch(error => {
     if (quitting) return;
     // Boot may already own a supervisor. Diagnostic failures must not skip

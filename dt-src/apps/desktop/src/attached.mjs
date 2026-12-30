@@ -638,6 +638,7 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
+    if (quitting) return;
     void markStartup('ready').catch(() => {});
     const useWin32BrandSplash = isWindowsBrandSplashEnabled();
     let brandFinished = !useWin32BrandSplash;
@@ -792,6 +793,7 @@ if (singleInstanceAction === 'exit-immediately') {
       return { theme: prefs.theme, language };
     };
     const prefs = await appearance();
+    if (quitting) return splashLoad;
     nativeTheme.themeSource = resolveNativeThemeSource(prefs.theme);
     const palette = resolveDesktopThemePalette(prefs, nativeTheme.shouldUseDarkColors);
     let currentBg = palette.bg;
@@ -820,8 +822,10 @@ if (singleInstanceAction === 'exit-immediately') {
     watchAppearance();
 
     await splashLoad;
+    if (quitting) return;
     const boundsFile = path.join(profile, 'window-bounds.json');
     const restoredBounds = await loadWindowBounds(boundsFile, screen.getAllDisplays());
+    if (quitting) return;
     pendingMaximize = Boolean(restoredBounds.maximized);
     window = new BrowserWindow({
       title: 'Lucern',
