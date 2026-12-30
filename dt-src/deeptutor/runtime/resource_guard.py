@@ -299,13 +299,18 @@ class ResourceGuard:
 
     def record_host_metrics(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Ingest deduplicated Electron app.getAppMetrics() totals pushed every 10s."""
-        private_bytes = payload.get("total_private_bytes")
-        if private_bytes is None:
-            private_bytes = payload.get("total_working_set_bytes")
-        with self._lock:
-            if isinstance(private_bytes, (int, float)) and private_bytes >= 0:
-                self._host_tree_private_bytes = int(private_bytes)
+        # Empty Electron samples report zero. Only a positive, lossless JS
+        # byte count can replace a good reading or extend its lifetime.
+        for key in ("total_private_bytes", "total_working_set_bytes"):
+            value = payload.get(key)
+            if isinstance(value, float) and value.is_integer():
+                value = int(value)
+            if type(value) is not int or not 0 < value < 2**53:
+                continue
+            with self._lock:
+                self._host_tree_private_bytes = value
                 self._host_metrics_at = self._clock()
+            break
         return self.status_snapshot()
 
     def _fresh_host_tree_bytes(self, now: float) -> int | None:
@@ -693,7 +698,7 @@ class ResourceGuard:
                 "avail_phys_bytes": sample.avail_phys_bytes if sample else None,
                 "avail_commit_bytes": sample.avail_commit_bytes if sample else None,
                 "python_rss_bytes": sample.python_rss_bytes if sample else 0,
-                "tree_private_bytes": self._host_tree_private_bytes,
+                "tree_private_bytes": self._fresh_host_tree_bytes(self._clock()),
                 "vector_scan_concurrency": self.vector_scan_concurrency(),
                 "effective_ollama_num_ctx": self.effective_ollama_num_ctx(),
             }

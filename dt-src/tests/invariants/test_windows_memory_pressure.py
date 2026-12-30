@@ -453,3 +453,37 @@ def test_explicit_renderer_pressure_never_reuses_a_stale_small_rss(monkeypatch):
     assert memory.evaluate(sample, now=0) == guard.NORMAL
     assert memory.trigger_external_pressure(guard.CRITICAL) == guard.CRITICAL
     release.assert_called_once_with(aggressive=True)
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [None, True, False, 0, -1, 0.5, 10.5, "4096", float("inf"), float("nan"), 2**53],
+)
+def test_invalid_host_metrics_neither_clear_nor_refresh_process_tree(invalid):
+    now = 0.0
+    healthy = replace(_host_pressure(220), avail_phys_bytes=8 * guard.GB)
+    memory = guard.ResourceGuard(
+        clock=lambda: now,
+        sampler=lambda tree: replace(healthy, tree_private_bytes=tree),
+    )
+    high = 4 * guard.GB
+    memory.record_host_metrics({"total_private_bytes": high})
+    now = 29.0
+    snapshot = memory.record_host_metrics({"total_private_bytes": invalid})
+    assert snapshot["tree_private_bytes"] == high
+    memory.evaluate()
+    assert memory.last_sample.tree_private_bytes == high
+
+    now = 31.0
+    memory.evaluate()
+    assert memory.last_sample.tree_private_bytes is None
+    assert memory.status_snapshot()["tree_private_bytes"] is None
+
+
+@pytest.mark.parametrize("private", [None, 0, False, -1, float("inf")])
+def test_host_metrics_use_working_set_when_private_bytes_unavailable(private):
+    memory = guard.ResourceGuard()
+    fields = {"total_private_bytes": private, "total_working_set_bytes": 3 * guard.GB}
+    assert memory.record_host_metrics(fields)["tree_private_bytes"] == 3 * guard.GB
+    fields["total_private_bytes"] = 4096.0
+    assert memory.record_host_metrics(fields)["tree_private_bytes"] == 4096
