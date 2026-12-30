@@ -5821,6 +5821,39 @@ def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
     return vectors if time.monotonic() < deadline else None
 
 
+def _particular_vector(obj: dict[str, Any], sp: Any) -> tuple[bool, Any]:
+    """Distinguish an omitted homogeneous particular from invalid input."""
+    vector = None
+    for key in ("x_p", "particular"):
+        # Legacy homogeneous answers use JSON null to omit the particular.
+        if obj.get(key) is None:
+            continue
+        candidate = parse_vector_or_multiset_literal(obj[key], sp)
+        if candidate is None or (
+            vector is not None
+            and (vector.shape != candidate.shape or not _mat_zero(vector - candidate))
+        ):
+            return False, None
+        vector = candidate
+    return True, vector
+
+
+def _named_basis(obj: dict[str, Any], sp: Any) -> list[Any] | None:
+    columns = _basis_columns(obj.get("vectors", obj.get("basis", [])), sp)
+    if columns is not None and "vectors" in obj and "basis" in obj:
+        duplicate = _basis_columns(obj["basis"], sp)
+        if (
+            duplicate is None
+            or len(columns) != len(duplicate)
+            or any(
+                a.shape != b.shape or not _mat_zero(a - b)
+                for a, b in zip(columns, duplicate, strict=True)
+            )
+        ):
+            return None
+    return columns
+
+
 def _verify_linalg_json(
     exp_obj: dict[str, Any],
     ans_raw: str,
@@ -5894,9 +5927,9 @@ def _verify_linalg_json(
         )
 
     if kind in ("basis", "vector_set"):
-        b_exp = _basis_columns(exp_obj.get("vectors", exp_obj.get("basis", [])), sp)
+        b_exp = _named_basis(exp_obj, sp)
         if isinstance(ans_obj, dict):
-            b_ans = _basis_columns(ans_obj.get("vectors", ans_obj.get("basis", [])), sp)
+            b_ans = _named_basis(ans_obj, sp)
         else:
             v_single = parse_vector_or_multiset_literal(ans_raw, sp)
             b_ans = [v_single] if v_single is not None else []
@@ -5922,14 +5955,11 @@ def _verify_linalg_json(
         )
 
     if kind in ("affine_subspace", "solution_set", "affine_solution_set"):
-        x_p_key = "x_p" if "x_p" in exp_obj else "particular"
-        xp_e_raw = exp_obj.get(x_p_key)
-        part_e = None if xp_e_raw is None else parse_vector_or_multiset_literal(xp_e_raw, sp)
+        valid_e, part_e = _particular_vector(exp_obj, sp)
         basis_e_list = exp_obj.get("basis", [])
         basis_e = _basis_columns(basis_e_list, sp)
         if isinstance(ans_obj, dict):
-            xp_a_raw = ans_obj.get("x_p", ans_obj.get("particular"))
-            part_a = None if xp_a_raw is None else parse_vector_or_multiset_literal(xp_a_raw, sp)
+            valid_a, part_a = _particular_vector(ans_obj, sp)
             basis_a_list = ans_obj.get("basis", [])
             basis_a = _basis_columns(basis_a_list, sp)
             A_sys = _get_ctx_mat("A")
@@ -5939,10 +5969,26 @@ def _verify_linalg_json(
                 else None
             )
 
-            if basis_a is None or basis_e is None:
+            if (
+                not valid_e
+                or not valid_a
+                or basis_a is None
+                or basis_e is None
+                or (part_a is None and "basis" not in ans_obj)
+                or (A_sys is None and part_e is None and not basis_e)
+                or (any("A" in obj for obj in (exp_obj, ctx)) and A_sys is None)
+                or (
+                    A_sys is not None
+                    and (
+                        not _matrix_elimination_ok(A_sys)
+                        or (any("b" in obj for obj in (exp_obj, ctx)) and b_sys is None)
+                        or (b_sys is not None and b_sys.rows != A_sys.rows)
+                    )
+                )
+            ):
                 return _sv_fail(
                     "ul_nonhomog_sol_struct",
-                    details="基础解系向量格式无效。",
+                    details="特解或基础解系向量格式无效。",
                     tier="stem_univ_linalg",
                     zh=zh,
                 )
@@ -5965,6 +6011,16 @@ def _verify_linalg_json(
                     )
                 )
             )
+            if not 1 <= n_dim <= _MATRIX_MAX_DIM or any(
+                vector is not None and vector.rows != n_dim
+                for vector in (part_e, part_a, *basis_e, *basis_a)
+            ):
+                return _sv_fail(
+                    "ul_nonhomog_sol_struct",
+                    details="特解或基础解系维数不匹配。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                )
             if part_e is None:
                 part_e = sp.zeros(n_dim, 1)
             if part_a is None:
