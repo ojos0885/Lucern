@@ -44,15 +44,20 @@ class _WindowsBytecode:
 
 
 class _CachedSource(machinery.SourceFileLoader):
-    def __init__(self, fullname, origin, archive, token):
+    def __init__(self, fullname, origin, archive, token, relative):
         super().__init__(fullname, origin)
         self.archive = archive
         self.token = token
+        self.relative = relative
 
     def get_code(self, fullname):
         try:
             code = self.archive.get_code(self.token)
         except (ImportError, OSError, ValueError, EOFError, KeyError):
+            return super().get_code(fullname)
+        # The compiler records the relative source path. Check it before
+        # relocating filenames so a swapped token cannot load another module.
+        if code is None or code.co_filename != self.relative:
             return super().get_code(fullname)
         _imp._fix_co_filename(code, self.path)
         return code
@@ -113,7 +118,7 @@ class DesktopImports:
         except OSError:
             return None
         return util.spec_from_file_location(
-            fullname, origin, loader=_CachedSource(fullname, origin, self.archive, token)
+            fullname, origin, loader=_CachedSource(fullname, origin, self.archive, token, relative)
         )
 
 

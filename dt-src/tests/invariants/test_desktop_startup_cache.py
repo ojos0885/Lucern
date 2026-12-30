@@ -494,3 +494,56 @@ def test_desktop_preview_consumers_cannot_reuse_loaded_without_admission():
         assert re.search(r"\b(handoffDesktopPage|paintAttachedDesktopPage)\s*\(", text), name
         raw_frame = r"\b(?:preload|prepared|preparedPage)\??\.(?:frame|loaded)\b"
         assert not re.search(raw_frame, text), name
+
+
+@pytest.mark.parametrize("archive_factory", [zipimport.zipimporter, _WindowsBytecode])
+def test_misdirected_startup_token_cannot_execute_a_different_module(
+    tmp_path, monkeypatch, archive_factory
+):
+    import hashlib
+    import py_compile
+    from zipfile import ZipFile
+
+    package = tmp_path / "demo"
+    package.mkdir()
+    target = package / "leaf.py"
+    archive_file = tmp_path / "cache.zip"
+    with ZipFile(archive_file, "w") as archive:
+        for i, name in enumerate(("leaf", "other")):
+            path = package / f"{name}.py"
+            path.write_bytes(f"value = {i}\n".encode())
+            bytecode = py_compile.compile(
+                str(path),
+                dfile=f"demo/{name}.py",
+                doraise=True,
+                invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+            )
+            archive.write(bytecode, f"mod{i}.pyc")
+            Path(bytecode).unlink()
+
+    stat = target.stat()
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    row = ["core", "demo/leaf.py", stat.st_size, stat.st_mtime_ns, digest, "mod0"]
+    archive = archive_factory(str(archive_file))
+    finder = DesktopImports(archive, {"demo.leaf": row}, {"core": str(tmp_path)})
+    fallbacks = []
+    original = machinery.SourceFileLoader.get_code
+
+    def record(loader, name):
+        if name == "demo.leaf":
+            fallbacks.append(loader.path)
+        return original(loader, name)
+
+    monkeypatch.setattr(machinery.SourceFileLoader, "get_code", record)
+    try:
+        for token in ("mod0", "mod1"):
+            row[-1] = token
+            spec = finder.find_spec("demo.leaf", [str(package)])
+            module = util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            assert module.value == 0
+            assert module.__file__ == str(target)
+            assert fallbacks == ([] if token == "mod0" else [str(target)])
+    finally:
+        if isinstance(archive, _WindowsBytecode):
+            archive.stream.close()
