@@ -80,8 +80,9 @@ export async function waitForLearningPage(url, signal = AbortSignal.timeout(1200
   if (entry.protocol !== 'http:' || entry.hostname !== '127.0.0.1' || !entry.port) return false;
   while (!signal.aborted) {
     try {
-      const result = await fetch(entry, { method: 'HEAD', redirect: 'manual',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(1200)]) });
+      const attempt = AbortSignal.any([signal, AbortSignal.timeout(1200)]);
+      const result = await fetch(entry, { method: 'HEAD', redirect: 'manual', signal: attempt });
+      attempt.throwIfAborted();
       if (result.ok && /text\/html/i.test(result.headers.get('content-type') || '')) return true;
       if ([301, 302, 303, 307, 308].includes(result.status)) {
         const location = result.headers.get('location');

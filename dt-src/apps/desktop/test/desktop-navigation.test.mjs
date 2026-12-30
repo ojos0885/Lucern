@@ -739,3 +739,34 @@ for (const failure of ['stop', 'request', 'error', 'reply']) {
     assert.equal(await page.loaded, false);
   });
 }
+
+for (const status of [200, 307]) {
+  test(`cancelling a learning page probe invalidates pending HEAD ${status} results`, async t => {
+    const lifetime = new AbortController();
+    const url = 'http://127.0.0.1:18627/chat';
+    const headers = status === 200 ? { 'content-type': 'text/html' } : { location: '/login' };
+    const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status, headers }));
+    const ready = waitForLearningPage(url, lifetime.signal);
+    lifetime.abort();
+    assert.equal(await ready, false);
+    assert.equal(fetch.mock.callCount(), 1);
+    const [, options] = fetch.mock.calls[0].arguments;
+    assert.equal(options.method, 'HEAD');
+    assert.equal(options.redirect, 'manual');
+    assert.equal(options.signal.aborted, true);
+  });
+}
+
+test('a late HTML response after the attempt deadline requires a fresh probe', async t => {
+  const lifetime = new AbortController();
+  const expired = new AbortController();
+  let attempts = 0;
+  t.mock.method(AbortSignal, 'timeout', () => attempts ? lifetime.signal : expired.signal);
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++attempts === 1) expired.abort();
+    if (attempts > 2) lifetime.abort();
+    return new Response(null, { headers: { 'content-type': 'text/html' } });
+  });
+  assert.equal(await waitForLearningPage('http://127.0.0.1:18627/chat', lifetime.signal), true);
+  assert.equal(attempts, 2);
+});
