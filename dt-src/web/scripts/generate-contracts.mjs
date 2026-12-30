@@ -42,6 +42,8 @@ const outputs = [
       path.join(schemaRoot, "turn-protocol.json"),
       "--output",
       path.join(temporaryRoot, "turn-protocol.ts"),
+      "--bannerComment",
+      "/** Generated from contracts/schema/turn-protocol.json by npm run contracts:generate. Do not edit by hand. */",
       "--unknownAny",
       "--unreachableDefinitions",
       "--style.printWidth=100",
