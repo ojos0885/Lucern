@@ -224,10 +224,10 @@ class StreamBus:
             self._subscribers.clear()
         for q, loop in subscribers:
             try:
-                if loop.is_running():
+                # A paused loop can already have final events queued by
+                # call_soon_threadsafe. Post EOF behind them even while paused.
+                if not loop.is_closed():
                     loop.call_soon_threadsafe(q.put_nowait, None)
-                elif not loop.is_closed():
-                    q.put_nowait(None)
             except RuntimeError:
                 continue
 

@@ -67,3 +67,24 @@ def test_post_failure_on_a_live_loop_is_not_mistaken_for_disconnect(monkeypatch)
         consumer.run_until_complete(stream.aclose())
         producer.close()
         consumer.close()
+
+
+def test_paused_client_receives_the_queued_tail_before_the_close_marker():
+    bus = StreamBus(assign_seq=True)
+    producer = asyncio.new_event_loop()
+    paused = asyncio.new_event_loop()
+    stream = bus.subscribe()
+    try:
+        producer.run_until_complete(bus.progress("replay"))
+        assert paused.run_until_complete(anext(stream)).seq == 1
+        producer.run_until_complete(bus.progress("last"))
+        bus.mark_closed()
+
+        async def drain():
+            return [item.seq async for item in stream]
+
+        assert paused.run_until_complete(asyncio.wait_for(drain(), timeout=1)) == [2]
+    finally:
+        paused.run_until_complete(stream.aclose())
+        paused.close()
+        producer.close()
