@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
+import { EventEmitter, getEventListeners } from 'node:events';
 import { createServer } from 'node:http';
+import net from 'node:net';
 import { test } from 'node:test';
 import {
   captureControlPixels,
@@ -624,3 +625,63 @@ for (const failure of ['identity', 'offline', 'timeout', 'superseded', 'success'
     assert.equal(intercept, undefined);
   });
 }
+
+for (const race of ['pending', 'connected', 'closed']) {
+  test(`cancelled preview rejects a ${race} loopback probe and releases the socket`, async t => {
+    let socket, navigations = 0;
+    t.mock.method(net.Socket.prototype, 'connect', function () {
+      socket = this;
+      return this; // Keep the real socket and timers, without dialing a port.
+    });
+    const contents = Object.assign(new EventEmitter(), {
+      id: 1, isDestroyed: () => false, send() {},
+      session: { webRequest: { onBeforeRequest() {}, onErrorOccurred() {} } },
+      loadURL: async () => { ++navigations; },
+    });
+    const lifetime = new AbortController();
+    const origin = 'http://127.0.0.1:18627';
+    const page = prepareDesktopPage(contents, origin + '/chat', origin, new EventEmitter(), lifetime.signal);
+    assert.ok(socket);
+    t.after(() => socket.destroy());
+    if (race === 'connected') socket.emit('connect');
+    if (race === 'closed') socket.destroy();
+    lifetime.abort();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(socket.destroyed, true);
+    const deadline = new Promise(resolve => setImmediate(() => resolve('pending')));
+    assert.equal(await Promise.race([page.available, deadline]), false);
+    assert.equal(await page.loaded, false);
+    assert.equal(navigations, 0);
+    assert.equal(page.usable(), false);
+  });
+}
+
+test('refused frontend probes release abort listeners between retries', async t => {
+  const lifetime = new AbortController();
+  const Controller = AbortController;
+  let probe;
+  t.mock.method(globalThis, 'AbortController', function () {
+    const controller = new Controller();
+    probe ??= controller.signal;
+    return controller;
+  });
+  const listeners = [];
+  t.mock.method(net.Socket.prototype, 'connect', function () {
+    setImmediate(() => {
+      listeners.push(getEventListeners(probe, 'abort').length);
+      this.destroy(new Error('connection refused'));
+      if (listeners.length === 4) lifetime.abort();
+    });
+    return this;
+  });
+  const contents = Object.assign(new EventEmitter(), {
+    id: 1, isDestroyed: () => false, send() {},
+    session: { webRequest: { onBeforeRequest() {}, onErrorOccurred() {} } },
+  });
+  const origin = 'http://127.0.0.1:18627';
+  const page = prepareDesktopPage(contents, origin + '/chat', origin, new EventEmitter(), lifetime.signal);
+  t.after(() => lifetime.abort());
+  assert.equal(await page.available, false);
+  assert.deepEqual(listeners, [1, 1, 1, 1]);
+  assert.equal(getEventListeners(probe, 'abort').length, 0);
+});

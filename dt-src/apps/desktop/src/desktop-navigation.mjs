@@ -53,11 +53,20 @@ async function waitForFrontend(url, signal) {
   while (!signal.aborted) {
     const connected = await new Promise(resolve => {
       const socket = net.createConnection({ host: hostname, port: Number(port) });
-      const end = result => { socket.destroy(); resolve(result); };
+      // Each refused connection must detach from the long-lived preview.
+      const end = result => {
+        signal.removeEventListener('abort', cancel);
+        socket.destroy();
+        resolve(result);
+      };
+      const cancel = () => end(false);
+      signal.addEventListener('abort', cancel, { once: true });
       socket.once('connect', () => end(true));
-      socket.once('error', () => end(false));
-      socket.setTimeout(125, () => end(false));
+      socket.once('error', cancel);
+      socket.once('close', cancel);
+      socket.setTimeout(125, cancel);
     });
+    if (signal.aborted) return false;
     if (connected) return true;
     await delay(60, undefined, { signal }).catch(() => {});
   }
