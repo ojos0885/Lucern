@@ -3818,26 +3818,43 @@ def _protect_custom_checks(
 ) -> tuple[list[WhiteboardLessonFrame], PendingQuickChecks]:
     """Expose the question, never a worked board or audio, before a custom check."""
     is_en = language == "en"
-    slots = [i for i, frame in enumerate(frames) if frame.quick_check is not None]
+    candidates = {i: check for i, f in enumerate(frames) if (check := f.quick_check)}
+    slots = list(candidates)
     pause = None
     if pace_mode == "socratic" and slots:
         # Keep the director's inflection and closing exercise on their original
         # boards. If every frame is marked, give the opening example room first.
-        early = slots[:-1] or slots
+        # Grading an early check exposes its key. Keep equivalent answers
+        # (including a repeated definite integral) for the closing check only.
+        closing = PendingQuickChecks([candidates[slots[-1]]])
+        early = [
+            i
+            for i in slots[:-1]
+            if not any(
+                closing.discloses(key)
+                for key in (
+                    candidates[i].expected_answer_canonical,
+                    *candidates[i].accepted_variants,
+                )
+            )
+        ]
+        pause_pattern = re.compile(r"微停顿|拐点|micro[- ]?pause", re.I)
         pause = next(
-            (
-                i
-                for i in early
-                if re.search(r"微停顿|拐点|micro[- ]?pause", frames[i].keypoint_zh, re.I)
-            ),
-            next((i for i in early if i > 0), early[0]),
+            (i for i in early if pause_pattern.search(frames[i].keypoint_zh)),
+            next((i for i in early if i > 0), early[0] if early else None),
         )
-        keep = {pause, slots[-1]}
+        # A non-blocking inflection frame remains a pause, even if its
+        # redundant quiz was removed. Otherwise label the sole active check.
+        keep = {slots[-1]}
+        if pause is not None:
+            keep.add(pause)
+        elif not any(pause_pattern.search(f.keypoint_zh) for f in frames[:-1]):
+            pause = slots[-1]
     elif pace_mode == "standard":
         keep = {len(frames) - 1}
     else:
         keep = set()
-    checks = {i: f.quick_check for i, f in enumerate(frames) if i in keep and f.quick_check}
+    checks = {i: check for i, check in candidates.items() if i in keep}
     pending = initial = PendingQuickChecks(list(checks.values()))
     protected = []
     for index, frame in enumerate(frames):

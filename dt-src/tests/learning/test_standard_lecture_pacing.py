@@ -896,3 +896,82 @@ def test_result_redaction_keeps_words_targets_and_other_quantities(key, text):
     )
     pending = lecture.PendingQuickChecks([check])
     assert pending.visible(text) == text
+
+
+@pytest.mark.asyncio
+async def test_a_verified_integral_is_graded_once_without_losing_the_inflection_pause():
+    req = lecture.CustomLectureRequest(
+        question_text=r"求积分 $\int_0^1 x^2\,dx$", pace_mode="socratic"
+    )
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    for language in ("zh", "en"):
+        deck = lecture._compile_deterministic_custom_deck(
+            req.model_copy(update={"language": language}),
+            facts,
+            degraded=True,
+            degraded_reason="no_llm_configured",
+            reasoning_effort_applied="high",
+        )
+        assert [i for i, f in enumerate(deck.frames) if f.quick_check] == [3]
+        assert ("微停顿" if language == "zh" else "Micro-Pause") in deck.frames[1].keypoint_zh
+        assert deck.frames[3].quick_check.expected_answer_canonical == "1/3"
+        assert "1/3" not in _visible_until(deck, 3)
+        assert r"\frac{1}{3}" not in _visible_until(deck, 3)
+
+
+@pytest.mark.parametrize("alternate", [False, True])
+@pytest.mark.parametrize(
+    ("early", "late"),
+    [
+        ("37", "37"),
+        ("0.5", "1/2"),
+        (r"\dfrac12", "50%"),
+        ("三十七", "37 kg"),
+        ("x=37", "37.0"),
+        ("37 千克", "37 kg"),
+        ("-1/2", "-.5"),
+    ],
+)
+def test_an_early_review_cannot_unlock_the_closing_answer(early, late, alternate):
+    step = dict(keypoint="观察", board_markdown="先列出关系式。")
+    pause = dict(
+        keypoint="拐点微停顿",
+        board_markdown="注意符号。\n所以得到 " + early + "。",
+        spoken_narration="先列式。所以得到 " + early + "。",
+        quick_check=dict(
+            question="求 $a$？", expected_answer=early, worked_solution="所以结果为 " + early + "。"
+        ),
+    )
+    other = (
+        dict(step, quick_check=dict(question="求 $c$？", expected_answer="239"))
+        if alternate
+        else step
+    )
+    closing = dict(step, quick_check=dict(question="求 $b$？", expected_answer=late))
+    deck = _director_deck([step, pause, other, step, closing], pace="socratic")
+    assert deck
+    assert [i for i, f in enumerate(deck.frames) if f.quick_check] == ([2, 4] if alternate else [4])
+    assert "微停顿" in deck.frames[1].keypoint_zh
+    assert not any(b.kind == "quick_check_anchor" for b in deck.frames[1].blocks)
+    assert [b.markdown for b in deck.frames[1].blocks if b.kind == "board_markdown"] == [
+        "注意符号。"
+    ]
+    assert deck.frames[1].narration.subtitle_zh == "先列式。"
+    assert deck.frames[4].quick_check.expected_answer_canonical == late
+    if alternate:
+        assert deck.frames[2].quick_check.expected_answer_canonical == "239"
+
+
+@pytest.mark.parametrize(
+    ("early", "late"), [("2", "2n"), ("37 V", "37 A"), ("37", "-37"), ("3/2", "1/2")]
+)
+def test_distinct_inflection_and_closing_keys_still_get_separate_checks(early, late):
+    step = dict(keypoint="观察", board_markdown="先列出关系式。")
+    first = dict(step, quick_check=dict(question="求 $a$？", expected_answer=early))
+    final = dict(step, quick_check=dict(question="求 $b$？", expected_answer=late))
+    deck = _director_deck([step, first, step, final], pace="socratic")
+    assert [f.quick_check.expected_answer_canonical for f in deck.frames if f.quick_check] == [
+        early,
+        late,
+    ]
