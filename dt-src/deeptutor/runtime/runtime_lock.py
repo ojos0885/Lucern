@@ -8,10 +8,15 @@ import json
 import logging
 import os
 from pathlib import Path
+import stat
 import time
 from typing import Any
 
-from deeptutor.utils.secret_files import ensure_private_directory, ensure_private_file
+from deeptutor.utils.secret_files import (
+    checked_private_path,
+    ensure_private_directory,
+    ensure_private_file,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -84,17 +89,27 @@ def _process_create_time(pid: int) -> float | None:
         return None
 
 
+def _open_runtime_lock(path: Path, *, create: bool) -> int:
+    path = checked_private_path(path)
+    flags = os.O_RDWR | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    if create:
+        flags |= os.O_CREAT
+    fd = os.open(str(path), flags, 0o600)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise OSError("Expected a private desktop runtime lock file")
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def is_desktop_runtime_locked(home: Path) -> bool:
-    """Return True if another live process currently holds ``desktop-runtime.lock``."""
-    lock_file = runtime_lock_path(home)
-    if not lock_file.is_file():
-        return False
+    """Treat an inaccessible or invalid lock as busy until proven idle."""
     fd = -1
     try:
-        flags = os.O_RDWR
-        if hasattr(os, "O_BINARY"):
-            flags |= os.O_BINARY
-        fd = os.open(str(lock_file), flags)
+        fd = _open_runtime_lock(runtime_lock_path(home), create=False)
         try:
             _acquire_os_lock(fd)
         except OSError:
@@ -104,10 +119,8 @@ def is_desktop_runtime_locked(home: Path) -> bool:
             return False
     except FileNotFoundError:
         return False
-    except PermissionError:
-        return True
     except OSError:
-        return False
+        return True
     finally:
         if fd >= 0:
             with contextlib.suppress(OSError):
@@ -215,10 +228,7 @@ class DesktopRuntimeLock:
             return True
         lock_file = runtime_lock_path(self.home)
         ensure_private_directory(lock_file.parent)
-        flags = os.O_CREAT | os.O_RDWR
-        if hasattr(os, "O_BINARY"):
-            flags |= os.O_BINARY
-        fd = os.open(str(lock_file), flags, 0o600)
+        fd = _open_runtime_lock(lock_file, create=True)
         try:
             # Ensure at least 1 byte exists for Windows msvcrt.locking byte-range lock.
             if os.fstat(fd).st_size == 0:

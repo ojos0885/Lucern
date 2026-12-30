@@ -120,6 +120,50 @@ def test_clean_marker_failure_still_retires_metadata_and_unlocks(tmp_path, monke
     assert runtime_lock.read_clean_shutdown(home)
 
 
+@pytest.mark.parametrize("error", [errno.EIO, errno.EBUSY, errno.EMFILE, errno.EACCES])
+def test_failed_lock_probe_is_not_evidence_that_the_workspace_is_idle(tmp_path, monkeypatch, error):
+    home = tmp_path / "workspace"
+    lock = runtime_lock.runtime_lock_path(home)
+    assert not runtime_lock.is_desktop_runtime_locked(home)
+    lock.parent.mkdir(parents=True)
+    lock.write_bytes(b"1")
+    original = os.open
+
+    def unavailable(file, flags, *args, **kwargs):
+        if Path(file) == lock:
+            raise OSError(error, "lock file unavailable")
+        return original(file, flags, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", unavailable)
+        assert runtime_lock.is_desktop_runtime_locked(home)
+    assert not runtime_lock.is_desktop_runtime_locked(home)
+
+
+def test_non_regular_lock_is_not_an_idle_runtime(tmp_path):
+    home = tmp_path / "workspace"
+    lock = runtime_lock.runtime_lock_path(home)
+    lock.mkdir(parents=True)
+    assert runtime_lock.is_desktop_runtime_locked(home)
+
+
+def test_redirected_lock_cannot_be_used_or_written_before_validation(tmp_path):
+    home = tmp_path / "workspace"
+    lock = runtime_lock.runtime_lock_path(home)
+    lock.parent.mkdir(parents=True)
+    other = tmp_path / "unrelated"
+    other.touch()
+    os.link(other, lock)
+    owner = runtime_lock.DesktopRuntimeLock(home)
+    try:
+        with pytest.raises(OSError):
+            owner.acquire()
+        assert runtime_lock.is_desktop_runtime_locked(home)
+        assert other.read_bytes() == b""
+    finally:
+        owner.release(clean=False)
+
+
 def test_three_competing_backends_survive_abrupt_owner_exit(tmp_path):
     home = tmp_path / "workspace"
     script = """
