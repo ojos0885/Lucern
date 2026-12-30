@@ -8,9 +8,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from typing import Any, Literal
+from typing import Any
 
-from deeptutor.services.practice.math_verifier import check_symbolic_equivalence
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers.univ_stem import (
     verify_linalg_answer,
@@ -18,7 +17,7 @@ from deeptutor.services.practice.stem_verifiers.univ_stem import (
     verify_univ_calc_answer,
 )
 
-from .base import DOMAIN_BY_ID, DOMAIN_SPECS, CalcLevelSpec, CalcProblem, TrackId
+from .base import DOMAIN_SPECS, CalcLevelSpec, CalcProblem, TrackId
 from .generators import GENERATOR_BY_ID
 from .store import CalcDrillStore
 from .ugly_filter import UglyNumberFilter
@@ -227,85 +226,101 @@ def _verify_ode_general_solution(
 ) -> tuple[bool, str | None]:
     """Deterministic SymPy ODE verifier for general solutions (checks +C and differential equation residual)."""
     import sympy as sp
-    from deeptutor.services.practice.stem_verifiers.univ_stem import _parse_calc_sympy
+
+    from deeptutor.services.practice.stem_verifiers.univ_stem import (
+        _domain_substitutions,
+        _parse_calc_sympy,
+    )
 
     ctx = problem.problem_context or {}
     ode_kind = str(ctx.get("ode_kind") or "")
-    ans_rhs = _strip_ode_lhs(answer)
-    exp_rhs = _strip_ode_lhs(problem.expected_answer)
-    sa = _parse_calc_sympy(ans_rhs)
-    se = _parse_calc_sympy(exp_rhs)
-    if sa is None or se is None:
+    conditions: set[tuple[str, Any]] = set()
+    solution = _parse_calc_sympy(_strip_ode_lhs(answer), conditions=conditions)
+    if solution is None or solution.has(sp.I, sp.zoo, sp.oo, -sp.oo, sp.nan):
         return False, problem.primary_misconception_code
 
+    if conditions:
+        intrinsic: set[tuple[str, Any]] = set()
+        if ode_kind == "bernoulli":
+            # Denominators in a Bernoulli family depend on the choice of
+            # arbitrary constant. Only the simplified answer's own restrictions
+            # survive a reparameterization (e.g. C -> 2*C).
+            for power in solution.atoms(sp.Pow):
+                if power.exp.is_negative:
+                    intrinsic.add(("nonzero", power.base))
+                if power.exp.is_Rational and power.exp.q % 2 == 0:
+                    intrinsic.add(("nonnegative", power.base))
+        if (
+            _domain_substitutions(
+                solution, solution, intrinsic, conditions, problem.prompt_latex, ctx
+            )
+            is None
+        ):
+            return False, problem.primary_misconception_code
+
     x = sp.Symbol("x", real=True)
-    if ode_kind in ("first_linear", "bernoulli"):
-        c_syms = [s for s in sa.free_symbols if s.name in ("C", "C_1", "c")]
-        if not c_syms:
-            return False, "uc_indef_const_c_missing"
-        c_sym = c_syms[0]
-        if sp.simplify(sp.diff(sa, c_sym)) == 0:
-            return False, "uc_indef_const_c_missing"
+    constants = sorted(solution.free_symbols - {x}, key=lambda s: s.name)
+    missing = "uc_indef_const_c_missing"
+    failure = problem.primary_misconception_code
+    try:
+        if ode_kind in ("first_linear", "bernoulli"):
+            if len(constants) != 1 or constants[0].name not in ("C", "c", "C1", "C_1"):
+                return False, missing
+            p = _parse_calc_sympy(str(ctx.get("P", "0")))
+            q = _parse_calc_sympy(str(ctx.get("Q", "0")))
+            if p is None or q is None:
+                return False, failure
 
-        P_expr = _parse_calc_sympy(str(ctx.get("P", "0")))
-        Q_expr = _parse_calc_sympy(str(ctx.get("Q", "0")))
-        if P_expr is not None and Q_expr is not None:
-            if ode_kind == "first_linear":
-                resid = sp.diff(sa, x) + P_expr * sa - Q_expr
-            else:
-                n_pow = int(ctx.get("n", 2))
-                resid = sp.diff(sa, x) + P_expr * sa - Q_expr * (sa ** n_pow)
-            try:
-                if sp.simplify(resid) == 0:
-                    return True, None
-            except Exception:
-                pass
-            # Multi-point numeric residual check (for fractional powers in Bernoulli)
-            try:
-                hits = 0
-                for c_val in (1.5, 2.3):
-                    r_c = resid.subs(c_sym, c_val)
-                    for x_val in (0.3, 0.7, 1.1):
-                        val = complex(r_c.subs(x, x_val).evalf(15))
-                        if val.real == val.real and abs(val.imag) < 1e-6 and abs(val.real) < 1e-5:
-                            hits += 1
-                if hits >= 4:
-                    return True, None
-            except Exception:
-                pass
-        return False, "uc_ode_homog_only"
-
-    if ode_kind == "second_const":
-        c_syms_a = sorted([s for s in sa.free_symbols if re.fullmatch(r"C_?\d+", s.name)], key=lambda s: s.name)
-        if len(c_syms_a) < 2:
-            return False, "uc_indef_const_c_missing"
-        basis_a = [sp.simplify(sp.diff(sa, cs)) for cs in c_syms_a]
-        n_b = len(basis_a)
-        W = sp.Matrix([[sp.diff(basis_a[j], x, i) for j in range(n_b)] for i in range(n_b)])
-        try:
-            if sp.simplify(W.det()) == 0:
-                return False, "uc_ode_char_root_mult"
-        except Exception:
-            pass
-        p_val = int(ctx.get("p", 0))
-        q_val = int(ctx.get("q", 0))
-        rhs_expr = _parse_calc_sympy(str(ctx.get("rhs", "0")))
-        if rhs_expr is not None:
-            resid = sp.diff(sa, x, 2) + p_val * sp.diff(sa, x) + q_val * sa - rhs_expr
-            try:
-                if sp.simplify(resid) == 0 or sp.trigsimp(resid) == 0:
-                    return True, None
-            except Exception:
-                pass
-        return False, "uc_ode_char_root_mult"
-
-    return False, problem.primary_misconception_code
+            # Bernoulli's nonzero solutions become linear in z = y**(1-n).
+            # This also works for either sign of a square-root branch.
+            power = 1 if ode_kind == "first_linear" else 1 - int(ctx["n"])
+            z = sp.simplify(solution**power) if power != 1 else solution
+            coefficient = sp.simplify(sp.diff(z, constants[0]))
+            if coefficient == 0 or coefficient.has(*constants):
+                return False, missing
+            failure = "uc_ode_homog_only"
+            residual = sp.diff(z, x) + power * (p * z - q)
+        elif ode_kind == "second_const":
+            if len(constants) != 2 or not all(re.fullmatch(r"C_?\d+", c.name) for c in constants):
+                return False, missing
+            if len({int(c.name.lstrip("C_")) for c in constants}) != 2:
+                return False, missing
+            failure = "uc_ode_char_root_mult"
+            # The two arbitrary coefficients must span the homogeneous space.
+            basis = [sp.simplify(sp.diff(solution, c)) for c in constants]
+            if any(term.has(*constants) for term in basis):
+                return False, failure
+            if sp.simplify(sp.wronskian(basis, x)) == 0:
+                return False, failure
+            rhs = _parse_calc_sympy(str(ctx.get("rhs", "0")))
+            if rhs is None:
+                return False, failure
+            residual = (
+                sp.diff(solution, x, 2)
+                + int(ctx["p"]) * sp.diff(solution, x)
+                + int(ctx["q"]) * solution
+                - rhs
+            )
+        else:
+            return False, failure
+        if sp.simplify(residual) == 0:
+            return True, None
+    except (ArithmeticError, TypeError, ValueError, KeyError, NotImplementedError, RecursionError):
+        pass
+    return False, failure
 
 
 def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str | None]:
     ans_clean = str(answer or "").strip()
     if not ans_clean:
         return False, problem.primary_misconception_code
+
+    if problem.domain_id == "D3":
+        # The exact printed primitive without its final +C is a diagnostic
+        # even when parsing is unavailable. This path can only reject.
+        core, plus, constant = problem.expected_answer.rpartition("+")
+        if plus and constant.strip() == "C" and ans_clean.strip("$ ").strip() == core.strip():
+            return False, "uc_indef_const_c_missing"
 
     if problem.subject_id == "u_linalg":
         res = verify_linalg_answer(
@@ -319,7 +334,9 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         )
         if res.passed:
             return True, None
-        code = str((res.details or {}).get("misconception_code") or problem.primary_misconception_code)
+        code = str(
+            (res.details or {}).get("misconception_code") or problem.primary_misconception_code
+        )
         return False, code
 
     if problem.subject_id == "u_prob":
@@ -334,12 +351,26 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         )
         if res.passed:
             return True, None
-        code = str((res.details or {}).get("misconception_code") or problem.primary_misconception_code)
+        code = str(
+            (res.details or {}).get("misconception_code") or problem.primary_misconception_code
+        )
         return False, code
 
     # u_calc
     if problem.problem_context.get("ode_kind"):
         return _verify_ode_general_solution(problem, ans_clean)
+
+    # SymPy writes the Euler constant as E. Only use this spelling when
+    # the exercise already uses e, and E is not a named parameter. Leave
+    # scientific notation and identifiers such as E_1 untouched.
+    if (
+        "E" in ans_clean
+        and len(ans_clean) <= 4096
+        and "E" not in problem.prompt_latex
+        and "E" not in problem.expected_answer
+        and re.search(r"(?<![\\\w.])e(?!\w)", problem.expected_answer)
+    ):
+        ans_clean = re.sub(r"(?<![\\\w.])E(?!\w|\s*\()", "e", ans_clean)
 
     res = verify_univ_calc_answer(
         problem.expected_answer,
@@ -348,6 +379,7 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
         checker=problem.checker,
         subject_id="u_calc",
         language="zh",
+        distractor_misconceptions=problem.distractor_misconceptions,
         problem_context=problem.problem_context,
     )
     if res is not None:
@@ -366,14 +398,8 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
             return False, problem.primary_misconception_code
         return False, raw_code
 
-    # Guard: never bypass +C or ln|...| checks via raw symbolic equivalence
-    if problem.domain_id != "D3":
-        ok, reason = check_symbolic_equivalence(ans_clean, problem.expected_answer)
-        if ok is True:
-            return True, None
-        if reason == "constant_offset":
-            return False, "uc_indef_const_c_missing"
-
+    # All Calc300 items have a designated checker. Do not reparse a declined
+    # answer under a different grammar or a weaker set of domain checks.
     return False, problem.primary_misconception_code
 
 
@@ -404,7 +430,9 @@ def grade_attempt(
         from ..step_verifier import _scrub_spoiler
 
         cand_code = str(raw_code or prob.primary_misconception_code)
-        m_code = cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
+        m_code = (
+            cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
+        )
         # The taxonomy is also used to group practice topics. A numeric
         # mismatch alone cannot establish which step the learner took.
         hint_zh, hint_en = prob.hint_zh, prob.hint_en

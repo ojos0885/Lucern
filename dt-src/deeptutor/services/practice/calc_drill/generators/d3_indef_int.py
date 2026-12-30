@@ -195,7 +195,9 @@ class IndefByPartsCycleGenerator:
                 hint_en = "Differentiate the polynomial and integrate the exponential in your first integration by parts."
             elif variant == 1:
                 F_core = (a * x + b) * sp.sin(abs(k) * x)
-                f_expr = sp.collect(sp.expand(sp.diff(F_core, x)), [sp.sin(abs(k) * x), sp.cos(abs(k) * x)])
+                f_expr = sp.collect(
+                    sp.expand(sp.diff(F_core, x)), [sp.sin(abs(k) * x), sp.cos(abs(k) * x)]
+                )
                 hint_zh = "让多项式求导，三角函数积分时留意正负号。"
                 hint_en = "Choose the polynomial as the factor to differentiate. Track the signs from integrating the trigonometric part."
             elif variant == 2:
@@ -209,10 +211,14 @@ class IndefByPartsCycleGenerator:
                 denom = a_p**2 + b_p**2
                 if rng.randint(0, 1) == 0:
                     f_expr = sp.exp(a_p * x) * sp.sin(b_p * x)
-                    F_core = sp.exp(a_p * x) * (a_p * sp.sin(b_p * x) - b_p * sp.cos(b_p * x)) / denom
+                    F_core = (
+                        sp.exp(a_p * x) * (a_p * sp.sin(b_p * x) - b_p * sp.cos(b_p * x)) / denom
+                    )
                 else:
                     f_expr = sp.exp(a_p * x) * sp.cos(b_p * x)
-                    F_core = sp.exp(a_p * x) * (a_p * sp.cos(b_p * x) + b_p * sp.sin(b_p * x)) / denom
+                    F_core = (
+                        sp.exp(a_p * x) * (a_p * sp.cos(b_p * x) + b_p * sp.sin(b_p * x)) / denom
+                    )
                 hint_zh = "沿同一方向做两次分部积分，找找等号两边有没有原来的积分。"
                 hint_en = "Use integration by parts twice in the same direction. Look for the original integral on both sides."
 
@@ -275,7 +281,9 @@ class IndefPartialFracGenerator:
                 hint_zh = "每个不同的一次因子对应一个分式，积分时留意对数的定义域。"
                 hint_en = "Give each distinct linear factor its own partial fraction. Check absolute values in the logarithms."
             elif variant == 1:
-                f_expr = sp.together(sp.Rational(A, 1) / (x - r1) + sp.Rational(B, 1) / (x - r1) ** 2)
+                f_expr = sp.together(
+                    sp.Rational(A, 1) / (x - r1) + sp.Rational(B, 1) / (x - r1) ** 2
+                )
                 F_core = A * sp.log(sp.Abs(x - r1)) - sp.Rational(B, 1) / (x - r1)
                 t1 = f"{'' if A == 1 else ('-' if A == -1 else A)}{_ln_abs_latex(x - r1)}"
                 rem_tex = sp.latex(-sp.Rational(B, 1) / (x - r1))
@@ -285,7 +293,11 @@ class IndefPartialFracGenerator:
                 hint_en = "Include a term for each power of the repeated linear factor."
             else:
                 a = rng.randint(1, 4)
-                f_expr = sp.together(sp.Rational(A, 1) / (x - r1) + (2 * B * x) / (x**2 + a**2))
+                # Combine the two x² terms before the term-count check. The
+                # uncollected numerator forces every quadratic draw to retry.
+                quadratic = x**2 + a**2
+                numerator = sp.expand(A * quadratic + 2 * B * x * (x - r1))
+                f_expr = numerator / ((x - r1) * quadratic)
                 F_core = A * sp.log(sp.Abs(x - r1)) + B * sp.log(x**2 + a**2)
                 t1 = f"{'' if A == 1 else ('-' if A == -1 else A)}{_ln_abs_latex(x - r1)}"
                 b_sign = "+" if B > 0 else "-"
@@ -358,7 +370,9 @@ class IndefTrigRationalGenerator:
                 hint_en = "Divide both parts of the fraction by cosine squared. Look for the derivative of tangent."
             else:
                 # Pythagorean pairs (a, b, c) with a > b > 0, sqrt(a^2 - b^2) = c
-                a_t, b_t, c_t = rng.choice([(5, 3, 4), (5, 4, 3), (13, 5, 12), (10, 6, 8), (17, 8, 15)])
+                a_t, b_t, c_t = rng.choice(
+                    [(5, 3, 4), (5, 4, 3), (13, 5, 12), (10, 6, 8), (17, 8, 15)]
+                )
                 f_expr = k / (a_t + b_t * sp.cos(x))
                 scale = sp.sqrt(sp.Rational(a_t - b_t, a_t + b_t))
                 F_core = sp.Rational(2 * k, c_t) * sp.atan(scale * sp.tan(x / 2))

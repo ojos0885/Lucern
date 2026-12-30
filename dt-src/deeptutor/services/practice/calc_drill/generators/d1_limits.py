@@ -61,7 +61,9 @@ class LimRationalizeGenerator:
                 ans = sp.Rational(b, 3 * a * a * c)
                 a3 = a * a * a
                 p1 = f"{a3} + {b}x" if b > 0 else f"{a3} - {-b}x"
-                prompt_latex = rf"\lim_{{x \to 0}} \frac{{\sqrt[3]{{{p1}}} - {a}}}{{{c if c != 1 else ''}x}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \frac{{\sqrt[3]{{{p1}}} - {a}}}{{{c if c != 1 else ''}x}}"
+                )
                 hint_zh = "回想立方差公式，哪一个因子能让分子中的立方根消失？"
                 hint_en = "Treat the numerator as a difference of cube roots. Which factor produces a difference of cubes?"
 
@@ -113,7 +115,9 @@ class LimEquivInfinitesimalGenerator:
 
             if variant == 0:
                 ans = sp.Rational(a * b, c)
-                prompt_latex = rf"\lim_{{x \to 0}} \frac{{\sin({a}x)\tan({b}x)}}{{{c if c != 1 else ''}x^2}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \frac{{\sin({a}x)\tan({b}x)}}{{{c if c != 1 else ''}x^2}}"
+                )
                 hint_zh = "正弦和正切的自变量都趋近于零时，看看哪些因子可以等价替换。"
                 hint_en = "For factors near zero, compare each sine or tangent with its argument."
             elif variant == 1:
@@ -124,7 +128,9 @@ class LimEquivInfinitesimalGenerator:
             elif variant == 2:
                 p = rng.randint(2, 5)
                 ans = sp.Rational(2 * p * a, b * b)
-                prompt_latex = rf"\lim_{{x \to 0}} \frac{{(1 + {a}x^2)^{{{p}}} - 1}}{{1 - \cos({b}x)}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \frac{{(1 + {a}x^2)^{{{p}}} - 1}}{{1 - \cos({b}x)}}"
+                )
                 hint_zh = "两个差式分别从几次项开始？先找各自的首个非零项。"
                 hint_en = "Look for the first nonzero term of each difference before dividing."
             else:
@@ -188,13 +194,15 @@ class LimLhopitalGuardGenerator:
                 hint_zh = "每求导一次，先看余下的式子还是不是未定式，再决定下一步。"
                 hint_en = "Check the indeterminate form after each differentiation. Keep track of the inner coefficients."
             elif variant == 1:
-                ans = sp.Rational(a ** 3, 6 * c)
+                ans = sp.Rational(a**3, 6 * c)
                 prompt_latex = rf"\lim_{{x \to 0}} \frac{{{a if a != 1 else ''}x - \sin({a}x)}}{{{c if c != 1 else ''}x^3}}"
                 hint_zh = "先确认是 0/0 型，求导一次后留意正弦项在零点附近的变化。"
                 hint_en = "Check for the 0/0 form, then differentiate once and look at the sine term near zero."
             elif variant == 2:
                 ans = sp.Rational(-a * a, 2 * c)
-                prompt_latex = rf"\lim_{{x \to 0}} \frac{{\ln(\cos({a}x))}}{{{c if c != 1 else ''}x^2}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \frac{{\ln(\cos({a}x))}}{{{c if c != 1 else ''}x^2}}"
+                )
                 hint_zh = "对数里面还有一层函数，求导后检查余弦因子在极限处是否为零。"
                 hint_en = "Remember the inner derivative of the logarithm. Check which cosine factor stays nonzero."
             else:
@@ -249,12 +257,12 @@ class LimTaylorCancelGenerator:
             c = rng.randint(1, 8)
 
             if variant == 0:
-                ans = sp.Rational(a ** 3, 2 * c)
+                ans = sp.Rational(a**3, 2 * c)
                 prompt_latex = rf"\lim_{{x \to 0}} \frac{{\tan({a}x) - \sin({a}x)}}{{{c if c != 1 else ''}x^3}}"
                 hint_zh = "一次项会抵消，把正弦展开到三次项再看。"
                 hint_en = "The linear terms cancel. Keep the cubic term when expanding the sine."
             elif variant == 1:
-                ans = sp.Rational(a ** 3, 6 * c)
+                ans = sp.Rational(a**3, 6 * c)
                 a2 = sp.Rational(a * a, 2)
                 prompt_latex = rf"\lim_{{x \to 0}} \frac{{e^{{{a}x}} - 1 - {a}x - {sp.latex(a2)}x^2}}{{{c if c != 1 else ''}x^3}}"
                 hint_zh = "指数函数展开后，哪些项恰好会被减去？再多保留一项。"
@@ -262,16 +270,16 @@ class LimTaylorCancelGenerator:
                     "Expand the exponential far enough to see which term survives the subtraction."
                 )
             elif variant == 2:
-                ans = sp.Rational(a ** 4, 24 * c)
+                ans = sp.Rational(a**4, 24 * c)
                 a2 = sp.Rational(a * a, 2)
                 prompt_latex = rf"\lim_{{x \to 0}} \frac{{\cos({a}x) - 1 + {sp.latex(a2)}x^2}}{{{c if c != 1 else ''}x^4}}"
                 hint_zh = "分母是四阶无穷小，余弦展开也要保留到四次项。"
                 hint_en = "The denominator is fourth order. Keep the fourth-order term in the cosine expansion."
             else:
-                ans = sp.Rational(-a ** 3 + 6 * b, 6 * c)
+                ans = sp.Rational(-(a**3) + 6 * b, 6 * c)
                 if ans == 0:
                     b += 1
-                    ans = sp.Rational(-a ** 3 + 6 * b, 6 * c)
+                    ans = sp.Rational(-(a**3) + 6 * b, 6 * c)
                 prompt_latex = rf"\lim_{{x \to 0}} \frac{{\sin({a}x) - {a}x + {b}x^3}}{{{c if c != 1 else ''}x^3}}"
                 hint_zh = "把正弦展开到三次项，再合并同类项。"
                 hint_en = "Expand the sine through the cubic term before combining like powers."
@@ -340,7 +348,9 @@ class LimOneInfPowerGenerator:
                 )
             elif variant == 2:
                 exp_val = sp.Rational(-a * a * b, 2)
-                prompt_latex = rf"\lim_{{x \to 0}} \left(\cos({abs(a)}x)\right)^{{\frac{{{b}}}{{x^2}}}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \left(\cos({abs(a)}x)\right)^{{\frac{{{b}}}{{x^2}}}}"
+                )
                 hint_zh = "比较余弦与 1 的差趋于零的速度和指数增长的速度。"
                 hint_en = (
                     "Compare the order of the cosine difference with the growth of the exponent."
@@ -349,7 +359,9 @@ class LimOneInfPowerGenerator:
                 if a + d == 0:
                     d += 1
                 exp_val = sp.Integer((a + d) * b)
-                prompt_latex = rf"\lim_{{x \to 0}} \left(e^{{{a}x}} + {d}x\right)^{{\frac{{{b}}}{{x}}}}"
+                prompt_latex = (
+                    rf"\lim_{{x \to 0}} \left(e^{{{a}x}} + {d}x\right)^{{\frac{{{b}}}{{x}}}}"
+                )
                 hint_zh = "先找底数减 1 后的一次项，再看它与指数相乘的结果。"
                 hint_en = (
                     "Compare the first-order change in the base with the size of the exponent."
@@ -473,7 +485,9 @@ class LimSqueezeGenerator:
                 vals = sorted(rng.sample(range(2, 16), 3))
                 a, b, c = vals
                 ans = sp.Integer(c)
-                prompt_latex = rf"\lim_{{n \to \infty}} \left({a}^n + {b}^n + {c}^n\right)^{{\frac{{1}}{{n}}}}"
+                prompt_latex = (
+                    rf"\lim_{{n \to \infty}} \left({a}^n + {b}^n + {c}^n\right)^{{\frac{{1}}{{n}}}}"
+                )
                 hint_zh = "先提出底数最大的那一项，再给根号内的余式找上下界。"
                 hint_en = (
                     "Factor out the largest exponential term before bounding the remaining root."
@@ -492,7 +506,7 @@ class LimSqueezeGenerator:
                 b = rng.randint(2, 11)
                 c = rng.randint(1, 6)
                 ans = sp.Rational(a * b, c)
-                prompt_latex = rf"\lim_{{x \to 0^+}} \frac{{{a if a != 1 else ''}x \left\lfloor \frac{{{b}}}{{x}} \right\rfloor}}{{{c if c != 1 else ''}}}"
+                prompt_latex = rf"\lim_{{x \to 0^+}} \frac{{{a if a != 1 else ''}x \left\lfloor \frac{{{b}}}{{x}} \right\rfloor}}{{{c}}}"
                 hint_zh = "向下取整与原数相差不到 1，先用这个性质给式子找上下界。"
                 hint_en = "A floor differs from its argument by less than one. Bound the two sides before taking limits."
             else:

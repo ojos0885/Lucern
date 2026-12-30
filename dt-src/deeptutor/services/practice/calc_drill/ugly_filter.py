@@ -5,11 +5,77 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import math
+import re
 from typing import Any
 
 from deeptutor.services.practice.math_verifier import _est_terms
 
 from .base import CalcLevelSpec, CalcProblem
+
+
+def _defined_numeric_parts(expr: Any, sp: Any) -> bool:
+    """Inspect literal subexpressions without assigning a domain to any variable."""
+    # Check inner nodes first. Asking SymPy about the assumptions of an
+    # outer power can itself fail if it contains an unevaluated log(0).
+    for part in sp.postorder_traversal(expr):
+        if part.func == sp.log:
+            if part.args[0].is_nonpositive:
+                return False
+            if len(part.args) == 2 and (part.args[1].is_nonpositive or part.args[1] == 1):
+                return False
+        if not isinstance(part, (sp.Pow, sp.Function)) or part.free_symbols:
+            continue
+        if isinstance(part, sp.Pow) and part.base.is_zero and part.exp.is_nonpositive:
+            return False
+        if part.func in (sp.tan, sp.sec) and sp.cos(part.args[0]).is_zero:
+            return False
+        if part.func in (sp.cot, sp.csc) and sp.sin(part.args[0]).is_zero:
+            return False
+        if part.is_finite is False or part.is_real is False:
+            return False
+    return True
+
+
+_ZERO = r"(?:0+(?:\.0*)?|\.0+)"
+_NON_FINITE = re.compile(r"(?<![A-Za-z])(?:nan|zoo|oo|inf)(?![A-Za-z])", re.IGNORECASE)
+_NON_POSITIVE_LOG = re.compile(rf"\\(?:ln|log)[({{](?:\+?{_ZERO}|-(?:\d+(?:\.\d*)?|\.\d+))[)}}]")
+
+
+def _clean_latex_groups(text: str) -> bool:
+    """Match TeX groups, including nested fractions. Escaped braces are literal."""
+    stack: list[int] = []
+    groups: dict[int, int] = {}
+    for token in re.finditer(r"\\.|[{}]", text):
+        if token[0] == "{":
+            stack.append(token.start())
+        elif token[0] == "}":
+            if not stack:
+                return False
+            start = stack.pop()
+            body = text[start + 1 : token.start()]
+            if not body:
+                return False
+            groups[token.end()] = start
+            if re.fullmatch(rf"[+-]?{_ZERO}", body):
+                # Look behind the whole numerator, not just its final brace.
+                numerator = groups.get(start, start - 1)
+                if re.search(r"\\[td]?frac$", text[:numerator]):
+                    return False
+    return not stack
+
+
+_UNIT_COEFFICIENT = re.compile(
+    r"((?:^|[+(={,\-]|\\\\|\\begin\{cases\})\s*)1(?=[xyzktnuvwXY]|e\^|\(|\\(?:sin|cos|tan)\b)"
+)
+
+
+def _tidy_generated_prompt(latex: str) -> str:
+    """Omit unit multipliers only in generated arithmetic terms.
+
+    Preserve indices, decimal digits, exponents and all integral/sum bounds.
+    The only redundant first powers here are those of parenthesized factors.
+    """
+    return _UNIT_COEFFICIENT.sub(r"\1", latex).replace(")^{1}", ")")
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +105,7 @@ class UglyNumberFilter:
         return add_depth + child_max
 
     def _check_scalar_expr(self, expr: Any, sp: Any) -> bool:
-        if expr is None:
+        if not isinstance(expr, sp.Expr):
             return False
         if expr.has(sp.oo, -sp.oo, sp.zoo, sp.nan, sp.I):
             return False
@@ -66,13 +132,16 @@ class UglyNumberFilter:
         if _est_terms(expr, self.max_term_count + 1) > self.max_term_count:
             return False
 
-        return True
+        try:
+            return _defined_numeric_parts(expr, sp)
+        except (ArithmeticError, TypeError, ValueError, RecursionError):
+            return False
 
     def is_clean_expr(self, expr: Any) -> bool:
         """Return True iff a SymPy expression / Matrix / sequence passes all numerical & structural bounds."""
         import sympy as sp
 
-        if expr is None:
+        if expr is None or isinstance(expr, bool):
             return False
         if isinstance(expr, (int, float)):
             if isinstance(expr, float) and not math.isfinite(expr):
@@ -93,7 +162,15 @@ class UglyNumberFilter:
 
     def is_clean_latex(self, latex_str: str) -> bool:
         s = str(latex_str or "").strip()
-        return 0 < len(s) <= self.max_latex_len
+        if not s or len(s) > self.max_latex_len or _NON_FINITE.search(s):
+            return False
+        text = re.sub(r"\s+|\\(?:left|right)\b", "", s)
+        return (
+            s == _tidy_generated_prompt(s)
+            and _clean_latex_groups(text)
+            and not _NON_POSITIVE_LOG.search(text)
+            and not re.search(r"\\sqrt\{-(?:[1-9]\d*|0\.\d*[1-9]\d*)\}", text)
+        )
 
     def is_clean_problem(
         self,
@@ -104,7 +181,11 @@ class UglyNumberFilter:
     ) -> bool:
         if prompt_latex and not self.is_clean_latex(prompt_latex):
             return False
-        if expected_latex and not self.is_clean_latex(expected_latex):
+        if expected_latex and (
+            not self.is_clean_latex(expected_latex)
+            or r"\infty" in expected_latex
+            or "∞" in expected_latex
+        ):
             return False
         for expr in expressions:
             if not self.is_clean_expr(expr):
@@ -123,22 +204,24 @@ def generate_with_filter(
     ugly_filter: UglyNumberFilter | None = None,
     max_retries: int = 8,
 ) -> CalcProblem:
-    """Invoke a reverse-construction builder, retrying up to 8 times before falling back to canonical_seed."""
+    """Try the requested sequence, then the level's usual filtered canonical sequence."""
     flt = ugly_filter or DEFAULT_UGLY_FILTER
-    base_seed = abs(int(seed))
-    for attempt in range(max_retries):
-        cand_seed = (base_seed + attempt * 1009) % 2_147_483_647
-        problem, exprs = builder(cand_seed)
-        if flt.is_clean_problem(
-            expressions=exprs,
-            prompt_latex=problem.prompt_latex,
-            expected_latex=problem.expected_latex,
-        ):
-            # Preserve the caller-requested seed on the returned problem so grading is deterministic.
-            problem.seed = int(seed)
-            return problem
-
-    # Deterministic fallback to canonical_seed (guaranteed clean)
-    problem, _ = builder(int(level.canonical_seed))
-    problem.seed = int(seed)
-    return problem
+    seen: set[int] = set()
+    # A raw canonical draw can itself be rejected (e.g. level 92 yields 2916).
+    # Always apply the caller's filter, including on the fallback path.
+    for base, count in ((abs(int(seed)), max_retries), (level.canonical_seed, 8)):
+        for attempt in range(count):
+            candidate = (base + attempt * 1009) % 2_147_483_647
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            problem, exprs = builder(candidate)
+            problem.prompt_latex = _tidy_generated_prompt(problem.prompt_latex)
+            if flt.is_clean_problem(
+                expressions=exprs,
+                prompt_latex=problem.prompt_latex,
+                expected_latex=problem.expected_latex,
+            ):
+                problem.seed = int(seed)
+                return problem
+    raise ValueError(f"No clean problem for {level.code} after {len(seen)} candidates")

@@ -40,7 +40,9 @@ class DerivImplicitGenerator:
                     Fy_val = sp.diff(F, y).subs({x: x0, y: y0})
                 rhs = int(F.subs({x: x0, y: y0}))
                 ans = sp.Rational(-int(sp.diff(F, x).subs({x: x0, y: y0})), int(Fy_val))
-                prompt_latex = rf"{sp.latex(F)} = {rhs},\; \left.\frac{{dy}}{{dx}}\right|_{{({x0},{y0})}}"
+                prompt_latex = (
+                    rf"{sp.latex(F)} = {rhs},\; \left.\frac{{dy}}{{dx}}\right|_{{({x0},{y0})}}"
+                )
                 hint_zh = "把 y 看成 x 的函数，对方程两边求导，最后再代入点的坐标。"
                 hint_en = "Differentiate both sides with respect to x, treating y as a function of x. Substitute the point last."
             elif variant == 1:
@@ -175,7 +177,9 @@ class DerivParametric2ndGenerator:
                 y_t = b * t**3 + c * t**2
                 d1 = sp.diff(y_t, t) / sp.diff(x_t, t)
                 ans = sp.simplify(sp.diff(d1, t) / sp.diff(x_t, t))
-                prompt_latex = rf"x = {sp.latex(x_t)},\; y = {sp.latex(y_t)},\; \frac{{d^2y}}{{dx^2}}"
+                prompt_latex = (
+                    rf"x = {sp.latex(x_t)},\; y = {sp.latex(y_t)},\; \frac{{d^2y}}{{dx^2}}"
+                )
                 hint_zh = "先看参数每变化一个单位，x 会怎样变化，再对斜率求导。"
                 hint_en = (
                     "Check how the parameter changes x before differentiating the slope again."
@@ -232,20 +236,22 @@ class DerivLogPowerGenerator:
 
             if variant == 0:
                 expr = x ** (a * x + b)
-                deriv = sp.simplify(sp.diff(expr, x))
-                ans_val = sp.simplify(deriv.subs(x, 1))
+                ans = sp.diff(expr, x).subs(x, 1)
+                # Drop the factor (a*x + b) on the derivative of log(x).
+                distractor = sp.Integer(1)
+                code = "coefficient_dropped"
                 prompt_latex = rf"f(x) = x^{{{a if a != 1 else ''}x + {b}}},\; f'(1)"
                 hint_zh = "取对数后指数会变成乘积中的一个因子，先求导再代点。"
                 hint_en = "Take logarithms to turn the variable exponent into a product. Substitute the point after differentiating."
-                ans = ans_val
                 in_kind = "number"
                 fmt_hint = "请输入整数或最简分数"
                 fmt_hint_en = "Enter an integer or a reduced fraction."
             elif variant == 1:
                 k = rng.randint(2, 9)
                 expr = (x / sp.Integer(k)) ** (a * x + b)
-                deriv = sp.simplify(sp.diff(expr, x))
-                ans = sp.simplify(deriv.subs(x, k))
+                ans = sp.diff(expr, x).subs(x, k)
+                distractor = k * ans  # Omit d(x/k)/dx.
+                code = "chain_rule_missing_inner"
                 prompt_latex = rf"f(x) = \left(\frac{{x}}{{{k}}}\right)^{{{a if a != 1 else ''}x + {b}}},\; f'({k})"
                 hint_zh = "先对两边取对数并求导，留意代点后哪个对数项会变成零。"
                 hint_en = "Use logarithmic differentiation and check which logarithm vanishes at the given point."
@@ -253,16 +259,19 @@ class DerivLogPowerGenerator:
                 fmt_hint = "请输入最简分数或整数"
                 fmt_hint_en = "Enter an integer or a reduced fraction."
             else:
-                expr = (1 + a * x) ** (sp.Integer(b) / x)
-                # At x -> 0 or symbolic at x=1? Better: evaluate f'(x) for rational product!
                 p = rng.randint(1, 4)
                 q = rng.randint(1, 4)
                 r = rng.randint(1, 4)
                 d = rng.randint(2, 5)
                 expr_p = ((x + a) ** p * (x + b) ** q) / ((x + c) ** r)
-                deriv_p = sp.simplify(sp.diff(expr_p, x).subs(x, d))
-                ans = deriv_p
-                prompt_latex = rf"f(x) = \frac{{(x+{a})^{{{p}}}(x+{b})^{{{q}}}}}{{(x+{c})^{{{r}}}}},\; f'({d})"
+                ans = sp.diff(expr_p, x).subs(x, d)
+                # Adding instead of subtracting the denominator's log derivative
+                # always changes the result since f(d), r and d+c are positive.
+                distractor = ans + 2 * r * expr_p.subs(x, d) / (d + c)
+                code = "sign_inversion"
+                prompt_latex = (
+                    rf"f(x) = \frac{{(x+{a})^{{{p}}}(x+{b})^{{{q}}}}}{{(x+{c})^{{{r}}}}},\; f'({d})"
+                )
                 hint_zh = "先把乘积和商的对数拆成和与差，再求导。"
                 hint_en = "Expand the logarithm of the product and quotient before differentiating."
                 in_kind = "number"
@@ -286,11 +295,12 @@ class DerivLogPowerGenerator:
                 expected_format_hint_en=fmt_hint_en,
                 expected_answer=ans_tex,
                 expected_latex=ans_tex,
-                checker="check_implicit_diff",
+                checker="check_chain_rule",
                 subject_id="u_calc",
-                primary_misconception_code="uc_log_diff_power_base_mix",
+                primary_misconception_code="chain_rule_missing_inner",
+                distractor_misconceptions={sp.latex(distractor): code},
             )
-            return prob, (ans,)
+            return prob, (ans, distractor)
 
         return generate_with_filter(_build, level, seed, ugly_filter=ugly_filter)
 
@@ -372,7 +382,9 @@ class DerivLeibnizNthGenerator:
                 subject_id="u_calc",
                 primary_misconception_code="uc_leibniz_binom_miss",
             )
-            return prob, (ans,)
+            # Multiplying a factored polynomial back out during answer entry
+            # can expose coefficients larger than the printed factors.
+            return prob, (ans, sp.expand(ans))
 
         return generate_with_filter(_build, level, seed, ugly_filter=ugly_filter)
 

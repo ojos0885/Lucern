@@ -187,7 +187,10 @@ async def test_h_math_m7_solid_geometry_pretest_and_boss_variants_and_grading(
     assert pre_sync["unverifiable_reason"] == ""
     assert len(pre_sync["questions"]) == 3
     assert all(set(q["options"]) == {"A", "B", "C", "D"} for q in pre_sync["questions"])
-    assert all("离线自测练习" not in q["question"] and "构成要件" not in q["question"] for q in pre_sync["questions"])
+    assert all(
+        "离线自测练习" not in q["question"] and "构成要件" not in q["question"]
+        for q in pre_sync["questions"]
+    )
 
     # Async pretest & boss (allow_llm=False)
     pre_async = await start_chapter_checkpoint_async(
@@ -202,7 +205,9 @@ async def test_h_math_m7_solid_geometry_pretest_and_boss_variants_and_grading(
     assert pre_async["verifiable"] is True
     assert len(pre_async["questions"]) == 3
     # Distinct variants across seeds
-    assert [q["question"] for q in pre_sync["questions"]] != [q["question"] for q in pre_async["questions"]]
+    assert [q["question"] for q in pre_sync["questions"]] != [
+        q["question"] for q in pre_async["questions"]
+    ]
 
     boss_1 = await start_chapter_checkpoint_async(
         store.db_path,
@@ -226,14 +231,27 @@ async def test_h_math_m7_solid_geometry_pretest_and_boss_variants_and_grading(
     assert boss_1["unverifiable_reason"] == ""
     assert len(boss_1["questions"]) == 5
     assert boss_1["unseen_transfer_count"] >= 1
-    assert [q["question"] for q in boss_1["questions"]] != [q["question"] for q in boss_2["questions"]]
+    assert [q["question"] for q in boss_1["questions"]] != [
+        q["question"] for q in boss_2["questions"]
+    ]
 
     # Verify solid-geometry / space-vector domain relevance (never domain_guard sqrt(x-c)!)
     joined_stems = "\n".join(q["question"] for q in boss_1["questions"])
     assert r"\sqrt{x -" not in joined_stems
     assert any(
         kw in joined_stems
-        for kw in ("球", "圆锥", "棱台", "长方体", "异面直线", "平面", "法向量", "线面角", "二面角", "三垂线")
+        for kw in (
+            "球",
+            "圆锥",
+            "棱台",
+            "长方体",
+            "异面直线",
+            "平面",
+            "法向量",
+            "线面角",
+            "二面角",
+            "三垂线",
+        )
     )
 
     # Submit 5/5 correct answers and verify gold badge
@@ -274,7 +292,9 @@ def test_resolve_stem_subject_detection_exclusions_and_m0_support() -> None:
 
     # Law / humanities exclusion
     law_mod = SimpleNamespace(id="mod_law", name="正当防卫与善意取得", objective="掌握法定构成要件")
-    law_kps = [SimpleNamespace(id="kp_law", name="正当防卫的成立要件", atlas_kc_id="", subject_id="")]
+    law_kps = [
+        SimpleNamespace(id="kp_law", name="正当防卫的成立要件", atlas_kc_id="", subject_id="")
+    ]
     assert resolve_stem_subject_and_module(None, law_mod, law_kps) == (None, None)
 
     # Preserve mod_svd 1-KC invariant
@@ -285,9 +305,18 @@ def test_resolve_stem_subject_detection_exclusions_and_m0_support() -> None:
     # Atlas M0 cross-band prerequisite module
     m0_mod = SimpleNamespace(id="h_math.m0", name="M0: 地基快补", objective="补齐前置核心知识")
     m0_kps = [
-        SimpleNamespace(id="j_math.m5.k6", atlas_kc_id="j_math.m5.k6", subject_id="j_math", name="相似图形面积比"),
-        SimpleNamespace(id="h_math.m1.k2", atlas_kc_id="h_math.m1.k2", subject_id="h_math", name="子集交并补"),
-        SimpleNamespace(id="h_math.m7.k5", atlas_kc_id="h_math.m7.k5", subject_id="h_math", name="法向量计算"),
+        SimpleNamespace(
+            id="j_math.m5.k6",
+            atlas_kc_id="j_math.m5.k6",
+            subject_id="j_math",
+            name="相似图形面积比",
+        ),
+        SimpleNamespace(
+            id="h_math.m1.k2", atlas_kc_id="h_math.m1.k2", subject_id="h_math", name="子集交并补"
+        ),
+        SimpleNamespace(
+            id="h_math.m7.k5", atlas_kc_id="h_math.m7.k5", subject_id="h_math", name="法向量计算"
+        ),
     ]
     m0_items = generate_module_stem_items(
         prog=SimpleNamespace(atlas_subject_id="h_math", name="高中数学"),
@@ -302,7 +331,9 @@ def test_resolve_stem_subject_detection_exclusions_and_m0_support() -> None:
 
 
 @pytest.mark.asyncio
-async def test_llm_checkpoint_generation_parses_think_fenced_latex_list_options_without_rewrite_call() -> None:
+async def test_llm_checkpoint_generation_parses_think_fenced_latex_list_options_without_rewrite_call() -> (
+    None
+):
     """`_generate_unseen_non_stem_items_llm` parses `<think>` + fenced + LaTeX-escaped JSON
     via `parse_json_response()`, accepts 4-element list options & kc_name/index kc_id,
     rejects off-topic KCs and `"构成要件"` boilerplate, and makes zero calls to
@@ -356,7 +387,9 @@ Let me verify the geometry angle calculation carefully: \sin\theta = \frac{1}{2}
 ```"""
 
     mock_complete = AsyncMock(return_value=raw_llm_output)
-    rewrite_spy = AsyncMock(side_effect=AssertionError("audit_and_rewrite_question_with_llm must not be called"))
+    rewrite_spy = AsyncMock(
+        side_effect=AssertionError("audit_and_rewrite_question_with_llm must not be called")
+    )
 
     with (
         patch("deeptutor.services.llm.complete", new=mock_complete),
@@ -396,6 +429,25 @@ Let me verify the geometry angle calculation carefully: \sin\theta = \frac{1}{2}
     assert all("天文学" not in it["kc_name"] and "构成要件" not in it["question"] for it in items)
 
 
+def _has_draft_note(text: str) -> bool:
+    # In linear algebra 不对称 and 不对加法封闭 describe mathematical properties.
+    return re.search(r"不对(?!称|加法封闭)|等等", text) is not None
+
+
+@pytest.mark.parametrize(
+    ("text", "has_note"),
+    [
+        ("对实数乘法封闭，却不对加法封闭？", False),
+        ("不可以，因为它不对称", False),
+        ("不对，系数应改为 2。", True),
+        ("矩阵不对称。等等，重新计算。", True),
+        ("不对加法封闭？不对，重写。", True),
+    ],
+)
+def test_draft_note_detection_preserves_linear_algebra_terms(text, has_note):
+    assert _has_draft_note(text) is has_note
+
+
 def test_all_363_stem_templates_50_seeds_distinct_options_exact_math_and_clean_text() -> None:
     """Exhaustively verify all 363 STEM templates across 50 seeds in zh/en have:
     - 4 distinct options (zero `（误）`/`(alt)` masking)
@@ -427,13 +479,27 @@ def test_all_363_stem_templates_50_seeds_distinct_options_exact_math_and_clean_t
                 item = fn(random.Random(seed), "kc_test", "KC Test", seed % 2 == 1, zh_flag)
                 opts = list(item["options"].values())
                 assert len(opts) == 4
-                assert len({opt.strip().casefold() for opt in opts}) == 4, (fn.__name__, zh_flag, seed, opts)
+                assert len({opt.strip().casefold() for opt in opts}) == 4, (
+                    fn.__name__,
+                    zh_flag,
+                    seed,
+                    opts,
+                )
                 joined = "\n".join([item["question"], item["explanation"], *opts])
-                assert "不对" not in joined and "等等" not in joined, (fn.__name__, zh_flag, seed, joined)
-                assert "**" not in item["explanation"], (fn.__name__, zh_flag, seed, item["explanation"])
+                assert not _has_draft_note(joined), (fn.__name__, zh_flag, seed, joined)
+                assert "**" not in item["explanation"], (
+                    fn.__name__,
+                    zh_flag,
+                    seed,
+                    item["explanation"],
+                )
                 assert all("**" not in opt for opt in opts), (fn.__name__, zh_flag, seed, opts)
                 if not zh_flag:
-                    assert all("always" not in opt.casefold() for opt in opts), (fn.__name__, seed, opts)
+                    assert all("always" not in opt.casefold() for opt in opts), (
+                        fn.__name__,
+                        seed,
+                        opts,
+                    )
 
     # Exact kinematics check for _hp_m1_k3 (v0=4, a=3, t=3 -> 4*3 + 0.5*3*9 = 25.5 m)
     seen_half_int = False
@@ -472,9 +538,13 @@ def test_resolve_stem_subject_ascii_word_boundaries() -> None:
         assert resolve_stem_subject_and_module(None, mod, kps) == (None, None), title
 
     # Actual whole-word STEM tokens still resolve accurately
-    ode_mod = SimpleNamespace(id="mod_ode", name="Ordinary Differential Equation (ODE)", objective="Solve ODE")
+    ode_mod = SimpleNamespace(
+        id="mod_ode", name="Ordinary Differential Equation (ODE)", objective="Solve ODE"
+    )
     assert resolve_stem_subject_and_module(None, ode_mod, []) == ("u_calc", "u_calc.m7")
-    mle_mod = SimpleNamespace(id="mod_mle", name="Maximum Likelihood Estimation (MLE)", objective="Estimate via MLE")
+    mle_mod = SimpleNamespace(
+        id="mod_mle", name="Maximum Likelihood Estimation (MLE)", objective="Estimate via MLE"
+    )
     assert resolve_stem_subject_and_module(None, mle_mod, []) == ("u_prob", "u_prob.m8")
 
 
@@ -557,7 +627,9 @@ async def test_checkpoint_normalization_integer_zero_parens_and_facade_monkeypat
             ensure_ascii=False,
         )
     )
-    complete_spy = AsyncMock(side_effect=AssertionError("complete() must not run when _call_llm_json is patched"))
+    complete_spy = AsyncMock(
+        side_effect=AssertionError("complete() must not run when _call_llm_json is patched")
+    )
 
     with (
         patch.object(closed_loop_engine, "_call_llm_json", new=facade_mock),

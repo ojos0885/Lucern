@@ -336,13 +336,65 @@ def _eval_simple_bound(node: ast.AST) -> float | None:
         if inner is None:
             return None
         return inner if isinstance(node.op, ast.UAdd) else -inner
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
-        num = _eval_simple_bound(node.left)
-        den = _eval_simple_bound(node.right)
-        if num is None or den is None or den == 0.0:
+    if isinstance(node, ast.BinOp):
+        left = _eval_simple_bound(node.left)
+        right = _eval_simple_bound(node.right)
+        if left is None or right is None:
             return None
-        return num / den
+        if isinstance(node.op, ast.Div) and right != 0:
+            return left / right
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
     return None
+
+
+def _bounded_notation(raw: str, limit: int) -> bool:
+    if not raw or len(raw) > limit:
+        return False
+    closing = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    for token in raw:
+        if token in closing:
+            stack.append(closing[token])
+            if len(stack) > 24:
+                return False
+        elif token in ")]}" and (not stack or stack.pop() != token):
+            return False
+    return not stack
+
+
+def _safe_numeric_syntax(raw: str, tree: ast.Expression) -> bool:
+    """Check discarded source tokens and bound AST depth before recursion."""
+    if not raw.isascii() or "#" in raw or "\\" in raw:
+        return False
+    stack = [(tree, 0)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > 24:
+            return False
+        if isinstance(node, ast.Constant):
+            literal = ast.get_source_segment(raw, node) or ""
+            matched = re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?", literal)
+            if not matched or (matched[1] and abs(int(matched[1])) > 300):
+                return False
+            if type(node.value) not in (int, float) or abs(node.value) > 1e12:
+                return False
+        stack.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+    return True
+
+
+def _is_variable(node: ast.AST) -> bool:
+    return isinstance(node, ast.Name) and node.id not in {"pi", "oo", "E_const", "I_unit"}
+
+
+def _infinite_bound(node: ast.AST) -> bool:
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        node = node.operand
+    return isinstance(node, ast.Name) and node.id == "oo"
 
 
 def validate_formula_ast(expr: str) -> tuple[bool, str]:
@@ -350,12 +402,14 @@ def validate_formula_ast(expr: str) -> tuple[bool, str]:
     raw = str(expr or "").strip()
     if not raw:
         return False, "empty_expr"
-    if len(raw) > MAX_EXPR_LENGTH:
+    if not _bounded_notation(raw, MAX_EXPR_LENGTH):
         return False, "expr_too_long"
     try:
         tree = ast.parse(raw, mode="eval")
-    except SyntaxError:
+    except (SyntaxError, RecursionError, ValueError, OverflowError):
         return False, "syntax_error"
+    if not _safe_numeric_syntax(raw, tree):
+        return False, "invalid_source"
 
     node_count = 0
 
@@ -379,6 +433,7 @@ def validate_formula_ast(expr: str) -> tuple[bool, str]:
                 not ident
                 or ident.startswith("_")
                 or "__" in ident
+                or ident == "oo"
                 or ident in _FORBIDDEN_NAMES
                 or not ident.replace("_", "").isalnum()
             ):
@@ -391,35 +446,75 @@ def validate_formula_ast(expr: str) -> tuple[bool, str]:
         if isinstance(node, ast.BinOp):
             if not isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
                 return False, "forbidden_bin_op"
+            if isinstance(node.op, ast.Div) and _eval_simple_bound(node.right) == 0:
+                return False, "zero_divisor"
             if isinstance(node.op, ast.Pow):
                 if pow_depth >= 3 or _contains_pow(node.right):
                     return False, "nested_pow_tower"
                 rb = _eval_simple_bound(node.right)
-                if rb is not None and abs(rb) > 50.0:
-                    return False, "exponent_too_large"
-                ok_r, rr = _visit(node.right, pow_depth + 1)
-                if not ok_r:
-                    return False, rr
-                return _visit(node.left, pow_depth + 1)
+                if rb is None:
+                    # Retain powers with symbolic parameters (n-1, -n, etc.).
+                    if not any(isinstance(part, ast.Name) for part in ast.walk(node.right)) or any(
+                        isinstance(part, ast.Call) for part in ast.walk(node.right)
+                    ):
+                        return False, "unsafe_exponent_form"
+                else:
+                    if abs(rb) > 50 or (pow_depth and abs(rb) > 10):
+                        return False, "exponent_too_large"
+                    if rb <= 0 and _eval_simple_bound(node.left) == 0:
+                        return False, "undefined_zero_power"
+                pow_depth += 1
             ok_l, lr = _visit(node.left, pow_depth)
             if not ok_l:
                 return False, lr
             return _visit(node.right, pow_depth)
-        if isinstance(node, ast.Tuple):
-            if not (2 <= len(node.elts) <= 3):
-                return False, "invalid_tuple_arity"
-            for el in node.elts:
-                ok_e, er = _visit(el, pow_depth)
-                if not ok_e:
-                    return False, er
-            return True, "ok"
         if isinstance(node, ast.Call):
             if node.keywords:
                 return False, "forbidden_call_keywords"
             if not isinstance(node.func, ast.Name) or node.func.id not in _ALLOWED_CALLS:
                 return False, "forbidden_call_target"
-            if not (1 <= len(node.args) <= 3):
+            fn = node.func.id
+            if fn == "diff":
+                if len(node.args) not in (2, 3) or not _is_variable(node.args[1]):
+                    return False, "invalid_derivative"
+                if len(node.args) == 3:
+                    order = node.args[2]
+                    if (
+                        not isinstance(order, ast.Constant)
+                        or type(order.value) is not int
+                        or not 1 <= order.value <= 8
+                    ):
+                        return False, "invalid_derivative_order"
+            elif fn == "integrate":
+                if len(node.args) != 2 or not isinstance(node.args[1], ast.Tuple):
+                    return False, "invalid_integral_bounds"
+                bounds = node.args[1].elts
+                if len(bounds) != 3 or not _is_variable(bounds[0]):
+                    return False, "invalid_integral_bounds"
+                # Tuples and infinities only describe limits, never arithmetic operands.
+                for part in [
+                    node.args[0],
+                    bounds[0],
+                    *(v for v in bounds[1:] if not _infinite_bound(v)),
+                ]:
+                    ok, reason = _visit(part, pow_depth)
+                    if not ok:
+                        return False, reason
+                return True, "ok"
+            elif not 1 <= len(node.args) <= (2 if fn in {"log", "ln", "Rational"} else 1):
                 return False, "invalid_arg_count"
+            arg = _eval_simple_bound(node.args[0])
+            if arg is not None:
+                if (fn in {"log", "ln"} and arg <= 0) or (fn == "sqrt" and arg < 0):
+                    return False, "invalid_real_domain"
+                if fn in {"exp", "sinh", "cosh", "tanh"} and abs(arg) > 300:
+                    return False, "exponent_too_large"
+            if fn in {"log", "ln", "Rational"} and len(node.args) == 2:
+                other = _eval_simple_bound(node.args[1])
+                if other == 0 or (
+                    fn in {"log", "ln"} and other is not None and (other < 0 or other == 1)
+                ):
+                    return False, "invalid_denominator_or_base"
             for arg in node.args:
                 ok_a, ar = _visit(arg, pow_depth)
                 if not ok_a:
@@ -670,6 +765,8 @@ _KNOWN_FUNCS_ALT = "|".join(sorted(_ALLOWED_CALLS, key=len, reverse=True))
 
 def latex_side_to_python(segment: str) -> str:
     """Translate a single LaTeX expression side into AST-safe Python math."""
+    if not _bounded_notation(str(segment or ""), MAX_EXPR_LENGTH * 4):
+        return ""
     s = normalize_formula_latex(segment)
     if not s:
         return ""
@@ -766,7 +863,12 @@ def latex_side_to_python(segment: str) -> str:
 
     def _split_implicit_token(m: re.Match[str]) -> str:
         tok = m.group(0)
-        if tok in known_multi or "_" in tok or len(tok) == 1:
+        if (
+            tok in known_multi
+            or "_" in tok
+            or len(tok) == 1
+            or s[m.end() :].lstrip().startswith("(")
+        ):
             return tok
         # Special signal/complex patterns: `jomega`, `ix`, `ipi`, `2jomega`
         if tok.startswith(("i", "j")):
@@ -781,13 +883,18 @@ def latex_side_to_python(segment: str) -> str:
     s = re.sub(r"\b[A-Za-z][A-Za-z0-9_]*\b", _split_implicit_token, s)
 
     # Implicit multiplication: `2x` -> `2*x`, `)(` -> `)*(`, `x(` -> `x*(` (excluding known calls), `a b` -> `a*b`
-    s = re.sub(r"(?<![A-Za-z0-9_.])(\d+(?:\.\d+)?)\s*([A-Za-z(])", r"\1*\2", s)
+    # Consume the whole exponent of a scientific literal before inserting a product.
+    s = re.sub(
+        r"(?<![A-Za-z0-9_.])((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?![eE][+-]?\d)\s*([A-Za-z(])",
+        r"\1*\2",
+        s,
+    )
     s = re.sub(r"\)\s*([A-Za-z0-9(])", r")*\1", s)
-    s = re.sub(rf"\b(?!{_KNOWN_FUNCS_ALT}\b)([A-Za-z][A-Za-z0-9_]*)\s*\(", r"\1*(", s)
+    s = re.sub(r"\b([A-Za-z])\s*\(", r"\1*(", s)
     # Space-separated adjacent identifiers or closing paren/number: `m a` -> `m*a`, `j omega R C` -> `j*omega*R*C`
     for _ in range(3):
         s = re.sub(
-            rf"\b(?!{_KNOWN_FUNCS_ALT}\b)([A-Za-z][A-Za-z0-9_]*)\s+(?=[A-Za-z(])",
+            rf"\b(?!{_KNOWN_FUNCS_ALT}\b)([A-Za-z][A-Za-z0-9_]*)\s+(?=[A-Za-z])",
             r"\1*",
             s,
         )
@@ -800,7 +907,7 @@ def latex_side_to_python(segment: str) -> str:
 
 
 _SANDBOX_SCRIPT = r"""
-import ast, json, keyword, math, sys
+import ast, json, keyword, math, re, sys
 import sympy
 
 ALLOWED_CALLS = {
@@ -850,7 +957,33 @@ def checked_integral(body, bounds):
         raise IntegralNeedsConditions("conditional_integral")
     return value
 
+def parse_tree(raw):
+    if not raw.isascii() or "#" in raw or "\\" in raw or len(raw) > 360:
+        raise ValueError("invalid_source")
+    tree = ast.parse(raw, mode="eval")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant):
+            token = ast.get_source_segment(raw, node) or ""
+            match = re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?", token)
+            if not match or (match[1] and abs(int(match[1])) > 300):
+                raise ValueError("invalid_number")
+            node.literal = token
+    return tree
+
+class UndefinedValue(ValueError):
+    pass
+
 def ast_to_sympy(node, pow_depth=0):
+    result = interpret(node, pow_depth)
+    if result.has(sympy.zoo, sympy.oo, -sympy.oo, sympy.nan):
+        raise UndefinedValue("undefined_value")
+    if result.is_real is False and not any(isinstance(a, ast.Name) and a.id == "I_unit" for a in ast.walk(node)):
+        raise UndefinedValue("non_real_value")
+    if result.is_Rational and max(int(result.p).bit_length(), int(result.q).bit_length()) > 4096:
+        raise ValueError("result_too_large")
+    return result
+
+def interpret(node, pow_depth=0):
     if isinstance(node, ast.Expression):
         return ast_to_sympy(node.body, pow_depth)
     if isinstance(node, ast.Constant):
@@ -861,7 +994,7 @@ def ast_to_sympy(node, pow_depth=0):
             raise ValueError("constant_out_of_range")
         if isinstance(node.value, int):
             return sympy.Integer(node.value)
-        return sympy.Rational(str(node.value))
+        return sympy.Rational(node.literal)
     if isinstance(node, ast.Name):
         ident = node.id
         if not ident or ident.startswith("_") or "__" in ident or ident in FORBIDDEN_NAMES:
@@ -869,7 +1002,7 @@ def ast_to_sympy(node, pow_depth=0):
         if ident == "pi":
             return sympy.pi
         if ident == "oo":
-            return sympy.oo
+            raise UndefinedValue("nonfinite_operand")
         if ident == "I_unit":
             return sympy.I
         if ident == "E_const":
@@ -893,17 +1026,49 @@ def ast_to_sympy(node, pow_depth=0):
         if isinstance(node.op, ast.Pow):
             if pow_depth >= 3 or contains_pow(node.right):
                 raise ValueError("nested_pow_tower")
-            return ast_to_sympy(node.left, pow_depth + 1) ** ast_to_sympy(node.right, pow_depth + 1)
+            base = ast_to_sympy(node.left, pow_depth + 1)
+            exp = ast_to_sympy(node.right, pow_depth + 1)
+            if exp.is_number:
+                if float(abs(exp)) > (10 if pow_depth else 50):
+                    raise ValueError("exponent_too_large")
+                if base.is_zero and exp.is_nonpositive:
+                    raise UndefinedValue("undefined_zero_power")
+            return base ** exp
         raise ValueError("forbidden_binop")
-    if isinstance(node, ast.Tuple):
-        return tuple(ast_to_sympy(el, pow_depth) for el in node.elts)
     if isinstance(node, ast.Call):
         if node.keywords or not isinstance(node.func, ast.Name) or node.func.id not in ALLOWED_CALLS:
             raise ValueError("forbidden_call")
+        fn = node.func.id
+        if fn == "integrate":
+            if len(node.args) != 2 or not isinstance(node.args[1],ast.Tuple) or len(node.args[1].elts) != 3:
+                raise ValueError("invalid_integral")
+            variable, low, high = node.args[1].elts
+            var = ast_to_sympy(variable, pow_depth)
+            if not isinstance(var, sympy.Symbol):
+                raise ValueError("invalid_integral_variable")
+            def bound(node):
+                if isinstance(node,ast.Name) and node.id == "oo":
+                    return sympy.oo
+                if isinstance(node, ast.UnaryOp) and isinstance(node.operand, ast.Name) and node.operand.id == "oo":
+                    if isinstance(node.op, ast.USub):
+                        return -sympy.oo
+                    if isinstance(node.op, ast.UAdd):
+                        return sympy.oo
+                return ast_to_sympy(node, pow_depth)
+            return checked_integral(ast_to_sympy(node.args[0], pow_depth), (var, bound(low), bound(high)))
         args = [ast_to_sympy(a, pow_depth) for a in node.args]
-        if node.func.id == "integrate":
-            return checked_integral(*args)
-        return ALLOWED_CALLS[node.func.id](*args)
+        if fn == "diff":
+            if len(args) not in (2,3) or not isinstance(args[1], sympy.Symbol):
+                raise ValueError("invalid_derivative")
+            if len(args)==3 and (not isinstance(args[2],sympy.Integer) or not 1 <= args[2] <= 8):
+                raise ValueError("invalid_order")
+        elif not 1 <= len(args) <= (2 if fn in {"log","ln","Rational"} else 1):
+            raise ValueError("invalid_arg_count")
+        if fn in {"log", "ln"} and len(args)==2 and (args[1] == 1 or args[1].is_positive is False):
+            raise UndefinedValue("invalid_log_base")
+        if fn in {"exp", "sinh", "cosh", "tanh"} and args[0].is_number and float(abs(args[0])) > 300:
+            raise ValueError("exponent_too_large")
+        return ALLOWED_CALLS[fn](*args)
     raise ValueError("forbidden_node")
 
 def pick_probe_value(name, idx):
@@ -1028,8 +1193,8 @@ out = {
 
 try:
     if mode == "equation":
-        l_sym = ast_to_sympy(ast.parse(lhs_str, mode="eval"))
-        r_sym = ast_to_sympy(ast.parse(rhs_str, mode="eval"))
+        l_sym = ast_to_sympy(parse_tree(lhs_str))
+        r_sym = ast_to_sympy(parse_tree(rhs_str))
         sym_names = build_symbol_names_map(l_sym, r_sym)
         syms = sorted({pretty_symbol_text(s) for s in (l_sym.free_symbols | r_sym.free_symbols)})
         out["parsed_symbols"] = syms
@@ -1134,7 +1299,7 @@ try:
             out["probe_summary_zh"] = f"左端数值 = {lv_fmt}，右端数值 = {rv_fmt}"
             out["probe_summary_en"] = f"LHS = {lv_fmt}, RHS = {rv_fmt}"
     else:
-        expr_sym = ast_to_sympy(ast.parse(lhs_str, mode="eval"))
+        expr_sym = ast_to_sympy(parse_tree(lhs_str))
         sym_names = build_symbol_names_map(expr_sym)
         syms = sorted({pretty_symbol_text(s) for s in expr_sym.free_symbols})
         out["parsed_symbols"] = syms
@@ -1154,6 +1319,9 @@ try:
             out["probe_passed"] = True
             out["probe_summary_zh"] = f"确定性数值结果 ≈ {val_fmt}"
             out["probe_summary_en"] = f"Deterministic value ≈ {val_fmt}"
+except UndefinedValue:
+    out["ok"] = True
+    out["undefined"] = True
 except IntegralNeedsConditions as exc:
     out["ok"] = True
     out["requires_conditions"] = str(exc)
@@ -1233,8 +1401,17 @@ def verify_formula_with_sympy(
     Returns ``(verification, offline_derivation_steps)``. Never raises.
     """
     t0 = time.perf_counter()
-    normalized = normalize_formula_latex(raw_latex)
     is_zh = locale == "zh"
+    if not _bounded_notation(str(raw_latex or ""), MAX_EXPR_LENGTH * 8):
+        return FormulaSympyVerification(
+            sympy_verified=False,
+            status="unparseable",
+            summary="请检查括号或缩短公式。"
+            if is_zh
+            else "Check the grouping or shorten the formula.",
+            elapsed_ms=round((time.perf_counter() - t0) * 1000, 2),
+        ), []
+    normalized = normalize_formula_latex(raw_latex)
 
     if not normalized:
         return (
@@ -1364,6 +1541,28 @@ def verify_formula_with_sympy(
         return verification, _build_offline_derivation_steps(
             normalized, verification, None, locale=locale
         )
+
+    if res.get("undefined"):
+        summary = (
+            "式中出现未定义的值。请检查分母、对数真数及函数的定义域。"
+            if is_zh
+            else "The expression is undefined. Check denominators, logarithms and function domains."
+        )
+        checks.append(
+            SympyCheckDetail(
+                kind="parse",
+                passed=False,
+                label="定义域" if is_zh else "Domain",
+                detail=summary,
+            )
+        )
+        return FormulaSympyVerification(
+            sympy_verified=False,
+            status="flagged",
+            summary=summary,
+            checks=checks,
+            elapsed_ms=elapsed,
+        ), []
 
     if reason := res.get("requires_conditions"):
         if reason == "power_at_zero":
