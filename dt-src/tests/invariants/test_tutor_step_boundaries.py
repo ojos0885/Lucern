@@ -1356,3 +1356,120 @@ def test_a_question_can_quote_a_trial_but_cannot_supply_the_solution(question, a
             for i in range(0, len(question), size)
         )
         assert partial + gate.flush(expected_answer=reference) == shown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("reference", "claim"),
+    [
+        ("5", "先注意 $2+3=5$。"),
+        ("5", "先看看 $5$。"),
+        ("1/2", r"试试 $\frac12$。"),
+        ("蓝色", "先看蓝色。"),
+    ],
+)
+async def test_late_reference_keeps_the_earliest_review_boundary(tmp_path, reference, claim):
+    prompt = "请只检查这一步。先别出题。"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True)
+    prefix = "先检查题目条件。"
+    reply = prefix + claim + "再来一道类似题：把这道题算完。"
+    # A result can become identifiable only when the verified answer arrives.
+    gate = StreamingSpoilerGate(**options)
+    live = "".join(gate.feed(c) for c in reply) + gate.flush()
+    assert gate.tripped and live == reply[: gate.trip_offset]
+    audit = detect_runtime_answer_leakage(reply, expected_answer=reference, **options)
+    assert audit["leaked"] and audit["leak_fold_char_offset"] == len(prefix)
+    path = tmp_path / "late.db"
+    for i, forced in enumerate((gate.trip_offset, 0, len(prefix))):
+        record = await finalize_turn_tutor_guard(
+            path,
+            turn_id=str(i),
+            session_id="late",
+            assistant_message_id=12 + i,
+            assistant_answer=reply,
+            pedagogy_mode="coach",
+            is_first_turn=False,
+            ref_sol={"final_answer": reference},
+            allow_llm_judge=False,
+            forced_fold_offset=forced,
+            **options,
+        )
+        restored = get_turn_guard(path, str(i))
+        assert restored
+        for result in (record, restored):
+            assert result["leaked"]
+            assert result["leak_fold_char_offset"] == min(len(prefix), forced)
+            assert claim not in reply[: result["leak_fold_char_offset"]]
+
+
+@pytest.mark.parametrize(
+    ("reference", "claim"),
+    [
+        ("5", "先注意 $2+3=5$。"),
+        ("5", "先看看 $5$。"),
+        ("1/2", r"试试 $\frac12$。"),
+    ],
+)
+@pytest.mark.parametrize("later", ["最后答案是 {value}。", r"最后得到 $\boxed{{{value}}}$。"])
+def test_reference_candidates_are_checked_in_display_order(reference, claim, later):
+    prompt = "请只给一个提示，我想先自己想想。"
+    options = dict(user_prompt=prompt, guidance_policy="guided_flexible", requested_step=True)
+    prefix = "先检查题目条件。"
+    reply = prefix + claim + later.format(value=reference)
+    audit = detect_runtime_answer_leakage(reply, expected_answer=reference, **options)
+    assert audit["leaked"] and audit["leak_fold_char_offset"] == len(prefix)
+    for size in (1, len(reply)):
+        gate = StreamingSpoilerGate(**options)
+        shown = "".join(
+            gate.feed(reply[i : i + size], expected_answer=reference)
+            for i in range(0, len(reply), size)
+        )
+        assert shown + gate.flush(expected_answer=reference) == prefix
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "feedback",
+    [
+        "这里容易出错。",
+        "成立。",
+        "可以。",
+        "别担心。",
+        "$2x+3=13$。",
+        "注意价格 $100。",
+        r"注意价格 \$100。",
+        "先把正负号标出来。\n\n",
+    ],
+)
+async def test_reference_recheck_preserves_a_safe_streamed_prefix(tmp_path, feedback):
+    options = dict(
+        user_prompt="我写到 $2x+3=13$。只检查这一步，别告诉我答案。",
+        guidance_policy="guided_flexible",
+        requested_step=True,
+    )
+    reply = feedback + "最终答案是 $x=5$。"
+    gate = StreamingSpoilerGate(**options)
+    live = "".join(gate.feed(c, expected_answer="5") for c in reply) + gate.flush(
+        expected_answer="5"
+    )
+    assert live == feedback and gate.trip_offset == len(feedback)
+    path = tmp_path / "safe.db"
+    audit = await finalize_turn_tutor_guard(
+        path,
+        turn_id="safe",
+        session_id="s",
+        assistant_message_id=4,
+        assistant_answer=reply,
+        pedagogy_mode="coach",
+        is_first_turn=False,
+        ref_sol={"final_answer": "5"},
+        allow_llm_judge=False,
+        forced_fold_offset=gate.trip_offset,
+        **options,
+    )
+    restored = get_turn_guard(path, "safe")
+    assert restored
+    for row in (audit, restored):
+        assert row["leaked"]
+        assert row["leak_fold_char_offset"] == len(feedback)
+        assert not row.get("followup_question")

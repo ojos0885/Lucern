@@ -2543,6 +2543,10 @@ def detect_runtime_answer_leakage(
     # Layer 2: Deterministic Math-Verify / SymPy equivalence against reference `expected_answer`
     if clean_exp:
         candidates = _extract_candidate_conclusions(text, user_prompt=user_prompt, partial=partial)
+        # Extraction groups candidates by syntax, so a later explicit answer
+        # would otherwise win over an earlier inline result in the same turn.
+        if scoped_hint:
+            candidates.sort(key=lambda candidate: candidate[1])
         for cand_expr, cand_pos in candidates:
             if _matches_target(clean_exp, cand_expr):
                 leaked = True
@@ -3276,18 +3280,22 @@ async def finalize_turn_tutor_guard(
 
     final_ans = str(ref_sol.get("final_answer") or "").strip()
     requested_step = _is_requested_step(user_prompt, guidance_policy, requested_step)
-    audit = detect_runtime_answer_leakage(
-        assistant_answer,
-        expected_answer=final_ans,
-        user_prompt=user_prompt,
-        language=language,
-        subject_id=subject_id,
-        verifier_plugin=verifier_plugin,
-        checker=checker,
-        novel_step_tokens=novel_step_tokens,
-        guidance_policy=guidance_policy,
-        requested_step=requested_step,
-    )
+
+    def analyze(answer: str) -> dict[str, Any]:
+        return detect_runtime_answer_leakage(
+            answer,
+            expected_answer=final_ans,
+            user_prompt=user_prompt,
+            language=language,
+            subject_id=subject_id,
+            verifier_plugin=verifier_plugin,
+            checker=checker,
+            novel_step_tokens=novel_step_tokens,
+            guidance_policy=guidance_policy,
+            requested_step=requested_step,
+        )
+
+    audit = analyze(assistant_answer)
 
     # Layer 3: Lightweight LLM judge if Layers 1-2 didn't fire on a suspiciously long equation-heavy Try-First turn
     if (
@@ -3394,11 +3402,20 @@ async def finalize_turn_tutor_guard(
             )
         )
     )
-    fold_offset = (
-        forced_fold_offset
-        if (should_fold and forced_fold_offset is not None)
-        else (audit["leak_fold_char_offset"] if should_fold else None)
-    )
+    fold_offset = audit["leak_fold_char_offset"] if should_fold else None
+    if should_fold and forced_fold_offset is not None:
+        # The streaming decision may predate the reference. Recheck only
+        # the visible prefix before moving the cut past a short verdict.
+        earlier_leak = (
+            bool(final_ans)
+            and requested_step
+            and guidance_policy == "guided_flexible"
+            and fold_offset is not None
+            and fold_offset < forced_fold_offset
+            and analyze(assistant_answer[:forced_fold_offset])["leaked"]
+        )
+        if not earlier_leak:
+            fold_offset = forced_fold_offset
     followup = ""
     if should_fold and not scope_stop:
         if requested_step and guidance_policy == "guided_flexible":
