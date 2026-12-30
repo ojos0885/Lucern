@@ -16,7 +16,7 @@ from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from deeptutor.api.routers._websocket import run_until_disconnect, websocket_io
+from deeptutor.api.routers._websocket import finish_websocket, run_until_disconnect, websocket_io
 from deeptutor.services.config import PROJECT_ROOT, load_config_with_main
 from deeptutor.services.llm import stream as llm_stream
 from deeptutor.services.llm.metrics import operation_usage_scope
@@ -482,7 +482,7 @@ async def websocket_quiz_judge(websocket: WebSocket):
     finally:
         try:
             with suppress(Exception):
-                await websocket.close()
+                await finish_websocket(websocket)
         finally:
             if user_token is not None:
                 try:

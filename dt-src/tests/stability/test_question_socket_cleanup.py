@@ -319,3 +319,51 @@ async def test_mimic_channel_closes_during_error_delivery(generation, caplog, fa
     assert socket.closed == 1
     assert len(generation.reset) == 1
     assert [r.getMessage() for r in caplog.records if r.exc_info] == ["Mimic generation error"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("route", ["generate", "mimic", "judge"])
+@pytest.mark.parametrize("shutdown", [False, True])
+async def test_stuck_close_after_peer_loss_releases_identity(
+    generation, monkeypatch, route, shutdown
+):
+    from deeptutor.api.routers import _websocket, question, quiz_judge
+
+    socket = Socket()
+    closing = asyncio.Event()
+    stopped = asyncio.Event()
+
+    async def lost_request():
+        raise WebSocketDisconnect(1006)
+
+    async def stuck_close():
+        closing.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+
+    socket.receive_json = lost_request
+    socket.close = stuck_close
+    endpoint = {
+        "generate": generation.run,
+        "mimic": question.websocket_mimic_generate,
+        "judge": quiz_judge.websocket_quiz_judge,
+    }[route]
+    if not shutdown:
+        monkeypatch.setattr(_websocket, "_CLOSE_TIMEOUT_SECONDS", 0.01)
+    task = asyncio.create_task(endpoint(socket))
+    try:
+        await asyncio.wait_for(closing.wait(), timeout=2)
+        if shutdown:
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(task, timeout=1)
+        else:
+            await asyncio.wait_for(task, timeout=1)
+        assert stopped.is_set()
+        assert len(generation.reset) == 1
+        assert socket.sent == []
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)

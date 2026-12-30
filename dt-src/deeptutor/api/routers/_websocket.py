@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Coroutine
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import Any, TypeVar
 
 from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
@@ -12,6 +12,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 from deeptutor.api.routers._stream_cleanup import cancel_and_drain
 
 T = TypeVar("T")
+_CLOSE_TIMEOUT_SECONDS = 2.0
 
 
 @contextmanager
@@ -39,6 +40,13 @@ def websocket_io():
         ):
             raise
         raise WebSocketDisconnect(code=1006) from exc
+
+
+async def finish_websocket(websocket: WebSocket) -> None:
+    """A final close frame must not hold the request's identity indefinitely."""
+    with suppress(WebSocketDisconnect), websocket_io():
+        async with asyncio.timeout(_CLOSE_TIMEOUT_SECONDS):
+            await websocket.close()
 
 
 async def run_until_disconnect(

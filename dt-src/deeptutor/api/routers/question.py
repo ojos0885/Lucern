@@ -14,7 +14,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.requests import ClientDisconnect
 
 from deeptutor.api.routers._stream_cleanup import cancel_and_drain
-from deeptutor.api.routers._websocket import run_until_disconnect, websocket_io
+from deeptutor.api.routers._websocket import finish_websocket, run_until_disconnect, websocket_io
 from deeptutor.api.utils.task_id_manager import TaskIDManager
 from deeptutor.logging import (
     ProcessLogEvent,
@@ -382,7 +382,7 @@ async def websocket_mimic_generate(websocket: WebSocket):
             if pusher_task is not None:
                 await cancel_and_drain(pusher_task)
             with suppress(Exception):
-                await websocket.close()
+                await finish_websocket(websocket)
         finally:
             if user_token is not None:
                 try:
@@ -447,8 +447,7 @@ async def websocket_question_generate(websocket: WebSocket):
         logger.error("WebSocket error: %s", format_exception_message(exc))
     finally:
         try:
-            with suppress(WebSocketDisconnect), websocket_io():
-                await websocket.close()
+            await finish_websocket(websocket)
         finally:
             if user_token is not None:
                 reset_current_user(user_token)
