@@ -4926,3 +4926,116 @@ def test_senior_u03_exponent_checkpoints_identify_reciprocals_signs_and_both_bas
                 assert bases(wrong["hm_exp_base_mono_swap"]) == [hi]
                 assert bases(wrong["domain_boundary_omitted"]) == [-hi, -lo]
                 assert bases(wrong["formula_misapplied"]) == [(hi + lo) / 2]
+
+
+def test_junior_u04_nonnegative_square_roots_and_distinct_roots():
+    from fractions import Fraction
+    from math import isqrt
+
+    counts = Counter()
+    for item in _unit_questions(_J, 4, "t01.s1", "t01.s2", "t01.s3", "t02.s1", "t02.s2", "t02.s3"):
+        st, ans = item["stem_zh"], item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if item["problem_id"] == "bank_j_math_u04_t01_s1":
+            assert r"\sqrt{(-" in st and "非负" in item["steps"][-1]["action_zh"]
+        if ".boss01" in item["problem_id"]:
+            n, m, _, bound = nums[:4]
+            assert bound == n * n
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == bound
+            assert int(b["options"][b["expected_answer"]]) == m - n
+            assert int(ans) == (bound - n if "z^2" in st else 2 * n + m)
+        elif ".boss02" in item["problem_id"]:
+            n, m = nums[:2]
+            assert int(ans) == (2 * n if "绝对值" in st else m - n)
+            if "绝对值" not in st:
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        str(m + n): "jm_sqrt_vs_arith_sqrt_sign",
+                        str(n - m): "sign_inversion",
+                        str(m): "formula_misapplied",
+                    },
+                )
+        elif r"\sqrt{-2}" in st:
+            assert ans == "无实数值"
+            assert "平方" in item["steps"][-1]["action_zh"]
+            counts["negative"] += 1
+        elif r"\sqrt{(-" in st:
+            if "+" in st:
+                assert ans == "5"
+            else:
+                assert int(ans) == nums[0]
+                counts["abs"] += 1
+        elif r"\sqrt{\sqrt" in st:
+            assert int(ans) ** 4 == nums[0]
+        elif "x+y+z" in st:
+            n, m, _, bound, zero = nums
+            assert zero == 0
+            assert int(ans) == m - n + bound
+            assert r"z-2\ge0" in item["steps"][-1]["action_zh"]
+        elif "求 $ab$" in st:
+            assert ans == "-6"
+        elif "不同平方根" in st:
+            n, m = nums
+            assert _rational_option(ans) == Fraction((m + n) ** 2, 4)
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    str(Fraction(m + n, 2)): "jm_sqrt_vs_arith_sqrt_sign",
+                    str(m + n): "domain_boundary_omitted",
+                    str((m + n) ** 2): "formula_misapplied",
+                },
+            )
+            counts["distinct"] += 1
+        elif "同一个平方根" in st:
+            assert ans == "5" and "代回" in item["steps"][-1]["action_zh"]
+        elif "较小" in st:
+            assert int(ans) == -isqrt(nums[0])
+        elif "平方根之积" in st:
+            assert int(ans) == -(nums[0] ** 2)
+        elif "较大" in st:
+            assert _rational_option(ans) == Fraction(nums[1] + isqrt(nums[-1]), 2)
+        else:
+            assert "两根之和" in st and int(ans) == -2 * nums[0]
+    assert counts == {"negative": 1, "abs": 24, "distinct": 72}
+
+
+def test_junior_u04_root_checkpoints_separate_the_two_operations_without_giving_signs():
+    from math import isqrt
+
+    for unseen in (False, True):
+        stems = set()
+        for card in _checkpoints("j_math.m1.k5", unseen):
+            assert card.stem_zh not in stems
+            stems.add(card.stem_zh)
+            assert card.correct_zh == card.correct_en
+            options = {m: z for z, e, m in card.distractors if z == e}
+            compact = card.stem_zh.replace(" ", "")
+            shifted = re.search(r"\\sqrt\{\(x-(\d+)\)\^2\}", compact)
+            assert shifted, card.stem_zh
+            k = int(shifted[1])
+            if unseen:
+                assert r"x\le -1" in card.stem_zh and card.correct_zh == f"${k}$"
+                assert options == {
+                    "jm_sqrt_drop_abs": f"$2x-{k}$",
+                    "sign_inversion": f"$-{k}$",
+                    "formula_misapplied": f"${k}-2x$",
+                }
+            else:
+                x = int(re.search(r"x=(-?\d+)", compact)[1])
+                assert int(card.correct_zh.strip("$")) == abs(x - k)
+                assert options["jm_sqrt_vs_arith_sqrt_sign"] == rf"$\pm {abs(x - k)}$"
+                assert options["jm_sqrt_drop_abs"] == f"${x - k}$"
+        for card in _checkpoints("j_math.u04.t01.s2", unseen):
+            assert "注意" not in card.stem_zh and "positive" not in card.stem_en
+            value = int(re.search(r"\{(\d+)\}", card.stem_zh)[1])
+            n = isqrt(isqrt(value))
+            assert n**4 == value and card.stem_zh.count(r"\sqrt") == 2 - int(unseen)
+            assert card.correct_zh == card.correct_en == (rf"$\pm {n}$" if unseen else f"${n}$")
+            options = {m: z for z, e, m in card.distractors if z == e}
+            assert options["jm_sqrt_vs_arith_sqrt_sign"] == (f"${n}$" if unseen else rf"$\pm {n}$")
+            assert options["sign_inversion"] == f"$-{n}$"
+            assert options["formula_misapplied"] == (rf"$\pm {n * n}$" if unseen else f"${n * n}$")

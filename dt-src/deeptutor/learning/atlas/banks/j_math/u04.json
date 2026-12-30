@@ -53,56 +53,56 @@
           "ok": "val_v",
           "w1": "-val_v",
           "w2": "val_v*val_v",
-          "w3": "0"
+          "w3": "-val_v*val_v"
         }
       },
-      "stem_zh_template": "实数范围内，$\\sqrt{{val_v}^2}$ 表示什么数？",
+      "stem_zh_template": "在实数范围内，求 $\\sqrt{(-{val_v})^2}$ 的值。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u04.t01.s1",
-          "prompt_zh": "实数 $y$ 是 $a$ 的算术平方根，需要满足哪组条件？",
-          "action_zh": "$y\\ge0,y^2=a$。",
-          "why_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+          "prompt_zh": "实数 $a$ 的算术平方根是 $y$，下列哪组条件与此等价？",
+          "action_zh": "$y\\ge0,\\ y^2=a$。",
+          "why_zh": "平方应还原被开方数，算术平方根本身必须非负。零的算术平方根仍然是零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$y\\ge0,y^2=a$",
-            "B": "$y=2a$",
-            "C": "$y<0,y^2=a$"
+            "A": "$y\\ge0,\\ y^2=a$",
+            "B": "$y\\le0,\\ y^2=a$",
+            "C": "$y\\ge0,\\ y=a^2$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_radical_domain_neg_miss",
-            "C": "jm_sqrt_vs_arith_sqrt_sign"
+            "B": "jm_sqrt_vs_arith_sqrt_sign",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$。",
-              "text_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$。"
+              "prompt_zh": "分别检查平方关系和符号。",
+              "text_zh": "分别检查平方关系和符号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正数的算术平方根可以为负数吗？",
-              "text_zh": "正数的算术平方根可以为负数吗？",
+              "prompt_zh": "零的算术平方根存在吗？",
+              "text_zh": "零的算术平方根存在吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不存在",
+                "存在"
               ],
-              "sub_expected": "否",
+              "sub_expected": "存在",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$y\\ge0,y^2=a$。实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
-              "text_zh": "$y\\ge0,y^2=a$。实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。"
+              "prompt_zh": "$y\\ge0,\\ y^2=a$。平方应还原被开方数，算术平方根本身必须非负。零的算术平方根仍然是零。",
+              "text_zh": "$y\\ge0,\\ y^2=a$。平方应还原被开方数，算术平方根本身必须非负。零的算术平方根仍然是零。"
             }
           ]
         },
@@ -110,9 +110,9 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u04.t01.s1",
-          "prompt_zh": "实数范围内，$\\sqrt{{val_v}^2}$ 表示什么数？",
-          "action_zh": "算术平方根必须非负，${val_v}$ 为正且平方恰为 ${val_v}^2$。",
-          "why_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+          "prompt_zh": "在实数范围内，求 $\\sqrt{(-{val_v})^2}$ 的值。",
+          "action_zh": "负号在括号内，平方后被开方数为 ${val_v}^2$。取非负平方根，得 $\\lvert -{val_v}\\rvert={val_v}$。",
+          "why_zh": "把一个数平方再取算术平方根，得到这个数的绝对值。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -123,36 +123,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_sqrt_vs_arith_sqrt_sign",
-            "C": "jm_radical_domain_neg_miss",
+            "A": "jm_abs_neg_sign_drop",
+            "C": "formula_misapplied",
             "D": "jm_pow_neg_base_paren"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
-              "text_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。"
+              "prompt_zh": "先看负号是否在平方的范围内。",
+              "text_zh": "先看负号是否在平方的范围内。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "实数 $y$ 是 $a$ 的算术平方根，需要满足哪组条件？",
-              "text_zh": "实数 $y$ 是 $a$ 的算术平方根，需要满足哪组条件？",
+              "prompt_zh": "实数 $a$ 的算术平方根是 $y$，下列哪组条件与此等价？",
+              "text_zh": "实数 $a$ 的算术平方根是 $y$，下列哪组条件与此等价？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$y\\ge0,y^2=a$",
-                "$y=2a$",
-                "$y<0,y^2=a$"
+                "$y\\ge0,\\ y^2=a$",
+                "$y\\le0,\\ y^2=a$",
+                "$y\\ge0,\\ y=a^2$"
               ],
-              "sub_expected": "$y\\ge0,y^2=a$",
+              "sub_expected": "$y\\ge0,\\ y^2=a$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "算术平方根必须非负，${val_v}$ 为正且平方恰为 ${val_v}^2$。因此，答案为${ok}$。",
-              "text_zh": "算术平方根必须非负，${val_v}$ 为正且平方恰为 ${val_v}^2$。因此，答案为${ok}$。"
+              "prompt_zh": "负号在括号内，平方后被开方数为 ${val_v}^2$。取非负平方根，得 $\\lvert -{val_v}\\rvert={val_v}$。因此，答案为{ok}。",
+              "text_zh": "负号在括号内，平方后被开方数为 ${val_v}^2$。取非负平方根，得 $\\lvert -{val_v}\\rvert={val_v}$。因此，答案为{ok}。"
             }
           ]
         }
@@ -161,7 +161,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+          "misconception_code": "jm_abs_neg_sign_drop"
         },
         {
           "key": "B",
@@ -171,7 +171,7 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_radical_domain_neg_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -184,7 +184,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+          "misconception_code": "jm_abs_neg_sign_drop"
         },
         {
           "is_correct": true,
@@ -196,7 +196,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_radical_domain_neg_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -208,17 +208,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+          "point_zh": "把一个数平方再取算术平方根，得到这个数的绝对值。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "算术平方根必须非负，${val_v}$ 为正且平方恰为 ${val_v}^2$。",
+          "point_zh": "负号在括号内，平方后被开方数为 ${val_v}^2$。取非负平方根，得 $\\lvert -{val_v}\\rvert={val_v}$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$。",
+          "point_zh": "先看负号是否在平方的范围内。",
           "required": false
         }
       ],
@@ -236,31 +236,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "在实数范围内，$\\sqrt{-2}$ 有意义吗？",
-        "expected_answer": "没有，实数的平方均非负",
-        "final_answer": "没有，实数的平方均非负",
-        "action_zh": "负数在实数范围内没有平方根。",
-        "why_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+        "stem_zh": "在实数范围内，关于 $\\sqrt{-2}$ 的说法哪一项正确？",
+        "expected_answer": "无实数值",
+        "final_answer": "无实数值",
+        "action_zh": "若有实数 $r$ 满足 $r^2=-2$，则它的平方为负，与 $r^2\\ge0$ 矛盾。",
+        "why_zh": "实数范围内，算术平方根的被开方数不能为负。",
         "final_options": [
           {
             "key": "A",
-            "text": "没有，实数的平方均非负",
+            "text": "无实数值",
             "is_correct": "true"
           },
           {
             "key": "B",
-            "text": "有，值为 $2$",
+            "text": "值为 $\\sqrt2$",
             "misconception_code": "jm_radical_domain_neg_miss"
           },
           {
             "key": "C",
-            "text": "有，值为零",
-            "misconception_code": "jm_pow_neg_base_paren"
+            "text": "值为 $-\\sqrt2$",
+            "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
           },
           {
             "key": "D",
-            "text": "有，值为 $-2$",
-            "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+            "text": "值为 $2$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -268,45 +268,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u04.t01.s1",
-            "prompt_zh": "正数的算术平方根可以为负数吗？",
-            "action_zh": "否。实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
-            "why_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+            "prompt_zh": "零的算术平方根存在吗？",
+            "action_zh": "存在。",
+            "why_zh": "零的平方等于零，且零是非负数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不存在",
+              "B": "存在"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_sqrt_vs_arith_sqrt_sign"
+              "A": "jm_radical_domain_neg_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$",
-                "text_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$"
+                "prompt_zh": "非负数包括零吗？",
+                "text_zh": "非负数包括零吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "实数 $y$ 是 $a$ 的算术平方根，需要满足哪组条件？",
-                "text_zh": "实数 $y$ 是 $a$ 的算术平方根，需要满足哪组条件？",
+                "prompt_zh": "实数 $a$ 的算术平方根是 $y$，下列哪组条件与此等价？",
+                "text_zh": "实数 $a$ 的算术平方根是 $y$，下列哪组条件与此等价？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y<0,y^2=a$",
-                  "$y\\ge0,y^2=a$",
-                  "$y=2a$"
+                  "$y\\ge0,\\ y^2=a$",
+                  "$y\\le0,\\ y^2=a$",
+                  "$y\\ge0,\\ y=a^2$"
                 ],
-                "sub_expected": "$y\\ge0,y^2=a$",
+                "sub_expected": "$y\\ge0,\\ y^2=a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
-                "text_zh": "否。实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。"
+                "prompt_zh": "存在。零的平方等于零，且零是非负数。",
+                "text_zh": "存在。零的平方等于零，且零是非负数。"
               }
             ]
           },
@@ -314,48 +314,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u04.t01.s1",
-            "prompt_zh": "在实数范围内，$\\sqrt{-2}$ 有意义吗？",
-            "action_zh": "负数在实数范围内没有平方根。",
-            "why_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+            "prompt_zh": "在实数范围内，关于 $\\sqrt{-2}$ 的说法哪一项正确？",
+            "action_zh": "若有实数 $r$ 满足 $r^2=-2$，则它的平方为负，与 $r^2\\ge0$ 矛盾。",
+            "why_zh": "实数范围内，算术平方根的被开方数不能为负。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "没有，实数的平方均非负",
-              "B": "有，值为 $2$",
-              "C": "有，值为零",
-              "D": "有，值为 $-2$"
+              "A": "无实数值",
+              "B": "值为 $\\sqrt2$",
+              "C": "值为 $-\\sqrt2$",
+              "D": "值为 $2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "jm_radical_domain_neg_miss",
-              "C": "jm_pow_neg_base_paren",
-              "D": "jm_sqrt_vs_arith_sqrt_sign"
+              "C": "jm_sqrt_vs_arith_sqrt_sign",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
-                "text_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。"
+                "prompt_zh": "若存在这样的实数，它的平方应是什么数？",
+                "text_zh": "若存在这样的实数，它的平方应是什么数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正数的算术平方根可以为负数吗？",
-                "text_zh": "正数的算术平方根可以为负数吗？",
+                "prompt_zh": "零的算术平方根存在吗？",
+                "text_zh": "零的算术平方根存在吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不存在",
+                  "存在"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "存在",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "负数在实数范围内没有平方根。因此，答案为没有，实数的平方均非负。",
-                "text_zh": "负数在实数范围内没有平方根。因此，答案为没有，实数的平方均非负。"
+                "prompt_zh": "若有实数 $r$ 满足 $r^2=-2$，则它的平方为负，与 $r^2\\ge0$ 矛盾。所以选 无实数值。",
+                "text_zh": "若有实数 $r$ 满足 $r^2=-2$，则它的平方为负，与 $r^2\\ge0$ 矛盾。所以选 无实数值。"
               }
             ]
           }
@@ -363,17 +363,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "实数范围内根号下的数必须非负，算术平方根也非负，平方后还原被开方数。",
+            "point_zh": "实数范围内，算术平方根的被开方数不能为负。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "负数在实数范围内没有平方根。",
+            "point_zh": "若有实数 $r$ 满足 $r^2=-2$，则它的平方为负，与 $r^2\\ge0$ 矛盾。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$0$ 的算术平方根是 $0$，$\\sqrt9=3$。",
+            "point_zh": "若存在这样的实数，它的平方应是什么数？",
             "required": false
           }
         ]
@@ -605,16 +605,16 @@
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_sqrt_vs_arith_sqrt_sign",
-            "{w2}": "jm_abs_neg_sign_drop",
-            "{w3}": "jm_radical_domain_neg_miss"
+            "{w1}": "formula_misapplied",
+            "{w2}": "jm_sqrt_vs_arith_sqrt_sign",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每次开平方取非负值，平方会丢失符号，故平方后取算术平方根得到原数的绝对值。",
-              "text_zh": "每次开平方取非负值，平方会丢失符号，故平方后取算术平方根得到原数的绝对值。"
+              "prompt_zh": "算完内层后，式子里还剩几个根号？",
+              "text_zh": "算完内层后，式子里还剩几个根号？"
             },
             {
               "level": 2,
@@ -651,19 +651,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_radical_domain_neg_miss"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
@@ -762,16 +762,16 @@
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "1": "jm_sqrt_vs_arith_sqrt_sign",
-              "-1": "jm_abs_neg_sign_drop",
-              "-5": "jm_radical_domain_neg_miss"
+              "1": "jm_abs_neg_sign_drop",
+              "-1": "jm_sqrt_vs_arith_sqrt_sign",
+              "-5": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每次开平方取非负值，平方会丢失符号，故平方后取算术平方根得到原数的绝对值。",
-                "text_zh": "每次开平方取非负值，平方会丢失符号，故平方后取算术平方根得到原数的绝对值。"
+                "prompt_zh": "哪一个数平方前是负数？开方后符号如何确定？",
+                "text_zh": "哪一个数平方前是负数？开方后符号如何确定？"
               },
               {
                 "level": 2,
@@ -877,7 +877,7 @@
           "ok": "val_w-val_v+2",
           "w1": "val_v+val_w+2",
           "w2": "val_w-val_v-2",
-          "w3": "ok+1"
+          "w3": "val_w-val_v"
         }
       },
       "stem_zh_template": "若 $\\lvert x+{val_v}\\rvert+(y-{val_w})^2+\\sqrt{z-2}=0$，求 $x+y+z$。",
@@ -935,23 +935,23 @@
           "step_index": 2,
           "kc_id": "j_math.u04.t01.s3",
           "prompt_zh": "若 $\\lvert x+{val_v}\\rvert+(y-{val_w})^2+\\sqrt{z-2}=0$，求 $x+y+z$。",
-          "action_zh": "三项非负且和为零，分别得 $x=-{val_v},y={val_w},z=2$。",
-          "why_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。",
+          "action_zh": "被开方数满足 $z-2\\ge0$。三项都非负且和为零，每项只能为零。由此 $x=-{val_v},y={val_w},z=2$，端点 $z=2$ 符合要求。",
+          "why_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性。",
           "answer_type": "numeric",
           "checker": "check_linear_solve",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_radical_domain_neg_miss",
-            "{w2}": "jm_abs_neg_sign_drop",
-            "{w3}": "jm_pow_neg_base_paren"
+            "{w1}": "jm_abs_neg_sign_drop",
+            "{w2}": "jm_transposition_no_flip",
+            "{w3}": "jm_radical_domain_neg_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。",
-              "text_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。"
+              "prompt_zh": "先求出根式中未知数的允许范围。",
+              "text_zh": "先求出根式中未知数的允许范围。"
             },
             {
               "level": 2,
@@ -970,8 +970,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "三项非负且和为零，分别得 $x=-{val_v},y={val_w},z=2$。因此，答案为${ok}$。",
-              "text_zh": "三项非负且和为零，分别得 $x=-{val_v},y={val_w},z=2$。因此，答案为${ok}$。"
+              "prompt_zh": "被开方数满足 $z-2\\ge0$。三项都非负且和为零，每项只能为零。由此 $x=-{val_v},y={val_w},z=2$，端点 $z=2$ 符合要求。因此，答案为${ok}$。",
+              "text_zh": "被开方数满足 $z-2\\ge0$。三项都非负且和为零，每项只能为零。由此 $x=-{val_v},y={val_w},z=2$，端点 $z=2$ 符合要求。因此，答案为${ok}$。"
             }
           ]
         }
@@ -982,7 +982,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_pow_neg_base_paren"
+          "misconception_code": "jm_radical_domain_neg_miss"
         },
         {
           "is_correct": true,
@@ -994,29 +994,29 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "jm_transposition_no_flip"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_radical_domain_neg_miss"
+          "misconception_code": "jm_abs_neg_sign_drop"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。",
+          "point_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "三项非负且和为零，分别得 $x=-{val_v},y={val_w},z=2$。",
+          "point_zh": "被开方数满足 $z-2\\ge0$。三项都非负且和为零，每项只能为零。由此 $x=-{val_v},y={val_w},z=2$，端点 $z=2$ 符合要求。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "$\\lvert x-1\\rvert+(y+2)^2=0$ 推出 $x=1,y=-2$。",
+          "point_zh": "先求出根式中未知数的允许范围。",
           "required": false
         }
       ],
@@ -1099,16 +1099,16 @@
             "options": [],
             "expected_answer": "-6",
             "distractor_misconceptions": {
-              "6": "jm_radical_domain_neg_miss",
-              "-1": "jm_abs_neg_sign_drop",
-              "1": "jm_pow_neg_base_paren"
+              "6": "sign_inversion",
+              "1": "formula_misapplied",
+              "0": "jm_radical_domain_neg_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。",
-                "text_zh": "先保证根式有意义，再利用绝对值、平方和算术平方根的非负性，令各项分别为零。"
+                "prompt_zh": "根号内的式子可以取零吗？",
+                "text_zh": "根号内的式子可以取零吗？"
               },
               {
                 "level": 2,
@@ -1205,7 +1205,7 @@
           "ok": "-val_v",
           "part_1": "val_v*val_v",
           "w1": "val_v",
-          "w2": "-2*val_v",
+          "w2": "0",
           "w3": "val_v*val_v"
         }
       },
@@ -1277,15 +1277,15 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "jm_sqrt_vs_arith_sqrt_sign",
-            "C": "sign_inversion",
-            "D": "jm_abs_neg_sign_drop"
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若 $x^2=a$，则 $x$ 是 $a$ 的平方根，正数有两个互为相反数的平方根，零只有一个平方根。",
-              "text_zh": "若 $x^2=a$，则 $x$ 是 $a$ 的平方根，正数有两个互为相反数的平方根，零只有一个平方根。"
+              "prompt_zh": "先写出两个平方根，再比较大小。",
+              "text_zh": "先写出两个平方根，再比较大小。"
             },
             {
               "level": 2,
@@ -1324,12 +1324,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -1349,13 +1349,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_abs_neg_sign_drop"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
@@ -1398,17 +1398,17 @@
           {
             "key": "A",
             "text": "4",
-            "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "0",
-            "misconception_code": "jm_abs_neg_sign_drop"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "-2",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "jm_sqrt_vs_arith_sqrt_sign"
           },
           {
             "key": "D",
@@ -1480,16 +1480,16 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_sqrt_vs_arith_sqrt_sign",
-              "B": "jm_abs_neg_sign_drop",
-              "C": "sign_inversion"
+              "A": "sign_inversion",
+              "B": "formula_misapplied",
+              "C": "jm_sqrt_vs_arith_sqrt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若 $x^2=a$，则 $x$ 是 $a$ 的平方根，正数有两个互为相反数的平方根，零只有一个平方根。",
-                "text_zh": "若 $x^2=a$，则 $x$ 是 $a$ 的平方根，正数有两个互为相反数的平方根，零只有一个平方根。"
+                "prompt_zh": "两个平方根的符号相同吗？",
+                "text_zh": "两个平方根的符号相同吗？"
               },
               {
                 "level": 2,
@@ -1778,15 +1778,15 @@
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_sqrt_vs_arith_sqrt_sign",
-            "{w2}": "jm_transposition_no_flip",
-            "{w3}": "sign_inversion"
+            "{w2}": "formula_misapplied",
+            "{w3}": "jm_transposition_no_flip"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "平方等于正数时取正负两个平方根，等于零时只有零，等于负数时没有实数解。",
-              "text_zh": "平方等于正数时取正负两个平方根，等于零时只有零，等于负数时没有实数解。"
+              "prompt_zh": "先把括号里的整体当作未知数，列出两个可能值。",
+              "text_zh": "先把括号里的整体当作未知数，列出两个可能值。"
             },
             {
               "level": 2,
@@ -1817,13 +1817,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "jm_transposition_no_flip"
         },
         {
           "is_correct": true,
@@ -1934,16 +1934,16 @@
             "options": [],
             "expected_answer": "-4",
             "distractor_misconceptions": {
-              "4": "jm_sqrt_vs_arith_sqrt_sign",
-              "6": "jm_transposition_no_flip",
-              "0": "sign_inversion"
+              "4": "jm_transposition_no_flip",
+              "6": "formula_misapplied",
+              "0": "jm_sqrt_vs_arith_sqrt_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "平方等于正数时取正负两个平方根，等于零时只有零，等于负数时没有实数解。",
-                "text_zh": "平方等于正数时取正负两个平方根，等于零时只有零，等于负数时没有实数解。"
+                "prompt_zh": "互为相反数的是哪一个量的两个取值？",
+                "text_zh": "互为相反数的是哪一个量的两个取值？"
               },
               {
                 "level": 2,
@@ -2015,9 +2015,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+3$，求原正数。",
             "ok": "25/4",
             "w1": "5/2",
-            "w2": "1/4",
-            "w3": "6",
-            "reason": "两根相加得零，$x=(2-3)/2$，正根为 $(2+3)/2$，还要平方。"
+            "w2": "5",
+            "w3": "25",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+3=5$，正根是差的一半，即 $5/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2025,9 +2025,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+4$，求原正数。",
             "ok": "49/4",
             "w1": "7/2",
-            "w2": "1/4",
-            "w3": "12",
-            "reason": "两根相加得零，$x=(3-4)/2$，正根为 $(3+4)/2$，还要平方。"
+            "w2": "7",
+            "w3": "49",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+4=7$，正根是差的一半，即 $7/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2035,9 +2035,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+5$，求原正数。",
             "ok": "81/4",
             "w1": "9/2",
-            "w2": "1/4",
-            "w3": "20",
-            "reason": "两根相加得零，$x=(4-5)/2$，正根为 $(4+5)/2$，还要平方。"
+            "w2": "9",
+            "w3": "81",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+5=9$，正根是差的一半，即 $9/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2045,9 +2045,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+6$，求原正数。",
             "ok": "121/4",
             "w1": "11/2",
-            "w2": "1/4",
-            "w3": "30",
-            "reason": "两根相加得零，$x=(5-6)/2$，正根为 $(5+6)/2$，还要平方。"
+            "w2": "11",
+            "w3": "121",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+6=11$，正根是差的一半，即 $11/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2055,9 +2055,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+7$，求原正数。",
             "ok": "169/4",
             "w1": "13/2",
-            "w2": "1/4",
-            "w3": "42",
-            "reason": "两根相加得零，$x=(6-7)/2$，正根为 $(6+7)/2$，还要平方。"
+            "w2": "13",
+            "w3": "169",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+7=13$，正根是差的一半，即 $13/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2065,9 +2065,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+8$，求原正数。",
             "ok": "225/4",
             "w1": "15/2",
-            "w2": "1/4",
-            "w3": "56",
-            "reason": "两根相加得零，$x=(7-8)/2$，正根为 $(7+8)/2$，还要平方。"
+            "w2": "15",
+            "w3": "225",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+8=15$，正根是差的一半，即 $15/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2075,9 +2075,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+9$，求原正数。",
             "ok": "289/4",
             "w1": "17/2",
-            "w2": "1/4",
-            "w3": "72",
-            "reason": "两根相加得零，$x=(8-9)/2$，正根为 $(8+9)/2$，还要平方。"
+            "w2": "17",
+            "w3": "289",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+9=17$，正根是差的一半，即 $17/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2085,9 +2085,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+10$，求原正数。",
             "ok": "361/4",
             "w1": "19/2",
-            "w2": "1/4",
-            "w3": "90",
-            "reason": "两根相加得零，$x=(9-10)/2$，正根为 $(9+10)/2$，还要平方。"
+            "w2": "19",
+            "w3": "361",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+10=19$，正根是差的一半，即 $19/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2095,9 +2095,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+11$，求原正数。",
             "ok": "441/4",
             "w1": "21/2",
-            "w2": "1/4",
-            "w3": "110",
-            "reason": "两根相加得零，$x=(10-11)/2$，正根为 $(10+11)/2$，还要平方。"
+            "w2": "21",
+            "w3": "441",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+11=21$，正根是差的一半，即 $21/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2105,9 +2105,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+12$，求原正数。",
             "ok": "529/4",
             "w1": "23/2",
-            "w2": "1/4",
-            "w3": "132",
-            "reason": "两根相加得零，$x=(11-12)/2$，正根为 $(11+12)/2$，还要平方。"
+            "w2": "23",
+            "w3": "529",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+12=23$，正根是差的一半，即 $23/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2115,9 +2115,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+13$，求原正数。",
             "ok": "625/4",
             "w1": "25/2",
-            "w2": "1/4",
-            "w3": "156",
-            "reason": "两根相加得零，$x=(12-13)/2$，正根为 $(12+13)/2$，还要平方。"
+            "w2": "25",
+            "w3": "625",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+13=25$，正根是差的一半，即 $25/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2125,9 +2125,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+14$，求原正数。",
             "ok": "729/4",
             "w1": "27/2",
-            "w2": "1/4",
-            "w3": "182",
-            "reason": "两根相加得零，$x=(13-14)/2$，正根为 $(13+14)/2$，还要平方。"
+            "w2": "27",
+            "w3": "729",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+14=27$，正根是差的一半，即 $27/2$。平方后得到原正数。"
           },
           {
             "val_v": 2,
@@ -2135,9 +2135,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+4$，求原正数。",
             "ok": "9",
             "w1": "3",
-            "w2": "1",
-            "w3": "8",
-            "reason": "两根相加得零，$x=(2-4)/2$，正根为 $(2+4)/2$，还要平方。"
+            "w2": "6",
+            "w3": "36",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+4=6$，正根是差的一半，即 $6/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2145,9 +2145,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+5$，求原正数。",
             "ok": "16",
             "w1": "4",
-            "w2": "1",
-            "w3": "15",
-            "reason": "两根相加得零，$x=(3-5)/2$，正根为 $(3+5)/2$，还要平方。"
+            "w2": "8",
+            "w3": "64",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+5=8$，正根是差的一半，即 $8/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2155,9 +2155,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+6$，求原正数。",
             "ok": "25",
             "w1": "5",
-            "w2": "1",
-            "w3": "24",
-            "reason": "两根相加得零，$x=(4-6)/2$，正根为 $(4+6)/2$，还要平方。"
+            "w2": "10",
+            "w3": "100",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+6=10$，正根是差的一半，即 $10/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2165,9 +2165,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+7$，求原正数。",
             "ok": "36",
             "w1": "6",
-            "w2": "1",
-            "w3": "35",
-            "reason": "两根相加得零，$x=(5-7)/2$，正根为 $(5+7)/2$，还要平方。"
+            "w2": "12",
+            "w3": "144",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+7=12$，正根是差的一半，即 $12/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2175,9 +2175,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+8$，求原正数。",
             "ok": "49",
             "w1": "7",
-            "w2": "1",
-            "w3": "48",
-            "reason": "两根相加得零，$x=(6-8)/2$，正根为 $(6+8)/2$，还要平方。"
+            "w2": "14",
+            "w3": "196",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+8=14$，正根是差的一半，即 $14/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2185,9 +2185,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+9$，求原正数。",
             "ok": "64",
             "w1": "8",
-            "w2": "1",
-            "w3": "63",
-            "reason": "两根相加得零，$x=(7-9)/2$，正根为 $(7+9)/2$，还要平方。"
+            "w2": "16",
+            "w3": "256",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+9=16$，正根是差的一半，即 $16/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2195,9 +2195,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+10$，求原正数。",
             "ok": "81",
             "w1": "9",
-            "w2": "1",
-            "w3": "80",
-            "reason": "两根相加得零，$x=(8-10)/2$，正根为 $(8+10)/2$，还要平方。"
+            "w2": "18",
+            "w3": "324",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+10=18$，正根是差的一半，即 $18/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2205,9 +2205,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+11$，求原正数。",
             "ok": "100",
             "w1": "10",
-            "w2": "1",
-            "w3": "99",
-            "reason": "两根相加得零，$x=(9-11)/2$，正根为 $(9+11)/2$，还要平方。"
+            "w2": "20",
+            "w3": "400",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+11=20$，正根是差的一半，即 $20/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2215,9 +2215,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+12$，求原正数。",
             "ok": "121",
             "w1": "11",
-            "w2": "1",
-            "w3": "120",
-            "reason": "两根相加得零，$x=(10-12)/2$，正根为 $(10+12)/2$，还要平方。"
+            "w2": "22",
+            "w3": "484",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+12=22$，正根是差的一半，即 $22/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2225,9 +2225,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+13$，求原正数。",
             "ok": "144",
             "w1": "12",
-            "w2": "1",
-            "w3": "143",
-            "reason": "两根相加得零，$x=(11-13)/2$，正根为 $(11+13)/2$，还要平方。"
+            "w2": "24",
+            "w3": "576",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+13=24$，正根是差的一半，即 $24/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2235,9 +2235,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+14$，求原正数。",
             "ok": "169",
             "w1": "13",
-            "w2": "1",
-            "w3": "168",
-            "reason": "两根相加得零，$x=(12-14)/2$，正根为 $(12+14)/2$，还要平方。"
+            "w2": "26",
+            "w3": "676",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+14=26$，正根是差的一半，即 $26/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2245,9 +2245,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+15$，求原正数。",
             "ok": "196",
             "w1": "14",
-            "w2": "1",
-            "w3": "195",
-            "reason": "两根相加得零，$x=(13-15)/2$，正根为 $(13+15)/2$，还要平方。"
+            "w2": "28",
+            "w3": "784",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+15=28$，正根是差的一半，即 $28/2$。平方后得到原正数。"
           },
           {
             "val_v": 2,
@@ -2255,9 +2255,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+5$，求原正数。",
             "ok": "49/4",
             "w1": "7/2",
-            "w2": "9/4",
-            "w3": "10",
-            "reason": "两根相加得零，$x=(2-5)/2$，正根为 $(2+5)/2$，还要平方。"
+            "w2": "7",
+            "w3": "49",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+5=7$，正根是差的一半，即 $7/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2265,9 +2265,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+6$，求原正数。",
             "ok": "81/4",
             "w1": "9/2",
-            "w2": "9/4",
-            "w3": "18",
-            "reason": "两根相加得零，$x=(3-6)/2$，正根为 $(3+6)/2$，还要平方。"
+            "w2": "9",
+            "w3": "81",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+6=9$，正根是差的一半，即 $9/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2275,9 +2275,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+7$，求原正数。",
             "ok": "121/4",
             "w1": "11/2",
-            "w2": "9/4",
-            "w3": "28",
-            "reason": "两根相加得零，$x=(4-7)/2$，正根为 $(4+7)/2$，还要平方。"
+            "w2": "11",
+            "w3": "121",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+7=11$，正根是差的一半，即 $11/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2285,9 +2285,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+8$，求原正数。",
             "ok": "169/4",
             "w1": "13/2",
-            "w2": "9/4",
-            "w3": "40",
-            "reason": "两根相加得零，$x=(5-8)/2$，正根为 $(5+8)/2$，还要平方。"
+            "w2": "13",
+            "w3": "169",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+8=13$，正根是差的一半，即 $13/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2295,9 +2295,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+9$，求原正数。",
             "ok": "225/4",
             "w1": "15/2",
-            "w2": "9/4",
-            "w3": "54",
-            "reason": "两根相加得零，$x=(6-9)/2$，正根为 $(6+9)/2$，还要平方。"
+            "w2": "15",
+            "w3": "225",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+9=15$，正根是差的一半，即 $15/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2305,9 +2305,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+10$，求原正数。",
             "ok": "289/4",
             "w1": "17/2",
-            "w2": "9/4",
-            "w3": "70",
-            "reason": "两根相加得零，$x=(7-10)/2$，正根为 $(7+10)/2$，还要平方。"
+            "w2": "17",
+            "w3": "289",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+10=17$，正根是差的一半，即 $17/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2315,9 +2315,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+11$，求原正数。",
             "ok": "361/4",
             "w1": "19/2",
-            "w2": "9/4",
-            "w3": "88",
-            "reason": "两根相加得零，$x=(8-11)/2$，正根为 $(8+11)/2$，还要平方。"
+            "w2": "19",
+            "w3": "361",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+11=19$，正根是差的一半，即 $19/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2325,9 +2325,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+12$，求原正数。",
             "ok": "441/4",
             "w1": "21/2",
-            "w2": "9/4",
-            "w3": "108",
-            "reason": "两根相加得零，$x=(9-12)/2$，正根为 $(9+12)/2$，还要平方。"
+            "w2": "21",
+            "w3": "441",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+12=21$，正根是差的一半，即 $21/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2335,9 +2335,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+13$，求原正数。",
             "ok": "529/4",
             "w1": "23/2",
-            "w2": "9/4",
-            "w3": "130",
-            "reason": "两根相加得零，$x=(10-13)/2$，正根为 $(10+13)/2$，还要平方。"
+            "w2": "23",
+            "w3": "529",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+13=23$，正根是差的一半，即 $23/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2345,9 +2345,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+14$，求原正数。",
             "ok": "625/4",
             "w1": "25/2",
-            "w2": "9/4",
-            "w3": "154",
-            "reason": "两根相加得零，$x=(11-14)/2$，正根为 $(11+14)/2$，还要平方。"
+            "w2": "25",
+            "w3": "625",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+14=25$，正根是差的一半，即 $25/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2355,9 +2355,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+15$，求原正数。",
             "ok": "729/4",
             "w1": "27/2",
-            "w2": "9/4",
-            "w3": "180",
-            "reason": "两根相加得零，$x=(12-15)/2$，正根为 $(12+15)/2$，还要平方。"
+            "w2": "27",
+            "w3": "729",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+15=27$，正根是差的一半，即 $27/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2365,9 +2365,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+16$，求原正数。",
             "ok": "841/4",
             "w1": "29/2",
-            "w2": "9/4",
-            "w3": "208",
-            "reason": "两根相加得零，$x=(13-16)/2$，正根为 $(13+16)/2$，还要平方。"
+            "w2": "29",
+            "w3": "841",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+16=29$，正根是差的一半，即 $29/2$。平方后得到原正数。"
           },
           {
             "val_v": 2,
@@ -2375,9 +2375,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+6$，求原正数。",
             "ok": "16",
             "w1": "4",
-            "w2": "12",
-            "w3": "17",
-            "reason": "两根相加得零，$x=(2-6)/2$，正根为 $(2+6)/2$，还要平方。"
+            "w2": "8",
+            "w3": "64",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+6=8$，正根是差的一半，即 $8/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2385,9 +2385,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+7$，求原正数。",
             "ok": "25",
             "w1": "5",
-            "w2": "4",
-            "w3": "21",
-            "reason": "两根相加得零，$x=(3-7)/2$，正根为 $(3+7)/2$，还要平方。"
+            "w2": "10",
+            "w3": "100",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+7=10$，正根是差的一半，即 $10/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2395,9 +2395,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+8$，求原正数。",
             "ok": "36",
             "w1": "6",
-            "w2": "4",
-            "w3": "32",
-            "reason": "两根相加得零，$x=(4-8)/2$，正根为 $(4+8)/2$，还要平方。"
+            "w2": "12",
+            "w3": "144",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+8=12$，正根是差的一半，即 $12/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2405,9 +2405,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+9$，求原正数。",
             "ok": "49",
             "w1": "7",
-            "w2": "4",
-            "w3": "45",
-            "reason": "两根相加得零，$x=(5-9)/2$，正根为 $(5+9)/2$，还要平方。"
+            "w2": "14",
+            "w3": "196",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+9=14$，正根是差的一半，即 $14/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2415,9 +2415,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+10$，求原正数。",
             "ok": "64",
             "w1": "8",
-            "w2": "4",
-            "w3": "60",
-            "reason": "两根相加得零，$x=(6-10)/2$，正根为 $(6+10)/2$，还要平方。"
+            "w2": "16",
+            "w3": "256",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+10=16$，正根是差的一半，即 $16/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2425,9 +2425,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+11$，求原正数。",
             "ok": "81",
             "w1": "9",
-            "w2": "4",
-            "w3": "77",
-            "reason": "两根相加得零，$x=(7-11)/2$，正根为 $(7+11)/2$，还要平方。"
+            "w2": "18",
+            "w3": "324",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+11=18$，正根是差的一半，即 $18/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2435,9 +2435,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+12$，求原正数。",
             "ok": "100",
             "w1": "10",
-            "w2": "4",
-            "w3": "96",
-            "reason": "两根相加得零，$x=(8-12)/2$，正根为 $(8+12)/2$，还要平方。"
+            "w2": "20",
+            "w3": "400",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+12=20$，正根是差的一半，即 $20/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2445,9 +2445,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+13$，求原正数。",
             "ok": "121",
             "w1": "11",
-            "w2": "4",
-            "w3": "117",
-            "reason": "两根相加得零，$x=(9-13)/2$，正根为 $(9+13)/2$，还要平方。"
+            "w2": "22",
+            "w3": "484",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+13=22$，正根是差的一半，即 $22/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2455,9 +2455,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+14$，求原正数。",
             "ok": "144",
             "w1": "12",
-            "w2": "4",
-            "w3": "140",
-            "reason": "两根相加得零，$x=(10-14)/2$，正根为 $(10+14)/2$，还要平方。"
+            "w2": "24",
+            "w3": "576",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+14=24$，正根是差的一半，即 $24/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2465,9 +2465,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+15$，求原正数。",
             "ok": "169",
             "w1": "13",
-            "w2": "4",
-            "w3": "165",
-            "reason": "两根相加得零，$x=(11-15)/2$，正根为 $(11+15)/2$，还要平方。"
+            "w2": "26",
+            "w3": "676",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+15=26$，正根是差的一半，即 $26/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2475,9 +2475,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+16$，求原正数。",
             "ok": "196",
             "w1": "14",
-            "w2": "4",
-            "w3": "192",
-            "reason": "两根相加得零，$x=(12-16)/2$，正根为 $(12+16)/2$，还要平方。"
+            "w2": "28",
+            "w3": "784",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+16=28$，正根是差的一半，即 $28/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2485,9 +2485,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+17$，求原正数。",
             "ok": "225",
             "w1": "15",
-            "w2": "4",
-            "w3": "221",
-            "reason": "两根相加得零，$x=(13-17)/2$，正根为 $(13+17)/2$，还要平方。"
+            "w2": "30",
+            "w3": "900",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+17=30$，正根是差的一半，即 $30/2$。平方后得到原正数。"
           },
           {
             "val_v": 2,
@@ -2495,9 +2495,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+7$，求原正数。",
             "ok": "81/4",
             "w1": "9/2",
-            "w2": "25/4",
-            "w3": "14",
-            "reason": "两根相加得零，$x=(2-7)/2$，正根为 $(2+7)/2$，还要平方。"
+            "w2": "9",
+            "w3": "81",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+7=9$，正根是差的一半，即 $9/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2505,9 +2505,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+8$，求原正数。",
             "ok": "121/4",
             "w1": "11/2",
-            "w2": "25/4",
-            "w3": "24",
-            "reason": "两根相加得零，$x=(3-8)/2$，正根为 $(3+8)/2$，还要平方。"
+            "w2": "11",
+            "w3": "121",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+8=11$，正根是差的一半，即 $11/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2515,9 +2515,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+9$，求原正数。",
             "ok": "169/4",
             "w1": "13/2",
-            "w2": "25/4",
-            "w3": "36",
-            "reason": "两根相加得零，$x=(4-9)/2$，正根为 $(4+9)/2$，还要平方。"
+            "w2": "13",
+            "w3": "169",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+9=13$，正根是差的一半，即 $13/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2525,9 +2525,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+10$，求原正数。",
             "ok": "225/4",
             "w1": "15/2",
-            "w2": "25/4",
-            "w3": "50",
-            "reason": "两根相加得零，$x=(5-10)/2$，正根为 $(5+10)/2$，还要平方。"
+            "w2": "15",
+            "w3": "225",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+10=15$，正根是差的一半，即 $15/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2535,9 +2535,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+11$，求原正数。",
             "ok": "289/4",
             "w1": "17/2",
-            "w2": "25/4",
-            "w3": "66",
-            "reason": "两根相加得零，$x=(6-11)/2$，正根为 $(6+11)/2$，还要平方。"
+            "w2": "17",
+            "w3": "289",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+11=17$，正根是差的一半，即 $17/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2545,9 +2545,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+12$，求原正数。",
             "ok": "361/4",
             "w1": "19/2",
-            "w2": "25/4",
-            "w3": "84",
-            "reason": "两根相加得零，$x=(7-12)/2$，正根为 $(7+12)/2$，还要平方。"
+            "w2": "19",
+            "w3": "361",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+12=19$，正根是差的一半，即 $19/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2555,9 +2555,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+13$，求原正数。",
             "ok": "441/4",
             "w1": "21/2",
-            "w2": "25/4",
-            "w3": "104",
-            "reason": "两根相加得零，$x=(8-13)/2$，正根为 $(8+13)/2$，还要平方。"
+            "w2": "21",
+            "w3": "441",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+13=21$，正根是差的一半，即 $21/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2565,9 +2565,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+14$，求原正数。",
             "ok": "529/4",
             "w1": "23/2",
-            "w2": "25/4",
-            "w3": "126",
-            "reason": "两根相加得零，$x=(9-14)/2$，正根为 $(9+14)/2$，还要平方。"
+            "w2": "23",
+            "w3": "529",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+14=23$，正根是差的一半，即 $23/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2575,9 +2575,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+15$，求原正数。",
             "ok": "625/4",
             "w1": "25/2",
-            "w2": "25/4",
-            "w3": "150",
-            "reason": "两根相加得零，$x=(10-15)/2$，正根为 $(10+15)/2$，还要平方。"
+            "w2": "25",
+            "w3": "625",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+15=25$，正根是差的一半，即 $25/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2585,9 +2585,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+16$，求原正数。",
             "ok": "729/4",
             "w1": "27/2",
-            "w2": "25/4",
-            "w3": "176",
-            "reason": "两根相加得零，$x=(11-16)/2$，正根为 $(11+16)/2$，还要平方。"
+            "w2": "27",
+            "w3": "729",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+16=27$，正根是差的一半，即 $27/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2595,9 +2595,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+17$，求原正数。",
             "ok": "841/4",
             "w1": "29/2",
-            "w2": "25/4",
-            "w3": "204",
-            "reason": "两根相加得零，$x=(12-17)/2$，正根为 $(12+17)/2$，还要平方。"
+            "w2": "29",
+            "w3": "841",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+17=29$，正根是差的一半，即 $29/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2605,9 +2605,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+18$，求原正数。",
             "ok": "961/4",
             "w1": "31/2",
-            "w2": "25/4",
-            "w3": "234",
-            "reason": "两根相加得零，$x=(13-18)/2$，正根为 $(13+18)/2$，还要平方。"
+            "w2": "31",
+            "w3": "961",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+18=31$，正根是差的一半，即 $31/2$。平方后得到原正数。"
           },
           {
             "val_v": 2,
@@ -2615,9 +2615,9 @@
             "sc": "正数的两个不同平方根分别是 $x-2$ 和 $x+8$，求原正数。",
             "ok": "25",
             "w1": "5",
-            "w2": "9",
-            "w3": "16",
-            "reason": "两根相加得零，$x=(2-8)/2$，正根为 $(2+8)/2$，还要平方。"
+            "w2": "10",
+            "w3": "100",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $2+8=10$，正根是差的一半，即 $10/2$。平方后得到原正数。"
           },
           {
             "val_v": 3,
@@ -2625,9 +2625,9 @@
             "sc": "正数的两个不同平方根分别是 $x-3$ 和 $x+9$，求原正数。",
             "ok": "36",
             "w1": "6",
-            "w2": "9",
-            "w3": "27",
-            "reason": "两根相加得零，$x=(3-9)/2$，正根为 $(3+9)/2$，还要平方。"
+            "w2": "12",
+            "w3": "144",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $3+9=12$，正根是差的一半，即 $12/2$。平方后得到原正数。"
           },
           {
             "val_v": 4,
@@ -2635,9 +2635,9 @@
             "sc": "正数的两个不同平方根分别是 $x-4$ 和 $x+10$，求原正数。",
             "ok": "49",
             "w1": "7",
-            "w2": "9",
-            "w3": "40",
-            "reason": "两根相加得零，$x=(4-10)/2$，正根为 $(4+10)/2$，还要平方。"
+            "w2": "14",
+            "w3": "196",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $4+10=14$，正根是差的一半，即 $14/2$。平方后得到原正数。"
           },
           {
             "val_v": 5,
@@ -2645,9 +2645,9 @@
             "sc": "正数的两个不同平方根分别是 $x-5$ 和 $x+11$，求原正数。",
             "ok": "64",
             "w1": "8",
-            "w2": "9",
-            "w3": "55",
-            "reason": "两根相加得零，$x=(5-11)/2$，正根为 $(5+11)/2$，还要平方。"
+            "w2": "16",
+            "w3": "256",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $5+11=16$，正根是差的一半，即 $16/2$。平方后得到原正数。"
           },
           {
             "val_v": 6,
@@ -2655,9 +2655,9 @@
             "sc": "正数的两个不同平方根分别是 $x-6$ 和 $x+12$，求原正数。",
             "ok": "81",
             "w1": "9",
-            "w2": "72",
-            "w3": "82",
-            "reason": "两根相加得零，$x=(6-12)/2$，正根为 $(6+12)/2$，还要平方。"
+            "w2": "18",
+            "w3": "324",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $6+12=18$，正根是差的一半，即 $18/2$。平方后得到原正数。"
           },
           {
             "val_v": 7,
@@ -2665,9 +2665,9 @@
             "sc": "正数的两个不同平方根分别是 $x-7$ 和 $x+13$，求原正数。",
             "ok": "100",
             "w1": "10",
-            "w2": "9",
-            "w3": "91",
-            "reason": "两根相加得零，$x=(7-13)/2$，正根为 $(7+13)/2$，还要平方。"
+            "w2": "20",
+            "w3": "400",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $7+13=20$，正根是差的一半，即 $20/2$。平方后得到原正数。"
           },
           {
             "val_v": 8,
@@ -2675,9 +2675,9 @@
             "sc": "正数的两个不同平方根分别是 $x-8$ 和 $x+14$，求原正数。",
             "ok": "121",
             "w1": "11",
-            "w2": "9",
-            "w3": "112",
-            "reason": "两根相加得零，$x=(8-14)/2$，正根为 $(8+14)/2$，还要平方。"
+            "w2": "22",
+            "w3": "484",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $8+14=22$，正根是差的一半，即 $22/2$。平方后得到原正数。"
           },
           {
             "val_v": 9,
@@ -2685,9 +2685,9 @@
             "sc": "正数的两个不同平方根分别是 $x-9$ 和 $x+15$，求原正数。",
             "ok": "144",
             "w1": "12",
-            "w2": "9",
-            "w3": "135",
-            "reason": "两根相加得零，$x=(9-15)/2$，正根为 $(9+15)/2$，还要平方。"
+            "w2": "24",
+            "w3": "576",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $9+15=24$，正根是差的一半，即 $24/2$。平方后得到原正数。"
           },
           {
             "val_v": 10,
@@ -2695,9 +2695,9 @@
             "sc": "正数的两个不同平方根分别是 $x-10$ 和 $x+16$，求原正数。",
             "ok": "169",
             "w1": "13",
-            "w2": "9",
-            "w3": "160",
-            "reason": "两根相加得零，$x=(10-16)/2$，正根为 $(10+16)/2$，还要平方。"
+            "w2": "26",
+            "w3": "676",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $10+16=26$，正根是差的一半，即 $26/2$。平方后得到原正数。"
           },
           {
             "val_v": 11,
@@ -2705,9 +2705,9 @@
             "sc": "正数的两个不同平方根分别是 $x-11$ 和 $x+17$，求原正数。",
             "ok": "196",
             "w1": "14",
-            "w2": "9",
-            "w3": "187",
-            "reason": "两根相加得零，$x=(11-17)/2$，正根为 $(11+17)/2$，还要平方。"
+            "w2": "28",
+            "w3": "784",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $11+17=28$，正根是差的一半，即 $28/2$。平方后得到原正数。"
           },
           {
             "val_v": 12,
@@ -2715,9 +2715,9 @@
             "sc": "正数的两个不同平方根分别是 $x-12$ 和 $x+18$，求原正数。",
             "ok": "225",
             "w1": "15",
-            "w2": "9",
-            "w3": "216",
-            "reason": "两根相加得零，$x=(12-18)/2$，正根为 $(12+18)/2$，还要平方。"
+            "w2": "30",
+            "w3": "900",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $12+18=30$，正根是差的一半，即 $30/2$。平方后得到原正数。"
           },
           {
             "val_v": 13,
@@ -2725,9 +2725,9 @@
             "sc": "正数的两个不同平方根分别是 $x-13$ 和 $x+19$，求原正数。",
             "ok": "256",
             "w1": "16",
-            "w2": "9",
-            "w3": "247",
-            "reason": "两根相加得零，$x=(13-19)/2$，正根为 $(13+19)/2$，还要平方。"
+            "w2": "32",
+            "w3": "1024",
+            "reason": "两根不同且互为相反数。较大根减较小根得 $13+19=32$，正根是差的一半，即 $32/2$。平方后得到原正数。"
           }
         ],
         "params": {}
@@ -2788,22 +2788,22 @@
           "kc_id": "j_math.u04.t02.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
+          "why_zh": "两个表达式若是同一正数的平方根，可能相等，也可能互为相反数。题目指明是两个不同的根，才能确定它们互为相反数。",
           "answer_type": "numeric",
           "checker": "check_linear_solve",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_sqrt_vs_arith_sqrt_sign",
-            "{w2}": "jm_transposition_no_flip",
-            "{w3}": "jm_paren_minus_partial"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
-              "text_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。"
+              "prompt_zh": "题中说的是同一个平方根，还是两个不同的平方根？",
+              "text_zh": "题中说的是同一个平方根，还是两个不同的平方根？"
             },
             {
               "level": 2,
@@ -2834,7 +2834,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_paren_minus_partial"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -2846,7 +2846,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_transposition_no_flip"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -2858,7 +2858,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
+          "point_zh": "两个表达式若是同一正数的平方根，可能相等，也可能互为相反数。题目指明是两个不同的根，才能确定它们互为相反数。",
           "required": true
         },
         {
@@ -2868,7 +2868,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$x+1$ 与 $2x$ 在 $x=1$ 时同为 $4$ 的正平方根。",
+          "point_zh": "题中说的是同一个平方根，还是两个不同的平方根？",
           "required": false
         }
       ],
@@ -2889,8 +2889,8 @@
         "stem_zh": "$2x-2$ 与 $x+3$ 是同一个正数的同一个平方根，求 $x$。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "这里指同一根，故令 $2x-2=x+3$，解得的根值为正。",
-        "why_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
+        "action_zh": "解 $2x-2=x+3$ 得 $x=5$。代回两式都得 $8$，确实是正数 $64$ 的同一个平方根。",
+        "why_zh": "两式表示同一个平方根，就应令两式相等。",
         "final_options": [],
         "steps": [
           {
@@ -2944,8 +2944,8 @@
             "step_index": 2,
             "kc_id": "j_math.u04.t02.s3",
             "prompt_zh": "$2x-2$ 与 $x+3$ 是同一个正数的同一个平方根，求 $x$。",
-            "action_zh": "这里指同一根，故令 $2x-2=x+3$，解得的根值为正。",
-            "why_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
+            "action_zh": "解 $2x-2=x+3$ 得 $x=5$。代回两式都得 $8$，确实是正数 $64$ 的同一个平方根。",
+            "why_zh": "两式表示同一个平方根，就应令两式相等。",
             "answer_type": "numeric",
             "checker": "check_linear_solve",
             "options": [],
@@ -2953,14 +2953,14 @@
             "distractor_misconceptions": {
               "-1/3": "jm_sqrt_vs_arith_sqrt_sign",
               "1": "jm_transposition_no_flip",
-              "-1": "jm_paren_minus_partial"
+              "-1": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
-                "text_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。"
+                "prompt_zh": "分别读出两个“同一个”指的是什么。",
+                "text_zh": "分别读出两个“同一个”指的是什么。"
               },
               {
                 "level": 2,
@@ -2978,8 +2978,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "这里指同一根，故令 $2x-2=x+3$，解得的根值为正。因此，答案为$5$。",
-                "text_zh": "这里指同一根，故令 $2x-2=x+3$，解得的根值为正。因此，答案为$5$。"
+                "prompt_zh": "解 $2x-2=x+3$ 得 $x=5$。代回两式都得 $8$，确实是正数 $64$ 的同一个平方根。因此，答案为$5$。",
+                "text_zh": "解 $2x-2=x+3$ 得 $x=5$。代回两式都得 $8$，确实是正数 $64$ 的同一个平方根。因此，答案为$5$。"
               }
             ]
           }
@@ -2987,17 +2987,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "两个式子的平方相同，可能同值也可能互为相反数，若明确为两个不同的根才可直接令和为零。",
+            "point_zh": "两式表示同一个平方根，就应令两式相等。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "这里指同一根，故令 $2x-2=x+3$，解得的根值为正。",
+            "point_zh": "解 $2x-2=x+3$ 得 $x=5$。代回两式都得 $8$，确实是正数 $64$ 的同一个平方根。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$x+1$ 与 $2x$ 在 $x=1$ 时同为 $4$ 的正平方根。",
+            "point_zh": "分别读出两个“同一个”指的是什么。",
             "required": false
           }
         ],

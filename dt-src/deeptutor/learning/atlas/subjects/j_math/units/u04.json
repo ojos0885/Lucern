@@ -26,9 +26,10 @@
         "j_math.m1.k5"
       ],
       "misconception_codes": [
-        "jm_sqrt_vs_arith_sqrt_sign",
         "jm_radical_domain_neg_miss",
-        "jm_pow_neg_base_paren"
+        "jm_abs_neg_sign_drop",
+        "formula_misapplied",
+        "jm_sqrt_vs_arith_sqrt_sign"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -67,8 +68,9 @@
         "j_math.m1.k5"
       ],
       "misconception_codes": [
-        "jm_sqrt_vs_arith_sqrt_sign",
         "jm_abs_neg_sign_drop",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "formula_misapplied",
         "jm_radical_domain_neg_miss"
       ],
       "verifier_binding": {
@@ -111,7 +113,8 @@
       "misconception_codes": [
         "jm_radical_domain_neg_miss",
         "jm_abs_neg_sign_drop",
-        "jm_pow_neg_base_paren"
+        "jm_transposition_no_flip",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -151,7 +154,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_sqrt_vs_arith_sqrt_sign",
-        "jm_abs_neg_sign_drop",
+        "domain_boundary_omitted",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -192,7 +196,7 @@
       "misconception_codes": [
         "jm_sqrt_vs_arith_sqrt_sign",
         "jm_transposition_no_flip",
-        "sign_inversion"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -232,8 +236,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_sqrt_vs_arith_sqrt_sign",
-        "jm_transposition_no_flip",
-        "jm_paren_minus_partial"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_transposition_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",

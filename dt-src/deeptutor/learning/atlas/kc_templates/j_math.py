@@ -1688,41 +1688,35 @@ def _jm_m1_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m1_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    val = rng.choice([-3, -4, -5, -7, -9])
-    k = rng.choice([1, 2])
-    ans = abs(val - k)
     if unseen:
-        # Symbolic range: given x < k, simplify sqrt((x-k)^2) + x = (k-x) + x = k!
-        return kc_spec(
-            stem_zh=rf"已知实数 $x < {k}$，化简 $\sqrt{{(x - {k})^2}} + x$ 的值为：",
-            stem_en=rf"Given $x < {k}$, simplify $\sqrt{{(x - {k})^2}} + x$:",
-            correct_zh=rf"${k}$",
-            correct_en=rf"${k}$",
-            distractors_zh=[rf"$2x - {k}$", rf"$-{k}$", rf"${k} - 2x$"],
-            distractors_en=[rf"$2x - {k}$", rf"$-{k}$", rf"${k} - 2x$"],
-            misc_codes=("jm_sqrt_drop_abs", "jm_abs_neg_sign_drop", "sign_inversion"),
-            explanation_zh=rf"因为 $x < {k}$，所以 $\sqrt{{(x-{k})^2}} = |x-{k}| = {k}-x$，再加 $x$ 得 ${k}$。",
-            explanation_en=rf"Since $x < {k}$, $|x-{k}| = {k}-x$, so $({k}-x)+x = {k}$.",
+        k = rng.choice((1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
+        return _math_choices(
+            stem_zh=rf"已知实数 $x\le -1$，化简 $\sqrt{{(x-{k})^2}}+x$。",
+            stem_en=rf"For real $x\le -1$, simplify $\sqrt{{(x-{k})^2}}+x$.",
+            choices=(str(k), f"2x-{k}", f"-{k}", f"{k}-2x"),
+            misc_codes=("jm_sqrt_drop_abs", "sign_inversion", "formula_misapplied"),
+            explanation_zh=rf"由 $x\le -1$ 知 $x-{k}<0$。于是 $\sqrt{{(x-{k})^2}}=|x-{k}|={k}-x$，加上 $x$ 得 ${k}$。",
+            explanation_en=rf"Since $x\le -1$, we have $x-{k}<0$, so $\sqrt{{(x-{k})^2}}=|x-{k}|={k}-x$. Adding $x$ gives ${k}$.",
             steps_zh=(
-                rf"利用 $\sqrt{{u^2}}=|u|$ 得 $|x-{k}|$",
-                rf"因 $x<{k}$ 去绝对值取 ${k}-x$",
-                rf"与 $+x$ 合并得 ${k}$",
+                r"用 $\sqrt{u^2}=|u|$ 化简根式。",
+                rf"判断 $x-{k}$ 的正负，再去绝对值。",
+                r"合并含 $x$ 的两项。",
             ),
         )
-    return kc_spec(
-        stem_zh=rf"当 $x = {val}$ 时，算术平方根化简 $\sqrt{{(x - {k})^2}}$ 的值为：",
-        stem_en=rf"When $x = {val}$, simplify the principal square root $\sqrt{{(x - {k})^2}}$:",
-        correct_zh=rf"${ans}$",
-        correct_en=rf"${ans}$",
-        distractors_zh=[rf"${val - k}$", rf"$\pm {ans}$", rf"${abs(val) - k}$"],
-        distractors_en=[rf"${val - k}$", rf"$\pm {ans}$", rf"${abs(val) - k}$"],
-        misc_codes=("jm_sqrt_drop_abs", "jm_abs_neg_sign_drop", "sign_inversion"),
-        explanation_zh=rf"算术平方根非负：$\sqrt{{(x - {k})^2}} = |x - {k}|$。代入 $x = {val}$ 得 $|{val - k}| = {ans}$。",
-        explanation_en=rf"Principal root gives $\sqrt{{(x-{k})^2}} = |x-{k}| = |{val - k}| = {ans}$.",
+    val = rng.choice((-3, -4, -5, -7, -9))
+    k = rng.choice((1, 2))
+    ans = abs(val - k)
+    return _math_choices(
+        stem_zh=rf"当 $x={val}$ 时，求 $\sqrt{{(x-{k})^2}}$ 的值。",
+        stem_en=rf"Evaluate $\sqrt{{(x-{k})^2}}$ at $x={val}$.",
+        choices=(str(ans), str(val - k), rf"\pm {ans}", str(abs(val) - k)),
+        misc_codes=("jm_sqrt_drop_abs", "jm_sqrt_vs_arith_sqrt_sign", "sign_inversion"),
+        explanation_zh=rf"算术平方根非负，$\sqrt{{(x-{k})^2}}=|x-{k}|$。代入 $x={val}$ 得 $|{val - k}|={ans}$。",
+        explanation_en=rf"The principal square root is nonnegative. Hence $\sqrt{{(x-{k})^2}}=|x-{k}|=|{val - k}|={ans}$.",
         steps_zh=(
-            "第1步，对实数 $u$ 有 $\\sqrt{u^2} = |u|$，因为算术平方根非负。",
-            rf"第2步（代值判号）：$x - {k} = {val} - {k} = {val - k} < 0$。",
-            rf"第3步（取相反数）：$|{val - k}| = -({val - k}) = {ans}$。",
+            r"实数 $u$ 满足 $\sqrt{u^2}=|u|$。",
+            rf"代入得 $x-{k}={val - k}<0$。",
+            rf"取相反数得 $|{val - k}|={ans}$。",
         ),
     )
 
@@ -2714,49 +2708,37 @@ def _jm_u03_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u04_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    inner_sq, root_val = rng.choice([(16, 4), (81, 9), (625, 25)])
-    first_root = int(inner_sq**0.5)
-    ans = int(first_root**0.5)
+    n = rng.choice((2, 3, 4, 5, 6, 7))
+    inner = rf"\sqrt{{{n**4}}}"
+    pair = rf"\pm {n}"
+    first = rf"${inner}={n * n}$"
+    codes = ("jm_sqrt_vs_arith_sqrt_sign", "sign_inversion", "formula_misapplied")
     if unseen:
-        # Contrast: square roots (+/-) of sqrt(inner_sq) vs arithmetic square root!
-        return kc_spec(
-            stem_zh=f"求 $\\sqrt{{{inner_sq}}}$ 的平方根（注意不是算术平方根），结果是：",
-            stem_en=f"Find the square roots (both positive and negative) of $\\sqrt{{{inner_sq}}}$:",
-            correct_zh=f"$\\pm {ans}$",
-            correct_en=f"$\\pm {ans}$",
-            distractors_zh=[f"${ans}$", f"$\\pm {first_root}$", f"${first_root}$"],
-            distractors_en=[f"${ans}$", f"$\\pm {first_root}$", f"${first_root}$"],
-            misc_codes=(
-                "jm_sqrt_vs_arith_sqrt_sign",
-                "jm_abs_neg_sign_drop",
-                "jm_radical_domain_neg_miss",
-            ),
-            explanation_zh=f"先化简 $\\sqrt{{{inner_sq}}} = {first_root}$；再求 ${first_root}$ 的平方根（有两个且互为相反数），即 $\\pm {ans}$。",
-            explanation_en=f"First simplify $\\sqrt{{{inner_sq}}}={first_root}$; its square roots are $\\pm {ans}$.",
+        return _math_choices(
+            stem_zh=rf"求 ${inner}$ 的平方根。",
+            stem_en=rf"Find the square roots of ${inner}$.",
+            choices=(pair, str(n), str(-n), rf"\pm {n * n}"),
+            misc_codes=codes,
+            explanation_zh=rf"先算出 {first}。再解 $x^2={n * n}$，两个互为相反数的解是 $x=\pm {n}$。",
+            explanation_en=rf"First, {first}. The solutions of $x^2={n * n}$ are $x=\pm {n}$.",
             steps_zh=(
-                f"先算出 $\\sqrt{{{inner_sq}}} = {first_root}$",
-                f"求 ${first_root}$ 的平方根需带 $\\pm$",
-                f"得 $\\pm {ans}$",
+                rf"先算出 {first}。",
+                rf"把求平方根写成方程 $x^2={n * n}$。",
+                "检查有几个不同的实数解。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"计算嵌套算术平方根 $\\sqrt{{\\sqrt{{{inner_sq}}}}}$ 的正确结果是：",
-        stem_en=f"Evaluate $\\sqrt{{\\sqrt{{{inner_sq}}}}}$:",
-        correct_zh=f"${ans}$",
-        correct_en=f"${ans}$",
-        distractors_zh=[f"$\\pm {ans}$", f"${first_root}$", f"$\\pm {first_root}$"],
-        distractors_en=[f"$\\pm {ans}$", f"${first_root}$", f"$\\pm {first_root}$"],
-        misc_codes=(
-            "jm_sqrt_vs_arith_sqrt_sign",
-            "jm_abs_neg_sign_drop",
-            "jm_radical_domain_neg_miss",
-        ),
-        explanation_zh=f"先算内层 $\\sqrt{{{inner_sq}}} = {first_root}$（非负算术平方根），再算外层 $\\sqrt{{{first_root}}} = {ans}$，算术平方根非负，不能带 $\\pm$。",
-        explanation_en=f"First $\\sqrt{{{inner_sq}}} = {first_root}$, then $\\sqrt{{{first_root}}} = {ans}$ (principal non-negative root).",
+    nested = rf"\sqrt{{{inner}}}"
+    return _math_choices(
+        stem_zh=rf"计算 ${nested}$。",
+        stem_en=rf"Evaluate ${nested}$.",
+        choices=(str(n), pair, str(-n), str(n * n)),
+        misc_codes=codes,
+        explanation_zh=rf"内层算术平方根满足 {first}。再取一次非负的算术平方根得 $\sqrt{{{n * n}}}={n}$。",
+        explanation_en=rf"First, {first}. The outer radical selects the nonnegative square root, so $\sqrt{{{n * n}}}={n}$.",
         steps_zh=(
-            f"先计算内层算术平方根 $\\sqrt{{{inner_sq}}} = {first_root}$",
-            f"再计算外层 $\\sqrt{{{first_root}}} = {ans}$",
-            "确认算术平方根只取非负值",
+            rf"先算内层，{first}。",
+            rf"再计算 $\sqrt{{{n * n}}}$。",
+            "核对根号表示的数是否非负。",
         ),
     )
 
