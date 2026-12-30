@@ -5803,6 +5803,24 @@ def _load_linalg_json(raw: str) -> Any:
     )
 
 
+def _basis_columns(raw: Any, sp: Any) -> list[Any] | None:
+    """Reject oversized and ragged vector collections before stacking or reducing."""
+    if not isinstance(raw, list) or len(raw) > _MATRIX_MAX_DIM:
+        return None
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    vectors = []
+    for value in raw:
+        if time.monotonic() >= deadline:
+            return None
+        v = parse_vector_or_multiset_literal(value, sp)
+        if v is None or v.rows < len(raw) or (vectors and v.rows != vectors[0].rows):
+            return None
+        vectors.append(v)
+    if vectors and not _matrix_elimination_ok(sp.Matrix.hstack(*vectors)):
+        return None
+    return vectors if time.monotonic() < deadline else None
+
+
 def _verify_linalg_json(
     exp_obj: dict[str, Any],
     ans_raw: str,
@@ -5837,7 +5855,22 @@ def _verify_linalg_json(
         if not isinstance(obj, dict) or obj.get(key) is None:
             return None
         val = obj[key]
-        return parse_matrix_literal(json.dumps(val) if isinstance(val, list) else str(val))
+        mat = parse_matrix_literal(json.dumps(val) if isinstance(val, list) else str(val))
+        if (
+            mat is not None
+            and kind
+            in {
+                "diag_pair",
+                "diag_reconstruct",
+                "orthog_diag_pair",
+                "full_rank_decomp",
+                "equiv_transform_pair",
+                "congruence_pair",
+            }
+            and not _matrix_elimination_ok(mat)
+        ):
+            return None
+        return mat
 
     # --- Legacy 5 kinds ---
     if kind in ("matrix", "rref"):
@@ -5861,24 +5894,13 @@ def _verify_linalg_json(
         )
 
     if kind in ("basis", "vector_set"):
-        b_exp = [
-            parse_vector_or_multiset_literal(v, sp)
-            for v in exp_obj.get("vectors", exp_obj.get("basis", []))
-        ]
+        b_exp = _basis_columns(exp_obj.get("vectors", exp_obj.get("basis", [])), sp)
         if isinstance(ans_obj, dict):
-            b_ans = [
-                parse_vector_or_multiset_literal(v, sp)
-                for v in ans_obj.get("vectors", ans_obj.get("basis", []))
-            ]
+            b_ans = _basis_columns(ans_obj.get("vectors", ans_obj.get("basis", [])), sp)
         else:
             v_single = parse_vector_or_multiset_literal(ans_raw, sp)
             b_ans = [v_single] if v_single is not None else []
-        if (
-            b_exp
-            and b_ans
-            and all(v is not None for v in b_exp)
-            and all(v is not None for v in b_ans)
-        ):
+        if b_exp and b_ans and len(b_exp) == len(b_ans):
             me = sp.Matrix.hstack(*b_exp)
             ma = sp.Matrix.hstack(*b_ans)
             if (
@@ -5904,12 +5926,12 @@ def _verify_linalg_json(
         xp_e_raw = exp_obj.get(x_p_key)
         part_e = None if xp_e_raw is None else parse_vector_or_multiset_literal(xp_e_raw, sp)
         basis_e_list = exp_obj.get("basis", [])
-        basis_e = [parse_vector_or_multiset_literal(v, sp) for v in basis_e_list]
+        basis_e = _basis_columns(basis_e_list, sp)
         if isinstance(ans_obj, dict):
             xp_a_raw = ans_obj.get("x_p", ans_obj.get("particular"))
             part_a = None if xp_a_raw is None else parse_vector_or_multiset_literal(xp_a_raw, sp)
             basis_a_list = ans_obj.get("basis", [])
-            basis_a = [parse_vector_or_multiset_literal(v, sp) for v in basis_a_list]
+            basis_a = _basis_columns(basis_a_list, sp)
             A_sys = _get_ctx_mat("A")
             b_sys = (
                 parse_vector_or_multiset_literal(exp_obj.get("b", ctx.get("b")), sp)
@@ -5917,7 +5939,7 @@ def _verify_linalg_json(
                 else None
             )
 
-            if any(v is None for v in basis_a) or any(v is None for v in basis_e):
+            if basis_a is None or basis_e is None:
                 return _sv_fail(
                     "ul_nonhomog_sol_struct",
                     details="基础解系向量格式无效。",
@@ -6234,15 +6256,10 @@ def _verify_linalg_json(
         )
 
     if kind == "orthonormal_basis":
-        b_exp = [parse_vector_or_multiset_literal(v, sp) for v in exp_obj.get("vectors", [])]
-        if isinstance(ans_obj, dict) and isinstance(ans_obj.get("vectors"), list):
-            b_ans = [parse_vector_or_multiset_literal(v, sp) for v in ans_obj.get("vectors", [])]
-            if (
-                b_exp
-                and b_ans
-                and all(v is not None for v in b_exp)
-                and all(v is not None for v in b_ans)
-            ):
+        b_exp = _basis_columns(exp_obj.get("vectors", []), sp)
+        if isinstance(ans_obj, dict):
+            b_ans = _basis_columns(ans_obj.get("vectors", []), sp)
+            if b_exp and b_ans:
                 me = sp.Matrix.hstack(*b_exp)
                 ma = sp.Matrix.hstack(*b_ans)
                 if not _mat_all_real(ma):
