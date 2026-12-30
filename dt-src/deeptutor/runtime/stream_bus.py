@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from contextvars import Context
 from dataclasses import replace
 import json
 from threading import Lock
@@ -29,6 +30,38 @@ from typing import Any, AsyncIterator
 
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.trace import merge_trace_metadata
+
+
+class _SubscriberQueue(asyncio.Queue[StreamEvent | None]):
+    """Stage cross-loop deliveries in publication order until the owner runs."""
+
+    def __init__(self, lock: Lock) -> None:
+        super().__init__()
+        self.lock = lock
+        self.pending: list[StreamEvent] = []
+
+    def deliver(
+        self,
+        event: StreamEvent,
+        loop: asyncio.AbstractEventLoop,
+        current_loop: asyncio.AbstractEventLoop | None,
+    ) -> None:
+        # The bus holds lock. A local emit must queue behind any earlier
+        # foreign emit, even if this loop has not run its wakeup yet.
+        if not self.pending:
+            if loop is current_loop:
+                self.put_nowait(event)
+                return
+            # The callback only moves data. Do not capture the worker's
+            # request context or schedule one callback per buffered frame.
+            loop.call_soon_threadsafe(self._drain, context=Context())
+        self.pending.append(event)
+
+    def _drain(self) -> None:
+        with self.lock:
+            batch, self.pending = self.pending, []
+        for event in batch:
+            self.put_nowait(event)
 
 
 class StreamBus:
@@ -44,9 +77,7 @@ class StreamBus:
         # uvicorn loop, but desktop/TestClient hosts can serve sockets on
         # different loops; writing an asyncio.Queue from another loop does not
         # reliably wake its waiter.
-        self._subscribers: list[
-            tuple[asyncio.Queue[StreamEvent | None], asyncio.AbstractEventLoop]
-        ] = []
+        self._subscribers: list[tuple[_SubscriberQueue, asyncio.AbstractEventLoop]] = []
         self._closed = False
         self._history: list[StreamEvent] = []
         self._input_listeners: list[tuple[asyncio.Queue[str], asyncio.AbstractEventLoop]] = []
@@ -116,18 +147,16 @@ class StreamBus:
             current_loop = None
         for subscriber in list(self._subscribers):
             q, loop = subscriber
-            if loop is current_loop:
-                q.put_nowait(event)
-                continue
             if not loop.is_closed():
                 try:
-                    loop.call_soon_threadsafe(q.put_nowait, event)
+                    q.deliver(event, loop, current_loop)
                     continue
                 except RuntimeError:
                     if not loop.is_closed():
                         raise
             # A retiring WS loop cannot run its generator's finally block.
             # Drop its queue without interrupting delivery to other clients.
+            q.pending.clear()
             self._subscribers.remove(subscriber)
 
     def _flush_pending(self) -> None:
@@ -183,7 +212,7 @@ class StreamBus:
 
     async def subscribe(self, *, after_seq: int = 0) -> AsyncIterator[StreamEvent]:
         """Yield events until the bus is closed."""
-        q: asyncio.Queue[StreamEvent | None] = asyncio.Queue()
+        q = _SubscriberQueue(self._delivery_lock)
         subscriber = (q, asyncio.get_running_loop())
         # Pair snapshot and registration across producer/consumer event loops.
         with self._delivery_lock:
@@ -205,6 +234,7 @@ class StreamBus:
                 yield event
         finally:
             with self._delivery_lock:
+                q.pending.clear()
                 if subscriber in self._subscribers:
                     self._subscribers.remove(subscriber)
 

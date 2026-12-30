@@ -23,9 +23,9 @@ def test_retired_subscriber_does_not_block_other_clients_or_retain_its_loop(monk
         elif closing == "during_post":
             post = old_loop.call_soon_threadsafe
 
-            def close_before_post(*args):
+            def close_before_post(*args, **kwargs):
                 old_loop.close()
-                return post(*args)
+                return post(*args, **kwargs)
 
             monkeypatch.setattr(old_loop, "call_soon_threadsafe", close_before_post)
 
@@ -53,7 +53,7 @@ def test_post_failure_on_a_live_loop_is_not_mistaken_for_disconnect(monkeypatch)
     consumer = asyncio.new_event_loop()
     stream = bus.subscribe()
 
-    def reject_post(*args):
+    def reject_post(*args, **kwargs):
         raise RuntimeError("unexpected scheduling error")
 
     try:
@@ -153,3 +153,73 @@ async def test_timed_input_does_not_swallow_a_simultaneous_disconnect(notificati
         reader.cancel()
         await asyncio.gather(reader, return_exceptions=True)
         await bus.close()
+
+
+def test_local_delivery_cannot_overtake_a_pending_foreign_frame():
+    bus = StreamBus(assign_seq=True)
+    producer = asyncio.new_event_loop()
+    client = asyncio.new_event_loop()
+    stream = bus.subscribe()
+
+    async def drain():
+        return [item.seq async for item in stream]
+
+    try:
+        producer.run_until_complete(bus.progress("initial"))
+        assert client.run_until_complete(anext(stream)).seq == 1
+        # The client's next callback is queued before a worker posts frame 2.
+        # It emits frame 3 as soon as this event loop resumes.
+        local = client.create_task(bus.progress("local"))
+        producer.run_until_complete(bus.progress("worker"))
+        client.run_until_complete(local)
+        bus.mark_closed()
+        assert client.run_until_complete(asyncio.wait_for(drain(), 1)) == [2, 3]
+        assert not bus._subscribers
+    finally:
+        client.run_until_complete(stream.aclose())
+        client.close()
+        producer.close()
+
+
+def test_paused_subscriber_does_not_pin_each_worker_context_until_resume():
+    from contextvars import ContextVar
+    import gc
+    import weakref
+
+    class Request:
+        pass
+
+    context = ContextVar("current_request")
+    refs = []
+    bus = StreamBus(assign_seq=True, max_history=2)
+    worker = asyncio.new_event_loop()
+    client = asyncio.new_event_loop()
+    stream = bus.subscribe()
+
+    async def publish():
+        for _ in range(128):
+            request = Request()
+            refs.append(weakref.ref(request))
+            token = context.set(request)
+            try:
+                await bus.progress("update")
+            finally:
+                context.reset(token)
+
+    async def drain():
+        return [item.seq async for item in stream]
+
+    try:
+        worker.run_until_complete(bus.progress("initial"))
+        assert client.run_until_complete(anext(stream)).seq == 1
+        worker.run_until_complete(publish())
+        gc.collect()
+        assert not any(ref() is not None for ref in refs)
+        bus.mark_closed()
+        assert client.run_until_complete(asyncio.wait_for(drain(), 1)) == list(range(2, 130))
+        gc.collect()
+        assert not any(ref() is not None for ref in refs)
+    finally:
+        client.run_until_complete(stream.aclose())
+        client.close()
+        worker.close()
