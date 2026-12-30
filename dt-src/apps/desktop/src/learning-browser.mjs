@@ -1276,6 +1276,11 @@ export function attachLearningBrowser(window, getOwner, { header = 0, onWebConte
 
       wc.on('login', (event, _details, info, callback) => {
         event.preventDefault();
+        // An old partition may still deliver a challenge after account switch.
+        if (closed || view?.webContents !== wc || account !== identity || wc.isDestroyed()) {
+          callback();
+          return;
+        }
         const p = proxyAuth;
         if (info.isProxy && p && info.host === p.host && Number(info.port) === p.port) {
           callback(p.username, p.password);

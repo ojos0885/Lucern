@@ -39,7 +39,7 @@ async function fixture(t, guest) {
     getURL: () => 'http://127.0.0.1:18627/learning/video-browser',
     send(channel, payload) { if (channel === 'learning-browser:event') events.push(payload.type); },
     session: { fetch: async url => Response.json(url.endsWith('/auth/status')
-      ? { authenticated: true, user_id: 'fixture' } : guest.route ?? { mode: 'system' }) },
+      ? { authenticated: true, user_id: guest.userId ?? 'fixture' } : guest.route ?? { mode: 'system' }) },
   };
   let command;
   ipcMain.handle = (name, fn) => { if (name === 'learning-browser:command') command = fn; };
@@ -94,6 +94,14 @@ function studySession() {
   });
 }
 
+function proxyChallenge(contents, overrides = {}) {
+  const answers = [];
+  contents.emit('login', { preventDefault() {} }, {},
+    { isProxy: true, host: 'proxy.invalid', port: 3128, ...overrides }, (...args) => answers.push(args));
+  assert.equal(answers.length, 1);
+  return answers[0];
+}
+
 for (const fault of ['setProxy', 'clearAuthCache', 'clearHostResolverCache', 'closeAllConnections']) {
   test(`a proxy change interrupted by ${fault} must reapply the previous route`, async t => {
     const guest = studySession();
@@ -102,12 +110,7 @@ for (const fault of ['setProxy', 'clearAuthCache', 'clearHostResolverCache', 'cl
     guest.route = proxy;
     guest.setProxy = async config => modes.push(config.mode);
     const { open } = await fixture(t, guest);
-    const challenge = () => {
-      let reply;
-      guest.contents.emit('login', { preventDefault() {} }, {},
-        { isProxy: true, host: 'proxy.invalid', port: 3128 }, (...args) => { reply = args; });
-      return reply;
-    };
+    const challenge = () => proxyChallenge(guest.contents);
     assert.equal((await open()).ok, true);
     assert.deepEqual(challenge(), ['local', 'fixture']);
     const original = guest[fault];
@@ -144,10 +147,7 @@ for (const action of ['hide', 'navigate', 'close']) {
     if (action === 'close') window.emit('closed');
     finish.resolve();
     await pending;
-    const answers = [];
-    guest.contents.emit('login', { preventDefault() {} }, {},
-      { isProxy: true, host: 'proxy.invalid', port: 3128 }, (...args) => { answers.push(args); });
-    assert.deepEqual(answers, [[]]);
+    assert.deepEqual(proxyChallenge(guest.contents), []);
     if (action !== 'close') {
       owner.getURL = previous;
       assert.equal((await open()).ok, true);
@@ -155,3 +155,23 @@ for (const action of ['hide', 'navigate', 'close']) {
     }
   });
 }
+
+test('late login callbacks from a retired view cannot use the next account proxy', async t => {
+  const first = studySession();
+  first.route = { mode: 'proxy', proxy_url: 'http://first:fixture@proxy.invalid:3128' };
+  const { open } = await fixture(t, first);
+  assert.equal((await open()).ok, true);
+  assert.deepEqual(proxyChallenge(first.contents), ['first', 'fixture']);
+  const second = studySession();
+  session.fromPartition = () => second;
+  first.userId = 'second-account';
+  first.route = { mode: 'proxy', proxy_url: 'http://second:fixture@proxy.invalid:3128' };
+  assert.equal((await open()).ok, true);
+  assert.deepEqual(proxyChallenge(first.contents), []);
+  assert.deepEqual(proxyChallenge(second.contents), ['second', 'fixture']);
+  for (const change of [{ isProxy: false }, { host: 'other.invalid' }, { port: 8123 }]) {
+    assert.deepEqual(proxyChallenge(second.contents, change), []);
+  }
+  second.contents.isDestroyed = () => true;
+  assert.deepEqual(proxyChallenge(second.contents), []);
+});
