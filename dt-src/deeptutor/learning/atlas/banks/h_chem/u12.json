@@ -8232,7 +8232,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH3COOC2H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C2H5OH }$": "hc_func_group_hydrolysis"
+            "$\\ce{ CH3COOC6H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -8337,7 +8337,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH3COOC2H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C2H5OH }$": "hc_func_group_hydrolysis"
+              "$\\ce{ CH3COOC6H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -10287,7 +10287,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH3COOC2H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C2H5OH }$": "hc_amide_hydrolysis_medium"
+            "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + 2NH3 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -10392,7 +10392,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH3COOC2H5 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C2H5OH }$": "hc_amide_hydrolysis_medium"
+              "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + 2NH3 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {

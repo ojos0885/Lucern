@@ -9028,7 +9028,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 3NO2 + H2O -> 2HNO3 + NO }$": "hc_fountain_no2_vol_err"
+            "$\\ce{ 4NO2 + O2 + H2O -> 4HNO3 }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -9133,7 +9133,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 3NO2 + H2O -> 2HNO3 + NO }$": "hc_fountain_no2_vol_err"
+              "$\\ce{ 4NO2 + O2 + H2O -> 4HNO3 }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -9349,7 +9349,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 4NO2 + O2 + 2H2O -> 4HNO3 }$": "hc_fountain_no2_vol_err"
+            "$\\ce{ 2NO2 + H2O -> 2HNO3 + NO }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -9454,7 +9454,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 4NO2 + O2 + 2H2O -> 4HNO3 }$": "hc_fountain_no2_vol_err"
+              "$\\ce{ 2NO2 + H2O -> 2HNO3 + NO }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -13333,7 +13333,7 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu + 4HNO3 -> Cu(NO3)2 + 2H2O + 2NO2 }\\uparrow$": "hc_redox_e_not_balanced"
+            "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 2H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -13438,7 +13438,7 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu + 4HNO3 -> Cu(NO3)2 + 2H2O + 2NO2 }\\uparrow$": "hc_redox_e_not_balanced"
+              "$\\ce{ 3Cu + 8HNO3 -> 3Cu(NO3)2 + 2H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {

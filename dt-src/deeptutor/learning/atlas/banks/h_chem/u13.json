@@ -15755,7 +15755,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 7H2O }$": "hc_redox_e_not_balanced"
+            "$\\ce{ MnO4- + 5Fe^2+ + 4H+ -> Mn^2+ + 5Fe^3+ + 4H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^2+ + 4H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -15860,7 +15861,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 7H2O }$": "hc_redox_e_not_balanced"
+              "$\\ce{ MnO4- + 5Fe^2+ + 4H+ -> Mn^2+ + 5Fe^3+ + 4H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^2+ + 4H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -18629,7 +18631,8 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 3H2O }$": "hc_flow_leach_rate_err"
+            "$\\ce{ CuO + H+ -> Cu^2+ + H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ CuO + 2H+ -> Cu+ + H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -18734,7 +18737,8 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 3H2O }$": "hc_flow_leach_rate_err"
+              "$\\ce{ CuO + H+ -> Cu^2+ + H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ CuO + 2H+ -> Cu+ + H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {

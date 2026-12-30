@@ -1181,7 +1181,7 @@
           "checker": "chemistry.check_electrochem_poles",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Zn -> Zn^2+ + 2e- }$": "hc_electrochem_pole_swap"
+            "$\\ce{ Ag+ + 2e- -> Ag }$": "hc_redox_e_not_balanced"
           },
           "hints": [
             {
@@ -1286,7 +1286,7 @@
             "checker": "chemistry.check_electrochem_poles",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Zn -> Zn^2+ + 2e- }$": "hc_electrochem_pole_swap"
+              "$\\ce{ Ag+ + 2e- -> Ag }$": "hc_redox_e_not_balanced"
             },
             "hints": [
               {
@@ -2611,7 +2611,7 @@
           "checker": "chemistry.check_electrochem_poles",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu -> Cu^2+ + 2e- }$": "hc_redox_e_not_balanced"
+            "$\\ce{ Cu^2+ + e- -> Cu }$": "hc_redox_e_not_balanced"
           },
           "hints": [
             {
@@ -2716,7 +2716,7 @@
             "checker": "chemistry.check_electrochem_poles",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu -> Cu^2+ + 2e- }$": "hc_redox_e_not_balanced"
+              "$\\ce{ Cu^2+ + e- -> Cu }$": "hc_redox_e_not_balanced"
             },
             "hints": [
               {
@@ -11927,7 +11927,7 @@
           "checker": "chemistry.check_electrochem_poles",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$": "hc_active_anode_discharge_err"
+            "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + 2Cl2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -12032,7 +12032,7 @@
             "checker": "chemistry.check_electrochem_poles",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$": "hc_active_anode_discharge_err"
+              "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + 2Cl2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -15613,7 +15613,7 @@
           "checker": "chemistry.check_electrochem_poles",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2CuSO4 + 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2Cu + 2H2SO4 + O2 }\\uparrow$": "hc_limiting_reagent_miss"
+            "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -15718,7 +15718,7 @@
             "checker": "chemistry.check_electrochem_poles",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2CuSO4 + 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2Cu + 2H2SO4 + O2 }\\uparrow$": "hc_limiting_reagent_miss"
+              "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ H2↑ + O2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -21054,7 +21054,7 @@
           "checker": "chemistry.check_electrochem_poles",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu^2+ + 2e- -> Cu }$": "hc_redox_e_not_balanced"
+            "$\\ce{ Ag+ + 2e- -> Ag }$": "hc_redox_e_not_balanced"
           },
           "hints": [
             {
@@ -21159,7 +21159,7 @@
             "checker": "chemistry.check_electrochem_poles",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu^2+ + 2e- -> Cu }$": "hc_redox_e_not_balanced"
+              "$\\ce{ Ag+ + 2e- -> Ag }$": "hc_redox_e_not_balanced"
             },
             "hints": [
               {

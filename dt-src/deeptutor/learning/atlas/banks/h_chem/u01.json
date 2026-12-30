@@ -7907,7 +7907,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ NaHSO4 -> Na+ + HSO4- }$": "hc_charge_not_balanced"
+            "$\\ce{ Al2(SO4)3 -> 2Al^3+ + 2SO4^2- }$": "hc_atom_not_balanced",
+            "$\\ce{ Al2(SO4)3 -> 2Al^2+ + 3SO4^2- }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -8012,7 +8013,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ NaHSO4 -> Na+ + HSO4- }$": "hc_charge_not_balanced"
+              "$\\ce{ Al2(SO4)3 -> 2Al^3+ + 2SO4^2- }$": "hc_atom_not_balanced",
+              "$\\ce{ Al2(SO4)3 -> 2Al^2+ + 3SO4^2- }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -11578,7 +11580,7 @@
           "checker": "chemistry.check_ionic_splitting",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH3COOH + OH- -> CH3COO- + H2O }$": "hc_weak_electrolyte_split"
+            "$\\ce{ H+ + OH- -> 2H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -11683,7 +11685,7 @@
             "checker": "chemistry.check_ionic_splitting",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH3COOH + OH- -> CH3COO- + H2O }$": "hc_weak_electrolyte_split"
+              "$\\ce{ H+ + OH- -> 2H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -13007,7 +13009,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Fe^3+ + Cu -> 2Fe^2+ + Cu^2+ }$": "hc_charge_not_balanced"
+            "$\\ce{ Fe + 2Fe^3+ -> 2Fe^2+ }$": "hc_atom_not_balanced",
+            "$\\ce{ Fe + 2Fe^3+ -> 3Fe^3+ }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -13112,7 +13115,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Fe^3+ + Cu -> 2Fe^2+ + Cu^2+ }$": "hc_charge_not_balanced"
+              "$\\ce{ Fe + 2Fe^3+ -> 2Fe^2+ }$": "hc_atom_not_balanced",
+              "$\\ce{ Fe + 2Fe^3+ -> 3Fe^3+ }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -16704,7 +16708,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ HCO3- + OH- -> CO3^2- + H2O }$": "hc_acid_salt_ratio_err"
+            "$\\ce{ Ca^2+ + 2HCO3- + OH- -> H2O + CaCO3 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Ca+ + HCO3- + OH- -> H2O + CaCO3 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -16809,7 +16814,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ HCO3- + OH- -> CO3^2- + H2O }$": "hc_acid_salt_ratio_err"
+              "$\\ce{ Ca^2+ + 2HCO3- + OH- -> H2O + CaCO3 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Ca+ + HCO3- + OH- -> H2O + CaCO3 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -23748,7 +23754,8 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu + 2Ag+ -> Cu^2+ + 2Ag }$": "hc_redox_e_not_balanced"
+            "$\\ce{ 2Zn + Cu^2+ -> Zn^2+ + Cu }$": "hc_atom_not_balanced",
+            "$\\ce{ Zn + Cu^2+ -> Zn+ + Cu }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -23853,7 +23860,8 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu + 2Ag+ -> Cu^2+ + 2Ag }$": "hc_redox_e_not_balanced"
+              "$\\ce{ 2Zn + Cu^2+ -> Zn^2+ + Cu }$": "hc_atom_not_balanced",
+              "$\\ce{ Zn + Cu^2+ -> Zn+ + Cu }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -24056,7 +24064,7 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu + 4HNO3 -> Cu(NO3)2 + 2H2O + 2NO2 }\\uparrow$": "hc_oxidant_reductant_swap"
+            "$\\ce{ 3Cu + 6HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -24161,7 +24169,7 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu + 4HNO3 -> Cu(NO3)2 + 2H2O + 2NO2 }\\uparrow$": "hc_oxidant_reductant_swap"
+              "$\\ce{ 3Cu + 6HNO3 -> 3Cu(NO3)2 + 4H2O + 2NO }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -26606,7 +26614,8 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Fe^2+ + Cl2 -> 2Fe^3+ + 2Cl- }$": "hc_redox_e_not_balanced"
+            "$\\ce{ 2Fe^2+ + 4Br- + 3Cl2 -> 2Fe^3+ + 4Br2 + 6Cl- }$": "hc_atom_not_balanced",
+            "$\\ce{ 2Fe^2+ + 4Br- + 3Cl2 -> 2Fe^2+ + 2Br2 + 6Cl- }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -26711,7 +26720,8 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Fe^2+ + Cl2 -> 2Fe^3+ + 2Cl- }$": "hc_redox_e_not_balanced"
+              "$\\ce{ 2Fe^2+ + 4Br- + 3Cl2 -> 2Fe^3+ + 4Br2 + 6Cl- }$": "hc_atom_not_balanced",
+              "$\\ce{ 2Fe^2+ + 4Br- + 3Cl2 -> 2Fe^2+ + 2Br2 + 6Cl- }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -26916,7 +26926,8 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 7H2O }$": "hc_redox_e_not_balanced"
+            "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^3+ + 8H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^3+ + 5Fe^3+ + 4H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -27150,7 +27161,8 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 7H2O }$": "hc_redox_e_not_balanced"
+              "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^3+ + 8H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^3+ + 5Fe^3+ + 4H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -31045,7 +31057,8 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^3+ + 4H2O }$": "hc_redox_medium_pad_err"
+            "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 6H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^2+ + 6Fe^3+ + 7H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -31150,7 +31163,8 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ MnO4- + 5Fe^2+ + 8H+ -> Mn^2+ + 5Fe^3+ + 4H2O }$": "hc_redox_medium_pad_err"
+              "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^3+ + 6Fe^3+ + 6H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ Cr2O7^2- + 6Fe^2+ + 14H+ -> 2Cr^2+ + 6Fe^3+ + 7H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {

@@ -1174,7 +1174,7 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Al + 6H+ -> 2Al^3+ + 3H2 }\\uparrow$": "hc_redox_e_not_balanced"
+            "$\\ce{ 2Na + 2H2O -> 2Na+ + 2OH- + 2H2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -1279,7 +1279,7 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Al + 6H+ -> 2Al^3+ + 3H2 }\\uparrow$": "hc_redox_e_not_balanced"
+              "$\\ce{ 2Na + 2H2O -> 2Na+ + 2OH- + 2H2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -1483,7 +1483,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Na + 2H2O -> 2Na+ + 2OH- + H2 }\\uparrow$": "hc_ion_coexist_hidden_err"
+            "$\\ce{ Cu^2+ + OH- -> Cu(OH)2 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Cu+ + 2OH- -> Cu(OH)2 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -1588,7 +1589,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Na + 2H2O -> 2Na+ + 2OH- + H2 }\\uparrow$": "hc_ion_coexist_hidden_err"
+              "$\\ce{ Cu^2+ + OH- -> Cu(OH)2 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Cu+ + 2OH- -> Cu(OH)2 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -4055,7 +4057,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Na2O2 + 2H2O -> 4NaOH + O2 }\\uparrow$": "hc_na2o2_fe_al_stoich"
+            "$\\ce{ 2Na2O2 + 2CO2 -> Na2CO3 + O2 }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -4160,7 +4162,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Na2O2 + 2H2O -> 4NaOH + O2 }\\uparrow$": "hc_na2o2_fe_al_stoich"
+              "$\\ce{ 2Na2O2 + 2CO2 -> Na2CO3 + O2 }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -12213,7 +12215,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cl2 + H2O <=> H+ + Cl- + HClO }$": "hc_cl2_water_bleach_err"
+            "$\\ce{ Cl2 + NaOH -> NaCl + NaClO + H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -12318,7 +12320,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cl2 + H2O <=> H+ + Cl- + HClO }$": "hc_cl2_water_bleach_err"
+              "$\\ce{ Cl2 + NaOH -> NaCl + NaClO + H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -13642,7 +13644,7 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Cu + 2H2SO4 } \\xrightarrow{\\text{加热}} \\ce{ CuSO4 + 2H2O + SO2 }\\uparrow$": "hc_cl2_water_bleach_err"
+            "$\\ce{ MnO2 + 2HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -13747,7 +13749,7 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Cu + 2H2SO4 } \\xrightarrow{\\text{加热}} \\ce{ CuSO4 + 2H2O + SO2 }\\uparrow$": "hc_cl2_water_bleach_err"
+              "$\\ce{ MnO2 + 2HCl } \\xrightarrow{\\text{加热}} \\ce{ MnCl2 + 2H2O + Cl2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -17634,7 +17636,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Na2O2 + 2CO2 -> 2Na2CO3 + O2 }$": "hc_mole_micro_scope_err"
+            "$\\ce{ 2Na2O2 + 2H2O -> 2NaOH + O2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -17739,7 +17741,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Na2O2 + 2CO2 -> 2Na2CO3 + O2 }$": "hc_mole_micro_scope_err"
+              "$\\ce{ 2Na2O2 + 2H2O -> 2NaOH + O2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -21493,7 +21495,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "hc_atom_not_balanced"
+            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -21598,7 +21600,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2H2O }$": "hc_atom_not_balanced"
+              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ MgO }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -21824,7 +21826,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "hc_limiting_reagent_miss"
+            "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -21929,7 +21931,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ 2Mg + O2 } \\xrightarrow{\\text{点燃}} \\ce{ 2MgO }$": "hc_limiting_reagent_miss"
+              "$\\ce{ 2H2 + O2 } \\xrightarrow{\\text{点燃}} \\ce{ H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -22154,7 +22156,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Zn + H2SO4 -> ZnSO4 + H2 }\\uparrow$": "hc_molar_mass_na_unit"
+            "$\\ce{ Zn + HCl -> ZnCl2 + H2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -22259,7 +22261,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Zn + H2SO4 -> ZnSO4 + H2 }\\uparrow$": "hc_molar_mass_na_unit"
+              "$\\ce{ Zn + HCl -> ZnCl2 + H2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {

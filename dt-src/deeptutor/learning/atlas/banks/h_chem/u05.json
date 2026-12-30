@@ -16739,7 +16739,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH2=CH2 + Br2 -> CH2BrCH2Br }$": "hc_add_vs_sub_mech_err"
+            "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -16844,7 +16844,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH2=CH2 + Br2 -> CH2BrCH2Br }$": "hc_add_vs_sub_mech_err"
+              "$\\ce{ CH2=CH2 + 2H2 } \\xrightarrow{\\text{催化剂、加热}} \\mathrm{CH_{3}CH_{3}}$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -30516,7 +30516,7 @@
           "checker": "chemistry.check_redox_electrons",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ SO2 + Br2 + 2H2O -> SO4^2- + 2Br- + 4H+ }$": "hc_n_s_cl_redox_prod"
+            "$\\ce{ Br2 + SO2 + 2H2O -> HBr + H2SO4 }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -30621,7 +30621,7 @@
             "checker": "chemistry.check_redox_electrons",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ SO2 + Br2 + 2H2O -> SO4^2- + 2Br- + 4H+ }$": "hc_n_s_cl_redox_prod"
+              "$\\ce{ Br2 + SO2 + 2H2O -> HBr + H2SO4 }$": "hc_atom_not_balanced"
             },
             "hints": [
               {

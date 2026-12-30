@@ -1553,8 +1553,28 @@ def _verify_written_error(key, wrong, code):
     _verify_notation(key)
     reactants, products, _, _, arrow, condition = _verify_reaction(key)
     assert key != wrong
-    if code == "jc_eq_atom_unbalanced":
+    if code in {"jc_eq_atom_unbalanced", "hc_atom_not_balanced", "hc_redox_e_not_balanced"}:
         _one_coefficient_error(key, wrong)
+        a, _, ca, cb, *_ = _parse_reaction(wrong)
+        if code == "hc_redox_e_not_balanced":
+            assert a["e-"] != reactants["e-"] and ca["charge"] != cb["charge"]
+        else:
+            assert any(ca[e] != cb[e] for e in ca.keys() | cb.keys() if e != "charge")
+    elif code == "hc_charge_not_balanced":
+        a, b, ca, cb, direction, other = _parse_reaction(wrong)
+        assert (direction, other) == (arrow, condition)
+        assert "e-" not in reactants and ca["charge"] != cb["charge"]
+        assert all(ca[e] == cb[e] for e in ca.keys() | cb.keys() if e != "charge")
+        assert len(a.keys() - reactants.keys()) + len(b.keys() - products.keys()) == 1
+
+        def uncharged(side):
+            return {re.sub(r"(?:\^\d+)?[+-]$", "", term): value for term, value in side.items()}
+
+        assert (uncharged(a), uncharged(b)) == (uncharged(reactants), uncharged(products))
+    elif code == "hc_hydrolysis_eq_arrow_err":
+        a, b, _, _, direction, other = _verify_reaction(wrong)
+        assert "CH3COO-" in reactants and (a, b) == (reactants, products)
+        assert (arrow, direction) == ("⇌", "→") and condition == other
     elif code == "jc_eq_missing_cond_arrow":
         # A marker-only distractor would also match the correct formula
         # in the shared normalizer. Leave those to the domain checker.
@@ -1563,10 +1583,10 @@ def _verify_written_error(key, wrong, code):
         assert condition and not missing
     else:
         _verify_notation(wrong)
-        if code == "jc_metal_fe_fe3_in_acid":
-            a, b, *_ = _verify_reaction(wrong)
-            assert a.keys() == reactants.keys() and "Fe" in a
-            assert set(b) & {"FeCl3", "Fe2(SO4)3"} and set(products) & {"FeCl2", "FeSO4"}
+        assert code == "jc_metal_fe_fe3_in_acid"
+        a, b, *_ = _verify_reaction(wrong)
+        assert a.keys() == reactants.keys() and "Fe" in a
+        assert set(b) & {"FeCl3", "Fe2(SO4)3"} and set(products) & {"FeCl2", "FeSO4"}
 
 
 def test_junior_written_equation_errors_keep_the_reaction_and_fail_for_the_right_reason():
@@ -1618,6 +1638,31 @@ def test_review_checks_the_intended_error_without_treating_it_as_a_model_solutio
     assert (bad[1:-1], False) in review.owned
     with pytest.raises(AssertionError):
         _verify_notation(bad)
+
+
+def test_high_written_equation_errors_separate_charge_electrons_and_atom_counts():
+    counts = Counter()
+    trees = {x["sub_kc_id"]: x for x in _pack(HIGH, "trees")}
+    for k, step in _written_equations(HIGH):
+        key = step["expected_answer"]
+        grade = _grade_written_equation(HIGH, step, key)
+        assert grade.is_correct and not grade.misconception_code, (k, key, grade)
+        a, *_ = _verify_reaction(key)
+        errors = step["distractor_misconceptions"]
+        base = "hc_redox_e_not_balanced" if "e-" in a else "hc_atom_not_balanced"
+        assert base in errors.values()
+        for wrong, code in errors.items():
+            _verify_written_error(key, wrong, code)
+            grade = _grade_written_equation(HIGH, step, wrong)
+            assert not grade.is_correct and grade.misconception_code == code, (k, wrong, grade)
+            assert trees[k]["misconception_index"][code]["socratic_zh"].endswith("？")
+            counts[code] += 1
+    assert counts == Counter(
+        hc_atom_not_balanced=82,
+        hc_charge_not_balanced=28,
+        hc_redox_e_not_balanced=6,
+        hc_hydrolysis_eq_arrow_err=2,
+    )
 
 
 def _visible_labels(raw):

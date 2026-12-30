@@ -6801,7 +6801,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "hc_na2o2_fe_al_stoich"
+            "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 2H2O }$": "hc_atom_not_balanced",
+            "$\\ce{ Fe2O3 + 6H+ -> 2Fe^2+ + 3H2O }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -6906,7 +6907,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$": "hc_na2o2_fe_al_stoich"
+              "$\\ce{ Fe2O3 + 6H+ -> 2Fe^3+ + 2H2O }$": "hc_atom_not_balanced",
+              "$\\ce{ Fe2O3 + 6H+ -> 2Fe^2+ + 3H2O }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -8246,7 +8248,8 @@
           "checker": "chemistry.check_ionic_splitting",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Al^3+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_al_amphoteric_curve_err"
+            "$\\ce{ Al^3+ + 3NH3 * H2O -> NH4+ + Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Al^2+ + 3NH3 * H2O -> 3NH4+ + Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -8351,7 +8354,8 @@
             "checker": "chemistry.check_ionic_splitting",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Al^3+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_al_amphoteric_curve_err"
+              "$\\ce{ Al^3+ + 3NH3 * H2O -> NH4+ + Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Al^2+ + 3NH3 * H2O -> 3NH4+ + Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -8570,7 +8574,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Al(OH)3 + OH- -> [Al(OH)4]- }$": "hc_al_amphoteric_curve_err"
+            "$\\ce{ Al^3+ + 2OH- -> Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+            "$\\ce{ Al^2+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -8675,7 +8680,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Al(OH)3 + OH- -> [Al(OH)4]- }$": "hc_al_amphoteric_curve_err"
+              "$\\ce{ Al^3+ + 2OH- -> Al(OH)3 }\\downarrow$": "hc_atom_not_balanced",
+              "$\\ce{ Al^2+ + 3OH- -> Al(OH)3 }\\downarrow$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -10000,7 +10006,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ Fe2O3 + 3CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "hc_oxidant_reductant_swap"
+            "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -10105,7 +10111,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ Fe2O3 + 3CO } \\xrightarrow{\\text{高温}} \\ce{ 2Fe + 3CO2 }$": "hc_oxidant_reductant_swap"
+              "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + Fe }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -10308,7 +10314,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ SiO2 + 2C } \\xrightarrow{\\text{高温}} \\ce{ Si + 2CO }\\uparrow$": "hc_oxide_class_cross_err"
+            "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -10413,7 +10419,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ SiO2 + 2C } \\xrightarrow{\\text{高温}} \\ce{ Si + 2CO }\\uparrow$": "hc_oxide_class_cross_err"
+              "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ CuO + H2O + CO2 }\\uparrow$": "hc_atom_not_balanced"
             },
             "hints": [
               {

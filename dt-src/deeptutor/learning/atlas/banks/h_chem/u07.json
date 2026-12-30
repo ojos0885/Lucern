@@ -6897,7 +6897,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ H+ + OH- -> H2O }$": "hc_weak_elec_dilute_ka"
+            "$\\ce{ CH3COOH + 2OH- -> CH3COO- + H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -7002,7 +7002,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ H+ + OH- -> H2O }$": "hc_weak_elec_dilute_ka"
+              "$\\ce{ CH3COOH + 2OH- -> CH3COO- + H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -22447,7 +22447,8 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CO3^2- + H2O <=> HCO3- + OH- }$": "hc_material_proton_bal_err"
+            "$\\ce{ CH3COO- + H2O <=> CH3COOH + 2OH- }$": "hc_atom_not_balanced",
+            "$\\ce{ CH3COO- + H2O -> CH3COOH + OH- }$": "hc_hydrolysis_eq_arrow_err"
           },
           "hints": [
             {
@@ -22552,7 +22553,8 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CO3^2- + H2O <=> HCO3- + OH- }$": "hc_material_proton_bal_err"
+              "$\\ce{ CH3COO- + H2O <=> CH3COOH + 2OH- }$": "hc_atom_not_balanced",
+              "$\\ce{ CH3COO- + H2O -> CH3COOH + OH- }$": "hc_hydrolysis_eq_arrow_err"
             },
             "hints": [
               {
@@ -27871,7 +27873,8 @@
           "checker": "chemistry.check_charge_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ AgCl(s) <=> Ag+ + Cl- }$": "hc_ksp_precip_conv_err"
+            "$\\ce{ CaF2(s) <=> Ca^2+ + F- }$": "hc_atom_not_balanced",
+            "$\\ce{ CaF2(s) <=> Ca+ + 2F- }$": "hc_charge_not_balanced"
           },
           "hints": [
             {
@@ -27976,7 +27979,8 @@
             "checker": "chemistry.check_charge_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ AgCl(s) <=> Ag+ + Cl- }$": "hc_ksp_precip_conv_err"
+              "$\\ce{ CaF2(s) <=> Ca^2+ + F- }$": "hc_atom_not_balanced",
+              "$\\ce{ CaF2(s) <=> Ca+ + 2F- }$": "hc_charge_not_balanced"
             },
             "hints": [
               {
@@ -29311,7 +29315,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ BaSO4(s) + CO3^2- <=> BaCO3(s) + SO4^2- }$": "hc_ksp_precip_conv_err"
+            "$\\ce{ AgCl(s) + I- <=> AgI(s) + 2Cl- }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -29415,7 +29419,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ BaSO4(s) + CO3^2- <=> BaCO3(s) + SO4^2- }$": "hc_ksp_precip_conv_err"
+              "$\\ce{ AgCl(s) + I- <=> AgI(s) + 2Cl- }$": "hc_atom_not_balanced"
             },
             "hints": [
               {

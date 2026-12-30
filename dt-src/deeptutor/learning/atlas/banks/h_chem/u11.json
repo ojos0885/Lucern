@@ -15424,7 +15424,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{乙醇、加热}} \\ce{ NaBr + H2O + C2H4 }\\uparrow$": "hc_haloalkane_sub_elim_swap"
+            "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + 2NaBr }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -15529,7 +15529,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{乙醇、加热}} \\ce{ NaBr + H2O + C2H4 }\\uparrow$": "hc_haloalkane_sub_elim_swap"
+              "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + 2NaBr }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
@@ -20238,7 +20238,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$": "hc_alcohol_ox_alpha_h_err"
+            "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ CH3CHO + 2H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -20343,7 +20343,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$": "hc_alcohol_ox_alpha_h_err"
+              "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ CH3CHO + 2H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {

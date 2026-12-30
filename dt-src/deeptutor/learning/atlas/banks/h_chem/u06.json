@@ -1504,7 +1504,7 @@
           "checker": "chemistry.check_atom_balance",
           "options": [],
           "distractor_misconceptions": {
-            "$\\ce{ CH3COOH + OH- -> CH3COO- + H2O }$": "hc_neutralization_heat_err"
+            "$\\ce{ 2H+ + OH- -> H2O }$": "hc_atom_not_balanced"
           },
           "hints": [
             {
@@ -1609,7 +1609,7 @@
             "checker": "chemistry.check_atom_balance",
             "options": [],
             "distractor_misconceptions": {
-              "$\\ce{ CH3COOH + OH- -> CH3COO- + H2O }$": "hc_neutralization_heat_err"
+              "$\\ce{ 2H+ + OH- -> H2O }$": "hc_atom_not_balanced"
             },
             "hints": [
               {
