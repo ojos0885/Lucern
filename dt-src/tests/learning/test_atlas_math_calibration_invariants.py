@@ -1736,3 +1736,68 @@ def test_u01_subset_and_fraction_scaffolds_leave_reasons_to_the_solution():
                     )
                     covered.add(question["problem_id"])
     assert len(covered) == 12
+
+
+def _edition_positions(subject, edition):
+    from deeptutor.learning.atlas import project_curriculum_outline
+
+    view = project_curriculum_outline(subject, edition)
+    positions = {}
+    for volume in view["volumes"]:
+        for chapter in volume["chapters"]:
+            for section in chapter["sections"]:
+                title = section["title_zh"]
+                # A section's content and any advance reading must fit the 183 px rail.
+                assert 0 < len(title) <= 13 and not re.search(r"[$\\…]", title), title
+                for kc in section["sub_kc_ids"]:
+                    assert kc not in positions and kc.rsplit(".", 1)[0] in section["topic_ids"]
+                    positions[kc] = (volume["volume_id"], chapter["chapter_id"], title)
+    assert len(positions) == view["total_sub_kcs"] == _KC_COUNT[subject]
+    return positions
+
+
+def _later_prerequisites(subject, positions):
+    order = {kc: i for i, kc in enumerate(positions)}
+    return {
+        (kc, parent)
+        for kc in order
+        for parent in get_atlas_registry().get_kc(kc).prerequisite_ids
+        if parent in order and order[kc] < order[parent]
+    }
+
+
+def test_pep_2024_junior_math_revised_chapter_boundaries():
+    from deeptutor.learning.atlas import load_edition_view
+
+    view = load_edition_view(_J, "pep_2024")
+    assert [len(v["chapters"]) for v in view["volumes"]] == [6, 6, 6, 6, 6, 4]
+    positions = _edition_positions(_J, "pep_2024")
+    for kc, chapter in {
+        "u01.t01.s1": 1,
+        "u01.t03.s1": 2,
+        "u01.t06.s1": 3,
+        "u01.t06.s2": 4,
+        "u01.t10.s1": 5,
+        "u02.t01.s1": 6,
+        "u07.t03.s1": 16,
+        "u07.t05.s1": 17,
+        "u07.t02.s2": 18,
+        "u10.t01.s1": 22,
+        "u10.t02.s1": 23,
+        "u13.t01.s1": 27,
+        "u12.t10.s1": 29,
+        "u12.t07.s1": 30,
+        "u13.t07.s1": 31,
+        "u14.t07.s1": 33,
+        "u12.t11.s1": 34,
+    }.items():
+        assert positions[f"j_math.{kc}"][1] == f"ch{chapter:02}", kc
+    order = list(positions)
+    assert (
+        order.index("j_math.u12.t11.s2")
+        < order.index("j_math.u12.t12.s1")
+        < order.index("j_math.u12.t11.s3")
+    )
+    assert positions["j_math.u12.t11.s1"][0] == "grade9_b"
+    assert _later_prerequisites(_J, positions) == {("j_math.u13.t02.s1", "j_math.u12.t02.s2")}
+    assert "先学原点对称" in positions["j_math.u13.t02.s1"][2]
