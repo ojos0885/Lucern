@@ -2908,13 +2908,19 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
 
 def parse_interval_set(raw: str) -> Any:
     """Parse a real set, preserving the open/closed status of every endpoint."""
+    return _named_interval(raw)[0]
+
+
+def _named_interval(raw: str) -> tuple[Any, str]:
     s = str(raw or "").strip().strip("$").strip()
     if not s or len(s) > 1024:
-        return None
+        return None, ""
     try:
         import sympy as sp
 
-        return _parse_real_set(s, sp)
+        names: set[str] = set()
+        result = _parse_real_set(s, sp, names)
+        return result, next(iter(names), "")
     except (
         ValueError,
         TypeError,
@@ -2923,14 +2929,13 @@ def parse_interval_set(raw: str) -> Any:
         NotImplementedError,
         ImportError,
     ):
-        return None
+        return None, ""
 
 
-def _parse_real_set(s: str, sp: Any) -> Any:
+def _parse_real_set(s: str, sp: Any, variables: set[str]) -> Any:
     s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
     s = re.sub(r"\\le(?:qslant|q)?|≤", "<=", s)
     s = re.sub(r"\\ge(?:qslant|q)?|≥", ">=", s)
-    variables: set[str] = set()
 
     def value(raw: str, *, infinite: bool = False) -> Any:
         v = _parse_checked_scalar(raw)
@@ -4445,9 +4450,17 @@ def verify_univ_calc_answer(
         "check_power_series",
         "check_discontinuity",
     ):
-        iv_e = parse_interval_set(exp_raw)
-        iv_a = parse_interval_set(ans_raw)
+        iv_e, name_e = _named_interval(exp_raw)
+        iv_a, name_a = _named_interval(ans_raw)
         if iv_e is not None and iv_a is not None:
+            if name_e and name_a and name_e != name_a:
+                return _sv_fail(
+                    primary_code,
+                    details="请核对区间约束的变量名。",
+                    tier="stem_univ_calc",
+                    zh=zh,
+                    expected_answer=exp_raw,
+                )
             import sympy as sp
 
             try:
@@ -7411,9 +7424,17 @@ def verify_linalg_answer(
         "check_diagonalizable",
         "check_rank_and_equiv_form",
     ):
-        iv_e = parse_interval_set(exp_norm)
-        iv_a = parse_interval_set(ans_norm)
+        iv_e, name_e = _named_interval(exp_norm)
+        iv_a, name_a = _named_interval(ans_norm)
         if iv_e is not None and iv_a is not None:
+            if name_e and name_a and name_e != name_a:
+                return _sv_fail(
+                    primary_code,
+                    details="请核对区间约束的变量名。",
+                    tier="stem_univ_linalg",
+                    zh=zh,
+                    expected_answer=exp_raw,
+                )
             if iv_e == iv_a:
                 return _sv_ok("stem_univ_linalg", "参数范围区间等价。", exp_raw, ans_raw)
             return _sv_fail(
