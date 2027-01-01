@@ -791,38 +791,29 @@ def _hm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((3, 4, 5, 6, 7, 8))
+        k = rng.choice((-8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8))
+        c, t = 1 + 2 * k, 2 + 3 * k
+        points = rf"A(1,2),B(3,5),C({c},t)"
+        factor = rf"\frac{{{c}-1}}{{2}}={k}"
         return _math_choices(
-            stem_zh=rf"已知 $A(1,2)$，$B(3,5)$，$C({1 + 2 * n},t)$。三点共线时，$t$ 等于多少？",
-            stem_en=rf"Points $A(1,2)$, $B(3,5)$ and $C({1 + 2 * n},t)$ are collinear. Find $t$.",
-            choices=(rf"{2 + 3 * n}", rf"{3 * n}", rf"{2 - 3 * n}", rf"{2 + 2 * n}"),
-            explanation_zh=rf"由 $\overrightarrow{{AB}}=(2,3)$，$\overrightarrow{{AC}}=({2 * n},t-2)$ 的横坐标知倍数为 ${n}$，所以 $t-2={3 * n}$，$t={2 + 3 * n}$。",
-            explanation_en=rf"The first coordinates give $\overrightarrow{{AC}}={n}\overrightarrow{{AB}}$. Thus $t-2={3 * n}$ and $t={2 + 3 * n}$.",
-            misc_codes=(
-                "hm_vec_collinear_coord_err",
-                "hm_vector_angle_origin",
-                "hm_space_coord_axis_nonorthog",
-            ),
+            stem_zh=rf"已知 ${points}$ 三点共线，求 $t$。",
+            stem_en=rf"Points ${points}$ are collinear. Find $t$.",
+            choices=tuple(map(str, (t, -t, 3 * k, 2 + 2 * k))),
+            explanation_zh=rf"$\overrightarrow{{AB}}=(2,3)$，横分量 $2\ne0$。由共线知 $\overrightarrow{{AC}}=\lambda\overrightarrow{{AB}}$，其中 $\lambda={factor}$。比较纵分量，$t-2=3\cdot({k})$，得 $t={t}$。",
+            explanation_en=rf"The first component of $\overrightarrow{{AB}}=(2,3)$ is $2\ne0$. Collinearity gives the scale factor ${factor}$ from $\overrightarrow{{AB}}$ to $\overrightarrow{{AC}}$. Thus $t-2=3\cdot({k})$, so $t={t}$.",
+            misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
         )
-    x1 = rng.choice([2, 4])
-    y1 = rng.choice([3, 5])
-    k = rng.choice([2, -2, 3])
-    y2 = k * y1
-    x2 = k * x1
-    return kc_spec(
-        stem_zh=f"已知平面向量 $\\vec{{a}} = ({x1}, {y1})$，$\\vec{{b}} = (m, {y2})$，若 $\\vec{{a}} \\parallel \\vec{{b}}$，则实数 $m$ 的值为：",
-        stem_en=f"Given $\\vec{{a}} = ({x1}, {y1})$ and $\\vec{{b}} = (m, {y2})$ with $\\vec{{a}} \\parallel \\vec{{b}}$, find $m$:",
-        correct_zh=f"${x2}$",
-        correct_en=f"${x2}$",
-        distractors_zh=[f"${-x2}$", f"${fmt_frac(Fraction(-y1 * y2, x1))}$", f"${x2 + 1}$"],
-        distractors_en=[f"${-x2}$", f"${fmt_frac(Fraction(-y1 * y2, x1))}$", f"${x2 + 1}$"],
-        explanation_zh=f"两向量共线满足 $x_1 y_2 - x_2 y_1 = 0$，即 ${x1}\\times ({y2}) - {y1}m = 0 \\implies m = {x2}$。",
-        explanation_en=f"Collinearity requires ${x1}({y2}) - {y1}m = 0 \\implies m = {x2}$.",
-        misc_codes=(
-            "hm_vec_collinear_coord_err",
-            "hm_vector_angle_origin",
-            "hm_law_sine_ambiguous",
-        ),
+    x = rng.choice((2, 4))
+    y = rng.choice((3, 5))
+    k = rng.choice((-3, -2, 2, 3))
+    given = rf"\vec u=({x},{y}),\ \vec v=(m,{k * y})"
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，且 $\vec u\parallel\vec v$，求 $m$。",
+        stem_en=rf"Given ${given}$ and $\vec u\parallel\vec v$, find $m$.",
+        choices=tuple(map(str, (k * x, -k * x, k, k * y))),
+        explanation_zh=rf"因 ${y}\ne0$，由纵分量得 $\vec v={k}\vec u$。横分量也应乘同一系数，故 $m=({k})\cdot {x}={k * x}$。",
+        explanation_en=rf"Since ${y}\ne0$, comparing the second components gives $\vec v={k}\vec u$. The same multiplier applies to the first components, so $m=({k})\cdot {x}={k * x}$.",
+        misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
     )
 
 
@@ -2065,43 +2056,27 @@ def _hm_m2_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 def _hm_m5_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         n = rng.choice((2, 3, 4, 5, 6, 7))
+        x, y = n + 1, n
+        given = r"\vec u=(1,1),\ \vec v=(1,-1)"
+        relation = rf"({2 * n + 1},1)=a\vec u+b\vec v"
+        system = rf"a+b={2 * n + 1},\ a-b=1"
         return _math_choices(
-            stem_zh=rf"以 $\vec e_1=(1,1)$ 和 $\vec e_2=(1,-1)$ 为基底。若 $({2 * n + 1},1)=a\vec e_1+b\vec e_2$，求有序数对 $(a,b)$。",
-            stem_en=rf"In the basis $\vec e_1=(1,1)$ and $\vec e_2=(1,-1)$, write $({2 * n + 1},1)=a\vec e_1+b\vec e_2$. Find $(a,b)$.",
-            choices=(rf"({n + 1},{n})", rf"({n},{n + 1})", rf"({2 * n + 1},1)", rf"({n + 1},-{n})"),
-            explanation_zh=rf"两基向量不共线，表示唯一。按坐标比较得 $a+b={2 * n + 1}$，$a-b=1$，解得 $a={n + 1}$，$b={n}$。",
-            explanation_en=rf"The basis vectors are noncollinear. Solving $a+b={2 * n + 1}$ and $a-b=1$ gives $a={n + 1}$ and $b={n}$.",
-            misc_codes=(
-                "hm_vec_collinear_coord_err",
-                "hm_space_coord_axis_nonorthog",
-                "hm_vector_angle_origin",
-            ),
+            stem_zh=rf"已知 ${given}$，若 ${relation}$，求 $(a,b)$。",
+            stem_en=rf"Given ${given}$ and ${relation}$, find $(a,b)$.",
+            choices=tuple(f"({p},{q})" for p, q in ((x, y), (x, -y), (y, x), (2 * x, 2 * y))),
+            explanation_zh=rf"两向量不共线，分解唯一。比较横、纵分量得 ${system}$。相加得 $2a={2 * x}$，故 $a={x},b={y}$。",
+            explanation_en=rf"The vectors are not parallel, so the decomposition is unique. Matching components gives ${system}$. Adding yields $2a={2 * x}$, hence $a={x},b={y}$.",
+            misc_codes=("sign_inversion", "hm_vec_collinear_coord_err", "coefficient_dropped"),
         )
-    c1 = rng.choice([2, 3])
-    c2 = rng.choice([4, 5])
-    return kc_spec(
-        stem_zh=rf"已知 $\vec{{e}}_1, \vec{{e}}_2$ 是平面内两个不共线的向量，若向量 $\vec{{a}} = {c1}\vec{{e}}_1 + {c2}\vec{{e}}_2$ 与 $\vec{{b}} = (m-1)\vec{{e}}_1 + {c2}\vec{{e}}_2$ 相等，求实数 $m$ 及向量 $(3,4)$ 在标准正交基 $\vec{{i}}, \vec{{j}}$ 下的分解。",
-        stem_en=rf"If $\vec{{e}}_1, \vec{{e}}_2$ are non-collinear and ${c1}\vec{{e}}_1 + {c2}\vec{{e}}_2 = (m-1)\vec{{e}}_1 + {c2}\vec{{e}}_2$, find $m$ and the orthogonal decomposition of $(3, 4)$:",
-        correct_zh=rf"$m = {c1 + 1}$；$3\vec{{i}} + 4\vec{{j}}$",
-        correct_en=rf"$m = {c1 + 1}$; $3\vec{{i}} + 4\vec{{j}}$",
-        distractors_zh=[
-            rf"$m = {c1}$；$3\vec{{i}} + 4\vec{{j}}$",
-            rf"$m = {c1 + 1}$；$4\vec{{i}} + 3\vec{{j}}$",
-            r"$m$ 可取任意实数；$3\vec{i} + 4\vec{j}$",
-        ],
-        distractors_en=[
-            rf"$m = {c1}$; $3\vec{{i}} + 4\vec{{j}}$",
-            rf"$m = {c1 + 1}$; $4\vec{{i}} + 3\vec{{j}}$",
-            r"$m$ can be arbitrary; $3\vec{i} + 4\vec{j}$",
-        ],
-        misc_codes=("hm_vec_collinear_coord_err", "hm_vector_angle_origin", "converse_confusion"),
-        explanation_zh=rf"由平面向量基本定理，向量在给定基底下的分解系数唯一，故 $m - 1 = {c1} \implies m = {c1 + 1}$；正交分解 $(3,4)$ 即 $3\vec{{i}} + 4\vec{{j}}$。",
-        explanation_en=rf"By the Planar Vector Basis Theorem, coefficients on non-collinear vectors are unique: $m-1={c1} \implies m={c1 + 1}$. In the standard basis $(3,4)=3\vec i+4\vec j$.",
-        steps_zh=(
-            r"第1步（应用平面向量基本定理）：同一平面内任意向量在一组不共线基底下的分解系数唯一。",
-            rf"第2步（比对基底系数）：令 $\vec{{e}}_1$ 系数相等得 $m - 1 = {c1} \implies m = {c1 + 1}$。",
-            r"第3步（正交分解坐标对应）：$(3,4)$ 对应横纵正交基组合 $3\vec{i}+4\vec{j}$。",
-        ),
+    x, y = rng.choice((2, 3, 4)), rng.choice((6, 7, 8))
+    relation = rf"(a-1)\vec u+b\vec v={x}\vec u+{y}\vec v"
+    return _math_choices(
+        stem_zh=rf"平面向量 $\vec u,\vec v$ 不共线。若 ${relation}$，求 $(a,b)$。",
+        stem_en=rf"Vectors $\vec u,\vec v$ in a plane are not parallel. If ${relation}$, find $(a,b)$.",
+        choices=tuple(f"({p},{q})" for p, q in ((x + 1, y), (x - 1, y), (x, y), (y + 1, x))),
+        explanation_zh=rf"不共线的两向量构成平面的一组基底，分解唯一。比较相应系数得 $a-1={x},b={y}$，所以 $a={x + 1}$。",
+        explanation_en=rf"The two nonparallel vectors form a basis, so the decomposition is unique. Matching coefficients gives $a-1={x},b={y}$, hence $a={x + 1}$.",
+        misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
     )
 
 

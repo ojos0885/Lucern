@@ -23,162 +23,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "设 $\\vec a=(2,0)$，$\\vec b=(0,3)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(2,0)$，$\\vec b=(0,3)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "设 $\\vec a=(3,0)$，$\\vec b=(0,4)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(3,0)$，$\\vec b=(0,4)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "设 $\\vec a=(4,0)$，$\\vec b=(0,5)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(4,0)$，$\\vec b=(0,5)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "设 $\\vec a=(5,0)$，$\\vec b=(0,6)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(5,0)$，$\\vec b=(0,6)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "设 $\\vec a=(6,0)$，$\\vec b=(0,7)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(6,0)$，$\\vec b=(0,7)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "设 $\\vec a=(7,0)$，$\\vec b=(0,8)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(7,0)$，$\\vec b=(0,8)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "设 $\\vec a=(8,0)$，$\\vec b=(0,9)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(8,0)$，$\\vec b=(0,9)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "设 $\\vec a=(9,0)$，$\\vec b=(0,10)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(9,0)$，$\\vec b=(0,10)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "设 $\\vec a=(10,0)$，$\\vec b=(0,11)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(10,0)$，$\\vec b=(0,11)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "设 $\\vec a=(11,0)$，$\\vec b=(0,12)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(11,0)$，$\\vec b=(0,12)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "设 $\\vec a=(12,0)$，$\\vec b=(0,13)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(12,0)$，$\\vec b=(0,13)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "设 $\\vec a=(13,0)$，$\\vec b=(0,14)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(13,0)$，$\\vec b=(0,14)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "设 $\\vec a=(2,0)$，$\\vec b=(0,4)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(2,0)$，$\\vec b=(0,4)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "设 $\\vec a=(3,0)$，$\\vec b=(0,5)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(3,0)$，$\\vec b=(0,5)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "设 $\\vec a=(4,0)$，$\\vec b=(0,6)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(4,0)$，$\\vec b=(0,6)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "设 $\\vec a=(5,0)$，$\\vec b=(0,7)$。虽然它们分别与零向量共线，下列说法哪项成立？",
-          "ok": "$\\vec a$ 与 $\\vec b$ 垂直且不共线",
-          "w1": "$\\vec a$ 与 $\\vec b$ 共线",
-          "w2": "$\\vec a$ 与 $\\vec b$ 方向相同",
-          "w3": "$\\vec a$ 与 $\\vec b$ 的模相等",
-          "reason": "两向量非零且分别沿坐标轴，数量积为零；不能用零向量作为平行关系的传递媒介。"
+          "sc": "已知 $\\vec a=(5,0)$，$\\vec b=(0,7)$。它们分别与零向量平行。两非零向量之间是什么关系？",
+          "ok": "垂直且不共线",
+          "w1": "共线且同向",
+          "w2": "共线且反向",
+          "w3": "不垂直也不共线",
+          "reason": "两个向量分别沿两条坐标轴，互相垂直。二者均非零，所以不共线。以零向量为中间向量，平行关系不能传递。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -188,46 +188,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t01.s1",
-          "prompt_zh": "零向量与任意向量的平行关系按教材如何约定？",
-          "action_zh": "零向量与任意向量平行。",
-          "why_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+          "prompt_zh": "按平面向量的约定，哪些向量与零向量平行？",
+          "action_zh": "任意向量。",
+          "why_zh": "这里的平行是约定，不能给零向量指定唯一方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "零向量只与自身平行",
-            "B": "零向量只与单位向量平行",
-            "C": "零向量与任意向量平行"
+            "A": "只有零向量",
+            "B": "只有单位向量",
+            "C": "任意向量"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_vec_zero_parallel_trap",
-            "B": "converse_confusion"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线。",
-              "text_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线。"
+              "prompt_zh": "零向量是否确定一条特殊的直线方向？",
+              "text_zh": "零向量是否确定一条特殊的直线方向？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零向量有唯一确定的方向吗？",
-              "text_zh": "零向量有唯一确定的方向吗？",
+              "prompt_zh": "给非零向量乘一个实数且保持方向，这个数须满足什么条件？",
+              "text_zh": "给非零向量乘一个实数且保持方向，这个数须满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "是负数",
+                "是正数"
               ],
-              "sub_expected": "否",
+              "sub_expected": "是正数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "零向量与任意向量平行。单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
-              "text_zh": "零向量与任意向量平行。单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。"
+              "prompt_zh": "任意向量。这里的平行是约定，不能给零向量指定唯一方向。",
+              "text_zh": "任意向量。这里的平行是约定，不能给零向量指定唯一方向。"
             }
           ]
         },
@@ -237,7 +237,7 @@
           "kc_id": "h_math.u05.t01.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+          "why_zh": "约定零向量与任意向量平行，但它没有唯一的方向，也不能除以自己的模。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -249,28 +249,28 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "hm_vec_zero_parallel_trap",
-            "C": "domain_boundary_omitted",
-            "D": "converse_confusion"
+            "C": "hm_vec_collinear_coord_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
-              "text_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。"
+              "prompt_zh": "先判断参与比较的向量是否非零，再核对方向与模。",
+              "text_zh": "先判断参与比较的向量是否非零，再核对方向与模。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零向量与任意向量的平行关系按教材如何约定？",
-              "text_zh": "零向量与任意向量的平行关系按教材如何约定？",
+              "prompt_zh": "按平面向量的约定，哪些向量与零向量平行？",
+              "text_zh": "按平面向量的约定，哪些向量与零向量平行？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "零向量只与自身平行",
-                "零向量只与单位向量平行",
-                "零向量与任意向量平行"
+                "只有零向量",
+                "只有单位向量",
+                "任意向量"
               ],
-              "sub_expected": "零向量与任意向量平行",
+              "sub_expected": "任意向量",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -296,12 +296,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -321,19 +321,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+          "point_zh": "约定零向量与任意向量平行，但它没有唯一的方向，也不能除以自己的模。",
           "required": true
         },
         {
@@ -343,7 +343,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线。",
+          "point_zh": "先判断参与比较的向量是否非零，再核对方向与模。",
           "required": false
         }
       ],
@@ -360,21 +360,21 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "已知 $\\vec u=(0,-2)$，与它同方向的单位向量是什么？",
+        "stem_zh": "给定 $\\vec u=(0,-2)$，求与它同方向的单位向量。",
         "expected_answer": "$(0,-1)$",
         "final_answer": "$(0,-1)$",
-        "action_zh": "除以正的模长 $2$，保留原来的方向。",
-        "why_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+        "action_zh": "向量非零，模为 $2$。两坐标同除以正的模，得到 $(0,-1)$，长度变为一而方向不变。",
+        "why_zh": "约定零向量与任意向量平行，但它没有唯一的方向，也不能除以自己的模。",
         "final_options": [
           {
             "key": "A",
             "text": "$(0,1)$",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "$(0,-2)$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$(-1,0)$",
+            "misconception_code": "hm_vec_collinear_coord_err"
           },
           {
             "key": "C",
@@ -383,8 +383,8 @@
           },
           {
             "key": "D",
-            "text": "$(-1,0)$",
-            "misconception_code": "converse_confusion"
+            "text": "$(0,-2)$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -392,45 +392,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t01.s1",
-            "prompt_zh": "零向量有唯一确定的方向吗？",
-            "action_zh": "否。单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
-            "why_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+            "prompt_zh": "给非零向量乘一个实数且保持方向，这个数须满足什么条件？",
+            "action_zh": "是正数。",
+            "why_zh": "正倍数同向，负倍数反向，零倍是零向量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "是负数",
+              "B": "是正数"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_zero_parallel_trap"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线",
-                "text_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线"
+                "prompt_zh": "把向量乘负一，箭头会朝向哪里？",
+                "text_zh": "把向量乘负一，箭头会朝向哪里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零向量与任意向量的平行关系按教材如何约定？",
-                "text_zh": "零向量与任意向量的平行关系按教材如何约定？",
+                "prompt_zh": "按平面向量的约定，哪些向量与零向量平行？",
+                "text_zh": "按平面向量的约定，哪些向量与零向量平行？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "零向量与任意向量平行",
-                  "零向量只与单位向量平行",
-                  "零向量只与自身平行"
+                  "只有零向量",
+                  "只有单位向量",
+                  "任意向量"
                 ],
-                "sub_expected": "零向量与任意向量平行",
+                "sub_expected": "任意向量",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
-                "text_zh": "否。单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。"
+                "prompt_zh": "是正数。正倍数同向，负倍数反向，零倍是零向量。",
+                "text_zh": "是正数。正倍数同向，负倍数反向，零倍是零向量。"
               }
             ]
           },
@@ -438,48 +438,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u05.t01.s1",
-            "prompt_zh": "已知 $\\vec u=(0,-2)$，与它同方向的单位向量是什么？",
-            "action_zh": "除以正的模长 $2$，保留原来的方向。",
-            "why_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+            "prompt_zh": "给定 $\\vec u=(0,-2)$，求与它同方向的单位向量。",
+            "action_zh": "向量非零，模为 $2$。两坐标同除以正的模，得到 $(0,-1)$，长度变为一而方向不变。",
+            "why_zh": "约定零向量与任意向量平行，但它没有唯一的方向，也不能除以自己的模。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$(0,1)$",
-              "B": "$(0,-2)$",
+              "B": "$(-1,0)$",
               "C": "$(0,-1)$",
-              "D": "$(-1,0)$"
+              "D": "$(0,-2)$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_vec_zero_parallel_trap",
-              "B": "domain_boundary_omitted",
-              "D": "converse_confusion"
+              "A": "sign_inversion",
+              "B": "hm_vec_collinear_coord_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
-                "text_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。"
+                "prompt_zh": "先判断参与比较的向量是否非零，再核对方向与模。",
+                "text_zh": "先判断参与比较的向量是否非零，再核对方向与模。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零向量有唯一确定的方向吗？",
-                "text_zh": "零向量有唯一确定的方向吗？",
+                "prompt_zh": "给非零向量乘一个实数且保持方向，这个数须满足什么条件？",
+                "text_zh": "给非零向量乘一个实数且保持方向，这个数须满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "是负数",
+                  "是正数"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "是正数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "除以正的模长 $2$，保留原来的方向。因此，答案为$(0,-1)$。",
-                "text_zh": "除以正的模长 $2$，保留原来的方向。因此，答案为$(0,-1)$。"
+                "prompt_zh": "向量非零，模为 $2$。两坐标同除以正的模，得到 $(0,-1)$，长度变为一而方向不变。所以选 $(0,-1)$。",
+                "text_zh": "向量非零，模为 $2$。两坐标同除以正的模，得到 $(0,-1)$，长度变为一而方向不变。所以选 $(0,-1)$。"
               }
             ]
           }
@@ -487,17 +487,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "单位向量的模为一；零向量的模为零，不能用除以模长的方法定向。",
+            "point_zh": "约定零向量与任意向量平行，但它没有唯一的方向，也不能除以自己的模。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "除以正的模长 $2$，保留原来的方向。",
+            "point_zh": "向量非零，模为 $2$。两坐标同除以正的模，得到 $(0,-1)$，长度变为一而方向不变。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1,0)$ 与 $(0,1)$ 各自同零向量共线，但彼此并不共线。",
+            "point_zh": "先判断参与比较的向量是否非零，再核对方向与模。",
             "required": false
           }
         ],
@@ -532,7 +532,7 @@
           "w1": "$(2,-3)$",
           "w2": "$(-2,3)$",
           "w3": "$(0,3)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(2,3)$。"
         },
         {
           "val_v": 3,
@@ -542,7 +542,7 @@
           "w1": "$(3,-4)$",
           "w2": "$(-3,4)$",
           "w3": "$(0,4)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(3,4)$。"
         },
         {
           "val_v": 4,
@@ -552,7 +552,7 @@
           "w1": "$(4,-5)$",
           "w2": "$(-4,5)$",
           "w3": "$(0,5)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(4,5)$。"
         },
         {
           "val_v": 5,
@@ -562,7 +562,7 @@
           "w1": "$(5,-6)$",
           "w2": "$(-5,6)$",
           "w3": "$(0,6)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(5,6)$。"
         },
         {
           "val_v": 6,
@@ -572,7 +572,7 @@
           "w1": "$(6,-7)$",
           "w2": "$(-6,7)$",
           "w3": "$(0,7)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(6,7)$。"
         },
         {
           "val_v": 7,
@@ -582,7 +582,7 @@
           "w1": "$(7,-8)$",
           "w2": "$(-7,8)$",
           "w3": "$(0,8)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(7,8)$。"
         },
         {
           "val_v": 8,
@@ -592,7 +592,7 @@
           "w1": "$(8,-9)$",
           "w2": "$(-8,9)$",
           "w3": "$(0,9)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(8,9)$。"
         },
         {
           "val_v": 9,
@@ -602,7 +602,7 @@
           "w1": "$(9,-10)$",
           "w2": "$(-9,10)$",
           "w3": "$(0,10)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(9,10)$。"
         },
         {
           "val_v": 10,
@@ -612,7 +612,7 @@
           "w1": "$(10,-11)$",
           "w2": "$(-10,11)$",
           "w3": "$(0,11)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(10,11)$。"
         },
         {
           "val_v": 11,
@@ -622,7 +622,7 @@
           "w1": "$(11,-12)$",
           "w2": "$(-11,12)$",
           "w3": "$(0,12)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(11,12)$。"
         },
         {
           "val_v": 12,
@@ -632,7 +632,7 @@
           "w1": "$(12,-13)$",
           "w2": "$(-12,13)$",
           "w3": "$(0,13)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(12,13)$。"
         },
         {
           "val_v": 13,
@@ -642,7 +642,7 @@
           "w1": "$(13,-14)$",
           "w2": "$(-13,14)$",
           "w3": "$(0,14)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(13,14)$。"
         },
         {
           "val_v": 2,
@@ -652,7 +652,7 @@
           "w1": "$(2,-4)$",
           "w2": "$(-2,4)$",
           "w3": "$(0,4)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(2,4)$。"
         },
         {
           "val_v": 3,
@@ -662,7 +662,7 @@
           "w1": "$(3,-5)$",
           "w2": "$(-3,5)$",
           "w3": "$(0,5)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(3,5)$。"
         },
         {
           "val_v": 4,
@@ -672,7 +672,7 @@
           "w1": "$(4,-6)$",
           "w2": "$(-4,6)$",
           "w3": "$(0,6)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(4,6)$。"
         },
         {
           "val_v": 5,
@@ -682,7 +682,7 @@
           "w1": "$(5,-7)$",
           "w2": "$(-5,7)$",
           "w3": "$(0,7)$",
-          "reason": "按从 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，合向量为 $\\overrightarrow{AC}$。"
+          "reason": "按 $A$ 到 $B$ 再到 $C$ 的顺序首尾相接，总位移为 $\\overrightarrow{AC}$。用终点坐标减起点坐标，得 $(5,7)$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -692,46 +692,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t01.s2",
-          "prompt_zh": "若 $A,B$ 不重合，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 等于什么？",
+          "prompt_zh": "对任意三点 $O,A,B$，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 恒等于什么？",
           "action_zh": "$\\overrightarrow{AB}$。",
-          "why_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+          "why_zh": "从减向量的终点出发，指向被减向量的终点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "$\\overrightarrow{BA}$",
-            "B": "$\\overrightarrow{OB}+\\overrightarrow{OA}$ 对任意 $O$ 都成立",
+            "B": "$\\overrightarrow{OB}$",
             "C": "$\\overrightarrow{AB}$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "formula_misapplied",
-            "B": "hm_vec_zero_parallel_trap"
+            "A": "hm_vector_angle_origin",
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和。",
-              "text_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和。"
+              "prompt_zh": "减号后面是哪一条有向线段？",
+              "text_zh": "减号后面是哪一条有向线段？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "首尾依次相接的多个位移相加，只需比较最初起点和最终终点吗？",
-              "text_zh": "首尾依次相接的多个位移相加，只需比较最初起点和最终终点吗？",
+              "prompt_zh": "对于任意三点，$\\overrightarrow{AB}+\\overrightarrow{BC}$ 恒等于什么？",
+              "text_zh": "对于任意三点，$\\overrightarrow{AB}+\\overrightarrow{BC}$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\overrightarrow{CA}$",
+                "$\\overrightarrow{AC}$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$\\overrightarrow{AC}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\overrightarrow{AB}$。减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
-              "text_zh": "$\\overrightarrow{AB}$。减去向量相当于加上它的相反向量，方向需要由减法次序决定。"
+              "prompt_zh": "$\\overrightarrow{AB}$。从减向量的终点出发，指向被减向量的终点。",
+              "text_zh": "$\\overrightarrow{AB}$。从减向量的终点出发，指向被减向量的终点。"
             }
           ]
         },
@@ -741,7 +741,7 @@
           "kc_id": "h_math.u05.t01.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+          "why_zh": "首尾相接对应向量相加。对共起点的两向量作差，结果指向被减向量的终点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -752,26 +752,26 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_vec_zero_parallel_trap",
-            "C": "sign_inversion",
-            "D": "formula_misapplied"
+            "B": "hm_vector_angle_origin",
+            "C": "domain_boundary_omitted",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
-              "text_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。"
+              "prompt_zh": "给每条有向线段标出起点和终点，再看运算顺序。",
+              "text_zh": "给每条有向线段标出起点和终点，再看运算顺序。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $A,B$ 不重合，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 等于什么？",
-              "text_zh": "若 $A,B$ 不重合，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 等于什么？",
+              "prompt_zh": "对任意三点 $O,A,B$，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 恒等于什么？",
+              "text_zh": "对任意三点 $O,A,B$，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$\\overrightarrow{BA}$",
-                "$\\overrightarrow{OB}+\\overrightarrow{OA}$ 对任意 $O$ 都成立",
+                "$\\overrightarrow{OB}$",
                 "$\\overrightarrow{AB}$"
               ],
               "sub_expected": "$\\overrightarrow{AB}$",
@@ -795,17 +795,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -819,25 +819,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+          "point_zh": "首尾相接对应向量相加。对共起点的两向量作差，结果指向被减向量的终点。",
           "required": true
         },
         {
@@ -847,7 +847,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和。",
+          "point_zh": "给每条有向线段标出起点和终点，再看运算顺序。",
           "required": false
         }
       ],
@@ -867,13 +867,13 @@
         "stem_zh": "同一起点发出的位移 $\\vec u=(2,3)$ 和 $\\vec v=(0,3)$，求 $\\vec u-\\vec v$。",
         "expected_answer": "$(2,0)$",
         "final_answer": "$(2,0)$",
-        "action_zh": "把两向量的对应坐标相减，差向量从减向量的终点指向被减向量的终点。",
-        "why_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+        "action_zh": "两位移共起点，差向量从减向量的终点指向被减向量的终点。按坐标相减，得到 $(2-0,3-3)=(2,0)$。",
+        "why_zh": "首尾相接对应向量相加。对共起点的两向量作差，结果指向被减向量的终点。",
         "final_options": [
           {
             "key": "A",
-            "text": "$(0,2)$",
-            "misconception_code": "sign_inversion"
+            "text": "$(-2,0)$",
+            "misconception_code": "hm_vector_angle_origin"
           },
           {
             "key": "B",
@@ -883,11 +883,11 @@
           {
             "key": "C",
             "text": "$(2,6)$",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "$(-2,0)$",
+            "text": "$(0,2)$",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -896,35 +896,35 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t01.s2",
-            "prompt_zh": "首尾依次相接的多个位移相加，只需比较最初起点和最终终点吗？",
-            "action_zh": "是。减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
-            "why_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+            "prompt_zh": "对于任意三点，$\\overrightarrow{AB}+\\overrightarrow{BC}$ 恒等于什么？",
+            "action_zh": "$\\overrightarrow{AC}$。",
+            "why_zh": "依次从第一个点到第二个、再到第三个，合位移从第一个点指向第三个点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$\\overrightarrow{CA}$",
+              "B": "$\\overrightarrow{AC}$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "formula_misapplied"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和",
-                "text_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和"
+                "prompt_zh": "哪一个字母是两段相接的位置？",
+                "text_zh": "哪一个字母是两段相接的位置？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $A,B$ 不重合，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 等于什么？",
-                "text_zh": "若 $A,B$ 不重合，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 等于什么？",
+                "prompt_zh": "对任意三点 $O,A,B$，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 恒等于什么？",
+                "text_zh": "对任意三点 $O,A,B$，$\\overrightarrow{OB}-\\overrightarrow{OA}$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$\\overrightarrow{BA}$",
-                  "$\\overrightarrow{OB}+\\overrightarrow{OA}$ 对任意 $O$ 都成立",
+                  "$\\overrightarrow{OB}$",
                   "$\\overrightarrow{AB}$"
                 ],
                 "sub_expected": "$\\overrightarrow{AB}$",
@@ -933,8 +933,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
-                "text_zh": "是。减去向量相当于加上它的相反向量，方向需要由减法次序决定。"
+                "prompt_zh": "$\\overrightarrow{AC}$。依次从第一个点到第二个、再到第三个，合位移从第一个点指向第三个点。",
+                "text_zh": "$\\overrightarrow{AC}$。依次从第一个点到第二个、再到第三个，合位移从第一个点指向第三个点。"
               }
             ]
           },
@@ -943,47 +943,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t01.s2",
             "prompt_zh": "同一起点发出的位移 $\\vec u=(2,3)$ 和 $\\vec v=(0,3)$，求 $\\vec u-\\vec v$。",
-            "action_zh": "把两向量的对应坐标相减，差向量从减向量的终点指向被减向量的终点。",
-            "why_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+            "action_zh": "两位移共起点，差向量从减向量的终点指向被减向量的终点。按坐标相减，得到 $(2-0,3-3)=(2,0)$。",
+            "why_zh": "首尾相接对应向量相加。对共起点的两向量作差，结果指向被减向量的终点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$(0,2)$",
+              "A": "$(-2,0)$",
               "B": "$(2,0)$",
               "C": "$(2,6)$",
-              "D": "$(-2,0)$"
+              "D": "$(0,2)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "sign_inversion",
-              "C": "hm_vec_zero_parallel_trap",
+              "A": "hm_vector_angle_origin",
+              "C": "sign_inversion",
               "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
-                "text_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。"
+                "prompt_zh": "给每条有向线段标出起点和终点，再看运算顺序。",
+                "text_zh": "给每条有向线段标出起点和终点，再看运算顺序。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "首尾依次相接的多个位移相加，只需比较最初起点和最终终点吗？",
-                "text_zh": "首尾依次相接的多个位移相加，只需比较最初起点和最终终点吗？",
+                "prompt_zh": "对于任意三点，$\\overrightarrow{AB}+\\overrightarrow{BC}$ 恒等于什么？",
+                "text_zh": "对于任意三点，$\\overrightarrow{AB}+\\overrightarrow{BC}$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\overrightarrow{CA}$",
+                  "$\\overrightarrow{AC}$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$\\overrightarrow{AC}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把两向量的对应坐标相减，差向量从减向量的终点指向被减向量的终点。因此，答案为$(2,0)$。",
-                "text_zh": "把两向量的对应坐标相减，差向量从减向量的终点指向被减向量的终点。因此，答案为$(2,0)$。"
+                "prompt_zh": "两位移共起点，差向量从减向量的终点指向被减向量的终点。按坐标相减，得到 $(2-0,3-3)=(2,0)$。所以选 $(2,0)$。",
+                "text_zh": "两位移共起点，差向量从减向量的终点指向被减向量的终点。按坐标相减，得到 $(2-0,3-3)=(2,0)$。所以选 $(2,0)$。"
               }
             ]
           }
@@ -991,17 +991,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "减去向量相当于加上它的相反向量，方向需要由减法次序决定。",
+            "point_zh": "首尾相接对应向量相加。对共起点的两向量作差，结果指向被减向量的终点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "把两向量的对应坐标相减，差向量从减向量的终点指向被减向量的终点。",
+            "point_zh": "两位移共起点，差向量从减向量的终点指向被减向量的终点。按坐标相减，得到 $(2-0,3-3)=(2,0)$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "沿闭合三角形走一圈，位移和为零，但路程为三边长之和。",
+            "point_zh": "给每条有向线段标出起点和终点，再看运算顺序。",
             "required": false
           }
         ],
@@ -1034,160 +1034,160 @@
           "val_w": 3,
           "sc": "设 $A(0,0),B(2,3),C(4,t)$ 三点共线，求 $t$。",
           "ok": "6",
-          "w1": "5",
+          "w1": "-6",
           "w2": "4",
-          "w3": "9",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $2$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "3/2",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $2\\ne0$，故比例由横坐标唯一确定为 $4/2=2$。纵坐标也乘这个倍数，得 $t=2\\times3=6$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "设 $A(0,0),B(3,4),C(9,t)$ 三点共线，求 $t$。",
           "ok": "12",
-          "w1": "7",
+          "w1": "-12",
           "w2": "9",
-          "w3": "16",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $3$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "4/3",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $3\\ne0$，故比例由横坐标唯一确定为 $9/3=3$。纵坐标也乘这个倍数，得 $t=3\\times4=12$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "设 $A(0,0),B(4,5),C(16,t)$ 三点共线，求 $t$。",
           "ok": "20",
-          "w1": "9",
+          "w1": "-20",
           "w2": "16",
-          "w3": "25",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $4$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "5/4",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $4\\ne0$，故比例由横坐标唯一确定为 $16/4=4$。纵坐标也乘这个倍数，得 $t=4\\times5=20$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "设 $A(0,0),B(5,6),C(25,t)$ 三点共线，求 $t$。",
           "ok": "30",
-          "w1": "11",
+          "w1": "-30",
           "w2": "25",
-          "w3": "36",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $5$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "6/5",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $5\\ne0$，故比例由横坐标唯一确定为 $25/5=5$。纵坐标也乘这个倍数，得 $t=5\\times6=30$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "设 $A(0,0),B(6,7),C(36,t)$ 三点共线，求 $t$。",
           "ok": "42",
-          "w1": "13",
+          "w1": "-42",
           "w2": "36",
-          "w3": "49",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $6$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "7/6",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $6\\ne0$，故比例由横坐标唯一确定为 $36/6=6$。纵坐标也乘这个倍数，得 $t=6\\times7=42$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "设 $A(0,0),B(7,8),C(49,t)$ 三点共线，求 $t$。",
           "ok": "56",
-          "w1": "15",
+          "w1": "-56",
           "w2": "49",
-          "w3": "64",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $7$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "8/7",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $7\\ne0$，故比例由横坐标唯一确定为 $49/7=7$。纵坐标也乘这个倍数，得 $t=7\\times8=56$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "设 $A(0,0),B(8,9),C(64,t)$ 三点共线，求 $t$。",
           "ok": "72",
-          "w1": "17",
+          "w1": "-72",
           "w2": "64",
-          "w3": "81",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $8$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "9/8",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $8\\ne0$，故比例由横坐标唯一确定为 $64/8=8$。纵坐标也乘这个倍数，得 $t=8\\times9=72$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "设 $A(0,0),B(9,10),C(81,t)$ 三点共线，求 $t$。",
           "ok": "90",
-          "w1": "19",
+          "w1": "-90",
           "w2": "81",
-          "w3": "100",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $9$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "10/9",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $9\\ne0$，故比例由横坐标唯一确定为 $81/9=9$。纵坐标也乘这个倍数，得 $t=9\\times10=90$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "设 $A(0,0),B(10,11),C(100,t)$ 三点共线，求 $t$。",
           "ok": "110",
-          "w1": "21",
+          "w1": "-110",
           "w2": "100",
-          "w3": "121",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $10$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "11/10",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $10\\ne0$，故比例由横坐标唯一确定为 $100/10=10$。纵坐标也乘这个倍数，得 $t=10\\times11=110$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "设 $A(0,0),B(11,12),C(121,t)$ 三点共线，求 $t$。",
           "ok": "132",
-          "w1": "23",
+          "w1": "-132",
           "w2": "121",
-          "w3": "144",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $11$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "12/11",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $11\\ne0$，故比例由横坐标唯一确定为 $121/11=11$。纵坐标也乘这个倍数，得 $t=11\\times12=132$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "设 $A(0,0),B(12,13),C(144,t)$ 三点共线，求 $t$。",
           "ok": "156",
-          "w1": "25",
+          "w1": "-156",
           "w2": "144",
-          "w3": "169",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $12$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "13/12",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $12\\ne0$，故比例由横坐标唯一确定为 $144/12=12$。纵坐标也乘这个倍数，得 $t=12\\times13=156$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "设 $A(0,0),B(13,14),C(169,t)$ 三点共线，求 $t$。",
           "ok": "182",
-          "w1": "27",
+          "w1": "-182",
           "w2": "169",
-          "w3": "196",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $13$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "14/13",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $13\\ne0$，故比例由横坐标唯一确定为 $169/13=13$。纵坐标也乘这个倍数，得 $t=13\\times14=182$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "设 $A(0,0),B(2,4),C(4,t)$ 三点共线，求 $t$。",
           "ok": "8",
-          "w1": "6",
+          "w1": "-8",
           "w2": "4",
-          "w3": "16",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $2$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "2",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $2\\ne0$，故比例由横坐标唯一确定为 $4/2=2$。纵坐标也乘这个倍数，得 $t=2\\times4=8$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "设 $A(0,0),B(3,5),C(9,t)$ 三点共线，求 $t$。",
           "ok": "15",
-          "w1": "8",
+          "w1": "-15",
           "w2": "9",
-          "w3": "25",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $3$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "5/3",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $3\\ne0$，故比例由横坐标唯一确定为 $9/3=3$。纵坐标也乘这个倍数，得 $t=3\\times5=15$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "设 $A(0,0),B(4,6),C(16,t)$ 三点共线，求 $t$。",
           "ok": "24",
-          "w1": "10",
+          "w1": "-24",
           "w2": "16",
-          "w3": "36",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $4$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "3/2",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $4\\ne0$，故比例由横坐标唯一确定为 $16/4=4$。纵坐标也乘这个倍数，得 $t=4\\times6=24$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "设 $A(0,0),B(5,7),C(25,t)$ 三点共线，求 $t$。",
           "ok": "35",
-          "w1": "12",
+          "w1": "-35",
           "w2": "25",
-          "w3": "49",
-          "reason": "$\\overrightarrow{AC}$ 的横坐标是 $\\overrightarrow{AB}$ 的 $5$ 倍，纵坐标也应扩大同样的倍数。"
+          "w3": "7/5",
+          "reason": "三点中 $A$ 是原点，$\\overrightarrow{AB}$ 的首分量 $5\\ne0$，故比例由横坐标唯一确定为 $25/5=5$。纵坐标也乘这个倍数，得 $t=5\\times7=35$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1197,46 +1197,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t01.s3",
-          "prompt_zh": "要用 $\\vec b=\\lambda\\vec a$ 唯一确定实数 $\\lambda$，已知二者共线，还须什么条件？",
+          "prompt_zh": "已知 $\\vec a$ 和 $\\vec b$ 共线，要使 $\\vec b=\\lambda\\vec a$ 中的实数 $\\lambda$ 存在且唯一，哪个条件充要？",
           "action_zh": "$\\vec a\\ne\\vec0$。",
-          "why_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+          "why_zh": "基准向量非零，至少一个分量可用于确定比值。若它为零，方程无解或有无穷多解。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "只要 $\\vec b=\\vec0$ 即可",
-            "B": "只要两个向量的模相等即可",
+            "A": "$\\vec b=\\vec0$",
+            "B": "$|\\vec a|=|\\vec b|$",
             "C": "$\\vec a\\ne\\vec0$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_vec_zero_parallel_trap",
-            "B": "converse_confusion"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若两向量都是零，任意倍数都成立，比例不唯一。",
-              "text_zh": "若两向量都是零，任意倍数都成立，比例不唯一。"
+              "prompt_zh": "基准向量的倍数能否得到非零向量？",
+              "text_zh": "基准向量的倍数能否得到非零向量？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "当基准向量为零时能表示任意非零向量吗？",
-              "text_zh": "当基准向量为零时能表示任意非零向量吗？",
+              "prompt_zh": "若两个向量均为零，方程 $\\vec b=\\lambda\\vec a$ 有多少个实数解？",
+              "text_zh": "若两个向量均为零，方程 $\\vec b=\\lambda\\vec a$ 有多少个实数解？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "无穷多个",
+                "没有实根"
               ],
-              "sub_expected": "否",
+              "sub_expected": "无穷多个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\vec a\\ne\\vec0$。非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
-              "text_zh": "$\\vec a\\ne\\vec0$。非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。"
+              "prompt_zh": "$\\vec a\\ne\\vec0$。基准向量非零，至少一个分量可用于确定比值。若它为零，方程无解或有无穷多解。",
+              "text_zh": "$\\vec a\\ne\\vec0$。基准向量非零，至少一个分量可用于确定比值。若它为零，方程无解或有无穷多解。"
             }
           ]
         },
@@ -1246,32 +1246,32 @@
           "kc_id": "h_math.u05.t01.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+          "why_zh": "用非零向量作基准表示共线向量时，比例系数才唯一。用某个坐标相除前，还要确认该分量非零。",
           "answer_type": "numeric",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_vec_zero_parallel_trap",
-            "{w2}": "converse_confusion",
-            "{w3}": "domain_boundary_omitted"
+            "{w1}": "sign_inversion",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hm_vec_collinear_coord_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
-              "text_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。"
+              "prompt_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？",
+              "text_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "要用 $\\vec b=\\lambda\\vec a$ 唯一确定实数 $\\lambda$，已知二者共线，还须什么条件？",
-              "text_zh": "要用 $\\vec b=\\lambda\\vec a$ 唯一确定实数 $\\lambda$，已知二者共线，还须什么条件？",
+              "prompt_zh": "已知 $\\vec a$ 和 $\\vec b$ 共线，要使 $\\vec b=\\lambda\\vec a$ 中的实数 $\\lambda$ 存在且唯一，哪个条件充要？",
+              "text_zh": "已知 $\\vec a$ 和 $\\vec b$ 共线，要使 $\\vec b=\\lambda\\vec a$ 中的实数 $\\lambda$ 存在且唯一，哪个条件充要？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "只要 $\\vec b=\\vec0$ 即可",
-                "只要两个向量的模相等即可",
+                "$\\vec b=\\vec0$",
+                "$|\\vec a|=|\\vec b|$",
                 "$\\vec a\\ne\\vec0$"
               ],
               "sub_expected": "$\\vec a\\ne\\vec0$",
@@ -1292,13 +1292,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": true,
@@ -1310,13 +1310,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+          "point_zh": "用非零向量作基准表示共线向量时，比例系数才唯一。用某个坐标相除前，还要确认该分量非零。",
           "required": true
         },
         {
@@ -1326,7 +1326,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若两向量都是零，任意倍数都成立，比例不唯一。",
+          "point_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？",
           "required": false
         }
       ],
@@ -1347,44 +1347,44 @@
         "stem_zh": "已知 $\\vec a=(3, -2)$，$\\vec b=(t,4)$，若两向量平行，求 $t$。",
         "expected_answer": "-6",
         "final_answer": "-6",
-        "action_zh": "纵坐标之比为 $-2$，所以 $\\vec b=-2\\vec a$，横坐标也乘 $-2$。",
-        "why_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+        "action_zh": "第二分量 $-2\\ne0$，由 $4/(-2)=-2$ 知第二向量是第一向量的负倍数，方向相反。横坐标也要乘 $-2$，所以 $t=-6$。",
+        "why_zh": "用非零向量作基准表示共线向量时，比例系数才唯一。用某个坐标相除前，还要确认该分量非零。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t01.s3",
-            "prompt_zh": "当基准向量为零时能表示任意非零向量吗？",
-            "action_zh": "否。非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
-            "why_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+            "prompt_zh": "若两个向量均为零，方程 $\\vec b=\\lambda\\vec a$ 有多少个实数解？",
+            "action_zh": "无穷多个。",
+            "why_zh": "任意实数乘零向量都得到零向量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "无穷多个",
+              "B": "没有实根"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_vec_zero_parallel_trap"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若两向量都是零，任意倍数都成立，比例不唯一",
-                "text_zh": "若两向量都是零，任意倍数都成立，比例不唯一"
+                "prompt_zh": "分别用零和一代入，等式是否都成立？",
+                "text_zh": "分别用零和一代入，等式是否都成立？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要用 $\\vec b=\\lambda\\vec a$ 唯一确定实数 $\\lambda$，已知二者共线，还须什么条件？",
-                "text_zh": "要用 $\\vec b=\\lambda\\vec a$ 唯一确定实数 $\\lambda$，已知二者共线，还须什么条件？",
+                "prompt_zh": "已知 $\\vec a$ 和 $\\vec b$ 共线，要使 $\\vec b=\\lambda\\vec a$ 中的实数 $\\lambda$ 存在且唯一，哪个条件充要？",
+                "text_zh": "已知 $\\vec a$ 和 $\\vec b$ 共线，要使 $\\vec b=\\lambda\\vec a$ 中的实数 $\\lambda$ 存在且唯一，哪个条件充要？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\vec a\\ne\\vec0$",
-                  "只要两个向量的模相等即可",
-                  "只要 $\\vec b=\\vec0$ 即可"
+                  "$\\vec b=\\vec0$",
+                  "$|\\vec a|=|\\vec b|$",
+                  "$\\vec a\\ne\\vec0$"
                 ],
                 "sub_expected": "$\\vec a\\ne\\vec0$",
                 "sub_checker": "check_closed_choice"
@@ -1392,8 +1392,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
-                "text_zh": "否。非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。"
+                "prompt_zh": "无穷多个。任意实数乘零向量都得到零向量。",
+                "text_zh": "无穷多个。任意实数乘零向量都得到零向量。"
               }
             ]
           },
@@ -1402,42 +1402,42 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t01.s3",
             "prompt_zh": "已知 $\\vec a=(3, -2)$，$\\vec b=(t,4)$，若两向量平行，求 $t$。",
-            "action_zh": "纵坐标之比为 $-2$，所以 $\\vec b=-2\\vec a$，横坐标也乘 $-2$。",
-            "why_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+            "action_zh": "第二分量 $-2\\ne0$，由 $4/(-2)=-2$ 知第二向量是第一向量的负倍数，方向相反。横坐标也要乘 $-2$，所以 $t=-6$。",
+            "why_zh": "用非零向量作基准表示共线向量时，比例系数才唯一。用某个坐标相除前，还要确认该分量非零。",
             "answer_type": "numeric",
             "checker": "check_domain_guard",
             "options": [],
             "expected_answer": "-6",
             "distractor_misconceptions": {
-              "6": "hm_vec_zero_parallel_trap",
-              "3": "converse_confusion",
-              "-1": "domain_boundary_omitted"
+              "6": "sign_inversion",
+              "3": "domain_boundary_omitted",
+              "-3/2": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
-                "text_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。"
+                "prompt_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？",
+                "text_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "当基准向量为零时能表示任意非零向量吗？",
-                "text_zh": "当基准向量为零时能表示任意非零向量吗？",
+                "prompt_zh": "若两个向量均为零，方程 $\\vec b=\\lambda\\vec a$ 有多少个实数解？",
+                "text_zh": "若两个向量均为零，方程 $\\vec b=\\lambda\\vec a$ 有多少个实数解？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "无穷多个",
+                  "没有实根"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "无穷多个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "纵坐标之比为 $-2$，所以 $\\vec b=-2\\vec a$，横坐标也乘 $-2$。因此，答案为$-6$。",
-                "text_zh": "纵坐标之比为 $-2$，所以 $\\vec b=-2\\vec a$，横坐标也乘 $-2$。因此，答案为$-6$。"
+                "prompt_zh": "第二分量 $-2\\ne0$，由 $4/(-2)=-2$ 知第二向量是第一向量的负倍数，方向相反。横坐标也要乘 $-2$，所以 $t=-6$。因此，答案为$-6$。",
+                "text_zh": "第二分量 $-2\\ne0$，由 $4/(-2)=-2$ 知第二向量是第一向量的负倍数，方向相反。横坐标也要乘 $-2$，所以 $t=-6$。因此，答案为$-6$。"
               }
             ]
           }
@@ -1445,17 +1445,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "非零基准向量至少有一个非零分量，可用它求比例并核对其余分量。",
+            "point_zh": "用非零向量作基准表示共线向量时，比例系数才唯一。用某个坐标相除前，还要确认该分量非零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "纵坐标之比为 $-2$，所以 $\\vec b=-2\\vec a$，横坐标也乘 $-2$。",
+            "point_zh": "第二分量 $-2\\ne0$，由 $4/(-2)=-2$ 知第二向量是第一向量的负倍数，方向相反。横坐标也要乘 $-2$，所以 $t=-6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若两向量都是零，任意倍数都成立，比例不唯一。",
+            "point_zh": "哪个分量能安全地用来确定比例？其余分量也满足同一比例吗？",
             "required": false
           }
         ],
@@ -3042,144 +3042,144 @@
           "sc": "设 $\\vec a=(1,2)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,3)$",
           "w1": "$(2,4)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-2)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,3)$ 与 $(1,2)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-2)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,2)$ 与 $(1,3)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 3,
           "sc": "设 $\\vec a=(1,3)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,4)$",
           "w1": "$(2,6)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-3)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,4)$ 与 $(1,3)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-3)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,3)$ 与 $(1,4)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 4,
           "sc": "设 $\\vec a=(1,4)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,5)$",
           "w1": "$(2,8)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-4)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,5)$ 与 $(1,4)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-4)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,4)$ 与 $(1,5)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 5,
           "sc": "设 $\\vec a=(1,5)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,6)$",
           "w1": "$(2,10)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-5)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,6)$ 与 $(1,5)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-5)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,5)$ 与 $(1,6)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 6,
           "sc": "设 $\\vec a=(1,6)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,7)$",
           "w1": "$(2,12)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-6)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,7)$ 与 $(1,6)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-6)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,6)$ 与 $(1,7)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 7,
           "sc": "设 $\\vec a=(1,7)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,8)$",
           "w1": "$(2,14)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-7)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,8)$ 与 $(1,7)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-7)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,7)$ 与 $(1,8)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 8,
           "sc": "设 $\\vec a=(1,8)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,9)$",
           "w1": "$(2,16)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-8)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,9)$ 与 $(1,8)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-8)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,8)$ 与 $(1,9)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 9,
           "sc": "设 $\\vec a=(1,9)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,10)$",
           "w1": "$(2,18)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-9)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,10)$ 与 $(1,9)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-9)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,9)$ 与 $(1,10)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 10,
           "sc": "设 $\\vec a=(1,10)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,11)$",
           "w1": "$(2,20)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-10)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,11)$ 与 $(1,10)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-10)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,10)$ 与 $(1,11)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 11,
           "sc": "设 $\\vec a=(1,11)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,12)$",
           "w1": "$(2,22)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-11)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,12)$ 与 $(1,11)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-11)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,11)$ 与 $(1,12)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 12,
           "sc": "设 $\\vec a=(1,12)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,13)$",
           "w1": "$(2,24)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-12)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,13)$ 与 $(1,12)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-12)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,12)$ 与 $(1,13)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 13,
           "sc": "设 $\\vec a=(1,13)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,14)$",
           "w1": "$(2,26)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-13)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,14)$ 与 $(1,13)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-13)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,13)$ 与 $(1,14)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 14,
           "sc": "设 $\\vec a=(1,14)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,15)$",
           "w1": "$(2,28)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-14)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,15)$ 与 $(1,14)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-14)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,14)$ 与 $(1,15)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 15,
           "sc": "设 $\\vec a=(1,15)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,16)$",
           "w1": "$(2,30)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-15)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,16)$ 与 $(1,15)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-15)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,15)$ 与 $(1,16)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 16,
           "sc": "设 $\\vec a=(1,16)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,17)$",
           "w1": "$(2,32)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-16)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,17)$ 与 $(1,16)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-16)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,16)$ 与 $(1,17)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         },
         {
           "val_v": 17,
           "sc": "设 $\\vec a=(1,17)$，哪一个向量与它能组成平面的一组基底？",
           "ok": "$(1,18)$",
           "w1": "$(2,34)$",
-          "w2": "$(0,0)$",
-          "w3": "$(-1,-17)$",
-          "reason": "基底必须由两个不共线向量组成。$(1,18)$ 与 $(1,17)$ 首坐标相同而纵坐标不同，不成比例。"
+          "w2": "$(-1,-17)$",
+          "w3": "$(0,0)$",
+          "reason": "平面基底须由两个不共线向量组成。$(1,17)$ 与 $(1,18)$ 若共线，比例只能是一，但纵坐标不同。其余向量全是原向量的数乘。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3189,46 +3189,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t03.s1",
-          "prompt_zh": "平面上两个非零向量何时可以作为基底？",
-          "action_zh": "它们不共线。",
-          "why_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+          "prompt_zh": "一对非零向量能作为平面基底的充要条件是什么？",
+          "action_zh": "不共线。",
+          "why_zh": "基底不要求正交。只要两个方向独立，就可以唯一表示平面向量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "它们不共线",
-            "B": "它们夹角必须恰为直角",
-            "C": "它们长度不同即可"
+            "A": "不共线",
+            "B": "必须垂直",
+            "C": "模长不等"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "domain_boundary_omitted",
-            "C": "hm_vec_zero_parallel_trap"
+            "B": "converse_confusion",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量。",
-              "text_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量。"
+              "prompt_zh": "两条不垂直的相交直线也能作平行四边形的邻边吗？",
+              "text_zh": "两条不垂直的相交直线也能作平行四边形的邻边吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两条互相平行、方向相反的向量可以张成整个平面吗？",
-              "text_zh": "两条互相平行、方向相反的向量可以张成整个平面吗？",
+              "prompt_zh": "若 $\\vec a,\\vec b$ 不共线，$p\\vec a+q\\vec b=\\vec0$，则哪项必定成立？",
+              "text_zh": "若 $\\vec a,\\vec b$ 不共线，$p\\vec a+q\\vec b=\\vec0$，则哪项必定成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$p+q=1$",
+                "$p=q=0$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$p=q=0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "它们不共线。一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
-              "text_zh": "它们不共线。一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。"
+              "prompt_zh": "不共线。基底不要求正交。只要两个方向独立，就可以唯一表示平面向量。",
+              "text_zh": "不共线。基底不要求正交。只要两个方向独立，就可以唯一表示平面向量。"
             }
           ]
         },
@@ -3238,7 +3238,7 @@
           "kc_id": "h_math.u05.t03.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+          "why_zh": "平面基底需要两个不共线的向量。在这样的基底下，同一个向量只有一组分解系数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3249,29 +3249,29 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "converse_confusion",
-            "B": "hm_vec_zero_parallel_trap",
-            "C": "domain_boundary_omitted"
+            "A": "hm_vec_zero_parallel_trap",
+            "B": "hm_vec_collinear_coord_err",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
-              "text_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。"
+              "prompt_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。",
+              "text_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "平面上两个非零向量何时可以作为基底？",
-              "text_zh": "平面上两个非零向量何时可以作为基底？",
+              "prompt_zh": "一对非零向量能作为平面基底的充要条件是什么？",
+              "text_zh": "一对非零向量能作为平面基底的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "它们不共线",
-                "它们夹角必须恰为直角",
-                "它们长度不同即可"
+                "不共线",
+                "必须垂直",
+                "模长不等"
               ],
-              "sub_expected": "它们不共线",
+              "sub_expected": "不共线",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -3287,17 +3287,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "hm_vec_zero_parallel_trap"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -3310,19 +3310,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "hm_vec_zero_parallel_trap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -3334,7 +3334,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+          "point_zh": "平面基底需要两个不共线的向量。在这样的基底下，同一个向量只有一组分解系数。",
           "required": true
         },
         {
@@ -3344,7 +3344,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量。",
+          "point_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。",
           "required": false
         }
       ],
@@ -3364,13 +3364,13 @@
         "stem_zh": "已知不共线的 $\\vec a,\\vec b$ 满足 $s\\vec a+t\\vec b=3\\vec b-2\\vec a$，求系数对 $(s,t)$。",
         "expected_answer": "$(-2,3)$",
         "final_answer": "$(-2,3)$",
-        "action_zh": "沿两条基向量分别比较系数，不共线保证分解唯一。",
-        "why_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+        "action_zh": "不共线保证分解唯一。等号右边按 $\\vec a,\\vec b$ 的顺序重排后，两个系数依次为 $-2,3$。",
+        "why_zh": "平面基底需要两个不共线的向量。在这样的基底下，同一个向量只有一组分解系数。",
         "final_options": [
           {
             "key": "A",
-            "text": "$(-3,2)$",
-            "misconception_code": "converse_confusion"
+            "text": "$(3,-2)$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -3379,13 +3379,13 @@
           },
           {
             "key": "C",
-            "text": "$(3,-2)$",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "text": "$(2,3)$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "$(2,3)$",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "$(-3,2)$",
+            "misconception_code": "hm_vec_collinear_coord_err"
           }
         ],
         "steps": [
@@ -3393,45 +3393,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t03.s1",
-            "prompt_zh": "两条互相平行、方向相反的向量可以张成整个平面吗？",
-            "action_zh": "否。一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
-            "why_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+            "prompt_zh": "若 $\\vec a,\\vec b$ 不共线，$p\\vec a+q\\vec b=\\vec0$，则哪项必定成立？",
+            "action_zh": "$p=q=0$。",
+            "why_zh": "若有一个系数非零，就能把一个向量写成另一个的倍数，与不共线矛盾。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$p+q=1$",
+              "B": "$p=q=0$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_zero_parallel_trap"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量",
-                "text_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量"
+                "prompt_zh": "假设有一个系数非零，移项后能得到什么？",
+                "text_zh": "假设有一个系数非零，移项后能得到什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "平面上两个非零向量何时可以作为基底？",
-                "text_zh": "平面上两个非零向量何时可以作为基底？",
+                "prompt_zh": "一对非零向量能作为平面基底的充要条件是什么？",
+                "text_zh": "一对非零向量能作为平面基底的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它们不共线",
-                  "它们长度不同即可",
-                  "它们夹角必须恰为直角"
+                  "不共线",
+                  "必须垂直",
+                  "模长不等"
                 ],
-                "sub_expected": "它们不共线",
+                "sub_expected": "不共线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
-                "text_zh": "否。一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。"
+                "prompt_zh": "$p=q=0$。若有一个系数非零，就能把一个向量写成另一个的倍数，与不共线矛盾。",
+                "text_zh": "$p=q=0$。若有一个系数非零，就能把一个向量写成另一个的倍数，与不共线矛盾。"
               }
             ]
           },
@@ -3440,47 +3440,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t03.s1",
             "prompt_zh": "已知不共线的 $\\vec a,\\vec b$ 满足 $s\\vec a+t\\vec b=3\\vec b-2\\vec a$，求系数对 $(s,t)$。",
-            "action_zh": "沿两条基向量分别比较系数，不共线保证分解唯一。",
-            "why_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+            "action_zh": "不共线保证分解唯一。等号右边按 $\\vec a,\\vec b$ 的顺序重排后，两个系数依次为 $-2,3$。",
+            "why_zh": "平面基底需要两个不共线的向量。在这样的基底下，同一个向量只有一组分解系数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$(-3,2)$",
+              "A": "$(3,-2)$",
               "B": "$(-2,3)$",
-              "C": "$(3,-2)$",
-              "D": "$(2,3)$"
+              "C": "$(2,3)$",
+              "D": "$(-3,2)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "converse_confusion",
-              "C": "hm_vec_zero_parallel_trap",
-              "D": "domain_boundary_omitted"
+              "A": "formula_misapplied",
+              "C": "sign_inversion",
+              "D": "hm_vec_collinear_coord_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
-                "text_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。"
+                "prompt_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。",
+                "text_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条互相平行、方向相反的向量可以张成整个平面吗？",
-                "text_zh": "两条互相平行、方向相反的向量可以张成整个平面吗？",
+                "prompt_zh": "若 $\\vec a,\\vec b$ 不共线，$p\\vec a+q\\vec b=\\vec0$，则哪项必定成立？",
+                "text_zh": "若 $\\vec a,\\vec b$ 不共线，$p\\vec a+q\\vec b=\\vec0$，则哪项必定成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$p+q=1$",
+                  "$p=q=0$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$p=q=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "沿两条基向量分别比较系数，不共线保证分解唯一。因此，答案为$(-2,3)$。",
-                "text_zh": "沿两条基向量分别比较系数，不共线保证分解唯一。因此，答案为$(-2,3)$。"
+                "prompt_zh": "不共线保证分解唯一。等号右边按 $\\vec a,\\vec b$ 的顺序重排后，两个系数依次为 $-2,3$。所以选 $(-2,3)$。",
+                "text_zh": "不共线保证分解唯一。等号右边按 $\\vec a,\\vec b$ 的顺序重排后，两个系数依次为 $-2,3$。所以选 $(-2,3)$。"
               }
             ]
           }
@@ -3488,17 +3488,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "一个方向只能覆盖一条直线，第二个独立方向才能同时给出存在性与唯一性。",
+            "point_zh": "平面基底需要两个不共线的向量。在这样的基底下，同一个向量只有一组分解系数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "沿两条基向量分别比较系数，不共线保证分解唯一。",
+            "point_zh": "不共线保证分解唯一。等号右边按 $\\vec a,\\vec b$ 的顺序重排后，两个系数依次为 $-2,3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1,0)$ 和 $(1,1)$ 不垂直，仍能唯一表示平面向量。",
+            "point_zh": "先排除零向量，再检查一个向量是否是另一个的倍数。",
             "required": false
           }
         ],
@@ -3531,721 +3531,721 @@
             "val_v": 2,
             "val_w": 3,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,9)$。求重心的坐标。",
-            "ok": "(2, 3)",
-            "w1": "(6, 9)",
-            "w2": "(3, 2)",
-            "w3": "(-2, 3)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,3)$",
+            "w1": "$(6,9)$",
+            "w2": "$(3,2)$",
+            "w3": "$(3,9/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,9/3)=(2,3)$。"
           },
           {
             "val_v": 3,
             "val_w": 4,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,12)$。求重心的坐标。",
-            "ok": "(3, 4)",
-            "w1": "(9, 12)",
-            "w2": "(4, 3)",
-            "w3": "(-3, 4)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,4)$",
+            "w1": "$(9,12)$",
+            "w2": "$(4,3)$",
+            "w3": "$(9/2,6)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,12/3)=(3,4)$。"
           },
           {
             "val_v": 4,
             "val_w": 5,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,15)$。求重心的坐标。",
-            "ok": "(4, 5)",
-            "w1": "(12, 15)",
-            "w2": "(5, 4)",
-            "w3": "(-4, 5)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,5)$",
+            "w1": "$(12,15)$",
+            "w2": "$(5,4)$",
+            "w3": "$(6,15/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,15/3)=(4,5)$。"
           },
           {
             "val_v": 5,
             "val_w": 6,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,18)$。求重心的坐标。",
-            "ok": "(5, 6)",
-            "w1": "(15, 18)",
-            "w2": "(6, 5)",
-            "w3": "(-5, 6)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,6)$",
+            "w1": "$(15,18)$",
+            "w2": "$(6,5)$",
+            "w3": "$(15/2,9)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,18/3)=(5,6)$。"
           },
           {
             "val_v": 6,
             "val_w": 7,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,21)$。求重心的坐标。",
-            "ok": "(6, 7)",
-            "w1": "(18, 21)",
-            "w2": "(7, 6)",
-            "w3": "(-6, 7)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,7)$",
+            "w1": "$(18,21)$",
+            "w2": "$(7,6)$",
+            "w3": "$(9,21/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,21/3)=(6,7)$。"
           },
           {
             "val_v": 7,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,24)$。求重心的坐标。",
-            "ok": "(7, 8)",
-            "w1": "(21, 24)",
-            "w2": "(8, 7)",
-            "w3": "(-7, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,8)$",
+            "w1": "$(21,24)$",
+            "w2": "$(8,7)$",
+            "w3": "$(21/2,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,24/3)=(7,8)$。"
           },
           {
             "val_v": 8,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,27)$。求重心的坐标。",
-            "ok": "(8, 9)",
-            "w1": "(24, 27)",
-            "w2": "(9, 8)",
-            "w3": "(-8, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,9)$",
+            "w1": "$(24,27)$",
+            "w2": "$(9,8)$",
+            "w3": "$(12,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,27/3)=(8,9)$。"
           },
           {
             "val_v": 9,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,30)$。求重心的坐标。",
-            "ok": "(9, 10)",
-            "w1": "(27, 30)",
-            "w2": "(10, 9)",
-            "w3": "(-9, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,10)$",
+            "w1": "$(27,30)$",
+            "w2": "$(10,9)$",
+            "w3": "$(27/2,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,30/3)=(9,10)$。"
           },
           {
             "val_v": 10,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,33)$。求重心的坐标。",
-            "ok": "(10, 11)",
-            "w1": "(30, 33)",
-            "w2": "(11, 10)",
-            "w3": "(-10, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,11)$",
+            "w1": "$(30,33)$",
+            "w2": "$(11,10)$",
+            "w3": "$(15,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,33/3)=(10,11)$。"
           },
           {
             "val_v": 11,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,36)$。求重心的坐标。",
-            "ok": "(11, 12)",
-            "w1": "(33, 36)",
-            "w2": "(12, 11)",
-            "w3": "(-11, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,12)$",
+            "w1": "$(33,36)$",
+            "w2": "$(12,11)$",
+            "w3": "$(33/2,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,36/3)=(11,12)$。"
           },
           {
             "val_v": 12,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,39)$。求重心的坐标。",
-            "ok": "(12, 13)",
-            "w1": "(36, 39)",
-            "w2": "(13, 12)",
-            "w3": "(-12, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,13)$",
+            "w1": "$(36,39)$",
+            "w2": "$(13,12)$",
+            "w3": "$(18,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,39/3)=(12,13)$。"
           },
           {
             "val_v": 13,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,42)$。求重心的坐标。",
-            "ok": "(13, 14)",
-            "w1": "(39, 42)",
-            "w2": "(14, 13)",
-            "w3": "(-13, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,14)$",
+            "w1": "$(39,42)$",
+            "w2": "$(14,13)$",
+            "w3": "$(39/2,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,42/3)=(13,14)$。"
           },
           {
             "val_v": 2,
             "val_w": 4,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,12)$。求重心的坐标。",
-            "ok": "(2, 4)",
-            "w1": "(6, 12)",
-            "w2": "(4, 2)",
-            "w3": "(-2, 4)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,4)$",
+            "w1": "$(6,12)$",
+            "w2": "$(4,2)$",
+            "w3": "$(3,6)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,12/3)=(2,4)$。"
           },
           {
             "val_v": 3,
             "val_w": 5,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,15)$。求重心的坐标。",
-            "ok": "(3, 5)",
-            "w1": "(9, 15)",
-            "w2": "(5, 3)",
-            "w3": "(-3, 5)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,5)$",
+            "w1": "$(9,15)$",
+            "w2": "$(5,3)$",
+            "w3": "$(9/2,15/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,15/3)=(3,5)$。"
           },
           {
             "val_v": 4,
             "val_w": 6,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,18)$。求重心的坐标。",
-            "ok": "(4, 6)",
-            "w1": "(12, 18)",
-            "w2": "(6, 4)",
-            "w3": "(-4, 6)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,6)$",
+            "w1": "$(12,18)$",
+            "w2": "$(6,4)$",
+            "w3": "$(6,9)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,18/3)=(4,6)$。"
           },
           {
             "val_v": 5,
             "val_w": 7,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,21)$。求重心的坐标。",
-            "ok": "(5, 7)",
-            "w1": "(15, 21)",
-            "w2": "(7, 5)",
-            "w3": "(-5, 7)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,7)$",
+            "w1": "$(15,21)$",
+            "w2": "$(7,5)$",
+            "w3": "$(15/2,21/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,21/3)=(5,7)$。"
           },
           {
             "val_v": 6,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,24)$。求重心的坐标。",
-            "ok": "(6, 8)",
-            "w1": "(18, 24)",
-            "w2": "(8, 6)",
-            "w3": "(-6, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,8)$",
+            "w1": "$(18,24)$",
+            "w2": "$(8,6)$",
+            "w3": "$(9,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,24/3)=(6,8)$。"
           },
           {
             "val_v": 7,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,27)$。求重心的坐标。",
-            "ok": "(7, 9)",
-            "w1": "(21, 27)",
-            "w2": "(9, 7)",
-            "w3": "(-7, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,9)$",
+            "w1": "$(21,27)$",
+            "w2": "$(9,7)$",
+            "w3": "$(21/2,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,27/3)=(7,9)$。"
           },
           {
             "val_v": 8,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,30)$。求重心的坐标。",
-            "ok": "(8, 10)",
-            "w1": "(24, 30)",
-            "w2": "(10, 8)",
-            "w3": "(-8, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,10)$",
+            "w1": "$(24,30)$",
+            "w2": "$(10,8)$",
+            "w3": "$(12,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,30/3)=(8,10)$。"
           },
           {
             "val_v": 9,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,33)$。求重心的坐标。",
-            "ok": "(9, 11)",
-            "w1": "(27, 33)",
-            "w2": "(11, 9)",
-            "w3": "(-9, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,11)$",
+            "w1": "$(27,33)$",
+            "w2": "$(11,9)$",
+            "w3": "$(27/2,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,33/3)=(9,11)$。"
           },
           {
             "val_v": 10,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,36)$。求重心的坐标。",
-            "ok": "(10, 12)",
-            "w1": "(30, 36)",
-            "w2": "(12, 10)",
-            "w3": "(-10, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,12)$",
+            "w1": "$(30,36)$",
+            "w2": "$(12,10)$",
+            "w3": "$(15,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,36/3)=(10,12)$。"
           },
           {
             "val_v": 11,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,39)$。求重心的坐标。",
-            "ok": "(11, 13)",
-            "w1": "(33, 39)",
-            "w2": "(13, 11)",
-            "w3": "(-11, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,13)$",
+            "w1": "$(33,39)$",
+            "w2": "$(13,11)$",
+            "w3": "$(33/2,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,39/3)=(11,13)$。"
           },
           {
             "val_v": 12,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,42)$。求重心的坐标。",
-            "ok": "(12, 14)",
-            "w1": "(36, 42)",
-            "w2": "(14, 12)",
-            "w3": "(-12, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,14)$",
+            "w1": "$(36,42)$",
+            "w2": "$(14,12)$",
+            "w3": "$(18,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,42/3)=(12,14)$。"
           },
           {
             "val_v": 13,
             "val_w": 15,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,45)$。求重心的坐标。",
-            "ok": "(13, 15)",
-            "w1": "(39, 45)",
-            "w2": "(15, 13)",
-            "w3": "(-13, 15)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,15)$",
+            "w1": "$(39,45)$",
+            "w2": "$(15,13)$",
+            "w3": "$(39/2,45/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,45/3)=(13,15)$。"
           },
           {
             "val_v": 2,
             "val_w": 5,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,15)$。求重心的坐标。",
-            "ok": "(2, 5)",
-            "w1": "(6, 15)",
-            "w2": "(5, 2)",
-            "w3": "(-2, 5)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,5)$",
+            "w1": "$(6,15)$",
+            "w2": "$(5,2)$",
+            "w3": "$(3,15/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,15/3)=(2,5)$。"
           },
           {
             "val_v": 3,
             "val_w": 6,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,18)$。求重心的坐标。",
-            "ok": "(3, 6)",
-            "w1": "(9, 18)",
-            "w2": "(6, 3)",
-            "w3": "(-3, 6)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,6)$",
+            "w1": "$(9,18)$",
+            "w2": "$(6,3)$",
+            "w3": "$(9/2,9)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,18/3)=(3,6)$。"
           },
           {
             "val_v": 4,
             "val_w": 7,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,21)$。求重心的坐标。",
-            "ok": "(4, 7)",
-            "w1": "(12, 21)",
-            "w2": "(7, 4)",
-            "w3": "(-4, 7)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,7)$",
+            "w1": "$(12,21)$",
+            "w2": "$(7,4)$",
+            "w3": "$(6,21/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,21/3)=(4,7)$。"
           },
           {
             "val_v": 5,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,24)$。求重心的坐标。",
-            "ok": "(5, 8)",
-            "w1": "(15, 24)",
-            "w2": "(8, 5)",
-            "w3": "(-5, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,8)$",
+            "w1": "$(15,24)$",
+            "w2": "$(8,5)$",
+            "w3": "$(15/2,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,24/3)=(5,8)$。"
           },
           {
             "val_v": 6,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,27)$。求重心的坐标。",
-            "ok": "(6, 9)",
-            "w1": "(18, 27)",
-            "w2": "(9, 6)",
-            "w3": "(-6, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,9)$",
+            "w1": "$(18,27)$",
+            "w2": "$(9,6)$",
+            "w3": "$(9,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,27/3)=(6,9)$。"
           },
           {
             "val_v": 7,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,30)$。求重心的坐标。",
-            "ok": "(7, 10)",
-            "w1": "(21, 30)",
-            "w2": "(10, 7)",
-            "w3": "(-7, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,10)$",
+            "w1": "$(21,30)$",
+            "w2": "$(10,7)$",
+            "w3": "$(21/2,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,30/3)=(7,10)$。"
           },
           {
             "val_v": 8,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,33)$。求重心的坐标。",
-            "ok": "(8, 11)",
-            "w1": "(24, 33)",
-            "w2": "(11, 8)",
-            "w3": "(-8, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,11)$",
+            "w1": "$(24,33)$",
+            "w2": "$(11,8)$",
+            "w3": "$(12,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,33/3)=(8,11)$。"
           },
           {
             "val_v": 9,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,36)$。求重心的坐标。",
-            "ok": "(9, 12)",
-            "w1": "(27, 36)",
-            "w2": "(12, 9)",
-            "w3": "(-9, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,12)$",
+            "w1": "$(27,36)$",
+            "w2": "$(12,9)$",
+            "w3": "$(27/2,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,36/3)=(9,12)$。"
           },
           {
             "val_v": 10,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,39)$。求重心的坐标。",
-            "ok": "(10, 13)",
-            "w1": "(30, 39)",
-            "w2": "(13, 10)",
-            "w3": "(-10, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,13)$",
+            "w1": "$(30,39)$",
+            "w2": "$(13,10)$",
+            "w3": "$(15,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,39/3)=(10,13)$。"
           },
           {
             "val_v": 11,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,42)$。求重心的坐标。",
-            "ok": "(11, 14)",
-            "w1": "(33, 42)",
-            "w2": "(14, 11)",
-            "w3": "(-11, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,14)$",
+            "w1": "$(33,42)$",
+            "w2": "$(14,11)$",
+            "w3": "$(33/2,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,42/3)=(11,14)$。"
           },
           {
             "val_v": 12,
             "val_w": 15,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,45)$。求重心的坐标。",
-            "ok": "(12, 15)",
-            "w1": "(36, 45)",
-            "w2": "(15, 12)",
-            "w3": "(-12, 15)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,15)$",
+            "w1": "$(36,45)$",
+            "w2": "$(15,12)$",
+            "w3": "$(18,45/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,45/3)=(12,15)$。"
           },
           {
             "val_v": 13,
             "val_w": 16,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,48)$。求重心的坐标。",
-            "ok": "(13, 16)",
-            "w1": "(39, 48)",
-            "w2": "(16, 13)",
-            "w3": "(-13, 16)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,16)$",
+            "w1": "$(39,48)$",
+            "w2": "$(16,13)$",
+            "w3": "$(39/2,24)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,48/3)=(13,16)$。"
           },
           {
             "val_v": 2,
             "val_w": 6,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,18)$。求重心的坐标。",
-            "ok": "(2, 6)",
-            "w1": "(6, 18)",
-            "w2": "(6, 2)",
-            "w3": "(-2, 6)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,6)$",
+            "w1": "$(6,18)$",
+            "w2": "$(6,2)$",
+            "w3": "$(3,9)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,18/3)=(2,6)$。"
           },
           {
             "val_v": 3,
             "val_w": 7,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,21)$。求重心的坐标。",
-            "ok": "(3, 7)",
-            "w1": "(9, 21)",
-            "w2": "(7, 3)",
-            "w3": "(-3, 7)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,7)$",
+            "w1": "$(9,21)$",
+            "w2": "$(7,3)$",
+            "w3": "$(9/2,21/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,21/3)=(3,7)$。"
           },
           {
             "val_v": 4,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,24)$。求重心的坐标。",
-            "ok": "(4, 8)",
-            "w1": "(12, 24)",
-            "w2": "(8, 4)",
-            "w3": "(-4, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,8)$",
+            "w1": "$(12,24)$",
+            "w2": "$(8,4)$",
+            "w3": "$(6,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,24/3)=(4,8)$。"
           },
           {
             "val_v": 5,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,27)$。求重心的坐标。",
-            "ok": "(5, 9)",
-            "w1": "(15, 27)",
-            "w2": "(9, 5)",
-            "w3": "(-5, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,9)$",
+            "w1": "$(15,27)$",
+            "w2": "$(9,5)$",
+            "w3": "$(15/2,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,27/3)=(5,9)$。"
           },
           {
             "val_v": 6,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,30)$。求重心的坐标。",
-            "ok": "(6, 10)",
-            "w1": "(18, 30)",
-            "w2": "(10, 6)",
-            "w3": "(-6, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,10)$",
+            "w1": "$(18,30)$",
+            "w2": "$(10,6)$",
+            "w3": "$(9,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,30/3)=(6,10)$。"
           },
           {
             "val_v": 7,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,33)$。求重心的坐标。",
-            "ok": "(7, 11)",
-            "w1": "(21, 33)",
-            "w2": "(11, 7)",
-            "w3": "(-7, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,11)$",
+            "w1": "$(21,33)$",
+            "w2": "$(11,7)$",
+            "w3": "$(21/2,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,33/3)=(7,11)$。"
           },
           {
             "val_v": 8,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,36)$。求重心的坐标。",
-            "ok": "(8, 12)",
-            "w1": "(24, 36)",
-            "w2": "(12, 8)",
-            "w3": "(-8, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,12)$",
+            "w1": "$(24,36)$",
+            "w2": "$(12,8)$",
+            "w3": "$(12,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,36/3)=(8,12)$。"
           },
           {
             "val_v": 9,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,39)$。求重心的坐标。",
-            "ok": "(9, 13)",
-            "w1": "(27, 39)",
-            "w2": "(13, 9)",
-            "w3": "(-9, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,13)$",
+            "w1": "$(27,39)$",
+            "w2": "$(13,9)$",
+            "w3": "$(27/2,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,39/3)=(9,13)$。"
           },
           {
             "val_v": 10,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,42)$。求重心的坐标。",
-            "ok": "(10, 14)",
-            "w1": "(30, 42)",
-            "w2": "(14, 10)",
-            "w3": "(-10, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,14)$",
+            "w1": "$(30,42)$",
+            "w2": "$(14,10)$",
+            "w3": "$(15,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,42/3)=(10,14)$。"
           },
           {
             "val_v": 11,
             "val_w": 15,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,45)$。求重心的坐标。",
-            "ok": "(11, 15)",
-            "w1": "(33, 45)",
-            "w2": "(15, 11)",
-            "w3": "(-11, 15)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,15)$",
+            "w1": "$(33,45)$",
+            "w2": "$(15,11)$",
+            "w3": "$(33/2,45/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,45/3)=(11,15)$。"
           },
           {
             "val_v": 12,
             "val_w": 16,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,48)$。求重心的坐标。",
-            "ok": "(12, 16)",
-            "w1": "(36, 48)",
-            "w2": "(16, 12)",
-            "w3": "(-12, 16)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,16)$",
+            "w1": "$(36,48)$",
+            "w2": "$(16,12)$",
+            "w3": "$(18,24)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,48/3)=(12,16)$。"
           },
           {
             "val_v": 13,
             "val_w": 17,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,51)$。求重心的坐标。",
-            "ok": "(13, 17)",
-            "w1": "(39, 51)",
-            "w2": "(17, 13)",
-            "w3": "(-13, 17)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,17)$",
+            "w1": "$(39,51)$",
+            "w2": "$(17,13)$",
+            "w3": "$(39/2,51/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,51/3)=(13,17)$。"
           },
           {
             "val_v": 2,
             "val_w": 7,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,21)$。求重心的坐标。",
-            "ok": "(2, 7)",
-            "w1": "(6, 21)",
-            "w2": "(7, 2)",
-            "w3": "(-2, 7)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,7)$",
+            "w1": "$(6,21)$",
+            "w2": "$(7,2)$",
+            "w3": "$(3,21/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,21/3)=(2,7)$。"
           },
           {
             "val_v": 3,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,24)$。求重心的坐标。",
-            "ok": "(3, 8)",
-            "w1": "(9, 24)",
-            "w2": "(8, 3)",
-            "w3": "(-3, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,8)$",
+            "w1": "$(9,24)$",
+            "w2": "$(8,3)$",
+            "w3": "$(9/2,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,24/3)=(3,8)$。"
           },
           {
             "val_v": 4,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,27)$。求重心的坐标。",
-            "ok": "(4, 9)",
-            "w1": "(12, 27)",
-            "w2": "(9, 4)",
-            "w3": "(-4, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,9)$",
+            "w1": "$(12,27)$",
+            "w2": "$(9,4)$",
+            "w3": "$(6,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,27/3)=(4,9)$。"
           },
           {
             "val_v": 5,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,30)$。求重心的坐标。",
-            "ok": "(5, 10)",
-            "w1": "(15, 30)",
-            "w2": "(10, 5)",
-            "w3": "(-5, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,10)$",
+            "w1": "$(15,30)$",
+            "w2": "$(10,5)$",
+            "w3": "$(15/2,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,30/3)=(5,10)$。"
           },
           {
             "val_v": 6,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,33)$。求重心的坐标。",
-            "ok": "(6, 11)",
-            "w1": "(18, 33)",
-            "w2": "(11, 6)",
-            "w3": "(-6, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,11)$",
+            "w1": "$(18,33)$",
+            "w2": "$(11,6)$",
+            "w3": "$(9,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,33/3)=(6,11)$。"
           },
           {
             "val_v": 7,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,36)$。求重心的坐标。",
-            "ok": "(7, 12)",
-            "w1": "(21, 36)",
-            "w2": "(12, 7)",
-            "w3": "(-7, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,12)$",
+            "w1": "$(21,36)$",
+            "w2": "$(12,7)$",
+            "w3": "$(21/2,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,36/3)=(7,12)$。"
           },
           {
             "val_v": 8,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,39)$。求重心的坐标。",
-            "ok": "(8, 13)",
-            "w1": "(24, 39)",
-            "w2": "(13, 8)",
-            "w3": "(-8, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,13)$",
+            "w1": "$(24,39)$",
+            "w2": "$(13,8)$",
+            "w3": "$(12,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,39/3)=(8,13)$。"
           },
           {
             "val_v": 9,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,42)$。求重心的坐标。",
-            "ok": "(9, 14)",
-            "w1": "(27, 42)",
-            "w2": "(14, 9)",
-            "w3": "(-9, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,14)$",
+            "w1": "$(27,42)$",
+            "w2": "$(14,9)$",
+            "w3": "$(27/2,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,42/3)=(9,14)$。"
           },
           {
             "val_v": 10,
             "val_w": 15,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,45)$。求重心的坐标。",
-            "ok": "(10, 15)",
-            "w1": "(30, 45)",
-            "w2": "(15, 10)",
-            "w3": "(-10, 15)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,15)$",
+            "w1": "$(30,45)$",
+            "w2": "$(15,10)$",
+            "w3": "$(15,45/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,45/3)=(10,15)$。"
           },
           {
             "val_v": 11,
             "val_w": 16,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,48)$。求重心的坐标。",
-            "ok": "(11, 16)",
-            "w1": "(33, 48)",
-            "w2": "(16, 11)",
-            "w3": "(-11, 16)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,16)$",
+            "w1": "$(33,48)$",
+            "w2": "$(16,11)$",
+            "w3": "$(33/2,24)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,48/3)=(11,16)$。"
           },
           {
             "val_v": 12,
             "val_w": 17,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,51)$。求重心的坐标。",
-            "ok": "(12, 17)",
-            "w1": "(36, 51)",
-            "w2": "(17, 12)",
-            "w3": "(-12, 17)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,17)$",
+            "w1": "$(36,51)$",
+            "w2": "$(17,12)$",
+            "w3": "$(18,51/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,51/3)=(12,17)$。"
           },
           {
             "val_v": 13,
             "val_w": 18,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,54)$。求重心的坐标。",
-            "ok": "(13, 18)",
-            "w1": "(39, 54)",
-            "w2": "(18, 13)",
-            "w3": "(-13, 18)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,18)$",
+            "w1": "$(39,54)$",
+            "w2": "$(18,13)$",
+            "w3": "$(39/2,27)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,54/3)=(13,18)$。"
           },
           {
             "val_v": 2,
             "val_w": 8,
             "sc": "三角形顶点为 $A(0,0),B(6,0),C(0,24)$。求重心的坐标。",
-            "ok": "(2, 8)",
-            "w1": "(6, 24)",
-            "w2": "(8, 2)",
-            "w3": "(-2, 8)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(2,8)$",
+            "w1": "$(6,24)$",
+            "w2": "$(8,2)$",
+            "w3": "$(3,12)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(6/3,24/3)=(2,8)$。"
           },
           {
             "val_v": 3,
             "val_w": 9,
             "sc": "三角形顶点为 $A(0,0),B(9,0),C(0,27)$。求重心的坐标。",
-            "ok": "(3, 9)",
-            "w1": "(9, 27)",
-            "w2": "(9, 3)",
-            "w3": "(-3, 9)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(3,9)$",
+            "w1": "$(9,27)$",
+            "w2": "$(9,3)$",
+            "w3": "$(9/2,27/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(9/3,27/3)=(3,9)$。"
           },
           {
             "val_v": 4,
             "val_w": 10,
             "sc": "三角形顶点为 $A(0,0),B(12,0),C(0,30)$。求重心的坐标。",
-            "ok": "(4, 10)",
-            "w1": "(12, 30)",
-            "w2": "(10, 4)",
-            "w3": "(-4, 10)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(4,10)$",
+            "w1": "$(12,30)$",
+            "w2": "$(10,4)$",
+            "w3": "$(6,15)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(12/3,30/3)=(4,10)$。"
           },
           {
             "val_v": 5,
             "val_w": 11,
             "sc": "三角形顶点为 $A(0,0),B(15,0),C(0,33)$。求重心的坐标。",
-            "ok": "(5, 11)",
-            "w1": "(15, 33)",
-            "w2": "(11, 5)",
-            "w3": "(-5, 11)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(5,11)$",
+            "w1": "$(15,33)$",
+            "w2": "$(11,5)$",
+            "w3": "$(15/2,33/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(15/3,33/3)=(5,11)$。"
           },
           {
             "val_v": 6,
             "val_w": 12,
             "sc": "三角形顶点为 $A(0,0),B(18,0),C(0,36)$。求重心的坐标。",
-            "ok": "(6, 12)",
-            "w1": "(18, 36)",
-            "w2": "(12, 6)",
-            "w3": "(-6, 12)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(6,12)$",
+            "w1": "$(18,36)$",
+            "w2": "$(12,6)$",
+            "w3": "$(9,18)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(18/3,36/3)=(6,12)$。"
           },
           {
             "val_v": 7,
             "val_w": 13,
             "sc": "三角形顶点为 $A(0,0),B(21,0),C(0,39)$。求重心的坐标。",
-            "ok": "(7, 13)",
-            "w1": "(21, 39)",
-            "w2": "(13, 7)",
-            "w3": "(-7, 13)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(7,13)$",
+            "w1": "$(21,39)$",
+            "w2": "$(13,7)$",
+            "w3": "$(21/2,39/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(21/3,39/3)=(7,13)$。"
           },
           {
             "val_v": 8,
             "val_w": 14,
             "sc": "三角形顶点为 $A(0,0),B(24,0),C(0,42)$。求重心的坐标。",
-            "ok": "(8, 14)",
-            "w1": "(24, 42)",
-            "w2": "(14, 8)",
-            "w3": "(-8, 14)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(8,14)$",
+            "w1": "$(24,42)$",
+            "w2": "$(14,8)$",
+            "w3": "$(12,21)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(24/3,42/3)=(8,14)$。"
           },
           {
             "val_v": 9,
             "val_w": 15,
             "sc": "三角形顶点为 $A(0,0),B(27,0),C(0,45)$。求重心的坐标。",
-            "ok": "(9, 15)",
-            "w1": "(27, 45)",
-            "w2": "(15, 9)",
-            "w3": "(-9, 15)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(9,15)$",
+            "w1": "$(27,45)$",
+            "w2": "$(15,9)$",
+            "w3": "$(27/2,45/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(27/3,45/3)=(9,15)$。"
           },
           {
             "val_v": 10,
             "val_w": 16,
             "sc": "三角形顶点为 $A(0,0),B(30,0),C(0,48)$。求重心的坐标。",
-            "ok": "(10, 16)",
-            "w1": "(30, 48)",
-            "w2": "(16, 10)",
-            "w3": "(-10, 16)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(10,16)$",
+            "w1": "$(30,48)$",
+            "w2": "$(16,10)$",
+            "w3": "$(15,24)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(30/3,48/3)=(10,16)$。"
           },
           {
             "val_v": 11,
             "val_w": 17,
             "sc": "三角形顶点为 $A(0,0),B(33,0),C(0,51)$。求重心的坐标。",
-            "ok": "(11, 17)",
-            "w1": "(33, 51)",
-            "w2": "(17, 11)",
-            "w3": "(-11, 17)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(11,17)$",
+            "w1": "$(33,51)$",
+            "w2": "$(17,11)$",
+            "w3": "$(33/2,51/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(33/3,51/3)=(11,17)$。"
           },
           {
             "val_v": 12,
             "val_w": 18,
             "sc": "三角形顶点为 $A(0,0),B(36,0),C(0,54)$。求重心的坐标。",
-            "ok": "(12, 18)",
-            "w1": "(36, 54)",
-            "w2": "(18, 12)",
-            "w3": "(-12, 18)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(12,18)$",
+            "w1": "$(36,54)$",
+            "w2": "$(18,12)$",
+            "w3": "$(18,27)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(36/3,54/3)=(12,18)$。"
           },
           {
             "val_v": 13,
             "val_w": 19,
             "sc": "三角形顶点为 $A(0,0),B(39,0),C(0,57)$。求重心的坐标。",
-            "ok": "(13, 19)",
-            "w1": "(39, 57)",
-            "w2": "(19, 13)",
-            "w3": "(-13, 19)",
-            "reason": "两条中线的交点按 $2:1$ 分割中线，各坐标等于三顶点对应坐标的平均数。"
+            "ok": "$(13,19)$",
+            "w1": "$(39,57)$",
+            "w2": "$(19,13)$",
+            "w3": "$(39/2,57/2)$",
+            "reason": "两个截距均为正，三个顶点不共线。重心到顶点的距离为该顶点所在中线长的三分之二。取三个顶点坐标的平均数，得 $G(39/3,57/3)=(13,19)$。"
           }
         ],
         "params": {}
@@ -4257,46 +4257,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t03.s2",
-          "prompt_zh": "若 $M$ 是 $BC$ 的中点，$\\overrightarrow{AM}$ 的正确表达式是哪项？",
-          "action_zh": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$。",
-          "why_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+          "prompt_zh": "三角形 $ABC$ 中，$M$ 是 $BC$ 的中点。把 $\\overrightarrow{AB}+\\overrightarrow{AC}$ 乘几得到 $\\overrightarrow{AM}$？",
+          "action_zh": "$1/2$。",
+          "why_zh": "共起点的位置向量之和除以二，表示两个终点的中点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\overrightarrow{AB}+\\overrightarrow{AC}$",
-            "B": "$(\\overrightarrow{AC}-\\overrightarrow{AB})/2$",
-            "C": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$"
+            "A": "$1/3$",
+            "B": "$2$",
+            "C": "$1/2$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "sign_inversion",
-            "B": "hm_vector_angle_origin"
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量。",
-              "text_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量。"
+              "prompt_zh": "这次要平均几个终点的位置？",
+              "text_zh": "这次要平均几个终点的位置？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "重心到顶点的距离是这条中线长度的三分之二吗？",
-              "text_zh": "重心到顶点的距离是这条中线长度的三分之二吗？",
+              "prompt_zh": "三角形重心到一个顶点的距离是经过该顶点的中线长的几分之几？",
+              "text_zh": "三角形重心到一个顶点的距离是经过该顶点的中线长的几分之几？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1/3$",
+                "$2/3$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$2/3$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$。中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
-              "text_zh": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$。中点取两个位置向量的平均，重心取三个顶点位置向量的平均。"
+              "prompt_zh": "$1/2$。共起点的位置向量之和除以二，表示两个终点的中点。",
+              "text_zh": "$1/2$。共起点的位置向量之和除以二，表示两个终点的中点。"
             }
           ]
         },
@@ -4306,42 +4306,42 @@
           "kc_id": "h_math.u05.t03.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+          "why_zh": "中点是两个端点坐标的平均，重心是三个顶点坐标的平均。位置向量还要看起点是否为原点。",
           "answer_type": "symbolic",
           "checker": "check_domain_guard",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "sign_inversion",
-            "{w2}": "hm_vector_angle_origin",
-            "{w3}": "hm_vec_zero_parallel_trap"
+            "{w1}": "formula_misapplied",
+            "{w2}": "hm_vec_collinear_coord_err",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
-              "text_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。"
+              "prompt_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。",
+              "text_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $M$ 是 $BC$ 的中点，$\\overrightarrow{AM}$ 的正确表达式是哪项？",
-              "text_zh": "若 $M$ 是 $BC$ 的中点，$\\overrightarrow{AM}$ 的正确表达式是哪项？",
+              "prompt_zh": "三角形 $ABC$ 中，$M$ 是 $BC$ 的中点。把 $\\overrightarrow{AB}+\\overrightarrow{AC}$ 乘几得到 $\\overrightarrow{AM}$？",
+              "text_zh": "三角形 $ABC$ 中，$M$ 是 $BC$ 的中点。把 $\\overrightarrow{AB}+\\overrightarrow{AC}$ 乘几得到 $\\overrightarrow{AM}$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\overrightarrow{AB}+\\overrightarrow{AC}$",
-                "$(\\overrightarrow{AC}-\\overrightarrow{AB})/2$",
-                "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$"
+                "$1/3$",
+                "$2$",
+                "$1/2$"
               ],
-              "sub_expected": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$",
+              "sub_expected": "$1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为{ok}。",
-              "text_zh": "{reason}因此，答案为{ok}。"
+              "prompt_zh": "{reason}因此，答案为${ok}$。",
+              "text_zh": "{reason}因此，答案为${ok}$。"
             }
           ]
         }
@@ -4352,7 +4352,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": true,
@@ -4364,19 +4364,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+          "point_zh": "中点是两个端点坐标的平均，重心是三个顶点坐标的平均。位置向量还要看起点是否为原点。",
           "required": true
         },
         {
@@ -4386,7 +4386,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量。",
+          "point_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。",
           "required": false
         }
       ],
@@ -4405,30 +4405,30 @@
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
         "stem_zh": "若 $M$ 是 $A(-2,3)$ 与 $B(6,3)$ 的中点，求 $\\overrightarrow{OM}$ 的坐标，其中 $O$ 为原点。",
-        "expected_answer": "(2, 3)",
-        "final_answer": "(2, 3)",
-        "action_zh": "中点的位置向量是两端点位置向量之和的一半。",
-        "why_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+        "expected_answer": "$(2,3)$",
+        "final_answer": "$(2,3)$",
+        "action_zh": "取两端点坐标的平均数，得 $M((-2+6)/2,3)=(2,3)$。因为 $O$ 为原点，$\\overrightarrow{OM}$ 的坐标与此相同。",
+        "why_zh": "中点是两个端点坐标的平均，重心是三个顶点坐标的平均。位置向量还要看起点是否为原点。",
         "final_options": [
           {
             "key": "A",
-            "text": "(4, 6)",
-            "misconception_code": "sign_inversion"
+            "text": "$(4,6)$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "(2, 3)",
+            "text": "$(2,3)$",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "(3, 2)",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "text": "$(4,0)$",
+            "misconception_code": "hm_vector_angle_origin"
           },
           {
             "key": "D",
-            "text": "(4, 0)",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "$(3,2)$",
+            "misconception_code": "hm_vec_collinear_coord_err"
           }
         ],
         "steps": [
@@ -4436,45 +4436,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t03.s2",
-            "prompt_zh": "重心到顶点的距离是这条中线长度的三分之二吗？",
-            "action_zh": "是。中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
-            "why_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+            "prompt_zh": "三角形重心到一个顶点的距离是经过该顶点的中线长的几分之几？",
+            "action_zh": "$2/3$。",
+            "why_zh": "重心把中线分成长短比为二比一的两段，较长一段靠近顶点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$1/3$",
+              "B": "$2/3$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "sign_inversion"
+              "A": "hm_vector_angle_origin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量",
-                "text_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量"
+                "prompt_zh": "要求的线段以顶点还是对边中点为端点？",
+                "text_zh": "要求的线段以顶点还是对边中点为端点？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $M$ 是 $BC$ 的中点，$\\overrightarrow{AM}$ 的正确表达式是哪项？",
-                "text_zh": "若 $M$ 是 $BC$ 的中点，$\\overrightarrow{AM}$ 的正确表达式是哪项？",
+                "prompt_zh": "三角形 $ABC$ 中，$M$ 是 $BC$ 的中点。把 $\\overrightarrow{AB}+\\overrightarrow{AC}$ 乘几得到 $\\overrightarrow{AM}$？",
+                "text_zh": "三角形 $ABC$ 中，$M$ 是 $BC$ 的中点。把 $\\overrightarrow{AB}+\\overrightarrow{AC}$ 乘几得到 $\\overrightarrow{AM}$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\overrightarrow{AB}+\\overrightarrow{AC}$",
-                  "$(\\overrightarrow{AC}-\\overrightarrow{AB})/2$",
-                  "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$"
+                  "$1/3$",
+                  "$2$",
+                  "$1/2$"
                 ],
-                "sub_expected": "$(\\overrightarrow{AB}+\\overrightarrow{AC})/2$",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
-                "text_zh": "是。中点取两个位置向量的平均，重心取三个顶点位置向量的平均。"
+                "prompt_zh": "$2/3$。重心把中线分成长短比为二比一的两段，较长一段靠近顶点。",
+                "text_zh": "$2/3$。重心把中线分成长短比为二比一的两段，较长一段靠近顶点。"
               }
             ]
           },
@@ -4483,47 +4483,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t03.s2",
             "prompt_zh": "若 $M$ 是 $A(-2,3)$ 与 $B(6,3)$ 的中点，求 $\\overrightarrow{OM}$ 的坐标，其中 $O$ 为原点。",
-            "action_zh": "中点的位置向量是两端点位置向量之和的一半。",
-            "why_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+            "action_zh": "取两端点坐标的平均数，得 $M((-2+6)/2,3)=(2,3)$。因为 $O$ 为原点，$\\overrightarrow{OM}$ 的坐标与此相同。",
+            "why_zh": "中点是两个端点坐标的平均，重心是三个顶点坐标的平均。位置向量还要看起点是否为原点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "(4, 6)",
-              "B": "(2, 3)",
-              "C": "(3, 2)",
-              "D": "(4, 0)"
+              "A": "$(4,6)$",
+              "B": "$(2,3)$",
+              "C": "$(4,0)$",
+              "D": "$(3,2)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "sign_inversion",
-              "C": "hm_vec_zero_parallel_trap",
-              "D": "hm_vector_angle_origin"
+              "A": "formula_misapplied",
+              "C": "hm_vector_angle_origin",
+              "D": "hm_vec_collinear_coord_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
-                "text_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。"
+                "prompt_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。",
+                "text_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "重心到顶点的距离是这条中线长度的三分之二吗？",
-                "text_zh": "重心到顶点的距离是这条中线长度的三分之二吗？",
+                "prompt_zh": "三角形重心到一个顶点的距离是经过该顶点的中线长的几分之几？",
+                "text_zh": "三角形重心到一个顶点的距离是经过该顶点的中线长的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1/3$",
+                  "$2/3$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$2/3$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "中点的位置向量是两端点位置向量之和的一半。因此，答案为(2, 3)。",
-                "text_zh": "中点的位置向量是两端点位置向量之和的一半。因此，答案为(2, 3)。"
+                "prompt_zh": "取两端点坐标的平均数，得 $M((-2+6)/2,3)=(2,3)$。因为 $O$ 为原点，$\\overrightarrow{OM}$ 的坐标与此相同。所以选 $(2,3)$。",
+                "text_zh": "取两端点坐标的平均数，得 $M((-2+6)/2,3)=(2,3)$。因为 $O$ 为原点，$\\overrightarrow{OM}$ 的坐标与此相同。所以选 $(2,3)$。"
               }
             ]
           }
@@ -4531,17 +4531,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "中点取两个位置向量的平均，重心取三个顶点位置向量的平均。",
+            "point_zh": "中点是两个端点坐标的平均，重心是三个顶点坐标的平均。位置向量还要看起点是否为原点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "中点的位置向量是两端点位置向量之和的一半。",
+            "point_zh": "取两端点坐标的平均数，得 $M((-2+6)/2,3)=(2,3)$。因为 $O$ 为原点，$\\overrightarrow{OM}$ 的坐标与此相同。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在三角形中，把两条邻边向量直接相加，得到的是平行四边形的对角线向量。",
+            "point_zh": "先数清参与平均的点，最后用终点坐标减去起点坐标。",
             "required": false
           }
         ],
@@ -4575,8 +4575,8 @@
           "ok": "-1",
           "w1": "1",
           "w2": "-2",
-          "w3": "1/2",
-          "reason": "直线上点的两个系数和为一，故 $2+t=1$。"
+          "w3": "3",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $2+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 3,
@@ -4584,8 +4584,8 @@
           "ok": "-2",
           "w1": "2",
           "w2": "-3",
-          "w3": "1/3",
-          "reason": "直线上点的两个系数和为一，故 $3+t=1$。"
+          "w3": "4",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $3+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 4,
@@ -4593,8 +4593,8 @@
           "ok": "-3",
           "w1": "3",
           "w2": "-4",
-          "w3": "1/4",
-          "reason": "直线上点的两个系数和为一，故 $4+t=1$。"
+          "w3": "5",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $4+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 5,
@@ -4602,8 +4602,8 @@
           "ok": "-4",
           "w1": "4",
           "w2": "-5",
-          "w3": "1/5",
-          "reason": "直线上点的两个系数和为一，故 $5+t=1$。"
+          "w3": "6",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $5+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 6,
@@ -4611,8 +4611,8 @@
           "ok": "-5",
           "w1": "5",
           "w2": "-6",
-          "w3": "1/6",
-          "reason": "直线上点的两个系数和为一，故 $6+t=1$。"
+          "w3": "7",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $6+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 7,
@@ -4620,8 +4620,8 @@
           "ok": "-6",
           "w1": "6",
           "w2": "-7",
-          "w3": "1/7",
-          "reason": "直线上点的两个系数和为一，故 $7+t=1$。"
+          "w3": "8",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $7+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 8,
@@ -4629,8 +4629,8 @@
           "ok": "-7",
           "w1": "7",
           "w2": "-8",
-          "w3": "1/8",
-          "reason": "直线上点的两个系数和为一，故 $8+t=1$。"
+          "w3": "9",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $8+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 9,
@@ -4638,8 +4638,8 @@
           "ok": "-8",
           "w1": "8",
           "w2": "-9",
-          "w3": "1/9",
-          "reason": "直线上点的两个系数和为一，故 $9+t=1$。"
+          "w3": "10",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $9+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 10,
@@ -4647,8 +4647,8 @@
           "ok": "-9",
           "w1": "9",
           "w2": "-10",
-          "w3": "1/10",
-          "reason": "直线上点的两个系数和为一，故 $10+t=1$。"
+          "w3": "11",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $10+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 11,
@@ -4656,8 +4656,8 @@
           "ok": "-10",
           "w1": "10",
           "w2": "-11",
-          "w3": "1/11",
-          "reason": "直线上点的两个系数和为一，故 $11+t=1$。"
+          "w3": "12",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $11+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 12,
@@ -4665,8 +4665,8 @@
           "ok": "-11",
           "w1": "11",
           "w2": "-12",
-          "w3": "1/12",
-          "reason": "直线上点的两个系数和为一，故 $12+t=1$。"
+          "w3": "13",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $12+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 13,
@@ -4674,8 +4674,8 @@
           "ok": "-12",
           "w1": "12",
           "w2": "-13",
-          "w3": "1/13",
-          "reason": "直线上点的两个系数和为一，故 $13+t=1$。"
+          "w3": "14",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $13+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 14,
@@ -4683,8 +4683,8 @@
           "ok": "-13",
           "w1": "13",
           "w2": "-14",
-          "w3": "1/14",
-          "reason": "直线上点的两个系数和为一，故 $14+t=1$。"
+          "w3": "15",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $14+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 15,
@@ -4692,8 +4692,8 @@
           "ok": "-14",
           "w1": "14",
           "w2": "-15",
-          "w3": "1/15",
-          "reason": "直线上点的两个系数和为一，故 $15+t=1$。"
+          "w3": "16",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $15+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 16,
@@ -4701,8 +4701,8 @@
           "ok": "-15",
           "w1": "15",
           "w2": "-16",
-          "w3": "1/16",
-          "reason": "直线上点的两个系数和为一，故 $16+t=1$。"
+          "w3": "17",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $16+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         },
         {
           "val_v": 17,
@@ -4710,8 +4710,8 @@
           "ok": "-16",
           "w1": "16",
           "w2": "-17",
-          "w3": "1/17",
-          "reason": "直线上点的两个系数和为一，故 $17+t=1$。"
+          "w3": "18",
+          "reason": "两基向量不共线，分解唯一。从 $\\overrightarrow{OP}=(1-t)\\overrightarrow{OA}+t\\overrightarrow{OB}$ 得 $17+t=1$。因为 $t<0$，点在从 $B$ 经过 $A$ 的延长线上。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -4721,46 +4721,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t03.s3",
-          "prompt_zh": "将 $P$ 写成 $A+\\lambda(B-A)$ 对应的位置向量形式，$A,B$ 前的系数之和为多少？",
-          "action_zh": "$1$。",
-          "why_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+          "prompt_zh": "设 $O,A,B$ 不共线，$P$ 在直线 $AB$ 上。若 $\\overrightarrow{OP}=u\\overrightarrow{OA}+v\\overrightarrow{OB}$，则 $u+v$ 等于多少？",
+          "action_zh": "1。",
+          "why_zh": "写成 $\\overrightarrow{OA}+v\\overrightarrow{AB}$，两个系数就是 $1-v$ 与 $v$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$1$",
-            "B": "$0$",
-            "C": "$\\lambda$ 对所有参数都成立"
+            "A": "1",
+            "B": "0",
+            "C": "2"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "converse_confusion",
-            "C": "hm_am_gm_eq_unverified"
+            "B": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "取系数 $2,-1$ 时和为一，点却在延长线上。",
-              "text_zh": "取系数 $2,-1$ 时和为一，点却在延长线上。"
+              "prompt_zh": "用两个位置向量写出有向线段，再展开。",
+              "text_zh": "用两个位置向量写出有向线段，再展开。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个系数之和为一就能保证点落在线段内部吗？",
-              "text_zh": "两个系数之和为一就能保证点落在线段内部吗？",
+              "prompt_zh": "$A\\ne B$，$\\overrightarrow{AP}=t\\overrightarrow{AB}$。点 $P$ 在线段 $AB$ 上的充要条件是什么？",
+              "text_zh": "$A\\ne B$，$\\overrightarrow{AP}=t\\overrightarrow{AB}$。点 $P$ 在线段 $AB$ 上的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$0<t<1$",
+                "$0\\le t\\le 1$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$0\\le t\\le 1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$1$。系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
-              "text_zh": "$1$。系数和为一刻画直线，若限定在线段上还要两个系数都非负。"
+              "prompt_zh": "1。写成 $\\overrightarrow{OA}+v\\overrightarrow{AB}$，两个系数就是 $1-v$ 与 $v$。",
+              "text_zh": "1。写成 $\\overrightarrow{OA}+v\\overrightarrow{AB}$，两个系数就是 $1-v$ 与 $v$。"
             }
           ]
         },
@@ -4770,7 +4770,7 @@
           "kc_id": "h_math.u05.t03.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+          "why_zh": "两个位置向量不共线时，可唯一比较分解系数。点在线段上还要求两个系数都非负，端点允许某个系数为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -4781,36 +4781,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_am_gm_eq_unverified",
-            "B": "converse_confusion",
-            "D": "hm_vec_zero_parallel_trap"
+            "A": "domain_boundary_omitted",
+            "B": "sign_inversion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
-              "text_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。"
+              "prompt_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。",
+              "text_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将 $P$ 写成 $A+\\lambda(B-A)$ 对应的位置向量形式，$A,B$ 前的系数之和为多少？",
-              "text_zh": "将 $P$ 写成 $A+\\lambda(B-A)$ 对应的位置向量形式，$A,B$ 前的系数之和为多少？",
+              "prompt_zh": "设 $O,A,B$ 不共线，$P$ 在直线 $AB$ 上。若 $\\overrightarrow{OP}=u\\overrightarrow{OA}+v\\overrightarrow{OB}$，则 $u+v$ 等于多少？",
+              "text_zh": "设 $O,A,B$ 不共线，$P$ 在直线 $AB$ 上。若 $\\overrightarrow{OP}=u\\overrightarrow{OA}+v\\overrightarrow{OB}$，则 $u+v$ 等于多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$1$",
-                "$0$",
-                "$\\lambda$ 对所有参数都成立"
+                "1",
+                "0",
+                "2"
               ],
-              "sub_expected": "$1$",
+              "sub_expected": "1",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -4819,12 +4819,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -4834,7 +4834,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -4842,13 +4842,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_am_gm_eq_unverified"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -4860,13 +4860,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+          "point_zh": "两个位置向量不共线时，可唯一比较分解系数。点在线段上还要求两个系数都非负，端点允许某个系数为零。",
           "required": true
         },
         {
@@ -4876,7 +4876,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "取系数 $2,-1$ 时和为一，点却在延长线上。",
+          "point_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。",
           "required": false
         }
       ],
@@ -4897,13 +4897,13 @@
         "stem_zh": "在平面内 $O,A,B$ 不共线，$\\overrightarrow{OP}=\\dfrac{2}{3}\\overrightarrow{OA}+s\\overrightarrow{OB}$。若 $P$ 在线段 $AB$ 上，求 $s$。",
         "expected_answer": "1/3",
         "final_answer": "1/3",
-        "action_zh": "系数之和等于一，且 $0<2/3<1$，因此所得点确实在线段内。",
-        "why_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+        "action_zh": "以不共线的两个向量作基底，表示直线上点时两系数和为一，故 $s=1-2/3=1/3$。两系数都严格介于零与一之间，点在线段内部。",
+        "why_zh": "两个位置向量不共线时，可唯一比较分解系数。点在线段上还要求两个系数都非负，端点允许某个系数为零。",
         "final_options": [
           {
             "key": "A",
-            "text": "2/5",
-            "misconception_code": "converse_confusion"
+            "text": "4/9",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -4912,13 +4912,13 @@
           },
           {
             "key": "C",
-            "text": "3/2",
-            "misconception_code": "hm_am_gm_eq_unverified"
+            "text": "2/5",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "D",
             "text": "-1/3",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -4926,45 +4926,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t03.s3",
-            "prompt_zh": "两个系数之和为一就能保证点落在线段内部吗？",
-            "action_zh": "否。系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
-            "why_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+            "prompt_zh": "$A\\ne B$，$\\overrightarrow{AP}=t\\overrightarrow{AB}$。点 $P$ 在线段 $AB$ 上的充要条件是什么？",
+            "action_zh": "$0\\le t\\le 1$。",
+            "why_zh": "零和一对应两个端点，大于一会越过终点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$0<t<1$",
+              "B": "$0\\le t\\le 1$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "converse_confusion"
+              "A": "hm_ineq_endpt_eq_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "取系数 $2,-1$ 时和为一，点却在延长线上",
-                "text_zh": "取系数 $2,-1$ 时和为一，点却在延长线上"
+                "prompt_zh": "把参数分别取成零、一和二，点落在哪里？",
+                "text_zh": "把参数分别取成零、一和二，点落在哪里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将 $P$ 写成 $A+\\lambda(B-A)$ 对应的位置向量形式，$A,B$ 前的系数之和为多少？",
-                "text_zh": "将 $P$ 写成 $A+\\lambda(B-A)$ 对应的位置向量形式，$A,B$ 前的系数之和为多少？",
+                "prompt_zh": "设 $O,A,B$ 不共线，$P$ 在直线 $AB$ 上。若 $\\overrightarrow{OP}=u\\overrightarrow{OA}+v\\overrightarrow{OB}$，则 $u+v$ 等于多少？",
+                "text_zh": "设 $O,A,B$ 不共线，$P$ 在直线 $AB$ 上。若 $\\overrightarrow{OP}=u\\overrightarrow{OA}+v\\overrightarrow{OB}$，则 $u+v$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$0$",
-                  "$1$",
-                  "$\\lambda$ 对所有参数都成立"
+                  "1",
+                  "0",
+                  "2"
                 ],
-                "sub_expected": "$1$",
+                "sub_expected": "1",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
-                "text_zh": "否。系数和为一刻画直线，若限定在线段上还要两个系数都非负。"
+                "prompt_zh": "$0\\le t\\le 1$。零和一对应两个端点，大于一会越过终点。",
+                "text_zh": "$0\\le t\\le 1$。零和一对应两个端点，大于一会越过终点。"
               }
             ]
           },
@@ -4973,47 +4973,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t03.s3",
             "prompt_zh": "在平面内 $O,A,B$ 不共线，$\\overrightarrow{OP}=\\dfrac{2}{3}\\overrightarrow{OA}+s\\overrightarrow{OB}$。若 $P$ 在线段 $AB$ 上，求 $s$。",
-            "action_zh": "系数之和等于一，且 $0<2/3<1$，因此所得点确实在线段内。",
-            "why_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+            "action_zh": "以不共线的两个向量作基底，表示直线上点时两系数和为一，故 $s=1-2/3=1/3$。两系数都严格介于零与一之间，点在线段内部。",
+            "why_zh": "两个位置向量不共线时，可唯一比较分解系数。点在线段上还要求两个系数都非负，端点允许某个系数为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "2/5",
+              "A": "4/9",
               "B": "1/3",
-              "C": "3/2",
+              "C": "2/5",
               "D": "-1/3"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "converse_confusion",
-              "C": "hm_am_gm_eq_unverified",
-              "D": "hm_vec_zero_parallel_trap"
+              "A": "formula_misapplied",
+              "C": "converse_confusion",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
-                "text_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。"
+                "prompt_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。",
+                "text_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个系数之和为一就能保证点落在线段内部吗？",
-                "text_zh": "两个系数之和为一就能保证点落在线段内部吗？",
+                "prompt_zh": "$A\\ne B$，$\\overrightarrow{AP}=t\\overrightarrow{AB}$。点 $P$ 在线段 $AB$ 上的充要条件是什么？",
+                "text_zh": "$A\\ne B$，$\\overrightarrow{AP}=t\\overrightarrow{AB}$。点 $P$ 在线段 $AB$ 上的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$0<t<1$",
+                  "$0\\le t\\le 1$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$0\\le t\\le 1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "系数之和等于一，且 $0<2/3<1$，因此所得点确实在线段内。因此，答案为$1/3$。",
-                "text_zh": "系数之和等于一，且 $0<2/3<1$，因此所得点确实在线段内。因此，答案为$1/3$。"
+                "prompt_zh": "以不共线的两个向量作基底，表示直线上点时两系数和为一，故 $s=1-2/3=1/3$。两系数都严格介于零与一之间，点在线段内部。所以选 1/3。",
+                "text_zh": "以不共线的两个向量作基底，表示直线上点时两系数和为一，故 $s=1-2/3=1/3$。两系数都严格介于零与一之间，点在线段内部。所以选 1/3。"
               }
             ]
           }
@@ -5021,17 +5021,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "系数和为一刻画直线，若限定在线段上还要两个系数都非负。",
+            "point_zh": "两个位置向量不共线时，可唯一比较分解系数。点在线段上还要求两个系数都非负，端点允许某个系数为零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "系数之和等于一，且 $0<2/3<1$，因此所得点确实在线段内。",
+            "point_zh": "以不共线的两个向量作基底，表示直线上点时两系数和为一，故 $s=1-2/3=1/3$。两系数都严格介于零与一之间，点在线段内部。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "取系数 $2,-1$ 时和为一，点却在延长线上。",
+            "point_zh": "把直线上的点写成从一个端点出发沿另一个端点方向移动的形式。",
             "required": false
           }
         ],

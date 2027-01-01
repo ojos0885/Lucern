@@ -6699,3 +6699,126 @@ def test_junior_u05_elimination_checkpoints_verify_both_equations_in_both_langua
                     else:
                         valid = 2 * x + 3 * y == p and 3 * x - 2 * y == q
                     assert valid == (index == 0)
+
+
+def test_senior_u05_vector_bases_orientation_and_closed_segment_endpoints():
+    from fractions import Fraction
+
+    endpoints = set()
+    directions = set()
+    for item in _unit_questions(_H, 5, "t01.s1", "t01.s2", "t01.s3", "t03.s1", "t03.s2", "t03.s3"):
+        pid = item["problem_id"]
+        if ".boss" in pid and ".boss03" not in pid:
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        nums = [int(n) for n in re.findall(r"-?\d+", st)]
+        work = item["steps"][-1]["action_zh"]
+        k = item["sub_kc_id"][-6:]
+        if ".boss03" in pid:
+            a, b, c = item["steps"]
+            x, _, _, y = nums
+            assert int(a["options"][a["expected_answer"]]) == x * y > 0
+            assert 2 * Fraction(b["options"][b["expected_answer"]]) == x
+            if "交" in st:
+                assert Fraction(result) / y + Fraction(1, 3) == 1 and "内部" in work
+            else:
+                assert int(result) * 9 == x * x + y * y and r"\frac23" in work
+        elif k == "t01.s1":
+            if "单位向量" in st:
+                a, b = nums
+                u, v = map(int, result.strip("$()").split(","))
+                assert u * u + v * v == 1 and a * u + b * v > 0 and a * v == b * u
+                directions.add((u, v))
+            else:
+                a, b, c, d = nums
+                assert a * c + b * d == 0 and a * d != b * c
+                assert result == "垂直且不共线" and "不能" in work
+        elif k == "t01.s2":
+            x, y = map(int, result.strip("$()").split(","))
+            if "位移" in st:
+                a, b, c, d = nums
+                assert (x, y) == (a - c, b - d)
+            else:
+                a, b, c, d, e, f = nums
+                assert (x, y) == ((a - c, b - d) if "CA" in st else (e - a, f - b))
+        elif k == "t01.s3":
+            t = int(result)
+            if "三点" in st:
+                _, _, a, b, c = nums
+                assert a != 0 and a * t == b * c
+            elif r"\vec a=" in st:
+                a, b, c = nums
+                assert b != 0 and t * b == a * c and t < 0
+            else:
+                n, m, q = nums
+                assert q * t == n * m
+        elif k == "t03.s1":
+            if "哪一个" in st:
+                a, b = nums
+                for letter, choice in item["steps"][-1]["options"].items():
+                    c, d = map(int, choice.strip("$()").split(","))
+                    assert (a * d != b * c) == (letter == item["steps"][-1]["expected_answer"])
+            elif "系数对" in st:
+                assert result == f"$({nums[1]},{nums[0]})$" and "不共线" in work
+            else:
+                assert int(result) == 2 * nums[2]
+        elif k == "t03.s2":
+            if "之和" in st:
+                assert 3 * Fraction(result) == sum(nums)
+            else:
+                x, y = map(Fraction, result.strip("$()").split(","))
+                assert x * len(nums) == 2 * sum(nums[::2])
+                assert y * len(nums) == 2 * sum(nums[1::2])
+        else:
+            t = Fraction(result)
+            assert "不共线" in st
+            if "含两个端点" in st:
+                assert t == int("OA" not in st)
+                endpoints.add(t)
+            elif "线段" in st:
+                assert 0 < t < 1 and t + Fraction(*nums) == 1
+            else:
+                assert t < 0 and t + nums[0] == 1 and "延长线" in work
+    assert endpoints == {0, 1} and len(directions) == 4
+
+
+def test_senior_u05_collinearity_checkpoints_compare_signed_coefficients():
+    signs = set()
+    for key in ("h_math.m5.k1", "h_math.m5.k2"):
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                assert card.correct_zh == card.correct_en
+                assert all(z == e for z, e, _ in card.distractors)
+                codes = {m for z, e, m in card.distractors}
+                assert len(codes) == 3 and "sign_inversion" in codes
+                st = card.stem_zh
+                if key.endswith("k1"):
+                    assert r"\ne0" in card.explanation_zh
+                    answer = int(card.correct_zh.strip("$"))
+                    if unseen:
+                        c = int(re.search(r"C\((-?\d+),t\)", st)[1])
+                        assert 2 * (answer - 2) == 3 * (c - 1)
+                        signs.add(c > 1)
+                    else:
+                        x, y, b = map(int, re.findall(r"-?\d+", st))
+                        assert y != 0 and x * b == answer * y
+                        assert {int(z.strip("$")): m for z, e, m in card.distractors}[
+                            -answer
+                        ] == "sign_inversion"
+                else:
+                    assert "唯一" in card.explanation_zh and "unique" in card.explanation_en
+                    for j, opt in enumerate(
+                        (card.correct_zh, *(z for z, e, m in card.distractors))
+                    ):
+                        a, b = map(int, opt.strip("$()").split(","))
+                        if unseen:
+                            total = int(re.search(r"\((\d+),1\)=a", st)[1])
+                            valid = a + b == total and a - b == 1
+                        else:
+                            x, y = map(int, re.findall(r"[=+](\d+)\\vec", st))
+                            valid = a - 1 == x and b == y
+                        assert valid == (j == 0)
+    assert signs == {True, False}
