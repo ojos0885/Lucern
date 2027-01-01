@@ -107,12 +107,22 @@ def _unit_markup(raw: str) -> str:
     return re.sub(r"(?<=[a-zA-Z])\^\{([23])\}", r"^\1", raw)
 
 
-def _common_units(segments: list[str]) -> list[str] | None:
+def _common_units(
+    segments: list[str], bound_units: dict[str, str]
+) -> tuple[list[str], dict[str, str]] | None:
     """Rescale explicit measurements in simple sums before removing their units."""
     pieces = [_unit_markup(s) for s in segments]
     units = {m[1] for s in pieces for m in _INLINE_UNIT_RE.finditer(s)}
+    # Unit names and variables can coincide (e.g. m = 5 kg).
+    names = {
+        name
+        for s in pieces
+        for name in re.findall(r"\b[A-Za-z][A-Za-z0-9_]*\b", _INLINE_UNIT_RE.sub("", s))
+    }
+    references = {key: unit for key, unit in bound_units.items() if key in names}
+    units.update(references.values())
     if len(units) <= 1:
-        return pieces
+        return pieces, {}
     from deeptutor.services.practice.stem_verifiers.physics import _parse_unit_expr
 
     factors = {}
@@ -130,7 +140,10 @@ def _common_units(segments: list[str]) -> list[str] | None:
         factor = factors[match[1]]
         return "" if factor == 1 else f"*({factor})"
 
-    return [_INLINE_UNIT_RE.sub(scale, s) for s in pieces]
+    adjustments = {
+        key: str(factors[unit]) for key, unit in references.items() if factors[unit] != 1
+    }
+    return [_INLINE_UNIT_RE.sub(scale, s) for s in pieces], adjustments
 
 
 _BARE_IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -506,6 +519,7 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
         return []
     pairs: list[tuple[str, str]] = []
     bindings: dict[str, str] = {}
+    bound_units: dict[str, str] = {}
     text = re.sub(r"\\[,;:! ]", " ", text).replace(r"\approx", "≈")
     for raw_clause in _PROSE_SPLIT_RE.split(text):
         for sub_clause in _split_top_level_commas(raw_clause):
@@ -517,10 +531,14 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
                 continue
             raw = parts[::2]
             ops = parts[1::2]
-            converted = _common_units(raw)
+            converted = _common_units(raw, bound_units)
             if converted is None:
-                return []
-            values = [normalize_latex_to_python_math(v) for v in converted]
+                # Keep this comparison unverified. A separate invalid equation
+                # in this example must still be allowed to contribute a flag.
+                pairs.append(("", ""))
+                continue
+            segments, adjustments = converted
+            values = [normalize_latex_to_python_math(v) for v in segments]
             if not all(values):
                 continue
             name = values[0]
@@ -535,9 +553,16 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
                     and validate_math_ast(values[1])[0]
                 ):
                     bindings[name] = "(" + values[1] + ")"
+                    measurement = _INLINE_UNIT_RE.search(_unit_markup(raw[1]))
+                    if measurement is not None:
+                        bound_units[name] = measurement[1]
                 if not any(re.search(rf"\b{re.escape(name)}\b", s) for s in values[1:]):
                     values, ops = values[1:], ops[1:]
-            values = [_substitute(expr, bindings) for expr in values]
+            local = {
+                **bindings,
+                **{k: f"({bindings[k]}*({scale}))" for k, scale in adjustments.items()},
+            }
+            values = [_substitute(expr, local) for expr in values]
             for i, op in enumerate(ops):
                 lhs, rhs = values[i : i + 2]
                 # An explicit numerical substitution starts the verifiable suffix of a chain.
