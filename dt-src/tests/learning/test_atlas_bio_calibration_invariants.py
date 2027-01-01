@@ -3983,6 +3983,43 @@ def test_closed_chamber_daily_carbon_tracks_transfer_not_remaining_gas():
         assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_canopy_comparisons_separate_saturation_from_daily_plant_balance():
+    facts, errors, why = _scenario_choices()
+
+    def pick(key):
+        (q,) = [q for q in facts if key in q]
+        return q
+
+    before = pick("哪一温室作物全天净积累更多")
+    after = pick("只让甲的夜间呼吸消耗减少")
+    assert facts[before] == "乙" and facts[after] == "相同"
+    assert before.split("不考虑其他收支")[0] == after.split("不考虑其他收支")[0]
+    assert "净积累也为24份" in why[after]
+    leaf = pick("暂时移开上层叶片")
+    assert "叶温和二氧化碳供应不变" in leaf
+    assert facts[leaf] == "冠层遮阴使下部叶片受光不足" and "没有比较" in why[leaf]
+    assert facts[pick("在适宜范围内仅调低夜间温度")] == "呼吸消耗减少"
+    k = "h_bio.u03.t10.s3"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]["steps"][-1]
+    assert "白天净积累" in tr["prompt_zh"] and "白天给的是净积累" in tr["why_zh"]
+    assert tr["options"][tr["expected_answer"]] == f"乙多{28-5-(30-10)}单位"
+    assert errors[tr["prompt_zh"]] == {"乙多5单位", "甲多2单位", "乙多7单位"}
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == leaf]
+    markers = {
+        "乙多5单位": "夜间",
+        "甲多2单位": "白天",
+        "乙多7单位": "同向",
+        "下层叶片的呼吸速率高于上层": "呼吸速率",
+        "下层叶片的光合色素受损": "色素",
+        "下层叶片的光补偿点升高": "光补偿点",
+    }
+    for st in (sp["steps"][-1], tr):
+        for idx, tag in st["distractor_misconceptions"].items():
+            term = markers[st["options"][idx].format(**sc)]
+            assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4232,7 +4269,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "一株植物从0时至24时只有6时至18时净吸收二氧化碳，其余时段净释放。12时净吸收速率最大，全天碳净积累为正。忽略其他碳交换，以有机物中的碳量计，当日存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
             "密闭室中只有两株植物与气相交换二氧化碳。一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，忽略其他碳交换。两株植物合计净积累的碳原子有多少微摩尔？": 500
             - 420,
-            "甲温室白天净积累30单位、夜间消耗10单位，乙温室白天净积累28单位、夜间消耗5单位。其他收支相同，哪一温室全天净积累较多？": f"乙多{net(28,5)-net(30,10)}单位",
+            "同一面积内，甲温室作物白天净积累30单位碳、夜间消耗10单位，乙温室作物白天净积累28单位碳、夜间消耗5单位。忽略其他碳收支，哪一温室全天净积累较多，多多少？": f"乙多{net(28,5)-net(30,10)}单位",
         }
     )
 
