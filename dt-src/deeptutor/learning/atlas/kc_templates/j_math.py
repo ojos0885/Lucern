@@ -1997,54 +1997,54 @@ def _jm_m4_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _jm_m5_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        # Given two angles (angle B = angle E, angle C = angle F) -> which extra side makes AAS vs ASA vs AAA!
-        return kc_spec(
-            stem_zh=r"在 $\triangle ABC$ 与 $\triangle DEF$ 中，已知 $\angle A = \angle D$、$\angle B = \angle E$，若再补充一个条件判定两三角形全等，不能判定全等的条件是：",
-            stem_en=r"Given $\angle A = \angle D$ and $\angle B = \angle E$, which single extra condition CANNOT prove $\triangle ABC \cong \triangle DEF$?",
-            correct_zh=r"$\angle C = \angle F$",
-            correct_en=r"$\angle C = \angle F$",
-            distractors_zh=[
-                r"$AB = DE$",
-                r"$BC = EF$",
-                r"$AC = DF$",
-            ],
-            distractors_en=[
-                r"$AB = DE$ (ASA)",
-                r"$BC = EF$ (AAS)",
-                r"$AC = DF$ (AAS)",
-            ],
-            misc_codes=(
-                "jm_geom_angle_cong_err",
-                "jm_similarity_ratio_sq",
-                "jm_cong_vertex_order_swap",
-            ),
-            explanation_zh=r"三角对应相等（AAA）只能判定相似，必须至少有一组对应边相等（ASA 或 AAS）才能判定全等。",
-            explanation_en=r"AAA only proves similarity; congruence requires at least one pair of equal corresponding sides (ASA or AAS).",
-            steps_zh=("识别已知两角", "ASA 与 AAS 均含对应边可证全等", "排除缺边条件的 AAA"),
+        given = r"$\angle A=\angle D,\ \angle B=\angle E$"
+        conditions = (r"\angle C=\angle F", "AB=DE", "BC=EF", "AC=DF")
+        zh = (
+            "第三组等角由内角和就能推出。把一个三角形的边长全部加倍，三个角仍相等，大小却改变了。"
+            "补夹边可用角边角，补任一对对应的非夹边可用角角边。"
         )
-    return kc_spec(
-        stem_zh=r"在 $\triangle ABC$ 与 $\triangle DEF$ 中，已知 $AB = DE$、$AC = DF$，要判定 $\triangle ABC \cong \triangle DEF$，若仅再补充一个条件，下列条件中无法判定全等的是：",
-        stem_en=r"Given $AB = DE$ and $AC = DF$ in $\triangle ABC$ and $\triangle DEF$, which single extra condition CANNOT prove congruence?",
-        correct_zh=r"$\angle B = \angle E$",
-        correct_en=r"$\angle B = \angle E$",
-        distractors_zh=[
-            r"$\angle A = \angle D$",
-            r"$BC = EF$",
-            r"$\angle B = \angle E = 90^\circ$",
-        ],
-        distractors_en=[
-            r"$\angle A = \angle D$",
-            r"$BC = EF$",
-            r"$\angle B = \angle E = 90^\circ$",
-        ],
-        misc_codes=("jm_geom_angle_cong_err", "jm_circle_tangent_angle", "jm_similarity_ratio_sq"),
-        explanation_zh=r"已知两边 $AB, AC$，若补充夹角 $\angle A=\angle D$ 为 SAS、补充第三边 $BC=EF$ 为 SSS、补充直角 $\angle B=\angle E=90^\circ$ 为 HL，均能判定全等；唯独一般 SSA（$\angle B=\angle E$）不能判定全等。",
-        explanation_en=r"SAS, SSS, and HL prove congruence, whereas general SSA ($\angle B=\angle E$) can fail.",
-        steps_zh=(
-            r"第1步（标注已知要素）：已知两组对应边 $AB=DE$、$AC=DF$，其夹角为 $\angle A$ 与 $\angle D$。",
-            r"第2步（逐项对照判定定理）：夹角 $\angle A=\angle D$ 构成 SAS；第三边 $BC=EF$ 构成 SSS；直角斜边构成 HL。",
-            r"第3步（排除错判）：非夹角 $\angle B=\angle E$ 属边边角（SSA），不能唯一确定三角形形状。",
-        ),
+        en = (
+            "The third angle pair is already equal by the angle sum. Doubling all sides preserves every angle but changes the size. "
+            "Equal included sides give ASA and either other pair of corresponding sides gives AAS."
+        )
+        steps = ("标出两个已知角。", "判断新条件能否确定大小。", "把三边都加倍，检查等角条件。")
+        codes = ("jm_geom_angle_cong_err", "jm_cong_vertex_order_swap", "formula_misapplied")
+    else:
+        given = "$AB=DE, AC=DF$"
+        conditions = (
+            r"\angle B=\angle E",
+            r"\angle A=\angle D",
+            "BC=EF",
+            r"\angle B=\angle E=90^\circ",
+        )
+        zh = (
+            r"一般的边边角不足。例如设 $AB=10,\angle B=30^\circ$，从 $A$ 到射线 $BC$ 的垂足在射线上，高为 $5$。"
+            r"取 $AC=7$，因 $5<7<10$，以 $A$ 为圆心、半径为 $7$ 的圆与该射线交于两点，得到的两个三角形第三边不同。"
+            "夹角相等可用边角边，第三边相等可用边边边，直角条件下可用斜边和直角边判定。"
+        )
+        en = (
+            r"SSA can fail. For $AB=10,\angle B=30^\circ$, the perpendicular from $A$ meets ray $BC$ at a distance of $5$ from $A$. "
+            r"Since $5<7<10$, the circle centered at $A$ with radius $7$ meets the ray twice, giving two possible lengths of $BC$. "
+            r"The other conditions give SAS, SSS or HL, with $AC,DF$ as hypotenuses in the right-angle case."
+        )
+        steps = (
+            "标出两条已知边的夹角。",
+            "分清一般的非夹角和已知直角两种条件。",
+            "用圆与射线的两个交点检验能否唯一确定第三边。",
+        )
+        codes = ("jm_geom_angle_cong_err", "formula_misapplied", "domain_boundary_omitted")
+    start = rng.choice((0, 1, 2, 3))
+    ordered = conditions[start:] + conditions[:start]
+    data = " ".join(rf"$({j})\;{cond}$" for j, cond in enumerate(ordered, 1))
+    labels = [f"({ordered.index(cond) + 1})" for cond in conditions]
+    return _math_choices(
+        stem_zh=rf"在三角形 $ABC,DEF$ 中已知 {given}。每次只补一个条件，哪一项不能保证 $\triangle ABC\cong\triangle DEF$？{data}",
+        stem_en=rf"In triangles $ABC,DEF$, assume {given}. Which additional condition alone fails to guarantee $\triangle ABC\cong\triangle DEF$? {data}",
+        choices=(labels[0], labels[1], labels[2], labels[3]),
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=codes,
+        steps_zh=steps,
     )
 
 
@@ -2901,69 +2901,68 @@ def _jm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u06_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    side_pair = rng.choice(
-        [
-            ("AB = DC,\\ AC = DB", "SSS"),
-            ("\\angle A = \\angle D,\\ \\angle ACB = \\angle DBC", "AAS"),
-        ]
-    )
     if unseen:
-        # Bowtie / vertical-angle congruent pair: OA=OD, OB=OC -> vertical angles AOB=DOC -> SAS + vertex alignment!
-        return kc_spec(
-            stem_zh="线段 $AD$ 与 $BC$ 相交于点 $O$，若已知 $OA = OD$、$OB = OC$，利用隐含的对顶角条件可证全等。规范的结论与判定依据是：",
-            stem_en="Segments $AD$ and $BC$ intersect at $O$ with $OA = OD$ and $OB = OC$. State the valid congruence and criterion:",
-            correct_zh="$\\triangle AOB \\cong \\triangle DOC$，依据为 $SAS$",
-            correct_en="$\\triangle AOB \\cong \\triangle DOC$ by $SAS$",
-            distractors_zh=[
-                "$\\triangle AOB \\cong \\triangle OCD$，依据为 $SAS$",
-                "$\\triangle AOB \\cong \\triangle DOC$，依据为 $SSA$",
-                "$\\triangle AOB \\cong \\triangle DOC$，依据为 $ASA$",
-            ],
-            distractors_en=[
-                "$\\triangle AOB \\cong \\triangle OCD$ by $SAS$",
-                "$\\triangle AOB \\cong \\triangle DOC$ by $SSA$",
-                "$\\triangle AOB \\cong \\triangle DOC$ by $ASA$",
-            ],
+        n, m = rng.choice(((2, 3), (3, 5), (6, 4)))
+        data = rf"$OA=OD={n},\ OB=OC={m}$"
+        return _math_choices(
+            stem_zh=rf"不同直线上的线段 $AD,BC$ 在各自内部交于 $O$，且 {data}。用这两组等边与对顶角证明全等。与 $\triangle AOB$ 对应的三角形及判定是什么？",
+            stem_en=rf"Segments $AD,BC$ on distinct lines cross at an interior point $O$ of both, with {data}. Using the sides and vertical angles, which triangle matches $\triangle AOB$ in order, and by which criterion?",
+            choices=(
+                r"\triangle DOC,\ \mathrm{SAS}",
+                r"\triangle COD,\ \mathrm{SAS}",
+                r"\triangle DOC,\ \mathrm{SSA}",
+                r"\triangle DOC,\ \mathrm{ASA}",
+            ),
+            explanation_zh=r"对顶角 $\angle AOB=\angle DOC$ 是已知边的夹角。按边角边，$A,O,B$ 依次对应 $D,O,C$，有 $\triangle AOB\cong\triangle DOC$。",
+            explanation_en=r"Vertical angles $\angle AOB=\angle DOC$ lie between the respective sides. By SAS, $\triangle AOB\cong\triangle DOC$ with $A,O,B$ matching $D,O,C$.",
             misc_codes=(
                 "jm_cong_vertex_order_swap",
                 "jm_geom_angle_cong_err",
-                "jm_vertical_angle_nonline",
+                "formula_misapplied",
             ),
-            explanation_zh="对顶角 $\\angle AOB = \\angle DOC$ 恰为已知两边的夹角，构成 SAS；且 $A \\leftrightarrow D, O \\leftrightarrow O, B \\leftrightarrow C$，写为 $\\triangle AOB \\cong \\triangle DOC$。",
-            explanation_en="Vertical angles $\\angle AOB = \\angle DOC$ are included between $OA, OB$ and $OD, OC$, giving SAS with aligned vertices.",
             steps_zh=(
-                "找出隐含对顶角 $\\angle AOB = \\angle DOC$",
-                "确认两对边夹此角构成 SAS",
-                "按 $A\\leftrightarrow D, B\\leftrightarrow C$ 对齐顶点",
+                "核对过交点的两条直线。",
+                "配对等长的边和夹角。",
+                "按已知边的端点排出对应顺序。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"已知 $\\triangle ABC$ 与 $\\triangle DCB$ 有公共边 $BC$，若补充条件 ${side_pair[0]}$，则判定 $\\triangle ABC \\cong \\triangle DCB$ 所用的规范全等依据及对应写法是：",
-        stem_en=f"Triangles $ABC$ and $DCB$ share common side $BC$. With ${side_pair[0]}$, state the valid congruence criterion:",
-        correct_zh=f"$\\triangle ABC \\cong \\triangle DCB$，依据为 ${side_pair[1]}$",
-        correct_en=f"$\\triangle ABC \\cong \\triangle DCB$ by {side_pair[1]}",
-        distractors_zh=[
-            "$\\triangle ABC \\cong \\triangle BCD$，依据为 $SSA$",
-            "$\\triangle ABC \\cong \\triangle DBC$，依据为 $AAA$",
-            "$\\triangle ABC \\cong \\triangle DCB$，依据为 $SSA$",
-        ],
-        distractors_en=[
-            "$\\triangle ABC \\cong \\triangle BCD$ by $SSA$",
-            "$\\triangle ABC \\cong \\triangle DBC$ by $AAA$",
-            "$\\triangle ABC \\cong \\triangle DCB$ by $SSA$",
-        ],
-        misc_codes=(
-            "jm_geom_angle_cong_err",
-            "jm_cong_vertex_order_swap",
-            "jm_parallel_prop_vs_judge",
-        ),
-        explanation_zh=f"挖掘隐含条件“公共边 $BC = CB$”，结合给定条件按对应顶点对齐写出 $\\triangle ABC \\cong \\triangle DCB$（${side_pair[1]}$）。一般的两边和其中一边的对角相等，或只有三个角对应相等，都不足以保证全等。",
-        explanation_en=f"Using common side $BC = CB$ and vertex alignment gives $\\triangle ABC \\cong \\triangle DCB$ by {side_pair[1]}; SSA/AAA are invalid.",
-        steps_zh=(
-            "写出公共边 $BC = CB$ 这一隐含条件",
-            "逐一对照对应顶点位置（$A \\leftrightarrow D, B \\leftrightarrow C$）",
-            f"给出合规依据 {side_pair[1]}",
-        ),
+    facts, key, zh, en = rng.choice(
+        (
+            (
+                r"AB=DC,\ AC=DB",
+                "SSS",
+                "三边分别对应相等",
+                "all three corresponding sides are equal",
+            ),
+            (
+                r"AB=DC,\ \angle ABC=\angle DCB",
+                "SAS",
+                "已知角是两条对应边的夹角",
+                "the given angles are included between the equal sides",
+            ),
+            (
+                r"\angle ABC=\angle DCB,\ \angle ACB=\angle DBC",
+                "ASA",
+                "公共边是两角的夹边",
+                "the shared side joins the two given angles",
+            ),
+            (
+                r"\angle A=\angle D,\ \angle ACB=\angle DBC",
+                "AAS",
+                "公共边是第一对角各自的对边",
+                "the shared side is opposite the first pair of angles",
+            ),
+        )
+    )
+    options = [rf"\mathrm{{{k}}}" for k in ("SSS", "SAS", "ASA", "AAS") if k != key]
+    return _math_choices(
+        stem_zh=rf"三角形 $ABC,DCB$ 共用边 $BC$，且 ${facts}$。只用这些条件，不另求角或边，直接判定 $\triangle ABC\cong\triangle DCB$ 的依据是什么？",
+        stem_en=rf"Triangles $ABC,DCB$ share side $BC$, and ${facts}$. Without deriving any other angle or side, which criterion directly gives $\triangle ABC\cong\triangle DCB$?",
+        choices=(rf"\mathrm{{{key}}}", options[0], options[1], options[2]),
+        explanation_zh=rf"补出公共边 $BC=CB$。按 $A,B,C$ 对应 $D,C,B$，{zh}，用 ${key}$ 判定。",
+        explanation_en=rf"Add $BC=CB$. With $A,B,C$ matched to $D,C,B$, {en}, giving ${key}$.",
+        misc_codes=("formula_misapplied", "jm_geom_angle_cong_err", "jm_cong_vertex_order_swap"),
+        steps_zh=("写出公共边。", "标出两个端点各自的对应点。", "核对已知角和边是否相夹。"),
     )
 
 

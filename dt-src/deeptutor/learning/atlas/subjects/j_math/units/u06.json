@@ -550,8 +550,9 @@
       ],
       "misconception_codes": [
         "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_prop_converse_false_assump"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -595,9 +596,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
         "jm_cong_vertex_order_swap",
-        "jm_parallel_prop_vs_judge"
+        "jm_geom_angle_cong_err",
+        "formula_misapplied",
+        "jm_vertical_angle_nonline"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -638,9 +640,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_angle_ray_in_out_omit"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -681,9 +684,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_vertical_angle_nonline"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "jm_perp_bisector_vs_midline",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",

@@ -8708,3 +8708,116 @@ def test_senior_u06_checkpoint_division_is_reversible_for_either_sign():
                 value = str(x) if y == 0 else f"{y}i"
             assert card.correct_zh == card.correct_en == f"${value}$"
         assert signs == ({-2, 2} if unseen else {-1, 1})
+
+
+def test_junior_u06_direct_congruence_criteria_and_measurable_baselines():
+    criteria = set()
+    common = set()
+    for item in _unit_questions(_J, 6, *[f"t05.s{i}" for i in range(1, 5)]):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        kind = item["sub_kc_id"][-6:]
+        transfer = item["problem_id"].endswith("transfer")
+        if ".boss06" in item["problem_id"]:
+            assert "依次" in st and "垂直" in st and "依次共线" in st
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == 2 * v[0]
+            assert int(b["options"][b["expected_answer"]]) == 90
+            assert int(ans) == (v[0] * v[1] if "面积" in st else v[1])
+        elif kind == "t05.s1" and not transfer:
+            assert set(item["steps"][-1]["options"].values()) == {
+                "边边边",
+                "边角边",
+                "角边角",
+                "角角边",
+            }
+            criteria.add(ans)
+            a, b, c = v
+            if "三边" in st:
+                assert 0 < a < b < c < a + b and ans == "边边边"
+            elif "两边" in st:
+                assert 0 < a < b and 0 < c < 180 and "夹角" in st and ans == "边角边"
+            else:
+                assert min(a, b, c) > 0 and a + b < 180
+                assert ans == ("角边角" if "夹边" in st else "角角边")
+        elif kind == "t05.s1":
+            assert ans == "对应角" and "放大" in item["steps"][-1]["action_zh"]
+        elif kind == "t05.s2" and not transfer:
+            assert "两侧" in st and "公共" in st
+            edge = re.search(r"直线 \$([ABC]{2})\$", st)[1]
+            common.add(edge)
+            assert ans == f"${edge}={edge}$"
+        elif kind in ("t05.s2", "t05.s4") and transfer:
+            assert "交于" in st
+            assert "内部" in st and "不同直线" in st
+            assert ans == ("对顶角相等" if "夹角" in st else str(v[-1]))
+        elif kind == "t05.s3" and not transfer:
+            assert "AM=NB" in st
+            assert int(ans) == sum(v)
+            a, b = v
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(b - a): "jm_seg_point_order_omit",
+                    str(b): "coefficient_dropped",
+                    str(2 * a + b): "formula_misapplied",
+                },
+            )
+        elif kind == "t05.s3":
+            assert "BOC" in st
+            assert "两侧" in st and 0 < v[1] < v[0] < 180 and int(ans) == v[0] - v[1]
+        else:
+            assert "依次" in st and "隔水" in st and "DM=" in st and int(ans) == sum(v)
+            a, b = v
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(a - b): "jm_seg_point_order_omit",
+                    str(a): "coefficient_dropped",
+                    str(2 * a): "jm_perp_bisector_vs_midline",
+                },
+            )
+    assert criteria == {"边边边", "边角边", "角边角", "角角边"}
+    assert common == {"AB", "BC", "AC"}
+
+
+def test_junior_u06_checkpoints_distinguish_ssa_and_shared_sides():
+    for unseen in (False, True):
+        numbers = set()
+        for card in _checkpoints("j_math.m5.k2", unseen):
+            assert card.correct_en == card.correct_zh
+            assert all(zh == en and "AS" not in en for zh, en, _ in card.distractors)
+            options = re.findall(r"\((\d)\)\\;([^$]+)", card.stem_zh)
+            assert len(options) == 4
+            index = int(card.correct_zh[2])
+            numbers.add(index)
+            assert options[index - 1][1] == (
+                r"\angle C=\angle F" if unseen else r"\angle B=\angle E"
+            )
+            assert options == re.findall(r"\((\d)\)\\;([^$]+)", card.stem_en)
+            if not unseen:
+                assert "5<7<10" in card.explanation_zh and "HL" in card.explanation_en
+        assert numbers == {1, 2, 3, 4}
+        criteria = set()
+        for card in _checkpoints("j_math.u06.t05.s2", unseen):
+            assert card.correct_zh == card.correct_en
+            assert all(z == e for z, e, _ in card.distractors)
+            if unseen:
+                assert "内部" in card.stem_zh and "interior" in card.stem_en
+                assert card.correct_zh == r"$\triangle DOC,\ \mathrm{SAS}$"
+                assert r"\angle AOB=\angle DOC" in card.explanation_en
+            else:
+                key = re.search(r"mathrm\{(\w+)\}", card.correct_zh)[1]
+                criteria.add(key)
+                assert "BC=CB" in card.explanation_zh
+                assert {"SSS": "AC=DB", "SAS": "AB=DC", "ASA": r"\angle ABC", "AAS": r"\angle A="}[
+                    key
+                ] in card.stem_zh
+                assert (
+                    card.stem_zh.count(r"\angle") == {"SSS": 0, "SAS": 2, "ASA": 4, "AAS": 4}[key]
+                )
+        if not unseen:
+            assert criteria == {"SSS", "SAS", "ASA", "AAS"}
