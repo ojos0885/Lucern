@@ -420,7 +420,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 纯净的五水硫酸铜晶体如何分类？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 纯净的五水硫酸铜晶体如何分类？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_pure_mixture_allotrope_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_pure_mixture_allotrope_err",
@@ -575,7 +575,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 石墨和金刚石是什么关系？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 石墨和金刚石是什么关系？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_pure_mixture_allotrope_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_pure_mixture_allotrope_err",
@@ -761,7 +761,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 冰和液态纯水共存时有几种物质？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 冰和液态纯水共存时有几种物质？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_pure_mixture_allotrope_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_pure_mixture_allotrope_err",
@@ -904,7 +904,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 液氧汽化后仍只含氧分子，共有几种单质？　② 木炭中夹有少量灰分，整份样品怎样分类？",
+        "stem_zh": "① 在密闭容器中让部分纯液氧汽化，气、液两相共存。容器中有几种单质？　② 木炭中夹有少量灰分，整份样品怎样分类？",
         "expected_answer": "① 汽化后有一种单质　② 含灰分的木炭是混合物",
         "final_answer": "① 汽化后有一种单质　② 含灰分的木炭是混合物",
         "action_zh": "① 汽化后有一种单质　② 含灰分的木炭是混合物",
@@ -1138,7 +1138,7 @@
         "mode": "scenario_cartesian",
         "scenarios": [
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 溶液与胶体的分类依据是什么？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 溶液与胶体的分类依据是什么？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1200,7 +1200,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 悬浮颗粒直径约为2 μm，处在哪个粒径区间？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 悬浮颗粒直径约为2 μm，处在哪个粒径区间？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1293,7 +1293,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 石墨和金刚石是什么关系？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 石墨和金刚石是什么关系？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_pure_mixture_allotrope_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1324,7 +1324,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 提纯氢氧化铁胶体时用什么除去小离子？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 提纯氢氧化铁胶体时用什么除去小离子？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1355,7 +1355,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 氯化铁溶液中加入过量强碱，主要得到什么？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 氯化铁溶液中加入过量强碱，主要得到什么？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1417,7 +1417,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 冰和液态纯水共存时有几种物质？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 冰和液态纯水共存时有几种物质？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_pure_mixture_allotrope_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1479,7 +1479,7 @@
             "letter_w3": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 向胶体中加足量电解质后出现絮状物，发生了什么？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 向胶体中加足量电解质后出现絮状物，发生了什么？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1510,7 +1510,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 用氯化铁制氢氧化铁胶体，应把少量饱和溶液滴到哪里？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 用氯化铁制氢氧化铁胶体，应把少量饱和溶液滴到哪里？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1541,7 +1541,7 @@
             "misc_d": ""
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 纯净的五水硫酸铜晶体如何分类？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 纯净的五水硫酸铜晶体如何分类？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_pure_mixture_allotrope_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -1572,7 +1572,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？　② 氧气和臭氧混合后属于哪类物质？",
+            "sc": "① 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？　② 氧气和臭氧混合后属于哪类物质？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_pure_mixture_allotrope_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -2025,7 +2025,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 牛奶稀释后照入细光束，侧面看到亮路，光发生了什么？　② 一粒分散质直径约为0.5 nm，按粒径落在哪一类？",
+        "stem_zh": "① 牛奶稀释后照入细光束，侧面看到亮路，光发生了什么？　② 某分散系中分散质粒子的直径均约为0.5 nm，按粒径应怎样分类？",
         "expected_answer": "① 散射　② 溶液",
         "final_answer": "① 散射　② 溶液",
         "action_zh": "① 散射　② 溶液",
@@ -2352,7 +2352,7 @@
             "letter_w1": "D"
           },
           {
-            "sc": "① 氯化铁溶液中加入过量强碱，主要得到什么？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 氯化铁溶液中加入过量强碱，主要得到什么？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -2693,7 +2693,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 向胶体中加足量电解质后出现絮状物，发生了什么？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 向胶体中加足量电解质后出现絮状物，发生了什么？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -3003,7 +3003,7 @@
             "letter_w2": "D"
           },
           {
-            "sc": "① 提纯氢氧化铁胶体时用什么除去小离子？　② 用光束区分食盐水和淀粉胶体，哪杯出现明显光路？",
+            "sc": "① 提纯氢氧化铁胶体时用什么除去小离子？　② 用同一束光分别照射清洁的食盐水和淀粉胶体，从侧面观察，哪一杯中可见明显的光路？",
             "tag_w1": "hc_colloid_essence_err",
             "tag_w2": "hc_colloid_essence_err",
             "tag_w3": "hc_colloid_essence_err",
@@ -3146,7 +3146,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "① 制备氢氧化铁胶体时液体已呈红褐色，接下来怎么处理？　② 将含氯化钾的氢氧化铁胶体装入半透膜袋透析，能穿过膜的是哪种粒子？",
+        "stem_zh": "① 加热制备氢氧化铁胶体时，液体已呈红褐色且无沉淀，下一步怎么处理？　② 把混有氯化钾的氢氧化铁胶体装入半透膜袋，用蒸馏水渗析。所列两类粒子中，哪一类能通过膜？",
         "expected_answer": "① 停止加热　② 氯离子",
         "final_answer": "① 停止加热　② 氯离子",
         "action_zh": "① 停止加热　② 氯离子",

@@ -3209,6 +3209,28 @@ def test_intro_property_distractors_compare_physical_explanations_without_reveal
     assert seen == cases.keys(), (seen, cases.keys() - seen)
 
 
+def test_dispersion_classification_uses_particle_sizes_and_selective_permeability():
+    seen = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01.t01"):
+        if "淀粉胶体" in q and a == "淀粉胶体":
+            assert "侧面" in q and "光" in q
+            seen.add("light")
+        elif "液氧" in q:
+            assert "共存" in q and "只含" not in q and a == "汽化后有一种单质"
+            seen.add("phases")
+        elif "0.5 nm" in q:
+            assert "均" in q and "分散系" in q and a == "溶液"
+            seen.add("size")
+        elif "红褐色" in q and a == "停止加热":
+            assert "无沉淀" in q
+            seen.add("heating")
+        elif "氯化钾" in q and "半透膜" in q:
+            # Both K+ and Cl- can pass. Restrict the comparison to the options.
+            assert "所列" in q and "蒸馏水" in q and a == "氯离子"
+            seen.add("ions")
+    assert seen == {"light", "phases", "size", "heating", "ions"}
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
