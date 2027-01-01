@@ -2108,6 +2108,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
         (_J, 5),
         (_H, 5),
         (_H, 6),
+        (_J, 6),
     ],
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
@@ -9351,3 +9352,38 @@ def test_junior_u06_equilateral_half_sides_and_directed_rotations():
                 },
             )
     assert types == {"顶角", "底角"}
+
+
+def test_junior_u06_segment_substitution_and_realizable_integer_medians():
+    ends = set()
+    for item in _unit_questions(_J, 6, "t12.s1", "t12.s2"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, why = item["stem_zh"], item["steps"][-1]["action_zh"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        ans = int(item["final_answer"])
+        if "截取" in st:
+            assert len(v) == 3 and "内部" in st
+            a, b, c = v
+            assert 0 < b < a and a - b < c < a + b and "内部" in st and "平分" in st
+            assert "DE=CE" in why and ans == a - b + c
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(a + b + c): "jm_seg_point_order_omit",
+                    str(c): "coefficient_dropped",
+                    str(a - b): "formula_misapplied",
+                },
+            )
+        elif "中线" in st:
+            a, b = v[:2]
+            assert 0 < a < b and b - a < 2 * ans < a + b
+            assert "反过来" in why and "中点" in why
+            if "最大" in st:
+                ends.add((a + b) % 2)
+                assert 2 * (ans + 1) >= a + b
+            else:
+                assert "最小" in st and 2 * (ans - 1) <= b - a
+        else:
+            assert "延长" in st and "之间" in why and ans == sum(v)
+    assert ends == {0, 1}

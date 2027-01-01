@@ -17855,59 +17855,60 @@
         },
         "constraint": "1 <= val_w - val_v and val_w - val_v <= 6",
         "derived": {
-          "ok": "val_w-val_v",
-          "w1": "val_v+val_w",
-          "w2": "0",
-          "w3": "val_w"
+          "ok": "2*val_w+1-val_v",
+          "w1": "2*val_w+1+val_v",
+          "w2": "val_w+1",
+          "w3": "val_w-val_v",
+          "part_1": "val_w+1"
         }
       },
-      "stem_zh_template": "在射线 $AB$ 上从 $A$ 起依次有 $D,B$，$AB={val_w},AC={val_v}$，且按 $AD=AC$ 截取。求 $DB$。",
+      "stem_zh_template": "在三角形 $ABC$ 中，$AB={val_w},AC={val_v},BC={part_1}$。$AE$ 平分 $\\angle BAC$，$E$ 在线段 $BC$ 内部。在 $AB$ 上截取 $AD=AC$。求三角形 $BDE$ 的周长。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t12.s1",
-          "prompt_zh": "若 $AB>AC$，要在一条线段上直接表示 $AB-AC$，可以怎样截取？",
-          "action_zh": "在 $AB$ 上截 $AD=AC$，取 $DB$。",
-          "why_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+          "prompt_zh": "从线段的一端沿该线段截取较短的一段，求剩余部分的长度要用什么运算？",
+          "action_zh": "相减。",
+          "why_zh": "截取点在线段内部，整段的长度等于截取部分与剩余部分之和。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "在 $AC$ 内截取长为 $AB$ 的一段",
-            "B": "沿 $AB$ 向外延长 $AC$",
-            "C": "在 $AB$ 上截 $AD=AC$，取 $DB$"
+            "A": "相加",
+            "B": "平分",
+            "C": "相减"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_cong_vertex_order_swap",
-            "B": "jm_angle_bisector_perp_miss"
+            "A": "jm_seg_point_order_omit",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$。",
-              "text_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$。"
+              "prompt_zh": "从一个端点走到另一个端点要经过哪两段？",
+              "text_zh": "从一个端点走到另一个端点要经过哪两段？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $\\angle A$ 的平分线与 $DC$ 相交，$AD=AC$ 能用来构造两个全等三角形吗？",
-              "text_zh": "若 $\\angle A$ 的平分线与 $DC$ 相交，$AD=AC$ 能用来构造两个全等三角形吗？",
+              "prompt_zh": "在射线 $AB$ 上，点 $E$ 位于 $B$ 的外侧，点 $B$ 介于 $A,E$ 之间。哪条线段最长？",
+              "text_zh": "在射线 $AB$ 上，点 $E$ 位于 $B$ 的外侧，点 $B$ 介于 $A,E$ 之间。哪条线段最长？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$BE$",
+                "$AE$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$AE$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "在 $AB$ 上截 $AD=AC$，取 $DB$。证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
-              "text_zh": "在 $AB$ 上截 $AD=AC$，取 $DB$。证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。"
+              "prompt_zh": "相减。截取点在线段内部，整段的长度等于截取部分与剩余部分之和。",
+              "text_zh": "相减。截取点在线段内部，整段的长度等于截取部分与剩余部分之和。"
             }
           ]
         },
@@ -17915,9 +17916,9 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u06.t12.s1",
-          "prompt_zh": "在射线 $AB$ 上从 $A$ 起依次有 $D,B$，$AB={val_w},AC={val_v}$，且按 $AD=AC$ 截取。求 $DB$。",
-          "action_zh": "从长线段上截去与短段等长的部分，余下 $DB=AB-AD$。",
-          "why_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+          "prompt_zh": "在三角形 $ABC$ 中，$AB={val_w},AC={val_v},BC={part_1}$。$AE$ 平分 $\\angle BAC$，$E$ 在线段 $BC$ 内部。在 $AB$ 上截取 $AD=AC$。求三角形 $BDE$ 的周长。",
+          "action_zh": "由 $AD=AC$、$\\angle DAE=\\angle CAE$ 和公共边 $AE$，按边角边得 $\\triangle ADE\\cong\\triangle ACE$，故 $DE=CE$。因此 $BE+DE=BC$，而 $BD=AB-AC$，周长为 ${val_w}-{val_v}+{part_1}$。",
+          "why_zh": "用角平分线和截取的等长线段构造全等，把两段之和换成已知边长。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -17928,36 +17929,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_isosceles_case_split_miss",
-            "B": "jm_cong_vertex_order_swap",
-            "C": "jm_angle_bisector_perp_miss"
+            "A": "formula_misapplied",
+            "B": "coefficient_dropped",
+            "C": "jm_seg_point_order_omit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
-              "text_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。"
+              "prompt_zh": "要把 $DE$ 代换成 $BC$ 上的线段，可比较哪两个三角形？",
+              "text_zh": "要把 $DE$ 代换成 $BC$ 上的线段，可比较哪两个三角形？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $AB>AC$，要在一条线段上直接表示 $AB-AC$，可以怎样截取？",
-              "text_zh": "若 $AB>AC$，要在一条线段上直接表示 $AB-AC$，可以怎样截取？",
+              "prompt_zh": "从线段的一端沿该线段截取较短的一段，求剩余部分的长度要用什么运算？",
+              "text_zh": "从线段的一端沿该线段截取较短的一段，求剩余部分的长度要用什么运算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "在 $AC$ 内截取长为 $AB$ 的一段",
-                "沿 $AB$ 向外延长 $AC$",
-                "在 $AB$ 上截 $AD=AC$，取 $DB$"
+                "相加",
+                "平分",
+                "相减"
               ],
-              "sub_expected": "在 $AB$ 上截 $AD=AC$，取 $DB$",
+              "sub_expected": "相减",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "从长线段上截去与短段等长的部分，余下 $DB=AB-AD$。因此，答案为${ok}$。",
-              "text_zh": "从长线段上截去与短段等长的部分，余下 $DB=AB-AD$。因此，答案为${ok}$。"
+              "prompt_zh": "由 $AD=AC$、$\\angle DAE=\\angle CAE$ 和公共边 $AE$，按边角边得 $\\triangle ADE\\cong\\triangle ACE$，故 $DE=CE$。因此 $BE+DE=BC$，而 $BD=AB-AC$，周长为 ${val_w}-{val_v}+{part_1}$。因此，答案为{ok}。",
+              "text_zh": "由 $AD=AC$、$\\angle DAE=\\angle CAE$ 和公共边 $AE$，按边角边得 $\\triangle ADE\\cong\\triangle ACE$，故 $DE=CE$。因此 $BE+DE=BC$，而 $BD=AB-AC$，周长为 ${val_w}-{val_v}+{part_1}$。因此，答案为{ok}。"
             }
           ]
         }
@@ -17966,17 +17967,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "jm_angle_bisector_perp_miss"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "key": "D",
@@ -17989,19 +17990,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_bisector_perp_miss"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "is_correct": true,
@@ -18013,21 +18014,21 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+          "point_zh": "用角平分线和截取的等长线段构造全等，把两段之和换成已知边长。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "从长线段上截去与短段等长的部分，余下 $DB=AB-AD$。",
+          "point_zh": "由 $AD=AC$、$\\angle DAE=\\angle CAE$ 和公共边 $AE$，按边角边得 $\\triangle ADE\\cong\\triangle ACE$，故 $DE=CE$。因此 $BE+DE=BC$，而 $BD=AB-AC$，周长为 ${val_w}-{val_v}+{part_1}$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$。",
+          "point_zh": "要把 $DE$ 代换成 $BC$ 上的线段，可比较哪两个三角形？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:solve(val_v+x-val_w,x)[0]",
+      "reference_solver": "sympy:val_w-val_v+(val_w+1)",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u06.t12.s1",
         "atlas_kc_id": "j_math.u06.t12.s1",
@@ -18044,8 +18045,8 @@
         "stem_zh": "为比较 $AB+CD$ 与第三条线段，延长 $AB$ 到 $E$，使 $BE=CD=2$。若 $AB=3$，求 $AE$。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "$B$ 在 $A,E$ 之间，故延长后的 $AE$ 正好等于两段之和。",
-        "why_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+        "action_zh": "点 $B$ 位于 $A,E$ 之间，所以 $AE=AB+BE=3+2=5$。",
+        "why_zh": "先按延长方向写出三点顺序。",
         "final_options": [
           {
             "key": "A",
@@ -18055,17 +18056,17 @@
           {
             "key": "B",
             "text": "1",
-            "misconception_code": "jm_angle_bisector_perp_miss"
+            "misconception_code": "jm_seg_point_order_omit"
           },
           {
             "key": "C",
             "text": "5/2",
-            "misconception_code": "jm_cong_vertex_order_swap"
+            "misconception_code": "jm_tri_midline_parallel_half"
           },
           {
             "key": "D",
-            "text": "6",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "text": "3",
+            "misconception_code": "coefficient_dropped"
           }
         ],
         "steps": [
@@ -18073,45 +18074,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t12.s1",
-            "prompt_zh": "若 $\\angle A$ 的平分线与 $DC$ 相交，$AD=AC$ 能用来构造两个全等三角形吗？",
-            "action_zh": "是。证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
-            "why_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+            "prompt_zh": "在射线 $AB$ 上，点 $E$ 位于 $B$ 的外侧，点 $B$ 介于 $A,E$ 之间。哪条线段最长？",
+            "action_zh": "$AE$。",
+            "why_zh": "点的顺序为 $A,B,E$，整段 $AE$ 由 $AB$ 与 $BE$ 首尾相接而成。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$BE$",
+              "B": "$AE$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_angle_bisector_perp_miss"
+              "A": "jm_seg_point_order_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$",
-                "text_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$"
+                "prompt_zh": "哪个点是两条较短线段的公共端点？",
+                "text_zh": "哪个点是两条较短线段的公共端点？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $AB>AC$，要在一条线段上直接表示 $AB-AC$，可以怎样截取？",
-                "text_zh": "若 $AB>AC$，要在一条线段上直接表示 $AB-AC$，可以怎样截取？",
+                "prompt_zh": "从线段的一端沿该线段截取较短的一段，求剩余部分的长度要用什么运算？",
+                "text_zh": "从线段的一端沿该线段截取较短的一段，求剩余部分的长度要用什么运算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "沿 $AB$ 向外延长 $AC$",
-                  "在 $AC$ 内截取长为 $AB$ 的一段",
-                  "在 $AB$ 上截 $AD=AC$，取 $DB$"
+                  "相加",
+                  "平分",
+                  "相减"
                 ],
-                "sub_expected": "在 $AB$ 上截 $AD=AC$，取 $DB$",
+                "sub_expected": "相减",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
-                "text_zh": "是。证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。"
+                "prompt_zh": "$AE$。点的顺序为 $A,B,E$，整段 $AE$ 由 $AB$ 与 $BE$ 首尾相接而成。",
+                "text_zh": "$AE$。点的顺序为 $A,B,E$，整段 $AE$ 由 $AB$ 与 $BE$ 首尾相接而成。"
               }
             ]
           },
@@ -18120,47 +18121,47 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t12.s1",
             "prompt_zh": "为比较 $AB+CD$ 与第三条线段，延长 $AB$ 到 $E$，使 $BE=CD=2$。若 $AB=3$，求 $AE$。",
-            "action_zh": "$B$ 在 $A,E$ 之间，故延长后的 $AE$ 正好等于两段之和。",
-            "why_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+            "action_zh": "点 $B$ 位于 $A,E$ 之间，所以 $AE=AB+BE=3+2=5$。",
+            "why_zh": "先按延长方向写出三点顺序。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "5",
               "B": "1",
               "C": "5/2",
-              "D": "6"
+              "D": "3"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_angle_bisector_perp_miss",
-              "C": "jm_cong_vertex_order_swap",
-              "D": "jm_isosceles_case_split_miss"
+              "B": "jm_seg_point_order_omit",
+              "C": "jm_tri_midline_parallel_half",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
-                "text_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。"
+                "prompt_zh": "哪一段是新接上去的？",
+                "text_zh": "哪一段是新接上去的？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\angle A$ 的平分线与 $DC$ 相交，$AD=AC$ 能用来构造两个全等三角形吗？",
-                "text_zh": "若 $\\angle A$ 的平分线与 $DC$ 相交，$AD=AC$ 能用来构造两个全等三角形吗？",
+                "prompt_zh": "在射线 $AB$ 上，点 $E$ 位于 $B$ 的外侧，点 $B$ 介于 $A,E$ 之间。哪条线段最长？",
+                "text_zh": "在射线 $AB$ 上，点 $E$ 位于 $B$ 的外侧，点 $B$ 介于 $A,E$ 之间。哪条线段最长？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$BE$",
+                  "$AE$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$AE$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$B$ 在 $A,E$ 之间，故延长后的 $AE$ 正好等于两段之和。因此，答案为$5$。",
-                "text_zh": "$B$ 在 $A,E$ 之间，故延长后的 $AE$ 正好等于两段之和。因此，答案为$5$。"
+                "prompt_zh": "点 $B$ 位于 $A,E$ 之间，所以 $AE=AB+BE=3+2=5$。所以选 5。",
+                "text_zh": "点 $B$ 位于 $A,E$ 之间，所以 $AE=AB+BE=3+2=5$。所以选 5。"
               }
             ]
           }
@@ -18168,17 +18169,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "证明线段和差时，可截长或补短，把和差变成一段，再用公共边、角平分线或等腰三角形性质寻找对应关系。",
+            "point_zh": "先按延长方向写出三点顺序。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "$B$ 在 $A,E$ 之间，故延长后的 $AE$ 正好等于两段之和。",
+            "point_zh": "点 $B$ 位于 $A,E$ 之间，所以 $AE=AB+BE=3+2=5$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $AB=9,AC=4$，在 $AB$ 上截 $AD=4$ 后 $DB=5$。",
+            "point_zh": "哪一段是新接上去的？",
             "required": false
           }
         ],
@@ -18210,160 +18211,160 @@
           "val_w": 3,
           "sc": "三角形 $ABC$ 中 $AB=2,AC=3$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "2",
-          "w1": "5",
+          "w1": "4",
           "w2": "3",
-          "w3": "4",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $3-2<2AD<3+2$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<5$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=2$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $2$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "三角形 $ABC$ 中 $AB=3,AC=4$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "3",
-          "w1": "7",
+          "w1": "6",
           "w2": "4",
-          "w3": "6",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $4-3<2AD<4+3$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=3$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $3$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "三角形 $ABC$ 中 $AB=4,AC=5$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "4",
-          "w1": "9",
+          "w1": "8",
           "w2": "5",
-          "w3": "8",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $5-4<2AD<5+4$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<9$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=4$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $4$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "三角形 $ABC$ 中 $AB=5,AC=6$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "5",
-          "w1": "11",
+          "w1": "10",
           "w2": "6",
-          "w3": "10",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $6-5<2AD<6+5$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<11$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=5$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $5$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "三角形 $ABC$ 中 $AB=6,AC=7$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "6",
-          "w1": "13",
+          "w1": "12",
           "w2": "7",
-          "w3": "12",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $7-6<2AD<7+6$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<13$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=6$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $6$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "三角形 $ABC$ 中 $AB=7,AC=8$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "7",
-          "w1": "15",
+          "w1": "14",
           "w2": "8",
-          "w3": "14",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $8-7<2AD<8+7$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<15$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=7$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $7$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "三角形 $ABC$ 中 $AB=8,AC=9$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "8",
-          "w1": "17",
+          "w1": "16",
           "w2": "9",
-          "w3": "16",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $9-8<2AD<9+8$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<17$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=8$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $8$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "三角形 $ABC$ 中 $AB=9,AC=10$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "9",
-          "w1": "19",
+          "w1": "18",
           "w2": "10",
-          "w3": "18",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $10-9<2AD<10+9$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<19$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=9$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $9$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "三角形 $ABC$ 中 $AB=10,AC=11$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "10",
-          "w1": "21",
+          "w1": "20",
           "w2": "11",
-          "w3": "20",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $11-10<2AD<11+10$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<21$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=10$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $10$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "三角形 $ABC$ 中 $AB=11,AC=12$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "11",
-          "w1": "23",
+          "w1": "22",
           "w2": "12",
-          "w3": "22",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $12-11<2AD<12+11$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<23$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=11$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $11$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "三角形 $ABC$ 中 $AB=12,AC=13$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "12",
-          "w1": "25",
+          "w1": "24",
           "w2": "13",
-          "w3": "24",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $13-12<2AD<13+12$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<25$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=12$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $12$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "三角形 $ABC$ 中 $AB=13,AC=14$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "13",
-          "w1": "27",
+          "w1": "26",
           "w2": "14",
-          "w3": "26",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $14-13<2AD<14+13$，取严格小于半和的最大整数。"
+          "w3": "1/2",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $1<2AD<27$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=13$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $13$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "三角形 $ABC$ 中 $AB=2,AC=4$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "2",
-          "w1": "6",
-          "w2": "4",
-          "w3": "5",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $4-2<2AD<4+2$，取严格小于半和的最大整数。"
+          "w1": "5",
+          "w2": "3",
+          "w3": "1",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $2<2AD<6$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=2$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $2$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "三角形 $ABC$ 中 $AB=3,AC=5$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "3",
-          "w1": "8",
-          "w2": "5",
-          "w3": "7",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $5-3<2AD<5+3$，取严格小于半和的最大整数。"
+          "w1": "7",
+          "w2": "4",
+          "w3": "1",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $2<2AD<8$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=3$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $3$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "三角形 $ABC$ 中 $AB=4,AC=6$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "4",
-          "w1": "10",
-          "w2": "6",
-          "w3": "9",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $6-4<2AD<6+4$，取严格小于半和的最大整数。"
+          "w1": "9",
+          "w2": "5",
+          "w3": "1",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $2<2AD<10$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=4$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $4$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "三角形 $ABC$ 中 $AB=5,AC=7$，$AD$ 为 $BC$ 边上的中线。求满足条件的最大整数中线长。",
           "ok": "5",
-          "w1": "12",
-          "w2": "7",
-          "w3": "11",
-          "reason": "延长 $AD$ 至 $E$ 使 $DE=AD$，则 $BE=AC$，由三角形 $ABE$ 得 $7-5<2AD<7+5$，取严格小于半和的最大整数。"
+          "w1": "11",
+          "w2": "6",
+          "w3": "1",
+          "reason": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由三边关系得 $2<2AD<12$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。取 $AD=5$ 满足条件，再增大一就达到或超过上界，所以最大整数为 $5$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -18373,46 +18374,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t12.s2",
-          "prompt_zh": "延长中线 $AD$ 到 $E$ 使 $DE=AD$，为何 $\\triangle ADC$ 与 $\\triangle EDB$ 全等？",
-          "action_zh": "两组边对应相等且夹角为对顶角。",
-          "why_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+          "prompt_zh": "把三角形的中线向外延长一倍，得到一条新线段。原中线的另一端点即原底边中点，在新线段上是什么位置？",
+          "action_zh": "中点。",
+          "why_zh": "延长部分与原中线等长，新线段被原底边的中点平分。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "仅凭一组对顶角相等",
-            "B": "两组边对应相等且夹角为对顶角",
-            "C": "仅凭 $AD=DE$"
+            "A": "外端点",
+            "B": "中点",
+            "C": "三等分点"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_cong_vertex_order_swap",
-            "C": "jm_tri_side_ineq_eq_ok"
+            "A": "jm_seg_point_order_omit",
+            "C": "jm_tri_midline_parallel_half"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四。",
-              "text_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四。"
+              "prompt_zh": "画图标出两段等长的部分。",
+              "text_zh": "画图标出两段等长的部分。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "倍长中线后，可把中线长直接当作倍长后整条边的长度吗？",
-              "text_zh": "倍长中线后，可把中线长直接当作倍长后整条边的长度吗？",
+              "prompt_zh": "三角形的第三边长能恰好等于另外两边长之差的绝对值吗？",
+              "text_zh": "三角形的第三边长能恰好等于另外两边长之差的绝对值吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "能",
+                "不能"
               ],
-              "sub_expected": "否",
+              "sub_expected": "不能",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两组边对应相等且夹角为对顶角。中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
-              "text_zh": "两组边对应相等且夹角为对顶角。中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。"
+              "prompt_zh": "中点。延长部分与原中线等长，新线段被原底边的中点平分。",
+              "text_zh": "中点。延长部分与原中线等长，新线段被原底边的中点平分。"
             }
           ]
         },
@@ -18422,7 +18423,7 @@
           "kc_id": "j_math.u06.t12.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+          "why_zh": "中线的两倍是新三角形的一边。严格上下界之间的长度还要说明可以构造。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -18433,36 +18434,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_tri_side_ineq_eq_ok",
-            "B": "jm_cong_vertex_order_swap",
-            "D": "jm_ineq_endpt_open_closed"
+            "A": "jm_ineq_endpt_open_closed",
+            "B": "jm_tri_midline_parallel_half",
+            "D": "jm_tri_side_ineq_eq_ok"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
-              "text_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。"
+              "prompt_zh": "先写出两倍中线长的上下界，再检验整数。",
+              "text_zh": "先写出两倍中线长的上下界，再检验整数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "延长中线 $AD$ 到 $E$ 使 $DE=AD$，为何 $\\triangle ADC$ 与 $\\triangle EDB$ 全等？",
-              "text_zh": "延长中线 $AD$ 到 $E$ 使 $DE=AD$，为何 $\\triangle ADC$ 与 $\\triangle EDB$ 全等？",
+              "prompt_zh": "把三角形的中线向外延长一倍，得到一条新线段。原中线的另一端点即原底边中点，在新线段上是什么位置？",
+              "text_zh": "把三角形的中线向外延长一倍，得到一条新线段。原中线的另一端点即原底边中点，在新线段上是什么位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "仅凭一组对顶角相等",
-                "两组边对应相等且夹角为对顶角",
-                "仅凭 $AD=DE$"
+                "外端点",
+                "中点",
+                "三等分点"
               ],
-              "sub_expected": "两组边对应相等且夹角为对顶角",
+              "sub_expected": "中点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -18471,12 +18472,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "jm_tri_midline_parallel_half"
         },
         {
           "key": "C",
@@ -18486,7 +18487,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "eedi_choices": [
@@ -18494,13 +18495,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_tri_side_ineq_eq_ok"
+          "misconception_code": "jm_ineq_endpt_open_closed"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "jm_tri_midline_parallel_half"
         },
         {
           "is_correct": true,
@@ -18512,13 +18513,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+          "point_zh": "中线的两倍是新三角形的一边。严格上下界之间的长度还要说明可以构造。",
           "required": true
         },
         {
@@ -18528,7 +18529,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四。",
+          "point_zh": "先写出两倍中线长的上下界，再检验整数。",
           "required": false
         }
       ],
@@ -18546,31 +18547,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "三角形 $ABC$ 中 $AD$ 为中线，$AD=2$。延长 $AD$ 到 $E$ 使 $DE=AD$，求 $AE$。",
-        "expected_answer": "4",
-        "final_answer": "4",
-        "action_zh": "$D$ 是 $AE$ 的中点，倍长后整段是原中线两倍。",
-        "why_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+        "stem_zh": "在三角形 $ABC$ 中，$AB=5,AC=9$，$AD$ 为 $BC$ 边上的中线。把 $AD$ 延长一倍到 $E$，求中线 $AD$ 可能取到的最小整数长度。",
+        "expected_answer": "3",
+        "final_answer": "3",
+        "action_zh": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由 $9-5<AE<9+5$ 得 $2<AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。故最小整数为 $3$。",
+        "why_zh": "中线的两倍必须严格大于另外两边长度之差。",
         "final_options": [
           {
             "key": "A",
-            "text": "4",
+            "text": "3",
             "is_correct": "true"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "jm_cong_vertex_order_swap"
-          },
-          {
-            "key": "C",
-            "text": "√8",
             "misconception_code": "jm_tri_side_ineq_eq_ok"
           },
           {
-            "key": "D",
+            "key": "C",
             "text": "6",
             "misconception_code": "jm_ineq_endpt_open_closed"
+          },
+          {
+            "key": "D",
+            "text": "5",
+            "misconception_code": "jm_tri_midline_parallel_half"
           }
         ],
         "steps": [
@@ -18578,45 +18579,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t12.s2",
-            "prompt_zh": "倍长中线后，可把中线长直接当作倍长后整条边的长度吗？",
-            "action_zh": "否。中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
-            "why_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+            "prompt_zh": "三角形的第三边长能恰好等于另外两边长之差的绝对值吗？",
+            "action_zh": "不能。",
+            "why_zh": "取等号时三点共线，图形退化。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "能",
+              "B": "不能"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_cong_vertex_order_swap"
+              "A": "jm_tri_side_ineq_eq_ok"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四",
-                "text_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四"
+                "prompt_zh": "试着把较短的边沿着较长的边放置。",
+                "text_zh": "试着把较短的边沿着较长的边放置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "延长中线 $AD$ 到 $E$ 使 $DE=AD$，为何 $\\triangle ADC$ 与 $\\triangle EDB$ 全等？",
-                "text_zh": "延长中线 $AD$ 到 $E$ 使 $DE=AD$，为何 $\\triangle ADC$ 与 $\\triangle EDB$ 全等？",
+                "prompt_zh": "把三角形的中线向外延长一倍，得到一条新线段。原中线的另一端点即原底边中点，在新线段上是什么位置？",
+                "text_zh": "把三角形的中线向外延长一倍，得到一条新线段。原中线的另一端点即原底边中点，在新线段上是什么位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "仅凭 $AD=DE$",
-                  "两组边对应相等且夹角为对顶角",
-                  "仅凭一组对顶角相等"
+                  "外端点",
+                  "中点",
+                  "三等分点"
                 ],
-                "sub_expected": "两组边对应相等且夹角为对顶角",
+                "sub_expected": "中点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
-                "text_zh": "否。中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。"
+                "prompt_zh": "不能。取等号时三点共线，图形退化。",
+                "text_zh": "不能。取等号时三点共线，图形退化。"
               }
             ]
           },
@@ -18624,48 +18625,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t12.s2",
-            "prompt_zh": "三角形 $ABC$ 中 $AD$ 为中线，$AD=2$。延长 $AD$ 到 $E$ 使 $DE=AD$，求 $AE$。",
-            "action_zh": "$D$ 是 $AE$ 的中点，倍长后整段是原中线两倍。",
-            "why_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+            "prompt_zh": "在三角形 $ABC$ 中，$AB=5,AC=9$，$AD$ 为 $BC$ 边上的中线。把 $AD$ 延长一倍到 $E$，求中线 $AD$ 可能取到的最小整数长度。",
+            "action_zh": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由 $9-5<AE<9+5$ 得 $2<AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。故最小整数为 $3$。",
+            "why_zh": "中线的两倍必须严格大于另外两边长度之差。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "4",
+              "A": "3",
               "B": "2",
-              "C": "√8",
-              "D": "6"
+              "C": "6",
+              "D": "5"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_cong_vertex_order_swap",
-              "C": "jm_tri_side_ineq_eq_ok",
-              "D": "jm_ineq_endpt_open_closed"
+              "B": "jm_tri_side_ineq_eq_ok",
+              "C": "jm_ineq_endpt_open_closed",
+              "D": "jm_tri_midline_parallel_half"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
-                "text_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。"
+                "prompt_zh": "下端点能取到吗？",
+                "text_zh": "下端点能取到吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "倍长中线后，可把中线长直接当作倍长后整条边的长度吗？",
-                "text_zh": "倍长中线后，可把中线长直接当作倍长后整条边的长度吗？",
+                "prompt_zh": "三角形的第三边长能恰好等于另外两边长之差的绝对值吗？",
+                "text_zh": "三角形的第三边长能恰好等于另外两边长之差的绝对值吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "能",
+                  "不能"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "不能",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$D$ 是 $AE$ 的中点，倍长后整段是原中线两倍。因此，答案为$4$。",
-                "text_zh": "$D$ 是 $AE$ 的中点，倍长后整段是原中线两倍。因此，答案为$4$。"
+                "prompt_zh": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由 $9-5<AE<9+5$ 得 $2<AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。故最小整数为 $3$。所以选 3。",
+                "text_zh": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由 $9-5<AE<9+5$ 得 $2<AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。故最小整数为 $3$。所以选 3。"
               }
             ]
           }
@@ -18673,21 +18674,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "中线给一组等长线段，倍长给另一组，再用对顶角构成边角边，把两侧边和两倍中线放进一个三角形。",
+            "point_zh": "中线的两倍必须严格大于另外两边长度之差。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "$D$ 是 $AE$ 的中点，倍长后整段是原中线两倍。",
+            "point_zh": "延长 $AD$ 到 $E$ 使 $DE=AD$。由两组等边和对顶角，得 $\\triangle BDE\\cong\\triangle CDA$，故 $BE=AC$。由 $9-5<AE<9+5$ 得 $2<AD<7$。反过来，在这个严格范围内可用 $AB,AC,2AD$ 作三角形 $ABE$，取 $AE$ 中点 $D$，再将 $B$ 关于 $D$ 对称到 $C$，就得到所需中线。故最小整数为 $3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两边长为三和五时，所夹顶角引出的中线长严格大于一且小于四。",
+            "point_zh": "下端点能取到吗？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:2+2"
+        "reference_solver": "sympy:floor((9-5)/2)+1"
       },
       "variants_count": 16,
       "verified_50_seeds": true,

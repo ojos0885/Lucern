@@ -1560,9 +1560,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_angle_bisector_perp_miss",
-        "jm_cong_vertex_order_swap",
-        "jm_isosceles_case_split_miss"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1602,9 +1603,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_cong_vertex_order_swap",
+        "jm_tri_midline_parallel_half",
+        "jm_ineq_endpt_open_closed",
         "jm_tri_side_ineq_eq_ok",
-        "jm_ineq_endpt_open_closed"
+        "jm_seg_point_order_omit"
       ],
       "verifier_binding": {
         "plugin": "math_school",
