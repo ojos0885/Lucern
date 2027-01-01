@@ -29,7 +29,7 @@ from deeptutor.learning.grading import (
 from deeptutor.learning.models import LessonPhaseState
 from deeptutor.learning.storage import LearningStore
 from deeptutor.learning.whiteboard_compiler import WhiteboardLessonDeck, WhiteboardQuickCheckSpec
-from deeptutor.services.practice.grading import grade_deterministic
+from deeptutor.services.practice.grading import _fold, grade_deterministic
 from deeptutor.services.practice.offloading_guard import evaluate_offloading_guard
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
 
@@ -100,11 +100,18 @@ def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -
     for frame in deck.frames:
         qc = frame.quick_check
         if (
-            qc is not None and qc.check_id and frame.frame_id
-            and qc.kc_id == deck.kp_id and qc.anchor_frame_id == frame.frame_id
+            qc is not None
+            and qc.check_id
+            and frame.frame_id
+            and qc.kc_id == deck.kp_id
+            and qc.anchor_frame_id == frame.frame_id
             and qc.question_zh.strip()
-            and (qc.expected_answer_canonical.strip() or any(v.strip() for v in qc.accepted_variants)
-                 or qc.sympy_expr or qc.must_include_any)
+            and (
+                qc.expected_answer_canonical.strip()
+                or any(v.strip() for v in qc.accepted_variants)
+                or qc.sympy_expr
+                or qc.must_include_any
+            )
             and frame_counts[frame.frame_id] == check_counts[qc.check_id] == 1
         ):
             checks[frame.frame_id, qc.check_id] = qc.model_copy(deep=True)
@@ -120,13 +127,18 @@ def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -
 
 
 def _resolve_quick_check_spec(
-    store: LearningStore, path_id: str, kp_id: str, deck_id: str | None,
-    frame_id: str, check_id: str,
+    store: LearningStore,
+    path_id: str,
+    kp_id: str,
+    deck_id: str | None,
+    frame_id: str,
+    check_id: str,
 ) -> tuple[str, WhiteboardQuickCheckSpec, set[str]]:
     scope = (store.event_scope, path_id, kp_id)
     with _snapshot_lock:
         key = (
-            (*scope, deck_id) if deck_id is not None
+            (*scope, deck_id)
+            if deck_id is not None
             else next((k for k in reversed(_snapshots) if k[:3] == scope), None)
         )
         if key is not None and key in _snapshots:
@@ -135,6 +147,49 @@ def _resolve_quick_check_spec(
             if expires > time.monotonic() and match is not None:
                 return key[3], match, {cid for _, cid in checks}
     raise WhiteboardReloadRequired("Reload the whiteboard lesson before retrying this check.")
+
+
+_SUBSCRIPT_DIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def assignment_label(label: str) -> str:
+    from .math_verifier import _split_math_lhs
+
+    label = re.sub(r"\\(?:mid|vert)(?![a-zA-Z])", "|", label)
+    label = re.sub(r"[₀-₉]+", lambda m: "_" + m[0].translate(_SUBSCRIPT_DIGITS), label)
+    folded = _fold(label, preserve_case=True)
+    name, _ = _split_math_lhs(folded + "=0")
+    return name or folded
+
+
+def named_answer_pair(key: str, answer: str) -> tuple[str, str] | None:
+    """Unwrap equal names, preserving full equations for legitimate rearrangements.
+
+    None means the submission changes a declared target. Some domain checkers
+    only compare right sides, so they must not grade mismatched assignments.
+    """
+    from .math_verifier import check_symbolic_equivalence
+
+    expected = _fold(key, preserve_case=True)
+    submitted = _fold(answer, preserve_case=True)
+    if expected.count("=") != 1 or re.search(r"[<>!=]=", expected + " " + submitted):
+        return key, answer
+    if submitted.count("=") != 1:
+        return None
+    lhs, rhs = expected.split("=")
+    left, right = submitted.split("=")
+    if not (lhs and rhs and left and right) or re.search(r"[,，.;；。]$", left):
+        return None
+    target = assignment_label(lhs)
+    if assignment_label(left) == target:
+        return rhs, right
+    if assignment_label(right) == target:
+        return rhs, left
+
+    # An equivalent equation can solve for a different variable, e.g.
+    # y=x/2 for x=2y. Keep both sides through the subject verifier.
+    equivalent, _ = check_symbolic_equivalence(answer, key, strip_lhs=False)
+    return (key, answer) if equivalent is True else None
 
 
 def _tier1_sympy_grade(
@@ -157,8 +212,14 @@ def _tier1_sympy_grade(
     for target in dict.fromkeys((primary, spec.sympy_expr, *spec.accepted_variants)):
         if not target or not str(target).strip():
             continue
+        key, submitted = target.replace("＝", "="), answer.replace("＝", "=")
+        if "=" in key and "=" in submitted and not subject_id.endswith("_chem"):
+            pair = named_answer_pair(key, submitted)
+            if pair is None:
+                continue
+            key, submitted = pair
         result = grade_deterministic(
-            target, answer, question=spec.question_zh, subject_id=subject_id, language="zh"
+            key, submitted, question=spec.question_zh, subject_id=subject_id, language="zh"
         )
         if result.correct is True:
             return "correct", ""
@@ -224,8 +285,10 @@ def _tier2_anchor_grade(
     groups = [[kw for kw in group if kw.strip()] for group in spec.must_include_any]
     groups = [group for group in groups if group]
     if groups:
-        if not targets and has_negation(cleaned_answer) and not any(
-            has_negation(kw) for group in groups for kw in group
+        if (
+            not targets
+            and has_negation(cleaned_answer)
+            and not any(has_negation(kw) for group in groups for kw in group)
         ):
             return "uncertain", None
 
@@ -280,7 +343,10 @@ def _build_safe_feedback(
         return nudge, "Watch out for the common trap—recheck the condition on the board."
 
     # uncertain
-    nudge = spec.gentle_nudge_zh or "暂未完全匹配标准要点，可以先点「定位板书」回看核心公式与条件后再试一次。"
+    nudge = (
+        spec.gentle_nudge_zh
+        or "暂未完全匹配标准要点，可以先点「定位板书」回看核心公式与条件后再试一次。"
+    )
     if is_strict:
         nudge = "请结合板书核心定义与成立条件再独立思考一次（自律锁模式下不直接提示答案）。"
     return nudge, "Not quite clear yet—review the board anchor and try again."
@@ -297,7 +363,7 @@ async def _tier3_tutor_fallback(
     is_strict = guidance_policy == "strict_lock"
     if allow_llm and cleaned_answer:
         try:
-            from deeptutor.services.llm import LLMConfigError, complete
+            from deeptutor.services.llm import complete
             from deeptutor.services.llm.config import get_llm_config
 
             get_llm_config()
@@ -384,7 +450,9 @@ async def grade_quick_check(
 
     if not guidance_policy:
         try:
-            from deeptutor.services.settings.interface_settings import resolve_effective_guidance_mode
+            from deeptutor.services.settings.interface_settings import (
+                resolve_effective_guidance_mode,
+            )
 
             guidance_policy = resolve_effective_guidance_mode("practice")
         except Exception:
@@ -431,7 +499,9 @@ async def grade_quick_check(
     if path_id:
         with store.transaction(path_id, create=False) as tx:
             # Recheck after a possible model wait, including a legacy client's current deck.
-            if issued != _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id):
+            if issued != _resolve_quick_check_spec(
+                store, path_id, kp_id, deck_id, frame_id, check_id
+            ):
                 raise WhiteboardReloadRequired("The whiteboard lesson changed. Reload and retry.")
             progress = tx.progress
             previous = progress.whiteboard_deck_ids.get(kp_id)
@@ -449,7 +519,9 @@ async def grade_quick_check(
                 elif phase.phase in {"p1_hook", "p2_build"}:
                     phase.phase = "p3_l0_demo"
             if (
-                fresh_pass or previous != version or raw_ids != sorted(passed)
+                fresh_pass
+                or previous != version
+                or raw_ids != sorted(passed)
                 or progress.whiteboard_last_frame.get(kp_id) != frame_id
             ):
                 progress.familiar_progress[kp_id] = new_familiar

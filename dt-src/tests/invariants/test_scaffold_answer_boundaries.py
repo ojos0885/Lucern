@@ -215,3 +215,115 @@ def test_a_partial_equation_cannot_advance_or_unlock_later_steps(tmp_path, reque
     fixed = submit("s1", "x=15")
     assert fixed["is_correct"] and fixed["next_step_index"] == 1
     assert submit("s2", "x+1=16")["session_completed"]
+
+
+@pytest.mark.parametrize("kind", ["numeric", "equation", "symbolic", "short"])
+@pytest.mark.parametrize(
+    ("subject", "target", "wrong"),
+    [
+        ("u_calc", "x=15", "y=15"),
+        ("u_calc", "x=15", "x+1=15"),
+        ("u_calc", "x+1=15", "x=15"),
+        ("u_calc", "x+1=15", "y=15"),
+        ("u_calc", "x＝15", "y＝15"),
+        ("j_phys", "x=15", "x=y=15"),
+        ("u_calc", "x=15", "2x=15"),
+        ("u_calc", "x=15", "1=15"),
+        ("u_calc", "x=15", "x)=15"),
+        ("u_calc", "x=15", "x,=15"),
+        ("u_calc", "x=15", "x.=15"),
+        ("u_calc", "x=15", "x=﹦15"),
+        ("j_phys", "v_1=15", "v₂=15"),
+        ("j_phys", "v_2=15", "v²=15"),
+        ("u_calc", "x=2*y", "y=2*y"),
+        ("u_calc", "f'(2)=15", "f'(1)=15"),
+        ("u_calc", "f'(2)=15", "f(2)=15"),
+        ("u_calc", "P(B|A)=1/3", "P(A|B)=1/3"),
+        ("j_phys", "v=15 m/s", "s=15 m/s"),
+        ("h_phys", "v=15 m/s", "t=54 km/h"),
+        ("j_phys", "v_1=15", "v_2=15"),
+        ("j_phys", "s=15", "S=15"),
+    ],
+)
+def test_scaffold_assignments_preserve_the_named_target(kind, subject, target, wrong):
+    assert not _grade(target, wrong, kind, subject=subject).is_correct
+
+
+@pytest.mark.parametrize(
+    ("subject", "target", "right"),
+    [
+        ("h_math", "x=15", "15=x"),
+        ("u_calc", "x=15", "2x=30"),
+        ("u_calc", "x+1=15", "x=14"),
+        ("u_calc", "x＝15", "x＝15"),
+        ("u_calc", "x=2*y", "y=x/2"),
+        ("h_math", "x=2*y", "2*y=x"),
+        ("j_phys", "v=15 m/s", "v=54 km/h"),
+        ("j_phys", "v=15 m/s", "54 km/h=v"),
+        ("j_phys", "v_1=15", "v1=15"),
+        ("j_phys", "v_1=15", "v₁=15"),
+        ("j_phys", "v_{12}=15", "v₁₂=15"),
+        ("u_calc", "f'(x)=3", r"\frac{df}{dx}=3"),
+        ("u_prob", "P(B|A)=1/3", r"P(B\mid A)=\frac13"),
+        ("u_prob", "P(B|A)=1/3", r"P(B \vert A)=2/6"),
+        ("u_calc", "f'(2)=15", r"f'(2)=\frac{30}{2}"),
+    ],
+)
+def test_scaffold_assignment_variants_and_equivalent_rearrangements(subject, target, right):
+    assert _grade(target, right, "equation", subject=subject).is_correct
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("subject", "target", "attempt", "right"),
+    [
+        ("custom", "v=15 m/s", "s=15 m/s", False),
+        ("j_phys", "v=15 m/s", "v=54 km/h", True),
+        ("h_phys", "v=15 m/s", "s=54 km/h", False),
+        ("u_calc", "x=15", "y=15", False),
+        ("u_calc", "x=15", "2x=15", False),
+        ("u_calc", "x=15", "2x=30", True),
+        ("u_calc", "x=15", "15=x", True),
+        ("u_calc", "x=15", "x=30/2", True),
+        ("u_calc", "x+1=15", "x=15", False),
+        ("u_calc", "x+1=15", "x=14", True),
+        ("u_calc", "x＝15", "y＝15", False),
+        ("j_phys", "x=15", "x=y=15", False),
+        ("u_calc", "x=15", "x＝15", True),
+        ("j_phys", "v_1=15", "v_2=15", False),
+        ("j_phys", "v_1=15", "v₁=15", True),
+        ("j_phys", "v_1=15", "v₂=15", False),
+        ("u_calc", "x=15", "x,=15", False),
+        ("u_calc", "x=15", "x=﹦15", False),
+        ("u_calc", "f'(x)=3", r"\frac{df}{dx}=3", True),
+        ("u_calc", "f'(2)=15", "f(2)=15", False),
+        ("u_calc", "f'(2)=15", "f'(1)=15", False),
+        ("u_calc", "P(B|A)=1/3", "P(A|B)=1/3", False),
+    ],
+)
+async def test_whiteboard_and_pure_grading_keep_declared_targets(subject, target, attempt, right):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    kp = subject + ".kc"
+    spec = quick.WhiteboardQuickCheckSpec(
+        check_id="q",
+        kc_id=kp,
+        question_zh="核对当前这一步。",
+        expected_answer_canonical=target,
+        anchor_frame_id="f",
+        anchor_block_id="b",
+    )
+    pure = quick.grade_short_answer_pure(attempt, expected_answer=target, kp_id=kp)
+    result = await quick.grade_quick_check(
+        path_id="",
+        kp_id=kp,
+        check_id="q",
+        frame_id="f",
+        learner_answer=attempt,
+        quick_check_spec=spec,
+        learning_store=object(),
+        guidance_policy="guided_flexible",
+    )
+    assert (pure["verdict"] == "correct") is right
+    assert (result.verdict == "correct") is right
+    assert not result.mutates_verified_mastered and not result.mutates_fsrs

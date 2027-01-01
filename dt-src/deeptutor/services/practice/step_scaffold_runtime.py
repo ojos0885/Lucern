@@ -971,13 +971,15 @@ def _grade_step_answer(
         # Unwrap matching safe LHS labels (e.g. `P(B|A) = 1/3` vs `P(B|A) = \frac{1}{3}`)
         # or a single safe LHS label when expected_answer is bare RHS (`1/3`).
         if "=" in str(user_answer or "") and "=" in str(expected_answer or ""):
-            exp_lhs, exp_rhs = _split_safe_formula_prefix(expected_answer)
-            ans_lhs, ans_rhs = _split_safe_formula_prefix(user_answer)
-            if (
-                exp_lhs
-                and ans_lhs
-                and _fold(exp_lhs, preserve_case=True) == _fold(ans_lhs, preserve_case=True)
-            ):
+            from .quick_check_grader import assignment_label, named_answer_pair
+
+            pair = named_answer_pair(expected_answer, user_answer)
+            if pair is None:
+                code = clean_dmap.get(_clean_prose_text(user_answer.strip()), "")
+                return _StepGradeResult(False, code, "stem_distractor" if code else "exact")
+            exp_rhs, ans_rhs = pair
+            if exp_rhs != expected_answer:
+                exp_lhs = _split_safe_formula_prefix(expected_answer)[0]
                 expected_answer = exp_rhs
                 user_answer = ans_rhs
                 if clean_dmap:
@@ -987,8 +989,7 @@ def _grade_step_answer(
                         if (
                             d_lhs
                             and d_rhs
-                            and _fold(d_lhs, preserve_case=True)
-                            == _fold(exp_lhs, preserve_case=True)
+                            and assignment_label(d_lhs) == assignment_label(exp_lhs)
                             and d_rhs not in clean_dmap
                         ):
                             extra_dmap[d_rhs] = dv
