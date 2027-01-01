@@ -352,3 +352,42 @@ async def test_empty_stationary_point_list_does_not_certify_global_monotonicity(
             assert ("内点" if language == "zh" else "interior point") in board
         else:
             assert ("分段" if language == "zh" else "each interval") in board
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("x^3", [("0", "stationary")]),
+        ("x^4", [("0", "local_min")]),
+        ("-x^6", [("0", "local_max")]),
+        ("(x-3)^5", [("3", "stationary")]),
+        ("(x-2)^2/10000000000", [("2", "local_min")]),
+        ("-(x+1)^2/10000000000", [("-1", "local_max")]),
+        ("(x^2-2)^4", [("-sqrt(2)", "local_min"), ("0", "local_max"), ("sqrt(2)", "local_min")]),
+        ("(x-0.0000002)^4", [("1/5000000", "local_min")]),
+        ("(x^2-1)^3", [("-1", "stationary"), ("0", "local_min"), ("1", "stationary")]),
+    ],
+)
+async def test_stationary_point_classification_uses_exact_signs_and_multiplicity(expr, expected):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的驻点与极值。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    points = facts.computed_values["critical_points"]
+    assert [(p["x"], p["nature"]) for p in points] == expected
+    if expected[0][0] == "1/5000000":
+        assert facts.key_coordinates[0].x == 0.0000002
+    check = lecture._build_quick_check_from_facts(
+        facts, kc_id="k", frame_id="f", board_id="b", language="zh", step_role="final"
+    )
+    assert check.expected_answer_canonical == points[0]["y"]
+    assert ("极值点" in check.praise_zh) == (expected[0][1] != "stationary")
+    if expected[0][1] == "stationary":
+        assert "驻点" in check.praise_zh
+    for language in ("zh", "en"):
+        board, _ = lecture._format_verified_derivation_markdown(facts, language)
+        for point in points:
+            if point["d2_at_x"] != "0" or point["nature"] == "stationary":
+                continue
+            left, right = ("<", ">") if point["nature"] == "local_min" else (">", "<")
+            assert rf"f'(x) {left} 0 \to f'(x) {right} 0" in board

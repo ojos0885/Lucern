@@ -1301,6 +1301,8 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "d2 = sp.expand(d2_raw) if polynomial else sp.simplify(d2_raw)",
             "global_min = global_max = None",
             "x_min, x_max = -3.0, 3.0",
+            "def real(*values):",
+            "    return all(v.is_real is True and v.is_finite is True for v in values)",
         ]
         if interval or eval_at or spec.get("domain_terms"):
             # Terms come only from the expression whitelist, before cancellation.
@@ -1312,7 +1314,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 [
                     f"lo_v = sp.simplify({lo_code})",
                     f"hi_v = sp.simplify({hi_code})",
-                    "interval_ok = all(v.is_real is True and v.is_finite is True for v in (lo_v, hi_v)) and lo_v <= hi_v",
+                    "interval_ok = real(lo_v, hi_v) and lo_v <= hi_v",
                     "if interval_ok:",
                     "    closed = sp.Interval(lo_v, hi_v)",
                     "    for term, rule in domain_terms:",
@@ -1338,7 +1340,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     [
                         "for term, rule in domain_terms:",
                         f"    tested = [(r, term.subs({var}, r)) for r in raw_crit]",
-                        "    raw_crit = [r for r, v in tested if v.is_real is True and v.is_finite is True and (rule != 'nonzero' or v.is_zero is False)]",
+                        "    raw_crit = [r for r, v in tested if real(v) and (rule != 'nonzero' or v.is_zero is False)]",
                     ]
                 )
         if any(rule == "interior" for _, rule in spec.get("domain_terms", ())):
@@ -1356,26 +1358,26 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             [
                 "crit_pts = []",
                 "for r in raw_crit:",
-                "    if r.is_real is True and r.is_finite is True:",
+                "    if real(r):",
                 "        y_val = sp.simplify(expr.subs(" + var + ", r))",
                 "        d2_val = sp.simplify(d2.subs(" + var + ", r))",
-                "        if y_val.is_real is True and y_val.is_finite is True and d2_val.is_real is True and d2_val.is_finite is True:",
-                "            rx_f = float(sp.N(r))",
-                "            ry_f = float(sp.N(y_val))",
-                "            d2_num = float(sp.N(d2_val))",
-                "            if math.isfinite(rx_f) and math.isfinite(ry_f) and math.isfinite(d2_num):",
-                "                nature = 'local_min' if d2_num > 1e-9 else ('local_max' if d2_num < -1e-9 else 'stationary')",
+                "        if real(y_val, d2_val):",
+                "            rx_f, ry_f = float(r), float(y_val)",
+                "            if math.isfinite(rx_f) and math.isfinite(ry_f):",
+                "                test = d2_val",
+                # At a flat polynomial critical point, the lowest nonzero
+                # power of the shifted derivative determines a sign change.
+                "                if polynomial and test.is_zero:",
+                f"                    (order,), leading = sp.Poly(d1.subs({var}, {var} + r), {var}).terms()[-1]",
+                "                    test = leading if order % 2 else sp.S.Zero",
+                "                nature = 'local_min' if test.is_positive else ('local_max' if test.is_negative else 'stationary')",
                 "                crit_pts.append({",
                 "                    'x': str(r),",
                 "                    'x_latex': sp.latex(r),",
-                "                    'x_float': rx_f,"
-                if interval
-                else "                    'x_float': round(rx_f, 6),",
+                "                    'x_float': rx_f,",
                 "                    'y': str(y_val),",
                 "                    'y_latex': sp.latex(y_val),",
-                "                    'y_float': ry_f,"
-                if interval
-                else "                    'y_float': round(ry_f, 6),",
+                "                    'y_float': ry_f,",
                 "                    'd2_at_x': str(d2_val),",
                 "                    'nature': nature,",
                 "                })",
@@ -1391,7 +1393,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     "    x_min, x_max = float(lo_v), float(hi_v)",
                     "    locations = [lo_v, hi_v] + list(raw_crit) + list(edges)",
                     f"    candidates = [(r, sp.simplify(expr.subs({var}, r))) for r in locations]",
-                    "    if all(v.is_real is True and v.is_finite is True for r, v in candidates):",
+                    "    if all(real(v) for r, v in candidates):",
                     "        sources = {p['x']: p['nature'] for p in crit_pts}",
                     "        extrema = []",
                     "        for r, v in (min(candidates, key=lambda item: item[1]), max(candidates, key=lambda item: item[1])):",
@@ -1416,10 +1418,10 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                     f"pt_x = {eval_at}",
                     f"pt_y = sp.simplify(expr.subs({var}, pt_x))",
                     f"pt_slope = sp.simplify(d1.subs({var}, pt_x))",
-                    "pt_ok = all(v.is_real is True and v.is_finite is True for v in (pt_x, pt_y, pt_slope))",
+                    "pt_ok = real(pt_x, pt_y, pt_slope)",
                     "for term, rule in domain_terms:",
                     f"    val = term.subs({var}, pt_x)",
-                    "    pt_ok = pt_ok and val.is_real is True and val.is_finite is True",
+                    "    pt_ok = pt_ok and real(val)",
                     "    if rule == 'nonzero':",
                     "        pt_ok = pt_ok and val.is_zero is False",
                     "    if pt_ok and rule == 'interior':",
@@ -2999,6 +3001,7 @@ def _build_quick_check_from_facts(
         if crits:
             first_c = crits[0]
             ans = str(first_c["y"])
+            point_kind = "极值点" if first_c.get("nature") in {"local_min", "local_max"} else "驻点"
             return WhiteboardQuickCheckSpec(
                 check_id=f"{frame_id}_qc_extrema",
                 kc_id=kc_id,
@@ -3012,7 +3015,7 @@ def _build_quick_check_from_facts(
                     dict.fromkeys([ans, _format_number_clean(float(first_c["y_float"]), 4)])
                 ),
                 sympy_expr=ans,
-                praise_zh="代回无误，极值点坐标已经牢牢锁住！"
+                praise_zh=f"代回无误，{point_kind}坐标已经牢牢锁住！"
                 if not is_en
                 else "Exact value confirmed!",
                 gentle_nudge_zh=f"把驻点横坐标代回原函数 f({var})（注意不是代回导函数）。"
@@ -3356,14 +3359,15 @@ def _format_verified_derivation_markdown(
                     else ("极大值点" if nature == "local_max" else "驻点")
                 )
             )
-            if is_en:
-                crit_lines.append(
-                    f"- ${var} = {p['x_latex']}$: $f({p['x_latex']}) = {p['y_latex']}$, $f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
-                )
-            else:
-                crit_lines.append(
-                    f"- ${var} = {p['x_latex']}$：$f({p['x_latex']}) = {p['y_latex']}$，$f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
-                )
+            colon, comma = (": ", ", ") if is_en else ("：", "，")
+            criterion = f"$f''({p['x_latex']}) = {p['d2_at_x']}$"
+            if p["d2_at_x"] == "0" and nature in {"local_min", "local_max"}:
+                # A zero second derivative alone cannot establish an extremum.
+                left, right = ("<", ">") if nature == "local_min" else (">", "<")
+                criterion += comma + rf"$f'({var}) {left} 0 \to f'({var}) {right} 0$"
+            crit_lines.append(
+                f"- ${var} = {p['x_latex']}${colon}$f({p['x_latex']}) = {p['y_latex']}${comma}{criterion} → **{tag}**"
+            )
         if crit_lines:
             crit_block = "\n".join(crit_lines)
         elif cv.get("derivative") == "0":
