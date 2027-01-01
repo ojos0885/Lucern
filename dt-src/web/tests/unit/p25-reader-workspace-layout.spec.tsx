@@ -795,6 +795,46 @@ describe("P2.5 Reader Workspace 2-Column Layout, Re-render Firewall & UX Cleanup
     expect(defaultContainer.querySelector("[data-textbook-entry]")).not.toBeNull();
   });
 
+  it("keeps the same companion surface when switching between a named region and a modal", async () => {
+    const store = createReadingLocator("ws-p25", "mat_p25_1");
+    const onClose = vi.fn();
+    const renderCompanion = (docked: boolean) => (
+      <ReadingActionsProvider materialId="mat_p25_1" locatorStore={store}>
+        <ReadingCompanion
+          workspaceId="ws-p25"
+          routeSessionId={null}
+          material={mocks.workspaceMaterial as never}
+          activeConversation={null}
+          linkedSessionIds={[]}
+          activeLocator={1}
+          selection={null}
+          onClearSelection={vi.fn()}
+          onOpenLinker={vi.fn()}
+          prefillInputRef={{ current: null }}
+          docked={docked}
+          onCloseSheet={onClose}
+        />
+      </ReadingActionsProvider>
+    );
+    const view = await act(async () => render(renderCompanion(true)));
+    const name = i18nInstance.t("Reading companion");
+    const panel = screen.getByRole("region", { name });
+    expect(panel).not.toHaveAttribute("aria-modal");
+
+    view.rerender(renderCompanion(false));
+    expect(screen.getByRole("dialog", { name })).toBe(panel);
+    expect(panel.tagName).toBe("DIV");
+    expect(panel).toHaveAttribute("aria-modal", "true");
+    expect(panel).toHaveFocus();
+    fireEvent.keyDown(panel, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+
+    view.rerender(renderCompanion(true));
+    expect(screen.getByRole("region", { name })).toBe(panel);
+    fireEvent.keyDown(panel, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("gates ReadingCompanion section-end checkpoint behind 12s dwell or earlier-page progression", async () => {
     vi.useFakeTimers();
     const store = createReadingLocator("ws-p25", "mat_p25_1");

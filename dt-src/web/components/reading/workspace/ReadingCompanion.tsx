@@ -699,7 +699,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const closeTurns = useCallback(() => setTurnsOpen(false), []);
 
   const turnsRef = useMenuPopover<HTMLDivElement>(turnsOpen, setTurnsOpen);
-  const sheet = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = sheet.current;
     if (docked || !root || !onCloseSheet) return;
@@ -1087,10 +1087,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   );
 
   return (
-    <aside
+    <div
       ref={sheet}
       data-companion-mode={docked ? "docked" : "sheet"}
-      role={docked ? undefined : "dialog"}
+      role={docked ? "region" : "dialog"}
       tabIndex={docked ? undefined : -1}
       aria-modal={docked ? undefined : true}
       aria-label={t("Reading companion")}
@@ -1526,6 +1526,6 @@ export const ReadingCompanion = memo(function ReadingCompanion({
           onJumpToLocator={onJumpToLocator}
         />
       )}
-    </aside>
+    </div>
   );
 });

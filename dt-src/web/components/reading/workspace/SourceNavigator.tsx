@@ -431,6 +431,8 @@ export function SourceNavigator({
   return (
     <aside
       data-reading-navigator
+      role="region"
+      aria-label={showNotes ? t("Annotations") : t("Contents")}
       className={`min-h-0 min-w-0 flex-col border-r border-[var(--border)] bg-[var(--card)] dark:border-[var(--border)] dark:bg-[var(--card)] ${
         open
           ? `absolute inset-y-0 left-0 z-30 flex w-[min(300px,88vw)] shadow-[18px_0_42px_rgba(0,0,0,.12)] ${overlay ? "" : "lg:static lg:w-auto lg:shadow-none"}`

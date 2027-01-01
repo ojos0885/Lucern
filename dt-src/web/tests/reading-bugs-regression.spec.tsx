@@ -374,6 +374,8 @@ describe("Reading live-app regressions (snip cancel, sticky pin flash, 3-column 
     );
 
     const aside = container.querySelector("aside[data-reading-navigator]")!;
+    expect(aside).toHaveRole("region");
+    expect(aside).toHaveAccessibleName();
     expect(aside.className).not.toContain("row-start-2");
 
     fireEvent.click(screen.getByText("§1 二维随机变量"));
