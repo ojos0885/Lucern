@@ -16378,228 +16378,228 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $2$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $2$，求周长。",
           "ok": "6",
           "w1": "2",
           "w2": "4",
-          "w3": "12",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "8",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times2=6$。"
         },
         {
           "val_v": 3,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $3$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $3$，求周长。",
           "ok": "9",
           "w1": "3",
           "w2": "6",
-          "w3": "18",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "12",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times3=9$。"
         },
         {
           "val_v": 4,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $4$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $4$，求周长。",
           "ok": "12",
           "w1": "4",
           "w2": "8",
           "w3": "16",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times4=12$。"
         },
         {
           "val_v": 5,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $5$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $5$，求周长。",
           "ok": "15",
           "w1": "5",
           "w2": "10",
-          "w3": "25",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "20",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times5=15$。"
         },
         {
           "val_v": 6,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $6$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $6$，求周长。",
           "ok": "18",
           "w1": "6",
           "w2": "12",
-          "w3": "36",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "24",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times6=18$。"
         },
         {
           "val_v": 7,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $7$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $7$，求周长。",
           "ok": "21",
           "w1": "7",
           "w2": "14",
-          "w3": "49",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "28",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times7=21$。"
         },
         {
           "val_v": 8,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $8$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $8$，求周长。",
           "ok": "24",
           "w1": "8",
           "w2": "16",
-          "w3": "64",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "32",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times8=24$。"
         },
         {
           "val_v": 9,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $9$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $9$，求周长。",
           "ok": "27",
           "w1": "9",
           "w2": "18",
-          "w3": "81",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "36",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times9=27$。"
         },
         {
           "val_v": 10,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $10$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $10$，求周长。",
           "ok": "30",
           "w1": "10",
           "w2": "20",
-          "w3": "100",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "40",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times10=30$。"
         },
         {
           "val_v": 11,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $11$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $11$，求周长。",
           "ok": "33",
           "w1": "11",
           "w2": "22",
-          "w3": "121",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "44",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times11=33$。"
         },
         {
           "val_v": 12,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $12$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $12$，求周长。",
           "ok": "36",
           "w1": "12",
           "w2": "24",
-          "w3": "144",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "48",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times12=36$。"
         },
         {
           "val_v": 13,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $13$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $13$，求周长。",
           "ok": "39",
           "w1": "13",
           "w2": "26",
-          "w3": "169",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "52",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times13=39$。"
         },
         {
           "val_v": 14,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $14$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $14$，求周长。",
           "ok": "42",
           "w1": "14",
           "w2": "28",
-          "w3": "196",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "56",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times14=42$。"
         },
         {
           "val_v": 15,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $15$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $15$，求周长。",
           "ok": "45",
           "w1": "15",
           "w2": "30",
-          "w3": "225",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "60",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times15=45$。"
         },
         {
           "val_v": 16,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $16$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $16$，求周长。",
           "ok": "48",
           "w1": "16",
           "w2": "32",
-          "w3": "256",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "64",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times16=48$。"
         },
         {
           "val_v": 17,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $17$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $17$，求周长。",
           "ok": "51",
           "w1": "17",
           "w2": "34",
-          "w3": "289",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "68",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times17=51$。"
         },
         {
           "val_v": 18,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $18$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $18$，求周长。",
           "ok": "54",
           "w1": "18",
           "w2": "36",
-          "w3": "324",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "72",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times18=54$。"
         },
         {
           "val_v": 19,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $19$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $19$，求周长。",
           "ok": "57",
           "w1": "19",
           "w2": "38",
-          "w3": "361",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "76",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times19=57$。"
         },
         {
           "val_v": 20,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $20$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $20$，求周长。",
           "ok": "60",
           "w1": "20",
           "w2": "40",
-          "w3": "400",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "80",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times20=60$。"
         },
         {
           "val_v": 21,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $21$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $21$，求周长。",
           "ok": "63",
           "w1": "21",
           "w2": "42",
-          "w3": "441",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "84",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times21=63$。"
         },
         {
           "val_v": 22,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $22$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $22$，求周长。",
           "ok": "66",
           "w1": "22",
           "w2": "44",
-          "w3": "484",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "88",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times22=66$。"
         },
         {
           "val_v": 23,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $23$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $23$，求周长。",
           "ok": "69",
           "w1": "23",
           "w2": "46",
-          "w3": "529",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "92",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times23=69$。"
         },
         {
           "val_v": 24,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $24$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $24$，求周长。",
           "ok": "72",
           "w1": "24",
           "w2": "48",
-          "w3": "576",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "96",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times24=72$。"
         },
         {
           "val_v": 25,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $25$，求周长。",
+          "sc": "等腰三角形的一个底角为 $60^\\circ$，腰长 $25$，求周长。",
           "ok": "75",
           "w1": "25",
           "w2": "50",
-          "w3": "625",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "100",
+          "reason": "另一个底角也是六十度，剩下的顶角为六十度。所以这是等边三角形，周长为 $3\\times25=75$。"
         },
         {
           "val_v": 26,
-          "sc": "一个等腰三角形的顶角为 $60^\\circ$，腰长 $26$，求周长。",
+          "sc": "等腰三角形的顶角为 $60^\\circ$，腰长 $26$，求周长。",
           "ok": "78",
           "w1": "26",
           "w2": "52",
-          "w3": "676",
-          "reason": "两底角也为 $60^\\circ$，三边全等长，故周长是腰长的三倍。"
+          "w3": "104",
+          "reason": "两个相等的底角之和为一百二十度，所以各为六十度。所以这是等边三角形，周长为 $3\\times26=78$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -16609,46 +16609,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t11.s1",
-          "prompt_zh": "一个等腰三角形有一个角为 $60^\\circ$，可以推出什么？",
-          "action_zh": "是等边三角形。",
-          "why_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+          "prompt_zh": "三角形有一个内角为 $60^\\circ$，再有哪一条件就能判定它是等边三角形？",
+          "action_zh": "两条边相等。",
+          "why_zh": "两边相等先确定是等腰三角形。无论六十度角是顶角还是底角，另两个内角也都为六十度。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "是等边三角形",
-            "B": "三条边互不相等",
-            "C": "有一个直角"
+            "A": "两条边相等",
+            "B": "一个角为锐角",
+            "C": "有一条中线"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_poly_int_angle_n_err",
-            "C": "jm_isosceles_case_split_miss"
+            "B": "jm_isosceles_case_split_miss",
+            "C": "jm_geom_angle_cong_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形。",
-              "text_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形。"
+              "prompt_zh": "把给定的角分别当作顶角和底角试算。",
+              "text_zh": "把给定的角分别当作顶角和底角试算。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "任意三角形只要有一个 $60^\\circ$ 角就是等边三角形吗？",
-              "text_zh": "任意三角形只要有一个 $60^\\circ$ 角就是等边三角形吗？",
+              "prompt_zh": "从等边三角形一个顶点向对边作中线，这条中线一定平分该顶角吗？",
+              "text_zh": "从等边三角形一个顶点向对边作中线，这条中线一定平分该顶角吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一定",
+                "不一定"
               ],
-              "sub_expected": "否",
+              "sub_expected": "一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "是等边三角形。等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
-              "text_zh": "是等边三角形。等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。"
+              "prompt_zh": "两条边相等。两边相等先确定是等腰三角形。无论六十度角是顶角还是底角，另两个内角也都为六十度。",
+              "text_zh": "两条边相等。两边相等先确定是等腰三角形。无论六十度角是顶角还是底角，另两个内角也都为六十度。"
             }
           ]
         },
@@ -16658,7 +16658,7 @@
           "kc_id": "j_math.u06.t11.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+          "why_zh": "从两个相等的底角和内角和求出另外两个角，再确定第三条边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -16669,36 +16669,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_perp_bisector_vs_midline",
+            "A": "formula_misapplied",
             "C": "jm_isosceles_case_split_miss",
-            "D": "jm_poly_int_angle_n_err"
+            "D": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
-              "text_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。"
+              "prompt_zh": "六十度的角是哪一个角？",
+              "text_zh": "六十度的角是哪一个角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一个等腰三角形有一个角为 $60^\\circ$，可以推出什么？",
-              "text_zh": "一个等腰三角形有一个角为 $60^\\circ$，可以推出什么？",
+              "prompt_zh": "三角形有一个内角为 $60^\\circ$，再有哪一条件就能判定它是等边三角形？",
+              "text_zh": "三角形有一个内角为 $60^\\circ$，再有哪一条件就能判定它是等边三角形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是等边三角形",
-                "三条边互不相等",
-                "有一个直角"
+                "两条边相等",
+                "一个角为锐角",
+                "有一条中线"
               ],
-              "sub_expected": "是等边三角形",
+              "sub_expected": "两条边相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -16707,7 +16707,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -16722,7 +16722,7 @@
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_poly_int_angle_n_err"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "eedi_choices": [
@@ -16730,7 +16730,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -16748,13 +16748,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_poly_int_angle_n_err"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+          "point_zh": "从两个相等的底角和内角和求出另外两个角，再确定第三条边。",
           "required": true
         },
         {
@@ -16764,7 +16764,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形。",
+          "point_zh": "六十度的角是哪一个角？",
           "required": false
         }
       ],
@@ -16785,18 +16785,18 @@
         "stem_zh": "三角形三条边都为 $2$。从一个顶点向对边作中线，该顶点的内角被分成两个各多少度的角？",
         "expected_answer": "30",
         "final_answer": "30",
-        "action_zh": "等边三角形每个内角为 $60^\\circ$，顶点所引中线也是角平分线。",
-        "why_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+        "action_zh": "每个内角都是 $60^\\circ$，中线又是该角的平分线，所以每个小角为 $30^\\circ$。",
+        "why_zh": "等边三角形的中线也是角平分线。",
         "final_options": [
           {
             "key": "A",
             "text": "60",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "misconception_code": "jm_angle_bisector_perp_miss"
           },
           {
             "key": "B",
             "text": "90",
-            "misconception_code": "jm_poly_int_angle_n_err"
+            "misconception_code": "jm_geom_angle_cong_err"
           },
           {
             "key": "C",
@@ -16806,7 +16806,7 @@
           {
             "key": "D",
             "text": "15",
-            "misconception_code": "jm_perp_bisector_vs_midline"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -16814,45 +16814,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t11.s1",
-            "prompt_zh": "任意三角形只要有一个 $60^\\circ$ 角就是等边三角形吗？",
-            "action_zh": "否。等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
-            "why_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+            "prompt_zh": "从等边三角形一个顶点向对边作中线，这条中线一定平分该顶角吗？",
+            "action_zh": "一定。",
+            "why_zh": "等边三角形也是等腰三角形，底边中线同时平分顶角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "一定",
+              "B": "不一定"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_isosceles_case_split_miss"
+              "B": "jm_angle_bisector_perp_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形",
-                "text_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形"
+                "prompt_zh": "把这个顶点所对的边看作底边。",
+                "text_zh": "把这个顶点所对的边看作底边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个等腰三角形有一个角为 $60^\\circ$，可以推出什么？",
-                "text_zh": "一个等腰三角形有一个角为 $60^\\circ$，可以推出什么？",
+                "prompt_zh": "三角形有一个内角为 $60^\\circ$，再有哪一条件就能判定它是等边三角形？",
+                "text_zh": "三角形有一个内角为 $60^\\circ$，再有哪一条件就能判定它是等边三角形？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "有一个直角",
-                  "是等边三角形",
-                  "三条边互不相等"
+                  "两条边相等",
+                  "一个角为锐角",
+                  "有一条中线"
                 ],
-                "sub_expected": "是等边三角形",
+                "sub_expected": "两条边相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
-                "text_zh": "否。等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。"
+                "prompt_zh": "一定。等边三角形也是等腰三角形，底边中线同时平分顶角。",
+                "text_zh": "一定。等边三角形也是等腰三角形，底边中线同时平分顶角。"
               }
             ]
           },
@@ -16861,8 +16861,8 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t11.s1",
             "prompt_zh": "三角形三条边都为 $2$。从一个顶点向对边作中线，该顶点的内角被分成两个各多少度的角？",
-            "action_zh": "等边三角形每个内角为 $60^\\circ$，顶点所引中线也是角平分线。",
-            "why_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+            "action_zh": "每个内角都是 $60^\\circ$，中线又是该角的平分线，所以每个小角为 $30^\\circ$。",
+            "why_zh": "等边三角形的中线也是角平分线。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -16873,35 +16873,35 @@
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_isosceles_case_split_miss",
-              "B": "jm_poly_int_angle_n_err",
-              "D": "jm_perp_bisector_vs_midline"
+              "A": "jm_angle_bisector_perp_miss",
+              "B": "jm_geom_angle_cong_err",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
-                "text_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。"
+                "prompt_zh": "中线分开的顶角有多大？",
+                "text_zh": "中线分开的顶角有多大？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "任意三角形只要有一个 $60^\\circ$ 角就是等边三角形吗？",
-                "text_zh": "任意三角形只要有一个 $60^\\circ$ 角就是等边三角形吗？",
+                "prompt_zh": "从等边三角形一个顶点向对边作中线，这条中线一定平分该顶角吗？",
+                "text_zh": "从等边三角形一个顶点向对边作中线，这条中线一定平分该顶角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一定",
+                  "不一定"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "等边三角形每个内角为 $60^\\circ$，顶点所引中线也是角平分线。因此，答案为$30$。",
-                "text_zh": "等边三角形每个内角为 $60^\\circ$，顶点所引中线也是角平分线。因此，答案为$30$。"
+                "prompt_zh": "每个内角都是 $60^\\circ$，中线又是该角的平分线，所以每个小角为 $30^\\circ$。所以选 30。",
+                "text_zh": "每个内角都是 $60^\\circ$，中线又是该角的平分线，所以每个小角为 $30^\\circ$。所以选 30。"
               }
             ]
           }
@@ -16909,17 +16909,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "等边三角形的三个内角均为 $60^\\circ$，等腰三角形中不论顶角或底角为 $60^\\circ$ 都可推出三角相等。",
+            "point_zh": "等边三角形的中线也是角平分线。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "等边三角形每个内角为 $60^\\circ$，顶点所引中线也是角平分线。",
+            "point_zh": "每个内角都是 $60^\\circ$，中线又是该角的平分线，所以每个小角为 $30^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三个内角为 $30^\\circ,60^\\circ,90^\\circ$ 的三角形并非等边三角形。",
+            "point_zh": "中线分开的顶角有多大？",
             "required": false
           }
         ],
@@ -16980,7 +16980,7 @@
           "ok": "val_v",
           "part_1": "2*val_v",
           "w1": "2*val_v",
-          "w2": "3*val_v",
+          "w2": "val_v/2",
           "w3": "4*val_v"
         }
       },
@@ -16991,46 +16991,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t11.s2",
-          "prompt_zh": "在含 $30^\\circ$ 角的直角三角形中，哪条边恰好等于斜边的一半？",
-          "action_zh": "$30^\\circ$ 所对的直角边。",
-          "why_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+          "prompt_zh": "直角三角形的两个锐角为三十度和六十度，三十度角所对的边是哪条？",
+          "action_zh": "较短直角边。",
+          "why_zh": "三十度角是三个内角中最小的，所对的边最短。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$60^\\circ$ 所对的直角边",
-            "B": "$30^\\circ$ 所对的直角边",
-            "C": "任意一条直角边"
+            "A": "较长直角边",
+            "B": "较短直角边",
+            "C": "斜边"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_geom_angle_cong_err",
-            "C": "jm_isosceles_case_split_miss"
+            "A": "formula_misapplied",
+            "C": "jm_cong_vertex_order_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五。",
-              "text_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五。"
+              "prompt_zh": "将两个完全相同的直角三角形拼成一个等边三角形。",
+              "text_zh": "将两个完全相同的直角三角形拼成一个等边三角形。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若一直角边等于斜边的一半，它所对的角就是 $30^\\circ$ 吗？",
-              "text_zh": "若一直角边等于斜边的一半，它所对的角就是 $30^\\circ$ 吗？",
+              "prompt_zh": "坡面与水平面构成一个直角三角形，坡长、水平距离和高度中，哪一个对应斜边？",
+              "text_zh": "坡面与水平面构成一个直角三角形，坡长、水平距离和高度中，哪一个对应斜边？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "坡长",
+                "高度"
               ],
-              "sub_expected": "是",
+              "sub_expected": "坡长",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$30^\\circ$ 所对的直角边。在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
-              "text_zh": "$30^\\circ$ 所对的直角边。在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。"
+              "prompt_zh": "较短直角边。三十度角是三个内角中最小的，所对的边最短。",
+              "text_zh": "较短直角边。三十度角是三个内角中最小的，所对的边最短。"
             }
           ]
         },
@@ -17039,8 +17039,8 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t11.s2",
           "prompt_zh": "直角三角形 $ABC$ 中 $\\angle C=90^\\circ,\\angle A=30^\\circ,AB={part_1}$，求 $BC$。",
-          "action_zh": "$BC$ 是 $30^\\circ$ 角所对的直角边，等于斜边 $AB$ 的一半。",
-          "why_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+          "action_zh": "$AB$ 是斜边，$BC$ 是三十度角的对边。把原三角形沿 $AC$ 翻折，两个三角形拼成边长为 $AB$ 的等边三角形，故 $2BC=AB$。",
+          "why_zh": "先定位直角所对的斜边，再确认三十度角的对边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -17051,36 +17051,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_geom_angle_cong_err",
-            "C": "jm_comp_supp_swap",
-            "D": "jm_isosceles_case_split_miss"
+            "A": "formula_misapplied",
+            "C": "jm_geom_angle_cong_err",
+            "D": "jm_cong_vertex_order_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
-              "text_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。"
+              "prompt_zh": "哪条边不经过三十度角的顶点？",
+              "text_zh": "哪条边不经过三十度角的顶点？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在含 $30^\\circ$ 角的直角三角形中，哪条边恰好等于斜边的一半？",
-              "text_zh": "在含 $30^\\circ$ 角的直角三角形中，哪条边恰好等于斜边的一半？",
+              "prompt_zh": "直角三角形的两个锐角为三十度和六十度，三十度角所对的边是哪条？",
+              "text_zh": "直角三角形的两个锐角为三十度和六十度，三十度角所对的边是哪条？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$60^\\circ$ 所对的直角边",
-                "$30^\\circ$ 所对的直角边",
-                "任意一条直角边"
+                "较长直角边",
+                "较短直角边",
+                "斜边"
               ],
-              "sub_expected": "$30^\\circ$ 所对的直角边",
+              "sub_expected": "较短直角边",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$BC$ 是 $30^\\circ$ 角所对的直角边，等于斜边 $AB$ 的一半。因此，答案为${ok}$。",
-              "text_zh": "$BC$ 是 $30^\\circ$ 角所对的直角边，等于斜边 $AB$ 的一半。因此，答案为${ok}$。"
+              "prompt_zh": "$AB$ 是斜边，$BC$ 是三十度角的对边。把原三角形沿 $AC$ 翻折，两个三角形拼成边长为 $AB$ 的等边三角形，故 $2BC=AB$。因此，答案为{ok}。",
+              "text_zh": "$AB$ 是斜边，$BC$ 是三十度角的对边。把原三角形沿 $AC$ 翻折，两个三角形拼成边长为 $AB$ 的等边三角形，故 $2BC=AB$。因此，答案为{ok}。"
             }
           ]
         }
@@ -17089,7 +17089,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -17099,12 +17099,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_geom_angle_cong_err"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "jm_cong_vertex_order_swap"
         }
       ],
       "eedi_choices": [
@@ -17112,7 +17112,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -17124,29 +17124,29 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_geom_angle_cong_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "jm_cong_vertex_order_swap"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+          "point_zh": "先定位直角所对的斜边，再确认三十度角的对边。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "$BC$ 是 $30^\\circ$ 角所对的直角边，等于斜边 $AB$ 的一半。",
+          "point_zh": "$AB$ 是斜边，$BC$ 是三十度角的对边。把原三角形沿 $AC$ 翻折，两个三角形拼成边长为 $AB$ 的等边三角形，故 $2BC=AB$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五。",
+          "point_zh": "哪条边不经过三十度角的顶点？",
           "required": false
         }
       ],
@@ -17164,11 +17164,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "斜坡与水平地面成 $30^\\circ$，垂直高度 $2$ 米。沿斜坡走到顶端需要走多少米？",
+        "stem_zh": "一段笔直的斜坡与水平地面成 $30^\\circ$，垂直高度为 $2$ 米。沿斜坡从坡底到顶端需走多少米？",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "垂直高度是 $30^\\circ$ 对边，坡长是斜边，故坡长为高度的两倍。",
-        "why_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+        "action_zh": "高度是三十度角所对的直角边，坡长是斜边，故坡长为 $2\\times 2=4$ 米。",
+        "why_zh": "把高度与斜边分清，再用三十度角所对边的性质。",
         "final_options": [
           {
             "key": "A",
@@ -17177,18 +17177,18 @@
           },
           {
             "key": "B",
-            "text": "5",
-            "misconception_code": "jm_comp_supp_swap"
+            "text": "2",
+            "misconception_code": "jm_cong_vertex_order_swap"
           },
           {
             "key": "C",
             "text": "1",
-            "misconception_code": "jm_geom_angle_cong_err"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "2",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "text": "8",
+            "misconception_code": "coefficient_dropped"
           }
         ],
         "steps": [
@@ -17196,45 +17196,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t11.s2",
-            "prompt_zh": "若一直角边等于斜边的一半，它所对的角就是 $30^\\circ$ 吗？",
-            "action_zh": "是。在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
-            "why_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+            "prompt_zh": "坡面与水平面构成一个直角三角形，坡长、水平距离和高度中，哪一个对应斜边？",
+            "action_zh": "坡长。",
+            "why_zh": "水平线与竖直线垂直。直角对面的线段连接坡底和坡顶。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "坡长",
+              "B": "高度"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_isosceles_case_split_miss"
+              "B": "jm_perp_dist_seg_vs_len"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五",
-                "text_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五"
+                "prompt_zh": "先在图中找到直角。",
+                "text_zh": "先在图中找到直角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在含 $30^\\circ$ 角的直角三角形中，哪条边恰好等于斜边的一半？",
-                "text_zh": "在含 $30^\\circ$ 角的直角三角形中，哪条边恰好等于斜边的一半？",
+                "prompt_zh": "直角三角形的两个锐角为三十度和六十度，三十度角所对的边是哪条？",
+                "text_zh": "直角三角形的两个锐角为三十度和六十度，三十度角所对的边是哪条？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "任意一条直角边",
-                  "$60^\\circ$ 所对的直角边",
-                  "$30^\\circ$ 所对的直角边"
+                  "较长直角边",
+                  "较短直角边",
+                  "斜边"
                 ],
-                "sub_expected": "$30^\\circ$ 所对的直角边",
+                "sub_expected": "较短直角边",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
-                "text_zh": "是。在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。"
+                "prompt_zh": "坡长。水平线与竖直线垂直。直角对面的线段连接坡底和坡顶。",
+                "text_zh": "坡长。水平线与竖直线垂直。直角对面的线段连接坡底和坡顶。"
               }
             ]
           },
@@ -17242,48 +17242,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t11.s2",
-            "prompt_zh": "斜坡与水平地面成 $30^\\circ$，垂直高度 $2$ 米。沿斜坡走到顶端需要走多少米？",
-            "action_zh": "垂直高度是 $30^\\circ$ 对边，坡长是斜边，故坡长为高度的两倍。",
-            "why_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+            "prompt_zh": "一段笔直的斜坡与水平地面成 $30^\\circ$，垂直高度为 $2$ 米。沿斜坡从坡底到顶端需走多少米？",
+            "action_zh": "高度是三十度角所对的直角边，坡长是斜边，故坡长为 $2\\times 2=4$ 米。",
+            "why_zh": "把高度与斜边分清，再用三十度角所对边的性质。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "4",
-              "B": "5",
+              "B": "2",
               "C": "1",
-              "D": "2"
+              "D": "8"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_comp_supp_swap",
-              "C": "jm_geom_angle_cong_err",
-              "D": "jm_isosceles_case_split_miss"
+              "B": "jm_cong_vertex_order_swap",
+              "C": "formula_misapplied",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
-                "text_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。"
+                "prompt_zh": "题目给出的两米是哪条边的长度？",
+                "text_zh": "题目给出的两米是哪条边的长度？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若一直角边等于斜边的一半，它所对的角就是 $30^\\circ$ 吗？",
-                "text_zh": "若一直角边等于斜边的一半，它所对的角就是 $30^\\circ$ 吗？",
+                "prompt_zh": "坡面与水平面构成一个直角三角形，坡长、水平距离和高度中，哪一个对应斜边？",
+                "text_zh": "坡面与水平面构成一个直角三角形，坡长、水平距离和高度中，哪一个对应斜边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "坡长",
+                  "高度"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "坡长",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "垂直高度是 $30^\\circ$ 对边，坡长是斜边，故坡长为高度的两倍。因此，答案为$4$。",
-                "text_zh": "垂直高度是 $30^\\circ$ 对边，坡长是斜边，故坡长为高度的两倍。因此，答案为$4$。"
+                "prompt_zh": "高度是三十度角所对的直角边，坡长是斜边，故坡长为 $2\\times 2=4$ 米。所以选 4。",
+                "text_zh": "高度是三十度角所对的直角边，坡长是斜边，故坡长为 $2\\times 2=4$ 米。所以选 4。"
               }
             ]
           }
@@ -17291,17 +17291,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在有 $30^\\circ$ 角的直角三角形里，直角对边是斜边，$30^\\circ$ 对边是斜边的一半。",
+            "point_zh": "把高度与斜边分清，再用三十度角所对边的性质。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "垂直高度是 $30^\\circ$ 对边，坡长是斜边，故坡长为高度的两倍。",
+            "point_zh": "高度是三十度角所对的直角边，坡长是斜边，故坡长为 $2\\times 2=4$ 米。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "斜边为十且锐角之一为 $30^\\circ$ 时，短直角边为五。",
+            "point_zh": "题目给出的两米是哪条边的长度？",
             "required": false
           }
         ],
@@ -17330,147 +17330,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=2$，求 $CD$。",
-          "ok": "2",
-          "w1": "4",
-          "w2": "1",
-          "w3": "6",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=5,CD=x+2$，求 $x$。",
+          "ok": "3",
+          "w1": "5",
+          "w2": "7",
+          "w3": "2",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+2=5$ 得 $x=3$。"
         },
         {
           "val_v": 3,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=3$，求 $CD$。",
-          "ok": "3",
-          "w1": "6",
-          "w2": "3/2",
-          "w3": "9",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=7,CD=x+3$，求 $x$。",
+          "ok": "4",
+          "w1": "7",
+          "w2": "10",
+          "w3": "3",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+3=7$ 得 $x=4$。"
         },
         {
           "val_v": 4,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=4$，求 $CD$。",
-          "ok": "4",
-          "w1": "8",
-          "w2": "2",
-          "w3": "12",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=9,CD=x+4$，求 $x$。",
+          "ok": "5",
+          "w1": "9",
+          "w2": "13",
+          "w3": "4",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+4=9$ 得 $x=5$。"
         },
         {
           "val_v": 5,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=5$，求 $CD$。",
-          "ok": "5",
-          "w1": "10",
-          "w2": "5/2",
-          "w3": "15",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=11,CD=x+5$，求 $x$。",
+          "ok": "6",
+          "w1": "11",
+          "w2": "16",
+          "w3": "5",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+5=11$ 得 $x=6$。"
         },
         {
           "val_v": 6,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=6$，求 $CD$。",
-          "ok": "6",
-          "w1": "12",
-          "w2": "3",
-          "w3": "18",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=13,CD=x+6$，求 $x$。",
+          "ok": "7",
+          "w1": "13",
+          "w2": "19",
+          "w3": "6",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+6=13$ 得 $x=7$。"
         },
         {
           "val_v": 7,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=7$，求 $CD$。",
-          "ok": "7",
-          "w1": "14",
-          "w2": "7/2",
-          "w3": "21",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=15,CD=x+7$，求 $x$。",
+          "ok": "8",
+          "w1": "15",
+          "w2": "22",
+          "w3": "7",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+7=15$ 得 $x=8$。"
         },
         {
           "val_v": 8,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=8$，求 $CD$。",
-          "ok": "8",
-          "w1": "16",
-          "w2": "4",
-          "w3": "24",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=17,CD=x+8$，求 $x$。",
+          "ok": "9",
+          "w1": "17",
+          "w2": "25",
+          "w3": "8",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+8=17$ 得 $x=9$。"
         },
         {
           "val_v": 9,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=9$，求 $CD$。",
-          "ok": "9",
-          "w1": "18",
-          "w2": "9/2",
-          "w3": "27",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=19,CD=x+9$，求 $x$。",
+          "ok": "10",
+          "w1": "19",
+          "w2": "28",
+          "w3": "9",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+9=19$ 得 $x=10$。"
         },
         {
           "val_v": 10,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=10$，求 $CD$。",
-          "ok": "10",
-          "w1": "20",
-          "w2": "5",
-          "w3": "30",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=21,CD=x+10$，求 $x$。",
+          "ok": "11",
+          "w1": "21",
+          "w2": "31",
+          "w3": "10",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+10=21$ 得 $x=11$。"
         },
         {
           "val_v": 11,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=11$，求 $CD$。",
-          "ok": "11",
-          "w1": "22",
-          "w2": "11/2",
-          "w3": "33",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=23,CD=x+11$，求 $x$。",
+          "ok": "12",
+          "w1": "23",
+          "w2": "34",
+          "w3": "11",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+11=23$ 得 $x=12$。"
         },
         {
           "val_v": 12,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=12$，求 $CD$。",
-          "ok": "12",
-          "w1": "24",
-          "w2": "6",
-          "w3": "36",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=25,CD=x+12$，求 $x$。",
+          "ok": "13",
+          "w1": "25",
+          "w2": "37",
+          "w3": "12",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+12=25$ 得 $x=13$。"
         },
         {
           "val_v": 13,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=13$，求 $CD$。",
-          "ok": "13",
-          "w1": "26",
-          "w2": "13/2",
-          "w3": "39",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=27,CD=x+13$，求 $x$。",
+          "ok": "14",
+          "w1": "27",
+          "w2": "40",
+          "w3": "13",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+13=27$ 得 $x=14$。"
         },
         {
           "val_v": 14,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=14$，求 $CD$。",
-          "ok": "14",
-          "w1": "28",
-          "w2": "7",
-          "w3": "42",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=29,CD=x+14$，求 $x$。",
+          "ok": "15",
+          "w1": "29",
+          "w2": "43",
+          "w3": "14",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+14=29$ 得 $x=15$。"
         },
         {
           "val_v": 15,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=15$，求 $CD$。",
-          "ok": "15",
-          "w1": "30",
-          "w2": "15/2",
-          "w3": "45",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=31,CD=x+15$，求 $x$。",
+          "ok": "16",
+          "w1": "31",
+          "w2": "46",
+          "w3": "15",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+15=31$ 得 $x=16$。"
         },
         {
           "val_v": 16,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=16$，求 $CD$。",
-          "ok": "16",
-          "w1": "32",
-          "w2": "8",
-          "w3": "48",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=33,CD=x+16$，求 $x$。",
+          "ok": "17",
+          "w1": "33",
+          "w2": "49",
+          "w3": "16",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+16=33$ 得 $x=17$。"
         },
         {
           "val_v": 17,
-          "sc": "将点 $A,B$ 绕同一点 $O$ 都逆时针转 $60^\\circ$，分别到 $C,D$，且 $O,A,B$ 不共线。若 $AB=17$，求 $CD$。",
-          "ok": "17",
-          "w1": "34",
-          "w2": "17/2",
-          "w3": "51",
-          "reason": "两个等边三角形给出 $OA=OC,OB=OD$，夹角随同向旋转保持不变，边角边得 $AB=CD$。"
+          "sc": "点 $O,A,B$ 不共线。在绕 $O$ 逆时针转 $60^\\circ$ 的同一次旋转中，$A,B$ 分别变到 $C,D$。若 $AB=35,CD=x+17$，求 $x$。",
+          "ok": "18",
+          "w1": "35",
+          "w2": "52",
+          "w3": "17",
+          "reason": "旋转保持线段长度，故 $AB=CD$。也可由 $OA=OC,OB=OD,\\angle AOB=\\angle COD$ 用边角边判全等。由 $x+17=35$ 得 $x=18$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -17480,46 +17480,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t11.s3",
-          "prompt_zh": "两个等边三角形共顶点，想把一条连接线段旋转到另一条，应核对哪一条件？",
-          "action_zh": "两端点绕同一中心同向转相同角度。",
-          "why_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+          "prompt_zh": "旋转一条线段时，它的两个端点怎样运动才能保证得到该线段的像？",
+          "action_zh": "同中心同转角。",
+          "why_zh": "同一次旋转中的每个点都绕同一中心、按相同方向转过相同角度。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两端点绕同一中心同向转相同角度",
-            "B": "两个三角形必须等大",
-            "C": "两个三角形周长必须相等"
+            "A": "同中心同转角",
+            "B": "同中心任意转角",
+            "C": "不同中心同转角"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_cong_vertex_order_swap",
+            "B": "jm_rot_center_angle_err",
             "C": "jm_geom_angle_cong_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长。",
-              "text_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长。"
+              "prompt_zh": "如果一个点顺时针转，另一个点逆时针转，会怎样？",
+              "text_zh": "如果一个点顺时针转，另一个点逆时针转，会怎样？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两端点分别向相反方向转 $60^\\circ$ 也必是一条线段的整体旋转吗？",
-              "text_zh": "两端点分别向相反方向转 $60^\\circ$ 也必是一条线段的整体旋转吗？",
+              "prompt_zh": "直线旋转过一个锐角后，与原直线组成的锐角是否等于旋转角？",
+              "text_zh": "直线旋转过一个锐角后，与原直线组成的锐角是否等于旋转角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "否",
+                "是"
               ],
-              "sub_expected": "否",
+              "sub_expected": "是",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两端点绕同一中心同向转相同角度。同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
-              "text_zh": "两端点绕同一中心同向转相同角度。同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。"
+              "prompt_zh": "同中心同转角。同一次旋转中的每个点都绕同一中心、按相同方向转过相同角度。",
+              "text_zh": "同中心同转角。同一次旋转中的每个点都绕同一中心、按相同方向转过相同角度。"
             }
           ]
         },
@@ -17529,7 +17529,7 @@
           "kc_id": "j_math.u06.t11.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+          "why_zh": "同一次旋转将两个端点同时移到对应点，连接后的线段长度不变。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -17540,36 +17540,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_cong_vertex_order_swap",
-            "C": "jm_isosceles_case_split_miss",
-            "D": "jm_geom_angle_cong_err"
+            "A": "coefficient_dropped",
+            "C": "formula_misapplied",
+            "D": "jm_transposition_no_flip"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
-              "text_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。"
+              "prompt_zh": "线段 $AB$ 在这次旋转中变成了哪一条线段？",
+              "text_zh": "线段 $AB$ 在这次旋转中变成了哪一条线段？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个等边三角形共顶点，想把一条连接线段旋转到另一条，应核对哪一条件？",
-              "text_zh": "两个等边三角形共顶点，想把一条连接线段旋转到另一条，应核对哪一条件？",
+              "prompt_zh": "旋转一条线段时，它的两个端点怎样运动才能保证得到该线段的像？",
+              "text_zh": "旋转一条线段时，它的两个端点怎样运动才能保证得到该线段的像？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两端点绕同一中心同向转相同角度",
-                "两个三角形必须等大",
-                "两个三角形周长必须相等"
+                "同中心同转角",
+                "同中心任意转角",
+                "不同中心同转角"
               ],
-              "sub_expected": "两端点绕同一中心同向转相同角度",
+              "sub_expected": "同中心同转角",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -17578,7 +17578,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "B",
@@ -17588,12 +17588,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_transposition_no_flip"
         }
       ],
       "eedi_choices": [
@@ -17601,7 +17601,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "jm_cong_vertex_order_swap"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -17613,19 +17613,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_transposition_no_flip"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+          "point_zh": "同一次旋转将两个端点同时移到对应点，连接后的线段长度不变。",
           "required": true
         },
         {
@@ -17635,11 +17635,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长。",
+          "point_zh": "线段 $AB$ 在这次旋转中变成了哪一条线段？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:sqrt(val_v**2)",
+      "reference_solver": "sympy:solve(x+val_v-(2*val_v+1),x)[0]",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u06.t11.s3",
         "atlas_kc_id": "j_math.u06.t11.s3",
@@ -17653,11 +17653,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "将 $OA,OB$ 各逆时针旋转 $60^\\circ$，分别作等边三角形 $OAC,OBD$，$A,B$ 不重合。若 $OA=2,OB=3$，直线 $AB$ 与 $CD$ 的锐夹角是多少度？",
+        "stem_zh": "点 $O,A,B$ 不共线，将 $OA,OB$ 绕 $O$ 沿同一方向旋转 $60^\\circ$ 到 $OC,OD$，形成等边三角形 $OAC,OBD$。若 $OA=2,OB=3$，直线 $AB$ 与 $CD$ 的锐夹角是多少度？",
         "expected_answer": "60",
         "final_answer": "60",
-        "action_zh": "两点都绕 $O$ 同向旋转 $60^\\circ$，对应线段的方向也转过 $60^\\circ$。",
-        "why_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+        "action_zh": "因为两点同时绕 $O$ 沿同一方向旋转 $60^\\circ$，直线 $AB$ 的像就是直线 $CD$，方向也转过 $60^\\circ$。两直线的锐夹角为 $60^\\circ$。",
+        "why_zh": "同一次旋转会让直线的方向也转过相同角度。",
         "final_options": [
           {
             "key": "A",
@@ -17667,7 +17667,7 @@
           {
             "key": "B",
             "text": "120",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "misconception_code": "jm_comp_supp_swap"
           },
           {
             "key": "C",
@@ -17677,7 +17677,7 @@
           {
             "key": "D",
             "text": "30",
-            "misconception_code": "jm_cong_vertex_order_swap"
+            "misconception_code": "jm_angle_bisector_perp_miss"
           }
         ],
         "steps": [
@@ -17685,45 +17685,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t11.s3",
-            "prompt_zh": "两端点分别向相反方向转 $60^\\circ$ 也必是一条线段的整体旋转吗？",
-            "action_zh": "否。同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
-            "why_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+            "prompt_zh": "直线旋转过一个锐角后，与原直线组成的锐角是否等于旋转角？",
+            "action_zh": "是。",
+            "why_zh": "直线的方向也随旋转改变同样的角度。两直线形成的锐角等于这个锐的旋转角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "否",
+              "B": "是"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_cong_vertex_order_swap"
+              "A": "jm_rot_center_angle_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长",
-                "text_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长"
+                "prompt_zh": "用一支笔代表直线，绕一点转过一个锐角。",
+                "text_zh": "用一支笔代表直线，绕一点转过一个锐角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个等边三角形共顶点，想把一条连接线段旋转到另一条，应核对哪一条件？",
-                "text_zh": "两个等边三角形共顶点，想把一条连接线段旋转到另一条，应核对哪一条件？",
+                "prompt_zh": "旋转一条线段时，它的两个端点怎样运动才能保证得到该线段的像？",
+                "text_zh": "旋转一条线段时，它的两个端点怎样运动才能保证得到该线段的像？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个三角形必须等大",
-                  "两端点绕同一中心同向转相同角度",
-                  "两个三角形周长必须相等"
+                  "同中心同转角",
+                  "同中心任意转角",
+                  "不同中心同转角"
                 ],
-                "sub_expected": "两端点绕同一中心同向转相同角度",
+                "sub_expected": "同中心同转角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
-                "text_zh": "否。同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。"
+                "prompt_zh": "是。直线的方向也随旋转改变同样的角度。两直线形成的锐角等于这个锐的旋转角。",
+                "text_zh": "是。直线的方向也随旋转改变同样的角度。两直线形成的锐角等于这个锐的旋转角。"
               }
             ]
           },
@@ -17731,9 +17731,9 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t11.s3",
-            "prompt_zh": "将 $OA,OB$ 各逆时针旋转 $60^\\circ$，分别作等边三角形 $OAC,OBD$，$A,B$ 不重合。若 $OA=2,OB=3$，直线 $AB$ 与 $CD$ 的锐夹角是多少度？",
-            "action_zh": "两点都绕 $O$ 同向旋转 $60^\\circ$，对应线段的方向也转过 $60^\\circ$。",
-            "why_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+            "prompt_zh": "点 $O,A,B$ 不共线，将 $OA,OB$ 绕 $O$ 沿同一方向旋转 $60^\\circ$ 到 $OC,OD$，形成等边三角形 $OAC,OBD$。若 $OA=2,OB=3$，直线 $AB$ 与 $CD$ 的锐夹角是多少度？",
+            "action_zh": "因为两点同时绕 $O$ 沿同一方向旋转 $60^\\circ$，直线 $AB$ 的像就是直线 $CD$，方向也转过 $60^\\circ$。两直线的锐夹角为 $60^\\circ$。",
+            "why_zh": "同一次旋转会让直线的方向也转过相同角度。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -17744,35 +17744,35 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_isosceles_case_split_miss",
+              "B": "jm_comp_supp_swap",
               "C": "jm_geom_angle_cong_err",
-              "D": "jm_cong_vertex_order_swap"
+              "D": "jm_angle_bisector_perp_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
-                "text_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。"
+                "prompt_zh": "两条直线形成的角中，题目要求锐角还是钝角？",
+                "text_zh": "两条直线形成的角中，题目要求锐角还是钝角？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两端点分别向相反方向转 $60^\\circ$ 也必是一条线段的整体旋转吗？",
-                "text_zh": "两端点分别向相反方向转 $60^\\circ$ 也必是一条线段的整体旋转吗？",
+                "prompt_zh": "直线旋转过一个锐角后，与原直线组成的锐角是否等于旋转角？",
+                "text_zh": "直线旋转过一个锐角后，与原直线组成的锐角是否等于旋转角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "否",
+                  "是"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "是",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两点都绕 $O$ 同向旋转 $60^\\circ$，对应线段的方向也转过 $60^\\circ$。因此，答案为$60$。",
-                "text_zh": "两点都绕 $O$ 同向旋转 $60^\\circ$，对应线段的方向也转过 $60^\\circ$。因此，答案为$60$。"
+                "prompt_zh": "因为两点同时绕 $O$ 沿同一方向旋转 $60^\\circ$，直线 $AB$ 的像就是直线 $CD$，方向也转过 $60^\\circ$。两直线的锐夹角为 $60^\\circ$。所以选 60。",
+                "text_zh": "因为两点同时绕 $O$ 沿同一方向旋转 $60^\\circ$，直线 $AB$ 的像就是直线 $CD$，方向也转过 $60^\\circ$。两直线的锐夹角为 $60^\\circ$。所以选 60。"
               }
             ]
           }
@@ -17780,17 +17780,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "同向旋转保持两条半径的长度与夹角，能由边角边证全等，再把对应边之间的夹角还原为旋转角。",
+            "point_zh": "同一次旋转会让直线的方向也转过相同角度。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两点都绕 $O$ 同向旋转 $60^\\circ$，对应线段的方向也转过 $60^\\circ$。",
+            "point_zh": "因为两点同时绕 $O$ 沿同一方向旋转 $60^\\circ$，直线 $AB$ 的像就是直线 $CD$，方向也转过 $60^\\circ$。两直线的锐夹角为 $60^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两端点都绕同一点顺时针转 $60^\\circ$，所得线段与原线段等长。",
+            "point_zh": "两条直线形成的角中，题目要求锐角还是钝角？",
             "required": false
           }
         ],

@@ -9308,3 +9308,46 @@ def test_junior_u06_checkpoint_collapsed_and_excluded_angle_cases():
                 assert choices[0] == (vals[0] // 2, 90)
                 assert "平分" in card.stem_zh and "bisect" in card.stem_en
     assert {50, 60, 90, 110} <= given
+
+
+def test_junior_u06_equilateral_half_sides_and_directed_rotations():
+    types = set()
+    for item in _unit_questions(_J, 6, "t11.s1", "t11.s2", "t11.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        ans = int(item["final_answer"])
+        v = list(map(int, re.findall(r"\d+", st)))
+        why = item["steps"][-1]["action_zh"]
+        if ".boss08" in item["problem_id"]:
+            a, t, _ = item["steps"]
+            n, angle, m = v
+            assert "同一次" in st and r"P\ne A" in st
+            assert angle == int(a["options"][a["expected_answer"]]) == 60
+            assert 2 * int(t["options"][t["expected_answer"]]) == n
+            assert ans == (n * 3 if "周长" in st else n // 2) + m and "旋转" in why
+        elif "腰长" in st:
+            types.add("底角" if "底角" in st else "顶角")
+            assert v[0] == 60 and ans == 3 * v[1]
+            assert "等边" in why or "三边全等长" in why
+        elif "中线" in st:
+            assert ans == 30
+        elif "斜坡" in st:
+            assert "笔直" in st and v[0] == 30 and ans == 2 * v[1]
+        elif "直角三角形" in st:
+            assert v[:2] == [90, 30] and ans * 2 == v[2]
+        elif "锐夹角" in st:
+            assert "同一方向" in st and "不共线" in st and ans == 60
+        else:
+            angle, ab, c = v
+            assert "同一次" in st and angle == 60 and "不共线" in st
+            assert ans + c == ab
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(ab): "coefficient_dropped",
+                    str(ab + c): "jm_transposition_no_flip",
+                    str(c): "formula_misapplied",
+                },
+            )
+    assert types == {"顶角", "底角"}
