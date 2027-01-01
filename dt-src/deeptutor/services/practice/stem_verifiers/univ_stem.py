@@ -5622,18 +5622,13 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
         return _eval_noncomm_ast(child, env, sp, deadline=deadline)
 
     tag = ast_node[0]
-    dim = int(env.get("n", 3))
-    for v in env.values():
-        if hasattr(v, "rows"):
-            dim = v.rows
-            break
-
     if tag == "MAT":
         name = ast_node[1]
-        if name in ("I", "E"):
-            return sp.eye(dim)
-        if name == "O":
-            return sp.zeros(dim, dim)
+        if name in ("I", "E", "O"):
+            # The domain pass keeps n symbolic to reason about n - 1.
+            # Only a concrete identity or zero matrix needs its dimension.
+            dim = next((v.rows for v in env.values() if hasattr(v, "rows")), env.get("n", 3))
+            return sp.zeros(int(dim), int(dim)) if name == "O" else sp.eye(int(dim))
         if name not in env:
             raise KeyError(name)
         return env[name]
@@ -5817,6 +5812,86 @@ def _build_blind_matrix_envs(
     return envs
 
 
+def _declared_invertible_matrices(question: str) -> set[str]:
+    """Accept explicit clauses, never a substring of a sum or a question."""
+    result: set[str] = set()
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return result
+    for clause in re.split(r"[，,;；。\n]", question):
+        text = clause.replace("$", "").strip()
+        match = re.fullmatch(
+            r"(?:已知|设|若|其中)?(?:矩阵)?([A-Z](?:[、和与][A-Z])*)"
+            r"(?:均|都)?(?:是|为)?可逆(?:矩阵)?",
+            re.sub(r"\s+", "", text),
+        )
+        if match:
+            result.update(re.findall(r"[A-Z]", match[1]))
+        elif match := re.fullmatch(r"([A-Z])\s+is\s+invertible\.?", text):
+            result.add(match[1])
+    return result
+
+
+def _matrix_requirements(root: Any, sp: Any, deadline: float) -> tuple[set[Any], _Domain]:
+    """Collect necessary inverses and nonzero scalar divisors before cancellation."""
+    matrices: set[Any] = set()
+    scalars: _Domain = set()
+
+    def require(node: Any) -> None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix domain check timed out")
+        tag = node[0]
+        if tag == "MAT":
+            if node[1] not in {"I", "E"}:
+                matrices.add(node)
+        elif tag in {"T", "ADJ", "DET", "INV", "NEG"}:
+            require(node[1])
+        elif tag in {"MUL", "DIV"}:
+            require(node[1])
+            require(node[2])
+        elif tag in {"POW", "POW_EXPR"}:
+            if node[2] != 0:
+                require(node[1])
+        elif not _has_matrix_node(node):
+            env = {name: sp.Symbol(name, real=True) for name in _collect_scalar_vars(node)}
+            if "n" in env:
+                env["n"] = sp.Symbol("n", positive=True, integer=True)
+            value = _eval_noncomm_ast(node, env, sp, deadline=deadline)
+            if _est_terms(value, _MUL_TERM_CAP) > _MUL_TERM_CAP or value.is_zero is True:
+                raise ValueError("Invalid scalar denominator")
+            if value.is_zero is not False:
+                scalars.add(("nonzero", value))
+        elif tag in {"PLUS", "MINUS"}:
+            # Swapping the terms of a sum, or negating a difference, preserves invertibility.
+            matrices.add((tag, *sorted(node[1:], key=repr)))
+        else:
+            matrices.add(node)
+
+    pending = [root] if root else []
+    while pending:
+        node = pending.pop()
+        tag = node[0]
+        if tag == "INV" or (tag == "POW" and node[2] < 0):
+            require(node[1])
+        elif tag == "POW_EXPR":
+            # A subtraction such as 0-1 can require an inverse even without
+            # an explicit unary minus. Test the exponent before sampling.
+            env = {
+                name: (
+                    sp.Symbol(name, integer=True, positive=True)
+                    if name in "kmpn"
+                    else sp.Symbol(name, real=True)
+                )
+                for name in _collect_scalar_vars(node[2])
+            }
+            exponent = _eval_noncomm_ast(node[2], env, sp, deadline=deadline)
+            if exponent.is_nonnegative is not True:
+                require(node[1])
+        elif tag == "DIV":
+            require(node[2])
+        pending.extend(v for v in node[1:] if isinstance(v, tuple))
+    return matrices, scalars
+
+
 def _double_blind_matrix_ast_equiv(
     exp_expr: str,
     ans_expr: str,
@@ -5853,6 +5928,22 @@ def _double_blind_matrix_ast_equiv(
     has_inv = (ast_e is not None and _has_inverse_or_neg_exp(ast_e)) or (
         ast_a is not None and _has_inverse_or_neg_exp(ast_a)
     )
+
+    try:
+        required_e, scalars_e = _matrix_requirements(ast_e, sp, deadline)
+        required_a, scalars_a = _matrix_requirements(ast_a, sp, deadline)
+        declared = {("MAT", name) for name in _declared_invertible_matrices(question)}
+        if required_a - required_e - declared:
+            return False
+        if (
+            scalars_a - scalars_e
+            and _domain_substitutions(sp.S.Zero, sp.S.Zero, scalars_e, scalars_a, question, None)
+            is None
+        ):
+            return False
+        has_inv = has_inv or bool(required_e or required_a)
+    except Exception:
+        return False
 
     if c_env and used_mats and used_mats.issubset(set(c_env) | {"I", "E", "O"}):
         envs = [{**_build_blind_matrix_envs(3, sp, include_singular=False)[0], **c_env}]
