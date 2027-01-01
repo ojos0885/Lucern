@@ -40,6 +40,7 @@ from .univ_stem import (
     _calc_ast_to_sympy,
     _Domain,
     _domain_substitutions,
+    _event_field,
     _load_numeric_json,
     _preprocess_prob_expr,
     _prob_rounded_literal,
@@ -5163,6 +5164,47 @@ def _school_pmf_matches(exp_raw: str, ans_raw: str, exp_norm: str, ans_norm: str
         return False
 
 
+def _school_stat_field(raw: str, normalized: str) -> tuple[str, str, str]:
+    """Separate a named quantity from its value without discarding the event."""
+    event = _event_field(raw)
+    if event is not None:
+        return "P", event[0], event[1]
+    text = _strip_outer_latex(normalized)
+    match = re.fullmatch(r"(P|Pr|E|D|Var|r|chi2)\s*(?:\(([^()]{1,128})\))?\s*=\s*(.+)", text)
+    if not match:
+        return "", "", text
+    kind = {"Pr": "P", "Var": "D"}.get(match[1], match[1])
+    return kind, re.sub(r"\s+", "", match[2] or ""), match[3]
+
+
+def _school_stat_targets_match(
+    expected: tuple[str, str, str],
+    answer: tuple[str, str, str],
+    question: str,
+    context: dict[str, Any] | None,
+) -> bool:
+    e_kind, e_arg, e_value = expected
+    a_kind, a_arg, a_value = answer
+    if not e_kind or not a_kind:
+        return not (e_kind and "=" in a_value or a_kind and "=" in e_value)
+    if e_kind != a_kind:
+        return False
+    if e_arg == a_arg:
+        return True
+    if not e_arg or not a_arg:
+        return False
+    if e_kind == "P":
+        if any(ch in e_arg + a_arg for ch in "|∩∪"):
+            return False
+        return _inequalities_equiv(e_arg, a_arg, question=question, context=context) is True
+    if e_kind in ("D", "E"):
+        left, right, domain_ok = _parse_school_pair(
+            e_arg, a_arg, question=question, context=context
+        )
+        return domain_ok and _sympy_equiv(left, right)
+    return False
+
+
 def _verify_prob_dist_stats_reg(
     exp_raw: str,
     ans_raw: str,
@@ -5179,9 +5221,24 @@ def _verify_prob_dist_stats_reg(
     if raw_bare_checker == "check_coord_stat" and subject_id == "j_math":
         return None
 
+    field_e = _school_stat_field(exp_raw, exp_norm)
+    field_a = _school_stat_field(ans_raw, ans_norm)
+    kind = field_e[0] or field_a[0]
+    if not _school_stat_targets_match(field_e, field_a, q_str, problem_context):
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请核对所求事件、随机变量和统计量。"
+            if zh
+            else "Check the event, random variable and statistic.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
+
     # 1. Regression equation check
     if (
-        "=" in exp_norm
+        not kind
+        and "=" in exp_norm
         and "=" in ans_norm
         and not any(op in exp_norm + ans_norm for op in ("<", ">"))
     ):
@@ -5217,16 +5274,63 @@ def _verify_prob_dist_stats_reg(
             zh=zh,
         )
 
-    # 3. Scalar probability / variance / Normal 3-sigma / chi^2 numeric check
-    _pe_rhs = re.sub(
-        r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(exp_norm)
+    # 3. Compare the values only once the requested quantities agree.
+    _pe_rhs, _pa_rhs = field_e[2], field_a[2]
+    probability = kind == "P" or (
+        not kind
+        and "概率" in q_str
+        and not any(k in q_str for k in ("密度", "方差", "期望", "均值", "个数", "次数"))
     )
-    _pa_rhs = re.sub(
-        r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(ans_norm)
+    correlation = kind == "r" or (
+        not kind and ("相关系数" in q_str or re.search(r"\br\s*=", q_str))
     )
-    se = _parse_safe_sympy(_pe_rhs, allow_complex_i=allow_complex)
-    sa = _parse_safe_sympy(_pa_rhs, allow_complex_i=allow_complex)
+    se, sa, defined = _parse_school_pair(
+        _preprocess_prob_expr(_pe_rhs) if probability else _pe_rhs,
+        _preprocess_prob_expr(_pa_rhs) if probability else _pa_rhs,
+        question=q_str,
+        context=problem_context,
+        allow_complex_i=allow_complex,
+    )
+    if not defined and (kind or se is not None and sa is not None):
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请检查统计量的表达式和定义域。" if zh else "Check the expression and its domain.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     if se is not None and sa is not None:
+        for value in (se, sa):
+            if not value.is_number:
+                continue
+            if correlation and not (1 - abs(value)).is_nonnegative:
+                return _make_math_fail(
+                    "hm_corr_r_causality_or_range_err",
+                    "样本相关系数 r 必须满足 -1 ≤ r ≤ 1。"
+                    if zh
+                    else "Correlation coefficient r must lie in [-1, 1].",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            if probability and (not value.is_nonnegative or not (1 - value).is_nonnegative):
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "概率必须在 0 和 1 之间。" if zh else "A probability must be in [0, 1].",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            if kind in {"D", "chi2"} and not value.is_nonnegative:
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "方差和卡方统计量不能为负。"
+                    if zh
+                    else "Variance and chi-square statistics cannot be negative.",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
         if _zero_equiv_blocked(
             _pe_rhs, _pa_rhs, se, sa, allow_complex_i=allow_complex, question=q_str
         ):
@@ -5245,31 +5349,6 @@ def _verify_prob_dist_stats_reg(
             ef = float(se.evalf())
             af = float(sa.evalf())
             tol = 1e-3 if any(k in q_str for k in ("卡方", "chi", "χ", "独立性检验")) else 1e-4
-            # Correlation |r| > 1 check
-            if ("相关系数" in q_str or re.search(r"\br\s*=", q_str)) and (abs(sa) - 1).is_positive:
-                return _make_math_fail(
-                    "hm_corr_r_causality_or_range_err",
-                    "样本相关系数 r 必须满足 -1 ≤ r ≤ 1。"
-                    if zh
-                    else "Correlation coefficient r must lie in [-1, 1].",
-                    subject_id=subject_id,
-                    bare_checker=raw_bare_checker,
-                    zh=zh,
-                )
-
-            if (
-                "概率" in q_str
-                and not any(k in q_str for k in ("密度", "方差", "期望", "均值", "个数", "次数"))
-                and 0 <= ef <= 1
-                and (sa.is_negative or (sa - 1).is_positive)
-            ):
-                return _make_math_fail(
-                    _default_error_code(raw_bare_checker, subject_id),
-                    "概率必须在 0 和 1 之间。" if zh else "A probability must be in [0, 1].",
-                    subject_id=subject_id,
-                    bare_checker=raw_bare_checker,
-                    zh=zh,
-                )
             if _school_rounding_matches(se, sa, _pe_rhs, _pa_rhs, absolute_limit=tol):
                 return _sv_ok("概率或统计近似值在精度容差内匹配。", exp_raw, ans_raw)
 
