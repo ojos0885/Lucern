@@ -21002,17 +21002,17 @@
           {
             "key": "A",
             "text": "① 体积不变　② 管内压强增大",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "jc_exp_control_var_missing"
           },
           {
             "key": "B",
             "text": "① 体积不变　② 管内压强减小",
-            "misconception_code": "concept_boundary_confusion"
+            "misconception_code": "jc_molecule_expand_heat"
           },
           {
             "key": "C",
             "text": "① 膨胀　② 管内压强增大",
-            "misconception_code": "logic_chain_gap"
+            "misconception_code": "jc_airtight_check_no_seal"
           },
           {
             "key": "D",
@@ -21083,9 +21083,9 @@
               "D": "① 膨胀　② 管内压强减小"
             },
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "B": "concept_boundary_confusion",
-              "C": "logic_chain_gap"
+              "A": "jc_exp_control_var_missing",
+              "B": "jc_molecule_expand_heat",
+              "C": "jc_airtight_check_no_seal"
             },
             "hints": [
               {

@@ -2886,6 +2886,13 @@ def test_piston_expansion_requires_a_moving_boundary_and_water_column_pressure_d
     assert len(set(errors.values())) == 3
     for key, code in errors.items():
         option = texts[key]
+        bridge = validate_misconception_metadata(code, context_id=k)["bridge_zh"]
+        if "体积不变" in option and "压强增大" in option:
+            assert "变量" in bridge
+        elif "体积不变" in option:
+            assert "热胀冷缩" in bridge
+        else:
+            assert "气密性" in bridge and "液面差" in bridge
         clue = tree["misconception_index"][code]["socratic_zh"]
         if "体积不变" in option:
             assert "活塞" in clue
@@ -3803,6 +3810,7 @@ def test_offline_coaching_replies_are_keyed_and_not_worked_transfer_answers(subj
             used.add(text)
         for code, branch in tree["misconception_index"].items():
             question = branch["socratic_zh"]
+            validate_misconception_metadata(code, context_id=k)
             _ask(k, "misconception", question, code=code)
             assert question.endswith("？"), (k, code, question)
             if code in primary:

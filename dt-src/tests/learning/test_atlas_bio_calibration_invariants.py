@@ -39,6 +39,7 @@ from deeptutor.learning.atlas.invariants import (
 )
 from deeptutor.learning.atlas.kc_templates.h_bio import TEMPLATES
 from deeptutor.learning.atlas.quality_gate import run_quality_gate
+from deeptutor.learning.atlas.validator import validate_misconception_metadata
 from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.step_scaffold_runtime import (
@@ -1173,6 +1174,7 @@ def test_catalog_topic_tree_and_compiled_frame_links():
         for step_id, branch in tr["step_branch_index"].items():
             assert offline_tutor_store.get_step_branch(k, step_id) == branch
         for misc, branch in tr["misconception_index"].items():
+            validate_misconception_metadata(misc, context_id=k)
             assert offline_tutor_store.get_misconception_branch(k, misc) == branch
         assert set(tr["misconception_index"]) == {p["code"] for p in lesson["top3_pitfalls_zh"]}
         assert set(meta["misconception_codes"]) <= set(tr["misconception_index"])
