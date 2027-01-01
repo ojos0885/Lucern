@@ -126,6 +126,9 @@ it('keeps external and malformed return links outside the help navigation', () =
 it('renders beginner-friendly quickstart onboarding on /help and supports live search filtering', () => {
   navMock.language = 'zh';
   render(<HelpPage />);
+  const topics = screen.getByRole('navigation', { name: 'Help topics' });
+  expect(topics).toHaveAccessibleName();
+  expect(topics.closest('aside')).toBeNull();
   expect(screen.getByRole('heading', { name: 'Lucern 使用说明与新手引导' })).toBeTruthy();
   expect(screen.getByText('新手推荐 3 步快速路径')).toBeTruthy();
   expect(screen.getByRole('heading', { name: '新手快速上手' })).toBeTruthy();

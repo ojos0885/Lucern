@@ -221,6 +221,9 @@ describe("v1.2.7 base UI regressions (P1-C, P1-D, P1-E sticky, updater ENOSPC)",
       />,
     );
     const stickyWrap = screen.getByTestId("review-scope-tree-sticky");
+    const navigation = stickyWrap.querySelector("nav");
+    expect(navigation).toHaveAccessibleName();
+    expect(navigation?.closest("aside")).toBeNull();
     expect(stickyWrap.className).toContain("md:sticky");
     expect(stickyWrap.className).toContain("md:overflow-y-auto");
   });
