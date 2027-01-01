@@ -5562,12 +5562,12 @@ def _has_inverse_or_neg_exp(node: Any) -> bool:
     return any(_has_inverse_or_neg_exp(c) for c in node[1:])
 
 
-def _has_adj_node(node: Any) -> bool:
+def _has_order_dependent_op(node: Any) -> bool:
     if not isinstance(node, tuple) or not node:
         return False
-    if node[0] == "ADJ":
+    if node[0] in ("ADJ", "DET", "TR"):
         return True
-    return any(_has_adj_node(c) for c in node[1:])
+    return any(_has_order_dependent_op(c) for c in node[1:])
 
 
 def _collect_matrix_vars(node: Any) -> set[str]:
@@ -5594,7 +5594,7 @@ def _collect_scalar_vars(node: Any) -> set[str]:
 
 def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
     tag = ast_node[0]
-    dim = 3
+    dim = int(env.get("n", 3))
     for v in env.values():
         if hasattr(v, "rows"):
             dim = v.rows
@@ -5645,6 +5645,10 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
         b = _eval_noncomm_ast(ast_node[2], env, sp)
         a_is_mat = hasattr(a, "rows")
         b_is_mat = hasattr(b, "rows")
+        if b_is_mat and ast_node[1] == ("MAT", "O"):
+            return b if tag == "PLUS" else -b
+        if a_is_mat and ast_node[2] == ("MAT", "O"):
+            return a
         if a_is_mat and not b_is_mat:
             if b == 0:
                 return a
@@ -5657,6 +5661,11 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
     if tag == "MUL":
         a = _eval_noncomm_ast(ast_node[1], env, sp)
         b = _eval_noncomm_ast(ast_node[2], env, sp)
+        # Unlabelled identity factors have the order of the adjacent axis.
+        if isinstance(b, sp.MatrixBase) and ast_node[1] in (("MAT", "I"), ("MAT", "E")):
+            return b
+        if isinstance(a, sp.MatrixBase) and ast_node[2] in (("MAT", "I"), ("MAT", "E")):
+            return a
         return a * b
     if tag == "DIV":
         a = _eval_noncomm_ast(ast_node[1], env, sp)
@@ -5669,40 +5678,77 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
     raise ValueError(tag)
 
 
-def _resolve_test_dims(used_syms: set[str], has_adj: bool, question: str) -> list[int]:
+def _matrix_shapes(question: str) -> dict[str, tuple[int, int]] | None:
+    """Read explicit named sizes. Never allocate based on an unchecked dimension."""
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return None
+    text = re.sub(r"[\s$]", "", question).translate(
+        str.maketrans("０１２３４５６７８９", "0123456789")
+    )
+    shapes = {}
+    for match in re.finditer(
+        r"(?<![A-Za-z])([A-Z]|Lambda|E_[1-4])"
+        r"(?:(?:为|是|is|=|:|：|_)?|(?:\\in|∈)(?:\\mathbb\{R\}|R)\^)"
+        r"\{?(\d+)(?:×|[xX]|\\times)(\d+)",
+        text,
+    ):
+        name, r, c = match.groups()
+        if r not in {"1", "2", "3", "4"} or c not in {"1", "2", "3", "4"}:
+            return None
+        shape = (int(r), int(c))
+        if shapes.setdefault(name, shape) != shape:
+            return None
+    return shapes
+
+
+def _resolve_test_dims(used_syms: set[str], order_sensitive: bool, question: str) -> list[int]:
+    """Use a stated square order or check dimension-dependent identities at several orders."""
     q = question or ""
-    m_ord = re.search(r"(\d+)\s*阶(?!子式|顺序主子式|导)", q)
-    if m_ord:
-        ord_val = int(m_ord.group(1))
-        if 2 <= ord_val <= 4:
-            return [ord_val]
-    if "n" in used_syms or has_adj:
-        return [2, 3]
+    if not isinstance(q, str) or len(q) > _MAX_ANSWER_CHARS:
+        return []
+    q = q.translate(str.maketrans("２３４二三四", "234234"))
+    sizes = set(re.findall(r"(?<![\d十百])(\d+)\s*阶(?!\s*(?:子式|顺序主子式|导))", q))
+    for rows, cols in re.findall(r"(?<!\d)(\d+)\s*(?:×|[xX]|\\times)\s*(\d+)(?!\d)", q):
+        if rows != cols:
+            return []
+        sizes.add(rows)
+    if sizes:
+        if len(sizes) != 1 or not sizes.issubset({"2", "3", "4"}):
+            return []
+        return [int(sizes.pop())]
+    if "n" in used_syms or order_sensitive:
+        return [2, 3, 4]
     return [3]
 
 
-def _build_blind_matrix_envs(dim: int, sp: Any, *, include_singular: bool) -> list[dict[str, Any]]:
+def _build_blind_matrix_envs(
+    dim: int, sp: Any, *, include_singular: bool, matrix_names: set[str] | None = None
+) -> list[dict[str, Any]]:
     """Build invertible (`det in {1, 2, -3}`) and singular rank-2/rank-1 zero-divisor test environments for 11 matrix symbols."""
     names_11 = ("A", "B", "C", "D", "M", "N", "P", "Q", "X", "Y", "Lambda")
     elem_names = ("E_1", "E_2", "E_3", "E_4")
 
-    def _shear_chain(seed: int, det_target: int) -> Any:
-        if dim == 2:
-            L = sp.Matrix([[1, 0], [(seed % 3) + 1, 1]])
-            U = sp.Matrix([[1, ((seed * 2) % 3) + 1], [0, 1]])
-            D = sp.diag(det_target, 1) if seed % 2 == 0 else sp.diag(1, det_target)
-            return L * D * U if seed % 3 != 0 else U * D * L
-        L = sp.Matrix(
-            [[1, 0, 0], [(seed % 3) + 1, 1, 0], [((seed + 1) % 2) + 1, (seed % 2) + 1, 1]]
-        )
-        U = sp.Matrix([[1, ((seed * 2) % 3) + 1, 1], [0, 1, (seed % 3) + 1], [0, 0, 1]])
-        if seed % 3 == 0:
-            D = sp.diag(det_target, 1, 1)
-        elif seed % 3 == 1:
-            D = sp.diag(1, det_target, 1)
-        else:
-            D = sp.diag(1, 1, det_target)
-        return (L * D * U) if seed % 2 == 0 else (U * D * L)
+    if dim not in (2, 3, 4):
+        raise ValueError("Unsupported matrix order")
+    if matrix_names is not None:
+        names_11 = tuple(nm for nm in names_11 if nm in matrix_names)
+        elem_names = tuple(nm for nm in elem_names if nm in matrix_names)
+
+    def _shear_chain(seed: int, det_target: int, *, rank_one: bool = False) -> Any:
+        # L and U have determinant one. The diagonal sets the exact determinant
+        # and singular rank without hard-coding a 3 x 3 probe.
+        lower, upper = sp.eye(dim), sp.eye(dim)
+        for i in range(1, dim):
+            for j in range(i):
+                lower[i, j] = (seed + i + 2 * j) % 5 + 1
+                upper[j, i] = (seed * (j + 2) + i) % 7 + 1
+        if rank_one:
+            diagonal = sp.zeros(dim)
+            diagonal[0, 0] = 1
+            return lower * diagonal * upper
+        diagonal = sp.eye(dim)
+        diagonal[seed % dim, seed % dim] = det_target
+        return lower * diagonal * upper if seed % 2 == 0 else upper * diagonal * lower
 
     envs: list[dict[str, Any]] = []
     # 3 invertible rounds: det == 1, det == 2, det == -3
@@ -5727,19 +5773,7 @@ def _build_blind_matrix_envs(dim: int, sp: Any, *, include_singular: bool) -> li
         for r_idx, rank_mode in enumerate(("rank_minus_1", "rank_1")):
             env_s: dict[str, Any] = {}
             for m_idx, nm in enumerate(names_11):
-                if dim == 2:
-                    u = sp.Matrix([[1], [m_idx + 1 + r_idx]])
-                    v = sp.Matrix([[1, (m_idx * 2 + 1) % 5 + 1]])
-                    env_s[nm] = u * v
-                elif rank_mode == "rank_minus_1":
-                    r1 = sp.Matrix([[1, m_idx % 3 + 1, 2]])
-                    r2 = sp.Matrix([[0, 1, (m_idx + 1) % 3 + 1]])
-                    r3 = r1 + (m_idx % 2 + 1) * r2
-                    env_s[nm] = sp.Matrix.vstack(r1, r2, r3)
-                else:
-                    u = sp.Matrix([[1], [(m_idx % 3) + 1], [((m_idx + 1) % 2) + 1]])
-                    v = sp.Matrix([[1, -((m_idx % 2) + 1), (m_idx % 3) + 1]])
-                    env_s[nm] = u * v
+                env_s[nm] = _shear_chain(m_idx * 5 + 1 + r_idx, 0, rank_one=rank_mode == "rank_1")
             for e_idx, en in enumerate(elem_names):
                 env_s[en] = _shear_chain(e_idx + 1, 1)
             env_s.update(
@@ -5786,8 +5820,8 @@ def _double_blind_matrix_ast_equiv(
     c_env = concrete_env or {}
     used_mats = _collect_matrix_vars(ast_e) | _collect_matrix_vars(ast_a)
     used_scals = _collect_scalar_vars(ast_e) | _collect_scalar_vars(ast_a)
-    has_adj = (ast_e is not None and _has_adj_node(ast_e)) or (
-        ast_a is not None and _has_adj_node(ast_a)
+    order_sensitive = (ast_e is not None and _has_order_dependent_op(ast_e)) or (
+        ast_a is not None and _has_order_dependent_op(ast_a)
     )
     has_inv = (ast_e is not None and _has_inverse_or_neg_exp(ast_e)) or (
         ast_a is not None and _has_inverse_or_neg_exp(ast_a)
@@ -5796,10 +5830,31 @@ def _double_blind_matrix_ast_equiv(
     if c_env and used_mats and used_mats.issubset(set(c_env) | {"I", "E", "O"}):
         envs = [{**_build_blind_matrix_envs(3, sp, include_singular=False)[0], **c_env}]
     else:
-        dims = _resolve_test_dims(used_mats | used_scals, has_adj, question)
+        shapes = _matrix_shapes(question or "")
+        if shapes is None:
+            return False
+        if len(set(shapes.values())) > 1 or any(r != c for r, c in shapes.values()):
+            names = used_mats - {"I", "E", "O"}
+            if not names or not names <= shapes.keys() or "n" in used_scals:
+                return False
+            if shapes.keys() & {"I", "E", "O"}:
+                return False
+            dims = [max(2, max(max(shapes[name]) for name in names))]
+        else:
+            shapes = {}
+            dims = _resolve_test_dims(used_mats | used_scals, order_sensitive, question)
+        if not dims:
+            return False
         envs = []
         for dim in dims:
-            for e_base in _build_blind_matrix_envs(dim, sp, include_singular=not has_inv):
+            for e_base in _build_blind_matrix_envs(
+                dim, sp, include_singular=not has_inv, matrix_names=used_mats
+            ):
+                for name, (rows, cols) in shapes.items():
+                    if name in used_mats:
+                        if name not in e_base:
+                            return False
+                        e_base[name] = e_base[name][:rows, :cols]
                 envs.append({**e_base, **c_env} if c_env else e_base)
 
     for env in envs:
