@@ -4020,6 +4020,46 @@ def test_canopy_comparisons_separate_saturation_from_daily_plant_balance():
             assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_s_phase_precedes_mitosis_and_per_chromosome_curves_use_their_own_denominator():
+    facts, wrong, why = _scenario_choices()
+    assert not any("有丝分裂中每条染色体的DNA数从1上升" in q for q in facts)
+    (q,) = [q for q in facts if "每条染色体的双链DNA分子数从1增至2" in q]
+    assert "分裂间期" in q and "G1" in q and "G2" in q
+    assert facts[q] == "DNA复制" and "分裂间期的S期" in why[q]
+    assert wrong[q] == {"着丝粒分裂"}
+    k = "h_bio.u04.t04.s2"
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]
+    assert tr["steps"][0]["prompt_zh"] == q
+    st = tr["steps"][-1]
+    assert st["options"][st["expected_answer"]] == "每条染色体的DNA分子数"
+    markers = {
+        "每个细胞的染色单体数": "染色单体总数",
+        "每个细胞的染色体数": "相除",
+        "每个细胞的核DNA总量": "胞质分裂",
+    }
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            markers[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    for part in (sp, tr):
+        clue = part["steps"][-1]["hints"][0]["text_zh"]
+        assert "已减半" not in clue and "回到1" not in clue and "从1变到2" not in clue
+    for row in _rows("variants"):
+        spec = row["spec"]
+        if spec["sub_kc_id"] != k:
+            continue
+        for part in (spec, spec["unseen_transfer"]):
+            clue = part["steps"][-1]["hints"][0]["text_zh"]
+            assert "已减半" not in clue and "回到1" not in clue
+    for n in sp["variant_pool"]["params"]["n"]:
+        d = _division(n)
+        assert [d[t][1] // d[t][0] for t in ("G1", "S_end", "M_ana")] == [1, 2, 1]
+        assert d["S_end"][1] == d["M_ana"][1]
+        assert d["M_ana"][0] == 2 * d["S_end"][0]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4305,7 +4345,9 @@ def test_fixed_cell_cycles_and_chromosome_counts():
                 stage[2],
                 stage[1],
             ),
-            "一条有两条姐妹染色单体的染色体含有几个DNA分子？": F(d["S_end"][1], d["S_end"][0]),
+            "一个正常细胞已完成核DNA复制，一条由两条姐妹染色单体组成的染色体中含有几个双链DNA分子？": F(
+                d["S_end"][1], d["S_end"][0]
+            ),
             "仅按单个细胞的核DNA含量，哪两个阶段通常难以区分？": "G2期和有丝分裂中期",
             "二倍体细胞的G1期核DNA含量为2C，复制结束时达到多少？": F(d["S_end"][1], 4),
             "若将两个未分开的2C细胞当一个记录，哪一峰可能被高估？": 2 + 2,
