@@ -3779,6 +3779,40 @@ def test_light_curve_uses_the_abscissa_for_both_compensation_and_saturation():
     )
 
 
+def test_compensation_slope_changes_do_not_mimic_changes_in_respiration():
+    k = "h_bio.u03.t09.s2"
+    point = "hb_light_comp_sat_shift"
+    net = "hb_net_vs_gross_photo"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(_, p):
+        return F(p.rise, p.slope), {p.rise: point, p.slope: net, p.slope * p.rise: cause}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(variants=60)
+    facts, errors, reasons = _scenario_choices()
+    (compare,) = [q for q in facts if q.startswith("已知同一叶片的几种生理")]
+    assert facts[compare] == "总光合与呼吸速率"
+    assert errors[compare] == {"最大光合与呼吸速率", "净光合与呼吸速率", "总光合与净光合速率"}
+    (resp,) = [q for q in facts if q.startswith("弱光区内叶片总光合速率与光强成正比。处理后")]
+    (slope,) = [q for q in facts if q.startswith("在弱光区把叶片总光合速率视为")]
+    for r, m in [(12, 3), (15, 6)]:
+        before = F(r, m)
+        assert F(facts[resp]) * before == (F(r) / 2) / m
+        assert F(facts[slope].removesuffix("倍")) * before == r / (F(m) / 2)
+    (fixed,) = [q for q in facts if "若仍用原补偿点的光强" in q]
+    assert facts[fixed] == "负值" and "呼吸增强" in reasons[fixed]
+    (variant,) = [
+        r["spec"]
+        for r in _rows("variants")
+        if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+    ]
+    st = variant["steps"][-1]
+    assert "不随光强改变" in st["prompt_zh"] and "斜率" in st["why_zh"]
+    assert "降温" not in st["hints"][0]["text_zh"]
+    for tag, term in [(point, "呼吸增量"), (net, "用了两次"), (cause, "乘斜率")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4014,7 +4048,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
                 min(x for x in data if data[x] == 0),
                 min(x for x in data if data[x] == 12),
             ),
-            "弱光区总光合速率近似与光强成正比。某处理使比例系数减半，呼吸速率不变，新旧补偿点都在弱光区。新补偿点是原来的多少？": 1
+            "在弱光区把叶片总光合速率视为与光强成正比。处理后比例系数减半，呼吸速率保持恒定且不受处理影响，新旧补偿点都在弱光区。新补偿光强是原来的多少？": 1
             / F(1, 2),
             "总光合20、呼吸5，单位相同，净光合速率为多少？": net(20, 5),
             "升温后总光合增加2单位，呼吸增加4单位，净积累速率如何变化？": f"降低{-net(2,4)}单位",
@@ -6179,7 +6213,7 @@ def test_fixed_additional_contexts():
                 5 + 3
             )
             * 3,
-            "在低光强范围内某叶片总光合速率与光强成正比。总光合响应曲线不变，呼吸速率由原值降到一半，新旧补偿点都在该范围内。新补偿光强是原值的多少？": F(
+            "弱光区内叶片总光合速率与光强成正比。处理后比例系数不变，呼吸速率降至原来的一半。处理前后呼吸速率均不随光强改变，新旧补偿点都在弱光区。新补偿光强是原值的多少？": F(
                 1, 2
             ),
             "某植物一天中有三段时间净吸收二氧化碳，合计二十毫摩尔，其余时段净释放八毫摩尔。按全天的碳收支，这株植物净增加多少毫摩尔碳原子？": 20
