@@ -6897,3 +6897,108 @@ def test_junior_u05_three_equations_avoid_revealed_totals_and_check_elimination(
                 },
             )
     assert eliminated == set("xyz") and denominators == {1, 2}
+
+
+def test_senior_u05_projections_and_strict_angle_boundaries():
+    from fractions import Fraction
+
+    counted = 0
+    for item in _unit_questions(_H, 5, "t01.s3", "t02.s1", "t02.s3", "t04.s1", "t04.s3"):
+        k = item["sub_kc_id"][-6:]
+        pid = item["problem_id"]
+        if k == "t01.s3" and ".boss01" not in pid:
+            continue
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        work = item["steps"][-1]["action_zh"]
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss01" in pid:
+            a, b, _ = item["steps"]
+            x, y, u, p, q = nums
+            assert x == y == u and 1 < y < q and p == -q
+            assert int(a["options"][a["expected_answer"]]) == y
+            positive = [m for m in range(p, q + 1) if x * u + y * m > 0]
+            acute = [m for m in positive if x * m != u * y]
+            assert -y not in positive and 0 in acute
+            assert int(b["options"][b["expected_answer"]]) == len(positive)
+            assert int(result) == (sum(acute) if "的和" in st else len(acute))
+            assert "垂直" in work and "零度" in work
+            counted += 1
+        elif ".boss02" in pid:
+            a, b, _ = item["steps"]
+            x, y, d, e = nums[:4]
+            product = x * d + y * e
+            factor = Fraction(product, d * d + e * e)
+            assert int(a["options"][a["expected_answer"]]) == product
+            assert Fraction(b["options"][b["expected_answer"]]) == factor
+            projection = (factor * d) ** 2 + (factor * e) ** 2
+            residual = (x - factor * d) ** 2 + (y - factor * e) ** 2
+            assert projection + residual == x * x + y * y
+            assert Fraction(result) == (residual if "-" in st else projection)
+        elif k == "t02.s1":
+            a, b = nums[:2]
+            if "有序数对" in st:
+                _, _, c, d, e, f = nums
+                assert a * (c - e) + b * (d - f) == 0 and d != f
+                assert result == f"$(0,{abs(d - f)})$"
+                assert (
+                    "hm_vec_dot_cancel_law"
+                    in item["steps"][-1]["distractor_misconceptions"].values()
+                )
+            elif "投影" in st:
+                assert result == f"$({a},0)$"
+            else:
+                assert result == f"$(0,{b})$" and "消去律" in work
+        elif k == "t02.s3":
+            if "垂直" in st:
+                y, d, e = nums
+                assert d * int(result) + y * e == 0 and "非零" in work
+            else:
+                x, y, d, e = nums
+                assert Fraction(result) == Fraction((x * d + y * e) * d, d * d + e * e)
+                assert "非零" in work
+        elif k == "t04.s1":
+            if "垂直" in st:
+                x, y = nums
+                for option in item["steps"][-1]["options"].values():
+                    u, v = map(int, option.strip("$()").split(","))
+                    assert u * u + v * v > 0 and (x * u + y * v == 0) == (option == result)
+            else:
+                a, b, c, d = nums
+                assert result == (str(d - b) if "第二坐标" in st else f"$({c - a},{d - b})$")
+        else:
+            x, y, p = nums[:3]
+            excluded = -nums[3] if len(nums) == 4 else 0
+            assert x == 1 and y == 0 and p != 0
+            assert result.replace(" ", "") == rf"$t\ne{excluded}$"
+            assert ("锐角" in st) == (p > 0)
+            assert ("同向" if p > 0 else "反向") in work
+            assert "非零" in work and "排除" in work
+    assert counted == 41
+
+
+def test_senior_u05_dot_checkpoints_distinguish_perpendicular_and_parallel():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m5.k3", unseen):
+            assert card.correct_en == card.correct_zh
+            answer = int(card.correct_zh.strip("$"))
+            errors = {k: _rational_option(z) for z, e, k in card.distractors if z == e}
+            if unseen:
+                n = int(re.search(r"\(2,-(\d+)\)", card.stem_zh)[1])
+                assert 2 * answer == 4 * n and "nonzero" in card.explanation_en
+                assert errors["sign_inversion"] == -answer
+                assert errors["formula_misapplied"] == 4 * n
+                assert errors["hm_vec_collinear_coord_err"] == Fraction(-8, n)
+            else:
+                n = int(re.search(r"\$(\d+)\$", card.stem_zh)[1])
+                assert 2 * answer == -n * n
+                assert errors == {
+                    "hm_vector_angle_origin": -answer,
+                    "hm_vec_collinear_coord_err": -n * n,
+                    "formula_misapplied": -n // 2,
+                }
+                assert r"120^\circ" in card.explanation_en and "反向" in card.explanation_zh

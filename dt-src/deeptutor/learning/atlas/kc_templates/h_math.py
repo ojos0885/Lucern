@@ -819,35 +819,28 @@ def _hm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
+        n = rng.choice((3, 4, 5, 6, 7, 8, 9, 10))
+        given = rf"\vec u=(2,-{n}),\ \vec v=(x,4)"
+        result = rf"2x-4\cdot {n}=0"
         return _math_choices(
-            stem_zh=rf"已知 $\vec u=(2,-{n})$，$\vec v=(x,4)$。当 $\vec u\perp\vec v$ 时，求 $x$。",
-            stem_en=rf"Let $\vec u=(2,-{n})$ and $\vec v=(x,4)$. Find $x$ if $\vec u\perp\vec v$.",
-            choices=(rf"{2 * n}", rf"{-2 * n}", rf"{4 * n}", rf"{n}"),
-            explanation_zh=rf"两个向量均非零，垂直等价于数量积为零。由 $2x-{4 * n}=0$ 得 $x={2 * n}$。",
-            explanation_en=rf"For these nonzero vectors perpendicularity is equivalent to a zero dot product. Hence $2x-{4 * n}=0$ and $x={2 * n}$.",
-            misc_codes=(
-                "hm_vector_angle_origin",
-                "hm_vec_dot_cancel_law",
-                "hm_vec_collinear_coord_err",
-            ),
+            stem_zh=rf"已知 ${given}$。若 $\vec u\perp\vec v$，求 $x$。",
+            stem_en=rf"Let ${given}$. If $\vec u\perp\vec v$, find $x$.",
+            choices=(str(2 * n), str(-2 * n), str(4 * n), fmt_frac(Fraction(-8, n))),
+            explanation_zh=rf"两个向量均非零，垂直等价于数量积为零。按对应分量相乘再相加，得 ${result}$，所以 $x={2 * n}$。",
+            explanation_en=rf"Both vectors are nonzero. They are perpendicular exactly when their dot product vanishes. This gives ${result}$ and $x={2 * n}$.",
+            misc_codes=("sign_inversion", "formula_misapplied", "hm_vec_collinear_coord_err"),
         )
-    s = rng.choice([2, 4, 6])
-    ans = -(s * s) // 2
-    return kc_spec(
-        stem_zh=f"在边长为 ${s}$ 的正三角形 $ABC$ 中，数量积 $\\overrightarrow{{AB}} \\cdot \\overrightarrow{{BC}}$ 的值为：",
-        stem_en=f"In an equilateral triangle $ABC$ of side ${s}$, compute $\\overrightarrow{{AB}} \\cdot \\overrightarrow{{BC}}$:",
-        correct_zh=f"${ans}$",
-        correct_en=f"${ans}$",
-        distractors_zh=[f"${-ans}$", f"${s * s}$", "$0$"],
-        distractors_en=[f"${-ans}$", f"${s * s}$", "$0$"],
-        explanation_zh=f"$\\overrightarrow{{AB}}$ 与 $\\overrightarrow{{BC}}$ 共起点时夹角为 $180^\\circ - 60^\\circ = 120^\\circ$，故 $\\overrightarrow{{AB}}\\cdot\\overrightarrow{{BC}} = {s}\\times {s}\\cos 120^\\circ = {ans}$。",
-        explanation_en=f"Placing $\\overrightarrow{{AB}}$ and $\\overrightarrow{{BC}}$ tail-to-tail gives angle $120^\\circ$, so dot product is ${s}^2\\cos 120^\\circ = {ans}$.",
-        misc_codes=(
-            "hm_vector_angle_origin",
-            "hm_vec_collinear_coord_err",
-            "hm_law_sine_ambiguous",
-        ),
+    s = rng.choice((2, 4, 6, 8, 10, 12))
+    dot = r"\overrightarrow{AB}\cdot\overrightarrow{BC}"
+    value = -(s * s) // 2
+    calc = rf"{s}^2\cos 120^\circ={value}"
+    return _math_choices(
+        stem_zh=rf"等边三角形 $ABC$ 的边长为 ${s}$，求 ${dot}$。",
+        stem_en=rf"Equilateral triangle $ABC$ has side length ${s}$. Find ${dot}$.",
+        choices=tuple(map(str, (value, -value, -s * s, -s // 2))),
+        explanation_zh=rf"从 $B$ 出发的两边夹角为 $60^\circ$。$\overrightarrow{{AB}}$ 与 $\overrightarrow{{BA}}$ 反向，故所求向量的夹角是 $120^\circ$。数量积为 ${calc}$。",
+        explanation_en=rf"The angle at $B$ is $60^\circ$. Reversing $\overrightarrow{{BA}}$ to obtain $\overrightarrow{{AB}}$ changes the angle to $120^\circ$. The dot product is ${calc}$.",
+        misc_codes=("hm_vector_angle_origin", "hm_vec_collinear_coord_err", "formula_misapplied"),
     )
 
 

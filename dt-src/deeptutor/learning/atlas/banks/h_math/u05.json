@@ -1490,7 +1490,7 @@
           "w1": "$(0,0)$",
           "w2": "$(2,0)$",
           "w3": "$(0,-3)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(2-2,3-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 3,
@@ -1500,7 +1500,7 @@
           "w1": "$(0,0)$",
           "w2": "$(3,0)$",
           "w3": "$(0,-4)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(3-3,4-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 4,
@@ -1510,7 +1510,7 @@
           "w1": "$(0,0)$",
           "w2": "$(4,0)$",
           "w3": "$(0,-5)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(4-4,5-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 5,
@@ -1520,7 +1520,7 @@
           "w1": "$(0,0)$",
           "w2": "$(5,0)$",
           "w3": "$(0,-6)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(5-5,6-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 6,
@@ -1530,7 +1530,7 @@
           "w1": "$(0,0)$",
           "w2": "$(6,0)$",
           "w3": "$(0,-7)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(6-6,7-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 7,
@@ -1540,7 +1540,7 @@
           "w1": "$(0,0)$",
           "w2": "$(7,0)$",
           "w3": "$(0,-8)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(7-7,8-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 8,
@@ -1550,7 +1550,7 @@
           "w1": "$(0,0)$",
           "w2": "$(8,0)$",
           "w3": "$(0,-9)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(8-8,9-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 9,
@@ -1560,7 +1560,7 @@
           "w1": "$(0,0)$",
           "w2": "$(9,0)$",
           "w3": "$(0,-10)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(9-9,10-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 10,
@@ -1570,7 +1570,7 @@
           "w1": "$(0,0)$",
           "w2": "$(10,0)$",
           "w3": "$(0,-11)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(10-10,11-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 11,
@@ -1580,7 +1580,7 @@
           "w1": "$(0,0)$",
           "w2": "$(11,0)$",
           "w3": "$(0,-12)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(11-11,12-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 12,
@@ -1590,7 +1590,7 @@
           "w1": "$(0,0)$",
           "w2": "$(12,0)$",
           "w3": "$(0,-13)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(12-12,13-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 13,
@@ -1600,7 +1600,7 @@
           "w1": "$(0,0)$",
           "w2": "$(13,0)$",
           "w3": "$(0,-14)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(13-13,14-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 2,
@@ -1610,7 +1610,7 @@
           "w1": "$(0,0)$",
           "w2": "$(2,0)$",
           "w3": "$(0,-4)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(2-2,4-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 3,
@@ -1620,7 +1620,7 @@
           "w1": "$(0,0)$",
           "w2": "$(3,0)$",
           "w3": "$(0,-5)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(3-3,5-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 4,
@@ -1630,7 +1630,7 @@
           "w1": "$(0,0)$",
           "w2": "$(4,0)$",
           "w3": "$(0,-6)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(4-4,6-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 5,
@@ -1640,7 +1640,7 @@
           "w1": "$(0,0)$",
           "w2": "$(5,0)$",
           "w3": "$(0,-7)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(5-5,7-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 6,
@@ -1650,7 +1650,7 @@
           "w1": "$(0,0)$",
           "w2": "$(6,0)$",
           "w3": "$(0,-8)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(6-6,8-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 7,
@@ -1660,7 +1660,7 @@
           "w1": "$(0,0)$",
           "w2": "$(7,0)$",
           "w3": "$(0,-9)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(7-7,9-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 8,
@@ -1670,7 +1670,7 @@
           "w1": "$(0,0)$",
           "w2": "$(8,0)$",
           "w3": "$(0,-10)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(8-8,10-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         },
         {
           "val_v": 9,
@@ -1680,7 +1680,7 @@
           "w1": "$(0,0)$",
           "w2": "$(9,0)$",
           "w3": "$(0,-11)$",
-          "reason": "两向量在横轴上的投影相同，纵坐标不同，作差后只剩纵向分量。"
+          "reason": "两个向量沿横轴的投影相同，纵坐标却不同。按坐标相减，$\\vec a-\\vec c=(9-9,11-0)$，它垂直于横轴。数量积不满足这样的消去律。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1690,46 +1690,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t02.s1",
-          "prompt_zh": "若 $\\vec e\\ne\\vec0$ 且 $\\vec a\\cdot\\vec e=\\vec b\\cdot\\vec e$，必能推出哪一项？",
-          "action_zh": "$(\\vec a-\\vec b)\\cdot\\vec e=0$。",
-          "why_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+          "prompt_zh": "若 $\\vec b\\ne\\vec0$ 且 $\\vec a\\cdot\\vec b=\\vec c\\cdot\\vec b$，下列哪项必然成立？",
+          "action_zh": "$(\\vec a-\\vec c)\\cdot\\vec b=0$。",
+          "why_zh": "由分配律，两数量积之差是差向量与共同向量的数量积。差向量本身未必是零向量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\vec a=\\vec b$",
-            "B": "$(\\vec a-\\vec b)\\cdot\\vec e=0$",
-            "C": "$\\lvert\\vec a\\rvert=\\lvert\\vec b\\rvert$"
+            "A": "$(\\vec a+\\vec c)\\cdot\\vec b=0$",
+            "B": "$(\\vec a-\\vec c)\\cdot\\vec b=0$",
+            "C": "$\\vec a-\\vec c=\\vec0$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vector_angle_origin",
+            "A": "sign_inversion",
             "C": "hm_vec_dot_cancel_law"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等。",
-              "text_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等。"
+              "prompt_zh": "把等式右边移到左边，可以提取哪个公共向量？",
+              "text_zh": "把等式右边移到左边，可以提取哪个公共向量？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "数量积的结果本身是一个向量吗？",
-              "text_zh": "数量积的结果本身是一个向量吗？",
+              "prompt_zh": "向量在横轴上的投影向量，其哪个坐标一定为零？",
+              "text_zh": "向量在横轴上的投影向量，其哪个坐标一定为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "纵坐标",
+                "横坐标"
               ],
-              "sub_expected": "否",
+              "sub_expected": "纵坐标",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(\\vec a-\\vec b)\\cdot\\vec e=0$。数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
-              "text_zh": "$(\\vec a-\\vec b)\\cdot\\vec e=0$。数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。"
+              "prompt_zh": "$(\\vec a-\\vec c)\\cdot\\vec b=0$。由分配律，两数量积之差是差向量与共同向量的数量积。差向量本身未必是零向量。",
+              "text_zh": "$(\\vec a-\\vec c)\\cdot\\vec b=0$。由分配律，两数量积之差是差向量与共同向量的数量积。差向量本身未必是零向量。"
             }
           ]
         },
@@ -1739,7 +1739,7 @@
           "kc_id": "h_math.u05.t02.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+          "why_zh": "与固定非零向量作数量积，只反映沿该方向的投影。垂直于它的分量不同，数量积仍可相等。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1750,29 +1750,29 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_vector_angle_origin",
-            "B": "hm_vec_dot_cancel_law",
-            "C": "hm_vec_proj_scalar_vs_vec"
+            "A": "hm_vec_dot_cancel_law",
+            "B": "hm_vec_proj_scalar_vs_vec",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
-              "text_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。"
+              "prompt_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。",
+              "text_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $\\vec e\\ne\\vec0$ 且 $\\vec a\\cdot\\vec e=\\vec b\\cdot\\vec e$，必能推出哪一项？",
-              "text_zh": "若 $\\vec e\\ne\\vec0$ 且 $\\vec a\\cdot\\vec e=\\vec b\\cdot\\vec e$，必能推出哪一项？",
+              "prompt_zh": "若 $\\vec b\\ne\\vec0$ 且 $\\vec a\\cdot\\vec b=\\vec c\\cdot\\vec b$，下列哪项必然成立？",
+              "text_zh": "若 $\\vec b\\ne\\vec0$ 且 $\\vec a\\cdot\\vec b=\\vec c\\cdot\\vec b$，下列哪项必然成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\vec a=\\vec b$",
-                "$(\\vec a-\\vec b)\\cdot\\vec e=0$",
-                "$\\lvert\\vec a\\rvert=\\lvert\\vec b\\rvert$"
+                "$(\\vec a+\\vec c)\\cdot\\vec b=0$",
+                "$(\\vec a-\\vec c)\\cdot\\vec b=0$",
+                "$\\vec a-\\vec c=\\vec0$"
               ],
-              "sub_expected": "$(\\vec a-\\vec b)\\cdot\\vec e=0$",
+              "sub_expected": "$(\\vec a-\\vec c)\\cdot\\vec b=0$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1788,17 +1788,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_vec_dot_cancel_law"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "hm_vec_proj_scalar_vs_vec"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_vec_proj_scalar_vs_vec"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -1811,19 +1811,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_vec_dot_cancel_law"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "hm_vec_proj_scalar_vs_vec"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_proj_scalar_vs_vec"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -1835,7 +1835,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+          "point_zh": "与固定非零向量作数量积，只反映沿该方向的投影。垂直于它的分量不同，数量积仍可相等。",
           "required": true
         },
         {
@@ -1845,7 +1845,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等。",
+          "point_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。",
           "required": false
         }
       ],
@@ -1865,8 +1865,8 @@
         "stem_zh": "若 $\\vec u=(3, 2)$，在正向横轴上的投影向量是什么？",
         "expected_answer": "$(3,0)$",
         "final_answer": "$(3,0)$",
-        "action_zh": "向正向横轴作正交投影，保留横坐标，纵坐标变为零。",
-        "why_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+        "action_zh": "取沿横轴正方向的单位向量 $\\vec e=(1,0)$，则 $\\vec u\\cdot\\vec e=3$。乘回单位向量，得投影向量 $(3,0)$。",
+        "why_zh": "与固定非零向量作数量积，只反映沿该方向的投影。垂直于它的分量不同，数量积仍可相等。",
         "final_options": [
           {
             "key": "A",
@@ -1876,7 +1876,7 @@
           {
             "key": "B",
             "text": "$(-3,0)$",
-            "misconception_code": "hm_vec_proj_scalar_vs_vec"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -1885,8 +1885,8 @@
           },
           {
             "key": "D",
-            "text": "$(0,3)$",
-            "misconception_code": "hm_vec_dot_cancel_law"
+            "text": "$(3,2)$",
+            "misconception_code": "hm_vec_proj_scalar_vs_vec"
           }
         ],
         "steps": [
@@ -1894,14 +1894,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t02.s1",
-            "prompt_zh": "数量积的结果本身是一个向量吗？",
-            "action_zh": "否。数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
-            "why_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+            "prompt_zh": "向量在横轴上的投影向量，其哪个坐标一定为零？",
+            "action_zh": "纵坐标。",
+            "why_zh": "投影向量沿横轴，纵向分量为零，横向分量保留。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "纵坐标",
+              "B": "横坐标"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -1911,28 +1911,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等",
-                "text_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等"
+                "prompt_zh": "沿横轴移动，哪个方向的位移为零？",
+                "text_zh": "沿横轴移动，哪个方向的位移为零？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\vec e\\ne\\vec0$ 且 $\\vec a\\cdot\\vec e=\\vec b\\cdot\\vec e$，必能推出哪一项？",
-                "text_zh": "若 $\\vec e\\ne\\vec0$ 且 $\\vec a\\cdot\\vec e=\\vec b\\cdot\\vec e$，必能推出哪一项？",
+                "prompt_zh": "若 $\\vec b\\ne\\vec0$ 且 $\\vec a\\cdot\\vec b=\\vec c\\cdot\\vec b$，下列哪项必然成立？",
+                "text_zh": "若 $\\vec b\\ne\\vec0$ 且 $\\vec a\\cdot\\vec b=\\vec c\\cdot\\vec b$，下列哪项必然成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\lvert\\vec a\\rvert=\\lvert\\vec b\\rvert$",
-                  "$(\\vec a-\\vec b)\\cdot\\vec e=0$",
-                  "$\\vec a=\\vec b$"
+                  "$(\\vec a+\\vec c)\\cdot\\vec b=0$",
+                  "$(\\vec a-\\vec c)\\cdot\\vec b=0$",
+                  "$\\vec a-\\vec c=\\vec0$"
                 ],
-                "sub_expected": "$(\\vec a-\\vec b)\\cdot\\vec e=0$",
+                "sub_expected": "$(\\vec a-\\vec c)\\cdot\\vec b=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
-                "text_zh": "否。数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。"
+                "prompt_zh": "纵坐标。投影向量沿横轴，纵向分量为零，横向分量保留。",
+                "text_zh": "纵坐标。投影向量沿横轴，纵向分量为零，横向分量保留。"
               }
             ]
           },
@@ -1941,47 +1941,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t02.s1",
             "prompt_zh": "若 $\\vec u=(3, 2)$，在正向横轴上的投影向量是什么？",
-            "action_zh": "向正向横轴作正交投影，保留横坐标，纵坐标变为零。",
-            "why_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+            "action_zh": "取沿横轴正方向的单位向量 $\\vec e=(1,0)$，则 $\\vec u\\cdot\\vec e=3$。乘回单位向量，得投影向量 $(3,0)$。",
+            "why_zh": "与固定非零向量作数量积，只反映沿该方向的投影。垂直于它的分量不同，数量积仍可相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$(0,2)$",
               "B": "$(-3,0)$",
               "C": "$(3,0)$",
-              "D": "$(0,3)$"
+              "D": "$(3,2)$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hm_vector_angle_origin",
-              "B": "hm_vec_proj_scalar_vs_vec",
-              "D": "hm_vec_dot_cancel_law"
+              "B": "sign_inversion",
+              "D": "hm_vec_proj_scalar_vs_vec"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
-                "text_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。"
+                "prompt_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。",
+                "text_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "数量积的结果本身是一个向量吗？",
-                "text_zh": "数量积的结果本身是一个向量吗？",
+                "prompt_zh": "向量在横轴上的投影向量，其哪个坐标一定为零？",
+                "text_zh": "向量在横轴上的投影向量，其哪个坐标一定为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "纵坐标",
+                  "横坐标"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "纵坐标",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向正向横轴作正交投影，保留横坐标，纵坐标变为零。因此，答案为$(3,0)$。",
-                "text_zh": "向正向横轴作正交投影，保留横坐标，纵坐标变为零。因此，答案为$(3,0)$。"
+                "prompt_zh": "取沿横轴正方向的单位向量 $\\vec e=(1,0)$，则 $\\vec u\\cdot\\vec e=3$。乘回单位向量，得投影向量 $(3,0)$。所以选 $(3,0)$。",
+                "text_zh": "取沿横轴正方向的单位向量 $\\vec e=(1,0)$，则 $\\vec u\\cdot\\vec e=3$。乘回单位向量，得投影向量 $(3,0)$。所以选 $(3,0)$。"
               }
             ]
           }
@@ -1989,17 +1989,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "数量积是标量。固定方向上的投影相同，不能保证垂直这个方向的分量相同。",
+            "point_zh": "与固定非零向量作数量积，只反映沿该方向的投影。垂直于它的分量不同，数量积仍可相等。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "向正向横轴作正交投影，保留横坐标，纵坐标变为零。",
+            "point_zh": "取沿横轴正方向的单位向量 $\\vec e=(1,0)$，则 $\\vec u\\cdot\\vec e=3$。乘回单位向量，得投影向量 $(3,0)$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1,2)$ 与 $(1,-3)$ 对 $(1,0)$ 的数量积同为 $1$，这两个向量却不相等。",
+            "point_zh": "把每个向量分成沿指定方向和垂直于该方向的两个分量。",
             "required": false
           }
         ],
@@ -2538,9 +2538,9 @@
           "sc": "把 $\\vec a=(2,3)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "5/2",
           "w1": "5",
-          "w2": "2",
-          "w3": "3",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(2+3)/2$。"
+          "w2": "-1/2",
+          "w3": "2",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(2-k)+(3-k)=0$，得 $k=5/2$。"
         },
         {
           "val_v": 3,
@@ -2548,9 +2548,9 @@
           "sc": "把 $\\vec a=(3,4)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "7/2",
           "w1": "7",
-          "w2": "3",
-          "w3": "4",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(3+4)/2$。"
+          "w2": "-1/2",
+          "w3": "3",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(3-k)+(4-k)=0$，得 $k=7/2$。"
         },
         {
           "val_v": 4,
@@ -2558,9 +2558,9 @@
           "sc": "把 $\\vec a=(4,5)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "9/2",
           "w1": "9",
-          "w2": "4",
-          "w3": "5",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(4+5)/2$。"
+          "w2": "-1/2",
+          "w3": "4",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(4-k)+(5-k)=0$，得 $k=9/2$。"
         },
         {
           "val_v": 5,
@@ -2568,9 +2568,9 @@
           "sc": "把 $\\vec a=(5,6)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "11/2",
           "w1": "11",
-          "w2": "5",
-          "w3": "6",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(5+6)/2$。"
+          "w2": "-1/2",
+          "w3": "5",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(5-k)+(6-k)=0$，得 $k=11/2$。"
         },
         {
           "val_v": 6,
@@ -2578,9 +2578,9 @@
           "sc": "把 $\\vec a=(6,7)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "13/2",
           "w1": "13",
-          "w2": "6",
-          "w3": "7",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(6+7)/2$。"
+          "w2": "-1/2",
+          "w3": "6",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(6-k)+(7-k)=0$，得 $k=13/2$。"
         },
         {
           "val_v": 7,
@@ -2588,9 +2588,9 @@
           "sc": "把 $\\vec a=(7,8)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "15/2",
           "w1": "15",
-          "w2": "7",
-          "w3": "8",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(7+8)/2$。"
+          "w2": "-1/2",
+          "w3": "7",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(7-k)+(8-k)=0$，得 $k=15/2$。"
         },
         {
           "val_v": 8,
@@ -2598,9 +2598,9 @@
           "sc": "把 $\\vec a=(8,9)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "17/2",
           "w1": "17",
-          "w2": "8",
-          "w3": "9",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(8+9)/2$。"
+          "w2": "-1/2",
+          "w3": "8",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(8-k)+(9-k)=0$，得 $k=17/2$。"
         },
         {
           "val_v": 9,
@@ -2608,9 +2608,9 @@
           "sc": "把 $\\vec a=(9,10)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "19/2",
           "w1": "19",
-          "w2": "9",
-          "w3": "10",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(9+10)/2$。"
+          "w2": "-1/2",
+          "w3": "9",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(9-k)+(10-k)=0$，得 $k=19/2$。"
         },
         {
           "val_v": 10,
@@ -2618,9 +2618,9 @@
           "sc": "把 $\\vec a=(10,11)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "21/2",
           "w1": "21",
-          "w2": "10",
-          "w3": "11",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(10+11)/2$。"
+          "w2": "-1/2",
+          "w3": "10",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(10-k)+(11-k)=0$，得 $k=21/2$。"
         },
         {
           "val_v": 11,
@@ -2628,9 +2628,9 @@
           "sc": "把 $\\vec a=(11,12)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "23/2",
           "w1": "23",
-          "w2": "11",
-          "w3": "12",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(11+12)/2$。"
+          "w2": "-1/2",
+          "w3": "11",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(11-k)+(12-k)=0$，得 $k=23/2$。"
         },
         {
           "val_v": 12,
@@ -2638,9 +2638,9 @@
           "sc": "把 $\\vec a=(12,13)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "25/2",
           "w1": "25",
-          "w2": "12",
-          "w3": "13",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(12+13)/2$。"
+          "w2": "-1/2",
+          "w3": "12",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(12-k)+(13-k)=0$，得 $k=25/2$。"
         },
         {
           "val_v": 13,
@@ -2648,9 +2648,9 @@
           "sc": "把 $\\vec a=(13,14)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "27/2",
           "w1": "27",
-          "w2": "13",
-          "w3": "14",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(13+14)/2$。"
+          "w2": "-1/2",
+          "w3": "13",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(13-k)+(14-k)=0$，得 $k=27/2$。"
         },
         {
           "val_v": 2,
@@ -2658,9 +2658,9 @@
           "sc": "把 $\\vec a=(2,4)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "3",
           "w1": "6",
-          "w2": "2",
-          "w3": "4",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(2+4)/2$。"
+          "w2": "-1",
+          "w3": "2",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(2-k)+(4-k)=0$，得 $k=3$。"
         },
         {
           "val_v": 3,
@@ -2668,9 +2668,9 @@
           "sc": "把 $\\vec a=(3,5)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "4",
           "w1": "8",
-          "w2": "3",
-          "w3": "5",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(3+5)/2$。"
+          "w2": "-1",
+          "w3": "3",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(3-k)+(5-k)=0$，得 $k=4$。"
         },
         {
           "val_v": 4,
@@ -2678,9 +2678,9 @@
           "sc": "把 $\\vec a=(4,6)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "5",
           "w1": "10",
-          "w2": "4",
-          "w3": "6",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(4+6)/2$。"
+          "w2": "-1",
+          "w3": "4",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(4-k)+(6-k)=0$，得 $k=5$。"
         },
         {
           "val_v": 5,
@@ -2688,9 +2688,9 @@
           "sc": "把 $\\vec a=(5,7)$ 投影到 $\\vec b=(1,1)$ 所在直线上，求投影向量的横坐标。",
           "ok": "6",
           "w1": "12",
-          "w2": "5",
-          "w3": "7",
-          "reason": "投影向量为 $\\dfrac{\\vec a\\cdot\\vec b}{\\vec b\\cdot\\vec b}\\vec b$，两个分量都等于 $(5+7)/2$。"
+          "w2": "-1",
+          "w3": "5",
+          "reason": "设投影向量为 $(k,k)$，余向量与非零方向 $(1,1)$ 垂直。因此 $(5-k)+(7-k)=0$，得 $k=6$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -2700,15 +2700,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t02.s3",
-          "prompt_zh": "把 $\\vec a$ 正交投影到非零向量 $\\vec b$ 的方向上，投影向量应乘在 $\\vec b$ 前的系数是什么？",
-          "action_zh": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$。",
-          "why_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+          "prompt_zh": "设 $\\vec b\\ne\\vec0$，投影向量为 $k\\vec b$。用 $\\vec a\\cdot\\vec b$ 除以什么得到 $k$？",
+          "action_zh": "$|\\vec b|^2$。",
+          "why_zh": "原向量减去投影向量，与方向向量的数量积等于零。解出比例时要除以该方向向量的模平方。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\lvert\\vec a\\rvert\\lvert\\vec b\\rvert$",
-            "B": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$",
-            "C": "$\\vec a\\cdot\\vec b$ 对任意非零 $\\vec b$ 成立"
+            "A": "$|\\vec b|$",
+            "B": "$|\\vec b|^2$",
+            "C": "$|\\vec a|^2$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
@@ -2719,27 +2719,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反。",
-              "text_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反。"
+              "prompt_zh": "把方向向量和自身作数量积，会得到什么？",
+              "text_zh": "把方向向量和自身作数量积，会得到什么？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "投影向量一定与基准向量同向吗？",
-              "text_zh": "投影向量一定与基准向量同向吗？",
+              "prompt_zh": "两个非零向量互相垂直的充要条件是什么？",
+              "text_zh": "两个非零向量互相垂直的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "两向量共线",
+                "数量积为零"
               ],
-              "sub_expected": "否",
+              "sub_expected": "数量积为零",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$。从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
-              "text_zh": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$。从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。"
+              "prompt_zh": "$|\\vec b|^2$。原向量减去投影向量，与方向向量的数量积等于零。解出比例时要除以该方向向量的模平方。",
+              "text_zh": "$|\\vec b|^2$。原向量减去投影向量，与方向向量的数量积等于零。解出比例时要除以该方向向量的模平方。"
             }
           ]
         },
@@ -2749,7 +2749,7 @@
           "kc_id": "h_math.u05.t02.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+          "why_zh": "投影方向须由非零向量确定。从原向量减去投影向量，所得向量与这个方向的数量积为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2760,36 +2760,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_vector_angle_origin",
+            "B": "sign_inversion",
             "C": "hm_vec_proj_scalar_vs_vec",
-            "D": "hm_vec_dot_cancel_law"
+            "D": "hm_vector_angle_origin"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
-              "text_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。"
+              "prompt_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。",
+              "text_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $\\vec a$ 正交投影到非零向量 $\\vec b$ 的方向上，投影向量应乘在 $\\vec b$ 前的系数是什么？",
-              "text_zh": "把 $\\vec a$ 正交投影到非零向量 $\\vec b$ 的方向上，投影向量应乘在 $\\vec b$ 前的系数是什么？",
+              "prompt_zh": "设 $\\vec b\\ne\\vec0$，投影向量为 $k\\vec b$。用 $\\vec a\\cdot\\vec b$ 除以什么得到 $k$？",
+              "text_zh": "设 $\\vec b\\ne\\vec0$，投影向量为 $k\\vec b$。用 $\\vec a\\cdot\\vec b$ 除以什么得到 $k$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\lvert\\vec a\\rvert\\lvert\\vec b\\rvert$",
-                "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$",
-                "$\\vec a\\cdot\\vec b$ 对任意非零 $\\vec b$ 成立"
+                "$|\\vec b|$",
+                "$|\\vec b|^2$",
+                "$|\\vec a|^2$"
               ],
-              "sub_expected": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$",
+              "sub_expected": "$|\\vec b|^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -2803,7 +2803,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -2813,7 +2813,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "hm_vector_angle_origin"
         }
       ],
       "eedi_choices": [
@@ -2827,7 +2827,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -2839,13 +2839,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "hm_vector_angle_origin"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+          "point_zh": "投影方向须由非零向量确定。从原向量减去投影向量，所得向量与这个方向的数量积为零。",
           "required": true
         },
         {
@@ -2855,7 +2855,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反。",
+          "point_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。",
           "required": false
         }
       ],
@@ -2876,8 +2876,8 @@
         "stem_zh": "向量 $\\vec u=(t,2)$ 与 $\\vec v=(1,3)$ 垂直，求实数 $t$。",
         "expected_answer": "-6",
         "final_answer": "-6",
-        "action_zh": "对应分量乘积之和为 $t+6$，令它为零。",
-        "why_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+        "action_zh": "两个向量都非零。垂直要求数量积为零，由 $t+2\\times3=0$ 得 $t=-6$。代回后两项正好相消。",
+        "why_zh": "投影方向须由非零向量确定。从原向量减去投影向量，所得向量与这个方向的数量积为零。",
         "final_options": [
           {
             "key": "A",
@@ -2886,18 +2886,18 @@
           },
           {
             "key": "B",
-            "text": "-1",
-            "misconception_code": "hm_vec_dot_cancel_law"
+            "text": "6",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "5",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "-3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "6",
-            "misconception_code": "hm_vec_proj_scalar_vs_vec"
+            "text": "2/3",
+            "misconception_code": "hm_vec_collinear_coord_err"
           }
         ],
         "steps": [
@@ -2905,45 +2905,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t02.s3",
-            "prompt_zh": "投影向量一定与基准向量同向吗？",
-            "action_zh": "否。从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
-            "why_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+            "prompt_zh": "两个非零向量互相垂直的充要条件是什么？",
+            "action_zh": "数量积为零。",
+            "why_zh": "两非零向量的数量积为零，等价于夹角的余弦值为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "两向量共线",
+              "B": "数量积为零"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_proj_scalar_vs_vec"
+              "A": "hm_vec_collinear_coord_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反",
-                "text_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反"
+                "prompt_zh": "夹角在零到一百八十度之间，何时余弦值为零？",
+                "text_zh": "夹角在零到一百八十度之间，何时余弦值为零？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $\\vec a$ 正交投影到非零向量 $\\vec b$ 的方向上，投影向量应乘在 $\\vec b$ 前的系数是什么？",
-                "text_zh": "把 $\\vec a$ 正交投影到非零向量 $\\vec b$ 的方向上，投影向量应乘在 $\\vec b$ 前的系数是什么？",
+                "prompt_zh": "设 $\\vec b\\ne\\vec0$，投影向量为 $k\\vec b$。用 $\\vec a\\cdot\\vec b$ 除以什么得到 $k$？",
+                "text_zh": "设 $\\vec b\\ne\\vec0$，投影向量为 $k\\vec b$。用 $\\vec a\\cdot\\vec b$ 除以什么得到 $k$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$",
-                  "$\\vec a\\cdot\\vec b$ 对任意非零 $\\vec b$ 成立",
-                  "$\\lvert\\vec a\\rvert\\lvert\\vec b\\rvert$"
+                  "$|\\vec b|$",
+                  "$|\\vec b|^2$",
+                  "$|\\vec a|^2$"
                 ],
-                "sub_expected": "$\\dfrac{\\vec a\\cdot\\vec b}{\\lvert\\vec b\\rvert^2}$",
+                "sub_expected": "$|\\vec b|^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
-                "text_zh": "否。从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。"
+                "prompt_zh": "数量积为零。两非零向量的数量积为零，等价于夹角的余弦值为零。",
+                "text_zh": "数量积为零。两非零向量的数量积为零，等价于夹角的余弦值为零。"
               }
             ]
           },
@@ -2952,47 +2952,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t02.s3",
             "prompt_zh": "向量 $\\vec u=(t,2)$ 与 $\\vec v=(1,3)$ 垂直，求实数 $t$。",
-            "action_zh": "对应分量乘积之和为 $t+6$，令它为零。",
-            "why_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+            "action_zh": "两个向量都非零。垂直要求数量积为零，由 $t+2\\times3=0$ 得 $t=-6$。代回后两项正好相消。",
+            "why_zh": "投影方向须由非零向量确定。从原向量减去投影向量，所得向量与这个方向的数量积为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "-6",
-              "B": "-1",
-              "C": "5",
-              "D": "6"
+              "B": "6",
+              "C": "-3",
+              "D": "2/3"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_vec_dot_cancel_law",
-              "C": "hm_vector_angle_origin",
-              "D": "hm_vec_proj_scalar_vs_vec"
+              "B": "sign_inversion",
+              "C": "formula_misapplied",
+              "D": "hm_vec_collinear_coord_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
-                "text_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。"
+                "prompt_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。",
+                "text_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "投影向量一定与基准向量同向吗？",
-                "text_zh": "投影向量一定与基准向量同向吗？",
+                "prompt_zh": "两个非零向量互相垂直的充要条件是什么？",
+                "text_zh": "两个非零向量互相垂直的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "两向量共线",
+                  "数量积为零"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "数量积为零",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对应分量乘积之和为 $t+6$，令它为零。因此，答案为$-6$。",
-                "text_zh": "对应分量乘积之和为 $t+6$，令它为零。因此，答案为$-6$。"
+                "prompt_zh": "两个向量都非零。垂直要求数量积为零，由 $t+2\\times3=0$ 得 $t=-6$。代回后两项正好相消。所以选 -6。",
+                "text_zh": "两个向量都非零。垂直要求数量积为零，由 $t+2\\times3=0$ 得 $t=-6$。代回后两项正好相消。所以选 -6。"
               }
             ]
           }
@@ -3000,17 +3000,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "从原向量减去其投影，余下的垂直分量与基准向量的数量积为零。",
+            "point_zh": "投影方向须由非零向量确定。从原向量减去投影向量，所得向量与这个方向的数量积为零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "对应分量乘积之和为 $t+6$，令它为零。",
+            "point_zh": "两个向量都非零。垂直要求数量积为零，由 $t+2\\times3=0$ 得 $t=-6$。代回后两项正好相消。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(-2,1)$ 在 $(1,0)$ 上的投影向量为 $(-2,0)$，方向与基准向量相反。",
+            "point_zh": "核对题目所求的是投影系数、向量的坐标，还是使数量积为零的参数。",
             "required": false
           }
         ],
@@ -5065,8 +5065,8 @@
           "ok": "$(5,-1)$",
           "w1": "$(-5,1)$",
           "w2": "$(1,5)$",
-          "w3": "$(5,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $3+2$，纵坐标为 $2-3$。"
+          "w3": "$(3,2)$",
+          "reason": "用终点坐标减起点坐标，得 $(3-(-2),2-3)$，即 $(5,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 3,
@@ -5075,8 +5075,8 @@
           "ok": "$(7,-1)$",
           "w1": "$(-7,1)$",
           "w2": "$(1,7)$",
-          "w3": "$(7,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $4+3$，纵坐标为 $3-4$。"
+          "w3": "$(4,3)$",
+          "reason": "用终点坐标减起点坐标，得 $(4-(-3),3-4)$，即 $(7,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 4,
@@ -5085,8 +5085,8 @@
           "ok": "$(9,-1)$",
           "w1": "$(-9,1)$",
           "w2": "$(1,9)$",
-          "w3": "$(9,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $5+4$，纵坐标为 $4-5$。"
+          "w3": "$(5,4)$",
+          "reason": "用终点坐标减起点坐标，得 $(5-(-4),4-5)$，即 $(9,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 5,
@@ -5095,8 +5095,8 @@
           "ok": "$(11,-1)$",
           "w1": "$(-11,1)$",
           "w2": "$(1,11)$",
-          "w3": "$(11,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $6+5$，纵坐标为 $5-6$。"
+          "w3": "$(6,5)$",
+          "reason": "用终点坐标减起点坐标，得 $(6-(-5),5-6)$，即 $(11,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 6,
@@ -5105,8 +5105,8 @@
           "ok": "$(13,-1)$",
           "w1": "$(-13,1)$",
           "w2": "$(1,13)$",
-          "w3": "$(13,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $7+6$，纵坐标为 $6-7$。"
+          "w3": "$(7,6)$",
+          "reason": "用终点坐标减起点坐标，得 $(7-(-6),6-7)$，即 $(13,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 7,
@@ -5115,8 +5115,8 @@
           "ok": "$(15,-1)$",
           "w1": "$(-15,1)$",
           "w2": "$(1,15)$",
-          "w3": "$(15,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $8+7$，纵坐标为 $7-8$。"
+          "w3": "$(8,7)$",
+          "reason": "用终点坐标减起点坐标，得 $(8-(-7),7-8)$，即 $(15,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 8,
@@ -5125,8 +5125,8 @@
           "ok": "$(17,-1)$",
           "w1": "$(-17,1)$",
           "w2": "$(1,17)$",
-          "w3": "$(17,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $9+8$，纵坐标为 $8-9$。"
+          "w3": "$(9,8)$",
+          "reason": "用终点坐标减起点坐标，得 $(9-(-8),8-9)$，即 $(17,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 9,
@@ -5135,8 +5135,8 @@
           "ok": "$(19,-1)$",
           "w1": "$(-19,1)$",
           "w2": "$(1,19)$",
-          "w3": "$(19,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $10+9$，纵坐标为 $9-10$。"
+          "w3": "$(10,9)$",
+          "reason": "用终点坐标减起点坐标，得 $(10-(-9),9-10)$，即 $(19,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 10,
@@ -5145,8 +5145,8 @@
           "ok": "$(21,-1)$",
           "w1": "$(-21,1)$",
           "w2": "$(1,21)$",
-          "w3": "$(21,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $11+10$，纵坐标为 $10-11$。"
+          "w3": "$(11,10)$",
+          "reason": "用终点坐标减起点坐标，得 $(11-(-10),10-11)$，即 $(21,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 11,
@@ -5155,8 +5155,8 @@
           "ok": "$(23,-1)$",
           "w1": "$(-23,1)$",
           "w2": "$(1,23)$",
-          "w3": "$(23,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $12+11$，纵坐标为 $11-12$。"
+          "w3": "$(12,11)$",
+          "reason": "用终点坐标减起点坐标，得 $(12-(-11),11-12)$，即 $(23,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 12,
@@ -5165,8 +5165,8 @@
           "ok": "$(25,-1)$",
           "w1": "$(-25,1)$",
           "w2": "$(1,25)$",
-          "w3": "$(25,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $13+12$，纵坐标为 $12-13$。"
+          "w3": "$(13,12)$",
+          "reason": "用终点坐标减起点坐标，得 $(13-(-12),12-13)$，即 $(25,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 13,
@@ -5175,8 +5175,8 @@
           "ok": "$(27,-1)$",
           "w1": "$(-27,1)$",
           "w2": "$(1,27)$",
-          "w3": "$(27,1)$",
-          "reason": "每一维都用终点减起点，横坐标为 $14+13$，纵坐标为 $13-14$。"
+          "w3": "$(14,13)$",
+          "reason": "用终点坐标减起点坐标，得 $(14-(-13),13-14)$，即 $(27,-1)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 2,
@@ -5185,8 +5185,8 @@
           "ok": "$(6,-2)$",
           "w1": "$(-6,2)$",
           "w2": "$(2,6)$",
-          "w3": "$(6,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $4+2$，纵坐标为 $2-4$。"
+          "w3": "$(4,2)$",
+          "reason": "用终点坐标减起点坐标，得 $(4-(-2),2-4)$，即 $(6,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 3,
@@ -5195,8 +5195,8 @@
           "ok": "$(8,-2)$",
           "w1": "$(-8,2)$",
           "w2": "$(2,8)$",
-          "w3": "$(8,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $5+3$，纵坐标为 $3-5$。"
+          "w3": "$(5,3)$",
+          "reason": "用终点坐标减起点坐标，得 $(5-(-3),3-5)$，即 $(8,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 4,
@@ -5205,8 +5205,8 @@
           "ok": "$(10,-2)$",
           "w1": "$(-10,2)$",
           "w2": "$(2,10)$",
-          "w3": "$(10,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $6+4$，纵坐标为 $4-6$。"
+          "w3": "$(6,4)$",
+          "reason": "用终点坐标减起点坐标，得 $(6-(-4),4-6)$，即 $(10,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 5,
@@ -5215,8 +5215,8 @@
           "ok": "$(12,-2)$",
           "w1": "$(-12,2)$",
           "w2": "$(2,12)$",
-          "w3": "$(12,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $7+5$，纵坐标为 $5-7$。"
+          "w3": "$(7,5)$",
+          "reason": "用终点坐标减起点坐标，得 $(7-(-5),5-7)$，即 $(12,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 6,
@@ -5225,8 +5225,8 @@
           "ok": "$(14,-2)$",
           "w1": "$(-14,2)$",
           "w2": "$(2,14)$",
-          "w3": "$(14,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $8+6$，纵坐标为 $6-8$。"
+          "w3": "$(8,6)$",
+          "reason": "用终点坐标减起点坐标，得 $(8-(-6),6-8)$，即 $(14,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 7,
@@ -5235,8 +5235,8 @@
           "ok": "$(16,-2)$",
           "w1": "$(-16,2)$",
           "w2": "$(2,16)$",
-          "w3": "$(16,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $9+7$，纵坐标为 $7-9$。"
+          "w3": "$(9,7)$",
+          "reason": "用终点坐标减起点坐标，得 $(9-(-7),7-9)$，即 $(16,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 8,
@@ -5245,8 +5245,8 @@
           "ok": "$(18,-2)$",
           "w1": "$(-18,2)$",
           "w2": "$(2,18)$",
-          "w3": "$(18,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $10+8$，纵坐标为 $8-10$。"
+          "w3": "$(10,8)$",
+          "reason": "用终点坐标减起点坐标，得 $(10-(-8),8-10)$，即 $(18,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         },
         {
           "val_v": 9,
@@ -5255,8 +5255,8 @@
           "ok": "$(20,-2)$",
           "w1": "$(-20,2)$",
           "w2": "$(2,20)$",
-          "w3": "$(20,2)$",
-          "reason": "每一维都用终点减起点，横坐标为 $11+9$，纵坐标为 $9-11$。"
+          "w3": "$(11,9)$",
+          "reason": "用终点坐标减起点坐标，得 $(11-(-9),9-11)$，即 $(20,-2)$。起点的横坐标是负数，减去它相当于加正数。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5266,46 +5266,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t04.s1",
-          "prompt_zh": "对非零向量 $(a,b),(c,d)$，哪条等式刻画垂直？",
-          "action_zh": "$ac+bd=0$。",
-          "why_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+          "prompt_zh": "$A(a,b),B(c,d)$，$\\overrightarrow{AB}$ 的坐标恒等于什么？",
+          "action_zh": "$(c-a,d-b)$。",
+          "why_zh": "起点加上位移得到终点，因此位移等于终点坐标减去起点坐标。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a+c=b+d$",
-            "B": "$ac+bd=0$",
-            "C": "$ad-bc=0$"
+            "A": "$(a-c,b-d)$",
+            "B": "$(c-a,d-b)$",
+            "C": "$(a+c,b+d)$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "hm_vector_angle_origin",
-            "C": "hm_vec_collinear_coord_err"
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$。",
-              "text_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$。"
+              "prompt_zh": "从起点加上你选择的位移，会回到终点吗？",
+              "text_zh": "从起点加上你选择的位移，会回到终点吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求从 $A$ 到 $B$ 的位移时，是否用 $A$ 的坐标减去 $B$ 的坐标？",
-              "text_zh": "求从 $A$ 到 $B$ 的位移时，是否用 $A$ 的坐标减去 $B$ 的坐标？",
+              "prompt_zh": "$(a,b)$ 与 $(c,d)$ 的数量积等于什么？",
+              "text_zh": "$(a,b)$ 与 $(c,d)$ 的数量积等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$ad-bc$",
+                "$ac+bd$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$ac+bd$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$ac+bd=0$。方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
-              "text_zh": "$ac+bd=0$。方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。"
+              "prompt_zh": "$(c-a,d-b)$。起点加上位移得到终点，因此位移等于终点坐标减去起点坐标。",
+              "text_zh": "$(c-a,d-b)$。起点加上位移得到终点，因此位移等于终点坐标减去起点坐标。"
             }
           ]
         },
@@ -5315,7 +5315,7 @@
           "kc_id": "h_math.u05.t04.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+          "why_zh": "有向线段的坐标按终点减起点计算。判断非零向量是否垂直，要把对应分量相乘再相加。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5326,29 +5326,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vector_angle_origin",
-            "C": "hm_vec_collinear_coord_err",
-            "D": "hm_vec_zero_parallel_trap"
+            "A": "sign_inversion",
+            "C": "hm_vector_angle_origin",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
-              "text_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。"
+              "prompt_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。",
+              "text_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "对非零向量 $(a,b),(c,d)$，哪条等式刻画垂直？",
-              "text_zh": "对非零向量 $(a,b),(c,d)$，哪条等式刻画垂直？",
+              "prompt_zh": "$A(a,b),B(c,d)$，$\\overrightarrow{AB}$ 的坐标恒等于什么？",
+              "text_zh": "$A(a,b),B(c,d)$，$\\overrightarrow{AB}$ 的坐标恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a+c=b+d$",
-                "$ac+bd=0$",
-                "$ad-bc=0$"
+                "$(a-c,b-d)$",
+                "$(c-a,d-b)$",
+                "$(a+c,b+d)$"
               ],
-              "sub_expected": "$ac+bd=0$",
+              "sub_expected": "$(c-a,d-b)$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5364,7 +5364,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -5374,12 +5374,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -5387,7 +5387,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -5399,19 +5399,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+          "point_zh": "有向线段的坐标按终点减起点计算。判断非零向量是否垂直，要把对应分量相乘再相加。",
           "required": true
         },
         {
@@ -5421,7 +5421,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$。",
+          "point_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。",
           "required": false
         }
       ],
@@ -5441,23 +5441,23 @@
         "stem_zh": "与 $(1,2)$ 垂直的是下列哪个向量？",
         "expected_answer": "$(-2,1)$",
         "final_answer": "$(-2,1)$",
-        "action_zh": "逐个计算数量积，只有 $-2+2=0$，余者均非零。",
-        "why_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+        "action_zh": "垂直要求数量积为零。$(-2,1)$ 非零，而且 $1\\times(-2)+2\\times1=0$。其余三个选项的数量积均非零。",
+        "why_zh": "有向线段的坐标按终点减起点计算。判断非零向量是否垂直，要把对应分量相乘再相加。",
         "final_options": [
           {
             "key": "A",
-            "text": "$(1,-2)$",
-            "misconception_code": "hm_vec_collinear_coord_err"
+            "text": "$(2,1)$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
-            "text": "$(2,1)$",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "$(1,2)$",
+            "misconception_code": "hm_vec_collinear_coord_err"
           },
           {
             "key": "C",
-            "text": "$(2,4)$",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "text": "$(1,-2)$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -5470,14 +5470,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t04.s1",
-            "prompt_zh": "求从 $A$ 到 $B$ 的位移时，是否用 $A$ 的坐标减去 $B$ 的坐标？",
-            "action_zh": "否。方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
-            "why_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+            "prompt_zh": "$(a,b)$ 与 $(c,d)$ 的数量积等于什么？",
+            "action_zh": "$ac+bd$。",
+            "why_zh": "将两个横坐标相乘，两个纵坐标相乘，再把两积相加。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$ad-bc$",
+              "B": "$ac+bd$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -5487,28 +5487,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$",
-                "text_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$"
+                "prompt_zh": "把两个向量都换成纵轴正向单位向量，结果应该是多少？",
+                "text_zh": "把两个向量都换成纵轴正向单位向量，结果应该是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "对非零向量 $(a,b),(c,d)$，哪条等式刻画垂直？",
-                "text_zh": "对非零向量 $(a,b),(c,d)$，哪条等式刻画垂直？",
+                "prompt_zh": "$A(a,b),B(c,d)$，$\\overrightarrow{AB}$ 的坐标恒等于什么？",
+                "text_zh": "$A(a,b),B(c,d)$，$\\overrightarrow{AB}$ 的坐标恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$ad-bc=0$",
-                  "$ac+bd=0$",
-                  "$a+c=b+d$"
+                  "$(a-c,b-d)$",
+                  "$(c-a,d-b)$",
+                  "$(a+c,b+d)$"
                 ],
-                "sub_expected": "$ac+bd=0$",
+                "sub_expected": "$(c-a,d-b)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
-                "text_zh": "否。方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。"
+                "prompt_zh": "$ac+bd$。将两个横坐标相乘，两个纵坐标相乘，再把两积相加。",
+                "text_zh": "$ac+bd$。将两个横坐标相乘，两个纵坐标相乘，再把两积相加。"
               }
             ]
           },
@@ -5517,47 +5517,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t04.s1",
             "prompt_zh": "与 $(1,2)$ 垂直的是下列哪个向量？",
-            "action_zh": "逐个计算数量积，只有 $-2+2=0$，余者均非零。",
-            "why_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+            "action_zh": "垂直要求数量积为零。$(-2,1)$ 非零，而且 $1\\times(-2)+2\\times1=0$。其余三个选项的数量积均非零。",
+            "why_zh": "有向线段的坐标按终点减起点计算。判断非零向量是否垂直，要把对应分量相乘再相加。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$(1,-2)$",
-              "B": "$(2,1)$",
-              "C": "$(2,4)$",
+              "A": "$(2,1)$",
+              "B": "$(1,2)$",
+              "C": "$(1,-2)$",
               "D": "$(-2,1)$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_vec_collinear_coord_err",
-              "B": "hm_vector_angle_origin",
-              "C": "hm_vec_zero_parallel_trap"
+              "A": "sign_inversion",
+              "B": "hm_vec_collinear_coord_err",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
-                "text_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。"
+                "prompt_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。",
+                "text_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求从 $A$ 到 $B$ 的位移时，是否用 $A$ 的坐标减去 $B$ 的坐标？",
-                "text_zh": "求从 $A$ 到 $B$ 的位移时，是否用 $A$ 的坐标减去 $B$ 的坐标？",
+                "prompt_zh": "$(a,b)$ 与 $(c,d)$ 的数量积等于什么？",
+                "text_zh": "$(a,b)$ 与 $(c,d)$ 的数量积等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$ad-bc$",
+                  "$ac+bd$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$ac+bd$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "逐个计算数量积，只有 $-2+2=0$，余者均非零。因此，答案为$(-2,1)$。",
-                "text_zh": "逐个计算数量积，只有 $-2+2=0$，余者均非零。因此，答案为$(-2,1)$。"
+                "prompt_zh": "垂直要求数量积为零。$(-2,1)$ 非零，而且 $1\\times(-2)+2\\times1=0$。其余三个选项的数量积均非零。所以选 $(-2,1)$。",
+                "text_zh": "垂直要求数量积为零。$(-2,1)$ 非零，而且 $1\\times(-2)+2\\times1=0$。其余三个选项的数量积均非零。所以选 $(-2,1)$。"
               }
             ]
           }
@@ -5565,17 +5565,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "方向来自减法次序；判平行看交叉乘积之差，判垂直看对应乘积之和。",
+            "point_zh": "有向线段的坐标按终点减起点计算。判断非零向量是否垂直，要把对应分量相乘再相加。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "逐个计算数量积，只有 $-2+2=0$，余者均非零。",
+            "point_zh": "垂直要求数量积为零。$(-2,1)$ 非零，而且 $1\\times(-2)+2\\times1=0$。其余三个选项的数量积均非零。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1,2)$ 与 $(-2,1)$ 的数量积为零，交叉乘积之差为 $5$。",
+            "point_zh": "先核对有向线段的次序，再决定是求坐标还是判断垂直。",
             "required": false
           }
         ],
@@ -6059,162 +6059,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(2,t-3)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(2,t-3)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 3$",
-          "w1": "任意实数",
-          "w2": "只能 $t>3$",
-          "w3": "只能 $t<3$",
-          "reason": "数量积恒为 $2>0$。当 $t=3$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>3$",
+          "w3": "$t=3$",
+          "reason": "两向量第一分量均非零，数量积为 $2>0$。当且仅当 $t=3$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(3,t-4)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(3,t-4)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 4$",
-          "w1": "任意实数",
-          "w2": "只能 $t>4$",
-          "w3": "只能 $t<4$",
-          "reason": "数量积恒为 $3>0$。当 $t=4$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>4$",
+          "w3": "$t=4$",
+          "reason": "两向量第一分量均非零，数量积为 $3>0$。当且仅当 $t=4$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(4,t-5)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(4,t-5)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 5$",
-          "w1": "任意实数",
-          "w2": "只能 $t>5$",
-          "w3": "只能 $t<5$",
-          "reason": "数量积恒为 $4>0$。当 $t=5$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>5$",
+          "w3": "$t=5$",
+          "reason": "两向量第一分量均非零，数量积为 $4>0$。当且仅当 $t=5$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(5,t-6)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(5,t-6)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 6$",
-          "w1": "任意实数",
-          "w2": "只能 $t>6$",
-          "w3": "只能 $t<6$",
-          "reason": "数量积恒为 $5>0$。当 $t=6$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>6$",
+          "w3": "$t=6$",
+          "reason": "两向量第一分量均非零，数量积为 $5>0$。当且仅当 $t=6$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(6,t-7)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(6,t-7)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 7$",
-          "w1": "任意实数",
-          "w2": "只能 $t>7$",
-          "w3": "只能 $t<7$",
-          "reason": "数量积恒为 $6>0$。当 $t=7$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>7$",
+          "w3": "$t=7$",
+          "reason": "两向量第一分量均非零，数量积为 $6>0$。当且仅当 $t=7$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(7,t-8)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(7,t-8)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 8$",
-          "w1": "任意实数",
-          "w2": "只能 $t>8$",
-          "w3": "只能 $t<8$",
-          "reason": "数量积恒为 $7>0$。当 $t=8$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>8$",
+          "w3": "$t=8$",
+          "reason": "两向量第一分量均非零，数量积为 $7>0$。当且仅当 $t=8$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(8,t-9)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(8,t-9)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 9$",
-          "w1": "任意实数",
-          "w2": "只能 $t>9$",
-          "w3": "只能 $t<9$",
-          "reason": "数量积恒为 $8>0$。当 $t=9$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>9$",
+          "w3": "$t=9$",
+          "reason": "两向量第一分量均非零，数量积为 $8>0$。当且仅当 $t=9$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(9,t-10)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(9,t-10)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 10$",
-          "w1": "任意实数",
-          "w2": "只能 $t>10$",
-          "w3": "只能 $t<10$",
-          "reason": "数量积恒为 $9>0$。当 $t=10$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>10$",
+          "w3": "$t=10$",
+          "reason": "两向量第一分量均非零，数量积为 $9>0$。当且仅当 $t=10$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(10,t-11)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(10,t-11)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 11$",
-          "w1": "任意实数",
-          "w2": "只能 $t>11$",
-          "w3": "只能 $t<11$",
-          "reason": "数量积恒为 $10>0$。当 $t=11$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>11$",
+          "w3": "$t=11$",
+          "reason": "两向量第一分量均非零，数量积为 $10>0$。当且仅当 $t=11$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(11,t-12)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(11,t-12)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 12$",
-          "w1": "任意实数",
-          "w2": "只能 $t>12$",
-          "w3": "只能 $t<12$",
-          "reason": "数量积恒为 $11>0$。当 $t=12$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>12$",
+          "w3": "$t=12$",
+          "reason": "两向量第一分量均非零，数量积为 $11>0$。当且仅当 $t=12$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(12,t-13)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(12,t-13)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 13$",
-          "w1": "任意实数",
-          "w2": "只能 $t>13$",
-          "w3": "只能 $t<13$",
-          "reason": "数量积恒为 $12>0$。当 $t=13$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>13$",
+          "w3": "$t=13$",
+          "reason": "两向量第一分量均非零，数量积为 $12>0$。当且仅当 $t=13$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(13,t-14)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(13,t-14)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 14$",
-          "w1": "任意实数",
-          "w2": "只能 $t>14$",
-          "w3": "只能 $t<14$",
-          "reason": "数量积恒为 $13>0$。当 $t=14$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>14$",
+          "w3": "$t=14$",
+          "reason": "两向量第一分量均非零，数量积为 $13>0$。当且仅当 $t=14$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(2,t-4)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(2,t-4)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 4$",
-          "w1": "任意实数",
-          "w2": "只能 $t>4$",
-          "w3": "只能 $t<4$",
-          "reason": "数量积恒为 $2>0$。当 $t=4$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>4$",
+          "w3": "$t=4$",
+          "reason": "两向量第一分量均非零，数量积为 $2>0$。当且仅当 $t=4$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(3,t-5)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(3,t-5)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 5$",
-          "w1": "任意实数",
-          "w2": "只能 $t>5$",
-          "w3": "只能 $t<5$",
-          "reason": "数量积恒为 $3>0$。当 $t=5$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>5$",
+          "w3": "$t=5$",
+          "reason": "两向量第一分量均非零，数量积为 $3>0$。当且仅当 $t=5$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(4,t-6)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(4,t-6)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 6$",
-          "w1": "任意实数",
-          "w2": "只能 $t>6$",
-          "w3": "只能 $t<6$",
-          "reason": "数量积恒为 $4>0$。当 $t=6$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>6$",
+          "w3": "$t=6$",
+          "reason": "两向量第一分量均非零，数量积为 $4>0$。当且仅当 $t=6$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "设 $\\vec a=(1,0),\\vec b=(5,t-7)$。若夹角为锐角，$t$ 如何取值？",
+          "sc": "设 $\\vec a=(1,0),\\vec b=(5,t-7)$。求使夹角为锐角的所有实数 $t$。",
           "ok": "$t\\ne 7$",
-          "w1": "任意实数",
-          "w2": "只能 $t>7$",
-          "w3": "只能 $t<7$",
-          "reason": "数量积恒为 $5>0$。当 $t=7$ 时两向量同向，夹角为零，必须排除。"
+          "w1": "$t\\in\\mathbb R$",
+          "w2": "$t>7$",
+          "w3": "$t=7$",
+          "reason": "两向量第一分量均非零，数量积为 $5>0$。当且仅当 $t=7$ 时第二向量的纵坐标为零，两向量同向，夹角为 $0^\\circ$。排除这一值，其余实数都符合。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6224,46 +6224,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t04.s3",
-          "prompt_zh": "两个非零向量数量积为正，要断定夹角为锐角还须排除什么？",
-          "action_zh": "同向共线。",
-          "why_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+          "prompt_zh": "两个非零向量的数量积大于零，夹角还要排除多少度才是锐角？",
+          "action_zh": "$0^\\circ$。",
+          "why_zh": "数量积为正时，夹角可为零度。锐角还要严格大于零度。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "数量积小于零",
-            "B": "模长相等",
-            "C": "同向共线"
+            "A": "$90^\\circ$",
+            "B": "$180^\\circ$",
+            "C": "$0^\\circ$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_vec_obtuse_collinear_miss",
-            "B": "hm_vec_collinear_coord_err"
+            "A": "domain_boundary_omitted",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零。",
-              "text_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零。"
+              "prompt_zh": "同向的两非零向量数量积是什么符号？",
+              "text_zh": "同向的两非零向量数量积是什么符号？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "反向共线的两个非零向量的数量积为负吗？",
-              "text_zh": "反向共线的两个非零向量的数量积为负吗？",
+              "prompt_zh": "两个非零向量的数量积小于零，夹角还要排除多少度才是钝角？",
+              "text_zh": "两个非零向量的数量积小于零，夹角还要排除多少度才是钝角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$90^\\circ$",
+                "$180^\\circ$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$180^\\circ$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "同向共线。锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
-              "text_zh": "同向共线。锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。"
+              "prompt_zh": "$0^\\circ$。数量积为正时，夹角可为零度。锐角还要严格大于零度。",
+              "text_zh": "$0^\\circ$。数量积为正时，夹角可为零度。锐角还要严格大于零度。"
             }
           ]
         },
@@ -6273,7 +6273,7 @@
           "kc_id": "h_math.u05.t04.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+          "why_zh": "数量积的正负决定夹角在直角的哪一侧。锐角和钝角还要分别排除零度和一百八十度。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6284,29 +6284,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_ineq_endpt_eq_err",
+            "A": "hm_vec_collinear_coord_err",
             "C": "hm_vec_obtuse_collinear_miss",
-            "D": "hm_vec_collinear_coord_err"
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
-              "text_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。"
+              "prompt_zh": "先确认两个向量非零，再找出使它们共线的参数。",
+              "text_zh": "先确认两个向量非零，再找出使它们共线的参数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个非零向量数量积为正，要断定夹角为锐角还须排除什么？",
-              "text_zh": "两个非零向量数量积为正，要断定夹角为锐角还须排除什么？",
+              "prompt_zh": "两个非零向量的数量积大于零，夹角还要排除多少度才是锐角？",
+              "text_zh": "两个非零向量的数量积大于零，夹角还要排除多少度才是锐角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "数量积小于零",
-                "模长相等",
-                "同向共线"
+                "$90^\\circ$",
+                "$180^\\circ$",
+                "$0^\\circ$"
               ],
-              "sub_expected": "同向共线",
+              "sub_expected": "$0^\\circ$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6322,7 +6322,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "key": "B",
@@ -6337,7 +6337,7 @@
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -6345,7 +6345,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": true,
@@ -6363,13 +6363,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+          "point_zh": "数量积的正负决定夹角在直角的哪一侧。锐角和钝角还要分别排除零度和一百八十度。",
           "required": true
         },
         {
@@ -6379,7 +6379,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零。",
+          "point_zh": "先确认两个向量非零，再找出使它们共线的参数。",
           "required": false
         }
       ],
@@ -6396,15 +6396,15 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "若 $\\vec a=(1,0)$，$\\vec b=(-2,t+3)$，则夹角为钝角的条件是什么？",
+        "stem_zh": "若 $\\vec a=(1,0)$，$\\vec b=(-2,t+3)$，求使夹角为钝角的所有实数 $t$。",
         "expected_answer": "$t\\ne-3$",
         "final_answer": "$t\\ne-3$",
-        "action_zh": "数量积为负，同时要排除夹角为 $\\pi$ 的反向共线情形。",
-        "why_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+        "action_zh": "两向量第一分量均非零，数量积为 $-2<0$。当且仅当 $t=-3$ 时第二向量的纵坐标为零，两向量反向，夹角为 $180^\\circ$。排除这一值，其余实数都符合。",
+        "why_zh": "数量积的正负决定夹角在直角的哪一侧。锐角和钝角还要分别排除零度和一百八十度。",
         "final_options": [
           {
             "key": "A",
-            "text": "$t=-3$",
+            "text": "$t\\in\\mathbb R$",
             "misconception_code": "hm_vec_obtuse_collinear_miss"
           },
           {
@@ -6414,12 +6414,12 @@
           },
           {
             "key": "C",
-            "text": "任意实数",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "$t>-3$",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "只能 $t<-3$",
+            "text": "$t=-3$",
             "misconception_code": "hm_vec_collinear_coord_err"
           }
         ],
@@ -6428,45 +6428,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t04.s3",
-            "prompt_zh": "反向共线的两个非零向量的数量积为负吗？",
-            "action_zh": "是。锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
-            "why_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+            "prompt_zh": "两个非零向量的数量积小于零，夹角还要排除多少度才是钝角？",
+            "action_zh": "$180^\\circ$。",
+            "why_zh": "两非零向量反向时夹角是一百八十度，数量积也为负。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$90^\\circ$",
+              "B": "$180^\\circ$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_obtuse_collinear_miss"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零",
-                "text_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零"
+                "prompt_zh": "数量积为负时，向量能否仍然共线？",
+                "text_zh": "数量积为负时，向量能否仍然共线？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个非零向量数量积为正，要断定夹角为锐角还须排除什么？",
-                "text_zh": "两个非零向量数量积为正，要断定夹角为锐角还须排除什么？",
+                "prompt_zh": "两个非零向量的数量积大于零，夹角还要排除多少度才是锐角？",
+                "text_zh": "两个非零向量的数量积大于零，夹角还要排除多少度才是锐角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同向共线",
-                  "模长相等",
-                  "数量积小于零"
+                  "$90^\\circ$",
+                  "$180^\\circ$",
+                  "$0^\\circ$"
                 ],
-                "sub_expected": "同向共线",
+                "sub_expected": "$0^\\circ$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
-                "text_zh": "是。锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。"
+                "prompt_zh": "$180^\\circ$。两非零向量反向时夹角是一百八十度，数量积也为负。",
+                "text_zh": "$180^\\circ$。两非零向量反向时夹角是一百八十度，数量积也为负。"
               }
             ]
           },
@@ -6474,48 +6474,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u05.t04.s3",
-            "prompt_zh": "若 $\\vec a=(1,0)$，$\\vec b=(-2,t+3)$，则夹角为钝角的条件是什么？",
-            "action_zh": "数量积为负，同时要排除夹角为 $\\pi$ 的反向共线情形。",
-            "why_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+            "prompt_zh": "若 $\\vec a=(1,0)$，$\\vec b=(-2,t+3)$，求使夹角为钝角的所有实数 $t$。",
+            "action_zh": "两向量第一分量均非零，数量积为 $-2<0$。当且仅当 $t=-3$ 时第二向量的纵坐标为零，两向量反向，夹角为 $180^\\circ$。排除这一值，其余实数都符合。",
+            "why_zh": "数量积的正负决定夹角在直角的哪一侧。锐角和钝角还要分别排除零度和一百八十度。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$t=-3$",
+              "A": "$t\\in\\mathbb R$",
               "B": "$t\\ne-3$",
-              "C": "任意实数",
-              "D": "只能 $t<-3$"
+              "C": "$t>-3$",
+              "D": "$t=-3$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hm_vec_obtuse_collinear_miss",
-              "C": "hm_ineq_endpt_eq_err",
+              "C": "domain_boundary_omitted",
               "D": "hm_vec_collinear_coord_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
-                "text_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。"
+                "prompt_zh": "先确认两个向量非零，再找出使它们共线的参数。",
+                "text_zh": "先确认两个向量非零，再找出使它们共线的参数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "反向共线的两个非零向量的数量积为负吗？",
-                "text_zh": "反向共线的两个非零向量的数量积为负吗？",
+                "prompt_zh": "两个非零向量的数量积小于零，夹角还要排除多少度才是钝角？",
+                "text_zh": "两个非零向量的数量积小于零，夹角还要排除多少度才是钝角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$90^\\circ$",
+                  "$180^\\circ$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$180^\\circ$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "数量积为负，同时要排除夹角为 $\\pi$ 的反向共线情形。因此，答案为$t\\ne-3$。",
-                "text_zh": "数量积为负，同时要排除夹角为 $\\pi$ 的反向共线情形。因此，答案为$t\\ne-3$。"
+                "prompt_zh": "两向量第一分量均非零，数量积为 $-2<0$。当且仅当 $t=-3$ 时第二向量的纵坐标为零，两向量反向，夹角为 $180^\\circ$。排除这一值，其余实数都符合。所以选 $t\\ne-3$。",
+                "text_zh": "两向量第一分量均非零，数量积为 $-2<0$。当且仅当 $t=-3$ 时第二向量的纵坐标为零，两向量反向，夹角为 $180^\\circ$。排除这一值，其余实数都符合。所以选 $t\\ne-3$。"
               }
             ]
           }
@@ -6523,17 +6523,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "锐角和钝角都不包含端点。由数量积符号先定半区间，再剔除同向或反向的情形。",
+            "point_zh": "数量积的正负决定夹角在直角的哪一侧。锐角和钝角还要分别排除零度和一百八十度。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "数量积为负，同时要排除夹角为 $\\pi$ 的反向共线情形。",
+            "point_zh": "两向量第一分量均非零，数量积为 $-2<0$。当且仅当 $t=-3$ 时第二向量的纵坐标为零，两向量反向，夹角为 $180^\\circ$。排除这一值，其余实数都符合。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1,0)$ 与 $(2,0)$ 的数量积是 $2$，但夹角是零。",
+            "point_zh": "先确认两个向量非零，再找出使它们共线的参数。",
             "required": false
           }
         ],
