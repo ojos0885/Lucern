@@ -4261,6 +4261,57 @@ def test_four_c_peak_counts_events_and_needs_morphology_for_staging():
         )
 
 
+def test_cell_stage_time_fractions_declare_denominator_and_snapshot_assumptions():
+    k = "h_bio.u04.t03.s3"
+    scope = "hb_root_tip_squash_step_err"
+    order = "hb_cell_cycle_order_and_g0"
+    part = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+
+            def scale(n, total=500):
+                return float(F(p.cycle * n, total))
+
+            return scale(p.early), {
+                scale(p.early, 125): scope,
+                scale(500 - 125): order,
+                scale(125): part,
+            }
+        return p.total * p.m // 25, {
+            p.total: scope,
+            p.total * (25 - p.m) // 25: order,
+            p.total // 25: part,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=54, variants=72)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        stem = sp["stem_zh_template"]
+        assert all(term in stem for term in ("不同步", "随机", "稳定", "比例"))
+        if layer == "banks":
+            assert "125个在分裂期" in stem
+        else:
+            assert "前期约1小时" in stem
+    bank = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = bank["unseen_transfer"]
+    for step in transfer["steps"]:
+        assert all(x in step["prompt_zh"] for x in ("随机", "不同步", "稳定", "近似模型"))
+    st = transfer["steps"][-1]
+    assert {F(st["options"][v]): tag for v, tag in st["distractor_misconceptions"].items()} == {
+        16 * F(40, 80): scope,
+        16 * F(720, 800): order,
+        16 * F(80, 800): part,
+    }
+    assert F(st["options"][st["expected_answer"]]) == 16 * F(40, 800)
+    for code, term in ((scope, "分母"), (order, "间期"), (part, "整个分裂期")):
+        assert term in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4533,9 +4584,12 @@ def test_fixed_cell_cycles_and_chromosome_counts():
                 stage[0] // 2,
                 stage[0],
             ),
-            "随机观察500个分裂不同步的周期细胞，前期有50个。前期约占周期的多少？": F(50, 500),
-            "某周期20小时，前期占10%，前期约多长？": 20 * F(10, 100),
-            "随机计数800个不同步的周期细胞，其中间期720个、前期40个。已知周期16小时，按比例估计前期约多少小时？": 16
+            "按教材近似模型，随机统计一群分裂不同步、各期比例稳定的连续分裂细胞。共观察500个周期细胞，其中50个处于有丝分裂前期。前期约占整个周期的百分之几？": F(
+                50, 500
+            ),
+            "某细胞的周期为20小时，有丝分裂前期约占整个周期时长的10%。前期约持续多长时间？": 20
+            * F(10, 100),
+            "按教材近似模型，随机统计一群分裂不同步、各期比例稳定的连续分裂细胞。共计800个周期细胞，其中720个在间期，40个在有丝分裂前期。已知细胞周期为16小时，按细胞比例估算，前期约持续多少小时？": 16
             * F(40, 800),
             "某种生物体细胞通常有8条染色体。一个这样的细胞处于正常有丝分裂中期，全细胞有多少条姐妹染色单体？": d[
                 "S_end"
