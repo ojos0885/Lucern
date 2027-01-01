@@ -7677,3 +7677,89 @@ def test_math_transfer_summary_explains_the_same_step_as_the_worked_solution(sub
             if not problem[key] or problem[key] != answer_step[key]:
                 stale.append((problem["problem_id"], key))
     assert not stale
+
+
+def test_junior_u05_purchase_capacity_and_integer_plans_match_enumeration():
+    full_prices = set()
+    optima = set()
+    room_limits = set()
+    for item in _unit_questions(_J, 5, "t09.s1", "t09.s2", "t09.s3", "t09.s4"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        result = int(item["final_answer"])
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if ".boss06" in item["problem_id"]:
+            both, one, budget = nums
+            pen = both - one
+            book = one - pen
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == pen
+            costs = {
+                n: (10 - n) * pen + n * book
+                for n in range(2, 11)
+                if (10 - n) * pen + n * book <= budget
+            }
+            assert int(b["options"][b["expected_answer"]]) == max(costs)
+            assert result == (
+                (max(costs, key=costs.get) + 3) // 4 if "几包" in st else min(costs.values())
+            )
+        elif "练习册" in st:
+            budget, price = nums
+            assert price * result <= budget < price * (result + 1)
+            full_prices.add(price * result == budget)
+        elif "几趟" in st:
+            capacity, boxes = nums
+            assert (result - 1) * capacity < boxes <= result * capacity
+        elif "一支笔" in st:
+            one, both, total, budget = nums
+            pen = both - one
+            book = one - pen
+            allowed = [n for n in range(1, total) if (total - n) * pen + n * book <= budget]
+            assert result == len(allowed) and pen < book
+            assert (total - result - 1) * pen + (result + 1) * book == budget + 1
+        elif "两种都要买" in st:
+            one, both, total, cap, budget = nums
+            second = both - one
+            first = one - second
+            feasible = [n for n in range(1, total) if (total - n) * first + n * second <= budget]
+            assert result == sum(n <= cap for n in feasible) < len(feasible)
+        elif "最低总费用" in st or "最高总利润" in st:
+            a, b, total, m, n = nums
+            vals = {y: (total - y) * a + y * b for y in range(n, total - m + 1)}
+            assert result == (min if "最低" in st else max)(vals.values())
+            if "最低" in st:
+                optima.add(min(vals, key=vals.get))
+        else:
+            count, cap = nums if "宿舍" in st else nums[::-1]
+            totals = [(count - 1) * cap + n for n in range(1, cap)]
+            assert result == (max if "最少" not in st else min)(totals)
+            assert (count - 1) * cap < result < count * cap
+            room_limits.add(("最少" not in st, len(totals) == 1))
+    assert full_prices == {True, False} and optima == {3, 8}
+    assert len(room_limits) == 4
+
+
+def test_junior_u05_purchase_checkpoints_verify_neighbors_and_exact_divisibility():
+    outcomes = set()
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.m3.k7", unseen):
+            assert card.correct_zh == card.correct_en and all(
+                z == e for z, e, _ in card.distractors
+            )
+            nums = list(map(int, re.findall(r"\d+", card.stem_zh)))
+            assert nums == list(map(int, re.findall(r"\d+", card.stem_en)))
+            price, fee, bound = nums
+            count = int(card.correct_zh.strip("$"))
+            wrong = {m: int(z.strip("$")) for z, e, m in card.distractors}
+            if unseen:
+                assert price * (count - 1) - fee < bound <= price * count - fee
+                assert wrong["jm_word_rate_work_unit"] == (bound + price - 1) // price
+            else:
+                assert price * count + fee <= bound < price * (count + 1) + fee
+                assert wrong["jm_word_rate_work_unit"] == bound // price
+            exact = bound % price == 0
+            outcomes.add((unseen, exact))
+            assert ("jm_ineq_endpt_open_closed" in wrong) == exact
+            assert not re.search(r"\d\.\d", card.explanation_en)
+    assert len(outcomes) == 4

@@ -1854,59 +1854,42 @@ def _jm_m3_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    price = rng.choice([12, 15, 18])
-    budget = price * rng.choice([5, 6, 7]) + 4
-    max_n = budget // price
+    price = rng.choice((12, 15, 18))
+    fee = price * rng.choice((2, 3))
+    bound = price * rng.choice((8, 9, 10, 11)) + rng.choice((0, 4))
+    exact = bound % price == 0
     if unseen:
-        # "At least" (>=) ceiling rounding! E.g. >= 55 yuan profit/delivery -> need ceil!
-        min_n = max_n + 1
-        target = price * max_n + 4
-        return kc_spec(
-            stem_zh=rf"某活动门票每张 ${price}$ 元，总收入需不少于 ${target}$ 元，设售出 $x$ 张门票，$x$ 为正整数，则 $x$ 的最小值为：",
-            stem_en=rf"Tickets cost {price} yuan each and total revenue must be at least {target} yuan. Minimum integer tickets $x$:",
-            correct_zh=rf"${min_n}$ 张",
-            correct_en=rf"${min_n}$ tickets",
-            distractors_zh=[rf"${max_n}$ 张", rf"${min_n + 1}$ 张", rf"${max_n - 1}$ 张"],
-            distractors_en=[
-                rf"${max_n}$ tickets",
-                rf"${min_n + 1}$ tickets",
-                rf"${max_n - 1}$ tickets",
-            ],
-            misc_codes=(
-                "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
-            ),
-            explanation_zh=rf"“不少于”即 $\ge$：${price}x \ge {target} \implies x \ge {max_n} + \frac{{4}}{{{price}}}$，正整数必须向上取整得 $x = {min_n}$。",
-            explanation_en=rf"Revenue $\ge {target}$ requires $x \ge {target / price:.2f}$, rounding up to ${min_n}$.",
-            steps_zh=(
-                rf"列不等式 ${price}x \ge {target}$",
-                rf"求得下界 $x \ge {max_n} + \frac{{4}}{{{price}}}$",
-                rf"正整数向上取整得 ${min_n}$ 张",
-            ),
-        )
-    return kc_spec(
-        stem_zh=rf"某文具单价为 ${price}$ 元，用不超过 ${budget}$ 元的预算购买该文具，设购买数量为正整数 $x$，列一次不等式建模可求得最多能买：",
-        stem_en=rf"Each notebook costs {price} yuan and the budget is at most {budget} yuan. For integer count $x$, the maximum quantity is:",
-        correct_zh=rf"${max_n}$ 件",
-        correct_en=rf"${max_n}$ items",
-        distractors_zh=[
-            rf"${max_n + 1}$ 件",
-            rf"${max_n - 1}$ 件",
-            rf"${budget - price}$ 件",
-        ],
-        distractors_en=[
-            rf"${max_n + 1}$ items",
-            rf"${max_n - 1}$ items",
-            rf"${budget - price}$ items",
-        ],
-        misc_codes=("jm_ineq_set_union_swap", "jm_linear_sys_elim_err", "jm_ineq_neg_no_flip"),
-        explanation_zh=rf"「不超过」对应 $\le$：列不等式 ${price}x \le {budget}$，解得 $x \le {fmt_frac(Fraction(budget, price))}$，取正整数最大值 $x = {max_n}$。",
-        explanation_en=rf"Model 'at most' as ${price}x \le {budget}$, so $x \le {budget / price:.2f}$ and max integer $x = {max_n}$.",
-        steps_zh=(
-            rf"第1步（翻译不等关系）：「不超过 {budget} 元」列为 ${price}x \le {budget}$。",
-            rf"第2步（求解上界）：$x \le \frac{{{budget}}}{{{price}}} = {max_n} + \frac{{{budget % price}}}{{{price}}}$。",
-            rf"第3步（结合实际取整）：数量 $x$ 必为正整数，向下取整得最多购买「${max_n}$ 件」。",
+        n = (bound + fee + price - 1) // price
+        ignoring = (bound + price - 1) // price
+        swapped = (bound - fee + price - 1) // price
+        near = n + 1 if exact else n - 1
+        condition = rf"{price}x-{fee}\ge {bound}"
+        check = rf"{price * (n - 1) - fee}<{bound}\le {price * n - fee}"
+        zh = rf"每张门票售价 ${price}$ 元。扣除整场活动的固定费用 ${fee}$ 元后，净收入至少要达到 ${bound}$ 元。最少需售出多少张票？"
+        en = rf"Each ticket costs ${price}$ yuan. After a fixed event cost of ${fee}$ yuan, net proceeds must reach at least ${bound}$ yuan. What is the minimum number of tickets to sell?"
+        reason_zh = rf"售出 $x$ 张应满足 ${condition}$。售出 ${n - 1}$ 张和 ${n}$ 张时，净收入分别为 ${price * (n - 1) - fee}$ 元和 ${price * n - fee}$ 元。由 ${check}$ 可知最少要售出 ${n}$ 张。"
+        reason_en = rf"For $x$ tickets we need ${condition}$. Net proceeds from ${n - 1}$ and ${n}$ tickets satisfy ${check}$, so the least possible count is ${n}$."
+    else:
+        n = (bound - fee) // price
+        ignoring = bound // price
+        swapped = (bound + fee) // price
+        near = n - 1 if exact else n + 1
+        condition = rf"{price}x+{fee}\le {bound}"
+        check = rf"{price * n + fee}\le {bound}<{price * (n + 1) + fee}"
+        zh = rf"每本书 ${price}$ 元，每笔订单另收固定运费 ${fee}$ 元。一笔订单的总预算为 ${bound}$ 元，最多可以买多少本？"
+        en = rf"Each book costs ${price}$ yuan and shipping is ${fee}$ yuan per order. With a total budget of ${bound}$ yuan for one order, how many books can you buy at most?"
+        reason_zh = rf"买 $x$ 本应满足 ${condition}$。买 ${n}$ 本与 ${n + 1}$ 本的总价分别为 ${price * n + fee}$ 元和 ${price * (n + 1) + fee}$ 元。由 ${check}$ 可知最多买 ${n}$ 本。"
+        reason_en = rf"For $x$ books we need ${condition}$. The totals for ${n}$ and ${n + 1}$ books satisfy ${check}$, so the maximum is ${n}$."
+    return _math_choices(
+        stem_zh=zh,
+        stem_en=en,
+        choices=tuple(map(str, (n, ignoring, swapped, near))),
+        explanation_zh=reason_zh,
+        explanation_en=reason_en,
+        misc_codes=(
+            "jm_word_rate_work_unit",
+            "jm_transposition_no_flip",
+            "jm_ineq_endpt_open_closed" if exact else "domain_boundary_omitted",
         ),
     )
 

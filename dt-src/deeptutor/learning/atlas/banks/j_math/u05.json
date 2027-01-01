@@ -12422,12 +12422,13 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "预算 $7$ 元，每本练习册 $2$ 元。最多能买多少本？",
+          "sc": "预算 $6$ 元，每本练习册 $2$ 元。最多能买多少本？",
           "ok": "3",
           "w1": "4",
           "w2": "2",
           "w3": "6",
-          "reason": "总价不能超过预算，买 $3$ 本后余 $1$ 元，不足一本。"
+          "reason": "买 $3$ 本花 $6$ 元，余 $0$ 元。再买一本需要共 $8$ 元，超过预算，因此最多买 $3$ 本。",
+          "val_cash": 6
         },
         {
           "val_v": 3,
@@ -12436,8 +12437,9 @@
           "ok": "4",
           "w1": "5",
           "w2": "3",
-          "w3": "8",
-          "reason": "总价不能超过预算，买 $4$ 本后余 $2$ 元，不足一本。"
+          "w3": "14",
+          "reason": "买 $4$ 本花 $12$ 元，余 $2$ 元。再买一本需要共 $15$ 元，超过预算，因此最多买 $4$ 本。",
+          "val_cash": 14
         },
         {
           "val_v": 4,
@@ -12446,18 +12448,20 @@
           "ok": "5",
           "w1": "6",
           "w2": "4",
-          "w3": "10",
-          "reason": "总价不能超过预算，买 $5$ 本后余 $3$ 元，不足一本。"
+          "w3": "23",
+          "reason": "买 $5$ 本花 $20$ 元，余 $3$ 元。再买一本需要共 $24$ 元，超过预算，因此最多买 $5$ 本。",
+          "val_cash": 23
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "预算 $34$ 元，每本练习册 $5$ 元。最多能买多少本？",
+          "sc": "预算 $30$ 元，每本练习册 $5$ 元。最多能买多少本？",
           "ok": "6",
           "w1": "7",
           "w2": "5",
-          "w3": "12",
-          "reason": "总价不能超过预算，买 $6$ 本后余 $4$ 元，不足一本。"
+          "w3": "30",
+          "reason": "买 $6$ 本花 $30$ 元，余 $0$ 元。再买一本需要共 $35$ 元，超过预算，因此最多买 $6$ 本。",
+          "val_cash": 30
         },
         {
           "val_v": 6,
@@ -12466,8 +12470,9 @@
           "ok": "7",
           "w1": "8",
           "w2": "6",
-          "w3": "14",
-          "reason": "总价不能超过预算，买 $7$ 本后余 $5$ 元，不足一本。"
+          "w3": "47",
+          "reason": "买 $7$ 本花 $42$ 元，余 $5$ 元。再买一本需要共 $48$ 元，超过预算，因此最多买 $7$ 本。",
+          "val_cash": 47
         },
         {
           "val_v": 7,
@@ -12476,18 +12481,20 @@
           "ok": "8",
           "w1": "9",
           "w2": "7",
-          "w3": "16",
-          "reason": "总价不能超过预算，买 $8$ 本后余 $6$ 元，不足一本。"
+          "w3": "62",
+          "reason": "买 $8$ 本花 $56$ 元，余 $6$ 元。再买一本需要共 $63$ 元，超过预算，因此最多买 $8$ 本。",
+          "val_cash": 62
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "预算 $79$ 元，每本练习册 $8$ 元。最多能买多少本？",
+          "sc": "预算 $72$ 元，每本练习册 $8$ 元。最多能买多少本？",
           "ok": "9",
           "w1": "10",
           "w2": "8",
-          "w3": "18",
-          "reason": "总价不能超过预算，买 $9$ 本后余 $7$ 元，不足一本。"
+          "w3": "72",
+          "reason": "买 $9$ 本花 $72$ 元，余 $0$ 元。再买一本需要共 $80$ 元，超过预算，因此最多买 $9$ 本。",
+          "val_cash": 72
         },
         {
           "val_v": 9,
@@ -12496,8 +12503,9 @@
           "ok": "10",
           "w1": "11",
           "w2": "9",
-          "w3": "20",
-          "reason": "总价不能超过预算，买 $10$ 本后余 $8$ 元，不足一本。"
+          "w3": "98",
+          "reason": "买 $10$ 本花 $90$ 元，余 $8$ 元。再买一本需要共 $99$ 元，超过预算，因此最多买 $10$ 本。",
+          "val_cash": 98
         },
         {
           "val_v": 10,
@@ -12506,18 +12514,20 @@
           "ok": "11",
           "w1": "12",
           "w2": "10",
-          "w3": "22",
-          "reason": "总价不能超过预算，买 $11$ 本后余 $9$ 元，不足一本。"
+          "w3": "119",
+          "reason": "买 $11$ 本花 $110$ 元，余 $9$ 元。再买一本需要共 $120$ 元，超过预算，因此最多买 $11$ 本。",
+          "val_cash": 119
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "预算 $142$ 元，每本练习册 $11$ 元。最多能买多少本？",
+          "sc": "预算 $132$ 元，每本练习册 $11$ 元。最多能买多少本？",
           "ok": "12",
           "w1": "13",
           "w2": "11",
-          "w3": "24",
-          "reason": "总价不能超过预算，买 $12$ 本后余 $10$ 元，不足一本。"
+          "w3": "132",
+          "reason": "买 $12$ 本花 $132$ 元，余 $0$ 元。再买一本需要共 $143$ 元，超过预算，因此最多买 $12$ 本。",
+          "val_cash": 132
         },
         {
           "val_v": 12,
@@ -12526,8 +12536,9 @@
           "ok": "13",
           "w1": "14",
           "w2": "12",
-          "w3": "26",
-          "reason": "总价不能超过预算，买 $13$ 本后余 $11$ 元，不足一本。"
+          "w3": "167",
+          "reason": "买 $13$ 本花 $156$ 元，余 $11$ 元。再买一本需要共 $168$ 元，超过预算，因此最多买 $13$ 本。",
+          "val_cash": 167
         },
         {
           "val_v": 13,
@@ -12536,18 +12547,20 @@
           "ok": "14",
           "w1": "15",
           "w2": "13",
-          "w3": "28",
-          "reason": "总价不能超过预算，买 $14$ 本后余 $12$ 元，不足一本。"
+          "w3": "194",
+          "reason": "买 $14$ 本花 $182$ 元，余 $12$ 元。再买一本需要共 $195$ 元，超过预算，因此最多买 $14$ 本。",
+          "val_cash": 194
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "预算 $9$ 元，每本练习册 $2$ 元。最多能买多少本？",
+          "sc": "预算 $8$ 元，每本练习册 $2$ 元。最多能买多少本？",
           "ok": "4",
           "w1": "5",
           "w2": "3",
-          "w3": "2",
-          "reason": "总价不能超过预算，买 $4$ 本后余 $1$ 元，不足一本。"
+          "w3": "8",
+          "reason": "买 $4$ 本花 $8$ 元，余 $0$ 元。再买一本需要共 $10$ 元，超过预算，因此最多买 $4$ 本。",
+          "val_cash": 8
         },
         {
           "val_v": 3,
@@ -12556,8 +12569,9 @@
           "ok": "5",
           "w1": "6",
           "w2": "4",
-          "w3": "3",
-          "reason": "总价不能超过预算，买 $5$ 本后余 $2$ 元，不足一本。"
+          "w3": "17",
+          "reason": "买 $5$ 本花 $15$ 元，余 $2$ 元。再买一本需要共 $18$ 元，超过预算，因此最多买 $5$ 本。",
+          "val_cash": 17
         },
         {
           "val_v": 4,
@@ -12566,18 +12580,20 @@
           "ok": "6",
           "w1": "7",
           "w2": "5",
-          "w3": "4",
-          "reason": "总价不能超过预算，买 $6$ 本后余 $3$ 元，不足一本。"
+          "w3": "27",
+          "reason": "买 $6$ 本花 $24$ 元，余 $3$ 元。再买一本需要共 $28$ 元，超过预算，因此最多买 $6$ 本。",
+          "val_cash": 27
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "预算 $39$ 元，每本练习册 $5$ 元。最多能买多少本？",
+          "sc": "预算 $35$ 元，每本练习册 $5$ 元。最多能买多少本？",
           "ok": "7",
           "w1": "8",
           "w2": "6",
-          "w3": "5",
-          "reason": "总价不能超过预算，买 $7$ 本后余 $4$ 元，不足一本。"
+          "w3": "35",
+          "reason": "买 $7$ 本花 $35$ 元，余 $0$ 元。再买一本需要共 $40$ 元，超过预算，因此最多买 $7$ 本。",
+          "val_cash": 35
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12587,15 +12603,15 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t09.s1",
-          "prompt_zh": "用 $n$ 辆每辆限载 $c$ 吨的车一次运完 $m$ 吨货，必要的容量条件是什么？",
-          "action_zh": "$nc\\ge m$。",
-          "why_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+          "prompt_zh": "单价为正，预算为总价上限。刚好用完预算的购买方案可行吗？",
+          "action_zh": "可行。",
+          "why_zh": "预算是允许的最大支出，等于上限也满足条件。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$nc\\ge m$",
-            "B": "$n+c=m$",
-            "C": "$nc<m$"
+            "A": "可行",
+            "B": "不可行",
+            "C": "只看单价"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
@@ -12606,27 +12622,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "十人每车至多四人，至少需要三辆车。",
-              "text_zh": "十人每车至多四人，至少需要三辆车。"
+              "prompt_zh": "预算上限是否允许取等？",
+              "text_zh": "预算上限是否允许取等？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求至少需要的车数时遇到小数可以直接舍去小数部分吗？",
-              "text_zh": "求至少需要的车数时遇到小数可以直接舍去小数部分吗？",
+              "prompt_zh": "用容量为正的车逐趟运货，最后剩下不足一车的货还要另跑一趟吗？",
+              "text_zh": "用容量为正的车逐趟运货，最后剩下不足一车的货还要另跑一趟吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不要",
+                "要"
               ],
-              "sub_expected": "否",
+              "sub_expected": "要",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$nc\\ge m$。预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
-              "text_zh": "$nc\\ge m$。预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。"
+              "prompt_zh": "可行。预算是允许的最大支出，等于上限也满足条件。",
+              "text_zh": "可行。预算是允许的最大支出，等于上限也满足条件。"
             }
           ]
         },
@@ -12636,7 +12652,7 @@
           "kc_id": "j_math.u05.t09.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+          "why_zh": "支出有上限时，购买数必须是总价不超限的最大整数。运完全部货物时，总运力至少要达到货量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -12648,35 +12664,35 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "jm_ineq_endpt_open_closed",
-            "C": "jm_ineq_set_union_swap",
-            "D": "jm_word_rate_work_unit"
+            "C": "jm_word_rate_work_unit",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
-              "text_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。"
+              "prompt_zh": "多买一件会超支吗？少用一趟还能运完吗？",
+              "text_zh": "多买一件会超支吗？少用一趟还能运完吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用 $n$ 辆每辆限载 $c$ 吨的车一次运完 $m$ 吨货，必要的容量条件是什么？",
-              "text_zh": "用 $n$ 辆每辆限载 $c$ 吨的车一次运完 $m$ 吨货，必要的容量条件是什么？",
+              "prompt_zh": "单价为正，预算为总价上限。刚好用完预算的购买方案可行吗？",
+              "text_zh": "单价为正，预算为总价上限。刚好用完预算的购买方案可行吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$nc\\ge m$",
-                "$n+c=m$",
-                "$nc<m$"
+                "可行",
+                "不可行",
+                "只看单价"
               ],
-              "sub_expected": "$nc\\ge m$",
+              "sub_expected": "可行",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -12695,12 +12711,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -12720,19 +12736,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_word_rate_work_unit"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+          "point_zh": "支出有上限时，购买数必须是总价不超限的最大整数。运完全部货物时，总运力至少要达到货量。",
           "required": true
         },
         {
@@ -12742,11 +12758,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "十人每车至多四人，至少需要三辆车。",
+          "point_zh": "多买一件会超支吗？少用一趟还能运完吗？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:floor((val_v*val_w+val_v-1)/val_v)",
+      "reference_solver": "sympy:floor(val_cash/val_v)",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t09.s1",
         "atlas_kc_id": "j_math.u05.t09.s1",
@@ -12760,26 +12776,26 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "每车最多装 $2$ 箱，共要运 $7$ 箱，至少要几趟车？",
+        "stem_zh": "一辆车每趟最多运 $2$ 箱。要运完 $7$ 箱，至少要几趟？",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "装满 $3$ 车后还剩一箱，需要再运一趟。",
-        "why_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+        "action_zh": "每趟最多装两箱，三趟最多装 $6<7$ 箱，四趟最多装 $8\\ge7$ 箱。剩下的一箱也要运，故至少四趟。",
+        "why_zh": "用每趟容量乘整数趟数，检查总容量是否足够。",
         "final_options": [
           {
             "key": "A",
             "text": "7/2",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "3",
-            "misconception_code": "jm_word_rate_work_unit"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "2",
-            "misconception_code": "jm_ineq_endpt_open_closed"
+            "misconception_code": "jm_word_rate_work_unit"
           },
           {
             "key": "D",
@@ -12792,45 +12808,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t09.s1",
-            "prompt_zh": "求至少需要的车数时遇到小数可以直接舍去小数部分吗？",
-            "action_zh": "否。预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
-            "why_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+            "prompt_zh": "用容量为正的车逐趟运货，最后剩下不足一车的货还要另跑一趟吗？",
+            "action_zh": "要。",
+            "why_zh": "运完全部货物时，即使最后一趟没有装满也算一趟。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不要",
+              "B": "要"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_word_rate_work_unit"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "十人每车至多四人，至少需要三辆车",
-                "text_zh": "十人每车至多四人，至少需要三辆车"
+                "prompt_zh": "趟数能只取一部分吗？",
+                "text_zh": "趟数能只取一部分吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用 $n$ 辆每辆限载 $c$ 吨的车一次运完 $m$ 吨货，必要的容量条件是什么？",
-                "text_zh": "用 $n$ 辆每辆限载 $c$ 吨的车一次运完 $m$ 吨货，必要的容量条件是什么？",
+                "prompt_zh": "单价为正，预算为总价上限。刚好用完预算的购买方案可行吗？",
+                "text_zh": "单价为正，预算为总价上限。刚好用完预算的购买方案可行吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$n+c=m$",
-                  "$nc\\ge m$",
-                  "$nc<m$"
+                  "可行",
+                  "不可行",
+                  "只看单价"
                 ],
-                "sub_expected": "$nc\\ge m$",
+                "sub_expected": "可行",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
-                "text_zh": "否。预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。"
+                "prompt_zh": "要。运完全部货物时，即使最后一趟没有装满也算一趟。",
+                "text_zh": "要。运完全部货物时，即使最后一趟没有装满也算一趟。"
               }
             ]
           },
@@ -12838,9 +12854,9 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u05.t09.s1",
-            "prompt_zh": "每车最多装 $2$ 箱，共要运 $7$ 箱，至少要几趟车？",
-            "action_zh": "装满 $3$ 车后还剩一箱，需要再运一趟。",
-            "why_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+            "prompt_zh": "一辆车每趟最多运 $2$ 箱。要运完 $7$ 箱，至少要几趟？",
+            "action_zh": "每趟最多装两箱，三趟最多装 $6<7$ 箱，四趟最多装 $8\\ge7$ 箱。剩下的一箱也要运，故至少四趟。",
+            "why_zh": "用每趟容量乘整数趟数，检查总容量是否足够。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -12851,35 +12867,35 @@
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_ineq_set_union_swap",
-              "B": "jm_word_rate_work_unit",
-              "C": "jm_ineq_endpt_open_closed"
+              "A": "domain_boundary_omitted",
+              "B": "formula_misapplied",
+              "C": "jm_word_rate_work_unit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
-                "text_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。"
+                "prompt_zh": "有余数时，最后几箱由哪一趟运走？",
+                "text_zh": "有余数时，最后几箱由哪一趟运走？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求至少需要的车数时遇到小数可以直接舍去小数部分吗？",
-                "text_zh": "求至少需要的车数时遇到小数可以直接舍去小数部分吗？",
+                "prompt_zh": "用容量为正的车逐趟运货，最后剩下不足一车的货还要另跑一趟吗？",
+                "text_zh": "用容量为正的车逐趟运货，最后剩下不足一车的货还要另跑一趟吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不要",
+                  "要"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "要",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "装满 $3$ 车后还剩一箱，需要再运一趟。因此，答案为$4$。",
-                "text_zh": "装满 $3$ 车后还剩一箱，需要再运一趟。因此，答案为$4$。"
+                "prompt_zh": "每趟最多装两箱，三趟最多装 $6<7$ 箱，四趟最多装 $8\\ge7$ 箱。剩下的一箱也要运，故至少四趟。所以选 4。",
+                "text_zh": "每趟最多装两箱，三趟最多装 $6<7$ 箱，四趟最多装 $8\\ge7$ 箱。剩下的一箱也要运，故至少四趟。所以选 4。"
               }
             ]
           }
@@ -12887,17 +12903,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "预算限制的是总支出的上界，装载量限制给出总容量的下界，取整后要检验实际能否完成任务。",
+            "point_zh": "用每趟容量乘整数趟数，检查总容量是否足够。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "装满 $3$ 车后还剩一箱，需要再运一趟。",
+            "point_zh": "每趟最多装两箱，三趟最多装 $6<7$ 箱，四趟最多装 $8\\ge7$ 箱。剩下的一箱也要运，故至少四趟。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "十人每车至多四人，至少需要三辆车。",
+            "point_zh": "有余数时，最后几箱由哪一趟运走？",
             "required": false
           }
         ],
@@ -12961,65 +12977,66 @@
         },
         "constraint": "1 <= val_w - val_v and val_w - val_v <= 6",
         "derived": {
-          "ok": "val_v",
+          "ok": "val_w-1",
           "part_1": "val_v+val_w",
           "part_2": "2*val_v+val_w",
-          "part_3": "2*val_v",
-          "part_4": "2*val_v*val_v+(val_w-val_v)*val_v",
-          "part_5": "2*val_v*val_v",
+          "part_3": "val_v+val_w",
+          "part_4": "val_v*(val_v+val_w)+(val_w-val_v)*val_w-1",
+          "part_5": "val_v*(val_v+val_w)",
           "part_6": "val_w-val_v",
-          "w1": "val_v+1",
-          "w2": "2*val_v",
-          "w3": "val_v-1"
+          "w1": "val_w",
+          "w2": "val_v+val_w-1",
+          "w3": "val_w-2",
+          "part_7": "(val_w-val_v)*val_w-1"
         }
       },
-      "stem_zh_template": "一支笔和一本本子共 ${part_1}$ 元，两支笔和一本本子共 ${part_2}$ 元。要买两种共 ${part_3}$ 件，每种至少一件，预算为 ${part_4}$ 元。共有多少种购买方案？",
+      "stem_zh_template": "一支笔和一本本子共 ${part_1}$ 元，两支笔和一本本子共 ${part_2}$ 元。买笔和本子共 ${part_3}$ 件，每种至少一件，总价不超过 ${part_4}$ 元。按购买数量区分，共有几种方案？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t09.s2",
-          "prompt_zh": "已知单价且总件数固定，想数出全部可行的采购方案，应数什么？",
-          "action_zh": "满足所有限制的整数件数。",
-          "why_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+          "prompt_zh": "两种商品共买 $n$ 件，每种至少一件。第一种买 $x$ 件，数量条件是什么？",
+          "action_zh": "$1\\le x\\le n-1$。",
+          "why_zh": "两种数量分别为 $x$ 和 $n-x$，都要至少为一。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "预算除以最低单价的结果",
-            "B": "总价区间内的全部实数",
-            "C": "满足所有限制的整数件数"
+            "A": "$0\\le x\\le n-1$",
+            "B": "$1\\le x\\le n$",
+            "C": "$1\\le x\\le n-1$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_linear_sys_elim_err",
-            "B": "jm_ineq_endpt_open_closed"
+            "A": "jm_ineq_endpt_open_closed",
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "购十件且两种都买，第一种件数只能从一到九。",
-              "text_zh": "购十件且两种都买，第一种件数只能从一到九。"
+              "prompt_zh": "把第一种的件数取到总数，第二种还剩几件？",
+              "text_zh": "把第一种的件数取到总数，第二种还剩几件？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求单价后还需把每种商品的数量限制一起列入不等式组吗？",
-              "text_zh": "求单价后还需把每种商品的数量限制一起列入不等式组吗？",
+              "prompt_zh": "总件数固定，每一种符合全部条件的整数件数组合算几个购买方案？",
+              "text_zh": "总件数固定，每一种符合全部条件的整数件数组合算几个购买方案？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一个",
+                "两个"
               ],
-              "sub_expected": "是",
+              "sub_expected": "一个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "满足所有限制的整数件数。先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
-              "text_zh": "满足所有限制的整数件数。先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。"
+              "prompt_zh": "$1\\le x\\le n-1$。两种数量分别为 $x$ 和 $n-x$，都要至少为一。",
+              "text_zh": "$1\\le x\\le n-1$。两种数量分别为 $x$ 和 $n-x$，都要至少为一。"
             }
           ]
         },
@@ -13027,44 +13044,44 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u05.t09.s2",
-          "prompt_zh": "一支笔和一本本子共 ${part_1}$ 元，两支笔和一本本子共 ${part_2}$ 元。要买两种共 ${part_3}$ 件，每种至少一件，预算为 ${part_4}$ 元。共有多少种购买方案？",
-          "action_zh": "相减得每支 ${val_v}$ 元，每本 ${val_w}$ 元。设本子买 $x$ 本，总价为 ${part_5}+{part_6}x$ 元，得 $1\\le x\\le {val_v}$，各整数各对应一种方案。",
-          "why_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+          "prompt_zh": "一支笔和一本本子共 ${part_1}$ 元，两支笔和一本本子共 ${part_2}$ 元。买笔和本子共 ${part_3}$ 件，每种至少一件，总价不超过 ${part_4}$ 元。按购买数量区分，共有几种方案？",
+          "action_zh": "两次总价相减得笔单价 ${val_v}$ 元，本子单价 ${val_w}$ 元。设本子买 $x$ 本，须 $1\\le x<{part_3}$。由 ${part_5}+{part_6}\\times x\\le {part_4}$ 得 ${part_6}\\times x\\le {part_7}$。差价为正，$x={val_w}$ 时超支一元，少一本即可，故可取从一到 ${ok}$ 的全部整数。",
+          "why_zh": "用两次采购的价差求单价，再用总件数把总价写成一种商品件数的式子。只统计同时符合数量和预算限制的整数。",
           "answer_type": "numeric",
           "checker": "check_ineq_system",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
             "{w1}": "jm_ineq_endpt_open_closed",
-            "{w2}": "jm_linear_sys_elim_err",
-            "{w3}": "jm_word_rate_work_unit"
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
-              "text_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。"
+              "prompt_zh": "从允许的最少数量开始，检查还可多买几件较贵的商品。",
+              "text_zh": "从允许的最少数量开始，检查还可多买几件较贵的商品。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知单价且总件数固定，想数出全部可行的采购方案，应数什么？",
-              "text_zh": "已知单价且总件数固定，想数出全部可行的采购方案，应数什么？",
+              "prompt_zh": "两种商品共买 $n$ 件，每种至少一件。第一种买 $x$ 件，数量条件是什么？",
+              "text_zh": "两种商品共买 $n$ 件，每种至少一件。第一种买 $x$ 件，数量条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "预算除以最低单价的结果",
-                "总价区间内的全部实数",
-                "满足所有限制的整数件数"
+                "$0\\le x\\le n-1$",
+                "$1\\le x\\le n$",
+                "$1\\le x\\le n-1$"
               ],
-              "sub_expected": "满足所有限制的整数件数",
+              "sub_expected": "$1\\le x\\le n-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "相减得每支 ${val_v}$ 元，每本 ${val_w}$ 元。设本子买 $x$ 本，总价为 ${part_5}+{part_6}x$ 元，得 $1\\le x\\le {val_v}$，各整数各对应一种方案。因此，答案为${ok}$。",
-              "text_zh": "相减得每支 ${val_v}$ 元，每本 ${val_w}$ 元。设本子买 $x$ 本，总价为 ${part_5}+{part_6}x$ 元，得 $1\\le x\\le {val_v}$，各整数各对应一种方案。因此，答案为${ok}$。"
+              "prompt_zh": "两次总价相减得笔单价 ${val_v}$ 元，本子单价 ${val_w}$ 元。设本子买 $x$ 本，须 $1\\le x<{part_3}$。由 ${part_5}+{part_6}\\times x\\le {part_4}$ 得 ${part_6}\\times x\\le {part_7}$。差价为正，$x={val_w}$ 时超支一元，少一本即可，故可取从一到 ${ok}$ 的全部整数。因此，答案为${ok}$。",
+              "text_zh": "两次总价相减得笔单价 ${val_v}$ 元，本子单价 ${val_w}$ 元。设本子买 $x$ 本，须 $1\\le x<{part_3}$。由 ${part_5}+{part_6}\\times x\\le {part_4}$ 得 ${part_6}\\times x\\le {part_7}$。差价为正，$x={val_w}$ 时超支一元，少一本即可，故可取从一到 ${ok}$ 的全部整数。因此，答案为${ok}$。"
             }
           ]
         }
@@ -13075,13 +13092,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_linear_sys_elim_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -13099,21 +13116,21 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+          "point_zh": "用两次采购的价差求单价，再用总件数把总价写成一种商品件数的式子。只统计同时符合数量和预算限制的整数。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "相减得每支 ${val_v}$ 元，每本 ${val_w}$ 元。设本子买 $x$ 本，总价为 ${part_5}+{part_6}x$ 元，得 $1\\le x\\le {val_v}$，各整数各对应一种方案。",
+          "point_zh": "两次总价相减得笔单价 ${val_v}$ 元，本子单价 ${val_w}$ 元。设本子买 $x$ 本，须 $1\\le x<{part_3}$。由 ${part_5}+{part_6}\\times x\\le {part_4}$ 得 ${part_6}\\times x\\le {part_7}$。差价为正，$x={val_w}$ 时超支一元，少一本即可，故可取从一到 ${ok}$ 的全部整数。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "购十件且两种都买，第一种件数只能从一到九。",
+          "point_zh": "从允许的最少数量开始，检查还可多买几件较贵的商品。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:floor((2*val_v**2+(val_w-val_v)*val_v-2*val_v*((2*val_v+val_w)-(val_v+val_w)))/(val_w-val_v))",
+      "reference_solver": "sympy:floor(((val_w-val_v)*val_w-1)/(val_w-val_v))",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t09.s2",
         "atlas_kc_id": "j_math.u05.t09.s2",
@@ -13127,56 +13144,56 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "甲乙各一件共 $5$ 元，甲一件乙两件共 $8$ 元。要买甲乙共 $5$ 件，两种都要买且乙最多买 $2$ 件，预算 $12$ 元，共几种方案？",
+        "stem_zh": "甲乙各一件共 $5$ 元，甲一件乙两件共 $8$ 元。要买甲乙共 $5$ 件，两种都要买且乙最多买 $2$ 件，预算 $13$ 元，共几种方案？",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "先得甲乙单价 $2,3$ 元，设乙买 $x$ 件，则总价 $10+1x$，$x=1,2$ 都可行。",
-        "why_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+        "action_zh": "相减得乙每件三元，甲每件两元。乙买 $x$ 件，总价为 $10+x\\le13$ 元，即 $x\\le3$。再结合两种都买和乙最多两件，只有 $x=1,2$ 两种方案。",
+        "why_zh": "逐项列出件数和总价限制，再取满足全部条件的整数。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t09.s2",
-            "prompt_zh": "求单价后还需把每种商品的数量限制一起列入不等式组吗？",
-            "action_zh": "是。先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
-            "why_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+            "prompt_zh": "总件数固定，每一种符合全部条件的整数件数组合算几个购买方案？",
+            "action_zh": "一个。",
+            "why_zh": "一种商品的件数确定后，另一种也就确定了。两种商品的先后次序不影响方案。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "一个",
+              "B": "两个"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_ineq_endpt_open_closed"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "购十件且两种都买，第一种件数只能从一到九",
-                "text_zh": "购十件且两种都买，第一种件数只能从一到九"
+                "prompt_zh": "把同一次购买中两种商品的顺序交换，购买数量改变了吗？",
+                "text_zh": "把同一次购买中两种商品的顺序交换，购买数量改变了吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知单价且总件数固定，想数出全部可行的采购方案，应数什么？",
-                "text_zh": "已知单价且总件数固定，想数出全部可行的采购方案，应数什么？",
+                "prompt_zh": "两种商品共买 $n$ 件，每种至少一件。第一种买 $x$ 件，数量条件是什么？",
+                "text_zh": "两种商品共买 $n$ 件，每种至少一件。第一种买 $x$ 件，数量条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "满足所有限制的整数件数",
-                  "预算除以最低单价的结果",
-                  "总价区间内的全部实数"
+                  "$0\\le x\\le n-1$",
+                  "$1\\le x\\le n$",
+                  "$1\\le x\\le n-1$"
                 ],
-                "sub_expected": "满足所有限制的整数件数",
+                "sub_expected": "$1\\le x\\le n-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
-                "text_zh": "是。先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。"
+                "prompt_zh": "一个。一种商品的件数确定后，另一种也就确定了。两种商品的先后次序不影响方案。",
+                "text_zh": "一个。一种商品的件数确定后，另一种也就确定了。两种商品的先后次序不影响方案。"
               }
             ]
           },
@@ -13184,43 +13201,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u05.t09.s2",
-            "prompt_zh": "甲乙各一件共 $5$ 元，甲一件乙两件共 $8$ 元。要买甲乙共 $5$ 件，两种都要买且乙最多买 $2$ 件，预算 $12$ 元，共几种方案？",
-            "action_zh": "先得甲乙单价 $2,3$ 元，设乙买 $x$ 件，则总价 $10+1x$，$x=1,2$ 都可行。",
-            "why_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+            "prompt_zh": "甲乙各一件共 $5$ 元，甲一件乙两件共 $8$ 元。要买甲乙共 $5$ 件，两种都要买且乙最多买 $2$ 件，预算 $13$ 元，共几种方案？",
+            "action_zh": "相减得乙每件三元，甲每件两元。乙买 $x$ 件，总价为 $10+x\\le13$ 元，即 $x\\le3$。再结合两种都买和乙最多两件，只有 $x=1,2$ 两种方案。",
+            "why_zh": "逐项列出件数和总价限制，再取满足全部条件的整数。",
             "answer_type": "numeric",
             "checker": "check_ineq_system",
             "options": [],
             "expected_answer": "2",
             "distractor_misconceptions": {
-              "1": "jm_ineq_endpt_open_closed",
-              "3": "jm_linear_sys_elim_err",
-              "4": "jm_word_rate_work_unit"
+              "1": "formula_misapplied",
+              "3": "domain_boundary_omitted",
+              "4": "jm_ineq_endpt_open_closed"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
-                "text_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。"
+                "prompt_zh": "预算允许多买的那一件，是否超过乙的件数上限？",
+                "text_zh": "预算允许多买的那一件，是否超过乙的件数上限？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求单价后还需把每种商品的数量限制一起列入不等式组吗？",
-                "text_zh": "求单价后还需把每种商品的数量限制一起列入不等式组吗？",
+                "prompt_zh": "总件数固定，每一种符合全部条件的整数件数组合算几个购买方案？",
+                "text_zh": "总件数固定，每一种符合全部条件的整数件数组合算几个购买方案？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一个",
+                  "两个"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "一个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先得甲乙单价 $2,3$ 元，设乙买 $x$ 件，则总价 $10+1x$，$x=1,2$ 都可行。因此，答案为$2$。",
-                "text_zh": "先得甲乙单价 $2,3$ 元，设乙买 $x$ 件，则总价 $10+1x$，$x=1,2$ 都可行。因此，答案为$2$。"
+                "prompt_zh": "相减得乙每件三元，甲每件两元。乙买 $x$ 件，总价为 $10+x\\le13$ 元，即 $x\\le3$。再结合两种都买和乙最多两件，只有 $x=1,2$ 两种方案。因此，答案为$2$。",
+                "text_zh": "相减得乙每件三元，甲每件两元。乙买 $x$ 件，总价为 $10+x\\le13$ 元，即 $x\\le3$。再结合两种都买和乙最多两件，只有 $x=1,2$ 两种方案。因此，答案为$2$。"
               }
             ]
           }
@@ -13228,21 +13245,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先由两次采购解出单价，用总件数消去一个变量，再结合预算和数量限制数整数解。",
+            "point_zh": "逐项列出件数和总价限制，再取满足全部条件的整数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先得甲乙单价 $2,3$ 元，设乙买 $x$ 件，则总价 $10+1x$，$x=1,2$ 都可行。",
+            "point_zh": "相减得乙每件三元，甲每件两元。乙买 $x$ 件，总价为 $10+x\\le13$ 元，即 $x\\le3$。再结合两种都买和乙最多两件，只有 $x=1,2$ 两种方案。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "购十件且两种都买，第一种件数只能从一到九。",
+            "point_zh": "预算允许多买的那一件，是否超过乙的件数上限？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:Min(2,floor((3*2+2*3-5*2)/(3-2)))"
+        "reference_solver": "sympy:Min(2,floor((13-5*2)/(3-2)))"
       },
       "variants_count": 72,
       "verified_50_seeds": true,
@@ -13268,162 +13285,194 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "甲每件 $2$ 元，乙每件 $3$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $2$ 元，乙每件 $3$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "23",
-          "w1": "27",
+          "w1": "28",
           "w2": "20",
-          "w3": "30",
-          "reason": "乙比甲贵，每多买一件乙会增加 $3-2$ 元，故乙取三件。"
+          "w3": "27",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times2+3\\times3=23$ 元。",
+          "val_a": 2,
+          "val_b": 3
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "甲每件 $3$ 元，乙每件 $4$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "33",
+          "sc": "甲每件 $4$ 元，乙每件 $3$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "32",
           "w1": "37",
           "w2": "30",
-          "w3": "40",
-          "reason": "乙比甲贵，每多买一件乙会增加 $4-3$ 元，故乙取三件。"
+          "w3": "38",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times4+8\\times3=32$ 元。",
+          "val_a": 4,
+          "val_b": 3
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "甲每件 $4$ 元，乙每件 $5$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $4$ 元，乙每件 $5$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "43",
-          "w1": "47",
+          "w1": "48",
           "w2": "40",
-          "w3": "50",
-          "reason": "乙比甲贵，每多买一件乙会增加 $5-4$ 元，故乙取三件。"
+          "w3": "47",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times4+3\\times5=43$ 元。",
+          "val_a": 4,
+          "val_b": 5
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "甲每件 $5$ 元，乙每件 $6$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "53",
+          "sc": "甲每件 $6$ 元，乙每件 $5$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "52",
           "w1": "57",
           "w2": "50",
-          "w3": "60",
-          "reason": "乙比甲贵，每多买一件乙会增加 $6-5$ 元，故乙取三件。"
+          "w3": "58",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times6+8\\times5=52$ 元。",
+          "val_a": 6,
+          "val_b": 5
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "甲每件 $6$ 元，乙每件 $7$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $6$ 元，乙每件 $7$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "63",
-          "w1": "67",
+          "w1": "68",
           "w2": "60",
-          "w3": "70",
-          "reason": "乙比甲贵，每多买一件乙会增加 $7-6$ 元，故乙取三件。"
+          "w3": "67",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times6+3\\times7=63$ 元。",
+          "val_a": 6,
+          "val_b": 7
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "甲每件 $7$ 元，乙每件 $8$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "73",
+          "sc": "甲每件 $8$ 元，乙每件 $7$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "72",
           "w1": "77",
           "w2": "70",
-          "w3": "80",
-          "reason": "乙比甲贵，每多买一件乙会增加 $8-7$ 元，故乙取三件。"
+          "w3": "78",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times8+8\\times7=72$ 元。",
+          "val_a": 8,
+          "val_b": 7
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "甲每件 $8$ 元，乙每件 $9$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $8$ 元，乙每件 $9$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "83",
-          "w1": "87",
+          "w1": "88",
           "w2": "80",
-          "w3": "90",
-          "reason": "乙比甲贵，每多买一件乙会增加 $9-8$ 元，故乙取三件。"
+          "w3": "87",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times8+3\\times9=83$ 元。",
+          "val_a": 8,
+          "val_b": 9
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "甲每件 $9$ 元，乙每件 $10$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "93",
+          "sc": "甲每件 $10$ 元，乙每件 $9$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "92",
           "w1": "97",
           "w2": "90",
-          "w3": "100",
-          "reason": "乙比甲贵，每多买一件乙会增加 $10-9$ 元，故乙取三件。"
+          "w3": "98",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times10+8\\times9=92$ 元。",
+          "val_a": 10,
+          "val_b": 9
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "甲每件 $10$ 元，乙每件 $11$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $10$ 元，乙每件 $11$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "103",
-          "w1": "107",
+          "w1": "108",
           "w2": "100",
-          "w3": "110",
-          "reason": "乙比甲贵，每多买一件乙会增加 $11-10$ 元，故乙取三件。"
+          "w3": "107",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times10+3\\times11=103$ 元。",
+          "val_a": 10,
+          "val_b": 11
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "甲每件 $11$ 元，乙每件 $12$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "113",
+          "sc": "甲每件 $12$ 元，乙每件 $11$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "112",
           "w1": "117",
           "w2": "110",
-          "w3": "120",
-          "reason": "乙比甲贵，每多买一件乙会增加 $12-11$ 元，故乙取三件。"
+          "w3": "118",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times12+8\\times11=112$ 元。",
+          "val_a": 12,
+          "val_b": 11
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "甲每件 $12$ 元，乙每件 $13$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $12$ 元，乙每件 $13$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "123",
-          "w1": "127",
+          "w1": "128",
           "w2": "120",
-          "w3": "130",
-          "reason": "乙比甲贵，每多买一件乙会增加 $13-12$ 元，故乙取三件。"
+          "w3": "127",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $1$ 元。故取 $y=3$，最低总价是 $7\\times12+3\\times13=123$ 元。",
+          "val_a": 12,
+          "val_b": 13
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "甲每件 $13$ 元，乙每件 $14$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "133",
+          "sc": "甲每件 $14$ 元，乙每件 $13$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "132",
           "w1": "137",
           "w2": "130",
-          "w3": "140",
-          "reason": "乙比甲贵，每多买一件乙会增加 $14-13$ 元，故乙取三件。"
+          "w3": "138",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $1$ 元。故取 $y=8$，最低总价是 $2\\times14+8\\times13=132$ 元。",
+          "val_a": 14,
+          "val_b": 13
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "甲每件 $2$ 元，乙每件 $4$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $2$ 元，乙每件 $4$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "26",
-          "w1": "34",
+          "w1": "36",
           "w2": "20",
-          "w3": "40",
-          "reason": "乙比甲贵，每多买一件乙会增加 $4-2$ 元，故乙取三件。"
+          "w3": "34",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $2$ 元。故取 $y=3$，最低总价是 $7\\times2+3\\times4=26$ 元。",
+          "val_a": 2,
+          "val_b": 4
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "甲每件 $3$ 元，乙每件 $5$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "36",
+          "sc": "甲每件 $5$ 元，乙每件 $3$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "34",
           "w1": "44",
           "w2": "30",
-          "w3": "50",
-          "reason": "乙比甲贵，每多买一件乙会增加 $5-3$ 元，故乙取三件。"
+          "w3": "46",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $2$ 元。故取 $y=8$，最低总价是 $2\\times5+8\\times3=34$ 元。",
+          "val_a": 5,
+          "val_b": 3
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "甲每件 $4$ 元，乙每件 $6$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
+          "sc": "甲每件 $4$ 元，乙每件 $6$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
           "ok": "46",
-          "w1": "54",
+          "w1": "56",
           "w2": "40",
-          "w3": "60",
-          "reason": "乙比甲贵，每多买一件乙会增加 $6-4$ 元，故乙取三件。"
+          "w3": "54",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价增加 $2$ 元。故取 $y=3$，最低总价是 $7\\times4+3\\times6=46$ 元。",
+          "val_a": 4,
+          "val_b": 6
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "甲每件 $5$ 元，乙每件 $7$ 元，买十件且乙至少三件，甲乙均有货。最低总费用是多少元？",
-          "ok": "56",
+          "sc": "甲每件 $7$ 元，乙每件 $5$ 元。共买 $10$ 件，甲至少买 $2$ 件，乙至少买 $3$ 件。最低总费用是多少元？",
+          "ok": "54",
           "w1": "64",
           "w2": "50",
-          "w3": "70",
-          "reason": "乙比甲贵，每多买一件乙会增加 $7-5$ 元，故乙取三件。"
+          "w3": "66",
+          "reason": "设乙买 $y$ 件，则 $3\\le y\\le8$，且 $y$ 是整数。每用一件乙替换一件甲，总价减少 $2$ 元。故取 $y=8$，最低总价是 $2\\times7+8\\times5=54$ 元。",
+          "val_a": 7,
+          "val_b": 5
         }
       ],
       "stem_zh_template": "{sc}",
@@ -13433,46 +13482,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t09.s3",
-          "prompt_zh": "总件数固定且两种单价不同，用贵的一件替换便宜的一件，总价变多少？",
-          "action_zh": "增加两种单价之差。",
-          "why_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+          "prompt_zh": "总件数不变，用一件较贵商品替换一件较便宜商品，总价增加多少？",
+          "action_zh": "单价之差。",
+          "why_zh": "先扣去换出商品的单价，再加上换入商品的单价。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "保持不变",
-            "B": "增加两种单价之和",
-            "C": "增加两种单价之差"
+            "A": "单价之和",
+            "B": "较贵单价",
+            "C": "单价之差"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_ineq_set_union_swap",
-            "B": "jm_word_rate_work_unit"
+            "A": "sign_inversion",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每把一个五元物品换成八元物品，支出多三元。",
-              "text_zh": "每把一个五元物品换成八元物品，支出多三元。"
+              "prompt_zh": "换出的那件还需要付钱吗？",
+              "text_zh": "换出的那件还需要付钱吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "允许的任意整数方案都一定能达到最低费用吗？",
-              "text_zh": "允许的任意整数方案都一定能达到最低费用吗？",
+              "prompt_zh": "两种商品的单件利润不同，合计数量固定时，应尽量多卖哪种以获得最高利润？",
+              "text_zh": "两种商品的单件利润不同，合计数量固定时，应尽量多卖哪种以获得最高利润？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "利润较低的",
+                "利润较高的"
               ],
-              "sub_expected": "否",
+              "sub_expected": "利润较高的",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "增加两种单价之差。先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
-              "text_zh": "增加两种单价之差。先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。"
+              "prompt_zh": "单价之差。先扣去换出商品的单价，再加上换入商品的单价。",
+              "text_zh": "单价之差。先扣去换出商品的单价，再加上换入商品的单价。"
             }
           ]
         },
@@ -13482,7 +13531,7 @@
           "kc_id": "j_math.u05.t09.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+          "why_zh": "总件数固定，用一种商品替换另一种。比较每次替换后的总额变化，再按目标选可行区间的端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -13493,36 +13542,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_ineq_neg_no_flip",
-            "C": "jm_ineq_set_union_swap",
-            "D": "jm_word_rate_work_unit"
+            "A": "formula_misapplied",
+            "C": "domain_boundary_omitted",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
-              "text_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。"
+              "prompt_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？",
+              "text_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "总件数固定且两种单价不同，用贵的一件替换便宜的一件，总价变多少？",
-              "text_zh": "总件数固定且两种单价不同，用贵的一件替换便宜的一件，总价变多少？",
+              "prompt_zh": "总件数不变，用一件较贵商品替换一件较便宜商品，总价增加多少？",
+              "text_zh": "总件数不变，用一件较贵商品替换一件较便宜商品，总价增加多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "保持不变",
-                "增加两种单价之和",
-                "增加两种单价之差"
+                "单价之和",
+                "较贵单价",
+                "单价之差"
               ],
-              "sub_expected": "增加两种单价之差",
+              "sub_expected": "单价之差",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -13531,7 +13580,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -13541,12 +13590,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -13554,7 +13603,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_ineq_neg_no_flip"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -13566,19 +13615,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+          "point_zh": "总件数固定，用一种商品替换另一种。比较每次替换后的总额变化，再按目标选可行区间的端点。",
           "required": true
         },
         {
@@ -13588,11 +13637,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "每把一个五元物品换成八元物品，支出多三元。",
+          "point_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:Min(7*val_v+3*val_w,10*val_w)",
+      "reference_solver": "sympy:Min(7*val_a+3*val_b,2*val_a+8*val_b)",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t09.s3",
         "atlas_kc_id": "j_math.u05.t09.s3",
@@ -13609,8 +13658,8 @@
         "stem_zh": "甲乙每件利润为 $2,3$ 元，合计售出 $8$ 件，甲至少 $2$ 件、乙至少 $1$ 件。最高总利润为多少元？",
         "expected_answer": "22",
         "final_answer": "22",
-        "action_zh": "乙利润更高，在可行范围取乙最多的六件。",
-        "why_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+        "action_zh": "乙的件数最少一件，最多 $8-2=6$ 件。用一件乙替换一件甲，总利润增加一元，故卖甲两件、乙六件时最高，为 $2\\times2+6\\times3=22$ 元。",
+        "why_zh": "总件数固定，用一种商品替换另一种。比较每次替换后的总额变化，再按目标选可行区间的端点。",
         "final_options": [
           {
             "key": "A",
@@ -13620,17 +13669,17 @@
           {
             "key": "B",
             "text": "18",
-            "misconception_code": "jm_ineq_neg_no_flip"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
             "text": "17",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
             "text": "24",
-            "misconception_code": "jm_word_rate_work_unit"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -13638,45 +13687,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t09.s3",
-            "prompt_zh": "允许的任意整数方案都一定能达到最低费用吗？",
-            "action_zh": "否。先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
-            "why_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+            "prompt_zh": "两种商品的单件利润不同，合计数量固定时，应尽量多卖哪种以获得最高利润？",
+            "action_zh": "利润较高的。",
+            "why_zh": "在满足各类最低数量的前提下，每多卖一件利润较高的商品，总利润就增加一次利润差。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "利润较低的",
+              "B": "利润较高的"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_word_rate_work_unit"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每把一个五元物品换成八元物品，支出多三元",
-                "text_zh": "每把一个五元物品换成八元物品，支出多三元"
+                "prompt_zh": "把一件低利润商品换成高利润商品后，总利润如何变化？",
+                "text_zh": "把一件低利润商品换成高利润商品后，总利润如何变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "总件数固定且两种单价不同，用贵的一件替换便宜的一件，总价变多少？",
-                "text_zh": "总件数固定且两种单价不同，用贵的一件替换便宜的一件，总价变多少？",
+                "prompt_zh": "总件数不变，用一件较贵商品替换一件较便宜商品，总价增加多少？",
+                "text_zh": "总件数不变，用一件较贵商品替换一件较便宜商品，总价增加多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "增加两种单价之和",
-                  "保持不变",
-                  "增加两种单价之差"
+                  "单价之和",
+                  "较贵单价",
+                  "单价之差"
                 ],
-                "sub_expected": "增加两种单价之差",
+                "sub_expected": "单价之差",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
-                "text_zh": "否。先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。"
+                "prompt_zh": "利润较高的。在满足各类最低数量的前提下，每多卖一件利润较高的商品，总利润就增加一次利润差。",
+                "text_zh": "利润较高的。在满足各类最低数量的前提下，每多卖一件利润较高的商品，总利润就增加一次利润差。"
               }
             ]
           },
@@ -13685,8 +13734,8 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t09.s3",
             "prompt_zh": "甲乙每件利润为 $2,3$ 元，合计售出 $8$ 件，甲至少 $2$ 件、乙至少 $1$ 件。最高总利润为多少元？",
-            "action_zh": "乙利润更高，在可行范围取乙最多的六件。",
-            "why_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+            "action_zh": "乙的件数最少一件，最多 $8-2=6$ 件。用一件乙替换一件甲，总利润增加一元，故卖甲两件、乙六件时最高，为 $2\\times2+6\\times3=22$ 元。",
+            "why_zh": "总件数固定，用一种商品替换另一种。比较每次替换后的总额变化，再按目标选可行区间的端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -13697,35 +13746,35 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_ineq_neg_no_flip",
-              "C": "jm_ineq_set_union_swap",
-              "D": "jm_word_rate_work_unit"
+              "B": "formula_misapplied",
+              "C": "sign_inversion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
-                "text_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。"
+                "prompt_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？",
+                "text_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "允许的任意整数方案都一定能达到最低费用吗？",
-                "text_zh": "允许的任意整数方案都一定能达到最低费用吗？",
+                "prompt_zh": "两种商品的单件利润不同，合计数量固定时，应尽量多卖哪种以获得最高利润？",
+                "text_zh": "两种商品的单件利润不同，合计数量固定时，应尽量多卖哪种以获得最高利润？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "利润较低的",
+                  "利润较高的"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "利润较高的",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "乙利润更高，在可行范围取乙最多的六件。因此，答案为$22$。",
-                "text_zh": "乙利润更高，在可行范围取乙最多的六件。因此，答案为$22$。"
+                "prompt_zh": "乙的件数最少一件，最多 $8-2=6$ 件。用一件乙替换一件甲，总利润增加一元，故卖甲两件、乙六件时最高，为 $2\\times2+6\\times3=22$ 元。所以选 22。",
+                "text_zh": "乙的件数最少一件，最多 $8-2=6$ 件。用一件乙替换一件甲，总利润增加一元，故卖甲两件、乙六件时最高，为 $2\\times2+6\\times3=22$ 元。所以选 22。"
               }
             ]
           }
@@ -13733,17 +13782,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先确定可行整数范围，再看每替换一件引起的费用或利润变化，由增减方向确定最优方案。",
+            "point_zh": "总件数固定，用一种商品替换另一种。比较每次替换后的总额变化，再按目标选可行区间的端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "乙利润更高，在可行范围取乙最多的六件。",
+            "point_zh": "乙的件数最少一件，最多 $8-2=6$ 件。用一件乙替换一件甲，总利润增加一元，故卖甲两件、乙六件时最高，为 $2\\times2+6\\times3=22$ 元。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "每把一个五元物品换成八元物品，支出多三元。",
+            "point_zh": "把两端的件数分别代回，哪一组满足全部要求且总额最优？",
             "required": false
           }
         ],
@@ -13773,252 +13822,277 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "$3$ 间宿舍每间最多住 $2$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
+          "sc": "$3$ 间宿舍每间最多住 $2$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
           "ok": "5",
           "w1": "4",
           "w2": "6",
-          "w3": "7",
-          "reason": "前 $2$ 间每间 $2$ 人，最后一间至少还有一人。"
+          "w3": "2",
+          "reason": "前面的房间共住 $2\\times2=4$ 人。最后一间人数是严格大于零且小于 $2$ 的整数。总人数 $m$ 满足 $4<m<6$，故最少为 $5$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 3,
+          "val_w": 3,
+          "sc": "$3$ 间宿舍每间最多住 $3$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "8",
+          "w1": "9",
+          "w2": "6",
+          "w3": "3",
+          "reason": "前面的房间共住 $2\\times3=6$ 人。最后一间人数是严格大于零且小于 $3$ 的整数。总人数 $m$ 满足 $6<m<9$，故最多为 $8$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 4,
+          "val_w": 3,
+          "sc": "$3$ 间宿舍每间最多住 $4$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "9",
+          "w1": "8",
+          "w2": "12",
+          "w3": "4",
+          "reason": "前面的房间共住 $2\\times4=8$ 人。最后一间人数是严格大于零且小于 $4$ 的整数。总人数 $m$ 满足 $8<m<12$，故最少为 $9$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 5,
+          "val_w": 3,
+          "sc": "$3$ 间宿舍每间最多住 $5$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "14",
+          "w1": "15",
+          "w2": "10",
+          "w3": "5",
+          "reason": "前面的房间共住 $2\\times5=10$ 人。最后一间人数是严格大于零且小于 $5$ 的整数。总人数 $m$ 满足 $10<m<15$，故最多为 $14$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 6,
+          "val_w": 3,
+          "sc": "$3$ 间宿舍每间最多住 $6$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "13",
+          "w1": "12",
+          "w2": "18",
+          "w3": "6",
+          "reason": "前面的房间共住 $2\\times6=12$ 人。最后一间人数是严格大于零且小于 $6$ 的整数。总人数 $m$ 满足 $12<m<18$，故最少为 $13$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 2,
+          "val_w": 4,
+          "sc": "$4$ 间宿舍每间最多住 $2$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "7",
+          "w1": "8",
+          "w2": "6",
+          "w3": "2",
+          "reason": "前面的房间共住 $3\\times2=6$ 人。最后一间人数是严格大于零且小于 $2$ 的整数。总人数 $m$ 满足 $6<m<8$，故最多为 $7$。",
+          "val_max": 1
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "$4$ 间宿舍每间最多住 $3$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
+          "sc": "$4$ 间宿舍每间最多住 $3$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
           "ok": "10",
           "w1": "9",
           "w2": "12",
-          "w3": "13",
-          "reason": "前 $3$ 间每间 $3$ 人，最后一间至少还有一人。"
+          "w3": "3",
+          "reason": "前面的房间共住 $3\\times3=9$ 人。最后一间人数是严格大于零且小于 $3$ 的整数。总人数 $m$ 满足 $9<m<12$，故最少为 $10$。",
+          "val_max": 0
         },
         {
           "val_v": 4,
-          "val_w": 5,
-          "sc": "$5$ 间宿舍每间最多住 $4$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "17",
+          "val_w": 4,
+          "sc": "$4$ 间宿舍每间最多住 $4$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "15",
           "w1": "16",
-          "w2": "20",
-          "w3": "21",
-          "reason": "前 $4$ 间每间 $4$ 人，最后一间至少还有一人。"
+          "w2": "12",
+          "w3": "4",
+          "reason": "前面的房间共住 $3\\times4=12$ 人。最后一间人数是严格大于零且小于 $4$ 的整数。总人数 $m$ 满足 $12<m<16$，故最多为 $15$。",
+          "val_max": 1
         },
         {
           "val_v": 5,
-          "val_w": 6,
-          "sc": "$6$ 间宿舍每间最多住 $5$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "26",
-          "w1": "25",
-          "w2": "30",
-          "w3": "31",
-          "reason": "前 $5$ 间每间 $5$ 人，最后一间至少还有一人。"
+          "val_w": 4,
+          "sc": "$4$ 间宿舍每间最多住 $5$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "16",
+          "w1": "15",
+          "w2": "20",
+          "w3": "5",
+          "reason": "前面的房间共住 $3\\times5=15$ 人。最后一间人数是严格大于零且小于 $5$ 的整数。总人数 $m$ 满足 $15<m<20$，故最少为 $16$。",
+          "val_max": 0
         },
         {
           "val_v": 6,
-          "val_w": 7,
-          "sc": "$7$ 间宿舍每间最多住 $6$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "37",
-          "w1": "36",
-          "w2": "42",
-          "w3": "43",
-          "reason": "前 $6$ 间每间 $6$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 7,
-          "val_w": 8,
-          "sc": "$8$ 间宿舍每间最多住 $7$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "50",
-          "w1": "49",
-          "w2": "56",
-          "w3": "57",
-          "reason": "前 $7$ 间每间 $7$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 8,
-          "val_w": 9,
-          "sc": "$9$ 间宿舍每间最多住 $8$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "65",
-          "w1": "64",
-          "w2": "72",
-          "w3": "73",
-          "reason": "前 $8$ 间每间 $8$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 9,
-          "val_w": 10,
-          "sc": "$10$ 间宿舍每间最多住 $9$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "82",
-          "w1": "81",
-          "w2": "90",
-          "w3": "91",
-          "reason": "前 $9$ 间每间 $9$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 10,
-          "val_w": 11,
-          "sc": "$11$ 间宿舍每间最多住 $10$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "101",
-          "w1": "100",
-          "w2": "110",
-          "w3": "111",
-          "reason": "前 $10$ 间每间 $10$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 11,
-          "val_w": 12,
-          "sc": "$12$ 间宿舍每间最多住 $11$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "122",
-          "w1": "121",
-          "w2": "132",
-          "w3": "133",
-          "reason": "前 $11$ 间每间 $11$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 12,
-          "val_w": 13,
-          "sc": "$13$ 间宿舍每间最多住 $12$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "145",
-          "w1": "144",
-          "w2": "156",
-          "w3": "157",
-          "reason": "前 $12$ 间每间 $12$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 13,
-          "val_w": 14,
-          "sc": "$14$ 间宿舍每间最多住 $13$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "170",
-          "w1": "169",
-          "w2": "182",
-          "w3": "183",
-          "reason": "前 $13$ 间每间 $13$ 人，最后一间至少还有一人。"
+          "val_w": 4,
+          "sc": "$4$ 间宿舍每间最多住 $6$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "23",
+          "w1": "24",
+          "w2": "18",
+          "w3": "6",
+          "reason": "前面的房间共住 $3\\times6=18$ 人。最后一间人数是严格大于零且小于 $6$ 的整数。总人数 $m$ 满足 $18<m<24$，故最多为 $23$。",
+          "val_max": 1
         },
         {
           "val_v": 2,
-          "val_w": 4,
-          "sc": "$4$ 间宿舍每间最多住 $2$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "7",
-          "w1": "6",
-          "w2": "8",
-          "w3": "9",
-          "reason": "前 $3$ 间每间 $2$ 人，最后一间至少还有一人。"
+          "val_w": 5,
+          "sc": "$5$ 间宿舍每间最多住 $2$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "9",
+          "w1": "8",
+          "w2": "10",
+          "w3": "2",
+          "reason": "前面的房间共住 $4\\times2=8$ 人。最后一间人数是严格大于零且小于 $2$ 的整数。总人数 $m$ 满足 $8<m<10$，故最少为 $9$。",
+          "val_max": 0
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "$5$ 间宿舍每间最多住 $3$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "13",
+          "sc": "$5$ 间宿舍每间最多住 $3$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "14",
+          "w1": "15",
+          "w2": "12",
+          "w3": "3",
+          "reason": "前面的房间共住 $4\\times3=12$ 人。最后一间人数是严格大于零且小于 $3$ 的整数。总人数 $m$ 满足 $12<m<15$，故最多为 $14$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 4,
+          "val_w": 5,
+          "sc": "$5$ 间宿舍每间最多住 $4$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "17",
+          "w1": "16",
+          "w2": "20",
+          "w3": "4",
+          "reason": "前面的房间共住 $4\\times4=16$ 人。最后一间人数是严格大于零且小于 $4$ 的整数。总人数 $m$ 满足 $16<m<20$，故最少为 $17$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 5,
+          "val_w": 5,
+          "sc": "$5$ 间宿舍每间最多住 $5$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "24",
+          "w1": "25",
+          "w2": "20",
+          "w3": "5",
+          "reason": "前面的房间共住 $4\\times5=20$ 人。最后一间人数是严格大于零且小于 $5$ 的整数。总人数 $m$ 满足 $20<m<25$，故最多为 $24$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 6,
+          "val_w": 5,
+          "sc": "$5$ 间宿舍每间最多住 $6$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "25",
+          "w1": "24",
+          "w2": "30",
+          "w3": "6",
+          "reason": "前面的房间共住 $4\\times6=24$ 人。最后一间人数是严格大于零且小于 $6$ 的整数。总人数 $m$ 满足 $24<m<30$，故最少为 $25$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 2,
+          "val_w": 6,
+          "sc": "$6$ 间宿舍每间最多住 $2$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "11",
           "w1": "12",
-          "w2": "15",
-          "w3": "16",
-          "reason": "前 $4$ 间每间 $3$ 人，最后一间至少还有一人。"
+          "w2": "10",
+          "w3": "2",
+          "reason": "前面的房间共住 $5\\times2=10$ 人。最后一间人数是严格大于零且小于 $2$ 的整数。总人数 $m$ 满足 $10<m<12$，故最多为 $11$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 3,
+          "val_w": 6,
+          "sc": "$6$ 间宿舍每间最多住 $3$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "16",
+          "w1": "15",
+          "w2": "18",
+          "w3": "3",
+          "reason": "前面的房间共住 $5\\times3=15$ 人。最后一间人数是严格大于零且小于 $3$ 的整数。总人数 $m$ 满足 $15<m<18$，故最少为 $16$。",
+          "val_max": 0
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "$6$ 间宿舍每间最多住 $4$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "21",
-          "w1": "20",
-          "w2": "24",
-          "w3": "25",
-          "reason": "前 $5$ 间每间 $4$ 人，最后一间至少还有一人。"
+          "sc": "$6$ 间宿舍每间最多住 $4$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "23",
+          "w1": "24",
+          "w2": "20",
+          "w3": "4",
+          "reason": "前面的房间共住 $5\\times4=20$ 人。最后一间人数是严格大于零且小于 $4$ 的整数。总人数 $m$ 满足 $20<m<24$，故最多为 $23$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 5,
+          "val_w": 6,
+          "sc": "$6$ 间宿舍每间最多住 $5$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "26",
+          "w1": "25",
+          "w2": "30",
+          "w3": "5",
+          "reason": "前面的房间共住 $5\\times5=25$ 人。最后一间人数是严格大于零且小于 $5$ 的整数。总人数 $m$ 满足 $25<m<30$，故最少为 $26$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 6,
+          "val_w": 6,
+          "sc": "$6$ 间宿舍每间最多住 $6$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "35",
+          "w1": "36",
+          "w2": "30",
+          "w3": "6",
+          "reason": "前面的房间共住 $5\\times6=30$ 人。最后一间人数是严格大于零且小于 $6$ 的整数。总人数 $m$ 满足 $30<m<36$，故最多为 $35$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 2,
+          "val_w": 7,
+          "sc": "$7$ 间宿舍每间最多住 $2$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "13",
+          "w1": "12",
+          "w2": "14",
+          "w3": "2",
+          "reason": "前面的房间共住 $6\\times2=12$ 人。最后一间人数是严格大于零且小于 $2$ 的整数。总人数 $m$ 满足 $12<m<14$，故最少为 $13$。",
+          "val_max": 0
+        },
+        {
+          "val_v": 3,
+          "val_w": 7,
+          "sc": "$7$ 间宿舍每间最多住 $3$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "20",
+          "w1": "21",
+          "w2": "18",
+          "w3": "3",
+          "reason": "前面的房间共住 $6\\times3=18$ 人。最后一间人数是严格大于零且小于 $3$ 的整数。总人数 $m$ 满足 $18<m<21$，故最多为 $20$。",
+          "val_max": 1
+        },
+        {
+          "val_v": 4,
+          "val_w": 7,
+          "sc": "$7$ 间宿舍每间最多住 $4$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "25",
+          "w1": "24",
+          "w2": "28",
+          "w3": "4",
+          "reason": "前面的房间共住 $6\\times4=24$ 人。最后一间人数是严格大于零且小于 $4$ 的整数。总人数 $m$ 满足 $24<m<28$，故最少为 $25$。",
+          "val_max": 0
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "$7$ 间宿舍每间最多住 $5$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "31",
-          "w1": "30",
-          "w2": "35",
-          "w3": "36",
-          "reason": "前 $6$ 间每间 $5$ 人，最后一间至少还有一人。"
+          "sc": "$7$ 间宿舍每间最多住 $5$ 人，前面各间都住满，最后一间不满且不空。最多住了多少人？",
+          "ok": "34",
+          "w1": "35",
+          "w2": "30",
+          "w3": "5",
+          "reason": "前面的房间共住 $6\\times5=30$ 人。最后一间人数是严格大于零且小于 $5$ 的整数。总人数 $m$ 满足 $30<m<35$，故最多为 $34$。",
+          "val_max": 1
         },
         {
           "val_v": 6,
-          "val_w": 8,
-          "sc": "$8$ 间宿舍每间最多住 $6$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "43",
-          "w1": "42",
-          "w2": "48",
-          "w3": "49",
-          "reason": "前 $7$ 间每间 $6$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 7,
-          "val_w": 9,
-          "sc": "$9$ 间宿舍每间最多住 $7$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "57",
-          "w1": "56",
-          "w2": "63",
-          "w3": "64",
-          "reason": "前 $8$ 间每间 $7$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 8,
-          "val_w": 10,
-          "sc": "$10$ 间宿舍每间最多住 $8$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "73",
-          "w1": "72",
-          "w2": "80",
-          "w3": "81",
-          "reason": "前 $9$ 间每间 $8$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 9,
-          "val_w": 11,
-          "sc": "$11$ 间宿舍每间最多住 $9$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "91",
-          "w1": "90",
-          "w2": "99",
-          "w3": "100",
-          "reason": "前 $10$ 间每间 $9$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 10,
-          "val_w": 12,
-          "sc": "$12$ 间宿舍每间最多住 $10$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "111",
-          "w1": "110",
-          "w2": "120",
-          "w3": "121",
-          "reason": "前 $11$ 间每间 $10$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 11,
-          "val_w": 13,
-          "sc": "$13$ 间宿舍每间最多住 $11$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "133",
-          "w1": "132",
-          "w2": "143",
-          "w3": "144",
-          "reason": "前 $12$ 间每间 $11$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 12,
-          "val_w": 14,
-          "sc": "$14$ 间宿舍每间最多住 $12$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "157",
-          "w1": "156",
-          "w2": "168",
-          "w3": "169",
-          "reason": "前 $13$ 间每间 $12$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 13,
-          "val_w": 15,
-          "sc": "$15$ 间宿舍每间最多住 $13$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "183",
-          "w1": "182",
-          "w2": "195",
-          "w3": "196",
-          "reason": "前 $14$ 间每间 $13$ 人，最后一间至少还有一人。"
-        },
-        {
-          "val_v": 2,
-          "val_w": 5,
-          "sc": "$5$ 间宿舍每间最多住 $2$ 人，前面均住满，最后一间不满且不空。最少住了多少人？",
-          "ok": "9",
-          "w1": "8",
-          "w2": "10",
-          "w3": "11",
-          "reason": "前 $4$ 间每间 $2$ 人，最后一间至少还有一人。"
+          "val_w": 7,
+          "sc": "$7$ 间宿舍每间最多住 $6$ 人，前面各间都住满，最后一间不满且不空。最少住了多少人？",
+          "ok": "37",
+          "w1": "36",
+          "w2": "42",
+          "w3": "6",
+          "reason": "前面的房间共住 $6\\times6=36$ 人。最后一间人数是严格大于零且小于 $6$ 的整数。总人数 $m$ 满足 $36<m<42$，故最少为 $37$。",
+          "val_max": 0
         }
       ],
       "stem_zh_template": "{sc}",
@@ -14028,46 +14102,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u05.t09.s4",
-          "prompt_zh": "每间限住 $c$ 人，共用 $n$ 间，前面各间住满，最后一间不空且不满，总人数 $m$ 满足什么？",
-          "action_zh": "$c(n-1)<m<cn$。",
-          "why_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+          "prompt_zh": "每间最多住 $c$ 人。若最后一间不空且不满，其中的人数 $x$ 满足什么？",
+          "action_zh": "$0<x<c$。",
+          "why_zh": "空房对应零人，满房对应人数等于容量，两个端点都排除。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$m=cn$",
-            "B": "$c(n-1)<m<cn$",
-            "C": "$m<c(n-1)$"
+            "A": "$0\\le x<c$",
+            "B": "$0<x<c$",
+            "C": "$0<x\\le c$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_word_rate_work_unit",
-            "C": "jm_ineq_endpt_open_closed"
+            "A": "jm_ineq_endpt_open_closed",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人。",
-              "text_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人。"
+              "prompt_zh": "把两个端点分别代回，最后一间是什么状态？",
+              "text_zh": "把两个端点分别代回，最后一间是什么状态？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "最后一间不空可以把总人数恰好等于前面各间容量之和的情形算入吗？",
-              "text_zh": "最后一间不空可以把总人数恰好等于前面各间容量之和的情形算入吗？",
+              "prompt_zh": "最后一车有货但没有装满，货物按整箱装。最后一车至少空出几个箱位？",
+              "text_zh": "最后一车有货但没有装满，货物按整箱装。最后一车至少空出几个箱位？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一个",
+                "零个"
               ],
-              "sub_expected": "否",
+              "sub_expected": "一个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$c(n-1)<m<cn$。前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
-              "text_zh": "$c(n-1)<m<cn$。前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。"
+              "prompt_zh": "$0<x<c$。空房对应零人，满房对应人数等于容量，两个端点都排除。",
+              "text_zh": "$0<x<c$。空房对应零人，满房对应人数等于容量，两个端点都排除。"
             }
           ]
         },
@@ -14077,7 +14151,7 @@
           "kc_id": "j_math.u05.t09.s4",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+          "why_zh": "最后一间既不空又不满，人数须严格介于零和容量之间。先算已满部分，再加允许的最少或最多人数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -14088,36 +14162,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_word_rate_work_unit",
+            "A": "domain_boundary_omitted",
             "C": "jm_ineq_endpt_open_closed",
-            "D": "jm_ineq_set_union_swap"
+            "D": "jm_word_rate_work_unit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
-              "text_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。"
+              "prompt_zh": "检查空房和满房是否都排除了，人数必须取整数。",
+              "text_zh": "检查空房和满房是否都排除了，人数必须取整数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每间限住 $c$ 人，共用 $n$ 间，前面各间住满，最后一间不空且不满，总人数 $m$ 满足什么？",
-              "text_zh": "每间限住 $c$ 人，共用 $n$ 间，前面各间住满，最后一间不空且不满，总人数 $m$ 满足什么？",
+              "prompt_zh": "每间最多住 $c$ 人。若最后一间不空且不满，其中的人数 $x$ 满足什么？",
+              "text_zh": "每间最多住 $c$ 人。若最后一间不空且不满，其中的人数 $x$ 满足什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$m=cn$",
-                "$c(n-1)<m<cn$",
-                "$m<c(n-1)$"
+                "$0\\le x<c$",
+                "$0<x<c$",
+                "$0<x\\le c$"
               ],
-              "sub_expected": "$c(n-1)<m<cn$",
+              "sub_expected": "$0<x<c$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -14126,7 +14200,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
@@ -14141,7 +14215,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_word_rate_work_unit"
         }
       ],
       "eedi_choices": [
@@ -14149,7 +14223,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_word_rate_work_unit"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -14167,13 +14241,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_ineq_set_union_swap"
+          "misconception_code": "jm_word_rate_work_unit"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+          "point_zh": "最后一间既不空又不满，人数须严格介于零和容量之间。先算已满部分，再加允许的最少或最多人数。",
           "required": true
         },
         {
@@ -14183,11 +14257,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人。",
+          "point_zh": "检查空房和满房是否都排除了，人数必须取整数。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:floor(val_v*(val_w-1))+1",
+      "reference_solver": "sympy:(1-val_max)*ceiling(val_v*(val_w-1)+1)+val_max*floor(val_w*val_v-1)",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u05.t09.s4",
         "atlas_kc_id": "j_math.u05.t09.s4",
@@ -14204,13 +14278,13 @@
         "stem_zh": "每车可装 $3$ 箱，已用 $2$ 辆车，除最后一车外都装满，最后一车有货但不满。最多共装多少箱？",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "全部装满有 $6$ 箱，最后一车至少空一个位置。",
-        "why_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+        "action_zh": "第一车装三箱，末车既有货又不满，只能装一箱或两箱。总箱数满足 $3<m<6$，最大为 $5$。",
+        "why_zh": "末车有货但不满，装的箱数是严格介于零和容量之间的整数。",
         "final_options": [
           {
             "key": "A",
             "text": "3",
-            "misconception_code": "jm_word_rate_work_unit"
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
@@ -14224,8 +14298,8 @@
           },
           {
             "key": "D",
-            "text": "7",
-            "misconception_code": "jm_ineq_set_union_swap"
+            "text": "2",
+            "misconception_code": "jm_word_rate_work_unit"
           }
         ],
         "steps": [
@@ -14233,14 +14307,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u05.t09.s4",
-            "prompt_zh": "最后一间不空可以把总人数恰好等于前面各间容量之和的情形算入吗？",
-            "action_zh": "否。前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
-            "why_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+            "prompt_zh": "最后一车有货但没有装满，货物按整箱装。最后一车至少空出几个箱位？",
+            "action_zh": "一个。",
+            "why_zh": "不满要求空位严格大于零，空位数是整数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "一个",
+              "B": "零个"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -14250,28 +14324,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人",
-                "text_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人"
+                "prompt_zh": "若没有空位，最后一车是否已经装满？",
+                "text_zh": "若没有空位，最后一车是否已经装满？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "每间限住 $c$ 人，共用 $n$ 间，前面各间住满，最后一间不空且不满，总人数 $m$ 满足什么？",
-                "text_zh": "每间限住 $c$ 人，共用 $n$ 间，前面各间住满，最后一间不空且不满，总人数 $m$ 满足什么？",
+                "prompt_zh": "每间最多住 $c$ 人。若最后一间不空且不满，其中的人数 $x$ 满足什么？",
+                "text_zh": "每间最多住 $c$ 人。若最后一间不空且不满，其中的人数 $x$ 满足什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$m=cn$",
-                  "$m<c(n-1)$",
-                  "$c(n-1)<m<cn$"
+                  "$0\\le x<c$",
+                  "$0<x<c$",
+                  "$0<x\\le c$"
                 ],
-                "sub_expected": "$c(n-1)<m<cn$",
+                "sub_expected": "$0<x<c$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
-                "text_zh": "否。前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。"
+                "prompt_zh": "一个。不满要求空位严格大于零，空位数是整数。",
+                "text_zh": "一个。不满要求空位严格大于零，空位数是整数。"
               }
             ]
           },
@@ -14280,47 +14354,47 @@
             "step_index": 2,
             "kc_id": "j_math.u05.t09.s4",
             "prompt_zh": "每车可装 $3$ 箱，已用 $2$ 辆车，除最后一车外都装满，最后一车有货但不满。最多共装多少箱？",
-            "action_zh": "全部装满有 $6$ 箱，最后一车至少空一个位置。",
-            "why_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+            "action_zh": "第一车装三箱，末车既有货又不满，只能装一箱或两箱。总箱数满足 $3<m<6$，最大为 $5$。",
+            "why_zh": "末车有货但不满，装的箱数是严格介于零和容量之间的整数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "3",
               "B": "5",
               "C": "6",
-              "D": "7"
+              "D": "2"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_word_rate_work_unit",
+              "A": "domain_boundary_omitted",
               "C": "jm_ineq_endpt_open_closed",
-              "D": "jm_ineq_set_union_swap"
+              "D": "jm_word_rate_work_unit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
-                "text_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。"
+                "prompt_zh": "若所有箱位都用完，最后一车还满足要求吗？",
+                "text_zh": "若所有箱位都用完，最后一车还满足要求吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "最后一间不空可以把总人数恰好等于前面各间容量之和的情形算入吗？",
-                "text_zh": "最后一间不空可以把总人数恰好等于前面各间容量之和的情形算入吗？",
+                "prompt_zh": "最后一车有货但没有装满，货物按整箱装。最后一车至少空出几个箱位？",
+                "text_zh": "最后一车有货但没有装满，货物按整箱装。最后一车至少空出几个箱位？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一个",
+                  "零个"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "一个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "全部装满有 $6$ 箱，最后一车至少空一个位置。因此，答案为$5$。",
-                "text_zh": "全部装满有 $6$ 箱，最后一车至少空一个位置。因此，答案为$5$。"
+                "prompt_zh": "第一车装三箱，末车既有货又不满，只能装一箱或两箱。总箱数满足 $3<m<6$，最大为 $5$。所以选 5。",
+                "text_zh": "第一车装三箱，末车既有货又不满，只能装一箱或两箱。总箱数满足 $3<m<6$，最大为 $5$。所以选 5。"
               }
             ]
           }
@@ -14328,17 +14402,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "前面全满的总量是严格下界，全部装满的总量是严格上界，整数问题要排除两端。",
+            "point_zh": "末车有货但不满，装的箱数是严格介于零和容量之间的整数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "全部装满有 $6$ 箱，最后一车至少空一个位置。",
+            "point_zh": "第一车装三箱，末车既有货又不满，只能装一箱或两箱。总箱数满足 $3<m<6$，最大为 $5$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "每间四人用三间，前两间满而最后一间不空不满，只能有九至十一人。",
+            "point_zh": "若所有箱位都用完，最后一车还满足要求吗？",
             "required": false
           }
         ],
