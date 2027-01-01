@@ -846,9 +846,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "formula_misapplied",
         "domain_boundary_omitted",
-        "hm_trig_quadrant_sign",
-        "formula_misapplied"
+        "converse_confusion",
+        "hm_trig_quadrant_sign"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -888,9 +889,10 @@
         "h_math.m5.k4"
       ],
       "misconception_codes": [
-        "hm_trig_induction_sign",
-        "hm_trig_quadrant_sign",
-        "formula_misapplied"
+        "converse_confusion",
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "hm_law_sine_ambiguous"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -973,9 +975,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "domain_boundary_omitted",
         "hm_law_sine_ambiguous",
-        "hm_trig_quadrant_sign",
-        "domain_boundary_omitted"
+        "formula_misapplied",
+        "hm_trig_quadrant_sign"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1015,9 +1018,10 @@
         "h_math.m5.k5"
       ],
       "misconception_codes": [
-        "hm_law_cos_sign_or_2ab_err",
-        "hm_law_sine_ambiguous",
-        "hm_trig_quadrant_sign"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "converse_confusion",
+        "hm_vector_angle_origin"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1059,8 +1063,9 @@
       ],
       "misconception_codes": [
         "hm_law_sine_ambiguous",
-        "hm_trig_quadrant_sign",
-        "hm_ineq_endpt_eq_err"
+        "domain_boundary_omitted",
+        "hm_vector_angle_origin",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

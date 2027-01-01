@@ -1078,21 +1078,39 @@ def _h_questions(*kcs):
 
 
 def test_l3_l4_ssa_boundary_and_two_triangles():
+    import math
+
     counts = Counter()
     for question in _h_questions("h_math.u05.t08.s1", "h_math.u05.t08.s3"):
         stem = question["stem_zh"]
-        sides = re.search(r"\$a=(\d+),b=(\d+)\$", stem)
-        if not sides or r"$A=30^\circ$" not in stem:
-            continue
-        a, b = map(int, sides.groups())
-        # The third side c must be positive. A repeated root yields one triangle.
+        sides = re.search(r"a=(\d+),\s*b=(\d+)(?:\\sqrt([23]))?\$", stem)
+        assert sides and r"A=30^\circ" in stem, stem
+        a = int(sides[1])
+        b = int(sides[2]) * sp.sqrt(int(sides[3] or 1))
+        # A repeated root gives one point. The starting point and the
+        # extension behind it cannot be vertices of a nondegenerate triangle.
         half = b * sp.cos(sp.pi / 6)
         radicand = a**2 - (b * sp.sin(sp.pi / 6)) ** 2
         roots = {half + sign * sp.sqrt(radicand) for sign in (-1, 1)}
         valid = {c for c in roots if c.is_real and abs(a - b) < c < a + b}
-        counts[len(valid)] += 1
-        assert question["final_answer"] == {1: "一种", 2: "两个"}[len(valid)], stem
-    assert counts == {1: 31, 2: 31}
+        counts[bool(sides[3]), len(valid)] += 1
+        if not sides[3]:
+            assert question["final_answer"] == str(len(valid)), stem
+            continue
+
+        # Recover B from the actual third sides independently of arcsin.
+        angles = set()
+        for c in valid:
+            cosine = float((a**2 + c**2 - b**2) / (2 * a * c))
+            angle = math.degrees(math.acos(cosine))
+            assert angle == pytest.approx(round(angle))
+            third = 150 - round(angle)
+            assert third > 0
+            if ("钝角" in stem and third <= 90) or ("锐角" in stem and third >= 90):
+                continue
+            angles.add(round(angle))
+        assert sorted(angles) == list(map(int, re.findall(r"\d+", question["final_answer"]))), stem
+    assert counts == {(False, 0): 21, (False, 1): 66, (False, 2): 23, (True, 2): 48}
 
 
 def test_l3_l4_distinct_real_roots_include_repeated_roots_once():
@@ -7502,3 +7520,142 @@ def test_junior_u05_compound_checkpoint_endpoints_match_the_original_conditions(
                         assert valid == (lo < k * x + b <= hi)
                     assert ("反向" in card.explanation_zh) == (k < 0)
     assert signs == {-2, 2}
+
+
+def test_senior_u05_sine_law_filters_the_ray_and_checks_the_third_angle():
+    from fractions import Fraction
+
+    regimes = set()
+    radii = set()
+    constraints = set()
+    for item in _unit_questions(_H, 5, "t07.s1", "t07.s2", "t08.s1", "t08.s2", "t08.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        if ".boss07" in item["problem_id"]:
+            theta, a, b = nums
+            one, two, _ = item["steps"]
+            assert theta == 30 and b < 2 * a < 2 * b
+            assert 2 * int(one["options"][one["expected_answer"]]) == b
+            assert two["options"][two["expected_answer"]] == "2"
+            assert int(result) == (4 * a * a - b * b if "差的平方" in st else b * b - a * a)
+        elif "每格" in st:
+            d, theta, right, scale = nums
+            assert (theta, right) == (30, 90) and d == 2 * scale * Fraction(result)
+        elif "外接圆" in st:
+            assert "半径的平方" in st
+            a, theta = nums
+            radii.add(theta)
+            assert a * a == Fraction(result) * (2 if theta in (45, 135) else 3)
+        elif "sin A/" in st:
+            a, b = nums
+            assert Fraction(result) == Fraction(a, b)
+        elif "sin A:" in st:
+            p, q, total = nums
+            assert int(result) * (p + q if "a+b" in st else p) == total * (p if "a+b" in st else q)
+        elif "面积" in st:
+            if "一条长" in st:
+                area, theta, a = nums
+                assert 4 * area == a * int(result)
+            else:
+                a, b, theta = nums
+                assert a * b == 4 * Fraction(result)
+            assert theta in (30, 150)
+        elif "sqrt" in st:
+            theta, a, b, rad = nums
+            assert theta == 30 and a == b
+            p = {2: 45, 3: 60}[rad]
+            values = [p, 180 - p]
+            if "钝角" in st or "锐角" in st:
+                acute = "锐角" in st
+                constraints.add(acute)
+                values = [v for v in values if (180 - theta - v < 90) == acute]
+            assert list(map(int, re.findall(r"\d+", result))) == values
+            assert all(0 < 180 - theta - v < 180 for v in values)
+        else:
+            theta, a, b = nums
+            assert theta == 30 and 0 < min(a, b)
+            regimes.add(Fraction(a, b))
+            count = int(2 * a >= b) + int(b < 2 * a < 2 * b)
+            assert int(result) == count and "圆" in work
+            if a == b:
+                assert "重合" in work and "c=0" in work
+            elif 2 * a == b:
+                assert "相切" in work
+    assert radii == {45, 60, 120, 135} and constraints == {True, False}
+    assert {Fraction(k, 4) for k in range(1, 6)} <= regimes
+
+
+def test_senior_u05_sine_checkpoints_keep_only_positive_distinct_intersections():
+    from fractions import Fraction
+
+    ratios = set()
+    angles = set()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m5.k4", unseen):
+            assert card.correct_zh == card.correct_en and all(
+                z == e for z, e, _ in card.distractors
+            )
+            nums = list(map(int, re.findall(r"=(\d+)", card.stem_zh)))
+            assert nums == list(map(int, re.findall(r"=(\d+)", card.stem_en)))
+            if unseen:
+                assert "非退化" in card.stem_zh and "nondegenerate" in card.stem_en
+                theta, a, b = nums
+                ratios.add(Fraction(a, b))
+                assert theta == 30
+                assert "补角" in card.stem_zh and "supplement" in card.stem_en
+                acute, obtuse = map(int, card.correct_zh.strip("$()").split(","))
+                assert acute == int(2 * a >= b) + int(b < 2 * a < 2 * b)
+                assert obtuse == int(a > b)
+                options = {card.correct_zh, *(z for z, _, _ in card.distractors)}
+                assert options == {"$(0,0)$", "$(1,0)$", "$(2,0)$", "$(1,1)$"}
+                if a == b:
+                    assert "零" in card.explanation_zh and "zero" in card.explanation_en
+            else:
+                answer = int(card.correct_zh.strip("$"))
+                assert "R^2" in card.stem_zh and "R^2" in card.stem_en
+                a, theta = nums
+                angles.add(theta)
+                assert a * a == answer * {45: 2, 60: 3, 120: 3, 135: 2}[theta]
+                opts = {m: int(z.strip("$")) for z, _, m in card.distractors}
+                assert opts["formula_misapplied"] == 4 * answer
+                assert 4 * opts["domain_boundary_omitted"] == a * a
+                assert 16 * opts["converse_confusion"] * answer == a**4
+    assert angles == {45, 60, 120, 135}
+    assert ratios == {Fraction(k, 4) for k in range(1, 6)}
+
+
+def test_senior_u05_side_angle_conversions_justify_positive_cancellation():
+    from fractions import Fraction
+
+    orientations = set()
+    cosines = set()
+    angles = set()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.u05.t07.s2", unseen):
+            assert card.correct_zh == card.correct_en and all(
+                z == e for z, e, _ in card.distractors
+            )
+            assert ">0" in card.explanation_zh and ">0" in card.explanation_en
+            assert "齐次" not in card.stem_zh and "正弦定理" not in card.stem_zh
+            if not unseen:
+                a, y, b, x, c = re.search(
+                    r"([abc])\\cos ([ABC])-([abc])\\cos ([ABC])=([abc])", card.stem_zh
+                ).groups()
+                assert a == x.lower() and b == y.lower() and len({a, b, c}) == 3
+                assert card.correct_zh == rf"${x}=90^\circ$"
+                assert rf"\sin {y}>0" in card.explanation_en
+                orientations.add((x, y))
+            elif "sin^2" in card.stem_zh:
+                theta = int(card.correct_zh.strip("$"))
+                assert theta == (120 if r"=-\sin" in card.stem_zh else 60)
+                angles.add(theta)
+            else:
+                k = int(re.search(r"=(\d+)a", card.stem_zh)[1])
+                cosines.add(_rational_option(card.correct_zh))
+                assert _rational_option(card.correct_zh) * k == 1
+    assert len(orientations) == 6 and angles == {60, 120}
+    assert cosines == {Fraction(1, k) for k in (2, 3, 4, 5)}

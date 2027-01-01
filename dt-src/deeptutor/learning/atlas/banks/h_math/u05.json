@@ -10176,147 +10176,163 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=2$，求外接圆半径。",
+          "sc": "在 $\\triangle ABC$ 中，$a=2$ 是内角 $A=45^\\circ$ 的对边。求外接圆半径的平方。",
           "ok": "2",
-          "w1": "4",
+          "w1": "8",
           "w2": "1",
-          "w3": "8",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "w3": "4",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^245^\\circ=1/2$，故 $R^2=2^2/2=2$。",
+          "val_deg": 45
         },
         {
           "val_v": 3,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=3$，求外接圆半径。",
+          "sc": "在 $\\triangle ABC$ 中，$a=3$ 是内角 $A=60^\\circ$ 的对边。求外接圆半径的平方。",
           "ok": "3",
-          "w1": "6",
-          "w2": "3/2",
-          "w3": "12",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "w1": "12",
+          "w2": "9/4",
+          "w3": "9",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^260^\\circ=3/4$，故 $R^2=3^2/3=3$。",
+          "val_deg": 60
         },
         {
           "val_v": 4,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=4$，求外接圆半径。",
-          "ok": "4",
-          "w1": "8",
-          "w2": "2",
+          "sc": "在 $\\triangle ABC$ 中，$a=4$ 是内角 $A=120^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "16/3",
+          "w1": "64/3",
+          "w2": "4",
           "w3": "16",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2120^\\circ=3/4$，故 $R^2=4^2/3=16/3$。",
+          "val_deg": 120
         },
         {
           "val_v": 5,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=5$，求外接圆半径。",
-          "ok": "5",
-          "w1": "10",
-          "w2": "5/2",
-          "w3": "20",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=5$ 是内角 $A=135^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "25/2",
+          "w1": "50",
+          "w2": "25/4",
+          "w3": "25",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2135^\\circ=1/2$，故 $R^2=5^2/2=25/2$。",
+          "val_deg": 135
         },
         {
           "val_v": 6,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=6$，求外接圆半径。",
-          "ok": "6",
-          "w1": "12",
-          "w2": "3",
-          "w3": "24",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=6$ 是内角 $A=45^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "18",
+          "w1": "72",
+          "w2": "9",
+          "w3": "36",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^245^\\circ=1/2$，故 $R^2=6^2/2=18$。",
+          "val_deg": 45
         },
         {
           "val_v": 7,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=7$，求外接圆半径。",
-          "ok": "7",
-          "w1": "14",
-          "w2": "7/2",
-          "w3": "28",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=7$ 是内角 $A=60^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "49/3",
+          "w1": "196/3",
+          "w2": "49/4",
+          "w3": "49",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^260^\\circ=3/4$，故 $R^2=7^2/3=49/3$。",
+          "val_deg": 60
         },
         {
           "val_v": 8,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=8$，求外接圆半径。",
-          "ok": "8",
-          "w1": "16",
-          "w2": "4",
-          "w3": "32",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=8$ 是内角 $A=120^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "64/3",
+          "w1": "256/3",
+          "w2": "16",
+          "w3": "64",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2120^\\circ=3/4$，故 $R^2=8^2/3=64/3$。",
+          "val_deg": 120
         },
         {
           "val_v": 9,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=9$，求外接圆半径。",
-          "ok": "9",
-          "w1": "18",
-          "w2": "9/2",
-          "w3": "36",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=9$ 是内角 $A=135^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "81/2",
+          "w1": "162",
+          "w2": "81/4",
+          "w3": "81",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2135^\\circ=1/2$，故 $R^2=9^2/2=81/2$。",
+          "val_deg": 135
         },
         {
           "val_v": 10,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=10$，求外接圆半径。",
-          "ok": "10",
-          "w1": "20",
-          "w2": "5",
-          "w3": "40",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=10$ 是内角 $A=45^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "50",
+          "w1": "200",
+          "w2": "25",
+          "w3": "100",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^245^\\circ=1/2$，故 $R^2=10^2/2=50$。",
+          "val_deg": 45
         },
         {
           "val_v": 11,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=11$，求外接圆半径。",
-          "ok": "11",
-          "w1": "22",
-          "w2": "11/2",
-          "w3": "44",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=11$ 是内角 $A=60^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "121/3",
+          "w1": "484/3",
+          "w2": "121/4",
+          "w3": "121",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^260^\\circ=3/4$，故 $R^2=11^2/3=121/3$。",
+          "val_deg": 60
         },
         {
           "val_v": 12,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=12$，求外接圆半径。",
-          "ok": "12",
-          "w1": "24",
-          "w2": "6",
-          "w3": "48",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=12$ 是内角 $A=120^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "48",
+          "w1": "192",
+          "w2": "36",
+          "w3": "144",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2120^\\circ=3/4$，故 $R^2=12^2/3=48$。",
+          "val_deg": 120
         },
         {
           "val_v": 13,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=13$，求外接圆半径。",
-          "ok": "13",
-          "w1": "26",
-          "w2": "13/2",
-          "w3": "52",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=13$ 是内角 $A=135^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "169/2",
+          "w1": "338",
+          "w2": "169/4",
+          "w3": "169",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2135^\\circ=1/2$，故 $R^2=13^2/2=169/2$。",
+          "val_deg": 135
         },
         {
           "val_v": 14,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=14$，求外接圆半径。",
-          "ok": "14",
-          "w1": "28",
-          "w2": "7",
-          "w3": "56",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=14$ 是内角 $A=45^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "98",
+          "w1": "392",
+          "w2": "49",
+          "w3": "196",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^245^\\circ=1/2$，故 $R^2=14^2/2=98$。",
+          "val_deg": 45
         },
         {
           "val_v": 15,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=15$，求外接圆半径。",
-          "ok": "15",
-          "w1": "30",
-          "w2": "15/2",
-          "w3": "60",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=15$ 是内角 $A=60^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "75",
+          "w1": "300",
+          "w2": "225/4",
+          "w3": "225",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^260^\\circ=3/4$，故 $R^2=15^2/3=75$。",
+          "val_deg": 60
         },
         {
           "val_v": 16,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=16$，求外接圆半径。",
-          "ok": "16",
-          "w1": "32",
-          "w2": "8",
-          "w3": "64",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=16$ 是内角 $A=120^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "256/3",
+          "w1": "1024/3",
+          "w2": "64",
+          "w3": "256",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2120^\\circ=3/4$，故 $R^2=16^2/3=256/3$。",
+          "val_deg": 120
         },
         {
           "val_v": 17,
-          "sc": "在 $\\triangle ABC$ 中，若 $A=30^\\circ$ 且 $a=17$，求外接圆半径。",
-          "ok": "17",
-          "w1": "34",
-          "w2": "17/2",
-          "w3": "68",
-          "reason": "由正弦定理 $a/\\sin A=2R$。这里 $\\sin A=1/2$，半径等于对边长。"
+          "sc": "在 $\\triangle ABC$ 中，$a=17$ 是内角 $A=135^\\circ$ 的对边。求外接圆半径的平方。",
+          "ok": "289/2",
+          "w1": "578",
+          "w2": "289/4",
+          "w3": "289",
+          "reason": "内角在零度与一百八十度之间，正弦为正。由 $a=2R\\sin A$ 得 $a^2=4R^2\\sin^2 A$。因 $\\sin^2135^\\circ=1/2$，故 $R^2=17^2/2=289/2$。",
+          "val_deg": 135
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10326,46 +10342,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t07.s1",
-          "prompt_zh": "正弦定理中 $a/\\sin A$ 对应外接圆的哪个量？",
-          "action_zh": "直径。",
-          "why_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+          "prompt_zh": "在 $\\triangle ABC$ 中，外接圆半径为 $R$，则 $a/\\sin A$ 等于什么？",
+          "action_zh": "$2R$。",
+          "why_zh": "正弦定理中的公共比值为外接圆直径。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "周长",
-            "B": "半径",
-            "C": "直径"
+            "A": "$R$",
+            "B": "$R/2$",
+            "C": "$2R$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "B": "domain_boundary_omitted"
+            "A": "formula_misapplied",
+            "B": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径。",
-              "text_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径。"
+              "prompt_zh": "用直角三角形斜边与直角的正弦检验。",
+              "text_zh": "用直角三角形斜边与直角的正弦检验。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同一三角形中边长之比等于对应内角正弦值之比吗？",
-              "text_zh": "同一三角形中边长之比等于对应内角正弦值之比吗？",
+              "prompt_zh": "三角形的外接圆半径等于直径的几倍？",
+              "text_zh": "三角形的外接圆半径等于直径的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$2$",
+                "$1/2$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "直径。三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
-              "text_zh": "直径。三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。"
+              "prompt_zh": "$2R$。正弦定理中的公共比值为外接圆直径。",
+              "text_zh": "$2R$。正弦定理中的公共比值为外接圆直径。"
             }
           ]
         },
@@ -10375,7 +10391,7 @@
           "kc_id": "h_math.u05.t07.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+          "why_zh": "正弦定理中，边长与其对角正弦的比等于外接圆直径。求半径的平方时，要把整个比例式平方。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10386,36 +10402,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
-            "B": "hm_trig_quadrant_sign",
-            "D": "formula_misapplied"
+            "A": "formula_misapplied",
+            "B": "domain_boundary_omitted",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
-              "text_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。"
+              "prompt_zh": "题中给出的是半径还是直径？所求量的单位是什么？",
+              "text_zh": "题中给出的是半径还是直径？所求量的单位是什么？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦定理中 $a/\\sin A$ 对应外接圆的哪个量？",
-              "text_zh": "正弦定理中 $a/\\sin A$ 对应外接圆的哪个量？",
+              "prompt_zh": "在 $\\triangle ABC$ 中，外接圆半径为 $R$，则 $a/\\sin A$ 等于什么？",
+              "text_zh": "在 $\\triangle ABC$ 中，外接圆半径为 $R$，则 $a/\\sin A$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "周长",
-                "半径",
-                "直径"
+                "$R$",
+                "$R/2$",
+                "$2R$"
               ],
-              "sub_expected": "直径",
+              "sub_expected": "$2R$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -10424,12 +10440,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "C",
@@ -10439,7 +10455,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -10447,13 +10463,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -10465,13 +10481,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "formula_misapplied"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+          "point_zh": "正弦定理中，边长与其对角正弦的比等于外接圆直径。求半径的平方时，要把整个比例式平方。",
           "required": true
         },
         {
@@ -10481,11 +10497,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径。",
+          "point_zh": "题中给出的是半径还是直径？所求量的单位是什么？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:val_v/(2*sin(pi/6))",
+      "reference_solver": "sympy:(val_v/(2*sin(val_deg*pi/180)))**2",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u05.t07.s1",
         "atlas_kc_id": "h_math.u05.t07.s1",
@@ -10502,18 +10518,18 @@
         "stem_zh": "外接圆直径为 $6$，其内接三角形中 $A=30^\\circ,B=90^\\circ$。若标尺每格为 $2$ 个长度单位，边 $a$ 占多少格？",
         "expected_answer": "3/2",
         "final_answer": "3/2",
-        "action_zh": "正弦定理给出边长 $3$，除以每格长度 $2$ 得到格数。",
-        "why_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+        "action_zh": "外接圆直径 $2R=6$。由正弦定理，$a=2R\\sin30^\\circ=3$。每格代表 $2$ 个长度单位，所以占 $3/2$ 格。",
+        "why_zh": "正弦定理中，边长与其对角正弦的比等于外接圆直径。求半径的平方时，要把整个比例式平方。",
         "final_options": [
           {
             "key": "A",
-            "text": "2/3",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "5/2",
-            "misconception_code": "formula_misapplied"
+            "text": "2/3",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "C",
@@ -10522,7 +10538,7 @@
           },
           {
             "key": "D",
-            "text": "3",
+            "text": "6",
             "misconception_code": "domain_boundary_omitted"
           }
         ],
@@ -10531,45 +10547,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t07.s1",
-            "prompt_zh": "同一三角形中边长之比等于对应内角正弦值之比吗？",
-            "action_zh": "是。三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
-            "why_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+            "prompt_zh": "三角形的外接圆半径等于直径的几倍？",
+            "action_zh": "$1/2$。",
+            "why_zh": "直径经过圆心，包含两段半径。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$2$",
+              "B": "$1/2$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted"
+              "A": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径",
-                "text_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径"
+                "prompt_zh": "在直径上标出圆心，两段长度是否相等？",
+                "text_zh": "在直径上标出圆心，两段长度是否相等？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦定理中 $a/\\sin A$ 对应外接圆的哪个量？",
-                "text_zh": "正弦定理中 $a/\\sin A$ 对应外接圆的哪个量？",
+                "prompt_zh": "在 $\\triangle ABC$ 中，外接圆半径为 $R$，则 $a/\\sin A$ 等于什么？",
+                "text_zh": "在 $\\triangle ABC$ 中，外接圆半径为 $R$，则 $a/\\sin A$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "半径",
-                  "周长",
-                  "直径"
+                  "$R$",
+                  "$R/2$",
+                  "$2R$"
                 ],
-                "sub_expected": "直径",
+                "sub_expected": "$2R$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
-                "text_zh": "是。三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。"
+                "prompt_zh": "$1/2$。直径经过圆心，包含两段半径。",
+                "text_zh": "$1/2$。直径经过圆心，包含两段半径。"
               }
             ]
           },
@@ -10578,47 +10594,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t07.s1",
             "prompt_zh": "外接圆直径为 $6$，其内接三角形中 $A=30^\\circ,B=90^\\circ$。若标尺每格为 $2$ 个长度单位，边 $a$ 占多少格？",
-            "action_zh": "正弦定理给出边长 $3$，除以每格长度 $2$ 得到格数。",
-            "why_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+            "action_zh": "外接圆直径 $2R=6$。由正弦定理，$a=2R\\sin30^\\circ=3$。每格代表 $2$ 个长度单位，所以占 $3/2$ 格。",
+            "why_zh": "正弦定理中，边长与其对角正弦的比等于外接圆直径。求半径的平方时，要把整个比例式平方。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "2/3",
-              "B": "5/2",
+              "A": "3",
+              "B": "2/3",
               "C": "3/2",
-              "D": "3"
+              "D": "6"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "B": "formula_misapplied",
+              "A": "formula_misapplied",
+              "B": "converse_confusion",
               "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
-                "text_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。"
+                "prompt_zh": "题中给出的是半径还是直径？所求量的单位是什么？",
+                "text_zh": "题中给出的是半径还是直径？所求量的单位是什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同一三角形中边长之比等于对应内角正弦值之比吗？",
-                "text_zh": "同一三角形中边长之比等于对应内角正弦值之比吗？",
+                "prompt_zh": "三角形的外接圆半径等于直径的几倍？",
+                "text_zh": "三角形的外接圆半径等于直径的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$2$",
+                  "$1/2$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "正弦定理给出边长 $3$，除以每格长度 $2$ 得到格数。因此，答案为$3/2$。",
-                "text_zh": "正弦定理给出边长 $3$，除以每格长度 $2$ 得到格数。因此，答案为$3/2$。"
+                "prompt_zh": "外接圆直径 $2R=6$。由正弦定理，$a=2R\\sin30^\\circ=3$。每格代表 $2$ 个长度单位，所以占 $3/2$ 格。所以选 3/2。",
+                "text_zh": "外接圆直径 $2R=6$。由正弦定理，$a=2R\\sin30^\\circ=3$。每格代表 $2$ 个长度单位，所以占 $3/2$ 格。所以选 3/2。"
               }
             ]
           }
@@ -10626,17 +10642,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "三边是同一圆的三条弦，正弦定理的统一比值为外接圆直径。",
+            "point_zh": "正弦定理中，边长与其对角正弦的比等于外接圆直径。求半径的平方时，要把整个比例式平方。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "正弦定理给出边长 $3$，除以每格长度 $2$ 得到格数。",
+            "point_zh": "外接圆直径 $2R=6$。由正弦定理，$a=2R\\sin30^\\circ=3$。每格代表 $2$ 个长度单位，所以占 $3/2$ 格。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在直角三角形中斜边正对 $90^\\circ$，斜边长等于外接圆直径。",
+            "point_zh": "题中给出的是半径还是直径？所求量的单位是什么？",
             "required": false
           }
         ],
@@ -10665,147 +10681,147 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "已知 $a=6,b=8$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=6,b=9$，求 $\\sin A/\\sin B$。",
+          "ok": "2/3",
+          "w1": "3/2",
+          "w2": "2/5",
+          "w3": "4/9",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=2/3$。"
         },
         {
           "val_v": 3,
-          "sc": "已知 $a=9,b=12$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=9,b=13$，求 $\\sin A/\\sin B$。",
+          "ok": "9/13",
+          "w1": "13/9",
+          "w2": "9/22",
+          "w3": "81/169",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=9/13$。"
         },
         {
           "val_v": 4,
-          "sc": "已知 $a=12,b=16$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=12,b=17$，求 $\\sin A/\\sin B$。",
+          "ok": "12/17",
+          "w1": "17/12",
+          "w2": "12/29",
+          "w3": "144/289",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=12/17$。"
         },
         {
           "val_v": 5,
-          "sc": "已知 $a=15,b=20$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=15,b=21$，求 $\\sin A/\\sin B$。",
+          "ok": "5/7",
+          "w1": "7/5",
+          "w2": "5/12",
+          "w3": "25/49",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=5/7$。"
         },
         {
           "val_v": 6,
-          "sc": "已知 $a=18,b=24$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=18,b=25$，求 $\\sin A/\\sin B$。",
+          "ok": "18/25",
+          "w1": "25/18",
+          "w2": "18/43",
+          "w3": "324/625",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=18/25$。"
         },
         {
           "val_v": 7,
-          "sc": "已知 $a=21,b=28$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=21,b=29$，求 $\\sin A/\\sin B$。",
+          "ok": "21/29",
+          "w1": "29/21",
+          "w2": "21/50",
+          "w3": "441/841",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=21/29$。"
         },
         {
           "val_v": 8,
-          "sc": "已知 $a=24,b=32$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=24,b=33$，求 $\\sin A/\\sin B$。",
+          "ok": "8/11",
+          "w1": "11/8",
+          "w2": "8/19",
+          "w3": "64/121",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=8/11$。"
         },
         {
           "val_v": 9,
-          "sc": "已知 $a=27,b=36$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=27,b=37$，求 $\\sin A/\\sin B$。",
+          "ok": "27/37",
+          "w1": "37/27",
+          "w2": "27/64",
+          "w3": "729/1369",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=27/37$。"
         },
         {
           "val_v": 10,
-          "sc": "已知 $a=30,b=40$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=30,b=41$，求 $\\sin A/\\sin B$。",
+          "ok": "30/41",
+          "w1": "41/30",
+          "w2": "30/71",
+          "w3": "900/1681",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=30/41$。"
         },
         {
           "val_v": 11,
-          "sc": "已知 $a=33,b=44$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=33,b=45$，求 $\\sin A/\\sin B$。",
+          "ok": "11/15",
+          "w1": "15/11",
+          "w2": "11/26",
+          "w3": "121/225",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=11/15$。"
         },
         {
           "val_v": 12,
-          "sc": "已知 $a=36,b=48$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=36,b=49$，求 $\\sin A/\\sin B$。",
+          "ok": "36/49",
+          "w1": "49/36",
+          "w2": "36/85",
+          "w3": "1296/2401",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=36/49$。"
         },
         {
           "val_v": 13,
-          "sc": "已知 $a=39,b=52$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=39,b=53$，求 $\\sin A/\\sin B$。",
+          "ok": "39/53",
+          "w1": "53/39",
+          "w2": "39/92",
+          "w3": "1521/2809",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=39/53$。"
         },
         {
           "val_v": 14,
-          "sc": "已知 $a=42,b=56$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=42,b=57$，求 $\\sin A/\\sin B$。",
+          "ok": "14/19",
+          "w1": "19/14",
+          "w2": "14/33",
+          "w3": "196/361",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=14/19$。"
         },
         {
           "val_v": 15,
-          "sc": "已知 $a=45,b=60$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=45,b=61$，求 $\\sin A/\\sin B$。",
+          "ok": "45/61",
+          "w1": "61/45",
+          "w2": "45/106",
+          "w3": "2025/3721",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=45/61$。"
         },
         {
           "val_v": 16,
-          "sc": "已知 $a=48,b=64$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=48,b=65$，求 $\\sin A/\\sin B$。",
+          "ok": "48/65",
+          "w1": "65/48",
+          "w2": "48/113",
+          "w3": "2304/4225",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=48/65$。"
         },
         {
           "val_v": 17,
-          "sc": "已知 $a=51,b=68$，求 $\\sin A/\\sin B$。",
-          "ok": "3/4",
-          "w1": "4/3",
-          "w2": "3/5",
-          "w3": "4/5",
-          "reason": "边与对角的正弦成正比，两边同除以比例因子 $2R$。"
+          "sc": "在 $\\triangle ABC$ 中，$a=51,b=69$，求 $\\sin A/\\sin B$。",
+          "ok": "17/23",
+          "w1": "23/17",
+          "w2": "17/40",
+          "w3": "289/529",
+          "reason": "三角形中 $\\sin B>0$ 且 $b>0$。由正弦定理，两组边和对应正弦的比值都等于外接圆直径，故 $\\sin A/\\sin B=a/b=17/23$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10815,46 +10831,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t07.s2",
-          "prompt_zh": "三角形中已知 $\\sin A=\\sin B$，能推出什么？",
-          "action_zh": "$a=b$。",
-          "why_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+          "prompt_zh": "在 $\\triangle ABC$ 中，$a:b$ 恒等于下面哪个比？",
+          "action_zh": "$\\sin A:\\sin B$。",
+          "why_zh": "边与其对角正弦成正比，两个比的先后顺序应相同。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$a=b$",
-            "B": "$A=B=90^\\circ$",
-            "C": "$A+B=180^\\circ$"
+            "A": "$\\sin A:\\sin B$",
+            "B": "$\\sin B:\\sin A$",
+            "C": "$\\cos A:\\cos B$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "hm_trig_induction_sign"
+            "B": "converse_confusion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角。",
-              "text_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角。"
+              "prompt_zh": "边长比的前项是哪一条边，对应哪个角？",
+              "text_zh": "边长比的前项是哪一条边，对应哪个角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形内角满足 $\\sin(A+B)=\\sin C$ 吗？",
-              "text_zh": "三角形内角满足 $\\sin(A+B)=\\sin C$ 吗？",
+              "prompt_zh": "已知两边的比和两边长度之和，先用长度之和除以什么可以确定每份的长度？",
+              "text_zh": "已知两边的比和两边长度之和，先用长度之和除以什么可以确定每份的长度？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "份数之差",
+                "总份数"
               ],
-              "sub_expected": "是",
+              "sub_expected": "总份数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$a=b$。把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
-              "text_zh": "$a=b$。把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。"
+              "prompt_zh": "$\\sin A:\\sin B$。边与其对角正弦成正比，两个比的先后顺序应相同。",
+              "text_zh": "$\\sin A:\\sin B$。边与其对角正弦成正比，两个比的先后顺序应相同。"
             }
           ]
         },
@@ -10864,7 +10880,7 @@
           "kc_id": "h_math.u05.t07.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+          "why_zh": "非退化三角形中，三条边和三个内角的正弦都为正。把每条边与它的对角配对，按相同顺序取比。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10876,35 +10892,35 @@
           "expected_answer": "D",
           "distractor_misconceptions": {
             "A": "formula_misapplied",
-            "B": "hm_trig_induction_sign",
-            "C": "hm_trig_quadrant_sign"
+            "B": "converse_confusion",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
-              "text_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。"
+              "prompt_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。",
+              "text_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形中已知 $\\sin A=\\sin B$，能推出什么？",
-              "text_zh": "三角形中已知 $\\sin A=\\sin B$，能推出什么？",
+              "prompt_zh": "在 $\\triangle ABC$ 中，$a:b$ 恒等于下面哪个比？",
+              "text_zh": "在 $\\triangle ABC$ 中，$a:b$ 恒等于下面哪个比？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$a=b$",
-                "$A=B=90^\\circ$",
-                "$A+B=180^\\circ$"
+                "$\\sin A:\\sin B$",
+                "$\\sin B:\\sin A$",
+                "$\\cos A:\\cos B$"
               ],
-              "sub_expected": "$a=b$",
+              "sub_expected": "$\\sin A:\\sin B$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -10918,12 +10934,12 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
@@ -10942,13 +10958,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -10960,7 +10976,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+          "point_zh": "非退化三角形中，三条边和三个内角的正弦都为正。把每条边与它的对角配对，按相同顺序取比。",
           "required": true
         },
         {
@@ -10970,11 +10986,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角。",
+          "point_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:Rational(3*val_v,4*val_v)",
+      "reference_solver": "sympy:Rational(3*val_v,4*val_v+1)",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u05.t07.s2",
         "atlas_kc_id": "h_math.u05.t07.s2",
@@ -10991,13 +11007,13 @@
         "stem_zh": "在 $\\triangle ABC$ 中 $\\sin A:\\sin B=2:3$，且 $a+b=10$，求 $a$。",
         "expected_answer": "4",
         "final_answer": "4",
-        "action_zh": "由正弦定理知 $a:b=2:3$。每份为 $2$，故 $a=2\\times 2$。",
-        "why_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+        "action_zh": "由正弦定理，$a:b=2:3$。两边之和为 $10$，故每份为 $10/(2+3)=2$，所以 $a=4$。",
+        "why_zh": "非退化三角形中，三条边和三个内角的正弦都为正。把每条边与它的对角配对，按相同顺序取比。",
         "final_options": [
           {
             "key": "A",
-            "text": "10/3",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "6",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "B",
@@ -11006,12 +11022,12 @@
           },
           {
             "key": "C",
-            "text": "6",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "10",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "5",
+            "text": "2",
             "misconception_code": "formula_misapplied"
           }
         ],
@@ -11020,45 +11036,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t07.s2",
-            "prompt_zh": "三角形内角满足 $\\sin(A+B)=\\sin C$ 吗？",
-            "action_zh": "是。把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
-            "why_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+            "prompt_zh": "已知两边的比和两边长度之和，先用长度之和除以什么可以确定每份的长度？",
+            "action_zh": "总份数。",
+            "why_zh": "和由所有份数共同组成，所以要除以份数之和。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "份数之差",
+              "B": "总份数"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_induction_sign"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角",
-                "text_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角"
+                "prompt_zh": "已知总长覆盖的是其中一边，还是两条边？",
+                "text_zh": "已知总长覆盖的是其中一边，还是两条边？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形中已知 $\\sin A=\\sin B$，能推出什么？",
-                "text_zh": "三角形中已知 $\\sin A=\\sin B$，能推出什么？",
+                "prompt_zh": "在 $\\triangle ABC$ 中，$a:b$ 恒等于下面哪个比？",
+                "text_zh": "在 $\\triangle ABC$ 中，$a:b$ 恒等于下面哪个比？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$a=b$",
-                  "$A+B=180^\\circ$",
-                  "$A=B=90^\\circ$"
+                  "$\\sin A:\\sin B$",
+                  "$\\sin B:\\sin A$",
+                  "$\\cos A:\\cos B$"
                 ],
-                "sub_expected": "$a=b$",
+                "sub_expected": "$\\sin A:\\sin B$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
-                "text_zh": "是。把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。"
+                "prompt_zh": "总份数。和由所有份数共同组成，所以要除以份数之和。",
+                "text_zh": "总份数。和由所有份数共同组成，所以要除以份数之和。"
               }
             ]
           },
@@ -11067,47 +11083,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t07.s2",
             "prompt_zh": "在 $\\triangle ABC$ 中 $\\sin A:\\sin B=2:3$，且 $a+b=10$，求 $a$。",
-            "action_zh": "由正弦定理知 $a:b=2:3$。每份为 $2$，故 $a=2\\times 2$。",
-            "why_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+            "action_zh": "由正弦定理，$a:b=2:3$。两边之和为 $10$，故每份为 $10/(2+3)=2$，所以 $a=4$。",
+            "why_zh": "非退化三角形中，三条边和三个内角的正弦都为正。把每条边与它的对角配对，按相同顺序取比。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "10/3",
+              "A": "6",
               "B": "4",
-              "C": "6",
-              "D": "5"
+              "C": "10",
+              "D": "2"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "C": "hm_trig_induction_sign",
+              "A": "converse_confusion",
+              "C": "domain_boundary_omitted",
               "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
-                "text_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。"
+                "prompt_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。",
+                "text_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形内角满足 $\\sin(A+B)=\\sin C$ 吗？",
-                "text_zh": "三角形内角满足 $\\sin(A+B)=\\sin C$ 吗？",
+                "prompt_zh": "已知两边的比和两边长度之和，先用长度之和除以什么可以确定每份的长度？",
+                "text_zh": "已知两边的比和两边长度之和，先用长度之和除以什么可以确定每份的长度？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "份数之差",
+                  "总份数"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "总份数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由正弦定理知 $a:b=2:3$。每份为 $2$，故 $a=2\\times 2$。因此，答案为$4$。",
-                "text_zh": "由正弦定理知 $a:b=2:3$。每份为 $2$，故 $a=2\\times 2$。因此，答案为$4$。"
+                "prompt_zh": "由正弦定理，$a:b=2:3$。两边之和为 $10$，故每份为 $10/(2+3)=2$，所以 $a=4$。所以选 4。",
+                "text_zh": "由正弦定理，$a:b=2:3$。两边之和为 $10$，故每份为 $10/(2+3)=2$，所以 $a=4$。所以选 4。"
               }
             ]
           }
@@ -11115,17 +11131,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把同一三角形的边统一换成 $2R$ 乘对应角的正弦，齐次等式可约去公共因子。",
+            "point_zh": "非退化三角形中，三条边和三个内角的正弦都为正。把每条边与它的对角配对，按相同顺序取比。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由正弦定理知 $a:b=2:3$。每份为 $2$，故 $a=2\\times 2$。",
+            "point_zh": "由正弦定理，$a:b=2:3$。两边之和为 $10$，故每份为 $10/(2+3)=2$，所以 $a=4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两个内角不能互补，否则第三角为零，因此三角形中等正弦对应等角。",
+            "point_zh": "写下正弦定理，先对齐边与角，再看题目给的是长度还是比例。",
             "required": false
           }
         ],
@@ -11749,147 +11765,179 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "给定 $A=30^\\circ,b=8,a=6$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=4,b=8$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $4$，有 $4<6<8$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=4$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+          "val_a": 4,
+          "val_b": 8
         },
         {
           "val_v": 3,
-          "sc": "给定 $A=30^\\circ,b=12,a=9$，能构成多少个形状不同的三角形？",
+          "sc": "给定 $A=30^\\circ,a=9,b=12$，能构成几个非退化三角形（全等的只计一个）？",
           "ok": "2",
           "w1": "0",
           "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $6$，有 $6<9<12$，圆与射线有两个正向交点。"
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=6$。$h<a<b$，圆与射线有两个不同的正向交点。两种构形的角 $B$ 互补，都使 $A+B<180^\\circ$。",
+          "val_a": 9,
+          "val_b": 12
         },
         {
           "val_v": 4,
-          "sc": "给定 $A=30^\\circ,b=16,a=12$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=16,b=16$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $8$，有 $8<12<16$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=8$。$a=b$，一个交点与 $A$ 重合，导致 $c=0$，必须排除。只有另一个交点能构成三角形。",
+          "val_a": 16,
+          "val_b": 16
         },
         {
           "val_v": 5,
-          "sc": "给定 $A=30^\\circ,b=20,a=15$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=25,b=20$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $10$，有 $10<15<20$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=10$。$a>b$，点 $A$ 在圆内，射线与圆只有一个交点，另一交点在反向延长线上。",
+          "val_a": 25,
+          "val_b": 20
         },
         {
           "val_v": 6,
-          "sc": "给定 $A=30^\\circ,b=24,a=18$，能构成多少个形状不同的三角形？",
-          "ok": "2",
-          "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $12$，有 $12<18<24$，圆与射线有两个正向交点。"
+          "sc": "给定 $A=30^\\circ,a=6,b=24$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=12$。$a<h$，圆与直线不相交。",
+          "val_a": 6,
+          "val_b": 24
         },
         {
           "val_v": 7,
-          "sc": "给定 $A=30^\\circ,b=28,a=21$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=14,b=28$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $14$，有 $14<21<28$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=14$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+          "val_a": 14,
+          "val_b": 28
         },
         {
           "val_v": 8,
-          "sc": "给定 $A=30^\\circ,b=32,a=24$，能构成多少个形状不同的三角形？",
+          "sc": "给定 $A=30^\\circ,a=24,b=32$，能构成几个非退化三角形（全等的只计一个）？",
           "ok": "2",
           "w1": "0",
           "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $16$，有 $16<24<32$，圆与射线有两个正向交点。"
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=16$。$h<a<b$，圆与射线有两个不同的正向交点。两种构形的角 $B$ 互补，都使 $A+B<180^\\circ$。",
+          "val_a": 24,
+          "val_b": 32
         },
         {
           "val_v": 9,
-          "sc": "给定 $A=30^\\circ,b=36,a=27$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=36,b=36$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $18$，有 $18<27<36$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=18$。$a=b$，一个交点与 $A$ 重合，导致 $c=0$，必须排除。只有另一个交点能构成三角形。",
+          "val_a": 36,
+          "val_b": 36
         },
         {
           "val_v": 10,
-          "sc": "给定 $A=30^\\circ,b=40,a=30$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=50,b=40$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $20$，有 $20<30<40$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=20$。$a>b$，点 $A$ 在圆内，射线与圆只有一个交点，另一交点在反向延长线上。",
+          "val_a": 50,
+          "val_b": 40
         },
         {
           "val_v": 11,
-          "sc": "给定 $A=30^\\circ,b=44,a=33$，能构成多少个形状不同的三角形？",
-          "ok": "2",
-          "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $22$，有 $22<33<44$，圆与射线有两个正向交点。"
+          "sc": "给定 $A=30^\\circ,a=11,b=44$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=22$。$a<h$，圆与直线不相交。",
+          "val_a": 11,
+          "val_b": 44
         },
         {
           "val_v": 12,
-          "sc": "给定 $A=30^\\circ,b=48,a=36$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=24,b=48$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $24$，有 $24<36<48$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=24$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+          "val_a": 24,
+          "val_b": 48
         },
         {
           "val_v": 13,
-          "sc": "给定 $A=30^\\circ,b=52,a=39$，能构成多少个形状不同的三角形？",
+          "sc": "给定 $A=30^\\circ,a=39,b=52$，能构成几个非退化三角形（全等的只计一个）？",
           "ok": "2",
           "w1": "0",
           "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $26$，有 $26<39<52$，圆与射线有两个正向交点。"
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=26$。$h<a<b$，圆与射线有两个不同的正向交点。两种构形的角 $B$ 互补，都使 $A+B<180^\\circ$。",
+          "val_a": 39,
+          "val_b": 52
         },
         {
           "val_v": 14,
-          "sc": "给定 $A=30^\\circ,b=56,a=42$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=56,b=56$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $28$，有 $28<42<56$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=28$。$a=b$，一个交点与 $A$ 重合，导致 $c=0$，必须排除。只有另一个交点能构成三角形。",
+          "val_a": 56,
+          "val_b": 56
         },
         {
           "val_v": 15,
-          "sc": "给定 $A=30^\\circ,b=60,a=45$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=75,b=60$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $30$，有 $30<45<60$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=30$。$a>b$，点 $A$ 在圆内，射线与圆只有一个交点，另一交点在反向延长线上。",
+          "val_a": 75,
+          "val_b": 60
         },
         {
           "val_v": 16,
-          "sc": "给定 $A=30^\\circ,b=64,a=48$，能构成多少个形状不同的三角形？",
-          "ok": "2",
-          "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $32$，有 $32<48<64$，圆与射线有两个正向交点。"
+          "sc": "给定 $A=30^\\circ,a=16,b=64$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=32$。$a<h$，圆与直线不相交。",
+          "val_a": 16,
+          "val_b": 64
         },
         {
           "val_v": 17,
-          "sc": "给定 $A=30^\\circ,b=68,a=51$，能构成多少个形状不同的三角形？",
-          "ok": "2",
+          "sc": "给定 $A=30^\\circ,a=34,b=68$，能构成几个非退化三角形（全等的只计一个）？",
+          "ok": "1",
           "w1": "0",
-          "w2": "1",
-          "w3": "还缺另一边，不能确定",
-          "reason": "固定高度为 $34$，有 $34<51<68$，圆与射线有两个正向交点。"
+          "w2": "2",
+          "w3": "3",
+          "reason": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=34$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+          "val_a": 34,
+          "val_b": 68
         }
       ],
       "stem_zh_template": "{sc}",
@@ -11899,46 +11947,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t08.s1",
-          "prompt_zh": "已知锐角 $A$、边 $b$ 和 $A$ 的对边 $a$，哪个条件恰好给出两个解？",
-          "action_zh": "$b\\sin A<a<b$。",
-          "why_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+          "prompt_zh": "在三角形中，已知锐角 $A$ 和 $b=AC$，点 $C$ 到直线 $AB$ 的距离是多少？",
+          "action_zh": "$b\\sin A$。",
+          "why_zh": "在垂足、角的顶点和已知点构成的直角三角形中，高是这个锐角的对边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$b\\sin A<a<b$",
-            "B": "$a=b\\sin A$",
-            "C": "$a\\ge b$"
+            "A": "$b\\sin A$",
+            "B": "$b\\cos A$",
+            "C": "$b/\\sin A$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_law_sine_ambiguous",
-            "C": "hm_trig_quadrant_sign"
+            "B": "formula_misapplied",
+            "C": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立。",
-              "text_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立。"
+              "prompt_zh": "高与斜边之比对应哪一个三角函数？",
+              "text_zh": "高与斜边之比对应哪一个三角函数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两条边及其中一条的对角总能唯一确定三角形吗？",
-              "text_zh": "两条边及其中一条的对角总能唯一确定三角形吗？",
+              "prompt_zh": "作图求解时，圆与边所在射线相切，切点不同于起点。这个切点应计几次？",
+              "text_zh": "作图求解时，圆与边所在射线相切，切点不同于起点。这个切点应计几次？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "一次",
+                "两次"
               ],
-              "sub_expected": "否",
+              "sub_expected": "一次",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$b\\sin A<a<b$。把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
-              "text_zh": "$b\\sin A<a<b$。把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。"
+              "prompt_zh": "$b\\sin A$。在垂足、角的顶点和已知点构成的直角三角形中，高是这个锐角的对边。",
+              "text_zh": "$b\\sin A$。在垂足、角的顶点和已知点构成的直角三角形中，高是这个锐角的对边。"
             }
           ]
         },
@@ -11948,7 +11996,7 @@
           "kc_id": "h_math.u05.t08.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+          "why_zh": "给定锐角、它的对边和一条邻边时，可用圆与正向射线的交点计数。起点不算，切点只算一次。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -11959,36 +12007,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "hm_law_sine_ambiguous",
-            "D": "domain_boundary_omitted"
+            "B": "hm_law_sine_ambiguous",
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
-              "text_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。"
+              "prompt_zh": "比较对边长与高，再与另一条已知边长比较。",
+              "text_zh": "比较对边长与高，再与另一条已知边长比较。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "已知锐角 $A$、边 $b$ 和 $A$ 的对边 $a$，哪个条件恰好给出两个解？",
-              "text_zh": "已知锐角 $A$、边 $b$ 和 $A$ 的对边 $a$，哪个条件恰好给出两个解？",
+              "prompt_zh": "在三角形中，已知锐角 $A$ 和 $b=AC$，点 $C$ 到直线 $AB$ 的距离是多少？",
+              "text_zh": "在三角形中，已知锐角 $A$ 和 $b=AC$，点 $C$ 到直线 $AB$ 的距离是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$b\\sin A<a<b$",
-                "$a=b\\sin A$",
-                "$a\\ge b$"
+                "$b\\sin A$",
+                "$b\\cos A$",
+                "$b/\\sin A$"
               ],
-              "sub_expected": "$b\\sin A<a<b$",
+              "sub_expected": "$b\\sin A$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -12002,17 +12050,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_law_sine_ambiguous"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -12026,25 +12074,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_law_sine_ambiguous"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+          "point_zh": "给定锐角、它的对边和一条邻边时，可用圆与正向射线的交点计数。起点不算，切点只算一次。",
           "required": true
         },
         {
@@ -12054,11 +12102,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立。",
+          "point_zh": "比较对边长与高，再与另一条已知边长比较。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:Piecewise((2,And(3*val_v>4*val_v*sin(pi/6),3*val_v<4*val_v)),(1,True))",
+      "reference_solver": "sympy:Piecewise((0,val_a<val_b*sin(pi/6)),(2,And(val_a>val_b*sin(pi/6),val_a<val_b)),(1,True))",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u05.t08.s1",
         "atlas_kc_id": "h_math.u05.t08.s1",
@@ -12072,26 +12120,26 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "给定 $A=30^\\circ,b=4,a=2$，求符合条件的三角形个数。",
+        "stem_zh": "给定 $A=30^\\circ,a=2,b=4$，能构成几个非退化三角形（全等的只计一个）？",
         "expected_answer": "1",
         "final_answer": "1",
-        "action_zh": "此时 $a=b\\sin A$，辅助圆与射线相切，只有一个直角三角形。",
-        "why_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+        "action_zh": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=2$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+        "why_zh": "给定锐角、它的对边和一条邻边时，可用圆与正向射线的交点计数。起点不算，切点只算一次。",
         "final_options": [
           {
             "key": "A",
-            "text": "无穷多个",
+            "text": "0",
             "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "B",
             "text": "2",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "misconception_code": "hm_law_sine_ambiguous"
           },
           {
             "key": "C",
-            "text": "0",
-            "misconception_code": "hm_law_sine_ambiguous"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -12104,14 +12152,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t08.s1",
-            "prompt_zh": "两条边及其中一条的对角总能唯一确定三角形吗？",
-            "action_zh": "否。把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
-            "why_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+            "prompt_zh": "作图求解时，圆与边所在射线相切，切点不同于起点。这个切点应计几次？",
+            "action_zh": "一次。",
+            "why_zh": "相切时两个交点重合，只形成一种三角形。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "一次",
+              "B": "两次"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -12121,28 +12169,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立",
-                "text_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立"
+                "prompt_zh": "同一个位置能给出两种不同的边长吗？",
+                "text_zh": "同一个位置能给出两种不同的边长吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "已知锐角 $A$、边 $b$ 和 $A$ 的对边 $a$，哪个条件恰好给出两个解？",
-                "text_zh": "已知锐角 $A$、边 $b$ 和 $A$ 的对边 $a$，哪个条件恰好给出两个解？",
+                "prompt_zh": "在三角形中，已知锐角 $A$ 和 $b=AC$，点 $C$ 到直线 $AB$ 的距离是多少？",
+                "text_zh": "在三角形中，已知锐角 $A$ 和 $b=AC$，点 $C$ 到直线 $AB$ 的距离是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$b\\sin A<a<b$",
-                  "$a=b\\sin A$",
-                  "$a\\ge b$"
+                  "$b\\sin A$",
+                  "$b\\cos A$",
+                  "$b/\\sin A$"
                 ],
-                "sub_expected": "$b\\sin A<a<b$",
+                "sub_expected": "$b\\sin A$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
-                "text_zh": "否。把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。"
+                "prompt_zh": "一次。相切时两个交点重合，只形成一种三角形。",
+                "text_zh": "一次。相切时两个交点重合，只形成一种三角形。"
               }
             ]
           },
@@ -12150,48 +12198,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u05.t08.s1",
-            "prompt_zh": "给定 $A=30^\\circ,b=4,a=2$，求符合条件的三角形个数。",
-            "action_zh": "此时 $a=b\\sin A$，辅助圆与射线相切，只有一个直角三角形。",
-            "why_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+            "prompt_zh": "给定 $A=30^\\circ,a=2,b=4$，能构成几个非退化三角形（全等的只计一个）？",
+            "action_zh": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=2$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
+            "why_zh": "给定锐角、它的对边和一条邻边时，可用圆与正向射线的交点计数。起点不算，切点只算一次。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "无穷多个",
+              "A": "0",
               "B": "2",
-              "C": "0",
+              "C": "3",
               "D": "1"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "domain_boundary_omitted",
-              "B": "hm_trig_quadrant_sign",
-              "C": "hm_law_sine_ambiguous"
+              "B": "hm_law_sine_ambiguous",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
-                "text_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。"
+                "prompt_zh": "比较对边长与高，再与另一条已知边长比较。",
+                "text_zh": "比较对边长与高，再与另一条已知边长比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两条边及其中一条的对角总能唯一确定三角形吗？",
-                "text_zh": "两条边及其中一条的对角总能唯一确定三角形吗？",
+                "prompt_zh": "作图求解时，圆与边所在射线相切，切点不同于起点。这个切点应计几次？",
+                "text_zh": "作图求解时，圆与边所在射线相切，切点不同于起点。这个切点应计几次？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "一次",
+                  "两次"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "一次",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "此时 $a=b\\sin A$，辅助圆与射线相切，只有一个直角三角形。因此，答案为$1$。",
-                "text_zh": "此时 $a=b\\sin A$，辅助圆与射线相切，只有一个直角三角形。因此，答案为$1$。"
+                "prompt_zh": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=2$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。所以选 1。",
+                "text_zh": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=2$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。所以选 1。"
               }
             ]
           }
@@ -12199,17 +12247,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把一条边固定，另一边作圆半径，数圆与射线的有效交点，切点和射线起点要单独判断。",
+            "point_zh": "给定锐角、它的对边和一条邻边时，可用圆与正向射线的交点计数。起点不算，切点只算一次。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "此时 $a=b\\sin A$，辅助圆与射线相切，只有一个直角三角形。",
+            "point_zh": "作射线 $AB$，作 $AC=b$ 使 $\\angle BAC=30^\\circ$，从 $C$ 作垂线。以 $C$ 为圆心、$a$ 为半径作圆。高 $h=b\\sin30^\\circ=2$。$a=h<b$，圆与射线相切，垂足在射线上且不同于 $A$，只得到一个直角三角形。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$A=30^\\circ,b=4,a=3$ 时，高为 $2$，两种构型都成立。",
+            "point_zh": "比较对边长与高，再与另一条已知边长比较。",
             "required": false
           }
         ],
@@ -12243,8 +12291,8 @@
           "ok": "6",
           "w1": "12",
           "w2": "24",
-          "w3": "5",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $2\\times 3$。"
+          "w3": "3",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $4\\times6\\times(1/2)/2=6$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 3,
@@ -12253,8 +12301,8 @@
           "ok": "12",
           "w1": "24",
           "w2": "48",
-          "w3": "7",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $3\\times 4$。"
+          "w3": "6",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $6\\times8\\times(1/2)/2=12$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 4,
@@ -12263,8 +12311,8 @@
           "ok": "20",
           "w1": "40",
           "w2": "80",
-          "w3": "9",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $4\\times 5$。"
+          "w3": "10",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $8\\times10\\times(1/2)/2=20$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 5,
@@ -12273,8 +12321,8 @@
           "ok": "30",
           "w1": "60",
           "w2": "120",
-          "w3": "11",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $5\\times 6$。"
+          "w3": "15",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $10\\times12\\times(1/2)/2=30$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 6,
@@ -12283,8 +12331,8 @@
           "ok": "42",
           "w1": "84",
           "w2": "168",
-          "w3": "13",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $6\\times 7$。"
+          "w3": "21",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $12\\times14\\times(1/2)/2=42$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 7,
@@ -12293,8 +12341,8 @@
           "ok": "56",
           "w1": "112",
           "w2": "224",
-          "w3": "15",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $7\\times 8$。"
+          "w3": "28",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $14\\times16\\times(1/2)/2=56$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 8,
@@ -12303,8 +12351,8 @@
           "ok": "72",
           "w1": "144",
           "w2": "288",
-          "w3": "17",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $8\\times 9$。"
+          "w3": "36",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $16\\times18\\times(1/2)/2=72$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 9,
@@ -12313,8 +12361,8 @@
           "ok": "90",
           "w1": "180",
           "w2": "360",
-          "w3": "19",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $9\\times 10$。"
+          "w3": "45",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $18\\times20\\times(1/2)/2=90$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 10,
@@ -12323,8 +12371,8 @@
           "ok": "110",
           "w1": "220",
           "w2": "440",
-          "w3": "21",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $10\\times 11$。"
+          "w3": "55",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $20\\times22\\times(1/2)/2=110$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 11,
@@ -12333,8 +12381,8 @@
           "ok": "132",
           "w1": "264",
           "w2": "528",
-          "w3": "23",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $11\\times 12$。"
+          "w3": "66",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $22\\times24\\times(1/2)/2=132$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 12,
@@ -12343,8 +12391,8 @@
           "ok": "156",
           "w1": "312",
           "w2": "624",
-          "w3": "25",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $12\\times 13$。"
+          "w3": "78",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $24\\times26\\times(1/2)/2=156$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 13,
@@ -12353,8 +12401,8 @@
           "ok": "182",
           "w1": "364",
           "w2": "728",
-          "w3": "27",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $13\\times 14$。"
+          "w3": "91",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $26\\times28\\times(1/2)/2=182$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 2,
@@ -12363,8 +12411,8 @@
           "ok": "8",
           "w1": "16",
           "w2": "32",
-          "w3": "6",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $2\\times 4$。"
+          "w3": "4",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $4\\times8\\times(1/2)/2=8$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 3,
@@ -12373,8 +12421,8 @@
           "ok": "15",
           "w1": "30",
           "w2": "60",
-          "w3": "8",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $3\\times 5$。"
+          "w3": "15/2",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $6\\times10\\times(1/2)/2=15$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 4,
@@ -12383,8 +12431,8 @@
           "ok": "24",
           "w1": "48",
           "w2": "96",
-          "w3": "10",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $4\\times 6$。"
+          "w3": "12",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $8\\times12\\times(1/2)/2=24$。角度为补角时正弦相同，面积也相同。"
         },
         {
           "val_v": 5,
@@ -12393,8 +12441,8 @@
           "ok": "35",
           "w1": "70",
           "w2": "140",
-          "w3": "12",
-          "reason": "两边相乘后乘夹角正弦，再取一半，所得为 $5\\times 7$。"
+          "w3": "35/2",
+          "reason": "因为 $\\sin30^\\circ=1/2>0$，所以三角形面积为 $10\\times14\\times(1/2)/2=35$。角度为补角时正弦相同，面积也相同。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12404,46 +12452,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t08.s2",
-          "prompt_zh": "计算三角形面积时，在 $\\tfrac12 ab\\sin C$ 中角 $C$ 与 $a,b$ 是什么关系？",
-          "action_zh": "两边的夹角。",
-          "why_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+          "prompt_zh": "三角形的边 $a,b$ 夹角为 $C$。以 $a$ 为底，对应的高是多少？",
+          "action_zh": "$b\\sin C$。",
+          "why_zh": "把另一边沿垂直于底边的方向分解，垂直分量的长度就是高。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "边 $b$ 的对角",
-            "B": "边 $a$ 的对角",
-            "C": "两边的夹角"
+            "A": "$b\\cos C$",
+            "B": "$a\\sin C$",
+            "C": "$b\\sin C$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_law_sine_ambiguous",
-            "B": "hm_law_cos_sign_or_2ab_err"
+            "A": "formula_misapplied",
+            "B": "hm_vector_angle_origin"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$。",
-              "text_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$。"
+              "prompt_zh": "计算高用的是哪一条邻边？",
+              "text_zh": "计算高用的是哪一条邻边？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两边固定时，用互补的夹角能得到相同的面积吗？",
-              "text_zh": "两边固定时，用互补的夹角能得到相同的面积吗？",
+              "prompt_zh": "两邻边固定，把夹角换成补角，面积怎样变化？",
+              "text_zh": "两邻边固定，把夹角换成补角，面积怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "变为相反数",
+                "保持不变"
               ],
-              "sub_expected": "是",
+              "sub_expected": "保持不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两边的夹角。高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
-              "text_zh": "两边的夹角。高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。"
+              "prompt_zh": "$b\\sin C$。把另一边沿垂直于底边的方向分解，垂直分量的长度就是高。",
+              "text_zh": "$b\\sin C$。把另一边沿垂直于底边的方向分解，垂直分量的长度就是高。"
             }
           ]
         },
@@ -12453,7 +12501,7 @@
           "kc_id": "h_math.u05.t08.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+          "why_zh": "面积等于两边乘积的一半再乘夹角的正弦。三角形内角正弦为正，已知面积反求边长时才可相除。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -12464,36 +12512,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "C": "hm_law_cos_sign_or_2ab_err",
-            "D": "hm_law_sine_ambiguous"
+            "A": "converse_confusion",
+            "C": "formula_misapplied",
+            "D": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
-              "text_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。"
+              "prompt_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。",
+              "text_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算三角形面积时，在 $\\tfrac12 ab\\sin C$ 中角 $C$ 与 $a,b$ 是什么关系？",
-              "text_zh": "计算三角形面积时，在 $\\tfrac12 ab\\sin C$ 中角 $C$ 与 $a,b$ 是什么关系？",
+              "prompt_zh": "三角形的边 $a,b$ 夹角为 $C$。以 $a$ 为底，对应的高是多少？",
+              "text_zh": "三角形的边 $a,b$ 夹角为 $C$。以 $a$ 为底，对应的高是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "边 $b$ 的对角",
-                "边 $a$ 的对角",
-                "两边的夹角"
+                "$b\\cos C$",
+                "$a\\sin C$",
+                "$b\\sin C$"
               ],
-              "sub_expected": "两边的夹角",
+              "sub_expected": "$b\\sin C$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -12502,7 +12550,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "converse_confusion"
         },
         {
           "key": "B",
@@ -12512,12 +12560,12 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_law_cos_sign_or_2ab_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "eedi_choices": [
@@ -12525,7 +12573,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "converse_confusion"
         },
         {
           "is_correct": true,
@@ -12537,19 +12585,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_law_cos_sign_or_2ab_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "domain_boundary_omitted"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+          "point_zh": "面积等于两边乘积的一半再乘夹角的正弦。三角形内角正弦为正，已知面积反求边长时才可相除。",
           "required": true
         },
         {
@@ -12559,7 +12607,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$。",
+          "point_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。",
           "required": false
         }
       ],
@@ -12580,13 +12628,13 @@
         "stem_zh": "三角形面积为 $6$，夹角为 $150^\\circ$ 的两边中有一条长 $4$，求另一条边长。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "$\\sin150^\\circ=1/2$，故面积等于已知边与待求边乘积的四分之一。",
-        "why_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+        "action_zh": "夹角为钝角但正弦为正。由面积公式 $6=4\\times b\\times\\sin150^\\circ/2=4b/4$，解得 $b=6>0$。",
+        "why_zh": "面积等于两边乘积的一半再乘夹角的正弦。三角形内角正弦为正，已知面积反求边长时才可相除。",
         "final_options": [
           {
             "key": "A",
-            "text": "4",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -12595,13 +12643,13 @@
           },
           {
             "key": "C",
-            "text": "3",
-            "misconception_code": "hm_law_cos_sign_or_2ab_err"
+            "text": "12",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "D",
-            "text": "12",
-            "misconception_code": "hm_law_sine_ambiguous"
+            "text": "3/2",
+            "misconception_code": "converse_confusion"
           }
         ],
         "steps": [
@@ -12609,45 +12657,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t08.s2",
-            "prompt_zh": "两边固定时，用互补的夹角能得到相同的面积吗？",
-            "action_zh": "是。高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
-            "why_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+            "prompt_zh": "两邻边固定，把夹角换成补角，面积怎样变化？",
+            "action_zh": "保持不变。",
+            "why_zh": "互补角的正弦相等。两个角均为三角形内角时，结果都为正。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "变为相反数",
+              "B": "保持不变"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_law_cos_sign_or_2ab_err"
+              "A": "hm_trig_quadrant_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$",
-                "text_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$"
+                "prompt_zh": "令其中一个夹角为三十度，它的补角正弦是多少？",
+                "text_zh": "令其中一个夹角为三十度，它的补角正弦是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算三角形面积时，在 $\\tfrac12 ab\\sin C$ 中角 $C$ 与 $a,b$ 是什么关系？",
-                "text_zh": "计算三角形面积时，在 $\\tfrac12 ab\\sin C$ 中角 $C$ 与 $a,b$ 是什么关系？",
+                "prompt_zh": "三角形的边 $a,b$ 夹角为 $C$。以 $a$ 为底，对应的高是多少？",
+                "text_zh": "三角形的边 $a,b$ 夹角为 $C$。以 $a$ 为底，对应的高是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两边的夹角",
-                  "边 $b$ 的对角",
-                  "边 $a$ 的对角"
+                  "$b\\cos C$",
+                  "$a\\sin C$",
+                  "$b\\sin C$"
                 ],
-                "sub_expected": "两边的夹角",
+                "sub_expected": "$b\\sin C$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
-                "text_zh": "是。高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。"
+                "prompt_zh": "保持不变。互补角的正弦相等。两个角均为三角形内角时，结果都为正。",
+                "text_zh": "保持不变。互补角的正弦相等。两个角均为三角形内角时，结果都为正。"
               }
             ]
           },
@@ -12656,47 +12704,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t08.s2",
             "prompt_zh": "三角形面积为 $6$，夹角为 $150^\\circ$ 的两边中有一条长 $4$，求另一条边长。",
-            "action_zh": "$\\sin150^\\circ=1/2$，故面积等于已知边与待求边乘积的四分之一。",
-            "why_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+            "action_zh": "夹角为钝角但正弦为正。由面积公式 $6=4\\times b\\times\\sin150^\\circ/2=4b/4$，解得 $b=6>0$。",
+            "why_zh": "面积等于两边乘积的一半再乘夹角的正弦。三角形内角正弦为正，已知面积反求边长时才可相除。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "4",
+              "A": "3",
               "B": "6",
-              "C": "3",
-              "D": "12"
+              "C": "12",
+              "D": "3/2"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "C": "hm_law_cos_sign_or_2ab_err",
-              "D": "hm_law_sine_ambiguous"
+              "A": "formula_misapplied",
+              "C": "domain_boundary_omitted",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
-                "text_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。"
+                "prompt_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。",
+                "text_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两边固定时，用互补的夹角能得到相同的面积吗？",
-                "text_zh": "两边固定时，用互补的夹角能得到相同的面积吗？",
+                "prompt_zh": "两邻边固定，把夹角换成补角，面积怎样变化？",
+                "text_zh": "两邻边固定，把夹角换成补角，面积怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "变为相反数",
+                  "保持不变"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "保持不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "$\\sin150^\\circ=1/2$，故面积等于已知边与待求边乘积的四分之一。因此，答案为$6$。",
-                "text_zh": "$\\sin150^\\circ=1/2$，故面积等于已知边与待求边乘积的四分之一。因此，答案为$6$。"
+                "prompt_zh": "夹角为钝角但正弦为正。由面积公式 $6=4\\times b\\times\\sin150^\\circ/2=4b/4$，解得 $b=6>0$。所以选 6。",
+                "text_zh": "夹角为钝角但正弦为正。由面积公式 $6=4\\times b\\times\\sin150^\\circ/2=4b/4$，解得 $b=6>0$。所以选 6。"
               }
             ]
           }
@@ -12704,17 +12752,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "高等于一条邻边乘夹角的正弦，夹角为钝角时取正弦值仍为正。",
+            "point_zh": "面积等于两边乘积的一半再乘夹角的正弦。三角形内角正弦为正，已知面积反求边长时才可相除。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "$\\sin150^\\circ=1/2$，故面积等于已知边与待求边乘积的四分之一。",
+            "point_zh": "夹角为钝角但正弦为正。由面积公式 $6=4\\times b\\times\\sin150^\\circ/2=4b/4$，解得 $b=6>0$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两条边长分别为 $4,6$，夹角取 $30^\\circ$ 或 $150^\\circ$ 时面积均为 $6$。",
+            "point_zh": "写出对应底边的高，再检查题目给出的是夹角还是对角。",
             "required": false
           }
         ],
@@ -12745,145 +12793,161 @@
           "val_v": 2,
           "sc": "设 $A=30^\\circ$，$a=4, b=4\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 3,
-          "sc": "设 $A=30^\\circ$，$a=6, b=6\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=6, b=6\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 4,
           "sc": "设 $A=30^\\circ$，$a=8, b=8\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 5,
-          "sc": "设 $A=30^\\circ$，$a=10, b=10\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=10, b=10\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 6,
           "sc": "设 $A=30^\\circ$，$a=12, b=12\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 7,
-          "sc": "设 $A=30^\\circ$，$a=14, b=14\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=14, b=14\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 8,
           "sc": "设 $A=30^\\circ$，$a=16, b=16\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 9,
-          "sc": "设 $A=30^\\circ$，$a=18, b=18\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=18, b=18\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 10,
           "sc": "设 $A=30^\\circ$，$a=20, b=20\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 11,
-          "sc": "设 $A=30^\\circ$，$a=22, b=22\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=22, b=22\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 12,
           "sc": "设 $A=30^\\circ$，$a=24, b=24\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 13,
-          "sc": "设 $A=30^\\circ$，$a=26, b=26\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=26, b=26\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 14,
           "sc": "设 $A=30^\\circ$，$a=28, b=28\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 15,
-          "sc": "设 $A=30^\\circ$，$a=30, b=30\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=30, b=30\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         },
         {
           "val_v": 16,
           "sc": "设 $A=30^\\circ$，$a=32, b=32\\sqrt2$，求所有可能的角 $B$。",
           "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "w1": "$60^\\circ$ 或 $120^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$45^\\circ$ 或 $105^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt2/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $105^\\circ$ 或 $15^\\circ$，均为正，故两解都保留。",
+          "val_rad": 2
         },
         {
           "val_v": 17,
-          "sc": "设 $A=30^\\circ$，$a=34, b=34\\sqrt2$，求所有可能的角 $B$。",
-          "ok": "$45^\\circ$ 或 $135^\\circ$",
-          "w1": "仅 $45^\\circ$",
-          "w2": "仅 $135^\\circ$",
-          "w3": "$30^\\circ$ 或 $150^\\circ$",
-          "reason": "$\\sin B=\\sqrt2/2$，两个候选角加上 $30^\\circ$ 都小于平角，故均可取。"
+          "sc": "设 $A=30^\\circ$，$a=34, b=34\\sqrt3$，求所有可能的角 $B$。",
+          "ok": "$60^\\circ$ 或 $120^\\circ$",
+          "w1": "$45^\\circ$ 或 $135^\\circ$",
+          "w2": "$30^\\circ$ 或 $150^\\circ$",
+          "w3": "$60^\\circ$ 或 $90^\\circ$",
+          "reason": "由正弦定理，$\\sin B=b\\sin A/a=\\sqrt3/2$。在 $0^\\circ<B<180^\\circ$ 内有两个互补的候选角。分别代入内角和，$C$ 为 $90^\\circ$ 或 $30^\\circ$，均为正，故两解都保留。",
+          "val_rad": 3
         }
       ],
       "stem_zh_template": "{sc}",
@@ -12893,46 +12957,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t08.s3",
-          "prompt_zh": "由正弦值解出内角的两个候选值后，还需满足哪个严格条件？",
-          "action_zh": "与另一已知内角之和小于 $\\pi$。",
-          "why_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+          "prompt_zh": "三角形中已知两个角为正，二者之和还须满足什么条件？",
+          "action_zh": "小于 $180^\\circ$。",
+          "why_zh": "三角形的第三个内角必须为正。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "与已知角之和不超过 $2\\pi$ 即可",
-            "B": "与另一已知内角之和小于 $\\pi$",
-            "C": "必须选较小者"
+            "A": "等于 $180^\\circ$",
+            "B": "小于 $180^\\circ$",
+            "C": "大于 $180^\\circ$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_law_sine_ambiguous",
-            "C": "hm_trig_quadrant_sign"
+            "A": "domain_boundary_omitted",
+            "C": "hm_law_sine_ambiguous"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零。",
-              "text_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零。"
+              "prompt_zh": "如果两个角已经占满一百八十度，第三个角还剩多少？",
+              "text_zh": "如果两个角已经占满一百八十度，第三个角还剩多少？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若余下内角等于零，是否应舍去这个候选解？",
-              "text_zh": "若余下内角等于零，是否应舍去这个候选解？",
+              "prompt_zh": "在 $0^\\circ<B<180^\\circ$ 内，若 $\\sin B=1$，有几个可能的 $B$？",
+              "text_zh": "在 $0^\\circ<B<180^\\circ$ 内，若 $\\sin B=1$，有几个可能的 $B$？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "两个",
+                "一个"
               ],
-              "sub_expected": "是",
+              "sub_expected": "一个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "与另一已知内角之和小于 $\\pi$。在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
-              "text_zh": "与另一已知内角之和小于 $\\pi$。在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。"
+              "prompt_zh": "小于 $180^\\circ$。三角形的第三个内角必须为正。",
+              "text_zh": "小于 $180^\\circ$。三角形的第三个内角必须为正。"
             }
           ]
         },
@@ -12942,7 +13006,7 @@
           "kc_id": "h_math.u05.t08.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+          "why_zh": "由正弦值求内角时，先考虑互补的候选角，再要求第三角严格为正，并逐条检验附加条件。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -12953,29 +13017,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "hm_ineq_endpt_eq_err",
-            "D": "hm_law_sine_ambiguous"
+            "B": "hm_law_sine_ambiguous",
+            "C": "hm_vector_angle_origin",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
-              "text_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。"
+              "prompt_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？",
+              "text_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "由正弦值解出内角的两个候选值后，还需满足哪个严格条件？",
-              "text_zh": "由正弦值解出内角的两个候选值后，还需满足哪个严格条件？",
+              "prompt_zh": "三角形中已知两个角为正，二者之和还须满足什么条件？",
+              "text_zh": "三角形中已知两个角为正，二者之和还须满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "与已知角之和不超过 $2\\pi$ 即可",
-                "与另一已知内角之和小于 $\\pi$",
-                "必须选较小者"
+                "等于 $180^\\circ$",
+                "小于 $180^\\circ$",
+                "大于 $180^\\circ$"
               ],
-              "sub_expected": "与另一已知内角之和小于 $\\pi$",
+              "sub_expected": "小于 $180^\\circ$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -12996,17 +13060,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_law_sine_ambiguous"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -13020,25 +13084,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_law_sine_ambiguous"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_law_sine_ambiguous"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+          "point_zh": "由正弦值求内角时，先考虑互补的候选角，再要求第三角严格为正，并逐条检验附加条件。",
           "required": true
         },
         {
@@ -13048,7 +13112,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零。",
+          "point_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？",
           "required": false
         }
       ],
@@ -13068,18 +13132,18 @@
         "stem_zh": "给定 $A=30^\\circ$，$a=4,b=4\\sqrt2$，且 $C$ 为钝角。求 $B$ 的度数。",
         "expected_answer": "45",
         "final_answer": "45",
-        "action_zh": "两候选角为 $45^\\circ,135^\\circ$，对应的 $C$ 为 $105^\\circ,15^\\circ$，只有前者符合要求。",
-        "why_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+        "action_zh": "由正弦定理得 $\\sin B=\\sqrt2/2$。若 $B=45^\\circ$，则 $C=105^\\circ$。若 $B=135^\\circ$，则 $C=15^\\circ$。按题设筛选后只能取 $B=45^\\circ$。",
+        "why_zh": "由正弦值求内角时，先考虑互补的候选角，再要求第三角严格为正，并逐条检验附加条件。",
         "final_options": [
           {
             "key": "A",
-            "text": "105",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "135",
+            "misconception_code": "hm_law_sine_ambiguous"
           },
           {
             "key": "B",
-            "text": "135",
-            "misconception_code": "hm_law_sine_ambiguous"
+            "text": "105",
+            "misconception_code": "hm_vector_angle_origin"
           },
           {
             "key": "C",
@@ -13089,7 +13153,7 @@
           {
             "key": "D",
             "text": "15",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -13097,14 +13161,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t08.s3",
-            "prompt_zh": "若余下内角等于零，是否应舍去这个候选解？",
-            "action_zh": "是。在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
-            "why_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+            "prompt_zh": "在 $0^\\circ<B<180^\\circ$ 内，若 $\\sin B=1$，有几个可能的 $B$？",
+            "action_zh": "一个。",
+            "why_zh": "九十度与自己的补角相同，两个候选值重合。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "两个",
+              "B": "一个"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -13114,28 +13178,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零",
-                "text_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零"
+                "prompt_zh": "正弦取最大值时，对应的点在单位圆哪个位置？",
+                "text_zh": "正弦取最大值时，对应的点在单位圆哪个位置？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由正弦值解出内角的两个候选值后，还需满足哪个严格条件？",
-                "text_zh": "由正弦值解出内角的两个候选值后，还需满足哪个严格条件？",
+                "prompt_zh": "三角形中已知两个角为正，二者之和还须满足什么条件？",
+                "text_zh": "三角形中已知两个角为正，二者之和还须满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "必须选较小者",
-                  "与另一已知内角之和小于 $\\pi$",
-                  "与已知角之和不超过 $2\\pi$ 即可"
+                  "等于 $180^\\circ$",
+                  "小于 $180^\\circ$",
+                  "大于 $180^\\circ$"
                 ],
-                "sub_expected": "与另一已知内角之和小于 $\\pi$",
+                "sub_expected": "小于 $180^\\circ$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
-                "text_zh": "是。在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。"
+                "prompt_zh": "一个。九十度与自己的补角相同，两个候选值重合。",
+                "text_zh": "一个。九十度与自己的补角相同，两个候选值重合。"
               }
             ]
           },
@@ -13144,47 +13208,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t08.s3",
             "prompt_zh": "给定 $A=30^\\circ$，$a=4,b=4\\sqrt2$，且 $C$ 为钝角。求 $B$ 的度数。",
-            "action_zh": "两候选角为 $45^\\circ,135^\\circ$，对应的 $C$ 为 $105^\\circ,15^\\circ$，只有前者符合要求。",
-            "why_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+            "action_zh": "由正弦定理得 $\\sin B=\\sqrt2/2$。若 $B=45^\\circ$，则 $C=105^\\circ$。若 $B=135^\\circ$，则 $C=15^\\circ$。按题设筛选后只能取 $B=45^\\circ$。",
+            "why_zh": "由正弦值求内角时，先考虑互补的候选角，再要求第三角严格为正，并逐条检验附加条件。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "105",
-              "B": "135",
+              "A": "135",
+              "B": "105",
               "C": "45",
               "D": "15"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "B": "hm_law_sine_ambiguous",
-              "D": "hm_ineq_endpt_eq_err"
+              "A": "hm_law_sine_ambiguous",
+              "B": "hm_vector_angle_origin",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
-                "text_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。"
+                "prompt_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？",
+                "text_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若余下内角等于零，是否应舍去这个候选解？",
-                "text_zh": "若余下内角等于零，是否应舍去这个候选解？",
+                "prompt_zh": "在 $0^\\circ<B<180^\\circ$ 内，若 $\\sin B=1$，有几个可能的 $B$？",
+                "text_zh": "在 $0^\\circ<B<180^\\circ$ 内，若 $\\sin B=1$，有几个可能的 $B$？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "两个",
+                  "一个"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "一个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两候选角为 $45^\\circ,135^\\circ$，对应的 $C$ 为 $105^\\circ,15^\\circ$，只有前者符合要求。因此，答案为$45$。",
-                "text_zh": "两候选角为 $45^\\circ,135^\\circ$，对应的 $C$ 为 $105^\\circ,15^\\circ$，只有前者符合要求。因此，答案为$45$。"
+                "prompt_zh": "由正弦定理得 $\\sin B=\\sqrt2/2$。若 $B=45^\\circ$，则 $C=105^\\circ$。若 $B=135^\\circ$，则 $C=15^\\circ$。按题设筛选后只能取 $B=45^\\circ$。所以选 45。",
+                "text_zh": "由正弦定理得 $\\sin B=\\sqrt2/2$。若 $B=45^\\circ$，则 $C=105^\\circ$。若 $B=135^\\circ$，则 $C=15^\\circ$。按题设筛选后只能取 $B=45^\\circ$。所以选 45。"
               }
             ]
           }
@@ -13192,17 +13256,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "在 $(0,\\pi)$ 内同一正弦值可能对应两个角，需结合内角和以及题设的锐钝要求筛选。",
+            "point_zh": "由正弦值求内角时，先考虑互补的候选角，再要求第三角严格为正，并逐条检验附加条件。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两候选角为 $45^\\circ,135^\\circ$，对应的 $C$ 为 $105^\\circ,15^\\circ$，只有前者符合要求。",
+            "point_zh": "由正弦定理得 $\\sin B=\\sqrt2/2$。若 $B=45^\\circ$，则 $C=105^\\circ$。若 $B=135^\\circ$，则 $C=15^\\circ$。按题设筛选后只能取 $B=45^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "已知角为 $60^\\circ$ 时，候选角 $120^\\circ$ 会使第三角为零。",
+            "point_zh": "先算正弦值是否超过一。各候选角与已知角相加以后，还有多少度留给第三角？",
             "required": false
           }
         ],
@@ -13211,7 +13275,7 @@
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 15,
-      "reference_solver": "sympy:Symbol(r'$%s^\\circ$ 或 $%s^\\circ$'%(180*asin(2*val_v*sqrt(2)*sin(pi/6)/(2*val_v))/pi,180-180*asin(2*val_v*sqrt(2)*sin(pi/6)/(2*val_v))/pi))"
+      "reference_solver": "sympy:Symbol(r'$%s^\\circ$ 或 $%s^\\circ$'%(180*asin(2*val_v*sqrt(val_rad)*sin(pi/6)/(2*val_v))/pi,180-180*asin(2*val_v*sqrt(val_rad)*sin(pi/6)/(2*val_v))/pi))"
     },
     {
       "problem_id": "bank_h_math_u05_t09_s1",

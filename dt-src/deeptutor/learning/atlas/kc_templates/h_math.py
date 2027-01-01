@@ -846,30 +846,61 @@ def _hm_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m5_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((3, 4, 5))
+        n = rng.choice((2, 3, 4, 5))
+        k = rng.choice((1, 2, 3, 4, 5))
+        a, b, h = k * n, 4 * n, 2 * n
+        given = rf"A=30^\circ,\ a={a},\ b={b}"
+        if a < h:
+            count = 0
+            zh = r"$a<h$，圆与直线不相交。"
+            en = r"Since $a<h$, the circle misses the line."
+        elif a == h:
+            count = 1
+            zh = r"$a=h$，圆与射线相切，切点只算一次。"
+            en = r"Since $a=h$, the circle is tangent to the ray. Count the point of tangency once."
+        elif a < b:
+            count = 2
+            zh = r"$h<a<b$，圆与射线有两个不同交点，均在端点前方。"
+            en = r"Since $h<a<b$, the circle meets the ray at two distinct points ahead of its endpoint."
+        elif a == b:
+            count = 1
+            zh = r"$a=b$，其中一个交点是 $A$，会使 $AB$ 长为零。排除它后只有一个交点。"
+            en = r"Since $a=b$, one intersection is $A$ and makes $AB$ have zero length. Only the other point is valid."
+        else:
+            count = 1
+            zh = r"$a>b$，端点 $A$ 在圆内，沿射线只有一个交点。"
+            en = r"Since $a>b$, the ray starts inside the circle and meets it once."
+        height = rf"h=b\sin A={h}"
+        obtuse = int(a > b)
+        counts = (count, obtuse)
+        alternatives = {
+            (0, 0): "domain_boundary_omitted",
+            (1, 0): "hm_law_sine_ambiguous",
+            (2, 0): "formula_misapplied",
+            (1, 1): "hm_trig_quadrant_sign",
+        }
+        del alternatives[counts]
         return _math_choices(
-            stem_zh=rf"在 $\triangle ABC$ 中，$A=30^\circ$，对边 $a={n}$，$b={n + 1}$。满足条件的角 $B$ 有多少个可能值？",
-            stem_en=rf"In $\triangle ABC$, $A=30^\circ$, $a={n}$ and $b={n + 1}$ with sides opposite the corresponding angles. How many values of $B$ are possible?",
-            choices=(r"2", r"1", r"0", r"3"),
-            explanation_zh=rf"正弦定理给出 $\sin B=\frac{{{n + 1}}}{{{2 * n}}}$，介于 $1/2$ 与 $1$ 之间。锐角解在 $(30^\circ,90^\circ)$ 内，其补角小于 $150^\circ$，两解均使 $A+B<180^\circ$。",
-            explanation_en=rf"The sine rule gives $\sin B={n + 1}/{2 * n}$ in $(1/2,1)$. The acute solution exceeds $30^\circ$ and its supplement is below $150^\circ$. Both leave a positive third angle.",
-            misc_codes=(
-                "hm_law_sine_ambiguous",
-                "hm_tri_acute_cond_incomplete",
-                "hm_trig_quadrant_sign",
-            ),
+            stem_zh=rf"给定 ${given}$。先用原角，再只把 $A$ 换成它的补角。两种情况下各有多少个互不全等的非退化三角形 $ABC$？按顺序填写。",
+            stem_en=rf"Given ${given}$, consider first the stated angle and then its supplement, keeping the sides fixed. How many noncongruent nondegenerate triangles $ABC$ are possible in each case, in order?",
+            choices=tuple(f"({u},{v})" for u, v in (counts, *alternatives)),
+            explanation_zh=rf"固定 $AC=b$，以 $C$ 为圆心、$a$ 为半径作圆。原角为锐角，垂足落在射线 $AB$ 上，高为 ${height}$。{zh}故有 ${count}$ 个。改为 $150^\circ$ 后，射线上各点到 $C$ 的距离从 $b$ 起严格增加，只有 $a>b$ 时才有一个有效交点，故有 ${obtuse}$ 个。",
+            explanation_en=rf"Fix $AC=b$ and draw a circle centered at $C$ of radius $a$. For the acute angle the perpendicular foot lies on ray $AB$, with ${height}$. {en} This gives ${count}$. At $150^\circ$ the distance from $C$ increases strictly from $b$ along the ray, so a valid intersection exists only for $a>b$. This gives ${obtuse}$.",
+            misc_codes=tuple(alternatives.values()),
         )
-    a = rng.choice([4, 5, 7, 9])
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，已知边 $a = {a}$ 所对内角 $A = 30^\\circ$，则 $\\triangle ABC$ 的外接圆半径 $R$ 为：",
-        stem_en=f"In $\\triangle ABC$, side $a = {a}$ is opposite $\\angle A = 30^\\circ$. Circumradius $R$:",
-        correct_zh=f"${a}$",
-        correct_en=f"${a}$",
-        distractors_zh=[f"${2 * a}$", f"${fmt_frac(Fraction(a, 2))}$", f"${a}\\sqrt{{3}}$"],
-        distractors_en=[f"${2 * a}$", f"${fmt_frac(Fraction(a, 2))}$", f"${a}\\sqrt{{3}}$"],
-        explanation_zh=f"由正弦定理 $\\frac{{a}}{{\\sin A}} = 2R$，得 $2R = \\frac{{{a}}}{{1/2}} = {2 * a} \\implies R = {a}$。",
-        explanation_en=f"By the Law of Sines, $2R = a/\\sin 30^\\circ = {2 * a}$, so $R = {a}$.",
-        misc_codes=("hm_law_sine_ambiguous", "hm_trig_quadrant_sign", "hm_law_cos_sign_or_2ab_err"),
+    theta, d = rng.choice(((45, 2), (60, 3), (120, 3), (135, 2)))
+    a = 12 * rng.choice((1, 2, 3, 4))
+    square = a * a // d
+    given = rf"a={a},\ A={theta}^\circ"
+    sine = rf"\sin^2 A={fmt_frac(Fraction(d, 4))}"
+    answer = rf"R^2=\frac{{a^2}}{{4\sin^2 A}}=\frac{{{a}^2}}{{{d}}}={square}"
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，${given}$。设外接圆半径为 $R$，求 $R^2$。",
+        stem_en=rf"In $\triangle ABC$, ${given}$. If $R$ is the circumradius, find $R^2$.",
+        choices=tuple(map(str, (square, 4 * square, a * a // 4, a * a * d // 16))),
+        explanation_zh=rf"由 $a=2R\sin A$ 且 $\sin A>0$，得 $R=a/(2\sin A)$。代入 ${sine}$，得 ${answer}$。",
+        explanation_en=rf"Since $a=2R\sin A$ and $\sin A>0$, we have $R=a/(2\sin A)$. Using ${sine}$ gives ${answer}$.",
+        misc_codes=("formula_misapplied", "domain_boundary_omitted", "converse_confusion"),
     )
 
 
@@ -2767,67 +2798,53 @@ def _hm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    case = rng.choice(["sin_law", "cos_law"]) if unseen else "sin_law"
-    if unseen and case == "cos_law":
-        return kc_spec(
-            stem_zh="在 $\\triangle ABC$ 中，已知边角关系 $\\sin^2 A + \\sin^2 B - \\sin^2 C = \\sin A \\sin B$，齐次边角互化后求内角 $C$ 的度数为：",
-            stem_en="In $\\triangle ABC$, $\\sin^2 A + \\sin^2 B - \\sin^2 C = \\sin A \\sin B$. Find $\\angle C$:",
-            correct_zh="$60^\\circ$",
-            correct_en="$60^\\circ$",
-            distractors_zh=["$120^\\circ$", "$30^\\circ$", "$45^\\circ$"],
-            distractors_en=["$120^\\circ$", "$30^\\circ$", "$45^\\circ$"],
-            misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-            explanation_zh="由正弦定理齐次角化边：$a^2 + b^2 - c^2 = ab$，再由余弦定理 $\\cos C = \\frac{a^2+b^2-c^2}{2ab} = \\frac{1}{2}$，因 $C\\in(0,\\pi)$ 故 $C = 60^\\circ$。",
-            explanation_en="Law of Sines turns this into $a^2+b^2-c^2=ab$, so $\\cos C = 1/2 \\implies C=60^\\circ$.",
+    if not unseen:
+        x, y, z = rng.choice(("ABC", "ACB", "BAC", "BCA", "CAB", "CBA"))
+        a, b, c = x.lower(), y.lower(), z.lower()
+        relation = rf"{a}\cos {y}-{b}\cos {x}={c}"
+        equation = rf"\sin {x}\cos {y}-\sin {y}\cos {x}=\sin({x}+{y})"
+        product = rf"2\sin {y}\cos {x}=0"
+        return _math_choices(
+            stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，下列哪一项必然成立？",
+            stem_en=rf"In $\triangle ABC$, ${relation}$. Which statement must hold?",
+            choices=(rf"{x}=90^\circ", rf"{y}=90^\circ", rf"{z}=90^\circ", rf"{x}={y}"),
+            explanation_zh=rf"用正弦定理将三边换成对应角的正弦，约去 $2R>0$。由 $\sin {z}=\sin({x}+{y})$ 得 ${equation}$。展开右边整理得 ${product}$。因 $\sin {y}>0$，故 $\cos {x}=0$，即 ${x}=90^\circ$。",
+            explanation_en=rf"Apply the sine rule and cancel $2R>0$. Since $\sin {z}=\sin({x}+{y})$, we get ${equation}$. Expanding gives ${product}$. As $\sin {y}>0$, $\cos {x}=0$, so ${x}=90^\circ$.",
+            misc_codes=("sign_inversion", "hm_law_sine_ambiguous", "formula_misapplied"),
             steps_zh=(
-                "第1步（正弦齐次角化边）：$a^2 + b^2 - c^2 = ab$。",
-                "第2步（代入余弦定理）：$\\cos C = \\frac{ab}{2ab} = \\frac{1}{2}$。",
-                "第3步（定角）：$C = 60^\\circ$。",
+                rf"约去 $2R$，得到 ${equation}$。",
+                rf"展开整理得 ${product}$。",
+                rf"由 $\sin {y}>0$ 得 ${x}=90^\circ$。",
             ),
         )
-    k = rng.choice([2, 3])
-    if unseen:
-        return kc_spec(
-            stem_zh=rf"在 $\triangle ABC$ 中，若 $b\cos C + c\cos B = {k}a\cos A$（$a,b,c$ 为对边），齐次边化角结合 $A+B+C=\pi$ 求 $\cos A$ 的值为：",
-            stem_en=rf"In $\triangle ABC$, $b\cos C + c\cos B = {k}a\cos A$. Find $\cos A$:",
-            correct_zh=rf"$\frac{{1}}{{{k}}}$",
-            correct_en=rf"$\frac{{1}}{{{k}}}$",
-            distractors_zh=[rf"$\frac{{1}}{{{2 * k}}}$", rf"$-\frac{{1}}{{{k}}}$", rf"${k}$"],
-            distractors_en=[rf"$\frac{{1}}{{{2 * k}}}$", rf"$-\frac{{1}}{{{k}}}$", rf"${k}$"],
-            misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-            explanation_zh=rf"边化角得 $\sin B\cos C + \sin C\cos B = \sin(B+C) = \sin A = {k}\sin A\cos A$，由 $\sin A > 0$ 约去得 $\cos A = \frac{{1}}{{{k}}}$。",
-            explanation_en=rf"$\sin(B+C)=\sin A={k}\sin A\cos A \implies \cos A = 1/{k}$.",
-            steps_zh=(
-                "第1步（边化角）：$\\sin B\\cos C + \\sin C\\cos B = {k}\\sin A\\cos A$。".replace(
-                    "{k}", str(k)
-                ),
-                "第2步（两角和与内角和）：$\\sin(B+C)=\\sin(\\pi-A)=\\sin A$。",
-                rf"第3步（约去正项）：因 $\sin A > 0$，得 $\cos A = \frac{{1}}{{{k}}}$。",
+    if rng.choice((True, False)):
+        theta = rng.choice((60, 120))
+        sign = "" if theta == 60 else "-"
+        relation = rf"\sin^2 A+\sin^2 B-\sin^2 C={sign}\sin A\sin B"
+        sides = rf"a^2+b^2-c^2={sign}ab"
+        result = rf"\cos C={sign}\frac{{1}}{{2}}"
+        return _math_choices(
+            stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，角 $C$ 是多少度？",
+            stem_en=rf"In $\triangle ABC$, ${relation}$. How many degrees is $C$?",
+            choices=tuple(map(str, (theta, 180 - theta, 90, 30))),
+            explanation_zh=rf"由正弦定理，两边同乘 $(2R)^2$ 得 ${sides}$。因 $2ab>0$，由余弦定理得 ${result}$，故 $C={theta}^\circ$。",
+            explanation_en=rf"Use the sine rule and multiply by $(2R)^2$ to get ${sides}$. Since $2ab>0$, the cosine rule gives ${result}$, hence $C={theta}^\circ$.",
+            misc_codes=(
+                "hm_trig_quadrant_sign",
+                "hm_law_cos_sign_or_2ab_err",
+                "formula_misapplied",
             ),
         )
-    return kc_spec(
-        stem_zh="在 $\\triangle ABC$ 中，已知 $a\\cos B - b\\cos A = c$，利用正弦定理齐次边化角并结合 $A+B+C=\\pi$ 化简可推出哪个角必为直角？",
-        stem_en="In $\\triangle ABC$, if $a\\cos B - b\\cos A = c$, which angle must be $90^\\circ$?",
-        correct_zh="$A = 90^\\circ$",
-        correct_en="$A = 90^\\circ$",
-        distractors_zh=[
-            "$C = 90^\\circ$",
-            "$B = 90^\\circ$",
-            "等腰三角形但不一定是直角三角形",
-        ],
-        distractors_en=[
-            "$C = 90^\\circ$",
-            "$B = 90^\\circ$",
-            "Isosceles but not right triangle",
-        ],
-        misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-        explanation_zh="边化角得 $\\sin A\\cos B - \\sin B\\cos A = \\sin C = \\sin(A+B) = \\sin A\\cos B + \\cos A\\sin B$，移项合并得 $2\\sin B\\cos A = 0$，因 $\\sin B > 0$ 故 $\\cos A = 0 \\implies A = 90^\\circ$。",
-        explanation_en="Using $\\sin C = \\sin(A+B)$ yields $2\\sin B\\cos A = 0 \\implies A = 90^\\circ$.",
-        steps_zh=(
-            "第1步（正弦齐次边化角）：$\\sin A\\cos B - \\sin B\\cos A = \\sin C$。",
-            "第2步（替换 $\\sin C$）：$\\sin C = \\sin(A+B) = \\sin A\\cos B + \\cos A\\sin B$。",
-            "第3步（定号）：$2\\sin B\\cos A = 0 \\implies A = 90^\\circ$。",
-        ),
+    k = rng.choice((2, 3, 4, 5))
+    relation = rf"b\cos C+c\cos B={k}a\cos A"
+    lhs = r"2R\sin(B+C)=2R\sin A=a"
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，求 $\cos A$。",
+        stem_en=rf"In $\triangle ABC$, ${relation}$. Find $\cos A$.",
+        choices=tuple(fmt_frac(Fraction(x, y)) for x, y in ((1, k), (-1, k), (1, 2 * k), (1, 1))),
+        explanation_zh=rf"由正弦定理与和角公式，左边化为 ${lhs}$。因此 $a={k}a\cos A$，约去 $a>0$，得 $\cos A=1/{k}$。",
+        explanation_en=rf"The sine rule and the angle addition identity reduce the left side to ${lhs}$. Hence $a={k}a\cos A$. Cancel $a>0$ to get $\cos A=1/{k}$.",
+        misc_codes=("sign_inversion", "hm_law_cos_sign_or_2ab_err", "coefficient_dropped"),
     )
 
 
