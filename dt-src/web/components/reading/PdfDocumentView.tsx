@@ -490,8 +490,10 @@ export const PdfDocumentView = memo(function PdfDocumentView({
       window.removeEventListener(READER_CLEAR_FLASH_EVENT, onClearFlash);
   }, []);
 
-  useEffect(() => {
-    if (!flash && !fallbackNotice) return;
+  // Make Escape available in the same commit that exposes the highlight.
+  const canDismissFlash = Boolean(flash || fallbackNotice);
+  useLayoutEffect(() => {
+    if (!canDismissFlash) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.key !== "Escape") return;
       if (
@@ -506,7 +508,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [clearFlash, fallbackNotice, flash]);
+  }, [canDismissFlash, clearFlash]);
 
   const shownFallbackNonceRef = useRef<number | null>(null);
   const activeFallbackNotice =
