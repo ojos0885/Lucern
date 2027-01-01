@@ -19597,14 +19597,14 @@
         },
         "derived": {
           "ok": "round(qty/aux*12, 8)",
-          "w1": "round(12*qty*aux+qty, 9)",
-          "w2": "round(qty*aux/12, 9)",
-          "w3": "round(qty/aux, 9)",
+          "w1": "12*qty",
+          "w2": "qty*(12-aux)",
+          "w3": "qty",
           "inter1": "round(12/aux,8)",
-          "error1": "round(12*aux,8)"
+          "error1": "12-aux"
         }
       },
-      "stem_zh_template": "同温同压下，已知 {aux} mol理想气体的体积为 {qty} L。相同条件下12 mol另一种理想气体的体积是多少？",
+      "stem_zh_template": "在相同温度和压强下，{aux} mol 某理想气体占 {qty} L。若另一种理想气体的物质的量为12 mol，其体积为多少升？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -19619,26 +19619,26 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_avogadro_tp_cond_miss"
+            "{error1}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同温同压下，气体的体积比与物质的量比相等。",
-              "text_zh": "同温同压下，气体的体积比与物质的量比相等。"
+              "prompt_zh": "用目标气体和已知气体的物质的量构造倍数，检查运算结果有没有单位。",
+              "text_zh": "用目标气体和已知气体的物质的量构造倍数，检查运算结果有没有单位。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "刚性密闭容器内温度不变，气体分子数减半，压强怎样变？",
-              "text_zh": "刚性密闭容器内温度不变，气体分子数减半，压强怎样变？",
+              "prompt_zh": "求一个量是另一个量的几倍，两量应怎样运算？",
+              "text_zh": "求一个量是另一个量的几倍，两量应怎样运算？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "分子数减半时压强减半",
-                "B": "分子数减半时压强不变"
+                "A": "相除",
+                "B": "相乘"
               }
             },
             {
@@ -19655,42 +19655,42 @@
           "step_index": 2,
           "kc_id": "h_chem.u02.t07.s3",
           "prompt_zh": "相同条件下12 mol另一种理想气体的体积是多少？以L为单位，填写数值。",
-          "action_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。 结果为 {ok} L。",
-          "why_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。",
+          "action_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 {ok} L。",
+          "why_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_avogadro_tp_cond_miss",
-            "{w2}": "hc_molar_mass_na_unit",
-            "{w3}": "hc_mole_micro_scope_err"
+            "{w1}": "coefficient_dropped",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hc_avogadro_tp_cond_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "理想气体在同温同压下体积与物质的量成正比，密度与摩尔质量成正比。",
-              "text_zh": "理想气体在同温同压下体积与物质的量成正比，密度与摩尔质量成正比。"
+              "prompt_zh": "先判断已知气体是否恰好为一摩尔。用相同温度和压强下的已知数据确定单位物质的量占有的体积。",
+              "text_zh": "先判断已知气体是否恰好为一摩尔。用相同温度和压强下的已知数据确定单位物质的量占有的体积。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同温同压下氧气和氢气的密度之比是多少？",
-              "text_zh": "同温同压下氧气和氢气的密度之比是多少？",
+              "prompt_zh": "只知道两种理想气体同温同压，能否断定它们都处于标准状况？",
+              "text_zh": "只知道两种理想气体同温同压，能否断定它们都处于标准状况？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "16∶1",
-                "B": "1∶1"
+                "A": "不能断定",
+                "B": "可以断定"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。 结果为 {ok} L。",
-              "text_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。 结果为 {ok} L。"
+              "prompt_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 {ok} L。",
+              "text_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 {ok} L。"
             }
           ],
           "unit_suffix": "L"
@@ -19708,7 +19708,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "同温同压下，已知 8 mol理想气体的体积为 160 L。相同条件下12 mol另一种理想气体的体积是多少？",
+        "stem_zh": "在相同温度和压强下，8 mol 某理想气体占 160 L。若另一种理想气体的物质的量为12 mol，其体积为多少升？",
         "final_answer": "240",
         "expected_answer": "240",
         "final_options": [],
@@ -19725,26 +19725,26 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "96": "hc_avogadro_tp_cond_miss"
+              "4": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同温同压下，气体的体积比与物质的量比相等。",
-                "text_zh": "同温同压下，气体的体积比与物质的量比相等。"
+                "prompt_zh": "先看目标气体的物质的量是比已知值大还是小，据此检查倍数。",
+                "text_zh": "先看目标气体的物质的量是比已知值大还是小，据此检查倍数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等温等压等体积的氮气和氧气，什么数量相同？",
-                "text_zh": "等温等压等体积的氮气和氧气，什么数量相同？",
+                "prompt_zh": "同温同压下，两种理想气体体积比等于哪一比值？",
+                "text_zh": "同温同压下，两种理想气体体积比等于哪一比值？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "分子数",
-                  "B": "总质量"
+                  "A": "物质的量之比",
+                  "B": "气体质量之比"
                 }
               },
               {
@@ -19761,50 +19761,50 @@
             "step_index": 2,
             "kc_id": "h_chem.u02.t07.s3",
             "prompt_zh": "相同条件下12 mol另一种理想气体的体积是多少？以L为单位，填写数值。",
-            "action_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。 结果为 240 L。",
-            "why_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。",
+            "action_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 240 L。",
+            "why_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。",
             "answer_type": "numeric",
             "expected_answer": "240",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "15520": "hc_avogadro_tp_cond_miss",
-              "106.667": "hc_molar_mass_na_unit",
-              "20": "hc_mole_micro_scope_err"
+              "1920": "coefficient_dropped",
+              "640": "formula_misapplied",
+              "160": "hc_avogadro_tp_cond_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "理想气体在同温同压下体积与物质的量成正比，密度与摩尔质量成正比。",
-                "text_zh": "理想气体在同温同压下体积与物质的量成正比，密度与摩尔质量成正比。"
+                "prompt_zh": "比较两种理想气体所含的分子数，核对目标体积比已知体积大还是小。",
+                "text_zh": "比较两种理想气体所含的分子数，核对目标体积比已知体积大还是小。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同温同压下氧气和氢气的密度之比是多少？",
-                "text_zh": "同温同压下氧气和氢气的密度之比是多少？",
+                "prompt_zh": "同温同压下，理想气体的物质的量变为原来的三倍，体积如何变化？",
+                "text_zh": "同温同压下，理想气体的物质的量变为原来的三倍，体积如何变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "16∶1",
-                  "B": "1∶1"
+                  "A": "变为原来的三倍",
+                  "B": "变为原来的三分之一"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。 结果为 240 L。",
-                "text_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。 结果为 240 L。"
+                "prompt_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 240 L。",
+                "text_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 240 L。"
               }
             ],
             "unit_suffix": "L"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。",
-        "action_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。 结果为 240 L。",
+        "why_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。",
+        "action_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 240 L。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -19813,12 +19813,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。",
+            "point_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "先求该条件下的气体摩尔体积 160÷8 L/mol，再乘以12 mol。 结果为 240 L。",
+            "point_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 (160 ÷ 8) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 240 L。",
             "required": false
           }
         ],
@@ -19836,12 +19836,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。",
+          "point_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "先求该条件下的气体摩尔体积 {qty}÷{aux} L/mol，再乘以12 mol。 结果为 {ok} L。",
+          "point_zh": "两种理想气体的温度和压强相同，摩尔体积相同。由已知气体求得摩尔体积为 ({qty} ÷ {aux}) L/mol，再乘12 mol。这里没有给出标准状况，不能直接取22.4 L/mol。 结果为 {ok} L。",
           "required": false
         }
       ],
@@ -19859,19 +19859,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_molar_mass_na_unit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_mole_micro_scope_err"
+          "misconception_code": "hc_avogadro_tp_cond_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_avogadro_tp_cond_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,

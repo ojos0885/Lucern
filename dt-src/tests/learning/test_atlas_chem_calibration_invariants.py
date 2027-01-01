@@ -2429,6 +2429,43 @@ def test_mean_molar_mass_errors_are_interior_weightings_not_pure_gases():
         assert term in tree["misconception_index"][code]["socratic_zh"]
 
 
+def test_gas_scaling_checks_given_volume_instead_of_assuming_one_mole():
+    k = "h_chem.u02.t07.s3"
+    count = 0
+    ranks = set()
+    for volume, n, stem, st, errors in _numeric_error_cases(k):
+        assert ("相同温度和压强" in stem or "同温同压" in stem) and "理想气体" in stem
+        answer = Fraction(st["expected_answer"])
+        assert answer * Fraction(str(n)) == 12 * volume
+        assert all(value.denominator == 1 for value in errors)
+        assert "标准状况" in st["why_zh"] and "22.4 L/mol" in st["why_zh"]
+        assert all(re.fullmatch(r"\d+", label) for label in st["distractor_misconceptions"])
+        assert errors == {
+            12 * volume: "coefficient_dropped",
+            volume * (12 - Fraction(str(n))): "formula_misapplied",
+            volume: "hc_avogadro_tp_cond_miss",
+        }
+        ranks.add(sum(x < answer for x in errors))
+        count += 1
+    assert count == 136 and len(ranks) > 1
+    sp = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        st = AtlasRegistry._format_bank_nested(sp["steps"][0], params, env)
+        n = Fraction(str(params["aux"]))
+        assert Fraction(st["expected_answer"]) * n == 12
+        assert {Fraction(x): tag for x, tag in st["distractor_misconceptions"].items()} == {
+            12 - n: "formula_misapplied"
+        }
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, word in [
+        ("coefficient_dropped", "全部气体"),
+        ("formula_misapplied", "差值"),
+        ("hc_avogadro_tp_cond_miss", "总体积"),
+    ]:
+        assert word in tree["misconception_index"][code]["socratic_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
