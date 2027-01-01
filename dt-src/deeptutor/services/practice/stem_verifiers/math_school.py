@@ -22,10 +22,11 @@ import time
 from typing import Any, Literal
 
 from deeptutor.services.practice.math_verifier import (
+    _EQ_TERM_CAP,
     _FUNC_SET,
+    _MUL_TERM_CAP,
     _SYM_WHITELIST_RE,
     _ast_exceeds_build_caps,
-    _eq_equiv_parsed,
     _est_terms,
     _split_math_lhs,
     latex_to_python_v2,
@@ -3665,54 +3666,88 @@ def _proportional_eq_equiv(
     allow_complex_i: bool = False,
     bare_e_symbol: bool = False,
     question: str = "",
+    context: dict[str, Any] | None = None,
 ) -> bool:
-    if eq1.count("=") == 1 and eq2.count("=") == 1:
-        l1, r1 = (p.strip() for p in eq1.split("=", 1))
-        l2, r2 = (p.strip() for p in eq2.split("=", 1))
-        sl1 = _parse_safe_sympy(l1, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
-        sr1 = _parse_safe_sympy(r1, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
-        sl2 = _parse_safe_sympy(l2, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
-        sr2 = _parse_safe_sympy(r2, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
-        if sl1 is not None and sr1 is not None and sl2 is not None and sr2 is not None:
-            if _zero_equiv_blocked(
-                l1,
-                l2,
-                sl1,
-                sl2,
+    """Compare residuals without reparsing them or losing excluded points."""
+    if eq1.count("=") != 1 or eq2.count("=") != 1:
+        return False
+    exp_domain: _Domain = set()
+    ans_domain: _Domain = set()
+    sides = []
+    for expected, answer in zip(eq1.split("="), eq2.split("="), strict=True):
+        left = _parse_safe_sympy(
+            expected.strip(),
+            allow_complex_i=allow_complex_i,
+            bare_e_symbol=bare_e_symbol,
+            conditions=exp_domain,
+        )
+        right = _parse_safe_sympy(
+            answer.strip(),
+            allow_complex_i=allow_complex_i,
+            bare_e_symbol=bare_e_symbol,
+            conditions=ans_domain,
+        )
+        if (
+            left is None
+            or right is None
+            or _zero_equiv_blocked(
+                expected,
+                answer,
+                left,
+                right,
                 allow_complex_i=allow_complex_i,
                 bare_e_symbol=bare_e_symbol,
                 question=question,
-            ) or _zero_equiv_blocked(
-                r1,
-                r2,
-                sr1,
-                sr2,
-                allow_complex_i=allow_complex_i,
-                bare_e_symbol=bare_e_symbol,
-                question=question,
-            ):
-                return False
-            try:
-                import sympy as sp
+            )
+        ):
+            return False
+        sides.append((left, right))
+    try:
+        import sympy as sp
 
-                d1 = _simplify_checked(sl1 - sr1)
-                d2 = _simplify_checked(sl2 - sr2)
-                if not d1.free_symbols and not d2.free_symbols:
-                    return bool(d1 == 0 and d2 == 0)
-                if d1 == 0 or d2 == 0:
-                    return bool(d1 == 0 and d2 == 0)
-                has_bare_e = bare_e_symbol and any(
-                    s.name == "e" for s in (d1.free_symbols | d2.free_symbols)
-                )
-                has_complex_i = allow_complex_i and (d1.has(sp.I) or d2.has(sp.I))
-                if not has_bare_e and not has_complex_i:
-                    if _eq_equiv_parsed(eq1, eq2):
-                        return True
-                ratio = _simplify_checked(d1 / d2)
-                return bool(ratio.is_number and ratio != 0)
-            except Exception:
-                pass
-    return False
+        (lhs_e, lhs_a), (rhs_e, rhs_a) = sides
+        e, a = lhs_e - rhs_e, lhs_a - rhs_a
+        if _est_terms(e, _EQ_TERM_CAP) + _est_terms(a, _EQ_TERM_CAP) > _EQ_TERM_CAP:
+            return False
+        substitutions = _domain_substitutions(e, a, exp_domain, ans_domain, question, context)
+        if substitutions is None:
+            return False
+
+        # Clearing a coordinate denominator can also *add* roots. Parameters
+        # in the given equation (e.g. the axes of an ellipse) stay fixed.
+        variables = set(e.free_symbols)
+        for _, arg in exp_domain:
+            variables.update(arg.free_symbols)
+        coordinates = {v for v in variables if v.name in {"x", "y", "z"}} or variables
+        original = {(op, arg) for op, arg in exp_domain if coordinates & arg.free_symbols}
+        if (
+            original - ans_domain
+            and _domain_substitutions(a, e, ans_domain, original, question, context) is None
+        ):
+            return False
+
+        d1 = _simplify_checked(e.xreplace(substitutions))
+        d2 = _simplify_checked(a.xreplace(substitutions))
+        if d1 == 0 or d2 == 0:
+            return bool(d1 == d2 == 0)
+        if not d1.free_symbols or not d2.free_symbols <= d1.free_symbols:
+            return False
+        if _est_terms(d1) * _est_terms(d2) > _MUL_TERM_CAP:
+            return False
+        ratio = _simplify_checked(d2 / d1)
+        if ratio.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
+            return False
+        if ratio.is_number:
+            return ratio.is_finite is True and ratio.is_zero is False
+
+        # A parameter multiplier must be provably nonzero. A symbolic
+        # comparison with zero does not prove that it never vanishes.
+        if {v.name for v in coordinates} & {v.name for v in ratio.free_symbols}:
+            return False
+        required = {("nonzero", part) for part in ratio.as_numer_denom()}
+        return _domain_substitutions(e, a, exp_domain, required, question, context) is not None
+    except Exception:
+        return False
 
 
 def _verify_conic_geom_props(
@@ -5679,11 +5714,25 @@ def verify_math_school_answer(
             )
 
     if "!=" in exp_norm or "!=" in ans_norm:
+        if exp_raw == ans_raw and exp_raw.count("$") == 2:
+            # Validate the inline exclusion even for a verbatim explanatory sentence.
+            before, condition, after = exp_raw.split("$")
+            prose = before + after
+            if prose.strip() and _safe_text_match(prose, prose):
+                exp_norm, _ = normalize_colloquial_math(condition, math_scripts=True)
+                ans_norm = exp_norm
         # Keep prose and compound conditions intact. Only two single non-equalities
         # may be compared through their complementary equations.
-        if exp_norm == ans_norm or (
+        if (exp_norm == ans_norm and exp_norm.count("=") != 1) or (
             all("!=" in side and side.count("=") == 1 for side in (exp_norm, ans_norm))
-            and _eq_equiv_parsed(exp_norm.replace("!=", "="), ans_norm.replace("!=", "="))
+            and _proportional_eq_equiv(
+                exp_norm.replace("!=", "="),
+                ans_norm.replace("!=", "="),
+                allow_complex_i=allow_complex,
+                bare_e_symbol=bare_e_sym,
+                question=q_str,
+                context=problem_context,
+            )
         ):
             return _sv_ok("不等关系的排除条件一致。", exp_raw, ans_raw)
         return _make_math_fail(
@@ -5732,6 +5781,7 @@ def verify_math_school_answer(
                 allow_complex_i=allow_complex,
                 bare_e_symbol=bare_e_sym,
                 question=q_str,
+                context=problem_context,
             )
             if eq_ok:
                 return _sv_ok("方程或函数解析式代数等价。", exp_raw, ans_raw)
@@ -5742,9 +5792,6 @@ def verify_math_school_answer(
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
-        eq_ok = _eq_equiv_parsed(exp_norm, ans_norm)
-        if eq_ok:
-            return _sv_ok("方程代数等价。", exp_raw, ans_raw)
 
     if raw_bare_checker == "check_factor_complete":
         fe = _count_nontrivial_factors(exp_norm, allow_complex_i=allow_complex)
