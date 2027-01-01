@@ -11,7 +11,7 @@ def _grade(key, attempt, kind="numeric", *, subject="h_math", prompt="算出所�
         user_answer=attempt,
         answer_type=kind,
         options={},
-        distractor_misconceptions={},
+        distractor_misconceptions=kwargs.pop("distractors", {}),
         step_checker=kwargs.pop("checker", ""),
         kc_default_checker="",
         kc_default_plugin=kwargs.pop("plugin", ""),
@@ -327,3 +327,106 @@ async def test_whiteboard_and_pure_grading_keep_declared_targets(subject, target
     assert (pure["verdict"] == "correct") is right
     assert (result.verdict == "correct") is right
     assert not result.mutates_verified_mastered and not result.mutates_fsrs
+
+
+@pytest.mark.parametrize("subject", ["u_calc", "j_phys", "h_math"])
+@pytest.mark.parametrize("key", ["15", "x=15"])
+@pytest.mark.parametrize(
+    "relation",
+    [
+        "!=",
+        "≠",
+        "<=",
+        ">=",
+        "≤",
+        "≥",
+        r"\ne ",
+        r"\neq ",
+        r"\le ",
+        r"\ge ",
+        r"\leq ",
+        r"\geq ",
+        r"\geqslant ",
+        r"\not= ",
+        "＞＝",
+        "≦",
+        "≧",
+        r"\neq = ",
+        r"\leqq ",
+        r"\notin ",
+    ],
+)
+def test_a_bound_or_exclusion_never_resolves_a_numeric_target(subject, key, relation):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    for answer in ("x" + relation + "15", "$x" + relation + "15$"):
+        assert not _grade(key, answer, "short", subject=subject).is_correct
+        result = quick.grade_short_answer_pure(answer, expected_answer=key, kp_id=subject + ".test")
+        assert result["verdict"] != "correct"
+
+
+@pytest.mark.parametrize(
+    ("expected", "answer"),
+    [
+        ("x<=15", "x<=15"),
+        ("x>=15", "x>=15"),
+        ("x≠15", "x≠15"),
+        ("[1,15]", "[1,15]"),
+        ("(-oo,15]", "(-oo,15]"),
+        ("x<15", "x<15"),
+        (r"P(X\leq 1)=1/2", r"P(X\leq 1)=1/2"),
+        ("x=15", "x=15"),
+        ("15", "15"),
+        ("15", r"\frac{30}{2}"),
+    ],
+)
+def test_relation_tasks_still_accept_the_written_relation(expected, answer):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    assert _grade(expected, answer, "short", subject="u_calc").is_correct
+    assert (
+        quick.grade_short_answer_pure(answer, expected_answer=expected, kp_id="u_calc.test")[
+            "verdict"
+        ]
+        == "correct"
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "bound"),
+    [
+        ("1/2", r"v\neq 0.5"),
+        ("sqrt(2)", r"x\leq sqrt(2)"),
+        ("v=15 m/s", "v>=15 m/s"),
+        ("15 m/s", "v!=15m/s"),
+        ("3V", "U≤3V"),
+        ("pi", "x!=pi"),
+        (r"\pi", r"x\ne\pi"),
+        ("e", "x<=e"),
+        ("x", "y≠x"),
+        ("x=y", "x!=y"),
+        ("sin(x)", r"y\geq sin(x)"),
+    ],
+)
+def test_fractions_roots_and_units_do_not_drop_the_inequality(key, bound):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    for subject in ("u_calc", "j_phys"):
+        assert not _grade(key, bound, "short", subject=subject).is_correct
+        result = quick.grade_short_answer_pure(bound, expected_answer=key, kp_id=subject + ".test")
+        assert result["verdict"] != "correct"
+
+
+@pytest.mark.parametrize("label", [r"P(X\leq 0)", "P(X≤0)", "P(X<0)", r"F_{X\ge1}", r"P(A\mid B)"])
+def test_a_condition_inside_the_name_does_not_change_the_value_check(label):
+    assert _grade("1/2", label + "=1/2", "short", subject="u_prob").is_correct
+    assert not _grade("1/2", label + "=1/3", "short", subject="u_prob").is_correct
+    assert not _grade("1/2", label + r"=x\neq 0.5", "short", subject="u_prob").is_correct
+
+
+@pytest.mark.parametrize("attempt", ["x<=15", r"x\neq 15", "f(x=15", "2x=15"])
+def test_rejected_relations_and_equations_keep_the_configured_misconception(attempt):
+    result = _grade("15", attempt, "short", subject="u_calc", distractors={attempt: "wrong_value"})
+    assert not result.is_correct
+    assert result.misconception_code == "wrong_value"
+    assert result.grading_tier == "stem_distractor"

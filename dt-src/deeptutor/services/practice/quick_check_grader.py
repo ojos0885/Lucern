@@ -192,6 +192,26 @@ def named_answer_pair(key: str, answer: str) -> tuple[str, str] | None:
     return (key, answer) if equivalent is True else None
 
 
+_BOUND_SIGN = re.compile(
+    r"[<>＜＞≤≥≦≧≠≰≱≮≯]|[!！]\s*[=＝]|\\not\s*[=＝]"
+    r"|\\(?:neq?|notin|n?[lg](?:t|e(?:q(?:q|slant)?)?))(?![a-zA-Z])"
+)
+
+
+def has_bound_sign(value: str) -> bool:
+    return _BOUND_SIGN.search(value) is not None
+
+
+def bound_instead_of_value(key: str, answer: str) -> bool:
+    """Keep the relation when a scalar verifier would otherwise compare only the RHS."""
+    if not has_bound_sign(answer) or has_bound_sign(key):
+        return False
+    # A constraint can legitimately describe the same interval or set.
+    return bool(key.strip()) and not re.search(
+        r"[,，;；∞∈∪∩]|\\(?:infty|in|cup|cap)(?![a-zA-Z])", key
+    )
+
+
 def _tier1_sympy_grade(
     cleaned_answer: str,
     *,
@@ -218,6 +238,8 @@ def _tier1_sympy_grade(
             if pair is None:
                 continue
             key, submitted = pair
+        if not subject_id.endswith("_chem") and bound_instead_of_value(key, submitted):
+            continue
         result = grade_deterministic(
             key, submitted, question=spec.question_zh, subject_id=subject_id, language="zh"
         )

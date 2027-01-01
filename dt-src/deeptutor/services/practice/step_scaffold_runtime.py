@@ -656,7 +656,7 @@ _LATEX_MATRIX_ENV_RE = re.compile(
     re.IGNORECASE,
 )
 _FORMULA_LABEL_LHS_RE = re.compile(
-    r"^[\u4e00-\u9fffA-Za-zΑ-Ωα-ω0-9₀-₉_'′\s,.:：()\[\]|\\{}\^+*/\-]+$"
+    r"^[\u4e00-\u9fffA-Za-zΑ-Ωα-ω0-9₀-₉_'′\s,.:：()\[\]|\\{}\^+*/<>≤≥≠\-]+$"
 )
 _VALUE_OPERATION_RE = re.compile(
     r"\\(?:times|cdot|div|pm|mp|sum|int|prod)(?![a-zA-Z])"
@@ -707,6 +707,10 @@ def _split_safe_formula_prefix(raw: str, *, value_prompt: str | None = None) -> 
         return "", text
     top_lhs = "".join(top_chars).strip()
     if value_prompt is not None:
+        from .quick_check_grader import has_bound_sign
+
+        if has_bound_sign(top_lhs + "="):
+            return "", text
         # The embedded blank serializer includes the question's own left
         # operand. A student's arbitrary intermediate equation is different.
         prompt = re.sub(r"\s+|\$|\\[()[\]]", "", value_prompt).replace("＝", "=")
@@ -730,7 +734,7 @@ def _split_safe_formula_prefix(raw: str, *, value_prompt: str | None = None) -> 
             or ("^" in top_lhs and not re.fullmatch(r"[A-Z]\^(?:T|\{(?:-1|T)\})", lhs))
         ):
             return "", text
-    if not top_lhs or re.search(r"[+\-*/]", top_lhs):
+    if not top_lhs or re.search(r"[+\-*/<>≤≥≠]", top_lhs):
         return "", text
     if not _FORMULA_LABEL_LHS_RE.match(lhs):
         return "", text
@@ -965,18 +969,21 @@ def _grade_step_answer(
                 grading_tier="sympy_matrix",
             )
 
+        from .quick_check_grader import assignment_label, bound_instead_of_value, named_answer_pair
+
+        def invalid_submission() -> _StepGradeResult:
+            code = clean_dmap.get(_clean_prose_text(user_answer.strip()), "")
+            return _StepGradeResult(False, code, "stem_distractor" if code else "exact")
+
         expected_answer = str(expected_answer or "").replace("＝", "=")
         user_answer = str(user_answer or "").replace("＝", "=")
         # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`.
         # Unwrap matching safe LHS labels (e.g. `P(B|A) = 1/3` vs `P(B|A) = \frac{1}{3}`)
         # or a single safe LHS label when expected_answer is bare RHS (`1/3`).
-        if "=" in str(user_answer or "") and "=" in str(expected_answer or ""):
-            from .quick_check_grader import assignment_label, named_answer_pair
-
+        if "=" in user_answer and "=" in expected_answer:
             pair = named_answer_pair(expected_answer, user_answer)
             if pair is None:
-                code = clean_dmap.get(_clean_prose_text(user_answer.strip()), "")
-                return _StepGradeResult(False, code, "stem_distractor" if code else "exact")
+                return invalid_submission()
             exp_rhs, ans_rhs = pair
             if exp_rhs != expected_answer:
                 exp_lhs = _split_safe_formula_prefix(expected_answer)[0]
@@ -997,11 +1004,7 @@ def _grade_step_answer(
                         clean_dmap.update(extra_dmap)
                 if answer_type == "equation" and "=" not in exp_rhs and "=" not in ans_rhs:
                     answer_type = "symbolic"
-        elif (
-            answer_type != "equation"
-            and "=" in str(user_answer or "")
-            and "=" not in str(expected_answer or "")
-        ):
+        elif answer_type != "equation" and "=" in user_answer:
             lhs_label, rhs_val = _split_safe_formula_prefix(user_answer, value_prompt=prompt_zh)
             if lhs_label and rhs_val:
                 user_answer = rhs_val
@@ -1012,10 +1015,10 @@ def _grade_step_answer(
 
                 label, value = _split_math_lhs(user_answer)
                 if not label or not value:
-                    return _StepGradeResult(
-                        is_correct=False, misconception_code="", grading_tier="exact"
-                    )
+                    return invalid_submission()
                 user_answer = value
+        if bound_instead_of_value(expected_answer, user_answer):
+            return invalid_submission()
 
     if not is_chem and answer_type in {"numeric", "symbolic", "equation"}:
         pair = _prepare_math_pair(expected_answer, user_answer, answer_type)
