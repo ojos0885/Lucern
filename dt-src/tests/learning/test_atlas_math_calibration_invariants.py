@@ -2048,7 +2048,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
 
 
 @pytest.mark.parametrize(
-    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3)]
+    ("subject", "unit"), [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4)]
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
@@ -5832,3 +5832,50 @@ def test_senior_u04_periods_poles_and_phase_boundaries():
         "zeros": 41,
     }
     assert len(behavior) == len(tangent) == 4
+
+
+def test_junior_u04_translation_units_and_perpendicular_sweep():
+    scales = set()
+    strips = 0
+    for item in _unit_questions(_J, 4, "t08.s1", "t08.s2", "t08.s3", "t08.s4"):
+        st, ans = item["stem_zh"], int(item["final_answer"])
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        if "图书馆" in st:
+            assert "每格为一个单位" in st
+            scale, x, y = nums
+            assert x % scale == y % scale == 0
+            assert ans * scale == -x
+            scales.add(scale)
+        elif "跳棋" in st:
+            right, _, left, rounds = nums
+            assert ans == (right - left) * rounds
+        elif "端点" in st:
+            assert r"A^\prime" in st and "沿直线" in st
+            x1, y1, x2, y2, x3, y3 = nums
+            length = x2 - x1
+            assert y1 == y2 and x1 != x3 and y3 < 0
+            assert ans == abs(length * (y3 - y1))
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(length + abs(y3)): "jm_word_rate_work_unit",
+                    str(y3 * y3): "formula_misapplied",
+                    str(-ans): "sign_inversion",
+                },
+            )
+            strips += 1
+        elif "竖直线段" in st:
+            assert ans == nums[0] * nums[1]
+        elif "到达原点" in st:
+            assert ans == nums[3] - nums[1]
+        elif "平移使" in st:
+            assert ans == nums[4] + nums[2] - nums[0]
+        elif "向左" in st:
+            x, y, d, h = nums
+            assert x - d != y + h and ans == y + h
+        else:
+            x, y, d, h = nums
+            assert "坐标之和" in st and ans == x + d + y - h
+    assert len(scales) >= 4 and strips == 72
