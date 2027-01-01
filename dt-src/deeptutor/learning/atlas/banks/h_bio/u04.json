@@ -5772,7 +5772,7 @@
           "w3": "2*replicated*count"
         }
       },
-      "stem_zh_template": "一群二倍体细胞中有 {count} 个细胞处在有丝分裂中期，每个细胞有 {diploid} 条染色体。它们全部进入后期但尚未进行胞质分裂，此时这些细胞的核DNA分子总数是多少？",
+      "stem_zh_template": "有 {count} 个同种二倍体的细胞正在进行正常有丝分裂，中期每个细胞有 {diploid} 条染色体。它们都进入后期，姐妹染色单体已分开，胞质尚未分裂。这些细胞合计有多少个核DNA分子？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -5829,9 +5829,9 @@
           "step_index": 2,
           "kc_id": "h_bio.u04.t04.s2",
           "answer_type": "numeric",
-          "prompt_zh": "一群二倍体细胞中有 {count} 个细胞处在有丝分裂中期，每个细胞有 {diploid} 条染色体。它们全部进入后期但尚未进行胞质分裂，此时这些细胞的核DNA分子总数是多少？",
-          "action_zh": "每个中期细胞的每条染色体有两分子DNA，共 {replicated} 个。进入后期分子总数守恒，{count} 个细胞一共 {ok} 个。",
-          "why_zh": "分裂间期的S期完成复制，每条染色体上的双链DNA分子数由1增至2。分裂后期姐妹染色单体分开，这个比值回到1。胞质分裂完成时，每个子细胞的核DNA量才是中期的一半。",
+          "prompt_zh": "有 {count} 个同种二倍体的细胞正在进行正常有丝分裂，中期每个细胞有 {diploid} 条染色体。它们都进入后期，姐妹染色单体已分开，胞质尚未分裂。这些细胞合计有多少个核DNA分子？",
+          "action_zh": "每个中期细胞有 {diploid} 条染色体，核DNA分子数为 {diploid}×2＝{replicated}。到后期仍为 {replicated} 个，全部细胞合计 {replicated}×{count}＝{ok} 个。",
+          "why_zh": "中期每条染色体有两个双链DNA分子。姐妹染色单体分开时，染色体数加倍，每条染色体的DNA分子数减半。胞质尚未分开，一个细胞内核DNA分子总数不变。",
           "checker": "check_division_counts",
           "expected_answer": "{ok}",
           "options": {},
@@ -5863,8 +5863,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "每个中期细胞的每条染色体有两分子DNA，共 {replicated} 个。进入后期分子总数守恒，{count} 个细胞一共 {ok} 个。",
-              "prompt_zh": "每个中期细胞的每条染色体有两分子DNA，共 {replicated} 个。进入后期分子总数守恒，{count} 个细胞一共 {ok} 个。"
+              "text_zh": "每个中期细胞有 {diploid} 条染色体，核DNA分子数为 {diploid}×2＝{replicated}。到后期仍为 {replicated} 个，全部细胞合计 {replicated}×{count}＝{ok} 个。",
+              "prompt_zh": "每个中期细胞有 {diploid} 条染色体，核DNA分子数为 {diploid}×2＝{replicated}。到后期仍为 {replicated} 个，全部细胞合计 {replicated}×{count}＝{ok} 个。"
             }
           ]
         }
@@ -6055,12 +6055,12 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "分裂间期的S期完成复制，每条染色体上的双链DNA分子数由1增至2。分裂后期姐妹染色单体分开，这个比值回到1。胞质分裂完成时，每个子细胞的核DNA量才是中期的一半。",
+          "point_zh": "中期每条染色体有两个双链DNA分子。姐妹染色单体分开时，染色体数加倍，每条染色体的DNA分子数减半。胞质尚未分开，一个细胞内核DNA分子总数不变。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "每个中期细胞的每条染色体有两分子DNA，共 {replicated} 个。进入后期分子总数守恒，{count} 个细胞一共 {ok} 个。",
+          "point_zh": "每个中期细胞有 {diploid} 条染色体，核DNA分子数为 {diploid}×2＝{replicated}。到后期仍为 {replicated} 个，全部细胞合计 {replicated}×{count}＝{ok} 个。",
           "required": true
         },
         {

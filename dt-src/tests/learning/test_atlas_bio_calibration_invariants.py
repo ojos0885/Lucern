@@ -4146,6 +4146,38 @@ def test_mitotic_counts_use_the_whole_cell_before_cytokinesis_and_drop_sister_pa
                 assert "4n" not in sp["steps"][-1]["hints"][0]["text_zh"]
 
 
+def test_mitotic_nuclear_dna_subtotals_use_cell_count_then_daughter_count():
+    k = "h_bio.u04.t04.s2"
+    ratio = "hb_dna_per_chrom_ratio_curve"
+    axis = "hb_graph_axis_unit_misread"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            per_cell = _division(p.diploid // 2)["S_end"][1]
+            total = per_cell * p.count
+            return total, {p.diploid * p.count: ratio, per_cell: axis, 2 * total: causal}
+        each, remainder = divmod(p.total, p.count)
+        assert not remainder and each % 4 == 0
+        return each // 2, {each: ratio, each // 4: causal, p.total: axis}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=54, variants=60)
+    for layer in ("banks", "variants"):
+        (spec,) = [
+            v["spec"]
+            for v in _rows(layer)
+            if v["spec"]["sub_kc_id"] == k and v["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        task = spec["stem_zh_template"]
+        assert "正常有丝分裂" in task and "合计" in task and "胞质尚未" in task
+        if layer == "variants":
+            assert "各细胞的核DNA分子数相同" in task and "再次复制前" in task
+        else:
+            assert "姐妹染色单体已分开" in task
+    for code, word in ((axis, "整组"), (ratio, "后期整个细胞"), (causal, "再各减半")):
+        assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
