@@ -3335,6 +3335,60 @@ def test_carbon_fixation_balances_count_only_the_unreduced_product():
         assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
 
 
+def test_light_and_carbon_reactions_keep_energy_and_reducing_power_distinct():
+    facts, wrong, why = _scenario_choices()
+    k = "h_bio.u03.t07.s1"
+    raw = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = raw["unseen_transfer"]["steps"][-1]
+    coupling = transfer["prompt_zh"]
+    assert not re.search(r"ATP|NADPH", transfer["hints"][0]["text_zh"])
+    assert "能量和还原力分别" in coupling
+    (coenzyme,) = [q for q in facts if "供三碳化合物还原使用的还原型辅酶" in q]
+    (adp,) = [q for q in facts if "可再次用于光合磷酸化" in q]
+    membrane = "叶绿体中直接吸收光能并进行水光解的结构是什么？"
+    stroma = "菠菜叶肉细胞的卡尔文循环中固定二氧化碳的场所在哪里？"
+    water = "水在光反应中分解，释放哪种气体？"
+    assert facts[membrane] == "类囊体薄膜" and facts[stroma] == "叶绿体基质"
+    assert facts[water] == "氧气" and all("光系统Ⅱ" in why[q] for q in (water, membrane))
+    assert facts[adp] == "ADP" and wrong[adp] == {"AMP"} and "无机磷酸" in why[adp]
+    assert facts[coenzyme] == "NADPH" and wrong[coenzyme] == {"NADH"}
+    assert all(w in why[coenzyme] for w in ("辅酶Ⅰ", "辅酶Ⅱ", "还原力", "NADH"))
+    assert facts[coupling] == "ATP和NADPH"
+    assert all(
+        s in why[coupling] for s in ("ATP提供能量", "NADPH提供还原力", "NADH", "ADP", "氧气")
+    )
+    expected = {"ATP和氧气": "氧气", "ADP和NADPH": "ADP", "ATP和NADH": "辅酶"}
+    assert wrong[coupling] == set(expected)
+    seen = Counter()
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            sp = row["spec"]
+            for part in (sp, sp["unseen_transfer"]):
+                for st in part["steps"]:
+                    prompt = st["prompt_zh"]
+                    questions = (
+                        [sc["sc"] for sc in sp["variant_pool"].get("scenarios", ())]
+                        if prompt == "{sc}"
+                        else [prompt]
+                    )
+                    for q in (coupling, coenzyme, adp, stroma, membrane, water):
+                        if any(q in p for p in questions):
+                            seen[layer] += 1
+                            h = st["hints"][0]
+                            assert h["text_zh"] == h["prompt_zh"]
+                            assert facts[q] not in re.sub(r"\s+", "", h["text_zh"]), (q, h)
+                    if prompt == coupling:
+                        for key, code in st["distractor_misconceptions"].items():
+                            marker = expected[st["options"][key]]
+                            assert (
+                                marker
+                                in offline_tutor_store.get_misconception_branch(st["kc_id"], code)[
+                                    "socratic_zh"
+                                ]
+                            )
+    assert seen["banks"] == 3 and min(seen["variants"], seen["boss"]) >= 10
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3524,8 +3578,8 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "光反应产生并供三碳化合物还原使用的还原型辅酶是什么？": "NADPH",
             "水在光反应中分解，释放哪种气体？": "氧气",
             "一分子二氧化碳与一分子五碳受体结合，形成几分子三碳化合物？": (1 + 5) // 3,
-            "碳反应利用ATP后，哪种物质可返回光反应再参与合成ATP？": "ADP",
-            "分离的叶绿体基质含全套碳反应酶及充足的五碳受体，另有二氧化碳。在暗处短时维持三碳化合物还原，最需补充什么？": "ATP和NADPH",
+            "卡尔文循环消耗ATP后，哪种腺苷磷酸化合物可再次用于光合磷酸化？": "ADP",
+            "按卡尔文循环模型，叶绿体基质中已有固定形成的三碳产物，相关酶仍有活性。光反应停止后，短时间内继续将这些产物还原，缺少的能量和还原力分别由什么直接提供？": "ATP和NADPH",
             "卡尔文研究的小球藻固定二氧化碳后，最早检测到的稳定含标记产物有几个碳？": (1 + 5) // 2,
             "充足二氧化碳下突然遮光，最先受影响的是哪一过程？": "光反应供给ATP和NADPH",
             "二氧化碳充足时突然停止光照，短时间内三碳化合物怎样变化？": "增加",
