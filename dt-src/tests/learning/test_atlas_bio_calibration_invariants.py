@@ -4443,6 +4443,23 @@ def test_cell_composition_hints_preserve_the_identification_step():
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_transport_and_catalysis_clues_leave_the_mechanism_open():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u02"] == 3898
+    assert not problems["u02"], sorted(problems["u02"])[:6]
+    examples = {
+        "t06.s3": ["能量", "时间"],
+        "t08.s2": ["斜率", "总量"],
+        "t10.s2": ["储量", "周转量"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u02." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
