@@ -1479,6 +1479,7 @@ export function ReviewSubjectDiagnosisPanel({
 
                       {totalEv > 0 && (
                         <div
+                          role="group"
                           aria-label={t("reviewWorkbench.diagnosis.evidenceBarLabel")}
                           className="mt-2 flex h-1.5 w-full overflow-hidden rounded-[var(--dt-radius-sm)] bg-[var(--muted)]"
                         >
@@ -1638,6 +1639,7 @@ export function ReviewSubjectDiagnosisPanel({
                                   <div className="flex shrink-0 items-center gap-2.5 tabular-nums text-[var(--muted-foreground)]">
                                     <div
                                       data-testid={`kc-mastery-bar-${kc.kc_id}`}
+                                      role="img"
                                       aria-label={
                                         bucket === "unstarted"
                                           ? t(

@@ -946,6 +946,7 @@ function ModelsSection({
                 </div>
                 {hasOptions ? (
                   <select
+                    aria-label={t(MODEL_KIND_LABEL[kind] ?? kind)}
                     value={activeKey}
                     disabled={busyKind === kind}
                     onChange={(e) => {

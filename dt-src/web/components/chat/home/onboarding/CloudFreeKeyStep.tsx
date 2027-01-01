@@ -564,6 +564,7 @@ export function CloudFreeKeyStep({
             </summary>
             <div className="mt-2 flex flex-wrap items-center gap-2 pb-1">
               <input
+                aria-label={t("v1_1_p2.openRouterManualPlaceholder")}
                 type="text"
                 autoComplete="off"
                 spellCheck={false}

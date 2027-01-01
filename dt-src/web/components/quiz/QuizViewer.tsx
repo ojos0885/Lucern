@@ -1142,6 +1142,7 @@ function QuizViewerSession({
               {t("Fill in the Blank")}
             </div>
             <input
+              aria-label={t("Your answer")}
               type="text"
               value={ans.typed}
               onChange={(event) => updateAnswer({ typed: event.target.value })}
@@ -1160,6 +1161,7 @@ function QuizViewerSession({
           // room than a concept-style short answer.
           <div>
             <textarea
+              aria-label={q.question_type === "coding" ? t("Code") : t("Your answer")}
               ref={answerTextareaRef}
               value={ans.typed}
               onChange={(event) => updateAnswer({ typed: event.target.value })}

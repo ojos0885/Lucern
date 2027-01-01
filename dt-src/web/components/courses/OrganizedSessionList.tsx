@@ -505,6 +505,7 @@ export default function OrganizedSessionList({
           ) : null}
           {editing ? (
             <input
+              aria-label={t("Rename chat")}
               value={draftTitle}
               autoFocus
               data-no-drag

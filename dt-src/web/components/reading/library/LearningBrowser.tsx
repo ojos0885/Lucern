@@ -976,6 +976,7 @@ export default function LearningBrowserPage({
               </summary>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <input
+                  aria-label={t("browser.campusIntranetPlaceholder")}
                   type="text"
                   value={campusInput}
                   onChange={(e) => setCampusInput(e.target.value)}

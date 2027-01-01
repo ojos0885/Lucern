@@ -234,6 +234,7 @@ export function TaxonomyKcPicker({
       )}
 
       <input
+        aria-label={t("kcRetag.placeholder")}
         type="text"
         data-testid="kc-retag-input"
         value={kcDraftLabel}

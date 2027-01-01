@@ -115,6 +115,7 @@ export function AmbientAutopilotStrip({
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <input
+                      aria-label={t("synergy.closedBook.answerPlaceholder")}
                       type="text"
                       data-testid={`closed-book-input-${item.retest_id}`}
                       value={answerDrafts[item.retest_id] ?? ""}
@@ -150,6 +151,7 @@ export function AmbientAutopilotStrip({
                       {t("synergy.closedBook.derivationToggle")}
                     </summary>
                     <textarea
+                      aria-label={t("synergy.closedBook.derivationPlaceholder")}
                       rows={2}
                       data-testid={`closed-book-steps-${item.retest_id}`}
                       value={derivationDrafts[item.retest_id] ?? ""}

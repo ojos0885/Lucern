@@ -878,6 +878,7 @@ export function CommandPalette({
         <div className="dt-palette-field">
           <Search size={17} strokeWidth={1.7} className="shrink-0 opacity-50" />
           <input
+            aria-label={t('navigation.searchEverything')}
             ref={inputRef}
             value={query}
             role="combobox"

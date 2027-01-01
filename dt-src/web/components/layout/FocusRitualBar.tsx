@@ -183,6 +183,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
               {copy.goalLabel}
             </label>
             <input
+              aria-label={copy.goalLabel}
               type="text"
               data-testid="focus-ritual-goal-input"
               value={goalDraft}
@@ -241,6 +242,7 @@ export function QuickFocusRitualPopover({ onClose }: { onClose: () => void }) {
             </label>
             <div className="flex gap-1.5">
               <input
+                aria-label={copy.distractionLabel}
                 type="text"
                 data-testid="focus-distraction-input"
                 value={distractionDraft}

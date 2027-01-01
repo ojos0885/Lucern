@@ -315,7 +315,7 @@ test("G7 · A 380px companion stays stable during 80ms streamed deltas", async (
     }),
   });
   const compose = page.locator("[data-reading-composer]");
-  const companion = page.locator("aside").filter({ has: compose });
+  const companion = page.locator("[data-companion-mode]").filter({ has: compose });
   await expect(companion).toHaveCSS("width", "380px");
   const editor = compose.getByRole("textbox");
   await editor.fill("比较这两个条件概率。");
@@ -342,7 +342,7 @@ test("G7 · A 380px companion stays stable during 80ms streamed deltas", async (
     observer.observe({ type: "layout-shift" });
     const frame = () => {
       if (!data.active) { observer.disconnect(); return; }
-      const nodes = document.querySelectorAll("aside .dt-assistant-response .md-renderer");
+      const nodes = document.querySelectorAll("[data-companion-mode] .dt-assistant-response .md-renderer");
       const current = nodes[nodes.length - 1];
       data.frames++;
       if (current) {

@@ -231,6 +231,7 @@ export function LetterpressStudyReceiptCard({
             </div>
 
             <div
+              role="img"
               aria-label={t("boost7c.receipt.stampSealAria", {
                 defaultValue: isEn ? "Letterpress completion stamp" : "活字点亮印章",
               })}

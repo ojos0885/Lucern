@@ -207,7 +207,7 @@ function HelpContent() {
       ) : null}
 
       <div className="grid min-w-0 items-start gap-6 md:grid-cols-[248px_minmax(0,1fr)] lg:gap-8">
-        <aside className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 md:sticky md:top-2 md:max-h-[calc(100dvh-6.5rem)] md:overflow-y-auto">
+        <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 md:sticky md:top-2 md:max-h-[calc(100dvh-6.5rem)] md:overflow-y-auto">
           <div className="relative mb-3">
             <Search
               size={14}
@@ -282,7 +282,7 @@ function HelpContent() {
               </div>
             )}
           </nav>
-        </aside>
+        </div>
 
         <div className="min-w-0 space-y-6">
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7">

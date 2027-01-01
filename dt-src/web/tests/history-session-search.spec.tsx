@@ -96,6 +96,7 @@ it("debounces full-history search and aborts stale requests", async () => {
 
   const input = screen.getByPlaceholderText("Search full conversation history");
   fireEvent.change(input, { target: { value: "Bayes" } });
+  expect(input).toHaveAccessibleName("Search full conversation history");
   await act(async () => {
     vi.advanceTimersByTime(300);
   });

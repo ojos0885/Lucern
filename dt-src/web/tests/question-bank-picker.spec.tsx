@@ -52,6 +52,7 @@ it("keeps selections across material and text filters, then applies and restores
   fireEvent.change(screen.getByRole("combobox", { name: "Material" }), { target: { value: "B" } });
   fireEvent.click(await screen.findByRole("button", { name: /Question 3/ }));
   fireEvent.change(screen.getByPlaceholderText("Search questions by content"), { target: { value: "no-match" } });
+  expect(screen.getByRole("textbox", { name: "Search questions by content" })).toHaveValue("no-match");
   fireEvent.click(screen.getByRole("button", { name: "Use Selected Questions (3)" }));
   expect(onApply.mock.calls[0][0].map((row: SelectedQuestionEntry) => row.id)).toEqual([99, 1, 3]);
   expect(onClose).toHaveBeenCalledOnce();

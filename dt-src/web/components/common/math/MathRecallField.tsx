@@ -110,6 +110,7 @@ export function MathRecallField({
         </div>
       ) : multiline ? (
         <textarea
+          aria-label={placeholder || t("Your answer")}
           data-testid={testId}
           rows={3}
           value={value}
@@ -120,6 +121,7 @@ export function MathRecallField({
         />
       ) : (
         <input
+          aria-label={placeholder || t("Your answer")}
           type="text"
           data-testid={testId}
           value={value}

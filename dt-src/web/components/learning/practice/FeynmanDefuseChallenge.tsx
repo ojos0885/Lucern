@@ -125,6 +125,7 @@ export function FeynmanDefuseCard({
           </div>
 
           <textarea
+            aria-label={t("Answer in my own words")}
             value={text}
             onChange={e => setText(e.target.value)}
             rows={2}

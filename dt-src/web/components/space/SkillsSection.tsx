@@ -480,6 +480,7 @@ export default function SkillsSection() {
                 >
                   {renamingTag?.original === tag ? (
                     <input
+                      aria-label={t("Rename")}
                       autoFocus
                       value={renamingTag.value}
                       onChange={(e) =>
@@ -537,6 +538,7 @@ export default function SkillsSection() {
             </div>
             <div className="mt-3 flex items-center gap-1.5">
               <input
+                aria-label={t("New tag name...")}
                 value={newTagDraft}
                 onChange={(e) => setNewTagDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -851,6 +853,7 @@ export default function SkillsSection() {
                   {t("Name")}
                 </label>
                 <input
+                  aria-label={t("Name")}
                   value={editor.name}
                   onChange={(e) =>
                     setEditor({
@@ -881,6 +884,7 @@ export default function SkillsSection() {
                   {t("Description")}
                 </label>
                 <input
+                  aria-label={t("Description")}
                   value={editor.description}
                   onChange={(e) =>
                     setEditor({ ...editor, description: e.target.value })
@@ -925,6 +929,7 @@ export default function SkillsSection() {
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <input
+                    aria-label={t("Add a tag...")}
                     value={editorTagDraft}
                     onChange={(e) => setEditorTagDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -954,6 +959,7 @@ export default function SkillsSection() {
                   {t("Markdown body")}
                 </label>
                 <textarea
+                  aria-label={t("Markdown body")}
                   value={editor.content}
                   onChange={(e) =>
                     setEditor({ ...editor, content: e.target.value })

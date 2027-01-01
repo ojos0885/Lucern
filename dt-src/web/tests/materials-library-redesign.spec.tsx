@@ -794,6 +794,7 @@ describe("Item ⑦ Materials & Knowledge Library Complete Redesign", () => {
     expect(screen.getByPlaceholderText("e.g. Calculus I / Mechanics Notes")).toHaveValue(
       "Quantum_Physics",
     );
+    expect(screen.getByRole("textbox", { name: "Material pack name" })).toHaveValue("Quantum_Physics");
     // Opening CreateKbModal must NOT eagerly preload native pipeline config while folded.
     expect(mocks.getNativePipelineConfig).not.toHaveBeenCalled();
     const advancedDetails = screen

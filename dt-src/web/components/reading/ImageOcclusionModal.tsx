@@ -312,6 +312,7 @@ export function ImageOcclusionModal({
                 {t("r82.occlusion.cardTitleLabel")}
               </label>
               <input
+                aria-label={t("r82.occlusion.cardTitleLabel")}
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -368,6 +369,7 @@ export function ImageOcclusionModal({
                       #{idx + 1}
                     </span>
                     <input
+                      aria-label={t("r82.occlusion.defaultLabel", { index: idx + 1 })}
                       type="text"
                       value={box.label}
                       onChange={(e) =>

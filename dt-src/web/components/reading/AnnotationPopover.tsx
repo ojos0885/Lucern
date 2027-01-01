@@ -422,6 +422,7 @@ export function AnnotationPopover({
             “{quote}”
           </p>
           <textarea
+            aria-label={t('Your note…')}
             autoFocus
             value={note}
             onChange={event => setNote(event.target.value)}

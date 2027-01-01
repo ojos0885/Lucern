@@ -1,5 +1,6 @@
 "use client";
 
+import { controlName } from "@/shared/ui/control-name";
 import Tooltip from "@/shared/ui/Tooltip";
 
 import dynamic from "next/dynamic";
@@ -193,13 +194,16 @@ export function TextbookKcBridgeChip({
     }
   };
 
+  const shortLabel = t("readingSpeed.chrome.atlasShort");
+  const visibleLabel = currentPageLinkCount > 0 ? `${shortLabel} ${currentPageLinkCount}` : shortLabel;
+
   return (
     <>
       <Tooltip label={t("phase1_ui.textbookBridge.chipLabel")} suppressed={open}>
         <button
           type="button"
           data-testid="textbook-kc-bridge-trigger"
-          aria-label={t("phase1_ui.textbookBridge.chipLabel")}
+          aria-label={controlName(visibleLabel, t("phase1_ui.textbookBridge.chipLabel"))}
           onClick={() => {
             setLoadingLinks(true);
             setOpen(true);
@@ -212,7 +216,7 @@ export function TextbookKcBridgeChip({
         >
           <Link2 size={13} aria-hidden="true" />
           <span className="hidden lg:inline">
-            {t("readingSpeed.chrome.atlasShort")}
+            {shortLabel}
           </span>
           {currentPageLinkCount > 0 ? (
             <span className="tabular-nums">{currentPageLinkCount}</span>

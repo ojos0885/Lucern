@@ -177,9 +177,11 @@ function NameRow({
   expandLabel?: string;
   status?: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   if (renaming) {
     return (
       <input
+        aria-label={t("Rename")}
         autoFocus
         value={renameValue}
         onClick={(event) => event.stopPropagation()}

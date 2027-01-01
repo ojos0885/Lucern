@@ -408,16 +408,19 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const currentPage = Math.max(1, Math.floor(activeLocator || 1));
   // Only the page link follows every viewport notification. The composer and
   // section lookups keep the workspace's settled-page cadence.
-  const pageLink = (page: number) => (
-    <button type="button" onClick={() => onJumpToLocator?.(page)}
-      disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page })}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
-      {t("{{unit}} {{locator}}", {
-        unit: t(unitLabel(unit ?? (material?.render_mode === "pdf" ? "page" : "section"))),
-        locator: page,
-      })}
-    </button>
-  );
+  const pageLink = (page: number) => {
+    const label = t("{{unit}} {{locator}}", {
+      unit: t(unitLabel(unit ?? (material?.render_mode === "pdf" ? "page" : "section"))),
+      locator: page,
+    });
+    return (
+      <button type="button" onClick={() => onJumpToLocator?.(page)}
+        disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page: label })}
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
+        {label}
+      </button>
+    );
+  };
   const sectionCheckpointKey =
     !isVideo && material && scopePageRange && scopePageRange.pageTo > scopePageRange.pageFrom
       ? `${material.material_id}:${scopePageRange.pageFrom}-${scopePageRange.pageTo}`
@@ -699,7 +702,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const closeTurns = useCallback(() => setTurnsOpen(false), []);
 
   const turnsRef = useMenuPopover<HTMLDivElement>(turnsOpen, setTurnsOpen);
-  const sheet = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = sheet.current;
     if (docked || !root || !onCloseSheet) return;
@@ -1087,10 +1090,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   );
 
   return (
-    <aside
+    <div
       ref={sheet}
       data-companion-mode={docked ? "docked" : "sheet"}
-      role={docked ? undefined : "dialog"}
+      role={docked ? "region" : "dialog"}
       tabIndex={docked ? undefined : -1}
       aria-modal={docked ? undefined : true}
       aria-label={t("Reading companion")}
@@ -1526,6 +1529,6 @@ export const ReadingCompanion = memo(function ReadingCompanion({
           onJumpToLocator={onJumpToLocator}
         />
       )}
-    </aside>
+    </div>
   );
 });

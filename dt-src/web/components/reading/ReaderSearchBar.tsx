@@ -118,6 +118,7 @@ export function ReaderSearchBar({
           </span>
         ) : null}
         <input
+          aria-label={t("Search across all pages…")}
           ref={inputRef}
           type="text"
           data-testid="pdf-search-input"

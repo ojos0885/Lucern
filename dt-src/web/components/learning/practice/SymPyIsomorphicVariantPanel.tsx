@@ -341,6 +341,7 @@ export function SymPyIsomorphicVariantPanel({
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <input
+            aria-label={isSymbolicMode ? t("synergy.isomorphicInputPlaceholder") : t("synergy.isomorphicConceptPlaceholder")}
             type="text"
             data-testid="isomorphic-variant-input"
             value={answer}

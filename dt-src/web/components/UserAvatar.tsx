@@ -141,6 +141,8 @@ export function UserAvatar({
       }
     : undefined;
   const adminLabel = t("Administrator");
+  const name = username.trim();
+  const label = isAdmin && name ? `${name} (${adminLabel})` : isAdmin ? adminLabel : name;
   const accountId = userId?.trim();
   let src: string | null = null;
   switch (descriptor.kind) {
@@ -167,7 +169,9 @@ export function UserAvatar({
       className={`relative inline-flex shrink-0 ${className ?? ""}`}
       style={{ width: size, height: size }}
       title={suppressTitle ? undefined : isAdmin ? `${username} — ${adminLabel}` : username}
-      aria-label={isAdmin ? `${username} (${adminLabel})` : username}
+      role={label ? "img" : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
     >
       {sealColor ? (
         <span

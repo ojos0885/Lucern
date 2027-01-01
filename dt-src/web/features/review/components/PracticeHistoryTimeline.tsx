@@ -236,6 +236,7 @@ export function PracticeHistoryTimeline({
             aria-hidden="true"
           />
           <input
+            aria-label={t("reviewWorkbench.history.searchPlaceholder")}
             type="text"
             data-testid="history-search-input"
             value={searchInput}

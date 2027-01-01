@@ -260,7 +260,7 @@ export default function KnowledgeBaseDetail({
 
   if (!kb) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-[var(--background)] p-6">
+      <div className="flex flex-1 items-center justify-center bg-[var(--background)] p-6">
         <div className="max-w-sm rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--primary)]">
             <BookOpen className="h-5 w-5" />
@@ -283,7 +283,7 @@ export default function KnowledgeBaseDetail({
             })}
           </button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -440,7 +440,7 @@ export default function KnowledgeBaseDetail({
   const fullBleed = FULL_BLEED_SECTIONS.has(activeSection);
 
   return (
-    <main className="flex h-full flex-1 flex-col overflow-hidden bg-[var(--background)]">
+    <div className="flex h-full flex-1 flex-col overflow-hidden bg-[var(--background)]">
       <KnowledgeBaseCrumb id={kb.name} label={kb.name} />
       {/* Header */}
       <div className="border-b border-[var(--border)] bg-[var(--card)] px-6 py-4">
@@ -908,6 +908,6 @@ export default function KnowledgeBaseDetail({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

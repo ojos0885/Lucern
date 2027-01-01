@@ -28,6 +28,28 @@ import { normalizeMathMarkup } from "@/lib/latex-normalize";
 initI18n("zh");
 afterEach(cleanup);
 
+it("exposes a keyboard-adjustable tangent inside a named plot and keeps static plots as images", async () => {
+  const user = userEvent.setup();
+  const { payload } = MATH_LAB_PRESETS[0];
+  const interactive = render(<InteractiveMathLab payload={payload} />);
+  const handle = interactive.container.querySelector<SVGGElement>('svg [role="slider"]')!;
+  const plot = handle.closest("svg");
+  expect(plot).toHaveAttribute("role", "group");
+  expect(plot).toHaveAccessibleName();
+  expect(handle).toHaveAccessibleName();
+  handle.focus();
+  const before = Number(handle.getAttribute("aria-valuenow"));
+  await user.keyboard("{ArrowRight}");
+  expect(Number(handle.getAttribute("aria-valuenow"))).toBeGreaterThan(before);
+  interactive.unmount();
+
+  const fixed = render(<InteractiveMathLab payload={{ ...payload, tangent: undefined }} />);
+  const image = fixed.container.querySelector("svg:has([data-mathlab-plot-clip])");
+  expect(image).toHaveAttribute("role", "img");
+  expect(image).toHaveAccessibleName();
+  expect(image?.querySelector('[role="slider"]')).toBeNull();
+});
+
 describe("Structured Tool Approval Confirmation Card", () => {
   it("renders human-readable code preview with 1-click Approve/Decline and no Skip button", async () => {
     const user = userEvent.setup();

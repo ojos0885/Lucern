@@ -106,6 +106,19 @@ describe("Exam targeted retrieval & heatmap UI enhancements", () => {
     expect(single.reference_count).toBe(2);
   });
 
+  it("labels the file region in both expanded and collapsed document lists", async () => {
+    mocks.listKnowledgeBaseFiles.mockResolvedValue([]);
+    const onFilesLoaded = vi.fn();
+    const props = { kbName: "kb", selectedFile: null, onSelect: vi.fn(), onToggleCollapsed: vi.fn(), onFilesLoaded };
+    const { rerender } = render(<KbDocumentList {...props} collapsed={false} />);
+    await waitFor(() => expect(onFilesLoaded).toHaveBeenCalledWith([]));
+    const name = initI18n().t("Files");
+    expect(screen.getByRole("region", { name })).toBeTruthy();
+    rerender(<KbDocumentList {...props} collapsed />);
+    expect(screen.getByRole("region", { name })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /展开|Expand/ })).toBeTruthy();
+  });
+
   it("renders inline role badges in KbDocumentList and updates role with one click", async () => {
     mocks.listKnowledgeBaseFiles.mockResolvedValue([
       { name: "数据结构考纲.pdf", type: "file", size: 2048, doc_role: "syllabus" },

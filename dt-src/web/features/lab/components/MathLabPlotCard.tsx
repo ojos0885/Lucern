@@ -1440,7 +1440,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
           <svg
             ref={setSvgRef}
             viewBox={`0 0 ${W} ${H}`}
-            role="img"
+            role={tangentOverlay ? "group" : "img"}
             aria-label={t("lab.plot.planeAria")}
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}

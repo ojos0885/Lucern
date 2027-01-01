@@ -100,6 +100,7 @@ test.beforeEach(async ({ page }) => {
       });
     }
     if (path === "/api/settings/ui") return json({ language: "en" });
+    if (path === "/api/sessions") return json({ sessions: [] });
     if (path === "/api/dashboard/suggestions") {
       return json({ suggestions: [], stale: false });
     }
@@ -171,19 +172,21 @@ test("a rich text annotation reflows and activates its sidebar entry", async ({
   await expect(highlight).toBeVisible();
   await expect(highlight).toHaveAttribute("data-annotation", "annotation-1");
 
-  // At this width the companion is a sheet; dismiss it before using the reader.
-  await page.getByRole("button", { name: "Put the companion away", exact: true }).click();
+  const companion = page.getByRole("button", { name: "Reading companion", exact: true });
+  await expect(companion).toHaveAttribute("aria-expanded", "true");
+  await companion.click();
+  await expect(companion).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("button", { name: "Close panels" })).toBeHidden();
 
   // The v1.6.10 reader rework moved the annotation list out of the
   // companion into the contents navigator's "Annotations" tab.
-  await page.getByRole("button", { name: "Expand contents", exact: true }).click();
+  await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
   await page.getByRole("tab", { name: "Annotations" }).click();
   const sidebarEntry = page
     .getByRole("button")
     .filter({ hasText: "Wave behavior" });
   await expect(sidebarEntry).toBeVisible();
-  await expect(page.getByRole("button", { name: "Collapse contents", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Outline · Collapse contents", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Close panels" })).toBeHidden();
   const article = page.locator("article.r6o-annotatable");
   const articleBox = await article.boundingBox();

@@ -293,7 +293,7 @@ test.describe("Follow-Up UX/UI & Studio Polish", () => {
 
     // #2B: All 3 columns (SourceNavigator, PDF reader >= 52% width, ReadingCompanion) are visible under 三栏精读.
     const nav = page.locator("aside[data-reading-navigator]");
-    const companion = page.locator("[data-testid='reading-companion-panel'], aside").last();
+    const companion = page.locator("[data-companion-mode]");
     await expect(nav).toBeVisible();
     await expect(companion).toBeVisible();
 

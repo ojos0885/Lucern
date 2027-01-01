@@ -373,7 +373,11 @@ export default function KbDocumentList({
 
   if (collapsed) {
     return (
-      <aside className="flex h-full w-[44px] shrink-0 flex-col items-center gap-1 border-r border-[var(--border)] bg-card/40 py-2">
+      <div
+        role="region"
+        aria-label={t("Files")}
+        className="flex h-full w-[44px] shrink-0 flex-col items-center gap-1 border-r border-[var(--border)] bg-card/40 py-2"
+      >
         <Tooltip label={t("Expand")} side="top">
           <button
             type="button"
@@ -429,7 +433,7 @@ export default function KbDocumentList({
             </button>
           )}
         </div>
-      </aside>
+      </div>
     );
   }
 
@@ -699,7 +703,11 @@ export default function KbDocumentList({
   };
 
   return (
-    <aside className="flex h-full w-[220px] shrink-0 flex-col border-r border-[var(--border)] bg-card/40">
+    <div
+      role="region"
+      aria-label={t("Files")}
+      className="flex h-full w-[220px] shrink-0 flex-col border-r border-[var(--border)] bg-card/40"
+    >
       <div className="flex items-center justify-between gap-1 px-2.5 pb-1.5 pt-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <span className="text-[12px] font-medium text-[var(--foreground)]">
@@ -754,6 +762,7 @@ export default function KbDocumentList({
       {newFolderOpen && (
         <div className="flex items-center gap-1 px-2.5 pb-1.5">
           <input
+            aria-label={t("Folder name")}
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             onKeyDown={(e) => {
@@ -864,7 +873,7 @@ export default function KbDocumentList({
           </>
         )}
       </div>
-    </aside>
+    </div>
   );
 }
 

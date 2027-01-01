@@ -453,6 +453,7 @@ export default function NetworkSettingsPage() {
           >
             <div className="py-4">
               <textarea
+                aria-label={t("CORS origins")}
                 className={`${inputClass} min-h-28 resize-y font-mono text-[12.5px] leading-relaxed`}
                 placeholder={corsPlaceholder}
                 value={corsText}

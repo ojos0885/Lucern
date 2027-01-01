@@ -559,6 +559,7 @@ export function PracticeImport({
                         {isEditing ? (
                           <div className="space-y-2" data-testid={`smart-import-editor-${item.item_id}`}>
                             <textarea
+                              aria-label={t("Question")}
                               rows={3}
                               value={displayQuestion}
                               onChange={(e) =>
@@ -570,6 +571,7 @@ export function PracticeImport({
                               className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
                             />
                             <input
+                              aria-label={t("Correct answer")}
                               type="text"
                               value={displayAnswer}
                               placeholder={t("Correct answer")}
@@ -585,6 +587,7 @@ export function PracticeImport({
                               className="w-full rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground"
                             />
                             <input
+                              aria-label={t("Explanation")}
                               type="text"
                               value={displayExplanation}
                               placeholder={t("Explanation")}

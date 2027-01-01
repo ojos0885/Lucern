@@ -221,6 +221,29 @@ describe("Reading live-app regressions (snip cancel, sticky pin flash, 3-column 
     }
   });
 
+  it("accepts Escape as soon as a PDF jump highlight is committed", async () => {
+    let pressed = false;
+    // Profiler observes the DOM commit before the next passive effect pass.
+    const dismissOnCommit = () => {
+      if (pressed || !document.querySelector(".dt-reader-flash")) return;
+      pressed = true;
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    };
+    const view = render(
+      <React.Profiler id="flash" onRender={dismissOnCommit}>
+        <PdfDocumentView
+          materialId="prob-424"
+          unitCount={1}
+          annotations={[]}
+          onSelection={vi.fn()}
+          jump={{ locator: 1, bbox: [150, 150, 750, 550], bboxSpace: "normalised", nonce: 1 }}
+        />
+      </React.Profiler>,
+    );
+    await waitFor(() => expect(pressed).toBe(true));
+    await waitFor(() => expect(view.container.querySelector(".dt-reader-flash")).toBeNull());
+  });
+
   it("clears PDF bbox jump highlight on page click, Escape, and closing a StickyPinTray card", async () => {
     const view = await openPdfView({ unitCount: 15 });
     render(<StickyPinTray onJumpToLocator={vi.fn()} />);
@@ -374,6 +397,8 @@ describe("Reading live-app regressions (snip cancel, sticky pin flash, 3-column 
     );
 
     const aside = container.querySelector("aside[data-reading-navigator]")!;
+    expect(aside).toHaveRole("region");
+    expect(aside).toHaveAccessibleName();
     expect(aside.className).not.toContain("row-start-2");
 
     fireEvent.click(screen.getByText("§1 二维随机变量"));

@@ -321,7 +321,7 @@ test.describe("Reading Media & Layout Regressions (F6-5 / R43-R45)", () => {
     });
 
     // 1. lg (1100px) docked navigator separator + zero ghost companion separator
-    await page.getByRole("button", { name: "Expand contents" }).click();
+    await page.getByRole("button", { name: "Outline · Expand contents" }).click();
     const navSep = page.getByRole("separator", { name: "Resize contents navigator" });
     await expect(navSep).toBeVisible();
     await expect(page.getByRole("separator", { name: "Resize reading companion" })).toHaveCount(0);

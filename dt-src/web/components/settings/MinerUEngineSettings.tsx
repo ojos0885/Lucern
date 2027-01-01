@@ -471,6 +471,7 @@ export function MinerUEngineSettings() {
             control={
               <div className="flex items-center gap-2">
                 <select
+                  aria-label={t("Download models")}
                   className={`${nativeSelectClass} w-28`}
                   value={downloadType}
                   onChange={(e) =>
@@ -571,6 +572,7 @@ export function MinerUEngineSettings() {
             control={
               <div className="relative inline-flex items-center">
                 <input
+                  aria-label={t("API token")}
                   id="mineru-api-token"
                   name="mineru_api_token"
                   type={showToken ? "text" : "password"}

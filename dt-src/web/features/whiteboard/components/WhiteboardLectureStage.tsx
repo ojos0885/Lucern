@@ -1950,6 +1950,7 @@ function WhiteboardLesson({
           className="mt-2.5 flex flex-wrap items-center gap-2"
         >
           <input
+            aria-label={t("whiteboard.quickCheckPlaceholder")}
             type="text"
             data-testid="wb-quick-check-input"
             value={qcInput}
@@ -2323,6 +2324,7 @@ function WhiteboardLesson({
             ) : hasFeynmanIntuition ? (
               <span
                 data-testid="wb-tutor-drawer-intuition-dot"
+                role="img"
                 title={t("whiteboard.askTutorIntuitionReady", {
                   defaultValue: "30s Intuition available",
                 })}

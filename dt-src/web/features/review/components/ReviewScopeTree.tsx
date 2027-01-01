@@ -436,14 +436,14 @@ export function ReviewScopeTree({
 
   return (
     <>
-      <aside className="hidden w-64 shrink-0 rounded-l-[var(--dt-radius-xl)] border-r border-[var(--border)] bg-[var(--paper-sidebar)] md:block">
+      <div className="hidden w-64 shrink-0 rounded-l-[var(--dt-radius-xl)] border-r border-[var(--border)] bg-[var(--paper-sidebar)] md:block">
         <div
           data-testid="review-scope-tree-sticky"
           className="md:sticky md:top-3 md:max-h-[calc(100vh-5.5rem)] md:overflow-y-auto"
         >
           {treeContent}
         </div>
-      </aside>
+      </div>
 
       {mobileOpen && (
         <div
@@ -458,9 +458,9 @@ export function ReviewScopeTree({
             aria-hidden="true"
             onClick={onCloseMobile}
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-[var(--border)] bg-[var(--paper-sidebar)] shadow-[var(--shadow-raised)]">
+          <div className="relative z-10 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-[var(--border)] bg-[var(--paper-sidebar)] shadow-[var(--shadow-raised)]">
             {treeContent}
-          </aside>
+          </div>
         </div>
       )}
     </>

@@ -232,6 +232,7 @@ export function LectureTimelineView({
                 {isEditing ? (
                   <div className="flex items-center gap-1.5">
                     <input
+                      aria-label={t("Click to add board caption…")}
                       type="text"
                       value={draftCaption}
                       onChange={(e) => setDraftCaption(e.target.value)}

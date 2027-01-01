@@ -899,6 +899,7 @@ function EpisodeInterrupt({
               className="flex flex-wrap items-center gap-2"
             >
               <input
+                aria-label={t("m9Flow.audio.questionPlaceholder")}
                 type="text"
                 data-testid="audio-interrupt-text-input"
                 value={questionDraft}

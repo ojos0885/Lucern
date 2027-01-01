@@ -1790,6 +1790,7 @@ function BoundSidecar({
               {showImportBox && (
                 <div className="space-y-1.5 pt-1">
                   <textarea
+                    aria-label={t("Transcript")}
                     data-testid="sidecar-transcript-textarea"
                     rows={4}
                     value={rawTranscript}
@@ -1941,6 +1942,7 @@ function BoundSidecar({
         )}
         <div className="flex items-end gap-1.5">
           <textarea
+            aria-label={tab === "notes" ? t("Record a timestamped note...") : t("Ask about the blackboard or concept...")}
             rows={2}
             value={tab === "notes" ? noteInput : askInput}
             onChange={(e) =>

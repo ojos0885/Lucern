@@ -788,9 +788,17 @@ export function ReaderPane({
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
 
+  // Clean up the outgoing material before the next view reports its locator.
+  // A parent mount effect runs after the child's first viewport report.
+  useEffect(
+    () => () => {
+      clearSettledTimer();
+      initialLocatorCommittedRef.current = false;
+    },
+    [clearSettledTimer, material?.material_id],
+  );
+
   useEffect(() => {
-    clearSettledTimer();
-    initialLocatorCommittedRef.current = false;
     setSampleReachedEnd(false);
     setSampleTourDismissed(false);
     setSampleFinishDismissed(Boolean(sampleFinishKey && browserStorage.readRaw("session", sampleFinishKey) === "1"));
@@ -810,7 +818,7 @@ export function ReaderPane({
       active: false,
       materialId: material?.material_id ?? null,
     };
-  }, [clearSettledTimer, material?.material_id, sampleFinishKey]);
+  }, [material?.material_id, sampleFinishKey]);
 
   useEffect(() => {
     if (isSampleMaterial && material && material.unit_count > 0 && currentLocator >= material.unit_count) {
@@ -1081,10 +1089,11 @@ export function ReaderPane({
       ) {
         const materialId = material.material_id;
         const total = material.unit_count;
-        if (positionSaveTimerRef.current) {
+        if (positionSaveTimerRef.current !== null) {
           clearTimeout(positionSaveTimerRef.current);
         }
         positionSaveTimerRef.current = window.setTimeout(() => {
+          positionSaveTimerRef.current = null;
           const entry = isSampleMaterial && material.render_mode === "pdf" && locator > 1
             ? window.location.href
             : null;
@@ -1585,12 +1594,11 @@ export function ReaderPane({
 
   useEffect(
     () => () => {
-      if (positionSaveTimerRef.current) {
+      if (positionSaveTimerRef.current !== null) {
         clearTimeout(positionSaveTimerRef.current);
       }
-      clearSettledTimer();
     },
-    [clearSettledTimer],
+    [],
   );
 
   const navigateCitation = useCallback(

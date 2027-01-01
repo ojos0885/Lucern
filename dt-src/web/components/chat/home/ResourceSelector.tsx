@@ -148,6 +148,7 @@ export default function ResourceSelector({
                 className="shrink-0 text-[var(--muted-foreground)]"
               />
               <input
+                aria-label={t("Search")}
                 ref={searchRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

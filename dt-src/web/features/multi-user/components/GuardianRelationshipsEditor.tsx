@@ -214,6 +214,7 @@ export function GuardianRelationshipsEditor({
           <div className="rounded-lg border border-[var(--border)] p-3">
             <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
               <select
+                aria-label={t("Select a guardian")}
                 value={guardianId}
                 disabled={busy || candidates.length === 0}
                 onChange={(event) => setGuardianId(event.target.value)}

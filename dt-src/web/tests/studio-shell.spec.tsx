@@ -26,7 +26,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: { defaultValue?: string }) =>
+      key.startsWith("b2b.nav.") ? options?.defaultValue ?? key : key,
     i18n: { language: "en" },
   }),
 }));
@@ -109,15 +110,16 @@ it("renders 1-click primary left rail workspaces and exposes Labs & Extensions i
   const railNav = within(screen.getByRole("navigation", { name: "navigation.categories" }));
   expect(railNav.getAllByRole("link")).toHaveLength(6);
   expect(railNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/chat");
+  expect(railNav.getByTestId("sidebar-rail-mastery-link")).toHaveAccessibleName("Courses · Mastery Path");
   expect(railNav.getByTestId("sidebar-rail-mastery-link")).toHaveAttribute(
     "href",
     "/learning/mastery",
   );
-  expect(railNav.getByRole("link", { name: "Practice" })).toHaveAttribute(
+  expect(railNav.getByRole("link", { name: "Review · Practice" })).toHaveAttribute(
     "href",
     "/learning/practice",
   );
-  expect(railNav.getByRole("link", { name: "Immersive Reading" })).toHaveAttribute(
+  expect(railNav.getByRole("link", { name: "Library · Immersive Reading" })).toHaveAttribute(
     "href",
     "/learning/reading/materials",
   );
@@ -125,7 +127,7 @@ it("renders 1-click primary left rail workspaces and exposes Labs & Extensions i
     "href",
     "/learning/lab",
   );
-  expect(railNav.getByRole("link", { name: "Notebooks" })).toHaveAttribute(
+  expect(railNav.getByRole("link", { name: "Notes · Notebooks" })).toHaveAttribute(
     "href",
     "/notebooks",
   );
@@ -135,7 +137,7 @@ it("renders 1-click primary left rail workspaces and exposes Labs & Extensions i
   expect(screen.queryByTestId("sidebar-rail-pocket-link")).toBeNull();
   expect(screen.queryByTestId("sidebar-rail-resources-link")).toBeNull();
   expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
-  expect(screen.getByRole("link", { name: "How to use" })).toHaveAttribute("href", "/help");
+  expect(screen.getByRole("link", { name: "Help · How to use" })).toHaveAttribute("href", "/help");
 
   // Layer 2 on /learning/practice exposes Practice & Mastery Path without Labs toggle
   const subnav = screen.getByRole("navigation", { name: "studio.domain.practice" });
@@ -145,7 +147,7 @@ it("renders 1-click primary left rail workspaces and exposes Labs & Extensions i
   expect(screen.queryByRole("link", { name: "Civil service exam practice" })).toBeNull();
 
   // Clicking Notebooks in the primary rail switches Layer 2 to Knowledge
-  fireEvent.click(railNav.getByRole("link", { name: "Notebooks" }));
+  fireEvent.click(railNav.getByRole("link", { name: "Notes · Notebooks" }));
   const knowledgeSubnav = screen.getByRole("navigation", { name: "studio.domain.knowledge" });
   expect(knowledgeSubnav).toHaveTextContent("Notebooks");
   expect(screen.queryByRole("link", { name: "studio.extensionsSpace" })).toBeNull();

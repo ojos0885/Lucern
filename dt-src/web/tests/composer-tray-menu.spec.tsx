@@ -6,6 +6,25 @@ import { CHAT_CAPABILITIES } from '@/features/capabilities/presentation'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
+it.each([undefined, false, true])('keeps the preference label and choice separated for speech when folded=%s', fold => {
+  render(
+    <TrayMenu icon={null} label="Preferences" value="Default" fold={fold} placement="up">
+      {() => null}
+    </TrayMenu>,
+  )
+  const trigger = screen.getByRole('button', { name: 'Preferences Default' })
+  expect(trigger.textContent).toBe('Preferences Default')
+})
+
+it('keeps the compact choice and its action name when only the current value is shown', () => {
+  render(
+    <TrayMenu icon={null} label="Reasoning effort" value="High" compact placement="up">
+      {() => null}
+    </TrayMenu>,
+  )
+  expect(screen.getByRole('button', { name: 'Reasoning effort: High' })).toHaveTextContent(/^High$/)
+})
+
 function renderMenu() {
   const select = vi.fn()
   render(

@@ -173,6 +173,7 @@ export function WhiteboardInlineQaSection({
             className="flex flex-wrap items-center gap-2"
           >
             <input
+              aria-label={t("whiteboard.inlineQaPlaceholder")}
               type="text"
               data-testid="wb-inline-qa-input"
               maxLength={1000}

@@ -178,6 +178,7 @@ export default function CategoryMenu({
 
           <div className="flex items-center gap-1.5 border-t border-border/70 p-1.5">
             <input
+              aria-label={t("New tag…")}
               value={name}
               autoFocus={categories.length === 0}
               disabled={busy}
