@@ -231,16 +231,47 @@ export function PdfMarqueeLayer({
     const root = scrollRef.current;
     if (!root) return;
 
+    const resolveSnipPageEl = (
+      target: HTMLElement | null,
+      clientY: number,
+      allowMarginFallback: boolean,
+    ): HTMLElement | null => {
+      const direct = target?.closest<HTMLElement>("[data-reader-unit]");
+      if (direct) return direct;
+      if (!allowMarginFallback) return null;
+      const pages = root.querySelectorAll<HTMLElement>("[data-reader-unit]");
+      let best: HTMLElement | null = null;
+      let bestDist = 96;
+      for (const candidate of pages) {
+        const rect = candidate.getBoundingClientRect();
+        if (rect.height <= 0 || rect.width <= 0) continue;
+        if (clientY >= rect.top && clientY <= rect.bottom) return candidate;
+        const dist = clientY < rect.top ? rect.top - clientY : clientY - rect.bottom;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = candidate;
+        }
+      }
+      return best;
+    };
+
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("[data-snip-action-bar]")) return;
-      const pageEl = target?.closest<HTMLElement>("[data-reader-unit]");
-      if (!pageEl) return;
+
+      const isSnipTrigger = snipMode || event.altKey;
+      const pageEl = resolveSnipPageEl(target, event.clientY, isSnipTrigger);
+      if (!pageEl) {
+        if (isSnipTrigger) {
+          event.preventDefault();
+          window.getSelection()?.removeAllRanges();
+        }
+        return;
+      }
       const locator = Number(pageEl.dataset.readerUnit || "0");
       if (!locator) return;
 
-      const isSnipTrigger = snipMode || event.altKey;
       const textLayer = pageEl.querySelector<HTMLElement>(".textLayer");
       const isPureImagePage =
         textLayer?.dataset.emptyTextLayer === "true" ||
@@ -273,11 +304,33 @@ export function PdfMarqueeLayer({
       });
     };
 
+    const onSelectStart = (event: Event) => {
+      if (!snipMode) return;
+      const target = event.target as Node | null;
+      if (target instanceof HTMLElement && target.closest("[data-snip-action-bar]")) return;
+      if (!target || root.contains(target)) {
+        event.preventDefault();
+      }
+    };
+
     root.addEventListener("pointerdown", onPointerDown, { capture: true });
+    document.addEventListener("selectstart", onSelectStart, { capture: true });
     return () => {
       root.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      document.removeEventListener("selectstart", onSelectStart, { capture: true });
     };
   }, [lockedHighlight, onSaveExcerpt, scrollRef, snipMode]);
+
+  useEffect(() => {
+    if (!dragBox) return;
+    const onSelectStartDuringDrag = (event: Event) => {
+      event.preventDefault();
+    };
+    document.addEventListener("selectstart", onSelectStartDuringDrag, { capture: true });
+    return () => {
+      document.removeEventListener("selectstart", onSelectStartDuringDrag, { capture: true });
+    };
+  }, [dragBox]);
 
   useEffect(() => {
     if (!dragBox) return;

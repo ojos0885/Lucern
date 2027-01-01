@@ -1541,6 +1541,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         tabIndex={0}
         data-reader-theme={readerTheme}
         data-pdf-pane={paneId}
+        data-snip-mode={snipMode ? "true" : undefined}
         onFocus={onPaneActivate}
         onWheel={onPaneActivate}
         onMouseDown={(event) => {

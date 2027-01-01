@@ -1477,6 +1477,14 @@ html[data-desktop-platform="win32"] [data-has-messages="true"]
   pointer-events: auto;
   transform-origin: 0% 0%;
 }
+.dt-reader-desk[data-snip-mode="true"] .textLayer,
+.dt-reader-desk[data-snip-mode="true"] .textLayer span,
+.dt-reader-desk[data-snip-mode="true"] .textLayer br {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
 .textLayer > :not(.markedContent),
 .textLayer .markedContent span:not(.markedContent) {
   z-index: 1;

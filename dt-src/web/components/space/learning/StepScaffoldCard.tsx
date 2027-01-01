@@ -2055,84 +2055,6 @@ export function StepScaffoldCard({
         );
       })() : null}
 
-      {hasVisualizerHtml ? (
-        <div
-          data-testid="step-scaffold-diagram-stage"
-          className="mt-4 overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)]"
-        >
-          <button
-            type="button"
-            data-testid="step-scaffold-diagram-toggle"
-            aria-expanded={diagramOpen}
-            onClick={() => setDiagramOpen((prev) => !prev)}
-            className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--background)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
-          >
-            <span>
-              {diagramOpen ? (
-                t("phase4_5.stepCard.diagramStageTitle")
-              ) : (
-                <InlineMathText text={stageLabel} inlineDisplayMath />
-              )}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[12.5px] text-[var(--muted-foreground)]">
-              <span>
-                {diagramOpen
-                  ? t("phase4_5.stepCard.collapseDiagram", {
-                      defaultValue: "Collapse",
-                    })
-                  : t("phase4_5.stepCard.expandDiagram", {
-                      defaultValue: "Expand",
-                    })}
-              </span>
-              <ChevronDown
-                size={14}
-                aria-hidden="true"
-                className={`transition-transform duration-150 motion-reduce:transition-none ${
-                  diagramOpen ? "rotate-180" : ""
-                }`}
-              />
-            </span>
-          </button>
-          {diagramOpen ? (
-            <div className="space-y-2.5 border-t border-[var(--border)] bg-[var(--background)] p-3">
-              {challengeBadge ? (
-                <div
-                  role="status"
-                  data-testid="step-kit-challenge-badge"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${
-                    challengeBadge.passed
-                      ? "border-[var(--success)] bg-[var(--success-surface)] text-[var(--success)]"
-                      : "border-[var(--warning)] bg-[var(--warning-surface)] text-[var(--warning)]"
-                  }`}
-                >
-                  {challengeBadge.passed ? (
-                    <CheckCircle2 size={12} aria-hidden="true" />
-                  ) : null}
-                  <span>
-                    {challengeBadge.passed
-                      ? t("phase4_5.stepCard.kitChallengePassed", {
-                          defaultValue: "Exploration check passed",
-                        })
-                      : t("phase4_5.stepCard.kitChallengeRetry", {
-                          defaultValue: "Keep exploring parameters",
-                        })}
-                  </span>
-                </div>
-              ) : null}
-              <SandboxedKitFrame
-                html={localSession.visualizer_html || ""}
-                title={stageLabel}
-                kitParams={counterexampleParams}
-                onChallenge={(payload) => setChallengeBadge(payload)}
-                testId="step-scaffold-visualizer-iframe"
-                defaultHeight={340}
-                className="w-full overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)]"
-              />
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
       {error ? (
         <div
           role="alert"
@@ -2909,6 +2831,84 @@ export function StepScaffoldCard({
           })}
         </div>
       )}
+
+      {hasVisualizerHtml ? (
+        <div
+          data-testid="step-scaffold-diagram-stage"
+          className="mt-4 overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)]"
+        >
+          <button
+            type="button"
+            data-testid="step-scaffold-diagram-toggle"
+            aria-expanded={diagramOpen}
+            onClick={() => setDiagramOpen((prev) => !prev)}
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--background)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
+          >
+            <span>
+              {diagramOpen ? (
+                t("phase4_5.stepCard.diagramStageTitle")
+              ) : (
+                <InlineMathText text={stageLabel} inlineDisplayMath />
+              )}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-[var(--muted-foreground)]">
+              <span>
+                {diagramOpen
+                  ? t("phase4_5.stepCard.collapseDiagram", {
+                      defaultValue: "Collapse",
+                    })
+                  : t("phase4_5.stepCard.expandDiagram", {
+                      defaultValue: "Expand",
+                    })}
+              </span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={`transition-transform duration-150 motion-reduce:transition-none ${
+                  diagramOpen ? "rotate-180" : ""
+                }`}
+              />
+            </span>
+          </button>
+          {diagramOpen ? (
+            <div className="space-y-2.5 border-t border-[var(--border)] bg-[var(--background)] p-3">
+              {challengeBadge ? (
+                <div
+                  role="status"
+                  data-testid="step-kit-challenge-badge"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${
+                    challengeBadge.passed
+                      ? "border-[var(--success)] bg-[var(--success-surface)] text-[var(--success)]"
+                      : "border-[var(--warning)] bg-[var(--warning-surface)] text-[var(--warning)]"
+                  }`}
+                >
+                  {challengeBadge.passed ? (
+                    <CheckCircle2 size={12} aria-hidden="true" />
+                  ) : null}
+                  <span>
+                    {challengeBadge.passed
+                      ? t("phase4_5.stepCard.kitChallengePassed", {
+                          defaultValue: "Exploration check passed",
+                        })
+                      : t("phase4_5.stepCard.kitChallengeRetry", {
+                          defaultValue: "Keep exploring parameters",
+                        })}
+                  </span>
+                </div>
+              ) : null}
+              <SandboxedKitFrame
+                html={localSession.visualizer_html || ""}
+                title={stageLabel}
+                kitParams={counterexampleParams}
+                onChallenge={(payload) => setChallengeBadge(payload)}
+                testId="step-scaffold-visualizer-iframe"
+                defaultHeight={340}
+                className="w-full overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)]"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {interventionOpen && interventionPrompt ? (
         <InterventionDualChoiceModal

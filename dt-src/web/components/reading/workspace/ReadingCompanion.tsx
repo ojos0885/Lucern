@@ -318,6 +318,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     fallbackErrorText: t("readingSpeed.fastAsk.errorFallback"),
   });
   const userToggledTabRef = useRef(false);
+  const followDeepStreamRef = useRef(false);
   const [autoTriggerBrief, setAutoTriggerBrief] = useState(false);
   const [drillRange, setDrillRange] = useState<{ pageFrom: number; pageTo: number } | null>(null);
   const [hasDrillNodes, setHasDrillNodes] = useState(false);
@@ -490,7 +491,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
 
   useEffect(() => {
     const onReaderAsk = (event: Event) => {
-      const detail = (event as CustomEvent<{ quote?: string; attachments?: unknown[] }>).detail;
+      const detail = (
+        event as CustomEvent<{
+          quote?: string;
+          attachments?: unknown[];
+          breakdown?: boolean;
+          prefillOnly?: boolean;
+        }>
+      ).detail;
       const isZeroKeySampleSnip = Boolean(
         isLegacySample &&
           hasConfiguredModel !== true &&
@@ -501,10 +509,16 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         return;
       }
       setCompanionTab("chat");
+      if (detail?.breakdown && !detail?.prefillOnly && hasConfiguredModel !== false) {
+        // One-click breakdowns stream into the deep ChatMessageList thread, so switch
+        // the composer gear to deep and keep ChatMessageList framed above any drill tree.
+        setAskGear("deep");
+        followDeepStreamRef.current = true;
+      }
     };
     window.addEventListener(READER_ASK_EVENT, onReaderAsk);
     return () => window.removeEventListener(READER_ASK_EVENT, onReaderAsk);
-  }, [hasConfiguredModel, isLegacySample]);
+  }, [hasConfiguredModel, isLegacySample, setAskGear]);
 
   useEffect(() => {
     const onFastFollowUp = (event: Event) => {
@@ -746,6 +760,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     useMeasuredHeight<HTMLDivElement>();
   const lastMessage = state.messages[state.messages.length - 1];
   const lastFastTurn = fastTurns[fastTurns.length - 1];
+  const hasFastContentBelow = fastTurns.length > 0 || hasDrillNodes;
+  const deepOwnsScroll =
+    hasFastContentBelow &&
+    (state.isStreaming || (askGear === "deep" && state.messages.length > 0));
   const chatListEndRef = useRef<HTMLDivElement | null>(null);
   const {
     containerRef: messagesContainerRef,
@@ -755,15 +773,15 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     scrollToBottom,
     handleScroll: handleMessagesScroll,
   } = useChatAutoScroll({
-    hasMessages: state.messages.length > 0 || fastTurns.length > 0,
-    isStreaming: state.isStreaming || isFastStreaming,
+    hasMessages: !deepOwnsScroll && (state.messages.length > 0 || hasFastContentBelow),
+    isStreaming: deepOwnsScroll ? false : (state.isStreaming || isFastStreaming),
     composerHeight,
     messageCount: state.messages.length + fastTurns.length,
     lastMessageContent: `${lastMessage?.content ?? ""}::${lastFastTurn?.answer ?? ""}`,
     lastEventCount: lastMessage?.events?.length,
   });
 
-  const followDeepStreamRef = useRef(false);
+  const syncedRouteSessionRef = useRef<string | null>(null);
   const computeDeepStreamTargetTop = useCallback((): number | null => {
     const container = messagesContainerRef.current;
     const endNode = chatListEndRef.current;
@@ -775,6 +793,34 @@ export const ReadingCompanion = memo(function ReadingCompanion({
       container.scrollTop + (endRect.bottom - containerRect.bottom) + 72,
     );
   }, [messagesContainerRef]);
+
+  const scrollToDeepEnd = useCallback(() => {
+    const container = messagesContainerRef.current;
+    const targetTop = computeDeepStreamTargetTop();
+    if (!container || targetTop === null) return;
+    container.scrollTop = targetTop;
+  }, [computeDeepStreamTargetTop, messagesContainerRef]);
+
+  // When opening a saved reading conversation (e.g. a breakdown session clicked from
+  // Chat History), switch into deep gear and frame ChatMessageList instead of scrolling
+  // past it onto an older persisted drill tree.
+  useEffect(() => {
+    if (!routeSessionId || state.messages.length === 0) return;
+    if (syncedRouteSessionRef.current === routeSessionId) return;
+    syncedRouteSessionRef.current = routeSessionId;
+    setAskGear("deep");
+    if (hasFastContentBelow) {
+      shouldAutoScrollRef.current = false;
+      window.requestAnimationFrame(() => scrollToDeepEnd());
+    }
+  }, [
+    hasFastContentBelow,
+    routeSessionId,
+    scrollToDeepEnd,
+    setAskGear,
+    shouldAutoScrollRef,
+    state.messages.length,
+  ]);
 
   const handleCompanionScroll = useCallback(() => {
     handleMessagesScroll();
@@ -796,41 +842,50 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     }
     const container = messagesContainerRef.current;
     if (!container) return;
-    if (state.isStreaming && fastTurns.length > 0 && chatListEndRef.current) {
-      // Keep the deep answer in view above older FastAskThread cards without fighting useChatAutoScroll.
+    if (state.isStreaming && hasFastContentBelow && chatListEndRef.current) {
+      // Keep the deep answer in view above older FastAskThread/DrillTree cards without fighting useChatAutoScroll.
       shouldAutoScrollRef.current = false;
       followDeepStreamRef.current = true;
-      const targetTop = computeDeepStreamTargetTop();
-      if (targetTop !== null) container.scrollTop = targetTop;
+      scrollToDeepEnd();
       return;
     }
     followDeepStreamRef.current = false;
     shouldAutoScrollRef.current = true;
     container.scrollTop = container.scrollHeight;
   }, [
-    computeDeepStreamTargetTop,
-    fastTurns.length,
+    hasFastContentBelow,
     isFastStreaming,
     messagesContainerRef,
+    scrollToDeepEnd,
     shouldAutoScrollRef,
     state.isStreaming,
   ]);
 
   // Follow newly streamed deep-derivation tokens only while the user hasn't scrolled away.
   useEffect(() => {
-    if (!state.isStreaming || !followDeepStreamRef.current || fastTurns.length === 0) {
+    if (!state.isStreaming || !followDeepStreamRef.current || !hasFastContentBelow) {
       return;
     }
-    const container = messagesContainerRef.current;
-    const targetTop = computeDeepStreamTargetTop();
-    if (!container || targetTop === null) return;
-    container.scrollTop = targetTop;
+    scrollToDeepEnd();
   }, [
-    computeDeepStreamTargetTop,
-    fastTurns.length,
+    hasFastContentBelow,
     lastMessage?.content,
-    messagesContainerRef,
+    scrollToDeepEnd,
     state.isStreaming,
+  ]);
+
+  // Re-anchor deep messages once persisted drill nodes finish hydrating below ChatMessageList.
+  useEffect(() => {
+    if (!hasFastContentBelow || askGear !== "deep" || state.messages.length === 0) return;
+    shouldAutoScrollRef.current = false;
+    const raf = window.requestAnimationFrame(() => scrollToDeepEnd());
+    return () => window.cancelAnimationFrame(raf);
+  }, [
+    askGear,
+    hasFastContentBelow,
+    scrollToDeepEnd,
+    shouldAutoScrollRef,
+    state.messages.length,
   ]);
 
   const handleUpgradeFastTurn = useCallback(
@@ -1431,7 +1486,13 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               sessionKey={state.sessionId ?? null}
               isScrolledAway={Boolean(isScrolledAway)}
               isStreaming={state.isStreaming || isFastStreaming}
-              onJumpToBottom={() => scrollToBottom("auto")}
+              onJumpToBottom={() => {
+                if (askGear === "deep" && state.messages.length > 0 && hasFastContentBelow) {
+                  scrollToDeepEnd();
+                } else {
+                  scrollToBottom("auto");
+                }
+              }}
               showSectionEndCheckpoint={showSectionEndCheckpoint}
               scopePageRange={scopePageRange}
               onStartCheckpointDrill={() => {
@@ -1469,7 +1530,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               material={material}
               activeLocator={currentPage}
               askGear={askGear}
-              onAskGearChange={setAskGear}
+              onAskGearChange={(nextGear) => {
+                setAskGear(nextGear);
+                if (nextGear === "deep" && state.messages.length > 0 && hasFastContentBelow) {
+                  window.requestAnimationFrame(() => scrollToDeepEnd());
+                } else if (nextGear === "fast" && hasFastContentBelow) {
+                  window.requestAnimationFrame(() => scrollToBottom("auto"));
+                }
+              }}
               isFastStreaming={isFastStreaming}
               onCancelFastAsk={cancelFastAsk}
               onSubmitFastAsk={({ question, quote, locator, includeBook }) => {
