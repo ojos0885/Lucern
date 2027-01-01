@@ -113,3 +113,44 @@ def test_log_power_distractors_miss_a_factor_and_have_registered_codes(level):
             assert DEFAULT_UGLY_FILTER.is_clean_expr(value)
             assert (value - derivative).is_zero is False
             assert _verify_problem_answer(problem, distractor) == (False, code)
+
+
+@pytest.mark.parametrize(
+    ("level", "seed"),
+    [
+        (81, 923030132),
+        (81, 671790843),
+        (82, 1516265913),
+        (82, 1287110104),
+        (83, 167229748),
+        (85, 421247083),
+        (86, 655965982),
+        (86, 369696394),
+        (88, 882730704),
+    ],
+)
+def test_log_quotient_stays_inside_the_scalar_budget(level, seed):
+    import sympy as sp
+
+    problem = generate_problem(level, seed)
+    assert problem.seed == seed
+    formula, target = problem.prompt_latex.split(r",\;")
+    assert formula.startswith(r"f(x) = \frac{(x+")
+    expression = _parse_calc_sympy(formula.split(" = ")[1])
+    assert expression is not None, problem.prompt_latex
+    (x,) = expression.free_symbols
+    at = int(re.fullmatch(r" f'\((\d+)\)", target)[1])
+    derivative = sp.diff(expression, x).subs(x, at)
+    assert derivative == _parse_calc_sympy(problem.expected_answer)
+    assert _verify_problem_answer(problem, str(derivative))[0]
+    (distractor,) = problem.distractor_misconceptions
+    assert _parse_calc_sympy(distractor) != derivative
+    assert _verify_problem_answer(problem, distractor) == (False, "sign_inversion")
+
+
+def test_log_quotient_preserves_allowed_degrees_and_parser_limit():
+    # Exactly 64 terms, or a repeated base merged before division.
+    assert generate_problem(84, 2285).expected_answer == "75"
+    assert generate_problem(84, 220).expected_answer == "243"
+    # Even a common factor must not bypass the bound on the unsimplified quotient.
+    assert _parse_calc_sympy(r"\frac{(x+7)^2(x+4)^4}{(x+4)^4}") is None

@@ -1255,6 +1255,17 @@ def _simplify_checked(expr: Any) -> Any:
     return value.xreplace({symbol: log for log, symbol in protected.items()})
 
 
+def _exponent_out_of_range(value: Any, limit: int) -> bool:
+    """Compare a numeric SymPy exponent before any binary rounding."""
+    if value.is_Rational:
+        return abs(int(value.p)) > limit * int(value.q)
+    return (
+        value.is_real is not True
+        or value.is_finite is not True
+        or (limit - abs(value)).is_nonnegative is not True
+    )
+
+
 def _check_exponent_offset(power: Any, limit: int, sp: Any) -> None:
     """Bound the constant part even in a symbolic exponent like t + 5000."""
     if power.has(sp.log):
@@ -1280,8 +1291,7 @@ def _check_exponent_offset(power: Any, limit: int, sp: Any) -> None:
         return
     if _large_log_arithmetic(constant, sp):
         raise ValueError("Oversized logarithmic exponent")
-    value = float(abs(constant))
-    if not math.isfinite(value) or value > limit:
+    if _exponent_out_of_range(abs(constant), limit):
         raise ValueError("Oversized exponent offset")
 
 
@@ -1454,22 +1464,30 @@ def _calc_ast_to_sympy(
                     raise ValueError("Base must be finite") from exc
                 if not math.isfinite(base):
                     raise ValueError("Base must be finite")
-                if abs(exponent) > 100 and not (
-                    right.is_integer and abs(exponent) <= 10**6 and left in _UNIT_BASES
+                if _exponent_out_of_range(right, 100) and not (
+                    right.is_integer
+                    and not _exponent_out_of_range(right, 10**6)
+                    and left in _UNIT_BASES
                 ):
                     raise ValueError("Exponent too large")
                 if base and abs(exponent * math.log2(base)) > 1024:
                     raise ValueError("Exponent yields oversized result")
-            elif abs(exponent) > 100:
+            elif _exponent_out_of_range(right, 100):
                 raise ValueError("Exponent too large")
-            if left.has(sp.Add) and abs(exponent) > 1.0:
-                tb = _est_calc_terms(left, _EXP_TERM_CAP)
-                if (
-                    tb > 1
-                    and math.comb(min(200, math.ceil(abs(exponent)) + tb - 1), min(200, tb - 1))
-                    > _EXP_TERM_CAP
-                ):
-                    raise ValueError("Exponent too large")
+            if left.has(sp.Add) and _exponent_out_of_range(right, 1):
+                terms = _est_calc_terms(left, _EXP_TERM_CAP)
+                if terms > 1:
+                    # Find the last admissible degree before comparing the exact
+                    # exponent. Rounding n + a tiny multiple of pi can erase a term.
+                    low, high = 1, _EXP_TERM_CAP
+                    while high - low > 1:
+                        degree = (high + low) // 2
+                        if math.comb(degree + terms - 1, degree) > _EXP_TERM_CAP:
+                            high = degree
+                        else:
+                            low = degree
+                    if _exponent_out_of_range(right, low):
+                        raise ValueError("Exponent too large")
         result = _BINOPS[type(node.op)](left, right)
         return (
             _fold_constant_logs(result, sp) if isinstance(node.op, (ast.Add, ast.Sub)) else result
@@ -1534,7 +1552,7 @@ def _calc_ast_to_sympy(
             if (
                 fn in {"exp", "sinh", "cosh", "tanh"}
                 and args[0].is_number
-                and abs(float(args[0])) > 300
+                and _exponent_out_of_range(args[0], 300)
             ):
                 raise ValueError("Exponential argument too large")
             if fn in sp_funcs:
@@ -2884,15 +2902,15 @@ def _split_top_level(
 def parse_multi_assign(raw: str) -> dict[str, str] | None:
     """Parse multi-assignment strings like `u' = 2ax+b 和 v' = 2dx` or `a=3, b=5`."""
     s = str(raw or "").strip().strip("$").strip()
-    if not s or "=" not in s:
+    if not s or "=" not in s or not _bounded_math_text(s, _MAX_ANSWER_CHARS):
         return None
-    parts = _split_top_level(s)
-    if len(parts) < 2:
+    parts = _split_top_level(s, keep_empty=True)
+    if not 2 <= len(parts) <= _MATRIX_MAX_DIM:
         return None
     out: dict[str, str] = {}
     for part in parts:
         p = part.strip().strip("$").strip()
-        if "=" not in p:
+        if p.count("=") != 1:
             return None
         lhs, rhs = p.split("=", 1)
         lhs_clean = re.sub(r"[\s$]+", "", _preprocess_calc_latex(lhs))
@@ -2901,7 +2919,7 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
         # Normalize \frac{dx}{dt} -> dx/dt
         lhs_clean = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", lhs_clean)
         rhs_clean = rhs.strip().strip("$").strip()
-        if not lhs_clean or not rhs_clean:
+        if not lhs_clean or not rhs_clean or lhs_clean in out:
             return None
         out[lhs_clean] = rhs_clean
     return out if len(out) >= 2 else None
@@ -2934,11 +2952,17 @@ def _named_interval(raw: str) -> tuple[Any, str]:
 
 
 def _parse_real_set(s: str, sp: Any, variables: set[str]) -> Any:
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    endpoint_count = 0
     s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
     s = re.sub(r"\\le(?:qslant|q)?|≤", "<=", s)
     s = re.sub(r"\\ge(?:qslant|q)?|≥", ">=", s)
 
     def value(raw: str, *, infinite: bool = False) -> Any:
+        nonlocal endpoint_count
+        endpoint_count += 1
+        if endpoint_count > 64 or time.monotonic() >= deadline:
+            raise ValueError("Set endpoint budget exceeded")
         v = _parse_checked_scalar(raw)
         if v is None or v.is_extended_real is False or v.has(sp.nan, sp.zoo):
             raise ValueError("invalid real endpoint")
@@ -3028,15 +3052,26 @@ def _parse_real_set(s: str, sp: Any, variables: set[str]) -> Any:
     if len(unions) > 16:
         return None
     sets = []
+    total_terms = 0
     for part in unions:
         terms = re.split(r"\\cap|∩|且|(?<![A-Za-z])and(?![A-Za-z])", part, flags=re.I)
-        if len(terms) > 16 or any(not t.strip() for t in terms):
+        total_terms += len(terms)
+        if len(terms) > 16 or total_terms > 32 or any(not t.strip() for t in terms):
             return None
         items = [single(t) for t in terms]
         if any(v is None for v in items) or len(variables) > 1:
             return None
+        # Intersections with symbolic endpoints can require comparisons
+        # for every possible ordering. Bound the family as a whole.
+        if (len(unions) > 4 or len(terms) > 4) and any(item.free_symbols for item in items):
+            return None
+        if time.monotonic() >= deadline:
+            return None
         sets.append(sp.Intersection(*items))
-    return sp.Union(*sets)
+    if time.monotonic() >= deadline:
+        return None
+    result = sp.Union(*sets)
+    return result if time.monotonic() < deadline else None
 
 
 def parse_vector_tuple(raw: str) -> Any:
@@ -3085,6 +3120,9 @@ def parse_vector_tuple(raw: str) -> Any:
 
 def _solution_entries(raw: str) -> list[tuple[str, Any]] | None:
     """Read root labels before comparing values, keeping every separator significant."""
+    import sympy as sp
+
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     if not _bounded_math_text(str(raw or ""), _MAX_ANSWER_CHARS):
         return None
     s = str(raw or "").strip().strip("$").strip()
@@ -3104,7 +3142,11 @@ def _solution_entries(raw: str) -> list[tuple[str, Any]] | None:
         text = part.strip().strip("$").strip()
         assignment = re.fullmatch(r"([A-Za-z](?:_(?:\d{1,4}|\{\d{1,4}\}))?)\s*=\s*(.+)", text)
         value = _parse_checked_scalar(assignment[2] if assignment else text)
-        if value is None:
+        if (
+            value is None
+            or value.has(sp.oo, -sp.oo, sp.nan, sp.zoo)
+            or time.monotonic() >= deadline
+        ):
             return None
         label = assignment[1].replace("{", "").replace("}", "") if assignment else ""
         if "_" in label:
@@ -4460,9 +4502,10 @@ def verify_univ_calc_answer(
         if set(ma_e.keys()) == set(ma_a.keys()):
             all_ok = True
             for k in ma_e:
-                se_k = _parse_calc_sympy(ma_e[k])
-                sa_k = _parse_calc_sympy(ma_a[k])
-                if se_k is None or sa_k is None or not _sym_equal(se_k, sa_k):
+                se_k, sa_k, valid = _parse_comparison(
+                    ma_e[k], ma_a[k], question=question, context=problem_context
+                )
+                if not valid or not _sym_equal(se_k, sa_k):
                     all_ok = False
                     break
             if all_ok:
@@ -4902,18 +4945,19 @@ def _normalize_linalg_literal(raw: str) -> str:
     return normalize_colloquial_math(raw, math_scripts=True)[0]
 
 
-def _strip_optional_matrix_lhs(s: str) -> str:
-    """Strip optional single matrix LHS label like `A^T = ...` or `B = ...`."""
-    if "=" not in s or s.count("=") != 1:
-        return s
+def _matrix_assignment(s: str) -> tuple[str, str]:
+    """An omitted target is allowed. A named target includes the subscript and operation."""
+    if s.count("=") != 1:
+        return "", s
     lhs, rhs = s.split("=", 1)
-    lhs_c = re.sub(r"[\s$]+", "", lhs)
-    if re.fullmatch(
-        r"(?:\\(?:mathbf|mathrm|boldsymbol)\{[A-Z]\}|[A-Z](?:_[0-9]+)?)(?:\^\{?(?:-1|[Tt]|\\top|\*|H)\}?)?",
-        lhs_c,
-    ):
-        return rhs.strip()
-    return s
+    name = re.sub(r"[\s$]+", "", lhs)
+    name = re.sub(r"\\(?:mathbf|mathrm|boldsymbol)\{([A-Z])\}", r"\1", name)
+    name = re.sub(r"_\{(\d+)\}", r"_\1", name)
+    name = re.sub(r"\^\{(-1|[TtH*]|\\top)\}", r"^\1", name)
+    name = name.replace(r"^\top", "^T").replace("^t", "^T")
+    if re.fullmatch(r"[A-Z](?:_\d+)?(?:\^(?:-1|T|\*|H))?", name):
+        return name, rhs.strip()
+    return "", s
 
 
 _MATH_PUNCTUATION = str.maketrans("（）［］【】，；−", "()[][],;-")
@@ -4922,7 +4966,7 @@ _MATRIX_MAX_CELLS = 256
 _MATRIX_MAX_FACTORS = 6
 
 
-def _parse_checked_scalar(token: str) -> Any:
+def _parse_checked_scalar(token: str, *, domain: _Domain | None = None) -> Any:
     """Reject a number or polynomial that lost a domain restriction during parsing."""
     import sympy as sp
 
@@ -4934,7 +4978,9 @@ def _parse_checked_scalar(token: str) -> Any:
         if value.has(sp.sin) and value.has(sp.cos) and sp.count_ops(value) <= 12:
             value = sp.trigsimp(value)
         if conditions:
-            if not value.free_symbols or value.is_polynomial():
+            if domain is not None:
+                domain.update(conditions)
+            elif not value.free_symbols or value.is_polynomial():
                 if _real_domain_conditions(conditions, {}):
                     return None
     except Exception:
@@ -4942,7 +4988,9 @@ def _parse_checked_scalar(token: str) -> Any:
     return value
 
 
-def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) -> Any:
+def _matrix_from_cells(
+    rows: list[list[str]], *, deadline: float | None = None, domain: _Domain | None = None
+) -> Any:
     import sympy as sp
 
     if not rows or not rows[0] or max(len(rows), len(rows[0])) > _MATRIX_MAX_DIM:
@@ -4962,7 +5010,7 @@ def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) 
                 token = token[1:-1]
             if not token or len(token) > 512:
                 return None
-            value = _parse_checked_scalar(token)
+            value = _parse_checked_scalar(token, domain=domain)
             if value is None or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
                 return None
             values.append(value)
@@ -4970,14 +5018,14 @@ def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) 
     return sp.Matrix(parsed) if time.monotonic() < deadline else None
 
 
-def _parse_single_matrix_env(body: str, deadline: float) -> Any:
+def _parse_single_matrix_env(body: str, deadline: float, domain: _Domain | None) -> Any:
     rows = body.strip().split(r"\\")
     if rows and not rows[-1].strip():
         rows.pop()  # LaTeX permits an explicit break after the last row.
-    return _matrix_from_cells([row.split("&") for row in rows], deadline=deadline)
+    return _matrix_from_cells([row.split("&") for row in rows], deadline=deadline, domain=domain)
 
 
-def _parse_bracket_matrix(s: str, deadline: float) -> Any:
+def _parse_bracket_matrix(s: str, deadline: float, domain: _Domain | None) -> Any:
     transpose = re.search(r"\^\s*(?:[Tt]|\\top|\{\s*(?:[Tt]|\\top)\s*\})$", s)
     if transpose:
         s = s[: transpose.start()].rstrip()
@@ -5014,7 +5062,7 @@ def _parse_bracket_matrix(s: str, deadline: float) -> Any:
             )
         else:
             return None
-    matrix = _matrix_from_cells(rows, deadline=deadline)
+    matrix = _matrix_from_cells(rows, deadline=deadline, domain=domain)
     return matrix.T if transpose and matrix is not None else matrix
 
 
@@ -5027,31 +5075,43 @@ def _matrix_divisor_ok(value: Any) -> bool:
 
 
 def _matrix_product_ok(left: Any, right: Any) -> bool:
-    if left.cols != right.rows or left.rows * right.cols > _MATRIX_MAX_CELLS:
-        return False
-    if not left.free_symbols and not right.free_symbols:
-        return True
+    """Estimate a dot product or scalar multiple before expanding any cell."""
+    inner = 1
+    if hasattr(left, "rows") and hasattr(right, "rows"):
+        if left.cols != right.rows or left.rows * right.cols > _MATRIX_MAX_CELLS:
+            return False
+        inner = left.cols
 
-    # A compact product of matrices of sums can be enormous when expanded.
-    def terms(matrix: Any) -> int:
-        return max(_est_calc_terms(cell, _MUL_TERM_CAP) for cell in matrix)
+    def terms(value: Any) -> int:
+        if not hasattr(value, "rows"):
+            return _est_calc_terms(value, _MUL_TERM_CAP)
+        # A constant sum of radicals can expand just like a sum of variables.
+        return max(_est_calc_terms(cell, _MUL_TERM_CAP) for cell in value)
 
-    return left.cols * terms(left) * terms(right) <= _MUL_TERM_CAP
+    return inner * terms(left) * terms(right) <= _MUL_TERM_CAP
 
 
-def parse_matrix_literal(raw: str) -> Any:
+def parse_matrix_literal(raw: str, *, conditions: _Domain | None = None) -> Any:
     """Parse LaTeX matrix (incl. pre/post scalar factors, matrix products, LHS labels), nested list, or `(1,2,3)^T`."""
     deadline = time.monotonic() + _CALC_PARSE_SECONDS
-    value = _read_matrix_literal(raw, deadline)
-    return value if time.monotonic() < deadline else None
+    # Keep a failed parse from leaking partial restrictions into a fallback.
+    found: _Domain | None = set() if conditions is not None else None
+    value = _read_matrix_literal(raw, deadline, found)
+    if value is None or time.monotonic() >= deadline:
+        return None
+    if conditions is not None and found:
+        if len(found) > 64:
+            return None
+        conditions.update(found)
+    return value
 
 
-def _read_matrix_literal(raw: str, deadline: float) -> Any:
+def _read_matrix_literal(raw: str, deadline: float, domain: _Domain | None) -> Any:
     s = str(raw or "").strip().strip("$").strip()
     if not s or len(s) > 4096:
         return None
     s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
-    s = _strip_optional_matrix_lhs(s)
+    _, s = _matrix_assignment(s)
     if s.startswith((r"[\begin{", r"(\begin{")) and (s[0], s[-1]) in {("[", "]"), ("(", ")")}:
         s = s[1:-1].strip()
 
@@ -5062,9 +5122,10 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
         flags=re.S,
     )
     if m_frac_mat:
-        m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline)
-        den_s = _parse_checked_scalar(m_frac_mat.group(2))
-        if m_inner is not None and _matrix_divisor_ok(den_s):
+        m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline, domain)
+        den_s = _parse_checked_scalar(m_frac_mat.group(2), domain=domain)
+        if m_inner is not None and _matrix_divisor_ok(den_s) and _matrix_product_ok(m_inner, den_s):
+            _record_domain(domain, "nonzero", den_s)
             return m_inner / den_s
 
     env_pat = re.compile(
@@ -5094,7 +5155,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                     return None
                 columns = len(re.findall(r"[clr]", spec[0]))
                 body = body[spec.end() :]
-            mat_i = _parse_single_matrix_env(body, deadline)
+            mat_i = _parse_single_matrix_env(body, deadline, domain)
             if mat_i is None or (columns is not None and mat_i.cols != columns):
                 valid_chain = False
                 break
@@ -5115,8 +5176,8 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                         pre_clean = "-1"
                     elif pre_clean == "+":
                         pre_clean = "1"
-                    scal_pre = _parse_checked_scalar(pre_clean)
-                    if scal_pre is None:
+                    scal_pre = _parse_checked_scalar(pre_clean, domain=domain)
+                    if scal_pre is None or not _matrix_product_ok(prod, scal_pre):
                         return None
                     prod = scal_pre * prod
                 # Post-divisor / post-factor (e.g. `/ 2`, `/ (ad-bc)`, `* 2`)
@@ -5124,13 +5185,16 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                     m_div = re.match(r"^/\s*(.+)$", post_str)
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
-                        scal_post = _parse_checked_scalar(m_div.group(1))
-                        if not _matrix_divisor_ok(scal_post):
+                        scal_post = _parse_checked_scalar(m_div.group(1), domain=domain)
+                        if not _matrix_divisor_ok(scal_post) or not _matrix_product_ok(
+                            prod, scal_post
+                        ):
                             return None
+                        _record_domain(domain, "nonzero", scal_post)
                         prod = prod / scal_post
                     elif m_mul:
-                        scal_post = _parse_checked_scalar(m_mul.group(1))
-                        if scal_post is None:
+                        scal_post = _parse_checked_scalar(m_mul.group(1), domain=domain)
+                        if scal_post is None or not _matrix_product_ok(prod, scal_post):
                             return None
                         prod = prod * scal_post
                     else:
@@ -5138,7 +5202,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                 return prod
             except Exception:
                 return None
-    return _parse_bracket_matrix(s, deadline)
+    return _parse_bracket_matrix(s, deadline, domain)
 
 
 def _parse_coordinate_list(raw: str, *, spectrum: bool = False) -> list[Any] | None:
@@ -5227,6 +5291,7 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
     s = s.replace(r"\cdot", "*").replace(r"\times", "*").replace("·", "*")
     s = s.replace(r"\top", "T").replace(r"\prime", "'")
     s = s.replace(r"\Lambda", "Lambda").replace("Λ", "Lambda")
+    s = re.sub(r"\^\s*\{\s*\\mathrm\{\s*H\s*\}\s*\}", "^H", s)
     # Guard malformed compound exponents (`A^{2^k}`, `A^{2T}`, `A^{TT}`, `A^{*+1}`, `A^{+*}`)
     if re.search(r"\^\s*\{\s*(?:\d+\s*\^|\d+\s*[Tt]|[Tt]{2,}|\*\s*\+|\+\s*\*)\s*", s):
         return None
@@ -5239,7 +5304,7 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
     s = re.sub(r"\^\s*\{\s*-\s*[Tt]\s*\}", "^{-1}^T", s)
     s = re.sub(r"\^\s*\{\s*[Tt]\s*-\s*1\s*\}", "^{-1}^T", s)
     # Expand \frac{a}{b} outside matrix literal environments
-    if r"\begin{" not in s and r"\frac" in s:
+    if r"\begin{" not in s and re.search(r"\\[dt]?frac", s):
         for _ in range(4):
             m = re.search(r"\\(?:d|t)?frac\s*", s)
             if not m:
@@ -5248,7 +5313,10 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
             b1 = _scan_balanced(s, j, "{", "}")
             if not b1:
                 break
-            b2 = _scan_balanced(s, b1[1], "{", "}")
+            j = b1[1]
+            while j < len(s) and s[j].isspace():
+                j += 1
+            b2 = _scan_balanced(s, j, "{", "}")
             if not b2:
                 break
             s = s[: m.start()] + f"(({b1[0]})/({b2[0]}))" + s[b2[1] :]
@@ -5297,6 +5365,10 @@ def _tokenize_noncomm_matrix(expr: str) -> list[tuple[str, str]] | None:
             tokens.append(("LPAREN", "("))
             pos += len(m_fn.group(0))
             continue
+        # Keep single-letter products like k(A+B), but never split a call
+        # to an unknown function into an arbitrary product of scalar letters.
+        if re.match(r"[a-z]{2,}\s*\(", s[pos:]):
+            return None
         m = _MAT_TOKEN_RE.match(s, pos)
         if not m or m.end() == pos:
             return None
@@ -5308,7 +5380,9 @@ def _tokenize_noncomm_matrix(expr: str) -> list[tuple[str, str]] | None:
                 tokens.append(("POST", "INV"))
             elif op == "T":
                 tokens.append(("POST", "T"))
-            elif op in ("*", "H"):
+            elif op == "H":
+                tokens.append(("POST", "H"))
+            elif op == "*":
                 tokens.append(("POST", "ADJ"))
         elif m.group(3):
             tokens.append(("MAT", "Lambda"))
@@ -5376,7 +5450,7 @@ def _bounded_matrix_tree(root: Any) -> bool:
 
 
 def _parse_noncomm_matrix_expr(expr: str) -> Any:
-    if not _bounded_math_text(expr, _MAX_SCALAR_CHARS):
+    if not _bounded_math_text(expr, _MAX_SCALAR_CHARS, scalar=True):
         return None
     deadline = time.monotonic() + _CALC_PARSE_SECONDS
     tokens = _tokenize_noncomm_matrix(expr)
@@ -5471,7 +5545,7 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
                         return None
                     idx += 1
                 elif not negative and peek()[0] == "MAT" and peek()[1] in ("T", "H"):
-                    op = "T" if peek()[1] == "T" else "ADJ"
+                    op = peek()[1]
                     idx += 1
                     node = (op, node)
                     continue
@@ -5520,7 +5594,7 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
 def _has_matrix_node(node: Any) -> bool:
     if not isinstance(node, tuple) or not node:
         return False
-    if node[0] in ("MAT", "INV", "T", "ADJ", "DET", "TR"):
+    if node[0] in ("MAT", "INV", "T", "H", "ADJ", "DET", "TR"):
         return True
     return any(_has_matrix_node(c) for c in node[1:])
 
@@ -5537,12 +5611,12 @@ def _has_inverse_or_neg_exp(node: Any) -> bool:
     return any(_has_inverse_or_neg_exp(c) for c in node[1:])
 
 
-def _has_adj_node(node: Any) -> bool:
+def _has_order_dependent_op(node: Any) -> bool:
     if not isinstance(node, tuple) or not node:
         return False
-    if node[0] == "ADJ":
+    if node[0] in ("ADJ", "DET", "TR"):
         return True
-    return any(_has_adj_node(c) for c in node[1:])
+    return any(_has_order_dependent_op(c) for c in node[1:])
 
 
 def _collect_matrix_vars(node: Any) -> set[str]:
@@ -5567,59 +5641,140 @@ def _collect_scalar_vars(node: Any) -> set[str]:
     return out
 
 
-def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
-    tag = ast_node[0]
-    dim = 3
-    for v in env.values():
-        if hasattr(v, "rows"):
-            dim = v.rows
-            break
+def _eval_noncomm_ast(
+    ast_node: Any, env: dict[str, Any], sp: Any, *, deadline: float | None = None
+) -> Any:
+    """Check intermediate values, including subtrees later multiplied by zero."""
+    if deadline is None:
+        deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    if time.monotonic() >= deadline:
+        raise ValueError("Matrix evaluation deadline expired")
+    result = _eval_matrix_op(ast_node, env, sp, deadline)
+    entries = result if isinstance(result, sp.MatrixBase) else (result,)
+    for v in entries:
+        if getattr(v, "is_finite", None) is False or (
+            getattr(v, "is_Rational", False)
+            and max(int(v.p).bit_length(), int(v.q).bit_length()) > 1024
+        ):
+            raise ValueError("Invalid or oversized matrix intermediate")
+    if time.monotonic() >= deadline:
+        raise ValueError("Matrix evaluation deadline expired")
+    return result
 
+
+def _check_matrix_power_cost(matrix: Any, power: int) -> None:
+    """Bound growth before entering SymPy's matrix exponentiation routine."""
+    if not matrix.is_square:
+        raise ValueError("Expected a square matrix")
+    if power <= 1:
+        return
+    if all(v.is_Rational for v in matrix):
+        # A common denominator raised to the power bounds every entry's
+        # denominator. Bound the numerator by the maximum absolute row sum.
+        den = 1
+        for v in matrix:
+            den = math.lcm(den, int(v.q))
+            if (den.bit_length() - 1) * power >= 1024:
+                raise ValueError("Matrix denominator exceeds power budget")
+        largest = max(
+            sum(abs(int(v.p)) * (den // int(v.q)) for v in matrix.row(row))
+            for row in range(matrix.rows)
+        )
+        if max(den, largest).bit_length() * power > 1024:
+            raise ValueError("Matrix power exceeds rational bit budget")
+    else:
+        terms = max(
+            sum(_est_calc_terms(v, _MUL_TERM_CAP) for v in matrix.row(row) if v != 0)
+            for row in range(matrix.rows)
+        )
+        if terms**power > _MUL_TERM_CAP * matrix.cols:
+            raise ValueError("Matrix power exceeds expansion budget")
+
+
+def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float) -> Any:
+    def visit(child: Any) -> Any:
+        return _eval_noncomm_ast(child, env, sp, deadline=deadline)
+
+    def checked_square(value: Any) -> Any:
+        if (
+            not isinstance(value, sp.MatrixBase)
+            or not value.is_square
+            or not _matrix_elimination_ok(value)
+        ):
+            raise ValueError("Matrix exceeds elimination budget")
+        return value
+
+    def reciprocal(value: Any) -> Any:
+        if isinstance(value, sp.MatrixBase):
+            return checked_square(value).inv()
+        if value.is_zero is True:
+            raise ZeroDivisionError("Zero scalar denominator")
+        if value.is_zero is not False:
+            raise ValueError("Unproved scalar denominator")
+        return sp.S.One / value
+
+    tag = ast_node[0]
     if tag == "MAT":
         name = ast_node[1]
-        if name in ("I", "E"):
-            return sp.eye(dim)
-        if name == "O":
-            return sp.zeros(dim, dim)
+        if name in ("I", "E", "O"):
+            if name in env:
+                return env[name]
+            # The domain pass keeps n symbolic to reason about n - 1.
+            # Only a concrete identity or zero matrix needs its dimension.
+            dim = next((v.rows for v in env.values() if hasattr(v, "rows")), env.get("n", 3))
+            return sp.zeros(int(dim), int(dim)) if name == "O" else sp.eye(int(dim))
         if name not in env:
             raise KeyError(name)
         return env[name]
     if tag == "NUM":
         return sp.Rational(ast_node[1])
     if tag == "SCAL":
-        return env.get(ast_node[1], sp.Rational(3))
+        return env[ast_node[1]]
     if tag == "NEG":
-        return -_eval_noncomm_ast(ast_node[1], env, sp)
+        return -visit(ast_node[1])
     if tag == "INV":
-        return _eval_noncomm_ast(ast_node[1], env, sp).inv()
+        return reciprocal(visit(ast_node[1]))
     if tag == "T":
-        return _eval_noncomm_ast(ast_node[1], env, sp).T
+        return visit(ast_node[1]).T
+    if tag == "H":
+        return visit(ast_node[1]).H
     if tag == "ADJ":
-        return _eval_noncomm_ast(ast_node[1], env, sp).adjugate()
+        matrix = checked_square(visit(ast_node[1]))
+        # Computing the adjugate needs a separate cofactor for each cell.
+        if matrix.rows > 6:
+            raise ValueError("Matrix exceeds cofactor budget")
+        return matrix.adjugate()
     if tag == "DET":
-        return _eval_noncomm_ast(ast_node[1], env, sp).det()
+        return checked_square(visit(ast_node[1])).det()
     if tag == "TR":
-        return sp.trace(_eval_noncomm_ast(ast_node[1], env, sp))
-    if tag == "POW":
-        ri = int(ast_node[2])
+        return sp.trace(visit(ast_node[1]))
+    if tag in ("POW", "POW_EXPR"):
+        base = visit(ast_node[1])
+        if tag == "POW_EXPR":
+            exponent = visit(ast_node[2])
+            if not getattr(exponent, "is_integer", False):
+                raise ValueError("Exponent must evaluate to an integer")
+            ri = int(exponent)
+        else:
+            ri = ast_node[2]
         if abs(ri) > 30:
-            raise ValueError("Matrix power exceeds 30")
-        base = _eval_noncomm_ast(ast_node[1], env, sp)
-        return base.inv() ** (-ri) if ri < 0 else base**ri
-    if tag == "POW_EXPR":
-        base = _eval_noncomm_ast(ast_node[1], env, sp)
-        exp_val = _eval_noncomm_ast(ast_node[2], env, sp)
-        if hasattr(exp_val, "rows") or not getattr(exp_val, "is_integer", False):
-            raise ValueError("Exponent must evaluate to integer")
-        ri = int(exp_val)
-        if abs(ri) > 30:
-            raise ValueError("Matrix power exceeds 30")
-        return base.inv() ** (-ri) if ri < 0 else base**ri
+            raise ValueError("Power exceeds 30")
+        if not isinstance(base, sp.MatrixBase) and base.is_zero and ri == 0:
+            raise ValueError("Indeterminate scalar power")
+        if ri < 0:
+            base, ri = reciprocal(base), -ri
+        if isinstance(base, sp.MatrixBase):
+            _check_matrix_power_cost(base, ri)
+        return base**ri
     if tag in ("PLUS", "MINUS"):
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
         a_is_mat = hasattr(a, "rows")
         b_is_mat = hasattr(b, "rows")
+        if b_is_mat and ast_node[1] == ("MAT", "O") and "O" not in env:
+            return b if tag == "PLUS" else -b
+        if a_is_mat and ast_node[2] == ("MAT", "O") and "O" not in env:
+            return a
         if a_is_mat and not b_is_mat:
             if b == 0:
                 return a
@@ -5630,106 +5785,350 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
             raise _MatrixScalarAddError("Cannot add/subtract matrix to nonzero scalar")
         return (a + b) if tag == "PLUS" else (a - b)
     if tag == "MUL":
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
+        # Unlabelled identity factors have the order of the adjacent axis.
+        if (
+            isinstance(b, sp.MatrixBase)
+            and ast_node[1] in (("MAT", "I"), ("MAT", "E"))
+            and ast_node[1][1] not in env
+        ):
+            return b
+        if (
+            isinstance(a, sp.MatrixBase)
+            and ast_node[2] in (("MAT", "I"), ("MAT", "E"))
+            and ast_node[2][1] not in env
+        ):
+            return a
+        if not _matrix_product_ok(a, b):
+            raise ValueError("Matrix product exceeds expansion budget")
         return a * b
     if tag == "DIV":
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
         if hasattr(b, "rows"):
             raise _DivByMatrixError("Division by matrix is undefined")
         if b == 0:
             raise ZeroDivisionError("Scalar division by zero")
+        if not _matrix_product_ok(a, b):
+            raise ValueError("Matrix division exceeds expansion budget")
         return a / b
     raise ValueError(tag)
 
 
-def _resolve_test_dims(used_syms: set[str], has_adj: bool, question: str) -> list[int]:
+def _matrix_shapes(question: str) -> dict[str, tuple[int, int]] | None:
+    """Read explicit named sizes. Never allocate based on an unchecked dimension."""
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return None
+    text = re.sub(r"[\s$]", "", question).translate(
+        str.maketrans("０１２３４５６７８９", "0123456789")
+    )
+    shapes = {}
+    for match in re.finditer(
+        r"(?<![A-Za-z])([A-Z]|Lambda|E_[1-4])"
+        r"(?:(?:为|是|is|=|:|：|_)?|(?:\\in|∈)(?:\\mathbb\{R\}|R)\^)"
+        r"\{?(\d+)(?:×|[xX]|\\times)(\d+)",
+        text,
+    ):
+        name, r, c = match.groups()
+        if r not in {"1", "2", "3", "4"} or c not in {"1", "2", "3", "4"}:
+            return None
+        shape = (int(r), int(c))
+        if shapes.setdefault(name, shape) != shape:
+            return None
+    return shapes
+
+
+def _resolve_test_dims(used_syms: set[str], order_sensitive: bool, question: str) -> list[int]:
+    """Use a stated square order or check dimension-dependent identities at several orders."""
     q = question or ""
-    m_ord = re.search(r"(\d+)\s*阶(?!子式|顺序主子式|导)", q)
-    if m_ord:
-        ord_val = int(m_ord.group(1))
-        if 2 <= ord_val <= 4:
-            return [ord_val]
-    if "n" in used_syms or has_adj:
-        return [2, 3]
+    if not isinstance(q, str) or len(q) > _MAX_ANSWER_CHARS:
+        return []
+    q = q.translate(str.maketrans("２３４二三四", "234234"))
+    sizes = set(re.findall(r"(?<![\d十百])(\d+)\s*阶(?!\s*(?:子式|顺序主子式|导))", q))
+    for rows, cols in re.findall(r"(?<!\d)(\d+)\s*(?:×|[xX]|\\times)\s*(\d+)(?!\d)", q):
+        if rows != cols:
+            return []
+        sizes.add(rows)
+    if sizes:
+        if len(sizes) != 1 or not sizes.issubset({"2", "3", "4"}):
+            return []
+        return [int(sizes.pop())]
+    if "n" in used_syms or order_sensitive:
+        return [2, 3, 4]
     return [3]
 
 
-def _build_blind_matrix_envs(dim: int, sp: Any, *, include_singular: bool) -> list[dict[str, Any]]:
-    """Build invertible (`det in {1, 2, -3}`) and singular rank-2/rank-1 zero-divisor test environments for 11 matrix symbols."""
-    names_11 = ("A", "B", "C", "D", "M", "N", "P", "Q", "X", "Y", "Lambda")
-    elem_names = ("E_1", "E_2", "E_3", "E_4")
+def _build_blind_matrix_envs(
+    dim: int,
+    sp: Any,
+    *,
+    include_singular: bool,
+    matrix_names: set[str] | None = None,
+    scalar_names: set[str] | None = None,
+    case: str = "",
+) -> list[dict[str, Any]]:
+    """Reproducible independent substitutions with exact, small integer entries."""
+    import random
 
-    def _shear_chain(seed: int, det_target: int) -> Any:
-        if dim == 2:
-            L = sp.Matrix([[1, 0], [(seed % 3) + 1, 1]])
-            U = sp.Matrix([[1, ((seed * 2) % 3) + 1], [0, 1]])
-            D = sp.diag(det_target, 1) if seed % 2 == 0 else sp.diag(1, det_target)
-            return L * D * U if seed % 3 != 0 else U * D * L
-        L = sp.Matrix(
-            [[1, 0, 0], [(seed % 3) + 1, 1, 0], [((seed + 1) % 2) + 1, (seed % 2) + 1, 1]]
-        )
-        U = sp.Matrix([[1, ((seed * 2) % 3) + 1, 1], [0, 1, (seed % 3) + 1], [0, 0, 1]])
-        if seed % 3 == 0:
-            D = sp.diag(det_target, 1, 1)
-        elif seed % 3 == 1:
-            D = sp.diag(1, det_target, 1)
-        else:
-            D = sp.diag(1, 1, det_target)
-        return (L * D * U) if seed % 2 == 0 else (U * D * L)
+    if dim not in (2, 3, 4):
+        raise ValueError("Unsupported matrix order")
+    # Keep each comparison reproducible without assigning a fixed value to a
+    # variable in every exercise. Use a local generator to preserve drill seeds.
+    rng = random.Random(f"{dim}:{case}")
+    matrices = ("A", "B", "C", "D", "M", "N", "P", "Q", "X", "Y", "Lambda")
+    elementary = ("E_1", "E_2", "E_3", "E_4")
+    names = [s for s in matrices + elementary if matrix_names is None or s in matrix_names]
+    scalars = [
+        s
+        for s in "abcdefghijklmnopqrstuvwxyz"
+        if s not in "kmpn" and (scalar_names is None or s in scalar_names)
+    ]
 
-    envs: list[dict[str, Any]] = []
-    # 3 invertible rounds: det == 1, det == 2, det == -3
-    for r_idx, det_t in enumerate((1, 2, -3)):
-        env: dict[str, Any] = {}
-        for m_idx, nm in enumerate(names_11):
-            env[nm] = _shear_chain(r_idx * 17 + m_idx * 5 + 1, det_t)
-        for e_idx, en in enumerate(elem_names):
-            env[en] = _shear_chain(r_idx * 19 + e_idx * 7 + 3, 1 if e_idx % 2 == 0 else -1)
-        # Decoupled scalar primes: exponent vars {k,m,p} in {2,3,5}; scalar vars {a,b,c} in {7,11,13}; n=dim
-        env["k"] = sp.Rational((2, 3, 5)[r_idx])
-        env["m"] = sp.Rational((3, 5, 2)[r_idx])
-        env["p"] = sp.Rational((5, 2, 3)[r_idx])
-        env["a"] = sp.Rational((7, 11, 13)[r_idx])
-        env["b"] = sp.Rational((11, 13, 7)[r_idx])
-        env["c"] = sp.Rational((13, 7, 11)[r_idx])
-        env["n"] = sp.Rational(dim)
+    def matrix(det_target: int, *, rank_one: bool = False) -> Any:
+        # L and U have determinant one. The diagonal controls rank and determinant.
+        lower, upper = sp.eye(dim), sp.eye(dim)
+        for i in range(1, dim):
+            for j in range(i):
+                lower[i, j] = rng.randint(1, 5)
+                upper[j, i] = rng.randint(1, 7)
+        if rank_one:
+            diagonal = sp.zeros(dim)
+            diagonal[0, 0] = 1
+            return lower * diagonal * upper
+        diagonal = sp.eye(dim)
+        index = rng.randrange(dim)
+        diagonal[index, index] = det_target
+        return lower * diagonal * upper if rng.randrange(2) else upper * diagonal * lower
+
+    envs = []
+    # Use small integer parameters for matrix powers. Even their sum and
+    # product must change between rounds.
+    parameters = [(2, 3, 5), (3, 5, 4), (4, 2, 3), (5, 2, 4), (3, 4, 2)]
+    for i, (k, m, p) in enumerate(parameters if include_singular else parameters[:3]):
+        env: dict[str, Any] = {
+            "k": sp.Integer(k),
+            "m": sp.Integer(m),
+            "p": sp.Integer(p),
+            "n": sp.Integer(dim),
+        }
+        values = rng.sample(range(6, max(16, 6 + len(scalars))), len(scalars))
+        for name, value in zip(scalars, values, strict=True):
+            env[name] = sp.Integer(value)
+        # A common target for all symbols would make det(A) == det(B)
+        # true in every round, even though A and B are independent.
+        targets = rng.sample(range(1, max(16, 1 + len(names))), len(names))
+        for name, target in zip(names, targets, strict=True):
+            if i >= 3 and name not in elementary:
+                env[name] = matrix(0, rank_one=i == 4)
+            else:
+                env[name] = matrix(-target if i == 2 else target)
         envs.append(env)
-
-    if include_singular:
-        # Rank-(dim-1) zero-divisor round + Rank-1 zero-divisor round
-        for r_idx, rank_mode in enumerate(("rank_minus_1", "rank_1")):
-            env_s: dict[str, Any] = {}
-            for m_idx, nm in enumerate(names_11):
-                if dim == 2:
-                    u = sp.Matrix([[1], [m_idx + 1 + r_idx]])
-                    v = sp.Matrix([[1, (m_idx * 2 + 1) % 5 + 1]])
-                    env_s[nm] = u * v
-                elif rank_mode == "rank_minus_1":
-                    r1 = sp.Matrix([[1, m_idx % 3 + 1, 2]])
-                    r2 = sp.Matrix([[0, 1, (m_idx + 1) % 3 + 1]])
-                    r3 = r1 + (m_idx % 2 + 1) * r2
-                    env_s[nm] = sp.Matrix.vstack(r1, r2, r3)
-                else:
-                    u = sp.Matrix([[1], [(m_idx % 3) + 1], [((m_idx + 1) % 2) + 1]])
-                    v = sp.Matrix([[1, -((m_idx % 2) + 1), (m_idx % 3) + 1]])
-                    env_s[nm] = u * v
-            for e_idx, en in enumerate(elem_names):
-                env_s[en] = _shear_chain(e_idx + 1, 1)
-            env_s.update(
-                {
-                    "k": sp.Rational(2),
-                    "m": sp.Rational(3),
-                    "p": sp.Rational(5),
-                    "a": sp.Rational(7),
-                    "b": sp.Rational(11),
-                    "c": sp.Rational(13),
-                    "n": sp.Rational(dim),
-                }
-            )
-            envs.append(env_s)
     return envs
+
+
+def _declared_invertible_matrices(question: str) -> set[str]:
+    """Accept explicit clauses, never a substring of a sum or a question."""
+    result: set[str] = set()
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return result
+    for clause in re.split(r"[，,;；。\n]", question):
+        text = clause.replace("$", "").strip()
+        match = re.fullmatch(
+            r"(?:已知|设|若|其中)?(?:矩阵)?([A-Z](?:[、和与][A-Z])*)"
+            r"(?:均|都)?(?:是|为)?可逆(?:矩阵)?",
+            re.sub(r"\s+", "", text),
+        )
+        if match:
+            result.update(re.findall(r"[A-Z]", match[1]))
+        elif match := re.fullmatch(r"([A-Z])\s+is\s+invertible\.?", text):
+            result.add(match[1])
+    return result
+
+
+def _matrix_requirements(root: Any, sp: Any, deadline: float) -> tuple[set[Any], _Domain]:
+    """Collect necessary inverses and nonzero scalar divisors before cancellation."""
+    matrices: set[Any] = set()
+    scalars: _Domain = set()
+
+    def require(node: Any) -> None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix domain check timed out")
+        tag = node[0]
+        if tag == "MAT":
+            if node[1] not in {"I", "E"}:
+                matrices.add(node)
+        elif tag in {"T", "H", "ADJ", "DET", "INV", "NEG"}:
+            require(node[1])
+        elif tag in {"MUL", "DIV"}:
+            require(node[1])
+            require(node[2])
+        elif tag in {"POW", "POW_EXPR"}:
+            if node[2] != 0:
+                require(node[1])
+        elif not _has_matrix_node(node):
+            env = {name: sp.Symbol(name, real=True) for name in _collect_scalar_vars(node)}
+            if "n" in env:
+                env["n"] = sp.Symbol("n", positive=True, integer=True)
+            value = _eval_noncomm_ast(node, env, sp, deadline=deadline)
+            if _est_terms(value, _MUL_TERM_CAP) > _MUL_TERM_CAP or value.is_zero is True:
+                raise ValueError("Invalid scalar denominator")
+            if value.is_zero is not False:
+                scalars.add(("nonzero", value))
+        elif tag in {"PLUS", "MINUS"}:
+            # Swapping the terms of a sum, or negating a difference, preserves invertibility.
+            matrices.add((tag, *sorted(node[1:], key=repr)))
+        else:
+            matrices.add(node)
+
+    pending = [root] if root else []
+    while pending:
+        node = pending.pop()
+        tag = node[0]
+        if tag == "INV" or (tag == "POW" and node[2] < 0):
+            require(node[1])
+        elif tag == "POW_EXPR":
+            # A subtraction such as 0-1 can require an inverse even without
+            # an explicit unary minus. Test the exponent before sampling.
+            env = {
+                name: (
+                    sp.Symbol(name, integer=True, positive=True)
+                    if name in "kmpn"
+                    else sp.Symbol(name, real=True)
+                )
+                for name in _collect_scalar_vars(node[2])
+            }
+            exponent = _eval_noncomm_ast(node[2], env, sp, deadline=deadline)
+            if exponent.is_nonnegative is not True:
+                require(node[1])
+        elif tag == "DIV":
+            require(node[2])
+        pending.extend(v for v in node[1:] if isinstance(v, tuple))
+    return matrices, scalars
+
+
+# Commuting scalar factors (sorted letters), followed by the ordered matrix word.
+_MatrixTerms = dict[tuple[str, tuple[str, ...]], Fraction]
+
+
+def _matrix_polynomial(node: Any, order: int | None, deadline: float) -> _MatrixTerms | None:
+    """Exact comparison for small polynomials. Leave other operations to matrix probes."""
+    unit = ("", ())
+    one = {unit: Fraction(1)}
+
+    def product(left: _MatrixTerms, right: _MatrixTerms) -> _MatrixTerms | None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix product comparison timed out")
+        if len(left) * len(right) > _MUL_TERM_CAP:
+            return None
+        result: _MatrixTerms = {}
+        for (a, ab), c in left.items():
+            for (b, bb), d in right.items():
+                if len(a) + len(b) + len(ab) + len(bb) > 128:
+                    return None
+                key = ("".join(sorted(a + b)), ab + bb)
+                result[key] = result.get(key, 0) + c * d
+        return {k: v for k, v in result.items() if v}
+
+    def visit(part: Any, transpose: bool = False) -> _MatrixTerms | None:
+        if time.monotonic() >= deadline:
+            raise ValueError("Matrix polynomial comparison timed out")
+        tag = part[0]
+        if tag == "NUM":
+            value = Fraction(part[1])
+            return {unit: value} if value else {}
+        if tag == "SCAL":
+            if part[1] == "n" and order is not None:
+                return {unit: Fraction(order)}
+            return {(part[1], ()): Fraction(1)}
+        if tag == "MAT":
+            if part[1] in {"I", "E"}:
+                return one
+            if part[1] == "O":
+                return {}
+            name = part[1] + ("^T" if transpose else "")
+            return {("", (name,)): Fraction(1)}
+        if tag == "T":
+            return visit(part[1], not transpose)
+        if tag not in {"NEG", "PLUS", "MINUS", "MUL", "DIV", "POW"}:
+            return None
+        left = visit(part[1], transpose)
+        if left is None:
+            return None
+        if tag == "NEG":
+            return {k: -v for k, v in left.items()}
+        if tag == "POW":
+            if part[2] < 0:
+                return None
+            power = one
+            for _ in range(part[2]):
+                power = product(power, left)
+                if power is None:
+                    return None
+            return power
+        right = visit(part[2], transpose)
+        if right is None:
+            return None
+        if tag == "MUL":
+            return product(right, left) if transpose else product(left, right)
+        if tag == "DIV":
+            if right.keys() != {unit}:
+                return None
+            return {k: v / right[unit] for k, v in left.items()}
+        if len(left) + len(right) > _MUL_TERM_CAP:
+            return None
+        result = left.copy()
+        for key, value in right.items():
+            result[key] = result.get(key, 0) + (value if tag == "PLUS" else -value)
+        return {k: v for k, v in result.items() if v}
+
+    return visit(node)
+
+
+def _move_matrix_probe(
+    env: dict[str, Any], scalar_names: set[str], matrix_names: set[str], attempt: int
+) -> dict[str, Any]:
+    """Move off a pole of the reference without changing matrix order, shape or rank."""
+    moved = env.copy()
+    for i, name in enumerate(sorted(scalar_names - {"n"}), 1):
+        moved[name] = env[name] + 4 + i + attempt
+    for i, name in enumerate(sorted(matrix_names & env.keys()), 2):
+        moved[name] = env[name] * (i + attempt)
+    return moved
+
+
+def _excluded_matrix_probe(guards: _Domain, env: dict[str, Any]) -> bool:
+    """All extra guards have already been proven from the reference or the question."""
+    for mode, expr in guards:
+        if mode == "nonzero":
+            point = {s: env[s.name] for s in expr.free_symbols}
+            if expr.xreplace(point).is_zero is True:
+                return True
+    return False
+
+
+def _has_conjugate_transpose(node: Any) -> bool:
+    return isinstance(node, tuple) and (
+        node[0] == "H" or any(_has_conjugate_transpose(child) for child in node[1:])
+    )
+
+
+def _declared_real_matrices(question: str) -> set[str]:
+    matrices: set[str] = set()
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return matrices
+    for clause in re.split(r"[，,;；。\n]", question):
+        text = clause.replace("$", "").strip()
+        match = re.fullmatch(
+            r"(?:设|若|已知|其中)?(?:矩阵)?([A-Z](?:[、和与][A-Z])*)"
+            r"(?:均|都)?(?:为|是)(?:[234n]阶)?实(?:矩阵|方阵)",
+            re.sub(r"\s+", "", text),
+        )
+        if match:
+            matrices.update(re.findall(r"[A-Z]", match[1]))
+        elif match := re.fullmatch(r"([A-Z])\s+is\s+a\s+real\s+matrix\.?", text):
+            matrices.add(match[1])
+    return matrices
 
 
 def _double_blind_matrix_ast_equiv(
@@ -5742,8 +6141,10 @@ def _double_blind_matrix_ast_equiv(
     """Evaluate non-commutative matrix equivalence; returns True, False, 'SCALAR_ADD', 'DIV_MATRIX', or None."""
     ast_e = _parse_noncomm_matrix_expr(exp_expr)
     ast_a = _parse_noncomm_matrix_expr(ans_expr)
-    mat_e = parse_matrix_literal(exp_expr) if ast_e is None else None
-    mat_a = parse_matrix_literal(ans_expr) if ast_a is None else None
+    literal_e: _Domain = set()
+    literal_a: _Domain = set()
+    mat_e = parse_matrix_literal(exp_expr, conditions=literal_e) if ast_e is None else None
+    mat_a = parse_matrix_literal(ans_expr, conditions=literal_a) if ast_a is None else None
     if (ast_e is None and mat_e is None) or (ast_a is None and mat_a is None):
         return None
     if not (
@@ -5755,32 +6156,133 @@ def _double_blind_matrix_ast_equiv(
         return None
     try:
         import sympy as sp
+        from sympy.matrices.exceptions import NonInvertibleMatrixError
     except Exception:
         return None
 
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     c_env = concrete_env or {}
     used_mats = _collect_matrix_vars(ast_e) | _collect_matrix_vars(ast_a)
     used_scals = _collect_scalar_vars(ast_e) | _collect_scalar_vars(ast_a)
-    has_adj = (ast_e is not None and _has_adj_node(ast_e)) or (
-        ast_a is not None and _has_adj_node(ast_a)
+    order_sensitive = (ast_e is not None and _has_order_dependent_op(ast_e)) or (
+        ast_a is not None and _has_order_dependent_op(ast_a)
     )
     has_inv = (ast_e is not None and _has_inverse_or_neg_exp(ast_e)) or (
         ast_a is not None and _has_inverse_or_neg_exp(ast_a)
     )
 
+    try:
+        required_e, scalars_e = _matrix_requirements(ast_e, sp, deadline)
+        required_a, scalars_a = _matrix_requirements(ast_a, sp, deadline)
+        scalars_e.update(literal_e)
+        scalars_a.update(literal_a)
+        declared = {("MAT", name) for name in _declared_invertible_matrices(question)}
+        for item in required_a - required_e - declared:
+            # A bound matrix can establish its own invertibility. A symbolic
+            # determinant which merely isn't identically zero is insufficient.
+            actual = c_env.get(item[1]) if item[0] == "MAT" else None
+            if (
+                actual is None
+                or not actual.is_square
+                or not _matrix_elimination_ok(actual)
+                or time.monotonic() >= deadline
+                or actual.det().is_zero is not False
+            ):
+                return False
+        if (
+            scalars_a - scalars_e
+            and _domain_substitutions(sp.S.Zero, sp.S.Zero, scalars_e, scalars_a, question, None)
+            is None
+        ):
+            return False
+        has_inv = has_inv or bool(required_e or required_a)
+    except Exception:
+        return False
+
     if c_env and used_mats and used_mats.issubset(set(c_env) | {"I", "E", "O"}):
-        envs = [{**_build_blind_matrix_envs(3, sp, include_singular=False)[0], **c_env}]
+        # Other steps may define unrelated matrices of a different order.
+        # Keep free scalar factors exact even when every matrix is given.
+        concrete = {name: v for name, v in c_env.items() if name in used_mats}
+        orders = {matrix.rows for matrix in concrete.values() if matrix.is_square}
+        if "n" in used_scals and len(orders) != 1:
+            return False
+        for name in used_scals:
+            concrete[name] = (
+                sp.Integer(next(iter(orders))) if name == "n" else sp.Symbol(name, real=True)
+            )
+        envs = [concrete]
     else:
-        dims = _resolve_test_dims(used_mats | used_scals, has_adj, question)
+        shapes = _matrix_shapes(question or "")
+        if shapes is None:
+            return False
+        if len(set(shapes.values())) > 1 or any(r != c for r, c in shapes.values()):
+            names = used_mats - {"I", "E", "O"}
+            if not names or not names <= shapes.keys() or "n" in used_scals:
+                return False
+            if shapes.keys() & {"I", "E", "O"}:
+                return False
+            dims = [max(2, max(max(shapes[name]) for name in names))]
+        else:
+            shapes = {}
+            dims = _resolve_test_dims(used_mats | used_scals, order_sensitive, question)
+        if not dims:
+            return False
         envs = []
         for dim in dims:
-            for e_base in _build_blind_matrix_envs(dim, sp, include_singular=not has_inv):
+            for e_base in _build_blind_matrix_envs(
+                dim,
+                sp,
+                include_singular=not has_inv,
+                matrix_names=used_mats,
+                scalar_names=used_scals,
+                case=exp_expr + "\0" + ans_expr,
+            ):
+                for name, (rows, cols) in shapes.items():
+                    if name in used_mats:
+                        if name not in e_base:
+                            return False
+                        e_base[name] = e_base[name][:rows, :cols]
                 envs.append({**e_base, **c_env} if c_env else e_base)
 
+    if _has_conjugate_transpose(ast_e) or _has_conjugate_transpose(ast_a):
+        # Real probes alone cannot distinguish A^H from A^T. Multiply
+        # one row by i, preserving rank and leaving concrete inputs intact.
+        names = sorted(
+            used_mats - {"I", "E", "O"} - c_env.keys() - _declared_real_matrices(question)
+        )
+        for i, env in enumerate(envs):
+            if i % 3 == 0:
+                continue
+            for j, name in enumerate(names):
+                if name in env:
+                    matrix = env[name].copy()
+                    row = (i + j) % matrix.rows
+                    matrix[row, :] = sp.I * matrix[row, :]
+                    env[name] = matrix
+
     for env in envs:
+        if time.monotonic() >= deadline:
+            return None
         try:
-            ve = mat_e if mat_e is not None else _eval_noncomm_ast(ast_e, env, sp)
-            va = mat_a if mat_a is not None else _eval_noncomm_ast(ast_a, env, sp)
+            # Never retry a submitted answer, a timeout, or a concrete exercise.
+            # Avoid points excluded by the problem before evaluating the answer.
+            for attempt in range(3):
+                try:
+                    if _excluded_matrix_probe(scalars_e | scalars_a, env):
+                        raise ZeroDivisionError("Excluded substitution point")
+                    ve = (
+                        mat_e
+                        if mat_e is not None
+                        else _eval_noncomm_ast(ast_e, env, sp, deadline=deadline)
+                    )
+                    break
+                except (ZeroDivisionError, NonInvertibleMatrixError):
+                    if attempt == 2 or c_env or not (required_e or scalars_e or scalars_a):
+                        return False
+                    env = _move_matrix_probe(env, used_scals, used_mats, attempt)
+            va = (
+                mat_a if mat_a is not None else _eval_noncomm_ast(ast_a, env, sp, deadline=deadline)
+            )
             if ve != va:
                 return False
         except _MatrixScalarAddError:
@@ -5789,6 +6291,17 @@ def _double_blind_matrix_ast_equiv(
             return "DIV_MATRIX"
         except Exception:
             return None
+    if not c_env and used_scals and ast_e is not None and ast_a is not None:
+        # Numeric checks validate types and dimensions first. A polynomial
+        # can still vanish at every sample without being an identity.
+        order = dims[0] if len(dims) == 1 else None
+        try:
+            poly_e = _matrix_polynomial(ast_e, order, deadline)
+            poly_a = _matrix_polynomial(ast_a, order, deadline)
+            if poly_e is not None and poly_a is not None and poly_e != poly_a:
+                return False
+        except (ValueError, ArithmeticError):
+            return False
     return True
 
 
@@ -5972,17 +6485,17 @@ def _construction_shape_ok(
     return True
 
 
-def _load_linalg_json(raw: str) -> Any:
+def _load_numeric_json(raw: str) -> Any:
     """Preserve decimal tokens for the bounded scalar parser and reject ambiguous objects."""
 
     def reject_constant(token: str) -> Any:
-        raise ValueError("Nonfinite number in matrix data")
+        raise ValueError("Nonfinite number in numeric data")
 
     def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         obj = {}
         for key, value in pairs:
             if key in obj:
-                raise ValueError("Duplicate field in matrix data")
+                raise ValueError("Duplicate field in numeric data")
             obj[key] = value
         return obj
 
@@ -6173,7 +6686,7 @@ def _verify_linalg_json(
     ctx = problem_context if isinstance(problem_context, dict) else {}
 
     try:
-        ans_obj = _load_linalg_json(ans_raw) if ans_raw.strip().startswith("{") else None
+        ans_obj = _load_numeric_json(ans_raw) if ans_raw.strip().startswith("{") else None
     except Exception:
         ans_obj = None
 
@@ -7115,7 +7628,7 @@ def verify_linalg_answer(
 
     if exp_raw.startswith("{"):
         try:
-            exp_obj = _load_linalg_json(exp_raw)
+            exp_obj = _load_numeric_json(exp_raw)
             if isinstance(exp_obj, dict) and "kind" in exp_obj:
                 return _verify_linalg_json(
                     exp_obj, ans_raw, bare_checker, zh, problem_context=problem_context
@@ -7372,11 +7885,23 @@ def verify_linalg_answer(
                     )
 
     # Generic Matrix Literal Comparison (incl. 1D === 2D column vector check when appropriate)
-    me = parse_matrix_literal(exp_norm)
-    ma = parse_matrix_literal(ans_norm)
+    domain_e: _Domain = set()
+    domain_a: _Domain = set()
+    me = parse_matrix_literal(exp_norm, conditions=domain_e)
+    ma = parse_matrix_literal(ans_norm, conditions=domain_a)
     if me is not None and me.cols == 1 and ma is None and bare_checker == "check_rref_solution":
         ma = parse_vector_or_multiset_literal(ans_norm, sp)
     if me is not None and ma is not None:
+        label_e, _ = _matrix_assignment(exp_norm)
+        label_a, _ = _matrix_assignment(ans_norm)
+        if label_e and label_a and label_e != label_a:
+            return _sv_fail(
+                primary_code,
+                details="矩阵名称、下标或运算标记与参考答案不一致。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if me.shape != ma.shape:
             return _sv_fail(
                 "ul_matmul_dim_mismatch",
@@ -7385,6 +7910,19 @@ def verify_linalg_answer(
                 expected_answer=exp_raw,
                 zh=zh,
             )
+        if domain_e or domain_a:
+            substitutions = _domain_substitutions(me, ma, domain_e, domain_a, question, ctx)
+            if substitutions is None:
+                return _sv_fail(
+                    primary_code,
+                    details="矩阵元素或倍数引入了额外的定义域限制。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            if substitutions:
+                me = me.xreplace(substitutions)
+                ma = ma.xreplace(substitutions)
         if _mat_zero(me - ma):
             return _sv_ok("stem_univ_linalg", "矩阵精确匹配。", exp_raw, ans_raw)
         if bare_checker == "check_rref_solution" and _is_ref_only(ma, sp):
@@ -8957,6 +9495,17 @@ def verify_prob_answer(
 # ---------------------------------------------------------------------------
 
 
+def _matrix_binding_matches(name: str, matrix: Any, previous: Any) -> bool:
+    """Keep earlier step definitions and the special meanings of I, E and O."""
+    if name in {"I", "E"} and (not matrix.is_square or matrix.is_Identity is not True):
+        return False
+    if name == "O" and matrix.is_zero_matrix is not True:
+        return False
+    if previous is None or matrix == previous:
+        return True
+    return matrix.shape == previous.shape and _mat_zero(matrix - previous) is True
+
+
 def _eval_u_linalg_scalar_link(part: str, defined_mats: dict[str, Any]) -> Any:
     ast_p = _parse_noncomm_matrix_expr(part)
     if ast_p is not None:
@@ -9006,6 +9555,26 @@ def _check_orthog_sandwich_step(lhs: str, rhs: str) -> bool | None:
     return None
 
 
+def _bounded_step_batch(steps: Any, *, chemical: bool = False) -> bool:
+    """Limit the whole derivation as well as the individual input strings."""
+    if not isinstance(steps, (list, tuple)) or len(steps) > 64:
+        return False
+    chars = relations = 0
+    for step in steps:
+        if not isinstance(step, str) or len(step) > _MAX_ANSWER_CHARS:
+            return False
+        chars += len(step)
+        relations += sum(step.count(op) for op in ("=", "≈", "＝", "→", "⇒"))
+        if chars > 32768 or relations > 256:
+            return False
+        # A hash between atoms denotes a triple bond in structural formulas.
+        # This substitution is only for the shape check, never for evaluation.
+        bounded = re.sub(r"(?<=[A-Za-z])#(?=[A-Za-z])", "≡", step) if chemical else step
+        if not _bounded_math_text(bounded, _MAX_ANSWER_CHARS):
+            return False
+    return True
+
+
 def verify_univ_steps(
     steps: list[str],
     *,
@@ -9021,9 +9590,7 @@ def verify_univ_steps(
     errors: list[dict[str, Any]] = []
     q = question or ""
     bare_checker = checker.split(".")[-1] if "." in checker else checker
-    if len(steps) > 64 or any(
-        not _bounded_math_text(str(step or ""), _MAX_ANSWER_CHARS) for step in steps
-    ):
+    if not _bounded_step_batch(steps):
         return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
@@ -9066,7 +9633,17 @@ def verify_univ_steps(
             if len(raw_parts) == 2 and re.fullmatch(r"[A-Z](?:_[0-9]+)?", raw_parts[0]):
                 defined_mat = parse_matrix_literal(raw_parts[1])
                 if defined_mat is not None:
-                    defined_mats[raw_parts[0]] = defined_mat
+                    name = raw_parts[0]
+                    if not _matrix_binding_matches(name, defined_mat, defined_mats.get(name)):
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": _CHECKER_TO_PRIMARY_CODE.get(bare_checker, ""),
+                                "detail": f"矩阵 {name} 的取值与已有定义或单位矩阵、零矩阵记号冲突。",
+                            }
+                        )
+                        break
+                    defined_mats[name] = defined_mat
                     verified_indices.add(idx)
                     prev_linalg_lhs = raw_parts[0]
                     continue

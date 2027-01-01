@@ -25,7 +25,17 @@ from typing import Any, Callable, Literal
 from deeptutor.services.practice.math_verifier import _est_terms
 
 from .protocol import StemVerifyResult, make_misconception_result
-from .univ_stem import _bounded_math_text, _safe_text_match, _within_calc_ast_budget
+from .univ_stem import (
+    _bounded_math_text,
+    _bounded_step_batch,
+    _check_exponent_offset,
+    _exponent_out_of_range,
+    _fold_constant_logs,
+    _safe_text_match,
+    _simplify_checked,
+    _sym_equal,
+    _within_calc_ast_budget,
+)
 
 
 def _sv_ok(tier: str, msg: str, exp: str = "", act: str = "") -> StemVerifyResult:
@@ -1534,19 +1544,22 @@ def _parse_phys_ast_sympy(py_expr: str) -> Any:
                 left = _eval_node(node.left)
                 right = _eval_node(node.right)
                 if isinstance(node.op, ast.Add):
-                    return left + right
+                    return _fold_constant_logs(left + right, sp)
                 if isinstance(node.op, ast.Sub):
-                    return left - right
+                    return _fold_constant_logs(left - right, sp)
                 if isinstance(node.op, ast.Mult):
                     return left * right
                 if isinstance(node.op, ast.Div):
-                    if right.is_zero:
+                    if right.is_zero or (right.is_number and right.is_zero is not False):
                         raise ValueError("Zero divisor")
                     return left / right
                 if isinstance(node.op, ast.Pow):
+                    _check_exponent_offset(right, 100, sp)
                     if right.is_number:
                         _check_physics_power(node, right)
-                        if left.is_zero and right.is_nonpositive:
+                        if right.is_nonpositive and (
+                            left.is_zero or (left.is_number and left.is_zero is not False)
+                        ):
                             raise ValueError("Undefined zero power")
                         if left.is_Rational and right.is_Integer:
                             bits = max(int(left.p).bit_length(), int(left.q).bit_length())
@@ -1566,18 +1579,30 @@ def _parse_phys_ast_sympy(py_expr: str) -> Any:
                 if len(node.args) != 1 and not (name == "log" and len(node.args) == 2):
                     raise ValueError("Unsupported function arity")
                 args = [_eval_node(a) for a in node.args]
-                if name == "exp" and args[0].is_number and abs(float(args[0])) > 300:
+                if name == "exp":
+                    _check_exponent_offset(args[0], 300, sp)
+                if name in {"ln", "log"} and args[0].is_number and not args[0].is_positive:
+                    raise ValueError("Invalid logarithm argument")
+                if name == "exp" and args[0].is_number and _exponent_out_of_range(args[0], 300):
                     raise ValueError("Exponent too large")
                 if (
                     name == "log"
                     and len(args) == 2
-                    and (args[1] == 1 or args[1].is_positive is False)
+                    and (
+                        args[1] == 1
+                        or args[1].is_positive is False
+                        or (
+                            args[1].is_number
+                            and (not args[1].is_positive or (args[1] - 1).is_zero is not False)
+                        )
+                    )
                 ):
                     raise ValueError("Invalid logarithm base")
                 return safe_funcs[name](*args)
             raise ValueError(f"Unsupported AST node: {type(node).__name__}")
 
-        return _eval_node(tree.body)
+        result = _eval_node(tree.body)
+        return result if time.monotonic() < deadline else None
     except Exception:
         return None
 
@@ -1615,13 +1640,13 @@ def _check_symbolic_physics_equiv(expected: str, answer: str) -> bool | None:
             T_s = sp.together(E_s)
             N_e, D_e = sp.fraction(T_e)
             N_s, D_s = sp.fraction(T_s)
-            if sp.simplify(D_e) == 0 or sp.simplify(D_s) == 0:
+            if _simplify_checked(D_e) == 0 or _simplify_checked(D_s) == 0:
                 return False
-            if sp.simplify(N_e) == 0:
-                return bool(sp.simplify(N_s) == 0)
-            if sp.simplify(N_s) == 0:
+            if _simplify_checked(N_e) == 0:
+                return bool(_simplify_checked(N_s) == 0)
+            if _simplify_checked(N_s) == 0:
                 return False
-            ratio = sp.simplify(sp.expand(N_s) / sp.expand(N_e))
+            ratio = _simplify_checked(sp.expand(N_s) / sp.expand(N_e))
             return bool(ratio.is_number and ratio.is_real is not False and ratio != 0)
         except Exception:
             return False
@@ -1641,11 +1666,7 @@ def _check_symbolic_physics_equiv(expected: str, answer: str) -> bool | None:
     try:
         if ee.has(sp.zoo, sp.oo, -sp.oo, sp.nan) or ea.has(sp.zoo, sp.oo, -sp.oo, sp.nan):
             return False
-        if sp.simplify(ee - ea) == 0:
-            return True
-        if bool(ee.equals(ea)):
-            return True
-        return False
+        return _sym_equal(ee, ea)
     except Exception:
         return None
 
@@ -4894,6 +4915,8 @@ def verify_physics_steps(
     zh = (language or "zh").startswith("zh")
     errors: list[dict[str, Any]] = []
     q_low = question or ""
+    if not _bounded_step_batch(steps):
+        return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
 

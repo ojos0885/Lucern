@@ -21,6 +21,7 @@ import ast
 from collections.abc import Mapping, Sequence
 import copy
 from dataclasses import dataclass, field
+from fractions import Fraction
 import json
 import math
 import operator
@@ -53,6 +54,13 @@ class SymPyCheck:
     message: str
     auto_fixed: bool = False
 
+    def __post_init__(self) -> None:
+        # Keep the numeric residual contract while marking an unmeasurable
+        # error as failed. IEEE infinity cannot be carried by strict JSON.
+        if not math.isfinite(self.residual):
+            object.__setattr__(self, "residual", sys.float_info.max)
+            object.__setattr__(self, "passed", False)
+
 
 @dataclass(frozen=True, slots=True)
 class SymPyRepair:
@@ -77,8 +85,17 @@ class SymPyVerificationResult:
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     needs_retry: bool = False
 
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.max_residual):
+            self.max_residual = sys.float_info.max
+            self.ok = False
+            self.needs_retry = True
+            self.corrected_payload = None
+
     def format_diagnostic_summary(self) -> str:
         if not self.diagnostics:
+            if not self.ok:
+                return "SymPy verification failed."
             return f"SymPy verification passed (max_residual={self.max_residual:.2e})."
         lines = []
         for d in self.diagnostics[:5]:
@@ -133,6 +150,24 @@ def _is_power(node: ast.AST) -> bool:
     )
 
 
+def _geometry_literal(source: str, node: ast.Constant) -> Fraction:
+    """Retain the decimal token through the numeric limits and SymPy conversion."""
+    text = ast.get_source_segment(source, node) or ""
+    match = re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?", text)
+    if not match or len(text) > 100 or (match[1] and abs(int(match[1])) > 100):
+        raise ValueError("Invalid geometry number")
+    value = Fraction(text)
+    if abs(value) > 10**12:
+        raise ValueError("Number out of range")
+    return value
+
+
+def _outside_geometry_bound(value: sp.Expr, limit: int) -> bool:
+    if not value.is_number:
+        return False
+    return (limit - abs(value)).is_nonnegative is not True
+
+
 def _assert_safe_math_expr(expr: str) -> ast.Expression:
     """Validate every operation before doing any symbolic arithmetic."""
     if (
@@ -142,15 +177,14 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
         or "__" in expr
     ):
         raise ValueError("Invalid mathematical expression")
-    if any(abs(int(exp)) > 100 for exp in re.findall(r"\d[eE]([+-]?\d+)", expr)):
-        raise ValueError("Scientific exponent too large")
+    source = expr.replace("^", "**")
     depth = 0
     for ch in expr:
         depth += (ch == "(") - (ch == ")")
         if not 0 <= depth <= 16:
             raise ValueError("Invalid grouping or excessive nesting")
     try:
-        tree = ast.parse(expr.replace("^", "**"), mode="eval")
+        tree = ast.parse(source, mode="eval")
     except (SyntaxError, RecursionError, ValueError, OverflowError) as exc:
         raise ValueError("Invalid mathematical expression") from exc
     if sum(1 for _ in ast.walk(tree)) > 96:
@@ -162,8 +196,7 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
         if isinstance(node, ast.Name) and not node.id.startswith("_"):
             return
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-            if abs(node.value) > 10**12 or not math.isfinite(node.value):
-                raise ValueError("Number out of range")
+            _geometry_literal(source, node)
             return
         if isinstance(node, ast.BinOp) and type(node.op) in _GEOM_OPS:
             args = [node.left, node.right]
@@ -191,7 +224,7 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
             if (
                 isinstance(exponent, ast.Constant)
                 and type(exponent.value) in (int, float)
-                and abs(exponent.value) > _GEOM_MAX_POWER
+                and abs(_geometry_literal(source, exponent)) > _GEOM_MAX_POWER
             ):
                 raise ValueError("Exponent too large")
         for arg in args:
@@ -211,10 +244,197 @@ def _clean_geom_expr(expr_str: str) -> str:
     return cleaned
 
 
-def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) -> sp.Expr:
+_GeomDomain = set[tuple[str, Any]]
+
+
+def _track_geom_domain(conditions: _GeomDomain, node: ast.AST, args: list[sp.Expr]) -> None:
+    """Keep the input restrictions that zero products or cancellations can erase."""
+    if _is_power(node):
+        base, exponent = args
+        if not exponent.is_number:
+            conditions.add(("power", (base, exponent)))
+        else:
+            if exponent.is_nonpositive:
+                conditions.add(("nonzero", base))
+            if not exponent.is_integer:
+                conditions.add(("nonnegative", base))
+    elif isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Div, ast.Mod)):
+        conditions.add(("nonzero", args[1]))
+    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        name = node.func.id
+        if name in {"ln", "log"}:
+            conditions.update(("positive", arg) for arg in args)
+            if len(args) == 2:
+                conditions.add(("nonzero", args[1] - 1))
+        elif name == "sqrt":
+            conditions.add(("nonnegative", args[0]))
+        elif name in {"asin", "acos"}:
+            conditions.add(("nonnegative", 1 - args[0] ** 2))
+        elif name == "atan2":
+            conditions.add(("nonzero", args[0] ** 2 + args[1] ** 2))
+        elif name == "tan":
+            conditions.add(("nonzero", sp.cos(args[0])))
+
+
+def _geom_defined_at(domain: _GeomDomain | None, coords: Mapping[sp.Symbol, Any]) -> bool:
+    if not domain:
+        return True
+    try:
+        # Use exact decimal coordinates for sign and zero tests. In particular,
+        # 0.1 and an input literal 1/10 denote the same possible pole.
+        point = {
+            k: sp.Rational(str(v)) if isinstance(v, (float, sp.Float)) else v
+            for k, v in coords.items()
+        }
+        # Symbolic exponents are bare names. Bound them before substituting
+        # into other restrictions that may themselves contain these powers.
+        for kind, term in domain:
+            if kind == "power":
+                power = term[1].xreplace(point)
+                if not power.is_number or _outside_geometry_bound(power, _GEOM_MAX_POWER):
+                    return False
+        for kind, term in domain:
+            if kind == "power":
+                base, power = (v.xreplace(point) for v in term)
+                if (
+                    not base.is_real
+                    or not base.is_finite
+                    or (not power.is_positive and base.is_zero is not False)
+                    or (not power.is_integer and not base.is_nonnegative)
+                ):
+                    return False
+                continue
+            value = term.xreplace(point)
+            if (
+                not value.is_finite
+                or not value.is_real
+                or (
+                    kind == "nonzero"
+                    and value.is_zero is not False
+                    or kind == "positive"
+                    and not value.is_positive
+                    or kind == "nonnegative"
+                    and not value.is_nonnegative
+                )
+            ):
+                return False
+        return True
+    except (TypeError, ValueError, ArithmeticError, NotImplementedError, RecursionError):
+        return False
+
+
+def _geom_value_at(
+    expr: sp.Expr, domain: _GeomDomain, coords: Mapping[sp.Symbol, float]
+) -> float | None:
+    if not _geom_defined_at(domain, coords):
+        return None
+    return _as_real_float(expr.subs({k: sp.Float(v) for k, v in coords.items()}))
+
+
+def _geom_side_signs(expr: sp.Expr, var: sp.Symbol, point: sp.Expr) -> tuple[int, int] | None:
+    """Signs immediately to both sides, without relying on a fixed sampling step."""
+    if expr.is_zero:
+        return (0, 0)
+    if sp.count_ops(expr) > 32 or expr.free_symbols - {var}:
+        return None
+    step = sp.Dummy("h", positive=True)
+    signs = []
+    for direction in (-1, 1):
+        shifted = expr.xreplace({var: point + direction * step})
+        term = shifted.as_leading_term(step, cdir=1)
+        if term.is_positive:
+            signs.append(1)
+        elif term.is_negative:
+            signs.append(-1)
+        elif term.is_zero:
+            signs.append(0)
+        else:
+            return None
+    return signs[0], signs[1]
+
+
+def _geom_is_extremum(expr: sp.Expr, var: sp.Symbol, x0: float) -> bool:
+    """Reject stationary inflections, including with an even-multiplicity derivative root."""
+    try:
+        point = sp.Rational(str(x0))
+        derivative = sp.diff(expr, var)
+        if derivative.is_zero:
+            return True
+        if derivative.subs(var, point).is_zero is not True:
+            # A rounded irrational coordinate need not be an exact zero of
+            # the derivative. Preserve the existing residual tolerance.
+            if derivative.is_nonnegative or derivative.is_nonpositive:
+                return False
+            if derivative.is_polynomial(var):
+                poly = sp.Poly(derivative, var)
+                if poly.degree() <= 12 and (poly.domain.is_ZZ or poly.domain.is_QQ):
+                    roots = poly.real_roots(multiple=False)
+                    if not roots:
+                        return False
+                    _, order = min(roots, key=lambda root: abs(float(root[0]) - x0))
+                    return bool(order % 2)
+            return True
+        signs = _geom_side_signs(expr - expr.subs(var, point), var, point)
+        return signs is not None and signs[0] * signs[1] >= 0
+    except (TypeError, ValueError, ArithmeticError, NotImplementedError, RecursionError):
+        return False
+
+
+def _geom_slope(
+    expr: sp.Expr, derivative: sp.Expr, var: sp.Symbol, x0: float, domain: _GeomDomain
+) -> float | None:
+    """A two-sided real tangent cannot be inferred from sign(0) or Heaviside(0)."""
+    slope = _geom_value_at(derivative, domain, {var: x0})
+    if slope is None:
+        return None
+    try:
+        point = sp.Rational(str(x0))
+        for mode, term in domain:
+            if mode == "nonnegative" and not term.is_nonnegative and term.subs(var, point).is_zero:
+                signs = _geom_side_signs(term, var, point)
+                if signs is None or -1 in signs:
+                    return None
+        for node in expr.atoms(sp.atan2):
+            y, x = node.args
+            if y.subs(var, point).is_zero and x.subs(var, point).is_negative:
+                signs = _geom_side_signs(y, var, point)
+                if signs is None or -1 in signs:
+                    return None
+        # At a strict winning branch of Min/Max (or away from a zero
+        # of Abs), the ordinary derivative is valid locally.
+        kink = any(v.args[0].subs(var, point).is_zero is not False for v in expr.atoms(sp.Abs))
+        for node in expr.atoms(sp.Min, sp.Max):
+            values = [arg.subs(var, point) for arg in node.args]
+            target = node.func(*values)
+            if sum((v - target).is_zero is not False for v in values) > 1:
+                kink = True
+        if not kink:
+            return slope
+        if sp.count_ops(expr) > 32:
+            return None
+        # Only nonsmooth pieces need limits. These operations run in the
+        # geometry worker under the existing hard timeout.
+        quotient = (expr - expr.subs(var, point)) / (var - point)
+        left = sp.limit(quotient, var, point, dir="-")
+        right = sp.limit(quotient, var, point, dir="+")
+        if not left.is_real or not left.is_finite or (left - right).is_zero is not True:
+            return None
+        return _as_real_float(left)
+    except (TypeError, ValueError, ArithmeticError, NotImplementedError, RecursionError):
+        return None
+
+
+def _sympify_expr(
+    expr_str: str,
+    extra_locals: Mapping[str, Any] | None = None,
+    *,
+    domain: _GeomDomain | None = None,
+) -> sp.Expr:
     """Interpret a small numeric AST with no Python evaluation or automatic symbols."""
     deadline = time.monotonic() + _GEOM_PARSE_SECONDS
-    tree = _assert_safe_math_expr(_clean_geom_expr(expr_str))
+    raw = _clean_geom_expr(expr_str)
+    tree = _assert_safe_math_expr(raw)
+    source = raw.replace("^", "**")
     names = {name: sp.Symbol(name, real=True) for name in ("x", "y", "z", "t")}
     names.update({"pi": sp.pi, "e": sp.E, "E": sp.E})
 
@@ -232,7 +452,8 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         if time.monotonic() >= deadline:
             raise ValueError("Expression exceeded its time budget")
         if isinstance(node, ast.Constant):
-            return sp.Rational(str(node.value))
+            value = _geometry_literal(source, node)
+            return sp.Rational(value.numerator, value.denominator)
         if isinstance(node, ast.Name):
             return read_name(node.id)
         if isinstance(node, ast.UnaryOp):
@@ -246,10 +467,15 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             args = [interpret(child) for child in node.args]
             function = _GEOM_CALLS[node.func.id][0]
-            if (
-                node.func.id in {"sinh", "cosh", "tanh", "exp"}
-                and args[0].is_number
-                and abs(float(args[0])) > 100
+            if node.func.id in {"log", "ln"}:
+                if any(
+                    v.is_nonpositive or (v.is_number and v.is_positive is not True) for v in args
+                ):
+                    raise ValueError("Logarithms require positive real arguments")
+                if len(args) == 2 and (args[1] - 1).is_zero:
+                    raise ValueError("Invalid logarithm base")
+            if node.func.id in {"sinh", "cosh", "tanh", "exp"} and _outside_geometry_bound(
+                args[0], 100
             ):
                 raise ValueError("Exponential argument too large")
         else:
@@ -257,12 +483,14 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         if _is_power(node):
             base, exponent = args
             if exponent.is_number:
-                if abs(float(exponent)) > _GEOM_MAX_POWER or (
+                if _outside_geometry_bound(exponent, _GEOM_MAX_POWER) or (
                     base.is_zero and exponent.is_nonpositive
                 ):
                     raise ValueError("Invalid exponent")
             elif not exponent.is_Symbol:
                 raise ValueError("Unsupported symbolic exponent")
+        if domain is not None and any(arg.free_symbols for arg in args):
+            _track_geom_domain(domain, node, args)
         result = function(*args)
         if result.has(sp.zoo, sp.nan, sp.oo, -sp.oo, sp.I) or result.is_real is False:
             raise ValueError("Non-real or undefined value")
@@ -297,24 +525,78 @@ def _as_real_float(val: Any) -> float | None:
         return None
 
 
-def _real_roots_of(eq_expr: sp.Expr, sym: sp.Symbol, hint: float | None = None) -> list[float]:
+def _geom_integral_value(
+    expr: sp.Expr, var: sp.Symbol, domain: _GeomDomain, a: Any, b: Any
+) -> float | None:
+    """Check ordinary one-sided convergence and the unsimplified real domain."""
+    try:
+        lo, hi = (sp.Rational(str(bound).strip()) for bound in (a, b))
+        if lo == hi:
+            return 0.0 if _geom_defined_at(domain, {var: lo}) else None
+        if expr.free_symbols - {var}:
+            return None
+        if not domain and expr.is_polynomial(var):
+            primitive = sp.Poly(expr, var).integrate()
+            return _as_real_float(primitive.eval(hi) - primitive.eval(lo))
+
+        # Reuse the same bounded sign and pole checks as calculus grading.
+        # This code only runs inside the isolated geometry worker.
+        from deeptutor.services.practice.stem_verifiers.univ_stem import (
+            _integral_divergence,
+            _integrand_domain_valid,
+        )
+
+        conditions = set()
+        for kind, term in domain:
+            if kind == "power":
+                base, exponent = term
+                if exponent != var or max(abs(lo), abs(hi)) > _GEOM_MAX_POWER:
+                    return None
+                conditions.add(("positive", base))
+            else:
+                conditions.add((kind, term))
+        if not _integrand_domain_valid(conditions, var, lo, hi):
+            return None
+        if _integral_divergence(expr, var, lo, hi) is not False:
+            return None
+        value = sp.integrate(expr, (var, lo, hi))
+        if value.has(sp.Integral, sp.zoo, sp.oo, -sp.oo, sp.nan):
+            return None
+        return _as_real_float(value)
+    except (ValueError, TypeError, ArithmeticError, NotImplementedError, RecursionError):
+        return None
+
+
+def _real_roots_of(
+    eq_expr: sp.Expr,
+    sym: sp.Symbol,
+    hint: float | None = None,
+    *,
+    domain: _GeomDomain | None = None,
+    fixed: Mapping[sp.Symbol, float] | None = None,
+) -> list[float]:
     """Find real solutions of ``eq_expr == 0`` with symbolic ``solve`` + ``nsolve`` fallback."""
     roots: list[float] = []
+    removed_root = False
     try:
         sols = sp.solve(eq_expr, sym)
         for s in sols:
             rf = _as_real_float(s)
             if rf is not None:
+                if not _geom_defined_at(domain, {**(fixed or {}), sym: s}):
+                    removed_root = True
+                    continue
                 roots.append(rf)
     except Exception:
         pass
-    if not roots and hint is not None:
+    # A numerical approximation must not turn an excluded exact root into a solution.
+    if not roots and not removed_root and hint is not None:
         for delta in (0.0, 0.25, -0.25, 0.8, -0.8, 1.5, -1.5):
             try:
                 guess = hint + delta
                 ns = sp.nsolve(eq_expr, sym, guess, tol=1e-14, maxsteps=60)
                 rf = _as_real_float(ns)
-                if rf is not None:
+                if rf is not None and _geom_defined_at(domain, {**(fixed or {}), sym: rf}):
                     res = _as_real_float(eq_expr.subs(sym, rf))
                     if res is not None and abs(res) < 1e-9:
                         roots.append(rf)
@@ -363,9 +645,11 @@ def _update_free_point(
     return True
 
 
-def _conic_expr_from_constraint(c: Mapping[str, Any], param_env: Mapping[str, float]) -> sp.Expr:
+def _conic_expr_from_constraint(
+    c: Mapping[str, Any], param_env: Mapping[str, float], *, domain: _GeomDomain | None = None
+) -> sp.Expr:
     if c.get("equation"):
-        return _sympify_expr(str(c["equation"]), param_env)
+        return _sympify_expr(str(c["equation"]), param_env, domain=domain)
     x, y = sp.symbols("x y", real=True)
     kind = str(c.get("conic") or "circle").strip().lower()
     cx = sp.Float(float(c.get("cx", 0.0)))
@@ -410,7 +694,7 @@ def _add_failure(
         {
             "code": code,
             "target": target,
-            "residual": residual,
+            "residual": residual if math.isfinite(residual) else None,
             "expected": expected,
             "actual": actual,
             "message": message,
@@ -431,6 +715,45 @@ _CONSTRAINT_KIND_ALIASES: Final[dict[str, str]] = {
 def _norm_constraint_kind(raw: Any) -> str:
     k = str(raw or "").strip().lower()
     return _CONSTRAINT_KIND_ALIASES.get(k, k)
+
+
+def _finite_geom_number(value: Any) -> bool:
+    """Filter non-finite and non-decimal claims before any tolerance comparison."""
+    if type(value) is int:
+        return value.bit_length() <= 1023
+    if type(value) is float:
+        return math.isfinite(value)
+    if not isinstance(value, str) or len(value) > 96:
+        return False
+    token = value.strip()
+    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?", token):
+        return False
+    number = float(token)
+    return math.isfinite(number) and (
+        number != 0.0 or not re.search(r"[1-9]", token.lower().partition("e")[0])
+    )
+
+
+def _finite_geom_claims(constraints: Sequence[Mapping[str, Any]]) -> bool:
+    for c in constraints:
+        if not isinstance(c, Mapping):
+            return False
+        kind = _norm_constraint_kind(c.get("kind"))
+        if kind in {"angle_deg", "distance"}:
+            fields = ("value",)
+        elif kind == "tangent_circle":
+            fields = ("r", "radius")
+        elif kind in {"conic_on_curve", "conic_tangent"}:
+            fields = ("slope",) if c.get("equation") else ("cx", "cy", "r", "p", "a", "b", "slope")
+        elif kind == "fn_tangent":
+            fields = ("x0", "slope", "y0")
+        elif kind == "definite_integral":
+            fields = ("a", "b", "value")
+        else:
+            continue
+        if any(not _finite_geom_number(c[field]) for field in fields if field in c):
+            return False
+    return True
 
 
 def _eval_constraint_residual_readonly(
@@ -511,14 +834,15 @@ def _eval_constraint_residual_readonly(
         res_on = abs(math.hypot(pt[0] - po[0], pt[1] - po[1]) - r_val)
         res_perp = abs((pt[0] - po[0]) * (pt[0] - pf[0]) + (pt[1] - po[1]) * (pt[1] - pf[1]))
         return (tid, max(res_on, res_perp), f"tangent_circle({tid})")
+    domain: _GeomDomain = set()
     if kind in ("conic_on_curve", "conic_tangent"):
         pid = str(c.get("point") or "")
         pp = _pt_coords(sol, pid)
         if pp is None:
             return (pid, math.inf, f"{kind}({pid})")
         x, y = sp.symbols("x y", real=True)
-        f_conic = _conic_expr_from_constraint(c, param_env)
-        val_sub = _as_real_float(f_conic.subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])}))
+        f_conic = _conic_expr_from_constraint(c, param_env, domain=domain)
+        val_sub = _geom_value_at(f_conic, domain, {x: pp[0], y: pp[1]})
         res = abs(val_sub) if val_sub is not None else math.inf
         if kind == "conic_tangent" and c.get("line_end"):
             pe = _pt_coords(sol, str(c["line_end"]))
@@ -539,10 +863,12 @@ def _eval_constraint_residual_readonly(
         if not (pp and fn_str):
             return (pid, math.inf, f"{kind}({pid})")
         x = sp.Symbol("x", real=True)
-        f_sym = _sympify_expr(fn_str, param_env)
-        fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
+        f_sym = _sympify_expr(fn_str, param_env, domain=domain)
+        fy_val = _geom_value_at(f_sym, domain, {x: pp[0]})
         if kind == "fn_extremum":
-            df_val = _as_real_float(sp.diff(f_sym, x).subs(x, sp.Float(pp[0])))
+            df_val = _geom_value_at(sp.diff(f_sym, x), domain, {x: pp[0]})
+            if df_val is not None and not _geom_is_extremum(f_sym, x, pp[0]):
+                return (pid, math.inf, f"{kind}({pid})")
             res = max(
                 abs(df_val) if df_val is not None else math.inf,
                 abs(pp[1] - fy_val) if fy_val is not None else math.inf,
@@ -570,7 +896,7 @@ try:
 except Exception:
     print("null")
 else:
-    print(json.dumps(asdict(result), ensure_ascii=True))
+    print(json.dumps(asdict(result), ensure_ascii=True, allow_nan=False))
 """
 
 
@@ -589,6 +915,66 @@ def _geom_failure(code: str) -> SymPyVerificationResult:
     return SymPyVerificationResult(False, 0.0, diagnostics=[diagnostic], needs_retry=True)
 
 
+_GEOM_PAYLOAD_LIMIT = 256 * 1024
+
+
+def _bounded_geom_inputs(
+    scene: Mapping[str, Any], constraints: Sequence[Mapping[str, Any]] | None
+) -> bool:
+    """Apply the scene schema limits before copying records or selecting a solver."""
+    if not isinstance(scene, Mapping):
+        return False
+    if constraints is not None and (
+        not isinstance(constraints, Sequence) or isinstance(constraints, (str, bytes, bytearray))
+    ):
+        return False
+    for values in (
+        scene.get("sympy_constraints"),
+        scene.get("nodes"),
+        scene.get("params"),
+        scene.get("readouts"),
+        scene.get("invariants"),
+    ):
+        if values is not None and not isinstance(values, (list, tuple)):
+            return False
+    if len(constraints or ()) + len(scene.get("sympy_constraints") or ()) > 128:
+        return False
+    if len(scene.get("nodes") or ()) > 160 or len(scene.get("params") or ()) > 16:
+        return False
+
+    # A lower bound on the encoded size without first materializing a huge
+    # string. Check the actual escaped byte count again after serialization.
+    remaining = _GEOM_PAYLOAD_LIMIT
+
+    def fits(value: Any, depth: int = 0) -> bool:
+        nonlocal remaining
+        if isinstance(value, str):
+            remaining -= len(value) + 2
+        elif type(value) is int:
+            remaining -= max(1, value.bit_length() // 4)
+        else:
+            remaining -= 1
+        if remaining < 0 or depth > 32:
+            return False
+        if isinstance(value, Mapping):
+            return len(value) <= remaining and all(
+                fits(k, depth + 1) and fits(v, depth + 1) for k, v in value.items()
+            )
+        if isinstance(value, (list, tuple)):
+            return len(value) <= remaining and all(fits(v, depth + 1) for v in value)
+        return True
+
+    if not fits(scene) or not all(fits(c) for c in (constraints or ())):
+        return False
+    for row in scene.get("readouts") or ():
+        if not isinstance(row, Mapping):
+            return False
+        precision = row.get("precision", 2)
+        if type(precision) is not int or not 0 <= precision <= 8:
+            return False
+    return True
+
+
 def verify_and_repair_geom_scene(
     scene: Mapping[str, Any],
     *,
@@ -597,26 +983,50 @@ def verify_and_repair_geom_scene(
 ) -> SymPyVerificationResult:
     """Verify trusted geometric primitives locally and isolate user-defined expressions."""
     try:
+        if not _bounded_geom_inputs(scene, constraints):
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
         items = list(constraints or ())
         all_constraints = [*items, *(scene.get("sympy_constraints") or ())]
-        if len(all_constraints) > 128 or not math.isfinite(tol) or tol <= 0:
+        if (
+            type(tol) not in (int, float)
+            or not math.isfinite(tol)
+            or tol <= 0
+            or not _finite_geom_claims(all_constraints)
+        ):
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
+        coordinates = {"point_free": ("x", "y"), "point3_free": ("x", "y", "z")}
+        if any(
+            not _finite_geom_number(node.get(k))
+            for node in scene.get("nodes") or ()
+            for k in coordinates.get(node.get("op"), ())
+        ):
             return _geom_failure("INVALID_GEOM_EXPRESSION")
         formulas = [
             str(c[key]) for c in all_constraints for key in ("fn", "equation") if c.get(key)
         ]
+        data = json.dumps(
+            {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
+        ).encode()
+        if len(data) > _GEOM_PAYLOAD_LIMIT:
+            return _geom_failure("SYMPY_UNAVAILABLE")
         if (
             not formulas
             and not scene.get("invariants")
-            and not any("expr" in node for node in scene.get("nodes") or ())
+            and not scene.get("readouts")
+            and not any(
+                node.get("op") in {"point_expr", "point3_expr"}
+                or any(
+                    field in {"expr", "curve_init"} or str(field).endswith(("_expr", "_exprs"))
+                    for field in node
+                )
+                for node in scene.get("nodes") or ()
+            )
             and not any(c.get("fn_id") for c in all_constraints)
         ):
             return _check_geom_scene(scene, constraints=items, tol=tol)
         for raw in formulas:
             _assert_safe_math_expr(_clean_geom_expr(raw))
-        data = json.dumps(
-            {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
-        ).encode()
-        if len(data) > 256 * 1024 or not _GEOM_WORKERS.acquire(blocking=False):
+        if not _GEOM_WORKERS.acquire(blocking=False):
             return _geom_failure("SYMPY_UNAVAILABLE")
         try:
             proc = subprocess.run(
@@ -666,8 +1076,10 @@ def _check_geom_scene(
     working = copy.deepcopy(dict(scene))
     raw_constraints = list(constraints or [])
     embedded = working.pop("sympy_constraints", None)
-    if isinstance(embedded, list):
+    if isinstance(embedded, (list, tuple)):
         raw_constraints.extend(c for c in embedded if isinstance(c, Mapping))
+    if not _finite_geom_claims(raw_constraints):
+        return _geom_failure("INVALID_GEOM_EXPRESSION")
 
     checks: list[SymPyCheck] = []
     repairs: list[SymPyRepair] = []
@@ -828,6 +1240,7 @@ def _check_geom_scene(
     for idx, c in enumerate(raw_constraints):
         kind = _norm_constraint_kind(c.get("kind"))
         cname = str(c.get("name") or f"{kind}_{idx}")
+        domain: _GeomDomain = set()
 
         if kind == "distance":
             if idx in handled_dist_indices:
@@ -1428,17 +1841,25 @@ def _check_geom_scene(
             if pp is None:
                 continue
             x, y = sp.symbols("x y", real=True)
-            f_conic = _conic_expr_from_constraint(c, param_env)
-            val_sub = _as_real_float(f_conic.subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])}))
+            f_conic = _conic_expr_from_constraint(c, param_env, domain=domain)
+            val_sub = _geom_value_at(f_conic, domain, {x: pp[0], y: pp[1]})
             res_curve = abs(val_sub) if val_sub is not None else math.inf
             fixed_here = False
             if res_curve >= tol:
                 # Try solving for y at fixed x=pp[0], else solve for x at fixed y=pp[1]
                 cand_pts: list[tuple[float, float]] = []
-                for yr in _real_roots_of(f_conic.subs(x, sp.Float(pp[0])), y, hint=pp[1]):
+                for yr in _real_roots_of(
+                    f_conic.subs(x, sp.Float(pp[0])), y, hint=pp[1], domain=domain, fixed={x: pp[0]}
+                ):
                     cand_pts.append((pp[0], yr))
                 if not cand_pts:
-                    for xr in _real_roots_of(f_conic.subs(y, sp.Float(pp[1])), x, hint=pp[0]):
+                    for xr in _real_roots_of(
+                        f_conic.subs(y, sp.Float(pp[1])),
+                        x,
+                        hint=pp[0],
+                        domain=domain,
+                        fixed={y: pp[1]},
+                    ):
                         cand_pts.append((xr, pp[1]))
                 if not cand_pts:
                     _add_failure(
@@ -1467,9 +1888,7 @@ def _check_geom_scene(
                 ):
                     _resolve()
                     pp = _pt_coords(sol, pid) or best
-                    val_sub2 = _as_real_float(
-                        f_conic.subs({x: sp.Float(pp[0]), y: sp.Float(pp[1])})
-                    )
+                    val_sub2 = _geom_value_at(f_conic, domain, {x: pp[0], y: pp[1]})
                     res_curve = abs(val_sub2) if val_sub2 is not None else math.inf
                     fixed_here = True
                 else:
@@ -1626,7 +2045,7 @@ def _check_geom_scene(
                     fix_hint="Provide 'fn' expression string or 'fn_id' referencing an fn_explicit node.",
                 )
                 continue
-            f_sym = _sympify_expr(fn_expr_str, param_env)
+            f_sym = _sympify_expr(fn_expr_str, param_env, domain=domain)
             df_sym = sp.diff(f_sym, x)
 
             if kind == "fn_extremum":
@@ -1634,14 +2053,34 @@ def _check_geom_scene(
                 pp = _require_pt(pid, cname, category="calculus")
                 if not pp:
                     continue
-                df_val = _as_real_float(df_sym.subs(x, sp.Float(pp[0])))
-                fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
+                df_val = _geom_value_at(df_sym, domain, {x: pp[0]})
+                fy_val = _geom_value_at(f_sym, domain, {x: pp[0]})
                 res = max(
                     abs(df_val) if df_val is not None else math.inf,
                     abs(pp[1] - fy_val) if fy_val is not None else math.inf,
                 )
+                if res < tol and not _geom_is_extremum(f_sym, x, pp[0]):
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="calculus",
+                        residual=math.inf,
+                        tol=tol,
+                        expected="local extremum",
+                        actual="stationary point",
+                        target=pid,
+                        code="NO_REAL_EXTREMUM",
+                        message="The tangent is horizontal but a local extremum was not verified.",
+                        fix_hint="Check function values on both sides of the point.",
+                    )
+                    continue
                 if res >= tol:
-                    crit_xs = _real_roots_of(df_sym, x, hint=pp[0])
+                    crit_xs = [
+                        v
+                        for v in _real_roots_of(df_sym, x, hint=pp[0], domain=domain)
+                        if _geom_is_extremum(f_sym, x, v)
+                    ]
                     if not crit_xs:
                         _add_failure(
                             checks,
@@ -1654,12 +2093,12 @@ def _check_geom_scene(
                             actual="no real critical point",
                             target=pid,
                             code="NO_REAL_EXTREMUM",
-                            message=f"Function f(x)={fn_expr_str} has no real extremum (f'(x)=0 has no real root).",
+                            message=f"No real extremum of f(x)={fn_expr_str} was verified.",
                             fix_hint="Verify function expression or remove extremum annotation.",
                         )
                         continue
                     best_x = min(crit_xs, key=lambda rx: abs(rx - pp[0]))
-                    best_y = _as_real_float(f_sym.subs(x, sp.Float(best_x)))
+                    best_y = _geom_value_at(f_sym, domain, {x: best_x})
                     if best_y is not None and _update_free_point(
                         working,
                         pid,
@@ -1670,11 +2109,13 @@ def _check_geom_scene(
                     ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (best_x, best_y)
-                        df2 = abs(_as_real_float(df_sym.subs(x, sp.Float(pp2[0]))) or 0.0)
-                        fy2 = abs(
-                            pp2[1] - (_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or pp2[1])
+                        df2 = _geom_value_at(df_sym, domain, {x: pp2[0]})
+                        fy2 = _geom_value_at(f_sym, domain, {x: pp2[0]})
+                        res2 = (
+                            max(abs(df2), abs(pp2[1] - fy2))
+                            if df2 is not None and fy2 is not None
+                            else math.inf
                         )
-                        res2 = max(df2, fy2)
                         checks.append(
                             SymPyCheck(
                                 cname,
@@ -1713,10 +2154,10 @@ def _check_geom_scene(
                 pp = _require_pt(pid, cname, category="calculus")
                 if not pp:
                     continue
-                fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
+                fy_val = _geom_value_at(f_sym, domain, {x: pp[0]})
                 res = max(abs(fy_val) if fy_val is not None else math.inf, abs(pp[1]))
                 if res >= tol:
-                    root_xs = _real_roots_of(f_sym, x, hint=pp[0])
+                    root_xs = _real_roots_of(f_sym, x, hint=pp[0], domain=domain)
                     if not root_xs:
                         _add_failure(
                             checks,
@@ -1744,9 +2185,8 @@ def _check_geom_scene(
                     ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (best_x, 0.0)
-                        res2 = max(
-                            abs(_as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or 0.0), abs(pp2[1])
-                        )
+                        fy2 = _geom_value_at(f_sym, domain, {x: pp2[0]})
+                        res2 = max(abs(fy2), abs(pp2[1])) if fy2 is not None else math.inf
                         checks.append(
                             SymPyCheck(
                                 cname,
@@ -1785,7 +2225,7 @@ def _check_geom_scene(
                 pp = _require_pt(pid, cname, category="calculus")
                 if not pp:
                     continue
-                fy_val = _as_real_float(f_sym.subs(x, sp.Float(pp[0])))
+                fy_val = _geom_value_at(f_sym, domain, {x: pp[0]})
                 if fy_val is None:
                     _add_failure(
                         checks,
@@ -1814,8 +2254,8 @@ def _check_geom_scene(
                     ):
                         _resolve()
                         pp2 = _pt_coords(sol, pid) or (pp[0], fy_val)
-                        fy2 = _as_real_float(f_sym.subs(x, sp.Float(pp2[0]))) or fy_val
-                        res2 = abs(pp2[1] - fy2)
+                        fy2 = _geom_value_at(f_sym, domain, {x: pp2[0]})
+                        res2 = abs(pp2[1] - fy2) if fy2 is not None else math.inf
                         checks.append(
                             SymPyCheck(
                                 cname,
@@ -1823,7 +2263,7 @@ def _check_geom_scene(
                                 res2,
                                 tol,
                                 res2 < tol,
-                                f"{fy2:.6f}",
+                                f"{fy2:.6f}" if fy2 is not None else "undefined",
                                 f"{pp2[1]:.6f}",
                                 "Auto-repaired curve point",
                                 auto_fixed=True,
@@ -1853,8 +2293,8 @@ def _check_geom_scene(
 
             elif kind == "fn_tangent":
                 x0 = float(c["x0"])
-                exact_y0 = _as_real_float(f_sym.subs(x, sp.Float(x0)))
-                exact_k = _as_real_float(df_sym.subs(x, sp.Float(x0)))
+                exact_y0 = _geom_value_at(f_sym, domain, {x: x0})
+                exact_k = _geom_slope(f_sym, df_sym, x, x0, domain)
                 if exact_y0 is None or exact_k is None:
                     _add_failure(
                         checks,
@@ -1907,9 +2347,9 @@ def _check_geom_scene(
 
         elif kind == "definite_integral":
             x = sp.Symbol("x", real=True)
-            f_sym = _sympify_expr(str(c["fn"]), param_env)
+            f_sym = _sympify_expr(str(c["fn"]), param_env, domain=domain)
             a_v, b_v = float(c["a"]), float(c["b"])
-            exact_i = _as_real_float(sp.integrate(f_sym, (x, sp.Float(a_v), sp.Float(b_v))))
+            exact_i = _geom_integral_value(f_sym, x, domain, c["a"], c["b"])
             if exact_i is None:
                 _add_failure(
                     checks,
@@ -2062,42 +2502,57 @@ def _check_geom_scene(
                 fn_spec = node_map.get(str(nspec.get("fn_id") or ""), {})
                 if fn_spec.get("expr"):
                     try:
-                        f_s = _sympify_expr(str(fn_spec["expr"]), param_env)
+                        domain = set()
+                        f_s = _sympify_expr(str(fn_spec["expr"]), param_env, domain=domain)
                         df_s = sp.diff(f_s, x_sym)
-                        exact_k = _as_real_float(df_s.subs(x_sym, sp.Float(sn.x)))
-                        if exact_k is not None:
-                            err = abs(sn.value - exact_k)
-                            passed = err < tol
-                            if passed:
-                                checks.append(
-                                    SymPyCheck(
-                                        f"tangent_deriv_{nid}",
-                                        "calculus",
-                                        err,
-                                        tol,
-                                        True,
-                                        f"{exact_k:.8f}",
-                                        f"{sn.value:.8f}",
-                                        "ok",
-                                    )
+                        exact_k = _geom_slope(f_s, df_s, x_sym, sn.x, domain)
+                        if exact_k is None:
+                            raise ValueError("Undefined tangent")
+                        err = abs(sn.value - exact_k)
+                        passed = err < tol
+                        if passed:
+                            checks.append(
+                                SymPyCheck(
+                                    f"tangent_deriv_{nid}",
+                                    "calculus",
+                                    err,
+                                    tol,
+                                    True,
+                                    f"{exact_k:.8f}",
+                                    f"{sn.value:.8f}",
+                                    "ok",
                                 )
-                            else:
-                                _add_failure(
-                                    checks,
-                                    diags,
-                                    name=f"tangent_deriv_{nid}",
-                                    category="calculus",
-                                    residual=err,
-                                    tol=tol,
-                                    expected=f"{exact_k:.8f}",
-                                    actual=f"{sn.value:.8f}",
-                                    target=nid,
-                                    code="TANGENT_DERIV_DRIFT",
-                                    message=f"Tangent slope at '{nid}' drifted by {err:.3e} >= {tol:.1e}.",
-                                    fix_hint="Check function smoothness / differentiability at x0.",
-                                )
+                            )
+                        else:
+                            _add_failure(
+                                checks,
+                                diags,
+                                name=f"tangent_deriv_{nid}",
+                                category="calculus",
+                                residual=err,
+                                tol=tol,
+                                expected=f"{exact_k:.8f}",
+                                actual=f"{sn.value:.8f}",
+                                target=nid,
+                                code="TANGENT_DERIV_DRIFT",
+                                message=f"Tangent slope at '{nid}' drifted by {err:.3e} >= {tol:.1e}.",
+                                fix_hint="Check function smoothness / differentiability at x0.",
+                            )
                     except Exception:
-                        pass
+                        _add_failure(
+                            checks,
+                            diags,
+                            name=f"tangent_deriv_{nid}",
+                            category="calculus",
+                            residual=math.inf,
+                            tol=tol,
+                            expected="differentiable",
+                            actual="undefined",
+                            target=nid,
+                            code="NON_DIFF",
+                            message="The original function or its derivative is undefined.",
+                            fix_hint="Check the tangent point and the original function domain.",
+                        )
 
     elif engine == "spatial3d":
         for nid, sn in sol.nodes.items():
@@ -2127,7 +2582,7 @@ def _check_geom_scene(
                             {
                                 "code": "SECTION_NON_COPLANAR",
                                 "target": nid,
-                                "residual": max_coplanar,
+                                "residual": max_coplanar if math.isfinite(max_coplanar) else None,
                                 "message": "3D section vertices are non-coplanar.",
                                 "fix_hint": "Check plane_3pt non-collinearity.",
                             }
@@ -2154,6 +2609,29 @@ def _check_geom_scene(
                         message=f"Multi-constraint conflict: after repairing later constraints, '{desc}' failed with residual {res_final:.4e}.",
                         fix_hint="Remove contradictory constraints or make one point dependent via a geometric op.",
                     )
+
+    # A coordinate DSL can produce an undefined node without raising. Never
+    # certify it as a free point merely because no constraint references it.
+    for node in working.get("nodes") or ():
+        if node.get("op") not in {"point_expr", "point3_expr"}:
+            continue
+        target = str(node.get("id") or "")
+        point = sol.nodes.get(target)
+        if point is None or point.state != "ok":
+            _add_failure(
+                checks,
+                diags,
+                name=f"coordinates_{target}",
+                category="geometry",
+                residual=math.inf,
+                tol=tol,
+                expected="finite coordinates",
+                actual="undefined",
+                target=target,
+                code="UNDEFINED_COORDINATES",
+                message=f"Point {target} has an undefined coordinate.",
+                fix_hint="Check coordinate expressions and their real domains.",
+            )
 
     # 4. Evaluate scene invariants with < tol gate
     from .geom_expr import compile_safe_geom_expr
@@ -2229,7 +2707,79 @@ def _check_geom_scene(
 # ── Physics Primitive SymPy Verifier & Symbolic Auto-Repair ──────────────────
 
 
+def _bounded_physics_values(values: Mapping[str, Any] | None) -> bool:
+    """Bound nested aliases before expanding blocks or resistor lists."""
+    if values is None:
+        return True
+    if not isinstance(values, Mapping):
+        return False
+    remaining = 512
+    pending = [(values, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if depth > 6:
+            return False
+        if isinstance(item, (Mapping, list, tuple)):
+            remaining -= len(item)
+            if remaining < 0 or len(item) > 128:
+                return False
+            if isinstance(item, Mapping):
+                if any(not isinstance(key, str) or len(key) > 128 for key in item):
+                    return False
+                item = item.values()
+            pending.extend((v, depth + 1) for v in item)
+        elif isinstance(item, str):
+            if len(item) > 512:
+                return False
+        elif item is not None and type(item) is not bool and not _finite_geom_number(item):
+            return False
+    return True
+
+
 def verify_and_repair_physics_spec(
+    primitive: str,
+    params: Mapping[str, Any] | None = None,
+    *,
+    claimed: Mapping[str, Any] | None = None,
+    tol: float = SYMPY_HARD_TOL,
+) -> SymPyVerificationResult:
+    """Fail closed on invalid numbers, before attempting symbolic repairs."""
+    try:
+        if (
+            not isinstance(primitive, str)
+            or len(primitive) > 128
+            or type(tol) not in (int, float)
+            or not math.isfinite(tol)
+            or tol <= 0
+            or not _bounded_physics_values(params)
+            or not _bounded_physics_values(claimed)
+        ):
+            raise ValueError("Invalid physical parameters")
+        return _check_physics_spec(primitive, params, claimed=claimed, tol=tol)
+    except (
+        ValueError,
+        TypeError,
+        ArithmeticError,
+        LookupError,
+        RecursionError,
+        NotImplementedError,
+    ):
+        return SymPyVerificationResult(
+            ok=False,
+            max_residual=0.0,
+            diagnostics=[
+                {
+                    "code": "INVALID_PHYSICAL_PARAM",
+                    "target": "physics",
+                    "message": "Invalid physical value or undefined derived quantity.",
+                    "fix_hint": "Provide finite numeric inputs, claims and a positive tolerance.",
+                }
+            ],
+            needs_retry=True,
+        )
+
+
+def _check_physics_spec(
     primitive: str,
     params: Mapping[str, Any] | None = None,
     *,
@@ -2255,7 +2805,13 @@ def verify_and_repair_physics_spec(
             needs_retry=True,
         )
 
-    p = {**PHYSICS_PRIMITIVE_SPECS[key]["defaults"], **normalize_physics_params(key, params)}
+    defaults = PHYSICS_PRIMITIVE_SPECS[key]["defaults"]
+    p = {**defaults, **normalize_physics_params(key, params)}
+    numeric = {name for name, value in defaults.items() if type(value) in (int, float)}
+    if key == "em_field" and "plate_length" in p:
+        numeric.add("plate_length")
+    if any(not _finite_geom_number(p[name]) for name in numeric):
+        raise ValueError("Invalid physical input")
     cl = dict(claimed or {})
     checks: list[SymPyCheck] = []
     repairs: list[SymPyRepair] = []
@@ -2281,13 +2837,14 @@ def verify_and_repair_physics_spec(
         return True
 
     def _verify_or_repair_claimed(field_name: str, exact_val: float, eq_desc: str) -> None:
+        if not math.isfinite(exact_val):
+            raise ValueError("Non-finite physical result")
+        if field_name not in cl and field_name not in p:
+            return
         raw_c = cl.get(field_name, p.get(field_name))
-        if raw_c is None or isinstance(raw_c, bool):
-            return
-        try:
-            cv = float(raw_c)
-        except (TypeError, ValueError):
-            return
+        if not _finite_geom_number(raw_c):
+            raise ValueError("Invalid physical claim")
+        cv = float(raw_c)
         res = abs(cv - exact_val)
         if res >= tol:
             repairs.append(

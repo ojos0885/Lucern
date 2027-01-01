@@ -25,7 +25,9 @@ from deeptutor.services.practice.calc_drill import (
 from deeptutor.services.practice.calc_drill.registry import _verify_problem_answer
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 from deeptutor.services.practice.stem_verifiers.univ_stem import (
+    _holds_on_interval,
     _parse_calc_sympy,
+    _real_domain_conditions,
     parse_matrix_literal,
     parse_vector_or_multiset_literal,
 )
@@ -53,13 +55,41 @@ class _RecordingFilter:
         return self.accepted
 
 
-def _scalar(latex):
-    value = _parse_calc_sympy(latex)
+def _scalar(latex, *, conditions=None):
+    value = _parse_calc_sympy(latex, conditions=conditions)
     assert value is not None, latex
     assert not value.has(sp.I, sp.oo, -sp.oo, sp.zoo, sp.nan), latex
     if not value.free_symbols:
         assert value.is_finite and value.is_real, latex
     return value
+
+
+def _scalar_at(latex, point):
+    if not point:
+        return _scalar(latex)
+    point = {v: sp.Integer(n) if isinstance(n, int) else n for v, n in point.items()}
+    guards = set()
+    expr = _scalar(latex, conditions=guards)
+    assert not _real_domain_conditions(guards, point), (latex, point)
+    value = expr.subs(point)
+    assert value.is_real and value.is_finite, (latex, point)
+    return expr
+
+
+def _kernel(latex, interval):
+    """Check the original real domain before pairing odd terms or cancelling factors."""
+    guards = set()
+    expr = _scalar(latex, conditions=guards)
+    for mode, arg in _real_domain_conditions(guards, {}):
+        # Variable-limit templates have no restrictions on the integration variable.
+        assert interval is not None, (latex, mode, arg)
+        if mode == "nonzero" and interval == sp.Interval(0, sp.pi / 2):
+            # On the first quadrant these powers are nonnegative and the
+            # two bases cannot vanish at the same point, even at a bound.
+            if any(arg == sp.sin(_X) ** k + sp.cos(_X) ** k for k in range(2, 8)):
+                continue
+        assert _holds_on_interval(mode, arg, {"x": interval}, sp), (latex, mode, arg, interval)
+    return expr
 
 
 def _same(a, b):
@@ -166,7 +196,7 @@ def _verify_derivative(prompt, kind, answer):
         values = [int(v) for v in coords[1].split(",")]
         variables = (_X, _Y, _Z)[: len(values)]
         point = dict(zip(variables, values, strict=True))
-        equation = _scalar(left) - _scalar(right)
+        equation = _scalar_at(left, point) - _scalar_at(right, point)
         _same(equation.subs(point), 0)
         for log in equation.atoms(sp.log):
             assert log.args[0].subs(point) > 0
@@ -175,23 +205,25 @@ def _verify_derivative(prompt, kind, answer):
         _same(answer, -equation.diff(_X).subs(point) / jacobian)
     elif kind == "deriv_parametric_2nd":
         x_str, y_str, derivative = prompt.split(r",\;")
-        x, y = (_scalar(v.split(" = ")[1]) for v in (x_str, y_str))
+        t = _scalar(derivative.split("t=", 1)[1][:-1]) if "t=" in derivative else None
+        point = {_T: t} if t is not None else None
+        x, y = (_scalar_at(v.split(" = ")[1], point) for v in (x_str, y_str))
         dx = x.diff(_T)
         second = (dx * y.diff(_T, 2) - y.diff(_T) * x.diff(_T, 2)) / dx**3
-        if "t=" in derivative:
-            t = _scalar(derivative.split("t=", 1)[1][:-1])
+        if t is not None:
             assert dx.subs(_T, t) != 0
             second = second.subs(_T, t)
         _same(second, answer)
     elif kind == "deriv_log_power":
         formula, derivative = prompt.split(r",\;")
-        f = _scalar(formula.split(" = ")[1])
         t = int(re.search(r"\((\d+)\)", derivative)[1])
+        f = _scalar_at(formula.split(" = ")[1], {_X: t})
         _same(f.diff(_X).subs(_X, t), answer)
     elif kind == "deriv_leibniz_nth":
         formula, target = prompt.split(r",\;")
         order, at = re.fullmatch(r" f\^\{\((\d+)\)\}\(([0x])\)", target).groups()
-        derivative = _scalar(formula.split(" = ")[1]).diff(_X, int(order))
+        point = {_X: 0} if at == "0" else None
+        derivative = _scalar_at(formula.split(" = ")[1], point).diff(_X, int(order))
         _same(derivative.subs(_X, _scalar(at)), answer)
     elif kind == "deriv_piecewise_def":
         if prompt.startswith("f'"):
@@ -207,7 +239,7 @@ def _verify_derivative(prompt, kind, answer):
         else:
             body, target = prompt.split(r",\;")
             point = int(re.search(r"\((\d+)\)$", target)[1])
-            f = _scalar(body.split(" = ")[1])
+            f = _scalar_at(body.split(" = ")[1], {_X: point})
             _same(sp.limit((f - f.subs(_X, point)) / (_X - point), _X, point, dir="+"), answer)
 
 
@@ -279,12 +311,13 @@ def _scalar_case(problem, expressions):
 
 
 def _split_area(body, lo, hi):
+    interval = sp.Interval(lo, hi)
     if body.startswith(r"\max"):
-        b, a = map(_scalar, body[5:-1].split(","))
+        b, a = (_kernel(term, interval) for term in body[5:-1].split(","))
     else:
         scale, expr, tail = body.split("|")
         assert not tail
-        b = (_scalar(scale) if scale else 1) * _scalar(expr)
+        b = (_kernel(scale, interval) if scale else 1) * _kernel(expr, interval)
         a = -b
         if r"\sin" in expr:
             periods = hi / sp.pi
@@ -306,7 +339,7 @@ def _verify_integral(prompt, kind, answer):
         value = _split_area(body, lo, hi)
     elif kind == "def_var_limit_deriv":
         assert var == "t"
-        primitive = sp.integrate(_scalar(body), (_T, lo, hi))
+        primitive = sp.integrate(_kernel(body, None), (_T, lo, hi))
         if prompt.startswith(r"\lim"):
             denominator = _scalar(prompt[match.end() + 2 : -1])
             value = sp.limit(primitive / denominator, _X, 0, dir="+-")
@@ -316,7 +349,10 @@ def _verify_integral(prompt, kind, answer):
             value = primitive.diff(_X, len(spec[1])).subs(_X, int(spec[2]))
     else:
         assert var == "x" and lo < hi
-        expr = _scalar(body)
+        # Endpoint singularities are only intentional in the improper family.
+        # The exact integral below must still be finite.
+        interval = sp.Interval(lo, hi, left_open=kind == "improper_converge_eval")
+        expr = _kernel(body, interval)
         if kind == "def_symmetry_periodic":
             assert hi == -lo
             # Cancel the odd part before integrating the remaining even kernel.

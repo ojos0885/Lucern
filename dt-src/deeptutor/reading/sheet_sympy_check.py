@@ -86,10 +86,80 @@ _PROSE_PREFIX_RE = re.compile(
 )
 _LEADING_COLON_PROSE_RE = re.compile(r"^[^=]*?[:：]\s*")
 _LEADING_NON_ASCII_PROSE_RE = re.compile(r"^[\u4e00-\u9fff\s，、。；：]+")
-_UNIT_TEXT_RE = re.compile(r"\\(?:text|mathrm|operatorname|mathbf)\s*\{[A-Za-z0-9\s/^\-*·°℃%Ωμ]+\}")
-_INLINE_UNIT_RE = re.compile(
-    r"(?<=\d)\s+(?:m/s\^?2|m/s|km/h|cm/s|rad/s|kg|mg|mol|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|kV|mV|mA|kW|MW|kJ|cal|kcal|mm|cm|dm|km|nm|um|μm|ms|us|min|hr|h|N|J|W|V|A|C|F|H|T|K|s|m|g|Ω|°)(?=$|\s|[+\-*/^),;])"
+_UNIT_TOKEN = (
+    r"(?:m/s\^?2|m/s|s/m|km/h|cm/s|rad/s|kg|mg|mol|mL|L|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|"
+    r"kV|mV|mA|kW|MW|kJ|cal|kcal|mm|cm|dm|km|nm|um|μm|ms|us|min|hr|h|N|J|W|V|A|"
+    r"C|F|H|T|K|s|m|g|Ω|°)(?:\^[23])?"
 )
+_UNIT_TEXT_RE = re.compile(rf"\\(?:text|mathrm|mathbf)\s*\{{\s*({_UNIT_TOKEN})\s*\}}")
+_INLINE_UNIT_RE = re.compile(
+    rf"(?:(?<=[\d}})π])|(?<=pi)(?<![a-zA-Z_]pi)|(?<=e)(?<![a-zA-Z_]e))\s+({_UNIT_TOKEN})(?=$|\s|[+\-*),;.$]|/(?![a-zA-Z]))"
+)
+
+
+_SECOND_UNIT_RE = re.compile(rf"\s+{_UNIT_TOKEN}(?=$|[\s).,;/])")
+
+
+def _unit_markup(raw: str) -> str:
+    """Unwrap only known units. Unrecognized TeX must still pass the AST guard."""
+    raw = re.sub(r"(?<=[a-zA-Z])([²³])", lambda m: "^2" if m[1] == "²" else "^3", raw)
+    raw = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", raw)
+    raw = re.sub(
+        r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}",
+        r" \1/\2",
+        raw,
+    )
+    raw = _UNIT_TEXT_RE.sub(r" \1", raw)
+    raw = re.sub(r"\\mathrm\s*\{\s*e\s*\}", "e", raw)
+    return re.sub(r"(?<=[a-zA-Z])\^\{([23])\}", r"^\1", raw)
+
+
+def _common_units(
+    segments: list[str], bound_units: dict[str, str]
+) -> tuple[list[str], dict[str, str]] | None:
+    """Rescale explicit measurements in simple sums before removing their units."""
+    pieces = [_unit_markup(s) for s in segments]
+    units = set()
+    for piece in pieces:
+        for match in _INLINE_UNIT_RE.finditer(piece):
+            # Removing the first of two suffixes would turn the second into
+            # a variable, allowing zero to erase a malformed measurement.
+            if _SECOND_UNIT_RE.match(piece, match.end()):
+                return None
+            units.add(match[1])
+    # Unit names and variables can coincide (e.g. m = 5 kg).
+    names = {
+        name
+        for s in pieces
+        for name in re.findall(r"\b[A-Za-z][A-Za-z0-9_]*\b", _INLINE_UNIT_RE.sub("", s))
+    }
+    references = {key: unit for key, unit in bound_units.items() if key in names}
+    units.update(references.values())
+    if len(units) <= 1:
+        return pieces, {}
+    from deeptutor.services.practice.stem_verifiers.physics import _parse_unit_expr
+
+    factors = {}
+    expected = None
+    for token in units:
+        parsed = _parse_unit_expr(token)
+        if parsed is None or (expected is not None and parsed[1:] != expected):
+            # Mixed dimensions require a dimensional derivation. Comparing bare
+            # numbers could approve e.g. 0 m = 0 s, even if both simplify to 0.
+            return None
+        expected = parsed[1:]
+        factors[token] = parsed[0]
+
+    def scale(match: re.Match[str]) -> str:
+        factor = factors[match[1]]
+        return "" if factor == 1 else f"*({factor})"
+
+    adjustments = {
+        key: str(factors[unit]) for key, unit in references.items() if factors[unit] != 1
+    }
+    return [_INLINE_UNIT_RE.sub(scale, s) for s in pieces], adjustments
+
+
 _BARE_IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 _FUNC_DEF_LHS_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]+)\)$")
 _PARAM_LIST_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*$")
@@ -124,12 +194,17 @@ def _eval_simple_numeric_bound(node: ast.AST) -> float | None:
 def _bounded_notation(raw: str, limit: int) -> bool:
     if not raw or len(raw) > limit:
         return False
-    depth = 0
+    pairs = {")": "(", "]": "[", "}": "{", "）": "（"}
+    stack = []
     for token in raw:
-        depth += (token in "{[(") - (token in "}])")
-        if not 0 <= depth <= 24:
-            return False
-    return depth == 0
+        if token in "({[（":
+            stack.append(token)
+            if len(stack) > 24:
+                return False
+        elif token in pairs:
+            if not stack or pairs[token] != stack.pop():
+                return False
+    return not stack
 
 
 def _safe_numeric_syntax(raw: str, tree: ast.Expression) -> bool:
@@ -351,13 +426,7 @@ def normalize_latex_to_python_math(segment: str) -> str:
             s = s[len(l_del) : -len(r_del)].strip()
     s = s.replace("$", "")
 
-    # Strip \text{...} / \mathrm{...} unit wrappers
-    # Remove TeX spacing before clause splitting and unit matching.
-    s = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", s)
-    s = re.sub(
-        r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}", r" \1/\2", s
-    )
-    s = _UNIT_TEXT_RE.sub("", s)
+    s = _unit_markup(s)
     # Strip trailing punctuation
     s = s.rstrip("。.，,;；")
 
@@ -412,7 +481,7 @@ def normalize_latex_to_python_math(segment: str) -> str:
     def _num_ident_repl(m: re.Match[str]) -> str:
         num, nxt = m.group(1), m.group(2)
         end_pos = m.end()
-        if nxt in ("e", "E") and end_pos < len(s) and (s[end_pos].isdigit() or s[end_pos] in "+-"):
+        if nxt in ("e", "E") and re.match(r"[+-]?\d", s[end_pos:]):
             return f"{num}{nxt}"
         return f"{num}*{nxt}"
 
@@ -464,6 +533,7 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
         return []
     pairs: list[tuple[str, str]] = []
     bindings: dict[str, str] = {}
+    bound_units: dict[str, str] = {}
     text = re.sub(r"\\[,;:! ]", " ", text).replace(r"\approx", "≈")
     for raw_clause in _PROSE_SPLIT_RE.split(text):
         for sub_clause in _split_top_level_commas(raw_clause):
@@ -475,13 +545,20 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
                 continue
             raw = parts[::2]
             ops = parts[1::2]
-            values = [normalize_latex_to_python_math(v) for v in raw]
+            converted = _common_units(raw, bound_units)
+            if converted is None:
+                # Keep this comparison unverified. A separate invalid equation
+                # in this example must still be allowed to contribute a flag.
+                pairs.append(("", ""))
+                continue
+            segments, adjustments = converted
+            values = [normalize_latex_to_python_math(v) for v in segments]
             if not all(values):
                 continue
             name = values[0]
             if _is_function_definition_lhs(raw[0], values[1:]):
                 continue
-            if _BARE_IDENT_RE.fullmatch(name) and name != "pi" and name not in bindings:
+            if _BARE_IDENT_RE.fullmatch(name) and name not in {"pi", "e"} and name not in bindings:
                 if (
                     len(values) == 2
                     and ops[0] == "="
@@ -490,9 +567,16 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
                     and validate_math_ast(values[1])[0]
                 ):
                     bindings[name] = "(" + values[1] + ")"
+                    measurement = _INLINE_UNIT_RE.search(_unit_markup(raw[1]))
+                    if measurement is not None:
+                        bound_units[name] = measurement[1]
                 if not any(re.search(rf"\b{re.escape(name)}\b", s) for s in values[1:]):
                     values, ops = values[1:], ops[1:]
-            values = [_substitute(expr, bindings) for expr in values]
+            local = {
+                **bindings,
+                **{k: f"({bindings[k]}*({scale}))" for k, scale in adjustments.items()},
+            }
+            values = [_substitute(expr, local) for expr in values]
             for i, op in enumerate(ops):
                 lhs, rhs = values[i : i + 2]
                 # An explicit numerical substitution starts the verifiable suffix of a chain.
@@ -622,6 +706,8 @@ def interpret(node, pow_depth=0):
             raise ValueError("forbidden_name")
         if ident == "pi":
             return sympy.pi
+        if ident == "e":
+            return sympy.E
         return sympy.Symbol(ident)
     if isinstance(node, ast.UnaryOp):
         if isinstance(node.op, ast.UAdd):
