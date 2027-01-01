@@ -37,6 +37,7 @@ from .univ_stem import (
     _INVALID_SCALAR,
     _bounded_math_text,
     _calc_ast_to_sympy,
+    _prob_rounded_literal,
     _safe_text_match,
     _simplify_checked,
     _sym_equal,
@@ -449,6 +450,41 @@ def _school_subtree(node: ast.AST, source: str, sp: Any) -> Any:
     if time.monotonic() >= deadline or _est_terms(result) > 64:
         raise ValueError("School expression too expensive")
     return result
+
+
+def _school_rounding_matches(
+    expected: Any,
+    answer: Any,
+    expected_text: str,
+    answer_text: str,
+    *,
+    absolute_limit: float | None = None,
+) -> bool:
+    """Only a standalone decimal may be rounded. Exact coefficients and counts stay exact."""
+    if expected.is_Integer or not all(
+        v.is_number and v.is_finite and v.is_real for v in (expected, answer)
+    ):
+        return False
+    displayed_answer = _prob_rounded_literal(answer_text)
+    if not displayed_answer and not _prob_rounded_literal(expected_text):
+        return False
+    try:
+        import sympy as sp
+
+        if expected.is_Rational and answer.is_Rational:
+            a, b = expected, answer
+        else:
+            a, b = (v.evalf(40) for v in (expected, answer))
+        if not a or not b or bool(a > 0) != bool(b > 0):
+            return False
+        gap = abs(a - b)
+        scale = abs(a if displayed_answer else b)
+        return bool(
+            gap * 1000 <= scale
+            and (absolute_limit is None or gap <= sp.Rational(str(absolute_limit)))
+        )
+    except (ArithmeticError, ValueError, TypeError):
+        return False
 
 
 def _sympy_equiv(e1: Any, e2: Any) -> bool:
@@ -4806,11 +4842,8 @@ def _verify_prob_dist_stats_reg(
             ef = float(se.evalf())
             af = float(sa.evalf())
             tol = 1e-3 if any(k in q_str for k in ("卡方", "chi", "χ", "独立性检验")) else 1e-4
-            if abs(ef - af) <= tol:
-                return _sv_ok("概率或统计近似值在精度容差内匹配。", exp_raw, ans_raw)
-
             # Correlation |r| > 1 check
-            if ("相关系数" in q_str or re.search(r"\br\s*=", q_str)) and abs(af) > 1.0 + 1e-9:
+            if ("相关系数" in q_str or re.search(r"\br\s*=", q_str)) and (abs(sa) - 1).is_positive:
                 return _make_math_fail(
                     "hm_corr_r_causality_or_range_err",
                     "样本相关系数 r 必须满足 -1 ≤ r ≤ 1。"
@@ -4820,6 +4853,22 @@ def _verify_prob_dist_stats_reg(
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
+
+            if (
+                "概率" in q_str
+                and not any(k in q_str for k in ("密度", "方差", "期望", "均值", "个数", "次数"))
+                and 0 <= ef <= 1
+                and (sa.is_negative or (sa - 1).is_positive)
+            ):
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "概率必须在 0 和 1 之间。" if zh else "A probability must be in [0, 1].",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            if _school_rounding_matches(se, sa, _pe_rhs, _pa_rhs, absolute_limit=tol):
+                return _sv_ok("概率或统计近似值在精度容差内匹配。", exp_raw, ans_raw)
 
             # Variance linear transformation D(aX+b) = a^2 * D(X) trap: student answered a*D(X) or a*D(X)+b
             ctx = problem_context if isinstance(problem_context, dict) else {}
@@ -5662,19 +5711,10 @@ def verify_math_school_answer(
                 return ap_res
             return _sv_ok("数学表达式精确等价。", exp_raw, ans_raw)
 
-        if (
-            strictness_profile == "junior"
-            and not getattr(sym_e, "free_symbols", set())
-            and not getattr(sym_a, "free_symbols", set())
+        if strictness_profile == "junior" and _school_rounding_matches(
+            sym_e, sym_a, exp_norm, ans_norm
         ):
-            try:
-                fe = complex(sym_e.evalf())
-                fa = complex(sym_a.evalf())
-                if abs(fe.imag) < 1e-12 and abs(fa.imag) < 1e-12:
-                    if abs(fe.real - fa.real) <= 1e-3 * max(1.0, abs(fe.real)):
-                        return _sv_ok("数学数值在初中舍入容差内匹配。", exp_raw, ans_raw)
-            except Exception:
-                pass
+            return _sv_ok("数学数值在初中舍入容差内匹配。", exp_raw, ans_raw)
 
         if _sympy_equiv(sym_e, -sym_a):
             if raw_bare_checker in (
