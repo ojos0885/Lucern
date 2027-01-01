@@ -5612,7 +5612,7 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
     if tag == "NUM":
         return sp.Rational(ast_node[1])
     if tag == "SCAL":
-        return env.get(ast_node[1], sp.Rational(3))
+        return env[ast_node[1]]
     if tag == "NEG":
         return -_eval_noncomm_ast(ast_node[1], env, sp)
     if tag == "INV":
@@ -5722,72 +5722,70 @@ def _resolve_test_dims(used_syms: set[str], order_sensitive: bool, question: str
 
 
 def _build_blind_matrix_envs(
-    dim: int, sp: Any, *, include_singular: bool, matrix_names: set[str] | None = None
+    dim: int,
+    sp: Any,
+    *,
+    include_singular: bool,
+    matrix_names: set[str] | None = None,
+    scalar_names: set[str] | None = None,
+    case: str = "",
 ) -> list[dict[str, Any]]:
-    """Build invertible (`det in {1, 2, -3}`) and singular rank-2/rank-1 zero-divisor test environments for 11 matrix symbols."""
-    names_11 = ("A", "B", "C", "D", "M", "N", "P", "Q", "X", "Y", "Lambda")
-    elem_names = ("E_1", "E_2", "E_3", "E_4")
+    """Reproducible independent substitutions with exact, small integer entries."""
+    import random
 
     if dim not in (2, 3, 4):
         raise ValueError("Unsupported matrix order")
-    if matrix_names is not None:
-        names_11 = tuple(nm for nm in names_11 if nm in matrix_names)
-        elem_names = tuple(nm for nm in elem_names if nm in matrix_names)
+    # Keep each comparison reproducible without assigning a fixed value to a
+    # variable in every exercise. Use a local generator to preserve drill seeds.
+    rng = random.Random(f"{dim}:{case}")
+    matrices = ("A", "B", "C", "D", "M", "N", "P", "Q", "X", "Y", "Lambda")
+    elementary = ("E_1", "E_2", "E_3", "E_4")
+    names = [s for s in matrices + elementary if matrix_names is None or s in matrix_names]
+    scalars = [
+        s
+        for s in "abcdefghijklmnopqrstuvwxyz"
+        if s not in "kmpn" and (scalar_names is None or s in scalar_names)
+    ]
 
-    def _shear_chain(seed: int, det_target: int, *, rank_one: bool = False) -> Any:
-        # L and U have determinant one. The diagonal sets the exact determinant
-        # and singular rank without hard-coding a 3 x 3 probe.
+    def matrix(det_target: int, *, rank_one: bool = False) -> Any:
+        # L and U have determinant one. The diagonal controls rank and determinant.
         lower, upper = sp.eye(dim), sp.eye(dim)
         for i in range(1, dim):
             for j in range(i):
-                lower[i, j] = (seed + i + 2 * j) % 5 + 1
-                upper[j, i] = (seed * (j + 2) + i) % 7 + 1
+                lower[i, j] = rng.randint(1, 5)
+                upper[j, i] = rng.randint(1, 7)
         if rank_one:
             diagonal = sp.zeros(dim)
             diagonal[0, 0] = 1
             return lower * diagonal * upper
         diagonal = sp.eye(dim)
-        diagonal[seed % dim, seed % dim] = det_target
-        return lower * diagonal * upper if seed % 2 == 0 else upper * diagonal * lower
+        index = rng.randrange(dim)
+        diagonal[index, index] = det_target
+        return lower * diagonal * upper if rng.randrange(2) else upper * diagonal * lower
 
-    envs: list[dict[str, Any]] = []
-    # 3 invertible rounds: det == 1, det == 2, det == -3
-    for r_idx, det_t in enumerate((1, 2, -3)):
-        env: dict[str, Any] = {}
-        for m_idx, nm in enumerate(names_11):
-            env[nm] = _shear_chain(r_idx * 17 + m_idx * 5 + 1, det_t)
-        for e_idx, en in enumerate(elem_names):
-            env[en] = _shear_chain(r_idx * 19 + e_idx * 7 + 3, 1 if e_idx % 2 == 0 else -1)
-        # Decoupled scalar primes: exponent vars {k,m,p} in {2,3,5}; scalar vars {a,b,c} in {7,11,13}; n=dim
-        env["k"] = sp.Rational((2, 3, 5)[r_idx])
-        env["m"] = sp.Rational((3, 5, 2)[r_idx])
-        env["p"] = sp.Rational((5, 2, 3)[r_idx])
-        env["a"] = sp.Rational((7, 11, 13)[r_idx])
-        env["b"] = sp.Rational((11, 13, 7)[r_idx])
-        env["c"] = sp.Rational((13, 7, 11)[r_idx])
-        env["n"] = sp.Rational(dim)
+    envs = []
+    # Use small integer parameters for matrix powers. Even their sum and
+    # product must change between rounds.
+    parameters = [(2, 3, 5), (3, 5, 4), (4, 2, 3), (5, 2, 4), (3, 4, 2)]
+    for i, (k, m, p) in enumerate(parameters if include_singular else parameters[:3]):
+        env: dict[str, Any] = {
+            "k": sp.Integer(k),
+            "m": sp.Integer(m),
+            "p": sp.Integer(p),
+            "n": sp.Integer(dim),
+        }
+        values = rng.sample(range(6, max(16, 6 + len(scalars))), len(scalars))
+        for name, value in zip(scalars, values, strict=True):
+            env[name] = sp.Integer(value)
+        # A common target for all symbols would make det(A) == det(B)
+        # true in every round, even though A and B are independent.
+        targets = rng.sample(range(1, max(16, 1 + len(names))), len(names))
+        for name, target in zip(names, targets, strict=True):
+            if i >= 3 and name not in elementary:
+                env[name] = matrix(0, rank_one=i == 4)
+            else:
+                env[name] = matrix(-target if i == 2 else target)
         envs.append(env)
-
-    if include_singular:
-        # Rank-(dim-1) zero-divisor round + Rank-1 zero-divisor round
-        for r_idx, rank_mode in enumerate(("rank_minus_1", "rank_1")):
-            env_s: dict[str, Any] = {}
-            for m_idx, nm in enumerate(names_11):
-                env_s[nm] = _shear_chain(m_idx * 5 + 1 + r_idx, 0, rank_one=rank_mode == "rank_1")
-            for e_idx, en in enumerate(elem_names):
-                env_s[en] = _shear_chain(e_idx + 1, 1)
-            env_s.update(
-                {
-                    "k": sp.Rational(2),
-                    "m": sp.Rational(3),
-                    "p": sp.Rational(5),
-                    "a": sp.Rational(7),
-                    "b": sp.Rational(11),
-                    "c": sp.Rational(13),
-                    "n": sp.Rational(dim),
-                }
-            )
-            envs.append(env_s)
     return envs
 
 
@@ -5848,7 +5846,12 @@ def _double_blind_matrix_ast_equiv(
         envs = []
         for dim in dims:
             for e_base in _build_blind_matrix_envs(
-                dim, sp, include_singular=not has_inv, matrix_names=used_mats
+                dim,
+                sp,
+                include_singular=not has_inv,
+                matrix_names=used_mats,
+                scalar_names=used_scals,
+                case=exp_expr + "\0" + ans_expr,
             ):
                 for name, (rows, cols) in shapes.items():
                     if name in used_mats:
