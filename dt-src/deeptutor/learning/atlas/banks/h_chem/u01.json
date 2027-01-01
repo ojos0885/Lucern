@@ -27067,28 +27067,28 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_redox_e_not_balanced",
-            "{w2}": "hc_charge_not_balanced",
-            "{w3}": "hc_atom_not_balanced"
+            "{w1}": "hc_ox_state_assign_err",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hc_material_proton_bal_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先求价态升降的最小公倍数，再配其他元素。",
-              "text_zh": "先求价态升降的最小公倍数，再配其他元素。"
+              "prompt_zh": "把高锰酸根转化成二价锰离子的得电子量与亚铁离子失去的电子量对应。",
+              "text_zh": "把高锰酸根转化成二价锰离子的得电子量与亚铁离子失去的电子量对应。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "1 mol酸性高锰酸根恰好氧化多少亚铁离子？",
-              "text_zh": "1 mol酸性高锰酸根恰好氧化多少亚铁离子？",
+              "prompt_zh": "一个亚铁离子变成三价铁离子要失去几个电子？",
+              "text_zh": "一个亚铁离子变成三价铁离子要失去几个电子？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "10 mol",
-                "B": "5 mol"
+                "A": "两个",
+                "B": "一个"
               }
             },
             {
@@ -27302,28 +27302,28 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "24": "hc_redox_e_not_balanced",
-              "84": "hc_charge_not_balanced",
-              "96": "hc_atom_not_balanced"
+              "24": "hc_ox_state_assign_err",
+              "84": "formula_misapplied",
+              "96": "hc_material_proton_bal_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先求价态升降的最小公倍数，再配其他元素。",
-                "text_zh": "先求价态升降的最小公倍数，再配其他元素。"
+                "prompt_zh": "区分氢离子用于配平介质的系数与亚铁离子用于配平电子的系数。",
+                "text_zh": "区分氢离子用于配平介质的系数与亚铁离子用于配平电子的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "1 mol酸性高锰酸根恰好氧化多少亚铁离子？",
-                "text_zh": "1 mol酸性高锰酸根恰好氧化多少亚铁离子？",
+                "prompt_zh": "已知高锰酸根中氧为负二价，该离子中锰为几价？",
+                "text_zh": "已知高锰酸根中氧为负二价，该离子中锰为几价？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "10 mol",
-                  "B": "5 mol"
+                  "A": "正八价",
+                  "B": "正七价"
                 }
               },
               {
@@ -27394,7 +27394,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_charge_not_balanced"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -27406,13 +27406,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_redox_e_not_balanced"
+          "misconception_code": "hc_ox_state_assign_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_atom_not_balanced"
+          "misconception_code": "hc_material_proton_bal_err"
         }
       ]
     },

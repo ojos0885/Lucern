@@ -1961,6 +1961,60 @@ def test_hydrogen_matrix_requires_balancing_before_mass_conversion():
     assert "2:1:2" in raw["action_zh"] and "4:32:36" in raw["action_zh"]
 
 
+def test_numeric_feedback_before_matrix_stays_with_current_reactants():
+    cases = {
+        "j_chem.u05.t04.s1": (
+            (2, 1, 3, 4),
+            [
+                ("coefficient_dropped", "镁原子"),
+                ("jc_quant_ratio_unit_err", "反应物总数"),
+                ("formula_misapplied", "氧气的下标"),
+            ],
+        ),
+        "h_chem.u01.t10.s1": (
+            (5, 2, 7, 8),
+            [
+                ("hc_ox_state_assign_err", "最终价态"),
+                ("formula_misapplied", "零价"),
+                ("hc_material_proton_bal_err", "氢离子系数"),
+            ],
+        ),
+    }
+    for k, (factors, paths) in cases.items():
+        subject = k.split(".")[0]
+        sp = next(x for x in _banks(subject) if x["sub_kc_id"] == k)
+        tree = next(x for x in _pack(subject, "trees") if x["sub_kc_id"] == k)
+        matrix = sp["steps"][-1]
+        assert matrix["step_id"] == "s_matrix_blank"
+        required = {"s1", "s2", "s_matrix_blank"}
+        if subject == JUNIOR:
+            required.add("s3")  # The boss lesson also uses this tree.
+        assert set(tree["step_branch_index"]) == required
+        assert len(matrix["distractor_misconceptions"]) == 80
+        assert set(matrix["distractor_misconceptions"].values()).isdisjoint(
+            code for code, _ in paths
+        )
+        assert all(term in tree["misconception_index"][code]["socratic_zh"] for code, term in paths)
+        assert {
+            row["answer_value"]: row["misconception_code"]
+            for row in sp["eedi_choices"]
+            if not row["is_correct"]
+        } == sp["steps"][1]["distractor_misconceptions"]
+
+        def check(step, quantity):
+            assert step["step_id"] == "s2" and step["answer_type"] == "numeric"
+            assert float(step["expected_answer"]) == quantity * factors[0]
+            assert {float(x): c for x, c in step["distractor_misconceptions"].items()} == {
+                f * quantity: c for f, (c, _) in zip(factors[1:], paths, strict=True)
+            }
+
+        for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            check(AtlasRegistry._format_bank_nested(sp["steps"][1], params, env), params["qty"])
+        hold = sp["unseen_transfer"]
+        check(hold["steps"][1], hold["instantiated_params"]["qty"])
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

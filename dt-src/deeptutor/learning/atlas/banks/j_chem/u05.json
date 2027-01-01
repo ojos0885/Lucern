@@ -9114,28 +9114,28 @@
           "checker": "check_jchem_numeric_ratio",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "jc_eq_atom_unbalanced",
-            "{w2}": "jc_formula_subscript_mix",
-            "{w3}": "jc_eq_stoich_ratio_coef_miss"
+            "{w1}": "coefficient_dropped",
+            "{w2}": "jc_quant_ratio_unit_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "配平只能改变化学式前的计量数。",
-              "text_zh": "配平只能改变化学式前的计量数。"
+              "prompt_zh": "先把氧分子数换成参加反应的氧原子数，再找出对应的镁原子数。",
+              "text_zh": "先把氧分子数换成参加反应的氧原子数，再找出对应的镁原子数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "镁与氧气生成氧化镁，各物质最简系数之和是多少？",
-              "text_zh": "镁与氧气生成氧化镁，各物质最简系数之和是多少？",
+              "prompt_zh": "反应生成的氧化镁中，镁与氧的原子个数比是多少？",
+              "text_zh": "反应生成的氧化镁中，镁与氧的原子个数比是多少？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "5",
-                "B": "4"
+                "A": "1∶1",
+                "B": "2∶1"
               }
             },
             {
@@ -9349,28 +9349,28 @@
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
-              "12": "jc_eq_atom_unbalanced",
-              "36": "jc_formula_subscript_mix",
-              "48": "jc_eq_stoich_ratio_coef_miss"
+              "12": "coefficient_dropped",
+              "36": "jc_quant_ratio_unit_err",
+              "48": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "配平只能改变化学式前的计量数。",
-                "text_zh": "配平只能改变化学式前的计量数。"
+                "prompt_zh": "分别数氧气中的分子和原子，检查方程式的系数与下标是否被重复使用。",
+                "text_zh": "分别数氧气中的分子和原子，检查方程式的系数与下标是否被重复使用。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "镁与氧气生成氧化镁，各物质最简系数之和是多少？",
-                "text_zh": "镁与氧气生成氧化镁，各物质最简系数之和是多少？",
+                "prompt_zh": "若有三个氧分子，参与反应的氧原子共有几个？",
+                "text_zh": "若有三个氧分子，参与反应的氧原子共有几个？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "5",
-                  "B": "4"
+                  "A": "六个",
+                  "B": "三个"
                 }
               },
               {
@@ -9438,13 +9438,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "jc_eq_stoich_ratio_coef_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "jc_formula_subscript_mix"
+          "misconception_code": "jc_quant_ratio_unit_err"
         },
         {
           "is_correct": true,
@@ -9456,7 +9456,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "jc_eq_atom_unbalanced"
+          "misconception_code": "coefficient_dropped"
         }
       ]
     },
