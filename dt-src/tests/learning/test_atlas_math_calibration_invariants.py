@@ -8821,3 +8821,82 @@ def test_junior_u06_checkpoints_distinguish_ssa_and_shared_sides():
                 )
         if not unseen:
             assert criteria == {"SSS", "SAS", "ASA", "AAS"}
+
+
+def test_senior_u06_conjugate_pairs_loci_and_nonreal_cube_roots():
+    from fractions import Fraction
+
+    signs = set()
+    for item in _unit_questions(_H, 6, *[f"t05.s{j}" for j in range(1, 5)]):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        action = item["steps"][-1]["action_zh"]
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        if ".boss05" in item["problem_id"]:
+            _, _, a, b, *_ = v
+            x, y, _ = item["steps"]
+            assert int(x["options"][x["expected_answer"]]) == -b
+            assert int(y["options"][y["expected_answer"]]) == -2 * a
+            assert int(ans) == (a * a + b * b if "常数项" in st else 2 * (a * a - b * b))
+        elif "omega" in st:
+            assert "非实" in st or r"\omega\ne1" in st
+            assert "立方差" in action or "三次" in action
+            if "非实" in st:
+                a, _, p, q, b, power = v
+                assert power == 2 and int(ans) == b**power
+            elif "^{" in st:
+                a, p, q = re.findall(r"\$(\d+)\\omega\^\{(\d+)\}.*\^\{(\d+)\}", st)[0]
+                assert int(ans) == -int(a)
+            else:
+                _, _, _, a, _, b = v
+                assert int(ans) == b - a
+                continue
+            assert {int(p) % 3, int(q) % 3} == {1, 2}
+        elif "lvert" in st:
+            if "最远" in st:
+                c, r, m = v
+                assert int(ans) == c + m + r and f"取 $z={c + r}i$" in action
+            elif "最小" in st:
+                a, b = v
+                assert a != b and Fraction(ans) == (a + b) / 2 and "取 $z=" in action
+            else:
+                a, b = v
+                assert Fraction(ans) == (a - b) / 2
+        elif "两个复根" in st:
+            a, _, s, _ = v
+            b = int(s**0.5)
+            assert b * b == s and ans == rf"${a}\pm {b}i$"
+        elif "另一个根" in st:
+            assert "实系数" in st
+            a, b = v
+            assert ans == f"$-{a}-{b}i$"
+        elif "虚部为正" in st:
+            _, a, b, _ = v
+            assert 4 * int(ans) ** 2 == 4 * b - a * a and int(ans) > 0
+        else:
+            assert "实系数" in st
+            z = complex(
+                re.search(r"根(?:为)? \$([^$]+)\$", st)[1].replace(" ", "").replace("i", "j")
+            )
+            a, b = int(z.real), int(z.imag)
+            assert b
+            p, q = -2 * a, a * a + b * b
+            assert z * z + p * z + q == 0
+            if "先求" in st:
+                signs.add((p > 0) - (p < 0))
+                s1, s2 = item["steps"]
+                assert int(s1["expected_answer"]) == p and int(ans) == q
+                assert "积" in s2["hints"][1]["prompt_zh"]
+                _assert_numeric_diagnoses(
+                    item,
+                    {
+                        a * a - b * b: "hm_complex_i_power_cycle",
+                        p: "formula_misapplied",
+                        2 * q: "hm_complex_mod_vs_square",
+                    },
+                )
+            else:
+                assert int(ans) == (q if "求 $q$" in st else p)
+    assert signs == {-1, 0, 1}
