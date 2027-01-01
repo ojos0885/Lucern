@@ -1081,15 +1081,24 @@ def test_cartesian_choices_and_worked_transfer_alignment(layer):
         ut = _normalize_raw_transfer_entry(transfer, atlas_kc_id=kid, subject_id="h_bio")
         assert ut is not None
         _aligned(ut)
+        main = [step for step in s["steps"] if step["step_id"] != "s_matrix_blank"]
+        conclusion_step = main[-1]
+        numeric = s["variant_pool"]["mode"] == "cartesian"
+        if numeric:
+            assert conclusion_step["answer_type"] == "numeric"
+            assert conclusion_step["expected_answer"] == "{ok}"
+            assert "{ok}" in conclusion_step["action_zh"] == s["concept_rubric"][1]["point_zh"]
+        else:
+            assert conclusion_step["answer_type"] == "choice"
+            assert conclusion_step["action_zh"] == "{reason}因此选择“{ok}”。"
         for env, _, valid, _ in _enumerate_full_variant_envs(s["variant_pool"])[0]:
             assert valid
             values = [str(env[k]) for k in ("ok", "w1", "w2", "w3")]
             _answers(values, values[0])
             assert not is_bare_letter_answer(values[0])
-            if "follow" in env:
+            if not numeric:
                 _answers([env["affirm"], env["alternate"]], env["affirm"])
-                main = [step for step in s["steps"] if step["step_id"] != "s_matrix_blank"]
-            assert main[-1]["action_zh"] == "{reason}因此选择“{ok}”。"
+                assert env["follow"] and env["reason"]
             count += 1
         reasons = {sc["sc"]: sc["reason"] for sc in s["variant_pool"].get("scenarios", [])}
         for seed in range(N_SEEDS):
@@ -4458,6 +4467,25 @@ def test_transport_and_catalysis_clues_leave_the_mechanism_open():
         )
         guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
+def test_bio_numeric_cases_are_order_independent(monkeypatch):
+    rows = _rows("variants")
+    numeric = next(
+        r
+        for r in rows
+        if r["spec"]["sub_kc_id"] == "h_bio.u05.t03.s2"
+        and r["spec"]["variant_pool"]["mode"] == "cartesian"
+    )
+    choice = next(r for r in rows if r["spec"]["variant_pool"]["mode"] == "scenario_cartesian")
+    original = _rows
+    for order in ((numeric, choice), (choice, numeric)):
+        monkeypatch.setitem(
+            globals(),
+            "_rows",
+            lambda layer, order=order: order if layer == "variants" else original(layer),
+        )
+        test_cartesian_choices_and_worked_transfer_alignment("variants")
 
 
 def _expect_claims(claims):
