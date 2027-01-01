@@ -5264,7 +5264,7 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
     s = re.sub(r"\^\s*\{\s*-\s*[Tt]\s*\}", "^{-1}^T", s)
     s = re.sub(r"\^\s*\{\s*[Tt]\s*-\s*1\s*\}", "^{-1}^T", s)
     # Expand \frac{a}{b} outside matrix literal environments
-    if r"\begin{" not in s and r"\frac" in s:
+    if r"\begin{" not in s and re.search(r"\\[dt]?frac", s):
         for _ in range(4):
             m = re.search(r"\\(?:d|t)?frac\s*", s)
             if not m:
@@ -5273,7 +5273,10 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
             b1 = _scan_balanced(s, j, "{", "}")
             if not b1:
                 break
-            b2 = _scan_balanced(s, b1[1], "{", "}")
+            j = b1[1]
+            while j < len(s) and s[j].isspace():
+                j += 1
+            b2 = _scan_balanced(s, j, "{", "}")
             if not b2:
                 break
             s = s[: m.start()] + f"(({b1[0]})/({b2[0]}))" + s[b2[1] :]
@@ -5621,6 +5624,13 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
     def visit(child: Any) -> Any:
         return _eval_noncomm_ast(child, env, sp, deadline=deadline)
 
+    def reciprocal(value: Any) -> Any:
+        if isinstance(value, sp.MatrixBase):
+            return value.inv()
+        if value.is_zero is not False:
+            raise ValueError("Zero or unproved scalar denominator")
+        return sp.S.One / value
+
     tag = ast_node[0]
     if tag == "MAT":
         name = ast_node[1]
@@ -5639,7 +5649,7 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
     if tag == "NEG":
         return -visit(ast_node[1])
     if tag == "INV":
-        return visit(ast_node[1]).inv()
+        return reciprocal(visit(ast_node[1]))
     if tag == "T":
         return visit(ast_node[1]).T
     if tag == "ADJ":
@@ -5648,21 +5658,20 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
         return visit(ast_node[1]).det()
     if tag == "TR":
         return sp.trace(visit(ast_node[1]))
-    if tag == "POW":
-        ri = int(ast_node[2])
-        if abs(ri) > 30:
-            raise ValueError("Matrix power exceeds 30")
+    if tag in ("POW", "POW_EXPR"):
         base = visit(ast_node[1])
-        return base.inv() ** (-ri) if ri < 0 else base**ri
-    if tag == "POW_EXPR":
-        base = visit(ast_node[1])
-        exp_val = visit(ast_node[2])
-        if hasattr(exp_val, "rows") or not getattr(exp_val, "is_integer", False):
-            raise ValueError("Exponent must evaluate to integer")
-        ri = int(exp_val)
+        if tag == "POW_EXPR":
+            exponent = visit(ast_node[2])
+            if not getattr(exponent, "is_integer", False):
+                raise ValueError("Exponent must evaluate to an integer")
+            ri = int(exponent)
+        else:
+            ri = ast_node[2]
         if abs(ri) > 30:
-            raise ValueError("Matrix power exceeds 30")
-        return base.inv() ** (-ri) if ri < 0 else base**ri
+            raise ValueError("Power exceeds 30")
+        if not isinstance(base, sp.MatrixBase) and base.is_zero and ri == 0:
+            raise ValueError("Indeterminate scalar power")
+        return reciprocal(base) ** (-ri) if ri < 0 else base**ri
     if tag in ("PLUS", "MINUS"):
         a = visit(ast_node[1])
         b = visit(ast_node[2])
