@@ -7659,3 +7659,21 @@ def test_senior_u05_side_angle_conversions_justify_positive_cancellation():
                 assert _rational_option(card.correct_zh) * k == 1
     assert len(orientations) == 6 and angles == {60, 120}
     assert cosines == {Fraction(1, k) for k in (2, 3, 4, 5)}
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_math_transfer_summary_explains_the_same_step_as_the_worked_solution(subject):
+    from itertools import chain
+
+    bosses = (row["spec"] for row in _pack(subject, "boss"))
+    variants = (row["spec"] for row in _pack("h_math_part01", "variants")) if subject == _H else ()
+    stale = []
+    for template in chain(_bank(subject), bosses, variants):
+        problem = template["unseen_transfer"]
+        answer_step = next(
+            step for step in reversed(problem["steps"]) if step["step_id"] != "s_matrix_blank"
+        )
+        for key in ("why_zh", "action_zh"):
+            if not problem[key] or problem[key] != answer_step[key]:
+                stale.append((problem["problem_id"], key))
+    assert not stale
