@@ -1253,9 +1253,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
-        "jm_isosceles_case_split_miss",
-        "jm_perp_bisector_vs_midline",
-        "jm_tri_alt_outside_miss"
+        "coefficient_dropped",
+        "jm_angle_bisector_perp_miss",
+        "sign_inversion",
+        "jm_isosceles_case_split_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1299,9 +1300,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
-        "jm_isosceles_case_split_miss",
-        "jm_parallel_transversal_mix",
-        "jm_angle_bisector_perp_miss"
+        "coefficient_dropped",
+        "jm_seg_point_order_omit",
+        "formula_misapplied",
+        "jm_parallel_transversal_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1344,7 +1346,9 @@
       ],
       "misconception_codes": [
         "jm_isosceles_case_split_miss",
-        "jm_tri_side_ineq_eq_ok"
+        "jm_tri_side_ineq_eq_ok",
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1384,9 +1388,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_perp_bisector_vs_midline",
+        "jm_tri_side_ineq_eq_ok",
         "jm_isosceles_case_split_miss",
-        "jm_tri_alt_outside_miss"
+        "formula_misapplied",
+        "jm_perp_bisector_vs_midline"
       ],
       "verifier_binding": {
         "plugin": "math_school",

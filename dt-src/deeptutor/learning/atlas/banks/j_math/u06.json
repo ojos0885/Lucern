@@ -14174,292 +14174,292 @@
       "symbolic_proof_mode": "sympy_proved",
       "variant_pool": [
         {
-          "val_v": 2,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=4^\\circ$。求一个底角的度数。",
-          "ok": "88",
-          "w1": "176",
-          "w2": "92",
-          "w3": "2",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 3,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=6^\\circ$。求一个底角的度数。",
-          "ok": "87",
-          "w1": "174",
-          "w2": "93",
-          "w3": "3",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 4,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=8^\\circ$。求一个底角的度数。",
-          "ok": "86",
-          "w1": "172",
-          "w2": "94",
-          "w3": "4",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 5,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=10^\\circ$。求一个底角的度数。",
-          "ok": "85",
-          "w1": "170",
-          "w2": "95",
-          "w3": "5",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 6,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=12^\\circ$。求一个底角的度数。",
-          "ok": "84",
-          "w1": "168",
-          "w2": "96",
-          "w3": "6",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 7,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=14^\\circ$。求一个底角的度数。",
-          "ok": "83",
-          "w1": "166",
-          "w2": "97",
-          "w3": "7",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 8,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=16^\\circ$。求一个底角的度数。",
-          "ok": "82",
-          "w1": "164",
-          "w2": "98",
-          "w3": "8",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 9,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=18^\\circ$。求一个底角的度数。",
-          "ok": "81",
-          "w1": "162",
-          "w2": "99",
-          "w3": "9",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 10,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=20^\\circ$。求一个底角的度数。",
-          "ok": "80",
-          "w1": "160",
-          "w2": "100",
-          "w3": "10",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 11,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=22^\\circ$。求一个底角的度数。",
-          "ok": "79",
-          "w1": "158",
-          "w2": "101",
-          "w3": "11",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 12,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=24^\\circ$。求一个底角的度数。",
-          "ok": "78",
-          "w1": "156",
-          "w2": "102",
-          "w3": "12",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 13,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=26^\\circ$。求一个底角的度数。",
-          "ok": "77",
-          "w1": "154",
-          "w2": "103",
-          "w3": "13",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 14,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=28^\\circ$。求一个底角的度数。",
-          "ok": "76",
-          "w1": "152",
-          "w2": "104",
-          "w3": "14",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 15,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=30^\\circ$。求一个底角的度数。",
-          "ok": "75",
-          "w1": "150",
-          "w2": "105",
-          "w3": "15",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 16,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=32^\\circ$。求一个底角的度数。",
-          "ok": "74",
-          "w1": "148",
-          "w2": "106",
-          "w3": "16",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 17,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=34^\\circ$。求一个底角的度数。",
-          "ok": "73",
-          "w1": "146",
-          "w2": "107",
-          "w3": "17",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
           "val_v": 18,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=36^\\circ$。求一个底角的度数。",
           "ok": "72",
           "w1": "144",
-          "w2": "108",
-          "w3": "18",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 19,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=38^\\circ$。求一个底角的度数。",
-          "ok": "71",
-          "w1": "142",
-          "w2": "109",
-          "w3": "19",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "18",
+          "w3": "108",
+          "reason": "两底角相等，和为 $180^\\circ-36^\\circ$，所以一个底角为 $(180^\\circ-36^\\circ)/2=72^\\circ$。"
         },
         {
           "val_v": 20,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=40^\\circ$。求一个底角的度数。",
           "ok": "70",
           "w1": "140",
-          "w2": "110",
-          "w3": "20",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 21,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=42^\\circ$。求一个底角的度数。",
-          "ok": "69",
-          "w1": "138",
-          "w2": "111",
-          "w3": "21",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "20",
+          "w3": "110",
+          "reason": "两底角相等，和为 $180^\\circ-40^\\circ$，所以一个底角为 $(180^\\circ-40^\\circ)/2=70^\\circ$。"
         },
         {
           "val_v": 22,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=44^\\circ$。求一个底角的度数。",
           "ok": "68",
           "w1": "136",
-          "w2": "112",
-          "w3": "22",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 23,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=46^\\circ$。求一个底角的度数。",
-          "ok": "67",
-          "w1": "134",
-          "w2": "113",
-          "w3": "23",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "22",
+          "w3": "112",
+          "reason": "两底角相等，和为 $180^\\circ-44^\\circ$，所以一个底角为 $(180^\\circ-44^\\circ)/2=68^\\circ$。"
         },
         {
           "val_v": 24,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=48^\\circ$。求一个底角的度数。",
           "ok": "66",
           "w1": "132",
-          "w2": "114",
-          "w3": "24",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 25,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=50^\\circ$。求一个底角的度数。",
-          "ok": "65",
-          "w1": "130",
-          "w2": "115",
-          "w3": "25",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "24",
+          "w3": "114",
+          "reason": "两底角相等，和为 $180^\\circ-48^\\circ$，所以一个底角为 $(180^\\circ-48^\\circ)/2=66^\\circ$。"
         },
         {
           "val_v": 26,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=52^\\circ$。求一个底角的度数。",
           "ok": "64",
           "w1": "128",
-          "w2": "116",
-          "w3": "26",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 27,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=54^\\circ$。求一个底角的度数。",
-          "ok": "63",
-          "w1": "126",
-          "w2": "117",
-          "w3": "27",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "26",
+          "w3": "116",
+          "reason": "两底角相等，和为 $180^\\circ-52^\\circ$，所以一个底角为 $(180^\\circ-52^\\circ)/2=64^\\circ$。"
         },
         {
           "val_v": 28,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=56^\\circ$。求一个底角的度数。",
           "ok": "62",
           "w1": "124",
-          "w2": "118",
-          "w3": "28",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 29,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=58^\\circ$。求一个底角的度数。",
-          "ok": "61",
-          "w1": "122",
-          "w2": "119",
-          "w3": "29",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 30,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=60^\\circ$。求一个底角的度数。",
-          "ok": "60",
-          "w1": "120",
-          "w2": "30",
-          "w3": "61",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
-        },
-        {
-          "val_v": 31,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=62^\\circ$。求一个底角的度数。",
-          "ok": "59",
-          "w1": "118",
-          "w2": "121",
-          "w3": "31",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "28",
+          "w3": "118",
+          "reason": "两底角相等，和为 $180^\\circ-56^\\circ$，所以一个底角为 $(180^\\circ-56^\\circ)/2=62^\\circ$。"
         },
         {
           "val_v": 32,
           "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=64^\\circ$。求一个底角的度数。",
           "ok": "58",
           "w1": "116",
-          "w2": "122",
-          "w3": "32",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "w2": "32",
+          "w3": "122",
+          "reason": "两底角相等，和为 $180^\\circ-64^\\circ$，所以一个底角为 $(180^\\circ-64^\\circ)/2=58^\\circ$。"
         },
         {
-          "val_v": 33,
-          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=66^\\circ$。求一个底角的度数。",
-          "ok": "57",
-          "w1": "114",
-          "w2": "123",
-          "w3": "33",
-          "reason": "两底角相等，从平角减去顶角后再除以二。"
+          "val_v": 34,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=68^\\circ$。求一个底角的度数。",
+          "ok": "56",
+          "w1": "112",
+          "w2": "34",
+          "w3": "124",
+          "reason": "两底角相等，和为 $180^\\circ-68^\\circ$，所以一个底角为 $(180^\\circ-68^\\circ)/2=56^\\circ$。"
+        },
+        {
+          "val_v": 36,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=72^\\circ$。求一个底角的度数。",
+          "ok": "54",
+          "w1": "108",
+          "w2": "36",
+          "w3": "126",
+          "reason": "两底角相等，和为 $180^\\circ-72^\\circ$，所以一个底角为 $(180^\\circ-72^\\circ)/2=54^\\circ$。"
+        },
+        {
+          "val_v": 38,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=76^\\circ$。求一个底角的度数。",
+          "ok": "52",
+          "w1": "104",
+          "w2": "38",
+          "w3": "128",
+          "reason": "两底角相等，和为 $180^\\circ-76^\\circ$，所以一个底角为 $(180^\\circ-76^\\circ)/2=52^\\circ$。"
+        },
+        {
+          "val_v": 40,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=80^\\circ$。求一个底角的度数。",
+          "ok": "50",
+          "w1": "100",
+          "w2": "40",
+          "w3": "130",
+          "reason": "两底角相等，和为 $180^\\circ-80^\\circ$，所以一个底角为 $(180^\\circ-80^\\circ)/2=50^\\circ$。"
+        },
+        {
+          "val_v": 42,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=84^\\circ$。求一个底角的度数。",
+          "ok": "48",
+          "w1": "96",
+          "w2": "42",
+          "w3": "132",
+          "reason": "两底角相等，和为 $180^\\circ-84^\\circ$，所以一个底角为 $(180^\\circ-84^\\circ)/2=48^\\circ$。"
+        },
+        {
+          "val_v": 44,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=88^\\circ$。求一个底角的度数。",
+          "ok": "46",
+          "w1": "92",
+          "w2": "44",
+          "w3": "134",
+          "reason": "两底角相等，和为 $180^\\circ-88^\\circ$，所以一个底角为 $(180^\\circ-88^\\circ)/2=46^\\circ$。"
+        },
+        {
+          "val_v": 46,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=92^\\circ$。求一个底角的度数。",
+          "ok": "44",
+          "w1": "88",
+          "w2": "46",
+          "w3": "136",
+          "reason": "两底角相等，和为 $180^\\circ-92^\\circ$，所以一个底角为 $(180^\\circ-92^\\circ)/2=44^\\circ$。"
+        },
+        {
+          "val_v": 48,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=96^\\circ$。求一个底角的度数。",
+          "ok": "42",
+          "w1": "84",
+          "w2": "48",
+          "w3": "138",
+          "reason": "两底角相等，和为 $180^\\circ-96^\\circ$，所以一个底角为 $(180^\\circ-96^\\circ)/2=42^\\circ$。"
+        },
+        {
+          "val_v": 50,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=100^\\circ$。求一个底角的度数。",
+          "ok": "40",
+          "w1": "80",
+          "w2": "50",
+          "w3": "140",
+          "reason": "两底角相等，和为 $180^\\circ-100^\\circ$，所以一个底角为 $(180^\\circ-100^\\circ)/2=40^\\circ$。"
+        },
+        {
+          "val_v": 52,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=104^\\circ$。求一个底角的度数。",
+          "ok": "38",
+          "w1": "76",
+          "w2": "52",
+          "w3": "142",
+          "reason": "两底角相等，和为 $180^\\circ-104^\\circ$，所以一个底角为 $(180^\\circ-104^\\circ)/2=38^\\circ$。"
+        },
+        {
+          "val_v": 54,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=108^\\circ$。求一个底角的度数。",
+          "ok": "36",
+          "w1": "72",
+          "w2": "54",
+          "w3": "144",
+          "reason": "两底角相等，和为 $180^\\circ-108^\\circ$，所以一个底角为 $(180^\\circ-108^\\circ)/2=36^\\circ$。"
+        },
+        {
+          "val_v": 56,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=112^\\circ$。求一个底角的度数。",
+          "ok": "34",
+          "w1": "68",
+          "w2": "56",
+          "w3": "146",
+          "reason": "两底角相等，和为 $180^\\circ-112^\\circ$，所以一个底角为 $(180^\\circ-112^\\circ)/2=34^\\circ$。"
+        },
+        {
+          "val_v": 58,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=116^\\circ$。求一个底角的度数。",
+          "ok": "32",
+          "w1": "64",
+          "w2": "58",
+          "w3": "148",
+          "reason": "两底角相等，和为 $180^\\circ-116^\\circ$，所以一个底角为 $(180^\\circ-116^\\circ)/2=32^\\circ$。"
+        },
+        {
+          "val_v": 62,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=124^\\circ$。求一个底角的度数。",
+          "ok": "28",
+          "w1": "56",
+          "w2": "62",
+          "w3": "152",
+          "reason": "两底角相等，和为 $180^\\circ-124^\\circ$，所以一个底角为 $(180^\\circ-124^\\circ)/2=28^\\circ$。"
+        },
+        {
+          "val_v": 64,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=128^\\circ$。求一个底角的度数。",
+          "ok": "26",
+          "w1": "52",
+          "w2": "64",
+          "w3": "154",
+          "reason": "两底角相等，和为 $180^\\circ-128^\\circ$，所以一个底角为 $(180^\\circ-128^\\circ)/2=26^\\circ$。"
+        },
+        {
+          "val_v": 66,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=132^\\circ$。求一个底角的度数。",
+          "ok": "24",
+          "w1": "48",
+          "w2": "66",
+          "w3": "156",
+          "reason": "两底角相等，和为 $180^\\circ-132^\\circ$，所以一个底角为 $(180^\\circ-132^\\circ)/2=24^\\circ$。"
+        },
+        {
+          "val_v": 68,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=136^\\circ$。求一个底角的度数。",
+          "ok": "22",
+          "w1": "44",
+          "w2": "68",
+          "w3": "158",
+          "reason": "两底角相等，和为 $180^\\circ-136^\\circ$，所以一个底角为 $(180^\\circ-136^\\circ)/2=22^\\circ$。"
+        },
+        {
+          "val_v": 70,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=140^\\circ$。求一个底角的度数。",
+          "ok": "20",
+          "w1": "40",
+          "w2": "70",
+          "w3": "160",
+          "reason": "两底角相等，和为 $180^\\circ-140^\\circ$，所以一个底角为 $(180^\\circ-140^\\circ)/2=20^\\circ$。"
+        },
+        {
+          "val_v": 72,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=144^\\circ$。求一个底角的度数。",
+          "ok": "18",
+          "w1": "36",
+          "w2": "72",
+          "w3": "162",
+          "reason": "两底角相等，和为 $180^\\circ-144^\\circ$，所以一个底角为 $(180^\\circ-144^\\circ)/2=18^\\circ$。"
+        },
+        {
+          "val_v": 74,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=148^\\circ$。求一个底角的度数。",
+          "ok": "16",
+          "w1": "32",
+          "w2": "74",
+          "w3": "164",
+          "reason": "两底角相等，和为 $180^\\circ-148^\\circ$，所以一个底角为 $(180^\\circ-148^\\circ)/2=16^\\circ$。"
+        },
+        {
+          "val_v": 76,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=152^\\circ$。求一个底角的度数。",
+          "ok": "14",
+          "w1": "28",
+          "w2": "76",
+          "w3": "166",
+          "reason": "两底角相等，和为 $180^\\circ-152^\\circ$，所以一个底角为 $(180^\\circ-152^\\circ)/2=14^\\circ$。"
+        },
+        {
+          "val_v": 78,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=156^\\circ$。求一个底角的度数。",
+          "ok": "12",
+          "w1": "24",
+          "w2": "78",
+          "w3": "168",
+          "reason": "两底角相等，和为 $180^\\circ-156^\\circ$，所以一个底角为 $(180^\\circ-156^\\circ)/2=12^\\circ$。"
+        },
+        {
+          "val_v": 80,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=160^\\circ$。求一个底角的度数。",
+          "ok": "10",
+          "w1": "20",
+          "w2": "80",
+          "w3": "170",
+          "reason": "两底角相等，和为 $180^\\circ-160^\\circ$，所以一个底角为 $(180^\\circ-160^\\circ)/2=10^\\circ$。"
+        },
+        {
+          "val_v": 45,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=90^\\circ$。求一个底角的度数。",
+          "ok": "45",
+          "w1": "90",
+          "w2": "30",
+          "w3": "135",
+          "reason": "两底角相等，和为 $180^\\circ-90^\\circ$，所以一个底角为 $(180^\\circ-90^\\circ)/2=45^\\circ$。"
+        },
+        {
+          "val_v": 53,
+          "sc": "等腰三角形 $ABC$ 中 $AB=AC$，顶角 $\\angle A=106^\\circ$。求一个底角的度数。",
+          "ok": "37",
+          "w1": "74",
+          "w2": "53",
+          "w3": "143",
+          "reason": "两底角相等，和为 $180^\\circ-106^\\circ$，所以一个底角为 $(180^\\circ-106^\\circ)/2=37^\\circ$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -14469,46 +14469,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t10.s1",
-          "prompt_zh": "等腰三角形“三线合一”指哪三条线重合？",
-          "action_zh": "顶角平分线、底边中线与底边上的高。",
-          "why_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+          "prompt_zh": "等腰三角形的两条腰相等，直接能确定哪两个角相等？",
+          "action_zh": "两个底角。",
+          "why_zh": "等边对等角。两条腰各自所对的角都是底角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "任一顶点的三种线",
-            "B": "三个内角平分线",
-            "C": "顶角平分线、底边中线与底边上的高"
+            "A": "任意两个角",
+            "B": "顶角和一个底角",
+            "C": "两个底角"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_isosceles_case_split_miss",
-            "B": "jm_perp_bisector_vs_midline"
+            "A": "jm_geom_angle_cong_err",
+            "B": "jm_isosceles_case_split_miss"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$。",
-              "text_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$。"
+              "prompt_zh": "把等长的两条边分别连到它们所对的顶点。",
+              "text_zh": "把等长的两条边分别连到它们所对的顶点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "等腰三角形的两个底角相等吗？",
-              "text_zh": "等腰三角形的两个底角相等吗？",
+              "prompt_zh": "一个三角形有两个角相等，它们所对的边一定等长吗？",
+              "text_zh": "一个三角形有两个角相等，它们所对的边一定等长吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不一定",
+                "一定"
               ],
-              "sub_expected": "是",
+              "sub_expected": "一定",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "顶角平分线、底边中线与底边上的高。等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
-              "text_zh": "顶角平分线、底边中线与底边上的高。等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。"
+              "prompt_zh": "两个底角。等边对等角。两条腰各自所对的角都是底角。",
+              "text_zh": "两个底角。等边对等角。两条腰各自所对的角都是底角。"
             }
           ]
         },
@@ -14518,7 +14518,7 @@
           "kc_id": "j_math.u06.t10.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+          "why_zh": "先从三角形内角和中减去顶角，再平均分配给两个底角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -14529,36 +14529,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_perp_bisector_vs_midline",
-            "B": "jm_isosceles_case_split_miss",
-            "D": "jm_tri_alt_outside_miss"
+            "A": "jm_angle_bisector_perp_miss",
+            "B": "coefficient_dropped",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
-              "text_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。"
+              "prompt_zh": "相等的角是哪两个？",
+              "text_zh": "相等的角是哪两个？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "等腰三角形“三线合一”指哪三条线重合？",
-              "text_zh": "等腰三角形“三线合一”指哪三条线重合？",
+              "prompt_zh": "等腰三角形的两条腰相等，直接能确定哪两个角相等？",
+              "text_zh": "等腰三角形的两条腰相等，直接能确定哪两个角相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "任一顶点的三种线",
-                "三个内角平分线",
-                "顶角平分线、底边中线与底边上的高"
+                "任意两个角",
+                "顶角和一个底角",
+                "两个底角"
               ],
-              "sub_expected": "顶角平分线、底边中线与底边上的高",
+              "sub_expected": "两个底角",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -14567,12 +14567,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "jm_angle_bisector_perp_miss"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
@@ -14582,7 +14582,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -14590,13 +14590,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "jm_angle_bisector_perp_miss"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -14608,13 +14608,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+          "point_zh": "先从三角形内角和中减去顶角，再平均分配给两个底角。",
           "required": true
         },
         {
@@ -14624,7 +14624,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$。",
+          "point_zh": "相等的角是哪两个？",
           "required": false
         }
       ],
@@ -14642,25 +14642,25 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "三角形 $ABC$ 中 $\\angle B=\\angle C=2^\\circ$，$AB=3$。求 $AC$。",
+        "stem_zh": "三角形 $ABC$ 中 $\\angle B=\\angle C=42^\\circ$，$AB=3$。求 $AC$。",
         "expected_answer": "3",
         "final_answer": "3",
-        "action_zh": "等角对等边，$\\angle B,\\angle C$ 所对的 $AC,AB$ 等长。",
-        "why_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+        "action_zh": "在同一个三角形中，$\\angle B=\\angle C$，所以对应的对边 $AC=AB=3$。",
+        "why_zh": "用等角对等边找到长度相同的两条边。",
         "final_options": [
           {
             "key": "A",
-            "text": "无法确定",
-            "misconception_code": "jm_perp_bisector_vs_midline"
+            "text": "1",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "1",
-            "misconception_code": "jm_tri_alt_outside_miss"
+            "text": "2",
+            "misconception_code": "jm_cong_vertex_order_swap"
           },
           {
             "key": "C",
-            "text": "2",
+            "text": "无法确定",
             "misconception_code": "jm_isosceles_case_split_miss"
           },
           {
@@ -14674,45 +14674,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t10.s1",
-            "prompt_zh": "等腰三角形的两个底角相等吗？",
-            "action_zh": "是。等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
-            "why_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+            "prompt_zh": "一个三角形有两个角相等，它们所对的边一定等长吗？",
+            "action_zh": "一定。",
+            "why_zh": "在同一个三角形中，等角对等边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "不一定",
+              "B": "一定"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_isosceles_case_split_miss"
+              "A": "jm_cong_vertex_order_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$",
-                "text_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$"
+                "prompt_zh": "找出与两个等角的顶点分别相对的边。",
+                "text_zh": "找出与两个等角的顶点分别相对的边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等腰三角形“三线合一”指哪三条线重合？",
-                "text_zh": "等腰三角形“三线合一”指哪三条线重合？",
+                "prompt_zh": "等腰三角形的两条腰相等，直接能确定哪两个角相等？",
+                "text_zh": "等腰三角形的两条腰相等，直接能确定哪两个角相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "顶角平分线、底边中线与底边上的高",
-                  "任一顶点的三种线",
-                  "三个内角平分线"
+                  "任意两个角",
+                  "顶角和一个底角",
+                  "两个底角"
                 ],
-                "sub_expected": "顶角平分线、底边中线与底边上的高",
+                "sub_expected": "两个底角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
-                "text_zh": "是。等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。"
+                "prompt_zh": "一定。在同一个三角形中，等角对等边。",
+                "text_zh": "一定。在同一个三角形中，等角对等边。"
               }
             ]
           },
@@ -14720,48 +14720,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t10.s1",
-            "prompt_zh": "三角形 $ABC$ 中 $\\angle B=\\angle C=2^\\circ$，$AB=3$。求 $AC$。",
-            "action_zh": "等角对等边，$\\angle B,\\angle C$ 所对的 $AC,AB$ 等长。",
-            "why_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+            "prompt_zh": "三角形 $ABC$ 中 $\\angle B=\\angle C=42^\\circ$，$AB=3$。求 $AC$。",
+            "action_zh": "在同一个三角形中，$\\angle B=\\angle C$，所以对应的对边 $AC=AB=3$。",
+            "why_zh": "用等角对等边找到长度相同的两条边。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "无法确定",
-              "B": "1",
-              "C": "2",
+              "A": "1",
+              "B": "2",
+              "C": "无法确定",
               "D": "3"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "jm_perp_bisector_vs_midline",
-              "B": "jm_tri_alt_outside_miss",
+              "A": "formula_misapplied",
+              "B": "jm_cong_vertex_order_swap",
               "C": "jm_isosceles_case_split_miss"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
-                "text_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。"
+                "prompt_zh": "哪个角与 $AB$ 相对？",
+                "text_zh": "哪个角与 $AB$ 相对？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等腰三角形的两个底角相等吗？",
-                "text_zh": "等腰三角形的两个底角相等吗？",
+                "prompt_zh": "一个三角形有两个角相等，它们所对的边一定等长吗？",
+                "text_zh": "一个三角形有两个角相等，它们所对的边一定等长吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不一定",
+                  "一定"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "一定",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "等角对等边，$\\angle B,\\angle C$ 所对的 $AC,AB$ 等长。因此，答案为$3$。",
-                "text_zh": "等角对等边，$\\angle B,\\angle C$ 所对的 $AC,AB$ 等长。因此，答案为$3$。"
+                "prompt_zh": "在同一个三角形中，$\\angle B=\\angle C$，所以对应的对边 $AC=AB=3$。所以选 3。",
+                "text_zh": "在同一个三角形中，$\\angle B=\\angle C$，所以对应的对边 $AC=AB=3$。所以选 3。"
               }
             ]
           }
@@ -14769,17 +14769,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "等边对等角，等角对等边，等腰三角形从顶角顶点到底边的角平分线、中线和高互相重合。",
+            "point_zh": "用等角对等边找到长度相同的两条边。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "等角对等边，$\\angle B,\\angle C$ 所对的 $AC,AB$ 等长。",
+            "point_zh": "在同一个三角形中，$\\angle B=\\angle C$，所以对应的对边 $AC=AB=3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "等腰三角形的顶角为 $40^\\circ$，两个底角各为 $70^\\circ$。",
+            "point_zh": "哪个角与 $AB$ 相对？",
             "required": false
           }
         ],
@@ -14841,7 +14841,7 @@
           "ok": "2*val_v",
           "w1": "val_v",
           "w2": "3*val_v",
-          "w3": "ok+1"
+          "w3": "val_v/2"
         }
       },
       "stem_zh_template": "等腰三角形 $ABC$ 中 $AB=AC$，$AD$ 平分顶角并交 $BC$ 于 $D$，$BD={val_v}$，求 $BC$。",
@@ -14851,46 +14851,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t10.s2",
-          "prompt_zh": "角平分线与平行线相结合，要证明构成的三角形为等腰三角形，可先得到什么？",
-          "action_zh": "两个内角相等。",
-          "why_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+          "prompt_zh": "等腰三角形中，从顶点到底边中点的线段还具有哪种性质？",
+          "action_zh": "垂直于底边。",
+          "why_zh": "这条底边中线与顶角平分线、底边上的高重合。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "一边大于另两边之和",
-            "B": "两内角之和为平角",
-            "C": "两个内角相等"
+            "A": "垂直于某条腰",
+            "B": "平行于底边",
+            "C": "垂直于底边"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_parallel_transversal_mix",
-            "B": "jm_isosceles_case_split_miss"
+            "A": "jm_cong_vertex_order_swap",
+            "B": "jm_perp_bisector_vs_midline"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰。",
-              "text_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰。"
+              "prompt_zh": "将两腰折叠到一起，底边的两半会怎样重合？",
+              "text_zh": "将两腰折叠到一起，底边的两半会怎样重合？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "仅知道一条线是三角形的顶角平分线就能断定它垂直对边吗？",
-              "text_zh": "仅知道一条线是三角形的顶角平分线就能断定它垂直对边吗？",
+              "prompt_zh": "一个三角形中两个角相等，要用它们求边长，应比较哪两条边？",
+              "text_zh": "一个三角形中两个角相等，要用它们求边长，应比较哪两条边？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "这两角的对边",
+                "任意两条邻边"
               ],
-              "sub_expected": "否",
+              "sub_expected": "这两角的对边",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个内角相等。用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
-              "text_zh": "两个内角相等。用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。"
+              "prompt_zh": "垂直于底边。这条底边中线与顶角平分线、底边上的高重合。",
+              "text_zh": "垂直于底边。这条底边中线与顶角平分线、底边上的高重合。"
             }
           ]
         },
@@ -14899,8 +14899,8 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t10.s2",
           "prompt_zh": "等腰三角形 $ABC$ 中 $AB=AC$，$AD$ 平分顶角并交 $BC$ 于 $D$，$BD={val_v}$，求 $BC$。",
-          "action_zh": "由三线合一知 $CD=BD$，底边是两倍的 $BD$。",
-          "why_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+          "action_zh": "顶角平分线 $AD$ 也是底边中线，所以 $BD=DC$。由 $BC=BD+DC$ 得 $BC=2BD$。",
+          "why_zh": "顶角平分线把等腰三角形的底边等分。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -14911,36 +14911,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "jm_parallel_transversal_mix",
-            "B": "jm_isosceles_case_split_miss",
-            "C": "jm_angle_bisector_perp_miss"
+            "A": "jm_seg_point_order_omit",
+            "B": "coefficient_dropped",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
-              "text_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。"
+              "prompt_zh": "题目给出的是整条底边，还是其中一半？",
+              "text_zh": "题目给出的是整条底边，还是其中一半？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "角平分线与平行线相结合，要证明构成的三角形为等腰三角形，可先得到什么？",
-              "text_zh": "角平分线与平行线相结合，要证明构成的三角形为等腰三角形，可先得到什么？",
+              "prompt_zh": "等腰三角形中，从顶点到底边中点的线段还具有哪种性质？",
+              "text_zh": "等腰三角形中，从顶点到底边中点的线段还具有哪种性质？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一边大于另两边之和",
-                "两内角之和为平角",
-                "两个内角相等"
+                "垂直于某条腰",
+                "平行于底边",
+                "垂直于底边"
               ],
-              "sub_expected": "两个内角相等",
+              "sub_expected": "垂直于底边",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "由三线合一知 $CD=BD$，底边是两倍的 $BD$。因此，答案为${ok}$。",
-              "text_zh": "由三线合一知 $CD=BD$，底边是两倍的 $BD$。因此，答案为${ok}$。"
+              "prompt_zh": "顶角平分线 $AD$ 也是底边中线，所以 $BD=DC$。由 $BC=BD+DC$ 得 $BC=2BD$。因此，答案为{ok}。",
+              "text_zh": "顶角平分线 $AD$ 也是底边中线，所以 $BD=DC$。由 $BC=BD+DC$ 得 $BC=2BD$。因此，答案为{ok}。"
             }
           ]
         }
@@ -14949,17 +14949,17 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "jm_angle_bisector_perp_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -14972,19 +14972,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "jm_seg_point_order_omit"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_isosceles_case_split_miss"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_bisector_perp_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -14996,17 +14996,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+          "point_zh": "顶角平分线把等腰三角形的底边等分。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "由三线合一知 $CD=BD$，底边是两倍的 $BD$。",
+          "point_zh": "顶角平分线 $AD$ 也是底边中线，所以 $BD=DC$。由 $BC=BD+DC$ 得 $BC=2BD$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰。",
+          "point_zh": "题目给出的是整条底边，还是其中一半？",
           "required": false
         }
       ],
@@ -15024,21 +15024,21 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "在三角形 $ABC$ 中，$AD$ 平分 $\\angle BAC$，$D$ 在 $BC$ 上。过 $D$ 作 $DE\\parallel AC$ 交 $AB$ 于 $E$。若 $AE=2$，求 $DE$。",
+        "stem_zh": "三角形 $ABC$ 中，$AD$ 平分 $\\angle BAC$，$D$ 在线段 $BC$ 内部。过 $D$ 作 $DE\\parallel AC$ 交 $AB$ 于 $E$。若 $AE=2$，求 $DE$。",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "由平行得 $\\angle ADE=\\angle DAC$，又 $\\angle EAD=\\angle DAC$，所以 $DE=AE$。",
-        "why_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+        "action_zh": "由 $DE\\parallel AC$ 得 $\\angle ADE=\\angle DAC$。又 $AD$ 平分顶角，故 $\\angle EAD=\\angle DAC$，于是 $DE=AE=2$。",
+        "why_zh": "先由平行找等角，再用角平分线得到同一个三角形中的两个等角。",
         "final_options": [
           {
             "key": "A",
             "text": "4",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "B",
-            "text": "2√2",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "text": "3",
+            "misconception_code": "jm_geom_angle_cong_err"
           },
           {
             "key": "C",
@@ -15047,8 +15047,8 @@
           },
           {
             "key": "D",
-            "text": "3",
-            "misconception_code": "jm_angle_bisector_perp_miss"
+            "text": "1",
+            "misconception_code": "jm_seg_point_order_omit"
           }
         ],
         "steps": [
@@ -15056,45 +15056,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t10.s2",
-            "prompt_zh": "仅知道一条线是三角形的顶角平分线就能断定它垂直对边吗？",
-            "action_zh": "否。用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
-            "why_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+            "prompt_zh": "一个三角形中两个角相等，要用它们求边长，应比较哪两条边？",
+            "action_zh": "这两角的对边。",
+            "why_zh": "在同一个三角形中，相等的角所对的边相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "这两角的对边",
+              "B": "任意两条邻边"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_isosceles_case_split_miss"
+              "B": "jm_geom_angle_cong_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰",
-                "text_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰"
+                "prompt_zh": "给每个角标出与它相对的那条边。",
+                "text_zh": "给每个角标出与它相对的那条边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "角平分线与平行线相结合，要证明构成的三角形为等腰三角形，可先得到什么？",
-                "text_zh": "角平分线与平行线相结合，要证明构成的三角形为等腰三角形，可先得到什么？",
+                "prompt_zh": "等腰三角形中，从顶点到底边中点的线段还具有哪种性质？",
+                "text_zh": "等腰三角形中，从顶点到底边中点的线段还具有哪种性质？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个内角相等",
-                  "一边大于另两边之和",
-                  "两内角之和为平角"
+                  "垂直于某条腰",
+                  "平行于底边",
+                  "垂直于底边"
                 ],
-                "sub_expected": "两个内角相等",
+                "sub_expected": "垂直于底边",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
-                "text_zh": "否。用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。"
+                "prompt_zh": "这两角的对边。在同一个三角形中，相等的角所对的边相等。",
+                "text_zh": "这两角的对边。在同一个三角形中，相等的角所对的边相等。"
               }
             ]
           },
@@ -15102,48 +15102,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t10.s2",
-            "prompt_zh": "在三角形 $ABC$ 中，$AD$ 平分 $\\angle BAC$，$D$ 在 $BC$ 上。过 $D$ 作 $DE\\parallel AC$ 交 $AB$ 于 $E$。若 $AE=2$，求 $DE$。",
-            "action_zh": "由平行得 $\\angle ADE=\\angle DAC$，又 $\\angle EAD=\\angle DAC$，所以 $DE=AE$。",
-            "why_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+            "prompt_zh": "三角形 $ABC$ 中，$AD$ 平分 $\\angle BAC$，$D$ 在线段 $BC$ 内部。过 $D$ 作 $DE\\parallel AC$ 交 $AB$ 于 $E$。若 $AE=2$，求 $DE$。",
+            "action_zh": "由 $DE\\parallel AC$ 得 $\\angle ADE=\\angle DAC$。又 $AD$ 平分顶角，故 $\\angle EAD=\\angle DAC$，于是 $DE=AE=2$。",
+            "why_zh": "先由平行找等角，再用角平分线得到同一个三角形中的两个等角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "4",
-              "B": "2√2",
+              "B": "3",
               "C": "2",
-              "D": "3"
+              "D": "1"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_isosceles_case_split_miss",
-              "B": "jm_parallel_transversal_mix",
-              "D": "jm_angle_bisector_perp_miss"
+              "A": "coefficient_dropped",
+              "B": "jm_geom_angle_cong_err",
+              "D": "jm_seg_point_order_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
-                "text_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。"
+                "prompt_zh": "哪两个角在三角形 $ADE$ 中？",
+                "text_zh": "哪两个角在三角形 $ADE$ 中？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅知道一条线是三角形的顶角平分线就能断定它垂直对边吗？",
-                "text_zh": "仅知道一条线是三角形的顶角平分线就能断定它垂直对边吗？",
+                "prompt_zh": "一个三角形中两个角相等，要用它们求边长，应比较哪两条边？",
+                "text_zh": "一个三角形中两个角相等，要用它们求边长，应比较哪两条边？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "这两角的对边",
+                  "任意两条邻边"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "这两角的对边",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "由平行得 $\\angle ADE=\\angle DAC$，又 $\\angle EAD=\\angle DAC$，所以 $DE=AE$。因此，答案为$2$。",
-                "text_zh": "由平行得 $\\angle ADE=\\angle DAC$，又 $\\angle EAD=\\angle DAC$，所以 $DE=AE$。因此，答案为$2$。"
+                "prompt_zh": "由 $DE\\parallel AC$ 得 $\\angle ADE=\\angle DAC$。又 $AD$ 平分顶角，故 $\\angle EAD=\\angle DAC$，于是 $DE=AE=2$。所以选 2。",
+                "text_zh": "由 $DE\\parallel AC$ 得 $\\angle ADE=\\angle DAC$。又 $AD$ 平分顶角，故 $\\angle EAD=\\angle DAC$，于是 $DE=AE=2$。所以选 2。"
               }
             ]
           }
@@ -15151,17 +15151,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "用角平分线得到一对等角，用平行线再转移一个角，得到同一三角形两个角相等，再推对应边相等。",
+            "point_zh": "先由平行找等角，再用角平分线得到同一个三角形中的两个等角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "由平行得 $\\angle ADE=\\angle DAC$，又 $\\angle EAD=\\angle DAC$，所以 $DE=AE$。",
+            "point_zh": "由 $DE\\parallel AC$ 得 $\\angle ADE=\\angle DAC$。又 $AD$ 平分顶角，故 $\\angle EAD=\\angle DAC$，于是 $DE=AE=2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若顶角平分线同时平分底边，则角平分线两侧三角形全等，原三角形等腰。",
+            "point_zh": "哪两个角在三角形 $ADE$ 中？",
             "required": false
           }
         ],
@@ -15190,228 +15190,253 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "等腰三角形有两个不同的边长 $2$ 和 $5$。求周长。",
-          "ok": "12",
-          "w1": "9",
+          "sc": "等腰三角形的两条边长分别为 $2$ 和 $3$。所有可能的不同周长之和是多少？",
+          "ok": "15",
+          "w1": "8",
           "w2": "7",
-          "w3": "10",
-          "reason": "若较短边是腰，两腰和 $4$ 小于底边，不能成形，故较长边为腰。"
+          "w3": "5",
+          "reason": "以 $3$ 为腰时，$2\\times 3>2$，可得周长 $8$。以 $2$ 为腰时，两腰和大于底边，可得另一个周长 $7$。故所有可行周长的和为 $15$。",
+          "val_w": 3
         },
         {
           "val_v": 3,
-          "sc": "等腰三角形有两个不同的边长 $3$ 和 $7$。求周长。",
-          "ok": "17",
-          "w1": "13",
-          "w2": "10",
-          "w3": "15",
-          "reason": "若较短边是腰，两腰和 $6$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $3$ 和 $6$。所有可能的不同周长之和是多少？",
+          "ok": "15",
+          "w1": "27",
+          "w2": "12",
+          "w3": "9",
+          "reason": "以 $6$ 为腰时，$2\\times 6>3$，可得周长 $15$。以 $3$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $15$。",
+          "val_w": 6
         },
         {
           "val_v": 4,
-          "sc": "等腰三角形有两个不同的边长 $4$ 和 $9$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $4$ 和 $9$。所有可能的不同周长之和是多少？",
           "ok": "22",
-          "w1": "17",
-          "w2": "13",
-          "w3": "20",
-          "reason": "若较短边是腰，两腰和 $8$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "39",
+          "w2": "17",
+          "w3": "13",
+          "reason": "以 $9$ 为腰时，$2\\times 9>4$，可得周长 $22$。以 $4$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $22$。",
+          "val_w": 9
         },
         {
           "val_v": 5,
-          "sc": "等腰三角形有两个不同的边长 $5$ 和 $11$。求周长。",
-          "ok": "27",
-          "w1": "21",
-          "w2": "16",
-          "w3": "25",
-          "reason": "若较短边是腰，两腰和 $10$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $5$ 和 $9$。所有可能的不同周长之和是多少？",
+          "ok": "42",
+          "w1": "23",
+          "w2": "19",
+          "w3": "14",
+          "reason": "以 $9$ 为腰时，$2\\times 9>5$，可得周长 $23$。以 $5$ 为腰时，两腰和大于底边，可得另一个周长 $19$。故所有可行周长的和为 $42$。",
+          "val_w": 9
         },
         {
           "val_v": 6,
-          "sc": "等腰三角形有两个不同的边长 $6$ 和 $13$。求周长。",
-          "ok": "32",
-          "w1": "25",
-          "w2": "19",
-          "w3": "30",
-          "reason": "若较短边是腰，两腰和 $12$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $6$ 和 $12$。所有可能的不同周长之和是多少？",
+          "ok": "30",
+          "w1": "54",
+          "w2": "24",
+          "w3": "18",
+          "reason": "以 $12$ 为腰时，$2\\times 12>6$，可得周长 $30$。以 $6$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $30$。",
+          "val_w": 12
         },
         {
           "val_v": 7,
-          "sc": "等腰三角形有两个不同的边长 $7$ 和 $15$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $7$ 和 $15$。所有可能的不同周长之和是多少？",
           "ok": "37",
-          "w1": "29",
-          "w2": "22",
-          "w3": "35",
-          "reason": "若较短边是腰，两腰和 $14$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "66",
+          "w2": "29",
+          "w3": "22",
+          "reason": "以 $15$ 为腰时，$2\\times 15>7$，可得周长 $37$。以 $7$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $37$。",
+          "val_w": 15
         },
         {
           "val_v": 8,
-          "sc": "等腰三角形有两个不同的边长 $8$ 和 $17$。求周长。",
-          "ok": "42",
-          "w1": "33",
-          "w2": "25",
-          "w3": "40",
-          "reason": "若较短边是腰，两腰和 $16$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $8$ 和 $15$。所有可能的不同周长之和是多少？",
+          "ok": "69",
+          "w1": "38",
+          "w2": "31",
+          "w3": "23",
+          "reason": "以 $15$ 为腰时，$2\\times 15>8$，可得周长 $38$。以 $8$ 为腰时，两腰和大于底边，可得另一个周长 $31$。故所有可行周长的和为 $69$。",
+          "val_w": 15
         },
         {
           "val_v": 9,
-          "sc": "等腰三角形有两个不同的边长 $9$ 和 $19$。求周长。",
-          "ok": "47",
-          "w1": "37",
-          "w2": "28",
-          "w3": "45",
-          "reason": "若较短边是腰，两腰和 $18$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $9$ 和 $18$。所有可能的不同周长之和是多少？",
+          "ok": "45",
+          "w1": "81",
+          "w2": "36",
+          "w3": "27",
+          "reason": "以 $18$ 为腰时，$2\\times 18>9$，可得周长 $45$。以 $9$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $45$。",
+          "val_w": 18
         },
         {
           "val_v": 10,
-          "sc": "等腰三角形有两个不同的边长 $10$ 和 $21$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $10$ 和 $21$。所有可能的不同周长之和是多少？",
           "ok": "52",
-          "w1": "41",
-          "w2": "31",
-          "w3": "50",
-          "reason": "若较短边是腰，两腰和 $20$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "93",
+          "w2": "41",
+          "w3": "31",
+          "reason": "以 $21$ 为腰时，$2\\times 21>10$，可得周长 $52$。以 $10$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $52$。",
+          "val_w": 21
         },
         {
           "val_v": 11,
-          "sc": "等腰三角形有两个不同的边长 $11$ 和 $23$。求周长。",
-          "ok": "57",
-          "w1": "45",
-          "w2": "34",
-          "w3": "55",
-          "reason": "若较短边是腰，两腰和 $22$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $11$ 和 $21$。所有可能的不同周长之和是多少？",
+          "ok": "96",
+          "w1": "53",
+          "w2": "43",
+          "w3": "32",
+          "reason": "以 $21$ 为腰时，$2\\times 21>11$，可得周长 $53$。以 $11$ 为腰时，两腰和大于底边，可得另一个周长 $43$。故所有可行周长的和为 $96$。",
+          "val_w": 21
         },
         {
           "val_v": 12,
-          "sc": "等腰三角形有两个不同的边长 $12$ 和 $25$。求周长。",
-          "ok": "62",
-          "w1": "49",
-          "w2": "37",
-          "w3": "60",
-          "reason": "若较短边是腰，两腰和 $24$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $12$ 和 $24$。所有可能的不同周长之和是多少？",
+          "ok": "60",
+          "w1": "108",
+          "w2": "48",
+          "w3": "36",
+          "reason": "以 $24$ 为腰时，$2\\times 24>12$，可得周长 $60$。以 $12$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $60$。",
+          "val_w": 24
         },
         {
           "val_v": 13,
-          "sc": "等腰三角形有两个不同的边长 $13$ 和 $27$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $13$ 和 $27$。所有可能的不同周长之和是多少？",
           "ok": "67",
-          "w1": "53",
-          "w2": "40",
-          "w3": "65",
-          "reason": "若较短边是腰，两腰和 $26$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "120",
+          "w2": "53",
+          "w3": "40",
+          "reason": "以 $27$ 为腰时，$2\\times 27>13$，可得周长 $67$。以 $13$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $67$。",
+          "val_w": 27
         },
         {
           "val_v": 14,
-          "sc": "等腰三角形有两个不同的边长 $14$ 和 $29$。求周长。",
-          "ok": "72",
-          "w1": "57",
-          "w2": "43",
-          "w3": "70",
-          "reason": "若较短边是腰，两腰和 $28$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $14$ 和 $27$。所有可能的不同周长之和是多少？",
+          "ok": "123",
+          "w1": "68",
+          "w2": "55",
+          "w3": "41",
+          "reason": "以 $27$ 为腰时，$2\\times 27>14$，可得周长 $68$。以 $14$ 为腰时，两腰和大于底边，可得另一个周长 $55$。故所有可行周长的和为 $123$。",
+          "val_w": 27
         },
         {
           "val_v": 15,
-          "sc": "等腰三角形有两个不同的边长 $15$ 和 $31$。求周长。",
-          "ok": "77",
-          "w1": "61",
-          "w2": "46",
-          "w3": "75",
-          "reason": "若较短边是腰，两腰和 $30$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $15$ 和 $30$。所有可能的不同周长之和是多少？",
+          "ok": "75",
+          "w1": "135",
+          "w2": "60",
+          "w3": "45",
+          "reason": "以 $30$ 为腰时，$2\\times 30>15$，可得周长 $75$。以 $15$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $75$。",
+          "val_w": 30
         },
         {
           "val_v": 16,
-          "sc": "等腰三角形有两个不同的边长 $16$ 和 $33$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $16$ 和 $33$。所有可能的不同周长之和是多少？",
           "ok": "82",
-          "w1": "65",
-          "w2": "49",
-          "w3": "80",
-          "reason": "若较短边是腰，两腰和 $32$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "147",
+          "w2": "65",
+          "w3": "49",
+          "reason": "以 $33$ 为腰时，$2\\times 33>16$，可得周长 $82$。以 $16$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $82$。",
+          "val_w": 33
         },
         {
           "val_v": 17,
-          "sc": "等腰三角形有两个不同的边长 $17$ 和 $35$。求周长。",
-          "ok": "87",
-          "w1": "69",
-          "w2": "52",
-          "w3": "85",
-          "reason": "若较短边是腰，两腰和 $34$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $17$ 和 $33$。所有可能的不同周长之和是多少？",
+          "ok": "150",
+          "w1": "83",
+          "w2": "67",
+          "w3": "50",
+          "reason": "以 $33$ 为腰时，$2\\times 33>17$，可得周长 $83$。以 $17$ 为腰时，两腰和大于底边，可得另一个周长 $67$。故所有可行周长的和为 $150$。",
+          "val_w": 33
         },
         {
           "val_v": 18,
-          "sc": "等腰三角形有两个不同的边长 $18$ 和 $37$。求周长。",
-          "ok": "92",
-          "w1": "73",
-          "w2": "55",
-          "w3": "90",
-          "reason": "若较短边是腰，两腰和 $36$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $18$ 和 $36$。所有可能的不同周长之和是多少？",
+          "ok": "90",
+          "w1": "162",
+          "w2": "72",
+          "w3": "54",
+          "reason": "以 $36$ 为腰时，$2\\times 36>18$，可得周长 $90$。以 $18$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $90$。",
+          "val_w": 36
         },
         {
           "val_v": 19,
-          "sc": "等腰三角形有两个不同的边长 $19$ 和 $39$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $19$ 和 $39$。所有可能的不同周长之和是多少？",
           "ok": "97",
-          "w1": "77",
-          "w2": "58",
-          "w3": "95",
-          "reason": "若较短边是腰，两腰和 $38$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "174",
+          "w2": "77",
+          "w3": "58",
+          "reason": "以 $39$ 为腰时，$2\\times 39>19$，可得周长 $97$。以 $19$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $97$。",
+          "val_w": 39
         },
         {
           "val_v": 20,
-          "sc": "等腰三角形有两个不同的边长 $20$ 和 $41$。求周长。",
-          "ok": "102",
-          "w1": "81",
-          "w2": "61",
-          "w3": "100",
-          "reason": "若较短边是腰，两腰和 $40$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $20$ 和 $39$。所有可能的不同周长之和是多少？",
+          "ok": "177",
+          "w1": "98",
+          "w2": "79",
+          "w3": "59",
+          "reason": "以 $39$ 为腰时，$2\\times 39>20$，可得周长 $98$。以 $20$ 为腰时，两腰和大于底边，可得另一个周长 $79$。故所有可行周长的和为 $177$。",
+          "val_w": 39
         },
         {
           "val_v": 21,
-          "sc": "等腰三角形有两个不同的边长 $21$ 和 $43$。求周长。",
-          "ok": "107",
-          "w1": "85",
-          "w2": "64",
-          "w3": "105",
-          "reason": "若较短边是腰，两腰和 $42$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $21$ 和 $42$。所有可能的不同周长之和是多少？",
+          "ok": "105",
+          "w1": "189",
+          "w2": "84",
+          "w3": "63",
+          "reason": "以 $42$ 为腰时，$2\\times 42>21$，可得周长 $105$。以 $21$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $105$。",
+          "val_w": 42
         },
         {
           "val_v": 22,
-          "sc": "等腰三角形有两个不同的边长 $22$ 和 $45$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $22$ 和 $45$。所有可能的不同周长之和是多少？",
           "ok": "112",
-          "w1": "89",
-          "w2": "67",
-          "w3": "110",
-          "reason": "若较短边是腰，两腰和 $44$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "201",
+          "w2": "89",
+          "w3": "67",
+          "reason": "以 $45$ 为腰时，$2\\times 45>22$，可得周长 $112$。以 $22$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $112$。",
+          "val_w": 45
         },
         {
           "val_v": 23,
-          "sc": "等腰三角形有两个不同的边长 $23$ 和 $47$。求周长。",
-          "ok": "117",
-          "w1": "93",
-          "w2": "70",
-          "w3": "115",
-          "reason": "若较短边是腰，两腰和 $46$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $23$ 和 $45$。所有可能的不同周长之和是多少？",
+          "ok": "204",
+          "w1": "113",
+          "w2": "91",
+          "w3": "68",
+          "reason": "以 $45$ 为腰时，$2\\times 45>23$，可得周长 $113$。以 $23$ 为腰时，两腰和大于底边，可得另一个周长 $91$。故所有可行周长的和为 $204$。",
+          "val_w": 45
         },
         {
           "val_v": 24,
-          "sc": "等腰三角形有两个不同的边长 $24$ 和 $49$。求周长。",
-          "ok": "122",
-          "w1": "97",
-          "w2": "73",
-          "w3": "120",
-          "reason": "若较短边是腰，两腰和 $48$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $24$ 和 $48$。所有可能的不同周长之和是多少？",
+          "ok": "120",
+          "w1": "216",
+          "w2": "96",
+          "w3": "72",
+          "reason": "以 $48$ 为腰时，$2\\times 48>24$，可得周长 $120$。以 $24$ 为腰时，两腰和等于底边，三点共线，不成三角形。故所有可行周长的和为 $120$。",
+          "val_w": 48
         },
         {
           "val_v": 25,
-          "sc": "等腰三角形有两个不同的边长 $25$ 和 $51$。求周长。",
+          "sc": "等腰三角形的两条边长分别为 $25$ 和 $51$。所有可能的不同周长之和是多少？",
           "ok": "127",
-          "w1": "101",
-          "w2": "76",
-          "w3": "125",
-          "reason": "若较短边是腰，两腰和 $50$ 小于底边，不能成形，故较长边为腰。"
+          "w1": "228",
+          "w2": "101",
+          "w3": "76",
+          "reason": "以 $51$ 为腰时，$2\\times 51>25$，可得周长 $127$。以 $25$ 为腰时，两腰和小于底边，不成三角形。故所有可行周长的和为 $127$。",
+          "val_w": 51
         },
         {
           "val_v": 26,
-          "sc": "等腰三角形有两个不同的边长 $26$ 和 $53$。求周长。",
-          "ok": "132",
-          "w1": "105",
-          "w2": "79",
-          "w3": "130",
-          "reason": "若较短边是腰，两腰和 $52$ 小于底边，不能成形，故较长边为腰。"
+          "sc": "等腰三角形的两条边长分别为 $26$ 和 $51$。所有可能的不同周长之和是多少？",
+          "ok": "231",
+          "w1": "128",
+          "w2": "103",
+          "w3": "77",
+          "reason": "以 $51$ 为腰时，$2\\times 51>26$，可得周长 $128$。以 $26$ 为腰时，两腰和大于底边，可得另一个周长 $103$。故所有可行周长的和为 $231$。",
+          "val_w": 51
         }
       ],
       "stem_zh_template": "{sc}",
@@ -15421,46 +15446,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t10.s3",
-          "prompt_zh": "只给等腰三角形两种不同的边长，求周长时应如何分析？",
-          "action_zh": "两种腰底安排都考察并验三边关系。",
-          "why_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+          "prompt_zh": "等腰三角形中，如果较短边长为 $s$、较长边长为 $l$，短边能作腰的条件是什么？",
+          "action_zh": "$2s>l$。",
+          "why_zh": "两腰都是短边时，必须保证两腰的和严格大于底边。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "长边一定是底边",
-            "B": "两种腰底安排都考察并验三边关系",
-            "C": "短边一定是腰"
+            "A": "$2s=l$",
+            "B": "$2s>l$",
+            "C": "$2s<l$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_isosceles_case_split_miss",
-            "C": "jm_tri_side_ineq_eq_ok"
+            "A": "jm_tri_side_ineq_eq_ok",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行。",
-              "text_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行。"
+              "prompt_zh": "三根线段刚好排成一条直线，会有面积吗？",
+              "text_zh": "三根线段刚好排成一条直线，会有面积吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "给出一个未标明位置的锐角时要考虑它为顶角或底角吗？",
-              "text_zh": "给出一个未标明位置的锐角时要考虑它为顶角或底角吗？",
+              "prompt_zh": "等腰三角形中的直角可以是底角吗？",
+              "text_zh": "等腰三角形中的直角可以是底角吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "可以",
+                "不可以"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不可以",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两种腰底安排都考察并验三边关系。边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
-              "text_zh": "两种腰底安排都考察并验三边关系。边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。"
+              "prompt_zh": "$2s>l$。两腰都是短边时，必须保证两腰的和严格大于底边。",
+              "text_zh": "$2s>l$。两腰都是短边时，必须保证两腰的和严格大于底边。"
             }
           ]
         },
@@ -15470,7 +15495,7 @@
           "kc_id": "j_math.u06.t10.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+          "why_zh": "交换腰和底的角色，逐一验证三边关系。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -15483,34 +15508,34 @@
           "distractor_misconceptions": {
             "A": "jm_isosceles_case_split_miss",
             "C": "jm_tri_side_ineq_eq_ok",
-            "D": "jm_ineq_endpt_open_closed"
+            "D": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
-              "text_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。"
+              "prompt_zh": "先任选一个已知长度作腰，另一个作底。",
+              "text_zh": "先任选一个已知长度作腰，另一个作底。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只给等腰三角形两种不同的边长，求周长时应如何分析？",
-              "text_zh": "只给等腰三角形两种不同的边长，求周长时应如何分析？",
+              "prompt_zh": "等腰三角形中，如果较短边长为 $s$、较长边长为 $l$，短边能作腰的条件是什么？",
+              "text_zh": "等腰三角形中，如果较短边长为 $s$、较长边长为 $l$，短边能作腰的条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "长边一定是底边",
-                "两种腰底安排都考察并验三边关系",
-                "短边一定是腰"
+                "$2s=l$",
+                "$2s>l$",
+                "$2s<l$"
               ],
-              "sub_expected": "两种腰底安排都考察并验三边关系",
+              "sub_expected": "$2s>l$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -15534,7 +15559,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "eedi_choices": [
@@ -15560,13 +15585,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_ineq_endpt_open_closed"
+          "misconception_code": "coefficient_dropped"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+          "point_zh": "交换腰和底的角色，逐一验证三边关系。",
           "required": true
         },
         {
@@ -15576,11 +15601,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行。",
+          "point_zh": "先任选一个已知长度作腰，另一个作底。",
           "required": false
         }
       ],
-      "reference_solver": "sympy:val_v+2*(2*val_v+1)",
+      "reference_solver": "sympy:val_v+2*val_w+Piecewise((2*val_v+val_w,2*val_v>val_w),(0,True))",
       "unseen_transfer": {
         "sub_kc_id": "j_math.u06.t10.s3",
         "atlas_kc_id": "j_math.u06.t10.s3",
@@ -15594,30 +15619,30 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "等腰三角形有一个角为 $2^\\circ$。它若是底角，顶角是多少度？",
-        "expected_answer": "176",
-        "final_answer": "176",
-        "action_zh": "两个底角各为 $2^\\circ$，用内角和减去它们。",
-        "why_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+        "stem_zh": "等腰三角形有一个角为 $52^\\circ$。它若是底角，顶角是多少度？",
+        "expected_answer": "76",
+        "final_answer": "76",
+        "action_zh": "若 $52^\\circ$ 为底角，则顶角为 $180^\\circ-2\\times52^\\circ=76^\\circ$。",
+        "why_zh": "先确定题目指定的是顶角还是底角。",
         "final_options": [
           {
             "key": "A",
-            "text": "89",
+            "text": "64",
             "misconception_code": "jm_isosceles_case_split_miss"
           },
           {
             "key": "B",
-            "text": "178",
-            "misconception_code": "jm_tri_side_ineq_eq_ok"
+            "text": "128",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "C",
-            "text": "88",
-            "misconception_code": "jm_ineq_endpt_open_closed"
+            "text": "104",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "176",
+            "text": "76",
             "is_correct": "true"
           }
         ],
@@ -15626,14 +15651,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t10.s3",
-            "prompt_zh": "给出一个未标明位置的锐角时要考虑它为顶角或底角吗？",
-            "action_zh": "是。边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
-            "why_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+            "prompt_zh": "等腰三角形中的直角可以是底角吗？",
+            "action_zh": "不可以。",
+            "why_zh": "两个底角相等，若都是直角，顶角将为零度，三角形退化。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "可以",
+              "B": "不可以"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -15643,28 +15668,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行",
-                "text_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行"
+                "prompt_zh": "两底角相加后还给顶角留下多少度？",
+                "text_zh": "两底角相加后还给顶角留下多少度？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只给等腰三角形两种不同的边长，求周长时应如何分析？",
-                "text_zh": "只给等腰三角形两种不同的边长，求周长时应如何分析？",
+                "prompt_zh": "等腰三角形中，如果较短边长为 $s$、较长边长为 $l$，短边能作腰的条件是什么？",
+                "text_zh": "等腰三角形中，如果较短边长为 $s$、较长边长为 $l$，短边能作腰的条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两种腰底安排都考察并验三边关系",
-                  "短边一定是腰",
-                  "长边一定是底边"
+                  "$2s=l$",
+                  "$2s>l$",
+                  "$2s<l$"
                 ],
-                "sub_expected": "两种腰底安排都考察并验三边关系",
+                "sub_expected": "$2s>l$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
-                "text_zh": "是。边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。"
+                "prompt_zh": "不可以。两个底角相等，若都是直角，顶角将为零度，三角形退化。",
+                "text_zh": "不可以。两个底角相等，若都是直角，顶角将为零度，三角形退化。"
               }
             ]
           },
@@ -15672,48 +15697,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "j_math.u06.t10.s3",
-            "prompt_zh": "等腰三角形有一个角为 $2^\\circ$。它若是底角，顶角是多少度？",
-            "action_zh": "两个底角各为 $2^\\circ$，用内角和减去它们。",
-            "why_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+            "prompt_zh": "等腰三角形有一个角为 $52^\\circ$。它若是底角，顶角是多少度？",
+            "action_zh": "若 $52^\\circ$ 为底角，则顶角为 $180^\\circ-2\\times52^\\circ=76^\\circ$。",
+            "why_zh": "先确定题目指定的是顶角还是底角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "89",
-              "B": "178",
-              "C": "88",
-              "D": "176"
+              "A": "64",
+              "B": "128",
+              "C": "104",
+              "D": "76"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
               "A": "jm_isosceles_case_split_miss",
-              "B": "jm_tri_side_ineq_eq_ok",
-              "C": "jm_ineq_endpt_open_closed"
+              "B": "coefficient_dropped",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
-                "text_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。"
+                "prompt_zh": "两个底角的度数各是多少？",
+                "text_zh": "两个底角的度数各是多少？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给出一个未标明位置的锐角时要考虑它为顶角或底角吗？",
-                "text_zh": "给出一个未标明位置的锐角时要考虑它为顶角或底角吗？",
+                "prompt_zh": "等腰三角形中的直角可以是底角吗？",
+                "text_zh": "等腰三角形中的直角可以是底角吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "可以",
+                  "不可以"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不可以",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个底角各为 $2^\\circ$，用内角和减去它们。因此，答案为$176$。",
-                "text_zh": "两个底角各为 $2^\\circ$，用内角和减去它们。因此，答案为$176$。"
+                "prompt_zh": "若 $52^\\circ$ 为底角，则顶角为 $180^\\circ-2\\times52^\\circ=76^\\circ$。所以选 76。",
+                "text_zh": "若 $52^\\circ$ 为底角，则顶角为 $180^\\circ-2\\times52^\\circ=76^\\circ$。所以选 76。"
               }
             ]
           }
@@ -15721,21 +15746,21 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "边长未知对应位置时先分腰与底，角度未知位置时先分顶角与底角，再排除不能成三角形的情况。",
+            "point_zh": "先确定题目指定的是顶角还是底角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个底角各为 $2^\\circ$，用内角和减去它们。",
+            "point_zh": "若 $52^\\circ$ 为底角，则顶角为 $180^\\circ-2\\times52^\\circ=76^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "边长为 $3,7$ 时，$3,3,7$ 不成立，只有 $7,7,3$ 可行。",
+            "point_zh": "两个底角的度数各是多少？",
             "required": false
           }
         ],
-        "reference_solver": "sympy:solve(x+2*2-180,x)[0]"
+        "reference_solver": "sympy:solve(x+2*52-180,x)[0]"
       },
       "variants_count": 25,
       "verified_50_seeds": true,
@@ -15759,254 +15784,254 @@
       "symbolic_proof_mode": "rubric_and_audit",
       "variant_pool": [
         {
-          "val_v": 2,
-          "val_w": 3,
-          "sc": "已知等腰三角形底边长 $4$、底边上的高长 $3$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $3$ 的点",
-          "w1": "在底边上向一端量 $3$",
-          "w2": "在底边一端的垂线上量 $3$",
-          "w3": "延长底边 $2$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 25,
+          "val_w": 0,
+          "sc": "已画好长为 $50$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "已知等腰三角形底边长 $6$、底边上的高长 $4$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $4$ 的点",
-          "w1": "在底边上向一端量 $4$",
-          "w2": "在底边一端的垂线上量 $4$",
-          "w3": "延长底边 $3$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $6$ 的水平底边，要求底边上的高为 $4$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "已知等腰三角形底边长 $8$、底边上的高长 $5$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $5$ 的点",
-          "w1": "在底边上向一端量 $5$",
-          "w2": "在底边一端的垂线上量 $5$",
-          "w3": "延长底边 $4$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $8$ 的水平底边，要求底边上的高为 $5$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "已知等腰三角形底边长 $10$、底边上的高长 $6$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $6$ 的点",
-          "w1": "在底边上向一端量 $6$",
-          "w2": "在底边一端的垂线上量 $6$",
-          "w3": "延长底边 $5$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $10$ 的水平底边，要求底边上的高为 $6$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 6,
-          "val_w": 7,
-          "sc": "已知等腰三角形底边长 $12$、底边上的高长 $7$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $7$ 的点",
-          "w1": "在底边上向一端量 $7$",
-          "w2": "在底边一端的垂线上量 $7$",
-          "w3": "延长底边 $6$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 29,
+          "val_w": 0,
+          "sc": "已画好长为 $58$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "已知等腰三角形底边长 $14$、底边上的高长 $8$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $8$ 的点",
-          "w1": "在底边上向一端量 $8$",
-          "w2": "在底边一端的垂线上量 $8$",
-          "w3": "延长底边 $7$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $14$ 的水平底边，要求底边上的高为 $8$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "已知等腰三角形底边长 $16$、底边上的高长 $9$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $9$ 的点",
-          "w1": "在底边上向一端量 $9$",
-          "w2": "在底边一端的垂线上量 $9$",
-          "w3": "延长底边 $8$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $16$ 的水平底边，要求底边上的高为 $9$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "已知等腰三角形底边长 $18$、底边上的高长 $10$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $10$ 的点",
-          "w1": "在底边上向一端量 $10$",
-          "w2": "在底边一端的垂线上量 $10$",
-          "w3": "延长底边 $9$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $18$ 的水平底边，要求底边上的高为 $10$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 10,
-          "val_w": 11,
-          "sc": "已知等腰三角形底边长 $20$、底边上的高长 $11$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $11$ 的点",
-          "w1": "在底边上向一端量 $11$",
-          "w2": "在底边一端的垂线上量 $11$",
-          "w3": "延长底边 $10$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 33,
+          "val_w": 0,
+          "sc": "已画好长为 $66$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "已知等腰三角形底边长 $22$、底边上的高长 $12$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $12$ 的点",
-          "w1": "在底边上向一端量 $12$",
-          "w2": "在底边一端的垂线上量 $12$",
-          "w3": "延长底边 $11$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $22$ 的水平底边，要求底边上的高为 $12$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "已知等腰三角形底边长 $24$、底边上的高长 $13$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $13$ 的点",
-          "w1": "在底边上向一端量 $13$",
-          "w2": "在底边一端的垂线上量 $13$",
-          "w3": "延长底边 $12$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $24$ 的水平底边，要求底边上的高为 $13$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "已知等腰三角形底边长 $26$、底边上的高长 $14$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $14$ 的点",
-          "w1": "在底边上向一端量 $14$",
-          "w2": "在底边一端的垂线上量 $14$",
-          "w3": "延长底边 $13$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $26$ 的水平底边，要求底边上的高为 $14$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 2,
-          "val_w": 4,
-          "sc": "已知等腰三角形底边长 $4$、底边上的高长 $4$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $4$ 的点",
-          "w1": "在底边上向一端量 $4$",
-          "w2": "在底边一端的垂线上量 $4$",
-          "w3": "延长底边 $2$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 37,
+          "val_w": 0,
+          "sc": "已画好长为 $74$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "已知等腰三角形底边长 $6$、底边上的高长 $5$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $5$ 的点",
-          "w1": "在底边上向一端量 $5$",
-          "w2": "在底边一端的垂线上量 $5$",
-          "w3": "延长底边 $3$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $6$ 的水平底边，要求底边上的高为 $5$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "已知等腰三角形底边长 $8$、底边上的高长 $6$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $6$ 的点",
-          "w1": "在底边上向一端量 $6$",
-          "w2": "在底边一端的垂线上量 $6$",
-          "w3": "延长底边 $4$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $8$ 的水平底边，要求底边上的高为 $6$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "已知等腰三角形底边长 $10$、底边上的高长 $7$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $7$ 的点",
-          "w1": "在底边上向一端量 $7$",
-          "w2": "在底边一端的垂线上量 $7$",
-          "w3": "延长底边 $5$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $10$ 的水平底边，要求底边上的高为 $7$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 6,
-          "val_w": 8,
-          "sc": "已知等腰三角形底边长 $12$、底边上的高长 $8$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $8$ 的点",
-          "w1": "在底边上向一端量 $8$",
-          "w2": "在底边一端的垂线上量 $8$",
-          "w3": "延长底边 $6$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 41,
+          "val_w": 0,
+          "sc": "已画好长为 $82$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 7,
           "val_w": 9,
-          "sc": "已知等腰三角形底边长 $14$、底边上的高长 $9$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $9$ 的点",
-          "w1": "在底边上向一端量 $9$",
-          "w2": "在底边一端的垂线上量 $9$",
-          "w3": "延长底边 $7$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $14$ 的水平底边，要求底边上的高为 $9$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 8,
           "val_w": 10,
-          "sc": "已知等腰三角形底边长 $16$、底边上的高长 $10$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $10$ 的点",
-          "w1": "在底边上向一端量 $10$",
-          "w2": "在底边一端的垂线上量 $10$",
-          "w3": "延长底边 $8$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $16$ 的水平底边，要求底边上的高为 $10$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 9,
           "val_w": 11,
-          "sc": "已知等腰三角形底边长 $18$、底边上的高长 $11$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $11$ 的点",
-          "w1": "在底边上向一端量 $11$",
-          "w2": "在底边一端的垂线上量 $11$",
-          "w3": "延长底边 $9$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $18$ 的水平底边，要求底边上的高为 $11$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 10,
-          "val_w": 12,
-          "sc": "已知等腰三角形底边长 $20$、底边上的高长 $12$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $12$ 的点",
-          "w1": "在底边上向一端量 $12$",
-          "w2": "在底边一端的垂线上量 $12$",
-          "w3": "延长底边 $10$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 45,
+          "val_w": 0,
+          "sc": "已画好长为 $90$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         },
         {
           "val_v": 11,
           "val_w": 13,
-          "sc": "已知等腰三角形底边长 $22$、底边上的高长 $13$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $13$ 的点",
-          "w1": "在底边上向一端量 $13$",
-          "w2": "在底边一端的垂线上量 $13$",
-          "w3": "延长底边 $11$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $22$ 的水平底边，要求底边上的高为 $13$。在底边上方，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "1",
+          "w1": "0",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，只有上方的点符合要求。"
         },
         {
           "val_v": 12,
           "val_w": 14,
-          "sc": "已知等腰三角形底边长 $24$、底边上的高长 $14$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $14$ 的点",
-          "w1": "在底边上向一端量 $14$",
-          "w2": "在底边一端的垂线上量 $14$",
-          "w3": "延长底边 $12$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $24$ 的水平底边，要求底边上的高为 $14$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
           "val_v": 13,
           "val_w": 15,
-          "sc": "已知等腰三角形底边长 $26$、底边上的高长 $15$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $15$ 的点",
-          "w1": "在底边上向一端量 $15$",
-          "w2": "在底边一端的垂线上量 $15$",
-          "w3": "延长底边 $13$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "sc": "已画好长为 $26$ 的水平底边，要求底边上的高为 $15$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "2",
+          "w1": "0",
+          "w2": "1",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。给定正的高后，底边两侧各有一个符合要求的点。"
         },
         {
-          "val_v": 2,
-          "val_w": 5,
-          "sc": "已知等腰三角形底边长 $4$、底边上的高长 $5$。作图先取底边中点 $M$，顶点应怎样确定？",
-          "ok": "在底边的中垂线上截取到 $M$ 距离为 $5$ 的点",
-          "w1": "在底边上向一端量 $5$",
-          "w2": "在底边一端的垂线上量 $5$",
-          "w3": "延长底边 $2$",
-          "reason": "中垂线上各点到两端等距，从中点量取给定高就得到符合条件的顶点。"
+          "val_v": 49,
+          "val_w": 0,
+          "sc": "已画好长为 $98$ 的水平底边，要求底边上的高为 $0$。在整个平面内，能作出非退化等腰三角形的顶点位置有几个？",
+          "ok": "0",
+          "w1": "1",
+          "w2": "2",
+          "w3": "3",
+          "reason": "顶点位于底边的垂直平分线上，且到中点的距离就是高。若高为零，顶点将与底边中点重合，图形退化。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -16016,46 +16041,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t10.s4",
-          "prompt_zh": "把给定底边和正高转化为尺规作图时，哪个点是量取高的起点？",
-          "action_zh": "底边中点。",
-          "why_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+          "prompt_zh": "给定底边两个端点，等腰三角形的顶点应在哪条直线上？",
+          "action_zh": "底边的中垂线。",
+          "why_zh": "顶点到两个端点的距离相等，所以在底边的垂直平分线上。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "底边右端点",
-            "B": "底边左端点",
-            "C": "底边中点"
+            "A": "底边所在直线",
+            "B": "过端点的垂线",
+            "C": "底边的中垂线"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "jm_isosceles_case_split_miss",
+            "A": "jm_tri_side_ineq_eq_ok",
             "B": "jm_perp_bisector_vs_midline"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四。",
-              "text_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四。"
+              "prompt_zh": "哪一条直线上的点都到两个端点等距？",
+              "text_zh": "哪一条直线上的点都到两个端点等距？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "底边的中垂线保证顶点到两底角顶点等距吗？",
-              "text_zh": "底边的中垂线保证顶点到两底角顶点等距吗？",
+              "prompt_zh": "沿底边翻折一个非退化的等腰三角形，顶点还在原来的位置吗？",
+              "text_zh": "沿底边翻折一个非退化的等腰三角形，顶点还在原来的位置吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "还在",
+                "不在"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不在",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "底边中点。先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
-              "text_zh": "底边中点。先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。"
+              "prompt_zh": "底边的中垂线。顶点到两个端点的距离相等，所以在底边的垂直平分线上。",
+              "text_zh": "底边的中垂线。顶点到两个端点的距离相等，所以在底边的垂直平分线上。"
             }
           ]
         },
@@ -16065,7 +16090,7 @@
           "kc_id": "j_math.u06.t10.s4",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+          "why_zh": "由等距关系找到顶点所在直线，再处理正高度与位置限制。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -16076,29 +16101,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_tri_alt_outside_miss",
+            "A": "formula_misapplied",
             "C": "jm_isosceles_case_split_miss",
-            "D": "jm_perp_bisector_vs_midline"
+            "D": "jm_tri_side_ineq_eq_ok"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
-              "text_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。"
+              "prompt_zh": "顶点能与底边中点重合吗？",
+              "text_zh": "顶点能与底边中点重合吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把给定底边和正高转化为尺规作图时，哪个点是量取高的起点？",
-              "text_zh": "把给定底边和正高转化为尺规作图时，哪个点是量取高的起点？",
+              "prompt_zh": "给定底边两个端点，等腰三角形的顶点应在哪条直线上？",
+              "text_zh": "给定底边两个端点，等腰三角形的顶点应在哪条直线上？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "底边右端点",
-                "底边左端点",
-                "底边中点"
+                "底边所在直线",
+                "过端点的垂线",
+                "底边的中垂线"
               ],
-              "sub_expected": "底边中点",
+              "sub_expected": "底边的中垂线",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -16114,7 +16139,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -16129,7 +16154,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "eedi_choices": [
@@ -16137,7 +16162,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "jm_tri_alt_outside_miss"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -16155,13 +16180,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_perp_bisector_vs_midline"
+          "misconception_code": "jm_tri_side_ineq_eq_ok"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+          "point_zh": "由等距关系找到顶点所在直线，再处理正高度与位置限制。",
           "required": true
         },
         {
@@ -16171,7 +16196,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四。",
+          "point_zh": "顶点能与底边中点重合吗？",
           "required": false
         }
       ],
@@ -16189,30 +16214,30 @@
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
         "stem_zh": "底边长 $2$、底边上的高为 $3$，不限定在底边哪一侧作等腰三角形。顶点位置有几个？",
-        "expected_answer": "两个",
-        "final_answer": "两个",
-        "action_zh": "以底边中点为圆心、高为半径作圆，与中垂线有两个交点，分居两侧。",
-        "why_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+        "expected_answer": "2",
+        "final_answer": "2",
+        "action_zh": "顶点在底边的垂直平分线上，且到中点的距离为 $3$。底边两侧各有一个顶点。",
+        "why_zh": "固定底边端点，分别检查两侧能否作图。",
         "final_options": [
           {
             "key": "A",
-            "text": "零个",
-            "misconception_code": "jm_isosceles_case_split_miss"
+            "text": "0",
+            "misconception_code": "jm_tri_side_ineq_eq_ok"
           },
           {
             "key": "B",
-            "text": "两个",
+            "text": "2",
             "is_correct": "true"
           },
           {
             "key": "C",
-            "text": "一个",
-            "misconception_code": "jm_perp_bisector_vs_midline"
+            "text": "1",
+            "misconception_code": "jm_isosceles_case_split_miss"
           },
           {
             "key": "D",
-            "text": "无穷多个",
-            "misconception_code": "jm_tri_alt_outside_miss"
+            "text": "无穷多",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -16220,45 +16245,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t10.s4",
-            "prompt_zh": "底边的中垂线保证顶点到两底角顶点等距吗？",
-            "action_zh": "是。先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
-            "why_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+            "prompt_zh": "沿底边翻折一个非退化的等腰三角形，顶点还在原来的位置吗？",
+            "action_zh": "不在。",
+            "why_zh": "顶点不在底边所在直线上，翻折后它会移到另一侧。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "还在",
+              "B": "不在"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_perp_bisector_vs_midline"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四",
-                "text_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四"
+                "prompt_zh": "顶点到底边的距离大于零吗？",
+                "text_zh": "顶点到底边的距离大于零吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把给定底边和正高转化为尺规作图时，哪个点是量取高的起点？",
-                "text_zh": "把给定底边和正高转化为尺规作图时，哪个点是量取高的起点？",
+                "prompt_zh": "给定底边两个端点，等腰三角形的顶点应在哪条直线上？",
+                "text_zh": "给定底边两个端点，等腰三角形的顶点应在哪条直线上？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "底边右端点",
-                  "底边左端点",
-                  "底边中点"
+                  "底边所在直线",
+                  "过端点的垂线",
+                  "底边的中垂线"
                 ],
-                "sub_expected": "底边中点",
+                "sub_expected": "底边的中垂线",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
-                "text_zh": "是。先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。"
+                "prompt_zh": "不在。顶点不在底边所在直线上，翻折后它会移到另一侧。",
+                "text_zh": "不在。顶点不在底边所在直线上，翻折后它会移到另一侧。"
               }
             ]
           },
@@ -16267,47 +16292,47 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t10.s4",
             "prompt_zh": "底边长 $2$、底边上的高为 $3$，不限定在底边哪一侧作等腰三角形。顶点位置有几个？",
-            "action_zh": "以底边中点为圆心、高为半径作圆，与中垂线有两个交点，分居两侧。",
-            "why_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+            "action_zh": "顶点在底边的垂直平分线上，且到中点的距离为 $3$。底边两侧各有一个顶点。",
+            "why_zh": "固定底边端点，分别检查两侧能否作图。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "零个",
-              "B": "两个",
-              "C": "一个",
-              "D": "无穷多个"
+              "A": "0",
+              "B": "2",
+              "C": "1",
+              "D": "无穷多"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_isosceles_case_split_miss",
-              "C": "jm_perp_bisector_vs_midline",
-              "D": "jm_tri_alt_outside_miss"
+              "A": "jm_tri_side_ineq_eq_ok",
+              "C": "jm_isosceles_case_split_miss",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
-                "text_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。"
+                "prompt_zh": "镜像位置是否也满足已知条件？",
+                "text_zh": "镜像位置是否也满足已知条件？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "底边的中垂线保证顶点到两底角顶点等距吗？",
-                "text_zh": "底边的中垂线保证顶点到两底角顶点等距吗？",
+                "prompt_zh": "沿底边翻折一个非退化的等腰三角形，顶点还在原来的位置吗？",
+                "text_zh": "沿底边翻折一个非退化的等腰三角形，顶点还在原来的位置吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "还在",
+                  "不在"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不在",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "以底边中点为圆心、高为半径作圆，与中垂线有两个交点，分居两侧。因此，答案为两个。",
-                "text_zh": "以底边中点为圆心、高为半径作圆，与中垂线有两个交点，分居两侧。因此，答案为两个。"
+                "prompt_zh": "顶点在底边的垂直平分线上，且到中点的距离为 $3$。底边两侧各有一个顶点。所以选 2。",
+                "text_zh": "顶点在底边的垂直平分线上，且到中点的距离为 $3$。底边两侧各有一个顶点。所以选 2。"
               }
             ]
           }
@@ -16315,17 +16340,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先作底边的垂直平分线，再用圆规从中点截取给定的高，连接顶点与底边两端。",
+            "point_zh": "固定底边端点，分别检查两侧能否作图。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "以底边中点为圆心、高为半径作圆，与中垂线有两个交点，分居两侧。",
+            "point_zh": "顶点在底边的垂直平分线上，且到中点的距离为 $3$。底边两侧各有一个顶点。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "底边为六、高为四时，先找距两端均为三的中点，再向垂直方向量四。",
+            "point_zh": "镜像位置是否也满足已知条件？",
             "required": false
           }
         ]

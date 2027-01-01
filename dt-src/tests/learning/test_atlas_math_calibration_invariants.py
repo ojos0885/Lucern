@@ -9220,3 +9220,91 @@ def test_bnu_senior_projects_all_three_modelling_chapters_and_advance_reading():
     assert positions["h_math.u05.t07.s2"][2].startswith("先学和差公式")
     assert positions["h_math.u05.t10.s2"][2].startswith("先学辅助角")
     _check_prerequisite_labels(_H, positions)
+
+
+def test_junior_u06_isosceles_constructions_filter_impossible_bases():
+    from fractions import Fraction
+
+    short_sides = set()
+    apex = set()
+    counts = set()
+    for item in _unit_questions(_J, 6, *[f"t10.s{j}" for j in range(1, 5)]):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        why = item["steps"][-1]["action_zh"]
+        if ".boss05" in item["problem_id"]:
+            a, b = v[:2]
+            assert 0 < a < b < 2 * a
+            r, t, _ = item["steps"]
+            assert int(r["options"][r["expected_answer"]]) == b
+            assert Fraction(t["options"][t["expected_answer"]]) == b / 2
+            if "周长" in st:
+                assert int(ans) == 3 * (a + b)
+                assert str(2 * a + b) in why and str(a + 2 * b) in why
+            else:
+                assert "另给" not in st and "两侧" in st and "腰长" in st
+                assert b * b > (a / 2) ** 2 and int(ans) == 2
+        elif "顶角" in st and "底角的度数" in st:
+            a = v[0]
+            apex.add((a > 90) - (a < 90))
+            assert 0 < a < 180 and a + 2 * int(ans) == 180
+            assert all(0 < int(o) < 180 for o in item["steps"][-1]["options"].values())
+        elif "求 $AC$" in st:
+            assert 0 < v[0] < 90 and int(ans) == v[1]
+        elif "BD=" in st:
+            assert int(ans) == 2 * v[0] and "中线" in why
+        elif "DE" in st:
+            assert "内部" in st and int(ans) == v[0]
+        elif "周长" in st:
+            a, b = v
+            short_sides.add((b > 2 * a) - (b < 2 * a))
+            legal = {x * 2 + y for x, y in ((a, b), (b, a)) if 2 * x > y}
+            assert int(ans) == sum(legal)
+            if 2 * a == b:
+                assert "共线" in why
+        elif "若是底角" in st:
+            assert int(ans) + 2 * v[0] == 180
+        else:
+            assert "中垂线" in why or "垂直平分线" in why
+            assert v[0] > 0 and v[1] >= 0
+            key = 0 if v[1] == 0 else 1 if "上方" in st else 2
+            assert int(ans) == key
+            counts.add(key)
+    assert counts == {0, 1, 2} and short_sides == apex == {-1, 0, 1}
+
+
+def test_junior_u06_checkpoint_collapsed_and_excluded_angle_cases():
+    given = set()
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.m5.k3", unseen):
+            assert card.correct_zh == card.correct_en
+            a = int(re.search(r"\d+", card.stem_zh)[0])
+            given.add(a)
+            base = {(180 - a) // 2}
+            if a < 90:
+                base.add(a)
+            assert card.correct_zh.startswith(r"$\{")
+            values = [
+                frozenset(map(int, re.findall(r"\d+", value)))
+                for value in [card.correct_zh, *[z for z, e, _ in card.distractors if z == e]]
+            ]
+            assert len(set(values)) == 4 and values[0] == base
+            assert all(0 < n < 180 for option in values for n in option)
+        for card in _checkpoints("j_math.u06.t10.s2", unseen):
+            assert card.correct_zh == card.correct_en
+            vals = list(map(int, re.findall(r"\d+", card.stem_zh)))
+            choices = [
+                tuple(map(int, re.findall(r"\d+", o)))
+                for o in [card.correct_zh, *[z for z, e, _ in card.distractors if z == e]]
+            ]
+            assert len(set(choices)) == 4
+            if unseen:
+                assert choices[0] == (90 - vals[0], 90)
+                assert "中点" in card.stem_zh and "midpoint" in card.stem_en
+            else:
+                assert choices[0] == (vals[0] // 2, 90)
+                assert "平分" in card.stem_zh and "bisect" in card.stem_en
+    assert {50, 60, 90, 110} <= given

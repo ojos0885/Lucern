@@ -797,53 +797,36 @@ def _jm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    ang = rng.choice([50, 70, 80])
-    base_if_vertex = (180 - ang) // 2
-    if unseen:
-        # Obtuse angle (unique apex!) or two sides (4, 9 -> unique perimeter 22)!
-        obt = rng.choice([100, 110, 120])
-        base_obt = (180 - obt) // 2
-        return kc_spec(
-            stem_zh=f"已知等腰三角形的一个内角为 ${obt}^\\circ$（钝角），则它的底角度数为：",
-            stem_en=f"An isosceles triangle has an interior angle of ${obt}^\\circ$. Find its base angle:",
-            correct_zh=f"只有 ${base_obt}^\\circ$",
-            correct_en=f"Only ${base_obt}^\\circ$",
-            distractors_zh=[
-                f"${obt}^\\circ$ 或 ${base_obt}^\\circ$",
-                f"只有 ${obt}^\\circ$",
-                f"${180 - obt}^\\circ$",
-            ],
-            distractors_en=[
-                f"${obt}^\\circ$ or ${base_obt}^\\circ$",
-                f"Only ${obt}^\\circ$",
-                f"${180 - obt}^\\circ$",
-            ],
-            explanation_zh=f"钝角 ${obt}^\\circ$ 不能作等腰三角形底角（两底角之和将超过 $180^\\circ$），故只能作顶角，底角为 $(180^\\circ-{obt}^\\circ)/2={base_obt}^\\circ$。",
-            explanation_en=f"Obtuse ${obt}^\\circ$ must be the apex angle, giving base angle ${base_obt}^\\circ$.",
-            misc_codes=(
-                "jm_isosceles_case_split_miss",
-                "jm_geom_angle_cong_err",
-                "jm_comp_supp_swap",
-            ),
-        )
-    return kc_spec(
-        stem_zh=f"已知等腰三角形的一个内角为 ${ang}^\\circ$，则它的底角度数为：",
-        stem_en=f"An isosceles triangle has an interior angle of ${ang}^\\circ$. Its base angle can be:",
-        correct_zh=f"${ang}^\\circ$ 或 ${base_if_vertex}^\\circ$",
-        correct_en=f"${ang}^\\circ$ or ${base_if_vertex}^\\circ$",
-        distractors_zh=[
-            f"只有 ${base_if_vertex}^\\circ$",
-            f"只有 ${ang}^\\circ$",
-            f"${180 - 2 * ang}^\\circ$ 或 ${ang}^\\circ$",
-        ],
-        distractors_en=[
-            f"Only ${base_if_vertex}^\\circ$",
-            f"Only ${ang}^\\circ$",
-            f"${180 - 2 * ang}^\\circ$ or ${ang}^\\circ$",
-        ],
-        explanation_zh=f"因 ${ang}^\\circ < 90^\\circ$，既可作底角（底角 ${ang}^\\circ$），也可作顶角（底角 $(180^\\circ-{ang}^\\circ)/2={base_if_vertex}^\\circ$）。",
-        explanation_en=f"Since ${ang}^\\circ < 90^\\circ$, it can be either a base angle (${ang}^\\circ$) or the apex angle (base ${base_if_vertex}^\\circ$).",
-        misc_codes=("jm_geom_angle_cong_err", "jm_pythagoras_hyp_swap", "jm_similarity_ratio_sq"),
+    given = rng.choice((90, 100, 110, 120)) if unseen else rng.choice((30, 50, 60, 70, 80))
+    base = (180 - given) // 2
+
+    def angles(*values: int) -> str:
+        return r"\{" + r",\ ".join(rf"{a}^\circ" for a in sorted(values)) + r"\}"
+
+    if given < 90 and given != 60:
+        options = (angles(given, base), angles(base), angles(given), angles(given, 180 - 2 * given))
+        zh = rf"若它是顶角，底角为 $(180^\circ-{given}^\circ)/2={base}^\circ$。若它是底角，顶角为 ${180 - 2 * given}^\circ>0$。因此 ${base}^\circ$ 和 ${given}^\circ$ 都可能是底角。"
+        en = rf"As the apex angle it gives base angles of ${base}^\circ$. As a base angle it leaves a positive apex angle of ${180 - 2 * given}^\circ$. Both cases are possible."
+    elif given == 60:
+        options = (angles(60), angles(30), angles(120), angles(60, 120))
+        zh = r"把 $60^\circ$ 分别当作顶角或底角，另外两个角都等于 $60^\circ$。两种情形给出同一个度数，集合里只写一次。"
+        en = r"Using $60^\circ$ as the apex or as a base angle gives three angles of $60^\circ$. Include the common value just once."
+    else:
+        options = (angles(base), angles(given), angles(180 - base), angles(given, base))
+        zh = rf"若把已知角作为底角，两个底角之和为 ${2 * given}^\circ\ge180^\circ$，没有正的顶角。只能把它作为顶角，底角为 $(180^\circ-{given}^\circ)/2={base}^\circ$。"
+        en = rf"Two such base angles would total ${2 * given}^\circ\ge180^\circ$, leaving no positive apex angle. As the apex it gives base angles of $(180^\circ-{given}^\circ)/2={base}^\circ$."
+    return _math_choices(
+        stem_zh=rf"一个等腰三角形的某个内角为 ${given}^\circ$。所有可能的底角度数组成的集合是哪一个？",
+        stem_en=rf"One interior angle of an isosceles triangle is ${given}^\circ$. Which set contains exactly the possible base angle measures?",
+        choices=options,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=(
+            "jm_isosceles_case_split_miss",
+            "jm_geom_angle_cong_err",
+            "domain_boundary_omitted",
+        ),
+        steps_zh=("分别尝试顶角和底角。", "排除顶角不为正的情形。", "合并相同的度数。"),
     )
 
 
@@ -2967,67 +2950,40 @@ def _jm_u06_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u06_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    base_half = rng.choice([5, 6, 7])
-    base = 2 * base_half
-    top_half = rng.choice([25, 32, 35])
     if unseen:
-        base_ang = rng.choice([55, 65, 70])
-        top_ang = 180 - 2 * base_ang
-        return kc_spec(
-            stem_zh=f"在等腰 $\\triangle ABC$ 中，$AB = AC$，底角 $\\angle B = {base_ang}^\\circ$，点 $D$ 为底边 $BC$ 的中点。连接 $AD$ 后，$\\angle BAD$ 与 $\\angle ADB$ 的度数分别是：",
-            stem_en=f"In isosceles $\\triangle ABC$ ($AB=AC$), $\\angle B = {base_ang}^\\circ$ and $D$ is the midpoint of $BC$. Find $\\angle BAD$ and $\\angle ADB$:",
-            correct_zh=f"$\\angle BAD = {90 - base_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-            correct_en=f"$\\angle BAD = {90 - base_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-            distractors_zh=[
-                f"$\\angle BAD = {top_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-                f"$\\angle BAD = {90 - base_ang}^\\circ$，$\\angle ADB = {base_ang}^\\circ$",
-                f"$\\angle BAD = {base_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-            ],
-            distractors_en=[
-                f"$\\angle BAD = {top_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-                f"$\\angle BAD = {90 - base_ang}^\\circ,\\ \\angle ADB = {base_ang}^\\circ$",
-                f"$\\angle BAD = {base_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-            ],
+        angle = rng.choice((40, 45, 55, 65, 70))
+        half = 90 - angle
+
+        def pair(a: int, b: int) -> str:
+            return rf"{a}^\circ,\ {b}^\circ"
+
+        return _math_choices(
+            stem_zh=rf"三角形 $ABC$ 中，$AB=AC$，$\angle B={angle}^\circ$，$D$ 为 $BC$ 的中点。依次求 $\angle BAD$ 和 $\angle ADB$。",
+            stem_en=rf"In triangle $ABC$, $AB=AC$, $\angle B={angle}^\circ$, and $D$ is the midpoint of $BC$. Find $\angle BAD$ and $\angle ADB$ in order.",
+            choices=(pair(half, 90), pair(2 * half, 90), pair(half, angle), pair(180 - angle, 90)),
+            explanation_zh=rf"等腰三角形的底边中线也是高，所以 $\angle ADB=90^\circ$。在直角三角形 $ABD$ 中，$\angle BAD=90^\circ-{angle}^\circ={half}^\circ$。",
+            explanation_en=rf"The median to the base of an isosceles triangle is perpendicular to the base. Thus $\angle ADB=90^\circ$ and $\angle BAD=90^\circ-{angle}^\circ={half}^\circ$.",
             misc_codes=(
-                "jm_isosceles_case_split_miss",
                 "jm_angle_bisector_perp_miss",
-                "jm_geom_angle_cong_err",
+                "jm_perp_bisector_vs_midline",
+                "jm_comp_supp_swap",
             ),
-            explanation_zh=f"由等腰三角形“三线合一”，底边中线 $AD$ 也是顶角平分线和底边上的高，故 $\\angle ADB = 90^\\circ$，且 $\\angle BAD = 90^\\circ - {base_ang}^\\circ = {90 - base_ang}^\\circ$。",
-            explanation_en=f"By three-lines-in-one, median $AD$ is perpendicular to $BC$ ($90^\\circ$) and bisects apex angle (${90 - base_ang}^\\circ$).",
-            steps_zh=(
-                "识别 $D$ 为底边中点",
-                "应用三线合一得 $AD \\perp BC$ 且平分 $\\angle BAC$",
-                f"得 $\\angle BAD={90 - base_ang}^\\circ, \\angle ADB=90^\\circ$",
-            ),
+            steps_zh=("确认中点在哪一条边上。", "找出直角。", "利用两个锐角互余。"),
         )
-    return kc_spec(
-        stem_zh=f"在等腰 $\\triangle ABC$ 中，$AB = AC$，顶角平分线 $AD$ 交底边 $BC$ 于 $D$；若 $BC = {base}\\text{{ cm}}$ 且 $\\angle BAD = {top_half}^\\circ$，则 $BD$ 与 $\\angle ADC$ 的大小分别为：",
-        stem_en=f"In isosceles $\\triangle ABC$ ($AB=AC$), angle bisector $AD$ meets $BC={base}$ cm at $D$, with $\\angle BAD={top_half}^\\circ$. Find $BD$ and $\\angle ADC$:",
-        correct_zh=f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = 90^\\circ$",
-        correct_en=f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = 90^\\circ$",
-        distractors_zh=[
-            f"$BD = {base}\\text{{ cm}}$，$\\angle ADC = 90^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = {180 - 2 * top_half}^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = {90 - top_half}^\\circ$",
-        ],
-        distractors_en=[
-            f"$BD = {base}\\text{{ cm}},\\ \\angle ADC = 90^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = {180 - 2 * top_half}^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = {90 - top_half}^\\circ$",
-        ],
-        misc_codes=(
-            "jm_isosceles_case_split_miss",
-            "jm_parallel_transversal_mix",
-            "jm_angle_bisector_perp_miss",
-        ),
-        explanation_zh=f"由等腰三角形“三线合一”，顶角平分线 $AD$ 同时是底边中线与底边上的高，故 $BD = \\frac{{1}}{{2}}BC = {base_half}\\text{{ cm}}$ 且 $\\angle ADC = 90^\\circ$。",
-        explanation_en=f"By the three-lines-in-one property of isosceles triangles, $AD$ bisects $BC$ perpendicularly: $BD={base_half}$ cm and $\\angle ADC=90^\\circ$.",
-        steps_zh=(
-            "确认 $AB=AC$ 的等腰三角形及顶角平分线 $AD$",
-            "应用“三线合一”得中点与垂直关系",
-            f"求得 $BD={base_half}\\text{{ cm}}, \\angle ADC=90^\\circ$",
-        ),
+    h = rng.choice((5, 6, 7))
+    half = rng.choice((25, 32, 35, 45, 56))
+
+    def answer(d: int, angle: int) -> str:
+        return rf"{d}\,\mathrm{{cm}},\ {angle}^\circ"
+
+    return _math_choices(
+        stem_zh=rf"三角形 $ABC$ 中，$AB=AC$，$AD$ 平分 $\angle BAC$ 并交 $BC$ 于 $D$，$BC={2 * h}$ 厘米，$\angle BAD={half}^\circ$。依次求 $BD$ 和 $\angle ADC$。",
+        stem_en=rf"In triangle $ABC$, $AB=AC$. The bisector $AD$ of $\angle BAC$ meets $BC$ at $D$, with $BC={2 * h}$ cm and $\angle BAD={half}^\circ$. Find $BD$ and $\angle ADC$ in order.",
+        choices=(answer(h, 90), answer(2 * h, 90), answer(h, 90 - half), answer(h, 180 - half)),
+        explanation_zh=rf"等腰三角形的顶角平分线也是底边中线和高。所以 $BD=BC/2={h}$ 厘米，$\angle ADC=90^\circ$。给定的半顶角不影响这两项结果。",
+        explanation_en=rf"The apex bisector is also the median and altitude to the base. Thus $BD=BC/2={h}$ cm and $\angle ADC=90^\circ$. The given half-angle does not affect either result.",
+        misc_codes=("coefficient_dropped", "jm_angle_bisector_perp_miss", "jm_comp_supp_swap"),
+        steps_zh=("确认两条相等的边。", "找出中点。", "识别垂直关系。"),
     )
 
 
