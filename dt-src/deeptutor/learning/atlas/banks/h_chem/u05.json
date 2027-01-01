@@ -1149,7 +1149,19 @@
             360,
             380,
             400,
-            420
+            420,
+            700,
+            720,
+            740,
+            760,
+            780,
+            800,
+            820,
+            840,
+            860,
+            880,
+            900,
+            920
           ],
           "aux": [
             480,
@@ -1166,15 +1178,20 @@
           ]
         },
         "derived": {
-          "ok": "round(qty-aux, 8)",
-          "w1": "round(aux-qty, 9)",
-          "w2": "round(qty+aux, 9)",
-          "w3": "round(-(qty+aux), 9)",
+          "ok": "'%+d' % ok_value",
+          "w1": "'%+d' % w1_value",
+          "w2": "'%+d' % w2_value",
+          "w3": "'%+d' % w3_value",
           "inter1": "round(-aux,8)",
-          "error1": "round(aux,8)"
+          "error1": "round(aux,8)",
+          "ok_value": "qty-aux",
+          "w1_value": "aux-qty",
+          "w2_value": "qty+aux",
+          "w3_value": "-(qty+aux)",
+          "error1_signed": "'%+d' % aux"
         }
       },
-      "stem_zh_template": "一份气态反应物发生反应并生成气态产物，断键吸收 {qty} kJ，形成新键放出 {aux} kJ。估算该过程的焓变，保留正负号。",
+      "stem_zh_template": "某气相反应中，断开反应物的化学键共吸收 {qty} kJ，形成产物的化学键共释放 {aux} kJ。忽略其他能量变化，估算该反应的焓变，保留正负号。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -1189,26 +1206,27 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_bond_energy_sign_swap"
+            "{error1}": "hc_bond_energy_sign_swap",
+            "{error1_signed}": "hc_bond_energy_sign_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "放热对应体系焓降低。",
-              "text_zh": "放热对应体系焓降低。"
+              "prompt_zh": "先判定成键时能量流入还是流出反应体系，区分放热量的大小和焓变的符号。",
+              "text_zh": "先判定成键时能量流入还是流出反应体系，区分放热量的大小和焓变的符号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "生成物总焓低于反应物时焓变符号如何？",
-              "text_zh": "生成物总焓低于反应物时焓变符号如何？",
+              "prompt_zh": "体系向外放热时，周围环境接收还是放出这部分热量？",
+              "text_zh": "体系向外放热时，周围环境接收还是放出这部分热量？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "为负",
-                "B": "为正"
+                "A": "接收热量",
+                "B": "放出热量"
               }
             },
             {
@@ -1224,43 +1242,46 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u05.t01.s2",
-          "prompt_zh": "估算该过程的焓变，保留正负号。以kJ为单位，填写数值。",
-          "action_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。 结果为 {ok} kJ。",
-          "why_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。",
+          "prompt_zh": "以反应体系为研究对象，计算焓变。以kJ为单位，保留正负号。",
+          "action_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。 结果为 {ok} kJ。",
+          "why_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
             "{w1}": "hc_bond_energy_sign_swap",
-            "{w2}": "hc_endo_exo_cond_mix",
-            "{w3}": "hc_hbond_stability_mix"
+            "{w2}": "formula_misapplied",
+            "{w3}": "sign_inversion",
+            "{w1_value}": "hc_bond_energy_sign_swap",
+            "{w2_value}": "formula_misapplied",
+            "{w3_value}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "断键要吸收能量，成键释放能量。",
-              "text_zh": "断键要吸收能量，成键释放能量。"
+              "prompt_zh": "分别给断键和成键的能量变化标上符号，再比较两项绝对值的大小。",
+              "text_zh": "分别给断键和成键的能量变化标上符号，再比较两项绝对值的大小。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "氯原子结合为氯分子时怎样交换能量？",
-              "text_zh": "氯原子结合为氯分子时怎样交换能量？",
+              "prompt_zh": "断键吸热多于成键放热时，体系总焓怎样变化？",
+              "text_zh": "断键吸热多于成键放热时，体系总焓怎样变化？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "氯原子成键时释放能量",
-                "B": "氯原子成键时吸收能量"
+                "A": "升高",
+                "B": "降低"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。 结果为 {ok} kJ。",
-              "text_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。 结果为 {ok} kJ。"
+              "prompt_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。 结果为 {ok} kJ。",
+              "text_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。 结果为 {ok} kJ。"
             }
           ],
           "unit_suffix": "kJ"
@@ -1278,7 +1299,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "一份气态反应物发生反应并生成气态产物，断键吸收 440 kJ，形成新键放出 680 kJ。估算该过程的焓变，保留正负号。",
+        "stem_zh": "某气相反应中，断开反应物的化学键共吸收 440 kJ，形成产物的化学键共释放 680 kJ。忽略其他能量变化，估算该反应的焓变，保留正负号。",
         "final_answer": "-240",
         "expected_answer": "-240",
         "final_options": [],
@@ -1295,26 +1316,27 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "680": "hc_bond_energy_sign_swap"
+              "680": "hc_bond_energy_sign_swap",
+              "+680": "hc_bond_energy_sign_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "放热对应体系焓降低。",
-                "text_zh": "放热对应体系焓降低。"
+                "prompt_zh": "先选定反应体系，判断成键释放的能量由谁获得。",
+                "text_zh": "先选定反应体系，判断成键释放的能量由谁获得。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "断键吸收300 kJ而成键释放350 kJ，反应的热效应是什么？",
-                "text_zh": "断键吸收300 kJ而成键释放350 kJ，反应的热效应是什么？",
+                "prompt_zh": "体系的焓降低时，终态焓减初态焓的结果是什么符号？",
+                "text_zh": "体系的焓降低时，终态焓减初态焓的结果是什么符号？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "放出50 kJ",
-                  "B": "吸收50 kJ"
+                  "A": "负号",
+                  "B": "正号"
                 }
               },
               {
@@ -1330,51 +1352,53 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u05.t01.s2",
-            "prompt_zh": "估算该过程的焓变，保留正负号。以kJ为单位，填写数值。",
-            "action_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。 结果为 -240 kJ。",
-            "why_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。",
+            "prompt_zh": "比较断键吸热与成键放热，写出体系焓变的带符号数值，单位为kJ。",
+            "action_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。 结果为 -240 kJ。",
+            "why_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。",
             "answer_type": "numeric",
             "expected_answer": "-240",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
+              "+240": "hc_bond_energy_sign_swap",
+              "+1120": "formula_misapplied",
+              "-1120": "sign_inversion",
               "240": "hc_bond_energy_sign_swap",
-              "1120": "hc_endo_exo_cond_mix",
-              "-1120": "hc_hbond_stability_mix"
+              "1120": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "断键要吸收能量，成键释放能量。",
-                "text_zh": "断键要吸收能量，成键释放能量。"
+                "prompt_zh": "把反应体系和外界区分开。算净变化时，先判断哪一个方向转移的能量较多。",
+                "text_zh": "把反应体系和外界区分开。算净变化时，先判断哪一个方向转移的能量较多。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯原子结合为氯分子时怎样交换能量？",
-                "text_zh": "氯原子结合为氯分子时怎样交换能量？",
+                "prompt_zh": "若形成新键放出的能量较多，反应整体表现为什么？",
+                "text_zh": "若形成新键放出的能量较多，反应整体表现为什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯原子成键时释放能量",
-                  "B": "氯原子成键时吸收能量"
+                  "A": "放热",
+                  "B": "吸热"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。 结果为 -240 kJ。",
-                "text_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。 结果为 -240 kJ。"
+                "prompt_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。 结果为 -240 kJ。",
+                "text_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。 结果为 -240 kJ。"
               }
             ],
             "unit_suffix": "kJ"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。",
-        "action_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。 结果为 -240 kJ。",
+        "why_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。",
+        "action_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。 结果为 -240 kJ。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -1383,12 +1407,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。",
+            "point_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "以体系为对象，断键取正，成键取负，二者相加得 (440−680) kJ。 结果为 -240 kJ。",
+            "point_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 (440 − 680) kJ。正值表示吸热，负值表示放热。 结果为 -240 kJ。",
             "required": false
           }
         ],
@@ -1406,19 +1430,19 @@
         },
         {
           "id": "r2",
-          "point_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。",
+          "point_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "以体系为对象，断键取正，成键取负，二者相加得 ({qty}−{aux}) kJ。 结果为 {ok} kJ。",
+          "point_zh": "以反应体系为对象，断键吸热为正，成键放热为负。两者取代数和，即 ({qty} − {aux}) kJ。正值表示吸热，负值表示放热。 结果为 {ok} kJ。",
           "required": false
         }
       ],
       "template_quality": "dedicated_verified",
       "verified_50_seeds": true,
-      "variants_count": 132,
-      "unique_stems": 41,
+      "variants_count": 264,
+      "unique_stems": 46,
       "name_zh": "从物质总能量高低图与“断键吸热、成键放热”微观计算热效应",
       "problem_id": "bank_h_chem_u05_t01_s2",
       "atlas_kc_id": "h_chem.u05.t01.s2",
@@ -1429,7 +1453,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_endo_exo_cond_mix"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -1441,7 +1465,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_hbond_stability_mix"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,

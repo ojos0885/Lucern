@@ -2302,6 +2302,53 @@ def test_stp_hydrogen_volume_distinguishes_solution_gas_and_report_precision():
         assert term in tree["misconception_index"][tag]["socratic_zh"]
 
 
+def _signed_energy_mistakes(shown):
+    aliases = shown.copy()
+    for value, code in shown.items():
+        assert re.fullmatch(r"[+-]\d+", value)
+        if value.startswith("+"):
+            aliases[value[1:]] = code
+    return aliases
+
+
+def test_bond_energies_cover_both_signs_and_diagnose_which_term_was_reversed():
+    k = "h_chem.u05.t01.s2"
+    wrong_sign = "hc_bond_energy_sign_swap"
+    sign_counts = Counter()
+    stems = {get_atlas_registry().get_sub_kc_bank_spec(k, seed=seed).stem_zh for seed in range(50)}
+    assert len(stems) == next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)["unique_stems"]
+    for absorbed, released, _, step, errors in _numeric_error_cases(k):
+        delta = absorbed - released
+        assert step["expected_answer"] == f"{delta:+d}" and delta != 0
+        labels = {
+            -delta: wrong_sign,
+            absorbed + released: "formula_misapplied",
+            -absorbed - released: "sign_inversion",
+        }
+        assert errors == labels
+        assert step["distractor_misconceptions"] == _signed_energy_mistakes(
+            {f"{w:+d}": code for w, code in labels.items()}
+        )
+        sign_counts[delta > 0] += 1
+    assert sign_counts == Counter({True: 132, False: 133})  # Transfer has a net release.
+    sp = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+    for params, env, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+        assert valid, error
+        term = AtlasRegistry._format_bank_nested(sp["steps"][0], params, env)
+        assert int(term["expected_answer"]) == -params["aux"]
+        assert term["distractor_misconceptions"] == {
+            f"{params['aux']:+d}": wrong_sign,
+            str(params["aux"]): wrong_sign,
+        }
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, word in [
+        (wrong_sign, "反过来"),
+        ("formula_misapplied", "成键也"),
+        ("sign_inversion", "断键也"),
+    ]:
+        assert word in tree["misconception_index"][code]["socratic_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
@@ -2813,6 +2860,8 @@ def _check_exercise(review, layer, k, data, holdout):
         if step["answer_type"] == "numeric" and "保留两位小数" in stem:
             assert set(expected_codes) == set(list(codes)[:3]), k
             expected_codes = _decimal_misconceptions(expected_codes)
+        elif k == "h_chem.u05.t01.s2" and step["answer_type"] == "numeric":
+            expected_codes = _signed_energy_mistakes(expected_codes)
         assert expected_codes == codes, k
         if options:
             assert {e["answer_value"]: e["text_zh"] for e in eedi} == options, k
