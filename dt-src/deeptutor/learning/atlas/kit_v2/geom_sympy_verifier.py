@@ -915,6 +915,66 @@ def _geom_failure(code: str) -> SymPyVerificationResult:
     return SymPyVerificationResult(False, 0.0, diagnostics=[diagnostic], needs_retry=True)
 
 
+_GEOM_PAYLOAD_LIMIT = 256 * 1024
+
+
+def _bounded_geom_inputs(
+    scene: Mapping[str, Any], constraints: Sequence[Mapping[str, Any]] | None
+) -> bool:
+    """Apply the scene schema limits before copying records or selecting a solver."""
+    if not isinstance(scene, Mapping):
+        return False
+    if constraints is not None and (
+        not isinstance(constraints, Sequence) or isinstance(constraints, (str, bytes, bytearray))
+    ):
+        return False
+    for values in (
+        scene.get("sympy_constraints"),
+        scene.get("nodes"),
+        scene.get("params"),
+        scene.get("readouts"),
+        scene.get("invariants"),
+    ):
+        if values is not None and not isinstance(values, (list, tuple)):
+            return False
+    if len(constraints or ()) + len(scene.get("sympy_constraints") or ()) > 128:
+        return False
+    if len(scene.get("nodes") or ()) > 160 or len(scene.get("params") or ()) > 16:
+        return False
+
+    # A lower bound on the encoded size without first materializing a huge
+    # string. Check the actual escaped byte count again after serialization.
+    remaining = _GEOM_PAYLOAD_LIMIT
+
+    def fits(value: Any, depth: int = 0) -> bool:
+        nonlocal remaining
+        if isinstance(value, str):
+            remaining -= len(value) + 2
+        elif type(value) is int:
+            remaining -= max(1, value.bit_length() // 4)
+        else:
+            remaining -= 1
+        if remaining < 0 or depth > 32:
+            return False
+        if isinstance(value, Mapping):
+            return len(value) <= remaining and all(
+                fits(k, depth + 1) and fits(v, depth + 1) for k, v in value.items()
+            )
+        if isinstance(value, (list, tuple)):
+            return len(value) <= remaining and all(fits(v, depth + 1) for v in value)
+        return True
+
+    if not fits(scene) or not all(fits(c) for c in (constraints or ())):
+        return False
+    for row in scene.get("readouts") or ():
+        if not isinstance(row, Mapping):
+            return False
+        precision = row.get("precision", 2)
+        if type(precision) is not int or not 0 <= precision <= 8:
+            return False
+    return True
+
+
 def verify_and_repair_geom_scene(
     scene: Mapping[str, Any],
     *,
@@ -923,11 +983,12 @@ def verify_and_repair_geom_scene(
 ) -> SymPyVerificationResult:
     """Verify trusted geometric primitives locally and isolate user-defined expressions."""
     try:
+        if not _bounded_geom_inputs(scene, constraints):
+            return _geom_failure("INVALID_GEOM_EXPRESSION")
         items = list(constraints or ())
         all_constraints = [*items, *(scene.get("sympy_constraints") or ())]
         if (
-            len(all_constraints) > 128
-            or type(tol) not in (int, float)
+            type(tol) not in (int, float)
             or not math.isfinite(tol)
             or tol <= 0
             or not _finite_geom_claims(all_constraints)
@@ -946,6 +1007,8 @@ def verify_and_repair_geom_scene(
         data = json.dumps(
             {"scene": dict(scene), "constraints": items, "tol": tol}, allow_nan=False
         ).encode()
+        if len(data) > _GEOM_PAYLOAD_LIMIT:
+            return _geom_failure("SYMPY_UNAVAILABLE")
         if (
             not formulas
             and not scene.get("invariants")
@@ -963,7 +1026,7 @@ def verify_and_repair_geom_scene(
             return _check_geom_scene(scene, constraints=items, tol=tol)
         for raw in formulas:
             _assert_safe_math_expr(_clean_geom_expr(raw))
-        if len(data) > 256 * 1024 or not _GEOM_WORKERS.acquire(blocking=False):
+        if not _GEOM_WORKERS.acquire(blocking=False):
             return _geom_failure("SYMPY_UNAVAILABLE")
         try:
             proc = subprocess.run(
@@ -1013,7 +1076,7 @@ def _check_geom_scene(
     working = copy.deepcopy(dict(scene))
     raw_constraints = list(constraints or [])
     embedded = working.pop("sympy_constraints", None)
-    if isinstance(embedded, list):
+    if isinstance(embedded, (list, tuple)):
         raw_constraints.extend(c for c in embedded if isinstance(c, Mapping))
     if not _finite_geom_claims(raw_constraints):
         return _geom_failure("INVALID_GEOM_EXPRESSION")
