@@ -919,6 +919,7 @@ async function resolveSafeModePreflight(installed, report) {
     await appReadyPromise;
     const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
     for (const incident of report.incidents) {
+      if (quitting) return null;
       const bestTier = incident.tier1?.ok ? incident.tier1 : (incident.tier2?.ok ? incident.tier2 : null);
       const zh = ui.language === 'zh';
       const detail = zh
@@ -936,6 +937,9 @@ async function resolveSafeModePreflight(installed, report) {
         defaultId: 0,
         cancelId: buttons.length - 1,
       });
+      // An outstanding dialog may resolve as the window is destroyed.
+      // Leave the pending marker and recovery decision for the next launch.
+      if (quitting) return null;
       const incidentDir = path.dirname(incident.quarantined_path);
       if (targetKey(path.dirname(incidentDir)) !== targetKey(path.join(runtimeHome, 'data', '.quarantine'))) {
         throw new Error('Invalid SQLite recovery location.');
@@ -961,6 +965,7 @@ async function resolveSafeModePreflight(installed, report) {
   }
   if (report.cloud_sync_detected && report.cloud_sync_paths?.length) {
     await appReadyPromise;
+    if (quitting) return null;
     const zh = ui.language === 'zh';
     await dialog.showMessageBox(window, {
       type: 'warning',
@@ -974,7 +979,7 @@ async function resolveSafeModePreflight(installed, report) {
       buttons: [zh ? '我知道了，安全模式继续' : 'Continue in Safe Mode'],
     });
   }
-  return { ...launchOptions, preflightResolved: true };
+  return quitting ? null : { ...launchOptions, preflightResolved: true };
 }
 
 let restoredReady;
