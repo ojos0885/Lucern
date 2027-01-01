@@ -2589,7 +2589,79 @@ def _check_geom_scene(
 # ── Physics Primitive SymPy Verifier & Symbolic Auto-Repair ──────────────────
 
 
+def _bounded_physics_values(values: Mapping[str, Any] | None) -> bool:
+    """Bound nested aliases before expanding blocks or resistor lists."""
+    if values is None:
+        return True
+    if not isinstance(values, Mapping):
+        return False
+    remaining = 512
+    pending = [(values, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if depth > 6:
+            return False
+        if isinstance(item, (Mapping, list, tuple)):
+            remaining -= len(item)
+            if remaining < 0 or len(item) > 128:
+                return False
+            if isinstance(item, Mapping):
+                if any(not isinstance(key, str) or len(key) > 128 for key in item):
+                    return False
+                item = item.values()
+            pending.extend((v, depth + 1) for v in item)
+        elif isinstance(item, str):
+            if len(item) > 512:
+                return False
+        elif item is not None and type(item) is not bool and not _finite_geom_number(item):
+            return False
+    return True
+
+
 def verify_and_repair_physics_spec(
+    primitive: str,
+    params: Mapping[str, Any] | None = None,
+    *,
+    claimed: Mapping[str, Any] | None = None,
+    tol: float = SYMPY_HARD_TOL,
+) -> SymPyVerificationResult:
+    """Fail closed on invalid numbers, before attempting symbolic repairs."""
+    try:
+        if (
+            not isinstance(primitive, str)
+            or len(primitive) > 128
+            or type(tol) not in (int, float)
+            or not math.isfinite(tol)
+            or tol <= 0
+            or not _bounded_physics_values(params)
+            or not _bounded_physics_values(claimed)
+        ):
+            raise ValueError("Invalid physical parameters")
+        return _check_physics_spec(primitive, params, claimed=claimed, tol=tol)
+    except (
+        ValueError,
+        TypeError,
+        ArithmeticError,
+        LookupError,
+        RecursionError,
+        NotImplementedError,
+    ):
+        return SymPyVerificationResult(
+            ok=False,
+            max_residual=0.0,
+            diagnostics=[
+                {
+                    "code": "INVALID_PHYSICAL_PARAM",
+                    "target": "physics",
+                    "message": "Invalid physical value or undefined derived quantity.",
+                    "fix_hint": "Provide finite numeric inputs, claims and a positive tolerance.",
+                }
+            ],
+            needs_retry=True,
+        )
+
+
+def _check_physics_spec(
     primitive: str,
     params: Mapping[str, Any] | None = None,
     *,
@@ -2615,7 +2687,13 @@ def verify_and_repair_physics_spec(
             needs_retry=True,
         )
 
-    p = {**PHYSICS_PRIMITIVE_SPECS[key]["defaults"], **normalize_physics_params(key, params)}
+    defaults = PHYSICS_PRIMITIVE_SPECS[key]["defaults"]
+    p = {**defaults, **normalize_physics_params(key, params)}
+    numeric = {name for name, value in defaults.items() if type(value) in (int, float)}
+    if key == "em_field" and "plate_length" in p:
+        numeric.add("plate_length")
+    if any(not _finite_geom_number(p[name]) for name in numeric):
+        raise ValueError("Invalid physical input")
     cl = dict(claimed or {})
     checks: list[SymPyCheck] = []
     repairs: list[SymPyRepair] = []
@@ -2641,13 +2719,14 @@ def verify_and_repair_physics_spec(
         return True
 
     def _verify_or_repair_claimed(field_name: str, exact_val: float, eq_desc: str) -> None:
+        if not math.isfinite(exact_val):
+            raise ValueError("Non-finite physical result")
+        if field_name not in cl and field_name not in p:
+            return
         raw_c = cl.get(field_name, p.get(field_name))
-        if raw_c is None or isinstance(raw_c, bool):
-            return
-        try:
-            cv = float(raw_c)
-        except (TypeError, ValueError):
-            return
+        if not _finite_geom_number(raw_c):
+            raise ValueError("Invalid physical claim")
+        cv = float(raw_c)
         res = abs(cv - exact_val)
         if res >= tol:
             repairs.append(
