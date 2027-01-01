@@ -2934,11 +2934,17 @@ def _named_interval(raw: str) -> tuple[Any, str]:
 
 
 def _parse_real_set(s: str, sp: Any, variables: set[str]) -> Any:
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    endpoint_count = 0
     s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
     s = re.sub(r"\\le(?:qslant|q)?|≤", "<=", s)
     s = re.sub(r"\\ge(?:qslant|q)?|≥", ">=", s)
 
     def value(raw: str, *, infinite: bool = False) -> Any:
+        nonlocal endpoint_count
+        endpoint_count += 1
+        if endpoint_count > 64 or time.monotonic() >= deadline:
+            raise ValueError("Set endpoint budget exceeded")
         v = _parse_checked_scalar(raw)
         if v is None or v.is_extended_real is False or v.has(sp.nan, sp.zoo):
             raise ValueError("invalid real endpoint")
@@ -3028,15 +3034,26 @@ def _parse_real_set(s: str, sp: Any, variables: set[str]) -> Any:
     if len(unions) > 16:
         return None
     sets = []
+    total_terms = 0
     for part in unions:
         terms = re.split(r"\\cap|∩|且|(?<![A-Za-z])and(?![A-Za-z])", part, flags=re.I)
-        if len(terms) > 16 or any(not t.strip() for t in terms):
+        total_terms += len(terms)
+        if len(terms) > 16 or total_terms > 32 or any(not t.strip() for t in terms):
             return None
         items = [single(t) for t in terms]
         if any(v is None for v in items) or len(variables) > 1:
             return None
+        # Intersections with symbolic endpoints can require comparisons
+        # for every possible ordering. Bound the family as a whole.
+        if (len(unions) > 4 or len(terms) > 4) and any(item.free_symbols for item in items):
+            return None
+        if time.monotonic() >= deadline:
+            return None
         sets.append(sp.Intersection(*items))
-    return sp.Union(*sets)
+    if time.monotonic() >= deadline:
+        return None
+    result = sp.Union(*sets)
+    return result if time.monotonic() < deadline else None
 
 
 def parse_vector_tuple(raw: str) -> Any:
@@ -3085,6 +3102,9 @@ def parse_vector_tuple(raw: str) -> Any:
 
 def _solution_entries(raw: str) -> list[tuple[str, Any]] | None:
     """Read root labels before comparing values, keeping every separator significant."""
+    import sympy as sp
+
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     if not _bounded_math_text(str(raw or ""), _MAX_ANSWER_CHARS):
         return None
     s = str(raw or "").strip().strip("$").strip()
@@ -3104,7 +3124,11 @@ def _solution_entries(raw: str) -> list[tuple[str, Any]] | None:
         text = part.strip().strip("$").strip()
         assignment = re.fullmatch(r"([A-Za-z](?:_(?:\d{1,4}|\{\d{1,4}\}))?)\s*=\s*(.+)", text)
         value = _parse_checked_scalar(assignment[2] if assignment else text)
-        if value is None:
+        if (
+            value is None
+            or value.has(sp.oo, -sp.oo, sp.nan, sp.zoo)
+            or time.monotonic() >= deadline
+        ):
             return None
         label = assignment[1].replace("{", "").replace("}", "") if assignment else ""
         if "_" in label:
