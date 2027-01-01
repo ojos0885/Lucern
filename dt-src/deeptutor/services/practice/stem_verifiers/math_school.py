@@ -1145,7 +1145,8 @@ def _split_solution_branches(raw: str) -> list[str] | None:
     return cleaned if len(cleaned) >= 2 else None
 
 
-_INEQ_OP_RE = re.compile(r"(<=|>=|<|>)")
+_INEQ_OP_RE = re.compile(r"(!=|<=|>=|<|>)")
+_InequalityAtom = tuple[Any, str, Any, Any]
 
 
 def _parse_inequality_atoms(
@@ -1155,10 +1156,10 @@ def _parse_inequality_atoms(
     bare_e_symbol: bool = False,
     conditions: _Domain | None = None,
     deadline: float | None = None,
-) -> list[tuple[Any, bool, Any, Any]] | None:
-    """Parse single, chained, or conjunctive inequalities into canonical `(diff, strict, hi, lo)` atoms."""
+) -> list[_InequalityAtom] | None:
+    """Parse single, chained, or conjunctive inequalities into residual, operator and oriented operands."""
     s = _strip_outer_latex(raw)
-    if not s or not _INEQ_OP_RE.search(s) or "!=" in s:
+    if not s or not _INEQ_OP_RE.search(s):
         return None
     if len(_INEQ_OP_RE.findall(s)) > 64:
         return None
@@ -1169,7 +1170,7 @@ def _parse_inequality_atoms(
     )
     if not clauses:
         return None
-    atoms: list[tuple[Any, bool, Any, Any]] = []
+    atoms: list[_InequalityAtom] = []
     for clause in clauses:
         toks = _INEQ_OP_RE.split(clause.strip())
         if len(toks) < 3 or len(toks) % 2 == 0:
@@ -1190,29 +1191,25 @@ def _parse_inequality_atoms(
         ops = [toks[idx] for idx in range(1, len(toks), 2)]
         for i_op, op in enumerate(ops):
             lhs_e, rhs_e = exprs[i_op], exprs[i_op + 1]
-            if op == ">":
-                atoms.append((lhs_e - rhs_e, True, lhs_e, rhs_e))
-            elif op == "<":
-                atoms.append((rhs_e - lhs_e, True, rhs_e, lhs_e))
-            elif op == ">=":
-                atoms.append((lhs_e - rhs_e, False, lhs_e, rhs_e))
-            elif op == "<=":
-                atoms.append((rhs_e - lhs_e, False, rhs_e, lhs_e))
-            else:
-                return None
+            if op in {"<", "<="}:
+                lhs_e, rhs_e = rhs_e, lhs_e
+                op = ">" if op == "<" else ">="
+            atoms.append((lhs_e - rhs_e, op, lhs_e, rhs_e))
     return atoms if atoms else None
 
 
 def _inequality_atoms_equiv(
-    a1: tuple[Any, bool, Any, Any],
-    a2: tuple[Any, bool, Any, Any],
+    a1: _InequalityAtom,
+    a2: _InequalityAtom,
 ) -> bool:
     d1, s1, hi1, lo1 = a1
     d2, s2, hi2, lo2 = a2
     if s1 != s2:
         return False
     if not d1.free_symbols and not d2.free_symbols:
-        return _sympy_equiv(hi1, hi2) and _sympy_equiv(lo1, lo2)
+        return (_sympy_equiv(hi1, hi2) and _sympy_equiv(lo1, lo2)) or (
+            s1 == "!=" and _sympy_equiv(hi1, lo2) and _sympy_equiv(lo1, hi2)
+        )
     if d1.free_symbols != d2.free_symbols:
         return False
     try:
@@ -1224,7 +1221,7 @@ def _inequality_atoms_equiv(
             return True
         c1, p1 = d1.as_content_primitive()
         c2, p2 = d2.as_content_primitive()
-        if p1 == p2 and c1.is_positive and c2.is_positive:
+        if (p1 == p2 or (s1 == "!=" and p1 == -p2)) and c1.is_positive and c2.is_positive:
             return True
         # Distinct primitive affine forms over Q cannot be positive
         # multiples. Reject these before trying the next disjunction.
@@ -1239,12 +1236,16 @@ def _inequality_atoms_equiv(
         if sd1 == 0 or sd2 == 0:
             return False
         ratio = _simplify_checked(sd2 / sd1)
-        return bool(ratio.is_number and ratio.is_finite is True and ratio.is_positive is True)
+        return bool(
+            ratio.is_number
+            and ratio.is_finite is True
+            and (ratio.is_positive is True or (s1 == "!=" and ratio.is_negative is True))
+        )
     except Exception:
         return False
 
 
-_InequalityBranch = tuple[list[tuple[Any, bool, Any, Any]], _Domain]
+_InequalityBranch = tuple[list[_InequalityAtom], _Domain]
 
 
 def _same_inequality_branch(
@@ -1278,11 +1279,11 @@ def _same_inequality_branch(
                     return [
                         (
                             d.xreplace(substitutions),
-                            strict,
+                            operator,
                             hi.xreplace(substitutions),
                             lo.xreplace(substitutions),
                         )
-                        for d, strict, hi, lo in atoms
+                        for d, operator, hi, lo in atoms
                     ]
 
                 ae, aa = apply(ae), apply(aa)
@@ -5809,11 +5810,10 @@ def verify_math_school_answer(
             if prose.strip() and _safe_text_match(prose, prose):
                 exp_norm, _ = normalize_colloquial_math(condition, math_scripts=True)
                 ans_norm = exp_norm
-        # Keep prose and compound conditions intact. Only two single non-equalities
-        # may be compared through their complementary equations.
-        if (exp_norm == ans_norm and exp_norm.count("=") != 1) or (
-            all("!=" in side and side.count("=") == 1 for side in (exp_norm, ans_norm))
-            and _proportional_eq_equiv(
+        # A lone exclusion compares complementary equations. Mixed systems
+        # must also preserve every bound and the branch to which it belongs.
+        if all(_INEQ_OP_RE.findall(side) == ["!="] for side in (exp_norm, ans_norm)):
+            matches = _proportional_eq_equiv(
                 exp_norm.replace("!=", "="),
                 ans_norm.replace("!=", "="),
                 allow_complex_i=allow_complex,
@@ -5821,7 +5821,16 @@ def verify_math_school_answer(
                 question=q_str,
                 context=problem_context,
             )
-        ):
+        else:
+            matches = _inequalities_equiv(
+                exp_norm,
+                ans_norm,
+                allow_complex_i=allow_complex,
+                bare_e_symbol=bare_e_sym,
+                question=q_str,
+                context=problem_context,
+            )
+        if matches:
             return _sv_ok("不等关系的排除条件一致。", exp_raw, ans_raw)
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
