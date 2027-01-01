@@ -186,6 +186,7 @@ export default function PersonaSelector({
                 className="shrink-0 text-[var(--muted-foreground)]"
               />
               <input
+                aria-label={t("Search personas...")}
                 ref={searchRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

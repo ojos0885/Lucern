@@ -122,6 +122,7 @@ export default function PersonaPicker({
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
               <input
+                aria-label={t("Search personas by name or description")}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("Search personas by name or description")}

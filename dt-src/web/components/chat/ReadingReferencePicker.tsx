@@ -340,6 +340,7 @@ export default function ReadingReferencePicker({
             <div className="relative mb-3">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
               <input
+                aria-label={t("Search reading materials")}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("Search reading materials")}

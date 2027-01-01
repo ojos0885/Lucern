@@ -233,6 +233,7 @@ export function WarmSelect({
               <div className="mb-1 flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1">
                 <Search size={12} className="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true" />
                 <input
+                  aria-label={t("Filter…")}
                   ref={searchRef}
                   type="text"
                   value={query}

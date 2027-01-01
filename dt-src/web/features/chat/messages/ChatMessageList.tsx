@@ -2222,6 +2222,7 @@ export const UserMessage = memo(function UserMessage({
         {editing ? (
           <div className="w-[min(620px,75vw)] rounded-2xl border border-primary/40 bg-[var(--secondary)] px-3 py-2.5 text-[14px] leading-relaxed text-[var(--foreground)]">
             <textarea
+              aria-label={t("Edit")}
               autoFocus
               value={draft}
               disabled={submittingEdit}

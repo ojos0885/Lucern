@@ -848,6 +848,7 @@ const QuestionBody = memo(function QuestionBody({
                 <Pencil size={13} strokeWidth={2} />
               </span>
               <textarea
+                aria-label={question.prompt || t("Type your reply…")}
                 ref={textareaRef}
                 value={customDraft}
                 onChange={(event) => onCustomTextChange(event.target.value)}

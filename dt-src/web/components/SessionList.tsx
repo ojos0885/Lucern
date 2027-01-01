@@ -192,6 +192,7 @@ export default function SessionList({
               />
               {isEditing ? (
                 <input
+                  aria-label={t("Rename chat")}
                   value={draftTitle}
                   autoFocus
                   onChange={(event) => setDraftTitle(event.target.value)}
@@ -315,6 +316,7 @@ export default function SessionList({
                     <div className="min-w-0 flex-1">
                       {isEditing ? (
                         <input
+                          aria-label={t("Rename chat")}
                           value={draftTitle}
                           autoFocus
                           onChange={(event) =>
