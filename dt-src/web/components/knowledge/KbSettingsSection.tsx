@@ -210,6 +210,7 @@ export default function KbSettingsSection({
             </p>
           </div>
           <select
+            aria-label={t("Move knowledge base")}
             value={targetWorkspaceId}
             onChange={(event) => {
               setTargetWorkspaceId(event.target.value);

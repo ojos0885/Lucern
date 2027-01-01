@@ -762,6 +762,7 @@ export default function KbDocumentList({
       {newFolderOpen && (
         <div className="flex items-center gap-1 px-2.5 pb-1.5">
           <input
+            aria-label={t("Folder name")}
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             onKeyDown={(e) => {

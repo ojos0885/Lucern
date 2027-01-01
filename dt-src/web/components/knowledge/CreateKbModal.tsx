@@ -493,6 +493,7 @@ export default function CreateKbModal({
               })}
             </label>
             <input
+              aria-label={t("materialsLibrary.createNameLabel")}
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
               disabled={submitting}
@@ -855,6 +856,7 @@ function NewModeFields({
                 {t("Retrieval mode")}
               </label>
               <select
+                aria-label={t("Retrieval mode")}
                 value={retrievalMode}
                 onChange={(event) => setRetrievalMode(event.target.value)}
                 disabled={submitting}
@@ -888,6 +890,7 @@ function NewModeFields({
                 </span>
               </label>
               <select
+                aria-label={t("Index mode")}
                 value={pageIndexMode}
                 onChange={(event) =>
                   setPageIndexMode(event.target.value as "" | "flash" | "standard")
@@ -1023,6 +1026,7 @@ function LinkModeFields({
         </label>
         <div className="flex gap-2">
           <input
+            aria-label={linkIsObsidian ? t("Vault path") : t("Folder path")}
             value={folderPath}
             onChange={(event) => setFolderPath(event.target.value)}
             disabled={submitting}

@@ -504,6 +504,7 @@ export default function PersonasSection() {
                   {t("Name")}
                 </label>
                 <input
+                  aria-label={t("Name")}
                   value={editor.name}
                   onChange={(e) =>
                     setEditor({
@@ -534,6 +535,7 @@ export default function PersonasSection() {
                   {t("Description")}
                 </label>
                 <input
+                  aria-label={t("Description")}
                   value={editor.description}
                   onChange={(e) =>
                     setEditor({ ...editor, description: e.target.value })
@@ -548,6 +550,7 @@ export default function PersonasSection() {
                   {t("Markdown body")}
                 </label>
                 <textarea
+                  aria-label={t("Markdown body")}
                   value={editor.content}
                   onChange={(e) =>
                     setEditor({ ...editor, content: e.target.value })

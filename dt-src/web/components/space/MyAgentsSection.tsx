@@ -579,9 +579,11 @@ function RenameInput({
 }) {
   // Mounted fresh whenever rename starts, so it seeds from `initial` without an
   // effect that would feed state back into a render.
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(initial);
   return (
     <input
+      aria-label={t("Rename")}
       autoFocus
       value={draft}
       onClick={(e) => e.stopPropagation()}

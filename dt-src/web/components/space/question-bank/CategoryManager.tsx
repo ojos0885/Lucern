@@ -64,6 +64,7 @@ export default function CategoryManager({
             {renaming?.id === category.id ? (
               <>
                 <input
+                  aria-label={t("Rename")}
                   autoFocus
                   value={renaming.name}
                   disabled={busy}
@@ -158,6 +159,7 @@ export default function CategoryManager({
 
       <div className="mt-2.5 flex items-center gap-1.5 border-t border-border/70 pt-2.5">
         <input
+          aria-label={t("New tag name...")}
           value={newName}
           disabled={busy}
           onChange={(event) => setNewName(event.target.value)}

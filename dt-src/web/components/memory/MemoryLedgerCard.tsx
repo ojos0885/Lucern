@@ -155,6 +155,7 @@ export function MemoryLedgerCard({ kind, epoch, onError }: {
             className="mt-auto flex items-center gap-2 pt-1"
           >
             <input
+              aria-label={isProfile ? t("Add note") : t("Preferences")}
               data-testid={`memory-${idPrefix}-add-input`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}

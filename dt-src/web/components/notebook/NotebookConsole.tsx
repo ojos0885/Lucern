@@ -893,6 +893,7 @@ export default function NotebookConsole({
           {creating && (
             <div className="flex flex-col gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2">
               <input
+                aria-label={t("Notebook name")}
                 autoFocus
                 disabled={savingNotebook || !!pendingLink}
                 value={newName}
@@ -906,6 +907,7 @@ export default function NotebookConsole({
                 className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-[12.5px] text-[var(--foreground)] outline-none focus:border-primary/50"
               />
               <input
+                aria-label={t("Description (optional)")}
                 disabled={savingNotebook || !!pendingLink}
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
@@ -972,6 +974,7 @@ export default function NotebookConsole({
                 className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
               />
               <input
+                aria-label={t("Filter notebooks")}
                 value={notebookQuery}
                 onChange={(e) => setNotebookQuery(e.target.value)}
                 placeholder={t("Filter notebooks")}
@@ -1452,6 +1455,7 @@ export default function NotebookConsole({
                     className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
                   />
                   <input
+                    aria-label={t("Search records in this notebook")}
                     value={recordQuery}
                     onChange={(e) => setRecordQuery(e.target.value)}
                     placeholder={t("Search records in this notebook")}
