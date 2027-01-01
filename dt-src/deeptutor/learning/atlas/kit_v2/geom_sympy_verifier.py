@@ -315,6 +315,72 @@ def _geom_value_at(
     return _as_real_float(expr.subs({k: sp.Float(v) for k, v in coords.items()}))
 
 
+def _geom_side_signs(expr: sp.Expr, var: sp.Symbol, point: sp.Expr) -> tuple[int, int] | None:
+    """Signs immediately to both sides, without relying on a fixed sampling step."""
+    if expr.is_zero:
+        return (0, 0)
+    if sp.count_ops(expr) > 32 or expr.free_symbols - {var}:
+        return None
+    step = sp.Dummy("h", positive=True)
+    signs = []
+    for direction in (-1, 1):
+        shifted = expr.xreplace({var: point + direction * step})
+        term = shifted.as_leading_term(step, cdir=1)
+        if term.is_positive:
+            signs.append(1)
+        elif term.is_negative:
+            signs.append(-1)
+        elif term.is_zero:
+            signs.append(0)
+        else:
+            return None
+    return signs[0], signs[1]
+
+
+def _geom_slope(
+    expr: sp.Expr, derivative: sp.Expr, var: sp.Symbol, x0: float, domain: _GeomDomain
+) -> float | None:
+    """A two-sided real tangent cannot be inferred from sign(0) or Heaviside(0)."""
+    slope = _geom_value_at(derivative, domain, {var: x0})
+    if slope is None:
+        return None
+    try:
+        point = sp.Rational(str(x0))
+        for mode, term in domain:
+            if mode == "nonnegative" and not term.is_nonnegative and term.subs(var, point).is_zero:
+                signs = _geom_side_signs(term, var, point)
+                if signs is None or -1 in signs:
+                    return None
+        for node in expr.atoms(sp.atan2):
+            y, x = node.args
+            if y.subs(var, point).is_zero and x.subs(var, point).is_negative:
+                signs = _geom_side_signs(y, var, point)
+                if signs is None or -1 in signs:
+                    return None
+        # At a strict winning branch of Min/Max (or away from a zero
+        # of Abs), the ordinary derivative is valid locally.
+        kink = any(v.args[0].subs(var, point).is_zero is not False for v in expr.atoms(sp.Abs))
+        for node in expr.atoms(sp.Min, sp.Max):
+            values = [arg.subs(var, point) for arg in node.args]
+            target = node.func(*values)
+            if sum((v - target).is_zero is not False for v in values) > 1:
+                kink = True
+        if not kink:
+            return slope
+        if sp.count_ops(expr) > 32:
+            return None
+        # Only nonsmooth pieces need limits. These operations run in the
+        # geometry worker under the existing hard timeout.
+        quotient = (expr - expr.subs(var, point)) / (var - point)
+        left = sp.limit(quotient, var, point, dir="-")
+        right = sp.limit(quotient, var, point, dir="+")
+        if not left.is_real or not left.is_finite or (left - right).is_zero is not True:
+            return None
+        return _as_real_float(left)
+    except (TypeError, ValueError, ArithmeticError, NotImplementedError, RecursionError):
+        return None
+
+
 def _sympify_expr(
     expr_str: str,
     extra_locals: Mapping[str, Any] | None = None,
@@ -2084,7 +2150,7 @@ def _check_geom_scene(
             elif kind == "fn_tangent":
                 x0 = float(c["x0"])
                 exact_y0 = _geom_value_at(f_sym, domain, {x: x0})
-                exact_k = _geom_value_at(df_sym, domain, {x: x0})
+                exact_k = _geom_slope(f_sym, df_sym, x, x0, domain)
                 if exact_y0 is None or exact_k is None:
                     _add_failure(
                         checks,
@@ -2295,7 +2361,7 @@ def _check_geom_scene(
                         domain = set()
                         f_s = _sympify_expr(str(fn_spec["expr"]), param_env, domain=domain)
                         df_s = sp.diff(f_s, x_sym)
-                        exact_k = _geom_value_at(df_s, domain, {x_sym: sn.x})
+                        exact_k = _geom_slope(f_s, df_s, x_sym, sn.x, domain)
                         if exact_k is None:
                             raise ValueError("Undefined tangent")
                         err = abs(sn.value - exact_k)
