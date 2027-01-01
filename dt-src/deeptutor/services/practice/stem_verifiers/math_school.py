@@ -2,7 +2,7 @@
 
 Implements:
 - Uses `normalize_colloquial_math(..., math_scripts=True)` and `math_verifier` v2
-  (`latex_to_python_v2`, `_ast_to_sympy_v2`, `_eq_equiv_parsed`, `check_symbolic_equivalence`).
+  (textbook notation and equation comparison) with the bounded calculus AST evaluator.
 - Stack-balanced interval & union (`\\cup`) parser, ordered tuple vs braced set `{...}`,
   variable-binding solution systems (`x=3, y=2` != `x=2, y=3`), and nested `|...|` abs parsing.
 - Factor-completeness & freshman-dream structural checks.
@@ -16,18 +16,32 @@ from __future__ import annotations
 import ast
 from fractions import Fraction
 import json
+import math
 import re
+import time
 from typing import Any, Literal
 
 from deeptutor.services.practice.math_verifier import (
-    _ast_to_sympy_v2,
+    _FUNC_SET,
+    _SYM_WHITELIST_RE,
+    _ast_exceeds_build_caps,
     _eq_equiv_parsed,
-    check_symbolic_equivalence,
+    _est_terms,
+    _split_math_lhs,
     latex_to_python_v2,
 )
 
 from .colloquial_normalizer import normalize_colloquial_math
 from .protocol import StemVerifyResult, make_misconception_result
+from .univ_stem import (
+    _INVALID_SCALAR,
+    _bounded_math_text,
+    _calc_ast_to_sympy,
+    _safe_text_match,
+    _simplify_checked,
+    _sym_equal,
+    _within_calc_ast_budget,
+)
 
 __all__ = [
     "MATH_SCHOOL_CHECKER_NAMES",
@@ -265,13 +279,22 @@ def _strip_outer_latex(s: str) -> str:
     t = str(s or "").strip().strip("$").strip()
     t = t.replace(r"\left", "").replace(r"\right", "")
     t = t.replace(r"\infty", "oo").replace("∞", "oo")
-    t = t.replace(r"\varnothing", "EMPTYSET").replace(r"\emptyset", "EMPTYSET").replace("∅", "EMPTYSET")
+    t = (
+        t.replace(r"\varnothing", "EMPTYSET")
+        .replace(r"\emptyset", "EMPTYSET")
+        .replace("∅", "EMPTYSET")
+    )
     return " ".join(t.split())
 
 
 def _convert_nested_abs(s: str) -> str:
     """Convert nested `|...|` into `abs(...)` safely from innermost outward."""
-    t = s.replace(r"\lvert", "|").replace(r"\rvert", "|").replace(r"\left|", "|").replace(r"\right|", "|")
+    t = (
+        s.replace(r"\lvert", "|")
+        .replace(r"\rvert", "|")
+        .replace(r"\left|", "|")
+        .replace(r"\right|", "|")
+    )
     t = re.sub(r"\bAbs\s*\(", "abs(", t)
     if "|" not in t:
         return t
@@ -297,50 +320,146 @@ def _convert_nested_abs(s: str) -> str:
     return "".join(out)
 
 
-def _parse_safe_sympy(raw: str, *, allow_complex_i: bool = False, bare_e_symbol: bool = False) -> Any:
-    """Parse math expression into SymPy using math_verifier v2 + nested Abs support."""
+def _school_python(raw: str) -> str:
+    """Apply the existing textbook grammar only to bounded scalar input."""
+    if not _bounded_math_text(raw, 1024, scalar=True):
+        return ""
+    raw = re.sub(r"√\s*(?=\()", "sqrt", raw)
+    raw = re.sub(r"√\s*(\d+(?:\.\d*)?|[A-Za-z])", r"sqrt(\1)", raw)
+    return latex_to_python_v2(raw)
+
+
+def _school_build_caps(tree: ast.Expression, *, allow_complex_i: bool) -> bool:
+    """Apply the existing unit-base exception only to integral powers of ±i."""
+    if not allow_complex_i:
+        return _ast_exceeds_build_caps(tree)
+    # The generic preflight treats i as an unknown variable. Check only the
+    # four-cycle residue there. The interpreter must see original source spans
+    # and signed integers, including those in larger expressions.
+    original = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.BinOp) or not isinstance(node.op, ast.Pow):
+            continue
+        base, power = node.left, node.right
+        if isinstance(base, ast.UnaryOp) and isinstance(base.op, (ast.UAdd, ast.USub)):
+            base = base.operand
+        if not isinstance(base, ast.Name) or base.id != "i":
+            continue
+        sign = 1
+        if isinstance(power, ast.UnaryOp) and isinstance(power.op, (ast.UAdd, ast.USub)):
+            sign = -1 if isinstance(power.op, ast.USub) else 1
+            power = power.operand
+        if (
+            isinstance(power, ast.Constant)
+            and type(power.value) is int
+            and 100 < power.value <= 10**6
+        ):
+            original.append((node, node.right))
+            node.right = ast.Constant(value=(sign * power.value) % 4)
+    try:
+        return _ast_exceeds_build_caps(tree)
+    finally:
+        for node, exponent in original:
+            node.right = exponent
+
+
+def _school_tree(
+    source: str, *, deadline: float | None = None, allow_complex_i: bool = False
+) -> ast.Expression:
+    if deadline is None:
+        deadline = time.monotonic() + 0.25
+    if (
+        not source.isascii()
+        or "\\" in source
+        or not _bounded_math_text(source, 2048, scalar=True)
+        or time.monotonic() >= deadline
+    ):
+        raise ValueError("Unsupported school notation")
+    tree = ast.parse(source, mode="eval")
+    if not _within_calc_ast_budget(tree) or _school_build_caps(
+        tree, allow_complex_i=allow_complex_i
+    ):
+        raise ValueError("Expression too complex")
+    # Keep the original K-12 whitelist when using the checked real interpreter.
+    for node in ast.walk(tree):
+        if time.monotonic() >= deadline:
+            raise ValueError("School parse deadline exceeded")
+        if isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.keywords:
+                raise ValueError("Unsupported school function")
+            name = node.func.id
+            unary = len(node.args) == 1 and (name in _FUNC_SET or name in set("fghpqFGH"))
+            binary = len(node.args) == 2 and name in {
+                "binomial",
+                "comb",
+                "log",
+                "max",
+                "min",
+                "gcd",
+            }
+            if not (unary or binary):
+                raise ValueError("Unsupported school call")
+        if (
+            isinstance(node, ast.Name)
+            and node.id not in {"e", "pi", "oo", "binomial", "comb", "max", "min", "gcd"}
+            and node.id not in _FUNC_SET
+            and not _SYM_WHITELIST_RE.fullmatch(node.id)
+        ):
+            raise ValueError("Invalid school symbol")
+    return tree
+
+
+def _parse_safe_sympy(
+    raw: str, *, allow_complex_i: bool = False, bare_e_symbol: bool = False
+) -> Any:
+    """Retain school notation, school-only functions and context-sensitive e and i."""
+    if not _bounded_math_text(str(raw or ""), 1024, scalar=True):
+        return None
     try:
         import sympy as sp
-    except Exception:
-        return None
-    s = _strip_outer_latex(raw)
-    if not s or s == "EMPTYSET":
-        return None
-    s = _convert_nested_abs(s)
-    if bare_e_symbol:
-        s = re.sub(r"(?<![A-Za-z_\\])e\s*\^", "(e)^", s)
-    py_s = latex_to_python_v2(s)
-    if not py_s:
-        return None
-    try:
-        tree = ast.parse(py_s, mode="eval")
+
+        deadline = time.monotonic() + 0.25
+        s = _strip_outer_latex(raw)
+        if not s or s == "EMPTYSET":
+            return None
+        s = _convert_nested_abs(s)
+        if bare_e_symbol:
+            s = re.sub(r"(?<![A-Za-z_\\])e\s*\^", "(e)^", s)
+        source = _school_python(s)
+        tree = _school_tree(source, deadline=deadline, allow_complex_i=allow_complex_i)
         sym_cache: dict[str, Any] = {}
-        if allow_complex_i:
-            sym_cache["i"] = sp.I
         if bare_e_symbol:
             for node in ast.walk(tree):
                 if isinstance(node, ast.Name) and node.id == "e":
                     node.id = "e_ecc9"
             sym_cache["e_ecc9"] = sp.Symbol("e", real=True)
-        return _ast_to_sympy_v2(tree.body, sym_cache, sp)
+        value = _calc_ast_to_sympy(
+            tree, sym_cache, sp, source=source, deadline=deadline, i_as_imaginary=allow_complex_i
+        )
+        if time.monotonic() >= deadline or _est_terms(value) > 64:
+            return None
+        return value
     except Exception:
         return None
 
 
+def _school_subtree(node: ast.AST, source: str, sp: Any) -> Any:
+    deadline = time.monotonic() + 0.25
+    result = _calc_ast_to_sympy(ast.Expression(node), {}, sp, source=source, deadline=deadline)
+    if time.monotonic() >= deadline or _est_terms(result) > 64:
+        raise ValueError("School expression too expensive")
+    return result
+
+
 def _sympy_equiv(e1: Any, e2: Any) -> bool:
     try:
-        import sympy as sp
         if e1 is None or e2 is None:
             return False
         if (e1 == 0 or bool(getattr(e1, "is_zero", False))) and (
             getattr(e2, "free_symbols", set()) - getattr(e1, "free_symbols", set())
         ):
             return False
-        if sp.simplify(e1 - e2) == 0:
-            return True
-        if bool(e1.equals(e2)):
-            return True
-        return False
+        return _sym_equal(e1, e2)
     except Exception:
         return False
 
@@ -358,11 +477,11 @@ def _extract_raw_var_symbols(
     s = _convert_nested_abs(s)
     if bare_e_symbol:
         s = re.sub(r"(?<![A-Za-z_\\])e\s*\^", "(e)^", s)
-    py_s = latex_to_python_v2(s)
+    py_s = _school_python(s)
     if not py_s:
         return None
     try:
-        tree = ast.parse(py_s, mode="eval")
+        tree = _school_tree(py_s)
     except Exception:
         return None
     call_funcs = {
@@ -378,9 +497,7 @@ def _extract_raw_var_symbols(
     return {
         node.id
         for node in ast.walk(tree)
-        if isinstance(node, ast.Name)
-        and node not in call_funcs
-        and node.id not in consts
+        if isinstance(node, ast.Name) and node not in call_funcs and node.id not in consts
     }
 
 
@@ -419,11 +536,11 @@ def _has_zero_factor_on_extra_vars(
     s = _convert_nested_abs(s)
     if bare_e_symbol:
         s = re.sub(r"(?<![A-Za-z_\\])e\s*\^", "(e)^", s)
-    py_s = latex_to_python_v2(s)
+    py_s = _school_python(s)
     if not py_s:
         return False
     try:
-        tree = ast.parse(py_s, mode="eval")
+        tree = _school_tree(py_s)
     except Exception:
         return False
 
@@ -435,9 +552,7 @@ def _has_zero_factor_on_extra_vars(
 
     def _subtree_vars(node: ast.AST) -> set[str]:
         return {
-            sub.id
-            for sub in ast.walk(node)
-            if isinstance(sub, ast.Name) and sub not in call_funcs
+            sub.id for sub in ast.walk(node) if isinstance(sub, ast.Name) and sub not in call_funcs
         }
 
     def _is_const_zero(node: ast.AST) -> bool:
@@ -446,8 +561,9 @@ def _has_zero_factor_on_extra_vars(
             return False
         try:
             import sympy as sp
-            sym_val = _ast_to_sympy_v2(node, {}, sp)
-            return bool(sym_val is not None and (sym_val == 0 or sp.simplify(sym_val) == 0))
+
+            sym_val = _school_subtree(node, py_s, sp)
+            return bool(sym_val is not None and (sym_val == 0 or _simplify_checked(sym_val) == 0))
         except Exception:
             return False
 
@@ -475,11 +591,14 @@ def _zero_equiv_blocked(
 ) -> bool:
     """Return True if expected is 0 and actual introduces trailing unit/variable symbols (e.g. '0 cm', '0x')."""
     try:
-        import sympy as sp
         if sym_e is None or sym_a is None:
             return False
-        e_is_zero = sym_e == 0 or bool(getattr(sym_e, "is_zero", False)) or sp.simplify(sym_e) == 0
-        a_is_zero = sym_a == 0 or bool(getattr(sym_a, "is_zero", False)) or sp.simplify(sym_a) == 0
+        e_is_zero = (
+            sym_e == 0 or bool(getattr(sym_e, "is_zero", False)) or _simplify_checked(sym_e) == 0
+        )
+        a_is_zero = (
+            sym_a == 0 or bool(getattr(sym_a, "is_zero", False)) or _simplify_checked(sym_a) == 0
+        )
         if not (e_is_zero and a_is_zero):
             return False
         if getattr(sym_a, "free_symbols", set()) - getattr(sym_e, "free_symbols", set()):
@@ -508,13 +627,54 @@ def _zero_equiv_blocked(
 
 
 _BRANCH_SEPS: tuple[str, ...] = (
-    "或者", "以及", "或", "和", "与", "及", "且", "、", ",", "，", ";", "；", "or", "and", "&",
+    "或者",
+    "以及",
+    "或",
+    "和",
+    "与",
+    "及",
+    "且",
+    "、",
+    ",",
+    "，",
+    ";",
+    "；",
+    "or",
+    "and",
+    "&",
 )
 _BINDING_SEPS: tuple[str, ...] = (
-    r"\\", "以及", "且", "和", "与", "及", "、", ",", "，", ";", "；", "and", "&",
+    r"\\",
+    "以及",
+    "且",
+    "和",
+    "与",
+    "及",
+    "、",
+    ",",
+    "，",
+    ";",
+    "；",
+    "and",
+    "&",
 )
 _INTERVAL_SEPS: tuple[str, ...] = (
-    r"\cup", "∪", "或者", "以及", "或", "和", "与", "及", "、", ",", "，", ";", "；", "or", "and", "&",
+    r"\cup",
+    "∪",
+    "或者",
+    "以及",
+    "或",
+    "和",
+    "与",
+    "及",
+    "、",
+    ",",
+    "，",
+    ";",
+    "；",
+    "or",
+    "and",
+    "&",
 )
 _SET_SEPS: tuple[str, ...] = ("、", "和", "与", ",", "，", ";", "；")
 
@@ -613,15 +773,33 @@ def _parse_interval_union(
         lo_closed = m.group(1) == "["
         hi_closed = m.group(4) == "]"
         lo_raw, hi_raw = inner_parts[0].strip(), inner_parts[1].strip()
-        lo = -sp.oo if lo_raw in ("-oo", "-inf", "-∞") else (sp.oo if lo_raw in ("oo", "+oo", "inf", "+inf", "∞") else _parse_safe_sympy(lo_raw, allow_complex_i=allow_complex_i))
-        hi = sp.oo if hi_raw in ("oo", "+oo", "inf", "+inf", "∞") else (-sp.oo if hi_raw in ("-oo", "-inf", "-∞") else _parse_safe_sympy(hi_raw, allow_complex_i=allow_complex_i))
+        lo = (
+            -sp.oo
+            if lo_raw in ("-oo", "-inf", "-∞")
+            else (
+                sp.oo
+                if lo_raw in ("oo", "+oo", "inf", "+inf", "∞")
+                else _parse_safe_sympy(lo_raw, allow_complex_i=allow_complex_i)
+            )
+        )
+        hi = (
+            sp.oo
+            if hi_raw in ("oo", "+oo", "inf", "+inf", "∞")
+            else (
+                -sp.oo
+                if hi_raw in ("-oo", "-inf", "-∞")
+                else _parse_safe_sympy(hi_raw, allow_complex_i=allow_complex_i)
+            )
+        )
         if lo is None or hi is None:
             return None
         intervals.append((lo_closed, lo, hi, hi_closed))
     return intervals
 
 
-def _intervals_equiv(i1: list[tuple[bool, Any, Any, bool]], i2: list[tuple[bool, Any, Any, bool]]) -> bool:
+def _intervals_equiv(
+    i1: list[tuple[bool, Any, Any, bool]], i2: list[tuple[bool, Any, Any, bool]]
+) -> bool:
     if len(i1) != len(i2):
         return False
     used: set[int] = set()
@@ -630,7 +808,12 @@ def _intervals_equiv(i1: list[tuple[bool, Any, Any, bool]], i2: list[tuple[bool,
         for idx, (lc2, lo2, hi2, hc2) in enumerate(i2):
             if idx in used:
                 continue
-            if lc1 == lc2 and hc1 == hc2 and (lo1 == lo2 or _sympy_equiv(lo1, lo2)) and (hi1 == hi2 or _sympy_equiv(hi1, hi2)):
+            if (
+                lc1 == lc2
+                and hc1 == hc2
+                and (lo1 == lo2 or _sympy_equiv(lo1, lo2))
+                and (hi1 == hi2 or _sympy_equiv(hi1, hi2))
+            ):
                 used.add(idx)
                 matched = True
                 break
@@ -793,15 +976,19 @@ def _raw_sets_equiv(
     for r1, v1 in s1:
         found = False
         for j, (r2, v2) in enumerate(s2):
-            if j not in used and not _zero_equiv_blocked(
-                r1,
-                r2,
-                v1,
-                v2,
-                allow_complex_i=allow_complex_i,
-                bare_e_symbol=bare_e_symbol,
-                question=question,
-            ) and _sympy_equiv(v1, v2):
+            if (
+                j not in used
+                and not _zero_equiv_blocked(
+                    r1,
+                    r2,
+                    v1,
+                    v2,
+                    allow_complex_i=allow_complex_i,
+                    bare_e_symbol=bare_e_symbol,
+                    question=question,
+                )
+                and _sympy_equiv(v1, v2)
+            ):
                 used.add(j)
                 found = True
                 break
@@ -821,13 +1008,22 @@ def _expand_pm_scalar_branches(s: str) -> list[str] | None:
     parts = _split_top_level(core, (r"\pm", "±"))
     stripped_core = core.lstrip()
     if stripped_core.startswith("±") or stripped_core.startswith(r"\pm"):
-        rhs = stripped_core[1:].strip() if stripped_core.startswith("±") else stripped_core[3:].strip()
+        rhs = (
+            stripped_core[1:].strip()
+            if stripped_core.startswith("±")
+            else stripped_core[3:].strip()
+        )
         if rhs and "±" not in rhs and r"\pm" not in rhs:
             return [rhs, f"-({rhs})"]
         return None
     if len(parts) == 2 and all(parts):
         a_part, b_part = parts[0].strip(), parts[1].strip()
-        if "±" not in a_part and r"\pm" not in a_part and "±" not in b_part and r"\pm" not in b_part:
+        if (
+            "±" not in a_part
+            and r"\pm" not in a_part
+            and "±" not in b_part
+            and r"\pm" not in b_part
+        ):
             return [f"({a_part}) + ({b_part})", f"({a_part}) - ({b_part})"]
     return None
 
@@ -908,10 +1104,6 @@ def _inequality_atoms_equiv(
     a1: tuple[Any, bool, Any, Any],
     a2: tuple[Any, bool, Any, Any],
 ) -> bool:
-    try:
-        import sympy as sp
-    except Exception:
-        return False
     d1, s1, hi1, lo1 = a1
     d2, s2, hi2, lo2 = a2
     if s1 != s2:
@@ -923,11 +1115,11 @@ def _inequality_atoms_equiv(
     if syms1 != syms2:
         return False
     try:
-        sd1 = sp.simplify(d1)
-        sd2 = sp.simplify(d2)
+        sd1 = _simplify_checked(d1)
+        sd2 = _simplify_checked(d2)
         if sd1 == 0 or sd2 == 0:
             return False
-        ratio = sp.simplify(sd2 / sd1)
+        ratio = _simplify_checked(sd2 / sd1)
         if ratio.is_number and not getattr(ratio, "free_symbols", set()):
             val = complex(ratio.evalf())
             return abs(val.imag) < 1e-12 and val.real > 0
@@ -943,8 +1135,12 @@ def _inequalities_equiv(
     allow_complex_i: bool = False,
     bare_e_symbol: bool = False,
 ) -> bool | None:
-    ae = _parse_inequality_atoms(exp_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
-    aa = _parse_inequality_atoms(ans_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
+    ae = _parse_inequality_atoms(
+        exp_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol
+    )
+    aa = _parse_inequality_atoms(
+        ans_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol
+    )
     if ae is None or aa is None:
         return None
     if len(ae) != len(aa):
@@ -962,7 +1158,9 @@ def _inequalities_equiv(
     return True
 
 
-def _count_nontrivial_factors(expr_str: str, *, allow_complex_i: bool = False) -> tuple[Any, int] | None:
+def _count_nontrivial_factors(
+    expr_str: str, *, allow_complex_i: bool = False
+) -> tuple[Any, int] | None:
     try:
         import sympy as sp
     except Exception:
@@ -989,11 +1187,11 @@ def _analyze_ast_factors(expr_str: str) -> tuple[bool, int, int] | None:
         import sympy as sp
     except Exception:
         return None
-    py_s = latex_to_python_v2(_convert_nested_abs(_strip_outer_latex(expr_str)))
+    py_s = _school_python(_convert_nested_abs(_strip_outer_latex(expr_str)))
     if not py_s:
         return None
     try:
-        tree = ast.parse(py_s, mode="eval")
+        tree = _school_tree(py_s)
     except Exception:
         return None
 
@@ -1009,7 +1207,7 @@ def _analyze_ast_factors(expr_str: str) -> tuple[bool, int, int] | None:
             return _split_mult(node.left) + _split_mult(node.right)
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
             try:
-                den_sym = _ast_to_sympy_v2(node.right, {}, sp)
+                den_sym = _school_subtree(node.right, py_s, sp)
             except Exception:
                 den_sym = None
             if den_sym is not None and den_sym.is_number and den_sym != 0:
@@ -1032,7 +1230,7 @@ def _analyze_ast_factors(expr_str: str) -> tuple[bool, int, int] | None:
     reducible_count = 0
     for sub_node, mult in _split_mult(top):
         try:
-            sub_sym = _ast_to_sympy_v2(sub_node, {}, sp)
+            sub_sym = _school_subtree(sub_node, py_s, sp)
         except Exception:
             sub_sym = None
         if sub_sym is None:
@@ -1088,6 +1286,7 @@ def _is_factor_incomplete(exp_raw_str: str, ans_raw_str: str) -> bool:
 
     if fa[1] < fe[1]:
         return True
+
     # Check recursive factorability: e.g., x*(x^2-4*x+4) vs x*(x-2)^2 or unpulled integer GCF 2*(x+1) vs (2*x+2)
     def _factor_complexity(expr_s: str) -> tuple[int, int]:
         e = _parse_safe_sympy(expr_s)
@@ -1159,6 +1358,7 @@ _J_MATH_CHECKER_TO_CODE: dict[str, str] = {
 def _pick_jmath_code(preferred: str, fallback: str) -> str:
     try:
         from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
+
         if preferred in MISCONCEPTION_TAXONOMY:
             return preferred
     except Exception:
@@ -1174,7 +1374,9 @@ def _default_error_code(bare_checker: str, subject_id: str) -> str:
     return "hm_deriv_sign_not_checked"
 
 
-def _make_math_fail(code: str, details: str, *, subject_id: str, bare_checker: str, zh: bool) -> StemVerifyResult:
+def _make_math_fail(
+    code: str, details: str, *, subject_id: str, bare_checker: str, zh: bool
+) -> StemVerifyResult:
     if subject_id == "j_math" and not code.startswith("jm_"):
         code = _J_MATH_CHECKER_TO_CODE.get(bare_checker, "jm_transposition_no_flip")
     elif subject_id == "h_math" and code.startswith("jm_"):
@@ -1212,7 +1414,10 @@ def _parse_kv_value(
     if cm:
         parts = _split_top_level(cm.group(1), (",", "，"))
         if len(parts) >= 2:
-            vals = [_parse_safe_sympy(p, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym) for p in parts]
+            vals = [
+                _parse_safe_sympy(p, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+                for p in parts
+            ]
             if all(v is not None for v in vals):
                 return ("tuple", vals, [p.strip() for p in parts])
     sv = _parse_safe_sympy(s, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
@@ -1234,23 +1439,65 @@ def _kv_values_equiv(
     r1 = v1[2] if len(v1) > 2 else None
     r2 = v2[2] if len(v2) > 2 else None
     if v1[0] == "at":
-        if r1 is not None and r2 is not None and (
-            _zero_equiv_blocked(r1[0], r2[0], v1[1][0], v2[1][0], allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question)
-            or _zero_equiv_blocked(r1[1], r2[1], v1[1][1], v2[1][1], allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question)
+        if (
+            r1 is not None
+            and r2 is not None
+            and (
+                _zero_equiv_blocked(
+                    r1[0],
+                    r2[0],
+                    v1[1][0],
+                    v2[1][0],
+                    allow_complex_i=allow_complex_i,
+                    bare_e_symbol=bare_e_symbol,
+                    question=question,
+                )
+                or _zero_equiv_blocked(
+                    r1[1],
+                    r2[1],
+                    v1[1][1],
+                    v2[1][1],
+                    allow_complex_i=allow_complex_i,
+                    bare_e_symbol=bare_e_symbol,
+                    question=question,
+                )
+            )
         ):
             return False
         return _sympy_equiv(v1[1][0], v2[1][0]) and _sympy_equiv(v1[1][1], v2[1][1])
     if v1[0] == "tuple":
         if len(v1[1]) != len(v2[1]):
             return False
-        if r1 is not None and r2 is not None and any(
-            _zero_equiv_blocked(ra, rb, a, b, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question)
-            for ra, rb, a, b in zip(r1, r2, v1[1], v2[1])
+        if (
+            r1 is not None
+            and r2 is not None
+            and any(
+                _zero_equiv_blocked(
+                    ra,
+                    rb,
+                    a,
+                    b,
+                    allow_complex_i=allow_complex_i,
+                    bare_e_symbol=bare_e_symbol,
+                    question=question,
+                )
+                for ra, rb, a, b in zip(r1, r2, v1[1], v2[1])
+            )
         ):
             return False
         return all(_sympy_equiv(a, b) for a, b in zip(v1[1], v2[1]))
-    if r1 is not None and r2 is not None and _zero_equiv_blocked(
-        r1, r2, v1[1], v2[1], allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question
+    if (
+        r1 is not None
+        and r2 is not None
+        and _zero_equiv_blocked(
+            r1,
+            r2,
+            v1[1],
+            v2[1],
+            allow_complex_i=allow_complex_i,
+            bare_e_symbol=bare_e_symbol,
+            question=question,
+        )
     ):
         return False
     return _sympy_equiv(v1[1], v2[1])
@@ -1284,7 +1531,10 @@ def _parse_general_kv_bindings(
         raw_keys.append(k_norm)
         kv_list.append((k_norm, val_parsed))
     # If every key is an indexed root like x1, x2 (single base letter + digits), treat as unordered root set
-    if all(re.fullmatch(r"[A-Za-z]\d+", k) for k in raw_keys) and len({k[0] for k in raw_keys}) == 1:
+    if (
+        all(re.fullmatch(r"[A-Za-z]\d+", k) for k in raw_keys)
+        and len({k[0] for k in raw_keys}) == 1
+    ):
         return None
     if len({k for k, _ in kv_list}) != len(kv_list):
         return None
@@ -1318,7 +1568,9 @@ def _verify_geom_proof_chain(
     if illegal_re.search(ans_raw):
         return _make_math_fail(
             "jm_geom_angle_cong_err",
-            "不能用 SSA（边边角）判定两个三角形全等。" if zh else "SSA is invalid for triangle congruence.",
+            "不能用 SSA（边边角）判定两个三角形全等。"
+            if zh
+            else "SSA is invalid for triangle congruence.",
             subject_id=subject_id,
             bare_checker=bare_checker,
             zh=zh,
@@ -1347,37 +1599,73 @@ def _verify_geom_proof_chain(
                 bare_checker=bare_checker,
                 zh=zh,
             )
-        th_a = str(a_obj.get("theorem") or a_obj.get("criterion") or a_obj.get("reason") or "").strip().upper()
+        th_a = (
+            str(a_obj.get("theorem") or a_obj.get("criterion") or a_obj.get("reason") or "")
+            .strip()
+            .upper()
+        )
         if th_a in ("SSA", "ASS"):
             return _make_math_fail(
                 "jm_geom_angle_cong_err",
-                "不能用 SSA（边边角）判定全等。" if zh else "SSA is not a valid congruence criterion.",
+                "不能用 SSA（边边角）判定全等。"
+                if zh
+                else "SSA is not a valid congruence criterion.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
             )
-        th_e = str(e_obj.get("theorem") or e_obj.get("criterion") or e_obj.get("reason") or "").strip().upper()
-        allowed_th = {str(x).strip().upper() for x in (e_obj.get("allowed_theorems") or []) if str(x).strip()}
+        th_e = (
+            str(e_obj.get("theorem") or e_obj.get("criterion") or e_obj.get("reason") or "")
+            .strip()
+            .upper()
+        )
+        allowed_th = {
+            str(x).strip().upper() for x in (e_obj.get("allowed_theorems") or []) if str(x).strip()
+        }
         if th_e:
             allowed_th.add(th_e)
         if allowed_th and th_a and th_a not in allowed_th:
             return _make_math_fail(
                 "jm_geom_angle_cong_err",
-                f"判定定理不正确（使用 {th_a}，应为 {'/'.join(sorted(allowed_th))}）。" if zh else "Incorrect congruence/similarity theorem.",
+                f"判定定理不正确（使用 {th_a}，应为 {'/'.join(sorted(allowed_th))}）。"
+                if zh
+                else "Incorrect congruence/similarity theorem.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
             )
         # Vertex correspondence
-        e_tri1 = e_obj.get("tri1") or (e_obj.get("congruence")[0] if isinstance(e_obj.get("congruence"), list) and len(e_obj.get("congruence")) == 2 else "")
-        e_tri2 = e_obj.get("tri2") or (e_obj.get("congruence")[1] if isinstance(e_obj.get("congruence"), list) and len(e_obj.get("congruence")) == 2 else "")
-        a_tri1 = a_obj.get("tri1") or (a_obj.get("congruence")[0] if isinstance(a_obj.get("congruence"), list) and len(a_obj.get("congruence")) == 2 else "")
-        a_tri2 = a_obj.get("tri2") or (a_obj.get("congruence")[1] if isinstance(a_obj.get("congruence"), list) and len(a_obj.get("congruence")) == 2 else "")
+        e_tri1 = e_obj.get("tri1") or (
+            e_obj.get("congruence")[0]
+            if isinstance(e_obj.get("congruence"), list) and len(e_obj.get("congruence")) == 2
+            else ""
+        )
+        e_tri2 = e_obj.get("tri2") or (
+            e_obj.get("congruence")[1]
+            if isinstance(e_obj.get("congruence"), list) and len(e_obj.get("congruence")) == 2
+            else ""
+        )
+        a_tri1 = a_obj.get("tri1") or (
+            a_obj.get("congruence")[0]
+            if isinstance(a_obj.get("congruence"), list) and len(a_obj.get("congruence")) == 2
+            else ""
+        )
+        a_tri2 = a_obj.get("tri2") or (
+            a_obj.get("congruence")[1]
+            if isinstance(a_obj.get("congruence"), list) and len(a_obj.get("congruence")) == 2
+            else ""
+        )
         if e_tri1 and e_tri2:
-            if not (a_tri1 and a_tri2 and _check_vertex_map(str(e_tri1), str(e_tri2), str(a_tri1), str(a_tri2))):
+            if not (
+                a_tri1
+                and a_tri2
+                and _check_vertex_map(str(e_tri1), str(e_tri2), str(a_tri1), str(a_tri2))
+            ):
                 return _make_math_fail(
                     "jm_geom_angle_cong_err",
-                    "对应顶点顺序不匹配（全等/相似顶点必须一一对应）。" if zh else "Triangle vertex correspondence mismatch.",
+                    "对应顶点顺序不匹配（全等/相似顶点必须一一对应）。"
+                    if zh
+                    else "Triangle vertex correspondence mismatch.",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
@@ -1423,15 +1711,27 @@ def _verify_geom_proof_chain(
                 _rel_re.search(str(s)) or not _thm_only_re.match(re.sub(r"\s+", "", str(s)))
                 for s in e_steps
             )
-            core_e_steps = [
-                s for s in e_steps
-                if _rel_re.search(str(s)) or not _thm_only_re.match(re.sub(r"\s+", "", str(s)))
-            ] if has_core_e else list(e_steps)
-            core_a_steps = [
-                s for s in a_steps
-                if _rel_re.search(str(s)) or not _thm_only_re.match(re.sub(r"\s+", "", str(s)))
-            ] if has_core_e else list(a_steps)
-            distinct_a_steps = {re.sub(r"\s+", "", str(s)).upper() for s in core_a_steps if str(s).strip()}
+            core_e_steps = (
+                [
+                    s
+                    for s in e_steps
+                    if _rel_re.search(str(s)) or not _thm_only_re.match(re.sub(r"\s+", "", str(s)))
+                ]
+                if has_core_e
+                else list(e_steps)
+            )
+            core_a_steps = (
+                [
+                    s
+                    for s in a_steps
+                    if _rel_re.search(str(s)) or not _thm_only_re.match(re.sub(r"\s+", "", str(s)))
+                ]
+                if has_core_e
+                else list(a_steps)
+            )
+            distinct_a_steps = {
+                re.sub(r"\s+", "", str(s)).upper() for s in core_a_steps if str(s).strip()
+            }
             if len(core_a_steps) < len(core_e_steps) or len(distinct_a_steps) < len(core_e_steps):
                 return _make_math_fail(
                     "jm_geom_angle_cong_err",
@@ -1443,7 +1743,9 @@ def _verify_geom_proof_chain(
         return _sv_ok("几何对应顶点、判定定理及证明链均合法一致。", exp_raw, ans_raw)
 
     # Plain-text congruence / similarity format e.g. "△ABC ≌ △DEF (SAS)"
-    tri_re = re.compile(r"(?:△|\\triangle|三角形)\s*([A-Za-z]{3})\s*(?:≌|≅|\\cong|∽|~|\\sim)\s*(?:△|\\triangle|三角形)?\s*([A-Za-z]{3})")
+    tri_re = re.compile(
+        r"(?:△|\\triangle|三角形)\s*([A-Za-z]{3})\s*(?:≌|≅|\\cong|∽|~|\\sim)\s*(?:△|\\triangle|三角形)?\s*([A-Za-z]{3})"
+    )
     me = tri_re.search(exp_raw)
     ma = tri_re.search(ans_raw)
     if me and ma:
@@ -1483,14 +1785,14 @@ def _fold_cube_net_opposites(net: list[list[Any]]) -> set[frozenset[str]] | None
         return None
 
     def _cross(a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-        return (a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0])
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
     start = next(iter(cells))
     normals: dict[tuple[int, int], tuple[int, int, int]] = {start: (0, 0, 1)}
     # Local basis (n, right_vec, down_vec)
-    frames: dict[tuple[int, int], tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
-        start: ((0, 0, 1), (1, 0, 0), (0, -1, 0))
-    }
+    frames: dict[
+        tuple[int, int], tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]
+    ] = {start: ((0, 0, 1), (1, 0, 0), (0, -1, 0))}
     queue = [start]
     while queue:
         r, c = queue.pop(0)
@@ -1522,7 +1824,9 @@ def _fold_cube_net_opposites(net: list[list[Any]]) -> set[frozenset[str]] | None
     return pairs
 
 
-def _height_matrix_projections(mat: list[list[int]]) -> tuple[list[int], list[int], list[list[int]]] | None:
+def _height_matrix_projections(
+    mat: list[list[int]],
+) -> tuple[list[int], list[int], list[list[int]]] | None:
     if not mat or not isinstance(mat, list) or not all(isinstance(r, list) and r for r in mat):
         return None
     cols = len(mat[0])
@@ -1552,7 +1856,11 @@ def _verify_solid_net_view(
                 return _fold_cube_net_opposites(obj["net"])
             raw_p = obj.get("opposite_faces") or obj.get("pairs") or obj.get("opposites")
             if isinstance(raw_p, list):
-                return {frozenset({str(p[0]).strip(), str(p[1]).strip()}) for p in raw_p if isinstance(p, (list, tuple)) and len(p) == 2}
+                return {
+                    frozenset({str(p[0]).strip(), str(p[1]).strip()})
+                    for p in raw_p
+                    if isinstance(p, (list, tuple)) and len(p) == 2
+                }
             if isinstance(raw_p, dict):
                 return {frozenset({str(k).strip(), str(v).strip()}) for k, v in raw_p.items()}
             return None
@@ -1585,7 +1893,9 @@ def _verify_solid_net_view(
                 return _sv_ok("立体图形三视图与高度矩阵投影完全匹配。", exp_raw, ans_raw)
             return _make_math_fail(
                 "jm_geom_angle_cong_err",
-                "三视图投影与参考立体模型不一致。" if zh else "3D solid three-view projections mismatch.",
+                "三视图投影与参考立体模型不一致。"
+                if zh
+                else "3D solid three-view projections mismatch.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
@@ -1648,7 +1958,9 @@ def _verify_angle_dms_calc(
             if len(aparts) < len(eparts):
                 return _make_math_fail(
                     "jm_geom_angle_cong_err",
-                    "射线可能在已知角内部或外部，漏掉了第二种情况。" if zh else "Missing interior/exterior ray angle branch.",
+                    "射线可能在已知角内部或外部，漏掉了第二种情况。"
+                    if zh
+                    else "Missing interior/exterior ray angle branch.",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
@@ -1660,7 +1972,13 @@ def _verify_angle_dms_calc(
                 sa = {x[0] for x in pa if x is not None}
                 if se == sa:
                     return _sv_ok("度分秒多分支角计算全部正确。", exp_raw, ans_raw)
-                return _make_math_fail("jm_geom_angle_cong_err", "角度分支结果不匹配。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+                return _make_math_fail(
+                    "jm_geom_angle_cong_err",
+                    "角度分支结果不匹配。",
+                    subject_id=subject_id,
+                    bare_checker=bare_checker,
+                    zh=zh,
+                )
 
     pe = _parse_dms_arcsec(exp_raw)
     pa = _parse_dms_arcsec(ans_raw)
@@ -1675,7 +1993,9 @@ def _verify_angle_dms_calc(
     if diff % 60 == 0 and (diff // 60) % 40 == 0 and diff != 0:
         return _make_math_fail(
             "jm_geom_angle_cong_err",
-            "角度度分秒换算错误（1°=60′，误按十/百进制 1°=100′ 计算）。" if zh else "Base-60 DMS conversion error (treated 1°=100').",
+            "角度度分秒换算错误（1°=60′，误按十/百进制 1°=100′ 计算）。"
+            if zh
+            else "Base-60 DMS conversion error (treated 1°=100').",
             subject_id=subject_id,
             bare_checker=bare_checker,
             zh=zh,
@@ -1684,7 +2004,9 @@ def _verify_angle_dms_calc(
     if abs(e_sec - a_sec) == 90 * 3600:
         return _make_math_fail(
             "jm_geom_angle_cong_err",
-            "余角（90°-α）与补角（180°-α）混淆。" if zh else "Complementary and supplementary angles swapped.",
+            "余角（90°-α）与补角（180°-α）混淆。"
+            if zh
+            else "Complementary and supplementary angles swapped.",
             subject_id=subject_id,
             bare_checker=bare_checker,
             zh=zh,
@@ -1721,18 +2043,22 @@ def _verify_radical_simplest(
             bare_checker=bare_checker,
             zh=zh,
         )
-    py_a = latex_to_python_v2(_convert_nested_abs(_strip_outer_latex(ans_norm)))
+    py_a = _school_python(_convert_nested_abs(_strip_outer_latex(ans_norm)))
     if not py_a:
         return None
     try:
-        tree = ast.parse(py_a, mode="eval")
+        tree = _school_tree(py_a)
         import sympy as sp
     except Exception:
         return None
 
     def _has_sqrt_call(node: ast.AST) -> bool:
         for sub in ast.walk(node):
-            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "sqrt":
+            if (
+                isinstance(sub, ast.Call)
+                and isinstance(sub.func, ast.Name)
+                and sub.func.id == "sqrt"
+            ):
                 return True
             if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Pow):
                 # check x**(1/2)
@@ -1747,7 +2073,9 @@ def _verify_radical_simplest(
             if _has_sqrt_call(sub.right):
                 return _make_math_fail(
                     "jm_sqrt_drop_abs",
-                    "未将分母有理化，分母中仍含有根号。" if zh else "Denominator still contains a square root.",
+                    "未将分母有理化，分母中仍含有根号。"
+                    if zh
+                    else "Denominator still contains a square root.",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
@@ -1756,7 +2084,12 @@ def _verify_radical_simplest(
     def _iter_sqrt_args(node: ast.AST) -> list[ast.AST]:
         found: list[ast.AST] = []
         for sub in ast.walk(node):
-            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "sqrt" and sub.args:
+            if (
+                isinstance(sub, ast.Call)
+                and isinstance(sub.func, ast.Name)
+                and sub.func.id == "sqrt"
+                and sub.args
+            ):
                 found.append(sub.args[0])
             elif isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Pow):
                 if (
@@ -1777,7 +2110,9 @@ def _verify_radical_simplest(
         if any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) for n in ast.walk(arg)):
             return _make_math_fail(
                 "jm_sqrt_drop_abs",
-                "被开方数中不能含有分母（未化为最简二次根式）。" if zh else "Fraction inside square root is not simplified.",
+                "被开方数中不能含有分母（未化为最简二次根式）。"
+                if zh
+                else "Fraction inside square root is not simplified.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
@@ -1785,7 +2120,7 @@ def _verify_radical_simplest(
         # Numeric and symbolic square factor check (e.g., sqrt(12), sqrt(8*x^2), sqrt(x^3), sqrt(4*x+4))
         rad_sym = None
         try:
-            rad_sym = _ast_to_sympy_v2(arg, {}, sp)
+            rad_sym = _school_subtree(arg, py_a, sp)
         except Exception:
             rad_sym = None
         if rad_sym is not None:
@@ -1794,7 +2129,9 @@ def _verify_radical_simplest(
                 if coeff.is_Rational and not coeff.is_Integer:
                     return _make_math_fail(
                         "jm_sqrt_drop_abs",
-                        "被开方数中不能含有分母或分数系数（未化为最简二次根式）。" if zh else "Rational coefficient inside square root is not simplified.",
+                        "被开方数中不能含有分母或分数系数（未化为最简二次根式）。"
+                        if zh
+                        else "Rational coefficient inside square root is not simplified.",
                         subject_id=subject_id,
                         bare_checker=bare_checker,
                         zh=zh,
@@ -1803,7 +2140,9 @@ def _verify_radical_simplest(
                     if any(exp >= 2 for exp in sp.factorint(abs(int(coeff))).values()):
                         return _make_math_fail(
                             "jm_sqrt_drop_abs",
-                            f"被开方数 {rad_sym} 仍含有可开尽方的因数，未化为最简二次根式。" if zh else "Radicand still contains a perfect square factor.",
+                            f"被开方数 {rad_sym} 仍含有可开尽方的因数，未化为最简二次根式。"
+                            if zh
+                            else "Radicand still contains a perfect square factor.",
                             subject_id=subject_id,
                             bare_checker=bare_checker,
                             zh=zh,
@@ -1811,7 +2150,9 @@ def _verify_radical_simplest(
                 if any(exp >= 2 for _, exp in flist):
                     return _make_math_fail(
                         "jm_sqrt_drop_abs",
-                        f"被开方数 {rad_sym} 仍含有可开尽方的字母因式，未化为最简二次根式。" if zh else "Radicand still contains a symbolic square factor.",
+                        f"被开方数 {rad_sym} 仍含有可开尽方的字母因式，未化为最简二次根式。"
+                        if zh
+                        else "Radicand still contains a symbolic square factor.",
                         subject_id=subject_id,
                         bare_checker=bare_checker,
                         zh=zh,
@@ -1823,7 +2164,9 @@ def _verify_radical_simplest(
             if any(exp >= 2 for exp in factors.values()):
                 return _make_math_fail(
                     "jm_sqrt_drop_abs",
-                    f"被开方数 {arg.value} 仍含有可开尽方的因数，未化为最简二次根式。" if zh else "Radicand still contains a perfect square factor.",
+                    f"被开方数 {arg.value} 仍含有可开尽方的因数，未化为最简二次根式。"
+                    if zh
+                    else "Radicand still contains a perfect square factor.",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
@@ -1862,6 +2205,7 @@ def _verify_inv_prop_area(
     q_str: str = "",
 ) -> StemVerifyResult | None:
     """Verify inverse proportion y=k/x ordering chains, |k| area/sign, and intersections."""
+
     def _parse_chain(s: str) -> list[tuple[str, str]] | None:
         t = _strip_outer_latex(s).replace(r"\lt", "<").replace(r"\gt", ">").replace(" ", "")
         if "<" not in t and ">" not in t:
@@ -1921,7 +2265,9 @@ def _verify_inv_prop_area(
         if _zero_equiv_blocked(e_sub, a_sub, se, sa, allow_complex_i=allow_complex, question=q_str):
             return _make_math_fail(
                 _default_error_code(bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
@@ -1932,7 +2278,9 @@ def _verify_inv_prop_area(
         if _sympy_equiv(se, -sa):
             return _make_math_fail(
                 "jm_coord_sym_stat_err",
-                "由面积求比例系数 k 时忽略了图像所在象限（k 的正负号出错）。" if zh else "Wrong sign for k from area in Q2/Q4.",
+                "由面积求比例系数 k 时忽略了图像所在象限（k 的正负号出错）。"
+                if zh
+                else "Wrong sign for k from area in Q2/Q4.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
@@ -1940,7 +2288,9 @@ def _verify_inv_prop_area(
         if _sympy_equiv(2 * se, sa) or _sympy_equiv(se, 2 * sa):
             return _make_math_fail(
                 "jm_coord_sym_stat_err",
-                "三角形面积 S=|k|/2 与矩形面积 S=|k| 混淆（相差 2 倍）。" if zh else "Triangle |k|/2 vs rectangle |k| factor-of-2 error.",
+                "三角形面积 S=|k|/2 与矩形面积 S=|k| 混淆（相差 2 倍）。"
+                if zh
+                else "Triangle |k|/2 vs rectangle |k| factor-of-2 error.",
                 subject_id=subject_id,
                 bare_checker=bare_checker,
                 zh=zh,
@@ -1961,16 +2311,14 @@ def _verify_similarity_scale(
     q_str: str = "",
 ) -> StemVerifyResult | None:
     """Verify similarity ratio (a:b, fractions a/b, irrational 1:sqrt(2)==sqrt(2):2, multi-ratios a:b:c)."""
+
     def _parse_ratio_terms_raw(s: str) -> list[tuple[str, Any]] | None:
         t = _strip_outer_latex(s).replace("：", ":")
         if ":" in t:
             parts = _split_top_level(t, (":",))
             if len(parts) < 2:
                 return None
-            vals = [
-                (p.strip(), _parse_safe_sympy(p, allow_complex_i=allow_complex))
-                for p in parts
-            ]
+            vals = [(p.strip(), _parse_safe_sympy(p, allow_complex_i=allow_complex)) for p in parts]
             return vals if all(v is not None for _, v in vals) else None
         # Also allow fraction like 1/4 for 2-term ratio
         v = _parse_safe_sympy(t, allow_complex_i=allow_complex)
@@ -1983,12 +2331,16 @@ def _verify_similarity_scale(
         ra_raw = _parse_ratio_terms_raw(ans_norm)
         if re_raw is not None and ra_raw is not None and len(re_raw) == len(ra_raw):
             if any(
-                _zero_equiv_blocked(re_s, ra_s, xe, xa, allow_complex_i=allow_complex, question=q_str)
+                _zero_equiv_blocked(
+                    re_s, ra_s, xe, xa, allow_complex_i=allow_complex, question=q_str
+                )
                 for (re_s, xe), (ra_s, xa) in zip(re_raw, ra_raw)
             ):
                 return _make_math_fail(
                     _default_error_code(bare_checker, subject_id),
-                    f"比例项包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in ratio (expected {exp_raw}, got {ans_raw}).",
+                    f"比例项包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                    if zh
+                    else f"Unexpected unit or symbol in ratio (expected {exp_raw}, got {ans_raw}).",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
@@ -1996,16 +2348,20 @@ def _verify_similarity_scale(
             re_terms = [x for _, x in re_raw]
             ra_terms = [x for _, x in ra_raw]
             try:
-                import sympy as sp
-                re_ratios = [sp.simplify(x / re_terms[-1]) for x in re_terms]
-                ra_ratios = [sp.simplify(x / ra_terms[-1]) for x in ra_terms]
+                re_ratios = [_simplify_checked(x / re_terms[-1]) for x in re_terms]
+                ra_ratios = [_simplify_checked(x / ra_terms[-1]) for x in ra_terms]
                 if all(_sympy_equiv(x, y) for x, y in zip(re_ratios, ra_ratios)):
                     return _sv_ok("相似比/比例关系精确等价。", exp_raw, ans_raw)
                 # Detect squared ratio trap (area ratio k^2 vs similarity ratio k)
-                if len(re_ratios) == 2 and (_sympy_equiv(re_ratios[0] ** 2, ra_ratios[0]) or _sympy_equiv(re_ratios[0], ra_ratios[0] ** 2)):
+                if len(re_ratios) == 2 and (
+                    _sympy_equiv(re_ratios[0] ** 2, ra_ratios[0])
+                    or _sympy_equiv(re_ratios[0], ra_ratios[0] ** 2)
+                ):
                     return _make_math_fail(
                         "jm_similarity_ratio_sq",
-                        "相似三角形周长比/高比等于相似比 k，面积比等于相似比的平方 k²。" if zh else "Similarity ratio k confused with area ratio k^2.",
+                        "相似三角形周长比/高比等于相似比 k，面积比等于相似比的平方 k²。"
+                        if zh
+                        else "Similarity ratio k confused with area ratio k^2.",
                         subject_id=subject_id,
                         bare_checker=bare_checker,
                         zh=zh,
@@ -2040,57 +2396,123 @@ def _check_anti_parrot_canonical(
         "check_quad_vertex",
     ):
         return None
-    py_e = latex_to_python_v2(_convert_nested_abs(_strip_outer_latex(exp_norm)))
-    py_a = latex_to_python_v2(_convert_nested_abs(_strip_outer_latex(ans_norm)))
+    py_e = _school_python(_convert_nested_abs(_strip_outer_latex(exp_norm)))
+    py_a = _school_python(_convert_nested_abs(_strip_outer_latex(ans_norm)))
     if not py_e or not py_a:
         return None
     try:
-        te = ast.parse(py_e, mode="eval").body
-        ta = ast.parse(py_a, mode="eval").body
+        te = _school_tree(py_e).body
+        ta = _school_tree(py_a).body
     except Exception:
         return None
 
     if bare_checker == "check_sign_flip":
+
         def _has_neg_paren(node: ast.AST) -> bool:
             for s in ast.walk(node):
-                if isinstance(s, ast.UnaryOp) and isinstance(s.op, ast.USub) and isinstance(s.operand, ast.BinOp) and isinstance(s.operand.op, (ast.Add, ast.Sub)):
+                if (
+                    isinstance(s, ast.UnaryOp)
+                    and isinstance(s.op, ast.USub)
+                    and isinstance(s.operand, ast.BinOp)
+                    and isinstance(s.operand.op, (ast.Add, ast.Sub))
+                ):
                     return True
-                if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) and isinstance(s.right, ast.BinOp) and isinstance(s.right.op, (ast.Add, ast.Sub)):
+                if (
+                    isinstance(s, ast.BinOp)
+                    and isinstance(s.op, ast.Sub)
+                    and isinstance(s.right, ast.BinOp)
+                    and isinstance(s.right.op, (ast.Add, ast.Sub))
+                ):
                     return True
             return False
+
         if not _has_neg_paren(te) and _has_neg_paren(ta):
-            return _make_math_fail("jm_paren_minus_partial", "去括号化简未完成，直接照搬了原括号式。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_paren_minus_partial",
+                "去括号化简未完成，直接照搬了原括号式。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     elif bare_checker == "check_sqrt_square_abs":
+
         def _has_sqrt_sq(node: ast.AST) -> bool:
             for s in ast.walk(node):
-                if isinstance(s, ast.Call) and isinstance(s.func, ast.Name) and s.func.id == "sqrt" and s.args:
+                if (
+                    isinstance(s, ast.Call)
+                    and isinstance(s.func, ast.Name)
+                    and s.func.id == "sqrt"
+                    and s.args
+                ):
                     arg = s.args[0]
-                    if isinstance(arg, ast.BinOp) and isinstance(arg.op, ast.Pow) and isinstance(arg.right, ast.Constant) and arg.right.value == 2:
+                    if (
+                        isinstance(arg, ast.BinOp)
+                        and isinstance(arg.op, ast.Pow)
+                        and isinstance(arg.right, ast.Constant)
+                        and arg.right.value == 2
+                    ):
                         return True
             return False
+
         if not _has_sqrt_sq(te) and _has_sqrt_sq(ta):
-            return _make_math_fail("jm_sqrt_drop_abs", "未将 √(a²) 化简为 |a| 或去绝对值结果。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_sqrt_drop_abs",
+                "未将 √(a²) 化简为 |a| 或去绝对值结果。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     elif bare_checker == "check_freshman_dream":
+
         def _has_sq_sum(node: ast.AST) -> bool:
             for s in ast.walk(node):
-                if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Pow) and isinstance(s.right, ast.Constant) and s.right.value == 2:
+                if (
+                    isinstance(s, ast.BinOp)
+                    and isinstance(s.op, ast.Pow)
+                    and isinstance(s.right, ast.Constant)
+                    and s.right.value == 2
+                ):
                     if isinstance(s.left, ast.BinOp) and isinstance(s.left.op, (ast.Add, ast.Sub)):
                         return True
             return False
+
         if not _has_sq_sum(te) and _has_sq_sum(ta):
-            return _make_math_fail("jm_freshman_dream_sq", "完全平方公式未展开。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_freshman_dream_sq",
+                "完全平方公式未展开。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     elif bare_checker == "check_frac_addition":
+
         def _count_divs(node: ast.AST) -> int:
-            return sum(1 for s in ast.walk(node) if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Div))
-        if _count_divs(te) <= 1 and _count_divs(ta) >= 2 and isinstance(ta, ast.BinOp) and isinstance(ta.op, (ast.Add, ast.Sub)):
-            return _make_math_fail("jm_fraction_add_denom", "异分母分式尚未通分合并。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return sum(
+                1 for s in ast.walk(node) if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Div)
+            )
+
+        if (
+            _count_divs(te) <= 1
+            and _count_divs(ta) >= 2
+            and isinstance(ta, ast.BinOp)
+            and isinstance(ta.op, (ast.Add, ast.Sub))
+        ):
+            return _make_math_fail(
+                "jm_fraction_add_denom",
+                "异分母分式尚未通分合并。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     elif bare_checker == "check_illegal_cancel":
+
         def _has_reducible_div(node: ast.AST) -> bool:
             import sympy as sp
+
             for s in ast.walk(node):
                 if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Div):
                     try:
@@ -2100,26 +2522,59 @@ def _check_anti_parrot_canonical(
                             g = sp.gcd(ns, ds)
                             if g != 1 and g != -1 and not g.is_number:
                                 return True
-                            if ns.is_Add and ds.is_number or (isinstance(s.left, ast.BinOp) and isinstance(s.left.op, (ast.Add, ast.Sub))):
+                            if (
+                                ns.is_Add
+                                and ds.is_number
+                                or (
+                                    isinstance(s.left, ast.BinOp)
+                                    and isinstance(s.left.op, (ast.Add, ast.Sub))
+                                )
+                            ):
                                 if str(ast.unparse(s.right)) in str(ast.unparse(s.left)):
                                     return True
                     except Exception:
                         pass
             return False
+
         if not _has_reducible_div(te) and _has_reducible_div(ta):
-            return _make_math_fail("jm_cancel_summand", "分式约分化简未完成。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_cancel_summand",
+                "分式约分化简未完成。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     elif bare_checker == "check_quad_vertex":
+
         def _has_shifted_sq(node: ast.AST) -> bool:
             for s in ast.walk(node):
-                if isinstance(s, ast.BinOp) and isinstance(s.op, ast.Pow) and isinstance(s.right, ast.Constant) and s.right.value == 2:
+                if (
+                    isinstance(s, ast.BinOp)
+                    and isinstance(s.op, ast.Pow)
+                    and isinstance(s.right, ast.Constant)
+                    and s.right.value == 2
+                ):
                     if isinstance(s.left, ast.BinOp) and isinstance(s.left.op, (ast.Add, ast.Sub)):
                         return True
             return False
+
         if _has_shifted_sq(te) and not _has_shifted_sq(ta):
-            return _make_math_fail("jm_quad_vertex_shift_opp", "未按要求配成二次函数顶点式 y=a(x-h)²+k。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_quad_vertex_shift_opp",
+                "未按要求配成二次函数顶点式 y=a(x-h)²+k。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
         if not _has_shifted_sq(te) and _has_shifted_sq(ta):
-            return _make_math_fail("jm_quad_vertex_shift_opp", "未将顶点式展开为一般式。", subject_id=subject_id, bare_checker=bare_checker, zh=zh)
+            return _make_math_fail(
+                "jm_quad_vertex_shift_opp",
+                "未将顶点式展开为一般式。",
+                subject_id=subject_id,
+                bare_checker=bare_checker,
+                zh=zh,
+            )
 
     return None
 
@@ -2157,7 +2612,9 @@ def _verify_complex_arith_mod_conj(
     ):
         return _make_math_fail(
             "hm_complex_order_compare",
-            "两个非实数的复数不能比较大小。" if zh else "Non-real complex numbers cannot be ordered.",
+            "两个非实数的复数不能比较大小。"
+            if zh
+            else "Non-real complex numbers cannot be ordered.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2173,7 +2630,9 @@ def _verify_complex_arith_mod_conj(
     if _zero_equiv_blocked(e_txt, a_txt, e, a, allow_complex_i=True, question=q_str):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2181,7 +2640,11 @@ def _verify_complex_arith_mod_conj(
 
     try:
         diff = sp.expand(e - a, complex=True)
-        if (sp.re(diff) == 0 and sp.im(diff) == 0) or sp.simplify(diff) == 0 or bool(e.equals(a)):
+        if (
+            (sp.re(diff) == 0 and sp.im(diff) == 0)
+            or _simplify_checked(diff) == 0
+            or _sym_equal(e, a)
+        ):
             return _sv_ok("复数代数与模共轭运算精确等价。", exp_raw, ans_raw)
     except Exception:
         pass
@@ -2192,7 +2655,9 @@ def _verify_complex_arith_mod_conj(
             if a.has(sp.I) and (_sympy_equiv(sp.im(a), e) or _sympy_equiv(a, e * sp.I)):
                 return _make_math_fail(
                     "hm_complex_imag_part_with_i",
-                    "复数 z=a+bi 的虚部是实数 b，不应带上虚数单位 i。" if zh else "Imaginary part of a+bi is real b without i.",
+                    "复数 z=a+bi 的虚部是实数 b，不应带上虚数单位 i。"
+                    if zh
+                    else "Imaginary part of a+bi is real b without i.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -2204,7 +2669,9 @@ def _verify_complex_arith_mod_conj(
     if "纯虚数" in q_str:
         return _make_math_fail(
             "hm_complex_pure_imag_re0",
-            "a+bi 为纯虚数必须同时满足实部 a=0 且虚部 b≠0。" if zh else "Pure imaginary requires both Re(z)=0 and Im(z)!=0.",
+            "a+bi 为纯虚数必须同时满足实部 a=0 且虚部 b≠0。"
+            if zh
+            else "Pure imaginary requires both Re(z)=0 and Im(z)!=0.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2214,7 +2681,9 @@ def _verify_complex_arith_mod_conj(
     if ("模" in q_str or "|" in q_str) and not a.is_real and e.is_real:
         return _make_math_fail(
             "hm_complex_mod_vs_square",
-            "复数的模平方 |z|^2 = a^2 + b^2 为非负实数，不能混淆为 z^2。" if zh else "Modulus squared |z|^2 = a^2+b^2 is real, unlike z^2.",
+            "复数的模平方 |z|^2 = a^2 + b^2 为非负实数，不能混淆为 z^2。"
+            if zh
+            else "Modulus squared |z|^2 = a^2+b^2 is real, unlike z^2.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2224,26 +2693,37 @@ def _verify_complex_arith_mod_conj(
     if "/" in q_str or r"\frac" in q_str or "/" in exp_raw or r"\frac" in exp_raw:
         try:
             # Check explicit conjugate error or c^2 - d^2 denominator scaling
-            if sp.expand(a - sp.conjugate(e), complex=True) == 0 or _sympy_equiv(a, sp.conjugate(e)):
+            if sp.expand(a - sp.conjugate(e), complex=True) == 0 or _sympy_equiv(
+                a, sp.conjugate(e)
+            ):
                 return _make_math_fail(
                     "hm_complex_div_conj_sign",
-                    "复数除法分子分母同乘共轭复数时，分母应为 c^2+d^2 且注意共轭符号。" if zh else "Check conjugate sign and c^2+d^2 denominator in complex division.",
+                    "复数除法分子分母同乘共轭复数时，分母应为 c^2+d^2 且注意共轭符号。"
+                    if zh
+                    else "Check conjugate sign and c^2+d^2 denominator in complex division.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
             # Extract denominator (c + d*i) from question/expected if possible
-            for m_den in re.finditer(r"(?:/|\\frac\{[^{}]+\}\{)\s*\(?\s*([^()/{}]+?)\s*\)?(?:\}|(?=[\s,。.;；?？$]|$))", q_str):
-                den_sym = _parse_safe_sympy(_normalize_complex_expr_text(m_den.group(1)), allow_complex_i=True)
+            for m_den in re.finditer(
+                r"(?:/|\\frac\{[^{}]+\}\{)\s*\(?\s*([^()/{}]+?)\s*\)?(?:\}|(?=[\s,。.;；?？$]|$))",
+                q_str,
+            ):
+                den_sym = _parse_safe_sympy(
+                    _normalize_complex_expr_text(m_den.group(1)), allow_complex_i=True
+                )
                 if den_sym is not None and den_sym.has(sp.I):
                     c_part = sp.re(den_sym)
                     d_part = sp.im(den_sym)
-                    den_pos = sp.simplify(c_part**2 + d_part**2)
-                    den_neg = sp.simplify(c_part**2 - d_part**2)
+                    den_pos = _simplify_checked(c_part**2 + d_part**2)
+                    den_neg = _simplify_checked(c_part**2 - d_part**2)
                     if den_neg != 0 and _sympy_equiv(a * den_neg, e * den_pos):
                         return _make_math_fail(
                             "hm_complex_div_conj_sign",
-                            "复数除法分母实数化时 i^2=-1，分母应为 c^2+d^2 而非 c^2-d^2。" if zh else "Denominator (c+di)(c-di) equals c^2+d^2, not c^2-d^2.",
+                            "复数除法分母实数化时 i^2=-1，分母应为 c^2+d^2 而非 c^2-d^2。"
+                            if zh
+                            else "Denominator (c+di)(c-di) equals c^2+d^2, not c^2-d^2.",
                             subject_id=subject_id,
                             bare_checker=raw_bare_checker,
                             zh=zh,
@@ -2252,11 +2732,17 @@ def _verify_complex_arith_mod_conj(
             pass
 
     # Misconception 5: i^n 4-cycle phase error
-    if "i^" in q_str or "i^" in ans_raw or any(_sympy_equiv(a, mul * e) for mul in (-1, sp.I, -sp.I)):
+    if (
+        "i^" in q_str
+        or "i^" in ans_raw
+        or any(_sympy_equiv(a, mul * e) for mul in (-1, sp.I, -sp.I))
+    ):
         if "i^" in q_str or "i^" in ans_raw or "i**" in ans_norm:
             return _make_math_fail(
                 "hm_complex_i_power_cycle",
-                "i^n 按指数模 4 呈周期 (1, i, -1, -i) 循环，请核对余数与正负号。" if zh else "Powers of i cycle mod 4: (1, i, -1, -i).",
+                "i^n 按指数模 4 呈周期 (1, i, -1, -i) 循环，请核对余数与正负号。"
+                if zh
+                else "Powers of i cycle mod 4: (1, i, -1, -i).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2265,7 +2751,9 @@ def _verify_complex_arith_mod_conj(
     if any(k in q_str for k in ("三角形式", "辐角", "cos", "sin")):
         return _make_math_fail(
             "hm_complex_trig_arg_quad",
-            "复数三角形式要求模 r>0、实余虚正、同角且中间为加号。" if zh else "Complex trig form requires r>0 and r(cos θ + i sin θ).",
+            "复数三角形式要求模 r>0、实余虚正、同角且中间为加号。"
+            if zh
+            else "Complex trig form requires r>0 and r(cos θ + i sin θ).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2329,7 +2817,9 @@ def _verify_interval_union_mono(
         if ne_empty and na_empty:
             return _sv_ok("空集表示正确。", exp_raw, ans_raw)
         return _make_math_fail(
-            "hm_empty_set_omitted" if subject_id != "j_math" else _default_error_code(raw_bare_checker, subject_id),
+            "hm_empty_set_omitted"
+            if subject_id != "j_math"
+            else _default_error_code(raw_bare_checker, subject_id),
             "集合包含或空集情况遗漏或误判。" if zh else "Empty set case omitted or misjudged.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
@@ -2340,24 +2830,34 @@ def _verify_interval_union_mono(
     iv_a = _parse_interval_union(ans_norm, allow_complex_i=allow_complex)
     if iv_e is None or iv_a is None:
         return None
-    if _interval_zero_blocked(exp_norm, ans_norm, iv_e, iv_a, allow_complex_i=allow_complex, question=q_str):
+    if _interval_zero_blocked(
+        exp_norm, ans_norm, iv_e, iv_a, allow_complex_i=allow_complex, question=q_str
+    ):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"区间端点包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in interval endpoint (expected {exp_raw}, got {ans_raw}).",
+            f"区间端点包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in interval endpoint (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
         )
 
     # Rule 1: Monotone interval union symbol `\cup` rejection
-    is_monotone_ctx = (
-        raw_bare_checker == "check_monotone_intervals"
-        or any(k in q_str for k in ("单调", "增区间", "减区间", "递增区间", "递减区间"))
+    is_monotone_ctx = raw_bare_checker == "check_monotone_intervals" or any(
+        k in q_str for k in ("单调", "增区间", "减区间", "递增区间", "递减区间")
     )
-    if subject_id != "j_math" and is_monotone_ctx and len(iv_e) >= 2 and re.search(r"\\cup|∪", ans_raw):
+    if (
+        subject_id != "j_math"
+        and is_monotone_ctx
+        and len(iv_e) >= 2
+        and re.search(r"\\cup|∪", ans_raw)
+    ):
         return _make_math_fail(
             "hm_monotone_interval_union",
-            "不连续的单调区间不能用并集符号 ∪ 连接，请用逗号或“和”分开书写。" if zh else "Do not join disconnected monotone intervals with union symbol ∪.",
+            "不连续的单调区间不能用并集符号 ∪ 连接，请用逗号或“和”分开书写。"
+            if zh
+            else "Do not join disconnected monotone intervals with union symbol ∪.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2378,7 +2878,9 @@ def _verify_interval_union_mono(
                 zh=zh,
             )
 
-    is_log_ctx = raw_bare_checker == "check_log_domain" or any(k in q_str.lower() for k in ("log", "ln", "lg", "对数"))
+    is_log_ctx = raw_bare_checker == "check_log_domain" or any(
+        k in q_str.lower() for k in ("log", "ln", "lg", "对数")
+    )
 
     if len(iv_e) == len(iv_a):
         used: set[int] = set()
@@ -2389,7 +2891,9 @@ def _verify_interval_union_mono(
             for j, (lc_a, lo_a, hi_a, hc_a) in enumerate(iv_a):
                 if j in used:
                     continue
-                if (lo_e == lo_a or _sympy_equiv(lo_e, lo_a)) and (hi_e == hi_a or _sympy_equiv(hi_e, hi_a)):
+                if (lo_e == lo_a or _sympy_equiv(lo_e, lo_a)) and (
+                    hi_e == hi_a or _sympy_equiv(hi_e, hi_a)
+                ):
                     found_idx = j
                     break
             if found_idx < 0:
@@ -2402,7 +2906,9 @@ def _verify_interval_union_mono(
                     continue
                 if _point_in_list(pt, must_open_pts):
                     if c_a:
-                        boundary_violation = "hm_log_arg_domain_drop" if is_log_ctx else "domain_boundary_omitted"
+                        boundary_violation = (
+                            "hm_log_arg_domain_drop" if is_log_ctx else "domain_boundary_omitted"
+                        )
                         break
                 elif _point_in_list(pt, opt_closed_pts):
                     continue
@@ -2411,7 +2917,9 @@ def _verify_interval_union_mono(
                         boundary_violation = "hm_log_arg_domain_drop"
                     elif raw_bare_checker == "check_domain_guard":
                         boundary_violation = "domain_boundary_omitted"
-                    elif ("单调" in q_str and "参数" in q_str) or raw_bare_checker == "check_deriv_tangent_param":
+                    elif (
+                        "单调" in q_str and "参数" in q_str
+                    ) or raw_bare_checker == "check_deriv_tangent_param":
                         boundary_violation = "hm_mono_param_eq_boundary_drop"
                     elif subject_id == "h_math":
                         boundary_violation = "hm_ineq_endpt_eq_err"
@@ -2426,7 +2934,9 @@ def _verify_interval_union_mono(
                 return _sv_ok("区间及开闭端点满足要求。", exp_raw, ans_raw)
             return _make_math_fail(
                 boundary_violation,
-                "区间端点开闭等号判定有误（违反定义域或边界约束）。" if zh else "Interval endpoint openness/closedness mismatch.",
+                "区间端点开闭等号判定有误（违反定义域或边界约束）。"
+                if zh
+                else "Interval endpoint openness/closedness mismatch.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2445,16 +2955,36 @@ def _verify_interval_union_mono(
     if is_log_ctx:
         return _make_math_fail(
             "hm_log_arg_domain_drop",
-            "区间端点遗漏对数真数大于零的定义域约束。" if zh else "Omitted log argument positivity constraint.",
+            "区间端点遗漏对数真数大于零的定义域约束。"
+            if zh
+            else "Omitted log argument positivity constraint.",
             subject_id=subject_id or "h_math",
             bare_checker=raw_bare_checker or "check_log_domain",
             zh=zh,
         )
     if raw_bare_checker == "check_domain_guard":
-        return _make_math_fail("domain_boundary_omitted", "定义域边界条件遗漏。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            "domain_boundary_omitted",
+            "定义域边界条件遗漏。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     if subject_id == "h_math":
-        return _make_math_fail("hm_ineq_endpt_eq_err", "不等式或区间端点范围不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-    return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "区间解集不一致。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            "hm_ineq_endpt_eq_err",
+            "不等式或区间端点范围不匹配。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
+    return _make_math_fail(
+        _default_error_code(raw_bare_checker, subject_id),
+        "区间解集不一致。",
+        subject_id=subject_id,
+        bare_checker=raw_bare_checker,
+        zh=zh,
+    )
 
 
 def _verify_parity_symmetry_period(
@@ -2470,10 +3000,18 @@ def _verify_parity_symmetry_period(
     allow_complex: bool = False,
 ) -> StemVerifyResult | None:
     parity_map = {
-        "奇函数": "odd", "奇": "odd", "odd": "odd",
-        "偶函数": "even", "偶": "even", "even": "even",
-        "非奇非偶": "neither", "非奇非偶函数": "neither", "neither": "neither",
-        "既奇又偶": "both", "既奇又偶函数": "both", "both": "both",
+        "奇函数": "odd",
+        "奇": "odd",
+        "odd": "odd",
+        "偶函数": "even",
+        "偶": "even",
+        "even": "even",
+        "非奇非偶": "neither",
+        "非奇非偶函数": "neither",
+        "neither": "neither",
+        "既奇又偶": "both",
+        "既奇又偶函数": "both",
+        "both": "both",
     }
     ce = re.sub(r"[\s，。；,.]+", "", exp_raw).lower()
     ca = re.sub(r"[\s，。；,.]+", "", ans_raw).lower()
@@ -2482,7 +3020,9 @@ def _verify_parity_symmetry_period(
             return _sv_ok("函数奇偶性判定正确。", exp_raw, ans_raw)
         return _make_math_fail(
             "hm_parity_domain_sym_miss",
-            "函数奇偶性判定错误（请先核验定义域关于原点对称）。" if zh else "Function parity mismatch; verify symmetric domain first.",
+            "函数奇偶性判定错误（请先核验定义域关于原点对称）。"
+            if zh
+            else "Function parity mismatch; verify symmetric domain first.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2497,7 +3037,9 @@ def _verify_parity_symmetry_period(
         if (e_axis and a_period) or (e_period and a_axis):
             return _make_math_fail(
                 "hm_sym_period_formula_swap",
-                "混淆了函数自对称与周期性条件（括号内 x 同号相减为周期，异号相加为对称）。" if zh else "Swapped function symmetry and periodicity conditions.",
+                "混淆了函数自对称与周期性条件（括号内 x 同号相减为周期，异号相加为对称）。"
+                if zh
+                else "Swapped function symmetry and periodicity conditions.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2511,7 +3053,9 @@ def _verify_parity_symmetry_period(
         if _zero_equiv_blocked(e_rhs, a_rhs, se, sa, allow_complex_i=allow_complex, question=q_str):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2523,8 +3067,19 @@ def _verify_parity_symmetry_period(
             if x_syms:
                 xv = x_syms[0]
                 if _sympy_equiv(se, -sa) or _sympy_equiv(sa, se.subs(xv, -xv)):
-                    code = "hm_func_shift_reflect_err" if raw_bare_checker == "check_func_transform" or any(k in q_str for k in ("平移", "翻折", "对称变换")) else "hm_parity_domain_sym_miss"
-                    return _make_math_fail(code, "函数变换方向或奇偶对称符号有误。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                    code = (
+                        "hm_func_shift_reflect_err"
+                        if raw_bare_checker == "check_func_transform"
+                        or any(k in q_str for k in ("平移", "翻折", "对称变换"))
+                        else "hm_parity_domain_sym_miss"
+                    )
+                    return _make_math_fail(
+                        code,
+                        "函数变换方向或奇偶对称符号有误。",
+                        subject_id=subject_id,
+                        bare_checker=raw_bare_checker,
+                        zh=zh,
+                    )
         except Exception:
             pass
     return None
@@ -2570,7 +3125,9 @@ def _verify_trig_identity_simplify(
     if _zero_equiv_blocked(e_str, a_str, e, a, allow_complex_i=allow_complex, question=q_str):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2601,14 +3158,18 @@ def _verify_trig_identity_simplify(
     if ctx.get("omega") is not None:
         omega_val = _parse_safe_sympy(str(ctx["omega"]))
     else:
-        m_w = re.search(r"(?:sin|cos|tan)\s*\(\s*(\d+(?:/\d+)?)\s*\*?\s*x", _strip_outer_latex(q_str))
+        m_w = re.search(
+            r"(?:sin|cos|tan)\s*\(\s*(\d+(?:/\d+)?)\s*\*?\s*x", _strip_outer_latex(q_str)
+        )
         if m_w:
             omega_val = _parse_safe_sympy(m_w.group(1))
     if omega_val is not None and omega_val != 1 and omega_val != 0:
         if _sympy_equiv(a, e * omega_val) or _sympy_equiv(a * omega_val, e) or _sympy_equiv(a, -e):
             return _make_math_fail(
                 "hm_trig_phase_shift_dir",
-                "三角图像平移变换未提取 x 系数 ω，或左右平移方向搞反。" if zh else "Factor ω out of sin(ωx+φ) before computing horizontal shift.",
+                "三角图像平移变换未提取 x 系数 ω，或左右平移方向搞反。"
+                if zh
+                else "Factor ω out of sin(ωx+φ) before computing horizontal shift.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2617,11 +3178,15 @@ def _verify_trig_identity_simplify(
     # Sign flip
     try:
         if sp.trigsimp(e + a) == 0:
-            is_ind = raw_bare_checker == "check_trig_induction" or any(k in q_str for k in ("诱导", "奇变偶不变", "pi/2", r"\pi/2"))
+            is_ind = raw_bare_checker == "check_trig_induction" or any(
+                k in q_str for k in ("诱导", "奇变偶不变", "pi/2", r"\pi/2")
+            )
             code = "hm_trig_induction_sign" if is_ind else "hm_trig_quadrant_sign"
             return _make_math_fail(
                 code,
-                "三角函数值符号正负号判断错误（请核对象限符号）。" if zh else "Trig sign error; check quadrant rule.",
+                "三角函数值符号正负号判断错误（请核对象限符号）。"
+                if zh
+                else "Trig sign error; check quadrant rule.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2634,7 +3199,9 @@ def _verify_trig_identity_simplify(
         if sp.trigsimp(e - 2 * a) == 0 or sp.trigsimp(2 * e - a) == 0:
             return _make_math_fail(
                 "hm_trig_double_angle_err",
-                "二倍角或降幂公式漏乘或漏除 2 倍系数。" if zh else "Double-angle or power-reduction factor of 2 error.",
+                "二倍角或降幂公式漏乘或漏除 2 倍系数。"
+                if zh
+                else "Double-angle or power-reduction factor of 2 error.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2666,7 +3233,10 @@ def _parse_vector_tuple_raw(
     if len(parts) not in (2, 3):
         return None
     vals = [
-        (p.strip(), _parse_safe_sympy(p, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol))
+        (
+            p.strip(),
+            _parse_safe_sympy(p, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol),
+        )
         for p in parts
     ]
     if any(v is None for _, v in vals):
@@ -2708,10 +3278,12 @@ def _verify_space_normal_vec(
     )
 
     if ve_raw is not None and va_raw is not None and ve is not None and va is not None:
-        if is_collinear_mode and all(sp.simplify(x) == 0 for x in va):
+        if is_collinear_mode and all(_simplify_checked(x) == 0 for x in va):
             return _make_math_fail(
                 "hm_normal_vec_zero_or_sign",
-                "法向量或方向向量不能为零向量。" if zh else "Normal or direction vector cannot be the zero vector.",
+                "法向量或方向向量不能为零向量。"
+                if zh
+                else "Normal or direction vector cannot be the zero vector.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2730,7 +3302,9 @@ def _verify_space_normal_vec(
         ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"向量分量包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in vector component (expected {exp_raw}, got {ans_raw}).",
+                f"向量分量包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in vector component (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2739,24 +3313,30 @@ def _verify_space_normal_vec(
         if is_collinear_mode:
             if len(ve) == 3:
                 cross = sp.Matrix(ve).cross(sp.Matrix(va))
-                if all(sp.simplify(c) == 0 for c in cross):
+                if all(_simplify_checked(c) == 0 for c in cross):
                     return _sv_ok("空间法向量/方向向量非零共线等价。", exp_raw, ans_raw)
             else:
-                if sp.simplify(ve[0] * va[1] - ve[1] * va[0]) == 0:
+                if _simplify_checked(ve[0] * va[1] - ve[1] * va[0]) == 0:
                     return _sv_ok("平面共线/法向量非零共线等价。", exp_raw, ans_raw)
 
-            dot_val = sp.simplify(sum(x * y for x, y in zip(ve, va)))
+            dot_val = _simplify_checked(sum(x * y for x, y in zip(ve, va)))
             if dot_val == 0:
                 return _make_math_fail(
                     "hm_vec_collinear_coord_err",
-                    "向量共线与垂直坐标公式混淆（垂直内积为零，共线对应成比例）。" if zh else "Vector collinearity vs perpendicularity formula swapped.",
+                    "向量共线与垂直坐标公式混淆（垂直内积为零，共线对应成比例）。"
+                    if zh
+                    else "Vector collinearity vs perpendicularity formula swapped.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
             return _make_math_fail(
-                "hm_normal_vec_zero_or_sign" if len(ve) == 3 or "法向量" in q_str else "hm_vec_collinear_coord_err",
-                "法向量或共线向量分量比例或符号错误。" if zh else "Normal/collinear vector component ratio or sign error.",
+                "hm_normal_vec_zero_or_sign"
+                if len(ve) == 3 or "法向量" in q_str
+                else "hm_vec_collinear_coord_err",
+                "法向量或共线向量分量比例或符号错误。"
+                if zh
+                else "Normal/collinear vector component ratio or sign error.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2779,7 +3359,9 @@ def _verify_space_normal_vec(
         if sa is not None:
             return _make_math_fail(
                 "hm_vec_proj_scalar_vs_vec",
-                "投影向量是向量（需乘目标方向单位向量），不能只答实数标量。" if zh else "Projection vector must be a vector, not a scalar.",
+                "投影向量是向量（需乘目标方向单位向量），不能只答实数标量。"
+                if zh
+                else "Projection vector must be a vector, not a scalar.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2789,10 +3371,14 @@ def _verify_space_normal_vec(
     se = _parse_safe_sympy(exp_norm, allow_complex_i=allow_complex)
     sa = _parse_safe_sympy(ans_norm, allow_complex_i=allow_complex)
     if se is not None and sa is not None:
-        if _zero_equiv_blocked(exp_norm, ans_norm, se, sa, allow_complex_i=allow_complex, question=q_str):
+        if _zero_equiv_blocked(
+            exp_norm, ans_norm, se, sa, allow_complex_i=allow_complex, question=q_str
+        ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2802,7 +3388,9 @@ def _verify_space_normal_vec(
         if _sympy_equiv(se, -sa):
             return _make_math_fail(
                 "hm_vector_angle_origin",
-                "向量夹角须平移至共起点再求内积，符号相反。" if zh else "Vector dot product sign inverted (check tail-to-tail angle).",
+                "向量夹角须平移至共起点再求内积，符号相反。"
+                if zh
+                else "Vector dot product sign inverted (check tail-to-tail angle).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -2823,19 +3411,20 @@ def _verify_solid_angle_dist(
     problem_context: dict[str, Any] | None = None,
     allow_complex: bool = False,
 ) -> StemVerifyResult | None:
-    try:
-        import sympy as sp
-    except Exception:
-        return None
-
     # Allow 3D tuple check if legacy check_solid_geom passes a coordinate
     ve_raw = _parse_vector_tuple_raw(exp_norm, allow_complex_i=allow_complex)
     va_raw = _parse_vector_tuple_raw(ans_norm, allow_complex_i=allow_complex)
     if ve_raw is not None and va_raw is not None:
-        if len(ve_raw) == len(va_raw) and not any(
-            _zero_equiv_blocked(re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str)
-            for (re_p, xe), (ra_p, xa) in zip(ve_raw, va_raw)
-        ) and all(_sympy_equiv(xe, xa) for (_, xe), (_, xa) in zip(ve_raw, va_raw)):
+        if (
+            len(ve_raw) == len(va_raw)
+            and not any(
+                _zero_equiv_blocked(
+                    re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str
+                )
+                for (re_p, xe), (ra_p, xa) in zip(ve_raw, va_raw)
+            )
+            and all(_sympy_equiv(xe, xa) for (_, xe), (_, xa) in zip(ve_raw, va_raw))
+        ):
             return _sv_ok("空间坐标分量匹配。", exp_raw, ans_raw)
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
@@ -2855,7 +3444,9 @@ def _verify_solid_angle_dist(
     if _zero_equiv_blocked(e_s, a_s, e, a, allow_complex_i=allow_complex, question=q_str):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2867,10 +3458,20 @@ def _verify_solid_angle_dist(
     # Line-plane angle sin <-> cos swap
     if "线面角" in q_str or "直线与平面" in q_str:
         try:
-            if e.is_number and a.is_number and e.is_real and a.is_real and e > 0 and a > 0 and sp.simplify(e**2 + a**2 - 1) == 0:
+            if (
+                e.is_number
+                and a.is_number
+                and e.is_real
+                and a.is_real
+                and e > 0
+                and a > 0
+                and _simplify_checked(e**2 + a**2 - 1) == 0
+            ):
                 return _make_math_fail(
                     "hm_line_plane_sin_cos_swap",
-                    "线面角正弦 sinθ = |cos<d, n>|，切勿误用 cosθ。" if zh else "Line-plane angle uses sin(theta) = |cos<d, n>|.",
+                    "线面角正弦 sinθ = |cos<d, n>|，切勿误用 cosθ。"
+                    if zh
+                    else "Line-plane angle uses sin(theta) = |cos<d, n>|.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -2882,7 +3483,9 @@ def _verify_solid_angle_dist(
     if "二面角" in q_str and _sympy_equiv(e, -a):
         return _make_math_fail(
             "hm_dihedral_acute_obtuse_blind",
-            "二面角余弦需结合图形判别锐角或钝角，符号相反。" if zh else "Dihedral angle sign inverted; check acute vs obtuse.",
+            "二面角余弦需结合图形判别锐角或钝角，符号相反。"
+            if zh
+            else "Dihedral angle sign inverted; check acute vs obtuse.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -2895,18 +3498,30 @@ def _verify_solid_angle_dist(
         if nn is not None and _sympy_equiv(a, e * nn):
             return _make_math_fail(
                 "hm_point_plane_dist_norm_drop",
-                "点到平面距离公式忘记除以法向量模长 |n|。" if zh else "Point-to-plane distance omitted |n| normalization.",
+                "点到平面距离公式忘记除以法向量模长 |n|。"
+                if zh
+                else "Point-to-plane distance omitted |n| normalization.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
-    if any(k in q_str for k in ("点到平面", "点面距", "面距")) and e.is_number and a.is_number and e.is_real and a.is_real and e > 0 and a > e:
+    if (
+        any(k in q_str for k in ("点到平面", "点面距", "面距"))
+        and e.is_number
+        and a.is_number
+        and e.is_real
+        and a.is_real
+        and e > 0
+        and a > e
+    ):
         try:
-            ratio_sq = sp.simplify((a / e) ** 2)
+            ratio_sq = _simplify_checked((a / e) ** 2)
             if ratio_sq.is_Integer and int(ratio_sq) >= 2:
                 return _make_math_fail(
                     "hm_point_plane_dist_norm_drop",
-                    "点到平面距离公式忘记除以法向量模长 |n|。" if zh else "Point-to-plane distance omitted |n| normalization.",
+                    "点到平面距离公式忘记除以法向量模长 |n|。"
+                    if zh
+                    else "Point-to-plane distance omitted |n| normalization.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -2949,25 +3564,40 @@ def _proportional_eq_equiv(
         sr2 = _parse_safe_sympy(r2, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol)
         if sl1 is not None and sr1 is not None and sl2 is not None and sr2 is not None:
             if _zero_equiv_blocked(
-                l1, l2, sl1, sl2, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question
+                l1,
+                l2,
+                sl1,
+                sl2,
+                allow_complex_i=allow_complex_i,
+                bare_e_symbol=bare_e_symbol,
+                question=question,
             ) or _zero_equiv_blocked(
-                r1, r2, sr1, sr2, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol, question=question
+                r1,
+                r2,
+                sr1,
+                sr2,
+                allow_complex_i=allow_complex_i,
+                bare_e_symbol=bare_e_symbol,
+                question=question,
             ):
                 return False
             try:
                 import sympy as sp
-                d1 = sp.simplify(sl1 - sr1)
-                d2 = sp.simplify(sl2 - sr2)
+
+                d1 = _simplify_checked(sl1 - sr1)
+                d2 = _simplify_checked(sl2 - sr2)
                 if not d1.free_symbols and not d2.free_symbols:
                     return bool(d1 == 0 and d2 == 0)
                 if d1 == 0 or d2 == 0:
                     return bool(d1 == 0 and d2 == 0)
-                has_bare_e = bare_e_symbol and any(s.name == "e" for s in (d1.free_symbols | d2.free_symbols))
+                has_bare_e = bare_e_symbol and any(
+                    s.name == "e" for s in (d1.free_symbols | d2.free_symbols)
+                )
                 has_complex_i = allow_complex_i and (d1.has(sp.I) or d2.has(sp.I))
                 if not has_bare_e and not has_complex_i:
                     if _eq_equiv_parsed(eq1, eq2):
                         return True
-                ratio = sp.simplify(d1 / d2)
+                ratio = _simplify_checked(d1 / d2)
                 return bool(ratio.is_number and ratio != 0)
             except Exception:
                 pass
@@ -2986,26 +3616,59 @@ def _verify_conic_geom_props(
     zh: bool,
     allow_complex: bool = False,
 ) -> StemVerifyResult | None:
-    try:
-        import sympy as sp
-    except Exception:
-        return None
-
     # Asymptote ± branch equations (e.g. y = ±(3/4)x)
     pm_e = _expand_pm_equations(exp_norm)
     pm_a = _expand_pm_equations(ans_norm)
     if pm_e is not None or pm_a is not None:
-        lines_e = pm_e if pm_e is not None else _split_top_level(_strip_outer_latex(exp_norm), _BRANCH_SEPS)
-        lines_a = pm_a if pm_a is not None else _split_top_level(_strip_outer_latex(ans_norm), _BRANCH_SEPS)
+        lines_e = (
+            pm_e
+            if pm_e is not None
+            else _split_top_level(_strip_outer_latex(exp_norm), _BRANCH_SEPS)
+        )
+        lines_a = (
+            pm_a
+            if pm_a is not None
+            else _split_top_level(_strip_outer_latex(ans_norm), _BRANCH_SEPS)
+        )
         if len(lines_e) == len(lines_a) == 2 and all("=" in ln for ln in lines_e + lines_a):
-            if (_proportional_eq_equiv(lines_e[0], lines_a[0], allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str) and _proportional_eq_equiv(lines_e[1], lines_a[1], allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str)) or (
-                _proportional_eq_equiv(lines_e[0], lines_a[1], allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str) and _proportional_eq_equiv(lines_e[1], lines_a[0], allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str)
+            if (
+                _proportional_eq_equiv(
+                    lines_e[0],
+                    lines_a[0],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
+                and _proportional_eq_equiv(
+                    lines_e[1],
+                    lines_a[1],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
+            ) or (
+                _proportional_eq_equiv(
+                    lines_e[0],
+                    lines_a[1],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
+                and _proportional_eq_equiv(
+                    lines_e[1],
+                    lines_a[0],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
             ):
                 return _sv_ok("双曲线渐近线方程等价。", exp_raw, ans_raw)
             if "渐近线" in q_str:
                 return _make_math_fail(
                     "hm_hyperb_asymp_axis_swap",
-                    "双曲线渐近线斜率 b/a 与 a/b 写反（令标准方程右端 1→0 即可验证）。" if zh else "Hyperbola asymptote slope b/a vs a/b swapped.",
+                    "双曲线渐近线斜率 b/a 与 a/b 写反（令标准方程右端 1→0 即可验证）。"
+                    if zh
+                    else "Hyperbola asymptote slope b/a vs a/b swapped.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3024,65 +3687,123 @@ def _verify_conic_geom_props(
             bare_checker=raw_bare_checker,
             zh=zh,
         )
-    if (_m_e and _m_a and _m_e.group(1) == _m_a.group(1)) or (_m_e and "=" not in _a_strip) or (_m_a and "=" not in _e_strip):
+    if (
+        (_m_e and _m_a and _m_e.group(1) == _m_a.group(1))
+        or (_m_e and "=" not in _a_strip)
+        or (_m_a and "=" not in _e_strip)
+    ):
         _e_rhs = _m_e.group(2).strip() if _m_e else _e_strip
         _a_rhs = _m_a.group(2).strip() if _m_a else _a_strip
         if "=" not in _e_rhs and "=" not in _a_rhs:
             se_p = _parse_safe_sympy(_e_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
             sa_p = _parse_safe_sympy(_a_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
             if se_p is not None and sa_p is not None:
-                if _zero_equiv_blocked(_e_rhs, _a_rhs, se_p, sa_p, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str):
+                if _zero_equiv_blocked(
+                    _e_rhs,
+                    _a_rhs,
+                    se_p,
+                    sa_p,
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                ):
                     return _make_math_fail(
                         _default_error_code(raw_bare_checker, subject_id),
-                        f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                        f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                        if zh
+                        else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                         subject_id=subject_id,
                         bare_checker=raw_bare_checker,
                         zh=zh,
                     )
                 if _sympy_equiv(se_p, sa_p):
                     return _sv_ok("圆锥曲线离心率或几何参数等价。", exp_raw, ans_raw)
-                if "渐近线" in q_str and se_p.is_real and sa_p.is_real and sp.simplify(se_p * sa_p - 1) == 0:
-                    return _make_math_fail("hm_hyperb_asymp_axis_swap", "双曲线渐近线斜率倒置。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-                if ("椭圆" in q_str or "双曲线" in q_str or "离心率" in q_str) and se_p.is_number and sa_p.is_number and se_p.is_real and sa_p.is_real:
-                    if ("椭圆" in q_str and se_p < 1 and sa_p >= 1) or ("双曲线" in q_str and se_p > 1 and sa_p <= 1):
+                if (
+                    "渐近线" in q_str
+                    and se_p.is_real
+                    and sa_p.is_real
+                    and _simplify_checked(se_p * sa_p - 1) == 0
+                ):
+                    return _make_math_fail(
+                        "hm_hyperb_asymp_axis_swap",
+                        "双曲线渐近线斜率倒置。",
+                        subject_id=subject_id,
+                        bare_checker=raw_bare_checker,
+                        zh=zh,
+                    )
+                if (
+                    ("椭圆" in q_str or "双曲线" in q_str or "离心率" in q_str)
+                    and se_p.is_number
+                    and sa_p.is_number
+                    and se_p.is_real
+                    and sa_p.is_real
+                ):
+                    if ("椭圆" in q_str and se_p < 1 and sa_p >= 1) or (
+                        "双曲线" in q_str and se_p > 1 and sa_p <= 1
+                    ):
                         return _make_math_fail(
                             "hm_conic_focus_ecc_err",
-                            "椭圆 (a^2=b^2+c^2, e<1) 与双曲线 (c^2=a^2+b^2, e>1) 的焦点与离心率关系写反。" if zh else "Ellipse vs hyperbola a,b,c / eccentricity relation confused.",
+                            "椭圆 (a^2=b^2+c^2, e<1) 与双曲线 (c^2=a^2+b^2, e>1) 的焦点与离心率关系写反。"
+                            if zh
+                            else "Ellipse vs hyperbola a,b,c / eccentricity relation confused.",
                             subject_id=subject_id,
                             bare_checker=raw_bare_checker,
                             zh=zh,
                         )
                 return _make_math_fail(
                     _default_error_code(raw_bare_checker, subject_id),
-                    "圆锥曲线离心率或几何参数不匹配。" if zh else "Conic eccentricity or geometric parameter mismatch.",
+                    "圆锥曲线离心率或几何参数不匹配。"
+                    if zh
+                    else "Conic eccentricity or geometric parameter mismatch.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
 
     if "=" in exp_norm and "=" in ans_norm:
-        if _proportional_eq_equiv(exp_norm, ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str):
+        if _proportional_eq_equiv(
+            exp_norm, ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str
+        ):
             return _sv_ok("圆锥曲线标准或几何方程等价。", exp_raw, ans_raw)
 
     # Parabola focus p/2 vs p or 2p
     if "抛物线" in q_str or "准线" in q_str:
-        ve_raw = _parse_vector_tuple_raw(exp_norm, allow_complex_i=allow_complex, bare_e_symbol=True)
-        va_raw = _parse_vector_tuple_raw(ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True)
+        ve_raw = _parse_vector_tuple_raw(
+            exp_norm, allow_complex_i=allow_complex, bare_e_symbol=True
+        )
+        va_raw = _parse_vector_tuple_raw(
+            ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True
+        )
         if ve_raw is not None and va_raw is not None and len(ve_raw) == len(va_raw) == 2:
             ve = [v for _, v in ve_raw]
             va = [v for _, v in va_raw]
             if not any(
-                _zero_equiv_blocked(re_p, ra_p, xe, xa, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str)
+                _zero_equiv_blocked(
+                    re_p,
+                    ra_p,
+                    xe,
+                    xa,
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
                 for (re_p, xe), (ra_p, xa) in zip(ve_raw, va_raw)
             ) and all(_sympy_equiv(x, y) for x, y in zip(ve, va)):
                 return _sv_ok("抛物线焦点坐标正确。", exp_raw, ans_raw)
             if any(
-                ve[i] != 0 and (_sympy_equiv(va[i], 2 * ve[i]) or _sympy_equiv(va[i], 4 * ve[i]) or _sympy_equiv(va[i], ve[(i + 1) % 2]))
+                ve[i] != 0
+                and (
+                    _sympy_equiv(va[i], 2 * ve[i])
+                    or _sympy_equiv(va[i], 4 * ve[i])
+                    or _sympy_equiv(va[i], ve[(i + 1) % 2])
+                )
                 for i in (0, 1)
             ):
                 return _make_math_fail(
                     "hm_parabola_2p_half_p_err",
-                    "抛物线 y^2=2px 焦点坐标为 (p/2, 0)，切勿误把 2p 或 p 当作焦点坐标。" if zh else "Parabola y^2=2px focus is (p/2, 0), not (p, 0) or (2p, 0).",
+                    "抛物线 y^2=2px 焦点坐标为 (p/2, 0)，切勿误把 2p 或 p 当作焦点坐标。"
+                    if zh
+                    else "Parabola y^2=2px focus is (p/2, 0), not (p, 0) or (2p, 0).",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3094,23 +3815,49 @@ def _verify_conic_geom_props(
     se = _parse_safe_sympy(_ce_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
     sa = _parse_safe_sympy(_ca_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
     if se is not None and sa is not None:
-        if _zero_equiv_blocked(_ce_rhs, _ca_rhs, se, sa, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str):
+        if _zero_equiv_blocked(
+            _ce_rhs,
+            _ca_rhs,
+            se,
+            sa,
+            allow_complex_i=allow_complex,
+            bare_e_symbol=True,
+            question=q_str,
+        ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
         if _sympy_equiv(se, sa):
             return _sv_ok("圆锥曲线离心率或几何参数等价。", exp_raw, ans_raw)
-        if "渐近线" in q_str and se.is_real and sa.is_real and sp.simplify(se * sa - 1) == 0:
-            return _make_math_fail("hm_hyperb_asymp_axis_swap", "双曲线渐近线斜率倒置。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-        if ("椭圆" in q_str or "双曲线" in q_str or "离心率" in q_str) and se.is_number and sa.is_number and se.is_real and sa.is_real:
-            if ("椭圆" in q_str and se < 1 and sa >= 1) or ("双曲线" in q_str and se > 1 and sa <= 1):
+        if "渐近线" in q_str and se.is_real and sa.is_real and _simplify_checked(se * sa - 1) == 0:
+            return _make_math_fail(
+                "hm_hyperb_asymp_axis_swap",
+                "双曲线渐近线斜率倒置。",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
+        if (
+            ("椭圆" in q_str or "双曲线" in q_str or "离心率" in q_str)
+            and se.is_number
+            and sa.is_number
+            and se.is_real
+            and sa.is_real
+        ):
+            if ("椭圆" in q_str and se < 1 and sa >= 1) or (
+                "双曲线" in q_str and se > 1 and sa <= 1
+            ):
                 return _make_math_fail(
                     "hm_conic_focus_ecc_err",
-                    "椭圆 (a^2=b^2+c^2, e<1) 与双曲线 (c^2=a^2+b^2, e>1) 的焦点与离心率关系写反。" if zh else "Ellipse vs hyperbola a,b,c / eccentricity relation confused.",
+                    "椭圆 (a^2=b^2+c^2, e<1) 与双曲线 (c^2=a^2+b^2, e>1) 的焦点与离心率关系写反。"
+                    if zh
+                    else "Ellipse vs hyperbola a,b,c / eccentricity relation confused.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3140,25 +3887,45 @@ def _verify_conic_vieta_step(
     kv_e = _parse_general_kv_bindings(exp_norm, allow_complex=allow_complex, bare_e_sym=True)
     kv_a = _parse_general_kv_bindings(ans_norm, allow_complex=allow_complex, bare_e_sym=True)
     if kv_e is not None or kv_a is not None:
-        if kv_e is not None and kv_a is not None and set(kv_e) == set(kv_a) and all(
-            _kv_values_equiv(kv_e[k], kv_a[k], allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str)
-            for k in kv_e
+        if (
+            kv_e is not None
+            and kv_a is not None
+            and set(kv_e) == set(kv_a)
+            and all(
+                _kv_values_equiv(
+                    kv_e[k],
+                    kv_a[k],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=True,
+                    question=q_str,
+                )
+                for k in kv_e
+            )
         ):
             return _sv_ok("圆锥曲线联立韦达多槽位绑定精确匹配。", exp_raw, ans_raw)
         if kv_e is not None and kv_a is not None:
             for sum_key in ("x1+x2", "y1+y2"):
-                if sum_key in kv_e and sum_key in kv_a and kv_e[sum_key][0] == "sym" and kv_a[sum_key][0] == "sym":
+                if (
+                    sum_key in kv_e
+                    and sum_key in kv_a
+                    and kv_e[sum_key][0] == "sym"
+                    and kv_a[sum_key][0] == "sym"
+                ):
                     if _sympy_equiv(kv_e[sum_key][1], -kv_a[sum_key][1]):
                         return _make_math_fail(
                             "hm_vieta_asym_substitute_err",
-                            "韦达定理两根之和 x1+x2 = -B/A 遗漏负号。" if zh else "Vieta sum x1+x2 = -B/A missed negative sign.",
+                            "韦达定理两根之和 x1+x2 = -B/A 遗漏负号。"
+                            if zh
+                            else "Vieta sum x1+x2 = -B/A missed negative sign.",
                             subject_id=subject_id,
                             bare_checker=raw_bare_checker,
                             zh=zh,
                         )
         return _make_math_fail(
             "hm_conic_vieta_delta_miss",
-            "联立韦达定理表达式或判别式 Δ>0 域不匹配。" if zh else "Conic Vieta elimination or discriminant mismatch.",
+            "联立韦达定理表达式或判别式 Δ>0 域不匹配。"
+            if zh
+            else "Conic Vieta elimination or discriminant mismatch.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -3167,8 +3934,16 @@ def _verify_conic_vieta_step(
     # 2. Interval check for Delta > 0 domain
     if _parse_interval_union(exp_norm) is not None and _parse_interval_union(ans_norm) is not None:
         return _verify_interval_union_mono(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
 
     # 3. Single-letter scalar parameter assignment (e=... / a=...) BEFORE elimination equation check
@@ -3192,11 +3967,15 @@ def _verify_conic_vieta_step(
 
     # 4. Quadratic elimination equation check
     if not _scalar_param_cmp and "=" in exp_norm and "=" in ans_norm:
-        if _proportional_eq_equiv(exp_norm, ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str):
+        if _proportional_eq_equiv(
+            exp_norm, ans_norm, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str
+        ):
             return _sv_ok("联立消元方程代数等价。", exp_raw, ans_raw)
         return _make_math_fail(
             "hm_conic_vieta_delta_miss",
-            "直线与圆锥曲线联立消元二次方程系数有误。" if zh else "Elimination quadratic equation coefficients mismatch.",
+            "直线与圆锥曲线联立消元二次方程系数有误。"
+            if zh
+            else "Elimination quadratic equation coefficients mismatch.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -3208,10 +3987,20 @@ def _verify_conic_vieta_step(
     se = _parse_safe_sympy(_ve_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
     sa = _parse_safe_sympy(_va_rhs, allow_complex_i=allow_complex, bare_e_symbol=True)
     if se is not None and sa is not None:
-        if _zero_equiv_blocked(_ve_rhs, _va_rhs, se, sa, allow_complex_i=allow_complex, bare_e_symbol=True, question=q_str):
+        if _zero_equiv_blocked(
+            _ve_rhs,
+            _va_rhs,
+            se,
+            sa,
+            allow_complex_i=allow_complex,
+            bare_e_symbol=True,
+            question=q_str,
+        ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3225,18 +4014,22 @@ def _verify_conic_vieta_step(
             if kv is not None and sa != 0 and _sympy_equiv(se, sa * sp.sqrt(1 + kv**2)):
                 return _make_math_fail(
                     "hm_chord_len_sqrt_1k2_miss",
-                    "弦长公式遗漏了 √(1+k^2)（或 √(1+m^2)）因子。" if zh else "Chord length missed sqrt(1+k^2) factor.",
+                    "弦长公式遗漏了 √(1+k^2)（或 √(1+m^2)）因子。"
+                    if zh
+                    else "Chord length missed sqrt(1+k^2) factor.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
         if ("弦长" in q_str or "AB" in q_str) and sa != 0:
             try:
-                rat_sq = sp.simplify((se / sa) ** 2)
+                rat_sq = _simplify_checked((se / sa) ** 2)
                 if rat_sq.is_Rational and rat_sq > 1:
                     return _make_math_fail(
                         "hm_chord_len_sqrt_1k2_miss",
-                        "弦长公式遗漏了 √(1+k^2)（或 √(1+m^2)）因子。" if zh else "Chord length missed sqrt(1+k^2) factor.",
+                        "弦长公式遗漏了 √(1+k^2)（或 √(1+m^2)）因子。"
+                        if zh
+                        else "Chord length missed sqrt(1+k^2) factor.",
                         subject_id=subject_id,
                         bare_checker=raw_bare_checker,
                         zh=zh,
@@ -3246,7 +4039,9 @@ def _verify_conic_vieta_step(
         if _scalar_param_cmp:
             return _make_math_fail(
                 "hm_conic_vieta_delta_miss",
-                "圆锥曲线离心率或参数计算结果不匹配。" if zh else "Conic eccentricity or parameter mismatch.",
+                "圆锥曲线离心率或参数计算结果不匹配。"
+                if zh
+                else "Conic eccentricity or parameter mismatch.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3326,12 +4121,16 @@ def _parse_seq_piecewise_raw(
             expr_part = re.sub(rf"\([^()]*{_n1_cond}[^()]*\)", "", clean_p)
             expr_part = re.sub(rf"(?:当\s*)?{_n1_cond}\s*(?:时)?", "", expr_part)
             expr_part = expr_part.strip(" &,，:;；")
-            expr_part = re.sub(r"^(?:a_1|a_n|S_1|S_n|a_\{1\}|S_\{1\})\s*=\s*", "", expr_part).strip()
+            expr_part = re.sub(
+                r"^(?:a_1|a_n|S_1|S_n|a_\{1\}|S_\{1\})\s*=\s*", "", expr_part
+            ).strip()
             v1_raw = expr_part
             v1_expr = _parse_safe_sympy(expr_part, allow_complex_i=allow_complex)
         elif is_n2:
             expr_part = re.sub(rf"\([^()]*{_n2_cond}[^()]*\)", "", clean_p)
-            expr_part = re.sub(r"[,，]?\s*(?<![A-Za-z0-9_])n\s*(?:\\in|∈)\s*[^,;&()]+", "", expr_part)
+            expr_part = re.sub(
+                r"[,，]?\s*(?<![A-Za-z0-9_])n\s*(?:\\in|∈)\s*[^,;&()]+", "", expr_part
+            )
             expr_part = re.sub(rf"(?:当\s*)?{_n2_cond}\s*(?:时)?", "", expr_part)
             expr_part = expr_part.strip(" &,，:;；")
             expr_part = re.sub(r"^(?:a_n|S_n|a_\{n\}|S_\{n\})\s*=\s*", "", expr_part).strip()
@@ -3379,7 +4178,9 @@ def _verify_seq_general_sum(
         if "q=1" not in ans_raw.replace(" ", "") and "q" in ans_raw:
             return _make_math_fail(
                 "hm_geom_sum_q1_omitted",
-                "含参等比数列求和漏讨论公比 q=1 的情况（q=1 时 S_n = n*a_1）。" if zh else "Geometric sum omitted q=1 branch.",
+                "含参等比数列求和漏讨论公比 q=1 的情况（q=1 时 S_n = n*a_1）。"
+                if zh
+                else "Geometric sum omitted q=1 branch.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3409,7 +4210,9 @@ def _verify_seq_general_sum(
         ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"分段数列通项包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in piecewise sequence formula (expected {exp_raw}, got {ans_raw}).",
+                f"分段数列通项包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in piecewise sequence formula (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3439,7 +4242,9 @@ def _verify_seq_general_sum(
     e_sub_eq = _normalize_seq_subscripts(exp_norm)
     a_sub_eq = _normalize_seq_subscripts(ans_norm)
     if e_sub_eq.count("=") == 1 and a_sub_eq.count("=") == 1 and pw_e is None and pw_a is None:
-        if _proportional_eq_equiv(e_sub_eq, a_sub_eq, allow_complex_i=allow_complex, question=q_str):
+        if _proportional_eq_equiv(
+            e_sub_eq, a_sub_eq, allow_complex_i=allow_complex, question=q_str
+        ):
             return _sv_ok("数列递推方程代数等价。", exp_raw, ans_raw)
 
     if pw_e is not None and pw_a is None:
@@ -3463,21 +4268,27 @@ def _verify_seq_general_sum(
             ):
                 return _make_math_fail(
                     _default_error_code(raw_bare_checker, subject_id),
-                    f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                    f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                    if zh
+                    else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
             sa_n = sa.subs({s: n_sym for s in sa.free_symbols if s.name == "n"})
             e2_n = e2_e.subs({s: n_sym for s in e2_e.free_symbols if s.name == "n"})
-            ge2_ok = all(_sympy_equiv(e2_n.subs(n_sym, k), sa_n.subs(n_sym, k)) for k in (2, 3, 4, 5))
+            ge2_ok = all(
+                _sympy_equiv(e2_n.subs(n_sym, k), sa_n.subs(n_sym, k)) for k in (2, 3, 4, 5)
+            )
             n1_ok = _sympy_equiv(v1_e, sa_n.subs(n_sym, 1))
             if ge2_ok and n1_ok:
                 return _sv_ok("数列通项（含 n=1 合并）精确等价。", exp_raw, ans_raw)
             if ge2_ok and not n1_ok:
                 return _make_math_fail(
                     "hm_seq_n1_not_checked",
-                    "由 S_n - S_{n-1} 求出的表达式在 n=1 时不成立，漏验 n=1 分段。" if zh else "Formula matches n>=2 but fails at n=1; piecewise split required.",
+                    "由 S_n - S_{n-1} 求出的表达式在 n=1 时不成立，漏验 n=1 分段。"
+                    if zh
+                    else "Formula matches n>=2 but fails at n=1; piecewise split required.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3507,20 +4318,26 @@ def _verify_seq_general_sum(
             ):
                 return _make_math_fail(
                     _default_error_code(raw_bare_checker, subject_id),
-                    f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                    f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                    if zh
+                    else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
             e2_n = e2_a.subs({s: n_sym for s in e2_a.free_symbols if s.name == "n"})
-            ge2_ok = all(_sympy_equiv(se_n.subs(n_sym, k), e2_n.subs(n_sym, k)) for k in (2, 3, 4, 5))
+            ge2_ok = all(
+                _sympy_equiv(se_n.subs(n_sym, k), e2_n.subs(n_sym, k)) for k in (2, 3, 4, 5)
+            )
             n1_ok = _sympy_equiv(se_n.subs(n_sym, 1), v1_a)
             if ge2_ok and n1_ok:
                 return _sv_ok("数列通项（分段与合并等价）精确等价。", exp_raw, ans_raw)
             if ge2_ok and not n1_ok:
                 return _make_math_fail(
                     "hm_seq_n1_not_checked",
-                    "分段通项 n=1 首项取值与通项公式不匹配。" if zh else "Piecewise n=1 value fails to match expected formula.",
+                    "分段通项 n=1 首项取值与通项公式不匹配。"
+                    if zh
+                    else "Piecewise n=1 value fails to match expected formula.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3529,10 +4346,14 @@ def _verify_seq_general_sum(
     se = _parse_safe_sympy(e_clean, allow_complex_i=allow_complex)
     sa = _parse_safe_sympy(a_clean, allow_complex_i=allow_complex)
     if se is not None and sa is not None:
-        if _zero_equiv_blocked(e_clean, a_clean, se, sa, allow_complex_i=allow_complex, question=q_str):
+        if _zero_equiv_blocked(
+            e_clean, a_clean, se, sa, allow_complex_i=allow_complex, question=q_str
+        ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3542,18 +4363,28 @@ def _verify_seq_general_sum(
         se_n = se.subs({s: n_sym for s in se.free_symbols if s.name == "n"})
         sa_n = sa.subs({s: n_sym for s in sa.free_symbols if s.name == "n"})
         if se_n.has(n_sym) or sa_n.has(n_sym):
-            ge2_ok = all(_sympy_equiv(se_n.subs(n_sym, k), sa_n.subs(n_sym, k)) for k in (2, 3, 4, 5))
+            ge2_ok = all(
+                _sympy_equiv(se_n.subs(n_sym, k), sa_n.subs(n_sym, k)) for k in (2, 3, 4, 5)
+            )
             n1_ok = _sympy_equiv(se_n.subs(n_sym, 1), sa_n.subs(n_sym, 1))
             if ge2_ok and not n1_ok:
                 return _make_math_fail(
                     "hm_seq_n1_not_checked",
-                    "表达式在 n>=2 时成立但 n=1 不匹配，请检验 a_1 = S_1。" if zh else "Matches for n>=2 but fails at n=1 (check a_1 = S_1).",
+                    "表达式在 n>=2 时成立但 n=1 不匹配，请检验 a_1 = S_1。"
+                    if zh
+                    else "Matches for n>=2 but fails at n=1 (check a_1 = S_1).",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
                 )
         if _sympy_equiv(se, -sa):
-            return _make_math_fail("hm_seq_telescoping_rem", "数列求和大/小项或末项正负号错误。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+            return _make_math_fail(
+                "hm_seq_telescoping_rem",
+                "数列求和大/小项或末项正负号错误。",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
     return None
 
 
@@ -3578,21 +4409,35 @@ def _verify_deriv_tangent_param(
     # 1. Interval parameter monotonicity check
     if _parse_interval_union(exp_norm) is not None and _parse_interval_union(ans_norm) is not None:
         return _verify_interval_union_mono(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
 
     # 2. Multi-tangent line set check ("过点 P" yielding >=2 tangents)
     if "=" in exp_norm:
         e_parts = _split_top_level(_strip_outer_latex(exp_norm), _BRANCH_SEPS)
         a_parts = _split_top_level(_strip_outer_latex(ans_norm), _BRANCH_SEPS)
-        if all("=" in p for p in e_parts) and (len(e_parts) >= 2 or len(a_parts) >= 2) and all("=" in p for p in a_parts):
+        if (
+            all("=" in p for p in e_parts)
+            and (len(e_parts) >= 2 or len(a_parts) >= 2)
+            and all("=" in p for p in a_parts)
+        ):
             matched_e: set[int] = set()
             all_a_matched = True
             for ap in a_parts:
                 found = False
                 for i, ep in enumerate(e_parts):
-                    if i not in matched_e and _proportional_eq_equiv(ep, ap, allow_complex_i=allow_complex, question=q_str):
+                    if i not in matched_e and _proportional_eq_equiv(
+                        ep, ap, allow_complex_i=allow_complex, question=q_str
+                    ):
                         matched_e.add(i)
                         found = True
                         break
@@ -3604,7 +4449,9 @@ def _verify_deriv_tangent_param(
             if len(e_parts) >= 2 and len(matched_e) >= 1 and len(matched_e) < len(e_parts):
                 return _make_math_fail(
                     "hm_tangent_point_vs_pass",
-                    "“过点 P”求切线需另设切点，漏掉了第二条切线（如竖直切线或另一切点切线）。" if zh else "Missing second tangent line for 'passing through P'.",
+                    "“过点 P”求切线需另设切点，漏掉了第二条切线（如竖直切线或另一切点切线）。"
+                    if zh
+                    else "Missing second tangent line for 'passing through P'.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3627,14 +4474,16 @@ def _verify_deriv_tangent_param(
         f_sym = _parse_safe_sympy(str(ctx["func_expr"]))
         if f_sym is not None:
             x_syms = [s for s in f_sym.free_symbols if s.name == "x"]
-            if x_syms and sp.simplify(sp.diff(f_sym, x_syms[0]) - sa) == 0:
+            if x_syms and _simplify_checked(sp.diff(f_sym, x_syms[0]) - sa) == 0:
                 return _sv_ok("导数符号求导精确等价。", exp_raw, ans_raw)
 
     if se is not None and sa is not None:
         if _zero_equiv_blocked(e_s, a_s, se, sa, allow_complex_i=allow_complex, question=q_str):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3644,7 +4493,9 @@ def _verify_deriv_tangent_param(
         if "导数" in q_str and ("f'(" in q_str or "lim" in q_str.lower()):
             return _make_math_fail(
                 "hm_deriv_def_h_coef_err",
-                "导数定义极限分子分母增量系数比 (a-b)/c 计算有误。" if zh else "Derivative definition limit increment ratio error.",
+                "导数定义极限分子分母增量系数比 (a-b)/c 计算有误。"
+                if zh
+                else "Derivative definition limit increment ratio error.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3652,7 +4503,9 @@ def _verify_deriv_tangent_param(
         if "极值" in q_str:
             return _make_math_fail(
                 "hm_deriv_sign_not_checked",
-                "极值点必须验证驻点左右两侧导数变号。" if zh else "Stationary point must change derivative sign to be an extremum.",
+                "极值点必须验证驻点左右两侧导数变号。"
+                if zh
+                else "Stationary point must change derivative sign to be an extremum.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3666,36 +4519,42 @@ def _preparse_comb_perm(s: str) -> str:
     t = re.sub(r"C_\{([^{}]+)\}\^\{([^{}]+)\}", r"binomial(\1,\2)", t)
     t = re.sub(r"C_(\d+)\^(\d+)", r"binomial(\1,\2)", t)
     t = re.sub(r"C\s*\(\s*([^,()]+)\s*,\s*([^,()]+)\s*\)", r"binomial(\1,\2)", t)
-    t = re.sub(r"A_\{([^{}]+)\}\^\{([^{}]+)\}", r"(factorial(\1)/factorial((\1)-(\2)))", t)
-    t = re.sub(r"A_(\d+)\^(\d+)", r"(factorial(\1)/factorial((\1)-(\2)))", t)
-    t = re.sub(r"A\s*\(\s*([^,()]+)\s*,\s*([^,()]+)\s*\)", r"(factorial(\1)/factorial((\1)-(\2)))", t)
+
+    def permutation(match: re.Match[str]) -> str:
+        raw_n, raw_k = match.groups()
+        if not raw_n.strip().isdecimal() or not raw_k.strip().isdecimal():
+            raise ValueError("Only integer permutation arguments are supported")
+        n, k = int(raw_n), int(raw_k)
+        if not 0 <= k <= n <= 1000 or k > 170:
+            raise ValueError("Permutation outside the arithmetic budget")
+        result = math.perm(n, k)
+        if result.bit_length() > 1024:
+            raise ValueError("Permutation result too large")
+        return f"({result})"
+
+    t = re.sub(r"A_\{([^{}]+)\}\^\{([^{}]+)\}", permutation, t)
+    t = re.sub(r"A_(\d+)\^(\d+)", permutation, t)
+    t = re.sub(r"A\s*\(\s*([^,()]+)\s*,\s*([^,()]+)\s*\)", permutation, t)
     return t
 
 
 def _eval_counting_sympy(s: str, *, allow_complex_i: bool = False) -> Any:
+    if not _bounded_math_text(s, 1024, scalar=True):
+        return None
     try:
-        import sympy as sp
-        pre = _preparse_comb_perm(s)
-        py_s = latex_to_python_v2(_convert_nested_abs(pre))
-        if not py_s:
+        source = _preparse_comb_perm(s)
+        factorial = re.fullmatch(r"factorial\(\s*(\d+)\s*\)", source)
+        if factorial:
+            import sympy as sp
+
+            n = int(factorial[1])
+            return sp.Integer(math.factorial(n)) if n <= 170 else None
+        if "factorial" in source:
             return None
-        tree = ast.parse(py_s, mode="eval")
-        sym_cache: dict[str, Any] = {}
-        if allow_complex_i:
-            sym_cache["i"] = sp.I
-
-        def _eval(node: ast.AST) -> Any:
-            if isinstance(node, ast.Expression):
-                return _eval(node.body)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-                if node.func.id == "binomial" and len(node.args) == 2:
-                    return sp.binomial(_eval(node.args[0]), _eval(node.args[1]))
-                if node.func.id == "factorial" and len(node.args) == 1:
-                    return sp.factorial(_eval(node.args[0]))
-            return _ast_to_sympy_v2(node, sym_cache, sp)
-
-        return sp.simplify(_eval(tree.body))
-    except Exception:
+        # In particular, binomial arguments pass the same checks as a
+        # binomial embedded in a larger expression before SymPy sees them.
+        return _parse_safe_sympy(source, allow_complex_i=allow_complex_i)
+    except (ArithmeticError, ValueError, TypeError):
         return None
 
 
@@ -3713,6 +4572,7 @@ def _verify_counting_binom_coeff(
     allow_complex: bool = False,
 ) -> StemVerifyResult | None:
     import math
+
     e = _eval_counting_sympy(exp_norm, allow_complex_i=allow_complex)
     a = _eval_counting_sympy(ans_norm, allow_complex_i=allow_complex)
     if e is None or a is None:
@@ -3721,7 +4581,9 @@ def _verify_counting_binom_coeff(
     if _zero_equiv_blocked(exp_norm, ans_norm, e, a, allow_complex_i=allow_complex, question=q_str):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -3735,20 +4597,33 @@ def _verify_counting_binom_coeff(
     r_v = ctx.get("r")
     if e.is_Integer and a.is_Integer:
         ei, ai = int(e), int(a)
-        is_explicit_nr = isinstance(n_v, int) and isinstance(r_v, int) and 0 <= r_v <= n_v and (
-            (ei == math.comb(n_v, r_v) and ai == math.perm(n_v, r_v))
-            or (ei == math.perm(n_v, r_v) and ai == math.comb(n_v, r_v))
+        is_explicit_nr = (
+            isinstance(n_v, int)
+            and isinstance(r_v, int)
+            and 0 <= r_v <= n_v
+            and (
+                (ei == math.comb(n_v, r_v) and ai == math.perm(n_v, r_v))
+                or (ei == math.perm(n_v, r_v) and ai == math.comb(n_v, r_v))
+            )
         )
         is_factorial_swap = (
             ei > 0
             and ai > 0
-            and ((ai % ei == 0 and ai // ei in {2, 6, 24, 120, 720}) or (ei % ai == 0 and ei // ai in {2, 6, 24, 120, 720}))
-            and (raw_bare_checker == "check_counting_perm" or any(k in q_str for k in ("组合", "排列", "分组", "选")))
+            and (
+                (ai % ei == 0 and ai // ei in {2, 6, 24, 120, 720})
+                or (ei % ai == 0 and ei // ai in {2, 6, 24, 120, 720})
+            )
+            and (
+                raw_bare_checker == "check_counting_perm"
+                or any(k in q_str for k in ("组合", "排列", "分组", "选"))
+            )
         )
         if is_explicit_nr or is_factorial_swap:
             return _make_math_fail(
                 "hm_comb_perm_order_err",
-                "排列 A(n,r)（有序）与组合 C(n,r)（无序）混淆或平均分组漏除 k!。" if zh else "Swapped ordered permutation and unordered combination.",
+                "排列 A(n,r)（有序）与组合 C(n,r)（无序）混淆或平均分组漏除 k!。"
+                if zh
+                else "Swapped ordered permutation and unordered combination.",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3757,7 +4632,9 @@ def _verify_counting_binom_coeff(
     if any(k in q_str for k in ("二项", "展开式", "系数")):
         return _make_math_fail(
             "hm_binom_coeff_vs_term",
-            "请区分二项式系数 C(n,r) 与该项的完整系数（含底数幂与负号）。" if zh else "Distinguish binomial coeff C(n,r) from full term coefficient.",
+            "请区分二项式系数 C(n,r) 与该项的完整系数（含底数幂与负号）。"
+            if zh
+            else "Distinguish binomial coeff C(n,r) from full term coefficient.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -3765,7 +4642,9 @@ def _verify_counting_binom_coeff(
     if any(k in q_str for k in ("隔板", "非负整数解", "空盒")):
         return _make_math_fail(
             "hm_stars_bars_zero_bound",
-            "隔板法允许空盒时须先借球转化为每盒至少 1 个（C(n+k-1, k-1)）。" if zh else "Stars-and-bars with empty bins requires adding k virtual items.",
+            "隔板法允许空盒时须先借球转化为每盒至少 1 个（C(n+k-1, k-1)）。"
+            if zh
+            else "Stars-and-bars with empty bins requires adding k virtual items.",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
@@ -3796,13 +4675,21 @@ def _verify_prob_dist_stats_reg(
         return None
 
     # 1. Regression equation check
-    if "=" in exp_norm and "=" in ans_norm and not any(op in exp_norm + ans_norm for op in ("<", ">")):
-        if _proportional_eq_equiv(exp_norm, ans_norm, allow_complex_i=allow_complex, question=q_str):
+    if (
+        "=" in exp_norm
+        and "=" in ans_norm
+        and not any(op in exp_norm + ans_norm for op in ("<", ">"))
+    ):
+        if _proportional_eq_equiv(
+            exp_norm, ans_norm, allow_complex_i=allow_complex, question=q_str
+        ):
             return _sv_ok("线性回归方程精确等价。", exp_raw, ans_raw)
         if "回归" in q_str:
             return _make_math_fail(
                 "hm_reg_r_chi2_interpret_err",
-                "回归方程必过样本中心点 (x̄, ȳ)，请核对斜率与截距。" if zh else "Regression line must pass through (x_bar, y_bar).",
+                "回归方程必过样本中心点 (x̄, ȳ)，请核对斜率与截距。"
+                if zh
+                else "Regression line must pass through (x_bar, y_bar).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3823,21 +4710,40 @@ def _verify_prob_dist_stats_reg(
                     if abs(total_p - 1.0) > 1e-4:
                         return _make_math_fail(
                             "hm_rv_pmf_sum_not_one",
-                            f"离散型随机变量分布列所有概率之和必须等于 1（当前为 {total_p:g}）。" if zh else "PMF probabilities must sum to 1.",
+                            f"离散型随机变量分布列所有概率之和必须等于 1（当前为 {total_p:g}）。"
+                            if zh
+                            else "PMF probabilities must sum to 1.",
                             subject_id=subject_id,
                             bare_checker=raw_bare_checker,
                             zh=zh,
                         )
                 except Exception:
                     pass
-            if len(ev_list) == len(av_list) and not any(
-                _zero_equiv_blocked(str(re_x), str(ra_x), xe, xa, allow_complex_i=allow_complex, question=q_str)
-                for re_x, ra_x, xe, xa in zip(ep, ap, ev_list, av_list)
-            ) and all(x is not None and y is not None and _sympy_equiv(x, y) for x, y in zip(ev_list, av_list)):
+            if (
+                len(ev_list) == len(av_list)
+                and not any(
+                    _zero_equiv_blocked(
+                        str(re_x), str(ra_x), xe, xa, allow_complex_i=allow_complex, question=q_str
+                    )
+                    for re_x, ra_x, xe, xa in zip(ep, ap, ev_list, av_list)
+                )
+                and all(
+                    x is not None and y is not None and _sympy_equiv(x, y)
+                    for x, y in zip(ev_list, av_list)
+                )
+            ):
                 return _sv_ok("分布列概率及归一性验证通过。", exp_raw, ans_raw)
-            return _make_math_fail("hm_rv_pmf_sum_not_one", "分布列各取值对应概率不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+            return _make_math_fail(
+                "hm_rv_pmf_sum_not_one",
+                "分布列各取值对应概率不匹配。",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
 
-    if any(k in q_str for k in ("分布列", "PMF")) and any(sep in ans_norm for sep in (",", "，", ";", "；", "、", "和")):
+    if any(k in q_str for k in ("分布列", "PMF")) and any(
+        sep in ans_norm for sep in (",", "，", ";", "；", "、", "和")
+    ):
         aparts = _split_top_level(_strip_outer_latex(ans_norm), _BRANCH_SEPS)
         eparts = _split_top_level(_strip_outer_latex(exp_norm), _BRANCH_SEPS)
         av_list = [_parse_safe_sympy(p, allow_complex_i=allow_complex) for p in aparts]
@@ -3848,29 +4754,48 @@ def _verify_prob_dist_stats_reg(
                 if abs(total_p - 1.0) > 1e-4:
                     return _make_math_fail(
                         "hm_rv_pmf_sum_not_one",
-                        "离散分布列概率之和不等于 1。" if zh else "PMF probabilities do not sum to 1.",
+                        "离散分布列概率之和不等于 1。"
+                        if zh
+                        else "PMF probabilities do not sum to 1.",
                         subject_id=subject_id,
                         bare_checker=raw_bare_checker,
                         zh=zh,
                     )
             except Exception:
                 pass
-            if len(ev_list) == len(av_list) and not any(
-                _zero_equiv_blocked(re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str)
-                for re_p, ra_p, xe, xa in zip(eparts, aparts, ev_list, av_list)
-            ) and all(x is not None and y is not None and _sympy_equiv(x, y) for x, y in zip(ev_list, av_list)):
+            if (
+                len(ev_list) == len(av_list)
+                and not any(
+                    _zero_equiv_blocked(
+                        re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str
+                    )
+                    for re_p, ra_p, xe, xa in zip(eparts, aparts, ev_list, av_list)
+                )
+                and all(
+                    x is not None and y is not None and _sympy_equiv(x, y)
+                    for x, y in zip(ev_list, av_list)
+                )
+            ):
                 return _sv_ok("分布列概率全部匹配且和为 1。", exp_raw, ans_raw)
 
     # 3. Scalar probability / variance / Normal 3-sigma / chi^2 numeric check
-    _pe_rhs = re.sub(r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(exp_norm))
-    _pa_rhs = re.sub(r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(ans_norm))
+    _pe_rhs = re.sub(
+        r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(exp_norm)
+    )
+    _pa_rhs = re.sub(
+        r"^(?:P|E|D|Var|r|chi2)\s*(?:\([^)]*\))?\s*=\s*", "", _strip_outer_latex(ans_norm)
+    )
     se = _parse_safe_sympy(_pe_rhs, allow_complex_i=allow_complex)
     sa = _parse_safe_sympy(_pa_rhs, allow_complex_i=allow_complex)
     if se is not None and sa is not None:
-        if _zero_equiv_blocked(_pe_rhs, _pa_rhs, se, sa, allow_complex_i=allow_complex, question=q_str):
+        if _zero_equiv_blocked(
+            _pe_rhs, _pa_rhs, se, sa, allow_complex_i=allow_complex, question=q_str
+        ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
@@ -3888,7 +4813,9 @@ def _verify_prob_dist_stats_reg(
             if ("相关系数" in q_str or re.search(r"\br\s*=", q_str)) and abs(af) > 1.0 + 1e-9:
                 return _make_math_fail(
                     "hm_corr_r_causality_or_range_err",
-                    "样本相关系数 r 必须满足 -1 ≤ r ≤ 1。" if zh else "Correlation coefficient r must lie in [-1, 1].",
+                    "样本相关系数 r 必须满足 -1 ≤ r ≤ 1。"
+                    if zh
+                    else "Correlation coefficient r must lie in [-1, 1].",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3899,7 +4826,10 @@ def _verify_prob_dist_stats_reg(
             lin_a = ctx.get("a")
             lin_b = ctx.get("b", 0)
             if lin_a is None:
-                m_var = re.search(r"(?:D|Var|s\^2_?)\s*\(\s*([+-]?\d+(?:\.\d+)?(?:/\d+)?)\s*\*?\s*[XYZxyz](?:\s*([+-]\s*\d+(?:\.\d+)?(?:/\d+)?))?\s*\)", q_str)
+                m_var = re.search(
+                    r"(?:D|Var|s\^2_?)\s*\(\s*([+-]?\d+(?:\.\d+)?(?:/\d+)?)\s*\*?\s*[XYZxyz](?:\s*([+-]\s*\d+(?:\.\d+)?(?:/\d+)?))?\s*\)",
+                    q_str,
+                )
                 if m_var:
                     lin_a = m_var.group(1)
                     lin_b = m_var.group(2).replace(" ", "") if m_var.group(2) else 0
@@ -3908,10 +4838,17 @@ def _verify_prob_dist_stats_reg(
                 kb = float(_parse_safe_sympy(str(lin_b)).evalf()) if lin_b else 0.0
                 if abs(ka) not in (0.0, 1.0):
                     dx = ef / (ka * ka)
-                    if abs(af - ka * dx) < 1e-5 or abs(af - abs(ka) * dx) < 1e-5 or abs(af - (ka * dx + kb)) < 1e-5 or abs(af - (ef + kb)) < 1e-5:
+                    if (
+                        abs(af - ka * dx) < 1e-5
+                        or abs(af - abs(ka) * dx) < 1e-5
+                        or abs(af - (ka * dx + kb)) < 1e-5
+                        or abs(af - (ef + kb)) < 1e-5
+                    ):
                         return _make_math_fail(
                             "hm_rv_var_linear_no_sq",
-                            "随机变量/样本线性变换方差 D(aX+b) = a^2 D(X)，切勿漏平方 a 或加常数 b。" if zh else "Linear variance scaling is D(aX+b) = a^2 D(X), not a*D(X)+b.",
+                            "随机变量/样本线性变换方差 D(aX+b) = a^2 D(X)，切勿漏平方 a 或加常数 b。"
+                            if zh
+                            else "Linear variance scaling is D(aX+b) = a^2 D(X), not a*D(X)+b.",
                             subject_id=subject_id,
                             bare_checker=raw_bare_checker,
                             zh=zh,
@@ -3922,17 +4859,26 @@ def _verify_prob_dist_stats_reg(
                 if abs(af - 2.0 * ef) < 1e-3 or abs(2.0 * af - ef) < 1e-3:
                     return _make_math_fail(
                         "hm_normal_sigma_sq_confuse",
-                        "N(μ, σ^2) 第二参数是方差 σ^2，且单侧概率需利用对称性除以 2。" if zh else "Check sigma=sqrt(sigma^2) and symmetry factor /2 in Normal distribution.",
+                        "N(μ, σ^2) 第二参数是方差 σ^2，且单侧概率需利用对称性除以 2。"
+                        if zh
+                        else "Check sigma=sqrt(sigma^2) and symmetry factor /2 in Normal distribution.",
                         subject_id=subject_id,
                         bare_checker=raw_bare_checker,
                         zh=zh,
                     )
 
             # Histogram height vs area (ratio equals bin width)
-            if "直方图" in q_str and ef != 0 and abs(af / ef - round(af / ef)) < 1e-4 and abs(af / ef) >= 2:
+            if (
+                "直方图" in q_str
+                and ef != 0
+                and abs(af / ef - round(af / ef)) < 1e-4
+                and abs(af / ef) >= 2
+            ):
                 return _make_math_fail(
                     "hm_hist_height_as_freq",
-                    "频率分布直方图纵轴是“频率/组距”，面积（高度×组距）才是频率。" if zh else "Histogram frequency equals area (height * bin_width), not height.",
+                    "频率分布直方图纵轴是“频率/组距”，面积（高度×组距）才是频率。"
+                    if zh
+                    else "Histogram frequency equals area (height * bin_width), not height.",
                     subject_id=subject_id,
                     bare_checker=raw_bare_checker,
                     zh=zh,
@@ -3940,6 +4886,84 @@ def _verify_prob_dist_stats_reg(
         except Exception:
             pass
     return None
+
+
+def _school_option_label(raw: str) -> bool:
+    """Recognize a displayed choice as a label, never as a parsed scalar."""
+    if raw.count("$") % 2 or _INVALID_SCALAR.search(raw) or re.search(r"\d{101}|[+\-]{17}", raw):
+        return False
+    # An identical finite number on a choice card needs no symbolic work.
+    token = raw[1:-1].strip() if raw.startswith("$") and raw.endswith("$") else raw
+    if len(token) <= 96:
+        number = re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+|[0-9]+/([0-9]+))", token)
+        if number:
+            return number[1] is None or int(number[1]) != 0
+    if not re.search(r"[\u4e00-\u9fff]", raw) and not (
+        raw.startswith("$")
+        and raw.endswith("$")
+        and (re.search(r"[,，]|\\circ", raw) or len(re.findall(r"[<>=]", raw)) > 1)
+    ):
+        return False
+    # Only presentation commands in the textbook notation. Nothing in an
+    # option label is executed, and matching uses the full original text.
+    notation = {
+        "infty",
+        "pi",
+        "sqrt",
+        "frac",
+        "pm",
+        "cup",
+        "circ",
+        "ln",
+        "sin",
+        "cos",
+        "tan",
+        "bar",
+        "lvert",
+        "rvert",
+        "mathbb",
+        "cdot",
+        "ne",
+        "le",
+        "theta",
+        "ge",
+        "setminus",
+        "in",
+    }
+    if any(cmd not in notation for cmd in re.findall(r"\\([A-Za-z]+)", raw)):
+        return False
+    if any(
+        name not in _FUNC_SET for name in re.findall(r"(?<![\\A-Za-z])([A-Za-z]{2,})\s*\(", raw)
+    ):
+        return False
+    parts = raw.split("$")
+    if len(parts) > 65:
+        return False
+    deadline = time.monotonic() + 0.25
+    for slot in parts[1::2]:
+        if not slot.strip() or time.monotonic() >= deadline:
+            return False
+        if re.fullmatch(r"[\d.eE()+*/^\s-]+", slot) and _parse_safe_sympy(slot) is None:
+            return False
+    return time.monotonic() < deadline
+
+
+def _same_inequality_union(raw: str) -> bool:
+    """Require every disjunct to be an actual inequality before a literal match."""
+    if "或" not in raw or len(_INEQ_OP_RE.findall(raw)) > 64:
+        return False
+    deadline = time.monotonic() + 0.25
+    parts = raw.split("或")
+    return (
+        len(parts) <= 32
+        and all(
+            time.monotonic() < deadline
+            and len(_INEQ_OP_RE.findall(part)) == 1
+            and _parse_inequality_atoms(part)
+            for part in parts
+        )
+        and time.monotonic() < deadline
+    )
 
 
 def verify_math_school_answer(
@@ -3962,20 +4986,62 @@ def verify_math_school_answer(
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
+    if not _bounded_math_text(exp_raw, 4096) or not _bounded_math_text(ans_raw, 4096):
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "表达式过长或括号不完整。" if zh else "Answer too long or unbalanced.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     if not ans_raw:
-        return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "作答为空。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "作答为空。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     if distractor_misconceptions:
         for d_key, d_code in distractor_misconceptions.items():
             if ans_raw == d_key or _strip_outer_latex(ans_raw) == _strip_outer_latex(d_key):
-                return _sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_raw, zh=zh
+                )
+
+    if exp_raw == ans_raw:
+        if checker in {
+            "choice.exact_with_misconception",
+            "exact_with_misconception",
+        } and _school_option_label(exp_raw):
+            return _sv_ok("所选选项与参考选项完全一致。", exp_raw, ans_raw)
+        if bare_checker == "check_ineq_system" and _same_inequality_union(exp_raw):
+            return _sv_ok("各个不等式分支一致。", exp_raw, ans_raw)
 
     # JSON payload & geometry/solid bypass BEFORE colloquial math normalization (protects {...} from math_scripts stripping)
-    is_json_payload = (exp_raw.startswith("{") and exp_raw.endswith("}")) or (ans_raw.startswith("{") and ans_raw.endswith("}"))
-    if bare_checker == "check_solid_net_view" or (is_json_payload and any(k in exp_raw for k in ('"net"', '"opposite_faces"', '"height_matrix"', '"front"', '"top"', '"left"'))):
-        return _verify_solid_net_view(exp_raw, ans_raw, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh)
-    if bare_checker in ("check_geom_proof_chain", "check_triangle_cong") or (is_json_payload and any(k in exp_raw for k in ('"tri1"', '"congruence"', '"theorem"', '"aux_line"', '"steps"'))):
-        geom_res = _verify_geom_proof_chain(exp_raw, ans_raw, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh)
+    is_json_payload = (exp_raw.startswith("{") and exp_raw.endswith("}")) or (
+        ans_raw.startswith("{") and ans_raw.endswith("}")
+    )
+    if bare_checker == "check_solid_net_view" or (
+        is_json_payload
+        and any(
+            k in exp_raw
+            for k in ('"net"', '"opposite_faces"', '"height_matrix"', '"front"', '"top"', '"left"')
+        )
+    ):
+        return _verify_solid_net_view(
+            exp_raw, ans_raw, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh
+        )
+    if bare_checker in ("check_geom_proof_chain", "check_triangle_cong") or (
+        is_json_payload
+        and any(
+            k in exp_raw for k in ('"tri1"', '"congruence"', '"theorem"', '"aux_line"', '"steps"')
+        )
+    ):
+        geom_res = _verify_geom_proof_chain(
+            exp_raw, ans_raw, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh
+        )
         if geom_res is not None:
             return geom_res
 
@@ -3985,14 +5051,8 @@ def verify_math_school_answer(
     q_str = question or ""
     allow_complex = (subject_id == "h_math") and (
         bare_checker == "check_complex_arith_mod_conj"
-        or any(
-            k in q_str
-            for k in ("复数", "虚数", "共轭", "纯虚数", "虚部", "实部", "辐角")
-        )
-        or any(
-            k in (q_str + " " + exp_raw)
-            for k in ("\\mathrm{i}", "\\mathbf{i}", "\\text{i}")
-        )
+        or any(k in q_str for k in ("复数", "虚数", "共轭", "纯虚数", "虚部", "实部", "辐角"))
+        or any(k in (q_str + " " + exp_raw) for k in ("\\mathrm{i}", "\\mathbf{i}", "\\text{i}"))
         or bool(
             re.search(
                 r"(?<![A-Za-z0-9_\\])(?:\d+(?:\.\d+)?\*?)?i(?![A-Za-z0-9_])",
@@ -4029,34 +5089,66 @@ def verify_math_school_answer(
     ):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
-            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+            f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+            if zh
+            else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
             zh=zh,
         )
 
     if bare_checker == "check_angle_dms_calc" or any(ch in exp_raw for ch in ("°", "′", "″")):
-        dms_res = _verify_angle_dms_calc(exp_raw, ans_raw, exp_norm, ans_norm, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh)
+        dms_res = _verify_angle_dms_calc(
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+        )
         if dms_res is not None:
             return dms_res
 
     if bare_checker == "check_inv_prop_area":
         inv_res = _verify_inv_prop_area(
-            exp_raw, ans_raw, exp_norm, ans_norm,
-            bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex, q_str=q_str,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
+            q_str=q_str,
         )
         if inv_res is not None:
             return inv_res
 
     if bare_checker == "check_radical_simplest":
-        rad_res = _verify_radical_simplest(exp_raw, ans_raw, exp_norm, ans_norm, bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh)
+        rad_res = _verify_radical_simplest(
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+        )
         if rad_res is not None:
             return rad_res
 
     if bare_checker == "check_similarity_scale":
         sim_res = _verify_similarity_scale(
-            exp_raw, ans_raw, exp_norm, ans_norm,
-            bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex, q_str=q_str,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
+            q_str=q_str,
         )
         if sim_res is not None:
             return sim_res
@@ -4064,85 +5156,177 @@ def verify_math_school_answer(
     # Dispatch 12 canonical h_math symbolic engines (and routed legacy v1 aliases)
     if bare_checker == "check_complex_arith_mod_conj":
         c_res = _verify_complex_arith_mod_conj(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
         )
         if c_res is not None:
             return c_res
     elif bare_checker in ("check_interval_union_mono", "check_log_domain", "check_domain_guard"):
         iv_res = _verify_interval_union_mono(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if iv_res is not None:
             return iv_res
     elif bare_checker == "check_parity_symmetry_period":
         p_res = _verify_parity_symmetry_period(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
         )
         if p_res is not None:
             return p_res
     elif bare_checker == "check_trig_identity_simplify":
         t_res = _verify_trig_identity_simplify(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if t_res is not None:
             return t_res
     elif bare_checker == "check_space_normal_vec":
         v_res = _verify_space_normal_vec(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
         )
         if v_res is not None:
             return v_res
     elif bare_checker == "check_solid_angle_dist":
         sa_res = _verify_solid_angle_dist(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if sa_res is not None:
             return sa_res
     elif bare_checker == "check_conic_geom_props":
         cg_res = _verify_conic_geom_props(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
         )
         if cg_res is not None:
             return cg_res
     elif bare_checker == "check_conic_vieta_step":
         cv_res = _verify_conic_vieta_step(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if cv_res is not None:
             return cv_res
     elif bare_checker == "check_seq_general_sum":
         sq_res = _verify_seq_general_sum(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            allow_complex=allow_complex,
         )
         if sq_res is not None:
             return sq_res
-    elif bare_checker == "check_deriv_tangent_param" and "@" not in exp_norm and "@" not in ans_norm:
+    elif (
+        bare_checker == "check_deriv_tangent_param" and "@" not in exp_norm and "@" not in ans_norm
+    ):
         dt_res = _verify_deriv_tangent_param(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if dt_res is not None:
             return dt_res
     elif bare_checker == "check_counting_binom_coeff":
         cb_res = _verify_counting_binom_coeff(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if cb_res is not None:
             return cb_res
     elif bare_checker == "check_prob_dist_stats_reg":
         pr_res = _verify_prob_dist_stats_reg(
-            exp_raw, ans_raw, exp_norm, ans_norm, q_str,
-            raw_bare_checker=raw_bare_checker, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_complex=allow_complex,
+            exp_raw,
+            ans_raw,
+            exp_norm,
+            ans_norm,
+            q_str,
+            raw_bare_checker=raw_bare_checker,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_complex=allow_complex,
         )
         if pr_res is not None:
             return pr_res
@@ -4153,7 +5337,9 @@ def verify_math_school_answer(
         if ne_empty and na_empty:
             return _sv_ok("空集表示正确。", exp_raw, ans_raw)
         return _make_math_fail(
-            "hm_empty_set_omitted" if raw_bare_checker == "check_empty_set_case" or subject_id == "h_math" else _default_error_code(raw_bare_checker, subject_id),
+            "hm_empty_set_omitted"
+            if raw_bare_checker == "check_empty_set_case" or subject_id == "h_math"
+            else _default_error_code(raw_bare_checker, subject_id),
             "集合包含或空集情况遗漏或误判。",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
@@ -4163,36 +5349,59 @@ def verify_math_school_answer(
     vb_e = _parse_var_bindings_raw(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
     vb_a = _parse_var_bindings_raw(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
     if vb_e is not None and vb_a is not None:
-        if set(vb_e) == set(vb_a) and not any(
-            _zero_equiv_blocked(
-                vb_e[k][0],
-                vb_a[k][0],
-                vb_e[k][1],
-                vb_a[k][1],
-                allow_complex_i=allow_complex,
-                bare_e_symbol=bare_e_sym,
-                question=q_str,
+        if (
+            set(vb_e) == set(vb_a)
+            and not any(
+                _zero_equiv_blocked(
+                    vb_e[k][0],
+                    vb_a[k][0],
+                    vb_e[k][1],
+                    vb_a[k][1],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=bare_e_sym,
+                    question=q_str,
+                )
+                for k in vb_e
             )
-            for k in vb_e
-        ) and all(_sympy_equiv(vb_e[k][1], vb_a[k][1]) for k in vb_e):
+            and all(_sympy_equiv(vb_e[k][1], vb_a[k][1]) for k in vb_e)
+        ):
             return _sv_ok("方程组变量解集精确匹配。", exp_raw, ans_raw)
-        return _make_math_fail("jm_linear_sys_elim_err" if subject_id != "h_math" else _default_error_code(raw_bare_checker, subject_id), "方程组各变量对应值不一致。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            "jm_linear_sys_elim_err"
+            if subject_id != "h_math"
+            else _default_error_code(raw_bare_checker, subject_id),
+            "方程组各变量对应值不一致。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     kv_e = _parse_general_kv_bindings(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
     kv_a = _parse_general_kv_bindings(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
     if kv_e is not None or kv_a is not None:
-        if kv_e is not None and kv_a is not None and set(kv_e) == set(kv_a) and all(
-            _kv_values_equiv(
-                kv_e[k],
-                kv_a[k],
-                allow_complex_i=allow_complex,
-                bare_e_symbol=bare_e_sym,
-                question=q_str,
+        if (
+            kv_e is not None
+            and kv_a is not None
+            and set(kv_e) == set(kv_a)
+            and all(
+                _kv_values_equiv(
+                    kv_e[k],
+                    kv_a[k],
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=bare_e_sym,
+                    question=q_str,
+                )
+                for k in kv_e
             )
-            for k in kv_e
         ):
             return _sv_ok("多槽位键值对绑定精确匹配。", exp_raw, ans_raw)
-        return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "多槽位参数或极值绑定不一致。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "多槽位参数或极值绑定不一致。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     bs_e = _parse_braced_set_raw(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
     bs_a = _parse_braced_set_raw(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
@@ -4205,16 +5414,26 @@ def verify_math_school_answer(
             question=q_str,
         ):
             return _sv_ok("集合元素等价（无序匹配）。", exp_raw, ans_raw)
-        return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "集合元素不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "集合元素不匹配。",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     iv_e = _parse_interval_union(exp_norm, allow_complex_i=allow_complex)
     iv_a = _parse_interval_union(ans_norm, allow_complex_i=allow_complex)
     if iv_e is not None and iv_a is not None:
-        is_monotone_ctx = (
-            raw_bare_checker == "check_monotone_intervals"
-            or any(k in q_str for k in ("单调", "增区间", "减区间", "递增区间", "递减区间"))
+        is_monotone_ctx = raw_bare_checker == "check_monotone_intervals" or any(
+            k in q_str for k in ("单调", "增区间", "减区间", "递增区间", "递减区间")
         )
-        if subject_id != "j_math" and is_monotone_ctx and len(iv_e) >= 2 and re.search(r"\\cup|∪", ans_raw):
+        if (
+            subject_id != "j_math"
+            and is_monotone_ctx
+            and len(iv_e) >= 2
+            and re.search(r"\\cup|∪", ans_raw)
+        ):
             return _make_math_fail(
                 "hm_monotone_interval_union",
                 "不连续的单调区间不能用并集符号 ∪ 连接，请用逗号或“和”分开书写。",
@@ -4222,9 +5441,13 @@ def verify_math_school_answer(
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
-        if not _interval_zero_blocked(exp_norm, ans_norm, iv_e, iv_a, allow_complex_i=allow_complex, question=q_str) and _intervals_equiv(iv_e, iv_a):
+        if not _interval_zero_blocked(
+            exp_norm, ans_norm, iv_e, iv_a, allow_complex_i=allow_complex, question=q_str
+        ) and _intervals_equiv(iv_e, iv_a):
             return _sv_ok("区间及开闭端点完全等价。", exp_raw, ans_raw)
-        if raw_bare_checker == "check_log_domain" or any(k in q_str.lower() for k in ("log", "ln", "对数")):
+        if raw_bare_checker == "check_log_domain" or any(
+            k in q_str.lower() for k in ("log", "ln", "对数")
+        ):
             return _make_math_fail(
                 "hm_log_arg_domain_drop",
                 "区间端点遗漏对数真数大于零的定义域约束。",
@@ -4233,7 +5456,9 @@ def verify_math_school_answer(
                 zh=zh,
             )
         return _make_math_fail(
-            "domain_boundary_omitted" if raw_bare_checker == "check_domain_guard" else _default_error_code(raw_bare_checker, subject_id),
+            "domain_boundary_omitted"
+            if raw_bare_checker == "check_domain_guard"
+            else _default_error_code(raw_bare_checker, subject_id),
             "区间端点、开闭括号或并集分支不一致。",
             subject_id=subject_id,
             bare_checker=raw_bare_checker,
@@ -4247,8 +5472,14 @@ def verify_math_school_answer(
         ce_parts = _split_top_level(cm_e.group(1), (",", "，"))
         ca_parts = _split_top_level(cm_a.group(1), (",", "，"))
         if len(ce_parts) >= 2 and len(ce_parts) == len(ca_parts):
-            ve = [_parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym) for x in ce_parts]
-            va = [_parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym) for x in ca_parts]
+            ve = [
+                _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+                for x in ce_parts
+            ]
+            va = [
+                _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+                for x in ca_parts
+            ]
             if all(x is not None for x in ve) and all(x is not None for x in va):
                 if not any(
                     _zero_equiv_blocked(
@@ -4263,13 +5494,25 @@ def verify_math_school_answer(
                     for ce_p, ca_p, xe, xa in zip(ce_parts, ca_parts, ve, va, strict=True)
                 ) and all(_sympy_equiv(x, y) for x, y in zip(ve, va, strict=True)):
                     return _sv_ok("有序坐标/向量分量匹配。", exp_raw, ans_raw)
-                return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "有序坐标/向量分量不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "有序坐标/向量分量不匹配。",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
 
     br_e = _split_solution_branches(exp_norm)
     br_a = _split_solution_branches(ans_norm)
     if br_e is not None and br_a is not None:
-        ve = [_parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym) for x in br_e]
-        va = [_parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym) for x in br_a]
+        ve = [
+            _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+            for x in br_e
+        ]
+        va = [
+            _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+            for x in br_a
+        ]
         if all(x is not None for x in ve) and all(x is not None for x in va):
             if _raw_sets_equiv(
                 list(zip(br_e, ve, strict=True)),
@@ -4280,8 +5523,20 @@ def verify_math_school_answer(
             ):
                 return _sv_ok("多根解集等价。", exp_raw, ans_raw)
             if raw_bare_checker == "check_denom_nonzero" and len(va) > len(ve):
-                return _make_math_fail("jm_rational_eq_extraneous", "未检验分母不为零，保留了增根。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-            return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "多分支解不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                return _make_math_fail(
+                    "jm_rational_eq_extraneous",
+                    "未检验分母不为零，保留了增根。",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            return _make_math_fail(
+                _default_error_code(raw_bare_checker, subject_id),
+                "多分支解不匹配。",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
 
     if "!=" in exp_norm or "!=" in ans_norm:
         # Keep prose and compound conditions intact. Only two single non-equalities
@@ -4294,7 +5549,9 @@ def verify_math_school_answer(
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
             "请核对不等关系两侧的表达式和排除条件。",
-            subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh,
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
         )
 
     if _INEQ_OP_RE.search(exp_norm) and _INEQ_OP_RE.search(ans_norm):
@@ -4315,12 +5572,18 @@ def verify_math_school_answer(
                 zh=zh,
             )
 
-    if "=" in exp_norm and "=" in ans_norm and not any(op in exp_norm + ans_norm for op in ("<", ">", "\\le", "\\ge", "≤", "≥")):
+    if (
+        "=" in exp_norm
+        and "=" in ans_norm
+        and not any(op in exp_norm + ans_norm for op in ("<", ">", "\\le", "\\ge", "≤", "≥"))
+    ):
         if exp_norm.count("=") == 1 and ans_norm.count("=") == 1:
             elhs, erhs = (p.strip() for p in exp_norm.split("=", 1))
             alhs, arhs = (p.strip() for p in ans_norm.split("=", 1))
             if re.sub(r"\s+", "", elhs) == re.sub(r"\s+", "", alhs):
-                ap_rhs = _check_anti_parrot_canonical(raw_bare_checker, erhs, arhs, subject_id=subject_id, zh=zh)
+                ap_rhs = _check_anti_parrot_canonical(
+                    raw_bare_checker, erhs, arhs, subject_id=subject_id, zh=zh
+                )
                 if ap_rhs is not None:
                     return ap_rhs
             eq_ok = _proportional_eq_equiv(
@@ -4346,17 +5609,28 @@ def verify_math_school_answer(
     if raw_bare_checker == "check_factor_complete":
         fe = _count_nontrivial_factors(exp_norm, allow_complex_i=allow_complex)
         fa = _count_nontrivial_factors(ans_norm, allow_complex_i=allow_complex)
-        if fe is not None and fa is not None and not _zero_equiv_blocked(
-            exp_norm,
-            ans_norm,
-            fe[0],
-            fa[0],
-            allow_complex_i=allow_complex,
-            bare_e_symbol=bare_e_sym,
-            question=q_str,
-        ) and _sympy_equiv(fe[0], fa[0]):
+        if (
+            fe is not None
+            and fa is not None
+            and not _zero_equiv_blocked(
+                exp_norm,
+                ans_norm,
+                fe[0],
+                fa[0],
+                allow_complex_i=allow_complex,
+                bare_e_symbol=bare_e_sym,
+                question=q_str,
+            )
+            and _sympy_equiv(fe[0], fa[0])
+        ):
             if not getattr(fe[0], "is_number", False) and _is_factor_incomplete(exp_norm, ans_norm):
-                return _make_math_fail("jm_factor_incomplete", "因式分解不彻底（需分解为与参考答案等价的最简乘积形式）。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                return _make_math_fail(
+                    "jm_factor_incomplete",
+                    "因式分解不彻底（需分解为与参考答案等价的最简乘积形式）。",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
             return _sv_ok("因式分解彻底且代数等价。", exp_raw, ans_raw)
 
     sym_e = _parse_safe_sympy(exp_norm, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
@@ -4373,18 +5647,26 @@ def verify_math_school_answer(
         ):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。" if zh else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
+                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
+                if zh
+                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
                 subject_id=subject_id,
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
         if _sympy_equiv(sym_e, sym_a):
-            ap_res = _check_anti_parrot_canonical(raw_bare_checker, exp_norm, ans_norm, subject_id=subject_id, zh=zh)
+            ap_res = _check_anti_parrot_canonical(
+                raw_bare_checker, exp_norm, ans_norm, subject_id=subject_id, zh=zh
+            )
             if ap_res is not None:
                 return ap_res
             return _sv_ok("数学表达式精确等价。", exp_raw, ans_raw)
 
-        if strictness_profile == "junior" and not getattr(sym_e, "free_symbols", set()) and not getattr(sym_a, "free_symbols", set()):
+        if (
+            strictness_profile == "junior"
+            and not getattr(sym_e, "free_symbols", set())
+            and not getattr(sym_a, "free_symbols", set())
+        ):
             try:
                 fe = complex(sym_e.evalf())
                 fa = complex(sym_a.evalf())
@@ -4395,42 +5677,81 @@ def verify_math_school_answer(
                 pass
 
         if _sympy_equiv(sym_e, -sym_a):
-            if raw_bare_checker in ("check_sign_flip", "check_abs_branches", "check_vec_dot_sign", "check_trig_quadrant"):
-                return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "结果符号相反（正负号错误）。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+            if raw_bare_checker in (
+                "check_sign_flip",
+                "check_abs_branches",
+                "check_vec_dot_sign",
+                "check_trig_quadrant",
+            ):
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "结果符号相反（正负号错误）。",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
             if subject_id != "h_math" and raw_bare_checker in ("", "check_sign_flip"):
-                return _make_math_fail("jm_paren_minus_partial", "结果与标准答案互为相反数（去括号或移项漏变号）。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-            return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "结果符号相反。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                return _make_math_fail(
+                    "jm_paren_minus_partial",
+                    "结果与标准答案互为相反数（去括号或移项漏变号）。",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            return _make_math_fail(
+                _default_error_code(raw_bare_checker, subject_id),
+                "结果符号相反。",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
 
         if raw_bare_checker in ("check_freshman_dream", ""):
             try:
                 import sympy as sp
+
                 diff = sp.expand(sym_e - sym_a)
                 if isinstance(diff, sp.Mul) and len(diff.free_symbols) >= 2 and diff.has(2, -2):
                     if subject_id != "h_math":
-                        return _make_math_fail("jm_freshman_dream_sq", "完全平方公式漏掉交叉项 2ab。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
-                    return _make_math_fail("formula_misapplied", "完全平方展开或根式公式误用。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
+                        return _make_math_fail(
+                            "jm_freshman_dream_sq",
+                            "完全平方公式漏掉交叉项 2ab。",
+                            subject_id=subject_id,
+                            bare_checker=raw_bare_checker,
+                            zh=zh,
+                        )
+                    return _make_math_fail(
+                        "formula_misapplied",
+                        "完全平方展开或根式公式误用。",
+                        subject_id=subject_id,
+                        bare_checker=raw_bare_checker,
+                        zh=zh,
+                    )
             except Exception:
                 pass
 
-    if not bare_e_sym and not allow_complex and not _zero_equiv_blocked(
-        exp_norm,
-        ans_norm,
-        sym_e,
-        sym_a,
-        allow_complex_i=allow_complex,
-        bare_e_symbol=bare_e_sym,
-        question=q_str,
-    ):
-        try:
-            eq_flag, _ = check_symbolic_equivalence(ans_norm, exp_norm, strip_lhs=True)
-            if eq_flag is True:
-                return _sv_ok("数学表达式符号等价。", exp_raw, ans_raw)
-        except Exception:
-            pass
+    if not bare_e_sym and not allow_complex:
+        # A single assignment label may be omitted. Parse its right side
+        # with the same bounded grammar instead of retrying invalid math.
+        lhs_e, rhs_e = _split_math_lhs(exp_norm)
+        lhs_a, rhs_a = _split_math_lhs(ans_norm)
+        if not (lhs_e and lhs_a and lhs_e != lhs_a):
+            from deeptutor.services.practice.answers import normalize_digit_groups
 
-    ce = re.sub(r"[\s$]+", "", exp_norm)
-    ca = re.sub(r"[\s$]+", "", ans_norm)
-    if ce and ca and ce == ca:
+            rhs_e, rhs_a = normalize_digit_groups(rhs_e), normalize_digit_groups(rhs_a)
+            if rhs_e != exp_norm or rhs_a != ans_norm:
+                label_e = _parse_safe_sympy(rhs_e)
+                label_a = _parse_safe_sympy(rhs_a)
+                if _sympy_equiv(label_e, label_a) and not _zero_equiv_blocked(
+                    rhs_e,
+                    rhs_a,
+                    label_e,
+                    label_a,
+                    question=q_str,
+                ):
+                    return _sv_ok("数学表达式符号等价。", exp_raw, ans_raw)
+
+    if _safe_text_match(exp_norm, ans_norm):
         return _sv_ok("数学作答表述一致。", exp_raw, ans_raw)
 
     # Guard IEEE-754 float underflow / overflow (e.g. 1e-400) or non-matching scalar-vs-list inputs when no checker requested
@@ -4449,7 +5770,9 @@ def verify_math_school_answer(
     )
 
 
-def _scan_balanced_delim(text: str, pos: int, open_ch: str, close_ch: str) -> tuple[str, int] | None:
+def _scan_balanced_delim(
+    text: str, pos: int, open_ch: str, close_ch: str
+) -> tuple[str, int] | None:
     if pos < 0 or pos >= len(text) or text[pos] != open_ch:
         return None
     depth = 0
@@ -4562,44 +5885,69 @@ def verify_math_school_steps(
             continue
         norm_st, _ = normalize_colloquial_math(raw_st, math_scripts=True)
 
-        if re.search(r"\([^)]+[+-][^)]+\)\s*\^\{?2\}?\s*=\s*[A-Za-z0-9]+\^\{?2\}?\s*[+-]\s*[A-Za-z0-9]+\^\{?2\}?(?!\s*[+-]\s*2)", norm_st):
-            errors.append({
-                "step_index": idx,
-                "error_type": "jm_freshman_dream_sq" if subject_id != "h_math" else "formula_misapplied",
-                "detail": "误将 (a±b)² 写成 a²±b²，漏掉了 2ab 项。",
-            })
+        if re.search(
+            r"\([^)]+[+-][^)]+\)\s*\^\{?2\}?\s*=\s*[A-Za-z0-9]+\^\{?2\}?\s*[+-]\s*[A-Za-z0-9]+\^\{?2\}?(?!\s*[+-]\s*2)",
+            norm_st,
+        ):
+            errors.append(
+                {
+                    "step_index": idx,
+                    "error_type": "jm_freshman_dream_sq"
+                    if subject_id != "h_math"
+                    else "formula_misapplied",
+                    "detail": "误将 (a±b)² 写成 a²±b²，漏掉了 2ab 项。",
+                }
+            )
             continue
 
         if ("不等式" in q or "<" in norm_st or ">" in norm_st) and idx > 0:
             prev_st, _ = normalize_colloquial_math(str(steps[idx - 1] or ""), math_scripts=True)
             m_prev = re.search(r"-\s*(\d+)\s*([A-Za-z])\s*([<>])\s*([+-]?\d+)", prev_st)
             m_curr = re.search(r"^\s*([A-Za-z])\s*([<>])\s*([+-]?\d+(?:/\d+)?)", norm_st)
-            if m_prev and m_curr and m_prev.group(2) == m_curr.group(1) and m_prev.group(3) == m_curr.group(2):
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "jm_ineq_neg_no_flip",
-                    "detail": "不等式两边同时除以负数时未改变不等号方向。",
-                })
+            if (
+                m_prev
+                and m_curr
+                and m_prev.group(2) == m_curr.group(1)
+                and m_prev.group(3) == m_curr.group(2)
+            ):
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "jm_ineq_neg_no_flip",
+                        "detail": "不等式两边同时除以负数时未改变不等号方向。",
+                    }
+                )
                 continue
 
         if ("S_n" in norm_st or "Sn" in norm_st) and ("S_{n-1}" in raw_st or "S_(n-1)" in norm_st):
             full_text = "\n".join(str(s) for s in steps)
             if "n=1" not in full_text and "n = 1" not in full_text and "a_1" not in full_text:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hm_seq_n1_not_checked",
-                    "detail": "由 S_n - S_{n-1} 求通项公式时，未单独检验 n=1 时是否满足。",
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hm_seq_n1_not_checked",
+                        "detail": "由 S_n - S_{n-1} 求通项公式时，未单独检验 n=1 时是否满足。",
+                    }
+                )
                 continue
 
-        if "等比数列" in q and ("1-q" in norm_st.replace(" ", "") or "q-1" in norm_st.replace(" ", "")):
+        if "等比数列" in q and (
+            "1-q" in norm_st.replace(" ", "") or "q-1" in norm_st.replace(" ", "")
+        ):
             full_text = "\n".join(str(s) for s in steps)
-            if "q=1" not in full_text and "q = 1" not in full_text and "q≠1" not in full_text and "q!=1" not in full_text:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hm_geom_sum_q1_omitted",
-                    "detail": "使用等比数列求和公式时需先讨论公比 q=1 与 q≠1 的情况。",
-                })
+            if (
+                "q=1" not in full_text
+                and "q = 1" not in full_text
+                and "q≠1" not in full_text
+                and "q!=1" not in full_text
+            ):
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hm_geom_sum_q1_omitted",
+                        "detail": "使用等比数列求和公式时需先讨论公比 q=1 与 q≠1 的情况。",
+                    }
+                )
                 continue
 
         # Rational equation denominator zero check (extraneous root) & Log argument > 0 domain check
@@ -4609,6 +5957,7 @@ def verify_math_school_steps(
             val_sym = _parse_safe_sympy(m_var_assign.group(2))
             if val_sym is not None:
                 import sympy as sp
+
                 var_sym = sp.Symbol(var_name)
                 src_blob = f"{q}\n" + "\n".join(str(s) for s in steps[:idx])
                 # 1. Check denominators in rational equations (\frac{num}{den} or /(expr))
@@ -4623,12 +5972,14 @@ def verify_math_school_steps(
                             match_syms = [s for s in den_e.free_symbols if s.name == var_name]
                             if not match_syms:
                                 continue
-                            if sp.simplify(den_e.subs(match_syms[0], val_sym)) == 0:
-                                errors.append({
-                                    "step_index": idx,
-                                    "error_type": "jm_rational_eq_extraneous",
-                                    "detail": f"代入 {var_name}={val_sym} 使分母 ({den_raw}) 为 0，属于增根未舍去。",
-                                })
+                            if _simplify_checked(den_e.subs(match_syms[0], val_sym)) == 0:
+                                errors.append(
+                                    {
+                                        "step_index": idx,
+                                        "error_type": "jm_rational_eq_extraneous",
+                                        "detail": f"代入 {var_name}={val_sym} 使分母 ({den_raw}) 为 0，属于增根未舍去。",
+                                    }
+                                )
                                 extr_hit = True
                                 break
                         except Exception:
@@ -4649,12 +6000,18 @@ def verify_math_school_steps(
                             if not match_syms:
                                 continue
                             sub_val = arg_e.subs(match_syms[0], val_sym)
-                            if sub_val.is_number and sub_val.is_real and float(sub_val.evalf()) <= 0:
-                                errors.append({
-                                    "step_index": idx,
-                                    "error_type": "hm_log_arg_domain_drop",
-                                    "detail": f"代入 {var_name}={val_sym} 使对数真数 ({arg_raw}) ≤ 0，未检验对数定义域。",
-                                })
+                            if (
+                                sub_val.is_number
+                                and sub_val.is_real
+                                and float(sub_val.evalf()) <= 0
+                            ):
+                                errors.append(
+                                    {
+                                        "step_index": idx,
+                                        "error_type": "hm_log_arg_domain_drop",
+                                        "detail": f"代入 {var_name}={val_sym} 使对数真数 ({arg_raw}) ≤ 0，未检验对数定义域。",
+                                    }
+                                )
                                 log_hit = True
                                 break
                         except Exception:
@@ -4676,11 +6033,13 @@ def verify_math_school_steps(
                 language=language,
             )
             if fin is not None and fin.passed is False and fin.misconception_code:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": fin.misconception_code,
-                    "detail": str((fin.details or {}).get("message") or fin.zero_spoiler_hint),
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": fin.misconception_code,
+                        "detail": str((fin.details or {}).get("message") or fin.zero_spoiler_hint),
+                    }
+                )
             elif fin is not None and fin.passed is True:
                 verified_indices.add(idx)
 
@@ -4699,5 +6058,7 @@ def verify_math_school_steps(
         "errors": errors,
         "misconception_code": errors[0]["error_type"] if errors else "",
         "verification_tier": "stem_math_school",
-        "details": errors[0]["detail"] if errors else ("数学推导步骤校验通过。" if zh else "School math steps verified."),
+        "details": errors[0]["detail"]
+        if errors
+        else ("数学推导步骤校验通过。" if zh else "School math steps verified."),
     }
