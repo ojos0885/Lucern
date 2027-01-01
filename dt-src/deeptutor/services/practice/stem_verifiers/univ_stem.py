@@ -2884,15 +2884,15 @@ def _split_top_level(
 def parse_multi_assign(raw: str) -> dict[str, str] | None:
     """Parse multi-assignment strings like `u' = 2ax+b 和 v' = 2dx` or `a=3, b=5`."""
     s = str(raw or "").strip().strip("$").strip()
-    if not s or "=" not in s:
+    if not s or "=" not in s or not _bounded_math_text(s, _MAX_ANSWER_CHARS):
         return None
-    parts = _split_top_level(s)
-    if len(parts) < 2:
+    parts = _split_top_level(s, keep_empty=True)
+    if not 2 <= len(parts) <= _MATRIX_MAX_DIM:
         return None
     out: dict[str, str] = {}
     for part in parts:
         p = part.strip().strip("$").strip()
-        if "=" not in p:
+        if p.count("=") != 1:
             return None
         lhs, rhs = p.split("=", 1)
         lhs_clean = re.sub(r"[\s$]+", "", _preprocess_calc_latex(lhs))
@@ -2901,7 +2901,7 @@ def parse_multi_assign(raw: str) -> dict[str, str] | None:
         # Normalize \frac{dx}{dt} -> dx/dt
         lhs_clean = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", lhs_clean)
         rhs_clean = rhs.strip().strip("$").strip()
-        if not lhs_clean or not rhs_clean:
+        if not lhs_clean or not rhs_clean or lhs_clean in out:
             return None
         out[lhs_clean] = rhs_clean
     return out if len(out) >= 2 else None
@@ -4460,9 +4460,10 @@ def verify_univ_calc_answer(
         if set(ma_e.keys()) == set(ma_a.keys()):
             all_ok = True
             for k in ma_e:
-                se_k = _parse_calc_sympy(ma_e[k])
-                sa_k = _parse_calc_sympy(ma_a[k])
-                if se_k is None or sa_k is None or not _sym_equal(se_k, sa_k):
+                se_k, sa_k, valid = _parse_comparison(
+                    ma_e[k], ma_a[k], question=question, context=problem_context
+                )
+                if not valid or not _sym_equal(se_k, sa_k):
                     all_ok = False
                     break
             if all_ok:
