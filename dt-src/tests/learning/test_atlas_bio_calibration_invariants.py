@@ -4178,6 +4178,51 @@ def test_mitotic_nuclear_dna_subtotals_use_cell_count_then_daughter_count():
         assert word in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
 
 
+def test_whole_mitotic_cell_and_pole_counts_are_distinct_after_separation():
+    facts, errors, why = _scenario_choices()
+    k = "h_bio.u04.t02.s1"
+    b = next(r for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    spec = b["spec"]
+    tr = spec["unseen_transfer"]["steps"][-1]
+    single = next(sc for sc in spec["variant_pool"]["scenarios"] if sc["ok"] == "16、16、0")
+    q = single["sc"]
+    assert all(t in q for t in ("按教材计法", "胞质尚未分开", "整个细胞"))
+    chromosomes, dna, chromatids = _division(4)["M_ana"]
+    assert facts[q] == "、".join(map(str, (chromosomes, dna, chromatids)))
+    assert "一极" in why[q] and "没有再复制" in why[q]
+    assert errors[q] == {"8、16、16", "8、8、0", "16、32、0"}
+    assert "中期有12条" in tr["prompt_zh"]
+    assert "每一极" in tr["prompt_zh"] and "整个细胞" in tr["prompt_zh"]
+    whole = _division(6)["M_ana"][0]
+    assert tr["options"][tr["expected_answer"]] == f"{whole//2}和{whole}"
+    markers = {
+        "8、16、16": "中期与后期",
+        "8、8、0": "一极当成全部",
+        "16、32、0": "重复计数",
+        "6和12": "减数分裂",
+        "12和12": "一极当成全部",
+        "24和48": "重复计数",
+    }
+    main = spec["steps"][-1]
+    for step in (main, tr):
+        for key, code in step["distractor_misconceptions"].items():
+            val = step["options"][key].format(**single)
+            assert (
+                markers[val] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    for sc in spec["variant_pool"]["scenarios"]:
+        clue = main["hints"][0]["text_zh"].format(**sc)
+        assert "加倍" not in clue and "不再增加" not in clue and "与亲代" not in clue
+        if q in sc["sc"]:
+            assert "三栏" in clue
+    assert "赤道板" not in spec["steps"][0]["hints"][0]["text_zh"]
+    for seed in range(N_SEEDS):
+        item = _sample(b, seed).steps[-1]
+        assert item.hints[0].prompt_zh == next(
+            sc["clue"] for sc in spec["variant_pool"]["scenarios"] if sc["sc"] == item.prompt_zh
+        )
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4446,7 +4491,7 @@ def test_fixed_cell_cycles_and_chromosome_counts():
             "20个同步细胞及其后代均完成两轮正常有丝分裂和胞质分裂，随后都停在第三轮S期末。没有死亡或融合，此时共有多少个细胞？": 20
             * 2**2,
             "从精原细胞进入减数分裂前的间期到形成精细胞，核DNA共复制几次？": 1,
-            "某二倍体体细胞有12条染色体。有丝分裂后期着丝粒已分裂、胞质尚未分开，每一极和整个细胞各有几条染色体？": (
+            "某二倍体体细胞在正常有丝分裂中期有12条染色体。到后期，姐妹染色单体均已分开，正移向两极，胞质尚未分开。移向每一极的和整个细胞内的染色体各有几条？": (
                 stage[0] // 2,
                 stage[0],
             ),
@@ -6600,7 +6645,7 @@ def test_fixed_additional_contexts():
             "同步分裂的一批细胞在第零、第十二、第二十四小时各完成一次有丝分裂。若每个周期的分裂期为一小时，间期占一个周期的几分之几？": F(
                 (24 // 2) - 1, 24 // 2
             ),
-            "某动物体细胞有八条染色体。有丝分裂中着丝粒均已分裂，细胞尚未分成两个。此时一个细胞内染色体、核DNA分子和染色单体的数量依次是多少？": _division(
+            "某动物的体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞的染色体、核DNA分子和染色单体数依次是多少？": _division(
                 8 // 2
             )["M_ana"],
             "学生统计了三个不同面积的视野，分别有一百、二百、三百个完整细胞，分裂期细胞分别为十个、二十个、十五个。按本次观察的全部细胞合并计算，分裂期细胞占比是多少？": F(
