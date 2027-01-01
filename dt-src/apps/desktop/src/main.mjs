@@ -7,7 +7,7 @@ import { startupMetrics } from './startup-metrics.mjs';
 import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
-import { resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
+import { clearUpdateCache, resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -1165,7 +1165,8 @@ async function boot(confirmedManifest) {
     const saveActive = !builtIn || builtIn.runtimeId !== active.manifest.runtimeId ||
       (saved && saved.runtimeId !== active.manifest.runtimeId);
     if (promotedFromStaging) {
-      await session.fromPartition('persist:deeptutor').clearCache().catch(() => {});
+      await clearUpdateCache(app, () => session.fromPartition('persist:deeptutor').clearCache());
+      if (quitting) return;
     }
     await nativeShellReady;
     buildMenu();
@@ -2109,7 +2110,8 @@ if (singleInstanceAction === 'exit-immediately') {
           try {
             if (quitting) return;
             status({ phase: 'starting', step: 'updating' });
-            await coreSession.clearCache().catch(() => {});
+            await clearUpdateCache(app, () => coreSession.clearCache());
+            if (quitting) return;
             await boot(handoff.manifest);
           } finally { restartReserved = false; }
         });
