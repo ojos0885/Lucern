@@ -300,6 +300,8 @@ def _convert_nested_abs(s: str) -> str:
         .replace(r"\right|", "|")
     )
     t = re.sub(r"\bAbs\s*\(", "abs(", t)
+    # Keep the function and its absolute-value argument as separate tokens.
+    t = re.sub(r"(?:\\ln|(?<![A-Za-z_\\])ln)\s*(?=\|)", r"\\ln ", t)
     if "|" not in t:
         return t
     out: list[str] = []
