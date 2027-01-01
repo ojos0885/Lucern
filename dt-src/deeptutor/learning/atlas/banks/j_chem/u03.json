@@ -19776,7 +19776,7 @@
         },
         "derived": {
           "ok": "'%.2f' % (round(round(64*qty/24,2), 8))",
-          "w1_value": "round(round(24*qty/64, 9), 2)",
+          "w1_value": "int((600*qty+8)/16)/100",
           "w1": "'%.2f' % w1_value",
           "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
           "w2_value": "round(round(qty, 9), 2)",

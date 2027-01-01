@@ -20925,7 +20925,7 @@
           "w2_value": "round(round(qty, 9), 2)",
           "w2": "'%.2f' % w2_value",
           "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
-          "w3_value": "round(round(qty/(aux*60), 9), 2)",
+          "w3_value": "int((200*qty+60*aux)/(120*aux))/100",
           "w3": "'%.2f' % w3_value",
           "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3"
         }

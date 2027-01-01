@@ -2240,6 +2240,33 @@ def test_ph_distance_distractors_distinguish_reading_neutral_point_and_reflectio
     )
 
 
+def test_decimal_distractors_round_only_once_from_the_original_measurements():
+    from decimal import ROUND_HALF_UP, Decimal
+
+    # Round the final ratio, including exact ties in the third decimal place.
+    models = {
+        "j_chem.u02.t07.s1": lambda q, a: (q * a, q, q / (a * 60)),
+        "j_chem.u03.t06.s3": lambda q, a: (q * 24 / 64, q, q * 64),
+        "h_chem.u04.t04.s2": lambda q, a: (500 / q, 2000 / q, 100 / q),
+        "h_chem.u07.t11.s1": lambda q, a: (q / a, a / (10 * q), 100 * q / a),
+        "h_chem.u13.t08.s3": lambda q, a: (q / a, 50 * q / a, 10 * q / a),
+    }
+    cases = Counter()
+    ties = set()
+    for k, model in models.items():
+        for q, a, _, step, errors in _numeric_error_cases(k):
+            raw = model(Decimal(q), Decimal(a or 1))
+            if any(100 * x % 1 == Decimal("0.5") for x in raw):
+                ties.add(k)
+            expected = [str(x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) for x in raw]
+            visible = list(step["distractor_misconceptions"])[:3]
+            assert visible == expected, (k, q, a, visible, expected)
+            assert set(errors) == set(map(Fraction, expected))
+            cases[k] += 1
+    assert ties == set(models)
+    assert sum(cases.values()) == 571
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
