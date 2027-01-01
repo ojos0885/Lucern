@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { gcElectronPartitionCaches } from '../src/disk-gc.mjs';
+import { gcElectronPartitionCaches, runDesktopDiskGc } from '../src/disk-gc.mjs';
 
 const MiB = 1024 ** 2;
 const video = 'learning-video-a102030405060708abcdef90';
@@ -87,3 +87,31 @@ test('a leftover prefixed alias does not inflate the quota of a native session',
   assert.deepEqual(calls, []);
   assert.equal(result.videoBytes, 16 * MiB);
 });
+
+for (const mode of ['quota', 'full', 'enough', 'unavailable', 'invalid', 'override', 'small']) {
+  test('scheduled cache GC uses available space without changing restore retention: ' + mode, async t => {
+    const { root, put, calls, clearPartitionCache } = await fixture(t);
+    const runtimeHome = path.join(root, 'workspace');
+    const recent = path.join(runtimeHome, 'data.restore-previous-fixture');
+    await fs.mkdir(recent, { recursive: true });
+    const saved = path.join(recent, 'kept');
+    await fs.writeFile(saved, 'snapshot');
+    await put('deeptutor', (mode === 'small' ? 64 : 65) * MiB);
+    const queried = [];
+    t.mock.method(fs, 'statfs', async dir => {
+      queried.push(dir);
+      if (mode === 'unavailable') throw Object.assign(new Error('disk busy'), { code: 'EBUSY' });
+      const bavail = { full: 0, quota: 1, enough: 5 * 1024, invalid: -1 }[mode] ?? 0;
+      return { bsize: MiB, bavail, bfree: 10 * 1024 };
+    });
+    syncBuiltinESMExports();
+    const result = await runDesktopDiskGc({
+      userRoot: root, runtimeHome, clearPartitionCache,
+      ...(mode === 'override' ? { freeBytes: Infinity } : {}),
+    });
+    assert.deepEqual(calls, ['quota', 'full'].includes(mode) ? ['persist:deeptutor'] : []);
+    assert.deepEqual(result.partitions.cleared, calls);
+    assert.deepEqual(queried, ['override', 'small'].includes(mode) ? [] : [root]);
+    assert.equal(await fs.readFile(saved, 'utf8'), 'snapshot');
+  });
+}

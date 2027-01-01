@@ -1,4 +1,4 @@
-import { lstat, readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
+import { lstat, readdir, readFile, rm, stat, statfs, truncate } from 'node:fs/promises';
 import path from 'node:path';
 import { pruneUpgradeBackups } from './backup-maintenance.mjs';
 import { withRuntimeLease } from './bundles.mjs';
@@ -190,16 +190,25 @@ export async function gcUpgradeBackups(userRoot, { now = Date.now(), keepV2 = 3,
   return { removed };
 }
 
+async function cacheVolumeLow(userRoot) {
+  try {
+    const { bavail, bsize } = await statfs(userRoot);
+    return Number.isSafeInteger(bavail) && bavail >= 0 && Number.isSafeInteger(bsize) &&
+      bsize > 0 && bavail * bsize < 5 * GB;
+  } catch {
+    return false; // Keep normal quotas if the volume is unavailable.
+  }
+}
+
 /**
  * Inspect Electron partition HTTP/Code caches and clear when over quota (preserving cookies/IndexedDB).
  */
 export async function gcElectronPartitionCaches(
   userRoot,
-  { freeBytes = Infinity, clearPartitionCache = async () => {} } = {},
+  { freeBytes, clearPartitionCache = async () => {} } = {},
 ) {
   const partitionsDir = path.join(userRoot, 'Partitions');
   const cleared = [];
-  const lowDisk = freeBytes < 5 * GB;
   let coreBytes = 0;
   let videoBytes = 0;
   const videoPartitions = [];
@@ -224,6 +233,8 @@ export async function gcElectronPartitionCaches(
       videoPartitions.push('persist:' + name);
     }
   }
+  const lowDisk = (coreBytes > 64 * MB || videoBytes > 64 * MB) &&
+    (freeBytes === undefined ? await cacheVolumeLow(userRoot) : freeBytes < 5 * GB);
   if (coreBytes > 300 * MB || (lowDisk && coreBytes > 64 * MB)) {
     await clearPartitionCache('persist:deeptutor');
     cleared.push('persist:deeptutor');
@@ -242,7 +253,7 @@ export async function runDesktopDiskGc({
   runtimeHome = path.join(userRoot, 'workspace'),
   protectedRuntimeIds = [],
   now = Date.now(),
-  freeBytes = Infinity,
+  freeBytes,
   clearPartitionCache = async () => {},
 } = {}) {
   const journal = path.join(userRoot, 'restore-transaction.json');
@@ -251,7 +262,8 @@ export async function runDesktopDiskGc({
     if (runtimes.skippedReason) return { runtimes };
     const crashes = await gcCrashDumps(userRoot, { now });
     const backups = await gcUpgradeBackups(userRoot, { now });
-    const restores = await sweep({ now, freeBytes });
+    // Automatic volume measurement is for disposable HTTP caches only.
+    const restores = await sweep({ now, freeBytes: freeBytes ?? Infinity });
     const partitions = await gcElectronPartitionCaches(userRoot, { freeBytes, clearPartitionCache });
     return { runtimes, crashes, backups, restores, partitions };
   });
