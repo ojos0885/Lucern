@@ -7002,3 +7002,54 @@ def test_senior_u05_dot_checkpoints_distinguish_perpendicular_and_parallel():
                     "formula_misapplied": -n // 2,
                 }
                 assert r"120^\circ" in card.explanation_en and "反向" in card.explanation_zh
+
+
+def test_junior_u05_transport_unit_prices_and_whole_groups():
+    times = set()
+    for item in _unit_questions(_J, 5, "t04.s1", "t04.s2", "t04.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        n = int(item["final_answer"])
+        vals = [int(x) for x in re.findall(r"\d+", st)]
+        if ".boss01" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            total, load = vals[:2]
+            assert int(a["options"][a["expected_answer"]]) == total * 2
+            large = int(b["options"][b["expected_answer"]])
+            small = total - large
+            assert 2 * small + 5 * large == load and min(small, large) >= 0
+            if "尽可能" in st:
+                assert small % 2 == 1 and n == small // 2
+            else:
+                assert n == 80 * small + 150 * large
+        elif "同笼" in st:
+            heads, feet = vals
+            assert 0 <= n <= heads and 2 * (heads - n) + 4 * n == feet
+        elif "甲件" in st:
+            a, b = vals
+            assert a % 2 == 1 and b % 3 and n == min(a // 2, b // 3)
+        elif "货运" in st:
+            p, q = vals
+            assert q > n > 0 and 2 * (q - n) + n == p
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(p - q): "jm_word_rate_work_unit",
+                    str(q): "domain_boundary_omitted",
+                    str(-n): "sign_inversion",
+                },
+            )
+        elif "长方形" in st:
+            length, total, diff = vals
+            assert 2 * n == length * (total - diff) > 0
+        elif "上坡" in st:
+            slow, fast, up, down = vals
+            assert "返程用时－去程" in st
+            assert n * slow * fast == (down - up) * (fast - slow)
+            times.add(n > 0)
+            assert ("返程较快" if n < 0 else "返程较慢") in item["steps"][-1]["action_zh"]
+        else:
+            price, paid = vals
+            assert 8 * (price - n) + 9 * n == 10 * paid and 0 < n < price
+    assert times == {False, True}
