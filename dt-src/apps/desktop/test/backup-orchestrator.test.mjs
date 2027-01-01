@@ -182,18 +182,28 @@ test('restore cancellation drains a delayed start before rollback and ignores la
     const { flow, host, current, events } = await fixture(t);
     host.startTimeoutMs = 45;
     let active = false;
+    let attempts = 0;
     const original = host[phase];
     host[phase] = async signal => {
-      if (await current() === 'original') return original();
+      // Arm the cancellation listener before any I/O. A delayed fixture read
+      // could miss abort or expire the healthy rollback's 45 ms launch.
+      attempts++;
+      if (attempts === 2) return original();
+      assert.equal(attempts, 1);
       active = true;
       await new Promise(resolve => signal.addEventListener('abort', () => setTimeout(resolve, 15), { once: true }));
       active = false;
       signal.throwIfAborted();
       assert.fail('expired owner proceeded');
     };
-    host.assertIdle = async () => { assert.equal(active, false); events.push('idle'); };
+    host.assertIdle = async () => {
+      assert.equal(active, false);
+      assert.equal(await current(), attempts === 0 ? 'original' : 'restored');
+      events.push('idle');
+    };
     await assert.rejects(flow.restore(), /timed out/);
     assert.equal(await current(), 'original');
+    assert.equal(attempts, 2);
     assert.equal(events.filter(e => e === 'idle').length, 2);
     assert.equal(events.filter(e => e === 'start').length, phase === 'start' ? 1 : 2);
   }

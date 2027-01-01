@@ -39,6 +39,7 @@ from deeptutor.core.trace import (
     merge_trace_metadata,
     new_call_id,
 )
+from deeptutor.runtime._task_timeout import wait_for_result
 from deeptutor.runtime.agentic.tool_arg_guard import (
     coerce_and_validate_tool_args,
     missing_args_message,
@@ -334,7 +335,8 @@ async def dispatch_tool_calls(
     # one result and one call ID per request, including exact duplicates.
     invalid = {i for i, args in enumerate(raw_args) if args is None}
     duplicate_of = {
-        i: primary for i, primary in _detect_duplicate_calls(prepared, invalid).items()
+        i: primary
+        for i, primary in _detect_duplicate_calls(prepared, invalid).items()
         if context.active_capability not in (None, "", "chat", "deep_research")
         or _resolve_tool_request(registry, prepared[i][1], raw_args[i] or {})[0] != "web_search"
     }
@@ -391,14 +393,20 @@ async def dispatch_tool_calls(
                 "Correct the arguments and re-emit the call (use {} for no arguments)."
             )
             await stream.progress(
-                "", source=source, stage=stage,
+                "",
+                source=source,
+                stage=stage,
                 metadata=derive_trace_metadata(
-                    per_tool_trace_meta[tool_index], trace_kind="call_status",
-                    call_state="error", error=message,
+                    per_tool_trace_meta[tool_index],
+                    trace_kind="call_status",
+                    call_state="error",
+                    error=message,
                 ),
             )
             return {
-                "result_text": message, "success": False, "sources": [],
+                "result_text": message,
+                "success": False,
+                "sources": [],
                 "metadata": {"error": "invalid_tool_arguments"},
             }
         primary_idx = duplicate_of.get(tool_index)
@@ -414,9 +422,7 @@ async def dispatch_tool_calls(
         if canonical == "exec" and bool((context.metadata or {}).get("_exec_pure_math_only")):
             exec_args = {**exec_args, "_pure_math_only": True}
         trust = context.runtime.trust
-        if round_tainted and _requires_untrusted_confirmation(
-            tool_name, canonical, tool
-        ):
+        if round_tainted and _requires_untrusted_confirmation(tool_name, canonical, tool):
             from deeptutor.core.pure_math_sandbox import is_safe_pure_math_exec
 
             if canonical == "exec" and is_safe_pure_math_exec(args):
@@ -427,9 +433,7 @@ async def dispatch_tool_calls(
             else:
                 workspace = context.runtime.workspace
                 workspace_id = getattr(workspace, "workspace_id", "")
-                proposal = trust.before_effect(
-                    canonical, args, workspace_id, context.language
-                )
+                proposal = trust.before_effect(canonical, args, workspace_id, context.language)
                 if proposal:
                     qid = proposal.pop("_approval_question_id", None)
                     sig = proposal.pop("_approval_signature", None)
@@ -1039,7 +1043,7 @@ async def execute_tool_call(
         attempts = max(1, int(tool_max_retries) + 1)
         for attempt in range(1, attempts + 1):
             try:
-                return await asyncio.wait_for(
+                return await wait_for_result(
                     registry.execute(
                         tool_name,
                         # Withheld when there is nowhere to publish (a bare call with

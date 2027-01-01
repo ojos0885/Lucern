@@ -18,3 +18,19 @@ export async function runPressureCleanup(reclaim) {
   try { await reclaim(); }
   catch { /* Automatic reclamation is best effort. */ }
 }
+
+// Electron cannot cancel a native cache clear. A stalled network process
+// must not hold the update reservation or block shutdown.
+export async function clearUpdateCache(app, clear) {
+  let timer, stop;
+  const deadline = new Promise(resolve => {
+    stop = resolve;
+    timer = setTimeout(resolve, 2000);
+  });
+  app.once('before-quit', stop);
+  try { await Promise.race([runPressureCleanup(clear), deadline]); }
+  finally {
+    clearTimeout(timer);
+    app.removeListener('before-quit', stop);
+  }
+}

@@ -7,7 +7,7 @@ import { startupMetrics } from './startup-metrics.mjs';
 import { writeAtomicJSON as writeJSON } from './atomic-record.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { createForegroundRetry, createHostMetricsPoller, restoreBackendVault } from './shell-recovery.mjs';
-import { resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
+import { clearUpdateCache, resetConnectionsOnResume, runPressureCleanup } from './response-cleanup.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
@@ -919,6 +919,7 @@ async function resolveSafeModePreflight(installed, report) {
     await appReadyPromise;
     const { pythonPath, sourcePath } = runtimeBundleConfig(installed);
     for (const incident of report.incidents) {
+      if (quitting) return null;
       const bestTier = incident.tier1?.ok ? incident.tier1 : (incident.tier2?.ok ? incident.tier2 : null);
       const zh = ui.language === 'zh';
       const detail = zh
@@ -936,6 +937,9 @@ async function resolveSafeModePreflight(installed, report) {
         defaultId: 0,
         cancelId: buttons.length - 1,
       });
+      // An outstanding dialog may resolve as the window is destroyed.
+      // Leave the pending marker and recovery decision for the next launch.
+      if (quitting) return null;
       const incidentDir = path.dirname(incident.quarantined_path);
       if (targetKey(path.dirname(incidentDir)) !== targetKey(path.join(runtimeHome, 'data', '.quarantine'))) {
         throw new Error('Invalid SQLite recovery location.');
@@ -961,6 +965,7 @@ async function resolveSafeModePreflight(installed, report) {
   }
   if (report.cloud_sync_detected && report.cloud_sync_paths?.length) {
     await appReadyPromise;
+    if (quitting) return null;
     const zh = ui.language === 'zh';
     await dialog.showMessageBox(window, {
       type: 'warning',
@@ -974,7 +979,7 @@ async function resolveSafeModePreflight(installed, report) {
       buttons: [zh ? '我知道了，安全模式继续' : 'Continue in Safe Mode'],
     });
   }
-  return { ...launchOptions, preflightResolved: true };
+  return quitting ? null : { ...launchOptions, preflightResolved: true };
 }
 
 let restoredReady;
@@ -1126,13 +1131,17 @@ async function boot(confirmedManifest) {
       await verifyRuntimeFiles(active.destination, builtIn.criticalFiles, process.platform, builtIn);
     }
     if (quitting) return;
-    if (existsSync(path.join(userRoot, 'restore-transaction.json'))) await nativeShellReady;
-    if (await desktopBackup.recover()) return;
+    if (existsSync(path.join(userRoot, 'restore-transaction.json'))) {
+      await nativeShellReady;
+      if (quitting) return;
+    }
+    if (await desktopBackup.recover() || quitting) return;
     if (needsBackup) {
       let identity = {};
       if (existsSync(runtimeHome)) {
         status({ phase: 'starting', step: 'updating' });
         await requireIdle(active);
+        if (quitting) return;
         identity = snapshotIdentity(await backupForUpgrade(active));
       }
       transaction = {
@@ -1147,13 +1156,17 @@ async function boot(confirmedManifest) {
     if (quitting) return;
     const cleanShutdownFile = path.join(runtimeHome, 'data', 'user', '.runtime', 'clean-shutdown.json');
     const cleanShutdown = await readJSON(cleanShutdownFile).catch(() => null);
+    if (quitting) return;
     const needsPreflight = cleanShutdown?.clean !== true || process.env.OPEN_DEEPTUTOR_FORCE_SUBPROCESS_PREFLIGHT === '1' ||
       existsSync(path.join(runtimeHome, 'data', '.quarantine'));
     const launchOptions = await prepareRuntimeTrial({
       transaction, previousTransaction,
       persist: record => writeJSON(transactionFile, record),
       preflight: needsPreflight ? async () => {
+        // Keep the beforePreflight journal if shutdown won the write race.
+        if (quitting) return null;
         const report = await runStartupSqlitePreflight(active);
+        if (quitting) return null;
         const resolved = await resolveSafeModePreflight(active, report);
         return resolved && !quitting ? { ...resolved, preflightDone: true } : null;
       } : null,
@@ -1165,13 +1178,16 @@ async function boot(confirmedManifest) {
     const saveActive = !builtIn || builtIn.runtimeId !== active.manifest.runtimeId ||
       (saved && saved.runtimeId !== active.manifest.runtimeId);
     if (promotedFromStaging) {
-      await session.fromPartition('persist:deeptutor').clearCache().catch(() => {});
+      await clearUpdateCache(app, () => session.fromPartition('persist:deeptutor').clearCache());
+      if (quitting) return;
     }
     await nativeShellReady;
+    if (quitting) return;
     buildMenu();
     publish();
     watchInterface();
     await refreshInterface();
+    if (quitting) return;
     // An MSIX layer upgrade uses the legacy seed path. Its new transaction
     // must supersede the previous rollback only after commitRuntime succeeds.
     const expected = (selection.source === 'staged' || (selection.source === 'builtIn' && Boolean(transaction)))
@@ -1199,7 +1215,7 @@ async function boot(confirmedManifest) {
           transaction?.previous?.runtimeId, transaction?.candidate?.runtimeId,
           previousTransaction?.previous?.runtimeId, previousTransaction?.candidate?.runtimeId,
         ],
-        clearPartitionCache: partition => session.fromPartition(partition).clearCache().catch(() => {}),
+        clearPartitionCache: partition => session.fromPartition(partition).clearCache(),
       }).catch(() => {});
     }, 30000);
     diskGcTimer.unref?.();
@@ -1521,7 +1537,7 @@ if (singleInstanceAction === 'exit-immediately') {
     const now = Date.now();
     if (!force && now - lastCoreCacheTrimAt < CORE_CACHE_TRIM_COOLDOWN_MS) return;
     lastCoreCacheTrimAt = now;
-    void Promise.resolve(coreSession?.clearCache?.()).catch(() => {});
+    void runPressureCleanup(() => coreSession?.clearCache?.());
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
   async function configureCoreProxy() {
@@ -2109,7 +2125,8 @@ if (singleInstanceAction === 'exit-immediately') {
           try {
             if (quitting) return;
             status({ phase: 'starting', step: 'updating' });
-            await coreSession.clearCache().catch(() => {});
+            await clearUpdateCache(app, () => coreSession.clearCache());
+            if (quitting) return;
             await boot(handoff.manifest);
           } finally { restartReserved = false; }
         });

@@ -33,7 +33,6 @@ Returns the resolved label, the accumulated post-label text (with provider
 from __future__ import annotations
 
 import asyncio
-from contextlib import suppress
 from dataclasses import dataclass, field
 import re
 from typing import Any
@@ -54,7 +53,6 @@ from deeptutor.runtime.agentic.usage import (
 )
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.llm import clean_thinking_tags
-from deeptutor.services.llm.types import finish_allows_tools, finish_was_truncated
 from deeptutor.services.llm.capabilities import disable_response_format_at_runtime
 from deeptutor.services.llm.multimodal import should_degrade_to_text, strip_image_parts_inplace
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
@@ -72,6 +70,7 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.types import finish_allows_tools, finish_was_truncated
 
 # Bound silent waits independently of valid, ongoing model reasoning.
 _STREAM_OPEN_TIMEOUT_S = DEFAULT_STREAM_OPEN_TIMEOUT_S
@@ -214,6 +213,7 @@ async def run_labeled_step(
         kwargs["tools"] = tool_schemas
         kwargs["tool_choice"] = "auto"
 
+    from deeptutor.core.stream_cleanup import close_stream
     from deeptutor.services.llm.prompt_cache import apply_prompt_cache_policy
 
     apply_prompt_cache_policy(kwargs, binding)
@@ -490,7 +490,9 @@ async def run_labeled_step(
         except Exception as exc:
             if kwargs.get("response_format") is not None and is_response_format_unsupported(exc):
                 rf = kwargs.get("response_format")
-                rf_mode = str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
+                rf_mode = (
+                    str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
+                )
                 disable_response_format_at_runtime(binding, model, mode=rf_mode)
                 retry_kwargs = dict(kwargs)
                 retry_kwargs.pop("response_format", None)
@@ -551,13 +553,15 @@ async def run_labeled_step(
     # Durable admission runs before create. Give it the connection deadline;
     # the first-output idle clock only applies to an opened stream.
     try:
-        response_stream = await asyncio.wait_for(
-            _create_response_stream(), timeout=open_timeout_s
-        )
+        # Keep provider context and cancellation in the consuming task. On
+        # 3.11 wait_for can lose a disconnect racing a ready child task.
+        async with asyncio.timeout(open_timeout_s):
+            response_stream = await _create_response_stream()
     except asyncio.TimeoutError:
         raise asyncio.TimeoutError(
             "Model connection timed out before a response arrived. Check the model connection and retry."
         ) from None
+    stream_iter = None
     try:
         progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)
         stream_iter = response_stream.__aiter__()
@@ -572,10 +576,11 @@ async def run_labeled_step(
             elif use_short_final_idle_timeout and label in final_labels and content_acc:
                 timeout = _FINAL_LABEL_IDLE_TIMEOUT_S
             try:
-                if timeout is None:
+                async with asyncio.timeout(timeout):
+                    # A buffered provider can return without suspending. Let
+                    # queued disconnects and expired deadlines run first.
+                    await asyncio.sleep(0)
                     chunk = await stream_iter.__anext__()
-                else:
-                    chunk = await asyncio.wait_for(stream_iter.__anext__(), timeout=timeout)
             except StopAsyncIteration:
                 break
             except asyncio.TimeoutError:
@@ -667,10 +672,13 @@ async def run_labeled_step(
             for tc_delta in getattr(delta, "tool_calls", None) or []:
                 output_chars_seen += tc_acc.feed(tc_delta)
     finally:
-        close = getattr(response_stream, "close", None)
-        if callable(close):
-            with suppress(Exception):
-                await close()
+        # The terminal frame can arrive before EOF. Some providers expose a
+        # distinct async iterator that owns the in-flight response body.
+        try:
+            if stream_iter is not None and stream_iter is not response_stream:
+                await close_stream(stream_iter)
+        finally:
+            await close_stream(response_stream)
 
     # Stream ended while still buffering a label. Decide how to resolve:
     #

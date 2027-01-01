@@ -194,29 +194,26 @@ class _ThreadPoolState:
         self.stat_cache: dict[tuple[str, bool], tuple[int, int, int, float]] = {}
 
     def __del__(self) -> None:
-        if sys.is_finalizing():
-            return
-        try:
-            entries = list(self.idle.values())
-            self.idle.clear()
-        except Exception:
-            return
-        if not entries:
+        if sys.is_finalizing() or not getattr(self, "idle", None):
             return
         with _POOL_REGISTRY_LOCK:
+            # A global drain may already have claimed a handle while this
+            # bucket was being finalized (and its weak reference cleared).
+            try:
+                entries = [
+                    entry for entry in self.idle.values() if _POOL_REGISTRY.get(id(entry)) is entry
+                ]
+                self.idle.clear()
+            except Exception:
+                return
             for entry in entries:
                 _POOL_REGISTRY.pop(id(entry), None)
                 entry.retired = True
-        for entry in entries:
-            if not entry.readonly:
-                try:
-                    entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
-                except sqlite3.Error:
-                    pass
-            try:
-                entry.raw_conn.close()
-            except sqlite3.Error:
-                pass
+        try:
+            _close_raw_entries(entries, checkpoint=True)
+        except Exception:
+            # A worker finalizer has no caller to report checkpoint failure to.
+            pass
 
 
 @dataclass
@@ -270,15 +267,42 @@ def _path_matches_prefix(entry_path_str: str, prefix_resolved: Path) -> bool:
 
 
 def _close_raw_entry(entry: _PoolEntry, *, checkpoint: bool) -> None:
-    if checkpoint and not entry.readonly:
+    try:
+        if checkpoint and not entry.readonly:
+            try:
+                entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            except sqlite3.Error:
+                pass
+    finally:
         try:
-            entry.raw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            entry.raw_conn.close()
         except sqlite3.Error:
             pass
-    try:
-        entry.raw_conn.close()
-    except sqlite3.Error:
-        pass
+
+
+def _close_raw_entries(entries: list[_PoolEntry], *, checkpoint: bool) -> None:
+    # All of these entries have already been removed from the registry. If
+    # one fails, nobody else can come back to close the remaining handles.
+    failure = None
+    for entry in entries:
+        try:
+            _close_raw_entry(entry, checkpoint=checkpoint)
+        except BaseException as exc:
+            if failure is None:
+                failure = exc
+    if failure is not None:
+        raise failure
+
+
+def _discard_lease(entry: _PoolEntry) -> None:
+    with _POOL_REGISTRY_LOCK:
+        bucket = entry.bucket_ref()
+        if bucket is not None and bucket.idle.get(entry.key) is entry:
+            del bucket.idle[entry.key]
+        entry.checked_out = False
+        entry.retired = True
+        _POOL_REGISTRY.pop(id(entry), None)
+    _close_raw_entry(entry, checkpoint=False)
 
 
 class _PooledSqliteConnection:
@@ -336,6 +360,16 @@ class _PooledSqliteConnection:
                 "SQLite objects created in a thread can only be used in that same thread"
             )
         self._closed = True
+        try:
+            self._return_to_pool()
+        except BaseException:
+            # A reset or even the idle-dict insertion can run out of memory.
+            # Never retry cleanup on a connection already published to a peer.
+            if self._entry.checked_out:
+                _discard_lease(self._entry)
+            raise
+
+    def _return_to_pool(self) -> None:
         entry = self._entry
         raw = entry.raw_conn
         self._close_cursors()
@@ -391,7 +425,6 @@ class _PooledSqliteConnection:
                 or sqlite3.connect is not _ORIGINAL_SQLITE_CONNECT
                 or entry.key in self._bucket.idle
             )
-            entry.checked_out = False
             if should_close:
                 _POOL_REGISTRY.pop(id(entry), None)
             else:
@@ -403,6 +436,7 @@ class _PooledSqliteConnection:
                     evicted = idle.pop(next(iter(idle)))
                     evicted.retired = True
                     _POOL_REGISTRY.pop(id(evicted), None)
+            entry.checked_out = False
 
         if evicted is not None:
             _close_raw_entry(evicted, checkpoint=False)
@@ -410,19 +444,19 @@ class _PooledSqliteConnection:
             _close_raw_entry(entry, checkpoint=not checkpoint_attempted)
 
     def __del__(self) -> None:
-        if getattr(self, "_closed", True) or sys.is_finalizing():
+        # Avoid __getattr__ on a partially constructed wrapper. Checkout
+        # still owns the physical connection until __init__ finishes.
+        if self.__dict__.get("_closed", True) or sys.is_finalizing():
             return
         self._closed = True
         entry = getattr(self, "_entry", None)
         if entry is None:
             return
         try:
-            self._close_cursors()
-            with _POOL_REGISTRY_LOCK:
-                entry.checked_out = False
-                entry.retired = True
-                _POOL_REGISTRY.pop(id(entry), None)
-            _close_raw_entry(entry, checkpoint=False)
+            try:
+                self._close_cursors()
+            finally:
+                _discard_lease(entry)
         except Exception:
             pass
 
@@ -577,28 +611,31 @@ def close_thread_local_connections(
             prefix_resolved = Path(os.path.abspath(path_prefix))
 
     to_close: list[_PoolEntry] = []
-    with _POOL_REGISTRY_LOCK:
-        _PATH_CACHE_EPOCH += 1
-        if prefix_resolved is None:
-            _POOL_EPOCH += 1
-        # Finalizers can retire entries while this snapshot is being drained.
-        for entry_id, entry in _POOL_REGISTRY.copy().items():
-            if prefix_resolved is not None and not _path_matches_prefix(
-                entry.path_str, prefix_resolved
-            ):
-                continue
-            if _POOL_REGISTRY.get(entry_id) is not entry:
-                continue
-            entry.retired = True
-            if not entry.checked_out:
-                _POOL_REGISTRY.pop(entry_id, None)
-                bucket = entry.bucket_ref()
-                if bucket is not None:
-                    bucket.idle.pop(entry.key, None)
-                to_close.append(entry)
-
-    for entry in to_close:
-        _close_raw_entry(entry, checkpoint=checkpoint)
+    try:
+        with _POOL_REGISTRY_LOCK:
+            _PATH_CACHE_EPOCH += 1
+            if prefix_resolved is None:
+                _POOL_EPOCH += 1
+            # Finalizers can retire entries while this snapshot is being drained.
+            for entry_id, entry in _POOL_REGISTRY.copy().items():
+                if prefix_resolved is not None and not _path_matches_prefix(
+                    entry.path_str, prefix_resolved
+                ):
+                    continue
+                if _POOL_REGISTRY.get(entry_id) is not entry:
+                    continue
+                entry.retired = True
+                if not entry.checked_out:
+                    # Reserve the close slot before giving up registry ownership.
+                    to_close.append(entry)
+                    _POOL_REGISTRY.pop(entry_id, None)
+                    bucket = entry.bucket_ref()
+                    if bucket is not None:
+                        bucket.idle.pop(entry.key, None)
+    finally:
+        # Even path matching can fail under pressure. Already detached
+        # handles must be closed after dropping the registry lock.
+        _close_raw_entries(to_close, checkpoint=checkpoint)
     return len(to_close)
 
 
@@ -786,13 +823,12 @@ def connect_sqlite(
                     entry.journal_size_limit_bytes = int(journal_size_limit_bytes)
                 raw_conn.row_factory = row_factory
                 return _PooledSqliteConnection(entry, bucket)  # type: ignore[return-value]
-            except sqlite3.Error:
-                with _POOL_REGISTRY_LOCK:
-                    entry.checked_out = False
-                    entry.retired = True
-                    _POOL_REGISTRY.pop(id(entry), None)
-                _close_raw_entry(entry, checkpoint=False)
+            except BaseException as exc:
+                _discard_lease(entry)
+                if not isinstance(exc, sqlite3.Error):
+                    raise
 
+        entry = None
         connect_kwargs: dict[str, Any] = {
             "timeout": effective_timeout,
             "uri": use_uri,
@@ -841,10 +877,13 @@ def connect_sqlite(
                 _POOL_REGISTRY[id(entry)] = entry
             return _PooledSqliteConnection(entry, bucket)  # type: ignore[return-value]
         except BaseException:
-            try:
-                raw_conn.close()
-            except sqlite3.Error:
-                pass
+            if entry is not None:
+                _discard_lease(entry)
+            else:
+                try:
+                    raw_conn.close()
+                except sqlite3.Error:
+                    pass
             raise
 
     connect_kwargs = {

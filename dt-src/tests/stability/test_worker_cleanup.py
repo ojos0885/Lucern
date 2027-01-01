@@ -168,3 +168,103 @@ async def test_worker_shutdown_cannot_interrupt_reaping(monkeypatch, tmp_path, m
         stop.assert_awaited_once()
         if sys.platform == "win32":
             job.close.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["isolated", "pdf"])
+@pytest.mark.parametrize("when", ["completed", "broken"])
+async def test_worker_pipe_cannot_overwrite_a_concurrent_cancel(monkeypatch, tmp_path, mode, when):
+    from deeptutor.runtime import isolated_worker as worker
+
+    entered = asyncio.Event()
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(worker, "_WORKER_SLOTS", slots)
+
+    async def communicate(**kwargs):
+        if when == "completed":
+            process.returncode = 0
+            owner.cancel()
+            # An incomplete reply would otherwise be reported as a worker crash.
+            return b"", b""
+        entered.set()
+        try:
+            await asyncio.Future()
+        except asyncio.CancelledError:
+            await asyncio.sleep(0)
+            raise BrokenPipeError("lost the worker while cancelling") from None
+
+    process, stop, job = _pdf_process(monkeypatch, communicate)
+    process.terminate = Mock()
+    owner = asyncio.create_task(
+        _read_pdf(tmp_path) if mode == "pdf" else worker.run_in_isolated_process("time:sleep", 10)
+    )
+    if when == "broken":
+        await asyncio.wait_for(entered.wait(), 2)
+        owner.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await owner
+
+    if mode == "pdf":
+        if sys.platform == "win32":
+            job.close.assert_called_once()
+        if when == "broken":
+            stop.assert_awaited_once()
+            process.wait.assert_awaited_once()
+    else:
+        if when == "broken":
+            process.terminate.assert_called_once()
+            process.wait.assert_awaited_once()
+        else:
+            process.terminate.assert_not_called()
+        assert slots.acquire(blocking=False)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["isolated", "pdf"])
+@pytest.mark.parametrize("failure", [MemoryError, RuntimeError])
+async def test_worker_join_survives_rejected_cleanup_task(monkeypatch, tmp_path, mode, failure):
+    from deeptutor.runtime import isolated_worker as worker
+
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(worker, "_WORKER_SLOTS", slots)
+    fault = ConnectionResetError("reader disconnected")
+    process, stop, job = _pdf_process(monkeypatch, AsyncMock(side_effect=fault))
+    process.terminate = Mock()
+    rejected = []
+
+    def reject(coro):
+        rejected.append(coro)
+        raise failure("cannot start cleanup task")
+
+    async def join():
+        if mode == "isolated":
+            assert not slots.acquire(blocking=False)
+        elif sys.platform == "win32":
+            job.close.assert_not_called()
+        await asyncio.sleep(0)
+        process.returncode = 1
+
+    process.wait.side_effect = join
+    try:
+        with monkeypatch.context() as patch:
+            # Deny fresh tasks for the whole drain, including implicit ones
+            # that Python 3.11's wait_for would create for process.wait().
+            patch.setattr(asyncio.get_running_loop(), "create_task", reject)
+            with pytest.raises(ConnectionResetError) as caught:
+                if mode == "isolated":
+                    await worker.run_in_isolated_process("time:sleep", 10)
+                else:
+                    await _read_pdf(tmp_path)
+        assert caught.value is fault
+        assert len(rejected) == 1 and rejected[0].cr_frame is None
+        process.wait.assert_awaited_once()
+        if mode == "isolated":
+            process.terminate.assert_called_once()
+            assert slots.acquire(blocking=False)
+        else:
+            stop.assert_awaited_once()
+            if sys.platform == "win32":
+                job.close.assert_called_once()
+    finally:
+        for coro in rejected:
+            coro.close()

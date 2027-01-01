@@ -58,8 +58,11 @@ class StreamingResponse(StarletteStreamingResponse):
 
         closing = False
         lost = asyncio.Event()
+        # Check early for clients that left at startup, then use larger batches.
+        writes_left = 64
 
         async def write(message: Message) -> None:
+            nonlocal writes_left
             # A producer or send can deliver a buffered result despite task
             # cancellation. Never send that result or request another chunk.
             if lost.is_set():
@@ -69,6 +72,13 @@ class StreamingResponse(StarletteStreamingResponse):
             except (OSError, BrokenResourceError, ClosedResourceError, EndOfStream) as exc:
                 # A producer's own OSError (e.g. a failed disk read) must still surface.
                 raise ClientDisconnect() from exc
+            # Buffered producers and local sends may never suspend. Allow
+            # both an I/O callback and the listener it wakes to run.
+            writes_left -= 1
+            if writes_left == 0:
+                writes_left = 128
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
             if lost.is_set():
                 raise ClientDisconnect()
 

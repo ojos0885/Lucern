@@ -93,10 +93,20 @@ async def run_step(provider_stream):
 
 @pytest.mark.asyncio
 async def test_silent_agentic_stream_times_out_and_closes(monkeypatch, measured):
-    monkeypatch.setattr(labeled_step, "_MODEL_PROGRESS_IDLE_TIMEOUT_S", .01)
-    provider = ProviderStream([])
-    with pytest.raises(asyncio.TimeoutError):
-        await asyncio.wait_for(run_step(provider), .5)
+    monkeypatch.setattr(labeled_step, "_MODEL_PROGRESS_IDLE_TIMEOUT_S", 0.01)
+
+    class SilentStream(ProviderStream):
+        async def __anext__(self):
+            watchdog.reschedule(asyncio.get_running_loop().time() + 0.5)
+            return await super().__anext__()
+
+    provider = SilentStream([])
+    # Bound cold ACL setup and ledger admission separately. The outer watchdog
+    # must fail the test if it fires instead of the model's idle deadline.
+    async with asyncio.timeout(5) as watchdog:
+        with pytest.raises(asyncio.TimeoutError):
+            await run_step(provider)
+    assert provider.waiting.is_set()
     assert provider.closed
     collector, _ = measured
     assert len(collector.calls) == 1
@@ -115,12 +125,14 @@ async def test_empty_agentic_frames_do_not_extend_deadline(monkeypatch, measured
         async def __anext__(self):
             if self.frames:
                 await asyncio.sleep(0.005)
+            else:
+                watchdog.reschedule(asyncio.get_running_loop().time() + 0.5)
             self.frames += 1
             return chunk()
 
     provider = HeartbeatStream([])
     # An outer watchdog expiry must fail the test, never satisfy raises().
-    async with asyncio.timeout(0.5):
+    async with asyncio.timeout(5) as watchdog:
         with pytest.raises(asyncio.TimeoutError):
             await run_step(provider)
     assert provider.frames > 0
@@ -131,19 +143,31 @@ async def test_empty_agentic_frames_do_not_extend_deadline(monkeypatch, measured
 
 @pytest.mark.asyncio
 async def test_agentic_headers_timeout_cancels_create(monkeypatch):
-    monkeypatch.setattr(labeled_step, "_STREAM_OPEN_TIMEOUT_S", .01)
+    monkeypatch.setattr(labeled_step, "_STREAM_OPEN_TIMEOUT_S", 0.01)
     cancelled = asyncio.Event()
+
     async def hanging_create(**kwargs):
         try:
             await asyncio.Event().wait()
         finally:
             cancelled.set()
+
     client = NS(chat=NS(completions=NS(create=hanging_create)))
     with pytest.raises(asyncio.TimeoutError, match="Model connection timed out"):
-        await labeled_step.run_labeled_step(client=client, model="test", messages=[],
-            completion_kwargs={}, tool_schemas=None, allowed_labels=("FINISH",),
-            final_labels=frozenset({"FINISH"}), tool_label=None, stream=StreamBus(),
-            source="chat", stage="responding", iter_meta={})
+        await labeled_step.run_labeled_step(
+            client=client,
+            model="test",
+            messages=[],
+            completion_kwargs={},
+            tool_schemas=None,
+            allowed_labels=("FINISH",),
+            final_labels=frozenset({"FINISH"}),
+            tool_label=None,
+            stream=StreamBus(),
+            source="chat",
+            stage="responding",
+            iter_meta={},
+        )
     assert cancelled.is_set()
 
 
@@ -290,7 +314,9 @@ async def test_partial_tool_eof_and_error_do_not_complete(measured, reason, stat
         for frame in frames:
             yield frame
 
-    stream = await client_for(source()).chat.completions.create(model="requested-alias", stream=True)
+    stream = await client_for(source()).chat.completions.create(
+        model="requested-alias", stream=True
+    )
     result = OpenAICompatProvider._parse_chunks([item async for item in stream])
     assert result.content == "visible" and not result.tool_calls
     assert result.finish_reason == (reason or "interrupted")

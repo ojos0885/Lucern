@@ -125,3 +125,47 @@ for (const gone of ['child', 'destroyed', 'parent', 'both', 'live', 'busy']) {
     ]);
   });
 }
+
+const attached = readFileSync(new URL('../src/attached.mjs', import.meta.url), 'utf8');
+for (const host of ['main', 'attached']) {
+  const bundled = host === 'main';
+  const source = bundled ? main : attached;
+  const name = bundled ? 'trimCoreSessionCache' : 'trimAttachedRendererCache';
+  const first = source.indexOf((bundled ? 'const ' : 'function ') + name);
+  const limit = bundled ? '\n  };' : '\n}';
+  const last = source.indexOf(limit, first);
+  assert.ok(first >= 0 && last > first);
+  for (const fault of ['throw', 'reject', 'stall', ...(bundled ? [] : ['partition'])]) {
+    test(host + ' cache trim tolerates ' + fault + ' and stops on quit', async () => {
+      let calls = 0;
+      const coreSession = {
+        clearCache() {
+          calls++;
+          if (fault === 'throw') throw new Error('partition already destroyed');
+          if (fault === 'reject') return Promise.reject(new Error('disk cache busy'));
+          return new Promise(() => {});
+        },
+      };
+      const context = {
+        ...cleanup, coreSession, quitting: false, lastCoreCacheTrimAt: 0, CORE_CACHE_TRIM_COOLDOWN_MS: 30000,
+        session: { get defaultSession() {
+          if (fault === 'partition') { calls++; throw new Error('session not available'); }
+          return coreSession;
+        } },
+      };
+      const trim = runInNewContext(source.slice(first, last + limit.length) + '\n' + name, context);
+      trim();
+      assert.equal(calls, 1);
+      if (bundled) {
+        trim();
+        assert.equal(calls, 1); // cooldown still applies
+        trim({ force: true });
+        assert.equal(calls, 2);
+      }
+      context.quitting = true;
+      trim({ force: true });
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(calls, bundled ? 2 : 1);
+    });
+  }
+}

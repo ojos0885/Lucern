@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
+import { lstat, readdir, readFile, rm, stat, statfs, truncate } from 'node:fs/promises';
 import path from 'node:path';
 import { pruneUpgradeBackups } from './backup-maintenance.mjs';
 import { withRuntimeLease } from './bundles.mjs';
@@ -19,15 +19,19 @@ async function readJsonSafe(filePath) {
   }
 }
 
+async function readCacheDirectory(target) {
+  try {
+    // The cache root can itself be a junction even if its parent is not.
+    if (!(await lstat(target)).isDirectory()) return [];
+    return await readdir(target, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
 async function dirSizeBytes(target) {
   let total = 0;
-  let entries;
-  try {
-    entries = await readdir(target, { withFileTypes: true });
-  } catch {
-    return 0;
-  }
-  for (const entry of entries) {
+  for (const entry of await readCacheDirectory(target)) {
     const full = path.join(target, entry.name);
     if (entry.isDirectory()) total += await dirSizeBytes(full);
     else if (entry.isFile()) {
@@ -186,44 +190,68 @@ export async function gcUpgradeBackups(userRoot, { now = Date.now(), keepV2 = 3,
   return { removed };
 }
 
+async function cacheVolumeLow(userRoot) {
+  try {
+    const { bavail, bsize } = await statfs(userRoot);
+    return Number.isSafeInteger(bavail) && bavail >= 0 && Number.isSafeInteger(bsize) &&
+      bsize > 0 && bavail * bsize < 5 * GB;
+  } catch {
+    return false; // Keep normal quotas if the volume is unavailable.
+  }
+}
+
 /**
  * Inspect Electron partition HTTP/Code caches and clear when over quota (preserving cookies/IndexedDB).
  */
 export async function gcElectronPartitionCaches(
   userRoot,
-  { freeBytes = Infinity, clearPartitionCache = async () => {} } = {},
+  { freeBytes, clearPartitionCache = async () => {} } = {},
 ) {
   const partitionsDir = path.join(userRoot, 'Partitions');
-  const entries = await readdir(partitionsDir, { withFileTypes: true }).catch(() => []);
   const cleared = [];
-  const lowDisk = freeBytes < 5 * GB;
+  let coreBytes = 0;
   let videoBytes = 0;
   const videoPartitions = [];
+  const directories = new Map();
 
-  for (const entry of entries) {
+  for (const entry of await readCacheDirectory(partitionsDir)) {
     if (!entry.isDirectory()) continue;
-    const cacheDirs = [
-      path.join(partitionsDir, entry.name, 'Cache'),
-      path.join(partitionsDir, entry.name, 'Code Cache'),
-    ];
-    let size = 0;
-    for (const dir of cacheDirs) size += await dirSizeBytes(dir);
-    if (entry.name === 'persist_deeptutor') {
-      if (size > 300 * MB || (lowDisk && size > 64 * MB)) {
-        await clearPartitionCache('persist:deeptutor');
-        cleared.push('persist:deeptutor');
-      }
-    } else if (entry.name.startsWith('persist_learning-video-')) {
+    // Electron strips "persist:" on disk. Use the prefixed alias only if the
+    // native directory is absent, so stale caches cannot trigger a live clear.
+    const folder = normalize(entry.name);
+    const name = folder.replace(/^persist_/, '');
+    if (name !== 'deeptutor' && !/^learning-video-[a-f0-9]{24}$/.test(name)) continue;
+    if (folder === name || !directories.has(name)) directories.set(name, entry.name);
+  }
+  for (const [name, folder] of directories) {
+    const root = path.join(partitionsDir, folder);
+    const size = await dirSizeBytes(path.join(root, 'Cache')) + await dirSizeBytes(path.join(root, 'Code Cache'));
+    if (name === 'deeptutor') {
+      coreBytes = size;
+    } else {
       videoBytes += size;
-      videoPartitions.push('persist:' + entry.name.slice('persist_'.length));
+      videoPartitions.push('persist:' + name);
     }
   }
-  if (videoPartitions.length && (videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB))) {
-    for (const partition of videoPartitions) {
-      await clearPartitionCache(partition);
-      cleared.push(partition);
+  const lowDisk = (coreBytes > 64 * MB || videoBytes > 64 * MB) &&
+    (freeBytes === undefined ? await cacheVolumeLow(userRoot) : freeBytes < 5 * GB);
+  const pending = videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB) ? videoPartitions : [];
+  if (coreBytes > 300 * MB || (lowDisk && coreBytes > 64 * MB)) pending.unshift('persist:deeptutor');
+  if (!pending.length) return { cleared, videoBytes };
+
+  // One budget for the batch. A stuck network service must not indefinitely
+  // block restore, and a late result must not launch further work.
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000); });
+  try {
+    for (const partition of pending) {
+      try {
+        const done = Promise.resolve(clearPartitionCache(partition)).then(() => true);
+        if (!await Promise.race([done, timeout])) break;
+        cleared.push(partition);
+      } catch { /* A busy cache does not prevent clearing the next session. */ }
     }
-  }
+  } finally { clearTimeout(timer); }
   return { cleared, videoBytes };
 }
 
@@ -232,7 +260,7 @@ export async function runDesktopDiskGc({
   runtimeHome = path.join(userRoot, 'workspace'),
   protectedRuntimeIds = [],
   now = Date.now(),
-  freeBytes = Infinity,
+  freeBytes,
   clearPartitionCache = async () => {},
 } = {}) {
   const journal = path.join(userRoot, 'restore-transaction.json');
@@ -241,7 +269,8 @@ export async function runDesktopDiskGc({
     if (runtimes.skippedReason) return { runtimes };
     const crashes = await gcCrashDumps(userRoot, { now });
     const backups = await gcUpgradeBackups(userRoot, { now });
-    const restores = await sweep({ now, freeBytes });
+    // Automatic volume measurement is for disposable HTTP caches only.
+    const restores = await sweep({ now, freeBytes: freeBytes ?? Infinity });
     const partitions = await gcElectronPartitionCaches(userRoot, { freeBytes, clearPartitionCache });
     return { runtimes, crashes, backups, restores, partitions };
   });

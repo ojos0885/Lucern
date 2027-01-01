@@ -140,7 +140,8 @@ async def _stop_async_process(process: asyncio.subprocess.Process) -> None:
     with contextlib.suppress(ProcessLookupError):
         process.terminate()
     try:
-        await asyncio.wait_for(process.wait(), timeout=1.0)
+        async with asyncio.timeout(1.0):
+            await process.wait()
     except asyncio.TimeoutError:
         with contextlib.suppress(ProcessLookupError):
             process.kill()
@@ -158,6 +159,7 @@ async def run_in_isolated_process(
     Cancelling the coroutine terminates and joins the child before cancellation
     is re-raised, so a disconnected request cannot leave an orphan parser.
     """
+    from deeptutor.runtime._task_timeout import wait_for_result
 
     if timeout <= 0:
         raise ValueError("timeout must be greater than zero")
@@ -180,9 +182,7 @@ async def run_in_isolated_process(
             env=build_sanitized_env(),
         )
         try:
-            response, _ = await asyncio.wait_for(
-                process.communicate(input=request), timeout=timeout
-            )
+            response, _ = await wait_for_result(process.communicate(input=request), timeout=timeout)
         except BaseException as exc:
             from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
 

@@ -21,7 +21,13 @@ async def finish_worker_cleanup(stop: Coroutine[Any, Any, None]) -> None:
     # An ASGI cancel scope can be followed by direct task cancellation on
     # shutdown. Neither should free the slot or job handle while stop runs.
     with _shield_scope():
-        task = asyncio.create_task(stop)
+        try:
+            task = asyncio.create_task(stop)
+        except (MemoryError, RuntimeError):
+            # The loop could not schedule the reaper. We still own the
+            # child, so join it here before the caller releases its slot.
+            await stop
+            return
         interrupted = None
         while not task.done():
             try:

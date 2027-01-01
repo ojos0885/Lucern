@@ -707,6 +707,7 @@ async def _run_pdf_batch_subprocess(
         _kill_child_tree,
         _minimal_child_env,
     )
+    from deeptutor.runtime._task_timeout import wait_for_result
 
     package_root = str(Path(__file__).resolve().parents[2])
     harness = (
@@ -752,7 +753,7 @@ async def _run_pdf_batch_subprocess(
             job = WindowsJobObject(memory_limit_mb=memory_limit_mb)
             job_used = job.assign_pid(process.pid)
         try:
-            raw_out, raw_err = await asyncio.wait_for(
+            raw_out, raw_err = await wait_for_result(
                 process.communicate(input=payload_bytes),
                 timeout=timeout_s,
             )
@@ -768,7 +769,8 @@ async def _run_pdf_batch_subprocess(
         async def stop() -> None:
             await _kill_child_tree(process, job=job)
             with suppress(Exception):
-                await asyncio.wait_for(process.wait(), timeout=3.0)
+                async with asyncio.timeout(3.0):
+                    await process.wait()
 
         await finish_worker_cleanup(stop())
         raise

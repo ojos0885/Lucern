@@ -152,9 +152,7 @@ class LLMClientConfig:
                 if str(item.model or "").strip():
                     normalized_fallbacks.append(item)
             elif item is not None and str(getattr(item, "model", None) or "").strip():
-                normalized_fallbacks.append(
-                    type(self).from_config(item, include_fallbacks=False)
-                )
+                normalized_fallbacks.append(type(self).from_config(item, include_fallbacks=False))
         object.__setattr__(self, "fallback_configs", tuple(normalized_fallbacks))
         # Same rule as LLMConfig: an explicit ``api_format`` decides
         # ``wire_api``; a caller that only knows ``wire_api`` gets the format
@@ -299,8 +297,12 @@ class _KeyRotatingCompletions:
             except Exception as exc:
                 from deeptutor.services.llm.error_mapping import http_status, retry_after_seconds
 
-                if (http_status(exc) != 429 or getattr(exc, "retryable", None) is False
-                        or getattr(exc, "stream_opened", False) or getattr(exc, "partial_response", False)):
+                if (
+                    http_status(exc) != 429
+                    or getattr(exc, "retryable", None) is False
+                    or getattr(exc, "stream_opened", False)
+                    or getattr(exc, "partial_response", False)
+                ):
                     raise
                 self._key_pool.mark_429(api_key, retry_after_s=retry_after_seconds(exc))
                 if attempt == attempts - 1:
@@ -394,6 +396,38 @@ def _extract_pre_output_chunk_error(chunk: Any) -> Exception | None:
     return LLMProviderTransportError(message)
 
 
+async def _close_routed_stream(
+    iterator: Any,
+    raw_stream: Any,
+    on_close: Callable[[], Awaitable[None]] | None,
+) -> None:
+    from anyio import CancelScope
+
+    from deeptutor.core.stream_cleanup import close_stream
+
+    async def release(stream: Any) -> None:
+        # An async generator may need to exit its own scope across yield.
+        # Other closers can shield their bounded I/O from ASGI cancellation.
+        if inspect.isasyncgen(stream):
+            await close_stream(stream)
+        else:
+            with CancelScope(shield=True):
+                await close_stream(stream)
+
+    # A cancellation during one release must still unwind the outer owners.
+    try:
+        try:
+            if iterator is not None and iterator is not raw_stream:
+                await release(iterator)
+        finally:
+            await release(raw_stream)
+    finally:
+        if on_close is not None:
+            with CancelScope(shield=True), contextlib.suppress(Exception):
+                async with asyncio.timeout(5):
+                    await on_close()
+
+
 class _FailoverStream:
     """Stream wrapper holding pre-first-token primed chunks and forbidding mid-stream failover."""
 
@@ -414,7 +448,6 @@ class _FailoverStream:
         self._on_close = on_close
         self._on_midstream_error = on_midstream_error
         self._closed = False
-        self._client_closed = False
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._raw_stream, name)
@@ -422,14 +455,9 @@ class _FailoverStream:
     def __aiter__(self) -> "_FailoverStream":
         return self
 
-    async def _close_owned_client(self) -> None:
-        if self._client_closed or self._on_close is None:
-            return
-        self._client_closed = True
-        with contextlib.suppress(Exception):
-            await self._on_close()
-
     async def __anext__(self) -> Any:
+        if self._closed:
+            raise StopAsyncIteration
         if self._primed:
             chunk = self._primed.popleft()
             if _chunk_has_output(chunk):
@@ -437,8 +465,8 @@ class _FailoverStream:
             return chunk
         try:
             chunk = await self._iterator.__anext__()
-        except StopAsyncIteration:
-            await self._close_owned_client()
+        except (StopAsyncIteration, asyncio.CancelledError):
+            await self.close()
             raise
         except Exception as exc:
             if self._emitted_output:
@@ -448,25 +476,22 @@ class _FailoverStream:
                 with contextlib.suppress(Exception):
                     setattr(exc, "partial_response", True)
                     setattr(exc, "retryable", False)
-            await self._close_owned_client()
+            await self.close()
             raise
+        if self._closed:
+            # A pending read may still deliver a buffered frame during close.
+            raise StopAsyncIteration
         if _chunk_has_output(chunk):
             self._emitted_output = True
         return chunk
 
     async def close(self) -> None:
         if self._closed:
-            await self._close_owned_client()
             return
         self._closed = True
-        from deeptutor.core.stream_cleanup import close_stream
-
-        try:
-            if self._iterator is not self._raw_stream:
-                await close_stream(self._iterator)
-            await close_stream(self._raw_stream)
-        finally:
-            await self._close_owned_client()
+        self._primed.clear()
+        release, self._on_close = self._on_close, None
+        await _close_routed_stream(self._iterator, self._raw_stream, release)
 
     async def aclose(self) -> None:
         await self.close()
@@ -481,17 +506,17 @@ class _FailoverStream:
 async def _prime_failover_stream(
     raw_stream: Any,
     *,
+    read_first: bool = True,
     on_close: Callable[[], Awaitable[None]] | None = None,
     on_midstream_error: Callable[[Exception], None] | None = None,
 ) -> _FailoverStream:
-    """Pull until the first output chunk (or clean terminal/EOF) so pre-output failures fail over."""
-    from deeptutor.core.stream_cleanup import close_stream
-
+    """Own the response before acquiring its iterator. Only failover chains read ahead."""
     primed: list[Any] = []
-    iterator = raw_stream.__aiter__()
+    iterator = None
     emitted_output = False
     try:
-        while True:
+        iterator = raw_stream.__aiter__()
+        while read_first:
             try:
                 chunk = await iterator.__anext__()
             except StopAsyncIteration:
@@ -507,14 +532,8 @@ async def _prime_failover_stream(
             if _chunk_is_terminal(chunk):
                 break
     except BaseException:
-        if iterator is not raw_stream:
-            with contextlib.suppress(Exception):
-                await close_stream(iterator)
         with contextlib.suppress(Exception):
-            await close_stream(raw_stream)
-        if on_close is not None:
-            with contextlib.suppress(Exception):
-                await on_close()
+            await _close_routed_stream(iterator, raw_stream, on_close)
         raise
     return _FailoverStream(
         primed,
@@ -669,10 +688,6 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                 )
             elif requested_effort is not None:
                 view = preserve_failover_reasoning_effort(requested_effort, view)
-            resolved = _build_openai_client(view, disable_ssl_verify=None)
-            target = instrument_client(
-                resolved, model=view.model or "", provider=view.binding, config=view
-            )
             request = dict(kwargs)
             tokens = request.pop("max_tokens", None) or request.pop("max_completion_tokens", None)
             # A fallback can have a smaller window than the admitted route.
@@ -699,11 +714,7 @@ def build_openai_client(config: LLMClientConfig) -> Any:
             )
             if "extra_body" in request and isinstance(request["extra_body"], dict):
                 old_body_keys = set((old_extra.get("extra_body") or {}).keys())
-                body = {
-                    k: v
-                    for k, v in request["extra_body"].items()
-                    if k not in old_body_keys
-                }
+                body = {k: v for k, v in request["extra_body"].items() if k not in old_body_keys}
                 if body:
                     request["extra_body"] = body
                 else:
@@ -734,11 +745,17 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                 capabilities=view.capabilities,
             )
             merged_request = {**request, **resolved_params, "model": view.model}
+            # No transport is needed until the alternate request fits. Once
+            # created, we own it even if installing the usage meter fails.
+            resolved = _build_openai_client(view, disable_ssl_verify=None)
 
             async def _close_resolved() -> None:
                 await _close_client(resolved)
 
             try:
+                target = instrument_client(
+                    resolved, model=view.model or "", provider=view.binding, config=view
+                )
                 if apply_trial_quota or is_failover:
                     result = await invoke_with_trial_quota(
                         view, target.chat.completions.create, **merged_request
@@ -750,19 +767,14 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                     await _close_resolved()
                 raise
 
-            if prime_stream:
+            if is_stream:
                 return await _prime_failover_stream(
                     result,
+                    read_first=prime_stream,
                     on_close=_close_resolved,
-                    on_midstream_error=_make_midstream_error_recorder(view),
-                )
-            if is_stream:
-                return _FailoverStream(
-                    [],
-                    result.__aiter__(),
-                    result,
-                    emitted_output=False,
-                    on_close=_close_resolved,
+                    on_midstream_error=_make_midstream_error_recorder(view)
+                    if prime_stream
+                    else None,
                 )
             with contextlib.suppress(Exception):
                 await _close_resolved()
@@ -1055,31 +1067,52 @@ class _ProviderOpenAIStream:
         self._extra_kwargs = extra_kwargs
         self._queue: asyncio.Queue[Any] | None = None
         self._task: asyncio.Task[None] | None = None
+        self._closed = False
         self._emitted_content = False
         self._emitted_reasoning = False
         self._emitted_tool_args = False
 
     def __aiter__(self) -> "_ProviderOpenAIStream":
-        if self._queue is None:
-            self._queue = asyncio.Queue()
+        if not self._closed and self._queue is None:
+            # Slow clients must backpressure the provider, including tool previews.
+            self._queue = asyncio.Queue(maxsize=64)
             self._task = asyncio.create_task(self._run())
         return self
 
     async def __anext__(self) -> Any:
+        if self._closed:
+            raise StopAsyncIteration
         if self._queue is None:
             self.__aiter__()
-        assert self._queue is not None
-        item = await self._queue.get()
-        if item is None:
+        queue = self._queue
+        assert queue is not None
+        item = await queue.get()
+        # If the producer ended with a full queue, the last reader supplies EOF.
+        if queue.empty() and (self._closed or (self._task is not None and self._task.done())):
+            queue.put_nowait(None)
+        if self._closed or item is None:
+            self._closed = True
             raise StopAsyncIteration
         if isinstance(item, Exception):
             raise item
         return item
 
     async def close(self) -> None:
-        if self._task and not self._task.done():
-            self._task.cancel()
-            await asyncio.gather(self._task, return_exceptions=True)
+        task = self._task
+        if not self._closed:
+            self._closed = True
+            if task and not task.done():
+                task.cancel()
+        try:
+            if task and not task.done():
+                await asyncio.gather(task, return_exceptions=True)
+        finally:
+            # A cancelled producer might never have entered _run's finally.
+            # Wake a waiting reader and drop all unread frames at once.
+            queue, self._queue = self._queue, None
+            self._task = None
+            if queue is not None and queue.empty():
+                queue.put_nowait(None)
 
     def _raise_for_error_response(self, response: Any) -> None:
         """Turn an error-shaped response back into the exception it describes.
@@ -1102,7 +1135,16 @@ class _ProviderOpenAIStream:
             return
         fields = getattr(response, "provider_specific_fields", None) or {}
         emitted = self._emitted_content or self._emitted_reasoning or self._emitted_tool_args
-        if any(k in fields for k in ("status_code", "retryable", "retry_after", "stream_opened", "partial_response")):
+        if any(
+            k in fields
+            for k in (
+                "status_code",
+                "retryable",
+                "retry_after",
+                "stream_opened",
+                "partial_response",
+            )
+        ):
             from deeptutor.services.llm.error_mapping import map_response_error
 
             failure = map_response_error(response, interrupted=emitted)
@@ -1125,17 +1167,20 @@ class _ProviderOpenAIStream:
         raise LLMProviderError(detail)
 
     async def _run(self) -> None:
-        assert self._queue is not None
+        async def _put(item: Any) -> None:
+            # Providers can return a final result or error after cancellation.
+            if not self._closed and self._queue is not None:
+                await self._queue.put(item)
 
         async def _on_content_delta(text: str) -> None:
             if text:
                 self._emitted_content = True
-                await self._queue.put(_openai_stream_chunk(content=text))
+                await _put(_openai_stream_chunk(content=text))
 
         async def _on_reasoning_delta(text: str) -> None:
             if text:
                 self._emitted_reasoning = True
-                await self._queue.put(_openai_stream_chunk(reasoning_content=text))
+                await _put(_openai_stream_chunk(reasoning_content=text))
 
         async def _on_tool_args_delta(call_id: str, name: str, arguments: str) -> None:
             self._emitted_tool_args = True
@@ -1143,7 +1188,7 @@ class _ProviderOpenAIStream:
             # still queued whole below. Consumers that do not know the field
             # see an ordinary chunk with an empty delta and skip it, so this
             # cannot double-count arguments in a tool-call accumulator.
-            await self._queue.put(
+            await _put(
                 _openai_stream_chunk(
                     provider_specific_fields={
                         "tool_args_preview": {
@@ -1177,13 +1222,11 @@ class _ProviderOpenAIStream:
             # A provider that reports reasoning only on the finished message
             # still gets it onto the thinking channel, once.
             if response.reasoning_content and not self._emitted_reasoning:
-                await self._queue.put(
-                    _openai_stream_chunk(reasoning_content=response.reasoning_content)
-                )
+                await _put(_openai_stream_chunk(reasoning_content=response.reasoning_content))
             if response.content and not self._emitted_content:
-                await self._queue.put(_openai_stream_chunk(content=response.content))
+                await _put(_openai_stream_chunk(content=response.content))
             for index, tool_call in enumerate(response.tool_calls or []):
-                await self._queue.put(_openai_stream_chunk(tool_call=tool_call, index=index))
+                await _put(_openai_stream_chunk(tool_call=tool_call, index=index))
             provider_fields = _response_fields(response)
             if response.reasoning_content:
                 provider_fields["reasoning_content"] = response.reasoning_content
@@ -1193,7 +1236,7 @@ class _ProviderOpenAIStream:
                 # them out, but nothing carried them back, so the loop had no
                 # way to return them and every round dropped its signature.
                 provider_fields["thinking_blocks"] = response.thinking_blocks
-            await self._queue.put(
+            await _put(
                 _openai_stream_chunk(
                     finish_reason=_adapter_finish(response),
                     usage=response.usage or None,
@@ -1202,9 +1245,12 @@ class _ProviderOpenAIStream:
                 )
             )
         except Exception as exc:
-            await self._queue.put(exc)
+            await _put(exc)
         finally:
-            await self._queue.put(None)
+            # Never wait for a reader during cancellation or loop shutdown.
+            queue = self._queue
+            if queue is not None and not queue.full():
+                queue.put_nowait(None)
 
 
 _AnthropicOpenAIAdapter = _ProviderOpenAIAdapter

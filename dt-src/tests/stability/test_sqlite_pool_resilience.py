@@ -285,3 +285,315 @@ def test_critical_pressure_releases_other_threads_idle_pages_but_keeps_the_write
                 (2, "preserved"),
             ]
             assert fresh.execute("PRAGMA cache_size").fetchone() == (-2000,)
+
+
+@pytest.mark.parametrize("warm", [False, True])
+@pytest.mark.parametrize("readonly", [False, True])
+def test_lease_allocation_failure_cannot_keep_a_database_checked_out(
+    existing_db, monkeypatch, warm, readonly
+):
+    target = existing_db.as_uri() + "?mode=ro" if readonly else existing_db
+    if warm:
+        with closing(db.connect_sqlite(target, uri=readonly)) as lease:
+            idle = lease._entry
+            assert lease.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+
+    captured = []
+
+    def refuse_lease(entry, bucket):
+        captured.append(entry)
+        raise MemoryError("cannot allocate connection wrapper")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(db, "_PooledSqliteConnection", refuse_lease)
+            with pytest.raises(MemoryError, match="connection wrapper"):
+                db.connect_sqlite(target, uri=readonly)
+        (entry,) = captured
+        if warm:
+            assert entry is idle
+        with db._POOL_REGISTRY_LOCK:
+            assert id(entry) not in db._POOL_REGISTRY
+            assert not entry.checked_out
+            assert entry.key not in db._get_thread_bucket().idle
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            entry.raw_conn.execute("SELECT 1")
+        moved = existing_db.with_suffix(".moved")
+        existing_db.rename(moved)
+        moved.rename(existing_db)
+        with db.open_sqlite(target, uri=readonly) as recovered:
+            assert recovered.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert recovered.execute("PRAGMA user_version").fetchone() == (7,)
+            assert recovered.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        # Even the failing implementation must not leave a Windows handle
+        # on a temporary database after the test.
+        for entry in captured:
+            with db._POOL_REGISTRY_LOCK:
+                db._POOL_REGISTRY.pop(id(entry), None)
+            entry.raw_conn.close()
+
+
+def test_partially_allocated_lease_finalizes_without_proxy_lookup():
+    # __init__ may have failed before installing even the raw connection.
+    partial = object.__new__(db._PooledSqliteConnection)
+    try:
+        partial.__del__()
+    finally:
+        partial._closed = True
+
+
+@pytest.mark.parametrize(
+    "stage", ["rollback", "reset", "checkpoint", "publish", "cursor", "finalizer"]
+)
+def test_oom_while_returning_a_lease_releases_the_database(existing_db, monkeypatch, stage):
+    lease = db.connect_sqlite(existing_db)
+    entry = lease._entry
+    bucket = lease._bucket
+    raw = entry.raw_conn
+    if stage == "rollback":
+        lease.execute("INSERT INTO legacy VALUES (2, 'not committed')")
+    if stage == "checkpoint":
+        lease.executemany("INSERT INTO legacy (body) VALUES (?)", [(str(i),) for i in range(100)])
+        lease.commit()
+
+    class Failure:
+        def __getattr__(self, name):
+            return getattr(raw, name)
+
+        def __setattr__(self, name, value):
+            setattr(raw, name, value)
+
+        def rollback(self):
+            raise MemoryError("rollback")
+
+        def execute(self, sql, *args):
+            if stage == "reset" and sql.startswith("PRAGMA foreign_keys"):
+                raise MemoryError(stage)
+            if stage == "checkpoint" and "wal_checkpoint" in sql:
+                raise MemoryError(stage)
+            return raw.execute(sql, *args)
+
+    class Full(dict):
+        def __setitem__(self, key, value):
+            raise MemoryError("publish")
+
+    try:
+        with monkeypatch.context() as patch:
+            if stage in {"cursor", "finalizer"}:
+
+                def cannot_reset():
+                    raise MemoryError("cursor")
+
+                lease._close_cursors = cannot_reset
+            elif stage == "publish":
+                patch.setattr(bucket, "idle", Full(bucket.idle))
+            else:
+                patch.setattr(entry, "raw_conn", Failure())
+            if stage == "finalizer":
+                import gc
+
+                del lease
+                gc.collect()
+            else:
+                with pytest.raises(MemoryError, match=stage):
+                    lease.close()
+                lease.close()
+            assert entry.key not in bucket.idle
+            with db._POOL_REGISTRY_LOCK:
+                assert id(entry) not in db._POOL_REGISTRY
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                raw.execute("SELECT 1")
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("PRAGMA user_version").fetchone() == (7,)
+            assert check.execute("SELECT body FROM legacy WHERE id=1").fetchone() == ("kept",)
+            expected = 101 if stage == "checkpoint" else 1
+            assert check.execute("SELECT count(*) FROM legacy").fetchone() == (expected,)
+    finally:
+        with db._POOL_REGISTRY_LOCK:
+            db._POOL_REGISTRY.pop(id(entry), None)
+        raw.close()
+
+
+@pytest.mark.parametrize("mode", ["drain", "thread"])
+def test_checkpoint_oom_cannot_skip_other_idle_handles(existing_db, monkeypatch, mode):
+    import gc
+    import shutil
+    import sys
+    import threading
+
+    files = [existing_db]
+    for i in range(2):
+        files.append(existing_db.with_name(f"next-{i}.db"))
+        shutil.copyfile(existing_db, files[-1])
+
+    raw = []
+    errors = []
+    unraisable = []
+    marker = "insufficient memory for WAL checkpoint"
+
+    class FailingCheckpoint:
+        def __init__(self, connection):
+            self.connection = connection
+
+        def execute(self, sql):
+            assert "wal_checkpoint" in sql
+            raise MemoryError(marker)
+
+        def close(self):
+            self.connection.close()
+
+    def seed():
+        try:
+            for file in files:
+                with closing(db.connect_sqlite(file)) as lease:
+                    assert lease.execute("PRAGMA user_version").fetchone() == (7,)
+                    item = lease._entry
+                    raw.append(item.raw_conn)
+                if len(raw) == 1:
+                    item.raw_conn = FailingCheckpoint(raw[0])
+        except BaseException as exc:
+            errors.append(exc)
+
+    try:
+        if mode == "thread":
+            monkeypatch.setattr(
+                sys, "unraisablehook", lambda error: unraisable.append(error.exc_type)
+            )
+            worker = threading.Thread(target=seed)
+            worker.start()
+            worker.join(5)
+            assert not worker.is_alive()
+            gc.collect()
+        else:
+            seed()
+            with pytest.raises(MemoryError, match=marker):
+                db.checkpoint_and_close_sqlite_pool(existing_db.parent)
+        assert not errors
+        assert len(raw) == len(files)
+        for handle in raw:
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                handle.execute("SELECT 1")
+        assert unraisable == []
+        for file in files:
+            with closing(sqlite3.connect(file)) as check:
+                assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+                assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        for handle in raw:
+            handle.close()
+
+
+def test_worker_exit_racing_a_global_drain_has_one_checkpoint_owner(existing_db, monkeypatch):
+    import threading
+
+    ready = threading.Event()
+    finish = threading.Event()
+    waiting = threading.Event()
+    events = []
+    errors = []
+    raw = []
+    lock = db._POOL_REGISTRY_LOCK
+    owner = None
+
+    class ObserveRegistry:
+        def __enter__(self):
+            if finish.is_set() and threading.get_ident() == owner:
+                waiting.set()
+            return lock.__enter__()
+
+        def __exit__(self, *args):
+            return lock.__exit__(*args)
+
+    class Tracked:
+        def execute(self, sql):
+            assert "wal_checkpoint" in sql
+            events.append("checkpoint")
+            return raw[0].execute(sql)
+
+        def close(self):
+            events.append("close")
+            raw[0].close()
+
+    def worker():
+        nonlocal owner
+        owner = threading.get_ident()
+        try:
+            with closing(db.connect_sqlite(existing_db)) as lease:
+                entry = lease._entry
+                raw.append(entry.raw_conn)
+            entry.raw_conn = Tracked()
+            ready.set()
+            assert finish.wait(5)
+        except BaseException as exc:
+            errors.append(exc)
+
+    monkeypatch.setattr(db, "_POOL_REGISTRY_LOCK", ObserveRegistry())
+    thread = threading.Thread(target=worker)
+    thread.start()
+    try:
+        assert ready.wait(5)
+        with lock:
+            finish.set()
+            # The worker is in its finalizer, contending for this same lock.
+            assert waiting.wait(5)
+            assert db.checkpoint_and_close_sqlite_pool(existing_db) == 1
+        thread.join(5)
+        assert not thread.is_alive()
+        assert not errors
+        assert events == ["checkpoint", "close"]
+        assert db.checkpoint_and_close_sqlite_pool(existing_db) == 0
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        finish.set()
+        thread.join(5)
+        for handle in raw:
+            handle.close()
+
+
+@pytest.mark.parametrize("checkpoint", [False, True])
+def test_interrupted_path_scan_does_not_orphan_already_retired_handles(
+    existing_db, monkeypatch, checkpoint
+):
+    root = existing_db.parent
+    paths = [existing_db, root / "second.db", root / "third.db"]
+    raw = []
+    for path in paths:
+        with closing(db.connect_sqlite(path)) as conn:
+            raw.append(conn._entry.raw_conn)
+            conn.execute("CREATE TABLE IF NOT EXISTS preserved (v INTEGER)")
+            conn.commit()
+
+    match = db._path_matches_prefix
+    scanned = []
+
+    def interrupted(path, prefix):
+        if match(path, root):
+            scanned.append(path)
+            if len(scanned) == 2:
+                raise MemoryError("matching paths")
+        return match(path, prefix)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(db, "_path_matches_prefix", interrupted)
+            with pytest.raises(MemoryError, match="matching paths"):
+                db.close_thread_local_connections(root, checkpoint=checkpoint)
+        assert len(scanned) == 2
+        db.checkpoint_and_close_sqlite_pool(root)
+        for handle in raw:
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                handle.execute("SELECT 1")
+        for path in paths:
+            moved = path.rename(path.with_suffix(".moved"))
+            moved.rename(path)
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        db.close_thread_local_connections(root)
+        for handle in raw:
+            handle.close()

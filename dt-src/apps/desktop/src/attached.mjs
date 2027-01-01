@@ -2,7 +2,7 @@ import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-bran
 import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
-import { discardResponse } from './response-cleanup.mjs';
+import { discardResponse, runPressureCleanup } from './response-cleanup.mjs';
 import { isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { updatePowerPause } from './shell-recovery.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
@@ -57,6 +57,7 @@ const icon = existsSync(path.join(home, 'lucern.ico'))
 const splash = path.join(desktop, 'splash.html');
 const python = process.env.DEEPTUTOR_DESKTOP_PYTHON || path.join(home, '.venv/Scripts/pythonw.exe');
 let window, splashWindow, choices, admission, serviceOwner, interfaceWatcher, themeDebounce, trayTrimTimer, restoreServices;
+let startupPage;
 let pdfHandoff, popoutManager, captureManager, captureShortcut, trayQuickReview;
 let backendOrigin = '';
 const desktopOsConfigFile = path.join(profile, 'desktop-os-config.json');
@@ -85,7 +86,7 @@ function clearTrayTrimTimer() {
 }
 function trimAttachedRendererCache() {
   if (quitting) return;
-  void Promise.resolve(session.defaultSession?.clearCache?.()).catch(() => {});
+  void runPressureCleanup(() => session.defaultSession?.clearCache?.());
 }
 function sendAttachedPowerEvent(state) {
   if (quitting) return;
@@ -165,11 +166,21 @@ function helper(operation, signal) {
     });
     child.stderr.on('data', chunk => diagnostics.write(chunk));
     child.stderr.once('end', () => diagnostics.flush());
-    child.once('error', cause => { clearTimeout(timer); reject(cause); });
+    let pageAbort;
+    child.once('error', cause => {
+      // Abort can report an error before the launcher and its pipes close.
+      if (operation === '--startup-page' && signal?.aborted) {
+        pageAbort = cause;
+        return;
+      }
+      clearTimeout(timer);
+      reject(cause);
+    });
     child.once('close', code => {
       diagnostics.flush();
       clearTimeout(timer);
       if (serviceOwner === child) serviceOwner = undefined;
+      if (pageAbort) return reject(pageAbort);
       if (code !== 0) return reject(new Error(error.trim() || label('errorTitle')));
       try { resolve(JSON.parse(result)); } catch (cause) { reject(cause); }
     });
@@ -434,14 +445,16 @@ async function boot() {
   let prepared;
   try {
     if (quitting) return;
-    if (await desktopBackup.recover()) return;
+    // Shutdown can finish its admission drain while recovery is still pending.
+    if (await desktopBackup.recover() || quitting) return;
     admission ??= helper('--services');
     const state = await admission;
+    if (quitting) return;
     if (Number.isInteger(state?.backend) && state.backend > 0 && state.backend <= 65535) {
       backendOrigin = 'http://127.0.0.1:' + state.backend;
     }
     const backendReady = waitForBackendHealth(state.backend, state.warmup?.instance);
-    void backendReady.then(ready => { if (ready) return markStartup("backend"); }).catch(() => {});
+    void backendReady.then(ready => { if (ready && !quitting) return markStartup("backend"); }).catch(() => {});
     if (quitting) return;
     for (const port of [state.frontend, state.splash]) {
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid local port');
@@ -457,12 +470,22 @@ async function boot() {
     const [ownedHealth, front] = state.native_probe ? await Promise.all([
       backendReady, prepared?.available ?? waitForLearningPage(chat, untilQuit(12000)),
     ]) : [];
+    if (quitting) {
+      prepared?.release(false);
+      return;
+    }
     const directlyReady = Boolean(ownedHealth && front);
     if (state.url === chat || directlyReady) {
       await visitLearning(chat, state.warmup, state.warmup?.instance ? ownedHealth?.auth_enabled : undefined, prepared);
     } else if (splashWindow && !splashWindow.isDestroyed()) {
       prepared?.release(false);
-      if (state.native_probe) await helper('--startup-page');
+      if (state.native_probe) {
+        // This launcher can start its own splash server after --services.
+        startupPage = helper('--startup-page', shellRequests.signal);
+        try { await startupPage; }
+        finally { startupPage = undefined; }
+      }
+      if (quitting) return;
       let entryReady = false;
       try {
         const probe = await fetch(new URL('/api/entry-state', state.url).href, {
@@ -473,6 +496,7 @@ async function boot() {
           entryReady = Boolean(s?.reachable && (s.learning_ready || ((s.status === 'ready' || s.status === 'skipped') && s.frontend_ready)));
         } else void discardResponse(probe);
       } catch { /* Splash server may still be starting; fall back to status page. */ }
+      if (quitting) return;
       if (entryReady) {
         await visitLearning(chat, state.warmup);
         return;
@@ -509,6 +533,7 @@ async function boot() {
     admission = undefined;
     if (quitting) return;
     await log(error.message);
+    if (quitting) return;
     const parent = activeDialogParent();
     const response = await dialog.showMessageBox(parent, {type:'error', title:'Lucern',
       message:label('errorTitle'), detail:redactText(error.message), buttons:[label('retry'), label('cancel')], cancelId:1});
@@ -620,6 +645,8 @@ if (singleInstanceAction === 'exit-immediately') {
     void (async () => {
       try {
         await admission?.catch(() => {});
+        if (exitAllowed) return;
+        await startupPage?.catch(() => {});
         if (exitAllowed) return;
         await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
         if (exitAllowed) return;
