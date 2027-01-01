@@ -24,12 +24,21 @@ from fractions import Fraction
 import json
 import math
 import re
+import time
 from typing import Any, Callable, Literal, Mapping, Sequence
 import unicodedata
 
+from deeptutor.services.practice.math_verifier import _est_terms
 from deeptutor.utils.latex.balanced import read_group
 
 from .protocol import StemVerifyResult, make_misconception_result
+from .univ_stem import (
+    _bounded_math_text,
+    _check_exponent_offset,
+    _fold_constant_logs,
+    _simplify_checked,
+    _within_calc_ast_budget,
+)
 
 __all__ = [
     "CHEMISTRY_CHECKER_NAMES",
@@ -98,28 +107,160 @@ def _sv_fail(
     )
 
 
-VALID_ELEMENTS: frozenset[str] = frozenset({
-    "H", "He",
-    "Li", "Be", "B", "C", "N", "O", "F", "Ne",
-    "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar",
-    "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
-    "Ga", "Ge", "As", "Se", "Br", "Kr",
-    "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd",
-    "In", "Sn", "Sb", "Te", "I", "Xe",
-    "Cs", "Ba", "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy",
-    "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt",
-    "Au", "Hg", "Tl", "Pb", "Bi", "Po", "At", "Rn",
-    "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf",
-    "Es", "Fm", "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds",
-    "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og",
-})
+VALID_ELEMENTS: frozenset[str] = frozenset(
+    {
+        "H",
+        "He",
+        "Li",
+        "Be",
+        "B",
+        "C",
+        "N",
+        "O",
+        "F",
+        "Ne",
+        "Na",
+        "Mg",
+        "Al",
+        "Si",
+        "P",
+        "S",
+        "Cl",
+        "Ar",
+        "K",
+        "Ca",
+        "Sc",
+        "Ti",
+        "V",
+        "Cr",
+        "Mn",
+        "Fe",
+        "Co",
+        "Ni",
+        "Cu",
+        "Zn",
+        "Ga",
+        "Ge",
+        "As",
+        "Se",
+        "Br",
+        "Kr",
+        "Rb",
+        "Sr",
+        "Y",
+        "Zr",
+        "Nb",
+        "Mo",
+        "Tc",
+        "Ru",
+        "Rh",
+        "Pd",
+        "Ag",
+        "Cd",
+        "In",
+        "Sn",
+        "Sb",
+        "Te",
+        "I",
+        "Xe",
+        "Cs",
+        "Ba",
+        "La",
+        "Ce",
+        "Pr",
+        "Nd",
+        "Pm",
+        "Sm",
+        "Eu",
+        "Gd",
+        "Tb",
+        "Dy",
+        "Ho",
+        "Er",
+        "Tm",
+        "Yb",
+        "Lu",
+        "Hf",
+        "Ta",
+        "W",
+        "Re",
+        "Os",
+        "Ir",
+        "Pt",
+        "Au",
+        "Hg",
+        "Tl",
+        "Pb",
+        "Bi",
+        "Po",
+        "At",
+        "Rn",
+        "Fr",
+        "Ra",
+        "Ac",
+        "Th",
+        "Pa",
+        "U",
+        "Np",
+        "Pu",
+        "Am",
+        "Cm",
+        "Bk",
+        "Cf",
+        "Es",
+        "Fm",
+        "Md",
+        "No",
+        "Lr",
+        "Rf",
+        "Db",
+        "Sg",
+        "Bh",
+        "Hs",
+        "Mt",
+        "Ds",
+        "Rg",
+        "Cn",
+        "Nh",
+        "Fl",
+        "Mc",
+        "Lv",
+        "Ts",
+        "Og",
+    }
+)
 
 ATOMIC_MASSES: dict[str, float] = {
-    "H": 1.0, "He": 4.0, "Li": 7.0, "Be": 9.0, "B": 11.0, "C": 12.0, "N": 14.0,
-    "O": 16.0, "F": 19.0, "Ne": 20.0, "Na": 23.0, "Mg": 24.0, "Al": 27.0,
-    "Si": 28.0, "P": 31.0, "S": 32.0, "Cl": 35.5, "Ar": 40.0, "K": 39.0,
-    "Ca": 40.0, "Mn": 55.0, "Fe": 56.0, "Cu": 64.0, "Zn": 65.0, "Br": 80.0,
-    "Ag": 108.0, "I": 127.0, "Ba": 137.0, "Hg": 201.0, "Pb": 207.0,
+    "H": 1.0,
+    "He": 4.0,
+    "Li": 7.0,
+    "Be": 9.0,
+    "B": 11.0,
+    "C": 12.0,
+    "N": 14.0,
+    "O": 16.0,
+    "F": 19.0,
+    "Ne": 20.0,
+    "Na": 23.0,
+    "Mg": 24.0,
+    "Al": 27.0,
+    "Si": 28.0,
+    "P": 31.0,
+    "S": 32.0,
+    "Cl": 35.5,
+    "Ar": 40.0,
+    "K": 39.0,
+    "Ca": 40.0,
+    "Mn": 55.0,
+    "Fe": 56.0,
+    "Cu": 64.0,
+    "Zn": 65.0,
+    "Br": 80.0,
+    "Ag": 108.0,
+    "I": 127.0,
+    "Ba": 137.0,
+    "Hg": 201.0,
+    "Pb": 207.0,
 }
 
 CHEMISTRY_CHECKER_NAMES: tuple[str, ...] = (
@@ -267,15 +408,55 @@ INTACT_SPLIT_SIGNATURES: dict[str, tuple[tuple[str, str], ...]] = {
     "SiO2": (("Si^4+", "O^2-"),),
 }
 
-_SPECTATOR_STRONG_ELECTROLYTES: frozenset[str] = frozenset({
-    "NaCl", "KCl", "NaNO3", "KNO3", "Na2SO4", "K2SO4", "NaOH", "KOH",
-    "HCl", "HNO3", "H2SO4", "Na2CO3", "K2CO3", "NaHCO3", "KHCO3",
-    "NH4Cl", "BaCl2", "CaCl2", "CuSO4", "FeCl3", "FeCl2", "AlCl3",
-    "MgCl2", "AgNO3", "CH3COONa", "NaHSO4", "KHSO4", "Ba(OH)2",
-})
+_SPECTATOR_STRONG_ELECTROLYTES: frozenset[str] = frozenset(
+    {
+        "NaCl",
+        "KCl",
+        "NaNO3",
+        "KNO3",
+        "Na2SO4",
+        "K2SO4",
+        "NaOH",
+        "KOH",
+        "HCl",
+        "HNO3",
+        "H2SO4",
+        "Na2CO3",
+        "K2CO3",
+        "NaHCO3",
+        "KHCO3",
+        "NH4Cl",
+        "BaCl2",
+        "CaCl2",
+        "CuSO4",
+        "FeCl3",
+        "FeCl2",
+        "AlCl3",
+        "MgCl2",
+        "AgNO3",
+        "CH3COONa",
+        "NaHSO4",
+        "KHSO4",
+        "Ba(OH)2",
+    }
+)
 
 METAL_ACTIVITY_ORDER: list[str] = [
-    "K", "Ca", "Na", "Mg", "Al", "Zn", "Fe", "Sn", "Pb", "H", "Cu", "Hg", "Ag", "Pt", "Au"
+    "K",
+    "Ca",
+    "Na",
+    "Mg",
+    "Al",
+    "Zn",
+    "Fe",
+    "Sn",
+    "Pb",
+    "H",
+    "Cu",
+    "Hg",
+    "Ag",
+    "Pt",
+    "Au",
 ]
 METAL_ACTIVITY_RANK: dict[str, int] = {m: i for i, m in enumerate(METAL_ACTIVITY_ORDER)}
 
@@ -329,9 +510,13 @@ def _unwrap_ion_guard_shell(s: str) -> str:
     cur = _strip_trailing_chem_punct(str(s or "").strip())
     for _ in range(8):
         prev = cur
-        if (cur.startswith("$$") and cur.endswith("$$")) or (cur.startswith("$") and cur.endswith("$")):
+        if (cur.startswith("$$") and cur.endswith("$$")) or (
+            cur.startswith("$") and cur.endswith("$")
+        ):
             cur = _strip_trailing_chem_punct(cur.strip("$").strip())
-        elif (cur.startswith(r"\(") and cur.endswith(r"\)")) or (cur.startswith(r"\[") and cur.endswith(r"\]")):
+        elif (cur.startswith(r"\(") and cur.endswith(r"\)")) or (
+            cur.startswith(r"\[") and cur.endswith(r"\]")
+        ):
             cur = _strip_trailing_chem_punct(cur[2:-2].strip())
         elif cur.startswith("{") and cur.endswith("}"):
             inner_g, end_i = read_group(cur, 0)
@@ -353,7 +538,11 @@ def _unwrap_ion_guard_shell(s: str) -> str:
                         unwrapped = _unwrap_ion_guard_shell(inner)
                         # Insert word-boundary space if preceded directly by a LaTeX control word like \rightleftharpoons
                         prefix_s = "".join(out)
-                        if unwrapped and unwrapped[0].isalpha() and re.search(r"\\[A-Za-z]+$", prefix_s):
+                        if (
+                            unwrapped
+                            and unwrapped[0].isalpha()
+                            and re.search(r"\\[A-Za-z]+$", prefix_s)
+                        ):
                             out.append(" ")
                         out.append(unwrapped)
                         i = next_i
@@ -490,11 +679,29 @@ def _parse_formula_group(group_str: str) -> dict[str, int] | None:
         parsed = _parse_seq(body, 0, None)
         if parsed is None and any(b in body for b in ("=", "-", "≡")):
             if re.fullmatch(r"[A-Za-z0-9()\[\]]+(?:(?:-|={1,2}|≡)[A-Za-z0-9()\[\]]+)+", body):
-                _ORG_BOND_ELEMS = frozenset({
-                    "C", "H", "O", "N", "F", "Cl", "Br", "I", "S", "P", "Si", "B", "Na", "K",
-                })
+                _ORG_BOND_ELEMS = frozenset(
+                    {
+                        "C",
+                        "H",
+                        "O",
+                        "N",
+                        "F",
+                        "Cl",
+                        "Br",
+                        "I",
+                        "S",
+                        "P",
+                        "Si",
+                        "B",
+                        "Na",
+                        "K",
+                    }
+                )
                 # Reject inorganic X2=/H2O= fragments masquerading as organic double bonds
-                if not re.search(r"(?:^|[=+\s])(?:H2O|Br2|Cl2|I2|F2|O2|N2|H2)=|=(?:H2O|Br2|Cl2|I2|F2|O2|N2|H2)(?:$|[=+\s])", body):
+                if not re.search(
+                    r"(?:^|[=+\s])(?:H2O|Br2|Cl2|I2|F2|O2|N2|H2)=|=(?:H2O|Br2|Cl2|I2|F2|O2|N2|H2)(?:$|[=+\s])",
+                    body,
+                ):
                     bond_res = _parse_seq(body, 0, None, allow_bonds=True)
                     if bond_res is not None and bond_res[1] == len(body) and bond_res[0]:
                         agg = bond_res[0]
@@ -535,10 +742,16 @@ def _is_valid_ion_notation(raw_token: str, stripped_body: str = "") -> bool:
     if EXPLICIT_SUB1_BODY_RE.search(body_check):
         return False
     # 3. Repeated ++ or --
-    if re.search(r"\^\s*\{?\s*(?:\+{2,}|-{2,})\s*\}?\s*$", shell_sup) or re.search(r"[A-Za-z0-9\)\]\}]\s*(?:\+{2,}|-{2,})\s*$", shell_sup):
+    if re.search(r"\^\s*\{?\s*(?:\+{2,}|-{2,})\s*\}?\s*$", shell_sup) or re.search(
+        r"[A-Za-z0-9\)\]\}]\s*(?:\+{2,}|-{2,})\s*$", shell_sup
+    ):
         return False
     # 4. Sign before digit (+2 / -2 instead of 2+ / 2-)
-    if re.search(r"\^\s*\{?\s*[+-]\s*\d+\s*\}?\s*$", shell_sup) or re.search(r"[A-Za-z0-9\)\]\}]\s+[+-]\s*\d+\s*$", shell_sup) or re.search(r"[A-Za-z0-9\)\]\}]\s*[+-]\s*\d+\s*$", shell_sup):
+    if (
+        re.search(r"\^\s*\{?\s*[+-]\s*\d+\s*\}?\s*$", shell_sup)
+        or re.search(r"[A-Za-z0-9\)\]\}]\s+[+-]\s*\d+\s*$", shell_sup)
+        or re.search(r"[A-Za-z0-9\)\]\}]\s*[+-]\s*\d+\s*$", shell_sup)
+    ):
         return False
     # 5. Unomitted unit charge 1+ / 1-
     if re.search(r"\^\s*\{?\s*(?:1\s*[+-]|[+-]\s*1)\s*\}?\s*$", shell_sup) or re.search(
@@ -596,15 +809,27 @@ def parse_species(raw_species: str) -> tuple[int, str, dict[str, int], int] | No
             else:
                 # Polyatomic oxyanions ending with charge digit after O_n (SO42-, CO32-, PO43-, Cr2O72-)
                 # or monatomic multivalent ions (Ca2+, Fe3+, Cu2+, Al3+, S2-, N3-)
-                m_poly_chg = re.match(r"^(.*(?:O\d+|S2O3|C2O4|Cr2O7|PO4|SO4|SO3|CO3|SiO3|CrO4))([23])$", left)
+                m_poly_chg = re.match(
+                    r"^(.*(?:O\d+|S2O3|C2O4|Cr2O7|PO4|SO4|SO3|CO3|SiO3|CrO4))([23])$", left
+                )
                 m_mono_chg = re.match(r"^([A-Z][a-z]?)([2-4])$", left)
-                if m_poly_chg and sign < 0 and _parse_formula_group(m_poly_chg.group(1)) is not None:
+                if (
+                    m_poly_chg
+                    and sign < 0
+                    and _parse_formula_group(m_poly_chg.group(1)) is not None
+                ):
                     formula_body = m_poly_chg.group(1)
                     charge = sign * int(m_poly_chg.group(2))
-                elif m_mono_chg and not (left == "O2" and sign < 0) and _parse_formula_group(m_mono_chg.group(1)) is not None:
+                elif (
+                    m_mono_chg
+                    and not (left == "O2" and sign < 0)
+                    and _parse_formula_group(m_mono_chg.group(1)) is not None
+                ):
                     formula_body = m_mono_chg.group(1)
                     charge = sign * int(m_mono_chg.group(2))
-                elif _parse_formula_group(left) is not None and not re.match(r"^(?:Ca|Mg|Ba|Zn|Fe|Cu|Al|Pb|Sn|Hg|Ag|Cr|Mn|Ni|Co)(\d)$", left):
+                elif _parse_formula_group(left) is not None and not re.match(
+                    r"^(?:Ca|Mg|Ba|Zn|Fe|Cu|Al|Pb|Sn|Hg|Ag|Cr|Mn|Ni|Co)(\d)$", left
+                ):
                     formula_body = left
                     charge = sign
                 else:
@@ -620,7 +845,11 @@ def parse_species(raw_species: str) -> tuple[int, str, dict[str, int], int] | No
 
     if charge != 0 and formula_body.startswith("[") and formula_body.endswith("]"):
         inner_fb = formula_body[1:-1]
-        if "[" not in inner_fb and "]" not in inner_fb and _parse_formula_group(inner_fb) is not None:
+        if (
+            "[" not in inner_fb
+            and "]" not in inner_fb
+            and _parse_formula_group(inner_fb) is not None
+        ):
             formula_body = inner_fb
 
     if formula_body == "NH3H2O":
@@ -658,12 +887,22 @@ def extract_equation_metadata(raw_eq: str) -> dict[str, Any]:
     i = 0
     n = len(s)
     while i < n:
-        if s.startswith(r"\xlongequal", i) or s.startswith(r"\xrightarrow", i) or s.startswith(r"\xrightleftharpoons", i):
+        if (
+            s.startswith(r"\xlongequal", i)
+            or s.startswith(r"\xrightarrow", i)
+            or s.startswith(r"\xrightleftharpoons", i)
+        ):
             has_explicit_arrow = True
             is_rev = s.startswith(r"\xrightleftharpoons", i)
             if is_rev:
                 arrow_kind = "⇌"
-            j = i + (len(r"\xrightleftharpoons") if is_rev else len(r"\xlongequal") if s.startswith(r"\xlongequal", i) else len(r"\xrightarrow"))
+            j = i + (
+                len(r"\xrightleftharpoons")
+                if is_rev
+                else len(r"\xlongequal")
+                if s.startswith(r"\xlongequal", i)
+                else len(r"\xrightarrow")
+            )
             while j < n and s[j].isspace():
                 j += 1
             if j < n and s[j] == "[":
@@ -725,7 +964,15 @@ def extract_equation_metadata(raw_eq: str) -> dict[str, Any]:
         conditions.add(m_cond.group(1).strip())
         body = body.replace(m_cond.group(0), _EQ_ARROW_SENTINEL)
 
-    for sep in (r"\xrightleftharpoons", r"\rightleftharpoons", r"\leftrightharpoons", "⇌", "⇄", "<=>", "↔"):
+    for sep in (
+        r"\xrightleftharpoons",
+        r"\rightleftharpoons",
+        r"\leftrightharpoons",
+        "⇌",
+        "⇄",
+        "<=>",
+        "↔",
+    ):
         if sep in body:
             has_explicit_arrow = True
             arrow_kind = "⇌"
@@ -735,10 +982,18 @@ def extract_equation_metadata(raw_eq: str) -> dict[str, Any]:
             has_explicit_arrow = True
             body = body.replace(sep, _EQ_ARROW_SENTINEL)
 
-    body = body.replace(r"\Delta", "△").replace("Δ", "△").replace("∆", "△").replace(r"\triangle", "△")
+    body = (
+        body.replace(r"\Delta", "△").replace("Δ", "△").replace("∆", "△").replace(r"\triangle", "△")
+    )
     norm_conds: set[str] = set()
     for c in conditions:
-        c_clean = _strip_latex_chem(c).replace(r"\Delta", "△").replace("Δ", "△").replace("∆", "△").replace(r"\triangle", "△")
+        c_clean = (
+            _strip_latex_chem(c)
+            .replace(r"\Delta", "△")
+            .replace("Δ", "△")
+            .replace("∆", "△")
+            .replace(r"\triangle", "△")
+        )
         c_clean = c_clean.replace("_", "").replace("{", "").replace("}", "")
         if c_clean:
             for part in re.split(r"[+,，、/\s]+", c_clean):
@@ -854,7 +1109,7 @@ def _split_unspaced_plus(chunk: str) -> list[tuple[int, str, dict[str, int], int
             if left_body in _NO_SPACE_PLUS_LOCK:
                 return None
         left = chunk[:i].strip()
-        right = chunk[i + 1:].strip()
+        right = chunk[i + 1 :].strip()
         if not right:
             continue
         if left in ("H", "NH4", "H3O") or left.endswith(("^", "+", "-")):
@@ -874,6 +1129,7 @@ def _normalize_minus_electrons(
     expected_species: set[str] | None = None,
 ) -> tuple[str, str]:
     """Move `- ne-` terms to opposite side as `+ ne-`, with 3-constraint `+-ne-` fallback."""
+
     def _clean_plus_runs(t: str) -> str:
         t = re.sub(r"\s+", " ", t).strip()
         t = re.sub(r"^\+(?=\s|$)", "", t).strip()
@@ -883,7 +1139,9 @@ def _normalize_minus_electrons(
 
     def _move_unambiguous(l_s: str, r_s: str) -> tuple[str, str]:
         # Match `- ne-` when preceded by start, whitespace, or non-'+' charge/letter/digit (e.g. Al-3e-, 2Cl--2e-, Cu - 2e-)
-        pat = re.compile(r"(?:^|(?<=[\sA-Za-z0-9\)\]\}-]))-\s*(\d*)\s*e(?:\^?(?:1?-)|⁻)(?=$|[\s+\-]|(?=[A-Z]))")
+        pat = re.compile(
+            r"(?:^|(?<=[\sA-Za-z0-9\)\]\}-]))-\s*(\d*)\s*e(?:\^?(?:1?-)|⁻)(?=$|[\s+\-]|(?=[A-Z]))"
+        )
         l_out, r_out = l_s, r_s
         l_hits = pat.findall(l_out)
         if l_hits:
@@ -976,7 +1234,14 @@ def parse_chemical_equation_with_meta(
     raw_eq: str,
     *,
     expected_eq: str = "",
-) -> tuple[list[tuple[int, str, dict[str, int], int]], list[tuple[int, str, dict[str, int], int]], dict[str, Any]] | None:
+) -> (
+    tuple[
+        list[tuple[int, str, dict[str, int], int]],
+        list[tuple[int, str, dict[str, int], int]],
+        dict[str, Any],
+    ]
+    | None
+):
     """Parse chemical equation into (lhs_species, rhs_species, metadata)."""
     meta = extract_equation_metadata(raw_eq)
     split_eq = meta.get("split_eq") or meta["clean_eq"]
@@ -1002,7 +1267,10 @@ def parse_chemical_equation_with_meta(
 
 def parse_chemical_equation(
     raw_eq: str,
-) -> tuple[list[tuple[int, str, dict[str, int], int]], list[tuple[int, str, dict[str, int], int]]] | None:
+) -> (
+    tuple[list[tuple[int, str, dict[str, int], int]], list[tuple[int, str, dict[str, int], int]]]
+    | None
+):
     """Backward-compatible 2-tuple return: (lhs_species, rhs_species) | None."""
     res = parse_chemical_equation_with_meta(raw_eq)
     if res is None:
@@ -1010,7 +1278,9 @@ def parse_chemical_equation(
     return res[0], res[1]
 
 
-def _sum_atoms_and_charge(terms: list[tuple[int, str, dict[str, int], int]]) -> tuple[Counter[str], int]:
+def _sum_atoms_and_charge(
+    terms: list[tuple[int, str, dict[str, int], int]],
+) -> tuple[Counter[str], int]:
     atoms: Counter[str] = Counter()
     charge = 0
     for _, _, at, ch in terms:
@@ -1097,18 +1367,57 @@ def balance_chemical_equation(raw_eq_or_lhs: Any, rhs_arg: Any = None) -> Any:
 
 # Junior Chemistry Static Knowledge Tables (§5.2.1)
 JCHEM_ATOMIC_MASS: dict[str, Fraction] = {
-    "H": Fraction(1), "He": Fraction(4), "Li": Fraction(7), "Be": Fraction(9), "B": Fraction(11),
-    "C": Fraction(12), "N": Fraction(14), "O": Fraction(16), "F": Fraction(19), "Ne": Fraction(20),
-    "Na": Fraction(23), "Mg": Fraction(24), "Al": Fraction(27), "Si": Fraction(28), "P": Fraction(31),
-    "S": Fraction(32), "Cl": Fraction(71, 2), "Ar": Fraction(40), "K": Fraction(39), "Ca": Fraction(40),
-    "Cr": Fraction(52), "Mn": Fraction(55), "Fe": Fraction(56), "Cu": Fraction(64), "Zn": Fraction(65),
-    "Br": Fraction(80), "Ag": Fraction(108), "Sn": Fraction(119), "I": Fraction(127), "Ba": Fraction(137),
-    "W": Fraction(184), "Pt": Fraction(195), "Au": Fraction(197), "Hg": Fraction(201), "Pb": Fraction(207),
+    "H": Fraction(1),
+    "He": Fraction(4),
+    "Li": Fraction(7),
+    "Be": Fraction(9),
+    "B": Fraction(11),
+    "C": Fraction(12),
+    "N": Fraction(14),
+    "O": Fraction(16),
+    "F": Fraction(19),
+    "Ne": Fraction(20),
+    "Na": Fraction(23),
+    "Mg": Fraction(24),
+    "Al": Fraction(27),
+    "Si": Fraction(28),
+    "P": Fraction(31),
+    "S": Fraction(32),
+    "Cl": Fraction(71, 2),
+    "Ar": Fraction(40),
+    "K": Fraction(39),
+    "Ca": Fraction(40),
+    "Cr": Fraction(52),
+    "Mn": Fraction(55),
+    "Fe": Fraction(56),
+    "Cu": Fraction(64),
+    "Zn": Fraction(65),
+    "Br": Fraction(80),
+    "Ag": Fraction(108),
+    "Sn": Fraction(119),
+    "I": Fraction(127),
+    "Ba": Fraction(137),
+    "W": Fraction(184),
+    "Pt": Fraction(195),
+    "Au": Fraction(197),
+    "Hg": Fraction(201),
+    "Pb": Fraction(207),
 }
 
 METAL_ACTIVITY_SERIES: tuple[str, ...] = tuple(METAL_ACTIVITY_ORDER)
 METAL_SALT_VALENCE: dict[str, int] = {
-    "K": 1, "Ca": 2, "Na": 1, "Mg": 2, "Al": 3, "Zn": 2, "Fe": 2, "Sn": 2, "Pb": 2, "Cu": 2, "Hg": 2, "Ag": 1,
+    "K": 1,
+    "Ca": 2,
+    "Na": 1,
+    "Mg": 2,
+    "Al": 3,
+    "Zn": 2,
+    "Fe": 2,
+    "Sn": 2,
+    "Pb": 2,
+    "Cu": 2,
+    "Hg": 2,
+    "Ag": 1,
 }
 
 # 16 radicals: canonical_body -> (charge, {elem: count})
@@ -1132,22 +1441,80 @@ JCHEM_RADICALS: dict[str, tuple[int, dict[str, int]]] = {
 }
 
 JCHEM_COMMON_VALENCES: dict[str, tuple[int, ...]] = {
-    "H": (1, -1), "K": (1,), "Na": (1,), "Li": (1,), "Ag": (1,),
-    "Ca": (2,), "Mg": (2,), "Ba": (2,), "Zn": (2,), "Be": (2,),
-    "Al": (3,), "B": (3,),
-    "Fe": (2, 3), "Cu": (2, 1), "Hg": (2, 1), "Mn": (2, 4, 6, 7),
-    "C": (4, 2, -4), "Si": (4, -4), "N": (-3, 1, 2, 3, 4, 5), "P": (5, 3, -3),
-    "O": (-2, -1), "S": (-2, 4, 6), "F": (-1,), "Cl": (-1, 1, 5, 7), "Br": (-1,), "I": (-1,),
+    "H": (1, -1),
+    "K": (1,),
+    "Na": (1,),
+    "Li": (1,),
+    "Ag": (1,),
+    "Ca": (2,),
+    "Mg": (2,),
+    "Ba": (2,),
+    "Zn": (2,),
+    "Be": (2,),
+    "Al": (3,),
+    "B": (3,),
+    "Fe": (2, 3),
+    "Cu": (2, 1),
+    "Hg": (2, 1),
+    "Mn": (2, 4, 6, 7),
+    "C": (4, 2, -4),
+    "Si": (4, -4),
+    "N": (-3, 1, 2, 3, 4, 5),
+    "P": (5, 3, -3),
+    "O": (-2, -1),
+    "S": (-2, 4, 6),
+    "F": (-1,),
+    "Cl": (-1, 1, 5, 7),
+    "Br": (-1,),
+    "I": (-1,),
 }
 
 WHOLE_HYDRATE_WL: frozenset[str] = frozenset({"NH3*H2O", "KAl(SO4)2*12H2O"})
-ANHYDROUS_COMPOUND_WL: frozenset[str] = frozenset({"Fe3O4", "H2O2", "Na2O2", "FeS2", "Hg2Cl2", "Cu2(OH)2CO3", "C60", "O3", "CO", "NH3"})
-JCHEM_METALS: frozenset[str] = frozenset({"K", "Ca", "Na", "Mg", "Al", "Zn", "Fe", "Sn", "Pb", "Cu", "Hg", "Ag", "Pt", "Au", "Ba", "Li", "Mn", "Cr"})
+ANHYDROUS_COMPOUND_WL: frozenset[str] = frozenset(
+    {"Fe3O4", "H2O2", "Na2O2", "FeS2", "Hg2Cl2", "Cu2(OH)2CO3", "C60", "O3", "CO", "NH3"}
+)
+JCHEM_METALS: frozenset[str] = frozenset(
+    {
+        "K",
+        "Ca",
+        "Na",
+        "Mg",
+        "Al",
+        "Zn",
+        "Fe",
+        "Sn",
+        "Pb",
+        "Cu",
+        "Hg",
+        "Ag",
+        "Pt",
+        "Au",
+        "Ba",
+        "Li",
+        "Mn",
+        "Cr",
+    }
+)
 
 # 12 cations x 8 anions solubility matrix (S, MS, I, D)
 JCHEM_SOLUBILITY: dict[tuple[str, str], str] = {}
-_JCHEM_CATIONS_12 = ("H+", "NH4+", "K+", "Na+", "Ba2+", "Ca2+", "Mg2+", "Al3+", "Zn2+", "Fe2+", "Fe3+", "Cu2+", "Ag+")
+_JCHEM_CATIONS_12 = (
+    "H+",
+    "NH4+",
+    "K+",
+    "Na+",
+    "Ba2+",
+    "Ca2+",
+    "Mg2+",
+    "Al3+",
+    "Zn2+",
+    "Fe2+",
+    "Fe3+",
+    "Cu2+",
+    "Ag+",
+)
 _JCHEM_ANIONS_8 = ("NO3-", "CH3COO-", "Cl-", "SO4^2-", "OH-", "CO3^2-", "HCO3-", "PO4^3-")
+
 
 def _init_jchem_solubility() -> dict[tuple[str, str], str]:
     mat: dict[tuple[str, str], str] = {}
@@ -1184,8 +1551,11 @@ def _init_jchem_solubility() -> dict[tuple[str, str], str]:
         mat[(cat, "PO4^3-")] = "S" if cat in ("H+", "NH4+", "K+", "Na+") else "I"
     return mat
 
+
 JCHEM_SOLUBILITY = _init_jchem_solubility()
-JCHEM_ALWAYS_GASES: frozenset[str] = frozenset({"H2", "O2", "N2", "Cl2", "CO", "CO2", "SO2", "NO", "NO2", "NH3", "H2S", "CH4"})
+JCHEM_ALWAYS_GASES: frozenset[str] = frozenset(
+    {"H2", "O2", "N2", "Cl2", "CO", "CO2", "SO2", "NO", "NO2", "NH3", "H2S", "CH4"}
+)
 JCHEM_AQUEOUS_ACID_GASES: frozenset[str] = frozenset({"HCl"})
 JCHEM_EXTRA_INSOLUBLE_PRECIPS: frozenset[str] = frozenset({"CaSO3", "BaSO3"})
 
@@ -1200,7 +1570,10 @@ JCHEM_PRECIPITATE_META: dict[str, dict[str, Any]] = {
     "Fe(OH)3": {"color": "红褐", "acid_soluble": True, "gas": False},
 }
 JCHEM_ION_COLORS: dict[str, str] = {
-    "Cu2+": "蓝", "Fe2+": "浅绿", "Fe3+": "黄", "MnO4-": "紫红",
+    "Cu2+": "蓝",
+    "Fe2+": "浅绿",
+    "Fe3+": "黄",
+    "MnO4-": "紫红",
 }
 
 STRONG_ACIDS: frozenset[str] = frozenset({"HCl", "H2SO4", "HNO3"})
@@ -1208,27 +1581,101 @@ MEDIUM_ORGANIC_ACIDS: frozenset[str] = frozenset({"CH3COOH"})
 VERY_WEAK_ACIDS: frozenset[str] = frozenset({"H2CO3", "H2S"})
 ACID_INSOLUBLE_SALTS: frozenset[str] = frozenset({"BaSO4", "AgCl"})
 NONMETAL_OXIDES: frozenset[str] = frozenset({"CO2", "SO2", "SO3"})
-METAL_OXIDES: frozenset[str] = frozenset({"CuO", "Fe2O3", "Fe3O4", "FeO", "MgO", "CaO", "ZnO", "Al2O3"})
+METAL_OXIDES: frozenset[str] = frozenset(
+    {"CuO", "Fe2O3", "Fe3O4", "FeO", "MgO", "CaO", "ZnO", "Al2O3"}
+)
 
 JCHEM_GAS_PROPS: dict[str, dict[str, Any]] = {
-    "O2": {"Mr": 32, "soluble": "微溶", "acid_base": "neutral", "reacts_with_air": False, "toxic_tail_gas": False},
-    "CO2": {"Mr": 44, "soluble": "能溶", "acid_base": "acid", "reacts_with_air": False, "toxic_tail_gas": False},
-    "H2": {"Mr": 2, "soluble": "难溶", "acid_base": "neutral", "reacts_with_air": False, "toxic_tail_gas": False},
-    "NH3": {"Mr": 17, "soluble": "极易溶", "acid_base": "base", "reacts_with_air": False, "toxic_tail_gas": True},
-    "HCl": {"Mr": 36.5, "soluble": "极易溶", "acid_base": "acid", "reacts_with_air": False, "toxic_tail_gas": True},
-    "CH4": {"Mr": 16, "soluble": "难溶", "acid_base": "neutral", "reacts_with_air": False, "toxic_tail_gas": False},
-    "NO": {"Mr": 30, "soluble": "不溶", "acid_base": "neutral", "reacts_with_air": True, "toxic_tail_gas": True},
-    "CO": {"Mr": 28, "soluble": "难溶", "acid_base": "neutral", "reacts_with_air": False, "toxic_tail_gas": True},
-    "SO2": {"Mr": 64, "soluble": "易溶", "acid_base": "acid", "reacts_with_air": False, "toxic_tail_gas": True},
-    "H2S": {"Mr": 34, "soluble": "能溶", "acid_base": "acid", "reacts_with_air": False, "toxic_tail_gas": True},
+    "O2": {
+        "Mr": 32,
+        "soluble": "微溶",
+        "acid_base": "neutral",
+        "reacts_with_air": False,
+        "toxic_tail_gas": False,
+    },
+    "CO2": {
+        "Mr": 44,
+        "soluble": "能溶",
+        "acid_base": "acid",
+        "reacts_with_air": False,
+        "toxic_tail_gas": False,
+    },
+    "H2": {
+        "Mr": 2,
+        "soluble": "难溶",
+        "acid_base": "neutral",
+        "reacts_with_air": False,
+        "toxic_tail_gas": False,
+    },
+    "NH3": {
+        "Mr": 17,
+        "soluble": "极易溶",
+        "acid_base": "base",
+        "reacts_with_air": False,
+        "toxic_tail_gas": True,
+    },
+    "HCl": {
+        "Mr": 36.5,
+        "soluble": "极易溶",
+        "acid_base": "acid",
+        "reacts_with_air": False,
+        "toxic_tail_gas": True,
+    },
+    "CH4": {
+        "Mr": 16,
+        "soluble": "难溶",
+        "acid_base": "neutral",
+        "reacts_with_air": False,
+        "toxic_tail_gas": False,
+    },
+    "NO": {
+        "Mr": 30,
+        "soluble": "不溶",
+        "acid_base": "neutral",
+        "reacts_with_air": True,
+        "toxic_tail_gas": True,
+    },
+    "CO": {
+        "Mr": 28,
+        "soluble": "难溶",
+        "acid_base": "neutral",
+        "reacts_with_air": False,
+        "toxic_tail_gas": True,
+    },
+    "SO2": {
+        "Mr": 64,
+        "soluble": "易溶",
+        "acid_base": "acid",
+        "reacts_with_air": False,
+        "toxic_tail_gas": True,
+    },
+    "H2S": {
+        "Mr": 34,
+        "soluble": "能溶",
+        "acid_base": "acid",
+        "reacts_with_air": False,
+        "toxic_tail_gas": True,
+    },
 }
-INCOMPATIBLE_DESICCANTS: frozenset[tuple[str, str]] = frozenset({
-    ("NH3", "cacl2"), ("NH3", "conc_h2so4"),
-    ("H2S", "conc_h2so4"), ("H2S", "naoh"), ("H2S", "cao"), ("H2S", "soda_lime"),
-    ("CO2", "naoh"), ("CO2", "cao"), ("CO2", "soda_lime"),
-    ("HCl", "naoh"), ("HCl", "cao"), ("HCl", "soda_lime"),
-    ("SO2", "naoh"), ("SO2", "cao"), ("SO2", "soda_lime"),
-})
+INCOMPATIBLE_DESICCANTS: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("NH3", "cacl2"),
+        ("NH3", "conc_h2so4"),
+        ("H2S", "conc_h2so4"),
+        ("H2S", "naoh"),
+        ("H2S", "cao"),
+        ("H2S", "soda_lime"),
+        ("CO2", "naoh"),
+        ("CO2", "cao"),
+        ("CO2", "soda_lime"),
+        ("HCl", "naoh"),
+        ("HCl", "cao"),
+        ("HCl", "soda_lime"),
+        ("SO2", "naoh"),
+        ("SO2", "cao"),
+        ("SO2", "soda_lime"),
+    }
+)
 
 
 def _species_solubility_status(canon: str) -> str:
@@ -1241,13 +1688,29 @@ def _species_solubility_status(canon: str) -> str:
     if c == "Ca(OH)2":
         return "MS"
     _cat_stem_chg = {
-        "H+": ("H", 1), "NH4+": ("NH4", 1), "K+": ("K", 1), "Na+": ("Na", 1), "Ag+": ("Ag", 1),
-        "Ba2+": ("Ba", 2), "Ca2+": ("Ca", 2), "Mg2+": ("Mg", 2), "Zn2+": ("Zn", 2), "Fe2+": ("Fe", 2), "Cu2+": ("Cu", 2),
-        "Al3+": ("Al", 3), "Fe3+": ("Fe", 3),
+        "H+": ("H", 1),
+        "NH4+": ("NH4", 1),
+        "K+": ("K", 1),
+        "Na+": ("Na", 1),
+        "Ag+": ("Ag", 1),
+        "Ba2+": ("Ba", 2),
+        "Ca2+": ("Ca", 2),
+        "Mg2+": ("Mg", 2),
+        "Zn2+": ("Zn", 2),
+        "Fe2+": ("Fe", 2),
+        "Cu2+": ("Cu", 2),
+        "Al3+": ("Al", 3),
+        "Fe3+": ("Fe", 3),
     }
     _an_stem_chg = {
-        "NO3-": ("NO3", 1), "CH3COO-": ("CH3COO", 1), "Cl-": ("Cl", 1), "OH-": ("OH", 1), "HCO3-": ("HCO3", 1),
-        "SO4^2-": ("SO4", 2), "CO3^2-": ("CO3", 2), "PO4^3-": ("PO4", 3),
+        "NO3-": ("NO3", 1),
+        "CH3COO-": ("CH3COO", 1),
+        "Cl-": ("Cl", 1),
+        "OH-": ("OH", 1),
+        "HCO3-": ("HCO3", 1),
+        "SO4^2-": ("SO4", 2),
+        "CO3^2-": ("CO3", 2),
+        "PO4^3-": ("PO4", 3),
     }
     # Match known formulas quickly against 12x8 grid
     for (cat, an), st in JCHEM_SOLUBILITY.items():
@@ -1257,8 +1720,17 @@ def _species_solubility_status(canon: str) -> str:
         an_sym, an_chg = _an_stem_chg[an]
         g = math.gcd(cat_chg, an_chg)
         nc, na = an_chg // g, cat_chg // g
-        c_part = f"({cat_sym}){nc}" if nc > 1 and any(d.isdigit() for d in cat_sym) else (f"{cat_sym}{nc}" if nc > 1 else cat_sym)
-        a_part = f"({an_sym}){na}" if na > 1 and (len(re.findall(r"[A-Z]", an_sym)) > 1 or any(d.isdigit() for d in an_sym)) else (f"{an_sym}{na}" if na > 1 else an_sym)
+        c_part = (
+            f"({cat_sym}){nc}"
+            if nc > 1 and any(d.isdigit() for d in cat_sym)
+            else (f"{cat_sym}{nc}" if nc > 1 else cat_sym)
+        )
+        a_part = (
+            f"({an_sym}){na}"
+            if na > 1
+            and (len(re.findall(r"[A-Z]", an_sym)) > 1 or any(d.isdigit() for d in an_sym))
+            else (f"{an_sym}{na}" if na > 1 else an_sym)
+        )
         if c == f"{c_part}{a_part}":
             return st
         # Also match organic acetate formula order CH3COONa / (CH3COO)2Ba / CH3COOAg
@@ -1284,7 +1756,12 @@ def _verify_jchem_equation_arrows_and_medium(
     rhs_canons = [sp_t[1] for sp_t in stu_rhs]
 
     def _is_non_ms_solid_or_oxide_or_gas(canon: str) -> bool:
-        if canon in JCHEM_ALWAYS_GASES or canon in METAL_OXIDES or canon in NONMETAL_OXIDES or canon == "H2O":
+        if (
+            canon in JCHEM_ALWAYS_GASES
+            or canon in METAL_OXIDES
+            or canon in NONMETAL_OXIDES
+            or canon == "H2O"
+        ):
             return True
         # Single element
         p = parse_species(canon)
@@ -1306,11 +1783,18 @@ def _verify_jchem_equation_arrows_and_medium(
             or (
                 len(stu_lhs) >= 2
                 and not any(_is_aqueous_acid(c) for c in lhs_canons)
-                and any(_is_non_ms_solid_or_oxide_or_gas(c) or _species_solubility_status(c) == "MS" for c in lhs_canons)
+                and any(
+                    _is_non_ms_solid_or_oxide_or_gas(c) or _species_solubility_status(c) == "MS"
+                    for c in lhs_canons
+                )
             )
         ):
             resolved_medium = "solid_or_gas"
-        elif "△" not in conds and not any(_is_aqueous_acid(c) for c in lhs_canons) and all(_is_non_ms_solid_or_oxide_or_gas(c) for c in lhs_canons):
+        elif (
+            "△" not in conds
+            and not any(_is_aqueous_acid(c) for c in lhs_canons)
+            and all(_is_non_ms_solid_or_oxide_or_gas(c) for c in lhs_canons)
+        ):
             resolved_medium = "solid_or_gas"
         else:
             resolved_medium = "aqueous"
@@ -1328,32 +1812,66 @@ def _verify_jchem_equation_arrows_and_medium(
 
     # Rule (a): No ↑ or ↓ on LHS
     if any(tok in lhs_raw_str for tok in ("↑", "↓", r"\uparrow", r"\downarrow")):
-        return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details="气体/沉淀符号 ↑/↓ 只能标在生成物（右侧），不能标在反应物（左侧）。", expected_answer="")
+        return resolved_medium, _sv_fail(
+            "jc_eq_missing_cond_arrow",
+            details="气体/沉淀符号 ↑/↓ 只能标在生成物（右侧），不能标在反应物（左侧）。",
+            expected_answer="",
+        )
 
     lhs_has_gas = any(c in JCHEM_ALWAYS_GASES for c in lhs_canons)
     rhs_gases = [c for c in rhs_canons if c in JCHEM_ALWAYS_GASES]
     # Note HCl is only gas if non-aqueous, not in aqueous
-    rhs_has_up = ("↑" in rhs_raw_str or r"\uparrow" in rhs_raw_str)
-    rhs_has_down = ("↓" in rhs_raw_str or r"\downarrow" in rhs_raw_str)
+    rhs_has_up = "↑" in rhs_raw_str or r"\uparrow" in rhs_raw_str
+    rhs_has_down = "↓" in rhs_raw_str or r"\downarrow" in rhs_raw_str
 
     # Rule (b): Gases on RHS require ↑ iff no gas on LHS
     if rhs_gases and not lhs_has_gas and not rhs_has_up:
-        return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details=f"反应物无气体而生成气体 {rhs_gases[0]}，必须标注气体符号 ↑。", expected_answer="")
+        return resolved_medium, _sv_fail(
+            "jc_eq_missing_cond_arrow",
+            details=f"反应物无气体而生成气体 {rhs_gases[0]}，必须标注气体符号 ↑。",
+            expected_answer="",
+        )
     if lhs_has_gas and rhs_has_up:
-        return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details="反应物中已有气体参与，生成物气体不应标注 ↑。", expected_answer="")
+        return resolved_medium, _sv_fail(
+            "jc_eq_missing_cond_arrow",
+            details="反应物中已有气体参与，生成物气体不应标注 ↑。",
+            expected_answer="",
+        )
     if not rhs_gases and rhs_has_up:
-        return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details="生成物中无气体，不应错误标注 ↑。", expected_answer="")
+        return resolved_medium, _sv_fail(
+            "jc_eq_missing_cond_arrow",
+            details="生成物中无气体，不应错误标注 ↑。",
+            expected_answer="",
+        )
 
     # Rule (c) & (d): Precipitates ↓
-    lhs_has_insol = any(_species_solubility_status(c) == "I" or (c in METAL_OXIDES) for c in lhs_canons)
-    rhs_precips = [c for c in rhs_canons if _species_solubility_status(c) == "I" or c in JCHEM_EXTRA_INSOLUBLE_PRECIPS]
+    lhs_has_insol = any(
+        _species_solubility_status(c) == "I" or (c in METAL_OXIDES) for c in lhs_canons
+    )
+    rhs_precips = [
+        c
+        for c in rhs_canons
+        if _species_solubility_status(c) == "I" or c in JCHEM_EXTRA_INSOLUBLE_PRECIPS
+    ]
     if resolved_medium == "solid_or_gas" and rhs_has_down:
-        return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details="非溶液（固相/气相）反应产物严禁标注沉淀符号 ↓。", expected_answer="")
+        return resolved_medium, _sv_fail(
+            "jc_eq_missing_cond_arrow",
+            details="非溶液（固相/气相）反应产物严禁标注沉淀符号 ↓。",
+            expected_answer="",
+        )
     if resolved_medium == "aqueous":
         if rhs_precips and not lhs_has_insol and not rhs_has_down:
-            return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details=f"溶液中生成难溶沉淀 {rhs_precips[0]}，应标注 ↓。", expected_answer="")
+            return resolved_medium, _sv_fail(
+                "jc_eq_missing_cond_arrow",
+                details=f"溶液中生成难溶沉淀 {rhs_precips[0]}，应标注 ↓。",
+                expected_answer="",
+            )
         if not rhs_precips and rhs_has_down:
-            return resolved_medium, _sv_fail("jc_eq_missing_cond_arrow", details="产物中不存在难溶沉淀（微溶物/单质不标 ↓），不应标注 ↓。", expected_answer="")
+            return resolved_medium, _sv_fail(
+                "jc_eq_missing_cond_arrow",
+                details="产物中不存在难溶沉淀（微溶物/单质不标 ↓），不应标注 ↓。",
+                expected_answer="",
+            )
 
     return resolved_medium, None
 
@@ -1392,13 +1910,28 @@ def _aluminate_sides_equiv(
 
 
 _FIXED_OX_STATES: dict[str, float] = {
-    "Li": 1.0, "Na": 1.0, "K": 1.0, "Rb": 1.0, "Cs": 1.0, "Fr": 1.0,
-    "Be": 2.0, "Mg": 2.0, "Ca": 2.0, "Sr": 2.0, "Ba": 2.0, "Ra": 2.0,
-    "Al": 3.0, "Zn": 2.0, "Ag": 1.0, "F": -1.0,
+    "Li": 1.0,
+    "Na": 1.0,
+    "K": 1.0,
+    "Rb": 1.0,
+    "Cs": 1.0,
+    "Fr": 1.0,
+    "Be": 2.0,
+    "Mg": 2.0,
+    "Ca": 2.0,
+    "Sr": 2.0,
+    "Ba": 2.0,
+    "Ra": 2.0,
+    "Al": 3.0,
+    "Zn": 2.0,
+    "Ag": 1.0,
+    "F": -1.0,
 }
 
 
-def _estimate_species_ox_states(canon: str, atoms: dict[str, int], charge: int, coeff: int) -> dict[str, float]:
+def _estimate_species_ox_states(
+    canon: str, atoms: dict[str, int], charge: int, coeff: int
+) -> dict[str, float]:
     if canon == "e^1-" or not atoms or coeff <= 0:
         return {}
     unit_at = {el: cnt // coeff for el, cnt in atoms.items()}
@@ -1412,7 +1945,9 @@ def _estimate_species_ox_states(canon: str, atoms: dict[str, int], charge: int, 
         if el in _FIXED_OX_STATES:
             known[el] = _FIXED_OX_STATES[el]
     if "H" in unit_at and "H" not in known:
-        if len(unit_at) == 2 and any(el in _FIXED_OX_STATES and _FIXED_OX_STATES[el] > 0 for el in unit_at):
+        if len(unit_at) == 2 and any(
+            el in _FIXED_OX_STATES and _FIXED_OX_STATES[el] > 0 for el in unit_at
+        ):
             known["H"] = -1.0
         else:
             known["H"] = 1.0
@@ -1532,13 +2067,14 @@ def verify_chemical_equation(
                     zh=zh,
                 )
 
-    has_electrons = (
-        any(c == "e^1-" for _, c, _, _ in stu_lhs + stu_rhs)
-        or (exp_parsed is not None and any(c == "e^1-" for _, c, _, _ in exp_parsed[0] + exp_parsed[1]))
+    has_electrons = any(c == "e^1-" for _, c, _, _ in stu_lhs + stu_rhs) or (
+        exp_parsed is not None and any(c == "e^1-" for _, c, _, _ in exp_parsed[0] + exp_parsed[1])
     )
 
     if stu_lhs_at != stu_rhs_at:
-        diff_elems = sorted(k for k in (set(stu_lhs_at) | set(stu_rhs_at)) if stu_lhs_at[k] != stu_rhs_at[k])
+        diff_elems = sorted(
+            k for k in (set(stu_lhs_at) | set(stu_rhs_at)) if stu_lhs_at[k] != stu_rhs_at[k]
+        )
         return _sv_fail(
             "jc_eq_atom_unbalanced" if subject_id == "j_chem" else "hc_atom_not_balanced",
             details=f"原子不守恒（未配平元素: {', '.join(diff_elems)}）。",
@@ -1548,7 +2084,9 @@ def verify_chemical_equation(
 
     if stu_lhs_ch != stu_rhs_ch:
         return _sv_fail(
-            "hc_redox_e_not_balanced" if (has_electrons and subject_id != "j_chem") else "hc_charge_not_balanced",
+            "hc_redox_e_not_balanced"
+            if (has_electrons and subject_id != "j_chem")
+            else "hc_charge_not_balanced",
             details=f"电荷/得失电子不守恒（左端总电荷 {stu_lhs_ch}，右端总电荷 {stu_rhs_ch}）。",
             expected_answer=expected_eq,
             zh=zh,
@@ -1573,7 +2111,9 @@ def verify_chemical_equation(
         if eff_req_rev is None and subject_id != "j_chem" and exp_meta["arrow_kind"] == "⇌":
             eff_req_rev = True
         eff_forbid_gp = forbid_gas_precip or (
-            subject_id != "j_chem" and exp_meta["arrow_kind"] == "⇌" and not exp_meta["gas_precip_flags"]
+            subject_id != "j_chem"
+            and exp_meta["arrow_kind"] == "⇌"
+            and not exp_meta["gas_precip_flags"]
         )
 
         if eff_forbid_gp and stu_meta["gas_precip_flags"] and subject_id != "j_chem":
@@ -1585,7 +2125,8 @@ def verify_chemical_equation(
             )
 
         species_exact = (exp_lhs_map == stu_lhs_map and exp_rhs_map == stu_rhs_map) or (
-            subject_id != "j_chem" and _aluminate_sides_equiv(exp_lhs_map, exp_rhs_map, stu_lhs_map, stu_rhs_map)
+            subject_id != "j_chem"
+            and _aluminate_sides_equiv(exp_lhs_map, exp_rhs_map, stu_lhs_map, stu_rhs_map)
         )
 
         if not species_exact:
@@ -1599,10 +2140,20 @@ def verify_chemical_equation(
                     zh=zh,
                 )
             # Detect H2O / H+ / OH- medium swap in redox / electrode equations only
-            is_redox_ctx = has_electrons or _is_redox_equation(exp_lhs, exp_rhs) or _is_redox_equation(stu_lhs, stu_rhs)
-            if subject_id != "j_chem" and is_redox_ctx and (
-                ("H^1+" in exp_lhs_map or "H^1+" in exp_rhs_map) and ("OH^1-" in stu_lhs_map or "OH^1-" in stu_rhs_map)
-                or ("OH^1-" in exp_lhs_map or "OH^1-" in exp_rhs_map) and ("H^1+" in stu_lhs_map or "H^1+" in stu_rhs_map)
+            is_redox_ctx = (
+                has_electrons
+                or _is_redox_equation(exp_lhs, exp_rhs)
+                or _is_redox_equation(stu_lhs, stu_rhs)
+            )
+            if (
+                subject_id != "j_chem"
+                and is_redox_ctx
+                and (
+                    ("H^1+" in exp_lhs_map or "H^1+" in exp_rhs_map)
+                    and ("OH^1-" in stu_lhs_map or "OH^1-" in stu_rhs_map)
+                    or ("OH^1-" in exp_lhs_map or "OH^1-" in exp_rhs_map)
+                    and ("H^1+" in stu_lhs_map or "H^1+" in stu_rhs_map)
+                )
             ):
                 return _sv_fail(
                     "hc_redox_medium_pad_err",
@@ -1619,7 +2170,9 @@ def verify_chemical_equation(
 
         if eff_req_rev is True and stu_meta["arrow_kind"] != "⇌":
             return _sv_fail(
-                "jc_eq_missing_cond_arrow" if subject_id == "j_chem" else "hc_hydrolysis_eq_arrow_err",
+                "jc_eq_missing_cond_arrow"
+                if subject_id == "j_chem"
+                else "hc_hydrolysis_eq_arrow_err",
                 details="该反应/水解/电离过程应使用可逆符号 ⇌。",
                 expected_answer=expected_eq,
                 zh=zh,
@@ -1647,7 +2200,11 @@ def verify_chemical_equation(
         return arrow_err
 
     if expected_eq and require_arrows:
-        if exp_parsed is not None and exp_parsed[2]["gas_precip_flags"] and not exp_parsed[2]["gas_precip_flags"].issubset(stu_meta["gas_precip_flags"]):
+        if (
+            exp_parsed is not None
+            and exp_parsed[2]["gas_precip_flags"]
+            and not exp_parsed[2]["gas_precip_flags"].issubset(stu_meta["gas_precip_flags"])
+        ):
             return _sv_fail(
                 "jc_eq_missing_cond_arrow",
                 details=f"缺少气体/沉淀符号: {', '.join(sorted(exp_parsed[2]['gas_precip_flags']))}。",
@@ -1657,12 +2214,14 @@ def verify_chemical_equation(
 
     res = _sv_ok("化学方程式原子守恒、电荷守恒且物种计量匹配。", expected_eq, student_eq)
     det = dict(res.details or {})
-    det.update({
-        "conditions": sorted(stu_meta["conditions"]),
-        "condition_ok": True,
-        "arrows_ok": True,
-        "resolved_medium": resolved_medium,
-    })
+    det.update(
+        {
+            "conditions": sorted(stu_meta["conditions"]),
+            "condition_ok": True,
+            "arrows_ok": True,
+            "resolved_medium": resolved_medium,
+        }
+    )
     return StemVerifyResult(passed=True, tier="stem_chemistry", zero_spoiler_hint="", details=det)
 
 
@@ -1684,12 +2243,39 @@ _ALLOTROPE_ATOMICITY_PAIRS: dict[str, tuple[tuple[int, int], ...]] = {
     "I": ((1, 2),),
 }
 _DIATOMIC_HETERONUC_WL: frozenset[str] = frozenset({"CO", "NO", "HF", "HI"})
-_HOMONUCLEAR_MOL_WL: frozenset[str] = frozenset({
-    "H2", "N2", "O2", "O3", "F2", "Cl2", "Br2", "I2", "P4", "S2", "S4", "S6", "S8", "C60",
-})
-_CONC_HOMONUCLEAR_WL: frozenset[str] = frozenset({
-    "H2", "O2", "N2", "F2", "Cl2", "Br2", "I2", "S2", "O3", "P4", "S8",
-})
+_HOMONUCLEAR_MOL_WL: frozenset[str] = frozenset(
+    {
+        "H2",
+        "N2",
+        "O2",
+        "O3",
+        "F2",
+        "Cl2",
+        "Br2",
+        "I2",
+        "P4",
+        "S2",
+        "S4",
+        "S6",
+        "S8",
+        "C60",
+    }
+)
+_CONC_HOMONUCLEAR_WL: frozenset[str] = frozenset(
+    {
+        "H2",
+        "O2",
+        "N2",
+        "F2",
+        "Cl2",
+        "Br2",
+        "I2",
+        "S2",
+        "O3",
+        "P4",
+        "S8",
+    }
+)
 _CONC_DIATOMIC_WL: frozenset[str] = frozenset({"CO", "NO", "HF", "HI", "KI", "KF"})
 _DIMER_CHNOSP: frozenset[str] = frozenset({"C", "H", "N", "O", "S", "P"})
 
@@ -1769,8 +2355,16 @@ def _is_unlabeled_chem_equation(s: str) -> bool:
                 return False
             ratios_lr = {r_unit[e] / l_unit[e] for e in l_unit}
             ratios_rl = {l_unit[e] / r_unit[e] for e in l_unit}
-            valid_lr = len(ratios_lr) == 1 and next(iter(ratios_lr)).is_integer() and next(iter(ratios_lr)) >= 2
-            valid_rl = len(ratios_rl) == 1 and next(iter(ratios_rl)).is_integer() and next(iter(ratios_rl)) >= 2
+            valid_lr = (
+                len(ratios_lr) == 1
+                and next(iter(ratios_lr)).is_integer()
+                and next(iter(ratios_lr)) >= 2
+            )
+            valid_rl = (
+                len(ratios_rl) == 1
+                and next(iter(ratios_rl)).is_integer()
+                and next(iter(ratios_rl)) >= 2
+            )
             if not (valid_lr or valid_rl):
                 return False
 
@@ -1791,9 +2385,15 @@ def _is_unlabeled_chem_equation(s: str) -> bool:
             multi_side = lhs if len(lhs) >= 2 else rhs
             single_side = rhs if len(lhs) >= 2 else lhs
             single_unit_at = {k: v // single_side[0][0] for k, v in single_side[0][2].items()}
-            multi_all_mono = all(sum(v // c for v in at.values()) == 1 for c, _, at, _ in multi_side)
+            multi_all_mono = all(
+                sum(v // c for v in at.values()) == 1 for c, _, at, _ in multi_side
+            )
             single_all_sub1 = all(cnt == 1 for cnt in single_unit_at.values())
-            if multi_all_mono and single_all_sub1 and single_side[0][1] not in _DIATOMIC_HETERONUC_WL:
+            if (
+                multi_all_mono
+                and single_all_sub1
+                and single_side[0][1] not in _DIATOMIC_HETERONUC_WL
+            ):
                 return False
         for coeff, canon, at, ch in all_terms:
             if ch == 0 and len(at) == 1:
@@ -1824,9 +2424,13 @@ def _unwrap_text_commands_for_chem(s: str) -> str:
                         if grp is not None:
                             inner, next_i = grp
                             prefix_s = "".join(out)
-                            if inner and (inner[0].isalnum()) and (
-                                re.search(r"\\[A-Za-z]+$", prefix_s)
-                                or re.search(r"\b(?:log10|log|ln|lg|sqrt)$", prefix_s)
+                            if (
+                                inner
+                                and (inner[0].isalnum())
+                                and (
+                                    re.search(r"\\[A-Za-z]+$", prefix_s)
+                                    or re.search(r"\b(?:log10|log|ln|lg|sqrt)$", prefix_s)
+                                )
                             ):
                                 out.append(" ")
                             out.append(inner)
@@ -1934,7 +2538,9 @@ def _replace_balanced_latex_math_cmds(text: str) -> str:
         while i < n:
             matched = False
             for fcmd in (r"\dfrac", r"\tfrac", r"\frac"):
-                if cur.startswith(fcmd, i) and (i + len(fcmd) == n or not cur[i + len(fcmd)].isalpha()):
+                if cur.startswith(fcmd, i) and (
+                    i + len(fcmd) == n or not cur[i + len(fcmd)].isalpha()
+                ):
                     j = i + len(fcmd)
                     while j < n and cur[j].isspace():
                         j += 1
@@ -2010,14 +2616,13 @@ def _replace_conc_expressions(text: str) -> str:
     i = 0
     n = len(text)
     while i < n:
-        if (
-            text[i] == "c"
-            and (i == 0 or not (text[i - 1].isalpha() or text[i - 1] == "_"))
-        ):
+        if text[i] == "c" and (i == 0 or not (text[i - 1].isalpha() or text[i - 1] == "_")):
             m_pow = re.match(r"c(?:\^\{\s*(\d+)\s*\}|\^(\d+)|([²³]))?\s*\(", text[i:])
             if m_pow:
-                exp_s = m_pow.group(1) or m_pow.group(2) or (
-                    "2" if m_pow.group(3) == "²" else "3" if m_pow.group(3) == "³" else ""
+                exp_s = (
+                    m_pow.group(1)
+                    or m_pow.group(2)
+                    or ("2" if m_pow.group(3) == "²" else "3" if m_pow.group(3) == "³" else "")
                 )
                 paren_pos = i + m_pow.end() - 1
                 grp = read_group(text, paren_pos, "(", ")")
@@ -2047,17 +2652,26 @@ def _replace_conc_expressions(text: str) -> str:
                 unwrapped_inner = _unwrap_text_commands_for_chem(inner_s)
                 sp_p = parse_species(unwrapped_inner)
                 is_conc = False
-                if "(c_" not in inner_s and "c_" not in inner_s and not re.search(r"[*/=()]|\s+[+-]\s+", inner_s):
+                if (
+                    "(c_" not in inner_s
+                    and "c_" not in inner_s
+                    and not re.search(r"[*/=()]|\s+[+-]\s+", inner_s)
+                ):
                     if sp_p is not None and sp_p[0] == 1:
                         is_conc = True
-                    elif re.fullmatch(r"[A-Z][A-Za-z0-9_\\{}\^]*(?:\^\{?\d*[+-]\}?|[+-])?", unwrapped_inner.replace(" ", "")):
+                    elif re.fullmatch(
+                        r"[A-Z][A-Za-z0-9_\\{}\^]*(?:\^\{?\d*[+-]\}?|[+-])?",
+                        unwrapped_inner.replace(" ", ""),
+                    ):
                         is_conc = True
                 if is_conc:
                     canon_id = f"c_{_canonicalize_conc_species(inner_s)}"
                     m_tail = re.match(r"\s*(?:\^\{\s*(\d+)\s*\}|\^(\d+)|([²³]))", cur[next_i:])
                     if m_tail:
-                        exp_s = m_tail.group(1) or m_tail.group(2) or (
-                            "2" if m_tail.group(3) == "²" else "3"
+                        exp_s = (
+                            m_tail.group(1)
+                            or m_tail.group(2)
+                            or ("2" if m_tail.group(3) == "²" else "3")
                         )
                         out2.append(f"({canon_id}**{exp_s})")
                         i = next_i + m_tail.end()
@@ -2106,8 +2720,9 @@ def _chem_ast_to_sympy(expr: str) -> Any:
     except Exception:
         return None
 
+    deadline = time.monotonic() + 0.25
     clean = str(expr or "").strip()
-    if not clean:
+    if not clean or not _bounded_math_text(clean, 2048, scalar=True):
         return None
     if _is_chem_structural_formula(clean):
         return None
@@ -2117,7 +2732,9 @@ def _chem_ast_to_sympy(expr: str) -> Any:
         clean = clean[2:-2].strip()
     elif clean.startswith("$") and clean.endswith("$") and len(clean) >= 2:
         clean = clean[1:-1].strip()
-    elif (clean.startswith(r"\(") and clean.endswith(r"\)")) or (clean.startswith(r"\[") and clean.endswith(r"\]")):
+    elif (clean.startswith(r"\(") and clean.endswith(r"\)")) or (
+        clean.startswith(r"\[") and clean.endswith(r"\]")
+    ):
         clean = clean[2:-2].strip()
     clean = re.sub(r"\\(?:left|right|[Bb]ig+[lr]?)\b", "", clean)
     clean = clean.replace("−", "-").replace("–", "-").replace("—", "-")
@@ -2146,6 +2763,12 @@ def _chem_ast_to_sympy(expr: str) -> Any:
     clean = unicodedata.normalize("NFKC", clean)
     clean = clean.replace("−", "-").replace("–", "-")
     clean = re.sub(r"(?<![A-Za-z])N_?\{?A\}?(?![A-Za-z0-9])", "NA", clean)
+    if (
+        not _bounded_math_text(clean, 4096, scalar=True)
+        or re.search(r"(?<!\w)_num\d+", clean)
+        or time.monotonic() >= deadline
+    ):
+        return None
     clean = _replace_conc_expressions(clean)
 
     # Stage 3: Variable subscripts, powers, exact Decimal/sci literals, unparenthesized log wrapping, implicit *
@@ -2160,7 +2783,7 @@ def _chem_ast_to_sympy(expr: str) -> Any:
             d = Decimal(dec_str)
         except InvalidOperation:
             return dec_str
-        if not d.is_finite() or (d != 0 and abs(d.adjusted()) > 1000):
+        if not d.is_finite() or abs(d.adjusted()) > 1000:
             raise ValueError("Decimal magnitude out of bounds")
         tok = f"_num{len(num_cache)}"
         fr = Fraction(d)
@@ -2168,8 +2791,14 @@ def _chem_ast_to_sympy(expr: str) -> Any:
         return tok
 
     try:
-        clean = re.sub(r"(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![A-Za-z0-9_])", lambda m: _cache_dec(f"{m.group(1)}e{m.group(2)}"), clean)
-        clean = re.sub(r"(?<![A-Za-z0-9_])\d+\.\d+(?![A-Za-z0-9_])", lambda m: _cache_dec(m.group(0)), clean)
+        clean = re.sub(
+            r"(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![A-Za-z0-9_])",
+            lambda m: _cache_dec(f"{m.group(1)}e{m.group(2)}"),
+            clean,
+        )
+        clean = re.sub(
+            r"(?<![A-Za-z0-9_])\d+\.\d+(?![A-Za-z0-9_])", lambda m: _cache_dec(m.group(0)), clean
+        )
     except ValueError:
         return None
 
@@ -2205,21 +2834,45 @@ def _chem_ast_to_sympy(expr: str) -> Any:
 
     # Stage 4: Safe bounded AST conversion
     try:
+        if (
+            len(clean) > 4096
+            or "\\" in clean
+            or time.monotonic() >= deadline
+            or not clean.isascii()
+        ):
+            return None
         tree = ast.parse(clean, mode="eval")
-    except SyntaxError:
+        if not _within_calc_ast_budget(tree):
+            return None
+    except (SyntaxError, RecursionError, ValueError, OverflowError):
         return None
 
     _ALLOWED_FUNCS = {"log10", "log", "ln", "lg", "sqrt"}
 
     def _conv(node: ast.AST, depth: int) -> Any:
-        if depth > 12:
-            raise ValueError("AST depth exceeded")
+        if depth > 12 or time.monotonic() >= deadline:
+            raise ValueError("Chemistry expression budget exhausted")
+        value = _convert(node, depth)
+        if value.has(sp.oo, -sp.oo, sp.nan, sp.zoo) or (value.is_number and value.is_real is False):
+            raise ValueError("Non-real or nonfinite chemistry subexpression")
+        if value.is_Rational and max(int(value.p).bit_length(), int(value.q).bit_length()) > 3325:
+            raise ValueError("Oversized chemistry rational")
+        if value.is_Pow and value.exp.is_Integer and abs(value.exp) > 20 and value.base != 10:
+            raise ValueError("Excessive combined power")
+        if value.has(sp.Add) and _est_terms(value) > 64:
+            raise ValueError("Expression expansion exceeds budget")
+        return value
+
+    def _convert(node: ast.AST, depth: int) -> Any:
         if isinstance(node, ast.Expression):
             return _conv(node.body, depth + 1)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
-            if isinstance(node.value, int) and node.value.bit_length() > 3325:
-                raise ValueError("Integer bit-width exceeded")
-            return sp.Rational(str(node.value))
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            literal = ast.get_source_segment(clean, node) or ""
+            if not re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", literal):
+                raise ValueError("Invalid number")
+            if isinstance(node.value, int):
+                return sp.Integer(node.value)
+            return num_cache[_cache_dec(literal)]
         if isinstance(node, ast.UnaryOp):
             v = _conv(node.operand, depth + 1)
             if isinstance(node.op, ast.UAdd):
@@ -2231,37 +2884,67 @@ def _chem_ast_to_sympy(expr: str) -> Any:
             left = _conv(node.left, depth + 1)
             right = _conv(node.right, depth + 1)
             if isinstance(node.op, ast.Add):
-                return left + right
+                return _fold_constant_logs(left + right, sp)
             if isinstance(node.op, ast.Sub):
-                return left - right
+                return _fold_constant_logs(left - right, sp)
             if isinstance(node.op, ast.Mult):
                 return left * right
             if isinstance(node.op, ast.Div):
-                if right == 0:
+                if right.is_zero or (right.is_number and right.is_zero is not False):
                     raise ZeroDivisionError()
                 return left / right
             if isinstance(node.op, ast.Pow):
-                if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Pow):
-                    raise ValueError("Nested power rejected")
                 max_exp = 1000 if left == 10 else 20
+                _check_exponent_offset(right, max_exp, sp)
                 if right.is_number:
                     exp_f = float(right)
-                    if abs(exp_f) > max_exp:
-                        raise ValueError("Exponent too large")
-                    if left.is_number and left != 0:
+                    if (
+                        not math.isfinite(exp_f)
+                        or abs(exp_f) > max_exp
+                        or (
+                            exp_f <= 0
+                            and (left.is_zero or (left.is_number and left.is_zero is not False))
+                        )
+                    ):
+                        raise ValueError("Exponent out of bounds")
+                    if left.is_Rational and right.is_Integer:
+                        bits = max(int(left.p).bit_length(), int(left.q).bit_length())
+                        if (bits - 1) * abs(int(right)) > 3325:
+                            raise ValueError("Power would allocate an oversized fraction")
+                    if left.is_number and not left.is_zero:
                         try:
                             mag_left = math.log10(abs(float(left)))
                         except (OverflowError, ValueError):
                             mag_left = float(sp.log(sp.Abs(left), 10).evalf())
-                        if abs(exp_f * mag_left) > 1000.5:
+                        if not math.isfinite(mag_left) or abs(exp_f * mag_left) > 1000.5:
                             raise ValueError("Power magnitude exceeds 1000.5")
-                return left ** right
+                elif any(abs(integer) > 1000 for integer in right.atoms(sp.Integer)):
+                    raise ValueError("Symbolic exponent too large")
+                return left**right
             raise ValueError("Unsupported bin op")
         if isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name) or node.func.id not in _ALLOWED_FUNCS or node.keywords:
+            if (
+                not isinstance(node.func, ast.Name)
+                or node.func.id not in _ALLOWED_FUNCS
+                or node.keywords
+            ):
                 raise ValueError("Unsupported function call")
             args = [_conv(a, depth + 1) for a in node.args]
             fn = node.func.id
+            if args and fn in {"log10", "lg", "log", "ln"}:
+                if (
+                    args[0].is_positive is False
+                    or (args[0].is_number and not args[0].is_positive)
+                    or (
+                        len(args) > 1
+                        and (
+                            args[1].is_positive is False
+                            or args[1] == 1
+                            or (args[1].is_number and (args[1] - 1).is_zero is not False)
+                        )
+                    )
+                ):
+                    raise ValueError("Invalid logarithm")
             if fn in ("log10", "lg") and len(args) == 1:
                 return sp.log(args[0], 10)
             if fn == "log":
@@ -2283,7 +2966,8 @@ def _chem_ast_to_sympy(expr: str) -> Any:
         raise ValueError("Unsupported AST node")
 
     try:
-        return _conv(tree, 0)
+        result = _conv(tree, 0)
+        return result if time.monotonic() < deadline else None
     except Exception:
         return None
 
@@ -2304,7 +2988,7 @@ def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
     from decimal import localcontext
 
     t = str(s or "").strip()
-    if not t:
+    if not t or not _bounded_math_text(t, 2048, scalar=True):
         return None
     if t.startswith("$$") and t.endswith("$$") and len(t) >= 4:
         t = t[2:-2].strip()
@@ -2321,6 +3005,8 @@ def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
     t = t.replace("−", "-").replace("–", "-").replace("—", "-")
     t = t.replace("×", "*").replace("·", "*").replace("⋅", "*").replace("•", "*")
     t = t.replace(r"\times", "*").replace(r"\cdot", "*").replace(r"\div", "/")
+    if not _bounded_math_text(t, 4096, scalar=True):
+        return None
     # Collapse spaces around *, /, ^ and unwrap ^{...} before unit suffix stripping
     t = re.sub(r"\s*([*/^])\s*", r"\1", t)
     t = re.sub(r"\^\{\s*([^{}]+?)\s*\}", lambda m: "^" + re.sub(r"\s+", "", m.group(1)), t)
@@ -2338,7 +3024,9 @@ def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
         t_ns = t_ns[:-1]
 
     # \frac{a}{b} or a/b
-    m_frac = re.fullmatch(r"([+-]?)\\?(?:d|t)?frac\{([+-]?\d+(?:\.\d+)?)\}\{([+-]?\d+(?:\.\d+)?)\}", t_ns)
+    m_frac = re.fullmatch(
+        r"([+-]?)\\?(?:d|t)?frac\{([+-]?\d+(?:\.\d+)?)\}\{([+-]?\d+(?:\.\d+)?)\}", t_ns
+    )
     if m_frac:
         sign = Decimal(-1) if m_frac.group(1) == "-" else Decimal(1)
         try:
@@ -2382,7 +3070,7 @@ def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
 
     try:
         d = Decimal(t_ns)
-        if not d.is_finite() or (d != 0 and abs(d.adjusted()) > 1000):
+        if not d.is_finite() or abs(d.adjusted()) > 1000:
             return None
         return d
     except InvalidOperation:
@@ -2396,23 +3084,31 @@ def _infer_numeric_track(
     problem_context: dict[str, Any] | None = None,
 ) -> str:
     """Infer one of 3 Decimal tracks: 'log' (abs 0.02), 'sci_rel'/'linear_rel' (rel 0.015), 'exact_int' (0)."""
-    if problem_context and problem_context.get("numeric_scale") in ("log", "sci_rel", "linear_rel", "exact_int"):
+    if problem_context and problem_context.get("numeric_scale") in (
+        "log",
+        "sci_rel",
+        "linear_rel",
+        "exact_int",
+    ):
         return str(problem_context["numeric_scale"])
     q = str(question or "")
     e = str(expected or "")
     if checker == "check_ph_mixing" or (
-        ("pH" in q or "pOH" in q)
-        and "×10" not in e
-        and "*10" not in e
-        and "mol/L" not in e
+        ("pH" in q or "pOH" in q) and "×10" not in e and "*10" not in e and "mol/L" not in e
     ):
         if "×10" not in e and "*10" not in e and "e-" not in e.lower():
             return "log"
     if any(tok in e for tok in ("×10", "*10", "10^", "e-", "E-", "e+", "E+")):
         return "sci_rel"
-    if checker in ("check_electron_config", "check_vsepr_hybrid", "check_organic_valence") and re.fullmatch(r"[+-]?\d+", e.strip()):
+    if checker in (
+        "check_electron_config",
+        "check_vsepr_hybrid",
+        "check_organic_valence",
+    ) and re.fullmatch(r"[+-]?\d+", e.strip()):
         return "exact_int"
-    if re.search(r"(?:配位数|手性碳|未成对电子|等价氢|同分异构体|孤电子对|σ键|π键)(?:个数|数目|数|种数)?", q) and re.fullmatch(r"[+-]?\d+", e.strip()):
+    if re.search(
+        r"(?:配位数|手性碳|未成对电子|等价氢|同分异构体|孤电子对|σ键|π键)(?:个数|数目|数|种数)?", q
+    ) and re.fullmatch(r"[+-]?\d+", e.strip()):
         return "exact_int"
     return "linear_rel"
 
@@ -2449,7 +3145,9 @@ _POLY_MISSING_PAREN_RE = re.compile(
     r"(?:OH|NO3|NO2|SO4|SO3|CO3|HCO3|PO4|H2PO4|HPO4|NH4|CH3COO|MnO4|ClO3|ClO4)\d+"
 )
 _HYPOCHLORITE_CHLORATE_RE = re.compile(r"^(?:(?:Ca|Mg|Ba|Zn|Fe|Cu|Hg|Pb)ClO2|(?:Al|Fe)ClO3)$")
-_FLAT_WRONG_FORMULA_SET = frozenset({"CaO2H2", "BaO2H2", "MgO2H2", "CuO2H2", "FeO3H3", "AlO3H3", "N2H4O3", "NH4NO3_bad"})
+_FLAT_WRONG_FORMULA_SET = frozenset(
+    {"CaO2H2", "BaO2H2", "MgO2H2", "CuO2H2", "FeO3H3", "AlO3H3", "N2H4O3", "NH4NO3_bad"}
+)
 
 
 def _try_json_ctx(raw: str, problem_context: dict[str, Any] | None) -> dict[str, Any]:
@@ -2495,6 +3193,7 @@ def _check_inorganic_valence_balance(core_body: str, atoms: dict[str, int]) -> b
                 if v1 * c1 + v2 * c2 == 0 and v1 * v2 < 0:
                     return True
         return False
+
     # Ternary/quaternary core: must decompose via JCHEM_RADICALS (no bare atom fallback!)
     def _decompose(body: str) -> list[tuple[int, int]] | None:
         # Match acetate salt prefix CH3COO...
@@ -2512,9 +3211,13 @@ def _check_inorganic_valence_balance(core_body: str, atoms: dict[str, int]) -> b
             if cat_part == "NH4" and ac_cnt == 1:
                 return [(+1, 1), (-1, 1)]
         # Match cation/NH4 prefix + anion/radical tail
-        for rad, (rad_chg, _) in sorted(JCHEM_RADICALS.items(), key=lambda kv: len(kv[0]), reverse=True):
+        for rad, (rad_chg, _) in sorted(
+            JCHEM_RADICALS.items(), key=lambda kv: len(kv[0]), reverse=True
+        ):
             # e.g. ...SO4 or ...(SO4)2
-            m_tail = re.fullmatch(rf"(.+?)(?:\(({re.escape(rad)})\)(\d+)|({re.escape(rad)}))$", body)
+            m_tail = re.fullmatch(
+                rf"(.+?)(?:\(({re.escape(rad)})\)(\d+)|({re.escape(rad)}))$", body
+            )
             if not m_tail:
                 continue
             cat_str = m_tail.group(1)
@@ -2531,7 +3234,11 @@ def _check_inorganic_valence_balance(core_body: str, atoms: dict[str, int]) -> b
                 el = m_el.group(1)
                 c_cnt = int(m_el.group(2)) if m_el.group(2) else 1
                 for v in JCHEM_COMMON_VALENCES[el]:
-                    if v > 0 and v * c_cnt + rad_cnt * rad_chg == 0 and math.gcd(c_cnt, rad_cnt) == 1:
+                    if (
+                        v > 0
+                        and v * c_cnt + rad_cnt * rad_chg == 0
+                        and math.gcd(c_cnt, rad_cnt) == 1
+                    ):
                         return [(v, c_cnt), (rad_chg, rad_cnt)]
         # Match NH4 + halide e.g. NH4Cl
         m_nhx = re.fullmatch(r"(?:\(NH4\)(\d+)|NH4)([A-Z][a-z]?)(\d*)", body)
@@ -2560,7 +3267,12 @@ def verify_formula_valence(
     exp_raw = str(expected_formula or "").strip()
 
     if not stu_raw:
-        return _sv_fail("jc_valence_sum_nonzero", details="化学式或化合价作答为空。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "jc_valence_sum_nonzero",
+            details="化学式或化合价作答为空。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Valence mark mode (\overset{+2}{\text{Mg}}\text{O}, \overset{-1}{\text{OH}}, or direct +2)
     if mode == "valence_mark" or r"\overset" in stu_raw or re.fullmatch(r"[+-][1-9]\d*|0", stu_raw):
@@ -2580,7 +3292,12 @@ def verify_formula_valence(
         if marks:
             for mk in marks:
                 if not re.fullmatch(r"(?:0|[+-][1-9]\d*)", mk):
-                    return _sv_fail("jc_valence_vs_ion_notation", details=f"化合价标号格式错误（{mk}），符号应在数字前。", expected_answer=exp_raw, zh=zh)
+                    return _sv_fail(
+                        "jc_valence_vs_ion_notation",
+                        details=f"化合价标号格式错误（{mk}），符号应在数字前。",
+                        expected_answer=exp_raw,
+                        zh=zh,
+                    )
             if target_valence_query and target_valence_query in marks:
                 return _sv_ok("元素/原子团化合价标号正确。", exp_raw, stu_raw)
         if re.fullmatch(r"(?:0|[+-][1-9]\d*)", stu_raw) and exp_raw:
@@ -2588,33 +3305,79 @@ def verify_formula_valence(
             if stu_raw == exp_mk:
                 return _sv_ok("化合价数值与正负号完全正确。", exp_raw, stu_raw)
             if stu_raw.lstrip("+-") == exp_mk.lstrip("+-"):
-                return _sv_fail("jc_valence_sum_nonzero", details="化合价正负号相反。", expected_answer=exp_raw, zh=zh)
-            return _sv_fail("jc_valence_sum_nonzero", details=f"化合价计算错误（期望 {exp_mk}，实际 {stu_raw}）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_valence_sum_nonzero",
+                    details="化合价正负号相反。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            return _sv_fail(
+                "jc_valence_sum_nonzero",
+                details=f"化合价计算错误（期望 {exp_mk}，实际 {stu_raw}）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if re.fullmatch(r"\d+[+-]", stu_raw):
-            return _sv_fail("jc_valence_vs_ion_notation", details="混淆了化合价（+2在正上方）与离子电荷（2+在右上角）。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "jc_valence_vs_ion_notation",
+                details="混淆了化合价（+2在正上方）与离子电荷（2+在右上角）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     # Stage 1: Raw shell unwrapping & ion/sub1 notation guard
     shell = _unwrap_ion_guard_shell(stu_raw)
     if not _is_valid_ion_notation(shell):
         if any(tok in shell for tok in ("+", "-", "⁺", "⁻")):
-            return _sv_fail("jc_ion_charge_sign_pos", details="离子电荷写法不规范（如符号在前、未省1、重复++/--或显式下标1）。", expected_answer=exp_raw, zh=zh)
-        return _sv_fail("jc_formula_subscript_mix", details="化学式角标书写不规范（禁止显式下标 1 或非法角标）。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "jc_ion_charge_sign_pos",
+                details="离子电荷写法不规范（如符号在前、未省1、重复++/--或显式下标1）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
+        return _sv_fail(
+            "jc_formula_subscript_mix",
+            details="化学式角标书写不规范（禁止显式下标 1 或非法角标）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     if re.search(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]\s*[A-Za-z]|[A-Za-z]\s*[⁺⁻][A-Za-z]", shell):
-        return _sv_fail("jc_formula_subscript_mix", details="上下标位置错乱。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "jc_formula_subscript_mix", details="上下标位置错乱。", expected_answer=exp_raw, zh=zh
+        )
 
     # Stage 2: parse_species + missing parenthesis + hydrate validation
     ap = parse_species(stu_raw)
     if ap is None:
-        return _sv_fail("jc_formula_subscript_mix", details="化学式无法解析或存在非法元素/空水合物段。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "jc_formula_subscript_mix",
+            details="化学式无法解析或存在非法元素/空水合物段。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
     stu_coeff, stu_canon, stu_atoms, stu_charge = ap
     body_no_chg = stu_canon.split("^", 1)[0]
 
-    if body_no_chg in _FLAT_WRONG_FORMULA_SET or _POLY_MISSING_PAREN_RE.search(body_no_chg) or _HYPOCHLORITE_CHLORATE_RE.search(body_no_chg):
-        return _sv_fail("jc_formula_subscript_mix", details="多原子团角标漏加括号或平铺错式。", expected_answer=exp_raw, zh=zh)
+    if (
+        body_no_chg in _FLAT_WRONG_FORMULA_SET
+        or _POLY_MISSING_PAREN_RE.search(body_no_chg)
+        or _HYPOCHLORITE_CHLORATE_RE.search(body_no_chg)
+    ):
+        return _sv_fail(
+            "jc_formula_subscript_mix",
+            details="多原子团角标漏加括号或平铺错式。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     if mode == "compound" and not exp_raw and (stu_coeff != 1 or stu_charge != 0):
-        return _sv_fail("jc_valence_sum_nonzero", details="化合物模式要求单一中性化学式（无前系数且总电荷为 0）。", expected_answer=exp_raw, zh=zh)
+        return _sv_fail(
+            "jc_valence_sum_nonzero",
+            details="化合物模式要求单一中性化学式（无前系数且总电荷为 0）。",
+            expected_answer=exp_raw,
+            zh=zh,
+        )
 
     # Stage 3: Ion mode
     if stu_charge != 0 or mode == "ion":
@@ -2625,7 +3388,9 @@ def verify_formula_valence(
                     return _sv_ok("离子符号匹配（区分大小写）。", exp_raw, stu_raw)
                 misplaced = re.fullmatch(r"(\d*[A-Z][a-z]?)([₀-₉]+)([+−-])", shell)
                 if misplaced:
-                    as_charge = f"{misplaced[1]}^{misplaced[2].translate(_UNICODE_SUB)}{misplaced[3]}"
+                    as_charge = (
+                        f"{misplaced[1]}^{misplaced[2].translate(_UNICODE_SUB)}{misplaced[3]}"
+                    )
                     if parse_species(as_charge) == ep:
                         return _sv_fail(
                             "jc_ion_charge_sign_pos",
@@ -2633,7 +3398,12 @@ def verify_formula_valence(
                             expected_answer=exp_raw,
                             zh=zh,
                         )
-                return _sv_fail("jc_valence_vs_ion_notation", details=f"离子符号或电荷不匹配（期望 {ep[1]}，实际 {stu_canon}）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_valence_vs_ion_notation",
+                    details=f"离子符号或电荷不匹配（期望 {ep[1]}，实际 {stu_canon}）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
         rad_entry = JCHEM_RADICALS.get(body_no_chg)
         if rad_entry and rad_entry[0] == stu_charge // stu_coeff:
             return _sv_ok("常见原子团离子符号合法。", exp_raw, stu_raw)
@@ -2642,75 +3412,184 @@ def verify_formula_valence(
     if "*" in body_no_chg:
         if body_no_chg not in WHOLE_HYDRATE_WL:
             if body_no_chg.count("*") > 1:
-                return _sv_fail("jc_formula_subscript_mix", details="结晶水合物格式非法（存在多余点号）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details="结晶水合物格式非法（存在多余点号）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             core_part, water_part = body_no_chg.split("*", 1)
             if not re.fullmatch(r"(?:[2-9]|[1-9]\d+)?H2O", water_part):
-                return _sv_fail("jc_formula_subscript_mix", details="结晶水合物尾部必须为合法水分子（禁止 *1H2O 或非水分子）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details="结晶水合物尾部必须为合法水分子（禁止 *1H2O 或非水分子）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             core_sp = parse_species(core_part)
-            if core_sp is None or core_part in ANHYDROUS_COMPOUND_WL or core_part in ("H2O", "CO2", "CH4", "CaO"):
-                return _sv_fail("jc_formula_subscript_mix", details="非盐/碱物质不能组成合法结晶水合物。", expected_answer=exp_raw, zh=zh)
+            if (
+                core_sp is None
+                or core_part in ANHYDROUS_COMPOUND_WL
+                or core_part in ("H2O", "CO2", "CH4", "CaO")
+            ):
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details="非盐/碱物质不能组成合法结晶水合物。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             core_atoms = core_sp[2]
             has_metal_or_nh4 = ("NH4" in core_part) or any(el in JCHEM_METALS for el in core_atoms)
             if not has_metal_or_nh4 or len(core_atoms) < 2:
-                return _sv_fail("jc_formula_subscript_mix", details="水合物核心必须为含金属或铵根的盐/碱。", expected_answer=exp_raw, zh=zh)
-            if len(core_atoms) == 2 and not any(an in core_atoms for an in ("Cl", "Br", "I", "F", "S")):
-                return _sv_fail("jc_formula_subscript_mix", details="二元氧化物/单质不能伪装为结晶水合物。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details="水合物核心必须为含金属或铵根的盐/碱。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            if len(core_atoms) == 2 and not any(
+                an in core_atoms for an in ("Cl", "Br", "I", "F", "S")
+            ):
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details="二元氧化物/单质不能伪装为结晶水合物。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if not _check_inorganic_valence_balance(core_part, core_atoms):
-                return _sv_fail("jc_valence_sum_nonzero", details="水合物无水核心化合价代数和不为 0。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_valence_sum_nonzero",
+                    details="水合物无水核心化合价代数和不为 0。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
     else:
         # Stage 5: Anhydrous core valence & radical decomposition check
         if stu_charge == 0 and not _check_inorganic_valence_balance(body_no_chg, stu_atoms):
-            return _sv_fail("jc_valence_sum_nonzero", details=f"化学式 {body_no_chg} 化合价代数和不为 0 或结构不合法。", expected_answer=exp_raw, zh=zh)
+            return _sv_fail(
+                "jc_valence_sum_nonzero",
+                details=f"化学式 {body_no_chg} 化合价代数和不为 0 或结构不合法。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     if exp_raw:
         ep = parse_species(exp_raw)
         if ep is not None:
-            if ep[0] == stu_coeff and ep[1] == stu_canon and ep[2] == stu_atoms and ep[3] == stu_charge:
+            if (
+                ep[0] == stu_coeff
+                and ep[1] == stu_canon
+                and ep[2] == stu_atoms
+                and ep[3] == stu_charge
+            ):
                 return _sv_ok("化学式/离子符号匹配（区分大小写）。", exp_raw, stu_raw)
             if ep[1].casefold() == stu_canon.casefold() and ep[1] != stu_canon:
-                return _sv_fail("jc_formula_subscript_mix", details=f"元素符号大小写错误（期望 {ep[1]}，实际 {stu_canon}）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details=f"元素符号大小写错误（期望 {ep[1]}，实际 {stu_canon}）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
             if set(ep[2]) == set(stu_atoms) and ep[2] != stu_atoms:
-                return _sv_fail("jc_formula_subscript_mix", details=f"化学式角标配比错误（期望 {ep[1]}，实际 {stu_canon}）。", expected_answer=exp_raw, zh=zh)
-            return _sv_fail("jc_valence_sum_nonzero", details=f"化学式与参考答案不一致（期望 {ep[1]}，实际 {stu_canon}）。", expected_answer=exp_raw, zh=zh)
+                return _sv_fail(
+                    "jc_formula_subscript_mix",
+                    details=f"化学式角标配比错误（期望 {ep[1]}，实际 {stu_canon}）。",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            return _sv_fail(
+                "jc_valence_sum_nonzero",
+                details=f"化学式与参考答案不一致（期望 {ep[1]}，实际 {stu_canon}）。",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
 
     return _sv_ok("化学式与化合价规则合法。", exp_raw, stu_raw)
 
 
-def check_jchem_formula_valence(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_formula_valence(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "compound")
-    exp_f = str(kwargs.get("expected_formula") or ctx.get("expected_formula") or ("" if str(expected).strip().startswith("{") else expected))
+    exp_f = str(
+        kwargs.get("expected_formula")
+        or ctx.get("expected_formula")
+        or ("" if str(expected).strip().startswith("{") else expected)
+    )
     t_query = str(kwargs.get("target_valence_query") or ctx.get("target_valence_query") or "")
     exp_s = str(exp_f or "").strip()
     ans_s = str(answer or "").strip()
     res = verify_formula_valence(ans_s, exp_s, mode=mode, target_valence_query=t_query, zh=zh)
-    if res.passed is False and exp_s and exp_s == ans_s and res.misconception_code == "jc_valence_sum_nonzero":
+    if (
+        res.passed is False
+        and exp_s
+        and exp_s == ans_s
+        and res.misconception_code == "jc_valence_sum_nonzero"
+    ):
         return _sv_ok("化学概念与符号表述一致。", exp_s, ans_s)
     return res
 
 
-def check_jchem_equation(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_equation(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
-    exp_s = str(ctx.get("expected_eq") or ("" if str(expected).strip().startswith("{") else expected) or "").strip()
+    exp_s = str(
+        ctx.get("expected_eq") or ("" if str(expected).strip().startswith("{") else expected) or ""
+    ).strip()
     ans_s = str(answer or "").strip()
     if not ans_s:
-        return _sv_fail("jc_eq_atom_unbalanced", details="方程式作答为空。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "jc_eq_atom_unbalanced", details="方程式作答为空。", expected_answer=exp_s, zh=zh
+        )
 
     # Check raw ion/sub1 traps on stripped equation sides BEFORE stripping
     shell_ans = _unwrap_ion_guard_shell(ans_s)
-    if "C10H21" not in shell_ans and (RAW_ION_SUB1_RE.search(shell_ans) or EXPLICIT_SUB1_BODY_RE.search(shell_ans)):
-        return _sv_fail("jc_formula_subscript_mix", details="化学方程式中禁止出现显式下标 1。", expected_answer=exp_s, zh=zh)
+    if "C10H21" not in shell_ans and (
+        RAW_ION_SUB1_RE.search(shell_ans) or EXPLICIT_SUB1_BODY_RE.search(shell_ans)
+    ):
+        return _sv_fail(
+            "jc_formula_subscript_mix",
+            details="化学方程式中禁止出现显式下标 1。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     # Fe2+ vs Fe3+ trap priority
-    if exp_s and ("FeCl2" in exp_s or "FeSO4" in exp_s or "Fe2+" in exp_s) and any(t in ans_s for t in ("FeCl3", "Fe2(SO4)3", "Fe(NO3)3", "Fe3+")):
-        return _sv_fail("jc_metal_fe_fe3_in_acid", details="铁单质与稀酸/盐溶液置换只能生成亚铁盐（+2 价）。", expected_answer=exp_s, zh=zh)
+    if (
+        exp_s
+        and ("FeCl2" in exp_s or "FeSO4" in exp_s or "Fe2+" in exp_s)
+        and any(t in ans_s for t in ("FeCl3", "Fe2(SO4)3", "Fe(NO3)3", "Fe3+"))
+    ):
+        return _sv_fail(
+            "jc_metal_fe_fe3_in_acid",
+            details="铁单质与稀酸/盐溶液置换只能生成亚铁盐（+2 价）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
-    if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None or any(
-        tok in (exp_s + ans_s) for tok in ("=", "→", "⇌", r"\xlongequal", r"\stackrel", r"\xrightarrow", r"\rightarrow")
+    if (
+        parse_chemical_equation(exp_s) is not None
+        or parse_chemical_equation(ans_s) is not None
+        or any(
+            tok in (exp_s + ans_s)
+            for tok in (
+                "=",
+                "→",
+                "⇌",
+                r"\xlongequal",
+                r"\stackrel",
+                r"\xrightarrow",
+                r"\rightarrow",
+            )
+        )
     ):
         req_cond = bool(kwargs.get("require_conditions", ctx.get("require_conditions", True)))
         req_arr = bool(kwargs.get("require_arrows", ctx.get("require_arrows", True)))
-        exp_conds = frozenset(kwargs.get("expected_conditions") or ctx.get("expected_conditions") or ())
+        exp_conds = frozenset(
+            kwargs.get("expected_conditions") or ctx.get("expected_conditions") or ()
+        )
         med = str(kwargs.get("reaction_medium") or ctx.get("reaction_medium") or "auto")
         return verify_chemical_equation(
             ans_s,
@@ -2727,7 +3606,12 @@ def check_jchem_equation(expected: str, answer: str, *, question: str = "", zh: 
         return _sv_ok("化学定量结果匹配。", exp_s, ans_s)
     if exp_s and exp_s == ans_s:
         return _sv_ok("化学作答匹配。", exp_s, ans_s)
-    return _sv_fail("jc_eq_atom_unbalanced", details=f"作答与参考答案不一致（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
+    return _sv_fail(
+        "jc_eq_atom_unbalanced",
+        details=f"作答与参考答案不一致（期望 {exp_s}，实际 {ans_s}）。",
+        expected_answer=exp_s,
+        zh=zh,
+    )
 
 
 def _extract_salt_parts(salt: str) -> tuple[str, str, int] | None:
@@ -2766,14 +3650,38 @@ def verify_metal_displacement(
         m = metal.strip()
         r = reagent.strip()
         if m in ("K", "Ca", "Na") and r not in ("HCl", "H2SO4"):
-            return _sv_fail("jc_metal_k_ca_na_salt_trap", details="K/Ca/Na 先与水剧烈反应生成碱，不能从盐溶液中直接置换金属。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_k_ca_na_salt_trap",
+                details="K/Ca/Na 先与水剧烈反应生成碱，不能从盐溶液中直接置换金属。",
+                expected_answer=expected,
+                zh=zh,
+            )
         if r in ("AgCl", "BaSO4", "CaCO3"):
-            return _sv_fail("jc_metal_k_ca_na_salt_trap", details=f"难溶盐 {r} 不能与金属发生溶液置换反应。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_k_ca_na_salt_trap",
+                details=f"难溶盐 {r} 不能与金属发生溶液置换反应。",
+                expected_answer=expected,
+                zh=zh,
+            )
         if m == "Fe" and any(t in ans_s for t in ("FeCl3", "Fe2(SO4)3", "Fe(NO3)3", "Fe3+")):
-            return _sv_fail("jc_metal_fe_fe3_in_acid", details="铁置换酸或盐溶液生成亚铁盐（+2 价）。", expected_answer=expected, zh=zh)
-        if m in METAL_ACTIVITY_RANK and METAL_ACTIVITY_RANK[m] > METAL_ACTIVITY_RANK["H"] and r in ("HCl", "H2SO4"):
+            return _sv_fail(
+                "jc_metal_fe_fe3_in_acid",
+                details="铁置换酸或盐溶液生成亚铁盐（+2 价）。",
+                expected_answer=expected,
+                zh=zh,
+            )
+        if (
+            m in METAL_ACTIVITY_RANK
+            and METAL_ACTIVITY_RANK[m] > METAL_ACTIVITY_RANK["H"]
+            and r in ("HCl", "H2SO4")
+        ):
             if "不反应" not in ans_s and "无明显现象" not in ans_s and ans_s != expected:
-                return _sv_fail("jc_metal_activity_cu_acid", details=f"{m} 排在 H 后，不能与稀酸发生置换反应。", expected_answer=expected, zh=zh)
+                return _sv_fail(
+                    "jc_metal_activity_cu_acid",
+                    details=f"{m} 排在 H 后，不能与稀酸发生置换反应。",
+                    expected_answer=expected,
+                    zh=zh,
+                )
         if expected and parse_chemical_equation(expected) and parse_chemical_equation(ans_s):
             return check_jchem_equation(expected, ans_s, zh=zh)
 
@@ -2781,19 +3689,39 @@ def verify_metal_displacement(
         # Case A: direct ranking e.g. "Zn > Fe > Cu"
         toks = [x.strip() for x in re.split(r"[>＞,，、\s]+", ans_s) if x.strip()]
         if toks and all(t in METAL_ACTIVITY_RANK for t in toks):
-            ref_pool = list(metals_pool) if metals_pool else [x.strip() for x in re.split(r"[>＞,，、\s]+", expected) if x.strip() in METAL_ACTIVITY_RANK]
+            ref_pool = (
+                list(metals_pool)
+                if metals_pool
+                else [
+                    x.strip()
+                    for x in re.split(r"[>＞,，、\s]+", expected)
+                    if x.strip() in METAL_ACTIVITY_RANK
+                ]
+            )
             expected_sorted = sorted(ref_pool, key=lambda x: METAL_ACTIVITY_RANK[x])
             if toks == expected_sorted:
                 return _sv_ok("金属活动性排序完全正确。", expected, ans_s)
-            return _sv_fail("jc_metal_activity_cu_acid", details="金属活动性顺序排列错误。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_activity_cu_acid",
+                details="金属活动性顺序排列错误。",
+                expected_answer=expected,
+                zh=zh,
+            )
         # Case B: 3-metal sandwich reagent combination check
         if len(metals_pool) == 3:
             if any(x in ("K", "Ca", "Na", "AgCl", "BaSO4") for x in toks):
-                return _sv_fail("jc_metal_k_ca_na_salt_trap", details="验证方案中严禁使用 K/Ca/Na 置换盐溶液或难溶盐 AgCl。", expected_answer=expected, zh=zh)
+                return _sv_fail(
+                    "jc_metal_k_ca_na_salt_trap",
+                    details="验证方案中严禁使用 K/Ca/Na 置换盐溶液或难溶盐 AgCl。",
+                    expected_answer=expected,
+                    zh=zh,
+                )
             ordered_3 = sorted(metals_pool, key=lambda x: METAL_ACTIVITY_RANK[x])
             hi, mid, lo = ordered_3[0], ordered_3[1], ordered_3[2]
             # Valid sandwich: {hi_metal, lo_metal, mid_salt} or {hi_salt, lo_salt, mid_metal}
-            salts_in = [t for t in toks if t not in metals_pool and _extract_salt_parts(t) is not None]
+            salts_in = [
+                t for t in toks if t not in metals_pool and _extract_salt_parts(t) is not None
+            ]
             metals_in = [t for t in toks if t in metals_pool]
             has_acid = any(t in ("HCl", "H2SO4") for t in toks)
             can_distinguish = False
@@ -2805,19 +3733,38 @@ def verify_metal_displacement(
                 cats = {_extract_salt_parts(s)[0] for s in salts_in}  # type: ignore[index]
                 if metals_in[0] == mid and cats == {hi, lo}:
                     can_distinguish = True
-            elif has_acid and len(metals_in) == 3 and METAL_ACTIVITY_RANK[mid] < METAL_ACTIVITY_RANK["H"] < METAL_ACTIVITY_RANK[lo]:
+            elif (
+                has_acid
+                and len(metals_in) == 3
+                and METAL_ACTIVITY_RANK[mid] < METAL_ACTIVITY_RANK["H"] < METAL_ACTIVITY_RANK[lo]
+            ):
                 # Acid + 3 metals only distinguishes if 1 > H > 2? Actually still ambiguous between hi & mid unless rate compared or mid < H < lo? No, hi & mid both bubble!
                 can_distinguish = False
             if can_distinguish:
                 return _sv_ok("三金属活动性验证夹心方案可唯一确定全序。", expected, ans_s)
-            return _sv_fail("jc_metal_activity_exp_design", details="该试剂组合无法唯一确定三种金属的活动性全序（如两种金属都不与酸反应或均反应）。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_activity_exp_design",
+                details="该试剂组合无法唯一确定三种金属的活动性全序（如两种金属都不与酸反应或均反应）。",
+                expected_answer=expected,
+                zh=zh,
+            )
 
     elif mode == "filtrate_5zone":
         m = metal.strip()
         if m in ("K", "Ca", "Na") or any(_species_solubility_status(s) == "I" for s in salt_list):
-            return _sv_fail("jc_metal_k_ca_na_salt_trap", details="金属为 K/Ca/Na 或混合液含难溶盐，无法按常规金属盐置换区间计算。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_k_ca_na_salt_trap",
+                details="金属为 K/Ca/Na 或混合液含难溶盐，无法按常规金属盐置换区间计算。",
+                expected_answer=expected,
+                zh=zh,
+            )
         if m not in METAL_ACTIVITY_RANK:
-            return _sv_fail("jc_metal_filtrate_order_err", details="未知置换金属。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_filtrate_order_err",
+                details="未知置换金属。",
+                expected_answer=expected,
+                zh=zh,
+            )
         m_rank = METAL_ACTIVITY_RANK[m]
         m_val = METAL_SALT_VALENCE.get(m, 2)
         displaceable: list[tuple[int, str, str, str]] = []
@@ -2836,7 +3783,12 @@ def verify_metal_displacement(
         k = len(distinct_ranks)
         total_zones = 2 * k + 1
         if zone_index < 1 or zone_index > total_zones:
-            return _sv_fail("jc_metal_filtrate_order_err", details=f"区间编号 {zone_index} 超出 1..{total_zones}。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_metal_filtrate_order_err",
+                details=f"区间编号 {zone_index} 超出 1..{total_zones}。",
+                expected_answer=expected,
+                zh=zh,
+            )
         residue: list[str] = []
         filtrate: list[str] = list(spectators)
         # Displace cations sequentially from rank_idx 0..k-1
@@ -2849,7 +3801,11 @@ def verify_metal_displacement(
                 g = math.gcd(m_val, an_chg)
                 mc, ac = an_chg // g, m_val // g
                 m_str = f"{m}{mc if mc > 1 else ''}"
-                a_str = f"({an}){ac}" if ac > 1 and len(re.findall(r'[A-Z]', an)) > 1 else f"{an}{ac if ac > 1 else ''}"
+                a_str = (
+                    f"({an}){ac}"
+                    if ac > 1 and len(re.findall(r"[A-Z]", an)) > 1
+                    else f"{an}{ac if ac > 1 else ''}"
+                )
                 new_salt = f"{m_str}{a_str}"
                 if zone_index >= 2 * idx_r + 1:
                     if new_salt not in filtrate:
@@ -2868,29 +3824,66 @@ def verify_metal_displacement(
         if ans_s.startswith("{") and ans_s.endswith("}"):
             try:
                 ans_obj = json.loads(ans_s)
-                if set(ans_obj.get("residue", [])) == set(residue) and set(ans_obj.get("filtrate", [])) == set(filtrate):
-                    return _sv_ok("混合盐置换区间滤渣与滤液成分精确匹配。", expected, ans_s, )
-                return _sv_fail("jc_metal_filtrate_order_err", details=f"滤渣或滤液成分错误（期望滤渣 {residue}，滤液 {filtrate}）。", expected_answer=expected, zh=zh)
+                if set(ans_obj.get("residue", [])) == set(residue) and set(
+                    ans_obj.get("filtrate", [])
+                ) == set(filtrate):
+                    return _sv_ok(
+                        "混合盐置换区间滤渣与滤液成分精确匹配。",
+                        expected,
+                        ans_s,
+                    )
+                return _sv_fail(
+                    "jc_metal_filtrate_order_err",
+                    details=f"滤渣或滤液成分错误（期望滤渣 {residue}，滤液 {filtrate}）。",
+                    expected_answer=expected,
+                    zh=zh,
+                )
             except Exception:
                 pass
         if expected and ans_s == expected:
             return _sv_ok("混合盐置换滤渣与滤液判断正确。", expected, ans_s)
-        return _sv_fail("jc_metal_filtrate_order_err", details="金属置换优先顺序或临界点滤液滤渣成分错误。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_metal_filtrate_order_err",
+            details="金属置换优先顺序或临界点滤液滤渣成分错误。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     elif mode == "mass_delta":
         if expected and ans_s == expected:
             return _sv_ok("金属置换溶液质量变化判断正确。", expected, ans_s)
-        if any(w in expected for w in ("增大", "增重")) and any(w in ans_s for w in ("减小", "减轻", "不变")):
-            return _sv_fail("jc_metal_mass_change_sol", details="溶液质量变化方向判反（应增大）。", expected_answer=expected, zh=zh)
-        if any(w in expected for w in ("减小", "减轻")) and any(w in ans_s for w in ("增大", "增重", "不变")):
-            return _sv_fail("jc_metal_mass_change_sol", details="溶液质量变化方向判反（应减小）。", expected_answer=expected, zh=zh)
+        if any(w in expected for w in ("增大", "增重")) and any(
+            w in ans_s for w in ("减小", "减轻", "不变")
+        ):
+            return _sv_fail(
+                "jc_metal_mass_change_sol",
+                details="溶液质量变化方向判反（应增大）。",
+                expected_answer=expected,
+                zh=zh,
+            )
+        if any(w in expected for w in ("减小", "减轻")) and any(
+            w in ans_s for w in ("增大", "增重", "不变")
+        ):
+            return _sv_fail(
+                "jc_metal_mass_change_sol",
+                details="溶液质量变化方向判反（应减小）。",
+                expected_answer=expected,
+                zh=zh,
+            )
 
     if expected and ans_s == expected:
         return _sv_ok("金属置换/活动性判断正确。", expected, ans_s)
-    return _sv_fail("jc_metal_activity_cu_acid", details="金属活动性顺序或置换产物判断错误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_metal_activity_cu_acid",
+        details="金属活动性顺序或置换产物判断错误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
-def check_jchem_metal_disp(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_metal_disp(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "")
     if mode:
@@ -2902,16 +3895,30 @@ def check_jchem_metal_disp(expected: str, answer: str, *, question: str = "", zh
             metals_pool=kwargs.get("metals_pool") or ctx.get("metals_pool") or (),
             salt_list=kwargs.get("salt_list") or ctx.get("salt_list") or (),
             zone_index=int(kwargs.get("zone_index") or ctx.get("zone_index") or 0),
-            expected=str(ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)),
+            expected=str(
+                ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)
+            ),
             zh=zh,
         )
     if parse_chemical_equation(expected) and parse_chemical_equation(answer):
-        if "Fe" in expected and any(t in answer for t in ("FeCl3", "Fe2(SO4)3", "Fe(NO3)3", "Fe3+")):
-            return _sv_fail("jc_metal_fe_fe3_in_acid", details="铁与稀酸或硫酸铜置换生成亚铁盐 Fe²⁺。", expected_answer=expected, zh=zh)
+        if "Fe" in expected and any(
+            t in answer for t in ("FeCl3", "Fe2(SO4)3", "Fe(NO3)3", "Fe3+")
+        ):
+            return _sv_fail(
+                "jc_metal_fe_fe3_in_acid",
+                details="铁与稀酸或硫酸铜置换生成亚铁盐 Fe²⁺。",
+                expected_answer=expected,
+                zh=zh,
+            )
         return check_jchem_equation(expected, answer, question=question, zh=zh)
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("金属置换/活动性判断正确。", expected, answer)
-    return _sv_fail("jc_metal_activity_cu_acid", details="金属活动性顺序或置换产物判断错误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_metal_activity_cu_acid",
+        details="金属活动性顺序或置换产物判断错误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def verify_double_displacement(
@@ -2954,7 +3961,9 @@ def verify_double_displacement(
         else:
             if r1 in ACID_INSOLUBLE_SALTS or r2 in ACID_INSOLUBLE_SALTS:
                 occurs = False
-            elif (r1 in VERY_WEAK_ACIDS and _species_solubility_status(r2) == "I") or (r2 in VERY_WEAK_ACIDS and _species_solubility_status(r1) == "I"):
+            elif (r1 in VERY_WEAK_ACIDS and _species_solubility_status(r2) == "I") or (
+                r2 in VERY_WEAK_ACIDS and _species_solubility_status(r1) == "I"
+            ):
                 occurs = False
             else:
                 # Acid-base neutralization or double displacement check
@@ -3025,15 +4034,25 @@ def verify_double_displacement(
         if stu_flag is not None:
             if stu_flag == exp_flag:
                 res = _sv_ok("复分解反应条件判定正确。", expected, ans_s)
-                return StemVerifyResult(passed=True, tier="stem_chemistry", details={**(res.details or {}), **det})
-            return _sv_fail("jc_double_disp_no_driving", details="复分解反应条件或溶解性驱动力判错。", expected_answer=expected, zh=zh)
+                return StemVerifyResult(
+                    passed=True, tier="stem_chemistry", details={**(res.details or {}), **det}
+                )
+            return _sv_fail(
+                "jc_double_disp_no_driving",
+                details="复分解反应条件或溶解性驱动力判错。",
+                expected_answer=expected,
+                zh=zh,
+            )
 
     elif mode == "coexistence":
         ion_list = [x.strip() for x in ions]
         hc = hidden_cond.lower()
         incompatible = False
         if "colorless" in hc or "无色" in hc:
-            if any(x in {"Cu2+", "Cu^2+", "Fe2+", "Fe^2+", "Fe3+", "Fe^3+", "MnO4-", "MnO4^-"} for x in ion_list):
+            if any(
+                x in {"Cu2+", "Cu^2+", "Fe2+", "Fe^2+", "Fe3+", "Fe^3+", "MnO4-", "MnO4^-"}
+                for x in ion_list
+            ):
                 incompatible = True
         if "ph<7" in hc or "酸性" in hc:
             ion_list.append("H+")
@@ -3041,11 +4060,23 @@ def verify_double_displacement(
             ion_list.append("OH-")
         norm_ions = {x.replace("^", "") for x in ion_list}
         for pair in (
-            {"H+", "CO32-"}, {"H+", "HCO3-"}, {"OH-", "NH4+"}, {"H+", "OH-"},
-            {"OH-", "HCO3-"}, {"H+", "PO43-"}, {"H+", "CH3COO-"},
-            {"Ba2+", "SO42-"}, {"Ba2+", "CO32-"}, {"Ca2+", "CO32-"},
-            {"Ag+", "Cl-"}, {"Ag+", "OH-"}, {"Cu2+", "OH-"}, {"Fe3+", "OH-"}, {"Fe2+", "OH-"},
-            {"Mg2+", "OH-"}, {"Al3+", "OH-"},
+            {"H+", "CO32-"},
+            {"H+", "HCO3-"},
+            {"OH-", "NH4+"},
+            {"H+", "OH-"},
+            {"OH-", "HCO3-"},
+            {"H+", "PO43-"},
+            {"H+", "CH3COO-"},
+            {"Ba2+", "SO42-"},
+            {"Ba2+", "CO32-"},
+            {"Ca2+", "CO32-"},
+            {"Ag+", "Cl-"},
+            {"Ag+", "OH-"},
+            {"Cu2+", "OH-"},
+            {"Fe3+", "OH-"},
+            {"Fe2+", "OH-"},
+            {"Mg2+", "OH-"},
+            {"Al3+", "OH-"},
         ):
             if pair.issubset(norm_ions):
                 incompatible = True
@@ -3053,21 +4084,38 @@ def verify_double_displacement(
         stu_co = ans_s.lower() in ("true", "yes", "能", "共存", "可以", "能共存")
         if stu_co == can_coexist:
             return _sv_ok("离子共存与隐含条件判断正确。", expected, ans_s)
-        return _sv_fail("jc_ion_coexist_hidden_jchem", details="遗漏无色或酸碱性隐含条件导致离子共存判错。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_ion_coexist_hidden_jchem",
+            details="遗漏无色或酸碱性隐含条件导致离子共存判错。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     elif mode == "precipitate_id":
         if expected and ans_s == expected:
             return _sv_ok("沉淀颜色与溶酸性鉴别正确。", expected, ans_s)
-        return _sv_fail("jc_salt_precipitate_color_err", details="沉淀颜色、溶酸现象或离子溶液颜色判断错误。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_salt_precipitate_color_err",
+            details="沉淀颜色、溶酸现象或离子溶液颜色判断错误。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     if parse_chemical_equation(expected) and parse_chemical_equation(ans_s):
         return check_jchem_equation(expected, ans_s, zh=zh)
     if expected and expected.strip() == ans_s:
         return _sv_ok("复分解反应/酸碱盐判断正确。", expected, ans_s)
-    return _sv_fail("jc_double_disp_no_driving", details="复分解反应条件或酸碱盐性质判断有误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_double_disp_no_driving",
+        details="复分解反应条件或酸碱盐性质判断有误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
-def check_jchem_double_disp(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_double_disp(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "")
     if mode:
@@ -3078,14 +4126,21 @@ def check_jchem_double_disp(expected: str, answer: str, *, question: str = "", z
             reactants=(str(r_pair[0]), str(r_pair[1])) if len(r_pair) == 2 else ("", ""),
             ions=kwargs.get("ions") or ctx.get("ions") or (),
             hidden_cond=str(kwargs.get("hidden_cond") or ctx.get("hidden_cond") or ""),
-            expected=str(ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)),
+            expected=str(
+                ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)
+            ),
             zh=zh,
         )
     if parse_chemical_equation(expected) and parse_chemical_equation(answer):
         return check_jchem_equation(expected, answer, question=question, zh=zh)
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("复分解反应/酸碱盐判断正确。", expected, answer)
-    return _sv_fail("jc_double_disp_no_driving", details="复分解反应条件或酸碱盐性质判断有误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_double_disp_no_driving",
+        details="复分解反应条件或酸碱盐性质判断有误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def _parse_frac_num(s: str) -> Fraction | None:
@@ -3151,7 +4206,12 @@ def verify_solubility_mass_percent(
             exact_val = Fraction(0)
             trap_code = "jc_caoh2_cooling_precipitate"
         elif not mass_equal_known:
-            return _sv_fail("jc_sol_curve_no_mass_compare", details="未指明溶液总质量相等，不能直接比较降温析出晶体质量。", expected_answer=expected, zh=zh)
+            return _sv_fail(
+                "jc_sol_curve_no_mass_compare",
+                details="未指明溶液总质量相等，不能直接比较降温析出晶体质量。",
+                expected_answer=expected,
+                zh=zh,
+            )
         elif s1_f is not None and s2_f is not None:
             if mqual_f is not None and msolv_f is not None:
                 m_diss_init = min(mqual_f, msolv_f * s1_f / 100)
@@ -3181,37 +4241,78 @@ def verify_solubility_mass_percent(
             trap_code = "jc_dilute_solvent_not_solution"
     elif mode == "prep_error":
         prep_map = {
-            "量筒仰视": "low", "左码右物": "low", "转移洒出": "unchanged",
-            "装瓶洒出": "unchanged", "俯视量水": "high", "固体不纯": "low",
+            "量筒仰视": "low",
+            "左码右物": "low",
+            "转移洒出": "unchanged",
+            "装瓶洒出": "unchanged",
+            "俯视量水": "high",
+            "固体不纯": "low",
         }
         bias = prep_map.get(error_op, expected)
-        if ans_s == bias or (bias == "low" and "偏小" in ans_s) or (bias == "high" and "偏大" in ans_s) or (bias == "unchanged" and "不变" in ans_s):
+        if (
+            ans_s == bias
+            or (bias == "low" and "偏小" in ans_s)
+            or (bias == "high" and "偏大" in ans_s)
+            or (bias == "unchanged" and "不变" in ans_s)
+        ):
             return _sv_ok("配制溶液误差方向判定正确。", expected, ans_s)
-        return _sv_fail("jc_prep_solution_error_dir", details="配液操作引起的溶质质量分数误差方向判断有误。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_prep_solution_error_dir",
+            details="配液操作引起的溶质质量分数误差方向判断有误。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     if exact_val is not None:
         ans_f = _parse_frac_num(ans_s)
         if ans_f is not None:
             # Handle percentage normalization for sat_w / mass_fraction
-            ans_cmp = ans_f / 100 if (mode in ("sat_w", "mass_fraction") and ("%" in ans_s or "%" in expected)) else ans_f
-            if mode in ("sat_w", "mass_fraction") and exact_val <= 1 and ans_f > 1 and "%" not in ans_s:
+            ans_cmp = (
+                ans_f / 100
+                if (mode in ("sat_w", "mass_fraction") and ("%" in ans_s or "%" in expected))
+                else ans_f
+            )
+            if (
+                mode in ("sat_w", "mass_fraction")
+                and exact_val <= 1
+                and ans_f > 1
+                and "%" not in ans_s
+            ):
                 ans_cmp = ans_f / 100
             rel_tol = max(1e-9, tol_pct / 100.0 if tol_pct > 0 else 1e-4)
-            if ans_cmp == exact_val or abs(float(ans_cmp) - float(exact_val)) <= rel_tol * max(1.0, abs(float(exact_val))):
+            if ans_cmp == exact_val or abs(float(ans_cmp) - float(exact_val)) <= rel_tol * max(
+                1.0, abs(float(exact_val))
+            ):
                 return _sv_ok("溶液与溶解度精确有理数计算正确。", str(exact_val), ans_s)
-            if trap_val is not None and abs(float(ans_cmp) - float(trap_val)) <= 1e-3 * max(1.0, abs(float(trap_val))):
-                return _sv_fail(trap_code, details="落入溶液/溶解度典型误区。", expected_answer=expected, zh=zh)
-            return _sv_fail("jc_solubility_per_100g_solution", details=f"溶解度或溶质质量分数数值错误（期望 {float(exact_val):.4g}）。", expected_answer=expected, zh=zh)
+            if trap_val is not None and abs(float(ans_cmp) - float(trap_val)) <= 1e-3 * max(
+                1.0, abs(float(trap_val))
+            ):
+                return _sv_fail(
+                    trap_code, details="落入溶液/溶解度典型误区。", expected_answer=expected, zh=zh
+                )
+            return _sv_fail(
+                "jc_solubility_per_100g_solution",
+                details=f"溶解度或溶质质量分数数值错误（期望 {float(exact_val):.4g}）。",
+                expected_answer=expected,
+                zh=zh,
+            )
 
     dec_eq = _compare_decimal_tracks(str(expected), ans_s, "linear_rel")
     if dec_eq is True:
         return _sv_ok("溶解度/溶质质量分数计算正确。", expected, ans_s)
     if expected and str(expected).strip() == ans_s:
         return _sv_ok("溶液/溶解度判断正确。", expected, ans_s)
-    return _sv_fail("jc_solubility_per_100g_solution", details="溶解度定义（100g 溶剂）或溶质质量分数换算有误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_solubility_per_100g_solution",
+        details="溶解度定义（100g 溶剂）或溶质质量分数换算有误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
-def check_jchem_solubility(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_solubility(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "")
     if mode:
@@ -3227,10 +4328,14 @@ def check_jchem_solubility(expected: str, answer: str, *, question: str = "", zh
             w1=str(kwargs.get("w1") or ctx.get("w1") or ""),
             w2=str(kwargs.get("w2") or ctx.get("w2") or ""),
             is_caoh2=bool(kwargs.get("is_caoh2", ctx.get("is_caoh2", False))),
-            mass_equal_known=bool(kwargs.get("mass_equal_known", ctx.get("mass_equal_known", True))),
+            mass_equal_known=bool(
+                kwargs.get("mass_equal_known", ctx.get("mass_equal_known", True))
+            ),
             error_op=str(kwargs.get("error_op") or ctx.get("error_op") or ""),
             tol_pct=float(kwargs.get("tol_pct") or ctx.get("tol_pct") or 0.0),
-            expected=str(ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)),
+            expected=str(
+                ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)
+            ),
             zh=zh,
         )
     dec_eq = _compare_decimal_tracks(str(expected), str(answer), "linear_rel")
@@ -3238,7 +4343,12 @@ def check_jchem_solubility(expected: str, answer: str, *, question: str = "", zh
         return _sv_ok("溶解度/溶质质量分数计算正确。", expected, answer)
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("溶液/溶解度判断正确。", expected, answer)
-    return _sv_fail("jc_solubility_per_100g_solution", details="溶解度定义（100g 溶剂）或溶质质量分数换算有误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_solubility_per_100g_solution",
+        details="溶解度定义（100g 溶剂）或溶质质量分数换算有误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def verify_formula_mass_calc(
@@ -3256,18 +4366,30 @@ def verify_formula_mass_calc(
     sp_p = parse_species(formula)
     ans_s = str(student_ans or "").strip().replace("：", ":")
     if sp_p is None:
-        return _sv_fail("jc_formula_mr_add_mul_err", details="化学式无法解析。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_formula_mr_add_mul_err", details="化学式无法解析。", expected_answer=expected, zh=zh
+        )
     atoms = sp_p[2]
     try:
         mr = sum(JCHEM_ATOMIC_MASS[el] * cnt for el, cnt in atoms.items())
     except KeyError:
-        return _sv_fail("jc_formula_mr_add_mul_err", details="化学式包含未知相对原子质量的元素。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_formula_mr_add_mul_err",
+            details="化学式包含未知相对原子质量的元素。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     if mode == "mr":
         ans_f = _parse_frac_num(ans_s)
         if ans_f is not None and ans_f == mr:
             return _sv_ok("相对分子质量精确匹配。", str(mr), ans_s)
-        return _sv_fail("jc_formula_mr_add_mul_err", details=f"相对分子质量计算错误（期望 {mr}）。", expected_answer=str(mr), zh=zh)
+        return _sv_fail(
+            "jc_formula_mr_add_mul_err",
+            details=f"相对分子质量计算错误（期望 {mr}）。",
+            expected_answer=str(mr),
+            zh=zh,
+        )
 
     if mode == "mass_ratio":
         masses = [JCHEM_ATOMIC_MASS[el] * atoms[el] for el in atoms]
@@ -3286,13 +4408,28 @@ def verify_formula_mass_calc(
             if s_ints == reduced:
                 return _sv_ok("元素质量比最简整数比匹配。", exp_ratio, ans_s)
             if math.gcd(*s_ints) > 1 and [v // math.gcd(*s_ints) for v in s_ints] == reduced:
-                return _sv_fail("jc_quant_ratio_unit_err", details="元素质量比尚未约成最简整数比。", expected_answer=exp_ratio, zh=zh)
+                return _sv_fail(
+                    "jc_quant_ratio_unit_err",
+                    details="元素质量比尚未约成最简整数比。",
+                    expected_answer=exp_ratio,
+                    zh=zh,
+                )
         # Trap: atom count ratio instead of mass ratio
         cnts = list(atoms.values())
         cg = math.gcd(*cnts) if cnts else 1
         if s_parts == [str(v // cg) for v in cnts]:
-            return _sv_fail("jc_formula_elem_mass_vs_count", details="误将原子个数比当作元素质量比。", expected_answer=exp_ratio, zh=zh)
-        return _sv_fail("jc_formula_elem_mass_vs_count", details=f"元素质量比错误（期望 {exp_ratio}）。", expected_answer=exp_ratio, zh=zh)
+            return _sv_fail(
+                "jc_formula_elem_mass_vs_count",
+                details="误将原子个数比当作元素质量比。",
+                expected_answer=exp_ratio,
+                zh=zh,
+            )
+        return _sv_fail(
+            "jc_formula_elem_mass_vs_count",
+            details=f"元素质量比错误（期望 {exp_ratio}）。",
+            expected_answer=exp_ratio,
+            zh=zh,
+        )
 
     if mode == "mass_fraction" and target_elem in atoms:
         w = (JCHEM_ATOMIC_MASS[target_elem] * atoms[target_elem]) / mr
@@ -3302,17 +4439,34 @@ def verify_formula_mass_calc(
             if abs(float(ans_cmp) - float(w)) <= 1e-3 * max(1.0, float(w)):
                 return _sv_ok("元素质量分数计算正确。", str(w), ans_s)
             if abs(float(ans_f) - float(w)) <= 1e-3 and "%" not in ans_s:
-                return _sv_fail("jc_formula_mass_frac_100", details="计算质量分数忘记乘以 100%。", expected_answer=expected, zh=zh)
-        return _sv_fail("jc_formula_mass_frac_100", details="元素质量分数计算错误。", expected_answer=expected, zh=zh)
+                return _sv_fail(
+                    "jc_formula_mass_frac_100",
+                    details="计算质量分数忘记乘以 100%。",
+                    expected_answer=expected,
+                    zh=zh,
+                )
+        return _sv_fail(
+            "jc_formula_mass_frac_100",
+            details="元素质量分数计算错误。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
     if mode == "elem_mass" and target_elem in atoms:
         sm_f = _parse_frac_num(sample_mass)
         if sm_f is not None:
             em = sm_f * (JCHEM_ATOMIC_MASS[target_elem] * atoms[target_elem]) / mr
             ans_f = _parse_frac_num(ans_s)
-            if ans_f is not None and abs(float(ans_f) - float(em)) <= 1e-3 * max(1.0, abs(float(em))):
+            if ans_f is not None and abs(float(ans_f) - float(em)) <= 1e-3 * max(
+                1.0, abs(float(em))
+            ):
                 return _sv_ok("样品中元素质量计算精确匹配。", str(em), ans_s)
-            return _sv_fail("jc_formula_mr_add_mul_err", details=f"元素质量计算有误（期望 {float(em):g}）。", expected_answer=str(em), zh=zh)
+            return _sv_fail(
+                "jc_formula_mr_add_mul_err",
+                details=f"元素质量计算有误（期望 {float(em):g}）。",
+                expected_answer=str(em),
+                zh=zh,
+            )
 
     if mode == "purity" and target_elem in atoms:
         lp_f = _parse_frac_num(label_pct)
@@ -3326,12 +4480,21 @@ def verify_formula_mass_calc(
                 ans_cmp = ans_f / 100 if ("%" in ans_s or ans_f > 1) else ans_f
                 if abs(float(ans_cmp) - float(purity)) <= 1e-3 * max(1.0, float(purity)):
                     return _sv_ok("样品纯度计算正确。", str(purity), ans_s)
-        return _sv_fail("jc_formula_mass_frac_100", details="样品纯度计算错误。", expected_answer=expected, zh=zh)
+        return _sv_fail(
+            "jc_formula_mass_frac_100",
+            details="样品纯度计算错误。",
+            expected_answer=expected,
+            zh=zh,
+        )
 
-    return _sv_fail("jc_formula_mr_add_mul_err", details="化学式定量计算错误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_formula_mr_add_mul_err", details="化学式定量计算错误。", expected_answer=expected, zh=zh
+    )
 
 
-def check_jchem_formula_mass(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_formula_mass(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "")
     formula = str(kwargs.get("formula") or ctx.get("formula") or "")
@@ -3343,7 +4506,9 @@ def check_jchem_formula_mass(expected: str, answer: str, *, question: str = "", 
             target_elem=str(kwargs.get("target_elem") or ctx.get("target_elem") or ""),
             sample_mass=str(kwargs.get("sample_mass") or ctx.get("sample_mass") or ""),
             label_pct=str(kwargs.get("label_pct") or ctx.get("label_pct") or ""),
-            expected=str(ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)),
+            expected=str(
+                ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)
+            ),
             zh=zh,
         )
     e_num = re.sub(r"\s*(?:g/mol|g|%)\s*$", "", str(expected).strip())
@@ -3353,7 +4518,12 @@ def check_jchem_formula_mass(expected: str, answer: str, *, question: str = "", 
         return _sv_ok("相对分子质量/元素质量比/质量分数计算正确。", expected, answer)
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("化学式计算结果一致。", expected, answer)
-    return _sv_fail("jc_formula_mr_add_mul_err", details="化学式相对分子质量或元素质量分数计算有误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_formula_mr_add_mul_err",
+        details="化学式相对分子质量或元素质量分数计算有误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def verify_gas_apparatus_combo(
@@ -3378,49 +4548,101 @@ def verify_gas_apparatus_combo(
         gen = student_combo["generator"]
         if isinstance(gen, dict):
             if gen.get("liquid_seal") is False:
-                return _sv_fail("jc_gas_apparatus_funnel_seal", details="长颈漏斗下端未伸入液面以下形成液封，气体会从漏斗口逸出。", zh=zh)
+                return _sv_fail(
+                    "jc_gas_apparatus_funnel_seal",
+                    details="长颈漏斗下端未伸入液面以下形成液封，气体会从漏斗口逸出。",
+                    zh=zh,
+                )
             if gen.get("porous_plate") and "powder" in reactant_state:
-                return _sv_fail("jc_gas_apparatus_funnel_seal", details="粉末状固体反应物不能使用带多孔隔板的启普发生器原理装置。", zh=zh)
+                return _sv_fail(
+                    "jc_gas_apparatus_funnel_seal",
+                    details="粉末状固体反应物不能使用带多孔隔板的启普发生器原理装置。",
+                    zh=zh,
+                )
             if heating and gen.get("tube_tilt") == "up":
-                return _sv_fail("jc_heating_tube_angle_err", details="固固加热试管口必须略向下倾斜，防止冷凝水倒流炸裂试管。", zh=zh)
+                return _sv_fail(
+                    "jc_heating_tube_angle_err",
+                    details="固固加热试管口必须略向下倾斜，防止冷凝水倒流炸裂试管。",
+                    zh=zh,
+                )
 
     if "collection" in slots and "collection" in student_combo:
         col = str(student_combo["collection"]).strip()
         if (props["reacts_with_air"] or abs(props["Mr"] - 29) < 3) and "air" in col.lower():
-            return _sv_fail("jc_co2_collect_water_err", details=f"{gas} 与空气反应或密度接近空气（Mr={props['Mr']}），严禁使用排空气法。", zh=zh)
+            return _sv_fail(
+                "jc_co2_collect_water_err",
+                details=f"{gas} 与空气反应或密度接近空气（Mr={props['Mr']}），严禁使用排空气法。",
+                zh=zh,
+            )
         if col == "water" and props["soluble"] in ("能溶", "易溶", "极易溶"):
-            return _sv_fail("jc_co2_collect_water_err", details=f"{gas} 能/易溶于水，不能用排水法收集。", zh=zh)
+            return _sv_fail(
+                "jc_co2_collect_water_err", details=f"{gas} 能/易溶于水，不能用排水法收集。", zh=zh
+            )
         if col == "upward_air" and props["Mr"] < 29:
-            return _sv_fail("jc_co2_collect_water_err", details=f"{gas} 密度小于空气，应向下排空气法而非向上排空气法。", zh=zh)
+            return _sv_fail(
+                "jc_co2_collect_water_err",
+                details=f"{gas} 密度小于空气，应向下排空气法而非向上排空气法。",
+                zh=zh,
+            )
         if col == "downward_air" and props["Mr"] > 29:
-            return _sv_fail("jc_co2_collect_water_err", details=f"{gas} 密度大于空气，应向上排空气法而非向下排空气法。", zh=zh)
+            return _sv_fail(
+                "jc_co2_collect_water_err",
+                details=f"{gas} 密度大于空气，应向上排空气法而非向下排空气法。",
+                zh=zh,
+            )
 
     if "universal_bottle_in" in slots and "universal_bottle_in" in student_combo:
         ub = str(student_combo["universal_bottle_in"]).strip()
         if ub == "water_long_in":
-            return _sv_fail("jc_gas_apparatus_funnel_seal", details="万能瓶排水集气必须短管进气、长管排水（water_short_in）。", zh=zh)
+            return _sv_fail(
+                "jc_gas_apparatus_funnel_seal",
+                details="万能瓶排水集气必须短管进气、长管排水（water_short_in）。",
+                zh=zh,
+            )
         if ub == "short_in" and props["Mr"] > 29 and not props["reacts_with_air"]:
-            return _sv_fail("jc_gas_apparatus_funnel_seal", details=f"{gas} 密度比空气大，万能瓶排空气应长进短出（long_in）。", zh=zh)
+            return _sv_fail(
+                "jc_gas_apparatus_funnel_seal",
+                details=f"{gas} 密度比空气大，万能瓶排空气应长进短出（long_in）。",
+                zh=zh,
+            )
         if ub == "long_in" and props["Mr"] < 29:
-            return _sv_fail("jc_gas_apparatus_funnel_seal", details=f"{gas} 密度比空气小，万能瓶排空气应短进长出（short_in）。", zh=zh)
+            return _sv_fail(
+                "jc_gas_apparatus_funnel_seal",
+                details=f"{gas} 密度比空气小，万能瓶排空气应短进长出（short_in）。",
+                zh=zh,
+            )
 
-    if ("purify" in slots or "dry" in slots or "desiccant" in student_combo):
+    if "purify" in slots or "dry" in slots or "desiccant" in student_combo:
         wash_idx = student_combo.get("wash_index")
         dry_idx = student_combo.get("dry_index")
         if wash_idx is not None and dry_idx is not None and int(wash_idx) >= int(dry_idx):
-            return _sv_fail("jc_gas_dry_alkali_acid_mix", details="混合气体净化必须“先除杂、后干燥”（干燥在最后，避免气体再带出水蒸气）。", zh=zh)
+            return _sv_fail(
+                "jc_gas_dry_alkali_acid_mix",
+                details="混合气体净化必须“先除杂、后干燥”（干燥在最后，避免气体再带出水蒸气）。",
+                zh=zh,
+            )
         des = str(student_combo.get("desiccant") or student_combo.get("dry") or "").strip().lower()
         if (gas, des) in INCOMPATIBLE_DESICCANTS:
-            return _sv_fail("jc_gas_dry_alkali_acid_mix", details=f"干燥剂 {des} 会与目标气体 {gas} 发生化学反应。", zh=zh)
+            return _sv_fail(
+                "jc_gas_dry_alkali_acid_mix",
+                details=f"干燥剂 {des} 会与目标气体 {gas} 发生化学反应。",
+                zh=zh,
+            )
 
     if (require_tail_gas or "tail_gas" in slots) and props["toxic_tail_gas"]:
         if not student_combo.get("tail_gas"):
-            return _sv_fail("jc_co_reduction_order_tail", details=f"{gas} 有毒污染空气，必须配套尾气点燃或吸收装置。", zh=zh)
+            return _sv_fail(
+                "jc_co_reduction_order_tail",
+                details=f"{gas} 有毒污染空气，必须配套尾气点燃或吸收装置。",
+                zh=zh,
+            )
 
     return _sv_ok("气体制取、净化干燥与收集装置选型正确。", gas, str(dict(student_combo)))
 
 
-def check_jchem_gas_apparatus(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_gas_apparatus(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     a_obj = _try_json_ctx(answer, None)
     gas = str(kwargs.get("gas") or ctx.get("gas") or "")
@@ -3431,12 +4653,19 @@ def check_jchem_gas_apparatus(expected: str, answer: str, *, question: str = "",
             bool(kwargs.get("heating", ctx.get("heating", False))),
             a_obj,
             check_slots=tuple(kwargs.get("check_slots") or ctx.get("check_slots") or ()) or None,
-            require_tail_gas=bool(kwargs.get("require_tail_gas", ctx.get("require_tail_gas", False))),
+            require_tail_gas=bool(
+                kwargs.get("require_tail_gas", ctx.get("require_tail_gas", False))
+            ),
             zh=zh,
         )
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("气体制备与实验装置选择正确。", expected, answer)
-    return _sv_fail("jc_gas_apparatus_funnel_seal", details="气体发生、收集或干燥实验装置判断错误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_gas_apparatus_funnel_seal",
+        details="气体发生、收集或干燥实验装置判断错误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def verify_impurity_removal(
@@ -3457,29 +4686,65 @@ def verify_impurity_removal(
         if seq:
             low_seq = [x.lower() for x in seq]
             # Forbid phenolphthalein before removing carbonate
-            if "phenolphthalein" in low_seq and any(r in low_seq for r in ("cacl2", "bacl2", "ca(no3)2", "ba(no3)2")):
+            if "phenolphthalein" in low_seq and any(
+                r in low_seq for r in ("cacl2", "bacl2", "ca(no3)2", "ba(no3)2")
+            ):
                 p_idx = low_seq.index("phenolphthalein")
-                r_idx = min(low_seq.index(r) for r in ("cacl2", "bacl2", "ca(no3)2", "ba(no3)2") if r in low_seq)
+                r_idx = min(
+                    low_seq.index(r)
+                    for r in ("cacl2", "bacl2", "ca(no3)2", "ba(no3)2")
+                    if r in low_seq
+                )
                 if p_idx < r_idx:
-                    return _sv_fail("jc_alkali_deterioration_test", details="不能先滴加酚酞后加中性盐除碳酸根，碳酸钠也呈碱性会干扰。", zh=zh)
+                    return _sv_fail(
+                        "jc_alkali_deterioration_test",
+                        details="不能先滴加酚酞后加中性盐除碳酸根，碳酸钠也呈碱性会干扰。",
+                        zh=zh,
+                    )
             # Forbid Ca(OH)2 / Ba(OH)2
             if any(x in ("Ca(OH)2", "Ba(OH)2") for x in seq):
-                return _sv_fail("jc_alkali_deterioration_test", details="除碳酸钠不能用 Ca(OH)2/Ba(OH)2，会引入新的 OH- 干扰后续氢氧化钠检验。", zh=zh)
+                return _sv_fail(
+                    "jc_alkali_deterioration_test",
+                    details="除碳酸钠不能用 Ca(OH)2/Ba(OH)2，会引入新的 OH- 干扰后续氢氧化钠检验。",
+                    zh=zh,
+                )
             # Forbid Ba2+/Ca2+ paired with SO4^2- salt, or Cl- paired with AgNO3
-            has_ba_ca = any(any(k in x for k in ("BaCl2", "Ba(NO3)2", "CaCl2", "Ca(NO3)2")) for x in seq)
+            has_ba_ca = any(
+                any(k in x for k in ("BaCl2", "Ba(NO3)2", "CaCl2", "Ca(NO3)2")) for x in seq
+            )
             has_so4 = any("SO4" in x for x in seq)
             if has_ba_ca and has_so4:
-                return _sv_fail("jc_alkali_deterioration_test", details="前步引入的 Ba²⁺/Ca²⁺ 会与后续硫酸盐生成硫酸钡/硫酸钙白色沉淀干扰检验。", zh=zh)
+                return _sv_fail(
+                    "jc_alkali_deterioration_test",
+                    details="前步引入的 Ba²⁺/Ca²⁺ 会与后续硫酸盐生成硫酸钡/硫酸钙白色沉淀干扰检验。",
+                    zh=zh,
+                )
             has_cl = any(any(k in x for k in ("CaCl2", "BaCl2", "HCl")) for x in seq)
             has_ag = any("AgNO3" in x for x in seq)
             if has_cl and has_ag:
-                return _sv_fail("jc_alkali_deterioration_test", details="前步引入的 Cl⁻ 会与后续 AgNO3 生成 AgCl 白色沉淀干扰。", zh=zh)
+                return _sv_fail(
+                    "jc_alkali_deterioration_test",
+                    details="前步引入的 Cl⁻ 会与后续 AgNO3 生成 AgCl 白色沉淀干扰。",
+                    zh=zh,
+                )
         if reagent in ("Ca(OH)2", "Ba(OH)2"):
-            return _sv_fail("jc_alkali_deterioration_test", details="检验部分变质时加入 Ca(OH)2 会生成新 OH-，干扰原 NaOH 存在判断。", zh=zh)
+            return _sv_fail(
+                "jc_alkali_deterioration_test",
+                details="检验部分变质时加入 Ca(OH)2 会生成新 OH-，干扰原 NaOH 存在判断。",
+                zh=zh,
+            )
         if reagent in STRONG_ACIDS or reagent in MEDIUM_ORGANIC_ACIDS:
-            return _sv_fail("jc_neutralization_heat_vs_ph", details="酸会与目标物 NaOH 发生中和反应，不能用于除杂后留存碱检验。", zh=zh)
+            return _sv_fail(
+                "jc_neutralization_heat_vs_ph",
+                details="酸会与目标物 NaOH 发生中和反应，不能用于除杂后留存碱检验。",
+                zh=zh,
+            )
         if reagent in ("Na2SO4", "NaCl", "KNO3", "KCl"):
-            return _sv_fail("jc_double_disp_no_driving", details=f"{reagent} 不与 Na2CO3 发生反应，无法除去碳酸根干扰。", zh=zh)
+            return _sv_fail(
+                "jc_double_disp_no_driving",
+                details=f"{reagent} 不与 Na2CO3 发生反应，无法除去碳酸根干扰。",
+                zh=zh,
+            )
         return _sv_ok("碱变质防干扰检验方案正确。", host, reagent or str(seq))
 
     # Purify mode
@@ -3488,37 +4753,77 @@ def verify_impurity_removal(
         req_core = {"NaOH", "BaCl2", "Na2CO3", "filter", "HCl"}
         seq_set = set(seq) - {"evaporate"}
         if seq_set != req_core or len(seq) != len(set(seq)):
-            return _sv_fail("jc_impurity_intro_new_ion", details="粗盐除可溶性杂质步骤集不完整或含多余/重复步骤。", zh=zh)
+            return _sv_fail(
+                "jc_impurity_intro_new_ion",
+                details="粗盐除可溶性杂质步骤集不完整或含多余/重复步骤。",
+                zh=zh,
+            )
         idx_map = {step_k: i for i, step_k in enumerate(seq)}
         if not (max(idx_map["NaOH"], idx_map["BaCl2"], idx_map["Na2CO3"]) < idx_map["filter"]):
-            return _sv_fail("jc_impurity_intro_new_ion", details="三种除杂沉淀剂（NaOH、BaCl2、Na2CO3）必须全部在过滤之前加入。", zh=zh)
+            return _sv_fail(
+                "jc_impurity_intro_new_ion",
+                details="三种除杂沉淀剂（NaOH、BaCl2、Na2CO3）必须全部在过滤之前加入。",
+                zh=zh,
+            )
         if not (idx_map["BaCl2"] < idx_map["Na2CO3"]):
-            return _sv_fail("jc_impurity_intro_new_ion", details="Na2CO3 必须在 BaCl2 之后加入，才能一并除去过量的 Ba²⁺。", zh=zh)
+            return _sv_fail(
+                "jc_impurity_intro_new_ion",
+                details="Na2CO3 必须在 BaCl2 之后加入，才能一并除去过量的 Ba²⁺。",
+                zh=zh,
+            )
         if not (idx_map["filter"] < idx_map["HCl"]):
-            return _sv_fail("jc_impurity_intro_new_ion", details="稀盐酸必须在过滤之后加入，否则会重新溶解沉淀杂质。", zh=zh)
+            return _sv_fail(
+                "jc_impurity_intro_new_ion",
+                details="稀盐酸必须在过滤之后加入，否则会重新溶解沉淀杂质。",
+                zh=zh,
+            )
         if "evaporate" in idx_map and not (idx_map["HCl"] < idx_map["evaporate"]):
-            return _sv_fail("jc_impurity_intro_new_ion", details="蒸发结晶应在加稀盐酸之后，使过量 HCl 挥发除净。", zh=zh)
+            return _sv_fail(
+                "jc_impurity_intro_new_ion",
+                details="蒸发结晶应在加稀盐酸之后，使过量 HCl 挥发除净。",
+                zh=zh,
+            )
         return _sv_ok("粗盐多步除杂工艺链顺序与试剂完全正确。", host, str(seq))
 
     # Single-step common purify traps
     if host == "CO2" and impurity == "CO" and any(k in reagent for k in ("点燃", "O2", "氧气")):
-        return _sv_fail("jc_co_vs_co2_limewater", details="CO2 中混有少量 CO 不能用点燃法除去（大量 CO2 中 CO 点不着且易引入 O2 杂质）。", zh=zh)
+        return _sv_fail(
+            "jc_co_vs_co2_limewater",
+            details="CO2 中混有少量 CO 不能用点燃法除去（大量 CO2 中 CO 点不着且易引入 O2 杂质）。",
+            zh=zh,
+        )
     if host == "NaOH" and impurity == "Na2CO3" and "BaCl2" in reagent:
-        return _sv_fail("jc_impurity_intro_new_ion", details="用 BaCl2 除去 NaOH 中的 Na2CO3 会引入新杂质 Cl⁻（应选用 Ca(OH)2 或 Ba(OH)2）。", zh=zh)
+        return _sv_fail(
+            "jc_impurity_intro_new_ion",
+            details="用 BaCl2 除去 NaOH 中的 Na2CO3 会引入新杂质 Cl⁻（应选用 Ca(OH)2 或 Ba(OH)2）。",
+            zh=zh,
+        )
     if reagent and host and reagent == host:
-        return _sv_fail("jc_impurity_intro_new_ion", details="所选试剂不能引入目标物自身或消耗主体物质。", zh=zh)
+        return _sv_fail(
+            "jc_impurity_intro_new_ion", details="所选试剂不能引入目标物自身或消耗主体物质。", zh=zh
+        )
     return _sv_ok("除杂试剂与分离操作符合不减、不增、易分离原则。", host, reagent)
 
 
-def check_jchem_impurity(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_impurity(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     host = str(kwargs.get("host") or ctx.get("host") or "")
     impurity = str(kwargs.get("impurity") or ctx.get("impurity") or "")
     task_mode = str(kwargs.get("task_mode") or ctx.get("task_mode") or "purify")
     a_obj = _try_json_ctx(answer, None)
-    seq = list(kwargs.get("step_sequence") or a_obj.get("step_sequence") or ()) if isinstance(a_obj, dict) else list(kwargs.get("step_sequence") or ())
+    seq = (
+        list(kwargs.get("step_sequence") or a_obj.get("step_sequence") or ())
+        if isinstance(a_obj, dict)
+        else list(kwargs.get("step_sequence") or ())
+    )
     if host or seq or task_mode == "deterioration_test":
-        reagent = str(a_obj.get("student_reagent") or "") if isinstance(a_obj, dict) and a_obj else str(answer or "").strip()
+        reagent = (
+            str(a_obj.get("student_reagent") or "")
+            if isinstance(a_obj, dict) and a_obj
+            else str(answer or "").strip()
+        )
         return verify_impurity_removal(
             host=host,
             impurity=impurity,
@@ -3530,7 +4835,12 @@ def check_jchem_impurity(expected: str, answer: str, *, question: str = "", zh: 
         )
     if str(expected).strip() == str(answer).strip():
         return _sv_ok("除杂/鉴别与工艺流程判断正确。", expected, answer)
-    return _sv_fail("jc_impurity_intro_new_ion", details="物质鉴别或除杂方案错误。", expected_answer=expected, zh=zh)
+    return _sv_fail(
+        "jc_impurity_intro_new_ion",
+        details="物质鉴别或除杂方案错误。",
+        expected_answer=expected,
+        zh=zh,
+    )
 
 
 def verify_jchem_numeric_ratio(
@@ -3545,6 +4855,7 @@ def verify_jchem_numeric_ratio(
     zh: bool = True,
 ) -> StemVerifyResult:
     """Fraction & math.gcd verifier across scalar_unit, ratio, ordered_tuple, kv_tuple, and ph_int modes."""
+
     def _norm_punct(s: str) -> str:
         return str(s or "").strip().replace("：", ":").replace("，", ",").replace("；", ";")
 
@@ -3553,16 +4864,29 @@ def verify_jchem_numeric_ratio(
     if trap_map:
         for tk, tc in trap_map.items():
             if stu_s == _norm_punct(tk):
-                return _sv_fail(tc, details=f"命中定量诱错值 ({tk})。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    tc, details=f"命中定量诱错值 ({tk})。", expected_answer=exp_s, zh=zh
+                )
 
     if mode == "ph_int":
         if not re.fullmatch(r"\d+", stu_s) or not (0 <= int(stu_s) <= 14):
-            return _sv_fail("jc_ph_paper_prewet", details="广泛 pH 试纸只能读取 0–14 的整数。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "jc_ph_paper_prewet",
+                details="广泛 pH 试纸只能读取 0–14 的整数。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         if int(stu_s) == int(exp_s):
             return _sv_ok("广泛 pH 试纸整数读数正确。", exp_s, stu_s)
-        return _sv_fail("jc_ph_paper_prewet", details=f"pH 读数不匹配（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "jc_ph_paper_prewet",
+            details=f"pH 读数不匹配（期望 {exp_s}，实际 {stu_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if mode == "kv_tuple":
+
         def _parse_kv(s: str) -> dict[str, Fraction] | None:
             out: dict[str, Fraction] = {}
             for seg in [p.strip() for p in s.split(",") if p.strip()]:
@@ -3575,26 +4899,44 @@ def verify_jchem_numeric_ratio(
                 if fv != 0:
                     out[k] = fv
             return out
+
         dk_e, dk_a = _parse_kv(exp_s), _parse_kv(stu_s)
         if dk_e is not None and dk_a is not None and dk_e == dk_a:
             return _sv_ok("原子/组分计数键值对完全匹配。", exp_s, stu_s)
-        return _sv_fail("jc_eq_atom_unbalanced", details=f"键值对计数不匹配（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "jc_eq_atom_unbalanced",
+            details=f"键值对计数不匹配（期望 {exp_s}，实际 {stu_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if mode == "ordered_tuple":
+
         def _parse_tuple(s: str) -> list[Fraction] | None:
             parts = [
                 p.strip()
-                for p in re.split(r"[,，;；、&]|以及|或者|和|与|及|或|(?<![A-Za-z])(?:and|or)(?![A-Za-z])", s, flags=re.IGNORECASE)
+                for p in re.split(
+                    r"[,，;；、&]|以及|或者|和|与|及|或|(?<![A-Za-z])(?:and|or)(?![A-Za-z])",
+                    s,
+                    flags=re.IGNORECASE,
+                )
                 if p.strip()
             ]
             vals = [_parse_frac_num(p) for p in parts]
             return vals if parts and all(v is not None for v in vals) else None  # type: ignore[return-value]
+
         te, ta = _parse_tuple(exp_s), _parse_tuple(stu_s)
         if te is not None and ta is not None and te == ta:
             return _sv_ok("有序数值元组逐位精确匹配（未约简）。", exp_s, stu_s)
-        return _sv_fail("jc_eq_stoich_ratio_coef_miss", details=f"有序元组数值不匹配（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "jc_eq_stoich_ratio_coef_miss",
+            details=f"有序元组数值不匹配（期望 {exp_s}，实际 {stu_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     if mode == "ratio":
+
         def _parse_int_ratio(s: str) -> tuple[list[int] | None, bool]:
             parts = [p.strip() for p in s.split(":") if p.strip()]
             if len(parts) < 2:
@@ -3609,18 +4951,38 @@ def verify_jchem_numeric_ratio(
         re_nums, _ = _parse_int_ratio(exp_s)
         ra_nums, non_int = _parse_int_ratio(stu_s)
         if non_int or re_nums is None or ra_nums is None:
-            return _sv_fail("jc_quant_ratio_unit_err", details="化学比例必须为正整数连比（如 a:b:c）。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "jc_quant_ratio_unit_err",
+                details="化学比例必须为正整数连比（如 a:b:c）。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         if len(re_nums) != len(ra_nums):
-            return _sv_fail("jc_eq_stoich_ratio_coef_miss", details="比例项数不匹配。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "jc_eq_stoich_ratio_coef_miss",
+                details="比例项数不匹配。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         ge = math.gcd(*re_nums)
         ga = math.gcd(*ra_nums)
         re_red = [x // ge for x in re_nums]
         ra_red = [x // ga for x in ra_nums]
         if ra_red == re_red:
             if require_coprime and ga > 1:
-                return _sv_fail("jc_quant_ratio_unit_err", details="比值比例方向正确，但尚未约成最简互质整数比。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "jc_quant_ratio_unit_err",
+                    details="比值比例方向正确，但尚未约成最简互质整数比。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             return _sv_ok("化学比例数值等价匹配。", exp_s, stu_s)
-        return _sv_fail("jc_eq_stoich_ratio_coef_miss", details=f"化学比例错误（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "jc_eq_stoich_ratio_coef_miss",
+            details=f"化学比例错误（期望 {exp_s}，实际 {stu_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
 
     # scalar_unit mode
     _UNIT_SCALES: dict[str, tuple[str, Fraction]] = {
@@ -3660,19 +5022,39 @@ def verify_jchem_numeric_ratio(
         elif is_pct_target:
             # Bare number in % slot is interpreted as percentage points (50 == 50%, 0.5 != 50%)
             if ua and ua != "%":
-                return _sv_fail("jc_quant_ratio_unit_err", details=f"单位维度冲突（期望百分数 %，实际带单位 {ua}）。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "jc_quant_ratio_unit_err",
+                    details=f"单位维度冲突（期望百分数 %，实际带单位 {ua}）。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             if ve == va:
                 return _sv_ok("百分数数值匹配。", exp_s, stu_s)
             if va * 100 == ve and not ua:
-                return _sv_fail("jc_formula_mass_frac_100", details="漏乘 100%，直接提交了小数形式。", expected_answer=exp_s, zh=zh)
-            return _sv_fail("jc_eq_stoich_ratio_coef_miss", details=f"百分数结果不匹配（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "jc_formula_mass_frac_100",
+                    details="漏乘 100%，直接提交了小数形式。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
+            return _sv_fail(
+                "jc_eq_stoich_ratio_coef_miss",
+                details=f"百分数结果不匹配（期望 {exp_s}，实际 {stu_s}）。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         else:
             # Dimension check when units are given
             if ua and target_u and ua in _UNIT_SCALES and target_u in _UNIT_SCALES:
                 fam_a, sc_a = _UNIT_SCALES[ua]
                 fam_e, sc_e = _UNIT_SCALES[target_u]
                 if fam_a != fam_e:
-                    return _sv_fail("jc_quant_ratio_unit_err", details=f"单位量纲冲突（期望 {target_u}，实际 {ua}）。", expected_answer=exp_s, zh=zh)
+                    return _sv_fail(
+                        "jc_quant_ratio_unit_err",
+                        details=f"单位量纲冲突（期望 {target_u}，实际 {ua}）。",
+                        expected_answer=exp_s,
+                        zh=zh,
+                    )
                 if ve * sc_e == va * sc_a:
                     return _sv_ok("物理/化学量单位换算精确匹配。", exp_s, stu_s)
             elif not ua and ue:
@@ -3689,21 +5071,37 @@ def verify_jchem_numeric_ratio(
             deq = _compare_decimal_tracks(str(float(ve)), str(float(va)), "linear_rel")
             if deq is True and (not ua or not target_u or ua == target_u):
                 return _sv_ok("化学定量数值在允许误差内匹配。", exp_s, stu_s)
-            return _sv_fail("jc_eq_stoich_ratio_coef_miss", details=f"定量计算结果不匹配（期望 {exp_s}，实际 {stu_s}）。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "jc_eq_stoich_ratio_coef_miss",
+                details=f"定量计算结果不匹配（期望 {exp_s}，实际 {stu_s}）。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
 
     if exp_s and exp_s == stu_s:
         return _sv_ok("定量结果一致。", exp_s, stu_s)
-    return _sv_fail("jc_eq_stoich_ratio_coef_miss", details="化学定量计算结果不匹配。", expected_answer=exp_s, zh=zh)
+    return _sv_fail(
+        "jc_eq_stoich_ratio_coef_miss",
+        details="化学定量计算结果不匹配。",
+        expected_answer=exp_s,
+        zh=zh,
+    )
 
 
-def check_jchem_numeric_ratio(expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any) -> StemVerifyResult:
+def check_jchem_numeric_ratio(
+    expected: str, answer: str, *, question: str = "", zh: bool = True, **kwargs: Any
+) -> StemVerifyResult:
     ctx = _try_json_ctx(expected, kwargs.get("problem_context"))
     mode = str(kwargs.get("mode") or ctx.get("mode") or "")
-    allow_equiv = bool(kwargs.get("allow_ratio_percent_equiv", ctx.get("allow_ratio_percent_equiv", False)))
+    allow_equiv = bool(
+        kwargs.get("allow_ratio_percent_equiv", ctx.get("allow_ratio_percent_equiv", False))
+    )
     require_coprime = bool(kwargs.get("require_coprime", ctx.get("require_coprime", False)))
     expected_unit = str(kwargs.get("expected_unit") or ctx.get("expected_unit") or "")
     trap_map = kwargs.get("trap_map") or ctx.get("trap_map")
-    exp_val = str(ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected))
+    exp_val = str(
+        ctx.get("expected") or ("" if str(expected).strip().startswith("{") else expected)
+    )
     if not mode:
         exp_norm = exp_val.replace("：", ":").replace("，", ",")
         ans_norm = str(answer).replace("：", ":")
@@ -3727,92 +5125,166 @@ def check_jchem_numeric_ratio(expected: str, answer: str, *, question: str = "",
 
 _CHECKER_TO_MISCONCEPTIONS: dict[str, tuple[str, ...]] = {
     "check_atom_balance": (
-        "hc_atom_not_balanced", "hc_na2o2_fe_al_stoich", "hc_al_amphoteric_curve_err",
-        "hc_fountain_no2_vol_err", "hc_cl2_water_bleach_err", "hc_n_s_cl_redox_prod",
-        "hc_sio2_acid_reaction_err", "hc_na2co3_nahco3_drop_err",
+        "hc_atom_not_balanced",
+        "hc_na2o2_fe_al_stoich",
+        "hc_al_amphoteric_curve_err",
+        "hc_fountain_no2_vol_err",
+        "hc_cl2_water_bleach_err",
+        "hc_n_s_cl_redox_prod",
+        "hc_sio2_acid_reaction_err",
+        "hc_na2co3_nahco3_drop_err",
     ),
     "check_charge_balance": (
-        "hc_charge_not_balanced", "hc_ion_coexist_hidden_err", "hc_ion_test_order_interfere",
-        "hc_fe2_fe3_test_mix", "hc_hydrolysis_eq_arrow_err", "hc_hydrolysis_ion_order",
+        "hc_charge_not_balanced",
+        "hc_ion_coexist_hidden_err",
+        "hc_ion_test_order_interfere",
+        "hc_fe2_fe3_test_mix",
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_hydrolysis_ion_order",
         "hc_material_proton_bal_err",
     ),
     "check_ionic_splitting": (
-        "hc_weak_electrolyte_split", "hc_electrolyte_self_ion", "hc_acid_salt_ratio_err",
+        "hc_weak_electrolyte_split",
+        "hc_electrolyte_self_ion",
+        "hc_acid_salt_ratio_err",
     ),
     "check_redox_electrons": (
-        "hc_redox_e_not_balanced", "hc_redox_medium_pad_err", "hc_oxidant_reductant_swap",
-        "hc_ox_state_assign_err", "hc_disprop_e_count_err", "hc_so2_bleach_vs_redox",
+        "hc_redox_e_not_balanced",
+        "hc_redox_medium_pad_err",
+        "hc_oxidant_reductant_swap",
+        "hc_ox_state_assign_err",
+        "hc_disprop_e_count_err",
+        "hc_so2_bleach_vs_redox",
     ),
     "check_stp_224_trap": (
-        "hc_stp_224_non_gas", "hc_avogadro_tp_cond_miss", "hc_molar_mass_na_unit",
+        "hc_stp_224_non_gas",
+        "hc_avogadro_tp_cond_miss",
+        "hc_molar_mass_na_unit",
         "hc_mole_micro_scope_err",
     ),
     "check_limiting_reagent": ("hc_limiting_reagent_miss", "hc_tga_mass_loss_err"),
     "check_equilibrium_k": (
-        "hc_eq_solid_in_k_expr", "hc_eq_flag_const_var_err", "hc_catalyst_shift_yield_err",
+        "hc_eq_solid_in_k_expr",
+        "hc_eq_flag_const_var_err",
+        "hc_catalyst_shift_yield_err",
     ),
     "check_lechatelier_shift": (
-        "hc_lechatelier_temp_dir", "hc_catalyst_shift_yield_err", "hc_rate_inert_gas_err",
+        "hc_lechatelier_temp_dir",
+        "hc_catalyst_shift_yield_err",
+        "hc_rate_inert_gas_err",
     ),
     "check_ph_mixing": (
-        "hc_ph_mix_no_neutralize", "hc_ph_dilute_cross_7", "hc_kw_temp_neutral_ph7",
-        "hc_weak_elec_dilute_ka", "hc_delta_ph_pka_read_err", "hc_water_ion_suppress_err",
+        "hc_ph_mix_no_neutralize",
+        "hc_ph_dilute_cross_7",
+        "hc_kw_temp_neutral_ph7",
+        "hc_weak_elec_dilute_ka",
+        "hc_delta_ph_pka_read_err",
+        "hc_water_ion_suppress_err",
         "hc_kh_ka_relation_err",
     ),
     "check_electrochem_poles": (
-        "hc_electrochem_pole_swap", "hc_active_anode_discharge_err", "hc_electron_in_solution_err",
-        "hc_ion_membrane_migrate_err", "hc_salt_bridge_dir_err", "hc_fuel_cell_medium_err",
-        "hc_recharge_pole_connect_err", "hc_metal_corrode_cathode",
+        "hc_electrochem_pole_swap",
+        "hc_active_anode_discharge_err",
+        "hc_electron_in_solution_err",
+        "hc_ion_membrane_migrate_err",
+        "hc_salt_bridge_dir_err",
+        "hc_fuel_cell_medium_err",
+        "hc_recharge_pole_connect_err",
+        "hc_metal_corrode_cathode",
     ),
     "check_organic_valence": (
-        "hc_organic_valence_over", "hc_ch4_planar_isomer_err", "hc_organic_coplanar_err",
-        "hc_hybrid_bond_angle_err", "hc_sigma_pi_count_err", "hc_lewis_bond_type_err",
+        "hc_organic_valence_over",
+        "hc_ch4_planar_isomer_err",
+        "hc_organic_coplanar_err",
+        "hc_hybrid_bond_angle_err",
+        "hc_sigma_pi_count_err",
+        "hc_lewis_bond_type_err",
     ),
     "check_molarity_solution": ("hc_conc_dilute_vol_mix", "hc_volumetric_flask_err"),
     "check_thermochem_hess": (
-        "hc_hess_law_rev_sign", "hc_bond_energy_sign_swap", "hc_thermochem_state_coef",
-        "hc_endo_exo_cond_mix", "hc_neutralization_heat_err", "hc_gibbs_spont_temp_err",
+        "hc_hess_law_rev_sign",
+        "hc_bond_energy_sign_swap",
+        "hc_thermochem_state_coef",
+        "hc_endo_exo_cond_mix",
+        "hc_neutralization_heat_err",
+        "hc_gibbs_spont_temp_err",
     ),
     "check_ice_table_kp": ("hc_kp_mole_frac_err", "hc_limiting_reagent_miss"),
     "check_three_conservations": ("hc_material_proton_bal_err", "hc_hydrolysis_ion_order"),
     "check_ksp_precipitation": ("hc_ksp_precip_conv_err", "hc_ksp_step_precip_err"),
     "check_electron_config": (
-        "hc_cr_cu_hund_exception", "hc_ion_lose_4s_first_err", "hc_unpaired_e_count_err",
-        "hc_isotope_nuclide_mix", "hc_nuclide_mass_num_err",
+        "hc_cr_cu_hund_exception",
+        "hc_ion_lose_4s_first_err",
+        "hc_unpaired_e_count_err",
+        "hc_isotope_nuclide_mix",
+        "hc_nuclide_mass_num_err",
     ),
     "check_periodic_property": (
-        "hc_ie1_anomaly_miss", "hc_periodic_radius_trend", "hc_electroneg_polarity_err",
+        "hc_ie1_anomaly_miss",
+        "hc_periodic_radius_trend",
+        "hc_electroneg_polarity_err",
         "hc_nonmetal_acidity_err",
     ),
     "check_vsepr_hybrid": (
-        "hc_vsepr_lp_omit_err", "hc_vsepr_model_vs_shape", "hc_hybrid_bond_angle_err",
-        "hc_sigma_pi_count_err", "hc_complex_coord_num_err", "hc_hbond_stability_mix",
-        "hc_intramol_hbond_bp_err", "hc_lewis_bond_type_err",
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape",
+        "hc_hybrid_bond_angle_err",
+        "hc_sigma_pi_count_err",
+        "hc_complex_coord_num_err",
+        "hc_hbond_stability_mix",
+        "hc_intramol_hbond_bp_err",
+        "hc_lewis_bond_type_err",
     ),
     "check_crystal_unit_cell": (
-        "hc_unit_cell_share_err", "hc_cell_density_unit_pm", "hc_frac_coord_proj_err",
+        "hc_unit_cell_share_err",
+        "hc_cell_density_unit_pm",
+        "hc_frac_coord_proj_err",
         "hc_crystal_type_mp_err",
     ),
     "check_organic_stoich_isomer": (
-        "hc_organic_isomer_count", "hc_chiral_cis_trans_err", "hc_nmr_equiv_h_err",
-        "hc_add_vs_sub_mech_err", "hc_haloalkane_sub_elim_swap", "hc_alcohol_ox_alpha_h_err",
-        "hc_ethanol_ester_bond_err", "hc_phenol_co2_product_err", "hc_hcho_silver_ratio_err",
-        "hc_func_group_hydrolysis", "hc_amide_hydrolysis_medium", "hc_organic_func_interfere",
-        "hc_protect_group_omit_err", "hc_polymer_monomer_rev_err", "hc_sugar_hydrolysis_no_base",
-        "hc_sugar_polymer_isomer_err", "hc_atom_economy_yield_mix",
+        "hc_organic_isomer_count",
+        "hc_chiral_cis_trans_err",
+        "hc_nmr_equiv_h_err",
+        "hc_add_vs_sub_mech_err",
+        "hc_haloalkane_sub_elim_swap",
+        "hc_alcohol_ox_alpha_h_err",
+        "hc_ethanol_ester_bond_err",
+        "hc_phenol_co2_product_err",
+        "hc_hcho_silver_ratio_err",
+        "hc_func_group_hydrolysis",
+        "hc_amide_hydrolysis_medium",
+        "hc_organic_func_interfere",
+        "hc_protect_group_omit_err",
+        "hc_polymer_monomer_rev_err",
+        "hc_sugar_hydrolysis_no_base",
+        "hc_sugar_polymer_isomer_err",
+        "hc_atom_economy_yield_mix",
     ),
     "check_titration_quantitative": ("hc_titration_vol_dir_err", "hc_titration_indicator_err"),
     "check_experiment_process_logic": (
-        "hc_flow_ph_window_err", "hc_flow_leach_rate_err", "hc_flow_crystal_wash_err",
-        "hc_exp_gas_purify_order", "hc_airtight_check_err", "hc_extract_distill_op_err",
-        "hc_feoh2_prep_ox_err", "hc_brine_purify_order_err", "hc_anhydrous_hydrolysis_err",
+        "hc_flow_ph_window_err",
+        "hc_flow_leach_rate_err",
+        "hc_flow_crystal_wash_err",
+        "hc_exp_gas_purify_order",
+        "hc_airtight_check_err",
+        "hc_extract_distill_op_err",
+        "hc_feoh2_prep_ox_err",
+        "hc_brine_purify_order_err",
+        "hc_anhydrous_hydrolysis_err",
         "hc_competing_selectivity_err",
     ),
     "check_substance_classification": (
-        "hc_oxide_class_cross_err", "hc_pure_mixture_allotrope_err", "hc_colloid_essence_err",
-        "hc_coal_oil_phys_chem_err", "hc_isotope_nuclide_mix",
+        "hc_oxide_class_cross_err",
+        "hc_pure_mixture_allotrope_err",
+        "hc_colloid_essence_err",
+        "hc_coal_oil_phys_chem_err",
+        "hc_isotope_nuclide_mix",
     ),
-    "check_reaction_rate": ("hc_rate_stoich_var_err", "hc_rate_inert_gas_err", "hc_activation_rds_err"),
+    "check_reaction_rate": (
+        "hc_rate_stoich_var_err",
+        "hc_rate_inert_gas_err",
+        "hc_activation_rds_err",
+    ),
 }
 
 
@@ -3822,7 +5294,9 @@ def _hchem_norm_text(s: str) -> str:
     return re.sub(r"\s+", "", t)
 
 
-_ACTIVE_CHEM_STRICTNESS: ContextVar[str | None] = ContextVar("_ACTIVE_CHEM_STRICTNESS", default=None)
+_ACTIVE_CHEM_STRICTNESS: ContextVar[str | None] = ContextVar(
+    "_ACTIVE_CHEM_STRICTNESS", default=None
+)
 
 
 def _chem_strictness_tols(strictness_profile: str | None) -> tuple[Decimal, Decimal]:
@@ -3874,20 +5348,22 @@ def _hchem_compare_quantity(
     sa = _chem_ast_to_sympy(a_sym_in)
     if se is not None and sa is not None:
         try:
-            import sympy as sp
-            if sp.simplify(se - sa) == 0:
+            if _simplify_checked(se - sa) == 0:
                 return True
             if se.free_symbols == sa.free_symbols and not se.free_symbols:
-                fe = complex(se.evalf())
-                fa = complex(sa.evalf())
-                if fe.imag == 0 and fa.imag == 0:
-                    if track == "log":
-                        return abs(fe.real - fa.real) <= float(log_tol)
-                    if track == "exact_int":
-                        return fe.real == fa.real
-                    if fe.real == 0:
-                        return fa.real == 0
-                    return abs(fe.real - fa.real) / abs(fe.real) <= float(rel_tol)
+                if track == "exact_int":
+                    return False
+                if not all(v.is_real and v.is_finite for v in (se, sa)):
+                    return False
+                # Float conversion turns very small opposite values into signed zeros.
+                de, da = (Decimal(str(v.evalf(35))) for v in (se, sa))
+                if not (de.is_finite() and da.is_finite()):
+                    return False
+                if track == "log":
+                    return abs(de - da) <= log_tol
+                if de == 0 or da == 0 or (de > 0) != (da > 0):
+                    return False
+                return abs(de - da) <= rel_tol * abs(de)
             return False
         except Exception:
             pass
@@ -3927,13 +5403,25 @@ def _parse_electron_config_map(s: str) -> dict[str, int] | None:
         "[Ne]": {"1s": 2, "2s": 2, "2p": 6},
         "[Ar]": {"1s": 2, "2s": 2, "2p": 6, "3s": 2, "3p": 6},
         "[Kr]": {"1s": 2, "2s": 2, "2p": 6, "3s": 2, "3p": 6, "3d": 10, "4s": 2, "4p": 6},
-        "[Xe]": {"1s": 2, "2s": 2, "2p": 6, "3s": 2, "3p": 6, "3d": 10, "4s": 2, "4p": 6, "4d": 10, "5s": 2, "5p": 6},
+        "[Xe]": {
+            "1s": 2,
+            "2s": 2,
+            "2p": 6,
+            "3s": 2,
+            "3p": 6,
+            "3d": 10,
+            "4s": 2,
+            "4p": 6,
+            "4d": 10,
+            "5s": 2,
+            "5p": 6,
+        },
     }
     occ: dict[str, int] = {}
     for core, cmap in cores.items():
         if t.startswith(core):
             occ.update(cmap)
-            t = t[len(core):]
+            t = t[len(core) :]
             break
     if not t and not occ:
         return None
@@ -3954,7 +5442,9 @@ def _parse_electron_config_map(s: str) -> dict[str, int] | None:
 
 def _split_thermochem_equation(s: str) -> tuple[str, str] | None:
     """Split 'H2(g) + 1/2O2(g) = H2O(l) ΔH = -285.8 kJ/mol' into (eq_part, delta_h_part)."""
-    m = re.search(r"[;；,，\s]*(?:\\Delta\s*H|ΔH)\s*([=≈]\s*.+)$", str(s or "").strip(), re.IGNORECASE)
+    m = re.search(
+        r"[;；,，\s]*(?:\\Delta\s*H|ΔH)\s*([=≈]\s*.+)$", str(s or "").strip(), re.IGNORECASE
+    )
     if not m:
         return None
     eq_part = str(s[: m.start()]).strip().rstrip(";；,，")
@@ -3965,15 +5455,49 @@ def _split_thermochem_equation(s: str) -> tuple[str, str] | None:
 
 
 _STP_NONGAS_KEYWORDS: tuple[str, ...] = (
-    "水", "H2O", "乙醇", "C2H5OH", "甲醇", "CH3OH", "CCl4", "四氯化碳",
-    "苯", "C6H6", "SO3", "三氧化硫", "HF", "戊烷", "C5H12", "己烷", "C6H14",
-    "庚烷", "C7H16", "辛烷", "C8H18", "CHCl3", "三氯甲烷", "氯仿", "CS2",
-    "CH2Cl2", "二氯甲烷", "Br2", "液溴", "I2", "Hg", "水银", "硝基苯", "苯酚",
-    "SiO2", "固体", "液态",
+    "水",
+    "H2O",
+    "乙醇",
+    "C2H5OH",
+    "甲醇",
+    "CH3OH",
+    "CCl4",
+    "四氯化碳",
+    "苯",
+    "C6H6",
+    "SO3",
+    "三氧化硫",
+    "HF",
+    "戊烷",
+    "C5H12",
+    "己烷",
+    "C6H14",
+    "庚烷",
+    "C7H16",
+    "辛烷",
+    "C8H18",
+    "CHCl3",
+    "三氯甲烷",
+    "氯仿",
+    "CS2",
+    "CH2Cl2",
+    "二氯甲烷",
+    "Br2",
+    "液溴",
+    "I2",
+    "Hg",
+    "水银",
+    "硝基苯",
+    "苯酚",
+    "SiO2",
+    "固体",
+    "液态",
 )
 
 
-def _extract_thermochem_species_phases(eq_str: str) -> tuple[Counter[tuple[str, str]], Counter[tuple[str, str]], int] | None:
+def _extract_thermochem_species_phases(
+    eq_str: str,
+) -> tuple[Counter[tuple[str, str]], Counter[tuple[str, str]], int] | None:
     """Parse thermochemical equation into species-bound phase Counters (canon, phase) for LHS and RHS."""
     t = _unwrap_text_commands_for_chem(str(eq_str or "").strip().replace("$", ""))
     t = re.sub(r"\\(?:d|t)?frac\{(\d+)\}\{(\d+)\}", r"\1/\2", t)
@@ -4135,13 +5659,17 @@ def _infer_hchem_misconception(
         if any(k in qa for k in ("SO2", "品红", "KMnO4", "溴水", "漂白")):
             return "hc_so2_bleach_vs_redox"
     elif checker == "check_stp_224_trap":
-        if any(k in qa for k in ("标况", "标准状况")) and any(k in qa for k in _STP_NONGAS_KEYWORDS):
+        if any(k in qa for k in ("标况", "标准状况")) and any(
+            k in qa for k in _STP_NONGAS_KEYWORDS
+        ):
             return "hc_stp_224_non_gas"
         if any(k in qa for k in ("常温", "25", "非标况", "101kPa")) and "22.4" in qa:
             return "hc_avogadro_tp_cond_miss"
         if any(k in qa for k in ("摩尔质量", "相对分子质量", "g/mol")):
             return "hc_molar_mass_na_unit"
-        if any(k in qa for k in ("NA", "N_A", "阿伏伽德罗", "微粒", "极性键", "共价键", "阴阳离子")):
+        if any(
+            k in qa for k in ("NA", "N_A", "阿伏伽德罗", "微粒", "极性键", "共价键", "阴阳离子")
+        ):
             return "hc_mole_micro_scope_err"
     elif checker == "check_limiting_reagent":
         if any(k in qa for k in ("热重", "失重", "结晶水", "TG", "残留固体")):
@@ -4157,8 +5685,14 @@ def _infer_hchem_misconception(
         if any(k in qa for k in ("惰性气体", "恒容", "Ar", "He", "N2")):
             return "hc_rate_inert_gas_err"
     elif checker == "check_ph_mixing":
-        if any(k in qa for k in ("稀释", "加水", "10^")) and any(k in qa for k in ("7", "弱酸", "弱碱", "Ka")):
-            return "hc_weak_elec_dilute_ka" if any(k in qa for k in ("Ka", "弱酸", "弱碱", "CH3COOH", "NH3·H2O")) else "hc_ph_dilute_cross_7"
+        if any(k in qa for k in ("稀释", "加水", "10^")) and any(
+            k in qa for k in ("7", "弱酸", "弱碱", "Ka")
+        ):
+            return (
+                "hc_weak_elec_dilute_ka"
+                if any(k in qa for k in ("Ka", "弱酸", "弱碱", "CH3COOH", "NH3·H2O"))
+                else "hc_ph_dilute_cross_7"
+            )
         if any(k in qa for k in ("100", "Kw", "中性")):
             return "hc_kw_temp_neutral_ph7"
         if any(k in qa for k in ("pKa", "lg", "分布系数", "交叉点")):
@@ -4235,7 +5769,9 @@ def _infer_hchem_misconception(
         if any(k in qa for k in ("酸性", "非金属性", "最高价")):
             return "hc_nonmetal_acidity_err"
     elif checker == "check_vsepr_hybrid":
-        if any(k in qa for k in ("电子对互斥模型", "空间构型", "三角锥", "V形", "四面体")) and any(k in qa for k in ("模型", "构型")):
+        if any(k in qa for k in ("电子对互斥模型", "空间构型", "三角锥", "V形", "四面体")) and any(
+            k in qa for k in ("模型", "构型")
+        ):
             return "hc_vsepr_model_vs_shape"
         if any(k in qa for k in ("键角",)):
             return "hc_hybrid_bond_angle_err"
@@ -4293,7 +5829,9 @@ def _infer_hchem_misconception(
         if any(k in qa for k in ("指示剂", "酚酞", "甲基橙", "终点颜色")):
             return "hc_titration_indicator_err"
     elif checker == "check_experiment_process_logic":
-        if "粗盐" not in qa and any(k in qa for k in ("调pH", "调节pH", "pH范围", "pH窗口", "除杂调pH", "控制pH")):
+        if "粗盐" not in qa and any(
+            k in qa for k in ("调pH", "调节pH", "pH范围", "pH窗口", "除杂调pH", "控制pH")
+        ):
             return "hc_flow_ph_window_err"
         if any(k in qa for k in ("浸出率", "粉碎", "温度")):
             return "hc_flow_leach_rate_err"
@@ -4314,7 +5852,10 @@ def _infer_hchem_misconception(
         if any(k in qa for k in ("选择性", "竞争反应")):
             return "hc_competing_selectivity_err"
     elif checker == "check_substance_classification":
-        if any(k in qa for k in ("氧化物", "两性", "碱性", "酸性", "不成盐", "过氧化物", "Al2O3", "Mn2O7")):
+        if any(
+            k in qa
+            for k in ("氧化物", "两性", "碱性", "酸性", "不成盐", "过氧化物", "Al2O3", "Mn2O7")
+        ):
             return "hc_oxide_class_cross_err"
         if any(k in qa for k in ("纯净物", "混合物", "同素异形体", "CuSO4·5H2O", "聚乙烯")):
             return "hc_pure_mixture_allotrope_err"
@@ -4346,7 +5887,9 @@ def _run_hchem_common_or_fail(
 ) -> StemVerifyResult:
     """Shared authentic equivalence check + contextual misconception inference for specialized h_chem checkers."""
     primary = _CHECKER_TO_PRIMARY_CODE.get(checker, "hc_atom_not_balanced")
-    if allow_equation and (_is_unlabeled_chem_equation(exp_s) or _is_unlabeled_chem_equation(ans_s)):
+    if allow_equation and (
+        _is_unlabeled_chem_equation(exp_s) or _is_unlabeled_chem_equation(ans_s)
+    ):
         eq_res = verify_chemical_equation(
             ans_s,
             exp_s,
@@ -4362,29 +5905,71 @@ def _run_hchem_common_or_fail(
             return eq_res
 
     q_cmp = _hchem_compare_quantity(
-        exp_s, ans_s, checker=checker, question=question, problem_context=problem_context, allow_percent_equiv=allow_percent_equiv
+        exp_s,
+        ans_s,
+        checker=checker,
+        question=question,
+        problem_context=problem_context,
+        allow_percent_equiv=allow_percent_equiv,
     )
     if q_cmp is True:
         return _sv_ok("化学定量/符号推导结果与参考答案等价。", exp_s, ans_s)
-    if _check_positive_species_or_text(exp_s, ans_s):
+    # Invalid arithmetic cannot gain credit through literal identity. Keep
+    # chemical species and non-mathematical conclusions in their own grammar.
+    if (
+        q_cmp is None
+        and checker != "check_equilibrium_k"
+        and _check_positive_species_or_text(exp_s, ans_s)
+    ):
         return _sv_ok("化学表达精确匹配。", exp_s, ans_s)
 
     code = _infer_hchem_misconception(checker, exp_s, ans_s, question, problem_context, primary)
-    return _sv_fail(code, details=f"作答与参考答案不一致（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
+    return _sv_fail(
+        code,
+        details=f"作答与参考答案不一致（期望 {exp_s}，实际 {ans_s}）。",
+        expected_answer=exp_s,
+        zh=zh,
+    )
 
 
-def check_atom_balance(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_atom_balance(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None:
         return verify_chemical_equation(ans_s, exp_s, subject_id=subject_id or "h_chem", zh=zh)
-    return _run_hchem_common_or_fail("check_atom_balance", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+    return _run_hchem_common_or_fail(
+        "check_atom_balance",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_charge_balance(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_charge_balance(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None:
         return verify_chemical_equation(
-            ans_s, exp_s, subject_id=subject_id or "h_chem",
+            ans_s,
+            exp_s,
+            subject_id=subject_id or "h_chem",
             require_reversible=(problem_context or {}).get("require_reversible"),
             forbid_gas_precip=bool((problem_context or {}).get("forbid_gas_precip", False)),
             zh=zh,
@@ -4393,50 +5978,159 @@ def check_charge_balance(expected: str, answer: str, *, question: str = "", subj
     if e_chain is not None and a_chain is not None:
         if [_hchem_norm_text(x) for x in e_chain] == [_hchem_norm_text(x) for x in a_chain]:
             return _sv_ok("溶液中离子浓度大小顺序正确。", exp_s, ans_s)
-        return _sv_fail("hc_hydrolysis_ion_order", details="离子浓度排序与电解质电离/水解规律不符。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_charge_balance", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+        return _sv_fail(
+            "hc_hydrolysis_ion_order",
+            details="离子浓度排序与电解质电离/水解规律不符。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_charge_balance",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_ionic_splitting(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_ionic_splitting(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None:
         return verify_chemical_equation(ans_s, exp_s, subject_id=subject_id or "h_chem", zh=zh)
-    return _run_hchem_common_or_fail("check_ionic_splitting", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+    return _run_hchem_common_or_fail(
+        "check_ionic_splitting",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_redox_electrons(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_redox_electrons(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None:
         res = verify_chemical_equation(ans_s, exp_s, subject_id=subject_id or "h_chem", zh=zh)
         if not res.passed and res.misconception_code == "hc_charge_not_balanced":
-            return _sv_fail("hc_redox_e_not_balanced", details=str((res.details or {}).get("message") or "得失电子不守恒。"), expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "hc_redox_e_not_balanced",
+                details=str((res.details or {}).get("message") or "得失电子不守恒。"),
+                expected_answer=exp_s,
+                zh=zh,
+            )
         return res
-    return _run_hchem_common_or_fail("check_redox_electrons", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+    return _run_hchem_common_or_fail(
+        "check_redox_electrons",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_stp_224_trap(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_stp_224_trap(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
-    res = _run_hchem_common_or_fail("check_stp_224_trap", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+    res = _run_hchem_common_or_fail(
+        "check_stp_224_trap",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
     if res.passed:
         return res
     qa = f"{question} {exp_s} {ans_s}"
     if any(k in qa for k in ("标况", "标准状况")) and any(k in qa for k in _STP_NONGAS_KEYWORDS):
-        if _parse_chem_decimal(ans_s) is not None or re.search(r"\bN_?A\b", ans_s) or "mol" in ans_s.lower():
-            return _sv_fail("hc_stp_224_non_gas", details="22.4 L/mol 仅适用于标准状况下的气体，不能直接用于液体/固体。", expected_answer=exp_s, zh=zh)
+        if (
+            _parse_chem_decimal(ans_s) is not None
+            or re.search(r"\bN_?A\b", ans_s)
+            or "mol" in ans_s.lower()
+        ):
+            return _sv_fail(
+                "hc_stp_224_non_gas",
+                details="22.4 L/mol 仅适用于标准状况下的气体，不能直接用于液体/固体。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
     return res
 
 
-def check_limiting_reagent(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_limiting_reagent(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
-    res = _run_hchem_common_or_fail("check_limiting_reagent", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_percent_equiv=True)
+    res = _run_hchem_common_or_fail(
+        "check_limiting_reagent",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_percent_equiv=True,
+    )
     if not res.passed and problem_context:
         excess_val = problem_context.get("excess_reagent_value")
-        if excess_val is not None and _compare_decimal_tracks(str(excess_val), ans_s, "linear_rel") is True:
-            return _sv_fail("hc_limiting_reagent_miss", details="按过量反应物进行计算（未先判断限量试剂）。", expected_answer=exp_s, zh=zh)
+        if (
+            excess_val is not None
+            and _compare_decimal_tracks(str(excess_val), ans_s, "linear_rel") is True
+        ):
+            return _sv_fail(
+                "hc_limiting_reagent_miss",
+                details="按过量反应物进行计算（未先判断限量试剂）。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
     return res
 
 
-def check_equilibrium_k(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_equilibrium_k(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     # Strip outer $ before stripping leading "K=" / "K_c=" for algebraic K expressions
     e_raw = exp_s.strip("$").strip()
@@ -4447,38 +6141,116 @@ def check_equilibrium_k(expected: str, answer: str, *, question: str = "", subje
     sa = _chem_ast_to_sympy(a_body)
     if se is not None and sa is not None:
         try:
-            import sympy as sp
-            if sp.simplify(se - sa) == 0:
+            if _simplify_checked(se - sa) == 0:
                 return _sv_ok("化学平衡常数表达式/数值等价。", exp_s, ans_s)
             e_syms = {str(sym) for sym in se.free_symbols}
             a_syms = {str(sym) for sym in sa.free_symbols}
             extra_solids = a_syms - e_syms
-            if any(s in extra_solids for s in ("c_C", "c_CaCO3", "c_Fe", "c_Fe3O4", "c_Fe2O3", "c_H2O", "c_Cu", "c_Ag", "c_S")):
-                return _sv_fail("hc_eq_solid_in_k_expr", details="平衡常数表达式中不能写入纯固体或纯液体的浓度项。", expected_answer=exp_s, zh=zh)
-            if sp.simplify(se * sa - 1) == 0:
-                return _sv_fail("hc_eq_flag_const_var_err", details="平衡常数表达式分子分母（生成物与反应物）倒置。", expected_answer=exp_s, zh=zh)
+            if any(
+                s in extra_solids
+                for s in (
+                    "c_C",
+                    "c_CaCO3",
+                    "c_Fe",
+                    "c_Fe3O4",
+                    "c_Fe2O3",
+                    "c_H2O",
+                    "c_Cu",
+                    "c_Ag",
+                    "c_S",
+                )
+            ):
+                return _sv_fail(
+                    "hc_eq_solid_in_k_expr",
+                    details="平衡常数表达式中不能写入纯固体或纯液体的浓度项。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
+            if _simplify_checked(se * sa - 1) == 0:
+                return _sv_fail(
+                    "hc_eq_flag_const_var_err",
+                    details="平衡常数表达式分子分母（生成物与反应物）倒置。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
         except Exception:
             pass
-    return _run_hchem_common_or_fail("check_equilibrium_k", e_body, a_body, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+    return _run_hchem_common_or_fail(
+        "check_equilibrium_k",
+        e_body,
+        a_body,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_lechatelier_shift(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_lechatelier_shift(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     _canon = {
-        "正向移动": "正", "向右移动": "正", "向右": "正", "正移": "正", "右移": "正",
-        "逆向移动": "逆", "向左移动": "逆", "向左": "逆", "逆移": "逆", "左移": "逆",
-        "不移动": "不", "平衡不移动": "不", "不变": "不",
+        "正向移动": "正",
+        "向右移动": "正",
+        "向右": "正",
+        "正移": "正",
+        "右移": "正",
+        "逆向移动": "逆",
+        "向左移动": "逆",
+        "向左": "逆",
+        "逆移": "逆",
+        "左移": "逆",
+        "不移动": "不",
+        "平衡不移动": "不",
+        "不变": "不",
     }
     ce, ca = _canon.get(_hchem_norm_text(exp_s)), _canon.get(_hchem_norm_text(ans_s))
     if ce and ca:
         if ce == ca:
             return _sv_ok("平衡移动方向判断正确。", exp_s, ans_s)
-        code = _infer_hchem_misconception("check_lechatelier_shift", exp_s, ans_s, question, problem_context, "hc_lechatelier_temp_dir")
-        return _sv_fail(code, details=f"平衡移动方向错误（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_lechatelier_shift", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+        code = _infer_hchem_misconception(
+            "check_lechatelier_shift",
+            exp_s,
+            ans_s,
+            question,
+            problem_context,
+            "hc_lechatelier_temp_dir",
+        )
+        return _sv_fail(
+            code,
+            details=f"平衡移动方向错误（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_lechatelier_shift",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_ph_mixing(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_ph_mixing(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     track = _infer_numeric_track("check_ph_mixing", question, exp_s, problem_context)
     de = _parse_chem_decimal(exp_s)
@@ -4487,50 +6259,149 @@ def check_ph_mixing(expected: str, answer: str, *, question: str = "", subject_i
         if _compare_decimal_tracks(exp_s, ans_s, track) is True:
             return _sv_ok("pH / 酸碱混合定量结果匹配。", exp_s, ans_s)
         if track == "log":
-            if ("酸" in question and "稀释" in question and de < 7 and da >= 7) or ("碱" in question and "稀释" in question and de > 7 and da <= 7):
-                return _sv_fail("hc_ph_dilute_cross_7", details="无限稀释酸/碱溶液时需考虑水的电离，25℃下 pH 不会越过 7。", expected_answer=exp_s, zh=zh)
+            if ("酸" in question and "稀释" in question and de < 7 and da >= 7) or (
+                "碱" in question and "稀释" in question and de > 7 and da <= 7
+            ):
+                return _sv_fail(
+                    "hc_ph_dilute_cross_7",
+                    details="无限稀释酸/碱溶液时需考虑水的电离，25℃下 pH 不会越过 7。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             if "中性" in question and da == Decimal(7) and de != Decimal(7):
-                return _sv_fail("hc_kw_temp_neutral_ph7", details="非 25℃ 时水的 Kw 改变，中性溶液 pH = -lg√Kw ≠ 7。", expected_answer=exp_s, zh=zh)
-        code = _infer_hchem_misconception("check_ph_mixing", exp_s, ans_s, question, problem_context, "hc_ph_mix_no_neutralize")
-        return _sv_fail(code, details=f"pH 或酸碱计算误差超出容差（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_ph_mixing", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+                return _sv_fail(
+                    "hc_kw_temp_neutral_ph7",
+                    details="非 25℃ 时水的 Kw 改变，中性溶液 pH = -lg√Kw ≠ 7。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
+        code = _infer_hchem_misconception(
+            "check_ph_mixing", exp_s, ans_s, question, problem_context, "hc_ph_mix_no_neutralize"
+        )
+        return _sv_fail(
+            code,
+            details=f"pH 或酸碱计算误差超出容差（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_ph_mixing",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_electrochem_poles(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_electrochem_poles(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     if parse_chemical_equation(exp_s) is not None or parse_chemical_equation(ans_s) is not None:
         eq_res = verify_chemical_equation(ans_s, exp_s, subject_id=subject_id or "h_chem", zh=zh)
         if eq_res.passed:
             return eq_res
-        if any(k in question for k in ("碱性", "KOH", "NaOH", "碳酸盐", "熔融")) and ("H^1+" in ans_s or "H+" in ans_s) and "H+" not in exp_s:
-            return _sv_fail("hc_fuel_cell_medium_err", details="电极反应式介质离子（H⁺/OH⁻）与电解质环境不匹配。", expected_answer=exp_s, zh=zh)
+        if (
+            any(k in question for k in ("碱性", "KOH", "NaOH", "碳酸盐", "熔融"))
+            and ("H^1+" in ans_s or "H+" in ans_s)
+            and "H+" not in exp_s
+        ):
+            return _sv_fail(
+                "hc_fuel_cell_medium_err",
+                details="电极反应式介质离子（H⁺/OH⁻）与电解质环境不匹配。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         return eq_res
     # Strict pole polarity guard: 正极!=阳极, 负极!=阴极
     pole_swap_pairs = {("正极", "负极"), ("阴极", "阳极"), ("正极", "阳极"), ("负极", "阴极")}
     ne, na = _hchem_norm_text(exp_s), _hchem_norm_text(ans_s)
     if (ne, na) in pole_swap_pairs or (na, ne) in pole_swap_pairs:
-        return _sv_fail("hc_electrochem_pole_swap", details=f"电极极性判断混淆（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_electrochem_poles", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+        return _sv_fail(
+            "hc_electrochem_pole_swap",
+            details=f"电极极性判断混淆（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_electrochem_poles",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_organic_valence(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_organic_valence(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     ep, ap = parse_species(exp_s), parse_species(ans_s)
     if ep is not None and ap is not None and ep[0] == 1 and ap[0] == 1:
         if ep[2] == ap[2] and ep[3] == ap[3]:
             return _sv_ok("有机分子式原子组成正确。", exp_s, ans_s)
-        return _sv_fail("hc_organic_valence_over", details=f"分子式组成或碳四价成键数错误（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_organic_valence", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context)
+        return _sv_fail(
+            "hc_organic_valence_over",
+            details=f"分子式组成或碳四价成键数错误（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_organic_valence",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+    )
 
 
-def check_molarity_solution(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_molarity_solution(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     ne, na = _hchem_norm_text(exp_s), _hchem_norm_text(ans_s)
-    _dir_canon = {"偏高": "偏高", "偏大": "偏高", "偏低": "偏低", "偏小": "偏低", "无影响": "无影响", "不变": "无影响"}
+    _dir_canon = {
+        "偏高": "偏高",
+        "偏大": "偏高",
+        "偏低": "偏低",
+        "偏小": "偏低",
+        "无影响": "无影响",
+        "不变": "无影响",
+    }
     if ne in _dir_canon and na in _dir_canon:
         if _dir_canon[ne] == _dir_canon[na]:
             return _sv_ok("溶液配制误差方向判断正确。", exp_s, ans_s)
-        return _sv_fail("hc_volumetric_flask_err", details=f"溶液浓度误差方向错误（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "hc_volumetric_flask_err",
+            details=f"溶液浓度误差方向错误（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
     return _run_hchem_common_or_fail(
         "check_molarity_solution",
         exp_s,
@@ -4544,14 +6415,35 @@ def check_molarity_solution(expected: str, answer: str, *, question: str = "", s
     )
 
 
-def check_thermochem_hess(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_thermochem_hess(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     sp_e = _split_thermochem_equation(exp_s)
     sp_a = _split_thermochem_equation(ans_s)
     if sp_e is None and sp_a is None:
         _, e_tags_only = _strip_chem_states(exp_s)
-        _arr_toks = ("=", "→", "⇌", r"\rightarrow", r"\longrightarrow", r"\xrightarrow", r"\xlongequal", r"\rightleftharpoons")
-        if e_tags_only and any(tok in exp_s for tok in _arr_toks) and any(tok in ans_s for tok in _arr_toks):
+        _arr_toks = (
+            "=",
+            "→",
+            "⇌",
+            r"\rightarrow",
+            r"\longrightarrow",
+            r"\xrightarrow",
+            r"\xlongequal",
+            r"\rightleftharpoons",
+        )
+        if (
+            e_tags_only
+            and any(tok in exp_s for tok in _arr_toks)
+            and any(tok in ans_s for tok in _arr_toks)
+        ):
             sp_e = (exp_s, "")
             sp_a = (ans_s, "")
     if sp_e is not None and sp_a is not None:
@@ -4560,19 +6452,41 @@ def check_thermochem_hess(expected: str, answer: str, *, question: str = "", sub
         e_eq_clean, e_tags = _strip_chem_states(sp_e[0])
         a_eq_clean, a_tags = _strip_chem_states(sp_a[0])
         if e_tags and not a_tags:
-            return _sv_fail("hc_thermochem_state_coef", details="热化学方程式必须标明各物质的聚集状态 (s)/(l)/(g)/(aq)。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "hc_thermochem_state_coef",
+                details="热化学方程式必须标明各物质的聚集状态 (s)/(l)/(g)/(aq)。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         if e_phases is not None:
             if a_phases is None or e_phases[0] != a_phases[0] or e_phases[1] != a_phases[1]:
-                return _sv_fail("hc_thermochem_state_coef", details="热化学方程式中物质聚集状态标签不一致。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "hc_thermochem_state_coef",
+                    details="热化学方程式中物质聚集状态标签不一致。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
         elif sorted(e_tags) != sorted(a_tags):
-            return _sv_fail("hc_thermochem_state_coef", details="热化学方程式中物质聚集状态标签不一致。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "hc_thermochem_state_coef",
+                details="热化学方程式中物质聚集状态标签不一致。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         e_scaled_pair = _scale_thermochem_equation(e_eq_clean)
         a_scaled_pair = _scale_thermochem_equation(a_eq_clean)
         e_eq_use, e_lcm = e_scaled_pair if e_scaled_pair is not None else (e_eq_clean, 1)
         a_eq_use, a_lcm = a_scaled_pair if a_scaled_pair is not None else (a_eq_clean, 1)
-        eq_res = verify_chemical_equation(a_eq_use, e_eq_use, subject_id=subject_id or "h_chem", zh=zh)
+        eq_res = verify_chemical_equation(
+            a_eq_use, e_eq_use, subject_id=subject_id or "h_chem", zh=zh
+        )
         if not eq_res.passed:
-            return _sv_fail("hc_thermochem_state_coef", details=str((eq_res.details or {}).get("message") or "热化学方程式计量数未配平。"), expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "hc_thermochem_state_coef",
+                details=str((eq_res.details or {}).get("message") or "热化学方程式计量数未配平。"),
+                expected_answer=exp_s,
+                zh=zh,
+            )
         if not sp_e[1] and not sp_a[1]:
             return _sv_ok("热化学方程式状态与计量数均正确。", exp_s, ans_s)
         exp_dh = _parse_chem_decimal(sp_e[1])
@@ -4581,13 +6495,23 @@ def check_thermochem_hess(expected: str, answer: str, *, question: str = "", sub
             sc_exp = exp_dh * Decimal(e_lcm)
             sc_ans = ans_dh * Decimal(a_lcm)
             if sc_exp == -sc_ans and sc_exp != 0:
-                return _sv_fail("hc_hess_law_rev_sign", details="热化学反应焓变 ΔH 正负号反转。", expected_answer=exp_s, zh=zh)
+                return _sv_fail(
+                    "hc_hess_law_rev_sign",
+                    details="热化学反应焓变 ΔH 正负号反转。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             if sc_exp == 0:
                 if sc_ans == 0:
                     return _sv_ok("热化学方程式状态、计量数与 ΔH 均正确。", exp_s, ans_s)
             elif abs(sc_exp - sc_ans) / abs(sc_exp) <= Decimal("0.015"):
                 return _sv_ok("热化学方程式状态、计量数与 ΔH 均正确。", exp_s, ans_s)
-            return _sv_fail("hc_thermochem_state_coef", details="热化学方程式 ΔH 数值与化学计量数不匹配。", expected_answer=exp_s, zh=zh)
+            return _sv_fail(
+                "hc_thermochem_state_coef",
+                details="热化学方程式 ΔH 数值与化学计量数不匹配。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
 
     de = _parse_chem_decimal(exp_s)
     da = _parse_chem_decimal(ans_s)
@@ -4595,19 +6519,63 @@ def check_thermochem_hess(expected: str, answer: str, *, question: str = "", sub
         if _compare_decimal_tracks(exp_s, ans_s, "linear_rel") is True:
             return _sv_ok("热化学焓变数值计算正确。", exp_s, ans_s)
         if de == -da and de != 0:
-            code = "hc_bond_energy_sign_swap" if any(k in question for k in ("键能", "断键", "成键")) else "hc_hess_law_rev_sign"
-            return _sv_fail(code, details="焓变 ΔH 正负号错误（放热为负、吸热为正；ΔH=反应物键能和-生成物键能和）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_thermochem_hess", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+            code = (
+                "hc_bond_energy_sign_swap"
+                if any(k in question for k in ("键能", "断键", "成键"))
+                else "hc_hess_law_rev_sign"
+            )
+            return _sv_fail(
+                code,
+                details="焓变 ΔH 正负号错误（放热为负、吸热为正；ΔH=反应物键能和-生成物键能和）。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
+    return _run_hchem_common_or_fail(
+        "check_thermochem_hess",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_ice_table_kp(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_ice_table_kp(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     e_body = re.sub(r"^K_?\{?p\}?\s*=\s*", "", exp_s.strip("$").strip(), flags=re.IGNORECASE)
     a_body = re.sub(r"^K_?\{?p\}?\s*=\s*", "", ans_s.strip("$").strip(), flags=re.IGNORECASE)
-    return _run_hchem_common_or_fail("check_ice_table_kp", e_body, a_body, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False, allow_percent_equiv=True)
+    return _run_hchem_common_or_fail(
+        "check_ice_table_kp",
+        e_body,
+        a_body,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+        allow_percent_equiv=True,
+    )
 
 
-def check_three_conservations(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_three_conservations(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     e_math = exp_s.strip("$").strip()
     a_math = ans_s.strip("$").strip()
@@ -4618,25 +6586,53 @@ def check_three_conservations(expected: str, answer: str, *, question: str = "",
         sa = _chem_ast_to_sympy(f"({al}) - ({ar})")
         if se is not None and sa is not None:
             try:
-                import sympy as sp
-                if sp.simplify(se) == 0 or sp.simplify(sa) == 0:
+                if _simplify_checked(se) == 0 or _simplify_checked(sa) == 0:
                     pass
                 else:
-                    ratio = sp.simplify(se / sa)
+                    ratio = _simplify_checked(se / sa)
                     if ratio.is_number and ratio != 0:
-                        return _sv_ok("溶液中三大守恒（电荷/物料/质子守恒）表达式等价。", exp_s, ans_s)
-                return _sv_fail("hc_material_proton_bal_err", details="守恒关系式中粒子浓度系数或种类不正确。", expected_answer=exp_s, zh=zh)
+                        return _sv_ok(
+                            "溶液中三大守恒（电荷/物料/质子守恒）表达式等价。", exp_s, ans_s
+                        )
+                return _sv_fail(
+                    "hc_material_proton_bal_err",
+                    details="守恒关系式中粒子浓度系数或种类不正确。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
             except Exception:
                 pass
     e_chain, a_chain = _canonicalize_inequality_chain(exp_s), _canonicalize_inequality_chain(ans_s)
     if e_chain is not None and a_chain is not None:
         if [_hchem_norm_text(x) for x in e_chain] == [_hchem_norm_text(x) for x in a_chain]:
             return _sv_ok("溶液中微粒浓度大小顺序正确。", exp_s, ans_s)
-        return _sv_fail("hc_hydrolysis_ion_order", details="离子浓度排序与盐类水解及电离主导地位不符。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_three_conservations", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+        return _sv_fail(
+            "hc_hydrolysis_ion_order",
+            details="离子浓度排序与盐类水解及电离主导地位不符。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_three_conservations",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_ksp_precipitation(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_ksp_precipitation(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     return _run_hchem_common_or_fail(
         "check_ksp_precipitation",
         str(expected or "").strip(),
@@ -4649,7 +6645,15 @@ def check_ksp_precipitation(expected: str, answer: str, *, question: str = "", s
     )
 
 
-def check_electron_config(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_electron_config(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     ec_e = _parse_electron_config_map(exp_s)
     ec_a = _parse_electron_config_map(ans_s)
@@ -4657,38 +6661,116 @@ def check_electron_config(expected: str, answer: str, *, question: str = "", sub
         if ec_e == ec_a:
             return _sv_ok("核外电子排布式等价（含简写原子实展开）。", exp_s, ans_s)
         # Check Cr/Cu Hund exception (4s2 3d4 or 4s2 3d9)
-        if ec_e.get("4s") == 1 and ec_e.get("3d") in (5, 10) and ec_a.get("4s") == 2 and ec_a.get("3d") in (4, 9):
-            return _sv_fail("hc_cr_cu_hund_exception", details="Cr/Cu 原子受洪特规则特例影响，应为半充满 3d⁵4s¹ 或全充满 3d¹⁰4s¹。", expected_answer=exp_s, zh=zh)
+        if (
+            ec_e.get("4s") == 1
+            and ec_e.get("3d") in (5, 10)
+            and ec_a.get("4s") == 2
+            and ec_a.get("3d") in (4, 9)
+        ):
+            return _sv_fail(
+                "hc_cr_cu_hund_exception",
+                details="Cr/Cu 原子受洪特规则特例影响，应为半充满 3d⁵4s¹ 或全充满 3d¹⁰4s¹。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
         # Check transition metal ion losing 3d before 4s
         if ec_e.get("4s", 0) == 0 and ec_a.get("4s", 0) > 0:
-            return _sv_fail("hc_ion_lose_4s_first_err", details="过渡金属阳离子形成时应先失去最外层 4s 电子，再失去 3d 电子。", expected_answer=exp_s, zh=zh)
-        return _sv_fail("hc_cr_cu_hund_exception", details="电子排布式亚层电子数错误。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_electron_config", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+            return _sv_fail(
+                "hc_ion_lose_4s_first_err",
+                details="过渡金属阳离子形成时应先失去最外层 4s 电子，再失去 3d 电子。",
+                expected_answer=exp_s,
+                zh=zh,
+            )
+        return _sv_fail(
+            "hc_cr_cu_hund_exception",
+            details="电子排布式亚层电子数错误。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_electron_config",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_periodic_property(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_periodic_property(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     e_chain = _canonicalize_inequality_chain(exp_s)
     a_chain = _canonicalize_inequality_chain(ans_s)
     if e_chain is not None and a_chain is not None:
         if [_hchem_norm_text(x) for x in e_chain] == [_hchem_norm_text(x) for x in a_chain]:
             return _sv_ok("元素周期律大小递变顺序正确。", exp_s, ans_s)
-        code = _infer_hchem_misconception("check_periodic_property", exp_s, ans_s, question, problem_context, "hc_ie1_anomaly_miss")
-        return _sv_fail(code, details=f"周期律递变顺序错误（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_periodic_property", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+        code = _infer_hchem_misconception(
+            "check_periodic_property",
+            exp_s,
+            ans_s,
+            question,
+            problem_context,
+            "hc_ie1_anomaly_miss",
+        )
+        return _sv_fail(
+            code,
+            details=f"周期律递变顺序错误（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_periodic_property",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_vsepr_hybrid(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_vsepr_hybrid(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     _shape_canon = {
-        "v形": "V形", "角形": "V形", "折线形": "V形",
-        "三角锥形": "三角锥形", "三角锥": "三角锥形",
-        "平面三角形": "平面三角形", "正三角形": "平面三角形",
-        "正四面体形": "正四面体形", "正四面体": "正四面体形",
-        "四面体形": "四面体形", "四面体": "四面体形",
-        "直线形": "直线形", "直线": "直线形",
-        "sp": "sp", "sp2": "sp2", "sp3": "sp3",
-        "sp3d": "sp3d", "sp3d2": "sp3d2", "dsp2": "dsp2", "d2sp3": "d2sp3",
+        "v形": "V形",
+        "角形": "V形",
+        "折线形": "V形",
+        "三角锥形": "三角锥形",
+        "三角锥": "三角锥形",
+        "平面三角形": "平面三角形",
+        "正三角形": "平面三角形",
+        "正四面体形": "正四面体形",
+        "正四面体": "正四面体形",
+        "四面体形": "四面体形",
+        "四面体": "四面体形",
+        "直线形": "直线形",
+        "直线": "直线形",
+        "sp": "sp",
+        "sp2": "sp2",
+        "sp3": "sp3",
+        "sp3d": "sp3d",
+        "sp3d2": "sp3d2",
+        "dsp2": "dsp2",
+        "d2sp3": "d2sp3",
     }
 
     def _norm_vsepr(s: str) -> str:
@@ -4700,32 +6782,88 @@ def check_vsepr_hybrid(expected: str, answer: str, *, question: str = "", subjec
     if ne and ne == na:
         return _sv_ok("VSEPR 空间构型 / 杂化类型判断正确。", exp_s, ans_s)
     if ne in ("三角锥形", "V形") and na in ("正四面体形", "四面体形", "平面三角形"):
-        return _sv_fail("hc_vsepr_model_vs_shape", details="混淆了 VSEPR 电子对互斥模型与实际分子空间构型（忽略孤电子对占位不计入构型）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_vsepr_hybrid", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+        return _sv_fail(
+            "hc_vsepr_model_vs_shape",
+            details="混淆了 VSEPR 电子对互斥模型与实际分子空间构型（忽略孤电子对占位不计入构型）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_vsepr_hybrid",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_crystal_unit_cell(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_crystal_unit_cell(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     # Fractional coordinate tuples (1/2, 1/2, 1/2) == (0.5, 0.5, 0.5)
     m_ec = re.fullmatch(r"[（(]([^,，]+)[,，]([^,，]+)[,，]([^,，]+)[)）]", exp_s.replace(" ", ""))
     m_ac = re.fullmatch(r"[（(]([^,，]+)[,，]([^,，]+)[,，]([^,，]+)[)）]", ans_s.replace(" ", ""))
     if m_ec and m_ac:
-        if all(_compare_decimal_tracks(m_ec.group(i), m_ac.group(i), "linear_rel") is True for i in (1, 2, 3)):
+        if all(
+            _compare_decimal_tracks(m_ec.group(i), m_ac.group(i), "linear_rel") is True
+            for i in (1, 2, 3)
+        ):
             return _sv_ok("晶胞原子分数坐标匹配。", exp_s, ans_s)
-        return _sv_fail("hc_frac_coord_proj_err", details="晶胞原子分数坐标错误。", expected_answer=exp_s, zh=zh)
+        return _sv_fail(
+            "hc_frac_coord_proj_err", details="晶胞原子分数坐标错误。", expected_answer=exp_s, zh=zh
+        )
     # Check 10^30 / 10^21 density pm/nm conversion traps when numeric
     de, da = _parse_chem_decimal(exp_s), _parse_chem_decimal(ans_s)
     if de is not None and da is not None and da != 0:
         if _compare_decimal_tracks(exp_s, ans_s, "linear_rel") is True:
             return _sv_ok("晶胞均摊/密度计算正确。", exp_s, ans_s)
         ratio = abs(de / da)
-        for p10 in (Decimal("1e30"), Decimal("1e-30"), Decimal("1e21"), Decimal("1e-21"), Decimal("1e10"), Decimal("1e-10")):
+        for p10 in (
+            Decimal("1e30"),
+            Decimal("1e-30"),
+            Decimal("1e21"),
+            Decimal("1e-21"),
+            Decimal("1e10"),
+            Decimal("1e-10"),
+        ):
             if abs(ratio - p10) / p10 <= Decimal("0.02"):
-                return _sv_fail("hc_cell_density_unit_pm", details="晶胞密度计算时长度单位（pm/nm -> cm）立方换算系数错误。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_crystal_unit_cell", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+                return _sv_fail(
+                    "hc_cell_density_unit_pm",
+                    details="晶胞密度计算时长度单位（pm/nm -> cm）立方换算系数错误。",
+                    expected_answer=exp_s,
+                    zh=zh,
+                )
+    return _run_hchem_common_or_fail(
+        "check_crystal_unit_cell",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
-def check_organic_stoich_isomer(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_organic_stoich_isomer(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     return _run_hchem_common_or_fail(
         "check_organic_stoich_isomer",
         str(expected or "").strip(),
@@ -4738,28 +6876,94 @@ def check_organic_stoich_isomer(expected: str, answer: str, *, question: str = "
     )
 
 
-def check_titration_quantitative(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_titration_quantitative(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     ne, na = _hchem_norm_text(exp_s), _hchem_norm_text(ans_s)
-    if ne in ("偏高", "偏大", "偏低", "偏小", "无影响") and na in ("偏高", "偏大", "偏低", "偏小", "无影响"):
+    if ne in ("偏高", "偏大", "偏低", "偏小", "无影响") and na in (
+        "偏高",
+        "偏大",
+        "偏低",
+        "偏小",
+        "无影响",
+    ):
         canon = {"偏高": "偏高", "偏大": "偏高", "偏低": "偏低", "偏小": "偏低", "无影响": "无影响"}
         if canon[ne] == canon[na]:
             return _sv_ok("滴定误差分析方向正确。", exp_s, ans_s)
-        return _sv_fail("hc_titration_vol_dir_err", details=f"滴定误差方向错误（期望 {exp_s}，实际 {ans_s}）。", expected_answer=exp_s, zh=zh)
-    return _run_hchem_common_or_fail("check_titration_quantitative", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False, allow_percent_equiv=True)
+        return _sv_fail(
+            "hc_titration_vol_dir_err",
+            details=f"滴定误差方向错误（期望 {exp_s}，实际 {ans_s}）。",
+            expected_answer=exp_s,
+            zh=zh,
+        )
+    return _run_hchem_common_or_fail(
+        "check_titration_quantitative",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+        allow_percent_equiv=True,
+    )
 
 
-def check_experiment_process_logic(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_experiment_process_logic(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     # Normalize reagent/purification order lists: A->B->C or A、B、C
-    e_seq = [p for p in re.split(r"(?:->|→|、|,|，|;|；|和|与|以及|及)+", _strip_latex_chem(exp_s).replace(" ", "")) if p]
-    a_seq = [p for p in re.split(r"(?:->|→|、|,|，|;|；|和|与|以及|及)+", _strip_latex_chem(ans_s).replace(" ", "")) if p]
+    e_seq = [
+        p
+        for p in re.split(
+            r"(?:->|→|、|,|，|;|；|和|与|以及|及)+", _strip_latex_chem(exp_s).replace(" ", "")
+        )
+        if p
+    ]
+    a_seq = [
+        p
+        for p in re.split(
+            r"(?:->|→|、|,|，|;|；|和|与|以及|及)+", _strip_latex_chem(ans_s).replace(" ", "")
+        )
+        if p
+    ]
     if len(e_seq) >= 2 and e_seq == a_seq:
         return _sv_ok("实验步骤/除杂顺序正确。", exp_s, ans_s)
-    return _run_hchem_common_or_fail("check_experiment_process_logic", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_percent_equiv=True)
+    return _run_hchem_common_or_fail(
+        "check_experiment_process_logic",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_percent_equiv=True,
+    )
 
 
-def check_substance_classification(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_substance_classification(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     return _run_hchem_common_or_fail(
         "check_substance_classification",
         str(expected or "").strip(),
@@ -4772,17 +6976,36 @@ def check_substance_classification(expected: str, answer: str, *, question: str 
     )
 
 
-def check_reaction_rate(expected: str, answer: str, *, question: str = "", subject_id: str = "", zh: bool = True, problem_context: dict[str, Any] | None = None) -> StemVerifyResult:
+def check_reaction_rate(
+    expected: str,
+    answer: str,
+    *,
+    question: str = "",
+    subject_id: str = "",
+    zh: bool = True,
+    problem_context: dict[str, Any] | None = None,
+) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
     # Normalize mol/(L·min) vs mol/(L·s) when comparing rates
-    if ("min" in exp_s and "s" in ans_s and "min" not in ans_s) or ("min" in ans_s and "s" in exp_s and "min" not in exp_s):
+    if ("min" in exp_s and "s" in ans_s and "min" not in ans_s) or (
+        "min" in ans_s and "s" in exp_s and "min" not in exp_s
+    ):
         de = _parse_chem_decimal(exp_s)
         da = _parse_chem_decimal(ans_s)
         if de is not None and da is not None and de != 0:
             da_conv = da * Decimal(60) if "min" in exp_s else da / Decimal(60)
             if abs(de - da_conv) / abs(de) <= Decimal("0.015"):
                 return _sv_ok("化学反应速率换算后数值一致。", exp_s, ans_s)
-    return _run_hchem_common_or_fail("check_reaction_rate", exp_s, ans_s, question=question, subject_id=subject_id, zh=zh, problem_context=problem_context, allow_equation=False)
+    return _run_hchem_common_or_fail(
+        "check_reaction_rate",
+        exp_s,
+        ans_s,
+        question=question,
+        subject_id=subject_id,
+        zh=zh,
+        problem_context=problem_context,
+        allow_equation=False,
+    )
 
 
 _CHEMISTRY_HANDLERS: dict[str, Callable[..., StemVerifyResult]] = {
@@ -4823,40 +7046,56 @@ _CHEMISTRY_HANDLERS: dict[str, Callable[..., StemVerifyResult]] = {
 }
 
 
-_HCHEM_ONLY_CHECKERS: frozenset[str] = frozenset({
-    "check_atom_balance",
-    "check_charge_balance",
-    "check_crystal_unit_cell",
-    "check_electrochem_poles",
-    "check_electron_config",
-    "check_equilibrium_k",
-    "check_experiment_process_logic",
-    "check_ice_table_kp",
-    "check_ionic_splitting",
-    "check_ksp_precipitation",
-    "check_lechatelier_shift",
-    "check_limiting_reagent",
-    "check_molarity_solution",
-    "check_organic_stoich_isomer",
-    "check_organic_valence",
-    "check_periodic_property",
-    "check_ph_mixing",
-    "check_reaction_rate",
-    "check_redox_electrons",
-    "check_stp_224_trap",
-    "check_substance_classification",
-    "check_thermochem_hess",
-    "check_three_conservations",
-    "check_titration_quantitative",
-    "check_vsepr_hybrid",
-})
-_HS_CONCEPT_RE = re.compile(r"(?:\b22\.4\s*L?\b|\bK_?(?:a|b|w|sp|eq)\b|\bmol(?:/L|·L\^-1)?\b|物质的量|摩尔(?:质量|体积)?|标准状况|标况|溶度积|电离平衡|盐类水解)", re.IGNORECASE)
+_HCHEM_ONLY_CHECKERS: frozenset[str] = frozenset(
+    {
+        "check_atom_balance",
+        "check_charge_balance",
+        "check_crystal_unit_cell",
+        "check_electrochem_poles",
+        "check_electron_config",
+        "check_equilibrium_k",
+        "check_experiment_process_logic",
+        "check_ice_table_kp",
+        "check_ionic_splitting",
+        "check_ksp_precipitation",
+        "check_lechatelier_shift",
+        "check_limiting_reagent",
+        "check_molarity_solution",
+        "check_organic_stoich_isomer",
+        "check_organic_valence",
+        "check_periodic_property",
+        "check_ph_mixing",
+        "check_reaction_rate",
+        "check_redox_electrons",
+        "check_stp_224_trap",
+        "check_substance_classification",
+        "check_thermochem_hess",
+        "check_three_conservations",
+        "check_titration_quantitative",
+        "check_vsepr_hybrid",
+    }
+)
+_HS_CONCEPT_RE = re.compile(
+    r"(?:\b22\.4\s*L?\b|\bK_?(?:a|b|w|sp|eq)\b|\bmol(?:/L|·L\^-1)?\b|物质的量|摩尔(?:质量|体积)?|标准状况|标况|溶度积|电离平衡|盐类水解)",
+    re.IGNORECASE,
+)
 
 
-def _guard_jchem_result(res: StemVerifyResult, subject_id: str, exp_s: str, zh: bool) -> StemVerifyResult:
+def _guard_jchem_result(
+    res: StemVerifyResult, subject_id: str, exp_s: str, zh: bool
+) -> StemVerifyResult:
     """Ensure subject_id == 'j_chem' NEVER leaks any hc_* misconception code."""
-    if subject_id == "j_chem" and res.passed is False and str(res.misconception_code or "").startswith("hc_"):
-        return _sv_fail("jc_valence_sum_nonzero", details=str((res.details or {}).get("message") or res.zero_spoiler_hint), expected_answer=exp_s, zh=zh)
+    if (
+        subject_id == "j_chem"
+        and res.passed is False
+        and str(res.misconception_code or "").startswith("hc_")
+    ):
+        return _sv_fail(
+            "jc_valence_sum_nonzero",
+            details=str((res.details or {}).get("message") or res.zero_spoiler_hint),
+            expected_answer=exp_s,
+            zh=zh,
+        )
     return res
 
 
@@ -4879,11 +7118,19 @@ def verify_chemistry_answer(
     ans_s = str(answer or "").strip()
     bare_checker = checker.split(".")[-1] if "." in checker else checker
 
-    if not ans_s:
-        code = _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "jc_eq_atom_unbalanced" if subject_id == "j_chem" else "hc_atom_not_balanced")
+    if not ans_s or any(len(raw) > 4096 or "\0" in raw for raw in (exp_s, ans_s)):
+        code = _CHECKER_TO_PRIMARY_CODE.get(
+            bare_checker,
+            "jc_eq_atom_unbalanced" if subject_id == "j_chem" else "hc_atom_not_balanced",
+        )
         if subject_id == "j_chem" and code.startswith("hc_"):
             code = "jc_valence_sum_nonzero"
-        return _sv_fail(code, details="作答为空。", expected_answer=exp_s, zh=zh)
+        details = (
+            "作答为空。"
+            if not ans_s
+            else ("作答过长或含非法字符。" if zh else "Answer too long or invalid.")
+        )
+        return _sv_fail(code, details=details, expected_answer=exp_s[:256], zh=zh)
 
     # Strict junior boundary: block HS-only checkers & HS concepts under subject_id == "j_chem"
     if subject_id == "j_chem":
@@ -4906,8 +7153,19 @@ def verify_chemistry_answer(
         ans_norm = _norm_choice_chem(ans_s)
         ans_stripped = _strip_latex_chem(ans_s)
         for d_key, d_code in distractor_misconceptions.items():
-            if ans_s == d_key or ans_stripped == _strip_latex_chem(d_key) or (ans_norm and ans_norm == _norm_choice_chem(d_key)):
-                return _guard_jchem_result(_sv_fail(d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_s, zh=zh), subject_id, exp_s, zh)
+            if (
+                ans_s == d_key
+                or ans_stripped == _strip_latex_chem(d_key)
+                or (ans_norm and ans_norm == _norm_choice_chem(d_key))
+            ):
+                return _guard_jchem_result(
+                    _sv_fail(
+                        d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_s, zh=zh
+                    ),
+                    subject_id,
+                    exp_s,
+                    zh,
+                )
 
     # Build candidate expected answers (primary + accepted_answers from problem_context)
     candidates = [exp_s]
@@ -4934,7 +7192,12 @@ def verify_chemistry_answer(
                     return res
                 if primary_res is None:
                     primary_res = res
-            return _guard_jchem_result(primary_res or _sv_fail("hc_atom_not_balanced", expected_answer=exp_s, zh=zh), subject_id, exp_s, zh)
+            return _guard_jchem_result(
+                primary_res or _sv_fail("hc_atom_not_balanced", expected_answer=exp_s, zh=zh),
+                subject_id,
+                exp_s,
+                zh,
+            )
         finally:
             _ACTIVE_CHEM_STRICTNESS.reset(token)
 
@@ -4961,21 +7224,19 @@ def verify_chemistry_answer(
 
     ep = parse_species(exp_s)
     if ep is not None:
-        val_res = verify_formula_valence(ans_s, exp_s, mode="ion" if ep[3] != 0 else "compound", zh=zh)
+        val_res = verify_formula_valence(
+            ans_s, exp_s, mode="ion" if ep[3] != 0 else "compound", zh=zh
+        )
         if subject_id == "h_chem" and val_res.passed is False:
             ap = parse_species(ans_s)
             if val_res.misconception_code == "jc_valence_sum_nonzero" and (
-                exp_s == ans_s
-                or (
-                    ap is not None
-                    and ep == ap
-                    and _is_valid_ion_notation(ans_s)
-                )
+                exp_s == ans_s or (ap is not None and ep == ap and _is_valid_ion_notation(ans_s))
             ):
                 return _sv_ok("化学式/符号表达一致。", exp_s, ans_s)
             mapped_code = (
                 "hc_charge_not_balanced"
-                if val_res.misconception_code in ("jc_valence_vs_ion_notation", "jc_ion_charge_sign_pos")
+                if val_res.misconception_code
+                in ("jc_valence_vs_ion_notation", "jc_ion_charge_sign_pos")
                 else "hc_atom_not_balanced"
             )
             return _sv_fail(
@@ -4988,15 +7249,19 @@ def verify_chemistry_answer(
 
     if not _is_chem_structural_formula(exp_s):
         rel_tol, log_tol = _chem_strictness_tols(strictness_profile)
-        q_cmp = _hchem_compare_quantity(
-            exp_s,
-            ans_s,
-            checker=bare_checker,
-            question=question,
-            problem_context=problem_context,
-            strictness_profile=strictness_profile,
-        ) if subject_id != "j_chem" else _compare_decimal_tracks(
-            exp_s, ans_s, "linear_rel", strip_units=False, rel_tol=rel_tol, log_tol=log_tol
+        q_cmp = (
+            _hchem_compare_quantity(
+                exp_s,
+                ans_s,
+                checker=bare_checker,
+                question=question,
+                problem_context=problem_context,
+                strictness_profile=strictness_profile,
+            )
+            if subject_id != "j_chem"
+            else _compare_decimal_tracks(
+                exp_s, ans_s, "linear_rel", strip_units=False, rel_tol=rel_tol, log_tol=log_tol
+            )
         )
         if q_cmp is True:
             return _sv_ok("化学定量/表达式等价。", exp_s, ans_s)
@@ -5040,21 +7305,29 @@ def verify_chemistry_steps(
         if tc_split is not None and subject_id != "j_chem":
             eq_clean, tags = _strip_chem_states(tc_split[0])
             if not tags:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hc_thermochem_state_coef",
-                    "detail": "热化学方程式步骤缺少聚集状态标注 (s)/(l)/(g)/(aq)。",
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hc_thermochem_state_coef",
+                        "detail": "热化学方程式步骤缺少聚集状态标注 (s)/(l)/(g)/(aq)。",
+                    }
+                )
                 continue
             scaled_pair = _scale_thermochem_equation(eq_clean)
             eq_to_check = scaled_pair[0] if scaled_pair is not None else eq_clean
-            eq_res = verify_chemical_equation(eq_to_check, "", subject_id=subject_id or "h_chem", zh=zh)
+            eq_res = verify_chemical_equation(
+                eq_to_check, "", subject_id=subject_id or "h_chem", zh=zh
+            )
             if eq_res.passed is False:
-                errors.append({
-                    "step_index": idx,
-                    "error_type": "hc_thermochem_state_coef",
-                    "detail": str((eq_res.details or {}).get("message") or eq_res.zero_spoiler_hint),
-                })
+                errors.append(
+                    {
+                        "step_index": idx,
+                        "error_type": "hc_thermochem_state_coef",
+                        "detail": str(
+                            (eq_res.details or {}).get("message") or eq_res.zero_spoiler_hint
+                        ),
+                    }
+                )
                 continue
             if _parse_chem_decimal(tc_split[1]) is not None:
                 verified_indices.add(idx)
@@ -5067,29 +7340,48 @@ def verify_chemistry_steps(
         has_eq_arrow = any(
             tok in raw_st
             for tok in (
-                r"\xlongequal", r"\stackrel", r"\xrightarrow", r"\longrightarrow",
-                r"\rightarrow", r"\xrightleftharpoons", r"\rightleftharpoons",
-                "==", "⇌", "→",
+                r"\xlongequal",
+                r"\stackrel",
+                r"\xrightarrow",
+                r"\longrightarrow",
+                r"\rightarrow",
+                r"\xrightleftharpoons",
+                r"\rightleftharpoons",
+                "==",
+                "⇌",
+                "→",
             )
-        ) or (
-            "=" in eq_candidate and parse_chemical_equation(eq_candidate) is not None
-        )
+        ) or ("=" in eq_candidate and parse_chemical_equation(eq_candidate) is not None)
         if has_eq_arrow:
             parsed_eq = parse_chemical_equation_with_meta(eq_candidate)
             if parsed_eq is not None:
                 exp_for_step = ""
-                if idx == (non_empty_indices[-1] if non_empty_indices else -1) and expected_answer and parse_chemical_equation(expected_answer) is not None:
+                if (
+                    idx == (non_empty_indices[-1] if non_empty_indices else -1)
+                    and expected_answer
+                    and parse_chemical_equation(expected_answer) is not None
+                ):
                     exp_for_step = expected_answer
-                eq_res = verify_chemical_equation(eq_candidate, exp_for_step, subject_id=subject_id, zh=zh)
+                eq_res = verify_chemical_equation(
+                    eq_candidate, exp_for_step, subject_id=subject_id, zh=zh
+                )
                 if eq_res.passed is False:
-                    err_code = eq_res.misconception_code or ("jc_eq_atom_unbalanced" if subject_id == "j_chem" else "hc_atom_not_balanced")
+                    err_code = eq_res.misconception_code or (
+                        "jc_eq_atom_unbalanced"
+                        if subject_id == "j_chem"
+                        else "hc_atom_not_balanced"
+                    )
                     if subject_id == "j_chem" and err_code.startswith("hc_"):
                         err_code = "jc_eq_atom_unbalanced"
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": err_code,
-                        "detail": str((eq_res.details or {}).get("message") or eq_res.zero_spoiler_hint),
-                    })
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": err_code,
+                            "detail": str(
+                                (eq_res.details or {}).get("message") or eq_res.zero_spoiler_hint
+                            ),
+                        }
+                    )
                     continue
                 if eq_res.passed is True:
                     verified_indices.add(idx)
@@ -5097,17 +7389,22 @@ def verify_chemistry_steps(
 
         # 3) High-school specific numeric / conceptual step verification
         if subject_id != "j_chem":
-            if "22.4" in raw_st and any(k in raw_st for k in ("水", "H2O(l)", "乙醇", "CCl4", "固体", "溶液", "非标况")):
+            if "22.4" in raw_st and any(
+                k in raw_st for k in ("水", "H2O(l)", "乙醇", "CCl4", "固体", "溶液", "非标况")
+            ):
                 if "非气体" not in raw_st and "不能用" not in raw_st and "错误" not in raw_st:
-                    errors.append({
-                        "step_index": idx,
-                        "error_type": "hc_stp_224_non_gas",
-                        "detail": "22.4 L/mol 仅适用于标准状况下的气体，不能用于液体/固体或非标况。",
-                    })
+                    errors.append(
+                        {
+                            "step_index": idx,
+                            "error_type": "hc_stp_224_non_gas",
+                            "detail": "22.4 L/mol 仅适用于标准状况下的气体，不能用于液体/固体或非标况。",
+                        }
+                    )
                     continue
 
             # Multi-step numeric equality verification: e.g. "n = 4.4 / 44 = 0.1 mol" or "ΔH = -110.5 - 283.0 = -393.5 kJ/mol"
             if "=" in raw_st and "⇌" not in raw_st and "→" not in raw_st:
+
                 def _is_step_var_lhs(lhs_tok: str) -> bool:
                     lt = _unwrap_text_commands_for_chem(lhs_tok.strip().strip("$").strip())
                     if not lt or _parse_chem_decimal(lt) is not None:
@@ -5126,44 +7423,79 @@ def verify_chemistry_steps(
 
                 _STEP_UNIT_SCALES: dict[str, tuple[str, Fraction]] = {
                     # Volume (base: L)
-                    "m^3": ("vol", Fraction(1000)), "m3": ("vol", Fraction(1000)), "m³": ("vol", Fraction(1000)),
-                    "dm^3": ("vol", Fraction(1)), "dm3": ("vol", Fraction(1)), "dm³": ("vol", Fraction(1)),
-                    "L": ("vol", Fraction(1)), "l": ("vol", Fraction(1)),
-                    "mL": ("vol", Fraction(1, 1000)), "ml": ("vol", Fraction(1, 1000)),
-                    "cm^3": ("vol", Fraction(1, 1000)), "cm3": ("vol", Fraction(1, 1000)), "cm³": ("vol", Fraction(1, 1000)),
+                    "m^3": ("vol", Fraction(1000)),
+                    "m3": ("vol", Fraction(1000)),
+                    "m³": ("vol", Fraction(1000)),
+                    "dm^3": ("vol", Fraction(1)),
+                    "dm3": ("vol", Fraction(1)),
+                    "dm³": ("vol", Fraction(1)),
+                    "L": ("vol", Fraction(1)),
+                    "l": ("vol", Fraction(1)),
+                    "mL": ("vol", Fraction(1, 1000)),
+                    "ml": ("vol", Fraction(1, 1000)),
+                    "cm^3": ("vol", Fraction(1, 1000)),
+                    "cm3": ("vol", Fraction(1, 1000)),
+                    "cm³": ("vol", Fraction(1, 1000)),
                     # Mass (base: g)
-                    "t": ("mass", Fraction(1_000_000)), "kg": ("mass", Fraction(1000)),
-                    "g": ("mass", Fraction(1)), "mg": ("mass", Fraction(1, 1000)),
+                    "t": ("mass", Fraction(1_000_000)),
+                    "kg": ("mass", Fraction(1000)),
+                    "g": ("mass", Fraction(1)),
+                    "mg": ("mass", Fraction(1, 1000)),
                     # Energy (base: J)
-                    "kJ": ("energy", Fraction(1000)), "J": ("energy", Fraction(1)),
+                    "kJ": ("energy", Fraction(1000)),
+                    "J": ("energy", Fraction(1)),
                     # Molar energy (base: J/mol)
-                    "kJ/mol": ("molar_energy", Fraction(1000)), "kJ*mol^-1": ("molar_energy", Fraction(1000)),
-                    "J/mol": ("molar_energy", Fraction(1)), "J*mol^-1": ("molar_energy", Fraction(1)),
+                    "kJ/mol": ("molar_energy", Fraction(1000)),
+                    "kJ*mol^-1": ("molar_energy", Fraction(1000)),
+                    "J/mol": ("molar_energy", Fraction(1)),
+                    "J*mol^-1": ("molar_energy", Fraction(1)),
                     # Time (base: s)
-                    "h": ("time", Fraction(3600)), "min": ("time", Fraction(60)), "s": ("time", Fraction(1)),
+                    "h": ("time", Fraction(3600)),
+                    "min": ("time", Fraction(60)),
+                    "s": ("time", Fraction(1)),
                     # Concentration (base: mol/L)
-                    "mol/L": ("conc", Fraction(1)), "mol*L^-1": ("conc", Fraction(1)),
-                    "mol/dm^3": ("conc", Fraction(1)), "mol/dm3": ("conc", Fraction(1)), "mol/dm³": ("conc", Fraction(1)),
-                    "mol*dm^-3": ("conc", Fraction(1)), "M": ("conc", Fraction(1)),
-                    "mmol/L": ("conc", Fraction(1, 1000)), "mmol*L^-1": ("conc", Fraction(1, 1000)),
+                    "mol/L": ("conc", Fraction(1)),
+                    "mol*L^-1": ("conc", Fraction(1)),
+                    "mol/dm^3": ("conc", Fraction(1)),
+                    "mol/dm3": ("conc", Fraction(1)),
+                    "mol/dm³": ("conc", Fraction(1)),
+                    "mol*dm^-3": ("conc", Fraction(1)),
+                    "M": ("conc", Fraction(1)),
+                    "mmol/L": ("conc", Fraction(1, 1000)),
+                    "mmol*L^-1": ("conc", Fraction(1, 1000)),
                     # Reaction rate (base: mol/(L*s))
-                    "mol/(L*s)": ("rate", Fraction(1)), "mol*L^-1*s^-1": ("rate", Fraction(1)),
-                    "mol/(L*min)": ("rate", Fraction(1, 60)), "mol*L^-1*min^-1": ("rate", Fraction(1, 60)),
-                    "mol/(L*h)": ("rate", Fraction(1, 3600)), "mol*L^-1*h^-1": ("rate", Fraction(1, 3600)),
+                    "mol/(L*s)": ("rate", Fraction(1)),
+                    "mol*L^-1*s^-1": ("rate", Fraction(1)),
+                    "mol/(L*min)": ("rate", Fraction(1, 60)),
+                    "mol*L^-1*min^-1": ("rate", Fraction(1, 60)),
+                    "mol/(L*h)": ("rate", Fraction(1, 3600)),
+                    "mol*L^-1*h^-1": ("rate", Fraction(1, 3600)),
                     # Amount (base: mol)
-                    "mol": ("mol", Fraction(1)), "mmol": ("mol", Fraction(1, 1000)),
+                    "mol": ("mol", Fraction(1)),
+                    "mmol": ("mol", Fraction(1, 1000)),
                     # Pressure (base: Pa)
-                    "MPa": ("press", Fraction(1_000_000)), "kPa": ("press", Fraction(1000)), "Pa": ("press", Fraction(1)),
+                    "MPa": ("press", Fraction(1_000_000)),
+                    "kPa": ("press", Fraction(1000)),
+                    "Pa": ("press", Fraction(1)),
                     # Length (base: m)
-                    "m": ("len", Fraction(1)), "cm": ("len", Fraction(1, 100)),
-                    "nm": ("len", Fraction(1, 10**9)), "pm": ("len", Fraction(1, 10**12)),
+                    "m": ("len", Fraction(1)),
+                    "cm": ("len", Fraction(1, 100)),
+                    "nm": ("len", Fraction(1, 10**9)),
+                    "pm": ("len", Fraction(1, 10**12)),
                     # Density (base: g/cm3)
-                    "g/cm^3": ("density", Fraction(1)), "g/cm3": ("density", Fraction(1)), "g/cm³": ("density", Fraction(1)),
-                    "g*cm^-3": ("density", Fraction(1)), "g/mL": ("density", Fraction(1)), "g*mL^-1": ("density", Fraction(1)),
+                    "g/cm^3": ("density", Fraction(1)),
+                    "g/cm3": ("density", Fraction(1)),
+                    "g/cm³": ("density", Fraction(1)),
+                    "g*cm^-3": ("density", Fraction(1)),
+                    "g/mL": ("density", Fraction(1)),
+                    "g*mL^-1": ("density", Fraction(1)),
                     # Molar mass (base: g/mol)
-                    "g/mol": ("molar_mass", Fraction(1)), "g*mol^-1": ("molar_mass", Fraction(1)),
+                    "g/mol": ("molar_mass", Fraction(1)),
+                    "g*mol^-1": ("molar_mass", Fraction(1)),
                     # Temperature & %
-                    "℃": ("temp", Fraction(1)), "°C": ("temp", Fraction(1)), "K": ("temp", Fraction(1)),
+                    "℃": ("temp", Fraction(1)),
+                    "°C": ("temp", Fraction(1)),
+                    "K": ("temp", Fraction(1)),
                     "%": ("pct", Fraction(1, 100)),
                 }
                 _SORTED_STEP_UNITS = sorted(_STEP_UNIT_SCALES.keys(), key=len, reverse=True)
@@ -5172,8 +7504,16 @@ def verify_chemistry_steps(
                     t = _protect_unicode_superscripts(seg.strip())
                     t = _unwrap_text_commands_for_chem(t)
                     t = unicodedata.normalize("NFKC", t)
-                    t = t.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("⋅", "*")
-                    t = re.sub(r"\^\{\s*([^{}]+?)\s*\}", lambda m: "^" + re.sub(r"\s+", "", m.group(1)), t)
+                    t = (
+                        t.replace("−", "-")
+                        .replace("–", "-")
+                        .replace("×", "*")
+                        .replace("·", "*")
+                        .replace("⋅", "*")
+                    )
+                    t = re.sub(
+                        r"\^\{\s*([^{}]+?)\s*\}", lambda m: "^" + re.sub(r"\s+", "", m.group(1)), t
+                    )
                     t = t.rstrip("。；，,")
                     if t.endswith(".") and not re.search(r"\d\.$", t):
                         t = t[:-1].rstrip()
@@ -5182,7 +7522,8 @@ def verify_chemistry_steps(
                             prefix = t[: -len(u_key)]
                             prefix_stripped = prefix.rstrip()
                             if prefix_stripped and (
-                                (prefix and prefix[-1].isspace()) or re.search(r"[\d\)]$", prefix_stripped)
+                                (prefix and prefix[-1].isspace())
+                                or re.search(r"[\d\)]$", prefix_stripped)
                             ):
                                 return prefix_stripped.rstrip("。；，,."), _STEP_UNIT_SCALES[u_key]
                     m_u = _CHEM_UNIT_SUFFIX_RE.search(t)
@@ -5193,8 +7534,10 @@ def verify_chemistry_steps(
                     return seg.strip(), None
 
                 def _compare_step_pair(
-                    val_a: str, unit_a: tuple[str, Fraction] | None,
-                    val_b: str, unit_b: tuple[str, Fraction] | None,
+                    val_a: str,
+                    unit_a: tuple[str, Fraction] | None,
+                    val_b: str,
+                    unit_b: tuple[str, Fraction] | None,
                 ) -> bool | None:
                     if unit_a is not None and unit_b is not None:
                         dim_a, sc_a = unit_a
@@ -5206,24 +7549,37 @@ def verify_chemistry_steps(
                             db = _parse_chem_decimal(val_b, strip_units=False)
                             if da is not None and db is not None:
                                 from decimal import localcontext
+
                                 with localcontext() as ctx:
                                     ctx.prec = 34
                                     da_sc = da * Decimal(sc_a.numerator) / Decimal(sc_a.denominator)
                                     db_sc = db * Decimal(sc_b.numerator) / Decimal(sc_b.denominator)
                                 track = _infer_numeric_track(bare_checker, question, val_a)
-                                return _compare_decimal_tracks(str(da_sc), str(db_sc), track, strip_units=False)
+                                return _compare_decimal_tracks(
+                                    str(da_sc), str(db_sc), track, strip_units=False
+                                )
                             expr_a = f"({val_a})*({sc_a.numerator}/{sc_a.denominator})"
                             expr_b = f"({val_b})*({sc_b.numerator}/{sc_b.denominator})"
-                            return _hchem_compare_quantity(expr_a, expr_b, checker=bare_checker, question=question)
-                    return _hchem_compare_quantity(val_a, val_b, checker=bare_checker, question=question)
+                            return _hchem_compare_quantity(
+                                expr_a, expr_b, checker=bare_checker, question=question
+                            )
+                    return _hchem_compare_quantity(
+                        val_a, val_b, checker=bare_checker, question=question
+                    )
 
                 eq_parts = [p.strip() for p in raw_st.split("=")]
-                num_parts = eq_parts[1:] if len(eq_parts) >= 3 and _is_step_var_lhs(eq_parts[0]) else eq_parts
+                num_parts = (
+                    eq_parts[1:]
+                    if len(eq_parts) >= 3 and _is_step_var_lhs(eq_parts[0])
+                    else eq_parts
+                )
                 if len(num_parts) >= 2:
                     extracted_parts = [_extract_step_val_and_unit(p) for p in num_parts]
                     stripped_parts = [v for v, _ in extracted_parts]
                     vals = [_parse_chem_decimal(p) for p in stripped_parts]
-                    if all(v is None for v in vals) and all(_chem_ast_to_sympy(p) is None for p in stripped_parts):
+                    if all(v is None for v in vals) and all(
+                        _chem_ast_to_sympy(p) is None for p in stripped_parts
+                    ):
                         pass
                     else:
                         # Check consecutive pairs where both parse via Decimal or AST-SymPy
@@ -5238,12 +7594,20 @@ def verify_chemistry_steps(
                                 break
                             pair_checked = True
                             if cmp_res is False:
-                                err_c = "hc_hess_law_rev_sign" if ("ΔH" in raw_st or bare_checker == "check_thermochem_hess") else _CHECKER_TO_PRIMARY_CODE.get(bare_checker, "hc_limiting_reagent_miss")
-                                errors.append({
-                                    "step_index": idx,
-                                    "error_type": err_c,
-                                    "detail": f"定量推导等式不成立: {raw_a} ≠ {raw_b}。",
-                                })
+                                err_c = (
+                                    "hc_hess_law_rev_sign"
+                                    if ("ΔH" in raw_st or bare_checker == "check_thermochem_hess")
+                                    else _CHECKER_TO_PRIMARY_CODE.get(
+                                        bare_checker, "hc_limiting_reagent_miss"
+                                    )
+                                )
+                                errors.append(
+                                    {
+                                        "step_index": idx,
+                                        "error_type": err_c,
+                                        "detail": f"定量推导等式不成立: {raw_a} ≠ {raw_b}。",
+                                    }
+                                )
                                 pair_ok = False
                                 break
                         if pair_checked and pair_ok:
@@ -5251,11 +7615,13 @@ def verify_chemistry_steps(
                             continue
 
         if "稀释浓硫酸" in raw_st and "将水" in raw_st and "倒入浓硫酸" in raw_st:
-            errors.append({
-                "step_index": idx,
-                "error_type": "jc_conc_h2so4_dilute_order",
-                "detail": "稀释浓硫酸应将浓硫酸沿烧杯内壁缓慢倒入水中并搅拌，切勿将水倒入浓硫酸。",
-            })
+            errors.append(
+                {
+                    "step_index": idx,
+                    "error_type": "jc_conc_h2so4_dilute_order",
+                    "detail": "稀释浓硫酸应将浓硫酸沿烧杯内壁缓慢倒入水中并搅拌，切勿将水倒入浓硫酸。",
+                }
+            )
 
     if not errors:
         verified_all = bool(non_empty_indices) and len(verified_indices) == len(non_empty_indices)
@@ -5272,5 +7638,7 @@ def verify_chemistry_steps(
         "errors": errors,
         "misconception_code": errors[0]["error_type"] if errors else "",
         "verification_tier": "stem_chemistry",
-        "details": errors[0]["detail"] if errors else ("化学推导步骤校验通过。" if zh else "Chemistry steps verified."),
+        "details": errors[0]["detail"]
+        if errors
+        else ("化学推导步骤校验通过。" if zh else "Chemistry steps verified."),
     }
