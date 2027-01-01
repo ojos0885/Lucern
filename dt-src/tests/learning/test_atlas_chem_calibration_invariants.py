@@ -1168,7 +1168,7 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
     assert "金刚石在适当高压下熔化" in raw
     assert "熔融氯化铯" in raw
 
-    # One question also appears in generated pairs, review tables and hints.
+    # Check the actual answers in both the pairs and transfers. No hint may repeat the question.
     prompt = "在适当高压下，金刚石直接熔化时主要破坏哪种作用？"
     counts = Counter()
     for layer, records in [
@@ -1182,13 +1182,17 @@ def test_crystal_examples_distinguish_sublimation_and_high_pressure_melting():
                 assert "金刚石熔化需" not in value
                 counts[layer] += value.count(prompt)
             for step in item["steps"] + item["unseen_transfer"]["steps"]:
-                for hint in step["hints"]:
-                    if hint.get("prompt_zh") == prompt:
-                        opts = hint["sub_options"]
-                        expected = hint["sub_expected"]
-                        assert (opts[expected] if isinstance(opts, dict) else expected) == "共价键"
-                        counts["hints"] += 1
-    assert counts["bank"] == 3 and counts["variants"] == 51 and counts["hints"] > 0
+                assert all(prompt not in hint.get("prompt_zh", "") for hint in step["hints"])
+            for case in [*item["variant_pool"].get("scenarios", []), item["unseen_transfer"]]:
+                stem = case["sc"] if "sc" in case else case["stem_zh"]
+                if prompt not in stem:
+                    continue
+                answer = case["ok"] if "sc" in case else case["final_answer"]
+                questions = [q.strip() for q in re.split("[①②③④]", stem)[1:]]
+                answers = [v.strip() for v in re.split("[①②③④]", answer)[1:]]
+                assert answers[questions.index(prompt)] == "共价键"
+                counts["pair" if "sc" in case else layer + "_transfer"] += 1
+    assert counts == Counter(bank=1, variants=47, pair=39, bank_transfer=1, variants_transfer=4)
 
     trees = set()
     for tree in _pack(HIGH, "trees"):
@@ -2587,6 +2591,8 @@ def _check_independent_chemistry_scaffolds(subject):
     """Neither a preparatory hint nor the comparison may recycle a component verbatim."""
     total = Counter()
     examples = set()
+    assessed = set()
+    all_probes = set()
 
     def pieces(text):
         return {item.strip() for item in re.split("[①②③④]", text)[1:]}
@@ -2596,13 +2602,25 @@ def _check_independent_chemistry_scaffolds(subject):
         answers = pieces(a)
         assert questions and answers
         seen = set()
+        for step in part["steps"][:-1]:
+            questions.add(step["prompt_zh"])
+        assessed.update(questions)
+        if subject == HIGH:
+            answers.update(st["options"][st["expected_answer"]] for st in part["steps"][:-1])
         for step in part["steps"]:
             h = mini if step is part["steps"][-1] else step["hints"][1]
             prompt = h["prompt_zh"]
             expected = h["sub_options"][h["sub_expected"]]
+            if subject == HIGH:
+                all_probes.add(prompt)
+                assert answers.isdisjoint(h["sub_options"].values()), (k, h, answers)
             assert prompt == h["text_zh"] and prompt not in questions | seen, (k, prompt, q)
             assert prompt != step["prompt_zh"] and expected not in answers, (k, prompt, expected, a)
-            assert "{" not in prompt + expected and "}" not in prompt + expected
+            assert "{" not in prompt + expected and "}" not in prompt + expected, (
+                k,
+                prompt,
+                expected,
+            )
             seen.add(prompt)
         examples.add(mini["prompt_zh"])
 
@@ -2627,6 +2645,7 @@ def _check_independent_chemistry_scaffolds(subject):
                 transfer["steps"][-1]["hints"][1],
             )
             total[layer] += 1
+    assert all_probes.isdisjoint(assessed), all_probes & assessed
     return total, len(examples)
 
 
@@ -2634,6 +2653,12 @@ def test_junior_scaffolds_use_separate_examples_at_every_step():
     total, examples = _check_independent_chemistry_scaffolds(JUNIOR)
     assert total == Counter(banks=5486, boss=1820)
     assert examples >= 300
+
+
+def test_senior_scaffolds_use_separate_examples_at_every_step():
+    total, examples = _check_independent_chemistry_scaffolds(HIGH)
+    assert total == Counter(banks=7982, variants=25792, boss=2860)
+    assert examples >= 1200
 
 
 def _visible_labels(raw):
