@@ -3813,6 +3813,51 @@ def test_compensation_slope_changes_do_not_mimic_changes_in_respiration():
         assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_temperature_pairs_use_matched_rates_and_do_not_divide_hourly_data_again():
+    k = "h_bio.u03.t09.s3"
+    point = "hb_light_comp_sat_shift"
+    temp = "hb_enzyme_temp_ph_denat"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            before = p.gross - p.resp
+            return before + p.drop - 4, {
+                p.gross + p.drop: point,
+                before - 4: temp,
+                p.gross + p.drop + p.resp + 4: cause,
+            }
+        change = p.resp - p.inc
+        return change, {p.resp + p.inc: cause, p.resp: temp, F(change, 2): point}
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        st = sp["steps"][-1]
+        assert "每小时" in st["prompt_zh"] and "每小时" in st["action_zh"]
+        assert "从20上升到22" not in st["hints"][0]["text_zh"]
+        if layer == "banks":
+            assert "30摄氏度" in st["why_zh"]
+            initial, tr = sp["unseen_transfer"]["steps"]
+            assert initial["options"]["B"] == "25" and initial["distractor_misconceptions"] == {
+                "B": cause
+            }
+            assert "二氧化碳" in sp["steps"][0]["prompt_zh"]
+            assert tr["options"][tr["expected_answer"]] == f"甲多{(16-3)-(19-8)}单位"
+        else:
+            assert "各观察2小时" in st["prompt_zh"] and "无需再除" in st["why_zh"]
+        for p, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            choices = [p[f"w{i}"] for i in (1, 2, 3)]
+            assert min(choices) < p["ok"] < max(choices)
+    for tag, word in [(point, "每小时"), (temp, "只改呼吸"), (cause, "方向")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4050,9 +4095,11 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             ),
             "在弱光区把叶片总光合速率视为与光强成正比。处理后比例系数减半，呼吸速率保持恒定且不受处理影响，新旧补偿点都在弱光区。新补偿光强是原来的多少？": 1
             / F(1, 2),
-            "总光合20、呼吸5，单位相同，净光合速率为多少？": net(20, 5),
-            "升温后总光合增加2单位，呼吸增加4单位，净积累速率如何变化？": f"降低{-net(2,4)}单位",
-            "甲温度下总光合和呼吸分别为16和3，乙温度下为19和8，测量单位相同。哪组净积累更多，差多少？": f"甲多{net(16,3)-net(19,8)}单位",
+            "以每小时二氧化碳的毫摩尔数计，某叶片的总光合速率为20，呼吸速率为5。其每小时净吸收多少毫摩尔二氧化碳？": net(
+                20, 5
+            ),
+            "升温后，以二氧化碳的量计，光合固定速率增加2单位，呼吸释放速率增加4单位。其他收支不变，净积累速率如何变化？": f"降低{-net(2,4)}单位",
+            "同一植株在甲温度下总光合速率与呼吸速率分别为16和3，在乙温度下分别为19和8。均按单位时间内二氧化碳的量计，其他条件相同。哪一温度下净积累速率更高，高多少？": f"甲多{net(16,3)-net(19,8)}单位",
             "午间净光合速率下降但仍为正，有机物总量怎样变化？": "继续增加",
             "一天中净光合速率从负转正时，存量出现什么局部极值？": "极小值",
             "傍晚净光合速率由正转负，存量出现什么局部极值？": "极大值",
