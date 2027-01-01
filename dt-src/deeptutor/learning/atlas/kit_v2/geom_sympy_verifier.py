@@ -337,6 +337,33 @@ def _geom_side_signs(expr: sp.Expr, var: sp.Symbol, point: sp.Expr) -> tuple[int
     return signs[0], signs[1]
 
 
+def _geom_is_extremum(expr: sp.Expr, var: sp.Symbol, x0: float) -> bool:
+    """Reject stationary inflections, including with an even-multiplicity derivative root."""
+    try:
+        point = sp.Rational(str(x0))
+        derivative = sp.diff(expr, var)
+        if derivative.is_zero:
+            return True
+        if derivative.subs(var, point).is_zero is not True:
+            # A rounded irrational coordinate need not be an exact zero of
+            # the derivative. Preserve the existing residual tolerance.
+            if derivative.is_nonnegative or derivative.is_nonpositive:
+                return False
+            if derivative.is_polynomial(var):
+                poly = sp.Poly(derivative, var)
+                if poly.degree() <= 12 and (poly.domain.is_ZZ or poly.domain.is_QQ):
+                    roots = poly.real_roots(multiple=False)
+                    if not roots:
+                        return False
+                    _, order = min(roots, key=lambda root: abs(float(root[0]) - x0))
+                    return bool(order % 2)
+            return True
+        signs = _geom_side_signs(expr - expr.subs(var, point), var, point)
+        return signs is not None and signs[0] * signs[1] >= 0
+    except (TypeError, ValueError, ArithmeticError, NotImplementedError, RecursionError):
+        return False
+
+
 def _geom_slope(
     expr: sp.Expr, derivative: sp.Expr, var: sp.Symbol, x0: float, domain: _GeomDomain
 ) -> float | None:
@@ -824,6 +851,8 @@ def _eval_constraint_residual_readonly(
         fy_val = _geom_value_at(f_sym, domain, {x: pp[0]})
         if kind == "fn_extremum":
             df_val = _geom_value_at(sp.diff(f_sym, x), domain, {x: pp[0]})
+            if df_val is not None and not _geom_is_extremum(f_sym, x, pp[0]):
+                return (pid, math.inf, f"{kind}({pid})")
             res = max(
                 abs(df_val) if df_val is not None else math.inf,
                 abs(pp[1] - fy_val) if fy_val is not None else math.inf,
@@ -1935,8 +1964,28 @@ def _check_geom_scene(
                     abs(df_val) if df_val is not None else math.inf,
                     abs(pp[1] - fy_val) if fy_val is not None else math.inf,
                 )
+                if res < tol and not _geom_is_extremum(f_sym, x, pp[0]):
+                    _add_failure(
+                        checks,
+                        diags,
+                        name=cname,
+                        category="calculus",
+                        residual=math.inf,
+                        tol=tol,
+                        expected="local extremum",
+                        actual="stationary point",
+                        target=pid,
+                        code="NO_REAL_EXTREMUM",
+                        message="The tangent is horizontal but a local extremum was not verified.",
+                        fix_hint="Check function values on both sides of the point.",
+                    )
+                    continue
                 if res >= tol:
-                    crit_xs = _real_roots_of(df_sym, x, hint=pp[0], domain=domain)
+                    crit_xs = [
+                        v
+                        for v in _real_roots_of(df_sym, x, hint=pp[0], domain=domain)
+                        if _geom_is_extremum(f_sym, x, v)
+                    ]
                     if not crit_xs:
                         _add_failure(
                             checks,
@@ -1949,7 +1998,7 @@ def _check_geom_scene(
                             actual="no real critical point",
                             target=pid,
                             code="NO_REAL_EXTREMUM",
-                            message=f"Function f(x)={fn_expr_str} has no real extremum (f'(x)=0 has no real root).",
+                            message=f"No real extremum of f(x)={fn_expr_str} was verified.",
                             fix_hint="Verify function expression or remove extremum annotation.",
                         )
                         continue
