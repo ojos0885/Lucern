@@ -220,148 +220,215 @@ def _build_math_angle_parallel(params: dict[str, Any]) -> str:
 
 
 def _build_math_cong_transform(params: dict[str, Any]) -> str:
+    from math import sqrt
+
     mode = _safe_str(params.get("mode"), "ssa_counter")
     if mode not in ("ssa_counter", "general_path", "rotation"):
         mode = "ssa_counter"
-    rot_deg = _safe_int(params.get("rot", 60), 60, lo=0, hi=90)
-    seg_mode = _seg_group(
+    t = _safe_int(params.get("rot", 60), 60, lo=0, hi=90)
+    selection = _seg_group(
         "cg-mode",
-        "切换全等与对称旋转模式",
-        [("ssa_counter", "SSA摆动反例"), ("general_path", "将军饮马"), ("rotation", "手拉手旋转")],
+        "选择几何模型",
+        [("ssa_counter", "边边角"), ("general_path", "最短路"), ("rotation", "旋转")],
         mode,
     )
-    body = f"""<section class="ctrl-bar">
-  <label>模型: {seg_mode}</label>
-  <label for="cg-rot">构造参数: <strong id="cg-rv">{rot_deg}°</strong>
-    <input class="lk-slider" id="cg-rot" type="range" min="0" max="90" value="{rot_deg}" aria-label="调整圆弧半径、动点位置或旋转角度">
+
+    # C must be on the open ray from B. H is its perpendicular foot, with BH=144.
+    # At radius 108 the roots coincide. At radius 180 the left root equals B.
+    hits = []
+    for radius in range(100, 191):
+        if radius < 108:
+            hits.append([])
+            continue
+        offset = sqrt(radius**2 - 108**2)
+        hits.append([286 + offset, 286 - offset] if 108 < radius < 180 else [286 + offset])
+    state = json.dumps({"mode": mode, "t": t}, separators=(",", ":"))
+    style = """<style>
+#cg-panel{flex-wrap:wrap;align-items:center;gap:10px}
+#cg-mode{display:flex;flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box}
+#cg-mode button{flex:1 1 auto;min-width:0;padding:7px 4px;line-height:1.35;white-space:normal}
+#cg-panel label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;
+  width:auto;min-width:0;flex:1 1 125px;font-variant-numeric:tabular-nums}
+#cg-rot{grid-column:1/-1;max-width:100%;width:100%;margin:3px 0}
+#cg-kpi{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;justify-content:center;
+  font-size:15px;font-variant-numeric:tabular-nums;line-height:1.4}
+#cg-kpi strong{color:var(--accent)}
+#cg-out{font-size:14px;line-height:1.6;overflow-wrap:anywhere;max-width:48em;margin:8px auto}
+#cg-scene text{font-size:27px;font-weight:550;fill:var(--text)}
+#cg-scene text.highlight{fill:var(--accent)}
+#cg-scene text.fact{font-size:25px;fill:var(--text-2);font-variant-numeric:tabular-nums}
+#cg-scene line,#cg-scene polyline,#cg-scene path{stroke-linecap:round;stroke-linejoin:round}
+</style>"""
+    body = f"""<section id="cg-panel" class="ctrl-bar">
+  {selection}
+  <label for="cg-rot">参数 t <strong id="cg-rv">{t}{"°" if mode == "rotation" else ""}</strong>
+    <input id="cg-rot" class="lk-slider" type="range" min="0" max="90" step="1" value="{t}" aria-label="几何模型参数 t">
   </label>
-  <button type="button" id="cg-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+  <button type="button" data-go="reset" id="cg-reset" aria-label="重置">重置</button>
 </section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>当前构造模型</span><strong id="cg-k-m">SSA摆动反例</strong></div>
-  <div class="lk-kpi"><span>参数值</span><strong id="cg-k-a">{rot_deg}°</strong></div>
-  <div class="lk-kpi"><span>几何不变性结论</span><strong id="cg-k-r">AC₁=AC₂，BC₁≠BC₂</strong></div>
-</div>
+<div id="cg-kpi" aria-live="polite"><span id="cg-k-a"></span><strong id="cg-k-r"></strong></div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="全等反例对称与旋转变换">
-      <title>全等构造与对称旋转变换演示</title>
-      <desc>展示 SSA 双解反例、对称拉直最短路径与手拉手旋转全等</desc>
+    <svg id="cg-scene" class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="边边角、最短路与旋转">
+      <title>全等与几何变换</title>
+      <desc>比较圆与射线的交点、反射前后的路径及旋转对应线段。</desc>
       {_defs_4layer("cg")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#cg-dots)"></rect>
-      <g id="cg-g-ssa">
-        <line x1="72" y1="296" x2="564" y2="296" stroke="var(--border-bright)" stroke-width="1.8"></line>
-        <polygon id="cg-ssa-tri" points="104,296 352,296 244,156" fill="url(#cg-g-info)" stroke="var(--text)" stroke-width="2.4"></polygon>
-        <path id="cg-ssa-arc" fill="none" stroke="var(--accent)" stroke-dasharray="5 4" stroke-width="2.2" d="M124 276 A177 177 0 0 0 364 276"></path>
-        <line id="cg-ssa-arm2" x1="244" y1="156" x2="136" y2="296" stroke="var(--accent)" stroke-dasharray="6 4" stroke-width="2.4"></line>
-        <circle id="cg-ssa-c1" cx="352" cy="296" r="6" fill="var(--info)" filter="url(#cg-glow)"></circle>
-        <circle id="cg-ssa-c2" cx="136" cy="296" r="6" fill="var(--accent)" filter="url(#cg-glow)"></circle>
-        <text class="t" x="96" y="284">B</text>
-        <text class="t" x="238" y="138">A</text>
-        <text class="t lk-var" id="cg-ssa-l1" x="358" y="286">C<tspan dy="0.28em" font-size="0.72em">1</tspan></text>
-        <text class="ve-el lk-var" id="cg-ssa-l2" x="122" y="286" text-anchor="end">C<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
-        <text class="th" x="320" y="366" text-anchor="middle">AC₁=AC₂，但 BC₁≠BC₂</text>
+      <rect width="640" height="400" fill="url(#cg-dots)"/>
+      <g id="cg-g-ssa" style="display:{"inline" if mode == "ssa_counter" else "none"}">
+        <text class="fact" x="320" y="60" text-anchor="middle">AB = 180　AH = 108</text>
+        <polygon id="cg-ssa-tri" fill="url(#cg-g-info)" stroke="var(--info)" stroke-width="3"/>
+        <path d="M142 251H562 M548 243L562 251L548 259 M142 251L286 143" fill="none" stroke="var(--text)" stroke-width="3"/>
+        <path d="M286 143V251 M286 235H302V251" stroke="var(--text-2)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+        <path id="cg-ssa-arc" fill="none" stroke="var(--accent)" stroke-width="3"/>
+        <line id="cg-ssa-arm2" x1="286" y1="143" y2="251" stroke="var(--accent)" stroke-width="3" stroke-dasharray="7 5"/>
+        <circle cx="142" cy="251" r="5" fill="var(--text)"/>
+        <circle cx="286" cy="143" r="5" fill="var(--text)"/>
+        <circle id="cg-ssa-c1" cy="251" r="6.5" fill="var(--info)"/>
+        <circle id="cg-ssa-c2" cy="251" r="6.5" fill="var(--accent)"/>
+        <text class="t" x="126" y="242" text-anchor="end">B</text>
+        <text class="t" x="286" y="123" text-anchor="middle">A</text>
+        <text id="cg-foot" class="t" x="308" y="235">H</text>
+        <text id="cg-ssa-l1" class="t" y="289"></text>
+        <text id="cg-ssa-l2" class="highlight" y="289" text-anchor="end">C₂</text>
+        <text id="cg-ineq" class="fact" x="320" y="378" text-anchor="middle"></text>
       </g>
-      <g id="cg-g-path" style="display:none">
-        <line x1="68" y1="214" x2="572" y2="214" stroke="var(--info)" stroke-width="2.4"></line>
-        <text class="ts" x="580" y="218">L</text>
-        <line x1="156" y1="88" x2="156" y2="340" stroke="var(--border-bright)" stroke-dasharray="5 4" stroke-width="1.8"></line>
-        <line id="cg-gp-opt" x1="156" y1="340" x2="496" y2="120" stroke="var(--ok)" stroke-width="2.4"></line>
-        <polyline id="cg-gp-fold" points="156,88 326,214 496,120" fill="none" stroke="var(--accent)" stroke-width="2.8"></polyline>
-        <line id="cg-gp-sym" x1="156" y1="340" x2="326" y2="214" stroke="var(--accent)" stroke-dasharray="5 3" stroke-width="2"></line>
-        <circle cx="156" cy="88" r="6.5" fill="var(--text)"></circle>
-        <circle cx="496" cy="120" r="6.5" fill="var(--text)"></circle>
-        <circle cx="156" cy="340" r="6.5" fill="var(--ok)"></circle>
-        <circle id="cg-gp-p" cx="326" cy="214" r="7" fill="var(--accent)" filter="url(#cg-glow)"></circle>
-        <text class="t" x="136" y="80">A</text>
-        <text class="t" x="506" y="120">B</text>
-        <text class="t" x="128" y="344">A'</text>
-        <text class="ve-el lk-var" id="cg-gp-pt" x="326" y="236" text-anchor="middle">P</text>
-        <text class="th" x="356" y="364" text-anchor="middle">作对称点 A' 得 PA+PB >= A'B</text>
+      <g id="cg-g-path" style="display:{"inline" if mode == "general_path" else "none"}">
+        <line x1="60" y1="204" x2="568" y2="204" stroke="var(--info)" stroke-width="3"/>
+        <text class="t" x="576" y="211">L</text>
+        <path d="M144 84V324 M144 187H161V204" stroke="var(--text-2)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+        <line id="cg-gp-opt" x1="144" y1="324" x2="464" y2="84" stroke="var(--ok)" stroke-width="3"/>
+        <polyline id="cg-gp-fold" fill="none" stroke="var(--accent)" stroke-width="4"/>
+        <line id="cg-gp-sym" x1="144" y1="324" y2="204" stroke="var(--accent)" stroke-dasharray="7 5" stroke-width="3"/>
+        <circle cx="144" cy="84" r="6" fill="var(--text)"/>
+        <circle cx="464" cy="84" r="6" fill="var(--text)"/>
+        <circle cx="144" cy="324" r="6" fill="var(--ok)"/>
+        <circle id="cg-gp-p" cy="204" r="7" fill="var(--accent)"/>
+        <text class="t" x="112" y="76">A</text><text class="t" x="480" y="76">B</text>
+        <text class="t" x="100" y="340">A′</text>
+        <text id="cg-gp-pt" class="highlight" y="243" text-anchor="middle">P</text>
+        <text class="fact" x="357" y="368" text-anchor="middle">PA = PA′　A′B = 400</text>
       </g>
-      <g id="cg-g-rot" style="display:none">
-        <circle cx="320" cy="200" r="5" fill="var(--text)"></circle>
-        <polygon points="320,200 210,110 230,310" fill="url(#cg-g-info)" stroke="var(--text)" stroke-width="2.4"></polygon>
-        <polygon points="320,200 350,104 224,170" fill="none" stroke="var(--border-bright)" stroke-dasharray="4 3" stroke-width="1.8"></polygon>
-        <g id="cg-rot-grp" transform="rotate(60 320 200)">
-          <polygon points="320,200 350,104 224,170" fill="url(#cg-g-acc)" stroke="var(--accent)" stroke-width="2.6"></polygon>
-          <text class="ve-el" x="355" y="92">C'</text>
-          <text class="ve-el" x="210" y="165" text-anchor="middle">D'</text>
+      <g id="cg-g-rot" style="display:{"inline" if mode == "rotation" else "none"}">
+        <polygon points="320,200 210,110 230,310" fill="url(#cg-g-info)" stroke="var(--text)" stroke-width="3"/>
+        <g id="cg-rot-grp" transform="rotate({t} 320 200)">
+          <polygon points="320,200 350,104 224,170" fill="url(#cg-g-acc)" stroke="var(--accent)" stroke-width="3"/>
         </g>
-        <line id="cg-rot-ac" x1="210" y1="110" x2="350" y2="104" stroke="var(--ok)" stroke-width="2.2" stroke-dasharray="5 3"></line>
-        <line id="cg-rot-bd" x1="230" y1="310" x2="224" y2="170" stroke="var(--info)" stroke-width="2.2" stroke-dasharray="5 3"></line>
-        <text class="t" x="332" y="220">O</text>
-        <text class="t" x="182" y="108">A</text>
-        <text class="t" x="211" y="327">B</text>
-        <text class="th" id="cg-rot-txt" x="320" y="362" text-anchor="middle">手拉手旋转 △OAC' ≌ △OBD'</text>
+        <line id="cg-rot-ac" x1="210" y1="110" stroke="var(--ok)" stroke-width="3" stroke-dasharray="7 4"/>
+        <line id="cg-rot-bd" x1="230" y1="310" stroke="var(--info)" stroke-width="3" stroke-dasharray="7 4"/>
+        <circle cx="320" cy="200" r="5" fill="var(--text)"/>
+        <text class="t" x="334" y="235">O</text>
+        <text class="t" x="162" y="94">A</text><text class="t" x="191" y="333">B</text>
+        <text id="cg-rot-c" class="highlight" text-anchor="middle">C′</text>
+        <text id="cg-rot-d" class="highlight" text-anchor="middle">D′</text>
+        <text class="fact" x="320" y="378" text-anchor="middle">△OAC′ ≅ △OBD′</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>边边角（SSA）可能交出两个不同点 <i>C</i><sub>1</sub>、<i>C</i><sub>2</sub>，仅凭这三个条件不能保证全等。</figcaption>
+  <figcaption><span class="fig-n"></span>切换模型，改变参数 t，观察可行点的位置和线段的长度。</figcaption>
+  <div id="cg-out" aria-live="polite"></div>
   <ol class="ve-cap">
-    <li>两个三角形共用边 <i>AB</i> 且 ∠<i>ABC</i>₁=∠<i>ABC</i>₂，<i>AC</i>₁=<i>AC</i>₂，但第三边长度不同。直角三角形可另用斜边和一条直角边（HL）判定全等。</li>
-    <li>关于直线 <i>L</i> 作 <i>A</i> 的对称点 <i>A</i>′。当 <i>P</i> 在线段 <i>A</i>′<i>B</i> 上时，<i>PA</i>+<i>PB</i> 取最小值。</li>
-    <li>绕点 <i>O</i> 逆时针旋转 90°，<i>A</i> 与 <i>C</i>′ 分别转到 <i>B</i> 与 <i>D</i>′，所以 △<i>OAC</i>' ≌ △<i>OBD</i>'。</li>
+    <li>固定 AB 与从 B 向右的射线，要求 C 不等于 B。以 A 为圆心，取半径 R = 100 + t。试试 t 为 8、45、80 时有几个三角形。</li>
+    <li>若有两个交点，两三角形的 AB、AC 和非夹角 B 分别相等，但第三边不同。因此一般的边边角不能判定全等。</li>
+    <li>把 A 关于直线 L 反射到 A′。当 P 在 A′ 与 B 之间时，折线拉直。让 t 从两侧靠近 45，观察路径长度。</li>
+    <li>含 C′、D′ 的三角形随 t 顺时针转动。任取一个位置，绕 O 逆时针转 90° 都能将 A、C′ 分别送到 B、D′，所以 AC′ 与 BD′ 等长。</li>
   </ol>
-</figure>
-<div class="readout"><span class="pill" id="cg-out">SSA 不能保证全等</span></div>"""
+</figure>"""
     js = (
-        "(function(){var m=document.getElementById('cg-mode'),r=document.getElementById('cg-rot'),"
-        "rv=document.getElementById('cg-rv'),out=document.getElementById('cg-out'),btn=document.getElementById('cg-reset'),"
-        "km=document.getElementById('cg-k-m'),ka=document.getElementById('cg-k-a'),kr=document.getElementById('cg-k-r'),"
-        "gs=document.getElementById('cg-g-ssa'),gp=document.getElementById('cg-g-path'),"
-        "gr=document.getElementById('cg-g-rot'),"
-        "stri=document.getElementById('cg-ssa-tri'),sarc=document.getElementById('cg-ssa-arc'),"
-        "sarm=document.getElementById('cg-ssa-arm2'),sc1=document.getElementById('cg-ssa-c1'),"
-        "sc2=document.getElementById('cg-ssa-c2'),sl1=document.getElementById('cg-ssa-l1'),sl2=document.getElementById('cg-ssa-l2'),"
-        "gpf=document.getElementById('cg-gp-fold'),gps=document.getElementById('cg-gp-sym'),"
-        "gpp=document.getElementById('cg-gp-p'),gppt=document.getElementById('cg-gp-pt'),"
-        "rgrp=document.getElementById('cg-rot-grp'),rac=document.getElementById('cg-rot-ac'),rbd=document.getElementById('cg-rot-bd'),"
-        "mv=" + _js_str(mode) + ";"
-        "var mLbl={ssa_counter:'SSA摆动反例',general_path:'将军饮马对称',rotation:'手拉手旋转全等'};"
-        "function sync(){if(!m)return;m.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===mv?'true':'false');});}"
-        "function rotPt(x,y,deg){var rad=deg*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),dx=x-320,dy=y-200;"
-        "return [320+dx*c-dy*s,200+dx*s+dy*c];}"
-        "function upd(){var deg=r?+r.value:60;var val=mv==='rotation'?deg+'°':String(deg);if(rv)rv.textContent=val;"
-        "if(km)km.textContent=mLbl[mv]||'';if(ka)ka.textContent=val;"
-        "if(gs)gs.style.display=mv==='ssa_counter'?'inline':'none';"
-        "if(gp)gp.style.display=mv==='general_path'?'inline':'none';"
-        "if(gr)gr.style.display=mv==='rotation'?'inline':'none';"
-        "if(mv==='ssa_counter'){var R=150+deg*40/90,dx=Math.sqrt(Math.max(100,R*R-140*140));"
-        "var ax=244,ay=156,x1=ax+dx,x2=ax-dx;if(stri)stri.setAttribute('points','104,296 '+x1.toFixed(1)+',296 '+ax+','+ay);"
-        "if(sarm){sarm.setAttribute('x1',String(ax));sarm.setAttribute('y1',String(ay));sarm.setAttribute('x2',x2.toFixed(1));sarm.setAttribute('y2','296');}"
-        "if(sarc){var ta=Math.acos(dx/R),d0=Math.max(0.12,ta-0.16),sx0=ax-R*Math.cos(d0),sy0=ay+R*Math.sin(d0),ex0=ax+R*Math.cos(d0),ey0=ay+R*Math.sin(d0);"
-        "sarc.setAttribute('d','M'+sx0.toFixed(1)+' '+sy0.toFixed(1)+' A'+R.toFixed(1)+' '+R.toFixed(1)+' 0 0 0 '+ex0.toFixed(1)+' '+ey0.toFixed(1));"
-        "if(sl1){sl1.setAttribute('x',Math.max(x1+14,ex0+8).toFixed(1));sl1.setAttribute('y','320');sl1.setAttribute('text-anchor','start');}"
-        "if(sl2){sl2.setAttribute('x',Math.min(x2-10,sx0-6).toFixed(1));sl2.setAttribute('y','320');sl2.setAttribute('text-anchor','end');}}"
-        "if(sc1)sc1.setAttribute('cx',x1.toFixed(1));if(sc2)sc2.setAttribute('cx',x2.toFixed(1));"
-        "if(kr)kr.textContent='AC₁=AC₂，BC₁≠BC₂';}"
-        "else if(mv==='general_path'){var best=156+126*340/220,px=best+(deg-45)*3.6,optY=340-220*(px-156)/340;"
-        "if(gpf)gpf.setAttribute('points','156,88 '+px.toFixed(1)+',214 496,120');"
-        "if(gps){gps.setAttribute('x2',px.toFixed(1));}"
-        "if(gpp)gpp.setAttribute('cx',px.toFixed(1));if(gppt){gppt.setAttribute('x',(px+(px<330?14:-14)).toFixed(1));gppt.setAttribute('y',optY>214?'194':'236');}"
-        "if(kr)kr.textContent=deg===45?'PA+PB = A′B':'PA+PB > A′B';}"
-        "else{if(rgrp)rgrp.setAttribute('transform','rotate('+deg+' 320 200)');"
-        "var pC=rotPt(350,104,deg),pD=rotPt(224,170,deg);"
-        "if(rac){rac.setAttribute('x2',pC[0].toFixed(1));rac.setAttribute('y2',pC[1].toFixed(1));}"
-        "if(rbd){rbd.setAttribute('x2',pD[0].toFixed(1));rbd.setAttribute('y2',pD[1].toFixed(1));}"
-        "if(kr)kr.textContent='△OAC′ ≌ △OBD′';}"
-        "if(out)out.textContent=mv==='general_path'?'参数为 45 时，P 位于线段 A′B 上':"
-        "mv==='ssa_counter'?'共有边 AB，∠B 相同，圆弧半径 AC₁=AC₂':'顺时针转动 '+deg+'° 后，仍有 AC′=BD′';}"
-        "if(m)m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mv=b.getAttribute('data-val')||'ssa_counter';sync();upd();});"
-        "if(r)r.addEventListener('input',upd);"
-        "if(btn)btn.addEventListener('click',function(){mv="
-        + _js_str(mode)
-        + ";if(r)r.value='"
-        + str(rot_deg)
-        + "';sync();upd();});sync();upd();})();"
+        "var start="
+        + state
+        + ",hits="
+        + json.dumps(hits, separators=(",", ":"))
+        + ";\n"
+        + """
+function el(id){return document.getElementById('cg-'+id);}
+function attr(id,key,v){el(id).setAttribute(key,String(v));}
+function put(id,text){el(id).textContent=text;}
+function show(id,on){el(id).style.display=on?'inline':'none';}
+var mode=start.mode,slider=el('rot'),menu=el('mode');
+function ssa(t){
+  var r=100+t,points=hits[t],n=points.length;
+  var sx=r*0.96,cy=143+r*0.28;
+  attr('ssa-arc','d','M'+(286-sx)+' '+cy+' A'+r+' '+r+' 0 0 0 '+(286+sx)+' '+cy);
+  show('ssa-tri',n>0);
+  show('ssa-arm2',n===2);
+  show('foot',r!==108);
+  for(var i=1;i<=2;i++){
+    show('ssa-c'+i,n>=i);
+    show('ssa-l'+i,n>=i);
+    var x=n>=i?points[i-1]:286;
+    attr('ssa-c'+i,'cx',x);
+    attr('ssa-l'+i,'x',x+(i===1?9:-9));
+  }
+  attr('ssa-tri','points',n?'142,251 '+points[0]+',251 286,143':'');
+  attr('ssa-arm2','x2',n===2?points[1]:286);
+  put('ssa-l1',r===108?'C = H':(n===2?'C₁':'C'));
+  var k=r<108?0:r===108?1:r<180?2:r===180?3:4;
+  put('ineq',['R < AH','R = AH','AH < R < AB','R = AB','R > AB'][k]);
+  if(mode!=='ssa_counter')return;
+  put('k-a','R = '+r);
+  put('k-r',(en?en.triangles:'可行三角形数')+' '+n);
+  put('out',(en?en.ssa:[
+    '半径小于垂距，圆碰不到射线。',
+    '圆在垂足 H 处与射线相切，只有一个三角形。',
+    'AC₁ = AC₂，但 BC₁ ≠ BC₂。共有两种不全等的三角形。',
+    '左交点恰为 B，会使三角形退化，只保留右交点。',
+    '左交点在射线的反向延长线上，只有右交点可取。'
+  ])[k]);
+}
+function path(t){
+  var px=304+4*(t-45);
+  attr('gp-fold','points','144,84 '+px+',204 464,84');
+  attr('gp-sym','x2',px);
+  attr('gp-p','cx',px);
+  attr('gp-pt','x',px+(px<200?23:16));
+  if(mode!=='general_path')return;
+  var sum=Math.hypot(px-144,120)+Math.hypot(464-px,120);
+  put('k-a','PA + PB = '+sum.toFixed(3));
+  put('k-r',t===45?'PA + PB = A′B':'PA + PB > A′B');
+  put('out',t===45?(en?en.best:'P 是线段 A′B 与直线 L 的交点，此时总长最短。'):
+    (en?en.extra:'与最短路线的长度差约为 ')+(sum-400).toFixed(3));
+}
+function turn(t){
+  var rad=t*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+  attr('rot-grp','transform','rotate('+t+' 320 200)');
+  function move(line,label,u,v){
+    var x=u*c-v*s,y=u*s+v*c;
+    attr(line,'x2',320+x);attr(line,'y2',200+y);
+    attr(label,'x',320+1.26*x);attr(label,'y',208+1.26*y);
+    return Math.hypot(320+x-Number(el(line).getAttribute('x1')),200+y-Number(el(line).getAttribute('y1')));
+  }
+  var ac=move('rot-ac','rot-c',30,-96),bd=move('rot-bd','rot-d',-96,-30);
+  if(mode!=='rotation')return;
+  put('k-a','AC′ ≈ '+ac.toFixed(2));
+  put('k-r','BD′ ≈ '+bd.toFixed(2));
+  put('out',en?en.turn:'转动角度变了，OA 与 OB、OC′ 与 OD′ 仍分别等长，两组夹角仍相等。');
+}
+function draw(){
+  var t=+slider.value,rot=mode==='rotation',arc=mode==='ssa_counter';
+  put('rv',rot?t+'°':String(t));
+  menu.querySelectorAll('button').forEach(function(b){
+    b.setAttribute('aria-pressed',b.getAttribute('data-val')===mode?'true':'false');
+  });
+  show('g-ssa',arc);show('g-path',mode==='general_path');show('g-rot',rot);
+  ssa(t);path(t);turn(t);
+}
+menu.addEventListener('click',function(event){
+  var b=event.target.closest('button');if(!b)return;
+  mode=b.getAttribute('data-val');draw();
+});
+slider.addEventListener('input',draw);
+el('reset').addEventListener('click',function(){
+  mode=start.mode;slider.value=String(start.t);draw();
+});
+draw();
+"""
     )
     return _doc(
         register="blueprint",
-        title="全等构造与对称旋转变换演示",
-        subtitle="三模式覆盖 SSA 摆动反例、将军饮马对称路径与手拉手旋转全等",
-        body_html=body,
-        script_js=js,
+        title="全等与几何变换",
+        subtitle="比较两组边角条件、折线路径和旋转后的对应边。",
+        body_html=style + body,
+        script_js=_math_script("math_cong_transform_v1", js),
     )
 
 

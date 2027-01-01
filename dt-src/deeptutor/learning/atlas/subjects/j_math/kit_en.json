@@ -267,6 +267,47 @@
         "same": "is on the diagonal and cannot count.",
         "odd": "For an odd sum all hits are off the diagonal."
       }
+    },
+    "math_cong_transform_v1": {
+      "labels": [
+        "Parameter t"
+      ],
+      "texts": {
+        "head title, h1": "Congruence and transformations",
+        ".kit-sub": "Test two sides and a non-included angle, a shortest path, and a rotation.",
+        "svg.ve-svg title": "Congruence and transformations",
+        "svg.ve-svg desc": "Compare ray intersections, reflected paths and corresponding segments under rotation.",
+        "figcaption": "Switch models and vary t. Compare the possible vertices and segment lengths.",
+        ".ve-cap li": [
+          "Keep AB and the rightward ray from B fixed. Exclude B itself. Draw a circle centered at A with radius R = 100 + t. Count the triangles at t = 8, 45 and 80.",
+          "Two valid intersections give equal sides AB and AC and the same non-included angle B, yet different third sides. SSA alone cannot guarantee congruence.",
+          "Reflect A across L to get A′. The path is shortest when P lies between A′ and B. Move t toward 45 from either side.",
+          "The triangle with C′ and D′ turns clockwise as t increases. At every setting a 90° counterclockwise turn about O maps A to B and C′ to D′. Thus AC′ = BD′."
+        ],
+        ".lk-seg button": [
+          "SSA",
+          "Path",
+          "Rotation"
+        ]
+      },
+      "aria": {
+        "svg.ve-svg": "SSA, reflection and rotation",
+        "#cg-mode": "Choose a geometry model",
+        "#cg-rot": "Construction parameter t"
+      },
+      "terms": {
+        "triangles": "Triangles",
+        "ssa": [
+          "The radius is less than the perpendicular distance. The circle misses the ray.",
+          "The circle touches the ray at H, giving exactly one triangle.",
+          "AC₁ = AC₂ but BC₁ ≠ BC₂. The two triangles are not congruent.",
+          "The left intersection is B itself. This would give a degenerate triangle, so only the right intersection counts.",
+          "The left intersection is behind B, outside the ray. Only the right intersection counts."
+        ],
+        "best": "P lies on both segment A′B and line L. The total length is minimal.",
+        "extra": "Extra distance above the minimum ≈ ",
+        "turn": "The pairs OA and OB, OC′ and OD′ remain equal in length, as do the two included angles."
+      }
     }
   }
 }

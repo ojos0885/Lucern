@@ -9387,3 +9387,43 @@ def test_junior_u06_segment_substitution_and_realizable_integer_medians():
         else:
             assert "延长" in st and "之间" in why and ans == sum(v)
     assert ends == {0, 1}
+
+
+@pytest.mark.parametrize(
+    ("mode", "t"),
+    [("ssa_counter", t) for t in (0, 8, 9, 79, 80, 90)] + [("general_path", 45), ("rotation", 60)],
+)
+def test_junior_congruence_lab_excludes_the_ray_endpoint_and_resets_both_inputs(mode, t):
+    tid = "math_cong_transform_v1"
+    for lang in ("zh", "en"):
+        markup = render_visualizer_template(tid, params={"mode": mode, "rot": t}, lang=lang)
+        slider = _kit_attrs(markup, "cg-rot")
+        assert [int(slider[k]) for k in ("min", "max", "value")] == [0, 90, t]
+        assert int(slider.get("step", "1")) == 1
+        assert f'data-val="{mode}" aria-pressed="true"' in markup
+        assert f'var start={{"mode":"{mode}","t":{t}}}' in markup
+        assert "mode=start.mode;slider.value=String(start.t);draw()" in markup
+        for model, group in zip(
+            ("ssa_counter", "general_path", "rotation"), ("ssa", "path", "rot"), strict=True
+        ):
+            display = "inline" if model == mode else "none"
+            assert _kit_attrs(markup, "cg-g-" + group)["style"] == f"display:{display}"
+        # A=(286,143), B=(142,251). The base ray contains x>142 only.
+        hits, _ = json.JSONDecoder().raw_decode(markup.split(",hits=", 1)[1])
+        assert len(hits) == 91
+        for radius, xs in enumerate(hits, 100):
+            count = 0 if radius < 108 else 2 if 108 < radius < 180 else 1
+            assert len(set(xs)) == len(xs) == count
+            assert all(x > 142 and math.isclose(math.hypot(x - 286, 108), radius) for x in xs)
+            if count == 2:
+                assert xs[0] > 286 > xs[1] and math.isclose(sum(xs), 572)
+        assert "px=304+4*(t-45)" in markup and "PA + PB = A′B" in markup
+        assert 'transform="rotate(' + str(t) + ' 320 200)"' in markup
+        assert all(
+            "class=" in tag or "fill=" in tag for tag in re.findall(r"<text\b[^>]*>", markup)
+        )
+        if lang == "en":
+            copy = _check_kit_copy(_J, tid, markup)
+            assert len(copy["terms"]["ssa"]) == 5
+            assert "degenerate" in copy["terms"]["ssa"][3]
+            assert "A′B" in copy["terms"]["best"]
