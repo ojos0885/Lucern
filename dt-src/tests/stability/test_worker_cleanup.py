@@ -168,3 +168,52 @@ async def test_worker_shutdown_cannot_interrupt_reaping(monkeypatch, tmp_path, m
         stop.assert_awaited_once()
         if sys.platform == "win32":
             job.close.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["isolated", "pdf"])
+@pytest.mark.parametrize("when", ["completed", "broken"])
+async def test_worker_pipe_cannot_overwrite_a_concurrent_cancel(monkeypatch, tmp_path, mode, when):
+    from deeptutor.runtime import isolated_worker as worker
+
+    entered = asyncio.Event()
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(worker, "_WORKER_SLOTS", slots)
+
+    async def communicate(**kwargs):
+        if when == "completed":
+            process.returncode = 0
+            owner.cancel()
+            # An incomplete reply would otherwise be reported as a worker crash.
+            return b"", b""
+        entered.set()
+        try:
+            await asyncio.Future()
+        except asyncio.CancelledError:
+            await asyncio.sleep(0)
+            raise BrokenPipeError("lost the worker while cancelling") from None
+
+    process, stop, job = _pdf_process(monkeypatch, communicate)
+    process.terminate = Mock()
+    owner = asyncio.create_task(
+        _read_pdf(tmp_path) if mode == "pdf" else worker.run_in_isolated_process("time:sleep", 10)
+    )
+    if when == "broken":
+        await asyncio.wait_for(entered.wait(), 2)
+        owner.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await owner
+
+    if mode == "pdf":
+        if sys.platform == "win32":
+            job.close.assert_called_once()
+        if when == "broken":
+            stop.assert_awaited_once()
+            process.wait.assert_awaited_once()
+    else:
+        if when == "broken":
+            process.terminate.assert_called_once()
+            process.wait.assert_awaited_once()
+        else:
+            process.terminate.assert_not_called()
+        assert slots.acquire(blocking=False)

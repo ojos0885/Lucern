@@ -158,6 +158,7 @@ async def run_in_isolated_process(
     Cancelling the coroutine terminates and joins the child before cancellation
     is re-raised, so a disconnected request cannot leave an orphan parser.
     """
+    from deeptutor.runtime._task_timeout import wait_for_result
 
     if timeout <= 0:
         raise ValueError("timeout must be greater than zero")
@@ -180,9 +181,7 @@ async def run_in_isolated_process(
             env=build_sanitized_env(),
         )
         try:
-            response, _ = await asyncio.wait_for(
-                process.communicate(input=request), timeout=timeout
-            )
+            response, _ = await wait_for_result(process.communicate(input=request), timeout=timeout)
         except BaseException as exc:
             from deeptutor.runtime._worker_cleanup import finish_worker_cleanup
 
