@@ -1632,7 +1632,7 @@
           "w1": "$(3,-2)$，第四象限",
           "w2": "$(-2,-3)$，第三象限",
           "w3": "$(2,3)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 3,
@@ -1642,7 +1642,7 @@
           "w1": "$(4,-3)$，第四象限",
           "w2": "$(-3,-4)$，第三象限",
           "w3": "$(3,4)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 4,
@@ -1652,7 +1652,7 @@
           "w1": "$(5,-4)$，第四象限",
           "w2": "$(-4,-5)$，第三象限",
           "w3": "$(4,5)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 5,
@@ -1662,7 +1662,7 @@
           "w1": "$(6,-5)$，第四象限",
           "w2": "$(-5,-6)$，第三象限",
           "w3": "$(5,6)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 6,
@@ -1672,7 +1672,7 @@
           "w1": "$(7,-6)$，第四象限",
           "w2": "$(-6,-7)$，第三象限",
           "w3": "$(6,7)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 7,
@@ -1682,7 +1682,7 @@
           "w1": "$(8,-7)$，第四象限",
           "w2": "$(-7,-8)$，第三象限",
           "w3": "$(7,8)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 8,
@@ -1692,7 +1692,7 @@
           "w1": "$(9,-8)$，第四象限",
           "w2": "$(-8,-9)$，第三象限",
           "w3": "$(8,9)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 9,
@@ -1702,7 +1702,7 @@
           "w1": "$(10,-9)$，第四象限",
           "w2": "$(-9,-10)$，第三象限",
           "w3": "$(9,10)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 10,
@@ -1712,7 +1712,7 @@
           "w1": "$(11,-10)$，第四象限",
           "w2": "$(-10,-11)$，第三象限",
           "w3": "$(10,11)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 11,
@@ -1722,7 +1722,7 @@
           "w1": "$(12,-11)$，第四象限",
           "w2": "$(-11,-12)$，第三象限",
           "w3": "$(11,12)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 12,
@@ -1732,7 +1732,7 @@
           "w1": "$(13,-12)$，第四象限",
           "w2": "$(-12,-13)$，第三象限",
           "w3": "$(12,13)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 13,
@@ -1742,7 +1742,7 @@
           "w1": "$(14,-13)$，第四象限",
           "w2": "$(-13,-14)$，第三象限",
           "w3": "$(13,14)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 2,
@@ -1752,7 +1752,7 @@
           "w1": "$(4,-2)$，第四象限",
           "w2": "$(-2,-4)$，第三象限",
           "w3": "$(2,4)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 3,
@@ -1762,7 +1762,7 @@
           "w1": "$(5,-3)$，第四象限",
           "w2": "$(-3,-5)$，第三象限",
           "w3": "$(3,5)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 4,
@@ -1772,7 +1772,7 @@
           "w1": "$(6,-4)$，第四象限",
           "w2": "$(-4,-6)$，第三象限",
           "w3": "$(4,6)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 5,
@@ -1782,7 +1782,7 @@
           "w1": "$(7,-5)$，第四象限",
           "w2": "$(-5,-7)$，第三象限",
           "w3": "$(5,7)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 6,
@@ -1792,7 +1792,7 @@
           "w1": "$(8,-6)$，第四象限",
           "w2": "$(-6,-8)$，第三象限",
           "w3": "$(6,8)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 7,
@@ -1802,7 +1802,7 @@
           "w1": "$(9,-7)$，第四象限",
           "w2": "$(-7,-9)$，第三象限",
           "w3": "$(7,9)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 8,
@@ -1812,7 +1812,7 @@
           "w1": "$(10,-8)$，第四象限",
           "w2": "$(-8,-10)$，第三象限",
           "w3": "$(8,10)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 9,
@@ -1822,7 +1822,7 @@
           "w1": "$(11,-9)$，第四象限",
           "w2": "$(-9,-11)$，第三象限",
           "w3": "$(9,11)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 10,
@@ -1832,7 +1832,7 @@
           "w1": "$(12,-10)$，第四象限",
           "w2": "$(-10,-12)$，第三象限",
           "w3": "$(10,12)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 11,
@@ -1842,7 +1842,7 @@
           "w1": "$(13,-11)$，第四象限",
           "w2": "$(-11,-13)$，第三象限",
           "w3": "$(11,13)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 12,
@@ -1852,7 +1852,7 @@
           "w1": "$(14,-12)$，第四象限",
           "w2": "$(-12,-14)$，第三象限",
           "w3": "$(12,14)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 13,
@@ -1862,7 +1862,7 @@
           "w1": "$(15,-13)$，第四象限",
           "w2": "$(-13,-15)$，第三象限",
           "w3": "$(13,15)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         },
         {
           "val_v": 2,
@@ -1872,7 +1872,7 @@
           "w1": "$(5,-2)$，第四象限",
           "w2": "$(-2,-5)$，第三象限",
           "w3": "$(2,5)$，第一象限",
-          "reason": "实部作为横坐标，虚部作为纵坐标，横负纵正说明点在第二象限。"
+          "reason": "实部给出横坐标，虚部给出纵坐标。先检查两个坐标都不为零，再按一负一正判为第二象限。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1882,46 +1882,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t02.s1",
-          "prompt_zh": "复平面上的虚轴对应哪一类复数？",
-          "action_zh": "实部为零的复数。",
-          "why_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+          "prompt_zh": "复数的实部为零，虚部为正。对应点落在哪里？",
+          "action_zh": "虚轴正半轴。",
+          "why_zh": "横坐标为零，点在虚轴上，不属于任何象限。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "实部为零的复数",
-            "B": "所有非实复数",
-            "C": "虚部为零的复数"
+            "A": "虚轴正半轴",
+            "B": "实轴正半轴",
+            "C": "第一象限"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_mod_vs_square",
-            "C": "hm_complex_imag_part_with_i"
+            "B": "formula_misapplied",
+            "C": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数。",
-              "text_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数。"
+              "prompt_zh": "原点正上方的点横坐标是多少？",
+              "text_zh": "原点正上方的点横坐标是多少？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "负实轴上的点属于第三象限吗？",
-              "text_zh": "负实轴上的点属于第三象限吗？",
+              "prompt_zh": "向量从原点指向 $(a,b)$，它对应哪个复数？",
+              "text_zh": "向量从原点指向 $(a,b)$，它对应哪个复数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$a+bi$",
+                "$b+ai$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$a+bi$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "实部为零的复数。有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
-              "text_zh": "实部为零的复数。有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。"
+              "prompt_zh": "虚轴正半轴。横坐标为零，点在虚轴上，不属于任何象限。",
+              "text_zh": "虚轴正半轴。横坐标为零，点在虚轴上，不属于任何象限。"
             }
           ]
         },
@@ -1931,7 +1931,7 @@
           "kc_id": "h_math.u06.t02.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+          "why_zh": "实部与虚部分别对应横坐标和纵坐标。表示向量时还要读清起点和终点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1942,29 +1942,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_imag_part_with_i",
-            "C": "hm_complex_mod_vs_square",
-            "D": "hm_complex_pure_imag_re0"
+            "B": "formula_misapplied",
+            "C": "hm_complex_div_conj_sign",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
-              "text_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。"
+              "prompt_zh": "先在复平面上标出实轴和虚轴的正方向。",
+              "text_zh": "先在复平面上标出实轴和虚轴的正方向。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复平面上的虚轴对应哪一类复数？",
-              "text_zh": "复平面上的虚轴对应哪一类复数？",
+              "prompt_zh": "复数的实部为零，虚部为正。对应点落在哪里？",
+              "text_zh": "复数的实部为零，虚部为正。对应点落在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "实部为零的复数",
-                "所有非实复数",
-                "虚部为零的复数"
+                "虚轴正半轴",
+                "实轴正半轴",
+                "第一象限"
               ],
-              "sub_expected": "实部为零的复数",
+              "sub_expected": "虚轴正半轴",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -1985,17 +1985,17 @@
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_div_conj_sign"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -2009,25 +2009,25 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_div_conj_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+          "point_zh": "实部与虚部分别对应横坐标和纵坐标。表示向量时还要读清起点和终点。",
           "required": true
         },
         {
@@ -2037,7 +2037,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数。",
+          "point_zh": "先在复平面上标出实轴和虚轴的正方向。",
           "required": false
         }
       ],
@@ -2057,8 +2057,8 @@
         "stem_zh": "若 $\\overrightarrow{OZ}=(3,-2)$，复平面中的点 $Z$ 表示哪个复数？",
         "expected_answer": "$3-2i$",
         "final_answer": "$3-2i$",
-        "action_zh": "向量起点为原点，终点的横、纵坐标依次是实部、虚部。",
-        "why_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+        "action_zh": "向量起点为原点，终点坐标就是向量坐标。把纵坐标连同符号作为虚部。",
+        "why_zh": "实部与虚部分别对应横坐标和纵坐标。表示向量时还要读清起点和终点。",
         "final_options": [
           {
             "key": "A",
@@ -2067,18 +2067,18 @@
           },
           {
             "key": "B",
-            "text": "$3+2i$",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "$-2+3i$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "$-3-2i$",
-            "misconception_code": "hm_complex_pure_imag_re0"
+            "text": "$3+2i$",
+            "misconception_code": "hm_complex_div_conj_sign"
           },
           {
             "key": "D",
-            "text": "$-2+3i$",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "$-3-2i$",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -2086,45 +2086,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t02.s1",
-            "prompt_zh": "负实轴上的点属于第三象限吗？",
-            "action_zh": "否。有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
-            "why_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+            "prompt_zh": "向量从原点指向 $(a,b)$，它对应哪个复数？",
+            "action_zh": "$a+bi$。",
+            "why_zh": "按横、纵坐标依次读取实部和虚部。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$a+bi$",
+              "B": "$b+ai$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_imag_part_with_i"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数",
-                "text_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数"
+                "prompt_zh": "哪一个坐标是虚数单位的系数？",
+                "text_zh": "哪一个坐标是虚数单位的系数？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复平面上的虚轴对应哪一类复数？",
-                "text_zh": "复平面上的虚轴对应哪一类复数？",
+                "prompt_zh": "复数的实部为零，虚部为正。对应点落在哪里？",
+                "text_zh": "复数的实部为零，虚部为正。对应点落在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "虚部为零的复数",
-                  "实部为零的复数",
-                  "所有非实复数"
+                  "虚轴正半轴",
+                  "实轴正半轴",
+                  "第一象限"
                 ],
-                "sub_expected": "实部为零的复数",
+                "sub_expected": "虚轴正半轴",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
-                "text_zh": "否。有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。"
+                "prompt_zh": "$a+bi$。按横、纵坐标依次读取实部和虚部。",
+                "text_zh": "$a+bi$。按横、纵坐标依次读取实部和虚部。"
               }
             ]
           },
@@ -2133,47 +2133,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t02.s1",
             "prompt_zh": "若 $\\overrightarrow{OZ}=(3,-2)$，复平面中的点 $Z$ 表示哪个复数？",
-            "action_zh": "向量起点为原点，终点的横、纵坐标依次是实部、虚部。",
-            "why_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+            "action_zh": "向量起点为原点，终点坐标就是向量坐标。把纵坐标连同符号作为虚部。",
+            "why_zh": "实部与虚部分别对应横坐标和纵坐标。表示向量时还要读清起点和终点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$3-2i$",
-              "B": "$3+2i$",
-              "C": "$-3-2i$",
-              "D": "$-2+3i$"
+              "B": "$-2+3i$",
+              "C": "$3+2i$",
+              "D": "$-3-2i$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_mod_vs_square",
-              "C": "hm_complex_pure_imag_re0",
-              "D": "hm_complex_imag_part_with_i"
+              "B": "formula_misapplied",
+              "C": "hm_complex_div_conj_sign",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
-                "text_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。"
+                "prompt_zh": "先在复平面上标出实轴和虚轴的正方向。",
+                "text_zh": "先在复平面上标出实轴和虚轴的正方向。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "负实轴上的点属于第三象限吗？",
-                "text_zh": "负实轴上的点属于第三象限吗？",
+                "prompt_zh": "向量从原点指向 $(a,b)$，它对应哪个复数？",
+                "text_zh": "向量从原点指向 $(a,b)$，它对应哪个复数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$a+bi$",
+                  "$b+ai$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$a+bi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "向量起点为原点，终点的横、纵坐标依次是实部、虚部。因此，答案为$3-2i$。",
-                "text_zh": "向量起点为原点，终点的横、纵坐标依次是实部、虚部。因此，答案为$3-2i$。"
+                "prompt_zh": "向量起点为原点，终点坐标就是向量坐标。把纵坐标连同符号作为虚部。所以选 $3-2i$。",
+                "text_zh": "向量起点为原点，终点坐标就是向量坐标。把纵坐标连同符号作为虚部。所以选 $3-2i$。"
               }
             ]
           }
@@ -2181,17 +2181,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "有序数对按实部在前、虚部在后排列，坐标轴上的点不属于任何象限。",
+            "point_zh": "实部与虚部分别对应横坐标和纵坐标。表示向量时还要读清起点和终点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "向量起点为原点，终点的横、纵坐标依次是实部、虚部。",
+            "point_zh": "向量起点为原点，终点坐标就是向量坐标。把纵坐标连同符号作为虚部。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "点 $(0,-2)$ 表示 $-2i$，在虚轴上。原点也在虚轴上但不表示纯虚数。",
+            "point_zh": "先在复平面上标出实轴和虚轴的正方向。",
             "required": false
           }
         ],
@@ -2231,8 +2231,8 @@
           "ok": "$\\bar{z}=2-3i,\\ \\lvert z\\rvert=\\sqrt{13}$",
           "w1": "$\\bar{z}=2-3i,\\ \\lvert z\\rvert=13$",
           "w2": "$\\bar{z}=-2-3i,\\ \\lvert z\\rvert=\\sqrt{13}$",
-          "w3": "$\\bar{z}=2+3i,\\ \\lvert z\\rvert=5$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=2^2+3^2=13$。"
+          "w3": "$\\bar{z}=2+3i,\\ \\lvert z\\rvert=\\sqrt{13}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=2^2+3^2=13$ 得 $\\lvert z\\rvert=\\sqrt{13}$。"
         },
         {
           "val_v": 2,
@@ -2246,8 +2246,8 @@
           "ok": "$\\bar{z}=2-4i,\\ \\lvert z\\rvert=\\sqrt{20}$",
           "w1": "$\\bar{z}=2-4i,\\ \\lvert z\\rvert=20$",
           "w2": "$\\bar{z}=-2-4i,\\ \\lvert z\\rvert=\\sqrt{20}$",
-          "w3": "$\\bar{z}=2+4i,\\ \\lvert z\\rvert=6$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=2^2+4^2=20$。"
+          "w3": "$\\bar{z}=2+4i,\\ \\lvert z\\rvert=\\sqrt{20}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=2^2+4^2=20$ 得 $\\lvert z\\rvert=\\sqrt{20}$。"
         },
         {
           "val_v": 2,
@@ -2261,8 +2261,8 @@
           "ok": "$\\bar{z}=2-5i,\\ \\lvert z\\rvert=\\sqrt{29}$",
           "w1": "$\\bar{z}=2-5i,\\ \\lvert z\\rvert=29$",
           "w2": "$\\bar{z}=-2-5i,\\ \\lvert z\\rvert=\\sqrt{29}$",
-          "w3": "$\\bar{z}=2+5i,\\ \\lvert z\\rvert=7$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=2^2+5^2=29$。"
+          "w3": "$\\bar{z}=2+5i,\\ \\lvert z\\rvert=\\sqrt{29}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=2^2+5^2=29$ 得 $\\lvert z\\rvert=\\sqrt{29}$。"
         },
         {
           "val_v": 2,
@@ -2276,8 +2276,8 @@
           "ok": "$\\bar{z}=2-6i,\\ \\lvert z\\rvert=\\sqrt{40}$",
           "w1": "$\\bar{z}=2-6i,\\ \\lvert z\\rvert=40$",
           "w2": "$\\bar{z}=-2-6i,\\ \\lvert z\\rvert=\\sqrt{40}$",
-          "w3": "$\\bar{z}=2+6i,\\ \\lvert z\\rvert=8$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=2^2+6^2=40$。"
+          "w3": "$\\bar{z}=2+6i,\\ \\lvert z\\rvert=\\sqrt{40}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=2^2+6^2=40$ 得 $\\lvert z\\rvert=\\sqrt{40}$。"
         },
         {
           "val_v": 2,
@@ -2291,8 +2291,8 @@
           "ok": "$\\bar{z}=2-7i,\\ \\lvert z\\rvert=\\sqrt{53}$",
           "w1": "$\\bar{z}=2-7i,\\ \\lvert z\\rvert=53$",
           "w2": "$\\bar{z}=-2-7i,\\ \\lvert z\\rvert=\\sqrt{53}$",
-          "w3": "$\\bar{z}=2+7i,\\ \\lvert z\\rvert=9$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=2^2+7^2=53$。"
+          "w3": "$\\bar{z}=2+7i,\\ \\lvert z\\rvert=\\sqrt{53}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=2^2+7^2=53$ 得 $\\lvert z\\rvert=\\sqrt{53}$。"
         },
         {
           "val_v": 3,
@@ -2306,8 +2306,8 @@
           "ok": "$\\bar{z}=3-3i,\\ \\lvert z\\rvert=\\sqrt{18}$",
           "w1": "$\\bar{z}=3-3i,\\ \\lvert z\\rvert=18$",
           "w2": "$\\bar{z}=-3-3i,\\ \\lvert z\\rvert=\\sqrt{18}$",
-          "w3": "$\\bar{z}=3+3i,\\ \\lvert z\\rvert=6$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=3^2+3^2=18$。"
+          "w3": "$\\bar{z}=3+3i,\\ \\lvert z\\rvert=\\sqrt{18}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=3^2+3^2=18$ 得 $\\lvert z\\rvert=\\sqrt{18}$。"
         },
         {
           "val_v": 3,
@@ -2321,8 +2321,8 @@
           "ok": "$\\bar{z}=3-4i,\\ \\lvert z\\rvert=\\sqrt{25}$",
           "w1": "$\\bar{z}=3-4i,\\ \\lvert z\\rvert=25$",
           "w2": "$\\bar{z}=-3-4i,\\ \\lvert z\\rvert=\\sqrt{25}$",
-          "w3": "$\\bar{z}=3+4i,\\ \\lvert z\\rvert=7$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=3^2+4^2=25$。"
+          "w3": "$\\bar{z}=3+4i,\\ \\lvert z\\rvert=\\sqrt{25}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=3^2+4^2=25$ 得 $\\lvert z\\rvert=\\sqrt{25}$。"
         },
         {
           "val_v": 3,
@@ -2336,8 +2336,8 @@
           "ok": "$\\bar{z}=3-5i,\\ \\lvert z\\rvert=\\sqrt{34}$",
           "w1": "$\\bar{z}=3-5i,\\ \\lvert z\\rvert=34$",
           "w2": "$\\bar{z}=-3-5i,\\ \\lvert z\\rvert=\\sqrt{34}$",
-          "w3": "$\\bar{z}=3+5i,\\ \\lvert z\\rvert=8$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=3^2+5^2=34$。"
+          "w3": "$\\bar{z}=3+5i,\\ \\lvert z\\rvert=\\sqrt{34}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=3^2+5^2=34$ 得 $\\lvert z\\rvert=\\sqrt{34}$。"
         },
         {
           "val_v": 3,
@@ -2351,8 +2351,8 @@
           "ok": "$\\bar{z}=3-6i,\\ \\lvert z\\rvert=\\sqrt{45}$",
           "w1": "$\\bar{z}=3-6i,\\ \\lvert z\\rvert=45$",
           "w2": "$\\bar{z}=-3-6i,\\ \\lvert z\\rvert=\\sqrt{45}$",
-          "w3": "$\\bar{z}=3+6i,\\ \\lvert z\\rvert=9$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=3^2+6^2=45$。"
+          "w3": "$\\bar{z}=3+6i,\\ \\lvert z\\rvert=\\sqrt{45}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=3^2+6^2=45$ 得 $\\lvert z\\rvert=\\sqrt{45}$。"
         },
         {
           "val_v": 3,
@@ -2366,8 +2366,8 @@
           "ok": "$\\bar{z}=3-7i,\\ \\lvert z\\rvert=\\sqrt{58}$",
           "w1": "$\\bar{z}=3-7i,\\ \\lvert z\\rvert=58$",
           "w2": "$\\bar{z}=-3-7i,\\ \\lvert z\\rvert=\\sqrt{58}$",
-          "w3": "$\\bar{z}=3+7i,\\ \\lvert z\\rvert=10$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=3^2+7^2=58$。"
+          "w3": "$\\bar{z}=3+7i,\\ \\lvert z\\rvert=\\sqrt{58}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=3^2+7^2=58$ 得 $\\lvert z\\rvert=\\sqrt{58}$。"
         },
         {
           "val_v": 4,
@@ -2381,8 +2381,8 @@
           "ok": "$\\bar{z}=4-3i,\\ \\lvert z\\rvert=\\sqrt{25}$",
           "w1": "$\\bar{z}=4-3i,\\ \\lvert z\\rvert=25$",
           "w2": "$\\bar{z}=-4-3i,\\ \\lvert z\\rvert=\\sqrt{25}$",
-          "w3": "$\\bar{z}=4+3i,\\ \\lvert z\\rvert=7$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=4^2+3^2=25$。"
+          "w3": "$\\bar{z}=4+3i,\\ \\lvert z\\rvert=\\sqrt{25}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=4^2+3^2=25$ 得 $\\lvert z\\rvert=\\sqrt{25}$。"
         },
         {
           "val_v": 4,
@@ -2396,8 +2396,8 @@
           "ok": "$\\bar{z}=4-4i,\\ \\lvert z\\rvert=\\sqrt{32}$",
           "w1": "$\\bar{z}=4-4i,\\ \\lvert z\\rvert=32$",
           "w2": "$\\bar{z}=-4-4i,\\ \\lvert z\\rvert=\\sqrt{32}$",
-          "w3": "$\\bar{z}=4+4i,\\ \\lvert z\\rvert=8$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=4^2+4^2=32$。"
+          "w3": "$\\bar{z}=4+4i,\\ \\lvert z\\rvert=\\sqrt{32}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=4^2+4^2=32$ 得 $\\lvert z\\rvert=\\sqrt{32}$。"
         },
         {
           "val_v": 4,
@@ -2411,8 +2411,8 @@
           "ok": "$\\bar{z}=4-5i,\\ \\lvert z\\rvert=\\sqrt{41}$",
           "w1": "$\\bar{z}=4-5i,\\ \\lvert z\\rvert=41$",
           "w2": "$\\bar{z}=-4-5i,\\ \\lvert z\\rvert=\\sqrt{41}$",
-          "w3": "$\\bar{z}=4+5i,\\ \\lvert z\\rvert=9$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=4^2+5^2=41$。"
+          "w3": "$\\bar{z}=4+5i,\\ \\lvert z\\rvert=\\sqrt{41}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=4^2+5^2=41$ 得 $\\lvert z\\rvert=\\sqrt{41}$。"
         },
         {
           "val_v": 4,
@@ -2426,8 +2426,8 @@
           "ok": "$\\bar{z}=4-6i,\\ \\lvert z\\rvert=\\sqrt{52}$",
           "w1": "$\\bar{z}=4-6i,\\ \\lvert z\\rvert=52$",
           "w2": "$\\bar{z}=-4-6i,\\ \\lvert z\\rvert=\\sqrt{52}$",
-          "w3": "$\\bar{z}=4+6i,\\ \\lvert z\\rvert=10$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=4^2+6^2=52$。"
+          "w3": "$\\bar{z}=4+6i,\\ \\lvert z\\rvert=\\sqrt{52}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=4^2+6^2=52$ 得 $\\lvert z\\rvert=\\sqrt{52}$。"
         },
         {
           "val_v": 4,
@@ -2441,8 +2441,8 @@
           "ok": "$\\bar{z}=4-7i,\\ \\lvert z\\rvert=\\sqrt{65}$",
           "w1": "$\\bar{z}=4-7i,\\ \\lvert z\\rvert=65$",
           "w2": "$\\bar{z}=-4-7i,\\ \\lvert z\\rvert=\\sqrt{65}$",
-          "w3": "$\\bar{z}=4+7i,\\ \\lvert z\\rvert=11$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=4^2+7^2=65$。"
+          "w3": "$\\bar{z}=4+7i,\\ \\lvert z\\rvert=\\sqrt{65}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=4^2+7^2=65$ 得 $\\lvert z\\rvert=\\sqrt{65}$。"
         },
         {
           "val_v": 5,
@@ -2456,8 +2456,8 @@
           "ok": "$\\bar{z}=5-3i,\\ \\lvert z\\rvert=\\sqrt{34}$",
           "w1": "$\\bar{z}=5-3i,\\ \\lvert z\\rvert=34$",
           "w2": "$\\bar{z}=-5-3i,\\ \\lvert z\\rvert=\\sqrt{34}$",
-          "w3": "$\\bar{z}=5+3i,\\ \\lvert z\\rvert=8$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=5^2+3^2=34$。"
+          "w3": "$\\bar{z}=5+3i,\\ \\lvert z\\rvert=\\sqrt{34}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=5^2+3^2=34$ 得 $\\lvert z\\rvert=\\sqrt{34}$。"
         },
         {
           "val_v": 5,
@@ -2471,8 +2471,8 @@
           "ok": "$\\bar{z}=5-4i,\\ \\lvert z\\rvert=\\sqrt{41}$",
           "w1": "$\\bar{z}=5-4i,\\ \\lvert z\\rvert=41$",
           "w2": "$\\bar{z}=-5-4i,\\ \\lvert z\\rvert=\\sqrt{41}$",
-          "w3": "$\\bar{z}=5+4i,\\ \\lvert z\\rvert=9$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=5^2+4^2=41$。"
+          "w3": "$\\bar{z}=5+4i,\\ \\lvert z\\rvert=\\sqrt{41}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=5^2+4^2=41$ 得 $\\lvert z\\rvert=\\sqrt{41}$。"
         },
         {
           "val_v": 5,
@@ -2486,8 +2486,8 @@
           "ok": "$\\bar{z}=5-5i,\\ \\lvert z\\rvert=\\sqrt{50}$",
           "w1": "$\\bar{z}=5-5i,\\ \\lvert z\\rvert=50$",
           "w2": "$\\bar{z}=-5-5i,\\ \\lvert z\\rvert=\\sqrt{50}$",
-          "w3": "$\\bar{z}=5+5i,\\ \\lvert z\\rvert=10$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=5^2+5^2=50$。"
+          "w3": "$\\bar{z}=5+5i,\\ \\lvert z\\rvert=\\sqrt{50}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=5^2+5^2=50$ 得 $\\lvert z\\rvert=\\sqrt{50}$。"
         },
         {
           "val_v": 5,
@@ -2501,8 +2501,8 @@
           "ok": "$\\bar{z}=5-6i,\\ \\lvert z\\rvert=\\sqrt{61}$",
           "w1": "$\\bar{z}=5-6i,\\ \\lvert z\\rvert=61$",
           "w2": "$\\bar{z}=-5-6i,\\ \\lvert z\\rvert=\\sqrt{61}$",
-          "w3": "$\\bar{z}=5+6i,\\ \\lvert z\\rvert=11$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=5^2+6^2=61$。"
+          "w3": "$\\bar{z}=5+6i,\\ \\lvert z\\rvert=\\sqrt{61}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=5^2+6^2=61$ 得 $\\lvert z\\rvert=\\sqrt{61}$。"
         },
         {
           "val_v": 5,
@@ -2516,8 +2516,8 @@
           "ok": "$\\bar{z}=5-7i,\\ \\lvert z\\rvert=\\sqrt{74}$",
           "w1": "$\\bar{z}=5-7i,\\ \\lvert z\\rvert=74$",
           "w2": "$\\bar{z}=-5-7i,\\ \\lvert z\\rvert=\\sqrt{74}$",
-          "w3": "$\\bar{z}=5+7i,\\ \\lvert z\\rvert=12$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=5^2+7^2=74$。"
+          "w3": "$\\bar{z}=5+7i,\\ \\lvert z\\rvert=\\sqrt{74}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=5^2+7^2=74$ 得 $\\lvert z\\rvert=\\sqrt{74}$。"
         },
         {
           "val_v": 6,
@@ -2531,8 +2531,8 @@
           "ok": "$\\bar{z}=6-3i,\\ \\lvert z\\rvert=\\sqrt{45}$",
           "w1": "$\\bar{z}=6-3i,\\ \\lvert z\\rvert=45$",
           "w2": "$\\bar{z}=-6-3i,\\ \\lvert z\\rvert=\\sqrt{45}$",
-          "w3": "$\\bar{z}=6+3i,\\ \\lvert z\\rvert=9$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=6^2+3^2=45$。"
+          "w3": "$\\bar{z}=6+3i,\\ \\lvert z\\rvert=\\sqrt{45}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=6^2+3^2=45$ 得 $\\lvert z\\rvert=\\sqrt{45}$。"
         },
         {
           "val_v": 6,
@@ -2546,8 +2546,8 @@
           "ok": "$\\bar{z}=6-4i,\\ \\lvert z\\rvert=\\sqrt{52}$",
           "w1": "$\\bar{z}=6-4i,\\ \\lvert z\\rvert=52$",
           "w2": "$\\bar{z}=-6-4i,\\ \\lvert z\\rvert=\\sqrt{52}$",
-          "w3": "$\\bar{z}=6+4i,\\ \\lvert z\\rvert=10$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=6^2+4^2=52$。"
+          "w3": "$\\bar{z}=6+4i,\\ \\lvert z\\rvert=\\sqrt{52}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=6^2+4^2=52$ 得 $\\lvert z\\rvert=\\sqrt{52}$。"
         },
         {
           "val_v": 6,
@@ -2561,8 +2561,8 @@
           "ok": "$\\bar{z}=6-5i,\\ \\lvert z\\rvert=\\sqrt{61}$",
           "w1": "$\\bar{z}=6-5i,\\ \\lvert z\\rvert=61$",
           "w2": "$\\bar{z}=-6-5i,\\ \\lvert z\\rvert=\\sqrt{61}$",
-          "w3": "$\\bar{z}=6+5i,\\ \\lvert z\\rvert=11$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=6^2+5^2=61$。"
+          "w3": "$\\bar{z}=6+5i,\\ \\lvert z\\rvert=\\sqrt{61}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=6^2+5^2=61$ 得 $\\lvert z\\rvert=\\sqrt{61}$。"
         },
         {
           "val_v": 6,
@@ -2576,8 +2576,8 @@
           "ok": "$\\bar{z}=6-6i,\\ \\lvert z\\rvert=\\sqrt{72}$",
           "w1": "$\\bar{z}=6-6i,\\ \\lvert z\\rvert=72$",
           "w2": "$\\bar{z}=-6-6i,\\ \\lvert z\\rvert=\\sqrt{72}$",
-          "w3": "$\\bar{z}=6+6i,\\ \\lvert z\\rvert=12$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=6^2+6^2=72$。"
+          "w3": "$\\bar{z}=6+6i,\\ \\lvert z\\rvert=\\sqrt{72}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=6^2+6^2=72$ 得 $\\lvert z\\rvert=\\sqrt{72}$。"
         },
         {
           "val_v": 6,
@@ -2591,8 +2591,8 @@
           "ok": "$\\bar{z}=6-7i,\\ \\lvert z\\rvert=\\sqrt{85}$",
           "w1": "$\\bar{z}=6-7i,\\ \\lvert z\\rvert=85$",
           "w2": "$\\bar{z}=-6-7i,\\ \\lvert z\\rvert=\\sqrt{85}$",
-          "w3": "$\\bar{z}=6+7i,\\ \\lvert z\\rvert=13$",
-          "reason": "共轭复数对应实轴对称点。模是到原点的距离，故 $\\lvert z\\rvert^2=6^2+7^2=85$。"
+          "w3": "$\\bar{z}=6+7i,\\ \\lvert z\\rvert=\\sqrt{85}$",
+          "reason": "关于实轴反射只改变虚部的符号。模非负，由 $\\lvert z\\rvert^2=6^2+7^2=85$ 得 $\\lvert z\\rvert=\\sqrt{85}$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -2604,7 +2604,7 @@
           "kc_id": "h_math.u06.t02.s2",
           "prompt_zh": "对 $z={val_v}+{val_w}i$ 取共轭，$\\bar{z}$ 是什么？",
           "action_zh": "{fwhy}",
-          "why_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+          "why_zh": "取共轭时，实部保持不变，虚部变为相反数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2614,28 +2614,28 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_complex_imag_part_with_i",
-            "B": "hm_complex_mod_vs_square"
+            "A": "sign_inversion",
+            "B": "hm_complex_div_conj_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
-              "text_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。"
+              "prompt_zh": "在复平面上找出实轴，再看反射前后的两个坐标。",
+              "text_zh": "在复平面上找出实轴，再看反射前后的两个坐标。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复平面中的共轭变换对应什么几何变换？",
-              "text_zh": "复平面中的共轭变换对应什么几何变换？",
+              "prompt_zh": "共轭变换对应关于哪条直线的反射？",
+              "text_zh": "共轭变换对应关于哪条直线的反射？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "关于原点对称",
-                "关于虚轴反射",
-                "关于实轴反射"
+                "实轴",
+                "虚轴",
+                "直线 $y=x$"
               ],
-              "sub_expected": "关于实轴反射",
+              "sub_expected": "实轴",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2652,7 +2652,7 @@
           "kc_id": "h_math.u06.t02.s2",
           "prompt_zh": "{qend}",
           "action_zh": "{reason}",
-          "why_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+          "why_zh": "共轭不改变点到原点的距离。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2663,27 +2663,27 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "sign_inversion",
-            "C": "hm_complex_imag_part_with_i"
+            "C": "hm_complex_mod_vs_square"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
-              "text_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。"
+              "prompt_zh": "想一想用勾股定理算到的是距离还是距离的平方。",
+              "text_zh": "想一想用勾股定理算到的是距离还是距离的平方。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复平面中的共轭变换对应什么几何变换？",
-              "text_zh": "复平面中的共轭变换对应什么几何变换？",
+              "prompt_zh": "对实数 $a,b$，复数 $a+bi$ 的模是哪一个？",
+              "text_zh": "对实数 $a,b$，复数 $a+bi$ 的模是哪一个？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "关于原点对称",
-                "关于虚轴反射",
-                "关于实轴反射"
+                "$\\sqrt{a^2+b^2}$",
+                "$a^2+b^2$",
+                "$\\lvert a\\rvert+\\lvert b\\rvert$"
               ],
-              "sub_expected": "关于实轴反射",
+              "sub_expected": "$\\sqrt{a^2+b^2}$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -2709,7 +2709,7 @@
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "hm_complex_mod_vs_square"
         }
       ],
       "eedi_choices": [
@@ -2729,13 +2729,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "hm_complex_mod_vs_square"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+          "point_zh": "共轭不改变点到原点的距离。",
           "required": true
         },
         {
@@ -2745,7 +2745,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "若 $z=3$ 则 $\\overline z=3$，取共轭没有改变这个实数。",
+          "point_zh": "想一想用勾股定理算到的是距离还是距离的平方。",
           "required": false
         }
       ],
@@ -2765,8 +2765,8 @@
         "stem_zh": "已知 $z=5+5i$，先求共轭复数，再用它计算 $z\\bar{z}$。",
         "expected_answer": "50",
         "final_answer": "50",
-        "action_zh": "利用平方差公式，$z\\bar{z}=(5+5i)(5-5i)=5^2+5^2=50$。",
-        "why_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+        "action_zh": "$z\\bar z=(5+5i)(5-5i)=5^2+5^2=50$。注意 $i^2=-1$。",
+        "why_zh": "复数与其共轭的积等于模的平方。",
         "final_options": [],
         "steps": [
           {
@@ -2775,7 +2775,7 @@
             "kc_id": "h_math.u06.t02.s2",
             "prompt_zh": "对 $z=5+5i$ 取共轭，$\\bar{z}$ 是什么？",
             "action_zh": "实部不变，虚部由 $5$ 变成 $-5$，故 $\\bar{z}=5-5i$。",
-            "why_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+            "why_zh": "取共轭时，实部保持不变，虚部变为相反数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -2785,28 +2785,28 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_imag_part_with_i",
-              "C": "hm_complex_mod_vs_square"
+              "B": "sign_inversion",
+              "C": "hm_complex_div_conj_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
-                "text_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。"
+                "prompt_zh": "在复平面上找出实轴，再看反射前后的两个坐标。",
+                "text_zh": "在复平面上找出实轴，再看反射前后的两个坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复平面中的共轭变换对应什么几何变换？",
-                "text_zh": "复平面中的共轭变换对应什么几何变换？",
+                "prompt_zh": "共轭变换对应关于哪条直线的反射？",
+                "text_zh": "共轭变换对应关于哪条直线的反射？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "关于实轴反射",
-                  "关于虚轴反射",
-                  "关于原点对称"
+                  "实轴",
+                  "虚轴",
+                  "直线 $y=x$"
                 ],
-                "sub_expected": "关于实轴反射",
+                "sub_expected": "实轴",
                 "sub_checker": "check_closed_choice"
               },
               {
@@ -2821,43 +2821,44 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u06.t02.s2",
-            "prompt_zh": "计算 $z=5+5i$ 与其共轭复数的积。",
-            "action_zh": "利用平方差公式，$z\\bar{z}=(5+5i)(5-5i)=5^2+5^2=50$。",
-            "why_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+            "prompt_zh": "已知 $z=5+5i$，先求共轭复数，再用它计算 $z\\bar{z}$。",
+            "action_zh": "$z\\bar z=(5+5i)(5-5i)=5^2+5^2=50$。注意 $i^2=-1$。",
+            "why_zh": "复数与其共轭的积等于模的平方。",
             "answer_type": "numeric",
             "checker": "check_complex_arith_mod_conj",
             "options": [],
             "expected_answer": "50",
             "distractor_misconceptions": {
-              "0": "hm_complex_mod_vs_square",
-              "25": "hm_complex_imag_part_with_i",
-              "51": "sign_inversion"
+              "0": "hm_complex_i_power_cycle",
+              "25": "coefficient_dropped",
+              "100": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
-                "text_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。"
+                "prompt_zh": "把两个因式写成和与差，套用平方差公式。",
+                "text_zh": "把两个因式写成和与差，套用平方差公式。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复数与自己的共轭必定不相等吗？",
-                "text_zh": "复数与自己的共轭必定不相等吗？",
+                "prompt_zh": "实数 $a,b$ 满足 $(a+bi)(a-bi)=a^2-b^2i^2$。其中 $i^2$ 等于多少？",
+                "text_zh": "实数 $a,b$ 满足 $(a+bi)(a-bi)=a^2-b^2i^2$。其中 $i^2$ 等于多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1$",
+                  "$-1$",
+                  "$i$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用平方差公式，$z\\bar{z}=(5+5i)(5-5i)=5^2+5^2=50$。因此，答案为$50$。",
-                "text_zh": "利用平方差公式，$z\\bar{z}=(5+5i)(5-5i)=5^2+5^2=50$。因此，答案为$50$。"
+                "prompt_zh": "$z\\bar z=(5+5i)(5-5i)=5^2+5^2=50$。注意 $i^2=-1$。因此，答案为$50$。",
+                "text_zh": "$z\\bar z=(5+5i)(5-5i)=5^2+5^2=50$。注意 $i^2=-1$。因此，答案为$50$。"
               }
             ]
           }
@@ -2865,17 +2866,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "反射使纵坐标变号，横坐标与点到原点的距离不变。",
+            "point_zh": "复数与其共轭的积等于模的平方。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "利用平方差公式，$z\\bar{z}=(5+5i)(5-5i)=5^2+5^2=50$。",
+            "point_zh": "$z\\bar z=(5+5i)(5-5i)=5^2+5^2=50$。注意 $i^2=-1$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "若 $z=3$ 则 $\\overline z=3$，取共轭没有改变这个实数。",
+            "point_zh": "把两个因式写成和与差，套用平方差公式。",
             "required": false
           }
         ],
@@ -2908,160 +2909,160 @@
           "val_w": 3,
           "sc": "已知 $z=2-3i$，求 $z\\overline z$。",
           "ok": "13",
-          "w1": "-5",
-          "w2": "5",
+          "w1": "5",
+          "w2": "9",
           "w3": "25",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(2-3i)(2+3i)=2^2+3^2=13$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "已知 $z=3-4i$，求 $z\\overline z$。",
           "ok": "25",
-          "w1": "-7",
-          "w2": "7",
+          "w1": "7",
+          "w2": "16",
           "w3": "49",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(3-4i)(3+4i)=3^2+4^2=25$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "已知 $z=4-5i$，求 $z\\overline z$。",
           "ok": "41",
-          "w1": "-9",
-          "w2": "9",
+          "w1": "9",
+          "w2": "25",
           "w3": "81",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(4-5i)(4+5i)=4^2+5^2=41$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "已知 $z=5-6i$，求 $z\\overline z$。",
           "ok": "61",
-          "w1": "-11",
-          "w2": "11",
+          "w1": "11",
+          "w2": "36",
           "w3": "121",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(5-6i)(5+6i)=5^2+6^2=61$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "已知 $z=6-7i$，求 $z\\overline z$。",
           "ok": "85",
-          "w1": "-13",
-          "w2": "13",
+          "w1": "13",
+          "w2": "49",
           "w3": "169",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(6-7i)(6+7i)=6^2+7^2=85$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "已知 $z=7-8i$，求 $z\\overline z$。",
           "ok": "113",
-          "w1": "-15",
-          "w2": "15",
+          "w1": "15",
+          "w2": "64",
           "w3": "225",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(7-8i)(7+8i)=7^2+8^2=113$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "已知 $z=8-9i$，求 $z\\overline z$。",
           "ok": "145",
-          "w1": "-17",
-          "w2": "17",
+          "w1": "17",
+          "w2": "81",
           "w3": "289",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(8-9i)(8+9i)=8^2+9^2=145$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "已知 $z=9-10i$，求 $z\\overline z$。",
           "ok": "181",
-          "w1": "-19",
-          "w2": "19",
+          "w1": "19",
+          "w2": "100",
           "w3": "361",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(9-10i)(9+10i)=9^2+10^2=181$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "已知 $z=10-11i$，求 $z\\overline z$。",
           "ok": "221",
-          "w1": "-21",
-          "w2": "21",
+          "w1": "21",
+          "w2": "121",
           "w3": "441",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(10-11i)(10+11i)=10^2+11^2=221$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "已知 $z=11-12i$，求 $z\\overline z$。",
           "ok": "265",
-          "w1": "-23",
-          "w2": "23",
+          "w1": "23",
+          "w2": "144",
           "w3": "529",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(11-12i)(11+12i)=11^2+12^2=265$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "已知 $z=12-13i$，求 $z\\overline z$。",
           "ok": "313",
-          "w1": "-25",
-          "w2": "25",
+          "w1": "25",
+          "w2": "169",
           "w3": "625",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(12-13i)(12+13i)=12^2+13^2=313$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "已知 $z=13-14i$，求 $z\\overline z$。",
           "ok": "365",
-          "w1": "-27",
-          "w2": "27",
+          "w1": "27",
+          "w2": "196",
           "w3": "729",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(13-14i)(13+14i)=13^2+14^2=365$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "已知 $z=2-4i$，求 $z\\overline z$。",
           "ok": "20",
-          "w1": "-12",
-          "w2": "12",
+          "w1": "12",
+          "w2": "16",
           "w3": "36",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(2-4i)(2+4i)=2^2+4^2=20$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "已知 $z=3-5i$，求 $z\\overline z$。",
           "ok": "34",
-          "w1": "-16",
-          "w2": "16",
+          "w1": "16",
+          "w2": "25",
           "w3": "64",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(3-5i)(3+5i)=3^2+5^2=34$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "已知 $z=4-6i$，求 $z\\overline z$。",
           "ok": "52",
-          "w1": "-20",
-          "w2": "20",
+          "w1": "20",
+          "w2": "36",
           "w3": "100",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(4-6i)(4+6i)=4^2+6^2=52$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "已知 $z=5-7i$，求 $z\\overline z$。",
           "ok": "74",
-          "w1": "-24",
-          "w2": "24",
+          "w1": "24",
+          "w2": "49",
           "w3": "144",
-          "reason": "共轭相乘时虚部抵消，$i^2=-1$ 使结果为两个平方的和。"
+          "reason": "共轭相乘后虚部抵消。由 $i^2=-1$ 得 $z\\overline z=(5-7i)(5+7i)=5^2+7^2=74$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -3071,46 +3072,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t02.s3",
-          "prompt_zh": "哪一个恒等式对所有复数均成立？",
-          "action_zh": "$z\\overline z=\\lvert z\\rvert^2$。",
-          "why_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+          "prompt_zh": "复数与其共轭的积恒为哪一类数？",
+          "action_zh": "非负实数。",
+          "why_zh": "积等于模的平方。复数为零时，积也是零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$z+\\overline z=2\\lvert z\\rvert$",
-            "B": "$z\\overline z=\\lvert z\\rvert^2$",
-            "C": "$z^2=\\lvert z\\rvert^2$"
+            "A": "正实数",
+            "B": "非负实数",
+            "C": "纯虚数"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_complex_order_compare",
-            "C": "hm_complex_mod_vs_square"
+            "A": "domain_boundary_omitted",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$。",
-              "text_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$。"
+              "prompt_zh": "先看复数为零的情形，再把乘积写成平方和。",
+              "text_zh": "先看复数为零的情形，再把乘积写成平方和。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "模的平方总是非负实数吗？",
-              "text_zh": "模的平方总是非负实数吗？",
+              "prompt_zh": "在复平面中，$\\lvert z-c\\rvert\\le r$ 且 $r>0$。对应的点组成什么图形？",
+              "text_zh": "在复平面中，$\\lvert z-c\\rvert\\le r$ 且 $r>0$。对应的点组成什么图形？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "闭圆盘",
+                "仅圆周"
               ],
-              "sub_expected": "是",
+              "sub_expected": "闭圆盘",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$z\\overline z=\\lvert z\\rvert^2$。模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
-              "text_zh": "$z\\overline z=\\lvert z\\rvert^2$。模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。"
+              "prompt_zh": "非负实数。积等于模的平方。复数为零时，积也是零。",
+              "text_zh": "非负实数。积等于模的平方。复数为零时，积也是零。"
             }
           ]
         },
@@ -3120,7 +3121,7 @@
           "kc_id": "h_math.u06.t02.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+          "why_zh": "复数的模表示距离，模的平方是实部和虚部的平方和。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -3131,36 +3132,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_complex_imag_part_with_i",
-            "B": "hm_complex_order_compare",
-            "D": "hm_complex_mod_vs_square"
+            "A": "formula_misapplied",
+            "B": "coefficient_dropped",
+            "D": "hm_complex_i_power_cycle"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
-              "text_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。"
+              "prompt_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。",
+              "text_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "哪一个恒等式对所有复数均成立？",
-              "text_zh": "哪一个恒等式对所有复数均成立？",
+              "prompt_zh": "复数与其共轭的积恒为哪一类数？",
+              "text_zh": "复数与其共轭的积恒为哪一类数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$z+\\overline z=2\\lvert z\\rvert$",
-                "$z\\overline z=\\lvert z\\rvert^2$",
-                "$z^2=\\lvert z\\rvert^2$"
+                "正实数",
+                "非负实数",
+                "纯虚数"
               ],
-              "sub_expected": "$z\\overline z=\\lvert z\\rvert^2$",
+              "sub_expected": "非负实数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -3169,12 +3170,12 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
@@ -3184,7 +3185,7 @@
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_i_power_cycle"
         }
       ],
       "eedi_choices": [
@@ -3192,13 +3193,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -3210,13 +3211,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_i_power_cycle"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+          "point_zh": "复数的模表示距离，模的平方是实部和虚部的平方和。",
           "required": true
         },
         {
@@ -3226,7 +3227,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$。",
+          "point_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。",
           "required": false
         }
       ],
@@ -3247,13 +3248,13 @@
         "stem_zh": "若复数 $z$ 满足 $\\lvert z-2\\rvert\\le 3$，求 $\\lvert z\\rvert$ 的最大值。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "点位于圆心在 $(2,0)$、半径为 $3$ 的闭圆盘内，最远点是正实轴上的 $5$。",
-        "why_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+        "action_zh": "由三角不等式，$\\lvert z\\rvert\\le\\lvert z-2\\rvert+2\\le5$。取实数 $z=5$ 满足圆盘的边界条件且等号成立，所以最大值能取到。",
+        "why_zh": "复数的模表示距离，模的平方是实部和虚部的平方和。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
-            "misconception_code": "hm_complex_order_compare"
+            "text": "1",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
@@ -3262,12 +3263,12 @@
           },
           {
             "key": "C",
-            "text": "无最大值",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "3",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "D",
-            "text": "1",
+            "text": "25",
             "misconception_code": "hm_complex_mod_vs_square"
           }
         ],
@@ -3276,45 +3277,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t02.s3",
-            "prompt_zh": "模的平方总是非负实数吗？",
-            "action_zh": "是。模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
-            "why_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+            "prompt_zh": "在复平面中，$\\lvert z-c\\rvert\\le r$ 且 $r>0$。对应的点组成什么图形？",
+            "action_zh": "闭圆盘。",
+            "why_zh": "不等号允许距离小于半径或恰好等于半径，所以圆周上的点也在解集中。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "闭圆盘",
+              "B": "仅圆周"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_mod_vs_square"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$",
-                "text_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$"
+                "prompt_zh": "距离恰好为半径时满足这个条件吗？",
+                "text_zh": "距离恰好为半径时满足这个条件吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "哪一个恒等式对所有复数均成立？",
-                "text_zh": "哪一个恒等式对所有复数均成立？",
+                "prompt_zh": "复数与其共轭的积恒为哪一类数？",
+                "text_zh": "复数与其共轭的积恒为哪一类数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$z+\\overline z=2\\lvert z\\rvert$",
-                  "$z^2=\\lvert z\\rvert^2$",
-                  "$z\\overline z=\\lvert z\\rvert^2$"
+                  "正实数",
+                  "非负实数",
+                  "纯虚数"
                 ],
-                "sub_expected": "$z\\overline z=\\lvert z\\rvert^2$",
+                "sub_expected": "非负实数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
-                "text_zh": "是。模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。"
+                "prompt_zh": "闭圆盘。不等号允许距离小于半径或恰好等于半径，所以圆周上的点也在解集中。",
+                "text_zh": "闭圆盘。不等号允许距离小于半径或恰好等于半径，所以圆周上的点也在解集中。"
               }
             ]
           },
@@ -3323,47 +3324,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t02.s3",
             "prompt_zh": "若复数 $z$ 满足 $\\lvert z-2\\rvert\\le 3$，求 $\\lvert z\\rvert$ 的最大值。",
-            "action_zh": "点位于圆心在 $(2,0)$、半径为 $3$ 的闭圆盘内，最远点是正实轴上的 $5$。",
-            "why_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+            "action_zh": "由三角不等式，$\\lvert z\\rvert\\le\\lvert z-2\\rvert+2\\le5$。取实数 $z=5$ 满足圆盘的边界条件且等号成立，所以最大值能取到。",
+            "why_zh": "复数的模表示距离，模的平方是实部和虚部的平方和。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
+              "A": "1",
               "B": "5",
-              "C": "无最大值",
-              "D": "1"
+              "C": "3",
+              "D": "25"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_order_compare",
-              "C": "hm_complex_imag_part_with_i",
+              "A": "sign_inversion",
+              "C": "coefficient_dropped",
               "D": "hm_complex_mod_vs_square"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
-                "text_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。"
+                "prompt_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。",
+                "text_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "模的平方总是非负实数吗？",
-                "text_zh": "模的平方总是非负实数吗？",
+                "prompt_zh": "在复平面中，$\\lvert z-c\\rvert\\le r$ 且 $r>0$。对应的点组成什么图形？",
+                "text_zh": "在复平面中，$\\lvert z-c\\rvert\\le r$ 且 $r>0$。对应的点组成什么图形？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "闭圆盘",
+                  "仅圆周"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "闭圆盘",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "点位于圆心在 $(2,0)$、半径为 $3$ 的闭圆盘内，最远点是正实轴上的 $5$。因此，答案为$5$。",
-                "text_zh": "点位于圆心在 $(2,0)$、半径为 $3$ 的闭圆盘内，最远点是正实轴上的 $5$。因此，答案为$5$。"
+                "prompt_zh": "由三角不等式，$\\lvert z\\rvert\\le\\lvert z-2\\rvert+2\\le5$。取实数 $z=5$ 满足圆盘的边界条件且等号成立，所以最大值能取到。所以选 5。",
+                "text_zh": "由三角不等式，$\\lvert z\\rvert\\le\\lvert z-2\\rvert+2\\le5$。取实数 $z=5$ 满足圆盘的边界条件且等号成立，所以最大值能取到。所以选 5。"
               }
             ]
           }
@@ -3371,17 +3372,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "模的平方是到原点的距离平方，复数自身的平方却还包含角度变化。",
+            "point_zh": "复数的模表示距离，模的平方是实部和虚部的平方和。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "点位于圆心在 $(2,0)$、半径为 $3$ 的闭圆盘内，最远点是正实轴上的 $5$。",
+            "point_zh": "由三角不等式，$\\lvert z\\rvert\\le\\lvert z-2\\rvert+2\\le5$。取实数 $z=5$ 满足圆盘的边界条件且等号成立，所以最大值能取到。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$z=i$ 时 $z^2=-1$，而 $z\\overline z=1$。",
+            "point_zh": "分清题目所求是距离、距离的平方还是复数平方的实部。",
             "required": false
           }
         ],

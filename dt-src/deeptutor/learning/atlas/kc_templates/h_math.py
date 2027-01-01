@@ -2849,59 +2849,43 @@ def _hm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13), (6, 8, 10)])
+    x, y, c = rng.choice([(3, 4, 5), (5, 12, 13), (6, 8, 10)])
+    sx, sy = rng.choice([(1, 1), (1, -1), (-1, 1), (-1, -1)])
+    a, b = x * sx, y * sy
+    stem = rf"$z={a}{b:+d}i$"
+    conj = rf"$\bar{{z}}={a}{-b:+d}i$"
+    norm = rf"$\lvert z\rvert=\sqrt{{{x}^2+{y}^2}}={c}$"
+    steps = (
+        "关于实轴反射，只改变纵坐标的符号。",
+        "代数形式中的虚部是实系数。",
+        "把实部与虚部的平方相加，再取算术平方根。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh=rf"已知复数 $z = {a} - {b}i$（$i$ 为虚数单位），求共轭复数 $\bar{{z}}$ 的虚部及 $|z|$ 的值分别是：",
-            stem_en=rf"For complex number $z = {a} - {b}i$, find the imaginary part of $\bar{{z}}$ and modulus $|z|$:",
-            correct_zh=rf"虚部为 ${b}$，$|z| = {c}$",
-            correct_en=rf"Imaginary part ${b}$, $|z| = {c}$",
-            distractors_zh=[
-                rf"虚部为 ${b}i$，$|z| = {c}$",
-                rf"虚部为 $-{b}$，$|z| = {c * c}$",
-                rf"虚部为 ${b}$，$|z| = {c * c}$",
-            ],
-            distractors_en=[
-                rf"Imaginary part ${b}i$, $|z| = {c}$",
-                rf"Imaginary part $-{b}$, $|z| = {c * c}$",
-                rf"Imaginary part ${b}$, $|z| = {c * c}$",
-            ],
+        return _math_choices(
+            stem_zh=rf"已知 {stem}。求有序数对 $(\operatorname{{Im}}\bar{{z}},\lvert z\rvert)$，第一项表示共轭复数的虚部。",
+            stem_en=rf"Given {stem}, find the ordered pair $(\operatorname{{Im}}\bar{{z}},\lvert z\rvert)$. The first entry is the imaginary part of the conjugate.",
+            choices=(f"({-b},{c})", f"({-b}i,{c})", f"({b},{c})", f"({-b},{c * c})"),
             misc_codes=(
-                "hm_complex_mod_vs_square",
                 "hm_complex_imag_part_with_i",
-                "sign_inversion",
+                "hm_complex_div_conj_sign",
+                "hm_complex_mod_vs_square",
             ),
-            explanation_zh=rf"$\bar{{z}} = {a} + {b}i$ 虚部是不带 $i$ 的实数 ${b}$；模长 $|z| = \sqrt{{{a}^2 + (-{b})^2}} = {c}$（记得开方）。",
-            explanation_en=rf"$\bar{{z}}={a}+{b}i$ has imaginary part ${b}$ (real scalar); $|z| = \sqrt{{{a}^2+{b}^2}} = {c}$.",
-            steps_zh=(
-                rf"第1步（写共轭复数）：实部不变虚部反号得 $\bar{{z}} = {a} + {b}i$。",
-                rf"第2步（读虚部）：虚部为纯实数 ${b}$（不带 $i$）。",
-                rf"第3步（算模长）：$|z| = \sqrt{{{a}^2 + {b}^2}} = {c}$。",
-            ),
+            explanation_zh=rf"由 {conj} 读出虚部 ${-b}$。模是到原点的距离，{norm}。",
+            explanation_en=rf"The conjugate {conj} has imaginary part ${-b}$. The distance to the origin is {norm}.",
+            steps_zh=steps,
         )
-    return kc_spec(
-        stem_zh=rf"已知复数 $z = -{a} + {b}i$ 在复平面内对应点 $Z$，则共轭复数 $\bar{{z}}$ 对应的点与模长 $|z|$ 分别是：",
-        stem_en=rf"Complex number $z = -{a} + {b}i$ corresponds to point $Z$. Find the point for $\bar{{z}}$ and $|z|$:",
-        correct_zh=rf"$(-{a}, -{b})$，$|z| = {c}$",
-        correct_en=rf"$(-{a}, -{b})$, $|z| = {c}$",
-        distractors_zh=[
-            rf"$({a}, {b})$，$|z| = {c}$",
-            rf"$(-{a}, -{b})$，$|z| = {c * c}$",
-            rf"$({a}, -{b})$，$|z| = {c}$",
-        ],
-        distractors_en=[
-            rf"$({a}, {b})$, $|z| = {c}$",
-            rf"$(-{a}, -{b})$, $|z| = {c * c}$",
-            rf"$({a}, -{b})$, $|z| = {c}$",
-        ],
-        misc_codes=("hm_complex_mod_vs_square", "hm_complex_imag_part_with_i", "sign_inversion"),
-        explanation_zh=rf"共轭复数与原复数关于实轴（$x$ 轴）对称，故 $\bar{{z}} = -{a} - {b}i$ 对应点 $(-{a}, -{b})$；模长 $|z| = \sqrt{{(-{a})^2 + {b}^2}} = {c}$。",
-        explanation_en=rf"Conjugate reflects across the real axis to $(-{a}, -{b})$, and $|z| = {c}$.",
-        steps_zh=(
-            rf"第1步（共轭实轴对称）：$\bar{{z}} = -{a} - {b}i \leftrightarrow (-{a}, -{b})$。",
-            rf"第2步（模长开方）：$\sqrt{{(-{a})^2 + {b}^2}} = {c}$。",
-            rf"第3步（核对）：不要漏开根号成 ${c * c}$。",
-        ),
+
+    def pair(p, q, r):
+        return rf"({p},{q}),\ {r}"
+
+    return _math_choices(
+        stem_zh=rf"已知 {stem}。依次写出 $\bar{{z}}$ 在复平面中的坐标和原复数的模。",
+        stem_en=rf"Given {stem}, find the coordinates of $\bar{{z}}$ in the complex plane and the modulus of $z$, in that order.",
+        choices=(pair(a, -b, c), pair(-a, -b, c), pair(a, b, c), pair(a, -b, c * c)),
+        misc_codes=("sign_inversion", "hm_complex_div_conj_sign", "hm_complex_mod_vs_square"),
+        explanation_zh=rf"关于实轴反射后，{conj} 对应点 $({a},{-b})$。反射保持到原点的距离，{norm}。",
+        explanation_en=rf"Reflection across the real axis gives {conj}, at $({a},{-b})$. This preserves distance to the origin, so {norm}.",
+        steps_zh=steps,
     )
 
 

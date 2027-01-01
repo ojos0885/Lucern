@@ -8337,3 +8337,95 @@ def test_junior_u06_exterior_angle_difference_is_signed():
                 assert zh == en and 0 < int(re.search(r"-?\d+", zh)[0]) < 180
                 assert "similarity" not in code and "pythagoras" not in code
     assert signs == {True, False}
+
+
+def test_senior_u06_conjugate_coordinates_and_circle_extrema():
+    ranges = set()
+    seen = Counter()
+    for item in _unit_questions(_H, 6, "t02.s1", "t02.s2", "t02.s3"):
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        first = item["steps"][0]
+        work = item["steps"][-1]["action_zh"]
+        if ".boss03" in item["problem_id"]:
+            a, b, r = map(int, re.findall(r"\d+", st.split("。")[0]))
+            d = math.isqrt(a * a + b * b)
+            assert d * d == a * a + b * b
+            assert int(first["options"][first["expected_answer"]]) == b
+            second = item["steps"][1]
+            assert int(second["options"][second["expected_answer"]]) == d
+            if "最小" in st:
+                ranges.add((d > r) - (d < r))
+                assert int(ans) == abs(d - r)
+                assert "取到" in work and ("原点" in work or "共线" in work)
+            else:
+                assert int(ans) == d + r
+            continue
+        a, b = map(int, re.findall(r"-?\d+", st)[:2])
+        z = complex(a, b)
+        if r"\bar{z}" in first["prompt_zh"]:
+            conj = rf"\bar{{z}}={a}-{b}i"
+            assert first["options"][first["expected_answer"]] == f"${conj}$"
+            norm = int((z * z.conjugate()).real)
+            if item.get("final_options"):
+                assert ans == rf"${conj},\ \lvert z\rvert=\sqrt{{{norm}}}$"
+                assert len(first["options"]) == len(item["final_options"]) == 3
+                wrong = {
+                    first["options"][key]: code
+                    for key, code in first["distractor_misconceptions"].items()
+                }
+                assert wrong == {
+                    rf"$\bar{{z}}={a}+{b}i$": "hm_complex_div_conj_sign",
+                    rf"$\bar{{z}}=-{a}+{b}i$": "sign_inversion",
+                }
+                _assert_choice_diagnoses(
+                    item,
+                    {
+                        rf"${conj},\ \lvert z\rvert={norm}$": "hm_complex_mod_vs_square",
+                        rf"$\bar{{z}}=-{a}-{b}i,\ \lvert z\rvert=\sqrt{{{norm}}}$": "sign_inversion",
+                    },
+                )
+                seen["joint"] += 1
+            else:
+                assert int(ans) == norm and str(norm) in work
+                seen["product"] += 1
+        elif "象限" in st:
+            assert a < 0 < b and ans == f"$({a},{b})$，第二象限"
+        elif "OZ" in st or "PO" in st:
+            if "PO" in st:
+                z = -z
+            assert complex(ans.strip("$").replace("i", "j")) == z
+        elif "最大值" in st:
+            assert r"\le" in st and int(ans) == abs(a) + b and "取到" in work
+        elif "operatorname" in st:
+            assert int(ans) == (z * z.conjugate() - z * z).real
+        else:
+            assert int(ans) == (z * z.conjugate()).real
+    assert seen == {"joint": 85, "product": 3}
+    assert ranges == {-1, 0, 1}
+
+
+def test_senior_u06_conjugate_checkpoint_identifies_the_single_error():
+    for unseen in (False, True):
+        quadrants = set()
+        for card in _checkpoints("h_math.u06.t02.s2", unseen):
+            assert card.correct_zh == card.correct_en
+            a, b = map(int, re.findall(r"[+-]?\d+", card.stem_zh))
+            quadrants.add((a > 0, b > 0))
+            c = math.isqrt(a * a + b * b)
+            assert c * c == a * a + b * b
+            options = {code: z for z, e, code in card.distractors if z == e}
+            assert len(options) == 3
+            if unseen:
+                assert card.correct_zh == f"$({-b},{c})$"
+                assert options["hm_complex_imag_part_with_i"] == f"$({-b}i,{c})$"
+                assert options["hm_complex_mod_vs_square"] == f"$({-b},{c * c})$"
+                assert options["hm_complex_div_conj_sign"] == f"$({b},{c})$"
+            else:
+                assert card.correct_zh == rf"$({a},{-b}),\ {c}$"
+                assert options["hm_complex_mod_vs_square"] == rf"$({a},{-b}),\ {c * c}$"
+                assert options["sign_inversion"] == rf"$({-a},{-b}),\ {c}$"
+                assert options["hm_complex_div_conj_sign"] == rf"$({a},{b}),\ {c}$"
+        assert quadrants == set(itertools.product((True, False), repeat=2))
