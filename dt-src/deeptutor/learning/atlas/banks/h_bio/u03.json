@@ -13608,11 +13608,11 @@
           "loss": "start-dark",
           "ok": "(net+loss)/2",
           "w1": "net/2",
-          "w2": "light/2",
-          "w3": "(light+dark)/2"
+          "w2": "net+loss",
+          "w3": "light/2"
         }
       },
-      "stem_zh_template": "将同一水样分装在透明瓶与黑瓶中，初始溶氧浓度均为 {start} 毫克/升。2小时后透明瓶为 {light} 毫克/升，黑瓶为 {dark} 毫克/升。两瓶呼吸相同且无气体交换。总光合产氧速率是多少毫克/升/小时？",
+      "stem_zh_template": "将同一水样等量分装在密闭的透明瓶和黑瓶中，初始溶氧浓度均为 {start} 毫克/升。2小时后透明瓶为 {light} 毫克/升，黑瓶为 {dark} 毫克/升。仅考虑光合和呼吸，黑瓶不产氧，两瓶呼吸耗氧量相同。平均每升透明瓶水样每小时由光合作用产生多少毫克氧气？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -13620,9 +13620,9 @@
           "step_index": 1,
           "kc_id": "h_bio.u03.t08.s3",
           "answer_type": "choice",
-          "prompt_zh": "封闭的黑白瓶初始溶氧相同且呼吸相等，求单位体积水样的总光合产氧量应取哪个差值？",
-          "action_zh": "两瓶终值相减后，初始溶氧和相同的呼吸耗氧项正好抵消。因此选择“透明瓶终值减黑瓶终值”。",
-          "why_zh": "两瓶终值相减后，初始溶氧和相同的呼吸耗氧项正好抵消。",
+          "prompt_zh": "取同一水样分装于透明瓶和黑瓶，密闭相同时长。两瓶初始溶氧浓度相同。只计光合和呼吸，黑瓶不产氧，两瓶单位体积耗氧量相等。用溶氧浓度计算透明瓶每升水样的总光合产氧量，应取哪个差值？",
+          "action_zh": "透明瓶终值等于初值加产氧量再减耗氧量，黑瓶终值等于初值减耗氧量。按相同体积计，用透明瓶终值减黑瓶终值可抵消共同项。因此选择“透明瓶终值减黑瓶终值”。",
+          "why_zh": "透明瓶终值等于初值加产氧量再减耗氧量，黑瓶终值等于初值减耗氧量。按相同体积计，用透明瓶终值减黑瓶终值可抵消共同项。",
           "checker": "check_closed_choice",
           "expected_answer": "D",
           "options": {
@@ -13632,26 +13632,26 @@
             "D": "透明瓶终值减黑瓶终值"
           },
           "distractor_misconceptions": {
-            "A": "hb_half_leaf_dark_light_calc",
-            "B": "hb_net_vs_gross_photo",
-            "C": "hb_concept_wording_causal_gap"
+            "A": "hb_concept_wording_causal_gap",
+            "B": "hb_half_leaf_dark_light_calc",
+            "C": "hb_net_vs_gross_photo"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "统一面积、时间和气体种类，确认测到的是外界净交换还是细胞内的总固定量。",
-              "prompt_zh": "统一面积、时间和气体种类，确认测到的是外界净交换还是细胞内的总固定量。"
+              "text_zh": "区分初值、终值和变化量，检查受光与遮光部分的起点、测量时段和呼吸消耗是否可比。",
+              "prompt_zh": "区分初值、终值和变化量，检查受光与遮光部分的起点、测量时段和呼吸消耗是否可比。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "封闭瓶内等量水样起始含氧量和呼吸强度相同，透明瓶氧量终值12，黑瓶终值5，总产氧是多少个单位？",
-              "prompt_zh": "封闭瓶内等量水样起始含氧量和呼吸强度相同，透明瓶氧量终值12，黑瓶终值5，总产氧是多少个单位？",
-              "sub_expected": "7",
+              "text_zh": "密闭黑瓶中仅呼吸改变溶氧量，溶氧浓度从8降到5毫克每升。每升水样的呼吸耗氧量是多少毫克？",
+              "prompt_zh": "密闭黑瓶中仅呼吸改变溶氧量，溶氧浓度从8降到5毫克每升。每升水样的呼吸耗氧量是多少毫克？",
+              "sub_expected": "3",
               "sub_options": [
-                "17",
-                "7"
+                "5",
+                "3"
               ],
               "sub_answer_type": "choice",
               "sub_checker": "check_closed_choice"
@@ -13659,8 +13659,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "两瓶终值相减后，初始溶氧和相同的呼吸耗氧项正好抵消。因此选择“透明瓶终值减黑瓶终值”。",
-              "prompt_zh": "两瓶终值相减后，初始溶氧和相同的呼吸耗氧项正好抵消。因此选择“透明瓶终值减黑瓶终值”。"
+              "text_zh": "透明瓶终值等于初值加产氧量再减耗氧量，黑瓶终值等于初值减耗氧量。按相同体积计，用透明瓶终值减黑瓶终值可抵消共同项。因此选择“透明瓶终值减黑瓶终值”。",
+              "prompt_zh": "透明瓶终值等于初值加产氧量再减耗氧量，黑瓶终值等于初值减耗氧量。按相同体积计，用透明瓶终值减黑瓶终值可抵消共同项。因此选择“透明瓶终值减黑瓶终值”。"
             }
           ]
         },
@@ -13669,33 +13669,33 @@
           "step_index": 2,
           "kc_id": "h_bio.u03.t08.s3",
           "answer_type": "numeric",
-          "prompt_zh": "将同一水样分装在透明瓶与黑瓶中，初始溶氧浓度均为 {start} 毫克/升。2小时后透明瓶为 {light} 毫克/升，黑瓶为 {dark} 毫克/升。两瓶呼吸相同且无气体交换。总光合产氧速率是多少毫克/升/小时？",
-          "action_zh": "透明瓶的净增量为 {net} 毫克/升，黑瓶显示呼吸消耗 {loss} 毫克/升。把两者相加并除以2小时，得到 {ok} 毫克/升/小时。",
-          "why_zh": "透明瓶能进行光合作用和呼吸，黑瓶只能呼吸。两瓶起点相同、呼吸相同且无气体交换时，终点溶氧浓度之差就是这段时间单位体积内的总光合产氧量。",
+          "prompt_zh": "将同一水样等量分装在密闭的透明瓶和黑瓶中，初始溶氧浓度均为 {start} 毫克/升。2小时后透明瓶为 {light} 毫克/升，黑瓶为 {dark} 毫克/升。仅考虑光合和呼吸，黑瓶不产氧，两瓶呼吸耗氧量相同。平均每升透明瓶水样每小时由光合作用产生多少毫克氧气？",
+          "action_zh": "每升透明瓶水样净增 {light} − {start} ＝ {net} 毫克，黑瓶每升耗氧 {start} − {dark} ＝ {loss} 毫克。每升透明瓶水样平均每小时总产氧量为 ({net} ＋ {loss}) ÷ 2 ＝ {ok} 毫克。",
+          "why_zh": "两瓶初始溶氧浓度相同。黑瓶的溶氧减少量可估计透明瓶的呼吸耗氧量。把它加到透明瓶的净增量上得到总产氧量，再除以时长求平均速率。",
           "checker": "check_net_gross_photo",
           "expected_answer": "{ok}",
           "options": {},
           "distractor_misconceptions": {
-            "{w1}": "hb_half_leaf_dark_light_calc",
-            "{w2}": "hb_net_vs_gross_photo",
-            "{w3}": "hb_concept_wording_causal_gap"
+            "{w1}": "hb_net_vs_gross_photo",
+            "{w2}": "hb_concept_wording_causal_gap",
+            "{w3}": "hb_half_leaf_dark_light_calc"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "遮光半叶与受光半叶的干重差也需要初始等重、呼吸相同且无明显物质转运等条件。若两边呼吸不同，简单相减就带有偏差。",
-              "prompt_zh": "遮光半叶与受光半叶的干重差也需要初始等重、呼吸相同且无明显物质转运等条件。若两边呼吸不同，简单相减就带有偏差。"
+              "text_zh": "分别计算两瓶的变化量，再区分这段时间的产氧量和平均每小时的产氧量。",
+              "prompt_zh": "分别计算两瓶的变化量，再区分这段时间的产氧量和平均每小时的产氧量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "两半叶初始干重相同且无转运，若遮光半叶的呼吸消耗更多，按两侧干重差反推总光合量会怎样？",
-              "prompt_zh": "两半叶初始干重相同且无转运，若遮光半叶的呼吸消耗更多，按两侧干重差反推总光合量会怎样？",
-              "sub_expected": "偏高",
+              "text_zh": "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？",
+              "prompt_zh": "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？",
+              "sub_expected": "4",
               "sub_options": [
-                "偏高",
-                "偏低"
+                "4",
+                "12"
               ],
               "sub_answer_type": "choice",
               "sub_checker": "check_closed_choice"
@@ -13703,8 +13703,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "透明瓶的净增量为 {net} 毫克/升，黑瓶显示呼吸消耗 {loss} 毫克/升。把两者相加并除以2小时，得到 {ok} 毫克/升/小时。",
-              "prompt_zh": "透明瓶的净增量为 {net} 毫克/升，黑瓶显示呼吸消耗 {loss} 毫克/升。把两者相加并除以2小时，得到 {ok} 毫克/升/小时。"
+              "text_zh": "每升透明瓶水样净增 {light} − {start} ＝ {net} 毫克，黑瓶每升耗氧 {start} − {dark} ＝ {loss} 毫克。每升透明瓶水样平均每小时总产氧量为 ({net} ＋ {loss}) ÷ 2 ＝ {ok} 毫克。",
+              "prompt_zh": "每升透明瓶水样净增 {light} − {start} ＝ {net} 毫克，黑瓶每升耗氧 {start} − {dark} ＝ {loss} 毫克。每升透明瓶水样平均每小时总产氧量为 ({net} ＋ {loss}) ÷ 2 ＝ {ok} 毫克。"
             }
           ]
         }
@@ -13714,13 +13714,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hb_net_vs_gross_photo"
+          "misconception_code": "hb_concept_wording_causal_gap"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_half_leaf_dark_light_calc"
         },
         {
           "is_correct": true,
@@ -13732,34 +13732,34 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hb_half_leaf_dark_light_calc"
+          "misconception_code": "hb_net_vs_gross_photo"
         }
       ],
       "unseen_transfer": {
         "angle": "reverse_or_boundary_transfer",
-        "stem_zh": "两块等面积叶片初始干重均为20毫克，2小时后明处为23毫克、暗处为18毫克。无转运且呼吸相同，受光叶片平均每小时总制造量为多少毫克？",
+        "stem_zh": "等面积的两块叶片初始干重均为20毫克，2小时后受光侧为23毫克、遮光侧为18毫克。无有机物转运，呼吸消耗相同，遮光侧无光合制造，只计光合和呼吸引起的干重变化。受光侧平均每小时光合制造多少毫克有机物？",
         "expected_answer": "2.5",
-        "action_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。因此选择“2.5”。",
-        "why_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。",
+        "action_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。因此选择“2.5”。",
+        "why_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。",
         "final_answer": "2.5",
         "final_options": [
           {
             "key": "A",
             "text": "5",
             "is_correct": "false",
-            "misconception_code": "hb_half_leaf_dark_light_calc"
+            "misconception_code": "hb_concept_wording_causal_gap"
           },
           {
             "key": "B",
             "text": "1",
             "is_correct": "false",
-            "misconception_code": "hb_net_vs_gross_photo"
+            "misconception_code": "hb_half_leaf_dark_light_calc"
           },
           {
             "key": "C",
             "text": "1.5",
             "is_correct": "false",
-            "misconception_code": "hb_concept_wording_causal_gap"
+            "misconception_code": "hb_net_vs_gross_photo"
           },
           {
             "key": "D",
@@ -13774,9 +13774,9 @@
             "step_index": 1,
             "kc_id": "h_bio.u03.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "黑瓶溶氧从8降到5毫克每升，呼吸消耗多少毫克每升？",
-            "action_zh": "黑瓶无光合放氧，溶氧减少量为8−5＝3毫克每升。因此选择“3”。",
-            "why_zh": "黑瓶无光合放氧，溶氧减少量为8−5＝3毫克每升。",
+            "prompt_zh": "密闭黑瓶中仅呼吸改变溶氧量，溶氧浓度从8降到5毫克每升。每升水样的呼吸耗氧量是多少毫克？",
+            "action_zh": "终值5毫克每升是剩余量，耗氧量应由初值减终值求得，每升消耗8−5＝3毫克。因此选择“3”。",
+            "why_zh": "终值5毫克每升是剩余量，耗氧量应由初值减终值求得，每升消耗8−5＝3毫克。",
             "checker": "check_closed_choice",
             "expected_answer": "A",
             "options": {
@@ -13790,14 +13790,14 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "统一面积、时间和气体种类，确认测到的是外界净交换还是细胞内的总固定量。",
-                "prompt_zh": "统一面积、时间和气体种类，确认测到的是外界净交换还是细胞内的总固定量。"
+                "text_zh": "把这段时间的初值和终值分开标记，检查题目问的是剩余还是消耗。",
+                "prompt_zh": "把这段时间的初值和终值分开标记，检查题目问的是剩余还是消耗。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "透明瓶溶氧从8升到12毫克每升，净产氧多少毫克每升？",
-                "prompt_zh": "透明瓶溶氧从8升到12毫克每升，净产氧多少毫克每升？",
+                "text_zh": "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？",
+                "prompt_zh": "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？",
                 "sub_expected": "4",
                 "sub_options": [
                   "4",
@@ -13809,8 +13809,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "黑瓶无光合放氧，溶氧减少量为8−5＝3毫克每升。因此选择“3”。",
-                "prompt_zh": "黑瓶无光合放氧，溶氧减少量为8−5＝3毫克每升。因此选择“3”。"
+                "text_zh": "终值5毫克每升是剩余量，耗氧量应由初值减终值求得，每升消耗8−5＝3毫克。因此选择“3”。",
+                "prompt_zh": "终值5毫克每升是剩余量，耗氧量应由初值减终值求得，每升消耗8−5＝3毫克。因此选择“3”。"
               }
             ]
           },
@@ -13819,9 +13819,9 @@
             "step_index": 2,
             "kc_id": "h_bio.u03.t08.s3",
             "answer_type": "choice",
-            "prompt_zh": "两块等面积叶片初始干重均为20毫克，2小时后明处为23毫克、暗处为18毫克。无转运且呼吸相同，受光叶片平均每小时总制造量为多少毫克？",
-            "action_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。因此选择“2.5”。",
-            "why_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。",
+            "prompt_zh": "等面积的两块叶片初始干重均为20毫克，2小时后受光侧为23毫克、遮光侧为18毫克。无有机物转运，呼吸消耗相同，遮光侧无光合制造，只计光合和呼吸引起的干重变化。受光侧平均每小时光合制造多少毫克有机物？",
+            "action_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。因此选择“2.5”。",
+            "why_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。",
             "checker": "check_closed_choice",
             "expected_answer": "D",
             "options": {
@@ -13831,26 +13831,26 @@
               "D": "2.5"
             },
             "distractor_misconceptions": {
-              "A": "hb_half_leaf_dark_light_calc",
-              "B": "hb_net_vs_gross_photo",
-              "C": "hb_concept_wording_causal_gap"
+              "A": "hb_concept_wording_causal_gap",
+              "B": "hb_half_leaf_dark_light_calc",
+              "C": "hb_net_vs_gross_photo"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "text_zh": "透明瓶能进行光合作用和呼吸，黑瓶只能呼吸。两瓶起点相同、呼吸相同且无气体交换时，终点溶氧浓度之差就是这段时间单位体积内的总光合产氧量。",
-                "prompt_zh": "透明瓶能进行光合作用和呼吸，黑瓶只能呼吸。两瓶起点相同、呼吸相同且无气体交换时，终点溶氧浓度之差就是这段时间单位体积内的总光合产氧量。"
+                "text_zh": "分别计算两块叶片的干重变化，再看怎样由这段时间的量求每小时平均值。",
+                "prompt_zh": "分别计算两块叶片的干重变化，再看怎样由这段时间的量求每小时平均值。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "text_zh": "用两小时的总产氧量计算平均每小时的产氧量，需做什么运算？",
-                "prompt_zh": "用两小时的总产氧量计算平均每小时的产氧量，需做什么运算？",
-                "sub_expected": "除以2",
+                "text_zh": "两块等面积半叶初始干重相同，无有机物转运，只计光合和呼吸。同一时段遮光侧只呼吸且消耗比受光侧更多，若仍用受光侧末重减遮光侧末重估计受光侧总制造量，结果如何？",
+                "prompt_zh": "两块等面积半叶初始干重相同，无有机物转运，只计光合和呼吸。同一时段遮光侧只呼吸且消耗比受光侧更多，若仍用受光侧末重减遮光侧末重估计受光侧总制造量，结果如何？",
+                "sub_expected": "偏高",
                 "sub_options": [
-                  "除以2",
-                  "乘以2"
+                  "偏高",
+                  "偏低"
                 ],
                 "sub_answer_type": "choice",
                 "sub_checker": "check_closed_choice"
@@ -13858,8 +13858,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "text_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。因此选择“2.5”。",
-                "prompt_zh": "明暗干重差为23−18＝5毫克，分摊到两小时得每小时2.5毫克。因此选择“2.5”。"
+                "text_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。因此选择“2.5”。",
+                "prompt_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。因此选择“2.5”。"
               }
             ]
           }
@@ -13867,12 +13867,12 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "透明瓶能进行光合作用和呼吸，黑瓶只能呼吸。两瓶起点相同、呼吸相同且无气体交换时，终点溶氧浓度之差就是这段时间单位体积内的总光合产氧量。",
+            "point_zh": "两块叶片起始干重相同，不发生有机物转运，呼吸消耗相同。遮光侧的损失量可用于估算受光侧的呼吸消耗。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "遮光半叶与受光半叶的干重差也需要初始等重、呼吸相同且无明显物质转运等条件。若两边呼吸不同，简单相减就带有偏差。",
+            "point_zh": "受光侧净增23−20＝3毫克，遮光侧减少20−18＝2毫克。受光侧两小时总制造量为3＋2＝5毫克，平均每小时制造2.5毫克。",
             "required": true
           },
           {
@@ -13895,17 +13895,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "透明瓶能进行光合作用和呼吸，黑瓶只能呼吸。两瓶起点相同、呼吸相同且无气体交换时，终点溶氧浓度之差就是这段时间单位体积内的总光合产氧量。",
+          "point_zh": "两瓶初始溶氧浓度相同。黑瓶的溶氧减少量可估计透明瓶的呼吸耗氧量。把它加到透明瓶的净增量上得到总产氧量，再除以时长求平均速率。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "透明瓶的净增量为 {net} 毫克/升，黑瓶显示呼吸消耗 {loss} 毫克/升。把两者相加并除以2小时，得到 {ok} 毫克/升/小时。",
+          "point_zh": "每升透明瓶水样净增 {light} − {start} ＝ {net} 毫克，黑瓶每升耗氧 {start} − {dark} ＝ {loss} 毫克。每升透明瓶水样平均每小时总产氧量为 ({net} ＋ {loss}) ÷ 2 ＝ {ok} 毫克。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "遮光半叶与受光半叶的干重差也需要初始等重、呼吸相同且无明显物质转运等条件。若两边呼吸不同，简单相减就带有偏差。",
+          "point_zh": "若呼吸耗氧量不相同，不能直接用两瓶终值之差表示光合产氧量。",
           "required": false
         }
       ],
@@ -13924,13 +13924,13 @@
           "key": "A",
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "hb_net_vs_gross_photo"
+          "misconception_code": "hb_concept_wording_causal_gap"
         },
         {
           "key": "B",
           "text": "{w3}",
           "is_correct": "false",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_half_leaf_dark_light_calc"
         },
         {
           "key": "C",
@@ -13941,7 +13941,7 @@
           "key": "D",
           "text": "{w1}",
           "is_correct": "false",
-          "misconception_code": "hb_half_leaf_dark_light_calc"
+          "misconception_code": "hb_net_vs_gross_photo"
         }
       ],
       "variants_count": 56

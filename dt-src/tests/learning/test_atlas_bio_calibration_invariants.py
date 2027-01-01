@@ -3640,6 +3640,62 @@ def test_light_hours_recover_respired_carbon_once_without_adding_dark_fixation()
         assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_paired_light_dark_readings_distinguish_endpoint_change_and_rate():
+    k = "h_bio.u03.t08.s3"
+    gross = "hb_net_vs_gross_photo"
+    half = "hb_half_leaf_dark_light_calc"
+    unit = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            assert p.dark < p.start < p.light
+            return F(p.light - p.dark, 2), {
+                F(p.light - p.start, 2): gross,
+                p.light - p.dark: unit,
+                F(p.light, 2): half,
+            }
+        return p.light + p.dark, {
+            p.light - p.dark: half,
+            p.light: gross,
+            2 * (p.light + p.dark): unit,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        st = sp["steps"][-1]
+        assert "黑瓶" in sp["steps"][0]["hints"][1]["prompt_zh"]
+        assert "耗氧" in sp["steps"][0]["hints"][1]["prompt_zh"]
+        assert ("溶氧" if layer == "banks" else "半叶") in st["hints"][1]["prompt_zh"]
+        assert "遮光侧" in sp["unseen_transfer"]["steps"][-1]["hints"][1]["prompt_zh"]
+        if layer == "banks":
+            assert all(w in st["prompt_zh"] for w in ("密闭", "耗氧量相同", "平均", "2小时"))
+            trial = sp["unseen_transfer"]
+            assert (
+                "黑瓶" not in trial["concept_rubric"][0]["point_zh"]
+                and "叶片" in trial["concept_rubric"][0]["point_zh"]
+            )
+            last = trial["steps"][-1]
+            assert {
+                F(last["options"][x]): c for x, c in last["distractor_misconceptions"].items()
+            } == {5: unit, F(20 - 18, 2): half, F(23 - 20, 2): gross}
+            assert "干重变化" in last["hints"][0]["text_zh"]
+        else:
+            assert all(w in st["prompt_zh"] for w in ("无有机物转运", "呼吸消耗相同", "受光半叶"))
+            assert "遮光半叶" in st["why_zh"] and "黑瓶" not in st["why_zh"]
+    facts, errors, reasons = _scenario_choices()
+    (bottle,) = [q for q in facts if q.startswith("两份等量水样起始溶氧浓度均为8")]
+    assert facts[bottle] == "7" and errors[bottle] == {"4"}
+    assert "4＋3" in reasons[bottle]
+    assert bottle in offline_tutor_store.get_feynman_card(k)["why_invent_zh"]
+    for tag, term in [(half, "剩余量"), (gross, "净增加量"), (unit, "平均量")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3857,14 +3913,16 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             ),
             "一株植物光下2小时净吸收24毫克二氧化碳，暗中1小时释放3毫克二氧化碳。只计光合作用和呼吸，黑暗中无固定，明暗呼吸速率相等且恒定。光下2小时共固定多少毫克二氧化碳？": 24
             + 2 * 3,
-            "黑瓶溶氧从8降到5毫克每升，呼吸消耗多少毫克每升？": 8 - 5,
-            "透明瓶溶氧从8升到12毫克每升，净产氧多少毫克每升？": 12 - 8,
-            "封闭瓶内等量水样起始含氧量和呼吸强度相同，透明瓶氧量终值12，黑瓶终值5，总产氧是多少个单位？": (
+            "密闭黑瓶中仅呼吸改变溶氧量，溶氧浓度从8降到5毫克每升。每升水样的呼吸耗氧量是多少毫克？": 8
+            - 5,
+            "密闭透明瓶中只计光合和呼吸，溶氧浓度从8升到12毫克每升。每升水样净产氧多少毫克？": 12
+            - 8,
+            "两份等量水样起始溶氧浓度均为8毫克每升。密闭相同时长后，透明瓶为12毫克每升，黑瓶为5毫克每升。仅考虑光合和呼吸，黑瓶不产氧，两瓶耗氧量相同。透明瓶每升水样在这段时间内光合作用共产生多少毫克氧气？": (
                 12 - 8
             )
             + (8 - 5),
             "用两小时的总产氧量计算平均每小时的产氧量，需做什么运算？": "除以2",
-            "两块等面积叶片初始干重均为20毫克，2小时后明处为23毫克、暗处为18毫克。无转运且呼吸相同，受光叶片平均每小时总制造量为多少毫克？": F(
+            "等面积的两块叶片初始干重均为20毫克，2小时后受光侧为23毫克、遮光侧为18毫克。无有机物转运，呼吸消耗相同，遮光侧无光合制造，只计光合和呼吸引起的干重变化。受光侧平均每小时光合制造多少毫克有机物？": F(
                 (23 - 20) + (20 - 18), 2
             ),
             "整株光照下与环境的二氧化碳净交换为零，根和其他非绿色部位每小时释放4毫摩尔二氧化碳。绿色部分每小时净吸收多少毫摩尔？": 4
