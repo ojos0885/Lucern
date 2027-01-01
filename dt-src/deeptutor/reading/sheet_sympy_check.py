@@ -86,10 +86,53 @@ _PROSE_PREFIX_RE = re.compile(
 )
 _LEADING_COLON_PROSE_RE = re.compile(r"^[^=]*?[:：]\s*")
 _LEADING_NON_ASCII_PROSE_RE = re.compile(r"^[\u4e00-\u9fff\s，、。；：]+")
-_UNIT_TEXT_RE = re.compile(r"\\(?:text|mathrm|operatorname|mathbf)\s*\{[A-Za-z0-9\s/^\-*·°℃%Ωμ]+\}")
-_INLINE_UNIT_RE = re.compile(
-    r"(?<=\d)\s+(?:m/s\^?2|m/s|km/h|cm/s|rad/s|kg|mg|mol|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|kV|mV|mA|kW|MW|kJ|cal|kcal|mm|cm|dm|km|nm|um|μm|ms|us|min|hr|h|N|J|W|V|A|C|F|H|T|K|s|m|g|Ω|°)(?=$|\s|[+\-*/^),;])"
+_UNIT_TOKEN = (
+    r"(?:m/s\^?2|m/s|s/m|km/h|cm/s|rad/s|kg|mg|mol|Hz|Pa|kPa|MPa|GPa|eV|MeV|GeV|"
+    r"kV|mV|mA|kW|MW|kJ|cal|kcal|mm|cm|dm|km|nm|um|μm|ms|us|min|hr|h|N|J|W|V|A|"
+    r"C|F|H|T|K|s|m|g|Ω|°)(?:\^[23])?"
 )
+_UNIT_TEXT_RE = re.compile(rf"\\(?:text|mathrm|mathbf)\s*\{{\s*({_UNIT_TOKEN})\s*\}}")
+_INLINE_UNIT_RE = re.compile(rf"(?<=[\d}})])\s+({_UNIT_TOKEN})(?=$|\s|[+\-*),;.$]|/(?![a-zA-Z]))")
+
+
+def _unit_markup(raw: str) -> str:
+    """Unwrap only known units. Unrecognized TeX must still pass the AST guard."""
+    raw = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", raw)
+    raw = re.sub(
+        r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}",
+        r" \1/\2",
+        raw,
+    )
+    raw = _UNIT_TEXT_RE.sub(r" \1", raw)
+    return re.sub(r"(?<=[a-zA-Z])\^\{([23])\}", r"^\1", raw)
+
+
+def _common_units(segments: list[str]) -> list[str] | None:
+    """Rescale explicit measurements in simple sums before removing their units."""
+    pieces = [_unit_markup(s) for s in segments]
+    units = {m[1] for s in pieces for m in _INLINE_UNIT_RE.finditer(s)}
+    if len(units) <= 1:
+        return pieces
+    from deeptutor.services.practice.stem_verifiers.physics import _parse_unit_expr
+
+    factors = {}
+    expected = None
+    for token in units:
+        parsed = _parse_unit_expr(token)
+        if parsed is None or (expected is not None and parsed[1:] != expected):
+            # Mixed dimensions require a dimensional derivation. Comparing bare
+            # numbers could approve e.g. 0 m = 0 s, even if both simplify to 0.
+            return None
+        expected = parsed[1:]
+        factors[token] = parsed[0]
+
+    def scale(match: re.Match[str]) -> str:
+        factor = factors[match[1]]
+        return "" if factor == 1 else f"*({factor})"
+
+    return [_INLINE_UNIT_RE.sub(scale, s) for s in pieces]
+
+
 _BARE_IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 _FUNC_DEF_LHS_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]+)\)$")
 _PARAM_LIST_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*$")
@@ -356,13 +399,7 @@ def normalize_latex_to_python_math(segment: str) -> str:
             s = s[len(l_del) : -len(r_del)].strip()
     s = s.replace("$", "")
 
-    # Strip \text{...} / \mathrm{...} unit wrappers
-    # Remove TeX spacing before clause splitting and unit matching.
-    s = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", s)
-    s = re.sub(
-        r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}", r" \1/\2", s
-    )
-    s = _UNIT_TEXT_RE.sub("", s)
+    s = _unit_markup(s)
     # Strip trailing punctuation
     s = s.rstrip("。.，,;；")
 
@@ -480,7 +517,10 @@ def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
                 continue
             raw = parts[::2]
             ops = parts[1::2]
-            values = [normalize_latex_to_python_math(v) for v in raw]
+            converted = _common_units(raw)
+            if converted is None:
+                return []
+            values = [normalize_latex_to_python_math(v) for v in converted]
             if not all(values):
                 continue
             name = values[0]
