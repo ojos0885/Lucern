@@ -416,6 +416,48 @@ def _as_real_float(val: Any) -> float | None:
         return None
 
 
+def _geom_integral_value(
+    expr: sp.Expr, var: sp.Symbol, domain: _GeomDomain, a: Any, b: Any
+) -> float | None:
+    """Check ordinary one-sided convergence and the unsimplified real domain."""
+    try:
+        lo, hi = (sp.Rational(str(bound).strip()) for bound in (a, b))
+        if lo == hi:
+            return 0.0 if _geom_defined_at(domain, {var: lo}) else None
+        if expr.free_symbols - {var}:
+            return None
+        if not domain and expr.is_polynomial(var):
+            primitive = sp.Poly(expr, var).integrate()
+            return _as_real_float(primitive.eval(hi) - primitive.eval(lo))
+
+        # Reuse the same bounded sign and pole checks as calculus grading.
+        # This code only runs inside the isolated geometry worker.
+        from deeptutor.services.practice.stem_verifiers.univ_stem import (
+            _integral_divergence,
+            _integrand_domain_valid,
+        )
+
+        conditions = set()
+        for kind, term in domain:
+            if kind == "power":
+                base, exponent = term
+                if exponent != var or max(abs(lo), abs(hi)) > _GEOM_MAX_POWER:
+                    return None
+                conditions.add(("positive", base))
+            else:
+                conditions.add((kind, term))
+        if not _integrand_domain_valid(conditions, var, lo, hi):
+            return None
+        if _integral_divergence(expr, var, lo, hi) is not False:
+            return None
+        value = sp.integrate(expr, (var, lo, hi))
+        if value.has(sp.Integral, sp.zoo, sp.oo, -sp.oo, sp.nan):
+            return None
+        return _as_real_float(value)
+    except (ValueError, TypeError, ArithmeticError, NotImplementedError, RecursionError):
+        return None
+
+
 def _real_roots_of(
     eq_expr: sp.Expr,
     sym: sp.Symbol,
@@ -2095,9 +2137,9 @@ def _check_geom_scene(
 
         elif kind == "definite_integral":
             x = sp.Symbol("x", real=True)
-            f_sym = _sympify_expr(str(c["fn"]), param_env)
+            f_sym = _sympify_expr(str(c["fn"]), param_env, domain=domain)
             a_v, b_v = float(c["a"]), float(c["b"])
-            exact_i = _as_real_float(sp.integrate(f_sym, (x, sp.Float(a_v), sp.Float(b_v))))
+            exact_i = _geom_integral_value(f_sym, x, domain, c["a"], c["b"])
             if exact_i is None:
                 _add_failure(
                     checks,
