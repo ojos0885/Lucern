@@ -3292,6 +3292,33 @@ def test_bisulfate_dissociation_distinguishes_the_melt_from_the_aqueous_approxim
     assert "熔融" in cue and "稀水溶液" in cue
 
 
+def test_hydrosulfide_conjugate_base_is_not_a_claim_of_complete_aqueous_conversion():
+    k = "h_chem.u01.t07.s3"
+    unit = _read(ATLAS / "subjects" / HIGH / "units" / "u01.json")
+    entry = next(v for v in unit["sub_kcs"] if v["sub_kc_id"] == k)
+    assert "均互斥" not in entry["name_zh"]
+    note = next(row for row in _pack(HIGH, "feynman") if row["sub_kc_id"] == k)
+    assert entry["name_zh"] == note["name_zh"]
+    assert "很弱" in note["intuition_30s_zh"]
+    found = set()
+    for _, _, q, a in _chemistry_component_records(HIGH, "h_chem.u01.t07"):
+        if "硫氢根" in q:
+            if a == "硫化氢":
+                assert "稀盐酸" in q and "氧化还原" in q
+            else:
+                assert "形式上" in q and "失去一个质子" in q and "容易" not in q
+                assert a == "硫氢根转化为硫离子"
+            found.add(a)
+        if a == "二氧化硫":
+            assert "稀盐酸" in q
+            found.add(a)
+            if "+4价" in q:
+                found.add("valence")
+    assert found == {"硫化氢", "硫氢根转化为硫离子", "二氧化硫", "valence"}
+    cue = offline_tutor_store.get_misconception_branch(k, "hc_acid_salt_ratio_err")["socratic_zh"]
+    assert "化合价" in cue and "大量转化" in cue
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
