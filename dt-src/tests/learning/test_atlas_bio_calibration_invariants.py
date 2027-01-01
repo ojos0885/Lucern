@@ -3591,6 +3591,55 @@ def test_net_exchange_uses_one_respiratory_term_for_the_same_interval():
     assert "补回一次" in reasons[co2] and "补回一次" in reasons[o2]
 
 
+def test_light_hours_recover_respired_carbon_once_without_adding_dark_fixation():
+    k = "h_bio.u03.t08.s2"
+    gross = "hb_net_vs_gross_photo"
+    resp = "hb_resp_co2_o2_ratio"
+    duplicate = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            return p.net + p.resp, {
+                p.net - p.resp: gross,
+                p.net: resp,
+                p.net + 2 * p.resp: duplicate,
+            }
+        produced = 3 * p.net + 3 * p.resp
+        return produced, {
+            4 * (p.net + p.resp): duplicate,
+            3 * p.net: resp,
+            3 * p.net - p.resp: gross,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=65, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        step = sp["steps"][-1]
+        assert all(x in step["prompt_zh"] for x in ("明暗呼吸速率相等", "黑暗中无固定"))
+        assert "葡萄糖" not in step["why_zh"]
+        assert ("每平方分米每小时" if layer == "banks" else "3小时") in step["action_zh"]
+        if layer == "banks":
+            first = sp["steps"][0]
+            assert {
+                first["options"][x]: c for x, c in first["distractor_misconceptions"].items()
+            } == {
+                "加上同期呼吸耗氧量": resp,
+                "减去同期呼吸释放量": gross,
+                "加上两倍呼吸释放量": duplicate,
+            }
+            final = sp["unseen_transfer"]["steps"][-1]
+            assert {
+                int(final["options"][x]): c for x, c in final["distractor_misconceptions"].items()
+            } == {24 + 3: resp, 24 + 2 * 3 * 2: duplicate, 24 - 2 * 3: gross}
+            assert "暗呼吸速率" in final["hints"][1]["prompt_zh"]
+    for tag, word in [(gross, "再减一次"), (resp, "耗氧质量"), (duplicate, "重复加回")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3800,10 +3849,13 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             ),
             "一株植物在光下一小时对外净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。只计光合和呼吸，此时段光合作用共产生多少毫摩尔氧气？": 9
             + 3,
-            "某叶片每小时净吸收10毫克二氧化碳、呼吸释放4毫克，实际固定多少毫克？": 10 + 4,
+            "在一小时光照内，一片叶净吸收10毫克二氧化碳，呼吸释放4毫克二氧化碳。只计这两项收支，光合共固定多少毫克二氧化碳？": 10
+            + 4,
             "按二氧化碳合成葡萄糖的总反应，固定12摩尔二氧化碳相当于几摩尔葡萄糖？": 12 // 6,
-            "每小时总固定15单位二氧化碳、呼吸释放3单位，净吸收速率为多少？": net(15, 3),
-            "一株植物光下2小时净吸收24毫克二氧化碳，暗中1小时释放3毫克。明暗呼吸相等，光下这2小时实际固定多少毫克二氧化碳？": 24
+            "同一叶片每小时光合固定15单位二氧化碳，呼吸释放3单位二氧化碳。只计这两项，二氧化碳的净吸收速率是多少？": net(
+                15, 3
+            ),
+            "一株植物光下2小时净吸收24毫克二氧化碳，暗中1小时释放3毫克二氧化碳。只计光合作用和呼吸，黑暗中无固定，明暗呼吸速率相等且恒定。光下2小时共固定多少毫克二氧化碳？": 24
             + 2 * 3,
             "黑瓶溶氧从8降到5毫克每升，呼吸消耗多少毫克每升？": 8 - 5,
             "透明瓶溶氧从8升到12毫克每升，净产氧多少毫克每升？": 12 - 8,
