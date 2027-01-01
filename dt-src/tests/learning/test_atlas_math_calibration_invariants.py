@@ -8033,3 +8033,51 @@ def test_junior_statistics_lab_separates_population_and_ordered_draws(n, replace
             copy = _check_kit_copy(_J, tid, markup)
             assert "Population" in copy["terms"]["variance"] and "diagonal" in copy["terms"]["same"]
             assert "central value" in copy["texts"][".ve-cap li"][2]
+
+
+def test_pep_b_senior_separates_zeros_powers_and_vector_products():
+    from deeptutor.learning.atlas import load_edition_view
+
+    volumes = load_edition_view(_H, "pep_b_2019")["volumes"]
+    assert [len(v["chapters"]) for v in volumes] == [3, 3, 2, 3, 2, 2, 2]
+    positions = _edition_positions(_H, "pep_b_2019")
+    for tail, loc in {
+        "u01.t05.s1": ("compulsory_1", "ch01"),
+        "u01.t09.s1": ("compulsory_1", "ch02"),
+        "u03.t09.s2": ("compulsory_1", "ch03"),
+        "u02.t10.s3": ("compulsory_1", "ch03"),
+        "u02.t10.s1": ("compulsory_2", "ch04"),
+        "u08.t09.s1": ("compulsory_2", "ch05"),
+        "u05.t04.s1": ("compulsory_2", "ch06"),
+        "u04.t11.s3": ("compulsory_3", "ch07"),
+        "u04.t11.s1": ("compulsory_3", "ch08"),
+        "u05.t04.s2": ("compulsory_3", "ch08"),
+        "u05.t07.s1": ("compulsory_4", "ch09"),
+        "u06.t04.s1": ("compulsory_4", "ch10"),
+        "u07.t08.s1": ("compulsory_4", "ch11"),
+        "u09.t08.s1": ("selective_1", "ch01"),
+        "u10.t04.s1": ("selective_1", "ch02"),
+        "u11.t07.s1": ("selective_1", "ch02"),
+        "u14.t03.s1": ("selective_2", "ch03"),
+        "u14.t09.s4": ("selective_2", "ch04"),
+        "u12.t03.s2": ("selective_3", "ch05"),
+        "u13.t07.s2": ("selective_3", "ch06"),
+    }.items():
+        assert positions[f"h_math.{tail}"][:2] == loc, tail
+    sequence = list(positions)
+    for first, last in (
+        ("u01.t05.s1", "u01.t04.s1"),
+        ("u05.t07.s1", "u05.t06.s1"),
+        ("u11.t07.s1", "u11.t01.s1"),
+    ):
+        assert sequence.index(f"h_math.{first}") < sequence.index(f"h_math.{last}")
+    for tail, title in {
+        "u03.t09.s1": "对数定义域",
+        "u05.t04.s1": "数量积",
+        "u05.t07.s1": "余弦定理",
+        "u14.t09.s3": "数列",
+        "u14.t09.s4": "导数",
+        "u14.t14.s1": "数列递推",
+    }.items():
+        assert positions[f"h_math.{tail}"][2].startswith("先学" + title)
+    _check_prerequisite_labels(_H, positions)
