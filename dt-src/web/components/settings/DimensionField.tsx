@@ -96,6 +96,7 @@ export function DimensionField({
     <div className="space-y-1.5">
       {useDropdown && !customMode ? (
         <select
+          aria-label={t("Dimension")}
           className={nativeSelectClass}
           value={dropdownValue}
           onChange={(e) => handleSelect(e.target.value)}
@@ -115,6 +116,7 @@ export function DimensionField({
         </select>
       ) : (
         <input
+          aria-label={t("Dimension")}
           className={inputClass}
           value={rawValue}
           placeholder={fallback}

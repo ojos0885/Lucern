@@ -1,5 +1,7 @@
 "use client";
 
+import { cloneElement, isValidElement, useId, type HTMLAttributes } from "react";
+import { Toggle } from "./Toggle";
 import { PageHeader } from '@/components/layout/FeaturePage'
 import type {
   CatalogProfile,
@@ -143,10 +145,24 @@ export function SettingRow({
   description?: string;
   control: React.ReactNode;
 }) {
+  const titleId = useId();
+  // Associate single fields with their visible title. Groups and actions
+  // keep their own names, as do fields with an explicit accessible name.
+  const field =
+    isValidElement<HTMLAttributes<HTMLElement>>(control) &&
+    (control.type === "input" ||
+      control.type === "textarea" ||
+      control.type === "select" ||
+      control.type === Toggle ||
+      (control.type === "button" && control.props.role === "switch")) &&
+    !control.props["aria-label"] &&
+    !control.props["aria-labelledby"]
+      ? cloneElement(control, { "aria-labelledby": titleId })
+      : control;
   return (
     <div className="dt-setting-row flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-6 border-t border-[color-mix(in_srgb,var(--border)_50%,transparent)] py-5 first:border-t-0">
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] font-medium text-[var(--foreground)]">
+        <div id={titleId} className="text-[14px] font-medium text-[var(--foreground)]">
           {title}
         </div>
         {description && (
@@ -155,7 +171,7 @@ export function SettingRow({
           </p>
         )}
       </div>
-      <div className="max-w-full shrink-0">{control}</div>
+      <div className="max-w-full shrink-0">{field}</div>
     </div>
   );
 }
