@@ -19253,20 +19253,20 @@
         },
         "derived": {
           "ok": "'%.2f' % (round((round((2*qty+32*aux)/(qty+aux),2)), 8))",
-          "w1_value": "round(round(2, 9), 2)",
+          "w1_value": "int((200*(4*qty+1024*aux)+2*qty+32*aux)/(2*(2*qty+32*aux)))/100 if qty==aux else 17",
           "w1": "'%.2f' % w1_value",
           "w1_tenth": "'%.1f' % w1_value if w1_value == round(w1_value) else w1",
-          "w2_value": "round(round(32, 9), 2)",
+          "w2_value": "int((6400*(qty+aux)+16*qty+aux)/(2*(16*qty+aux)))/100",
           "w2": "'%.2f' % w2_value",
           "w2_tenth": "'%.1f' % w2_value if w2_value == round(w2_value) else w2",
-          "w3_value": "round(round((2*qty+16*aux)/(qty+aux), 9), 2)",
+          "w3_value": "int((200*(2*qty+16*aux)+qty+aux)/(2*(qty+aux)))/100",
           "w3": "'%.2f' % w3_value",
           "w3_tenth": "'%.1f' % w3_value if w3_value == round(w3_value) else w3",
           "inter1": "round(2*qty+32*aux,8)",
           "error1": "round(2*qty+16*aux,8)"
         }
       },
-      "stem_zh_template": "某混合气含 {qty} mol氢气和 {aux} mol氧气，两种气体的摩尔质量依次为2、32 g/mol。求平均摩尔质量，保留两位小数。",
+      "stem_zh_template": "某未发生反应的混合气体含 {qty} mol 氢气和 {aux} mol 氧气。氢气、氧气的摩尔质量分别取2、32 g/mol。求混合气体的平均摩尔质量，保留两位小数。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -19317,48 +19317,48 @@
           "step_index": 2,
           "kc_id": "h_chem.u02.t07.s2",
           "prompt_zh": "求平均摩尔质量，保留两位小数。以g/mol为单位，填写数值。",
-          "action_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。 结果为 {ok} g/mol。",
-          "why_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。",
+          "action_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 {ok} g/mol。",
+          "why_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_molar_mass_na_unit",
-            "{w2}": "hc_stp_224_non_gas",
-            "{w3}": "hc_mole_micro_scope_err",
-            "{w1_value}": "hc_molar_mass_na_unit",
-            "{w1_tenth}": "hc_molar_mass_na_unit",
-            "{w2_value}": "hc_stp_224_non_gas",
-            "{w2_tenth}": "hc_stp_224_non_gas",
-            "{w3_value}": "hc_mole_micro_scope_err",
-            "{w3_tenth}": "hc_mole_micro_scope_err"
+            "{w1}": "formula_misapplied",
+            "{w2}": "jc_quant_ratio_unit_err",
+            "{w3}": "hc_molar_mass_na_unit",
+            "{w1_value}": "formula_misapplied",
+            "{w1_tenth}": "formula_misapplied",
+            "{w2_value}": "jc_quant_ratio_unit_err",
+            "{w2_tenth}": "jc_quant_ratio_unit_err",
+            "{w3_value}": "hc_molar_mass_na_unit",
+            "{w3_tenth}": "hc_molar_mass_na_unit"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "混合气体的平均摩尔质量等于总质量除以总物质的量，也等于各组分摩尔质量按物质的量分数加权的平均值。",
-              "text_zh": "混合气体的平均摩尔质量等于总质量除以总物质的量，也等于各组分摩尔质量按物质的量分数加权的平均值。"
+              "prompt_zh": "平均摩尔质量表示每摩尔混合气体的质量。先判断分子和分母各用哪个总量。",
+              "text_zh": "平均摩尔质量表示每摩尔混合气体的质量。先判断分子和分母各用哪个总量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同温同压下等体积的氮气和氧气混合，平均摩尔质量是多少？",
-              "text_zh": "同温同压下等体积的氮气和氧气混合，平均摩尔质量是多少？",
+              "prompt_zh": "两组分的摩尔质量不同，在什么条件下可以直接取算术平均数？",
+              "text_zh": "两组分的摩尔质量不同，在什么条件下可以直接取算术平均数？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "60克每摩尔",
-                "B": "30克每摩尔"
+                "A": "质量相等",
+                "B": "物质的量相等"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。 结果为 {ok} g/mol。",
-              "text_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。 结果为 {ok} g/mol。"
+              "prompt_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 {ok} g/mol。",
+              "text_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 {ok} g/mol。"
             }
           ],
           "unit_suffix": "g/mol"
@@ -19376,7 +19376,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某混合气含 16 mol氢气和 12 mol氧气，两种气体的摩尔质量依次为2、32 g/mol。求平均摩尔质量，保留两位小数。",
+        "stem_zh": "某未发生反应的混合气体含 16 mol 氢气和 12 mol 氧气。氢气、氧气的摩尔质量分别取2、32 g/mol。求混合气体的平均摩尔质量，保留两位小数。",
         "final_answer": "14.86",
         "expected_answer": "14.86",
         "final_options": [],
@@ -19429,56 +19429,54 @@
             "step_index": 2,
             "kc_id": "h_chem.u02.t07.s2",
             "prompt_zh": "求平均摩尔质量，保留两位小数。以g/mol为单位，填写数值。",
-            "action_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。 结果为 14.86 g/mol。",
-            "why_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。",
+            "action_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 14.86 g/mol。",
+            "why_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。",
             "answer_type": "numeric",
             "expected_answer": "14.86",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "2.00": "hc_molar_mass_na_unit",
-              "32.00": "hc_stp_224_non_gas",
-              "8.00": "hc_mole_micro_scope_err",
-              "2.0": "hc_molar_mass_na_unit",
-              "2": "hc_molar_mass_na_unit",
-              "32.0": "hc_stp_224_non_gas",
-              "32": "hc_stp_224_non_gas",
-              "8.0": "hc_mole_micro_scope_err",
-              "8": "hc_mole_micro_scope_err"
+              "17.00": "formula_misapplied",
+              "3.34": "jc_quant_ratio_unit_err",
+              "8.00": "hc_molar_mass_na_unit",
+              "17": "formula_misapplied",
+              "17.0": "formula_misapplied",
+              "8": "hc_molar_mass_na_unit",
+              "8.0": "hc_molar_mass_na_unit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "混合气体的平均摩尔质量等于总质量除以总物质的量，也等于各组分摩尔质量按物质的量分数加权的平均值。",
-                "text_zh": "混合气体的平均摩尔质量等于总质量除以总物质的量，也等于各组分摩尔质量按物质的量分数加权的平均值。"
+                "prompt_zh": "比较氢气与氧气在混合气体中的物质的量，再检查平均值应该更靠近哪一端。",
+                "text_zh": "比较氢气与氧气在混合气体中的物质的量，再检查平均值应该更靠近哪一端。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同温同压下等体积的氮气和氧气混合，平均摩尔质量是多少？",
-                "text_zh": "同温同压下等体积的氮气和氧气混合，平均摩尔质量是多少？",
+                "prompt_zh": "若混合气中氢气的物质的量较多，平均摩尔质量更接近哪种气体的摩尔质量？",
+                "text_zh": "若混合气中氢气的物质的量较多，平均摩尔质量更接近哪种气体的摩尔质量？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "60克每摩尔",
-                  "B": "30克每摩尔"
+                  "A": "氧气",
+                  "B": "氢气"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。 结果为 14.86 g/mol。",
-                "text_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。 结果为 14.86 g/mol。"
+                "prompt_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 14.86 g/mol。",
+                "text_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 14.86 g/mol。"
               }
             ],
             "unit_suffix": "g/mol"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。",
-        "action_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。 结果为 14.86 g/mol。",
+        "why_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。",
+        "action_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 14.86 g/mol。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -19487,12 +19485,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。",
+            "point_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "总质量为 (2×16+32×12) g，总物质的量为 (16+12) mol。用前者除以后者。 结果为 14.86 g/mol。",
+            "point_zh": "氢气和氧气的总质量为 (2 × 16 + 32 × 12) g，气体的总物质的量为 (16 + 12) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 14.86 g/mol。",
             "required": false
           }
         ],
@@ -19510,12 +19508,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。",
+          "point_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "总质量为 (2×{qty}+32×{aux}) g，总物质的量为 ({qty}+{aux}) mol。用前者除以后者。 结果为 {ok} g/mol。",
+          "point_zh": "氢气和氧气的总质量为 (2 × {qty} + 32 × {aux}) g，气体的总物质的量为 ({qty} + {aux}) mol。用总质量除以总物质的量，平均摩尔质量应介于两种气体的摩尔质量之间。 结果为 {ok} g/mol。",
           "required": false
         }
       ],
@@ -19533,13 +19531,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_stp_224_non_gas"
+          "misconception_code": "jc_quant_ratio_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_molar_mass_na_unit"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -19551,7 +19549,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_mole_micro_scope_err"
+          "misconception_code": "hc_molar_mass_na_unit"
         }
       ]
     },

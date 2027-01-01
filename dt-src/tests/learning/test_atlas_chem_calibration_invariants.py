@@ -2396,6 +2396,39 @@ def test_cation_counts_offer_distinct_shell_neutral_and_sign_errors():
         }
 
 
+def test_mean_molar_mass_errors_are_interior_weightings_not_pure_gases():
+    k = "h_chem.u02.t07.s2"
+    ranks = set()
+    count = 0
+
+    def hundredths(n, d):
+        return Fraction((200 * n + d) // (2 * d), 100)
+
+    for h, o, stem, step, errors in _numeric_error_cases(k):
+        assert "未发生反应" in stem and "保留两位小数" in stem
+        correct = hundredths(2 * h + 32 * o, h + o)
+        assert Fraction(step["expected_answer"]) == correct
+        wrong_weights = Fraction(17) if h != o else hundredths(2 * 2 + 32 * 32, 2 + 32)
+        moles_from_grams = Fraction(h, 2) + Fraction(o, 32)
+        wrong_units = hundredths((h + o) * moles_from_grams.denominator, moles_from_grams.numerator)
+        assert errors == {
+            wrong_weights: "formula_misapplied",
+            wrong_units: "jc_quant_ratio_unit_err",
+            hundredths(2 * h + 16 * o, h + o): "hc_molar_mass_na_unit",
+        }
+        assert all(2 < x < 32 for x in errors)
+        ranks.add(sum(x < correct for x in errors))
+        count += 1
+    assert count == 91 and len(ranks) > 1
+    tree = next(tr for tr in _pack(HIGH, "trees") if tr["sub_kc_id"] == k)
+    for code, term in [
+        ("formula_misapplied", "算术平均数"),
+        ("jc_quant_ratio_unit_err", "克数"),
+        ("hc_molar_mass_na_unit", "氧分子"),
+    ]:
+        assert term in tree["misconception_index"][code]["socratic_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
