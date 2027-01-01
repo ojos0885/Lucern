@@ -4430,6 +4430,19 @@ def test_cell_cycle_hints_ask_for_observations_before_naming_structures():
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_cell_composition_hints_preserve_the_identification_step():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u01"] == 3212
+    assert not problems["u01"], sorted(problems["u01"])[:6]
+    examples = {"t03.s1": ["含量", "作用"], "t04.s2": ["亲水", "疏水"], "t08.s1": ["水解", "层次"]}
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u01." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
