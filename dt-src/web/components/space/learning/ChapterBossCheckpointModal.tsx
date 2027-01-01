@@ -580,6 +580,7 @@ export function ChapterBossCheckpointModal({
                     </div>
                   ) : (
                     <input
+                      aria-label={t("closedLoop.bossInputPlaceholder")}
                       type="text"
                       data-testid={`boss-input-${idx + 1}`}
                       value={answers[q.item_id] || ""}

@@ -300,6 +300,7 @@ export function WorkedExampleLadderCard({
                   />
                 ) : (
                   <input
+                    aria-label={t("closedLoop.ladderReasoningCompletionPlaceholder")}
                     type="text"
                     data-testid="ladder-completion-input"
                     value={completionAns}
@@ -412,6 +413,7 @@ export function WorkedExampleLadderCard({
                   />
                 ) : (
                   <input
+                    aria-label={t("closedLoop.ladderReasoningIndependentPlaceholder")}
                     type="text"
                     data-testid="ladder-independent-input"
                     value={independentAns}

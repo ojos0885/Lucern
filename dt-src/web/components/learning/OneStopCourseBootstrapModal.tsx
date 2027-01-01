@@ -164,6 +164,7 @@ export function OneStopCourseBootstrapModal({
                 </div>
               )}
               <textarea
+                aria-label={t("closedLoop.bootstrapMaterialPlaceholder")}
                 rows={4}
                 data-testid="bootstrap-material-textarea"
                 disabled={submitting}

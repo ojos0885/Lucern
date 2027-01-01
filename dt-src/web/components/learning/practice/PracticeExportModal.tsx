@@ -964,6 +964,7 @@ export function PracticeExportModal({
                     )}
                   </div>
                   <input
+                    aria-label={t("synergy.worksheet.optionalSheetIdPlaceholder")}
                     type="text"
                     data-testid="worksheet-return-id-input"
                     value={returnSheetId}
@@ -972,6 +973,7 @@ export function PracticeExportModal({
                     className="h-8 w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 font-mono text-xs text-[var(--foreground)]"
                   />
                   <textarea
+                    aria-label={t("Answer")}
                     rows={3}
                     data-testid="worksheet-return-answers-input"
                     value={returnAnswersText}
@@ -1084,6 +1086,7 @@ export function PracticeExportModal({
                     </select>
                   )}
                   <input
+                    aria-label={t("Vault path")}
                     data-testid="export-obsidian-vault-input"
                     value={obsidianPath}
                     onChange={(e) => setObsidianPath(e.target.value)}
@@ -1134,6 +1137,7 @@ export function PracticeExportModal({
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <input
+                      aria-label={t("export_obsidian_subfolder_placeholder")}
                       data-testid="obsidian-import-subfolder-input"
                       value={obsidianSubfolder}
                       onChange={(e) => setObsidianSubfolder(e.target.value)}

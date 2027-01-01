@@ -225,6 +225,7 @@ export function IsomorphicTransferCard({
           className="space-y-2.5 rounded-xl border border-border/80 bg-[var(--card)] p-3 text-xs"
         >
           <textarea
+            aria-label={t("closedLoop.stepSlicerPlaceholder")}
             rows={3}
             data-testid="step-slicer-textarea"
             value={stepsText}
@@ -365,6 +366,7 @@ export function IsomorphicTransferCard({
               className="flex flex-col gap-2 sm:flex-row"
             >
               <input
+                aria-label={t("Your answer")}
                 type="text"
                 data-testid="transfer-generative-input"
                 disabled={Boolean(result) || verifying}

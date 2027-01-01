@@ -610,6 +610,7 @@ export function ReviewFeedback({
               ))}
             </div>
             <textarea
+              aria-label={t('Why is the judgment wrong? (optional)')}
               value={appealNote}
               onChange={event => setAppealNote(event.target.value)}
               rows={2}

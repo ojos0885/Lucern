@@ -881,6 +881,7 @@ export function TodayReviewTab({
                 className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[var(--dt-radius-md)] bg-muted/45 p-3 text-[12.5px]"
               >
                 <input
+                  aria-label={t("Reminders")}
                   type="time"
                   value={reminderTimeDraft}
                   onChange={(e) => setReminderTimeDraft(e.target.value)}
@@ -1271,6 +1272,7 @@ export function TodayReviewTab({
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  aria-label={t("Reminders")}
                   type="time"
                   data-testid="review-reminder-time-input"
                   value={reminderTimeDraft}

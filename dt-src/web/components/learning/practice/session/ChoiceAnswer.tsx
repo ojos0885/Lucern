@@ -122,6 +122,7 @@ export function ChoiceAnswer({
               />
             ) : (
               <textarea
+                aria-label={t('closedLoop.recallFirstPlaceholder')}
                 data-testid="recall-first-input"
                 rows={3}
                 value={recallDraft}

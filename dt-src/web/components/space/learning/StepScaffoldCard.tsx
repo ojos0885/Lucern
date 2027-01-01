@@ -2543,6 +2543,7 @@ export function StepScaffoldCard({
                       ) : null}
                       <div className="flex items-center gap-2">
                         <input
+                          aria-label={t("phase1_ui.stepCard.answerPlaceholder")}
                           ref={inputRef}
                           type="text"
                           data-testid="step-answer-input"

@@ -402,6 +402,7 @@ describe("R58 Core Learning Closed-Loop Components", () => {
     fireEvent.change(screen.getByTestId("step-slicer-textarea"), {
       target: { value: "u=x^2\n原式 = ∫_0^2 cos(u) du" },
     });
+    expect(screen.getByTestId("step-slicer-textarea")).toHaveAccessibleName("closedLoop.stepSlicerPlaceholder");
     fireEvent.click(screen.getByTestId("step-slicer-submit"));
     const stepRes = await screen.findByTestId("step-slicer-result");
     expect(stepRes.textContent).toContain("第2步换元上限未平方");
