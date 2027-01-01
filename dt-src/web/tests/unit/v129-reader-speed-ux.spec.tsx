@@ -534,6 +534,8 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
 
     const outlineBtn = screen.getByTestId("btn-outline");
     const sheetBtn = screen.getByTestId("btn-sheet");
+    expect(outlineBtn).toHaveAccessibleName("大纲 · 展开目录");
+    expect(sheetBtn).toHaveAccessibleName("全景知识挂图");
     expect(outlineBtn.textContent).toBe("大纲");
     expect(sheetBtn.textContent).toBe("挂图");
     expect(outlineBtn.querySelector("span")?.className).toContain("hidden");

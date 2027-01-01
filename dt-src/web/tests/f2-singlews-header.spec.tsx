@@ -522,7 +522,7 @@ describe("F2 Track A: Single-Workspace, LRU Cache, AppShell Split & Header Conve
       });
 
       const masteryLink = screen.getByTestId("sidebar-rail-mastery-link");
-      const notebooksLink = screen.getByRole("link", { name: "Notebooks & Cheatsheets" });
+      const notebooksLink = screen.getByRole("link", { name: "Notes · Notebooks & Cheatsheets" });
 
       // Rapid sweep from mastery -> notebooks cancels mastery's debounced fetch
       act(() => {

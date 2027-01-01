@@ -434,6 +434,8 @@ describe("v1.3.1 Boost #4 — PDF Split Viewport, Logical Page Labels, Internal 
 
     // Compact Aa popover trigger is present; bare zoom buttons are converged inside it
     const aaTrigger = screen.getByTestId("reader-display-popover-trigger");
+    expect(aaTrigger.textContent).toMatch(/^reader\.displayTriggerGlyph \d+%$/);
+    expect(aaTrigger).toHaveAccessibleName(`${aaTrigger.textContent} · reader.displayPopoverTitle`);
     expect(screen.queryByTestId("pdf-zoom-in")).toBeNull();
     fireEvent.click(aaTrigger);
     expect(screen.getByTestId("reader-display-popover")).toBeTruthy();

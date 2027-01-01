@@ -1,5 +1,6 @@
 "use client";
 
+import { controlName } from "@/shared/ui/control-name";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -184,7 +185,7 @@ export function ChromeToolButton({
         data-testid={testId}
         disabled={disabled}
         onClick={onClick}
-        aria-label={label}
+        aria-label={controlName(shortLabel, label)}
         aria-expanded={ariaExpanded}
         aria-pressed={ariaPressed}
         className={`inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 lg:px-2 pointer-coarse:min-h-11 ${
@@ -560,7 +561,10 @@ export function ReaderDisplayPopover({
           type="button"
           data-testid="reader-display-popover-trigger"
           data-liquid-control="icon"
-          aria-label={t("reader.displayPopoverTitle")}
+          aria-label={controlName(
+            `${t("reader.displayTriggerGlyph")} ${zoomPercent}%`,
+            t("reader.displayPopoverTitle"),
+          )}
           aria-expanded={open}
           onClick={() => setOpen((prev) => !prev)}
           className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-medium tabular-nums transition-colors ${
@@ -571,7 +575,7 @@ export function ReaderDisplayPopover({
         >
           <span className="font-serif text-[12.5px] font-semibold leading-none">
             {t("reader.displayTriggerGlyph")}
-          </span>
+          </span>{" "}
           <span className="hidden text-xs leading-none lg:inline">{zoomPercent}%</span>
         </button>
       </Tooltip>

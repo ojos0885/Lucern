@@ -204,7 +204,7 @@ test("back and forward cross materials, survive reload, and stay session-scoped"
   await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_ONE}`, { waitUntil: "domcontentloaded" });
   await expect(page.getByText("History A1 text.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Expand contents", exact: true }).click();
+  await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
   await page.getByRole("button", { name: "History material A second" }).click();
   await expect(page.getByText("History A2 text.")).toBeVisible();
 
@@ -221,7 +221,7 @@ test("back and forward cross materials, survive reload, and stay session-scoped"
 
   await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_TWO}`, { waitUntil: "domcontentloaded" });
   // A fresh load starts with the contents navigator collapsed (v1.6.10).
-  await page.getByRole("button", { name: "Expand contents", exact: true }).click();
+  await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
   await page.locator(".dt-reading-navigator").getByRole("button", { name: "History material B", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Back", exact: true }),

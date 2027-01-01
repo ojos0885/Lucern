@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { controlName } from '@/shared/ui/control-name'
 import { Button } from '@/shared/ui/Button'
 import { MasteryBadges } from '@/shared/ui/MasteryBadges'
 import { useMemoryHubData } from './useMemoryHubData'
@@ -35,6 +36,7 @@ function MasteryList({ epoch }: { epoch: number }) {
 export function MemoryMastery({ epoch }: { epoch: number }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const action = open ? t('Collapse') : t('Expand')
   return (
     <section
       data-testid="memory-mastery-card"
@@ -55,7 +57,7 @@ export function MemoryMastery({ epoch }: { epoch: number }) {
           variant="secondary"
           size="sm"
           aria-expanded={open}
-          aria-label={t('Concept mastery')}
+          aria-label={controlName(action, t('Concept mastery'))}
           onClick={() => setOpen(!open)}
           className="inline-flex shrink-0 items-center gap-1.5"
         >
@@ -64,7 +66,7 @@ export function MemoryMastery({ epoch }: { epoch: number }) {
           ) : (
             <ChevronRight size={14} className="motion-reduce:transition-none" aria-hidden="true" />
           )}
-          <span>{open ? t('Collapse') : t('Expand')}</span>
+          <span>{action}</span>
         </Button>
       </div>
       {open && (

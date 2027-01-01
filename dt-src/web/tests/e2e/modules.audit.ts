@@ -29,6 +29,6 @@ for (const unavailableInventory of [false, true]) {
       await page.getByRole("main").getByRole("button", { name: "Retry", exact: true }).click();
     }
     await expect(page.getByText("This module is not installed or is disabled.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Immersive Reading", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Immersive Reading" })).toHaveCount(0);
   });
 }

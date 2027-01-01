@@ -177,13 +177,13 @@ test("a rich text annotation reflows and activates its sidebar entry", async ({
 
   // The v1.6.10 reader rework moved the annotation list out of the
   // companion into the contents navigator's "Annotations" tab.
-  await page.getByRole("button", { name: "Expand contents", exact: true }).click();
+  await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
   await page.getByRole("tab", { name: "Annotations" }).click();
   const sidebarEntry = page
     .getByRole("button")
     .filter({ hasText: "Wave behavior" });
   await expect(sidebarEntry).toBeVisible();
-  await expect(page.getByRole("button", { name: "Collapse contents", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Outline · Collapse contents", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Close panels" })).toBeHidden();
   const article = page.locator("article.r6o-annotatable");
   const articleBox = await article.boundingBox();

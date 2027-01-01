@@ -1,5 +1,6 @@
 "use client";
 
+import { controlName } from "@/shared/ui/control-name";
 import { displaySessionTitle } from "@/lib/session-title";
 import { navigateTask } from "@/lib/workspace-scope";
 import dynamic from "next/dynamic";
@@ -648,6 +649,7 @@ export function ClassicSidebarShell({
       />
     ) : null;
 
+  const helpLabel = t("b2b.nav.help", { defaultValue: "Help" });
   const asideWidth = collapsed
     ? undefined
     : ({
@@ -727,7 +729,7 @@ export function ClassicSidebarShell({
               >
                 <Link
                   href={item.href}
-                  aria-label={item.ariaLabel}
+                  aria-label={controlName(item.label, item.ariaLabel)}
                   aria-current={item.active ? "page" : undefined}
                   data-testid={item.testId}
                   onPointerEnter={() => prewarmNavTarget(item.href)}
@@ -811,14 +813,14 @@ export function ClassicSidebarShell({
               href="/help"
               onMouseEnter={() => router.prefetch?.("/help")}
               onClick={closeDrawerOnNav}
-              aria-label={t("How to use")}
+              aria-label={controlName(helpLabel, t("How to use"))}
               className={`dt-studio-rail-btn dt-studio-rail-btn--labeled ${
                 isNavActive(pathname, "/help") ? "is-active" : ""
               }`}
             >
               <CircleHelp size={16} strokeWidth={1.6} aria-hidden="true" />
               <span className="dt-studio-rail-label">
-                {t("b2b.nav.help", { defaultValue: "Help" })}
+                {helpLabel}
               </span>
             </Link>
           </Tooltip>

@@ -240,7 +240,7 @@ export function TrayMenu({
         id={triggerId}
         type="button"
         disabled={disabled}
-        aria-label={value ? `${label}: ${value}` : label}
+        aria-label={value ? `${label}${compact ? ": " : " "}${value}` : label}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -254,6 +254,7 @@ export function TrayMenu({
           <>
             <span className="dt-tray-label">{label}</span>
             {dots}
+            {value && " "}
             {value && <span className="dt-tray-value">{value}</span>}
             <ChevronDown size={12} strokeWidth={2} aria-hidden className="dt-tray-chevron" />
           </>
@@ -263,6 +264,7 @@ export function TrayMenu({
               <span className="dt-tray-label">{label}</span>
               {dots}
             </TrayReveal>
+            {value && " "}
             {valueIcon && <span className="dt-tray-value-icon">{valueIcon}</span>}
             <TrayReveal>
               {value && <span className="dt-tray-value">{value}</span>}

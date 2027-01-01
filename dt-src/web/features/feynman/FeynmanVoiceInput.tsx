@@ -80,11 +80,9 @@ export function FeynmanVoiceInput({
         disabled={disabled || isTranscribing}
         onClick={recorder.handleClick}
         aria-pressed={isRecording}
-        aria-label={
-          isRecording
-            ? t("feynmanRubric.voiceStopAria")
-            : t("feynmanRubric.voiceStartAria")
-        }
+        aria-description={isTranscribing ? undefined : isRecording
+          ? t("feynmanRubric.voiceStopAria")
+          : t("feynmanRubric.voiceStartAria")}
         className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] disabled:opacity-50 ${
           isRecording
             ? "border-[var(--destructive)] bg-[var(--background)] text-[var(--danger-text)]"

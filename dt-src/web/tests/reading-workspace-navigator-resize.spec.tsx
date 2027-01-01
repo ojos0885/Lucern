@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (value: string) => value }),
+  useTranslation: () => ({ t: (value: string) => value === "readingSpeed.chrome.outlineShort" ? "Outline" : value }),
 }));
 vi.mock("@/features/chat/ChatStateAdapter", () => ({
   useChatStateAdapter: () => ({
@@ -177,7 +177,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** Open the outline and let the measured grid settle. */
 async function openOutline() {
-  const expandBtn = screen.queryByRole("button", { name: "Expand contents" });
+  const expandBtn = screen.queryByRole("button", { name: "Outline · Expand contents" });
   if (expandBtn) {
     const user = userEvent.setup();
     await user.click(expandBtn);

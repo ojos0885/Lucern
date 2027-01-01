@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (value: string) => value }),
+  useTranslation: () => ({ t: (value: string) => value === 'readingSpeed.chrome.outlineShort' ? 'Outline' : value }),
 }))
 vi.mock('@/features/chat/ChatStateAdapter', () => ({
   useChatStateAdapter: () => ({
@@ -143,7 +143,7 @@ describe('reading fullscreen learning', () => {
     expect(root).toHaveAttribute('data-reading-workspace')
     expect(root).not.toHaveAttribute('data-learning')
     // At >=1280px the outline opens by default; close it first to verify learning mode opens and restores it.
-    await user.click(screen.getByRole('button', { name: 'Collapse contents' }))
+    await user.click(screen.getByRole('button', { name: 'Outline · Collapse contents' }))
     expect(screen.getByTestId('reading-navigator')).toHaveAttribute('data-open', 'false')
     expect(screen.getByTestId('reading-companion')).toBeInTheDocument()
 
@@ -182,14 +182,14 @@ describe('reading fullscreen learning', () => {
     await user.click(screen.getByRole('button', { name: 'Fullscreen learning' }))
     expect(screen.getByTestId('reading-navigator')).toHaveAttribute('data-open', 'true')
 
-    await user.click(screen.getByRole('button', { name: 'Collapse contents' }))
+    await user.click(screen.getByRole('button', { name: 'Outline · Collapse contents' }))
     expect(screen.getByTestId('reading-navigator')).toHaveAttribute('data-open', 'false')
     expect(screen.getByRole('button', { name: 'Reading companion' })).toHaveAttribute(
       'aria-expanded',
       'false'
     )
 
-    await user.click(screen.getByRole('button', { name: 'Expand contents' }))
+    await user.click(screen.getByRole('button', { name: 'Outline · Expand contents' }))
     expect(screen.getByTestId('reading-navigator')).toHaveAttribute('data-open', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Exit learning mode' }))

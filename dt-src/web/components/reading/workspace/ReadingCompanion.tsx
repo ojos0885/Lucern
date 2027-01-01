@@ -408,16 +408,19 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const currentPage = Math.max(1, Math.floor(activeLocator || 1));
   // Only the page link follows every viewport notification. The composer and
   // section lookups keep the workspace's settled-page cadence.
-  const pageLink = (page: number) => (
-    <button type="button" onClick={() => onJumpToLocator?.(page)}
-      disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page })}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
-      {t("{{unit}} {{locator}}", {
-        unit: t(unitLabel(unit ?? (material?.render_mode === "pdf" ? "page" : "section"))),
-        locator: page,
-      })}
-    </button>
-  );
+  const pageLink = (page: number) => {
+    const label = t("{{unit}} {{locator}}", {
+      unit: t(unitLabel(unit ?? (material?.render_mode === "pdf" ? "page" : "section"))),
+      locator: page,
+    });
+    return (
+      <button type="button" onClick={() => onJumpToLocator?.(page)}
+        disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page: label })}
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground hover:text-primary">
+        {label}
+      </button>
+    );
+  };
   const sectionCheckpointKey =
     !isVideo && material && scopePageRange && scopePageRange.pageTo > scopePageRange.pageFrom
       ? `${material.material_id}:${scopePageRange.pageFrom}-${scopePageRange.pageTo}`
