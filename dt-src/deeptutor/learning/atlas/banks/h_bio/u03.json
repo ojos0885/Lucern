@@ -11714,10 +11714,10 @@
           "ok": "start+made",
           "w1": "start+fixed",
           "w2": "start-made",
-          "w3": "start-fixed"
+          "w3": "start+3*fixed"
         }
       },
-      "stem_zh_template": "一叶绿体在光照骤停后的短暂时段内，初始三碳化合物有 {start} 个相对物质量单位。已知该时段仍固定二氧化碳 {fixed} 个同样单位，三碳化合物的还原暂忽略。按每固定1份二氧化碳形成2份三碳化合物，末态三碳化合物有多少个单位？",
+      "stem_zh_template": "光照骤停后的短时段内，叶绿体原有 {start} 个单位尚未被还原的三碳产物，仍固定了 {fixed} 个单位的二氧化碳。各物质均按相同的物质的量单位计。每固定1份二氧化碳生成2份三碳产物，暂不计还原等其他收支。末态有多少个单位的这种三碳产物？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -11774,33 +11774,33 @@
           "step_index": 2,
           "kc_id": "h_bio.u03.t07.s3",
           "answer_type": "numeric",
-          "prompt_zh": "一叶绿体在光照骤停后的短暂时段内，初始三碳化合物有 {start} 个相对物质量单位。已知该时段仍固定二氧化碳 {fixed} 个同样单位，三碳化合物的还原暂忽略。按每固定1份二氧化碳形成2份三碳化合物，末态三碳化合物有多少个单位？",
-          "action_zh": "光反应减弱后，ATP 和 NADPH 供应减少。固定暂时继续而还原近乎停止，新形成 {made} 个单位，末态为 {ok} 个单位。",
-          "why_zh": "在二氧化碳充足的稳定光照下突然遮光，ATP 和 NADPH 的供应迅速减少，三碳化合物的还原和五碳受体的再生减慢。固定仍短时继续，三碳化合物增加、五碳受体减少。",
+          "prompt_zh": "光照骤停后的短时段内，叶绿体原有 {start} 个单位尚未被还原的三碳产物，仍固定了 {fixed} 个单位的二氧化碳。各物质均按相同的物质的量单位计。每固定1份二氧化碳生成2份三碳产物，暂不计还原等其他收支。末态有多少个单位的这种三碳产物？",
+          "action_zh": "每次固定生成两分子三碳产物，新形成 2 × {fixed} = {made} 个单位。暂不计消耗，末态有 {start} + {made} = {ok} 个单位。",
+          "why_zh": "固定会消耗五碳受体并产生三碳产物。每次固定生成两个三碳产物分子，题中忽略同期消耗，末态量等于原有量加上生成量。",
           "checker": "check_calvin_and_light_shift",
           "expected_answer": "{ok}",
           "options": {},
           "distractor_misconceptions": {
-            "{w1}": "hb_photo_c3_c5_shift_err",
-            "{w2}": "hb_concept_wording_causal_gap",
+            "{w1}": "hb_concept_wording_causal_gap",
+            "{w2}": "hb_photo_c3_c5_shift_err",
             "{w3}": "hb_exp_conclusion_overreach"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "text_zh": "若保持光照而突然降低二氧化碳浓度，先减慢的是固定，三碳化合物减少、五碳受体增加。以上推断只针对其他条件短时不变的阶段。",
-              "prompt_zh": "若保持光照而突然降低二氧化碳浓度，先减慢的是固定，三碳化合物减少、五碳受体增加。以上推断只针对其他条件短时不变的阶段。"
+              "text_zh": "先区分起始量与变化量。用固定的二氧化碳量计算变化量时，留意碳原子数与分子数的区别。",
+              "prompt_zh": "先区分起始量与变化量。用固定的二氧化碳量计算变化量时，留意碳原子数与分子数的区别。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "text_zh": "二氧化碳充足，光照是限制因素。适当增强光照后仍未达光饱和，其他条件不变。按教材模型，五碳受体的再生速率怎样变化？",
-              "prompt_zh": "二氧化碳充足，光照是限制因素。适当增强光照后仍未达光饱和，其他条件不变。按教材模型，五碳受体的再生速率怎样变化？",
-              "sub_expected": "加快",
+              "text_zh": "在固定尚能继续时，三碳化合物还原突然受阻，它的含量怎样变化？",
+              "prompt_zh": "在固定尚能继续时，三碳化合物还原突然受阻，它的含量怎样变化？",
+              "sub_expected": "增加",
               "sub_options": [
-                "加快",
-                "减慢"
+                "增加",
+                "减少"
               ],
               "sub_answer_type": "choice",
               "sub_checker": "check_closed_choice"
@@ -11808,8 +11808,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "text_zh": "光反应减弱后，ATP 和 NADPH 供应减少。固定暂时继续而还原近乎停止，新形成 {made} 个单位，末态为 {ok} 个单位。",
-              "prompt_zh": "光反应减弱后，ATP 和 NADPH 供应减少。固定暂时继续而还原近乎停止，新形成 {made} 个单位，末态为 {ok} 个单位。"
+              "text_zh": "每次固定生成两分子三碳产物，新形成 2 × {fixed} = {made} 个单位。暂不计消耗，末态有 {start} + {made} = {ok} 个单位。",
+              "prompt_zh": "每次固定生成两分子三碳产物，新形成 2 × {fixed} = {made} 个单位。暂不计消耗，末态有 {start} + {made} = {ok} 个单位。"
             }
           ]
         }
@@ -11825,7 +11825,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hb_photo_c3_c5_shift_err"
+          "misconception_code": "hb_concept_wording_causal_gap"
         },
         {
           "is_correct": false,
@@ -11837,7 +11837,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_photo_c3_c5_shift_err"
         }
       ],
       "unseen_transfer": {
@@ -12000,12 +12000,12 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "在二氧化碳充足的稳定光照下突然遮光，ATP 和 NADPH 的供应迅速减少，三碳化合物的还原和五碳受体的再生减慢。固定仍短时继续，三碳化合物增加、五碳受体减少。",
+          "point_zh": "固定会消耗五碳受体并产生三碳产物。每次固定生成两个三碳产物分子，题中忽略同期消耗，末态量等于原有量加上生成量。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "光反应减弱后，ATP 和 NADPH 供应减少。固定暂时继续而还原近乎停止，新形成 {made} 个单位，末态为 {ok} 个单位。",
+          "point_zh": "每次固定生成两分子三碳产物，新形成 2 × {fixed} = {made} 个单位。暂不计消耗，末态有 {start} + {made} = {ok} 个单位。",
           "required": true
         },
         {
@@ -12033,7 +12033,7 @@
           "key": "B",
           "text": "{w1}",
           "is_correct": "false",
-          "misconception_code": "hb_photo_c3_c5_shift_err"
+          "misconception_code": "hb_concept_wording_causal_gap"
         },
         {
           "key": "C",
@@ -12045,7 +12045,7 @@
           "key": "D",
           "text": "{w2}",
           "is_correct": "false",
-          "misconception_code": "hb_concept_wording_causal_gap"
+          "misconception_code": "hb_photo_c3_c5_shift_err"
         }
       ]
     },

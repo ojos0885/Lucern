@@ -3476,6 +3476,49 @@ def test_short_photosynthetic_shifts_follow_separate_formation_and_use_rates():
         assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_short_term_carbon_pools_diagnose_the_signed_change_and_coefficient():
+    k = "h_bio.u03.t07.s3"
+    direction = "hb_photo_c3_c5_shift_err"
+    cause = "hb_concept_wording_causal_gap"
+    over = "hb_exp_conclusion_overreach"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            made = p.fixed * (1 + 5) // 3
+            return p.start + made, {
+                p.start - made: direction,
+                p.start + p.fixed: cause,
+                p.start + 3 * p.fixed: over,
+            }
+        return p.start + p.regen - p.fix, {
+            p.start + p.fix - p.regen: direction,
+            p.start - p.fix: cause,
+            p.start + p.regen: over,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=120)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        for env, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            wrong = [env[f"w{i}"] for i in range(1, 4)]
+            assert min(wrong) < env["ok"] < max(wrong)
+        st = sp["steps"][-1]
+        assert "起始量" in st["hints"][0]["text_zh"]
+        assert ("三碳产物" if layer == "banks" else "再生") in st["action_zh"]
+    for tag, terms in [
+        (direction, ("末态", "差值")),
+        (cause, ("几个三碳", "补回")),
+        (over, ("碳原子数", "只加再生量")),
+    ]:
+        question = offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+        assert all(term in question for term in terms)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
