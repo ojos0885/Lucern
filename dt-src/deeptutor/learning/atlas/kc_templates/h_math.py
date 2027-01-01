@@ -1090,113 +1090,84 @@ def _hm_m6_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m7_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    variant = "frustum" if unseen else rng.choice(["sphere", "cone", "cuboid_sphere"])
-    if variant == "sphere":
-        r = rng.choice([3, 6])
-        surf = 4 * r * r
-        vol = Fraction(4 * r**3, 3)
-        return kc_spec(
-            stem_zh=f"已知一个实心球的半径 $R = {r}$，则该球的表面积 $S$ 与体积 $V$ 分别为：",
-            stem_en=f"A solid sphere has radius $R = {r}$. Find its surface area $S$ and volume $V$:",
-            correct_zh=f"$S = {surf}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-            correct_en=f"$S = {surf}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-            distractors_zh=[
-                f"$S = {r * r}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-                f"$S = {surf}\\pi,\\; V = {4 * r**3}\\pi$",
-                f"$S = {2 * r * r}\\pi,\\; V = {fmt_frac(Fraction(2 * r**3, 3))}\\pi$",
-            ],
-            distractors_en=[
-                f"$S = {r * r}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-                f"$S = {surf}\\pi,\\; V = {4 * r**3}\\pi$",
-                f"$S = {2 * r * r}\\pi,\\; V = {fmt_frac(Fraction(2 * r**3, 3))}\\pi$",
-            ],
-            explanation_zh=f"球表面积 $S = 4\\pi R^2 = 4\\pi\\cdot {r}^2 = {surf}\\pi$，球体积 $V = \\frac{{4}}{{3}}\\pi R^3 = {fmt_frac(vol)}\\pi$。",
-            explanation_en=f"Sphere surface area $4\\pi R^2 = {surf}\\pi$ and volume $\\frac{{4}}{{3}}\\pi R^3 = {fmt_frac(vol)}\\pi$.",
-            misc_codes=(
-                "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
-            ),
-        )
-    if variant == "cone":
-        scale = rng.choice([1, 2])
-        r, h, slant = (3 * scale, 4 * scale, 5 * scale)
-        lat = r * slant
-        vol = r * r * h // 3
-        return kc_spec(
-            stem_zh=f"圆锥的底面半径 $r = {r}$，高 $h = {h}$，则该圆锥的侧面积与体积分别是：",
-            stem_en=f"A right circular cone has base radius $r = {r}$ and height $h = {h}$. Find lateral area and volume:",
-            correct_zh=f"侧面积 ${lat}\\pi$，体积 ${vol}\\pi$",
-            correct_en=f"Lateral area ${lat}\\pi$, volume ${vol}\\pi$",
-            distractors_zh=[
-                f"侧面积 ${r * h}\\pi$，体积 ${vol}\\pi$",
-                f"侧面积 ${lat}\\pi$，体积 ${3 * vol}\\pi$",
-                f"侧面积 ${2 * lat}\\pi$，体积 ${vol}\\pi$",
-            ],
-            distractors_en=[
-                f"Lateral area ${r * h}\\pi$, volume ${vol}\\pi$",
-                f"Lateral area ${lat}\\pi$, volume ${3 * vol}\\pi$",
-                f"Lateral area ${2 * lat}\\pi$, volume ${vol}\\pi$",
-            ],
-            explanation_zh=f"母线 $l = \\sqrt{{r^2+h^2}} = {slant}$，侧面积 $S_{{\\text{{侧}}}} = \\pi r l = {lat}\\pi$，体积 $V = \\frac{{1}}{{3}}\\pi r^2 h = {vol}\\pi$。",
-            explanation_en=f"Slant height $l=\\sqrt{{r^2+h^2}}={slant}$, lateral area $\\pi r l = {lat}\\pi$, volume $\\frac{{1}}{{3}}\\pi r^2 h = {vol}\\pi$.",
-            misc_codes=(
-                "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
-            ),
-        )
+    variant = "frustum" if unseen else rng.choice(("sphere", "cone", "cuboid_sphere"))
     if variant == "frustum":
-        k = rng.choice([1, 2, 3, 4, 5])
-        s1, s2, h = (k * k, 4 * k * k, 6)
-        geom = int(math.isqrt(s1 * s2))
-        vol = h * (s1 + s2 + geom) // 3
-        return kc_spec(
-            stem_zh=f"一个棱台的上底面面积 $S_1 = {s1}$，下底面面积 $S_2 = {s2}$，高 $h = {h}$，则该棱台的体积为：",
-            stem_en=f"A frustum has top area $S_1 = {s1}$, bottom area $S_2 = {s2}$, and height $h = {h}$. Find its volume:",
-            correct_zh=f"${vol}$",
-            correct_en=f"${vol}$",
-            distractors_zh=[
-                f"${h * (s1 + s2) // 2}$",
-                f"${h * (s1 + s2) // 3}$",
-                f"${h * (s1 + s2 + geom)}$",
-            ],
-            distractors_en=[
-                f"${h * (s1 + s2) // 2}$",
-                f"${h * (s1 + s2) // 3}$",
-                f"${h * (s1 + s2 + geom)}$",
-            ],
-            explanation_zh=f"棱台体积公式 $V = \\frac{{1}}{{3}}h(S_1 + S_2 + \\sqrt{{S_1 S_2}}) = \\frac{{1}}{{3}}\\times {h}({s1}+{s2}+{geom}) = {vol}$。",
-            explanation_en=f"Frustum volume $V = \\frac{{1}}{{3}}h(S_1 + S_2 + \\sqrt{{S_1 S_2}}) = {vol}$.",
+        small, large, h = rng.choice(
+            ((1, 2, 6), (2, 4, 6), (3, 6, 6), (4, 8, 6), (5, 10, 6), (2, 5, 12), (3, 5, 18))
+        )
+        a, b, g = small**2, large**2, small * large
+        v = h * (a + b + g) // 3
+        return _math_choices(
+            stem_zh=rf"一个棱台的两底面积分别为 ${a}$ 和 ${b}$，垂直高为 ${h}$。求体积。",
+            stem_en=rf"A pyramidal frustum has base areas ${a}$ and ${b}$ and perpendicular height ${h}$. Find its volume.",
+            choices=(str(v), str(h * (a + b) // 3), str(3 * v), str(h * b)),
             misc_codes=(
                 "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
+                "formula_misapplied",
+                "domain_boundary_omitted",
             ),
+            explanation_zh=rf"两底面积的几何平均数为 $\sqrt{{{a}\times {b}}}={g}$。故 $V=\frac{{{h}}}{{3}}({a}+{b}+{g})={v}$，介于 ${a * h}$ 与 ${b * h}$ 之间。",
+            explanation_en=rf"The geometric mean of the base areas is $\sqrt{{{a}\times {b}}}={g}$. Thus $V=\frac{{{h}}}{{3}}({a}+{b}+{g})={v}$, between ${a * h}$ and ${b * h}$.",
         )
-    a, b, c, diag = rng.choice([(2, 3, 6, 7), (1, 2, 2, 3), (3, 4, 12, 13)])
-    return kc_spec(
-        stem_zh=f"长方体的长、宽、高分别为 ${a}, {b}, {c}$，其八个顶点都在同一个球面上，则该外接球的表面积为：",
-        stem_en=f"A rectangular box has edges ${a}, {b}, {c}$. Find the surface area of its circumscribed sphere:",
-        correct_zh=f"${diag * diag}\\pi$",
-        correct_en=f"${diag * diag}\\pi$",
-        distractors_zh=[
-            f"${4 * diag * diag}\\pi$",
-            f"${fmt_frac(Fraction(diag * diag, 4))}\\pi$",
-            f"${2 * (a * b + b * c + a * c)}\\pi$",
-        ],
-        distractors_en=[
-            f"${4 * diag * diag}\\pi$",
-            f"${fmt_frac(Fraction(diag * diag, 4))}\\pi$",
-            f"${2 * (a * b + b * c + a * c)}\\pi$",
-        ],
-        explanation_zh=f"长方体外接球直径等于体对角线 $2R = \\sqrt{{{a}^2+{b}^2+{c}^2}} = {diag}$，故球表面积 $S = 4\\pi R^2 = \\pi(2R)^2 = {diag * diag}\\pi$。",
-        explanation_en=f"Sphere diameter equals space diagonal $2R = \\sqrt{{{a}^2+{b}^2+{c}^2}} = {diag}$, so surface area is $4\\pi R^2 = {diag * diag}\\pi$.",
-        misc_codes=(
-            "hm_solid_cone_frustum_slant",
-            "hm_circum_sphere_center_err",
-            "hm_solid_geom_perp_miss",
+    if variant == "cuboid_sphere":
+        a, b, c = rng.choice(((2, 3, 6), (1, 2, 2), (3, 4, 12), (4, 4, 7)))
+        d2 = a * a + b * b + c * c
+        return _math_choices(
+            stem_zh=rf"长方体的三条相邻棱长为 ${a},{b},{c}$。八个顶点都在球面上，求球的表面积。",
+            stem_en=rf"A cuboid with edge lengths ${a},{b},{c}$ is inscribed in a sphere. Find the surface area of the sphere.",
+            choices=(
+                rf"{d2}\pi",
+                rf"{4 * d2}\pi",
+                rf"{a * a + b * b}\pi",
+                rf"{(a + b + c) ** 2}\pi",
+            ),
+            misc_codes=(
+                "hm_circum_sphere_center_err",
+                "domain_boundary_omitted",
+                "formula_misapplied",
+            ),
+            explanation_zh=rf"体对角线的中点到八个顶点等距，体对角线就是球的直径。因此 $4R^2={a}^2+{b}^2+{c}^2={d2}$，表面积为 ${d2}\pi$。",
+            explanation_en=rf"The midpoint of a space diagonal is equidistant from all eight vertices. The diagonal is a diameter, so $4R^2={a}^2+{b}^2+{c}^2={d2}$ and the surface area is ${d2}\pi$.",
+        )
+
+    def pair(area: int, volume: int) -> str:
+        return rf"({area}\pi,{volume}\pi)"
+
+    if variant == "cone":
+        r, h, slant = rng.choice(((3, 4, 5), (6, 8, 10), (4, 3, 5), (5, 12, 13)))
+        lateral = r * slant
+        vol = r * r * h // 3
+        return _math_choices(
+            stem_zh=rf"圆锥的底面半径为 ${r}$，高为 ${h}$。按顺序写出侧面积和体积。",
+            stem_en=rf"A right circular cone has radius ${r}$ and height ${h}$. Find its lateral area and volume, in that order.",
+            choices=(
+                pair(lateral, vol),
+                pair(r * h, vol),
+                pair(lateral, 3 * vol),
+                pair(lateral + r * r, vol),
+            ),
+            misc_codes=(
+                "hm_solid_cone_frustum_slant",
+                "formula_misapplied",
+                "domain_boundary_omitted",
+            ),
+            explanation_zh=rf"母线长 $l=\sqrt{{{r}^2+{h}^2}}={slant}$。侧面积为 $\pi rl={lateral}\pi$，体积用垂直高，$V=\pi r^2h/3={vol}\pi$。",
+            explanation_en=rf"The slant height is $l=\sqrt{{{r}^2+{h}^2}}={slant}$, giving lateral area $\pi rl={lateral}\pi$. Use the perpendicular height for volume, $V=\pi r^2h/3={vol}\pi$.",
+        )
+    r = rng.choice((3, 6, 9, 12))
+    area, vol = 4 * r**2, 4 * r**3 // 3
+    return _math_choices(
+        stem_zh=rf"实心球半径为 ${r}$。按顺序写出球的表面积和体积。",
+        stem_en=rf"A solid sphere has radius ${r}$. Find its surface area and volume, in that order.",
+        choices=(
+            pair(area, vol),
+            pair(r * r, vol),
+            pair(area, 3 * vol),
+            pair(vol, area) if area != vol else pair(area // 2, vol // 2),
         ),
+        misc_codes=("domain_boundary_omitted", "formula_misapplied", "converse_confusion"),
+        explanation_zh=rf"表面积按半径的平方计算，$S=4\pi R^2={area}\pi$。体积按半径的立方计算，$V=4\pi R^3/3={vol}\pi$。",
+        explanation_en=rf"Surface area scales with the square of the radius, $S=4\pi R^2={area}\pi$. Volume scales with the cube, $V=4\pi R^3/3={vol}\pi$.",
     )
 
 
@@ -2929,68 +2900,52 @@ def _hm_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 def _hm_u07_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        k = rng.choice([1, 2])
-        s1, s2, h = k * k, 4 * k * k, 6
-        geom = int(math.isqrt(s1 * s2))
-        vol = h * (s1 + s2 + geom) // 3
-        return kc_spec(
-            stem_zh=rf"正四棱台的上底面面积 $S_1 = {s1}$，下底面面积 $S_2 = {s2}$，高 $h = {h}$，利用棱台体积公式 $V = \frac{{1}}{{3}}h(S_1 + S_2 + \sqrt{{S_1 S_2}})$ 求其体积：",
-            stem_en=rf"A frustum has top area $S_1={s1}$, bottom area $S_2={s2}$, and height $h={h}$. Find its volume:",
-            correct_zh=rf"${vol}$",
-            correct_en=rf"${vol}$",
-            distractors_zh=[
-                rf"${h * (s1 + s2) // 2}$",
-                rf"${h * (s1 + s2) // 3}$",
-                rf"${h * (s1 + s2 + geom)}$",
-            ],
-            distractors_en=[
-                rf"${h * (s1 + s2) // 2}$",
-                rf"${h * (s1 + s2) // 3}$",
-                rf"${h * (s1 + s2 + geom)}$",
-            ],
+        p, q, h = rng.choice(((1, 2, 6), (2, 4, 6), (2, 3, 6), (2, 6, 12), (3, 5, 12)))
+        a, b, g = p * p, q * q, p * q
+        result = h * (a + b + g) // 3
+        return _math_choices(
+            stem_zh=rf"正四棱台的上底面积为 ${a}$，下底面积为 ${b}$，高为 ${h}$。求体积。",
+            stem_en=rf"A frustum of a regular square pyramid has base areas ${a}$ and ${b}$ and height ${h}$. Find its volume.",
+            choices=(str(result), str(h * (a + b) // 3), str(h * (a + b) // 2), str(3 * result)),
             misc_codes=(
                 "hm_solid_cone_frustum_slant",
-                "hm_radian_deg_mix_formula",
-                "hm_oblique_draw_area_ratio",
+                "domain_boundary_omitted",
+                "formula_misapplied",
             ),
-            explanation_zh=rf"代入棱台体积公式：$V = \frac{{1}}{{3}}\times {h}({s1} + {s2} + \sqrt{{{s1}\cdot {s2}}}) = 2({s1 + s2 + geom}) = {vol}$。",
-            explanation_en=rf"$V = \frac{{1}}{{3}}({h})({s1}+{s2}+{geom}) = {vol}$.",
+            explanation_zh=rf"两底面积的几何平均数为 $\sqrt{{{a}\times {b}}}={g}$，所以 $V=\frac{{{h}}}{{3}}({a}+{g}+{b})={result}$。",
+            explanation_en=rf"The geometric mean of the areas is $\sqrt{{{a}\times {b}}}={g}$. The volume is $V=\frac{{{h}}}{{3}}({a}+{g}+{b})={result}$.",
             steps_zh=(
-                rf"第1步（算几何平均项）：$\sqrt{{S_1 S_2}} = {geom}$。",
-                rf"第2步（代入台体公式）：$\frac{{1}}{{3}} \times {h} \times ({s1}+{s2}+{geom})$。",
-                rf"第3步（求值）：$V = {vol}$。",
+                "确认高度是两底面间的垂直距离。",
+                "由两底面积的乘积求几何平均数。",
+                "将三项相加，再乘高并除以三。",
             ),
         )
-    scale = rng.choice([1, 2])
-    r, h, l_slant = 3 * scale, 4 * scale, 5 * scale
-    lat = r * l_slant
-    deg = round(360 * r / l_slant)
-    return kc_spec(
-        stem_zh=rf"圆锥底面半径 $r = {r}$，高 $h = {h}$，则该圆锥侧面展开扇形的面积与圆心角度数分别是：",
-        stem_en=rf"A right cone has base radius $r={r}$ and height $h={h}$. Find its lateral surface area and sector central angle:",
-        correct_zh=rf"侧面积 ${lat}\pi$，圆心角 ${deg}^\circ$",
-        correct_en=rf"Lateral area ${lat}\pi$, central angle ${deg}^\circ$",
-        distractors_zh=[
-            rf"侧面积 ${r * h}\pi$，圆心角 ${deg}^\circ$",
-            rf"侧面积 ${lat}\pi$，圆心角 ${180}^\circ$",
-            rf"侧面积 ${2 * lat}\pi$，圆心角 ${deg}^\circ$",
-        ],
-        distractors_en=[
-            rf"Lateral area ${r * h}\pi$, central angle ${deg}^\circ$",
-            rf"Lateral area ${lat}\pi$, central angle $180^\circ$",
-            rf"Lateral area ${2 * lat}\pi$, central angle ${deg}^\circ$",
-        ],
-        misc_codes=(
-            "hm_solid_cone_frustum_slant",
-            "hm_radian_deg_mix_formula",
-            "hm_oblique_draw_area_ratio",
+    r, slant = rng.choice(((3, 5), (6, 10), (4, 5), (2, 3), (5, 8)))
+    h2 = slant * slant - r * r
+    h = math.isqrt(h2)
+    height = str(h) if h * h == h2 else rf"\sqrt{{{h2}}}"
+    using_h = str(r * h) if h * h == h2 else rf"{r}{height}"
+    lat, angle = r * slant, 360 * r // slant
+
+    def pair(area: str, deg: int) -> str:
+        return rf"({area}\pi,{deg}^\circ)"
+
+    return _math_choices(
+        stem_zh=rf"圆锥底面半径为 ${r}$，高为 ${height}$。沿母线剪开侧面并展成扇形，按顺序写出扇形面积和圆心角。",
+        stem_en=rf"A right cone has radius ${r}$ and height ${height}$. Unroll its lateral surface into a sector. Find the sector area and central angle, in that order.",
+        choices=(
+            pair(str(lat), angle),
+            pair(using_h, angle),
+            pair(str(lat), 360 - angle),
+            pair(str(lat + r * r), angle),
         ),
-        explanation_zh=rf"母线 $l = \sqrt{{r^2+h^2}} = {l_slant}$（勿用高 $h={h}$ 代母线），侧面积 $\pi rl = {lat}\pi$；用弧度表示圆心角 $\theta$，弧长等于底面周长 $2\pi r = \theta\cdot l$ 得圆心角 $\frac{{r}}{{l}}\times 360^\circ = {deg}^\circ$。",
-        explanation_en=rf"Slant $l=\sqrt{{r^2+h^2}}={l_slant}$, lateral area $\pi rl={lat}\pi$, central angle $(r/l)360^\circ={deg}^\circ$.",
+        misc_codes=("hm_solid_cone_frustum_slant", "formula_misapplied", "domain_boundary_omitted"),
+        explanation_zh=rf"扇形半径是圆锥母线长 $l=\sqrt{{{r}^2+{h2}}}={slant}$，弧长等于底面周长 $2\pi\times {r}$。扇形面积为 $\pi rl={lat}\pi$，圆心角为 $360^\circ\times {r}/{slant}={angle}^\circ$。",
+        explanation_en=rf"The sector radius is the slant height $l=\sqrt{{{r}^2+{h2}}}={slant}$ and the arc length is the base circumference $2\pi\times {r}$. The area is $\pi rl={lat}\pi$ and the angle is $360^\circ\times {r}/{slant}={angle}^\circ$.",
         steps_zh=(
-            rf"第1步（算母线）：$l = \sqrt{{{r}^2 + {h}^2}} = {l_slant}$。",
-            rf"第2步（算侧面积）：$S_{{\text{{侧}}}} = \pi r l = {lat}\pi$。",
-            rf"第3步（求扇形圆心角）：$\frac{{{r}}}{{{l_slant}}}\times 360^\circ = {deg}^\circ$。",
+            "由底面半径和垂直高求母线长。",
+            "用半径乘弧长再除以二，求扇形面积。",
+            "用弧长与整圆周长之比确定圆心角。",
         ),
     )
 

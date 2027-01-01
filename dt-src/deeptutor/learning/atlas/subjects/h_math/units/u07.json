@@ -22,9 +22,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "domain_boundary_omitted",
+        "formula_misapplied",
+        "hm_solid_cone_frustum_slant",
         "converse_confusion",
-        "hm_quantifier_neg_err"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -158,8 +159,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_solid_cone_frustum_slant",
-        "hm_radian_deg_mix_formula",
-        "domain_boundary_omitted"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -206,8 +208,9 @@
       ],
       "misconception_codes": [
         "hm_solid_cone_frustum_slant",
-        "hm_radian_deg_mix_formula",
-        "hm_oblique_draw_area_ratio"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "hm_radian_deg_mix_formula"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -250,9 +253,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_solid_cone_frustum_slant",
+        "domain_boundary_omitted",
+        "converse_confusion",
         "formula_misapplied",
-        "hm_oblique_draw_area_ratio"
+        "hm_solid_geom_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",

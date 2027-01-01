@@ -9624,3 +9624,191 @@ def test_junior_u07_zero_exponent_and_order_of_magnitude_without_tiny_choices():
             seen["transfer"] += 1
     assert len(positions) >= 4
     assert seen == {"wire": 41, "excluded": 24, "mixed": 72, "notation": 16, "transfer": 3}
+
+
+def test_senior_u07_axial_sections_and_positive_slant_heights():
+    from math import isqrt
+
+    seen = Counter()
+    for item in _unit_questions(_H, 7, "t01.s1", "t02.s1"):
+        if ".boss" in item["problem_id"]:
+            continue
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if "绕" in st:
+            r, h, axis = ns
+            assert h == axis and r != h and min(r, h) > 0
+            assert ans == f"半径为 ${r}$、高为 ${h}$ 的圆柱"
+            seen["turn"] += 1
+        elif "轴截面" in st:
+            if "圆柱" in st:
+                r, h = ns
+                assert r > 0 and h > 0
+                assert ans == f"相邻边长为 ${2 * r}$ 与 ${h}$ 的矩形"
+                assert all(
+                    len(re.findall(r"\d+", o)) == 2 for o in item["steps"][1]["options"].values()
+                )
+                seen["cylinder"] += 1
+            else:
+                d, slant = ns
+                assert slant > d // 2 and 4 * int(ans) ** 2 == 4 * slant * slant - d * d
+                seen["cone"] += 1
+        elif "圆台" in st:
+            r, b, z = ns
+            assert b > r > 0
+            if "侧面积" in st:
+                assert z > b - r and int(ans) == (r + b) * z
+                assert "半径差" in item["steps"][-1]["action_zh"]
+                seen["lateral"] += 1
+            else:
+                assert z > 0 and int(ans) ** 2 == (b - r) ** 2 + z**2
+                seen["slant"] += 1
+        else:
+            assert "全面积" in st
+            r, h = ns
+            slant = isqrt(r * r + h * h)
+            assert slant * slant == r * r + h * h and slant > h > 0 and int(ans) == r * (r + slant)
+            seen["total"] += 1
+    assert seen == {"turn": 31, "cylinder": 16, "cone": 1, "lateral": 31, "slant": 17, "total": 31}
+
+
+def test_senior_u07_frustum_volume_sector_arc_and_tetrahedron_altitudes():
+    from fractions import Fraction
+    from math import isqrt
+
+    counts = Counter()
+    angles = set()
+    scales = set()
+    for item in _unit_questions(_H, 7, "t02.s2", "t02.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        nums = list(map(int, re.findall(r"\d+", st)))
+        v = Fraction(item["final_answer"])
+        act = item["steps"][-1]["action_zh"]
+        if "圆锥" in st:
+            r, slant = nums
+            assert 0 < r < slant and 0 < v < 360
+            assert v * slant == 360 * r and "弧长" in act
+            angles.add(v)
+            counts["sector"] += 1
+        elif "棱台" in st:
+            if "边长比" in st:
+                one, k, a, h = nums
+                assert one == 1 and k > one and "对应" in st
+                b = k**2 * a
+                scales.add(k)
+                counts["similar"] += 1
+            else:
+                a, b, h = nums
+                counts["areas"] += 1
+            x = isqrt(a * b)
+            assert b > a > 0 and x * x == a * b
+            assert 3 * v == h * (a + b + x)
+            assert a * h < v < b * h
+            wrong = item["steps"][-1]
+            val = str(Fraction(h * (a + b), 3))
+            if wrong["options"]:
+                val = next(k for k, t in wrong["options"].items() if t == val)
+            assert wrong["distractor_misconceptions"][val] == "hm_solid_cone_frustum_slant"
+        elif "长方体" in st:
+            x, y, h = map(int, re.search(r"长为 \$(\d+),(\d+),(\d+)\$", st).groups())
+            assert min(x, y, h) > 0 and 6 * v == x * y * h
+            counts["orthogonal"] += 1
+        elif "正方体" in st:
+            side = nums[0]
+            assert 6 * (side**3 - v) == side**3
+            counts["cut"] += 1
+        else:
+            area, h, new_area = nums
+            assert "距离" in st and min(area, new_area, h) > 0
+            assert area * h == v * new_area and v != h
+            assert "垂直" in act
+            counts["base"] += 1
+    assert len(angles) >= 5 and len(scales) >= 3
+    assert counts == {
+        "areas": 73,
+        "similar": 31,
+        "sector": 31,
+        "orthogonal": 17,
+        "cut": 31,
+        "base": 31,
+    }
+
+
+def test_senior_u07_solids_checkpoints_use_the_right_height_and_radius():
+    from math import isqrt
+
+    seen = Counter()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m7.k1", unseen):
+            st = card.stem_zh
+            assert card.correct_zh == card.correct_en
+            wrong = {code: txt for txt, en, code in card.distractors if txt == en}
+            values = list(map(int, re.findall(r"\d+", card.correct_zh)))
+            ns = list(map(int, re.findall(r"\d+", st)))
+            if "棱台" in st:
+                a, b, h = ns
+                mean = isqrt(a * b)
+                assert unseen and mean**2 == a * b and 0 < a < b
+                assert 3 * values[0] == h * (a + b + mean)
+                assert _rational_option(wrong["hm_solid_cone_frustum_slant"]) * 3 == h * (a + b)
+                assert a * h < values[0] < b * h
+                seen["frustum"] += 1
+            elif "长方体" in st:
+                x, y, z = ns
+                d2 = x * x + y * y + z * z
+                assert values == [d2] and "直径" in card.explanation_zh
+                assert wrong["hm_circum_sphere_center_err"] == rf"${4 * d2}\pi$"
+                seen["diagonal"] += 1
+            elif "圆锥" in st:
+                r, h = ns
+                slant = isqrt(r * r + h * h)
+                assert slant > h and slant * slant == r * r + h * h
+                assert values == [r * slant, r * r * h // 3]
+                assert list(map(int, re.findall(r"\d+", wrong["hm_solid_cone_frustum_slant"]))) == [
+                    r * h,
+                    values[1],
+                ]
+                seen["cone"] += 1
+            else:
+                (r,) = ns
+                assert "球" in st and values == [4 * r * r, 4 * r**3 // 3]
+                assert "hm_solid_cone_frustum_slant" not in wrong
+                seen["sphere"] += 1
+    assert set(seen) == {"frustum", "diagonal", "cone", "sphere"} and min(seen.values()) >= 3
+
+
+def test_senior_u07_sector_and_frustum_checkpoints_derive_the_missing_factor():
+    from math import isqrt
+
+    angles = set()
+    ratios = set()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.u07.t02.s2", unseen):
+            assert card.correct_zh == card.correct_en
+            wrong = {m: txt for txt, english, m in card.distractors if txt == english}
+            if unseen:
+                a, b, h = map(int, re.findall(r"\d+", card.stem_zh))
+                assert 0 < a < b and h > 0 and r"\sqrt" not in card.stem_zh + card.stem_en
+                g = isqrt(a * b)
+                assert g * g == a * b and _rational_option(card.correct_zh) * 3 == h * (a + b + g)
+                assert _rational_option(wrong["hm_solid_cone_frustum_slant"]) * 3 == h * (a + b)
+                ratios.add(b / a)
+            else:
+                r, h = map(int, re.findall(r"\d+", card.stem_zh))
+                radical = r"\sqrt" in card.stem_zh
+                h2 = h if radical else h * h
+                slant = isqrt(r * r + h2)
+                assert r > 0 and h > 0 and slant * slant == r * r + h2
+                area, angle = map(int, re.findall(r"\d+", card.correct_zh))
+                assert area == r * slant and slant * angle == 360 * r and 0 < angle < 360
+                assert "弧长" in card.explanation_zh and "arc" in card.explanation_en
+                assert list(map(int, re.findall(r"\d+", wrong["hm_solid_cone_frustum_slant"]))) == (
+                    [r, h, angle] if radical else [r * h, angle]
+                )
+                angles.add(angle)
+    assert len(angles) >= 3 and len(ratios) >= 2
