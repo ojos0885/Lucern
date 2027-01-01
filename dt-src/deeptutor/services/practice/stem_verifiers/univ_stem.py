@@ -4948,7 +4948,7 @@ _MATRIX_MAX_CELLS = 256
 _MATRIX_MAX_FACTORS = 6
 
 
-def _parse_checked_scalar(token: str) -> Any:
+def _parse_checked_scalar(token: str, *, domain: _Domain | None = None) -> Any:
     """Reject a number or polynomial that lost a domain restriction during parsing."""
     import sympy as sp
 
@@ -4960,7 +4960,9 @@ def _parse_checked_scalar(token: str) -> Any:
         if value.has(sp.sin) and value.has(sp.cos) and sp.count_ops(value) <= 12:
             value = sp.trigsimp(value)
         if conditions:
-            if not value.free_symbols or value.is_polynomial():
+            if domain is not None:
+                domain.update(conditions)
+            elif not value.free_symbols or value.is_polynomial():
                 if _real_domain_conditions(conditions, {}):
                     return None
     except Exception:
@@ -4968,7 +4970,9 @@ def _parse_checked_scalar(token: str) -> Any:
     return value
 
 
-def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) -> Any:
+def _matrix_from_cells(
+    rows: list[list[str]], *, deadline: float | None = None, domain: _Domain | None = None
+) -> Any:
     import sympy as sp
 
     if not rows or not rows[0] or max(len(rows), len(rows[0])) > _MATRIX_MAX_DIM:
@@ -4988,7 +4992,7 @@ def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) 
                 token = token[1:-1]
             if not token or len(token) > 512:
                 return None
-            value = _parse_checked_scalar(token)
+            value = _parse_checked_scalar(token, domain=domain)
             if value is None or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
                 return None
             values.append(value)
@@ -4996,14 +5000,14 @@ def _matrix_from_cells(rows: list[list[str]], *, deadline: float | None = None) 
     return sp.Matrix(parsed) if time.monotonic() < deadline else None
 
 
-def _parse_single_matrix_env(body: str, deadline: float) -> Any:
+def _parse_single_matrix_env(body: str, deadline: float, domain: _Domain | None) -> Any:
     rows = body.strip().split(r"\\")
     if rows and not rows[-1].strip():
         rows.pop()  # LaTeX permits an explicit break after the last row.
-    return _matrix_from_cells([row.split("&") for row in rows], deadline=deadline)
+    return _matrix_from_cells([row.split("&") for row in rows], deadline=deadline, domain=domain)
 
 
-def _parse_bracket_matrix(s: str, deadline: float) -> Any:
+def _parse_bracket_matrix(s: str, deadline: float, domain: _Domain | None) -> Any:
     transpose = re.search(r"\^\s*(?:[Tt]|\\top|\{\s*(?:[Tt]|\\top)\s*\})$", s)
     if transpose:
         s = s[: transpose.start()].rstrip()
@@ -5040,7 +5044,7 @@ def _parse_bracket_matrix(s: str, deadline: float) -> Any:
             )
         else:
             return None
-    matrix = _matrix_from_cells(rows, deadline=deadline)
+    matrix = _matrix_from_cells(rows, deadline=deadline, domain=domain)
     return matrix.T if transpose and matrix is not None else matrix
 
 
@@ -5065,14 +5069,22 @@ def _matrix_product_ok(left: Any, right: Any) -> bool:
     return left.cols * terms(left) * terms(right) <= _MUL_TERM_CAP
 
 
-def parse_matrix_literal(raw: str) -> Any:
+def parse_matrix_literal(raw: str, *, conditions: _Domain | None = None) -> Any:
     """Parse LaTeX matrix (incl. pre/post scalar factors, matrix products, LHS labels), nested list, or `(1,2,3)^T`."""
     deadline = time.monotonic() + _CALC_PARSE_SECONDS
-    value = _read_matrix_literal(raw, deadline)
-    return value if time.monotonic() < deadline else None
+    # Keep a failed parse from leaking partial restrictions into a fallback.
+    found: _Domain | None = set() if conditions is not None else None
+    value = _read_matrix_literal(raw, deadline, found)
+    if value is None or time.monotonic() >= deadline:
+        return None
+    if conditions is not None and found:
+        if len(found) > 64:
+            return None
+        conditions.update(found)
+    return value
 
 
-def _read_matrix_literal(raw: str, deadline: float) -> Any:
+def _read_matrix_literal(raw: str, deadline: float, domain: _Domain | None) -> Any:
     s = str(raw or "").strip().strip("$").strip()
     if not s or len(s) > 4096:
         return None
@@ -5088,9 +5100,10 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
         flags=re.S,
     )
     if m_frac_mat:
-        m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline)
-        den_s = _parse_checked_scalar(m_frac_mat.group(2))
+        m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline, domain)
+        den_s = _parse_checked_scalar(m_frac_mat.group(2), domain=domain)
         if m_inner is not None and _matrix_divisor_ok(den_s):
+            _record_domain(domain, "nonzero", den_s)
             return m_inner / den_s
 
     env_pat = re.compile(
@@ -5120,7 +5133,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                     return None
                 columns = len(re.findall(r"[clr]", spec[0]))
                 body = body[spec.end() :]
-            mat_i = _parse_single_matrix_env(body, deadline)
+            mat_i = _parse_single_matrix_env(body, deadline, domain)
             if mat_i is None or (columns is not None and mat_i.cols != columns):
                 valid_chain = False
                 break
@@ -5141,7 +5154,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                         pre_clean = "-1"
                     elif pre_clean == "+":
                         pre_clean = "1"
-                    scal_pre = _parse_checked_scalar(pre_clean)
+                    scal_pre = _parse_checked_scalar(pre_clean, domain=domain)
                     if scal_pre is None:
                         return None
                     prod = scal_pre * prod
@@ -5150,12 +5163,13 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                     m_div = re.match(r"^/\s*(.+)$", post_str)
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
-                        scal_post = _parse_checked_scalar(m_div.group(1))
+                        scal_post = _parse_checked_scalar(m_div.group(1), domain=domain)
                         if not _matrix_divisor_ok(scal_post):
                             return None
+                        _record_domain(domain, "nonzero", scal_post)
                         prod = prod / scal_post
                     elif m_mul:
-                        scal_post = _parse_checked_scalar(m_mul.group(1))
+                        scal_post = _parse_checked_scalar(m_mul.group(1), domain=domain)
                         if scal_post is None:
                             return None
                         prod = prod * scal_post
@@ -5164,7 +5178,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
                 return prod
             except Exception:
                 return None
-    return _parse_bracket_matrix(s, deadline)
+    return _parse_bracket_matrix(s, deadline, domain)
 
 
 def _parse_coordinate_list(raw: str, *, spectrum: bool = False) -> list[Any] | None:
@@ -5912,8 +5926,10 @@ def _double_blind_matrix_ast_equiv(
     """Evaluate non-commutative matrix equivalence; returns True, False, 'SCALAR_ADD', 'DIV_MATRIX', or None."""
     ast_e = _parse_noncomm_matrix_expr(exp_expr)
     ast_a = _parse_noncomm_matrix_expr(ans_expr)
-    mat_e = parse_matrix_literal(exp_expr) if ast_e is None else None
-    mat_a = parse_matrix_literal(ans_expr) if ast_a is None else None
+    literal_e: _Domain = set()
+    literal_a: _Domain = set()
+    mat_e = parse_matrix_literal(exp_expr, conditions=literal_e) if ast_e is None else None
+    mat_a = parse_matrix_literal(ans_expr, conditions=literal_a) if ast_a is None else None
     if (ast_e is None and mat_e is None) or (ast_a is None and mat_a is None):
         return None
     if not (
@@ -5942,6 +5958,8 @@ def _double_blind_matrix_ast_equiv(
     try:
         required_e, scalars_e = _matrix_requirements(ast_e, sp, deadline)
         required_a, scalars_a = _matrix_requirements(ast_a, sp, deadline)
+        scalars_e.update(literal_e)
+        scalars_a.update(literal_a)
         declared = {("MAT", name) for name in _declared_invertible_matrices(question)}
         if required_a - required_e - declared:
             return False
@@ -7591,8 +7609,10 @@ def verify_linalg_answer(
                     )
 
     # Generic Matrix Literal Comparison (incl. 1D === 2D column vector check when appropriate)
-    me = parse_matrix_literal(exp_norm)
-    ma = parse_matrix_literal(ans_norm)
+    domain_e: _Domain = set()
+    domain_a: _Domain = set()
+    me = parse_matrix_literal(exp_norm, conditions=domain_e)
+    ma = parse_matrix_literal(ans_norm, conditions=domain_a)
     if me is not None and me.cols == 1 and ma is None and bare_checker == "check_rref_solution":
         ma = parse_vector_or_multiset_literal(ans_norm, sp)
     if me is not None and ma is not None:
@@ -7614,6 +7634,19 @@ def verify_linalg_answer(
                 expected_answer=exp_raw,
                 zh=zh,
             )
+        if domain_e or domain_a:
+            substitutions = _domain_substitutions(me, ma, domain_e, domain_a, question, ctx)
+            if substitutions is None:
+                return _sv_fail(
+                    primary_code,
+                    details="矩阵元素或倍数引入了额外的定义域限制。",
+                    tier="stem_univ_linalg",
+                    expected_answer=exp_raw,
+                    zh=zh,
+                )
+            if substitutions:
+                me = me.xreplace(substitutions)
+                ma = ma.xreplace(substitutions)
         if _mat_zero(me - ma):
             return _sv_ok("stem_univ_linalg", "矩阵精确匹配。", exp_raw, ans_raw)
         if bare_checker == "check_rref_solution" and _is_ref_only(ma, sp):
