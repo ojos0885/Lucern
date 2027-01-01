@@ -2508,6 +2508,12 @@ def test_junior_combination_clues_do_not_repeat_an_answer_component():
     assert _check_chemistry_combination_clues(JUNIOR) == Counter(banks=5486, boss=1820)
 
 
+def test_senior_combination_clues_do_not_repeat_an_answer_component():
+    assert _check_chemistry_combination_clues(HIGH) == Counter(
+        banks=7982, variants=25792, boss=2860
+    )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
