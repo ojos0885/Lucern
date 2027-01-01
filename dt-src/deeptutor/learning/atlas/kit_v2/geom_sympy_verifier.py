@@ -458,6 +458,45 @@ def _norm_constraint_kind(raw: Any) -> str:
     return _CONSTRAINT_KIND_ALIASES.get(k, k)
 
 
+def _finite_geom_number(value: Any) -> bool:
+    """Filter non-finite and non-decimal claims before any tolerance comparison."""
+    if type(value) is int:
+        return value.bit_length() <= 1023
+    if type(value) is float:
+        return math.isfinite(value)
+    if not isinstance(value, str) or len(value) > 96:
+        return False
+    token = value.strip()
+    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?", token):
+        return False
+    number = float(token)
+    return math.isfinite(number) and (
+        number != 0.0 or not re.search(r"[1-9]", token.lower().partition("e")[0])
+    )
+
+
+def _finite_geom_claims(constraints: Sequence[Mapping[str, Any]]) -> bool:
+    for c in constraints:
+        if not isinstance(c, Mapping):
+            return False
+        kind = _norm_constraint_kind(c.get("kind"))
+        if kind in {"angle_deg", "distance"}:
+            fields = ("value",)
+        elif kind == "tangent_circle":
+            fields = ("r", "radius")
+        elif kind in {"conic_on_curve", "conic_tangent"}:
+            fields = ("slope",) if c.get("equation") else ("cx", "cy", "r", "p", "a", "b", "slope")
+        elif kind == "fn_tangent":
+            fields = ("x0", "slope", "y0")
+        elif kind == "definite_integral":
+            fields = ("a", "b", "value")
+        else:
+            continue
+        if any(not _finite_geom_number(c[field]) for field in fields if field in c):
+            return False
+    return True
+
+
 def _eval_constraint_residual_readonly(
     c: Mapping[str, Any],
     sol: Any,
@@ -624,7 +663,12 @@ def verify_and_repair_geom_scene(
     try:
         items = list(constraints or ())
         all_constraints = [*items, *(scene.get("sympy_constraints") or ())]
-        if len(all_constraints) > 128 or not math.isfinite(tol) or tol <= 0:
+        if (
+            len(all_constraints) > 128
+            or not math.isfinite(tol)
+            or tol <= 0
+            or not _finite_geom_claims(all_constraints)
+        ):
             return _geom_failure("INVALID_GEOM_EXPRESSION")
         formulas = [
             str(c[key]) for c in all_constraints for key in ("fn", "equation") if c.get(key)
@@ -693,6 +737,8 @@ def _check_geom_scene(
     embedded = working.pop("sympy_constraints", None)
     if isinstance(embedded, list):
         raw_constraints.extend(c for c in embedded if isinstance(c, Mapping))
+    if not _finite_geom_claims(raw_constraints):
+        return _geom_failure("INVALID_GEOM_EXPRESSION")
 
     checks: list[SymPyCheck] = []
     repairs: list[SymPyRepair] = []
