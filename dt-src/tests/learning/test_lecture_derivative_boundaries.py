@@ -325,3 +325,30 @@ async def test_one_sided_boundary_remains_a_valid_endpoint_but_not_a_stationary_
     assert values["global_min"]["x"] == "0"
     assert values["global_min"]["source"] == "endpoint"
     assert values["global_max"]["x"] == "2"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("expr", "constant"),
+    [
+        ("1/x", False),
+        ("x^3/x", False),
+        (r"\sqrt{x^2-2x+1}", False),
+        ("x/x", True),
+        ("x-x+1", True),
+    ],
+)
+async def test_empty_stationary_point_list_does_not_certify_global_monotonicity(expr, constant):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的导数与单调性。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert not facts.computed_values["critical_points"]
+    for language in ("zh", "en"):
+        board, _ = lecture._format_verified_derivation_markdown(facts, language)
+        assert "全局单调" not in board
+        assert "无实数驻点" not in board
+        assert "No real stationary points" not in board
+        if constant:
+            assert ("内点" if language == "zh" else "interior point") in board
+        else:
+            assert ("分段" if language == "zh" else "each interval") in board

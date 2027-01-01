@@ -3364,11 +3364,22 @@ def _format_verified_derivation_markdown(
                 crit_lines.append(
                     f"- ${var} = {p['x_latex']}$：$f({p['x_latex']}) = {p['y_latex']}$，$f''({p['x_latex']}) = {p['d2_at_x']}$ → **{tag}**"
                 )
-        crit_block = (
-            "\n".join(crit_lines)
-            if crit_lines
-            else ("- No real stationary points." if is_en else "- 无实数驻点，函数全局单调。")
-        )
+        if crit_lines:
+            crit_block = "\n".join(crit_lines)
+        elif cv.get("derivative") == "0":
+            crit_block = (
+                "- The derivative is zero at every interior point of the original domain."
+                if is_en
+                else "- 原定义域的每个内点都是驻点，导数恒为零。"
+            )
+        else:
+            # An empty root list cannot prove global monotonicity across a
+            # pole, a domain gap, or a point where the derivative is undefined.
+            crit_block = (
+                "- Check the derivative sign separately on each interval of differentiability."
+                if is_en
+                else "- 按定义域和不可导点分段，分别检查导数符号。"
+            )
         extra_calc = ""
         gmax = cv.get("global_max")
         gmin = cv.get("global_min")
