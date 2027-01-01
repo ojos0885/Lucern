@@ -3484,30 +3484,42 @@ def _verify_trig_identity_simplify(
     )
 
 
+def _vector_target(raw: str) -> tuple[str, str]:
+    s = _strip_outer_latex(raw)
+    match = re.fullmatch(r"(?:\\vec\{([a-zA-Z]+)\}|([a-zA-Z]+))\s*=\s*(.+)", s)
+    return (match[1] or match[2], match[3].strip()) if match else ("", s)
+
+
 def _parse_vector_tuple_raw(
     raw_norm: str,
     *,
     allow_complex_i: bool = False,
     bare_e_symbol: bool = False,
+    extended: bool = False,
+    conditions: _Domain | None = None,
 ) -> list[tuple[str, Any]] | None:
-    s = _strip_outer_latex(raw_norm)
-    s = re.sub(r"^(?:\\vec\{[A-Za-z]+\}|[A-Za-z]+)\s*=\s*", "", s).strip()
-    m = re.fullmatch(r"\(([^()]+)\)", s)
-    if not m:
+    _, s = _vector_target(raw_norm)
+    if not s:
         return None
-    parts = _split_top_level(m.group(1), (",", "，"))
-    if len(parts) not in (2, 3):
+    if s[0] + s[-1] == "()" or (extended and s[0] + s[-1] == "[]"):
+        s = s[1:-1]
+    elif not extended:
         return None
-    vals = [
-        (
-            p.strip(),
-            _parse_safe_sympy(p, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol),
+    parts = _split_top_level(s, (",", "，", ";", "；", "、"), keep_empty=True)
+    if len(parts) not in (2, 3) or not all(parts):
+        return None
+    values = []
+    for part in parts:
+        value = _parse_safe_sympy(
+            part,
+            allow_complex_i=allow_complex_i,
+            bare_e_symbol=bare_e_symbol,
+            conditions=conditions,
         )
-        for p in parts
-    ]
-    if any(v is None for _, v in vals):
-        return None
-    return vals
+        if value is None:
+            return None
+        values.append((part, value))
+    return values
 
 
 def _parse_vector_tuple(raw_norm: str) -> list[Any] | None:
@@ -3528,14 +3540,21 @@ def _verify_space_normal_vec(
     subject_id: str,
     zh: bool,
     allow_complex: bool = False,
+    problem_context: dict[str, Any] | None = None,
 ) -> StemVerifyResult | None:
     try:
         import sympy as sp
     except Exception:
         return None
 
-    ve_raw = _parse_vector_tuple_raw(exp_norm, allow_complex_i=allow_complex)
-    va_raw = _parse_vector_tuple_raw(ans_norm, allow_complex_i=allow_complex)
+    exp_domain: _Domain = set()
+    ans_domain: _Domain = set()
+    ve_raw = _parse_vector_tuple_raw(
+        exp_norm, allow_complex_i=allow_complex, extended=True, conditions=exp_domain
+    )
+    va_raw = _parse_vector_tuple_raw(
+        ans_norm, allow_complex_i=allow_complex, extended=True, conditions=ans_domain
+    )
     ve = [v for _, v in ve_raw] if ve_raw is not None else None
     va = [v for _, v in va_raw] if va_raw is not None else None
     is_collinear_mode = (raw_bare_checker == "check_space_normal_vec") or (
@@ -3544,16 +3563,6 @@ def _verify_space_normal_vec(
     )
 
     if ve_raw is not None and va_raw is not None and ve is not None and va is not None:
-        if is_collinear_mode and all(_simplify_checked(x) == 0 for x in va):
-            return _make_math_fail(
-                "hm_normal_vec_zero_or_sign",
-                "法向量或方向向量不能为零向量。"
-                if zh
-                else "Normal or direction vector cannot be the zero vector.",
-                subject_id=subject_id,
-                bare_checker=raw_bare_checker,
-                zh=zh,
-            )
         if len(ve) != len(va):
             return _make_math_fail(
                 _default_error_code(raw_bare_checker, subject_id),
@@ -3562,6 +3571,52 @@ def _verify_space_normal_vec(
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
+        label_e, _ = _vector_target(exp_norm)
+        label_a, _ = _vector_target(ans_norm)
+        if label_e and label_a and label_e != label_a:
+            return _make_math_fail(
+                _default_error_code(raw_bare_checker, subject_id),
+                "向量名称不一致。" if zh else "The vector labels differ.",
+                subject_id=subject_id,
+                bare_checker=raw_bare_checker,
+                zh=zh,
+            )
+        if is_collinear_mode:
+            # A normal may be scaled by any provably nonzero factor. A free
+            # parameter can collapse the submitted direction at some inputs.
+            if sum(_est_terms(v) ** 2 for v in ve + va) > _MUL_TERM_CAP:
+                return None
+            norm_e = sum(v * sp.conjugate(v) for v in ve)
+            norm_a = sum(v * sp.conjugate(v) for v in va)
+            if norm_e.is_zero is True or norm_a.is_zero is True:
+                return _make_math_fail(
+                    "hm_normal_vec_zero_or_sign",
+                    "法向量或方向向量不能为零向量。"
+                    if zh
+                    else "A normal or direction vector must be nonzero.",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            exp_domain.add(("nonzero", norm_e))
+            ans_domain.add(("nonzero", norm_a))
+        if exp_domain or ans_domain:
+            changes = _domain_substitutions(
+                sp.Tuple(*ve), sp.Tuple(*va), exp_domain, ans_domain, q_str, problem_context
+            )
+            if changes is None:
+                return _make_math_fail(
+                    _default_error_code(raw_bare_checker, subject_id),
+                    "请核对分量的定义域及向量是否可能变成零向量。"
+                    if zh
+                    else "Check the domain and possible zero directions.",
+                    subject_id=subject_id,
+                    bare_checker=raw_bare_checker,
+                    zh=zh,
+                )
+            if changes:
+                ve = [v.xreplace(changes) for v in ve]
+                va = [v.xreplace(changes) for v in va]
         if any(
             _zero_equiv_blocked(re_p, ra_p, xe, xa, allow_complex_i=allow_complex, question=q_str)
             for (re_p, xe), (ra_p, xa) in zip(ve_raw, va_raw)
@@ -3632,6 +3687,16 @@ def _verify_space_normal_vec(
                 bare_checker=raw_bare_checker,
                 zh=zh,
             )
+
+    if ve is not None and va is None:
+        # Keep an empty or malformed coordinate out of the generic list path.
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请逐项填写完整的向量坐标。" if zh else "Provide every coordinate of the vector.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
 
     # Scalar dot product / angle sign check
     se = _parse_safe_sympy(exp_norm, allow_complex_i=allow_complex)
@@ -5533,6 +5598,7 @@ def verify_math_school_answer(
             raw_bare_checker=raw_bare_checker,
             subject_id=subject_id,
             zh=zh,
+            problem_context=problem_context,
             allow_complex=allow_complex,
         )
         if v_res is not None:
