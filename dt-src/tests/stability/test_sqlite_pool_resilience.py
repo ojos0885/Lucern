@@ -285,3 +285,59 @@ def test_critical_pressure_releases_other_threads_idle_pages_but_keeps_the_write
                 (2, "preserved"),
             ]
             assert fresh.execute("PRAGMA cache_size").fetchone() == (-2000,)
+
+
+@pytest.mark.parametrize("warm", [False, True])
+@pytest.mark.parametrize("readonly", [False, True])
+def test_lease_allocation_failure_cannot_keep_a_database_checked_out(
+    existing_db, monkeypatch, warm, readonly
+):
+    target = existing_db.as_uri() + "?mode=ro" if readonly else existing_db
+    if warm:
+        with closing(db.connect_sqlite(target, uri=readonly)) as lease:
+            idle = lease._entry
+            assert lease.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+
+    captured = []
+
+    def refuse_lease(entry, bucket):
+        captured.append(entry)
+        raise MemoryError("cannot allocate connection wrapper")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(db, "_PooledSqliteConnection", refuse_lease)
+            with pytest.raises(MemoryError, match="connection wrapper"):
+                db.connect_sqlite(target, uri=readonly)
+        (entry,) = captured
+        if warm:
+            assert entry is idle
+        with db._POOL_REGISTRY_LOCK:
+            assert id(entry) not in db._POOL_REGISTRY
+            assert not entry.checked_out
+            assert entry.key not in db._get_thread_bucket().idle
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            entry.raw_conn.execute("SELECT 1")
+        moved = existing_db.with_suffix(".moved")
+        existing_db.rename(moved)
+        moved.rename(existing_db)
+        with db.open_sqlite(target, uri=readonly) as recovered:
+            assert recovered.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert recovered.execute("PRAGMA user_version").fetchone() == (7,)
+            assert recovered.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        # Even the failing implementation must not leave a Windows handle
+        # on a temporary database after the test.
+        for entry in captured:
+            with db._POOL_REGISTRY_LOCK:
+                db._POOL_REGISTRY.pop(id(entry), None)
+            entry.raw_conn.close()
+
+
+def test_partially_allocated_lease_finalizes_without_proxy_lookup():
+    # __init__ may have failed before installing even the raw connection.
+    partial = object.__new__(db._PooledSqliteConnection)
+    try:
+        partial.__del__()
+    finally:
+        partial._closed = True

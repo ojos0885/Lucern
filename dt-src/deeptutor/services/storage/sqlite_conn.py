@@ -281,6 +281,14 @@ def _close_raw_entry(entry: _PoolEntry, *, checkpoint: bool) -> None:
         pass
 
 
+def _discard_lease(entry: _PoolEntry) -> None:
+    with _POOL_REGISTRY_LOCK:
+        entry.checked_out = False
+        entry.retired = True
+        _POOL_REGISTRY.pop(id(entry), None)
+    _close_raw_entry(entry, checkpoint=False)
+
+
 class _PooledSqliteConnection:
     """Thread-affine proxy over a pooled sqlite3.Connection."""
 
@@ -410,7 +418,9 @@ class _PooledSqliteConnection:
             _close_raw_entry(entry, checkpoint=not checkpoint_attempted)
 
     def __del__(self) -> None:
-        if getattr(self, "_closed", True) or sys.is_finalizing():
+        # Avoid __getattr__ on a partially constructed wrapper. Checkout
+        # still owns the physical connection until __init__ finishes.
+        if self.__dict__.get("_closed", True) or sys.is_finalizing():
             return
         self._closed = True
         entry = getattr(self, "_entry", None)
@@ -418,11 +428,7 @@ class _PooledSqliteConnection:
             return
         try:
             self._close_cursors()
-            with _POOL_REGISTRY_LOCK:
-                entry.checked_out = False
-                entry.retired = True
-                _POOL_REGISTRY.pop(id(entry), None)
-            _close_raw_entry(entry, checkpoint=False)
+            _discard_lease(entry)
         except Exception:
             pass
 
@@ -786,13 +792,12 @@ def connect_sqlite(
                     entry.journal_size_limit_bytes = int(journal_size_limit_bytes)
                 raw_conn.row_factory = row_factory
                 return _PooledSqliteConnection(entry, bucket)  # type: ignore[return-value]
-            except sqlite3.Error:
-                with _POOL_REGISTRY_LOCK:
-                    entry.checked_out = False
-                    entry.retired = True
-                    _POOL_REGISTRY.pop(id(entry), None)
-                _close_raw_entry(entry, checkpoint=False)
+            except BaseException as exc:
+                _discard_lease(entry)
+                if not isinstance(exc, sqlite3.Error):
+                    raise
 
+        entry = None
         connect_kwargs: dict[str, Any] = {
             "timeout": effective_timeout,
             "uri": use_uri,
@@ -841,10 +846,13 @@ def connect_sqlite(
                 _POOL_REGISTRY[id(entry)] = entry
             return _PooledSqliteConnection(entry, bucket)  # type: ignore[return-value]
         except BaseException:
-            try:
-                raw_conn.close()
-            except sqlite3.Error:
-                pass
+            if entry is not None:
+                _discard_lease(entry)
+            else:
+                try:
+                    raw_conn.close()
+                except sqlite3.Error:
+                    pass
             raise
 
     connect_kwargs = {
