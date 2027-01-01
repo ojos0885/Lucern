@@ -21,6 +21,7 @@ import ast
 from collections.abc import Mapping, Sequence
 import copy
 from dataclasses import dataclass, field
+from fractions import Fraction
 import json
 import math
 import operator
@@ -133,6 +134,24 @@ def _is_power(node: ast.AST) -> bool:
     )
 
 
+def _geometry_literal(source: str, node: ast.Constant) -> Fraction:
+    """Retain the decimal token through the numeric limits and SymPy conversion."""
+    text = ast.get_source_segment(source, node) or ""
+    match = re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?", text)
+    if not match or len(text) > 100 or (match[1] and abs(int(match[1])) > 100):
+        raise ValueError("Invalid geometry number")
+    value = Fraction(text)
+    if abs(value) > 10**12:
+        raise ValueError("Number out of range")
+    return value
+
+
+def _outside_geometry_bound(value: sp.Expr, limit: int) -> bool:
+    if not value.is_number:
+        return False
+    return (limit - abs(value)).is_nonnegative is not True
+
+
 def _assert_safe_math_expr(expr: str) -> ast.Expression:
     """Validate every operation before doing any symbolic arithmetic."""
     if (
@@ -142,15 +161,14 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
         or "__" in expr
     ):
         raise ValueError("Invalid mathematical expression")
-    if any(abs(int(exp)) > 100 for exp in re.findall(r"\d[eE]([+-]?\d+)", expr)):
-        raise ValueError("Scientific exponent too large")
+    source = expr.replace("^", "**")
     depth = 0
     for ch in expr:
         depth += (ch == "(") - (ch == ")")
         if not 0 <= depth <= 16:
             raise ValueError("Invalid grouping or excessive nesting")
     try:
-        tree = ast.parse(expr.replace("^", "**"), mode="eval")
+        tree = ast.parse(source, mode="eval")
     except (SyntaxError, RecursionError, ValueError, OverflowError) as exc:
         raise ValueError("Invalid mathematical expression") from exc
     if sum(1 for _ in ast.walk(tree)) > 96:
@@ -162,8 +180,7 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
         if isinstance(node, ast.Name) and not node.id.startswith("_"):
             return
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-            if abs(node.value) > 10**12 or not math.isfinite(node.value):
-                raise ValueError("Number out of range")
+            _geometry_literal(source, node)
             return
         if isinstance(node, ast.BinOp) and type(node.op) in _GEOM_OPS:
             args = [node.left, node.right]
@@ -191,7 +208,7 @@ def _assert_safe_math_expr(expr: str) -> ast.Expression:
             if (
                 isinstance(exponent, ast.Constant)
                 and type(exponent.value) in (int, float)
-                and abs(exponent.value) > _GEOM_MAX_POWER
+                and abs(_geometry_literal(source, exponent)) > _GEOM_MAX_POWER
             ):
                 raise ValueError("Exponent too large")
         for arg in args:
@@ -214,7 +231,9 @@ def _clean_geom_expr(expr_str: str) -> str:
 def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) -> sp.Expr:
     """Interpret a small numeric AST with no Python evaluation or automatic symbols."""
     deadline = time.monotonic() + _GEOM_PARSE_SECONDS
-    tree = _assert_safe_math_expr(_clean_geom_expr(expr_str))
+    raw = _clean_geom_expr(expr_str)
+    tree = _assert_safe_math_expr(raw)
+    source = raw.replace("^", "**")
     names = {name: sp.Symbol(name, real=True) for name in ("x", "y", "z", "t")}
     names.update({"pi": sp.pi, "e": sp.E, "E": sp.E})
 
@@ -232,7 +251,8 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         if time.monotonic() >= deadline:
             raise ValueError("Expression exceeded its time budget")
         if isinstance(node, ast.Constant):
-            return sp.Rational(str(node.value))
+            value = _geometry_literal(source, node)
+            return sp.Rational(value.numerator, value.denominator)
         if isinstance(node, ast.Name):
             return read_name(node.id)
         if isinstance(node, ast.UnaryOp):
@@ -246,10 +266,15 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             args = [interpret(child) for child in node.args]
             function = _GEOM_CALLS[node.func.id][0]
-            if (
-                node.func.id in {"sinh", "cosh", "tanh", "exp"}
-                and args[0].is_number
-                and abs(float(args[0])) > 100
+            if node.func.id in {"log", "ln"}:
+                if any(
+                    v.is_nonpositive or (v.is_number and v.is_positive is not True) for v in args
+                ):
+                    raise ValueError("Logarithms require positive real arguments")
+                if len(args) == 2 and (args[1] - 1).is_zero:
+                    raise ValueError("Invalid logarithm base")
+            if node.func.id in {"sinh", "cosh", "tanh", "exp"} and _outside_geometry_bound(
+                args[0], 100
             ):
                 raise ValueError("Exponential argument too large")
         else:
@@ -257,7 +282,7 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
         if _is_power(node):
             base, exponent = args
             if exponent.is_number:
-                if abs(float(exponent)) > _GEOM_MAX_POWER or (
+                if _outside_geometry_bound(exponent, _GEOM_MAX_POWER) or (
                     base.is_zero and exponent.is_nonpositive
                 ):
                     raise ValueError("Invalid exponent")
