@@ -7192,41 +7192,41 @@
           "error1": "round(0.2*qty,8)"
         }
       },
-      "stem_zh_template": "某温度下水的离子积为10⁻¹²。取 {qty} mL、0.020 mol/L的盐酸，需加0.010 mol/L的氢氧化钠溶液使pH为6。应加多少毫升？",
+      "stem_zh_template": "某温度下水的离子积为10⁻¹²。保持该温度，用浓度近似计算。取 {qty} mL、0.020 mol/L的盐酸，加入0.010 mol/L的氢氧化钠溶液，使混合液的pH为6。需加多少毫升碱液？",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_chem.u07.t03.s4",
-          "prompt_zh": "中和前，所取盐酸含有多少毫摩尔氯化氢？",
+          "prompt_zh": "中和前，按溶质氯化氢计，这份盐酸中溶质的物质的量是多少毫摩尔？",
           "action_zh": "盐酸浓度为0.020 mol/L，乘以体积{qty} mL，得到 {inter1} mmol。",
-          "why_zh": "盐酸浓度为0.020 mol/L，乘以体积{qty} mL。",
+          "why_zh": "氯化氢的物质的量由盐酸浓度和体积决定，浓度的单位换成 mmol/mL 时数值不变。",
           "answer_type": "numeric",
           "expected_answer": "{inter1}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_kw_temp_neutral_ph7"
+            "{error1}": "jc_quant_ratio_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "以毫升乘摩尔每升，结果对应毫摩尔。",
-              "text_zh": "以毫升乘摩尔每升，结果对应毫摩尔。"
+              "prompt_zh": "先把浓度写成每毫升含多少毫摩尔溶质，注意小数点的位置。",
+              "text_zh": "先把浓度写成每毫升含多少毫摩尔溶质，注意小数点的位置。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水的离子积为10⁻¹²时，pH为4的溶液显什么性？",
-              "text_zh": "水的离子积为10⁻¹²时，pH为4的溶液显什么性？",
+              "prompt_zh": "1 mol/L 相当于每毫升含多少毫摩尔溶质？",
+              "text_zh": "1 mol/L 相当于每毫升含多少毫摩尔溶质？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "此温度下pH为4显中性",
-                "B": "此温度下pH为4显酸性"
+                "A": "10 mmol",
+                "B": "1 mmol"
               }
             },
             {
@@ -7242,30 +7242,30 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u07.t03.s4",
-          "prompt_zh": "应加多少毫升？以mL为单位，填写数值。",
-          "action_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。 结果为 {ok} mL。",
-          "why_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。",
+          "prompt_zh": "求为达到指定pH需加入的氢氧化钠溶液体积，以mL为单位。",
+          "action_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 {ok} mL。",
+          "why_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_kw_temp_neutral_ph7",
-            "{w2}": "hc_ph_mix_no_neutralize",
-            "{w3}": "hc_ph_dilute_cross_7"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "formula_misapplied",
+            "{w3}": "hc_conc_dilute_vol_mix"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "温度不是25 °C时，先求题给水的离子积的负对数。",
-              "text_zh": "温度不是25 °C时，先求题给水的离子积的负对数。"
+              "prompt_zh": "先根据该温度下水的离子积判断终态，再列出酸和碱的物质的量关系。",
+              "text_zh": "先根据该温度下水的离子积判断终态，再列出酸和碱的物质的量关系。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水的离子积为10⁻¹²时，pOH为3，pH是多少？",
-              "text_zh": "水的离子积为10⁻¹²时，pOH为3，pH是多少？",
+              "prompt_zh": "在该温度下，某稀溶液的pOH为3。它的pH是多少？",
+              "text_zh": "在该温度下，某稀溶液的pOH为3。它的pH是多少？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
@@ -7277,8 +7277,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。 结果为 {ok} mL。",
-              "text_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。 结果为 {ok} mL。"
+              "prompt_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 {ok} mL。",
+              "text_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 {ok} mL。"
             }
           ],
           "unit_suffix": "mL"
@@ -7296,7 +7296,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某温度下水的离子积为10⁻¹²。取 12 mL、0.020 mol/L的盐酸，需加0.010 mol/L的氢氧化钠溶液使pH为6。应加多少毫升？",
+        "stem_zh": "某温度下水的离子积为10⁻¹²。保持该温度，用浓度近似计算。取 12 mL、0.020 mol/L的盐酸，加入0.010 mol/L的氢氧化钠溶液，使混合液的pH为6。需加多少毫升碱液？",
         "final_answer": "24",
         "expected_answer": "24",
         "final_options": [],
@@ -7305,34 +7305,34 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u07.t03.s4",
-            "prompt_zh": "中和前，所取盐酸含有多少毫摩尔氯化氢？",
+            "prompt_zh": "中和前，按溶质氯化氢计，这份盐酸中溶质的物质的量是多少毫摩尔？",
             "action_zh": "盐酸浓度为0.020 mol/L，乘以体积12 mL，得到 0.24 mmol。",
-            "why_zh": "盐酸浓度为0.020 mol/L，乘以体积12 mL。",
+            "why_zh": "氯化氢的物质的量由盐酸浓度和体积决定，浓度的单位换成 mmol/mL 时数值不变。",
             "answer_type": "numeric",
             "expected_answer": "0.24",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "2.4": "hc_kw_temp_neutral_ph7"
+              "2.4": "jc_quant_ratio_unit_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "以毫升乘摩尔每升，结果对应毫摩尔。",
-                "text_zh": "以毫升乘摩尔每升，结果对应毫摩尔。"
+                "prompt_zh": "确认取用的是酸还是碱，再核对浓度与体积的单位。",
+                "text_zh": "确认取用的是酸还是碱，再核对浓度与体积的单位。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水的离子积为10⁻¹²时，强酸强碱恰好中和且盐不水解，pH是多少？",
-                "text_zh": "水的离子积为10⁻¹²时，强酸强碱恰好中和且盐不水解，pH是多少？",
+                "prompt_zh": "体积用毫升、浓度用摩尔每升，两个数相乘得到的量以什么为单位？",
+                "text_zh": "体积用毫升、浓度用摩尔每升，两个数相乘得到的量以什么为单位？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "中和后pH为7",
-                  "B": "中和后pH为6"
+                  "A": "微摩尔",
+                  "B": "毫摩尔"
                 }
               },
               {
@@ -7348,65 +7348,65 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u07.t03.s4",
-            "prompt_zh": "应加多少毫升？以mL为单位，填写数值。",
-            "action_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。 结果为 24 mL。",
-            "why_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。",
+            "prompt_zh": "应量取多少毫升氢氧化钠溶液才能达到目标pH？",
+            "action_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 24 mL。",
+            "why_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。",
             "answer_type": "numeric",
             "expected_answer": "24",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "12": "hc_kw_temp_neutral_ph7",
-              "6": "hc_ph_mix_no_neutralize",
-              "36": "hc_ph_dilute_cross_7"
+              "12": "domain_boundary_omitted",
+              "6": "formula_misapplied",
+              "36": "hc_conc_dilute_vol_mix"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "温度不是25 °C时，先求题给水的离子积的负对数。",
-                "text_zh": "温度不是25 °C时，先求题给水的离子积的负对数。"
+                "prompt_zh": "根据水的离子积检查终态是否中性，再用碱的浓度求所需体积。",
+                "text_zh": "根据水的离子积检查终态是否中性，再用碱的浓度求所需体积。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水的离子积为10⁻¹²时，pOH为3，pH是多少？",
-                "text_zh": "水的离子积为10⁻¹²时，pOH为3，pH是多少？",
+                "prompt_zh": "水的离子积为10⁻¹²时，稀溶液呈中性应满足下列哪种关系？",
+                "text_zh": "水的离子积为10⁻¹²时，稀溶液呈中性应满足下列哪种关系？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "11",
-                  "B": "9"
+                  "A": "pH比pOH大2",
+                  "B": "pH与pOH相等"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。 结果为 24 mL。",
-                "text_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。 结果为 24 mL。"
+                "prompt_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 24 mL。",
+                "text_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 24 mL。"
               }
             ],
             "unit_suffix": "mL"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。",
-        "action_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。 结果为 24 mL。",
+        "why_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。",
+        "action_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 24 mL。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "温度不是25 °C时，先求题给水的离子积的负对数。中性时氢离子与氢氧根浓度都等于水的离子积的平方根。",
+            "point_zh": "氯化氢的物质的量由盐酸浓度和体积决定，浓度的单位换成 mmol/mL 时数值不变。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。",
+            "point_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×12÷0.010 mL。 结果为 24 mL。",
+            "point_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × 12 ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 24 mL。",
             "required": false
           }
         ],
@@ -7418,17 +7418,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "温度不是25 °C时，先求题给水的离子积的负对数。中性时氢离子与氢氧根浓度都等于水的离子积的平方根。",
+          "point_zh": "氯化氢的物质的量由盐酸浓度和体积决定，浓度的单位换成 mmol/mL 时数值不变。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。",
+          "point_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "该温度下pH为6即中性，两者等物质的量反应，所需体积为0.020×{qty}÷0.010 mL。 结果为 {ok} mL。",
+          "point_zh": "该温度下pH与pOH之和为12，pH为6时二者相等，混合液呈中性。氯化氢与氢氧化钠按1∶1反应。所加碱液体积为 (0.020 × {qty} ÷ 0.010) mL，碱液较稀，所需体积更大。 结果为 {ok} mL。",
           "required": false
         }
       ],
@@ -7446,19 +7446,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_ph_dilute_cross_7"
+          "misconception_code": "hc_conc_dilute_vol_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_ph_mix_no_neutralize"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_kw_temp_neutral_ph7"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,

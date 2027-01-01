@@ -2546,6 +2546,41 @@ def test_dilute_water_product_separates_total_hydrogen_from_water_contribution()
     assert counts == Counter({True: 5, False: 6})
 
 
+def test_nonstandard_neutral_ph_uses_ion_product_then_titrant_volume():
+    k = "h_chem.u07.t03.s4"
+    sp = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for part in (sp, sp["unseen_transfer"]):
+        st = part["steps"][0]
+        assert set(st["distractor_misconceptions"].values()) == {"jc_quant_ratio_unit_err"}
+        assert "毫" in st["hints"][1]["prompt_zh"]
+        assert st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+    assert "小数点" in tree["misconception_index"]["jc_quant_ratio_unit_err"]["socratic_zh"]
+    assert "20 毫升" not in tree["step_branch_index"]["s1"]["everyday_analogy_zh"]
+    volumes = set()
+    for q, _, stem, st, errors in _numeric_error_cases(k):
+        assert "保持该温度" in stem and "10⁻¹²" in stem and "pH为6" in stem
+        assert "0.020 mol/L" in stem and "0.010 mol/L" in stem
+        pkw = int(
+            re.search(r"离子积为10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", stem)[1].translate(
+                str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+            )
+        )
+        endpoint = int(re.search(r"pH为(\d+)", stem)[1])
+        assert 2 * endpoint == pkw
+        assert Fraction(20, 1000) * q == Fraction(10, 1000) * Fraction(st["expected_answer"])
+        assert errors == {
+            q: "domain_boundary_omitted",
+            Fraction(q, 2): "formula_misapplied",
+            3 * q: "hc_conc_dilute_vol_mix",
+        }
+        for value, term in [(q, "等体积"), (Fraction(q, 2), "颠倒"), (3 * q, "总体积")]:
+            assert term in tree["misconception_index"][errors[value]]["socratic_zh"]
+        assert "为12" in st["why_zh"] and "中性" in st["why_zh"] and "1∶1" in st["why_zh"]
+        volumes.add(q)
+    assert volumes == set(range(1, 13))
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
