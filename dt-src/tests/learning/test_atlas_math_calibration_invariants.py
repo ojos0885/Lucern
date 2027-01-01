@@ -9183,3 +9183,40 @@ def test_junior_u06_reflection_fixed_points_and_reachable_shortest_paths():
             assert "垂直" in st and ans == "沿过桥方向平移 $2$ 米"
     assert lines == fixed == {"x", "y", "y=x", "y=-x"}
     assert signs == sides == {True, False} and heights == {-1, 0, 1}
+
+
+def test_bnu_senior_projects_all_three_modelling_chapters_and_advance_reading():
+    from deeptutor.learning.atlas import load_edition_view
+
+    volumes = load_edition_view(_H, "bnu_2019")["volumes"]
+    assert [len(v["chapters"]) for v in volumes] == [8, 6, 7, 2]
+    for volume in volumes:
+        chapters = volume["chapters"]
+        assert [c["chapter_id"] for c in chapters] == [
+            f"ch{n:02}" for n in range(1, len(chapters) + 1)
+        ]
+    for volume, n, label in zip(volumes[:3], (8, 3, 4), "一二三", strict=True):
+        assert volume["chapters"][n - 1]["title_zh"].endswith(f"数学建模活动（{label}）")
+    positions = _edition_positions(_H, "bnu_2019")
+    for tail, loc in {
+        "u02.t10.s1": ("compulsory_1", "ch02"),
+        "u03.t08.s2": ("compulsory_1", "ch05"),
+        "u03.t10.s4": ("compulsory_1", "ch08"),
+        "u08.t02.s1": ("compulsory_1", "ch06"),
+        "u08.t07.s1": ("compulsory_1", "ch07"),
+        "u04.t11.s3": ("compulsory_2", "ch01"),
+        "u05.t07.s2": ("compulsory_2", "ch02"),
+        "u05.t09.s3": ("compulsory_2", "ch03"),
+        "u04.t11.s1": ("compulsory_2", "ch04"),
+        "u10.t09.s1": ("selective_1", "ch01"),
+        "u11.t01.s1": ("selective_1", "ch02"),
+        "u09.t03.s1": ("selective_1", "ch03"),
+        "u10.t09.s3": ("selective_1", "ch04"),
+        "u14.t14.s3": ("selective_1", "ch07"),
+        "u12.t01.s1": ("selective_2", "ch01"),
+        "u13.t02.s2": ("selective_2", "ch02"),
+    }.items():
+        assert positions[f"h_math.{tail}"][:2] == loc, tail
+    assert positions["h_math.u05.t07.s2"][2].startswith("先学和差公式")
+    assert positions["h_math.u05.t10.s2"][2].startswith("先学辅助角")
+    _check_prerequisite_labels(_H, positions)
