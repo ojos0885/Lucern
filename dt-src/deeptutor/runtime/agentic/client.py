@@ -396,6 +396,26 @@ def _extract_pre_output_chunk_error(chunk: Any) -> Exception | None:
     return LLMProviderTransportError(message)
 
 
+async def _close_routed_stream(
+    iterator: Any,
+    raw_stream: Any,
+    on_close: Callable[[], Awaitable[None]] | None,
+) -> None:
+    from deeptutor.core.stream_cleanup import close_stream
+
+    # A cancellation during one release must still unwind the outer owners.
+    try:
+        try:
+            if iterator is not None and iterator is not raw_stream:
+                await close_stream(iterator)
+        finally:
+            await close_stream(raw_stream)
+    finally:
+        if on_close is not None:
+            with contextlib.suppress(Exception):
+                await on_close()
+
+
 class _FailoverStream:
     """Stream wrapper holding pre-first-token primed chunks and forbidding mid-stream failover."""
 
@@ -416,20 +436,12 @@ class _FailoverStream:
         self._on_close = on_close
         self._on_midstream_error = on_midstream_error
         self._closed = False
-        self._client_closed = False
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._raw_stream, name)
 
     def __aiter__(self) -> "_FailoverStream":
         return self
-
-    async def _close_owned_client(self) -> None:
-        if self._client_closed or self._on_close is None:
-            return
-        self._client_closed = True
-        with contextlib.suppress(Exception):
-            await self._on_close()
 
     async def __anext__(self) -> Any:
         if self._closed:
@@ -463,18 +475,11 @@ class _FailoverStream:
 
     async def close(self) -> None:
         if self._closed:
-            await self._close_owned_client()
             return
         self._closed = True
         self._primed.clear()
-        from deeptutor.core.stream_cleanup import close_stream
-
-        try:
-            if self._iterator is not self._raw_stream:
-                await close_stream(self._iterator)
-            await close_stream(self._raw_stream)
-        finally:
-            await self._close_owned_client()
+        release, self._on_close = self._on_close, None
+        await _close_routed_stream(self._iterator, self._raw_stream, release)
 
     async def aclose(self) -> None:
         await self.close()
@@ -494,8 +499,6 @@ async def _prime_failover_stream(
     on_midstream_error: Callable[[Exception], None] | None = None,
 ) -> _FailoverStream:
     """Own the response before acquiring its iterator. Only failover chains read ahead."""
-    from deeptutor.core.stream_cleanup import close_stream
-
     primed: list[Any] = []
     iterator = None
     emitted_output = False
@@ -517,14 +520,8 @@ async def _prime_failover_stream(
             if _chunk_is_terminal(chunk):
                 break
     except BaseException:
-        if iterator is not None and iterator is not raw_stream:
-            with contextlib.suppress(Exception):
-                await close_stream(iterator)
         with contextlib.suppress(Exception):
-            await close_stream(raw_stream)
-        if on_close is not None:
-            with contextlib.suppress(Exception):
-                await on_close()
+            await _close_routed_stream(iterator, raw_stream, on_close)
         raise
     return _FailoverStream(
         primed,

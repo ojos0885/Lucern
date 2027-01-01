@@ -285,3 +285,60 @@ async def test_routed_read_ends_the_response_before_releasing_its_client(end, re
         await stream.aclose()
     assert events == ["read", "reader", "response", "alternate"]
     assert len(recorded) == int(end == "error")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["priming", "open", "concurrent"])
+async def test_interrupted_routed_teardown_still_closes_in_ownership_order(phase):
+    from deeptutor.runtime.agentic.client import _prime_failover_stream
+
+    releasing = asyncio.Event()
+    resume = asyncio.Event()
+    events = []
+
+    class Reader:
+        async def __anext__(self):
+            raise ConnectionResetError("lost before output")
+
+        async def aclose(self):
+            releasing.set()
+            try:
+                await resume.wait()
+            finally:
+                events.append("reader")
+
+    class Response:
+        def __aiter__(self):
+            return Reader()
+
+        async def aclose(self):
+            await asyncio.sleep(0)
+            events.append("response")
+
+    async def release():
+        events.append("alternate")
+
+    async with asyncio.timeout(3):
+        if phase == "priming":
+            work = _prime_failover_stream(Response(), on_close=release)
+        else:
+            stream = await _prime_failover_stream(Response(), read_first=False, on_close=release)
+            work = stream.close()
+        owner = asyncio.create_task(work)
+        other = None
+        try:
+            await releasing.wait()
+            if phase == "concurrent":
+                other = asyncio.create_task(stream.aclose())
+                await asyncio.sleep(0)
+                assert events == []
+                resume.set()
+                await asyncio.gather(owner, other)
+            else:
+                owner.cancel("shutdown")
+                with pytest.raises(asyncio.CancelledError):
+                    await owner
+        finally:
+            resume.set()
+            await asyncio.gather(owner, *([other] if other else []), return_exceptions=True)
+    assert events == ["reader", "response", "alternate"]
