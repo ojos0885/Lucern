@@ -165,3 +165,56 @@ async def test_only_a_failover_chain_reads_ahead(monkeypatch, read_first):
     assert events[-2:] == [("close", "response"), ("close", "alternate")]
     if not read_first:
         await primary.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["lazy", "primed", "in-flight"])
+async def test_closed_routed_stream_drops_prefetch_and_never_reads_again(mode):
+    import weakref
+
+    from deeptutor.runtime.agentic.client import _prime_failover_stream
+
+    reading = asyncio.Event()
+    closed = asyncio.Event()
+    seen = []
+
+    class Frame:
+        choices = [SimpleNamespace(delta=SimpleNamespace(content="buffered"))]
+
+    class Response:
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            reading.set()
+            if mode == "in-flight":
+                await closed.wait()
+            frame = Frame()
+            seen.append(weakref.ref(frame))
+            return frame
+
+        async def aclose(self):
+            closed.set()
+
+    async with asyncio.timeout(2):
+        stream = await _prime_failover_stream(Response(), read_first=mode == "primed")
+        pending = None
+        if mode == "in-flight":
+            pending = asyncio.create_task(anext(stream))
+            await reading.wait()
+        try:
+            await stream.aclose()
+            assert closed.is_set()
+            if pending is not None:
+                with pytest.raises(StopAsyncIteration):
+                    await pending
+            if mode == "primed":
+                assert seen[0]() is None
+            with pytest.raises(StopAsyncIteration):
+                await anext(aiter(stream))
+            assert len(seen) == int(mode != "lazy")
+        finally:
+            closed.set()
+            if pending is not None:
+                await asyncio.gather(pending, return_exceptions=True)
+            await stream.aclose()

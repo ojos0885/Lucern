@@ -432,6 +432,8 @@ class _FailoverStream:
             await self._on_close()
 
     async def __anext__(self) -> Any:
+        if self._closed:
+            raise StopAsyncIteration
         if self._primed:
             chunk = self._primed.popleft()
             if _chunk_has_output(chunk):
@@ -452,6 +454,9 @@ class _FailoverStream:
                     setattr(exc, "retryable", False)
             await self._close_owned_client()
             raise
+        if self._closed:
+            # A pending read may still deliver a buffered frame during close.
+            raise StopAsyncIteration
         if _chunk_has_output(chunk):
             self._emitted_output = True
         return chunk
@@ -461,6 +466,7 @@ class _FailoverStream:
             await self._close_owned_client()
             return
         self._closed = True
+        self._primed.clear()
         from deeptutor.core.stream_cleanup import close_stream
 
         try:
