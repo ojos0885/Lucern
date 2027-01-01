@@ -949,7 +949,15 @@ def verify_and_repair_geom_scene(
         if (
             not formulas
             and not scene.get("invariants")
-            and not any("expr" in node for node in scene.get("nodes") or ())
+            and not scene.get("readouts")
+            and not any(
+                node.get("op") in {"point_expr", "point3_expr"}
+                or any(
+                    field in {"expr", "curve_init"} or str(field).endswith(("_expr", "_exprs"))
+                    for field in node
+                )
+                for node in scene.get("nodes") or ()
+            )
             and not any(c.get("fn_id") for c in all_constraints)
         ):
             return _check_geom_scene(scene, constraints=items, tol=tol)
@@ -2538,6 +2546,29 @@ def _check_geom_scene(
                         message=f"Multi-constraint conflict: after repairing later constraints, '{desc}' failed with residual {res_final:.4e}.",
                         fix_hint="Remove contradictory constraints or make one point dependent via a geometric op.",
                     )
+
+    # A coordinate DSL can produce an undefined node without raising. Never
+    # certify it as a free point merely because no constraint references it.
+    for node in working.get("nodes") or ():
+        if node.get("op") not in {"point_expr", "point3_expr"}:
+            continue
+        target = str(node.get("id") or "")
+        point = sol.nodes.get(target)
+        if point is None or point.state != "ok":
+            _add_failure(
+                checks,
+                diags,
+                name=f"coordinates_{target}",
+                category="geometry",
+                residual=math.inf,
+                tol=tol,
+                expected="finite coordinates",
+                actual="undefined",
+                target=target,
+                code="UNDEFINED_COORDINATES",
+                message=f"Point {target} has an undefined coordinate.",
+                fix_hint="Check coordinate expressions and their real domains.",
+            )
 
     # 4. Evaluate scene invariants with < tol gate
     from .geom_expr import compile_safe_geom_expr
