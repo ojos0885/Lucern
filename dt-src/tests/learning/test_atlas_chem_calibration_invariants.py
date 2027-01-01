@@ -3073,6 +3073,26 @@ def test_oxygen_comparisons_do_not_give_away_the_property_or_the_method():
                 )
 
 
+def test_air_and_oxygen_items_match_physical_conditions_to_each_explanation():
+    notes = _chemistry_explanations(JUNIOR, "u02")
+    assert len(notes) == 157
+    for term, words in (
+        ("250 mL", ("五分之一", "50 mL", "200 mL")),
+        ("外界空气漏入", ("进水体积减小", "偏小")),
+        ("广义的催化剂", ("抑制剂", "加快")),
+        ("100 mL干燥空气", ("21 mL", "79 mL")),
+        ("液态空气分离制氧", ("氧分子", "物理变化")),
+        ("主要改变什么", ("过氧化氢", "理论产氧量")),
+        ("每克制氧剂", ("分母", "投入")),
+    ):
+        assert any(term in q and all(w in t for w in words) for q, t in notes.items()), term
+    for name, condition in (("KClO3", "加热"), ("H2O2", "二氧化锰"), ("KMnO4", "加热")):
+        assert any(
+            name in value and condition in value and r"\uparrow" in value
+            for value in notes.values()
+        )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
