@@ -4223,6 +4223,44 @@ def test_whole_mitotic_cell_and_pole_counts_are_distinct_after_separation():
         )
 
 
+def test_four_c_peak_counts_events_and_needs_morphology_for_staging():
+    k = "h_bio.u04.t04.s3"
+    b = next(r for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    spec = b["spec"]
+    st = spec["unseen_transfer"]["steps"][-1]
+    q = st["prompt_zh"]
+    assert all(s in q for s in ("这批4C细胞", "一个完整细胞核", "染色质松散"))
+    facts, errors, why = _scenario_choices()
+    assert facts[q] == "G2期" and all(t in why[q] for t in ("仅凭", "后期", "两个子核"))
+    sc = next(r for r in spec["variant_pool"]["scenarios"] if r["ok"] == "4C附近的事件数")
+    prompt = sc["sc"]
+    assert "两个2C细胞" in prompt and "一个事件" in prompt
+    assert errors[prompt] == {"2C附近的事件数", "记录的总事件数", "单个细胞实际的核DNA量"}
+    assert all(t in why[prompt] for t in ("多一条", "少两条", "少一", "没有改变"))
+    markers = {
+        "G1期": "复制前",
+        "后期": "分向两极",
+        "末期": "几个子核",
+        "2C附近的事件数": "两条记录",
+        "记录的总事件数": "几个事件",
+        "单个细胞实际的核DNA量": "实际的DNA量",
+    }
+    for part in (spec, spec["unseen_transfer"]):
+        step = part["steps"][-1]
+        for key, code in step["distractor_misconceptions"].items():
+            val = step["options"][key].format(**sc)
+            assert (
+                markers[val] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    for seed in range(N_SEEDS):
+        step = _sample(b, seed).steps[-1]
+        tip = step.hints[0].prompt_zh
+        assert "4C峰不能" not in tip and "G2期" not in tip and "有丝分裂中期" not in tip
+        assert tip == next(
+            sc["clue"] for sc in spec["variant_pool"]["scenarios"] if step.prompt_zh == sc["sc"]
+        )
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4521,10 +4559,13 @@ def test_fixed_cell_cycles_and_chromosome_counts():
             "一个正常细胞已完成核DNA复制，一条由两条姐妹染色单体组成的染色体中含有几个双链DNA分子？": F(
                 d["S_end"][1], d["S_end"][0]
             ),
-            "仅按单个细胞的核DNA含量，哪两个阶段通常难以区分？": "G2期和有丝分裂中期",
-            "二倍体细胞的G1期核DNA含量为2C，复制结束时达到多少？": F(d["S_end"][1], 4),
-            "若将两个未分开的2C细胞当一个记录，哪一峰可能被高估？": 2 + 2,
-            "二倍体有丝分裂细胞群经处理后4C细胞比例升高，显微镜下多数染色质仍松散，核膜完整，尚未出现分裂染色体。最符合哪一阶段积累？": "G2期",
+            "正常二倍体细胞在有丝分裂的细胞周期中，仅凭每个细胞的核DNA总量，通常难以区分哪两个阶段？": "G2期和有丝分裂中期",
+            "正常二倍体细胞在G1期的核DNA含量为2C。经过一次完整的S期，到G2期每个细胞的核DNA含量是多少？": F(
+                d["S_end"][1], 4
+            ),
+            "统计二倍体细胞的核DNA含量时，信号与DNA量成正比。若两个2C细胞的信号相加却只记作一个事件，哪一峰可能被高估？": 2
+            + 2,
+            "正常二倍体细胞群的G1期核DNA量为2C。按单个细胞统计，4C细胞比例升高。进一步观察这批4C细胞，多数只有一个完整细胞核，染色质松散，未见凝缩的染色体。最符合哪一阶段的细胞比例增加？": "G2期",
         }
     )
 
@@ -6651,7 +6692,7 @@ def test_fixed_additional_contexts():
             "学生统计了三个不同面积的视野，分别有一百、二百、三百个完整细胞，分裂期细胞分别为十个、二十个、十五个。按本次观察的全部细胞合并计算，分裂期细胞占比是多少？": F(
                 10 + 20 + 15, 100 + 200 + 300
             ),
-            "某二倍体细胞群有两个核DNA含量峰，分别为2C和4C。单个细胞在复制前是2C，仪器误将两个复制前细胞同时作为一个事件记录。哪一统计结果会直接偏高？": 2
+            "正常二倍体细胞群的核DNA含量分布有2C和4C两峰。仪器误把两个2C细胞的信号相加，合记为一个事件。与两个细胞分别记录相比，哪一项直接偏高？": 2
             + 2,
             "某组织一周内只有分裂和凋亡会改变细胞数量，期初和期末细胞数相同。若期间凋亡了八百个细胞，正常一分为二的细胞分裂共发生多少次？": 800
             // (2 - 1),
