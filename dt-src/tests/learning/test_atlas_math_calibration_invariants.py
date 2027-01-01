@@ -9091,3 +9091,66 @@ def test_junior_u06_angle_bisectors_perpendicular_bisectors_and_loci():
         else:
             assert "中垂线" in st and int(ans) == sum(v)
     assert heights == {1, 2} and axes == {"0", "2", "4"} and intersections == {0, 1, 2}
+
+
+def test_junior_u06_reflection_fixed_points_and_reachable_shortest_paths():
+    from fractions import Fraction
+
+    lines = set()
+    fixed = set()
+    signs = set()
+    sides = set()
+    heights = set()
+    for item in _unit_questions(_J, 6, "t09.s1", "t09.s2", "t09.s3", "t12.s3", "t12.s4"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        why = item["steps"][-1]["action_zh"]
+        v = list(map(int, re.findall(r"-?\d+", st)))
+        if ".boss10" in item["problem_id"]:
+            _, h, x, b, *_ = v
+            a, t, _ = item["steps"]
+            assert min(h, b, x) > 0
+            assert int(a["options"][a["expected_answer"]]) == -h
+            assert Fraction(t["options"][t["expected_answer"]]) == Fraction(x * h, h + b)
+            heights.add((h > b) - (h < b))
+            if "最小" in st:
+                assert "之间" in why and int(ans) ** 2 == x * x + (h + b) ** 2
+            else:
+                assert x == 2 * v[-1] and int(ans) == h + b
+        elif "P(" in st and ans.startswith("$("):
+            x, y = v
+            axis = re.search(r"关于\s*(?:直线 )?\$([^$]+)\$", st)[1]
+            lines.add(axis)
+            p, q = {"x": (x, -y), "y": (-x, y), "y=x": (y, x), "y=-x": (-y, -x)}[axis]
+            if (p, q) == (x, y):
+                fixed.add(axis)
+            assert ans == f"$({p},{q})$"
+        elif "求 $a$" in st:
+            x, _, y, _ = v
+            assert int(ans) + x == -y and "代" in why
+            signs.add(int(ans) > 0)
+        elif "求 $b$" in st:
+            assert 2 * Fraction(ans) - 3 == 2
+        elif "y=-x" in st:
+            assert ans == "$(-3,-2)$"
+        elif "直线 $x=" in st:
+            x, _, m = v
+            assert x + int(ans) == 2 * m
+        elif "关于 $y$ 轴" in st:
+            assert int(ans) == -v[0]
+        elif "PA+PB" in st:
+            _, a, x, b = v
+            assert a * b != 0 and int(ans) ** 2 == x * x + (abs(a) + abs(b)) ** 2
+            sides.add(a * b > 0)
+            assert ("异侧" if a * b < 0 else "同侧") in why and "线段" in why and "交点" in why
+        elif "镜像" in st:
+            assert int(ans) == 2 * v[0]
+        elif "坐标" in st:
+            _, width, _, y, x, b = v
+            assert y < 0 < width < b and "允许" in st and "交点" in why
+            assert (int(ans) - width) ** 2 == x * x + (b - y - width) ** 2
+        else:
+            assert "垂直" in st and ans == "沿过桥方向平移 $2$ 米"
+    assert lines == fixed == {"x", "y", "y=x", "y=-x"}
+    assert signs == sides == {True, False} and heights == {-1, 0, 1}
