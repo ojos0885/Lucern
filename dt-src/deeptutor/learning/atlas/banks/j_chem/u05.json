@@ -9114,7 +9114,7 @@
           "checker": "check_jchem_numeric_ratio",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "coefficient_dropped",
+            "{w1}": "hc_atom_not_balanced",
             "{w2}": "jc_quant_ratio_unit_err",
             "{w3}": "formula_misapplied"
           },
@@ -9349,7 +9349,7 @@
             "checker": "check_jchem_numeric_ratio",
             "options": [],
             "distractor_misconceptions": {
-              "12": "coefficient_dropped",
+              "12": "hc_atom_not_balanced",
               "36": "jc_quant_ratio_unit_err",
               "48": "formula_misapplied"
             },
@@ -9456,7 +9456,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "coefficient_dropped"
+          "misconception_code": "hc_atom_not_balanced"
         }
       ]
     },

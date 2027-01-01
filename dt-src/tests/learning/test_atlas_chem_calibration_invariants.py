@@ -1991,7 +1991,7 @@ def test_numeric_feedback_before_matrix_stays_with_current_reactants():
         "j_chem.u05.t04.s1": (
             (2, 1, 3, 4),
             [
-                ("coefficient_dropped", "镁原子"),
+                ("hc_atom_not_balanced", "镁原子"),
                 ("jc_quant_ratio_unit_err", "反应物总数"),
                 ("formula_misapplied", "氧气的下标"),
             ],
@@ -2350,9 +2350,9 @@ def test_bond_energies_cover_both_signs_and_diagnose_which_term_was_reversed():
         delta = absorbed - released
         assert step["expected_answer"] == f"{delta:+d}" and delta != 0
         labels = {
-            -delta: wrong_sign,
+            -delta: "hc_hess_law_rev_sign",
             absorbed + released: "formula_misapplied",
-            -absorbed - released: "sign_inversion",
+            -absorbed - released: wrong_sign,
         }
         assert errors == labels
         assert step["distractor_misconceptions"] == _signed_energy_mistakes(
@@ -2371,9 +2371,9 @@ def test_bond_energies_cover_both_signs_and_diagnose_which_term_was_reversed():
         }
     tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
     for code, word in [
-        (wrong_sign, "反过来"),
+        ("hc_hess_law_rev_sign", "反过来"),
         ("formula_misapplied", "成键也"),
-        ("sign_inversion", "断键也"),
+        (wrong_sign, "断键也"),
     ]:
         assert word in tree["misconception_index"][code]["socratic_zh"]
 
@@ -2397,7 +2397,7 @@ def test_cation_counts_offer_distinct_shell_neutral_and_sign_errors():
         assert errors == {
             z: "jc_ion_diagram_neutral_mix",
             z - (2 if lost == 1 else 1): "jc_electron_shell_rule_err",
-            z + lost: "sign_inversion",
+            z + lost: "hc_nuclide_mass_num_err",
         }
         assert "基态" in stem and "全部最外层" in stem
         assert sum(0 < n < z for n in errors) == 1
@@ -2407,14 +2407,14 @@ def test_cation_counts_offer_distinct_shell_neutral_and_sign_errors():
     for code, fragment in [
         ("jc_ion_diagram_neutral_mix", "相等"),
         ("jc_electron_shell_rule_err", "内层"),
-        ("sign_inversion", "加上正电荷数"),
-        ("domain_boundary_omitted", "最外层"),
+        ("hc_nuclide_mass_num_err", "加上正电荷数"),
+        ("jc_electron_shell_rule_err", "最外层"),
     ]:
         assert fragment in tree["misconception_index"][code]["socratic_zh"]
     sp = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
     for p in (sp, sp["unseen_transfer"]):
         assert set(p["steps"][0]["distractor_misconceptions"].values()) == {
-            "domain_boundary_omitted"
+            "jc_electron_shell_rule_err"
         }
 
 
@@ -2463,7 +2463,7 @@ def test_gas_scaling_checks_given_volume_instead_of_assuming_one_mole():
         assert "标准状况" in st["why_zh"] and "22.4 L/mol" in st["why_zh"]
         assert all(re.fullmatch(r"\d+", label) for label in st["distractor_misconceptions"])
         assert errors == {
-            12 * volume: "coefficient_dropped",
+            12 * volume: "jc_quant_ratio_unit_err",
             volume * (12 - Fraction(str(n))): "formula_misapplied",
             volume: "hc_avogadro_tp_cond_miss",
         }
@@ -2481,7 +2481,7 @@ def test_gas_scaling_checks_given_volume_instead_of_assuming_one_mole():
         }
     tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
     for code, word in [
-        ("coefficient_dropped", "全部气体"),
+        ("jc_quant_ratio_unit_err", "全部气体"),
         ("formula_misapplied", "差值"),
         ("hc_avogadro_tp_cond_miss", "总体积"),
     ]:
@@ -2551,7 +2551,7 @@ def test_dilute_water_product_separates_total_hydrogen_from_water_contribution()
             assert Fraction(1, 10**answer) == oh
             assert (answer > 7) == acid
             assert errors == {
-                ph: "hc_water_ion_suppress_err" if acid else "domain_boundary_omitted",
+                ph: "hc_water_ion_suppress_err" if acid else "hc_ph_mix_no_neutralize",
                 7: "hc_kw_temp_neutral_ph7",
                 (ph + 14 if acid else ph - 7): "formula_misapplied",
             }
@@ -2592,7 +2592,7 @@ def test_nonstandard_neutral_ph_uses_ion_product_then_titrant_volume():
         assert 2 * endpoint == pkw
         assert Fraction(20, 1000) * q == Fraction(10, 1000) * Fraction(st["expected_answer"])
         assert errors == {
-            q: "domain_boundary_omitted",
+            q: "hc_ph_mix_no_neutralize",
             Fraction(q, 2): "formula_misapplied",
             3 * q: "hc_conc_dilute_vol_mix",
         }
@@ -2838,7 +2838,7 @@ def test_carbonate_titration_endpoints_compare_incremental_volumes():
 def test_charge_balance_counts_valence_and_separates_hydrolysis_from_neutral_titration():
     charge = "hc_charge_not_balanced"
     units = "jc_quant_ratio_unit_err"
-    omitted = "domain_boundary_omitted"
+    omitted = "hc_conc_dilute_vol_mix"
     counts = Counter()
     for i in (1, 2, 3):
         k = f"h_chem.u07.t08.s{i}"
@@ -2847,7 +2847,11 @@ def test_charge_balance_counts_valence_and_separates_hydrolysis_from_neutral_tit
             result = Fraction(st["expected_answer"])
             if i == 1:
                 assert "中性" in stem and result - a == 2 * q
-                assert errors == {q + a: charge, 2 * (q + a): "formula_misapplied", a: omitted}
+                assert errors == {
+                    q + a: charge,
+                    2 * (q + a): "formula_misapplied",
+                    a: "hc_hydrolysis_ion_order",
+                }
             elif i == 2:
                 assert "仅由醋酸钠和水" in stem and "500 mL" in stem
                 assert result * Fraction(500, 1000) == q
@@ -3334,6 +3338,49 @@ def test_gold_foil_deflection_separates_the_diffuse_and_nuclear_models():
             assert "带正电" in q and answer == "原子核带正电"
             seen.add("charge")
     assert seen == {"diffuse", "charge", "很小", "很小的区域"}
+
+
+@pytest.mark.parametrize("subject", [JUNIOR, HIGH])
+def test_numeric_feedback_bridges_refer_to_science_or_arithmetic(subject):
+    """Inspect the learner's immediate feedback as well as the offline question."""
+    expected = {
+        "j_chem.u05.t04.s1": {"hc_atom_not_balanced": "原子总数"},
+        "h_chem.u02.t07.s3": {"jc_quant_ratio_unit_err": "基准"},
+        "h_chem.u03.t05.s2": {
+            "hc_nuclide_mass_num_err": "阳离子",
+            "jc_electron_shell_rule_err": "最外层",
+        },
+        "h_chem.u05.t01.s2": {
+            "hc_bond_energy_sign_swap": "断键",
+            "hc_hess_law_rev_sign": "目标方程",
+        },
+        "h_chem.u07.t03.s1": {"hc_ph_mix_no_neutralize": "OH"},
+        "h_chem.u07.t03.s4": {"hc_ph_mix_no_neutralize": "酸碱混合"},
+        "h_chem.u07.t08.s1": {"hc_hydrolysis_ion_order": "多价离子"},
+        "h_chem.u07.t08.s2": {"hc_conc_dilute_vol_mix": "体积"},
+        "h_chem.u07.t08.s3": {"hc_conc_dilute_vol_mix": "体积"},
+    }
+    off_topic = re.compile(r"求导|导数|(?<!体)积分|换元|定义域|端点开闭|根号非负|\\varphi|du=")
+    checked = Counter()
+    for sp in _banks(subject):
+        k = sp["sub_kc_id"]
+        routes = expected.get(k, {})
+        for part in (sp, sp["unseen_transfer"]):
+            labels = set()
+            for st in part["steps"]:
+                if st["answer_type"] != "numeric":
+                    continue
+                for code in set(st["distractor_misconceptions"].values()):
+                    meta = validate_misconception_metadata(code, context_id=k)
+                    bridge = meta["bridge_zh"]
+                    assert bridge and not off_topic.search(bridge), (k, code, bridge)
+                    if code in routes:
+                        assert routes[code] in bridge, (k, code, bridge)
+                        labels.add(code)
+            assert labels == routes.keys(), (k, labels, routes)
+            if routes:
+                checked[k] += 1
+    assert checked == Counter({k: 2 for k in expected if k.startswith(subject + ".")})
 
 
 def _visible_labels(raw):

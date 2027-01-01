@@ -1250,12 +1250,12 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_bond_energy_sign_swap",
+            "{w1}": "hc_hess_law_rev_sign",
             "{w2}": "formula_misapplied",
-            "{w3}": "sign_inversion",
-            "{w1_value}": "hc_bond_energy_sign_swap",
+            "{w3}": "hc_bond_energy_sign_swap",
+            "{w1_value}": "hc_hess_law_rev_sign",
             "{w2_value}": "formula_misapplied",
-            "{w3_value}": "sign_inversion"
+            "{w3_value}": "hc_bond_energy_sign_swap"
           },
           "hints": [
             {
@@ -1360,10 +1360,10 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "+240": "hc_bond_energy_sign_swap",
+              "+240": "hc_hess_law_rev_sign",
               "+1120": "formula_misapplied",
-              "-1120": "sign_inversion",
-              "240": "hc_bond_energy_sign_swap",
+              "-1120": "hc_bond_energy_sign_swap",
+              "240": "hc_hess_law_rev_sign",
               "1120": "formula_misapplied"
             },
             "hints": [
@@ -1465,13 +1465,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hc_bond_energy_sign_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_bond_energy_sign_swap"
+          "misconception_code": "hc_hess_law_rev_sign"
         }
       ]
     },

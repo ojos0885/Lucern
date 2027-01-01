@@ -11936,7 +11936,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "domain_boundary_omitted"
+            "{error1}": "jc_electron_shell_rule_err"
           },
           "hints": [
             {
@@ -11981,7 +11981,7 @@
           "distractor_misconceptions": {
             "{w1}": "jc_ion_diagram_neutral_mix",
             "{w2}": "jc_electron_shell_rule_err",
-            "{w3}": "sign_inversion"
+            "{w3}": "hc_nuclide_mass_num_err"
           },
           "hints": [
             {
@@ -12042,7 +12042,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "20": "domain_boundary_omitted"
+              "20": "jc_electron_shell_rule_err"
             },
             "hints": [
               {
@@ -12087,7 +12087,7 @@
             "distractor_misconceptions": {
               "20": "jc_ion_diagram_neutral_mix",
               "19": "jc_electron_shell_rule_err",
-              "22": "sign_inversion"
+              "22": "hc_nuclide_mass_num_err"
             },
             "hints": [
               {
@@ -12181,7 +12181,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hc_nuclide_mass_num_err"
         },
         {
           "is_correct": false,

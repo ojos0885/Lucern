@@ -5505,7 +5505,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "domain_boundary_omitted",
+            "{w1}": "hc_ph_mix_no_neutralize",
             "{w2}": "hc_kw_temp_neutral_ph7",
             "{w3}": "formula_misapplied"
           },
@@ -5609,7 +5609,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "13": "domain_boundary_omitted",
+              "13": "hc_ph_mix_no_neutralize",
               "7": "hc_kw_temp_neutral_ph7",
               "6": "formula_misapplied"
             },
@@ -5716,7 +5716,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hc_ph_mix_no_neutralize"
         }
       ]
     },
@@ -7250,7 +7250,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "domain_boundary_omitted",
+            "{w1}": "hc_ph_mix_no_neutralize",
             "{w2}": "formula_misapplied",
             "{w3}": "hc_conc_dilute_vol_mix"
           },
@@ -7356,7 +7356,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "12": "domain_boundary_omitted",
+              "12": "hc_ph_mix_no_neutralize",
               "6": "formula_misapplied",
               "36": "hc_conc_dilute_vol_mix"
             },
@@ -7458,7 +7458,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hc_ph_mix_no_neutralize"
         },
         {
           "is_correct": true,
@@ -22181,7 +22181,7 @@
           "distractor_misconceptions": {
             "{w1}": "hc_charge_not_balanced",
             "{w2}": "formula_misapplied",
-            "{w3}": "domain_boundary_omitted"
+            "{w3}": "hc_hydrolysis_ion_order"
           },
           "hints": [
             {
@@ -22287,7 +22287,7 @@
             "distractor_misconceptions": {
               "31": "hc_charge_not_balanced",
               "62": "formula_misapplied",
-              "18": "domain_boundary_omitted"
+              "18": "hc_hydrolysis_ion_order"
             },
             "hints": [
               {
@@ -22376,7 +22376,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hc_hydrolysis_ion_order"
         },
         {
           "is_correct": true,
@@ -22490,7 +22490,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "domain_boundary_omitted",
+            "{w1}": "hc_conc_dilute_vol_mix",
             "{w2}": "hc_material_proton_bal_err",
             "{w3}": "jc_quant_ratio_unit_err"
           },
@@ -22596,7 +22596,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "12": "domain_boundary_omitted",
+              "12": "hc_conc_dilute_vol_mix",
               "48": "hc_material_proton_bal_err",
               "0.024": "jc_quant_ratio_unit_err"
             },
@@ -22704,7 +22704,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hc_conc_dilute_vol_mix"
         }
       ]
     },
@@ -22803,7 +22803,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "domain_boundary_omitted",
+            "{w1}": "hc_conc_dilute_vol_mix",
             "{w2}": "jc_quant_ratio_unit_err",
             "{w3}": "hc_charge_not_balanced"
           },
@@ -22909,7 +22909,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "13": "domain_boundary_omitted",
+              "13": "hc_conc_dilute_vol_mix",
               "0.13": "jc_quant_ratio_unit_err",
               "260": "hc_charge_not_balanced"
             },
@@ -23005,7 +23005,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "hc_conc_dilute_vol_mix"
         },
         {
           "is_correct": false,

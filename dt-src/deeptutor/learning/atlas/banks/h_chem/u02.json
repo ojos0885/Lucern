@@ -19662,7 +19662,7 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "coefficient_dropped",
+            "{w1}": "jc_quant_ratio_unit_err",
             "{w2}": "formula_misapplied",
             "{w3}": "hc_avogadro_tp_cond_miss"
           },
@@ -19768,7 +19768,7 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "1920": "coefficient_dropped",
+              "1920": "jc_quant_ratio_unit_err",
               "640": "formula_misapplied",
               "160": "hc_avogadro_tp_cond_miss"
             },
@@ -19871,7 +19871,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "coefficient_dropped"
+          "misconception_code": "jc_quant_ratio_unit_err"
         },
         {
           "is_correct": true,
