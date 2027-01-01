@@ -2894,6 +2894,78 @@ def test_piston_expansion_requires_a_moving_boundary_and_water_column_pressure_d
         assert code == next(r["misconception_code"] for r in tr["final_options"] if r["key"] == key)
 
 
+def _chemistry_explanations(subject, unit):
+    """Pair each component with the same explanation across combinations and transfers."""
+    notes = {}
+    early = []
+
+    def record(k, stem, answer, reason):
+        def split(text):
+            return tuple(v.strip() for v in re.split("[①②③④]", text)[1:])
+
+        questions = split(stem)
+        labels = split(answer)
+        points = split(reason)
+        assert len(questions) == len(labels) == len(points) >= 2, (k, stem, reason)
+        for q, label, point in zip(questions, labels, points, strict=True):
+            assert point and point != label and point.endswith("。"), (k, q, point)
+            assert notes.setdefault(q, (label, point)) == (label, point), (k, q, point)
+
+    for sp in _all_chem_questions(subject):
+        k = sp["sub_kc_id"]
+        pool = sp["variant_pool"]
+        if not k.startswith(subject + "." + unit + ".") or not pool.get("scenarios"):
+            continue
+        step = sp["steps"][-1]
+        assert step["why_zh"] == sp["concept_rubric"][1]["point_zh"] == "{reason}"
+        assert "{reason}" in step["action_zh"] == step["hints"][2]["text_zh"]
+        for scenario in pool["scenarios"]:
+            if "reason" in scenario:
+                reason = scenario["reason"]
+            else:
+                assert pool["derived"]["reason"] == "reason_by_note[note]"
+                reason = pool["params"]["reason_by_note"][0][scenario["note"]]
+            record(k, scenario["sc"], scenario["ok"], reason)
+        transfer = sp["unseen_transfer"]
+        step = transfer["steps"][-1]
+        assert step["why_zh"] == transfer["concept_rubric"][1]["point_zh"] == transfer["why_zh"]
+        assert step["why_zh"] in step["action_zh"] == step["hints"][2]["text_zh"]
+        record(k, transfer["stem_zh"], transfer["final_answer"], step["why_zh"])
+        for part in (sp, transfer):
+            early.extend((k, st) for st in part["steps"][:-1])
+    for k, step in early:
+        q = step["prompt_zh"]
+        if q in notes:
+            label, point = notes[q]
+            assert step["options"][step["expected_answer"]] == label, (k, q, label)
+            assert (
+                point == step["why_zh"]
+                and label in step["action_zh"]
+                and point in step["action_zh"] == step["hints"][2]["text_zh"]
+            ), (k, q, step)
+    return {q: point for q, (_, point) in notes.items()}
+
+
+def test_junior_intro_observations_explain_each_component():
+    notes = _chemistry_explanations(JUNIOR, "u01")
+    assert len(notes) == 128
+    for q, terms in (
+        ("用铜制作导线主要利用什么性质？", ("电流", "发热")),
+        ("只观察到两种有色液体混合后颜色改变，能否直接确认发生化学变化？", ("叠加", "新物质")),
+        ("用烧杯检验蜡烛燃烧产物时，烧杯原先潮湿会干扰对哪种产物的判断？", ("水珠", "原来")),
+        (
+            "量筒先仰视读数，倒出液体后俯视读数，实际倒出量比读数之差怎样？",
+            ("初读数偏小", "终读数偏大", "偏小"),
+        ),
+        ("物码放反，砝码20 g、游码1 g，物体实际质量是多少？", ("右盘", "19 g")),
+        (
+            "一定量空气封在水平放置的活塞筒内，活塞可自由滑动，外界压强不变。用手捂暖筒身使空气升温，重新平衡后空气的体积怎样变化？",
+            ("膨胀", "体积不变", "压强"),
+        ),
+    ):
+        assert all(term in notes[q] for term in terms), (q, notes[q])
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
