@@ -8530,3 +8530,73 @@ def test_senior_u06_complex_displacements_midpoints_and_nearest_points():
                 assert int(ans) == abs(z1 - z2)
     assert coord_types == {"real", "imag", "complex"}
     assert regimes == set(itertools.product((False, True), (-1, 0, 1)))
+
+
+def test_junior_u06_congruent_vertices_order_ambiguity_and_reflection():
+    sides = set()
+    ranks = set()
+    for item in _unit_questions(_J, 6, "t04.s1", "t04.s2", "t04.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        vals = list(map(int, re.findall(r"\d+", st)))
+        if ".boss04" in item["problem_id"]:
+            a, b, c = vals[:3]
+            assert 0 < a < b < c < a + b
+            x, y, _ = item["steps"]
+            assert int(x["options"][x["expected_answer"]]) == c
+            assert int(y["options"][y["expected_answer"]]) == a + b + c
+            for step in (x, y):
+                ok = int(step["options"][step["expected_answer"]])
+                assert all(
+                    abs(int(v) - ok) > ok / 100
+                    for k, v in step["options"].items()
+                    if k != step["expected_answer"]
+                )
+            if "位置" in st:
+                assert int(ans) == 2 and "交点" in item["steps"][-1]["action_zh"]
+            else:
+                assert (
+                    vals[3] == a and int(ans) == b + c and "互换" in item["steps"][-1]["action_zh"]
+                )
+        elif "对应边" in st:
+            sides.add(ans)
+            if "未指定" in st:
+                assert ans == "不定"
+            else:
+                order = re.search(r"cong\\triangle ([DEF]{3})", st)[1]
+                assert ans == "$" + "".join(sorted(order[1:])) + "$"
+        elif "x+" in st:
+            origin, target = re.search(
+                r"triangle ([ABC]{3})\\cong\\triangle ([DEF]{3})", st
+            ).groups()
+            corr = dict(zip(origin, target, strict=True))
+            assert corr == {"A": "D", "B": "E", "C": "F"}
+            seg, pair = re.search(r"([ABC]{2})=\d+,([DEF]{2})=x", st).groups()
+            assert pair == "".join(corr[ch] for ch in seg)
+            first = item["steps"][0]
+            assert first["options"][first["expected_answer"]] == r"$\angle F$"
+            a, v, b = vals
+            x = int(ans)
+            assert x + v == a and x != b
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    a: "coefficient_dropped",
+                    a + v: "jm_transposition_no_flip",
+                    b - v: "jm_cong_vertex_order_swap",
+                },
+            )
+        elif "所对顶点" in ans:
+            assert vals[0] + vals[1] > vals[2] and len(set(vals)) == 3
+            rank = next(k for k in ("最大", "第二大", "最小") if k in st)
+            ranks.add(rank)
+            assert ans == {"最大": "最长", "第二大": "次长", "最小": "最短"}[rank] + "边所对顶点"
+        elif "内错角" in st:
+            assert "凸四边形" in st and ans == r"$\angle DCA$"
+        elif "对应角" in st:
+            assert ans == r"$\angle P$"
+        else:
+            assert "angle F" in st and int(ans) + sum(vals) == 180
+    assert sides == {"$DE$", "$DF$", "$EF$", "不定"} and len(ranks) == 3

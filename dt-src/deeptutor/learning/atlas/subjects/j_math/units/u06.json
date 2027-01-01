@@ -421,8 +421,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_cong_vertex_order_swap",
-        "jm_vertical_angle_nonline",
-        "jm_tri_side_ineq_eq_ok"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_geom_angle_cong_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -462,8 +463,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_cong_vertex_order_swap",
-        "jm_comp_supp_swap",
-        "jm_transposition_no_flip"
+        "jm_transposition_no_flip",
+        "coefficient_dropped",
+        "jm_comp_supp_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -503,9 +505,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_geom_angle_cong_err",
         "jm_cong_vertex_order_swap",
-        "jm_parallel_prop_vs_judge",
-        "jm_geom_angle_cong_err"
+        "domain_boundary_omitted",
+        "jm_parallel_transversal_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
