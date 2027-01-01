@@ -6315,3 +6315,62 @@ def test_senior_u04_shift_checkpoints_require_signed_non_equivalent_phases():
             assert abs(target) < Fraction(1, w)
             phases = [w * target, *(_rational_option(z) * w for z, _, _ in card.distractors)]
             assert len({phase % 2 for phase in phases}) == 4
+
+
+@pytest.mark.parametrize(
+    ("amp", "omega", "phi", "mode"),
+    [
+        (0.5, 4, 3.14, "shift_first"),
+        (3, 0.5, -3.14, "scale_first"),
+        (1, 1, 0, "shift_first"),
+        (2.35, 1.25, -1.575, "scale_first"),
+        (5, 0.2, 6, "shift_first"),
+    ],
+)
+def test_senior_u04_sine_lab_phase_origin_and_bound_reset(amp, omega, phi, mode):
+    tid = "hmath_trig_wave_v1"
+    params = {"A": amp, "omega": omega, "phi": phi, "path": mode}
+    for lang in ("zh", "en"):
+        markup = render_visualizer_template(tid, params=params, lang=lang)
+        assert re.findall(r'data-val="(\w+)" aria-pressed="true"', markup) == [mode]
+        for key, raw, lo, hi, scale in (
+            ("a", amp, 0.5, 3, 100),
+            ("w", omega, 0.5, 4, 10),
+            ("p", phi, -3.14, 3.14, 100),
+        ):
+            attrs = _kit_attrs(markup, f"tw-{key}")
+            assert (float(attrs["min"]), float(attrs["max"]), float(attrs["step"])) == (
+                lo,
+                hi,
+                1 / scale,
+            )
+            expected = round(scale * max(lo, min(hi, raw))) / scale
+            assert float(attrs["value"]) == expected
+            assert float(re.search(rf'id="tw-{key}v">([^<]+)', markup)[1]) == expected
+        assert "control.value=control.defaultValue" in markup and "choice=start" in markup
+        assert "first?Math.sin(x+p):Math.sin(w*x)" in markup
+        assert "A*Math.sin(w*x+p)" in markup
+        assert "h=-p/w" in markup and "A*Math.sin(p)" in markup
+        assert all("class=" in t or "fill=" in t for t in re.findall(r"<text\b[^>]*>", markup))
+        if lang == "en":
+            view = _check_kit_copy(_H, tid, markup)
+            assert view["terms"]["left"] != view["terms"]["right"]
+            assert "−φ/ω" in view["texts"][".ve-cap li"][1]
+
+
+def test_senior_u04_sine_lab_bindings_preserve_rate_phase_and_order():
+    tid = "hmath_trig_wave_v1"
+    modes = set()
+    for kc in _load(_ATLAS / "subjects" / _H / "units" / "u04.json")["sub_kcs"]:
+        binding = kc["visualizer_binding"]
+        if binding.get("template_id") != tid:
+            continue
+        params = binding["default_params"]
+        markup = render_visualizer_template(tid, params=params)
+        mode = params.get("path", "shift_first")
+        modes.add(mode)
+        assert re.findall(r'data-val="(\w+)" aria-pressed="true"', markup) == [mode]
+        for k, name in (("a", "A"), ("w", "omega"), ("p", "phi")):
+            if name in params:
+                assert float(_kit_attrs(markup, f"tw-{k}")["value"]) == params[name]
+    assert modes == {"shift_first", "scale_first"}
