@@ -6822,3 +6822,78 @@ def test_senior_u05_collinearity_checkpoints_compare_signed_coefficients():
                             valid = a - 1 == x and b == y
                         assert valid == (j == 0)
     assert signs == {True, False}
+
+
+def test_junior_u05_three_equations_avoid_revealed_totals_and_check_elimination():
+    from fractions import Fraction
+
+    eliminated = set()
+    denominators = set()
+    for item in _unit_questions(_J, 5, "t03.s1", "t03.s2", "t03.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        vals = [int(n) for n in re.findall(r"=(\d+)", st)]
+        if ".boss08" in item["problem_id"]:
+            p, q, h = vals
+            a, b, _ = item["steps"]
+            total = int(b["options"][b["expected_answer"]])
+            assert total * 2 == p + q + h
+            x, y, z = total - q, total - h, total - p
+            assert min(x, y, z) > 0 and y - x == int(a["options"][a["expected_answer"]])
+            if "八折" in st:
+                assert 5 * Fraction(result) == 5 * (x + y) + 4 * z
+            else:
+                assert int(result) == 2 * x + z and int(result) not in vals
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(h): "domain_boundary_omitted",
+                        str(total): "jm_linear_sys_elim_err",
+                        str(2 * h): "formula_misapplied",
+                    },
+                )
+        elif "分别" in st and "减" in st:
+            eqs = re.findall(r"([2xyz+\-]+)=\d+", st)
+            assert len(eqs) == 3
+
+            def coefficient(eq, v):
+                term = re.search(r"([+-]?)(2?)" + v, eq)
+                return (-1 if term[1] == "-" else 1) * int(term[2] or 1)
+
+            shared = [v for v in "xyz" if len({coefficient(eq, v) for eq in eqs}) == 1]
+            assert shared == [result.strip("$")]
+            eliminated.update(shared)
+        elif "求 $x+y+z$" in st:
+            assert int(result) not in vals and 2 * int(result) == sum(vals)
+            assert all(int(result) > v for v in vals)
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(sum(vals)): "formula_misapplied",
+                    str(vals[-1]): "domain_boundary_omitted",
+                    str(Fraction(sum(vals), 3)): "jm_linear_sys_elim_err",
+                },
+            )
+        elif "求 $y$" in st:
+            y = int(result)
+            assert y + 2 * (5 - y) == 8
+        elif "求 $x-z$" in st:
+            assert int(result) == vals[0] - vals[1]
+        elif "x+y+z=" in st:
+            assert int(result) == vals[1] + vals[2] - vals[0]
+        else:
+            p, q, h = vals
+            z = Fraction(result)
+            denominators.add(z.denominator)
+            assert q - z + h - z == p and z not in vals
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(2 * z): "formula_misapplied",
+                    str(-z): "sign_inversion",
+                    str(z + p): "jm_linear_sys_elim_err",
+                },
+            )
+    assert eliminated == set("xyz") and denominators == {1, 2}
