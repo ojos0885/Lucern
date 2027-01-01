@@ -3936,6 +3936,53 @@ def test_diurnal_carbon_stock_depends_on_signed_area_not_peak_rate():
             )
 
 
+def test_closed_chamber_daily_carbon_tracks_transfer_not_remaining_gas():
+    k = "h_bio.u03.t10.s2"
+    day = "hb_photo_diurnal_net_accum_err"
+    net = "hb_net_vs_gross_photo"
+    cause = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            assert p.start > p.end > 0
+            return p.start - p.end, {
+                p.start + p.end: cause,
+                p.end: net,
+                F(p.start - p.end, 24): day,
+            }
+        return 12 * (p.light - p.resp), {
+            12 * (p.light + p.resp): cause,
+            12 * p.light: net,
+            p.light - p.resp: day,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=63, variants=60)
+    for layer in ("banks", "variants"):
+        (sp,) = [
+            r["spec"]
+            for r in _rows(layer)
+            if r["spec"]["sub_kc_id"] == k and r["spec"]["steps"][-1]["answer_type"] == "numeric"
+        ]
+        assert "忽略其他碳交换" in sp["stem_zh_template"]
+        for p, _, valid, error in _enumerate_full_variant_envs(sp["variant_pool"])[0]:
+            assert valid, error
+            assert p["w3"] < p["ok"] < p["w1"] and p["w3"] == int(p["w3"])
+        if layer == "banks":
+            assert (
+                len({_sample({"spec": sp}, seed).stem_zh for seed in range(50)})
+                == sp["unique_stems"]
+            )
+            assert "只据此趋势" in sp["steps"][0]["prompt_zh"]
+            tr = sp["unseen_transfer"]["steps"][-1]
+            assert "两株植物合计" in tr["prompt_zh"]
+            assert {
+                int(tr["options"][key]): tag for key, tag in tr["distractor_misconceptions"].items()
+            } == {500 + 420: cause, 420: net, (500 - 420) // 2: day}
+            assert "平均量" in tr["why_zh"]
+    for tag, word in [(day, "平均一小时"), (net, "剩余量"), (cause, "首尾读数相加")]:
+        assert word in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4183,7 +4230,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "只计光合和呼吸，傍晚净光合速率从正值经过零变为负值。按碳量计的有机物存量出现什么局部极值？": "极大值",
             "横轴为时间，纵轴为二氧化碳净吸收速率，吸收记正。估算一昼夜的碳净积累时，横轴下方的面积怎样计入？": "作为消耗扣除",
             "一株植物从0时至24时只有6时至18时净吸收二氧化碳，其余时段净释放。12时净吸收速率最大，全天碳净积累为正。忽略其他碳交换，以有机物中的碳量计，当日存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
-            "一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，只有植物参与交换。净积累的碳原子有多少微摩尔？": 500
+            "密闭室中只有两株植物与气相交换二氧化碳。一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，忽略其他碳交换。两株植物合计净积累的碳原子有多少微摩尔？": 500
             - 420,
             "甲温室白天净积累30单位、夜间消耗10单位，乙温室白天净积累28单位、夜间消耗5单位。其他收支相同，哪一温室全天净积累较多？": f"乙多{net(28,5)-net(30,10)}单位",
         }
