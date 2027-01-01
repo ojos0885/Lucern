@@ -59,6 +59,23 @@ const actions = {
   onClearHistory: vi.fn(),
 };
 
+it("keeps the shell as the only main landmark with or without an active knowledge base", () => {
+  const detail = (selected: KnowledgeBase | null) => (
+    <main>
+      <KnowledgeBaseDetail
+        kb={selected}
+        history={[]}
+        uploadPolicy={DEFAULT_UPLOAD_POLICY}
+        {...actions}
+      />
+    </main>
+  );
+  const view = render(detail(null));
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+  view.rerender(detail(kb));
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+});
+
 it("shows live detailed logs on the default Files tab and keeps them visible when switching tabs", () => {
   render(
     <KnowledgeBaseDetail
