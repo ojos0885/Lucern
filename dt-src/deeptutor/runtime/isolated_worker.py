@@ -140,7 +140,8 @@ async def _stop_async_process(process: asyncio.subprocess.Process) -> None:
     with contextlib.suppress(ProcessLookupError):
         process.terminate()
     try:
-        await asyncio.wait_for(process.wait(), timeout=1.0)
+        async with asyncio.timeout(1.0):
+            await process.wait()
     except asyncio.TimeoutError:
         with contextlib.suppress(ProcessLookupError):
             process.kill()

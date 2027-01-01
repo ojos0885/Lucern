@@ -769,7 +769,8 @@ async def _run_pdf_batch_subprocess(
         async def stop() -> None:
             await _kill_child_tree(process, job=job)
             with suppress(Exception):
-                await asyncio.wait_for(process.wait(), timeout=3.0)
+                async with asyncio.timeout(3.0):
+                    await process.wait()
 
         await finish_worker_cleanup(stop())
         raise
