@@ -4062,6 +4062,42 @@ def test_s_phase_precedes_mitosis_and_per_chromosome_curves_use_their_own_denomi
         assert d["M_ana"][0] == 2 * d["S_end"][0]
 
 
+def test_dna_copying_is_not_an_extra_round_of_cell_division():
+    k = "h_bio.u04.t01.s2"
+    order = "hb_cell_cycle_order_and_g0"
+    count = "hb_mitosis_meiosis_count"
+    causal = "hb_concept_wording_causal_gap"
+
+    def oracle(layer, p):
+        if layer == "banks":
+            n = p.initial
+            for _ in range(p.rounds):
+                n += n
+            return n, {n * 2: order, p.initial: count, n + p.initial: causal}
+        cells = 1 << p.rounds
+        copies = _division(p.n)["G1"][1]
+        return cells * copies, {
+            (cells + 1) * copies: causal,
+            cells * copies * 2: order,
+            copies: count,
+        }
+
+    assert _check_bio_numeric_paths(k, oracle) == Counter(banks=56, variants=60)
+    sp = next(row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == k)
+    tr = sp["unseen_transfer"]
+    assert "完整的S期" in tr["steps"][0]["prompt_zh"]
+    st = tr["steps"][-1]
+    assert "第三轮S期末" in st["prompt_zh"] and "胞质分裂" in st["prompt_zh"]
+    assert {
+        int(st["options"][opt]): code for opt, code in st["distractor_misconceptions"].items()
+    } == oracle("banks", SimpleNamespace(initial=20, rounds=2))[1]
+    assert st["options"][st["expected_answer"]] == str(20 * 2**2)
+    for code, term in [(order, "多算一轮"), (count, "起始细胞"), (causal, "重复计算")]:
+        assert term in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+    for part in (sp, tr):
+        assert "仍为一" not in part["steps"][-1]["hints"][0]["text_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4325,8 +4361,9 @@ def test_fixed_cell_cycles_and_chromosome_counts():
             "在起止点都标于分裂结束的线段图中，相邻两点之间表示几个周期？": 1,
             "某细胞连续两个完整周期共用40小时，每周期分裂期2小时，周期等长。间期占每周期的百分比是多少？": 1
             - F(2, 40 // 2),
-            "一个正常细胞连续完成三次有丝分裂，所有子细胞都继续分裂，最多得到多少个细胞？": 2**3,
-            "20个同步细胞完成两轮有丝分裂，全部子细胞在第三轮S期末停止，期间没有死亡。现有多少个细胞？": 20
+            "从一个细胞开始，全部细胞都完成三轮正常有丝分裂和胞质分裂，无细胞死亡或融合。第三轮结束时共有多少个细胞？": 2
+            ** 3,
+            "20个同步细胞及其后代均完成两轮正常有丝分裂和胞质分裂，随后都停在第三轮S期末。没有死亡或融合，此时共有多少个细胞？": 20
             * 2**2,
             "从精原细胞进入减数分裂前的间期到形成精细胞，核DNA共复制几次？": 1,
             "某二倍体体细胞有12条染色体。有丝分裂后期着丝粒已分裂、胞质尚未分开，每一极和整个细胞各有几条染色体？": (
