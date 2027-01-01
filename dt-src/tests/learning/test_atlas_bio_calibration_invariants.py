@@ -3696,6 +3696,37 @@ def test_paired_light_dark_readings_distinguish_endpoint_change_and_rate():
         assert term in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
 
 
+def test_light_compensation_distinguishes_measured_gas_and_measured_organs():
+    facts, wrong, why = _scenario_choices()
+
+    def find(prefix):
+        (q,) = [q for q in facts if q.startswith(prefix)]
+        return q
+
+    leaf = find("某植株只有一片绿叶能光合固定")
+    oxygen = find("某植株的全部绿叶恰好达到按氧气")
+    plant = find("以二氧化碳交换量计，整株恰好")
+    green = find("光下整株与环境的二氧化碳净交换量为零。全部非绿色")
+    assert facts[leaf] == "净释放二氧化碳"
+    assert wrong[leaf] == {"净吸收二氧化碳", "二氧化碳净交换量为零", "还不能判断交换方向"}
+    assert "无需知道" in why[leaf] and facts[oxygen] == "净耗氧"
+    assert facts[plant] == "大于零" and int(facts[green]) - 4 == 0
+    k = "h_bio.u03.t08.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == leaf]
+    for step, markers in [
+        (sp["steps"][0], {"A": "净吸收量", "B": "最大", "C": "漏掉"}),
+        (sp["steps"][-1], {"B": "总固定量", "C": "零读数", "D": "具体数值"}),
+        (sp["unseen_transfer"]["steps"][-1], {"A": "重复", "B": "测量范围", "C": "平分"}),
+    ]:
+        assert "为零" not in step["hints"][0]["text_zh"]
+        for key, code in step["distractor_misconceptions"].items():
+            assert (
+                markers[key] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    assert sc["w1"] == "净吸收二氧化碳" and sc["w2"] == "二氧化碳净交换量为零"
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3925,7 +3956,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "等面积的两块叶片初始干重均为20毫克，2小时后受光侧为23毫克、遮光侧为18毫克。无有机物转运，呼吸消耗相同，遮光侧无光合制造，只计光合和呼吸引起的干重变化。受光侧平均每小时光合制造多少毫克有机物？": F(
                 (23 - 20) + (20 - 18), 2
             ),
-            "整株光照下与环境的二氧化碳净交换为零，根和其他非绿色部位每小时释放4毫摩尔二氧化碳。绿色部分每小时净吸收多少毫摩尔？": 4
+            "光下整株与环境的二氧化碳净交换量为零。全部非绿色器官每小时合计释放4毫摩尔二氧化碳，忽略其他碳交换。全部绿色器官每小时合计净吸收多少毫摩尔二氧化碳？": 4
             - 0,
             "某叶片在光强为40时净吸收为零，在光强为500以后净吸收稳定在12。横轴单位相同，补偿点和饱和点约为多少？": (
                 min(x for x in data if data[x] == 0),
