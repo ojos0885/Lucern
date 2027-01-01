@@ -9463,3 +9463,164 @@ def test_sujiao_senior_separates_models_lines_circles_and_conics():
     assert positions["h_math.u03.t03.s1"][2].startswith("先学指数函数")
     assert positions["h_math.u06.t04.s1"][2].startswith("先学共轭与模")
     _check_prerequisite_labels(_H, positions)
+
+
+def test_junior_u07_product_quotient_and_power_exponents():
+    seen = Counter()
+    squares = set()
+    for item in _unit_questions(_J, 7, "t01.s1", "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        ans = int(item["final_answer"])
+        nums = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        if ".boss01" in item["problem_id"]:
+            m, k, p, n, outer, q = nums[1:7]
+            assert m == n and p % 2 == 0 and q == p + m and outer == 3
+            a, b, c = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == p + 3 * m
+            assert int(b["options"][b["expected_answer"]]) == p + 3 * m - q == 2 * m
+            if r"M\cdot" in st:
+                assert ans == k**3 + k**2
+            else:
+                assert ans == k**2
+                squares.add(ans)
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(k**3): "formula_misapplied",
+                        str(2 * k): "jm_pow_add_vs_mul",
+                        str(-(k**2)): "jm_pow_neg_base_paren",
+                    },
+                )
+            seen["composition"] += 1
+        elif r"\cdot x" in st:
+            m, n, p = nums
+            assert ans == m * n + p
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(m * n * p): "jm_pow_add_vs_mul",
+                    str(m * n): "formula_misapplied",
+                    str(m * n - p): "sign_inversion",
+                },
+            )
+            seen["product"] += 1
+        elif "(-x)" in st:
+            m, n, p = nums[1:]
+            assert m % 2 and ans == m + n - p and r"x\ne0" in st
+            _assert_all_diagnoses(
+                item,
+                {
+                    m * n - p: "jm_pow_add_vs_mul",
+                    m + n: "formula_misapplied",
+                    m + n + p: "sign_inversion",
+                },
+            )
+            seen["quotient"] += 1
+        elif "正整数" in st:
+            m, n = nums[:2]
+            assert "(-a^m)^2" in st and ans == m * m * n
+            _assert_all_diagnoses(
+                item,
+                {
+                    m * n: "jm_pow_add_vs_mul",
+                    m * n * n: "formula_misapplied",
+                    -m * m * n: "jm_pow_neg_base_paren",
+                },
+            )
+            seen["substitution"] += 1
+        else:
+            if "(ab)" in st:
+                assert ans == 3 - 2 and r"a\ne0" in st
+            elif "(b-a)" in st:
+                assert ans == (-2) ** 4 // 2**3
+            else:
+                assert ans == 2**5 // 4**2
+            seen["transfer"] += 1
+    assert len(squares) >= 8
+    assert seen == {
+        "composition": 41,
+        "product": 72,
+        "quotient": 54,
+        "substitution": 72,
+        "transfer": 3,
+    }
+
+
+def test_junior_u07_zero_exponent_and_order_of_magnitude_without_tiny_choices():
+    from fractions import Fraction
+
+    seen = Counter()
+    positions = set()
+    for item in _unit_questions(_J, 7, "t02.s1", "t02.s2", "t02.s3"):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        stem = item["stem_zh"]
+        q = _rational_option(item["final_answer"])
+        nums = list(map(int, re.findall(r"\d+", stem)))
+        if ".boss02" in item["problem_id"]:
+            a, _, n, b, _, m = nums[:6]
+            assert a < b and n == m and "微米" in stem
+            target = [a * 10 ** (6 - n), (b - a if "相差" in stem else a + b) * 10 ** (6 - n)]
+            for step, val in zip(item["steps"][:2], target, strict=True):
+                assert "微米" in step["prompt_zh"]
+                assert _rational_option(step["options"][step["expected_answer"]]) == val
+                other = [
+                    _rational_option(v)
+                    for k, v in step["options"].items()
+                    if k != step["expected_answer"]
+                ]
+                assert len(set(other)) == 3 and all(abs(v - val) > max(val, 1) / 100 for v in other)
+            assert q == (Fraction(b - a, 10 ** (n - 3)) if "相差" in stem else Fraction(a + b, 10))
+            seen["wire"] += 1
+        elif "应排除" in stem:
+            v = nums[0]
+            assert q == v
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(-v): "sign_inversion",
+                    "0": "jm_zero_neg_exp_base_zero",
+                    "1": "formula_misapplied",
+                },
+            )
+            seen["excluded"] += 1
+        elif r"\lvert-" in stem:
+            a, b, exp, one, c, last = nums
+            assert exp == 0 and a == b > 0 and c > 0 and last == 1
+            assert q == a + 1 - c
+            _assert_all_diagnoses(
+                item,
+                {
+                    a - c: "jm_zero_neg_exp_base_zero",
+                    a + c + 1: "sign_inversion",
+                    1 - a - c: "jm_abs_neg_sign_drop",
+                },
+            )
+            seen["mixed"] += 1
+        elif "小数" in stem:
+            raw = re.search(r"0\.\d+", stem)[0]
+            shift = next(i for i, d in enumerate(raw[2:], 1) if d != "0")
+            coef = Fraction(raw) * 10**shift
+            assert 1 <= coef < 10 and q == coef + shift
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    coef + shift + 1: "jm_sci_notation_mantissa",
+                    coef: "formula_misapplied",
+                    coef - shift: "sign_inversion",
+                },
+            )
+            positions.add(shift)
+            seen["notation"] += 1
+        else:
+            if "a=2" in stem:
+                assert q == Fraction(1, 4)
+            elif r"\lvert" in stem:
+                assert q == 3
+            else:
+                assert q == 1
+            seen["transfer"] += 1
+    assert len(positions) >= 4
+    assert seen == {"wire": 41, "excluded": 24, "mixed": 72, "notation": 16, "transfer": 3}
