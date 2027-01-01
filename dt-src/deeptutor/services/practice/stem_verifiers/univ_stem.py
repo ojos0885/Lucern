@@ -5273,6 +5273,7 @@ def _preprocess_noncomm_matrix(expr: str) -> str | None:
     s = s.replace(r"\cdot", "*").replace(r"\times", "*").replace("·", "*")
     s = s.replace(r"\top", "T").replace(r"\prime", "'")
     s = s.replace(r"\Lambda", "Lambda").replace("Λ", "Lambda")
+    s = re.sub(r"\^\s*\{\s*\\mathrm\{\s*H\s*\}\s*\}", "^H", s)
     # Guard malformed compound exponents (`A^{2^k}`, `A^{2T}`, `A^{TT}`, `A^{*+1}`, `A^{+*}`)
     if re.search(r"\^\s*\{\s*(?:\d+\s*\^|\d+\s*[Tt]|[Tt]{2,}|\*\s*\+|\+\s*\*)\s*", s):
         return None
@@ -5361,7 +5362,9 @@ def _tokenize_noncomm_matrix(expr: str) -> list[tuple[str, str]] | None:
                 tokens.append(("POST", "INV"))
             elif op == "T":
                 tokens.append(("POST", "T"))
-            elif op in ("*", "H"):
+            elif op == "H":
+                tokens.append(("POST", "H"))
+            elif op == "*":
                 tokens.append(("POST", "ADJ"))
         elif m.group(3):
             tokens.append(("MAT", "Lambda"))
@@ -5524,7 +5527,7 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
                         return None
                     idx += 1
                 elif not negative and peek()[0] == "MAT" and peek()[1] in ("T", "H"):
-                    op = "T" if peek()[1] == "T" else "ADJ"
+                    op = peek()[1]
                     idx += 1
                     node = (op, node)
                     continue
@@ -5573,7 +5576,7 @@ def _parse_noncomm_matrix_expr(expr: str) -> Any:
 def _has_matrix_node(node: Any) -> bool:
     if not isinstance(node, tuple) or not node:
         return False
-    if node[0] in ("MAT", "INV", "T", "ADJ", "DET", "TR"):
+    if node[0] in ("MAT", "INV", "T", "H", "ADJ", "DET", "TR"):
         return True
     return any(_has_matrix_node(c) for c in node[1:])
 
@@ -5715,6 +5718,8 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
         return reciprocal(visit(ast_node[1]))
     if tag == "T":
         return visit(ast_node[1]).T
+    if tag == "H":
+        return visit(ast_node[1]).H
     if tag == "ADJ":
         matrix = checked_square(visit(ast_node[1]))
         # Computing the adjugate needs a separate cofactor for each cell.
@@ -5935,7 +5940,7 @@ def _matrix_requirements(root: Any, sp: Any, deadline: float) -> tuple[set[Any],
         if tag == "MAT":
             if node[1] not in {"I", "E"}:
                 matrices.add(node)
-        elif tag in {"T", "ADJ", "DET", "INV", "NEG"}:
+        elif tag in {"T", "H", "ADJ", "DET", "INV", "NEG"}:
             require(node[1])
         elif tag in {"MUL", "DIV"}:
             require(node[1])
@@ -6084,6 +6089,30 @@ def _excluded_matrix_probe(guards: _Domain, env: dict[str, Any]) -> bool:
     return False
 
 
+def _has_conjugate_transpose(node: Any) -> bool:
+    return isinstance(node, tuple) and (
+        node[0] == "H" or any(_has_conjugate_transpose(child) for child in node[1:])
+    )
+
+
+def _declared_real_matrices(question: str) -> set[str]:
+    matrices: set[str] = set()
+    if not isinstance(question, str) or len(question) > _MAX_ANSWER_CHARS:
+        return matrices
+    for clause in re.split(r"[，,;；。\n]", question):
+        text = clause.replace("$", "").strip()
+        match = re.fullmatch(
+            r"(?:设|若|已知|其中)?(?:矩阵)?([A-Z](?:[、和与][A-Z])*)"
+            r"(?:均|都)?(?:为|是)(?:[234n]阶)?实(?:矩阵|方阵)",
+            re.sub(r"\s+", "", text),
+        )
+        if match:
+            matrices.update(re.findall(r"[A-Z]", match[1]))
+        elif match := re.fullmatch(r"([A-Z])\s+is\s+a\s+real\s+matrix\.?", text):
+            matrices.add(match[1])
+    return matrices
+
+
 def _double_blind_matrix_ast_equiv(
     exp_expr: str,
     ans_expr: str,
@@ -6196,6 +6225,22 @@ def _double_blind_matrix_ast_equiv(
                             return False
                         e_base[name] = e_base[name][:rows, :cols]
                 envs.append({**e_base, **c_env} if c_env else e_base)
+
+    if _has_conjugate_transpose(ast_e) or _has_conjugate_transpose(ast_a):
+        # Real probes alone cannot distinguish A^H from A^T. Multiply
+        # one row by i, preserving rank and leaving concrete inputs intact.
+        names = sorted(
+            used_mats - {"I", "E", "O"} - c_env.keys() - _declared_real_matrices(question)
+        )
+        for i, env in enumerate(envs):
+            if i % 3 == 0:
+                continue
+            for j, name in enumerate(names):
+                if name in env:
+                    matrix = env[name].copy()
+                    row = (i + j) % matrix.rows
+                    matrix[row, :] = sp.I * matrix[row, :]
+                    env[name] = matrix
 
     for env in envs:
         if time.monotonic() >= deadline:
