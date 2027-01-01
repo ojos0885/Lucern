@@ -7100,8 +7100,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u09.t03.s2",
           "prompt_zh": "以氧化铁表示铁锈，写出用稀盐酸除锈的化学方程式。",
-          "action_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
-          "why_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。",
+          "action_zh": "氧化铁与稀盐酸生成氯化铁和水。氧化铁中铁为正三价，两份氯化铁需要六份氯化氢，六个氢原子进入三份水。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+          "why_zh": "氧化铁与稀盐酸生成氯化铁和水。氧化铁中铁为正三价，两份氯化铁需要六份氯化氢，六个氢原子进入三份水。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$",
           "checker": "chemistry.check_jchem_equation",
@@ -7113,27 +7113,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。",
-              "text_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。"
+              "prompt_zh": "先判断铁锈模型中铁的化合价，再找出氧和氢结合形成的产物。",
+              "text_zh": "先判断铁锈模型中铁的化合价，再找出氧和氢结合形成的产物。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "稀硫酸与氧化铜反应后得到哪种盐？",
-              "text_zh": "稀硫酸与氧化铜反应后得到哪种盐？",
+              "prompt_zh": "按氧化铁参与反应，铁元素的化合价是多少？",
+              "text_zh": "按氧化铁参与反应，铁元素的化合价是多少？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "氧化铜与硫酸生成硫酸铜",
-                "B": "氧化铜与硫酸生成硫酸亚铁"
+                "A": "正三价",
+                "B": "正二价"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
-              "text_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。"
+              "prompt_zh": "氧化铁与稀盐酸生成氯化铁和水。氧化铁中铁为正三价，两份氯化铁需要六份氯化氢，六个氢原子进入三份水。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+              "text_zh": "氧化铁与稀盐酸生成氯化铁和水。氧化铁中铁为正三价，两份氯化铁需要六份氯化氢，六个氢原子进入三份水。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。"
             }
           ]
         },
@@ -7204,9 +7204,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u09.t03.s2",
-            "prompt_zh": "以氧化铁表示铁锈，写出用稀盐酸除锈的化学方程式。",
-            "action_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
-            "why_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。",
+            "prompt_zh": "有人将铁基体与盐酸的反应也写进了除锈计算。请只写氧化铁与稀盐酸反应的方程式，核对铁的价态和酸的系数。",
+            "action_zh": "只计算氧化铁时，铁仍为正三价。三个氧原子进入三份水，所需的六份氯化氢也恰好能提供两份氯化铁中的氯。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+            "why_zh": "只计算氧化铁时，铁仍为正三价。三个氧原子进入三份水，所需的六份氯化氢也恰好能提供两份氯化铁中的氯。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$",
             "checker": "chemistry.check_jchem_equation",
@@ -7218,27 +7218,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。",
-                "text_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。"
+                "prompt_zh": "铁基体未参与反应，先将氧化铁中的氧全部配到水中，再追踪氢和氯。",
+                "text_zh": "铁基体未参与反应，先将氧化铁中的氧全部配到水中，再追踪氢和氯。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "盐酸与氧化铁反应，所得溶液通常是什么颜色？",
-                "text_zh": "盐酸与氧化铁反应，所得溶液通常是什么颜色？",
+                "prompt_zh": "一份氧化铁的三个氧原子共需结合几个氢原子才能形成水？",
+                "text_zh": "一份氧化铁的三个氧原子共需结合几个氢原子才能形成水？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "生成的铁盐溶液呈黄色",
-                  "B": "生成的铁盐溶液呈浅绿色"
+                  "A": "六个",
+                  "B": "三个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
-                "text_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。 反应式为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。"
+                "prompt_zh": "只计算氧化铁时，铁仍为正三价。三个氧原子进入三份水，所需的六份氯化氢也恰好能提供两份氯化铁中的氯。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+                "text_zh": "只计算氧化铁时，铁仍为正三价。三个氧原子进入三份水，所需的六份氯化氢也恰好能提供两份氯化铁中的氯。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。"
               }
             ]
           },
@@ -7294,7 +7294,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。铁锈中的氧化铁与稀盐酸反应，可写为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+            "point_zh": "只计算氧化铁时，铁仍为正三价。三个氧原子进入三份水，所需的六份氯化氢也恰好能提供两份氯化铁中的氯。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
             "required": true
           },
           {
@@ -7344,7 +7344,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "常见稀酸能与多种金属氧化物、碱和某些盐反应。盐酸与氧化铁反应生成氯化铁和水，三价铁离子使溶液呈黄色，区别于铁与稀盐酸反应。铁锈中的氧化铁与稀盐酸反应，可写为$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
+          "point_zh": "氧化铁与稀盐酸生成氯化铁和水。氧化铁中铁为正三价，两份氯化铁需要六份氯化氢，六个氢原子进入三份水。配平后得$\\ce{ Fe2O3 + 6HCl -> 2FeCl3 + 3H2O }$。",
           "required": true
         },
         {
@@ -10785,8 +10785,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u09.t04.s2",
           "prompt_zh": "写出氢氧化钠溶液与硫酸铜溶液反应的方程式，注意沉淀符号。",
-          "action_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
-          "why_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。",
+          "action_zh": "氢氧化铜中每个铜离子对应两个氢氧根。因此每份硫酸铜消耗两份氢氧化钠，同时生成硫酸钠，沉淀后标下降箭头。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+          "why_zh": "氢氧化铜中每个铜离子对应两个氢氧根。因此每份硫酸铜消耗两份氢氧化钠，同时生成硫酸钠，沉淀后标下降箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -10798,27 +10798,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "可溶性碱的水溶液中都含氢氧根离子。",
-              "text_zh": "可溶性碱的水溶液中都含氢氧根离子。"
+              "prompt_zh": "找出蓝色沉淀的组成，注意氢氧根作为一个整体出现。",
+              "text_zh": "找出蓝色沉淀的组成，注意氢氧根作为一个整体出现。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "氢氧化钠与氯化铁溶液反应生成什么沉淀？",
-              "text_zh": "氢氧化钠与氯化铁溶液反应生成什么沉淀？",
+              "prompt_zh": "一个铜离子需要几个氢氧根才能形成电中性的沉淀？",
+              "text_zh": "一个铜离子需要几个氢氧根才能形成电中性的沉淀？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "氢氧化铜",
-                "B": "氢氧化铁"
+                "A": "一个",
+                "B": "两个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
-              "text_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。"
+              "prompt_zh": "氢氧化铜中每个铜离子对应两个氢氧根。因此每份硫酸铜消耗两份氢氧化钠，同时生成硫酸钠，沉淀后标下降箭头。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+              "text_zh": "氢氧化铜中每个铜离子对应两个氢氧根。因此每份硫酸铜消耗两份氢氧化钠，同时生成硫酸钠，沉淀后标下降箭头。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。"
             }
           ]
         },
@@ -10889,9 +10889,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u09.t04.s2",
-            "prompt_zh": "写出氢氧化钠溶液与硫酸铜溶液反应的方程式，注意沉淀符号。",
-            "action_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
-            "why_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。",
+            "prompt_zh": "同学把硫酸铜和氢氧化钠的系数都写成了1。请根据沉淀中铜与氢氧根的个数比，更正并写出两种溶液反应的化学方程式。",
+            "action_zh": "蓝色沉淀的组成决定了氢氧化钠与硫酸铜的系数之比为2∶1，另一产物硫酸钠中的两个钠离子也与此相符。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+            "why_zh": "蓝色沉淀的组成决定了氢氧化钠与硫酸铜的系数之比为2∶1，另一产物硫酸钠中的两个钠离子也与此相符。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -10903,27 +10903,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "可溶性碱的水溶液中都含氢氧根离子。",
-                "text_zh": "可溶性碱的水溶液中都含氢氧根离子。"
+                "prompt_zh": "先看一份氢氧化钠能提供几个氢氧根，再用可溶性盐中的钠做交叉检查。",
+                "text_zh": "先看一份氢氧化钠能提供几个氢氧根，再用可溶性盐中的钠做交叉检查。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氢氧化钠溶液与硫酸铜溶液混合，沉淀呈什么颜色？",
-                "text_zh": "氢氧化钠溶液与硫酸铜溶液混合，沉淀呈什么颜色？",
+                "prompt_zh": "每个硫酸钠化学式单位对应几个钠离子？",
+                "text_zh": "每个硫酸钠化学式单位对应几个钠离子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "烧碱与硫酸铜反应产生蓝色沉淀",
-                  "B": "烧碱与硫酸铜反应产生红褐色沉淀"
+                  "A": "两个",
+                  "B": "一个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
-                "text_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。 反应式为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。"
+                "prompt_zh": "蓝色沉淀的组成决定了氢氧化钠与硫酸铜的系数之比为2∶1，另一产物硫酸钠中的两个钠离子也与此相符。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+                "text_zh": "蓝色沉淀的组成决定了氢氧化钠与硫酸铜的系数之比为2∶1，另一产物硫酸钠中的两个钠离子也与此相符。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。"
               }
             ]
           },
@@ -10979,7 +10979,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。硫酸铜溶液与氢氧化钠溶液反应，可写为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+            "point_zh": "蓝色沉淀的组成决定了氢氧化钠与硫酸铜的系数之比为2∶1，另一产物硫酸钠中的两个钠离子也与此相符。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
             "required": true
           },
           {
@@ -11029,7 +11029,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "可溶性碱的水溶液中都含氢氧根离子。氢氧化钠能与酸及部分盐反应，例如与硫酸铜溶液生成蓝色的氢氧化铜沉淀。硫酸铜溶液与氢氧化钠溶液反应，可写为$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
+          "point_zh": "氢氧化铜中每个铜离子对应两个氢氧根。因此每份硫酸铜消耗两份氢氧化钠，同时生成硫酸钠，沉淀后标下降箭头。配平后得$\\ce{ 2NaOH + CuSO4 -> Na2SO4 + Cu(OH)2 }\\downarrow$。",
           "required": true
         },
         {
@@ -22315,8 +22315,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u09.t07.s2",
           "prompt_zh": "氯化钠溶液与硝酸银溶液混合，写出该反应的化学方程式。",
-          "action_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
-          "why_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。",
+          "action_zh": "银离子与氯离子结合成难溶的氯化银，钠离子与硝酸根留在溶液中。各物质的系数均为1，沉淀后标下降箭头。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+          "why_zh": "银离子与氯离子结合成难溶的氯化银，钠离子与硝酸根留在溶液中。各物质的系数均为1，沉淀后标下降箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -22328,27 +22328,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。",
-              "text_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。"
+              "prompt_zh": "先判断银离子与哪种阴离子结合成难溶物，再配对剩下的离子。",
+              "text_zh": "先判断银离子与哪种阴离子结合成难溶物，再配对剩下的离子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复分解反应前后各元素的化合价通常怎样？",
-              "text_zh": "复分解反应前后各元素的化合价通常怎样？",
+              "prompt_zh": "两种盐混合后生成的白色沉淀是哪一种？",
+              "text_zh": "两种盐混合后生成的白色沉淀是哪一种？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "复分解时化合价发生升降",
-                "B": "复分解时化合价不变"
+                "A": "硝酸钠",
+                "B": "氯化银"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
-              "text_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。"
+              "prompt_zh": "银离子与氯离子结合成难溶的氯化银，钠离子与硝酸根留在溶液中。各物质的系数均为1，沉淀后标下降箭头。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+              "text_zh": "银离子与氯离子结合成难溶的氯化银，钠离子与硝酸根留在溶液中。各物质的系数均为1，沉淀后标下降箭头。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。"
             }
           ]
         },
@@ -22419,9 +22419,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u09.t07.s2",
-            "prompt_zh": "氯化钠溶液与硝酸银溶液混合，写出该反应的化学方程式。",
-            "action_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
-            "why_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。",
+            "prompt_zh": "氯化钠溶液与硝酸银溶液恰好完全反应，过滤后滤渣和滤液中各有一种生成物。请写出化学方程式并标出沉淀。",
+            "action_zh": "滤渣是氯化银，滤液中含硝酸钠。银离子和氯离子一一结合，因此每份氯化钠对应一份氯化银。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+            "why_zh": "滤渣是氯化银，滤液中含硝酸钠。银离子和氯离子一一结合，因此每份氯化钠对应一份氯化银。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -22433,27 +22433,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。",
-                "text_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。"
+                "prompt_zh": "题中两种盐恰好反应。找出留在溶液中的离子，再检查滤渣中两种离子的数目关系。",
+                "text_zh": "题中两种盐恰好反应。找出留在溶液中的离子，再检查滤渣中两种离子的数目关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "硝酸钾和氯化钠溶液混合，是否有明显的复分解反应？",
-                "text_zh": "硝酸钾和氯化钠溶液混合，是否有明显的复分解反应？",
+                "prompt_zh": "银离子与氯离子结合时的个数比是多少？",
+                "text_zh": "银离子与氯离子结合时的个数比是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "两种盐混合后没有明显反应",
-                  "B": "两种盐混合后有明显反应"
+                  "A": "1∶1",
+                  "B": "1∶2"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
-                "text_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。 反应式为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。"
+                "prompt_zh": "滤渣是氯化银，滤液中含硝酸钠。银离子和氯离子一一结合，因此每份氯化钠对应一份氯化银。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+                "text_zh": "滤渣是氯化银，滤液中含硝酸钠。银离子和氯离子一一结合，因此每份氯化钠对应一份氯化银。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。"
               }
             ]
           },
@@ -22509,7 +22509,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。氯化钠溶液与硝酸银溶液反应，可写为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+            "point_zh": "滤渣是氯化银，滤液中含硝酸钠。银离子和氯离子一一结合，因此每份氯化钠对应一份氯化银。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
             "required": true
           },
           {
@@ -22531,7 +22531,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "两种化合物互相交换成分生成另外两种化合物，属于复分解反应。初中判断水溶液中这类反应能否发生，通常看有无沉淀、气体或水生成。氯化钠溶液与硝酸银溶液反应，可写为$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
+          "point_zh": "银离子与氯离子结合成难溶的氯化银，钠离子与硝酸根留在溶液中。各物质的系数均为1，沉淀后标下降箭头。配平后得$\\ce{ NaCl + AgNO3 -> NaNO3 + AgCl }\\downarrow$。",
           "required": true
         },
         {

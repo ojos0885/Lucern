@@ -6331,8 +6331,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u10.t03.s2",
           "prompt_zh": "写出用石灰水除去氢氧化钠溶液中碳酸钠的化学方程式。",
-          "action_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
-          "why_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。",
+          "action_zh": "碳酸钠与氢氧化钙反应，生成难溶的碳酸钙和可溶的氢氧化钠。两种反应物都是溶液，碳酸钙后标下降箭头。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+          "why_zh": "碳酸钠与氢氧化钙反应，生成难溶的碳酸钙和可溶的氢氧化钠。两种反应物都是溶液，碳酸钙后标下降箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -6344,27 +6344,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。",
-              "text_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。"
+              "prompt_zh": "先让碳酸根和石灰水中的钙离子结合，再看溶液中留下哪些离子。",
+              "text_zh": "先让碳酸根和石灰水中的钙离子结合，再看溶液中留下哪些离子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "除去硫酸亚铁溶液中的硫酸铜，可用过量什么再过滤？",
-              "text_zh": "除去硫酸亚铁溶液中的硫酸铜，可用过量什么再过滤？",
+              "prompt_zh": "碳酸钠和石灰水生成的难溶物是什么？",
+              "text_zh": "碳酸钠和石灰水生成的难溶物是什么？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "铁粉",
-                "B": "锌粉"
+                "A": "碳酸钙",
+                "B": "氢氧化钠"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
-              "text_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。"
+              "prompt_zh": "碳酸钠与氢氧化钙反应，生成难溶的碳酸钙和可溶的氢氧化钠。两种反应物都是溶液，碳酸钙后标下降箭头。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+              "text_zh": "碳酸钠与氢氧化钙反应，生成难溶的碳酸钙和可溶的氢氧化钠。两种反应物都是溶液，碳酸钙后标下降箭头。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。"
             }
           ]
         },
@@ -6435,9 +6435,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u10.t03.s2",
-            "prompt_zh": "写出用石灰水除去氢氧化钠溶液中碳酸钠的化学方程式。",
-            "action_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
-            "why_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。",
+            "prompt_zh": "用石灰水除去氢氧化钠溶液中的碳酸钠，不能引入新的可溶性盐。请写出除杂反应的方程式，并标出要滤去的物质。",
+            "action_zh": "每份碳酸钠含两份钠，恰好对应两份氢氧化钠。碳酸根进入碳酸钙沉淀，可通过过滤除去。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+            "why_zh": "每份碳酸钠含两份钠，恰好对应两份氢氧化钠。碳酸根进入碳酸钙沉淀，可通过过滤除去。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -6449,27 +6449,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。",
-                "text_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。"
+                "prompt_zh": "分别数反应前后的钠原子和氢氧根，检查可溶性产物的系数。",
+                "text_zh": "分别数反应前后的钠原子和氢氧根，检查可溶性产物的系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在氢氧化钠中用氯化钙除碳酸钠，会引入哪种可溶性盐？",
-                "text_zh": "在氢氧化钠中用氯化钙除碳酸钠，会引入哪种可溶性盐？",
+                "prompt_zh": "每份碳酸钠带来的钠能形成几份氢氧化钠？",
+                "text_zh": "每份碳酸钠带来的钠能形成几份氢氧化钠？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "用氯化钙会引入氯化钠",
-                  "B": "用氯化钙会引入硫酸钠"
+                  "A": "两份",
+                  "B": "一份"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
-                "text_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。 对应的方程式为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。"
+                "prompt_zh": "每份碳酸钠含两份钠，恰好对应两份氢氧化钠。碳酸根进入碳酸钙沉淀，可通过过滤除去。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+                "text_zh": "每份碳酸钠含两份钠，恰好对应两份氢氧化钠。碳酸根进入碳酸钙沉淀，可通过过滤除去。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。"
               }
             ]
           },
@@ -6525,7 +6525,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。用适量石灰水除去氢氧化钠溶液中的碳酸钠，可写为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+            "point_zh": "每份碳酸钠含两份钠，恰好对应两份氢氧化钠。碳酸根进入碳酸钙沉淀，可通过过滤除去。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
             "required": true
           },
           {
@@ -6547,7 +6547,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "除去氢氧化钠溶液中少量碳酸钠，可用适量氢氧化钙溶液生成碳酸钙和氢氧化钠，再过滤。若改用氯化钡，会引入氯化钠。用适量石灰水除去氢氧化钠溶液中的碳酸钠，可写为$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
+          "point_zh": "碳酸钠与氢氧化钙反应，生成难溶的碳酸钙和可溶的氢氧化钠。两种反应物都是溶液，碳酸钙后标下降箭头。配平后得$\\ce{ Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3 }\\downarrow$。",
           "required": true
         },
         {

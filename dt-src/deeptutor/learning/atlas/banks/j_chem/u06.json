@@ -3426,8 +3426,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u06.t02.s1",
           "prompt_zh": "写出碳在足量氧气中完全燃烧的化学方程式，注明条件。",
-          "action_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
-          "why_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。",
+          "action_zh": "点燃后，碳在足量氧气中完全燃烧，生成二氧化碳。一个氧分子正好提供一个二氧化碳分子中的两个氧原子。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+          "why_zh": "点燃后，碳在足量氧气中完全燃烧，生成二氧化碳。一个氧分子正好提供一个二氧化碳分子中的两个氧原子。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$",
           "checker": "chemistry.check_jchem_equation",
@@ -3440,27 +3440,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。",
-              "text_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。"
+              "prompt_zh": "氧气是否充足会影响生成的含碳气体，请先辨别燃烧程度。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "氧气是否充足会影响生成的含碳气体，请先辨别燃烧程度。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "含碳燃料不完全燃烧可能生成哪种有毒气体？",
-              "text_zh": "含碳燃料不完全燃烧可能生成哪种有毒气体？",
+              "prompt_zh": "碳完全燃烧时，产物中每个碳原子对应几个氧原子？",
+              "text_zh": "碳完全燃烧时，产物中每个碳原子对应几个氧原子？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "氮气",
-                "B": "一氧化碳"
+                "A": "一个",
+                "B": "两个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
-              "text_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。"
+              "prompt_zh": "点燃后，碳在足量氧气中完全燃烧，生成二氧化碳。一个氧分子正好提供一个二氧化碳分子中的两个氧原子。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+              "text_zh": "点燃后，碳在足量氧气中完全燃烧，生成二氧化碳。一个氧分子正好提供一个二氧化碳分子中的两个氧原子。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。"
             }
           ]
         },
@@ -3531,9 +3531,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u06.t02.s1",
-            "prompt_zh": "写出碳在足量氧气中完全燃烧的化学方程式，注明条件。",
-            "action_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
-            "why_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。",
+            "prompt_zh": "同学在生成物后加了气体符号。请依据反应物的状态，写出纯碳在充足氧气中完全燃烧的规范反应式。",
+            "action_zh": "氧气本身是气体，按本题书写约定，生成的二氧化碳无需另标气体符号。碳完全燃烧时三种物质的系数均为1。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+            "why_zh": "氧气本身是气体，按本题书写约定，生成的二氧化碳无需另标气体符号。碳完全燃烧时三种物质的系数均为1。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$",
             "checker": "chemistry.check_jchem_equation",
@@ -3546,27 +3546,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。",
-                "text_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。"
+                "prompt_zh": "先找出点燃前已有的气体，再判断生成物后是否要另标气体符号。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "先找出点燃前已有的气体，再判断生成物后是否要另标气体符号。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳在足量氧气中完全燃烧主要生成什么？",
-                "text_zh": "碳在足量氧气中完全燃烧主要生成什么？",
+                "prompt_zh": "按初中书写约定，反应物中原本就有氧气，二氧化碳后还需要标气体符号吗？",
+                "text_zh": "按初中书写约定，反应物中原本就有氧气，二氧化碳后还需要标气体符号吗？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "足氧时碳生成一氧化碳",
-                  "B": "足氧时碳生成二氧化碳"
+                  "A": "需要",
+                  "B": "不需要"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
-                "text_zh": "碳在常温下化学性质较稳定，点燃后可与氧气反应。氧气充足时碳完全燃烧生成二氧化碳，氧气供应不足时还可能生成一氧化碳。 反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。"
+                "prompt_zh": "氧气本身是气体，按本题书写约定，生成的二氧化碳无需另标气体符号。碳完全燃烧时三种物质的系数均为1。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+                "text_zh": "氧气本身是气体，按本题书写约定，生成的二氧化碳无需另标气体符号。碳完全燃烧时三种物质的系数均为1。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。"
               }
             ]
           },
@@ -3622,7 +3622,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "氧气足量时，碳点燃后完全燃烧生成二氧化碳。反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+            "point_zh": "氧气本身是气体，按本题书写约定，生成的二氧化碳无需另标气体符号。碳完全燃烧时三种物质的系数均为1。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
             "required": true
           },
           {
@@ -3644,7 +3644,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "氧气足量时，碳点燃后完全燃烧生成二氧化碳。反应式为$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
+          "point_zh": "点燃后，碳在足量氧气中完全燃烧，生成二氧化碳。一个氧分子正好提供一个二氧化碳分子中的两个氧原子。配平后得$\\ce{ C + O2 } \\xrightarrow{\\text{点燃}} \\mathrm{CO_{2}}$。",
           "required": true
         },
         {
@@ -11611,8 +11611,8 @@
           "step_index": 1,
           "kc_id": "j_chem.u06.t04.s2",
           "prompt_zh": "写出实验室用石灰石和稀盐酸制取二氧化碳的化学方程式。",
-          "action_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
-          "why_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。",
+          "action_zh": "石灰石中的碳酸钙和稀盐酸反应，生成氯化钙、水和二氧化碳。反应物没有气体，二氧化碳后标上升箭头。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+          "why_zh": "石灰石中的碳酸钙和稀盐酸反应，生成氯化钙、水和二氧化碳。反应物没有气体，二氧化碳后标上升箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -11624,27 +11624,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "二氧化碳可用向上排空气法收集。",
-              "text_zh": "二氧化碳可用向上排空气法收集。"
+              "prompt_zh": "围绕石灰石中的主要成分，找出参加反应的酸和生成的盐。",
+              "text_zh": "围绕石灰石中的主要成分，找出参加反应的酸和生成的盐。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "仅凭气体使木条熄灭能否确认它是二氧化碳？",
-              "text_zh": "仅凭气体使木条熄灭能否确认它是二氧化碳？",
+              "prompt_zh": "稀盐酸与碳酸钙反应后溶液中含哪种钙盐？",
+              "text_zh": "稀盐酸与碳酸钙反应后溶液中含哪种钙盐？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "木条熄灭能确认是二氧化碳",
-                "B": "木条熄灭不能确认是二氧化碳"
+                "A": "硫酸钙",
+                "B": "氯化钙"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
-              "text_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。"
+              "prompt_zh": "石灰石中的碳酸钙和稀盐酸反应，生成氯化钙、水和二氧化碳。反应物没有气体，二氧化碳后标上升箭头。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+              "text_zh": "石灰石中的碳酸钙和稀盐酸反应，生成氯化钙、水和二氧化碳。反应物没有气体，二氧化碳后标上升箭头。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。"
             }
           ]
         },
@@ -11715,9 +11715,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_chem.u06.t04.s2",
-            "prompt_zh": "写出实验室用石灰石和稀盐酸制取二氧化碳的化学方程式。",
-            "action_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
-            "why_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。",
+            "prompt_zh": "石灰石和稀盐酸的制气记录中只列出了反应物和收集到的气体。请补全反应式，写出留在溶液中的产物。",
+            "action_zh": "氯化钙中钙与氯的原子个数比为1∶2，一份氯化钙对应两份氯化氢。氢进入水，碳进入逸出的二氧化碳，因此不能漏写盐和水。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+            "why_zh": "氯化钙中钙与氯的原子个数比为1∶2，一份氯化钙对应两份氯化氢。氢进入水，碳进入逸出的二氧化碳，因此不能漏写盐和水。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -11729,27 +11729,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "二氧化碳可用向上排空气法收集。",
-                "text_zh": "二氧化碳可用向上排空气法收集。"
+                "prompt_zh": "收集到的气体不能代表全部生成物。还要追踪原来的钙、氯、氢分别留在哪里。",
+                "text_zh": "收集到的气体不能代表全部生成物。还要追踪原来的钙、氯、氢分别留在哪里。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常规验满二氧化碳时燃着的木条放在哪里？",
-                "text_zh": "常规验满二氧化碳时燃着的木条放在哪里？",
+                "prompt_zh": "每生成一份氯化钙，参加反应的氯化氢有几份？",
+                "text_zh": "每生成一份氯化钙，参加反应的氯化氢有几份？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "验满时木条放在瓶底",
-                  "B": "验满时木条放在瓶口"
+                  "A": "一份",
+                  "B": "两份"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
-                "text_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。 反应式为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。"
+                "prompt_zh": "氯化钙中钙与氯的原子个数比为1∶2，一份氯化钙对应两份氯化氢。氢进入水，碳进入逸出的二氧化碳，因此不能漏写盐和水。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+                "text_zh": "氯化钙中钙与氯的原子个数比为1∶2，一份氯化钙对应两份氯化氢。氢进入水，碳进入逸出的二氧化碳，因此不能漏写盐和水。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。"
               }
             ]
           },
@@ -11805,7 +11805,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。碳酸钙与稀盐酸反应，可写为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+            "point_zh": "氯化钙中钙与氯的原子个数比为1∶2，一份氯化钙对应两份氯化氢。氢进入水，碳进入逸出的二氧化碳，因此不能漏写盐和水。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
             "required": true
           },
           {
@@ -11827,7 +11827,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "二氧化碳可用向上排空气法收集。检验用澄清石灰水，验满可把燃着的木条放在瓶口观察是否熄灭，仅凭木条熄灭不能确定气体种类。碳酸钙与稀盐酸反应，可写为$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
+          "point_zh": "石灰石中的碳酸钙和稀盐酸反应，生成氯化钙、水和二氧化碳。反应物没有气体，二氧化碳后标上升箭头。配平后得$\\ce{ CaCO3 + 2HCl -> CaCl2 + H2O + CO2 }\\uparrow$。",
           "required": true
         },
         {

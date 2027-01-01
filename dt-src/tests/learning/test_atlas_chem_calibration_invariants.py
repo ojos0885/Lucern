@@ -2015,6 +2015,79 @@ def test_numeric_feedback_before_matrix_stays_with_current_reactants():
         check(hold["steps"][1], hold["instantiated_params"]["qty"])
 
 
+def _equation_lesson_pairs(subject, selected):
+    trees = {x["sub_kc_id"]: x for x in _pack(subject, "trees")}
+    seen = set()
+    for spec in _banks(subject):
+        k = spec["sub_kc_id"]
+        if not selected(k):
+            continue
+        main = next((st for st in spec["steps"] if st["answer_type"] == "equation"), None)
+        if not main:
+            continue
+        transfer = next(
+            st for st in spec["unseen_transfer"]["steps"] if st["answer_type"] == "equation"
+        )
+        assert main["expected_answer"] == transfer["expected_answer"]
+        for field in ("prompt_zh", "why_zh", "action_zh"):
+            assert main[field] != transfer[field], (k, field)
+        assert trees[k]["step_branch_index"]["s1"]["why_this_step_zh"] == main["why_zh"]
+        for part, step in ((spec, main), (spec["unseen_transfer"], transfer)):
+            assert part["concept_rubric"][0]["point_zh"] == step["action_zh"], k
+            first, mini, worked = step["hints"]
+            key = step["expected_answer"]
+            assert key not in step["prompt_zh"] + first["prompt_zh"] + mini["prompt_zh"]
+            assert first["prompt_zh"] not in step["why_zh"]
+            if _parse_reaction(key)[-1]:
+                assert "==条件==" in first["prompt_zh"]
+            assert worked["text_zh"] == step["action_zh"] and key in worked["text_zh"]
+            assert mini["prompt_zh"] not in seen, (k, mini)
+            seen.add(mini["prompt_zh"])
+            _choice(mini["sub_options"], mini["sub_expected"], k)
+            if _helper_answer(step) in first["prompt_zh"]:
+                assert all(v in first["prompt_zh"] for v in mini["sub_options"].values()), (
+                    k,
+                    first,
+                )
+        yield k, main, transfer
+
+
+def _helper_answer(step):
+    hint = step["hints"][1]
+    return hint["sub_options"][hint["sub_expected"]]
+
+
+def test_junior_equation_transfer_checks_a_new_part_of_the_same_reaction():
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(JUNIOR, lambda k: True)}
+    assert len(cases) == 19
+    for k, (a, b) in cases.items():
+        left, right, atoms, *_ = _verify_reaction(a["expected_answer"])
+        if "CaCO3" in left and len(left) == 1:
+            assert _helper_answer(a) == "氧化钙" and _helper_answer(b) == "两个"
+            assert "CaO" in right and atoms["O"] - _formula("CaO")["O"] == 2
+        elif "Fe2O3" in left and "HCl" in left:
+            assert _helper_answer(a) == "正三价" and _helper_answer(b) == "六个"
+            assert left["HCl"][0] == 6 and "FeCl3" in right
+        elif "Fe2O3" in left and "CO" in left:
+            assert _helper_answer(b) == "三个" and left["CO"][0] == 3
+        elif set(left) == {"H2O"}:
+            assert _helper_answer(b) == "氢气和氧气后" and all(v[2] == "↑" for v in right.values())
+        elif "NaOH" in left:
+            assert _helper_answer(a) == _helper_answer(b) == "两个" and left["NaOH"][0] == 2
+        elif k == "j_chem.u07.t02.s3":
+            assert left["Mg"][0] == right["MgO"][0] == 2 and _helper_answer(a) == "两个"
+            assert _helper_answer(b) == "固体增加的质量"
+        elif k == "j_chem.u07.t04.s2":
+            assert "铁粉" in a["prompt_zh"] and "铁粉" in b["prompt_zh"]
+            assert _helper_answer(a) == "铜" and _helper_answer(b) == "硫酸亚铁"
+        elif k == "j_chem.u05.t04.s1":
+            assert _helper_answer(a) == "正二价" and _helper_answer(b) == "前面的系数"
+        elif k == "j_chem.u06.t02.s1":
+            assert right["CO2"][2] != "↑" and _helper_answer(b) == "不需要"
+        elif k == "j_chem.u05.t08.s2":
+            assert right["CO2"][2] == "↑" and _helper_answer(b) == "二氧化碳"
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
