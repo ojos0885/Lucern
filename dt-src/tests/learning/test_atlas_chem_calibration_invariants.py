@@ -2819,6 +2819,52 @@ def test_carbonate_titration_endpoints_compare_incremental_volumes():
     assert "累计" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
 
 
+def test_charge_balance_counts_valence_and_separates_hydrolysis_from_neutral_titration():
+    charge = "hc_charge_not_balanced"
+    units = "jc_quant_ratio_unit_err"
+    omitted = "domain_boundary_omitted"
+    counts = Counter()
+    for i in (1, 2, 3):
+        k = f"h_chem.u07.t08.s{i}"
+        for q, a, stem, st, errors in _numeric_error_cases(k):
+            assert "25 °C" in stem
+            result = Fraction(st["expected_answer"])
+            if i == 1:
+                assert "中性" in stem and result - a == 2 * q
+                assert errors == {q + a: charge, 2 * (q + a): "formula_misapplied", a: omitted}
+            elif i == 2:
+                assert "仅由醋酸钠和水" in stem and "500 mL" in stem
+                assert result * Fraction(500, 1000) == q
+                assert errors == {
+                    q: omitted,
+                    4 * q: "hc_material_proton_bal_err",
+                    Fraction(q, 500): units,
+                }
+                assert "物料守恒" in st["why_zh"] and "电荷守恒" in st["why_zh"]
+            else:
+                assert "中性" in stem and "100 mL" in stem
+                assert result * Fraction(100, 1000) == q
+                assert errors == {q: omitted, Fraction(q, 100): units, 20 * q: charge}
+                assert (
+                    "总体积" in st["hints"][1]["prompt_zh"] or "体积" in st["hints"][0]["text_zh"]
+                )
+            assert min(errors) < result < max(errors)
+            counts[i] += 1
+        tree = next(r for r in _pack(HIGH, "trees") if r["sub_kc_id"] == k)
+        if i == 3:
+            assert "化学计量点" in tree["step_branch_index"]["s1"]["why_this_step_zh"]
+        if i in (2, 3):
+            assert "毫升" in tree["misconception_index"][units]["socratic_zh"]
+        sp = next(r for r in _banks(HIGH) if r["sub_kc_id"] == k)
+        for part in (sp, sp["unseen_transfer"]):
+            first = part["steps"][0]
+            if i == 2:
+                assert "<=>" in first["expected_answer"]
+            else:
+                assert set(first["distractor_misconceptions"].values()) == {charge}
+    assert counts == Counter({1: 109, 2: 12, 3: 13})
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

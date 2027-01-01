@@ -22121,7 +22121,7 @@
           "error1": "round(qty,8)"
         }
       },
-      "stem_zh_template": "某中性溶液仅含钠离子、钙离子、氯离子和水电离的离子。每升含 {qty} mmol钙离子和 {aux} mmol钠离子。每升含氯离子多少毫摩尔？",
+      "stem_zh_template": "25 °C时，一份中性水溶液仅含钠离子、钙离子、氯离子、氢离子和氢氧根。按稀溶液模型，每升含 {qty} mmol钙离子和 {aux} mmol钠离子，每升含氯离子多少毫摩尔？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -22142,20 +22142,20 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "一个钙离子带两个单位正电荷。",
-              "text_zh": "一个钙离子带两个单位正电荷。"
+              "prompt_zh": "把一个钙离子和一个氯离子各自携带的电荷数写出来，先只平衡这一对离子。",
+              "text_zh": "把一个钙离子和一个氯离子各自携带的电荷数写出来，先只平衡这一对离子。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "每升含1 mmol钙离子，相当于多少正电荷？",
-              "text_zh": "每升含1 mmol钙离子，相当于多少正电荷？",
+              "prompt_zh": "一个钙离子带几个单位正电荷？",
+              "text_zh": "一个钙离子带几个单位正电荷？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "每升1 mmol",
-                "B": "每升2 mmol"
+                "A": "一个",
+                "B": "两个"
               }
             },
             {
@@ -22172,42 +22172,42 @@
           "step_index": 2,
           "kc_id": "h_chem.u07.t08.s1",
           "prompt_zh": "每升含氯离子多少毫摩尔？以mmol为单位，填写数值。",
-          "action_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。 结果为 {ok} mmol。",
-          "why_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。",
+          "action_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。 结果为 {ok} mmol。",
+          "why_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
             "{w1}": "hc_charge_not_balanced",
-            "{w2}": "hc_hydrolysis_ion_order",
-            "{w3}": "hc_kh_ka_relation_err"
+            "{w2}": "formula_misapplied",
+            "{w3}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "溶液中正负电荷总量相等。",
-              "text_zh": "溶液中正负电荷总量相等。"
+              "prompt_zh": "逐项写出离子所带的电荷数。把可以相抵的两项划掉，检查剩余各项的系数。",
+              "text_zh": "逐项写出离子所带的电荷数。把可以相抵的两项划掉，检查剩余各项的系数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在醋酸钠溶液的电荷守恒式里是否计入醋酸分子？",
-              "text_zh": "在醋酸钠溶液的电荷守恒式里是否计入醋酸分子？",
+              "prompt_zh": "中性水溶液中，氢离子与氢氧根的电荷贡献怎样比较？",
+              "text_zh": "中性水溶液中，氢离子与氢氧根的电荷贡献怎样比较？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "电荷守恒式中计入醋酸分子",
-                "B": "电荷守恒式中不计入醋酸分子"
+                "A": "大小相同，符号相同",
+                "B": "大小相同，符号相反"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。 结果为 {ok} mmol。",
-              "text_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。 结果为 {ok} mmol。"
+              "prompt_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。 结果为 {ok} mmol。",
+              "text_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。 结果为 {ok} mmol。"
             }
           ],
           "unit_suffix": "mmol"
@@ -22225,7 +22225,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某中性溶液仅含钠离子、钙离子、氯离子和水电离的离子。每升含 13 mmol钙离子和 18 mmol钠离子。每升含氯离子多少毫摩尔？",
+        "stem_zh": "25 °C时，一份中性水溶液仅含钠离子、钙离子、氯离子、氢离子和氢氧根。按稀溶液模型，每升含 13 mmol钙离子和 18 mmol钠离子，每升含氯离子多少毫摩尔？",
         "final_answer": "44",
         "expected_answer": "44",
         "final_options": [],
@@ -22248,20 +22248,20 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "一个钙离子带两个单位正电荷。",
-                "text_zh": "一个钙离子带两个单位正电荷。"
+                "prompt_zh": "先把这份钙离子的量换成相同电量需要的单位负电荷的量。",
+                "text_zh": "先把这份钙离子的量换成相同电量需要的单位负电荷的量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯化铵溶液的电荷守恒式中氢离子与谁同侧？",
-                "text_zh": "氯化铵溶液的电荷守恒式中氢离子与谁同侧？",
+                "prompt_zh": "物质的量相同的钙离子和钠离子，正电荷总量如何比较？",
+                "text_zh": "物质的量相同的钙离子和钠离子，正电荷总量如何比较？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢离子与铵根同侧",
-                  "B": "氢离子与氯离子同侧"
+                  "A": "钙离子较多",
+                  "B": "二者一样多"
                 }
               },
               {
@@ -22278,50 +22278,50 @@
             "step_index": 2,
             "kc_id": "h_chem.u07.t08.s1",
             "prompt_zh": "每升含氯离子多少毫摩尔？以mmol为单位，填写数值。",
-            "action_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。 结果为 44 mmol。",
-            "why_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。",
+            "action_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。 结果为 44 mmol。",
+            "why_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。",
             "answer_type": "numeric",
             "expected_answer": "44",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
               "31": "hc_charge_not_balanced",
-              "62": "hc_hydrolysis_ion_order",
-              "18": "hc_kh_ka_relation_err"
+              "62": "formula_misapplied",
+              "18": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "溶液中正负电荷总量相等。",
-                "text_zh": "溶液中正负电荷总量相等。"
+                "prompt_zh": "列出溶液中所有阳离子，不要只保留上一问中的离子。",
+                "text_zh": "列出溶液中所有阳离子，不要只保留上一问中的离子。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在醋酸钠溶液的电荷守恒式里是否计入醋酸分子？",
-                "text_zh": "在醋酸钠溶液的电荷守恒式里是否计入醋酸分子？",
+                "prompt_zh": "一份溶液中每增加一摩尔钠离子，需增加多少氯离子才能保持电荷平衡？",
+                "text_zh": "一份溶液中每增加一摩尔钠离子，需增加多少氯离子才能保持电荷平衡？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "电荷守恒式中计入醋酸分子",
-                  "B": "电荷守恒式中不计入醋酸分子"
+                  "A": "两摩尔",
+                  "B": "一摩尔"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。 结果为 44 mmol。",
-                "text_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。 结果为 44 mmol。"
+                "prompt_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。 结果为 44 mmol。",
+                "text_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。 结果为 44 mmol。"
               }
             ],
             "unit_suffix": "mmol"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。",
-        "action_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。 结果为 44 mmol。",
+        "why_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。",
+        "action_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。 结果为 44 mmol。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -22330,12 +22330,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。",
+            "point_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×13＋18 mmol。 结果为 44 mmol。",
+            "point_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × 13 ＋ 18) mmol。 结果为 44 mmol。",
             "required": false
           }
         ],
@@ -22353,12 +22353,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。",
+          "point_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "氢离子与氢氧根的电荷相互抵消，氯离子的量为2×{qty}＋{aux} mmol。 结果为 {ok} mmol。",
+          "point_zh": "溶液中正负电荷总量相等。中性时氢离子和氢氧根的电荷相抵，每摩尔钙离子要配两摩尔氯离子，每摩尔钠离子只需一摩尔。每升所需氯离子的量为 (2 × {qty} ＋ {aux}) mmol。 结果为 {ok} mmol。",
           "required": false
         }
       ],
@@ -22376,7 +22376,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_kh_ka_relation_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -22394,7 +22394,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_hydrolysis_ion_order"
+          "misconception_code": "formula_misapplied"
         }
       ]
     },
@@ -22428,11 +22428,11 @@
         "derived": {
           "ok": "round(qty/0.5, 8)",
           "w1": "round(qty, 9)",
-          "w2": "round(qty/2, 9)",
+          "w2": "qty*4",
           "w3": "round(qty/500, 9)"
         }
       },
-      "stem_zh_template": "取500 mL醋酸钠溶液，其中有 {qty} μmol醋酸分子。氢氧根浓度与氢离子浓度之差是多少？",
+      "stem_zh_template": "25 °C时，取仅由醋酸钠和水配成的溶液500 mL，平衡时其中有 {qty} μmol醋酸分子。忽略其他反应，求氢氧根浓度减去氢离子浓度所得的差值，单位为μmol/L。",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -22482,43 +22482,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u07.t08.s2",
-          "prompt_zh": "氢氧根浓度与氢离子浓度之差是多少？以μmol/L为单位，填写数值。",
-          "action_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。 结果为 {ok} μmol/L。",
-          "why_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。",
+          "prompt_zh": "氢氧根浓度比氢离子浓度大多少？以μmol/L为单位。",
+          "action_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。 结果为 {ok} μmol/L。",
+          "why_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_material_proton_bal_err",
-            "{w2}": "hc_hydrolysis_ion_order",
-            "{w3}": "hc_charge_not_balanced"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "hc_material_proton_bal_err",
+            "{w3}": "jc_quant_ratio_unit_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "物料守恒要把同一元素在各种微粒中的量相加。",
-              "text_zh": "物料守恒要把同一元素在各种微粒中的量相加。"
+              "prompt_zh": "分别列出物料守恒和电荷守恒。检查两式中哪些微粒可以消去，再把物质的量换算成浓度。",
+              "text_zh": "分别列出物料守恒和电荷守恒。检查两式中哪些微粒可以消去，再把物质的量换算成浓度。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "纯醋酸钠溶液中氢氧根浓度比氢离子浓度多多少？",
-              "text_zh": "纯醋酸钠溶液中氢氧根浓度比氢离子浓度多多少？",
+              "prompt_zh": "水解后，钠离子的浓度与哪两种微粒的浓度之和相等？",
+              "text_zh": "水解后，钠离子的浓度与哪两种微粒的浓度之和相等？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "醋酸分子浓度",
-                "B": "钠离子浓度"
+                "A": "醋酸根与醋酸分子",
+                "B": "醋酸根与氢离子"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。 结果为 {ok} μmol/L。",
-              "text_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。 结果为 {ok} μmol/L。"
+              "prompt_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。 结果为 {ok} μmol/L。",
+              "text_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。 结果为 {ok} μmol/L。"
             }
           ],
           "unit_suffix": "μmol/L"
@@ -22536,7 +22536,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "取500 mL醋酸钠溶液，其中有 12 μmol醋酸分子。氢氧根浓度与氢离子浓度之差是多少？",
+        "stem_zh": "25 °C时，取仅由醋酸钠和水配成的溶液500 mL，平衡时其中有 12 μmol醋酸分子。忽略其他反应，求氢氧根浓度减去氢离子浓度所得的差值，单位为μmol/L。",
         "final_answer": "24",
         "expected_answer": "24",
         "final_options": [],
@@ -22588,51 +22588,51 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u07.t08.s2",
-            "prompt_zh": "氢氧根浓度与氢离子浓度之差是多少？以μmol/L为单位，填写数值。",
-            "action_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。 结果为 24 μmol/L。",
-            "why_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。",
+            "prompt_zh": "在给定温度和体积下，氢氧根浓度减氢离子浓度是多少？用μmol/L表示。",
+            "action_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。 结果为 24 μmol/L。",
+            "why_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。",
             "answer_type": "numeric",
             "expected_answer": "24",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "12": "hc_material_proton_bal_err",
-              "6": "hc_hydrolysis_ion_order",
-              "0.024": "hc_charge_not_balanced"
+              "12": "domain_boundary_omitted",
+              "48": "hc_material_proton_bal_err",
+              "0.024": "jc_quant_ratio_unit_err"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "物料守恒要把同一元素在各种微粒中的量相加。",
-                "text_zh": "物料守恒要把同一元素在各种微粒中的量相加。"
+                "prompt_zh": "只按电荷列式能直接用上醋酸分子的量吗？再写出醋酸根和醋酸分子的总量关系。",
+                "text_zh": "只按电荷列式能直接用上醋酸分子的量吗？再写出醋酸根和醋酸分子的总量关系。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "纯醋酸钠溶液中氢氧根浓度比氢离子浓度多多少？",
-                "text_zh": "纯醋酸钠溶液中氢氧根浓度比氢离子浓度多多少？",
+                "prompt_zh": "同一份溶液中，醋酸分子能进入电荷守恒式吗？",
+                "text_zh": "同一份溶液中，醋酸分子能进入电荷守恒式吗？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "醋酸分子浓度",
-                  "B": "钠离子浓度"
+                  "A": "不能，它不带电",
+                  "B": "能，它含有氢"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。 结果为 24 μmol/L。",
-                "text_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。 结果为 24 μmol/L。"
+                "prompt_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。 结果为 24 μmol/L。",
+                "text_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。 结果为 24 μmol/L。"
               }
             ],
             "unit_suffix": "μmol/L"
           }
         ],
         "symbolic_proof_mode": "sympy_proved",
-        "why_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。",
-        "action_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。 结果为 24 μmol/L。",
+        "why_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。",
+        "action_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。 结果为 24 μmol/L。",
         "concept_rubric": [
           {
             "id": "r1",
@@ -22641,12 +22641,12 @@
           },
           {
             "id": "r2",
-            "point_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。",
+            "point_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 12÷0.5 μmol/L。 结果为 24 μmol/L。",
+            "point_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 (12 ÷ 0.500) μmol/L。 结果为 24 μmol/L。",
             "required": false
           }
         ],
@@ -22663,12 +22663,12 @@
         },
         {
           "id": "r2",
-          "point_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。",
+          "point_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "从电荷守恒式消去钠离子和醋酸根，所求差值等于醋酸分子浓度 {qty}÷0.5 μmol/L。 结果为 {ok} μmol/L。",
+          "point_zh": "由电荷守恒，氢氧根和氢离子的浓度差等于钠离子与醋酸根的浓度差。由物料守恒，后一差值正好是醋酸分子浓度。把500 mL换算成0.500 L，所求差值为 ({qty} ÷ 0.500) μmol/L。 结果为 {ok} μmol/L。",
           "required": false
         }
       ],
@@ -22686,13 +22686,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_charge_not_balanced"
+          "misconception_code": "jc_quant_ratio_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_hydrolysis_ion_order"
+          "misconception_code": "hc_material_proton_bal_err"
         },
         {
           "is_correct": true,
@@ -22704,7 +22704,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_material_proton_bal_err"
+          "misconception_code": "domain_boundary_omitted"
         }
       ]
     },
@@ -22740,12 +22740,12 @@
           "ok": "round(qty/0.1, 8)",
           "w1": "round(qty, 9)",
           "w2": "round(qty/100, 9)",
-          "w3": "round(qty/10, 9)",
+          "w3": "20*qty",
           "inter1": "round(qty,8)",
           "error1": "round(qty*2,8)"
         }
       },
-      "stem_zh_template": "醋酸用氢氧化钠滴定至中性，混合液体积为100 mL，加入的氢氧化钠共 {qty} mmol。按电荷守恒，醋酸根浓度是多少？",
+      "stem_zh_template": "25 °C时，只用氢氧化钠溶液滴定醋酸溶液，按稀溶液模型，混合液达到中性时体积为100 mL，共加入 {qty} mmol氢氧化钠。此时醋酸根浓度是多少mmol/L？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -22760,26 +22760,26 @@
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_hydrolysis_ion_order"
+            "{error1}": "hc_charge_not_balanced"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中性时氢离子与氢氧根的正负电荷正好相抵。",
-              "text_zh": "中性时氢离子与氢氧根的正负电荷正好相抵。"
+              "prompt_zh": "先根据滴定达到的酸碱性处理氢离子和氢氧根两项，再比较其余离子的电荷。",
+              "text_zh": "先根据滴定达到的酸碱性处理氢离子和氢氧根两项，再比较其余离子的电荷。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "常规浓度下醋酸半中和时溶液显什么性？",
-              "text_zh": "常规浓度下醋酸半中和时溶液显什么性？",
+              "prompt_zh": "25 °C时用氢氧化钠滴定普通浓度的醋酸，化学计量点的溶液因醋酸根水解而显什么性？",
+              "text_zh": "25 °C时用氢氧化钠滴定普通浓度的醋酸，化学计量点的溶液因醋酸根水解而显什么性？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "半中和时显酸性",
-                "B": "半中和时显碱性"
+                "A": "碱性",
+                "B": "酸性"
               }
             },
             {
@@ -22795,43 +22795,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u07.t08.s3",
-          "prompt_zh": "按电荷守恒，醋酸根浓度是多少？以mmol/L为单位，填写数值。",
-          "action_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。 结果为 {ok} mmol/L。",
-          "why_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。",
+          "prompt_zh": "求中性时醋酸根浓度，以mmol/L表示。",
+          "action_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。 结果为 {ok} mmol/L。",
+          "why_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_hydrolysis_ion_order",
-            "{w2}": "hc_material_proton_bal_err",
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "jc_quant_ratio_unit_err",
             "{w3}": "hc_charge_not_balanced"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。",
-              "text_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。"
+              "prompt_zh": "先核对上一问所得量的单位，再把混合后的体积换算为升。",
+              "text_zh": "先核对上一问所得量的单位，再把混合后的体积换算为升。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "醋酸被氢氧化钠滴至中性时，钠离子与醋酸根的浓度关系怎样？",
-              "text_zh": "醋酸被氢氧化钠滴至中性时，钠离子与醋酸根的浓度关系怎样？",
+              "prompt_zh": "要把毫摩尔换成毫摩尔每升，应该用哪一份体积？",
+              "text_zh": "要把毫摩尔换成毫摩尔每升，应该用哪一份体积？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "相等",
-                "B": "前者较大"
+                "A": "混合液的总体积",
+                "B": "所加碱液的体积"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。 结果为 {ok} mmol/L。",
-              "text_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。 结果为 {ok} mmol/L。"
+              "prompt_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。 结果为 {ok} mmol/L。",
+              "text_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。 结果为 {ok} mmol/L。"
             }
           ],
           "unit_suffix": "mmol/L"
@@ -22849,7 +22849,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "醋酸用氢氧化钠滴定至中性，混合液体积为100 mL，加入的氢氧化钠共 13 mmol。按电荷守恒，醋酸根浓度是多少？",
+        "stem_zh": "25 °C时，只用氢氧化钠溶液滴定醋酸溶液，按稀溶液模型，混合液达到中性时体积为100 mL，共加入 13 mmol氢氧化钠。此时醋酸根浓度是多少mmol/L？",
         "final_answer": "130",
         "expected_answer": "130",
         "final_options": [],
@@ -22866,26 +22866,26 @@
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "26": "hc_hydrolysis_ion_order"
+              "26": "hc_charge_not_balanced"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中性时氢离子与氢氧根的正负电荷正好相抵。",
-                "text_zh": "中性时氢离子与氢氧根的正负电荷正好相抵。"
+                "prompt_zh": "把所有带电微粒按电荷正负分列，检查中性条件下哪两项可以相抵。",
+                "text_zh": "把所有带电微粒按电荷正负分列，检查中性条件下哪两项可以相抵。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯化铵水溶液中，氯离子和铵根谁的浓度较大？",
-                "text_zh": "氯化铵水溶液中，氯离子和铵根谁的浓度较大？",
+                "prompt_zh": "醋酸分子应计入哪一种守恒关系？",
+                "text_zh": "醋酸分子应计入哪一种守恒关系？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯化铵溶液中铵根浓度较大",
-                  "B": "氯化铵溶液中氯离子浓度较大"
+                  "A": "电荷守恒",
+                  "B": "物料守恒"
                 }
               },
               {
@@ -22901,65 +22901,65 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u07.t08.s3",
-            "prompt_zh": "按电荷守恒，醋酸根浓度是多少？以mmol/L为单位，填写数值。",
-            "action_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。 结果为 130 mmol/L。",
-            "why_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。",
+            "prompt_zh": "求混合溶液中醋酸根的浓度，单位为mmol/L。",
+            "action_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。 结果为 130 mmol/L。",
+            "why_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。",
             "answer_type": "numeric",
             "expected_answer": "130",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "13": "hc_hydrolysis_ion_order",
-              "0.13": "hc_material_proton_bal_err",
-              "1.3": "hc_charge_not_balanced"
+              "13": "domain_boundary_omitted",
+              "0.13": "jc_quant_ratio_unit_err",
+              "260": "hc_charge_not_balanced"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。",
-                "text_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。"
+                "prompt_zh": "把溶液体积写成以升为单位的数值，再检查浓度的分母。",
+                "text_zh": "把溶液体积写成以升为单位的数值，再检查浓度的分母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "醋酸被氢氧化钠滴至中性时，钠离子与醋酸根的浓度关系怎样？",
-                "text_zh": "醋酸被氢氧化钠滴至中性时，钠离子与醋酸根的浓度关系怎样？",
+                "prompt_zh": "有相同物质的量的溶质，溶液体积减半，浓度怎样变化？",
+                "text_zh": "有相同物质的量的溶质，溶液体积减半，浓度怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "相等",
-                  "B": "前者较大"
+                  "A": "变为原来的两倍",
+                  "B": "变为原来的一半"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。 结果为 130 mmol/L。",
-                "text_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。 结果为 130 mmol/L。"
+                "prompt_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。 结果为 130 mmol/L。",
+                "text_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。 结果为 130 mmol/L。"
               }
             ],
             "unit_suffix": "mmol/L"
           }
         ],
         "symbolic_proof_mode": "plugin_proved",
-        "why_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。",
-        "action_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。 结果为 130 mmol/L。",
+        "why_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。",
+        "action_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。 结果为 130 mmol/L。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。醋酸恰被强碱中和时，醋酸根会少量水解。",
+            "point_zh": "溶液呈中性时，氢离子和氢氧根的电荷相抵。钠离子和醋酸根都只带一个单位电荷，未电离的醋酸分子不带电。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。",
+            "point_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 13÷0.100 mmol/L，未电离分子不带电。 结果为 130 mmol/L。",
+            "point_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 13 mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 (13 ÷ 0.100) mmol/L。 结果为 130 mmol/L。",
             "required": false
           }
         ],
@@ -22971,17 +22971,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "判断离子浓度顺序要先确认滴定位置，再用溶液酸碱性和电荷守恒判断细小差异。醋酸恰被强碱中和时，醋酸根会少量水解。",
+          "point_zh": "溶液呈中性时，氢离子和氢氧根的电荷相抵。钠离子和醋酸根都只带一个单位电荷，未电离的醋酸分子不带电。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。",
+          "point_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "中性时氢离子和氢氧根浓度相等，因此醋酸根浓度等于钠离子浓度 {qty}÷0.100 mmol/L，未电离分子不带电。 结果为 {ok} mmol/L。",
+          "point_zh": "溶液呈中性，氢离子与氢氧根的电荷相抵。钠离子和醋酸根均为一价，醋酸根的量为 {qty} mmol。混合液体积100 mL等于0.100 L，醋酸根浓度为 ({qty} ÷ 0.100) mmol/L。 结果为 {ok} mmol/L。",
           "required": false
         }
       ],
@@ -22999,13 +22999,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_material_proton_bal_err"
+          "misconception_code": "jc_quant_ratio_unit_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_hydrolysis_ion_order"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
