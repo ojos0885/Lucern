@@ -4312,6 +4312,55 @@ def test_cell_stage_time_fractions_declare_denominator_and_snapshot_assumptions(
         assert term in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
 
 
+@lru_cache(maxsize=1)
+def _bio_initial_choice_clues():
+    """Check the resolved first clue against every component, before letter shuffling."""
+    totals = Counter()
+    problems = defaultdict(set)
+    for layer in ("banks", "variants", "boss"):
+        for row in _rows(layer):
+            s = row["spec"]
+            k = s["sub_kc_id"]
+            unit = k.split(".")[1]
+            for part in (s, s["unseen_transfer"]):
+                for st in part["steps"]:
+                    if st["step_id"] == "s_matrix_blank" or st["answer_type"] != "choice":
+                        continue
+                    first = st["hints"][0]["text_zh"]
+                    prompt = st["prompt_zh"]
+                    if prompt == "{sc}":
+                        cases = (
+                            (v["sc"], v["ok"], first.format(**v))
+                            for v in s["variant_pool"]["scenarios"]
+                        )
+                    else:
+                        cases = ((prompt, st["options"][st["expected_answer"]], first),)
+                    for title, answer, hint in cases:
+                        assert hint and hint != "{clue}", (k, title)
+                        totals[unit] += 1
+                        for _, label in _split_claims(title, answer):
+                            if len(label) >= 2 and label not in title and label in hint:
+                                problems[unit].add((k, label, hint))
+    return totals, problems
+
+
+def test_respiration_hints_keep_locations_and_metabolites_for_feedback():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u03"] == 3952
+    assert not problems["u03"], sorted(problems["u03"])[:6]
+    examples = {
+        "t02.s1": ["碳骨架", "电子"],
+        "t03.s3": ["时间线", "能量"],
+        "t06.s2": ["色带", "峰值"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u03." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
