@@ -503,31 +503,26 @@ def _jm_m3_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([2, 3, 4, 5])
-    m = rng.randint(2, 7)
-    rhs = k * m
+    k = rng.choice((2, 3, 4, 5))
     if unseen:
-        return kc_spec(
-            stem_zh=f"若关于 $x$ 的不等式 $(a - {k})x > a - {k}$ 的解集为 $x < 1$，则实数 $a$ 的取值范围是：",
-            stem_en=f"If $(a - {k})x > a - {k}$ has solution $x < 1$, find the range of $a$:",
-            correct_zh=f"$a < {k}$",
-            correct_en=f"$a < {k}$",
-            distractors_zh=[f"$a > {k}$", f"$a \\le {k}$", f"$a \\ne {k}$"],
-            distractors_en=[f"$a > {k}$", f"$a \\le {k}$", f"$a \\ne {k}$"],
-            explanation_zh=f"不等号方向由 $>$ 反转为 $<$，说明所除系数 $a - {k} < 0$，即 $a < {k}$。",
-            explanation_en=f"Sign reversal implies the coefficient $a - {k} < 0$, so $a < {k}$.",
-            misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "jm_ineq_endpt_open_closed"),
+        problem = rf"(a-{k})x>a-{k}"
+        return _math_choices(
+            stem_zh=rf"关于 $x$ 的不等式 ${problem}$ 的解集恰为 $x<1$，求实数 $a$ 的取值范围。",
+            stem_en=rf"The solution set of ${problem}$ is exactly $x<1$. Find the range of the real parameter $a$.",
+            choices=(rf"a<{k}", rf"a>{k}", rf"a\le {k}", rf"a\ne {k}"),
+            explanation_zh=rf"若 $a={k}$，原式为 $0>0$，无解。若 $a>{k}$，同除以正数后得 $x>1$。只有 $a<{k}$ 时系数为负，同除后不等号反向，恰得 $x<1$。",
+            explanation_en=rf"If $a={k}$, this reads $0>0$ and has no solutions. For $a>{k}$ the solution is $x>1$. Only $a<{k}$ gives a negative coefficient and reverses the inequality to $x<1$.",
+            misc_codes=("jm_ineq_neg_no_flip", "jm_eq_param_coeff_zero", "domain_boundary_omitted"),
         )
-    return kc_spec(
-        stem_zh=f"解一元一次不等式 $-{k}x + 1 > {rhs + 1}$，其解集为：",
-        stem_en=f"Solve $-{k}x + 1 > {rhs + 1}$:",
-        correct_zh=f"$x < -{m}$",
-        correct_en=f"$x < -{m}$",
-        distractors_zh=[f"$x > -{m}$", f"$x < {m}$", f"$x > {m}$"],
-        distractors_en=[f"$x > -{m}$", f"$x < {m}$", f"$x > {m}$"],
-        explanation_zh=f"移项得 $-{k}x > {rhs}$，两边同除以负数 $-{k}$ 须改变不等号方向，得 $x < -{m}$。",
-        explanation_en=f"$-{k}x > {rhs}$; dividing by negative $-{k}$ reverses the inequality sign to $x < -{m}$.",
-        misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "jm_transposition_no_flip"),
+    m = rng.randint(2, 7)
+    problem = rf"-{k}x+1>{k * m + 1}"
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${problem}$。",
+        stem_en=rf"Solve ${problem}$ over the real numbers.",
+        choices=(rf"x<-{m}", rf"x>-{m}", rf"x<{m}", rf"x\le -{m}"),
+        explanation_zh=rf"两边同减 $1$ 得 $-{k}x>{k * m}$。同除以负数 $-{k}$，不等号反向，得 $x<-{m}$。代入 $x=-{m}$ 时两边相等，应排除该端点。",
+        explanation_en=rf"Subtract $1$ to get $-{k}x>{k * m}$. Dividing by $-{k}$ reverses the inequality, giving $x<-{m}$. At $x=-{m}$ the sides are equal, so the endpoint is excluded.",
+        misc_codes=("jm_ineq_neg_no_flip", "sign_inversion", "jm_ineq_endpt_open_closed"),
     )
 
 

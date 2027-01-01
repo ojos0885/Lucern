@@ -7195,3 +7195,98 @@ def test_junior_u05_negative_divisors_preserve_fractional_real_endpoints():
         assert "jm_ineq_neg_no_flip" in errors
         assert ("<" if unseen else r"\le") in errors["jm_ineq_endpt_open_closed"]
         assert "实数" in st and "real numbers" in card.stem_en
+
+
+def test_junior_u05_inequality_signs_endpoints_and_integer_neighbors():
+    combinations = set()
+    relations = set()
+    for item in _unit_questions(_J, 5, "t05.s1", "t05.s2", "t05.s3", "t06.s1", "t06.s2", "t06.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_J, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        vals = list(map(int, re.findall(r"\d+", st)))
+        k = item["sub_kc_id"][-6:]
+        action = item["steps"][-1]["action_zh"]
+        if ".boss02" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            lo, hi = vals[1], vals[3]
+            assert int(a["options"][a["expected_answer"]]) == 2 * lo
+            assert "原来" in b["prompt_zh"] and int(b["options"][b["expected_answer"]]) == lo + 1
+            assert int(result) == (hi + 1 - lo if "改为" in st else sum(range(lo + 1, hi + 1)))
+        elif k == "t05.s1":
+            if "人数" in st:
+                assert "整数" in st
+                low, high = vals
+                left = "不少于" in st
+                right = "不超过" in st
+                combinations.add((left, right))
+                lo = r"\le" if left else "<"
+                hi = r"\le" if right else "<"
+                assert result == f"${low}{lo} x{hi} {high}$" and low + 1 < high
+            else:
+                assert result == r"$2x\le 2$"
+        elif k == "t05.s2":
+            a, rhs = vals
+            n = int(result)
+            if "最小" in st:
+                assert -a * n < -rhs <= -a * (n - 1)
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(n - 1): "jm_ineq_endpt_open_closed",
+                        str(n - 2): "jm_ineq_neg_no_flip",
+                        str(2 - n): "sign_inversion",
+                    },
+                )
+            else:
+                assert -a * n >= rhs > -a * (n + 1)
+        elif k == "t05.s3":
+            if "解集" in st:
+                assert result == "$a<2$" and "无解" in action
+            else:
+                assert "A=" in st and "B=" in st
+                p, q, r, s = vals
+                assert (p, q) == (r, s)
+                sign = "<" if p > q else ">" if p < q else "="
+                relations.add(sign)
+                assert result == f"$A{sign}B$"
+        elif k == "t06.s1":
+            if "最小" in st:
+                assert int(result) == -vals[0] and "实心" in action
+            else:
+                assert "空心圈并向左" in result
+        elif k == "t06.s2":
+            n = int(result)
+            if "frac" in st:
+                a, _, b, _ = vals
+                assert 3 * (n - a) < 2 * (n + b) and 3 * (n + 1 - a) >= 2 * (n + 1 + b)
+            else:
+                assert 2 - 2 * (n - 3) <= 2 < 2 - 2 * (n - 4)
+        elif "ax" in st:
+            rhs, endpoint = vals
+            assert int(result) * endpoint == -rhs and int(result) < 0
+            assert "a=0" in action and "恒成立" in action
+        else:
+            assert (int(result) - 2) * 3 == 3 and "b=2" in action
+    assert len(combinations) == 4 and relations == {"<", "=", ">"}
+
+
+def test_junior_u05_multiplier_checkpoints_exclude_zero_before_division():
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.m3.k5", unseen):
+            assert card.correct_zh == card.correct_en
+            errors = {m: z for z, e, m in card.distractors if z == e}
+            if unseen:
+                k = int(re.search(r"a-(\d+)", card.stem_zh)[1])
+                assert card.correct_zh == f"$a<{k}$"
+                assert errors["jm_eq_param_coeff_zero"] == rf"$a\le {k}$"
+                assert "$0>0$" in card.explanation_zh and "no solutions" in card.explanation_en
+            else:
+                assert "实数" in card.stem_zh and "real numbers" in card.stem_en
+                k, rhs = map(
+                    int, re.search(r"-(\d+)x\+1>(\d+)", card.stem_zh.replace(" ", "")).groups()
+                )
+                end = int(re.search(r"x<(-\d+)", card.correct_zh)[1])
+                assert -k * end + 1 == rhs and -k * (end - 1) + 1 > rhs
+                assert errors["jm_ineq_endpt_open_closed"] == rf"$x\le {end}$"
