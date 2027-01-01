@@ -5322,6 +5322,10 @@ def _tokenize_noncomm_matrix(expr: str) -> list[tuple[str, str]] | None:
             tokens.append(("LPAREN", "("))
             pos += len(m_fn.group(0))
             continue
+        # Keep single-letter products like k(A+B), but never split a call
+        # to an unknown function into an arbitrary product of scalar letters.
+        if re.match(r"[a-z]{2,}\s*\(", s[pos:]):
+            return None
         m = _MAT_TOKEN_RE.match(s, pos)
         if not m or m.end() == pos:
             return None
@@ -5401,7 +5405,7 @@ def _bounded_matrix_tree(root: Any) -> bool:
 
 
 def _parse_noncomm_matrix_expr(expr: str) -> Any:
-    if not _bounded_math_text(expr, _MAX_SCALAR_CHARS):
+    if not _bounded_math_text(expr, _MAX_SCALAR_CHARS, scalar=True):
         return None
     deadline = time.monotonic() + _CALC_PARSE_SECONDS
     tokens = _tokenize_noncomm_matrix(expr)
@@ -5592,7 +5596,31 @@ def _collect_scalar_vars(node: Any) -> set[str]:
     return out
 
 
-def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
+def _eval_noncomm_ast(
+    ast_node: Any, env: dict[str, Any], sp: Any, *, deadline: float | None = None
+) -> Any:
+    """Check intermediate values, including subtrees later multiplied by zero."""
+    if deadline is None:
+        deadline = time.monotonic() + _CALC_PARSE_SECONDS
+    if time.monotonic() >= deadline:
+        raise ValueError("Matrix evaluation deadline expired")
+    result = _eval_matrix_op(ast_node, env, sp, deadline)
+    entries = result if isinstance(result, sp.MatrixBase) else (result,)
+    for v in entries:
+        if getattr(v, "is_finite", None) is False or (
+            getattr(v, "is_Rational", False)
+            and max(int(v.p).bit_length(), int(v.q).bit_length()) > 1024
+        ):
+            raise ValueError("Invalid or oversized matrix intermediate")
+    if time.monotonic() >= deadline:
+        raise ValueError("Matrix evaluation deadline expired")
+    return result
+
+
+def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float) -> Any:
+    def visit(child: Any) -> Any:
+        return _eval_noncomm_ast(child, env, sp, deadline=deadline)
+
     tag = ast_node[0]
     dim = int(env.get("n", 3))
     for v in env.values():
@@ -5614,26 +5642,26 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
     if tag == "SCAL":
         return env[ast_node[1]]
     if tag == "NEG":
-        return -_eval_noncomm_ast(ast_node[1], env, sp)
+        return -visit(ast_node[1])
     if tag == "INV":
-        return _eval_noncomm_ast(ast_node[1], env, sp).inv()
+        return visit(ast_node[1]).inv()
     if tag == "T":
-        return _eval_noncomm_ast(ast_node[1], env, sp).T
+        return visit(ast_node[1]).T
     if tag == "ADJ":
-        return _eval_noncomm_ast(ast_node[1], env, sp).adjugate()
+        return visit(ast_node[1]).adjugate()
     if tag == "DET":
-        return _eval_noncomm_ast(ast_node[1], env, sp).det()
+        return visit(ast_node[1]).det()
     if tag == "TR":
-        return sp.trace(_eval_noncomm_ast(ast_node[1], env, sp))
+        return sp.trace(visit(ast_node[1]))
     if tag == "POW":
         ri = int(ast_node[2])
         if abs(ri) > 30:
             raise ValueError("Matrix power exceeds 30")
-        base = _eval_noncomm_ast(ast_node[1], env, sp)
+        base = visit(ast_node[1])
         return base.inv() ** (-ri) if ri < 0 else base**ri
     if tag == "POW_EXPR":
-        base = _eval_noncomm_ast(ast_node[1], env, sp)
-        exp_val = _eval_noncomm_ast(ast_node[2], env, sp)
+        base = visit(ast_node[1])
+        exp_val = visit(ast_node[2])
         if hasattr(exp_val, "rows") or not getattr(exp_val, "is_integer", False):
             raise ValueError("Exponent must evaluate to integer")
         ri = int(exp_val)
@@ -5641,8 +5669,8 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
             raise ValueError("Matrix power exceeds 30")
         return base.inv() ** (-ri) if ri < 0 else base**ri
     if tag in ("PLUS", "MINUS"):
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
         a_is_mat = hasattr(a, "rows")
         b_is_mat = hasattr(b, "rows")
         if b_is_mat and ast_node[1] == ("MAT", "O"):
@@ -5659,8 +5687,8 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
             raise _MatrixScalarAddError("Cannot add/subtract matrix to nonzero scalar")
         return (a + b) if tag == "PLUS" else (a - b)
     if tag == "MUL":
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
         # Unlabelled identity factors have the order of the adjacent axis.
         if isinstance(b, sp.MatrixBase) and ast_node[1] in (("MAT", "I"), ("MAT", "E")):
             return b
@@ -5668,8 +5696,8 @@ def _eval_noncomm_ast(ast_node: Any, env: dict[str, Any], sp: Any) -> Any:
             return a
         return a * b
     if tag == "DIV":
-        a = _eval_noncomm_ast(ast_node[1], env, sp)
-        b = _eval_noncomm_ast(ast_node[2], env, sp)
+        a = visit(ast_node[1])
+        b = visit(ast_node[2])
         if hasattr(b, "rows"):
             raise _DivByMatrixError("Division by matrix is undefined")
         if b == 0:
@@ -5815,6 +5843,7 @@ def _double_blind_matrix_ast_equiv(
     except Exception:
         return None
 
+    deadline = time.monotonic() + _CALC_PARSE_SECONDS
     c_env = concrete_env or {}
     used_mats = _collect_matrix_vars(ast_e) | _collect_matrix_vars(ast_a)
     used_scals = _collect_scalar_vars(ast_e) | _collect_scalar_vars(ast_a)
@@ -5861,9 +5890,15 @@ def _double_blind_matrix_ast_equiv(
                 envs.append({**e_base, **c_env} if c_env else e_base)
 
     for env in envs:
+        if time.monotonic() >= deadline:
+            return None
         try:
-            ve = mat_e if mat_e is not None else _eval_noncomm_ast(ast_e, env, sp)
-            va = mat_a if mat_a is not None else _eval_noncomm_ast(ast_a, env, sp)
+            ve = (
+                mat_e if mat_e is not None else _eval_noncomm_ast(ast_e, env, sp, deadline=deadline)
+            )
+            va = (
+                mat_a if mat_a is not None else _eval_noncomm_ast(ast_a, env, sp, deadline=deadline)
+            )
             if ve != va:
                 return False
         except _MatrixScalarAddError:
