@@ -2803,46 +2803,47 @@ def _jm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u05_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([-2, -3, -4])
-    rhs = rng.choice([6, 12, -8])
-    sol = rhs // k
+    k = rng.choice((2, 3, 4))
     if unseen:
-        # Linear inequality with negative coefficient & constant shift: 1 - k_pos*x >= rhs_u -> negative flip!
-        kp = abs(k)
-        b_u = 3
-        sol_u = rng.choice([-2, 2, 4])
-        rhs_u = b_u - kp * sol_u
-        return kc_spec(
-            stem_zh=f"解含有负系数的一次不等式 ${b_u} - {kp}x \\ge {rhs_u}$，并在数轴上确定端点开闭，解集为：",
-            stem_en=f"Solve ${b_u} - {kp}x \\ge {rhs_u}$:",
-            correct_zh=f"$x \\le {sol_u}$",
-            correct_en=f"$x \\le {sol_u}$",
-            distractors_zh=[f"$x \\ge {sol_u}$", f"$x < {sol_u}$", f"$x \\le {-sol_u - 1}$"],
-            distractors_en=[f"$x \\ge {sol_u}$", f"$x < {sol_u}$", f"$x \\le {-sol_u - 1}$"],
-            misc_codes=(
-                "jm_ineq_neg_no_flip",
-                "jm_ineq_endpt_open_closed",
-                "jm_transposition_no_flip",
-            ),
-            explanation_zh=f"移项得 $-{kp}x \\ge {rhs_u - b_u}$，两边同除以负数 $-{kp}$ 时不等号方向必须反转为 $\\le$，得 $x \\le {sol_u}$。",
-            explanation_en=f"$-{kp}x \\ge {rhs_u - b_u}$; dividing by negative $-{kp}$ flips to $x \\le {sol_u}$.",
-            steps_zh=(
-                "移常数项注意变号",
-                f"同除以 $-{kp} < 0$ 时反转不等号",
-                f"保留等号得 $x \\le {sol_u}$",
-            ),
-        )
-    return kc_spec(
-        stem_zh=f"依据不等式性质解不等式 ${k}x > {rhs}$，正确的解集是：",
-        stem_en=f"Solve the inequality ${k}x > {rhs}$:",
-        correct_zh=f"$x < {sol}$",
-        correct_en=f"$x < {sol}$",
-        distractors_zh=[f"$x > {sol}$", f"$x < {-sol}$", f"$x \\le {sol}$"],
-        distractors_en=[f"$x > {sol}$", f"$x < {-sol}$", f"$x \\le {sol}$"],
-        misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "sign_inversion"),
-        explanation_zh=f"不等式两边同除以负数 ${k}$ 时，不等号方向必须改变，因此由 ${k}x > {rhs}$ 得 $x < {sol}$。",
-        explanation_en=f"Dividing both sides by negative {k} reverses the inequality sign: $x < {sol}$.",
-        steps_zh=(f"识别系数 ${k} < 0$", "两边同除以负数时反转不等号方向", f"得 $x < {sol}$"),
+        rhs = 3 - k * rng.choice((-2, 2, 4))
+        problem = rf"3-{k}x\ge {rhs}"
+        bound = Fraction(3 - rhs, k)
+        active, reverse, other = r"\le", r"\ge", "<"
+        wrong = Fraction(-rhs - 3, k)
+        reduced = rf"-{k}x\ge {rhs - 3}"
+        zh = rf"两边同减 $3$ 得 ${reduced}$。除以 $-{k}$ 后不等号反向，保留等号。"
+        en = rf"Subtract $3$ on both sides to get ${reduced}$. Dividing by $-{k}$ reverses the inequality and keeps equality."
+    else:
+        rhs = rng.choice((6, 12, -8))
+        problem = rf"-{k}x>{rhs}"
+        bound = Fraction(-rhs, k)
+        active, reverse, other = "<", ">", r"\le"
+        wrong = -bound
+        zh = rf"两边同除以 $-{k}$，不等号反向。原不等式是严格不等式，端点不取等。"
+        en = rf"Divide both sides by $-{k}$ and reverse the inequality. The strict inequality excludes the endpoint."
+    exact = fmt_frac(bound)
+    right = rf"x{active} {exact}"
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${problem}$。",
+        stem_en=rf"Solve ${problem}$ over the real numbers.",
+        choices=(
+            right,
+            rf"x{reverse} {exact}",
+            rf"x{other} {exact}",
+            rf"x{active} {fmt_frac(wrong)}",
+        ),
+        explanation_zh=zh + rf"因此解集为 ${right}$。",
+        explanation_en=en + rf" The solution is ${right}$.",
+        misc_codes=(
+            "jm_ineq_neg_no_flip",
+            "jm_ineq_endpt_open_closed",
+            "jm_transposition_no_flip" if unseen else "sign_inversion",
+        ),
+        steps_zh=(
+            r"先将含 $x$ 的项单独留在左边。",
+            rf"两边同除以 $-{k}<0$，反转不等号。",
+            rf"保留准确端点，得 ${right}$。",
+        ),
     )
 
 

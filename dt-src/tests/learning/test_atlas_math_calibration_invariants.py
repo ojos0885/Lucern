@@ -7166,3 +7166,32 @@ def test_senior_u05_norm_checkpoints_keep_lengths_and_squares_distinct():
             if unseen:
                 assert "非负" in card.explanation_zh and "nonnegative" in card.explanation_en
     assert branches == {"triangle", "norm", "square"}
+
+
+def test_junior_u05_negative_divisors_preserve_fractional_real_endpoints():
+    from fractions import Fraction
+
+    fractional = set()
+    checked = []
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.u05.t05.s2", unseen):
+            st = card.stem_zh.replace(" ", "")
+            k, rhs = map(int, re.search(r"-(\d+)x(?:>|\\ge)(-?\d+)", st).groups())
+            exact = Fraction((3 if unseen else 0) - rhs, k)
+            relation = r"\le" if unseen else "<"
+            for answer in (card.correct_zh, card.correct_en):
+                text = answer.replace(" ", "").strip("$")
+                assert text.startswith("x" + relation)
+                endpoint = _rational_option(text.removeprefix("x" + relation))
+                assert endpoint == exact, (st, answer, exact)
+                if exact.denominator != 1:
+                    fractional.add(exact)
+                    probe = (exact + math.floor(exact)) / 2
+                    assert -k * probe > rhs and probe < endpoint
+            checked.append((st, unseen, card))
+    assert {Fraction(8, 3), Fraction(-3, 2)} <= fractional
+    for st, unseen, card in checked:
+        errors = {code: z.replace(" ", "") for z, e, code in card.distractors if z == e}
+        assert "jm_ineq_neg_no_flip" in errors
+        assert ("<" if unseen else r"\le") in errors["jm_ineq_endpt_open_closed"]
+        assert "实数" in st and "real numbers" in card.stem_en
