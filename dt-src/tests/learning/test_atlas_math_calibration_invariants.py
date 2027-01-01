@@ -8600,3 +8600,111 @@ def test_junior_u06_congruent_vertices_order_ambiguity_and_reflection():
         else:
             assert "angle F" in st and int(ans) + sum(vals) == 180
     assert sides == {"$DE$", "$DF$", "$EF$", "不定"} and len(ranks) == 3
+
+
+def test_senior_u06_products_conjugate_division_and_four_power_residues():
+    from fractions import Fraction
+
+    signs = set()
+    periods = set()
+    powers = set()
+    for item in _unit_questions(_H, 6, *[f"t04.s{j}" for j in range(1, 5)]):
+        st = item["stem_zh"]
+        ans = Fraction(item["final_answer"])
+        v = list(map(int, re.findall(r"\d+", st)))
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        if ".boss04" in item["problem_id"]:
+            e, n, m = v[:3]
+            u = (1, 1j, -1, -1j)[e % 4]
+            z = (n + m * 1j) * u
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == u.imag
+            assert int(b["options"][b["expected_answer"]]) == z.real
+            if "lvert" in st:
+                assert ans == Fraction(n * n + m * m, 2)
+            else:
+                powers.add(e % 4)
+                assert ans == (z / (1 + 1j)).imag
+        elif "overline" in st:
+            if "$2z+" in st:
+                _, x, y, _ = v
+                assert x % 3 == 0 and ans == (x // 3) ** 2 + y * y
+            elif "$3z-" in st:
+                _, x, y = v
+                assert x % 2 == y % 4 == 0 and ans == y // 4
+            else:
+                x, y, _ = v
+                assert x % 2 == y % 2 == 0 and ans == ((x // 2) ** 2 + (y // 2) ** 2)
+        elif "i^" in st:
+            a, e, *extra = v
+            w = a * (1, 1j, -1, -1j)[e % 4]
+            if "frac" in st:
+                assert ans == (w / (1 + 1j)).real
+            elif "虚部" in st:
+                periods.add(e % 4)
+                assert ans == w.imag
+            else:
+                assert ans == w.real - extra[0]
+        elif "z_2" in st:
+            _, a, _, b, *_ = v
+            assert b > 0 and ans == Fraction(a, b)
+            assert "非零" in item["steps"][-1]["action_zh"]
+        elif "frac" in st:
+            if len(v) == 4:
+                _, a, _, b = v
+                assert a == b and ans == Fraction(2 * a, 1 + a * a)
+            else:
+                a, b, _ = v
+                if "实部" in st:
+                    assert ans == Fraction(a + b, 2)
+                else:
+                    signs.add((ans > 0) - (ans < 0))
+                    assert ans == Fraction(b - a, 2)
+            assert "共轭" in item["steps"][-1]["action_zh"]
+        elif len(v) == 2:
+            a, b = v
+            assert ans == a * b + 1
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(1 - a * b): "sign_inversion",
+                    str(b - a): "hm_complex_imag_part_with_i",
+                    str(a + b + 1): "formula_misapplied",
+                },
+            )
+        else:
+            _, a, _, b = v
+            assert ans == 1 - a * b
+    assert powers == periods == set(range(4)) and signs == {-1, 0, 1}
+
+
+def test_senior_u06_checkpoint_division_is_reversible_for_either_sign():
+    from fractions import Fraction
+
+    from deeptutor.learning.atlas.kc_templates import fmt_frac
+
+    for unseen in (False, True):
+        signs = set()
+        for card in _checkpoints("h_math.u06.t04.s2", unseen):
+            assert all(z == e for z, e, _ in card.distractors)
+            assert "共轭" not in card.stem_zh and "conjugate" not in card.stem_en
+            assert "非零" in card.explanation_zh and "nonzero" in card.explanation_en
+            expr = re.search(r"\$([^$]+)\$", card.stem_zh)[1]
+            assert expr in card.stem_en
+            match = re.fullmatch(r"\\frac\{(\d+)([+-])(\d+)i\}\{1([+-])(\d*)i\}", expr)
+            a = int(match[1])
+            b = int(match[2] + match[3])
+            d = int(match[4] + (match[5] or "1"))
+            signs.add(d)
+            x = Fraction(a + b * d, 1 + d * d)
+            y = Fraction(b - a * d, 1 + d * d)
+            assert x - y * d == a and x * d + y == b
+            if unseen:
+                assert x * y != 0
+                value = fmt_frac(x) + ("+" if y > 0 else "") + fmt_frac(y) + "i"
+            else:
+                assert (x == 0) != (y == 0)
+                value = str(x) if y == 0 else f"{y}i"
+            assert card.correct_zh == card.correct_en == f"${value}$"
+        assert signs == ({-2, 2} if unseen else {-1, 1})

@@ -2890,60 +2890,40 @@ def _hm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    k = rng.choice((2, 3, 4))
+    sign, opposite = rng.choice((("+", "-"), ("-", "+")))
     if unseen:
-        k = rng.choice([2, 3, 4])
-        # (2k + ki) / (1 + 2i) -> (2k + ki)(1 - 2i) / 5 = (4k - 3ki) / 5
-        re_num = 4 * k
-        im_num = -3 * k
-        return kc_spec(
-            stem_zh=rf"复数除法实数化运算：计算 $\frac{{{2 * k} + {k}i}}{{1 + 2i}}$ 的标准 $a + bi$ 形式结果是：",
-            stem_en=rf"Compute $\frac{{{2 * k} + {k}i}}{{1 + 2i}}$ in standard $a + bi$ form:",
-            correct_zh=rf"${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$",
-            correct_en=rf"${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$",
-            distractors_zh=[
-                rf"${fmt_frac(Fraction(re_num, 3))} - {fmt_frac(Fraction(-im_num, 3))}i$",
-                rf"${fmt_frac(Fraction(re_num, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-                rf"${fmt_frac(Fraction(0, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-            ],
-            distractors_en=[
-                rf"${fmt_frac(Fraction(re_num, 3))} - {fmt_frac(Fraction(-im_num, 3))}i$",
-                rf"${fmt_frac(Fraction(re_num, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-                rf"$0 + {fmt_frac(Fraction(-im_num, 5))}i$",
-            ],
-            misc_codes=(
-                "hm_complex_div_conj_sign",
-                "hm_complex_imag_part_with_i",
-                "hm_complex_mod_vs_square",
-            ),
-            explanation_zh=rf"分子分母同乘共轭复数 $1 - 2i$，分母为 $1^2 + 2^2 = 5$（切勿算成 $1-4=-3$），分子 $({2 * k} + {k}i)(1 - 2i) = {re_num} - {-im_num}i$。",
-            explanation_en=rf"Multiply by $1-2i$: denominator is $1^2+2^2=5$, numerator is ${re_num}-{-im_num}i$.",
-            steps_zh=(
-                "第1步（乘共轭）：分子分母同乘 $1 - 2i$。",
-                "第2步（算分母）：$(1+2i)(1-2i) = 1^2 + 2^2 = 5$。",
-                rf"第3步（化简）：${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$。",
-            ),
+        expr = rf"\frac{{{2 * k}{sign}{k}i}}{{1{sign}2i}}"
+        conjugate = f"1{opposite}2i"
+        real = fmt_frac(Fraction(4 * k, 5))
+        imag = fmt_frac(Fraction(3 * k, 5))
+        value = f"{real}{opposite}{imag}i"
+        options = (
+            value,
+            f"{real}{sign}{imag}i",
+            f"{4 * k}{opposite}{3 * k}i",
+            f"{imag}{opposite}{real}i",
         )
-    a = rng.choice([2, 3, 4])
-    # (a + ai) / (1 - i) = a(1+i)^2 / 2 = a(2i)/2 = ai
-    return kc_spec(
-        stem_zh=rf"计算复数商 $\frac{{{a} + {a}i}}{{1 - i}}$（分子分母同乘分母共轭复数）的结果是：",
-        stem_en=rf"Evaluate $\frac{{{a} + {a}i}}{{1 - i}}$ by multiplying numerator and denominator by the conjugate:",
-        correct_zh=rf"${a}i$",
-        correct_en=rf"${a}i$",
-        distractors_zh=[rf"$-{a}i$", rf"${a}$", rf"${a} + {a}i$"],
-        distractors_en=[rf"$-{a}i$", rf"${a}$", rf"${a} + {a}i$"],
-        misc_codes=(
-            "hm_complex_div_conj_sign",
-            "hm_complex_imag_part_with_i",
-            "hm_complex_mod_vs_square",
-        ),
-        explanation_zh=rf"同乘共轭复数 $1 + i$：分母 $(1-i)(1+i)=1^2+1^2=2$，分子 ${a}(1+i)^2 = {a}(2i)$，相除得 ${a}i$。",
-        explanation_en=rf"Multiply by $1+i$: $\frac{{{a}(1+i)^2}}{{1^2+1^2}} = \frac{{{2 * a}i}}{{2}} = {a}i$.",
-        steps_zh=(
-            "第1步（乘共轭）：同乘 $1 + i$。",
-            "第2步（分母实数化）：$1^2 + 1^2 = 2$。",
-            rf"第3步（分子展开约分）：${a}(2i)/2 = {a}i$。",
-        ),
+        denominator = 5
+        numerator = f"{4 * k}{opposite}{3 * k}i"
+        codes = ("hm_complex_div_conj_sign", "coefficient_dropped", "hm_complex_imag_part_with_i")
+    else:
+        expr = rf"\frac{{{k}+{k}i}}{{1{sign}i}}"
+        conjugate = f"1{opposite}i"
+        value = str(k) if sign == "+" else f"{k}i"
+        other = f"{k}i" if sign == "+" else str(k)
+        denominator = 2
+        numerator = str(2 * k) if sign == "+" else f"{2 * k}i"
+        options = (value, other, f"-{value}", numerator)
+        codes = ("hm_complex_div_conj_sign", "sign_inversion", "coefficient_dropped")
+    return _math_choices(
+        stem_zh=rf"计算复数商 ${expr}$，将结果写成代数形式。",
+        stem_en=rf"Write the quotient ${expr}$ in standard complex form.",
+        choices=options,
+        explanation_zh=rf"分母非零。分子分母同乘分母的共轭 ${conjugate}$ 后，分母为 ${denominator}$，分子为 ${numerator}$。所以商为 ${value}$。代回时乘以原分母即可核对。",
+        explanation_en=rf"The denominator is nonzero. Multiply top and bottom by its conjugate ${conjugate}$. The denominator becomes ${denominator}$ and the numerator becomes ${numerator}$, so the quotient is ${value}$. Check by multiplying by the original denominator.",
+        misc_codes=codes,
+        steps_zh=("确认分母非零。", "用共轭将分母化为正实数。", "实部与虚部都要除以新的分母。"),
     )
 
 

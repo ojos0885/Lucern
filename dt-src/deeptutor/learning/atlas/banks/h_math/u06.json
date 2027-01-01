@@ -4929,160 +4929,160 @@
           "val_w": 3,
           "sc": "求 $(2+i)(3-i)$ 的实部。",
           "ok": "7",
-          "w1": "5",
+          "w1": "-5",
           "w2": "1",
           "w3": "6",
-          "reason": "常数项为 $2\\times 3$，另有 $-i^2=1$，两者相加。"
+          "reason": "实数项来自 $2\\times3$ 与 $-i^2=1$，故实部为 $6+1=7$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "求 $(3+i)(4-i)$ 的实部。",
           "ok": "13",
-          "w1": "11",
+          "w1": "-11",
           "w2": "1",
-          "w3": "12",
-          "reason": "常数项为 $3\\times 4$，另有 $-i^2=1$，两者相加。"
+          "w3": "8",
+          "reason": "实数项来自 $3\\times4$ 与 $-i^2=1$，故实部为 $12+1=13$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "求 $(4+i)(5-i)$ 的实部。",
           "ok": "21",
-          "w1": "19",
+          "w1": "-19",
           "w2": "1",
-          "w3": "20",
-          "reason": "常数项为 $4\\times 5$，另有 $-i^2=1$，两者相加。"
+          "w3": "10",
+          "reason": "实数项来自 $4\\times5$ 与 $-i^2=1$，故实部为 $20+1=21$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "求 $(5+i)(6-i)$ 的实部。",
           "ok": "31",
-          "w1": "29",
+          "w1": "-29",
           "w2": "1",
-          "w3": "30",
-          "reason": "常数项为 $5\\times 6$，另有 $-i^2=1$，两者相加。"
+          "w3": "12",
+          "reason": "实数项来自 $5\\times6$ 与 $-i^2=1$，故实部为 $30+1=31$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "求 $(6+i)(7-i)$ 的实部。",
           "ok": "43",
-          "w1": "41",
+          "w1": "-41",
           "w2": "1",
-          "w3": "42",
-          "reason": "常数项为 $6\\times 7$，另有 $-i^2=1$，两者相加。"
+          "w3": "14",
+          "reason": "实数项来自 $6\\times7$ 与 $-i^2=1$，故实部为 $42+1=43$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "求 $(7+i)(8-i)$ 的实部。",
           "ok": "57",
-          "w1": "55",
+          "w1": "-55",
           "w2": "1",
-          "w3": "56",
-          "reason": "常数项为 $7\\times 8$，另有 $-i^2=1$，两者相加。"
+          "w3": "16",
+          "reason": "实数项来自 $7\\times8$ 与 $-i^2=1$，故实部为 $56+1=57$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "求 $(8+i)(9-i)$ 的实部。",
           "ok": "73",
-          "w1": "71",
+          "w1": "-71",
           "w2": "1",
-          "w3": "72",
-          "reason": "常数项为 $8\\times 9$，另有 $-i^2=1$，两者相加。"
+          "w3": "18",
+          "reason": "实数项来自 $8\\times9$ 与 $-i^2=1$，故实部为 $72+1=73$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "求 $(9+i)(10-i)$ 的实部。",
           "ok": "91",
-          "w1": "89",
+          "w1": "-89",
           "w2": "1",
-          "w3": "90",
-          "reason": "常数项为 $9\\times 10$，另有 $-i^2=1$，两者相加。"
+          "w3": "20",
+          "reason": "实数项来自 $9\\times10$ 与 $-i^2=1$，故实部为 $90+1=91$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "求 $(10+i)(11-i)$ 的实部。",
           "ok": "111",
-          "w1": "109",
+          "w1": "-109",
           "w2": "1",
-          "w3": "110",
-          "reason": "常数项为 $10\\times 11$，另有 $-i^2=1$，两者相加。"
+          "w3": "22",
+          "reason": "实数项来自 $10\\times11$ 与 $-i^2=1$，故实部为 $110+1=111$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "求 $(11+i)(12-i)$ 的实部。",
           "ok": "133",
-          "w1": "131",
+          "w1": "-131",
           "w2": "1",
-          "w3": "132",
-          "reason": "常数项为 $11\\times 12$，另有 $-i^2=1$，两者相加。"
+          "w3": "24",
+          "reason": "实数项来自 $11\\times12$ 与 $-i^2=1$，故实部为 $132+1=133$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "求 $(12+i)(13-i)$ 的实部。",
           "ok": "157",
-          "w1": "155",
+          "w1": "-155",
           "w2": "1",
-          "w3": "156",
-          "reason": "常数项为 $12\\times 13$，另有 $-i^2=1$，两者相加。"
+          "w3": "26",
+          "reason": "实数项来自 $12\\times13$ 与 $-i^2=1$，故实部为 $156+1=157$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "求 $(13+i)(14-i)$ 的实部。",
           "ok": "183",
-          "w1": "181",
+          "w1": "-181",
           "w2": "1",
-          "w3": "182",
-          "reason": "常数项为 $13\\times 14$，另有 $-i^2=1$，两者相加。"
+          "w3": "28",
+          "reason": "实数项来自 $13\\times14$ 与 $-i^2=1$，故实部为 $182+1=183$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "求 $(2+i)(4-i)$ 的实部。",
           "ok": "9",
-          "w1": "7",
+          "w1": "-7",
           "w2": "2",
-          "w3": "8",
-          "reason": "常数项为 $2\\times 4$，另有 $-i^2=1$，两者相加。"
+          "w3": "7",
+          "reason": "实数项来自 $2\\times4$ 与 $-i^2=1$，故实部为 $8+1=9$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "求 $(3+i)(5-i)$ 的实部。",
           "ok": "16",
-          "w1": "14",
+          "w1": "-14",
           "w2": "2",
-          "w3": "15",
-          "reason": "常数项为 $3\\times 5$，另有 $-i^2=1$，两者相加。"
+          "w3": "9",
+          "reason": "实数项来自 $3\\times5$ 与 $-i^2=1$，故实部为 $15+1=16$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "求 $(4+i)(6-i)$ 的实部。",
           "ok": "25",
-          "w1": "23",
+          "w1": "-23",
           "w2": "2",
-          "w3": "24",
-          "reason": "常数项为 $4\\times 6$，另有 $-i^2=1$，两者相加。"
+          "w3": "11",
+          "reason": "实数项来自 $4\\times6$ 与 $-i^2=1$，故实部为 $24+1=25$。两项交叉乘积只贡献虚部。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "求 $(5+i)(7-i)$ 的实部。",
           "ok": "36",
-          "w1": "34",
+          "w1": "-34",
           "w2": "2",
-          "w3": "35",
-          "reason": "常数项为 $5\\times 7$，另有 $-i^2=1$，两者相加。"
+          "w3": "13",
+          "reason": "实数项来自 $5\\times7$ 与 $-i^2=1$，故实部为 $35+1=36$。两项交叉乘积只贡献虚部。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5092,46 +5092,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t04.s1",
-          "prompt_zh": "复数乘法中 $(bi)(di)$ 的结果是什么？其中 $b,d$ 为实数。",
-          "action_zh": "$-bd$。",
-          "why_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+          "prompt_zh": "把两个复数用分配律相乘，哪一项一定是实数？设 $a,b$ 是非零实数。",
+          "action_zh": "$abi^2$。",
+          "why_zh": "虚数单位的偶次幂是实数，奇次幂是纯虚数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-bd$",
-            "B": "$bd$",
-            "C": "$bdi$"
+            "A": "$abi^2$",
+            "B": "$abi$",
+            "C": "$abi^3$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_div_conj_sign",
-            "C": "hm_complex_mod_vs_square"
+            "B": "hm_complex_imag_part_with_i",
+            "C": "hm_complex_i_power_cycle"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消。",
-              "text_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消。"
+              "prompt_zh": "把每个幂的指数除以四，求余数。",
+              "text_zh": "把每个幂的指数除以四，求余数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "共轭运算对乘法满足 $\\overline{uv}=\\overline u\\,\\overline v$ 吗？",
-              "text_zh": "共轭运算对乘法满足 $\\overline{uv}=\\overline u\\,\\overline v$ 吗？",
+              "prompt_zh": "复数商 $z_1/z_2$ 有意义的充要条件是什么？",
+              "text_zh": "复数商 $z_1/z_2$ 有意义的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$z_1\\ne 0$",
+                "$z_2\\ne 0$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$z_2\\ne 0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$-bd$。先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
-              "text_zh": "$-bd$。先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。"
+              "prompt_zh": "$abi^2$。虚数单位的偶次幂是实数，奇次幂是纯虚数。",
+              "text_zh": "$abi^2$。虚数单位的偶次幂是实数，奇次幂是纯虚数。"
             }
           ]
         },
@@ -5141,7 +5141,7 @@
           "kc_id": "h_math.u06.t04.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+          "why_zh": "展开乘法时合并同类项。利用模的除法公式时，先确认分母非零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5152,36 +5152,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_i_power_cycle",
-            "C": "hm_complex_div_conj_sign",
-            "D": "hm_complex_mod_vs_square"
+            "B": "formula_misapplied",
+            "C": "sign_inversion",
+            "D": "hm_complex_imag_part_with_i"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
-              "text_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。"
+              "prompt_zh": "目标是复数的某个分量，还是模？",
+              "text_zh": "目标是复数的某个分量，还是模？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "复数乘法中 $(bi)(di)$ 的结果是什么？其中 $b,d$ 为实数。",
-              "text_zh": "复数乘法中 $(bi)(di)$ 的结果是什么？其中 $b,d$ 为实数。",
+              "prompt_zh": "把两个复数用分配律相乘，哪一项一定是实数？设 $a,b$ 是非零实数。",
+              "text_zh": "把两个复数用分配律相乘，哪一项一定是实数？设 $a,b$ 是非零实数。",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-bd$",
-                "$bd$",
-                "$bdi$"
+                "$abi^2$",
+                "$abi$",
+                "$abi^3$"
               ],
-              "sub_expected": "$-bd$",
+              "sub_expected": "$abi^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -5195,17 +5195,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_complex_i_power_cycle"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_imag_part_with_i"
         }
       ],
       "eedi_choices": [
@@ -5219,25 +5219,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_i_power_cycle"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "hm_complex_imag_part_with_i"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+          "point_zh": "展开乘法时合并同类项。利用模的除法公式时，先确认分母非零。",
           "required": true
         },
         {
@@ -5247,7 +5247,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消。",
+          "point_zh": "目标是复数的某个分量，还是模？",
           "required": false
         }
       ],
@@ -5268,13 +5268,13 @@
         "stem_zh": "若 $\\lvert z_1\\rvert=3,\\lvert z_2\\rvert=2$，求 $\\lvert z_1/z_2\\rvert$。",
         "expected_answer": "3/2",
         "final_answer": "3/2",
-        "action_zh": "分母非零，商的模等于两模之商，注意分子分母的次序。",
-        "why_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+        "action_zh": "分母的模 $2>0$，所以分母非零。由商的模等于模的商，得到 $3/2$。",
+        "why_zh": "展开乘法时合并同类项。利用模的除法公式时，先确认分母非零。",
         "final_options": [
           {
             "key": "A",
-            "text": "6",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "2/3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
@@ -5283,13 +5283,13 @@
           },
           {
             "key": "C",
-            "text": "5",
-            "misconception_code": "hm_complex_i_power_cycle"
+            "text": "6",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "D",
-            "text": "2/3",
-            "misconception_code": "hm_complex_div_conj_sign"
+            "text": "9/4",
+            "misconception_code": "hm_complex_mod_vs_square"
           }
         ],
         "steps": [
@@ -5297,45 +5297,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t04.s1",
-            "prompt_zh": "共轭运算对乘法满足 $\\overline{uv}=\\overline u\\,\\overline v$ 吗？",
-            "action_zh": "是。先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
-            "why_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+            "prompt_zh": "复数商 $z_1/z_2$ 有意义的充要条件是什么？",
+            "action_zh": "$z_2\\ne 0$。",
+            "why_zh": "除数必须非零。被除数可以是零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$z_1\\ne 0$",
+              "B": "$z_2\\ne 0$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_div_conj_sign"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消",
-                "text_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消"
+                "prompt_zh": "把两个复数依次取成零，哪一次使除法失去意义？",
+                "text_zh": "把两个复数依次取成零，哪一次使除法失去意义？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "复数乘法中 $(bi)(di)$ 的结果是什么？其中 $b,d$ 为实数。",
-                "text_zh": "复数乘法中 $(bi)(di)$ 的结果是什么？其中 $b,d$ 为实数。",
+                "prompt_zh": "把两个复数用分配律相乘，哪一项一定是实数？设 $a,b$ 是非零实数。",
+                "text_zh": "把两个复数用分配律相乘，哪一项一定是实数？设 $a,b$ 是非零实数。",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$bd$",
-                  "$bdi$",
-                  "$-bd$"
+                  "$abi^2$",
+                  "$abi$",
+                  "$abi^3$"
                 ],
-                "sub_expected": "$-bd$",
+                "sub_expected": "$abi^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
-                "text_zh": "是。先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。"
+                "prompt_zh": "$z_2\\ne 0$。除数必须非零。被除数可以是零。",
+                "text_zh": "$z_2\\ne 0$。除数必须非零。被除数可以是零。"
               }
             ]
           },
@@ -5344,47 +5344,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t04.s1",
             "prompt_zh": "若 $\\lvert z_1\\rvert=3,\\lvert z_2\\rvert=2$，求 $\\lvert z_1/z_2\\rvert$。",
-            "action_zh": "分母非零，商的模等于两模之商，注意分子分母的次序。",
-            "why_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+            "action_zh": "分母的模 $2>0$，所以分母非零。由商的模等于模的商，得到 $3/2$。",
+            "why_zh": "展开乘法时合并同类项。利用模的除法公式时，先确认分母非零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
+              "A": "2/3",
               "B": "3/2",
-              "C": "5",
-              "D": "2/3"
+              "C": "6",
+              "D": "9/4"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_mod_vs_square",
-              "C": "hm_complex_i_power_cycle",
-              "D": "hm_complex_div_conj_sign"
+              "A": "formula_misapplied",
+              "C": "coefficient_dropped",
+              "D": "hm_complex_mod_vs_square"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
-                "text_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。"
+                "prompt_zh": "目标是复数的某个分量，还是模？",
+                "text_zh": "目标是复数的某个分量，还是模？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "共轭运算对乘法满足 $\\overline{uv}=\\overline u\\,\\overline v$ 吗？",
-                "text_zh": "共轭运算对乘法满足 $\\overline{uv}=\\overline u\\,\\overline v$ 吗？",
+                "prompt_zh": "复数商 $z_1/z_2$ 有意义的充要条件是什么？",
+                "text_zh": "复数商 $z_1/z_2$ 有意义的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$z_1\\ne 0$",
+                  "$z_2\\ne 0$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$z_2\\ne 0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "分母非零，商的模等于两模之商，注意分子分母的次序。因此，答案为$3/2$。",
-                "text_zh": "分母非零，商的模等于两模之商，注意分子分母的次序。因此，答案为$3/2$。"
+                "prompt_zh": "分母的模 $2>0$，所以分母非零。由商的模等于模的商，得到 $3/2$。所以选 3/2。",
+                "text_zh": "分母的模 $2>0$，所以分母非零。由商的模等于模的商，得到 $3/2$。所以选 3/2。"
               }
             ]
           }
@@ -5392,17 +5392,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先分配相乘，把 $i^2$ 化为 $-1$ 并合并同类项，最后可用模的乘法性质复核。",
+            "point_zh": "展开乘法时合并同类项。利用模的除法公式时，先确认分母非零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "分母非零，商的模等于两模之商，注意分子分母的次序。",
+            "point_zh": "分母的模 $2>0$，所以分母非零。由商的模等于模的商，得到 $3/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(1+i)^2=2i$，实部里的 $1$ 与 $i^2$ 恰好相消。",
+            "point_zh": "目标是复数的某个分量，还是模？",
             "required": false
           }
         ],
@@ -5434,160 +5434,160 @@
           "val_w": 3,
           "sc": "将 $\\dfrac{2+3i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "5/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $3-2$。"
-        },
-        {
-          "val_v": 3,
-          "val_w": 4,
-          "sc": "将 $\\dfrac{3+4i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "7/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $4-3$。"
+          "w1": "5/2",
+          "w2": "-5/2",
+          "w3": "5",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(2+3)+(3-2)i$，故商的虚部为 $(3-2)/2=1/2$。"
         },
         {
           "val_v": 4,
-          "val_w": 5,
-          "sc": "将 $\\dfrac{4+5i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "9/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $5-4$。"
+          "val_w": 3,
+          "sc": "将 $\\dfrac{4+3i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "-1/2",
+          "w1": "7/2",
+          "w2": "-7/2",
+          "w3": "7",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(4+3)+(3-4)i$，故商的虚部为 $(3-4)/2=-1/2$。"
+        },
+        {
+          "val_v": 18,
+          "val_w": 18,
+          "sc": "将 $\\dfrac{18+18i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "0",
+          "w1": "18",
+          "w2": "-18",
+          "w3": "36",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(18+18)+(18-18)i$，故商的虚部为 $(18-18)/2=0$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "将 $\\dfrac{5+6i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "11/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $6-5$。"
-        },
-        {
-          "val_v": 6,
-          "val_w": 7,
-          "sc": "将 $\\dfrac{6+7i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "13/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $7-6$。"
+          "w1": "11/2",
+          "w2": "-11/2",
+          "w3": "11",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(5+6)+(6-5)i$，故商的虚部为 $(6-5)/2=1/2$。"
         },
         {
           "val_v": 7,
-          "val_w": 8,
-          "sc": "将 $\\dfrac{7+8i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "15/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $8-7$。"
+          "val_w": 6,
+          "sc": "将 $\\dfrac{7+6i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "-1/2",
+          "w1": "13/2",
+          "w2": "-13/2",
+          "w3": "13",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(7+6)+(6-7)i$，故商的虚部为 $(6-7)/2=-1/2$。"
+        },
+        {
+          "val_v": 21,
+          "val_w": 21,
+          "sc": "将 $\\dfrac{21+21i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "0",
+          "w1": "21",
+          "w2": "-21",
+          "w3": "42",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(21+21)+(21-21)i$，故商的虚部为 $(21-21)/2=0$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "将 $\\dfrac{8+9i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "17/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $9-8$。"
-        },
-        {
-          "val_v": 9,
-          "val_w": 10,
-          "sc": "将 $\\dfrac{9+10i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "19/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $10-9$。"
+          "w1": "17/2",
+          "w2": "-17/2",
+          "w3": "17",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(8+9)+(9-8)i$，故商的虚部为 $(9-8)/2=1/2$。"
         },
         {
           "val_v": 10,
-          "val_w": 11,
-          "sc": "将 $\\dfrac{10+11i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "21/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $11-10$。"
+          "val_w": 9,
+          "sc": "将 $\\dfrac{10+9i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "-1/2",
+          "w1": "19/2",
+          "w2": "-19/2",
+          "w3": "19",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(10+9)+(9-10)i$，故商的虚部为 $(9-10)/2=-1/2$。"
+        },
+        {
+          "val_v": 24,
+          "val_w": 24,
+          "sc": "将 $\\dfrac{24+24i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "0",
+          "w1": "24",
+          "w2": "-24",
+          "w3": "48",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(24+24)+(24-24)i$，故商的虚部为 $(24-24)/2=0$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "将 $\\dfrac{11+12i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "23/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $12-11$。"
-        },
-        {
-          "val_v": 12,
-          "val_w": 13,
-          "sc": "将 $\\dfrac{12+13i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "25/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $13-12$。"
+          "w1": "23/2",
+          "w2": "-23/2",
+          "w3": "23",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(11+12)+(12-11)i$，故商的虚部为 $(12-11)/2=1/2$。"
         },
         {
           "val_v": 13,
-          "val_w": 14,
-          "sc": "将 $\\dfrac{13+14i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1/2",
-          "w1": "-1/2",
-          "w2": "27/2",
-          "w3": "1",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $14-13$。"
+          "val_w": 12,
+          "sc": "将 $\\dfrac{13+12i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "-1/2",
+          "w1": "25/2",
+          "w2": "-25/2",
+          "w3": "25",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(13+12)+(12-13)i$，故商的虚部为 $(12-13)/2=-1/2$。"
+        },
+        {
+          "val_v": 27,
+          "val_w": 27,
+          "sc": "将 $\\dfrac{27+27i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "0",
+          "w1": "27",
+          "w2": "-27",
+          "w3": "54",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(27+27)+(27-27)i$，故商的虚部为 $(27-27)/2=0$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "将 $\\dfrac{2+4i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1",
-          "w1": "-1",
-          "w2": "3",
-          "w3": "2",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $4-2$。"
+          "w1": "3",
+          "w2": "-3",
+          "w3": "6",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(2+4)+(4-2)i$，故商的虚部为 $(4-2)/2=1$。"
         },
         {
-          "val_v": 3,
-          "val_w": 5,
-          "sc": "将 $\\dfrac{3+5i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1",
-          "w1": "-1",
-          "w2": "4",
-          "w3": "2",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $5-3$。"
+          "val_v": 5,
+          "val_w": 3,
+          "sc": "将 $\\dfrac{5+3i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "-1",
+          "w1": "4",
+          "w2": "-4",
+          "w3": "8",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(5+3)+(3-5)i$，故商的虚部为 $(3-5)/2=-1$。"
         },
         {
-          "val_v": 4,
-          "val_w": 6,
-          "sc": "将 $\\dfrac{4+6i}{1+i}$ 化为代数形式，求它的虚部。",
-          "ok": "1",
-          "w1": "-1",
-          "w2": "5",
-          "w3": "2",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $6-4$。"
+          "val_v": 30,
+          "val_w": 30,
+          "sc": "将 $\\dfrac{30+30i}{1+i}$ 化为代数形式，求它的虚部。",
+          "ok": "0",
+          "w1": "30",
+          "w2": "-30",
+          "w3": "60",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(30+30)+(30-30)i$，故商的虚部为 $(30-30)/2=0$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "将 $\\dfrac{5+7i}{1+i}$ 化为代数形式，求它的虚部。",
           "ok": "1",
-          "w1": "-1",
-          "w2": "6",
-          "w3": "2",
-          "reason": "同乘 $1-i$ 后分母为 $2$，分子虚部为 $7-5$。"
+          "w1": "6",
+          "w2": "-6",
+          "w3": "12",
+          "reason": "同乘分母的共轭 $1-i$ 后分母为 $2>0$，分子为 $(5+7)+(7-5)i$，故商的虚部为 $(7-5)/2=1$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5597,46 +5597,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t04.s2",
-          "prompt_zh": "将分母 $c+di\\ne0$ 实数化时，同乘 $c-di$ 后的分母是多少？",
+          "prompt_zh": "若 $c,d$ 是不同时为零的实数，$(c+di)(c-di)$ 等于什么？",
           "action_zh": "$c^2+d^2$。",
-          "why_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+          "why_zh": "用平方差公式后，$-d^2i^2=d^2$，所以分母是正数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "$c^2+d^2$",
             "B": "$c^2-d^2$",
-            "C": "$c^2+d^2i$"
+            "C": "$(c+d)^2$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_div_conj_sign",
-            "C": "hm_complex_imag_part_with_i"
+            "B": "hm_complex_i_power_cycle",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$。",
-              "text_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$。"
+              "prompt_zh": "实数平方和什么时候等于零？",
+              "text_zh": "实数平方和什么时候等于零？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "分子与分母分别乘两个不同的共轭因子能保证原商不变吗？",
-              "text_zh": "分子与分母分别乘两个不同的共轭因子能保证原商不变吗？",
+              "prompt_zh": "对实数 $a,b$，$a-bi$ 的共轭是什么？",
+              "text_zh": "对实数 $a,b$，$a-bi$ 的共轭是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$a+bi$",
+                "$-a-bi$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$a+bi$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$c^2+d^2$。只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
-              "text_zh": "$c^2+d^2$。只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。"
+              "prompt_zh": "$c^2+d^2$。用平方差公式后，$-d^2i^2=d^2$，所以分母是正数。",
+              "text_zh": "$c^2+d^2$。用平方差公式后，$-d^2i^2=d^2$，所以分母是正数。"
             }
           ]
         },
@@ -5646,7 +5646,7 @@
           "kc_id": "h_math.u06.t04.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+          "why_zh": "分子分母同乘非零分母的共轭，把分母化为正实数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5657,27 +5657,27 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_mod_vs_square",
-            "C": "hm_complex_div_conj_sign",
-            "D": "hm_complex_imag_part_with_i"
+            "B": "coefficient_dropped",
+            "C": "hm_complex_imag_part_with_i",
+            "D": "hm_complex_div_conj_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
-              "text_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。"
+              "prompt_zh": "展开新的分子，保留要求的分量。",
+              "text_zh": "展开新的分子，保留要求的分量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将分母 $c+di\\ne0$ 实数化时，同乘 $c-di$ 后的分母是多少？",
-              "text_zh": "将分母 $c+di\\ne0$ 实数化时，同乘 $c-di$ 后的分母是多少？",
+              "prompt_zh": "若 $c,d$ 是不同时为零的实数，$(c+di)(c-di)$ 等于什么？",
+              "text_zh": "若 $c,d$ 是不同时为零的实数，$(c+di)(c-di)$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$c^2+d^2$",
                 "$c^2-d^2$",
-                "$c^2+d^2i$"
+                "$(c+d)^2$"
               ],
               "sub_expected": "$c^2+d^2$",
               "sub_checker": "check_closed_choice"
@@ -5685,8 +5685,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -5700,17 +5700,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "hm_complex_div_conj_sign"
         }
       ],
       "eedi_choices": [
@@ -5724,25 +5724,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_mod_vs_square"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "hm_complex_div_conj_sign"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+          "point_zh": "分子分母同乘非零分母的共轭，把分母化为正实数。",
           "required": true
         },
         {
@@ -5752,7 +5752,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$。",
+          "point_zh": "展开新的分子，保留要求的分量。",
           "required": false
         }
       ],
@@ -5773,8 +5773,8 @@
         "stem_zh": "求 $\\dfrac{3-2i}{1-i}$ 的实部。",
         "expected_answer": "5/2",
         "final_answer": "5/2",
-        "action_zh": "用分母的共轭 $1+i$ 同乘，实部为 $(3+2)/2$。",
-        "why_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+        "action_zh": "同乘分母的共轭 $1+i$ 后分母为 $2>0$，分子为 $(3-2i)(1+i)$，实部为 $3+2$，故商的实部为 $(3+2)/2$。",
+        "why_zh": "分子分母同乘非零分母的共轭，把分母化为正实数。",
         "final_options": [
           {
             "key": "A",
@@ -5788,13 +5788,13 @@
           },
           {
             "key": "C",
-            "text": "5",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "-1/2",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "-1/2",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "5",
+            "misconception_code": "coefficient_dropped"
           }
         ],
         "steps": [
@@ -5802,36 +5802,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t04.s2",
-            "prompt_zh": "分子与分母分别乘两个不同的共轭因子能保证原商不变吗？",
-            "action_zh": "否。只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
-            "why_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+            "prompt_zh": "对实数 $a,b$，$a-bi$ 的共轭是什么？",
+            "action_zh": "$a+bi$。",
+            "why_zh": "保留实部，改变虚部的符号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$a+bi$",
+              "B": "$-a-bi$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_div_conj_sign"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$",
-                "text_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$"
+                "prompt_zh": "共轭点关于哪条坐标轴对称？",
+                "text_zh": "共轭点关于哪条坐标轴对称？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将分母 $c+di\\ne0$ 实数化时，同乘 $c-di$ 后的分母是多少？",
-                "text_zh": "将分母 $c+di\\ne0$ 实数化时，同乘 $c-di$ 后的分母是多少？",
+                "prompt_zh": "若 $c,d$ 是不同时为零的实数，$(c+di)(c-di)$ 等于什么？",
+                "text_zh": "若 $c,d$ 是不同时为零的实数，$(c+di)(c-di)$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$c^2+d^2$",
                   "$c^2-d^2$",
-                  "$c^2+d^2i$"
+                  "$(c+d)^2$"
                 ],
                 "sub_expected": "$c^2+d^2$",
                 "sub_checker": "check_closed_choice"
@@ -5839,8 +5839,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
-                "text_zh": "否。只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。"
+                "prompt_zh": "$a+bi$。保留实部，改变虚部的符号。",
+                "text_zh": "$a+bi$。保留实部，改变虚部的符号。"
               }
             ]
           },
@@ -5849,47 +5849,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t04.s2",
             "prompt_zh": "求 $\\dfrac{3-2i}{1-i}$ 的实部。",
-            "action_zh": "用分母的共轭 $1+i$ 同乘，实部为 $(3+2)/2$。",
-            "why_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+            "action_zh": "同乘分母的共轭 $1+i$ 后分母为 $2>0$，分子为 $(3-2i)(1+i)$，实部为 $3+2$，故商的实部为 $(3+2)/2$。",
+            "why_zh": "分子分母同乘非零分母的共轭，把分母化为正实数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "1/2",
               "B": "5/2",
-              "C": "5",
-              "D": "-1/2"
+              "C": "-1/2",
+              "D": "5"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
               "A": "hm_complex_div_conj_sign",
-              "C": "hm_complex_mod_vs_square",
-              "D": "hm_complex_imag_part_with_i"
+              "C": "sign_inversion",
+              "D": "coefficient_dropped"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
-                "text_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。"
+                "prompt_zh": "展开新的分子，保留要求的分量。",
+                "text_zh": "展开新的分子，保留要求的分量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "分子与分母分别乘两个不同的共轭因子能保证原商不变吗？",
-                "text_zh": "分子与分母分别乘两个不同的共轭因子能保证原商不变吗？",
+                "prompt_zh": "对实数 $a,b$，$a-bi$ 的共轭是什么？",
+                "text_zh": "对实数 $a,b$，$a-bi$ 的共轭是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$a+bi$",
+                  "$-a-bi$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$a+bi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用分母的共轭 $1+i$ 同乘，实部为 $(3+2)/2$。因此，答案为$5/2$。",
-                "text_zh": "用分母的共轭 $1+i$ 同乘，实部为 $(3+2)/2$。因此，答案为$5/2$。"
+                "prompt_zh": "同乘分母的共轭 $1+i$ 后分母为 $2>0$，分子为 $(3-2i)(1+i)$，实部为 $3+2$，故商的实部为 $(3+2)/2$。所以选 5/2。",
+                "text_zh": "同乘分母的共轭 $1+i$ 后分母为 $2>0$，分子为 $(3-2i)(1+i)$，实部为 $3+2$，故商的实部为 $(3+2)/2$。所以选 5/2。"
               }
             ]
           }
@@ -5897,17 +5897,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "只要分母不是零复数，它和共轭的乘积就是正实数，分子分母要乘同一个量。",
+            "point_zh": "分子分母同乘非零分母的共轭，把分母化为正实数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "用分母的共轭 $1+i$ 同乘，实部为 $(3+2)/2$。",
+            "point_zh": "同乘分母的共轭 $1+i$ 后分母为 $2>0$，分子为 $(3-2i)(1+i)$，实部为 $3+2$，故商的实部为 $(3+2)/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1/i=-i$，用 $i$ 相乘可复核 $(-i)i=1$。",
+            "point_zh": "展开新的分子，保留要求的分量。",
             "required": false
           }
         ],
@@ -5936,30 +5936,33 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "求复数 $2i^{11}$ 的虚部。",
-          "ok": "-2",
+          "sc": "求复数 $2i^{8}$ 的虚部。",
+          "ok": "0",
           "w1": "2",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-2$。"
+          "w2": "-2",
+          "w3": "4",
+          "reason": "$i^4=1$，将 $8$ 除以 $4$ 余 $0$，所以 $i^{8}=1$。再乘系数 $2$，虚部为 $0$。",
+          "val_w": 8
         },
         {
           "val_v": 3,
-          "sc": "求复数 $3i^{15}$ 的虚部。",
-          "ok": "-3",
-          "w1": "3",
+          "sc": "求复数 $3i^{13}$ 的虚部。",
+          "ok": "3",
+          "w1": "-3",
           "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-3$。"
+          "w3": "1",
+          "reason": "$i^4=1$，将 $13$ 除以 $4$ 余 $1$，所以 $i^{13}=i$。再乘系数 $3$，虚部为 $3$。",
+          "val_w": 13
         },
         {
           "val_v": 4,
-          "sc": "求复数 $4i^{19}$ 的虚部。",
-          "ok": "-4",
+          "sc": "求复数 $4i^{18}$ 的虚部。",
+          "ok": "0",
           "w1": "4",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-4$。"
+          "w2": "-4",
+          "w3": "16",
+          "reason": "$i^4=1$，将 $18$ 除以 $4$ 余 $2$，所以 $i^{18}=-1$。再乘系数 $4$，虚部为 $0$。",
+          "val_w": 18
         },
         {
           "val_v": 5,
@@ -5968,34 +5971,38 @@
           "w1": "5",
           "w2": "0",
           "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-5$。"
+          "reason": "$i^4=1$，将 $23$ 除以 $4$ 余 $3$，所以 $i^{23}=-i$。再乘系数 $5$，虚部为 $-5$。",
+          "val_w": 23
         },
         {
           "val_v": 6,
-          "sc": "求复数 $6i^{27}$ 的虚部。",
-          "ok": "-6",
+          "sc": "求复数 $6i^{24}$ 的虚部。",
+          "ok": "0",
           "w1": "6",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-6$。"
+          "w2": "-6",
+          "w3": "36",
+          "reason": "$i^4=1$，将 $24$ 除以 $4$ 余 $0$，所以 $i^{24}=1$。再乘系数 $6$，虚部为 $0$。",
+          "val_w": 24
         },
         {
           "val_v": 7,
-          "sc": "求复数 $7i^{31}$ 的虚部。",
-          "ok": "-7",
-          "w1": "7",
+          "sc": "求复数 $7i^{29}$ 的虚部。",
+          "ok": "7",
+          "w1": "-7",
           "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-7$。"
+          "w3": "1",
+          "reason": "$i^4=1$，将 $29$ 除以 $4$ 余 $1$，所以 $i^{29}=i$。再乘系数 $7$，虚部为 $7$。",
+          "val_w": 29
         },
         {
           "val_v": 8,
-          "sc": "求复数 $8i^{35}$ 的虚部。",
-          "ok": "-8",
+          "sc": "求复数 $8i^{34}$ 的虚部。",
+          "ok": "0",
           "w1": "8",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-8$。"
+          "w2": "-8",
+          "w3": "64",
+          "reason": "$i^4=1$，将 $34$ 除以 $4$ 余 $2$，所以 $i^{34}=-1$。再乘系数 $8$，虚部为 $0$。",
+          "val_w": 34
         },
         {
           "val_v": 9,
@@ -6004,34 +6011,38 @@
           "w1": "9",
           "w2": "0",
           "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-9$。"
+          "reason": "$i^4=1$，将 $39$ 除以 $4$ 余 $3$，所以 $i^{39}=-i$。再乘系数 $9$，虚部为 $-9$。",
+          "val_w": 39
         },
         {
           "val_v": 10,
-          "sc": "求复数 $10i^{43}$ 的虚部。",
-          "ok": "-10",
+          "sc": "求复数 $10i^{40}$ 的虚部。",
+          "ok": "0",
           "w1": "10",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-10$。"
+          "w2": "-10",
+          "w3": "100",
+          "reason": "$i^4=1$，将 $40$ 除以 $4$ 余 $0$，所以 $i^{40}=1$。再乘系数 $10$，虚部为 $0$。",
+          "val_w": 40
         },
         {
           "val_v": 11,
-          "sc": "求复数 $11i^{47}$ 的虚部。",
-          "ok": "-11",
-          "w1": "11",
+          "sc": "求复数 $11i^{45}$ 的虚部。",
+          "ok": "11",
+          "w1": "-11",
           "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-11$。"
+          "w3": "1",
+          "reason": "$i^4=1$，将 $45$ 除以 $4$ 余 $1$，所以 $i^{45}=i$。再乘系数 $11$，虚部为 $11$。",
+          "val_w": 45
         },
         {
           "val_v": 12,
-          "sc": "求复数 $12i^{51}$ 的虚部。",
-          "ok": "-12",
+          "sc": "求复数 $12i^{50}$ 的虚部。",
+          "ok": "0",
           "w1": "12",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-12$。"
+          "w2": "-12",
+          "w3": "144",
+          "reason": "$i^4=1$，将 $50$ 除以 $4$ 余 $2$，所以 $i^{50}=-1$。再乘系数 $12$，虚部为 $0$。",
+          "val_w": 50
         },
         {
           "val_v": 13,
@@ -6040,34 +6051,38 @@
           "w1": "13",
           "w2": "0",
           "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-13$。"
+          "reason": "$i^4=1$，将 $55$ 除以 $4$ 余 $3$，所以 $i^{55}=-i$。再乘系数 $13$，虚部为 $-13$。",
+          "val_w": 55
         },
         {
           "val_v": 14,
-          "sc": "求复数 $14i^{59}$ 的虚部。",
-          "ok": "-14",
+          "sc": "求复数 $14i^{56}$ 的虚部。",
+          "ok": "0",
           "w1": "14",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-14$。"
+          "w2": "-14",
+          "w3": "196",
+          "reason": "$i^4=1$，将 $56$ 除以 $4$ 余 $0$，所以 $i^{56}=1$。再乘系数 $14$，虚部为 $0$。",
+          "val_w": 56
         },
         {
           "val_v": 15,
-          "sc": "求复数 $15i^{63}$ 的虚部。",
-          "ok": "-15",
-          "w1": "15",
+          "sc": "求复数 $15i^{61}$ 的虚部。",
+          "ok": "15",
+          "w1": "-15",
           "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-15$。"
+          "w3": "1",
+          "reason": "$i^4=1$，将 $61$ 除以 $4$ 余 $1$，所以 $i^{61}=i$。再乘系数 $15$，虚部为 $15$。",
+          "val_w": 61
         },
         {
           "val_v": 16,
-          "sc": "求复数 $16i^{67}$ 的虚部。",
-          "ok": "-16",
+          "sc": "求复数 $16i^{66}$ 的虚部。",
+          "ok": "0",
           "w1": "16",
-          "w2": "0",
-          "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-16$。"
+          "w2": "-16",
+          "w3": "256",
+          "reason": "$i^4=1$，将 $66$ 除以 $4$ 余 $2$，所以 $i^{66}=-1$。再乘系数 $16$，虚部为 $0$。",
+          "val_w": 66
         },
         {
           "val_v": 17,
@@ -6076,7 +6091,8 @@
           "w1": "17",
           "w2": "0",
           "w3": "-1",
-          "reason": "指数除以四余三，$i^3=-i$，故虚部为 $-17$。"
+          "reason": "$i^4=1$，将 $71$ 除以 $4$ 余 $3$，所以 $i^{71}=-i$。再乘系数 $17$，虚部为 $-17$。",
+          "val_w": 71
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6086,46 +6102,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t04.s3",
-          "prompt_zh": "自然数 $n$ 除以四余二时，$i^n$ 等于什么？",
-          "action_zh": "写成 $n=4k+2$ 后，每组四次方的值都是 1，只剩 $i^2=-1$。",
-          "why_zh": "写成 $n=4k+2$ 后，每组四次方的值都是 1，只剩 $i^2=-1$。",
+          "prompt_zh": "$i^n$ 随非负整数 $n$ 增大，最小正周期是多少？",
+          "action_zh": "$4$。",
+          "why_zh": "$i^0,i^1,i^2,i^3$ 依次是 $1,i,-1,-i$，再乘 $i$ 回到 $1$。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$i$",
-            "B": "$-1$",
-            "C": "$1$"
+            "A": "$2$",
+            "B": "$4$",
+            "C": "$8$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "hm_complex_i_power_cycle",
-            "C": "hm_complex_div_conj_sign"
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$i^6=-1$，指数为偶数并不保证结果为一。",
-              "text_zh": "$i^6=-1$，指数为偶数并不保证结果为一。"
+              "prompt_zh": "从零次幂开始依次列出前五个值。",
+              "text_zh": "从零次幂开始依次列出前五个值。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "计算 $i$ 的整数次幂时，指数相差四的倍数会给出相同的值吗？",
-              "text_zh": "计算 $i$ 的整数次幂时，指数相差四的倍数会给出相同的值吗？",
+              "prompt_zh": "在计算 $\\dfrac{1}{1+i}$ 时，选择哪个因式能让分母变为正实数？",
+              "text_zh": "在计算 $\\dfrac{1}{1+i}$ 时，选择哪个因式能让分母变为正实数？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1+i$",
+                "$1-i$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$1-i$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "写成 $n=4k+2$ 后，每组四次方的值都是 1，只剩 $i^2=-1$。",
-              "text_zh": "写成 $n=4k+2$ 后，每组四次方的值都是 1，只剩 $i^2=-1$。"
+              "prompt_zh": "$4$。$i^0,i^1,i^2,i^3$ 依次是 $1,i,-1,-i$，再乘 $i$ 回到 $1$。",
+              "text_zh": "$4$。$i^0,i^1,i^2,i^3$ 依次是 $1,i,-1,-i$，再乘 $i$ 回到 $1$。"
             }
           ]
         },
@@ -6135,7 +6151,7 @@
           "kc_id": "h_math.u06.t04.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+          "why_zh": "先把虚数单位的幂按四个一组化简，再计算乘除并取所求分量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6146,36 +6162,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_complex_div_conj_sign",
-            "B": "hm_complex_imag_part_with_i",
+            "A": "hm_complex_imag_part_with_i",
+            "B": "formula_misapplied",
             "C": "hm_complex_i_power_cycle"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
-              "text_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。"
+              "prompt_zh": "把指数除以四，余数可能有哪些？",
+              "text_zh": "把指数除以四，余数可能有哪些？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "自然数 $n$ 除以四余二时，$i^n$ 等于什么？",
-              "text_zh": "自然数 $n$ 除以四余二时，$i^n$ 等于什么？",
+              "prompt_zh": "$i^n$ 随非负整数 $n$ 增大，最小正周期是多少？",
+              "text_zh": "$i^n$ 随非负整数 $n$ 增大，最小正周期是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$i$",
-                "$-1$",
-                "$-i$"
+                "$2$",
+                "$4$",
+                "$8$"
               ],
-              "sub_expected": "$-1$",
+              "sub_expected": "$4$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -6184,12 +6200,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6207,13 +6223,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
@@ -6231,7 +6247,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+          "point_zh": "先把虚数单位的幂按四个一组化简，再计算乘除并取所求分量。",
           "required": true
         },
         {
@@ -6241,11 +6257,11 @@
         },
         {
           "id": "r3",
-          "point_zh": "$i^6=-1$，指数为偶数并不保证结果为一。",
+          "point_zh": "把指数除以四，余数可能有哪些？",
           "required": false
         }
       ],
-      "reference_solver": "sympy:im(val_v*I**(4*val_v+3))",
+      "reference_solver": "sympy:im(val_v*I**val_w)",
       "unseen_transfer": {
         "sub_kc_id": "h_math.u06.t04.s3",
         "atlas_kc_id": "h_math.u06.t04.s3",
@@ -6262,8 +6278,8 @@
         "stem_zh": "求 $\\dfrac{4i^{9}}{1+i}$ 的实部。",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "利用 $i^4=1$，分子为 $4i$。分子分母同乘 $1-i$ 后得到 $2+2i$。",
-        "why_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+        "action_zh": "$i^4=1$，将 $9$ 除以 $4$ 余 $1$，所以 $i^{9}=i$。分子与分母同乘 $1-i$，新分母为 $2$，新分子实部为 $4$，所以结果为 $2$。",
+        "why_zh": "先把虚数单位的幂按四个一组化简，再计算乘除并取所求分量。",
         "final_options": [
           {
             "key": "A",
@@ -6272,18 +6288,18 @@
           },
           {
             "key": "B",
-            "text": "0",
-            "misconception_code": "hm_complex_imag_part_with_i"
-          },
-          {
-            "key": "C",
-            "text": "4i",
+            "text": "-2",
             "misconception_code": "hm_complex_i_power_cycle"
           },
           {
-            "key": "D",
+            "key": "C",
             "text": "4",
-            "misconception_code": "hm_complex_div_conj_sign"
+            "misconception_code": "coefficient_dropped"
+          },
+          {
+            "key": "D",
+            "text": "0",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -6291,45 +6307,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t04.s3",
-            "prompt_zh": "计算 $i$ 的整数次幂时，指数相差四的倍数会给出相同的值吗？",
-            "action_zh": "是。先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
-            "why_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+            "prompt_zh": "在计算 $\\dfrac{1}{1+i}$ 时，选择哪个因式能让分母变为正实数？",
+            "action_zh": "$1-i$。",
+            "why_zh": "有 $(1+i)(1-i)=1-i^2=2$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$1+i$",
+              "B": "$1-i$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_i_power_cycle"
+              "A": "hm_complex_div_conj_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$i^6=-1$，指数为偶数并不保证结果为一",
-                "text_zh": "$i^6=-1$，指数为偶数并不保证结果为一"
+                "prompt_zh": "先想想分母的共轭复数。",
+                "text_zh": "先想想分母的共轭复数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "自然数 $n$ 除以四余二时，$i^n$ 等于什么？",
-                "text_zh": "自然数 $n$ 除以四余二时，$i^n$ 等于什么？",
+                "prompt_zh": "$i^n$ 随非负整数 $n$ 增大，最小正周期是多少？",
+                "text_zh": "$i^n$ 随非负整数 $n$ 增大，最小正周期是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$i$",
-                  "$-1$",
-                  "$-i$"
+                  "$2$",
+                  "$4$",
+                  "$8$"
                 ],
-                "sub_expected": "$-1$",
+                "sub_expected": "$4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
-                "text_zh": "是。先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。"
+                "prompt_zh": "$1-i$。有 $(1+i)(1-i)=1-i^2=2$。",
+                "text_zh": "$1-i$。有 $(1+i)(1-i)=1-i^2=2$。"
               }
             ]
           },
@@ -6338,47 +6354,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t04.s3",
             "prompt_zh": "求 $\\dfrac{4i^{9}}{1+i}$ 的实部。",
-            "action_zh": "利用 $i^4=1$，分子为 $4i$。分子分母同乘 $1-i$ 后得到 $2+2i$。",
-            "why_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+            "action_zh": "$i^4=1$，将 $9$ 除以 $4$ 余 $1$，所以 $i^{9}=i$。分子与分母同乘 $1-i$，新分母为 $2$，新分子实部为 $4$，所以结果为 $2$。",
+            "why_zh": "先把虚数单位的幂按四个一组化简，再计算乘除并取所求分量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "2",
-              "B": "0",
-              "C": "4i",
-              "D": "4"
+              "B": "-2",
+              "C": "4",
+              "D": "0"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_imag_part_with_i",
-              "C": "hm_complex_i_power_cycle",
-              "D": "hm_complex_div_conj_sign"
+              "B": "hm_complex_i_power_cycle",
+              "C": "coefficient_dropped",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
-                "text_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。"
+                "prompt_zh": "把指数除以四，余数可能有哪些？",
+                "text_zh": "把指数除以四，余数可能有哪些？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "计算 $i$ 的整数次幂时，指数相差四的倍数会给出相同的值吗？",
-                "text_zh": "计算 $i$ 的整数次幂时，指数相差四的倍数会给出相同的值吗？",
+                "prompt_zh": "在计算 $\\dfrac{1}{1+i}$ 时，选择哪个因式能让分母变为正实数？",
+                "text_zh": "在计算 $\\dfrac{1}{1+i}$ 时，选择哪个因式能让分母变为正实数？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1+i$",
+                  "$1-i$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$1-i$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用 $i^4=1$，分子为 $4i$。分子分母同乘 $1-i$ 后得到 $2+2i$。因此，答案为$2$。",
-                "text_zh": "利用 $i^4=1$，分子为 $4i$。分子分母同乘 $1-i$ 后得到 $2+2i$。因此，答案为$2$。"
+                "prompt_zh": "$i^4=1$，将 $9$ 除以 $4$ 余 $1$，所以 $i^{9}=i$。分子与分母同乘 $1-i$，新分母为 $2$，新分子实部为 $4$，所以结果为 $2$。所以选 2。",
+                "text_zh": "$i^4=1$，将 $9$ 除以 $4$ 余 $1$，所以 $i^{9}=i$。分子与分母同乘 $1-i$，新分母为 $2$，新分子实部为 $4$，所以结果为 $2$。所以选 2。"
               }
             ]
           }
@@ -6386,17 +6402,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先用四次幂为一降低指数，再按 $1,i,-1,-i$ 的循环定位。",
+            "point_zh": "先把虚数单位的幂按四个一组化简，再计算乘除并取所求分量。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "利用 $i^4=1$，分子为 $4i$。分子分母同乘 $1-i$ 后得到 $2+2i$。",
+            "point_zh": "$i^4=1$，将 $9$ 除以 $4$ 余 $1$，所以 $i^{9}=i$。分子与分母同乘 $1-i$，新分母为 $2$，新分子实部为 $4$，所以结果为 $2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$i^6=-1$，指数为偶数并不保证结果为一。",
+            "point_zh": "把指数除以四，余数可能有哪些？",
             "required": false
           }
         ],
@@ -6428,250 +6444,250 @@
           "val_w": 3,
           "sc": "已知 $2z+\\overline z=6+3i$，求 $\\lvert z\\rvert^2$。",
           "ok": "13",
-          "w1": "-5",
-          "w2": "21",
+          "w1": "45",
+          "w2": "9",
           "w3": "25",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=2,b=3$，故模平方为 $4+9$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=2,y=3$。模的平方为 $2^2+3^2=13$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "已知 $2z+\\overline z=9+4i$，求 $\\lvert z\\rvert^2$。",
           "ok": "25",
-          "w1": "-7",
-          "w2": "43",
+          "w1": "97",
+          "w2": "16",
           "w3": "49",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=3,b=4$，故模平方为 $9+16$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=3,y=4$。模的平方为 $3^2+4^2=25$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "已知 $2z+\\overline z=12+5i$，求 $\\lvert z\\rvert^2$。",
           "ok": "41",
-          "w1": "-9",
-          "w2": "73",
+          "w1": "169",
+          "w2": "25",
           "w3": "81",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=4,b=5$，故模平方为 $16+25$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=4,y=5$。模的平方为 $4^2+5^2=41$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "已知 $2z+\\overline z=15+6i$，求 $\\lvert z\\rvert^2$。",
           "ok": "61",
-          "w1": "-11",
-          "w2": "111",
+          "w1": "261",
+          "w2": "36",
           "w3": "121",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=5,b=6$，故模平方为 $25+36$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=5,y=6$。模的平方为 $5^2+6^2=61$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "已知 $2z+\\overline z=18+7i$，求 $\\lvert z\\rvert^2$。",
           "ok": "85",
-          "w1": "-13",
-          "w2": "157",
+          "w1": "373",
+          "w2": "49",
           "w3": "169",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=6,b=7$，故模平方为 $36+49$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=6,y=7$。模的平方为 $6^2+7^2=85$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "已知 $2z+\\overline z=21+8i$，求 $\\lvert z\\rvert^2$。",
           "ok": "113",
-          "w1": "-15",
-          "w2": "211",
+          "w1": "505",
+          "w2": "64",
           "w3": "225",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=7,b=8$，故模平方为 $49+64$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=7,y=8$。模的平方为 $7^2+8^2=113$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "已知 $2z+\\overline z=24+9i$，求 $\\lvert z\\rvert^2$。",
           "ok": "145",
-          "w1": "-17",
-          "w2": "273",
+          "w1": "657",
+          "w2": "81",
           "w3": "289",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=8,b=9$，故模平方为 $64+81$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=8,y=9$。模的平方为 $8^2+9^2=145$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "已知 $2z+\\overline z=27+10i$，求 $\\lvert z\\rvert^2$。",
           "ok": "181",
-          "w1": "-19",
-          "w2": "343",
+          "w1": "829",
+          "w2": "100",
           "w3": "361",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=9,b=10$，故模平方为 $81+100$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=9,y=10$。模的平方为 $9^2+10^2=181$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "已知 $2z+\\overline z=30+11i$，求 $\\lvert z\\rvert^2$。",
           "ok": "221",
-          "w1": "-21",
-          "w2": "421",
+          "w1": "1021",
+          "w2": "121",
           "w3": "441",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=10,b=11$，故模平方为 $100+121$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=10,y=11$。模的平方为 $10^2+11^2=221$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "已知 $2z+\\overline z=33+12i$，求 $\\lvert z\\rvert^2$。",
           "ok": "265",
-          "w1": "-23",
-          "w2": "507",
+          "w1": "1233",
+          "w2": "144",
           "w3": "529",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=11,b=12$，故模平方为 $121+144$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=11,y=12$。模的平方为 $11^2+12^2=265$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "已知 $2z+\\overline z=36+13i$，求 $\\lvert z\\rvert^2$。",
           "ok": "313",
-          "w1": "-25",
-          "w2": "601",
+          "w1": "1465",
+          "w2": "169",
           "w3": "625",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=12,b=13$，故模平方为 $144+169$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=12,y=13$。模的平方为 $12^2+13^2=313$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "已知 $2z+\\overline z=39+14i$，求 $\\lvert z\\rvert^2$。",
           "ok": "365",
-          "w1": "-27",
-          "w2": "703",
+          "w1": "1717",
+          "w2": "196",
           "w3": "729",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=13,b=14$，故模平方为 $169+196$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=13,y=14$。模的平方为 $13^2+14^2=365$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "已知 $2z+\\overline z=6+4i$，求 $\\lvert z\\rvert^2$。",
           "ok": "20",
-          "w1": "-12",
-          "w2": "28",
+          "w1": "52",
+          "w2": "16",
           "w3": "36",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=2,b=4$，故模平方为 $4+16$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=2,y=4$。模的平方为 $2^2+4^2=20$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "已知 $2z+\\overline z=9+5i$，求 $\\lvert z\\rvert^2$。",
           "ok": "34",
-          "w1": "-16",
-          "w2": "52",
+          "w1": "106",
+          "w2": "25",
           "w3": "64",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=3,b=5$，故模平方为 $9+25$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=3,y=5$。模的平方为 $3^2+5^2=34$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "已知 $2z+\\overline z=12+6i$，求 $\\lvert z\\rvert^2$。",
           "ok": "52",
-          "w1": "-20",
-          "w2": "84",
+          "w1": "180",
+          "w2": "36",
           "w3": "100",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=4,b=6$，故模平方为 $16+36$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=4,y=6$。模的平方为 $4^2+6^2=52$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "已知 $2z+\\overline z=15+7i$，求 $\\lvert z\\rvert^2$。",
           "ok": "74",
-          "w1": "-24",
-          "w2": "124",
+          "w1": "274",
+          "w2": "49",
           "w3": "144",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=5,b=7$，故模平方为 $25+49$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=5,y=7$。模的平方为 $5^2+7^2=74$。"
         },
         {
           "val_v": 6,
           "val_w": 8,
           "sc": "已知 $2z+\\overline z=18+8i$，求 $\\lvert z\\rvert^2$。",
           "ok": "100",
-          "w1": "-28",
-          "w2": "172",
+          "w1": "388",
+          "w2": "64",
           "w3": "196",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=6,b=8$，故模平方为 $36+64$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=6,y=8$。模的平方为 $6^2+8^2=100$。"
         },
         {
           "val_v": 7,
           "val_w": 9,
           "sc": "已知 $2z+\\overline z=21+9i$，求 $\\lvert z\\rvert^2$。",
           "ok": "130",
-          "w1": "-32",
-          "w2": "228",
+          "w1": "522",
+          "w2": "81",
           "w3": "256",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=7,b=9$，故模平方为 $49+81$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=7,y=9$。模的平方为 $7^2+9^2=130$。"
         },
         {
           "val_v": 8,
           "val_w": 10,
           "sc": "已知 $2z+\\overline z=24+10i$，求 $\\lvert z\\rvert^2$。",
           "ok": "164",
-          "w1": "-36",
-          "w2": "292",
+          "w1": "676",
+          "w2": "100",
           "w3": "324",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=8,b=10$，故模平方为 $64+100$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=8,y=10$。模的平方为 $8^2+10^2=164$。"
         },
         {
           "val_v": 9,
           "val_w": 11,
           "sc": "已知 $2z+\\overline z=27+11i$，求 $\\lvert z\\rvert^2$。",
           "ok": "202",
-          "w1": "-40",
-          "w2": "364",
+          "w1": "850",
+          "w2": "121",
           "w3": "400",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=9,b=11$，故模平方为 $81+121$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=9,y=11$。模的平方为 $9^2+11^2=202$。"
         },
         {
           "val_v": 10,
           "val_w": 12,
           "sc": "已知 $2z+\\overline z=30+12i$，求 $\\lvert z\\rvert^2$。",
           "ok": "244",
-          "w1": "-44",
-          "w2": "444",
+          "w1": "1044",
+          "w2": "144",
           "w3": "484",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=10,b=12$，故模平方为 $100+144$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=10,y=12$。模的平方为 $10^2+12^2=244$。"
         },
         {
           "val_v": 11,
           "val_w": 13,
           "sc": "已知 $2z+\\overline z=33+13i$，求 $\\lvert z\\rvert^2$。",
           "ok": "290",
-          "w1": "-48",
-          "w2": "532",
+          "w1": "1258",
+          "w2": "169",
           "w3": "576",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=11,b=13$，故模平方为 $121+169$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=11,y=13$。模的平方为 $11^2+13^2=290$。"
         },
         {
           "val_v": 12,
           "val_w": 14,
           "sc": "已知 $2z+\\overline z=36+14i$，求 $\\lvert z\\rvert^2$。",
           "ok": "340",
-          "w1": "-52",
-          "w2": "628",
+          "w1": "1492",
+          "w2": "196",
           "w3": "676",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=12,b=14$，故模平方为 $144+196$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=12,y=14$。模的平方为 $12^2+14^2=340$。"
         },
         {
           "val_v": 13,
           "val_w": 15,
           "sc": "已知 $2z+\\overline z=39+15i$，求 $\\lvert z\\rvert^2$。",
           "ok": "394",
-          "w1": "-56",
-          "w2": "732",
+          "w1": "1746",
+          "w2": "225",
           "w3": "784",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=13,b=15$，故模平方为 $169+225$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=13,y=15$。模的平方为 $13^2+15^2=394$。"
         },
         {
           "val_v": 2,
           "val_w": 5,
           "sc": "已知 $2z+\\overline z=6+5i$，求 $\\lvert z\\rvert^2$。",
           "ok": "29",
-          "w1": "-21",
-          "w2": "37",
+          "w1": "61",
+          "w2": "25",
           "w3": "49",
-          "reason": "设 $z=a+bi$，左端为 $3a+bi$，得 $a=2,b=5$，故模平方为 $4+25$。"
+          "reason": "设 $z=x+yi$，有 $2z+\\overline z=3x+yi$。比较实部、虚部得 $x=2,y=5$。模的平方为 $2^2+5^2=29$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6681,46 +6697,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t04.s4",
-          "prompt_zh": "若 $z=a+bi$，其中 $a,b$ 为实数，$z-\\overline z$ 等于什么？",
-          "action_zh": "$2bi$。",
-          "why_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+          "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z+\\overline z$ 等于什么？",
+          "action_zh": "$2x$。",
+          "why_zh": "共轭后虚部变号，相加时两个虚数项抵消。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$2bi$",
-            "B": "$2b$",
-            "C": "$2a$"
+            "A": "$2x$",
+            "B": "$2yi$",
+            "C": "$x$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_pure_imag_re0",
-            "C": "hm_complex_div_conj_sign"
+            "B": "hm_complex_div_conj_sign",
+            "C": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数。",
-              "text_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数。"
+              "prompt_zh": "相加后哪一部分会加倍？",
+              "text_zh": "相加后哪一部分会加倍？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一个复数方程能通过比较实部和虚部化为两个实数方程吗？",
-              "text_zh": "一个复数方程能通过比较实部和虚部化为两个实数方程吗？",
+              "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z-\\overline z$ 的虚部是多少？",
+              "text_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z-\\overline z$ 的虚部是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$2yi$",
+                "$2y$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$2y$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$2bi$。把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
-              "text_zh": "$2bi$。把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。"
+              "prompt_zh": "$2x$。共轭后虚部变号，相加时两个虚数项抵消。",
+              "text_zh": "$2x$。共轭后虚部变号，相加时两个虚数项抵消。"
             }
           ]
         },
@@ -6730,7 +6746,7 @@
           "kc_id": "h_math.u06.t04.s4",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+          "why_zh": "把复数和共轭复数都写出，再用实部和虚部分别相等求系数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6741,36 +6757,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_complex_pure_imag_re0",
-            "B": "hm_complex_div_conj_sign",
+            "A": "hm_complex_imag_part_with_i",
+            "B": "coefficient_dropped",
             "C": "hm_complex_mod_vs_square"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
-              "text_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。"
+              "prompt_zh": "将共轭项展开后，哪些系数与原来相同？",
+              "text_zh": "将共轭项展开后，哪些系数与原来相同？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $z=a+bi$，其中 $a,b$ 为实数，$z-\\overline z$ 等于什么？",
-              "text_zh": "若 $z=a+bi$，其中 $a,b$ 为实数，$z-\\overline z$ 等于什么？",
+              "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z+\\overline z$ 等于什么？",
+              "text_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z+\\overline z$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$2bi$",
-                "$2b$",
-                "$2a$"
+                "$2x$",
+                "$2yi$",
+                "$x$"
               ],
-              "sub_expected": "$2bi$",
+              "sub_expected": "$2x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -6779,12 +6795,12 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "C",
@@ -6802,13 +6818,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "hm_complex_imag_part_with_i"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
@@ -6826,7 +6842,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+          "point_zh": "把复数和共轭复数都写出，再用实部和虚部分别相等求系数。",
           "required": true
         },
         {
@@ -6836,7 +6852,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数。",
+          "point_zh": "将共轭项展开后，哪些系数与原来相同？",
           "required": false
         }
       ],
@@ -6857,13 +6873,13 @@
         "stem_zh": "若 $3z-\\overline z=6+8i$，求 $z$ 的虚部。",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "设 $z=a+bi$，则 $3z-\\overline z=2a+4bi$，比较虚部可求 $b$。",
-        "why_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+        "action_zh": "设 $z=x+yi$，则 $3z-\\overline z=2x+4yi$。比较虚部得 $4y=8$，所以 $y=2$。",
+        "why_zh": "把复数和共轭复数都写出，再用实部和虚部分别相等求系数。",
         "final_options": [
           {
             "key": "A",
-            "text": "-2",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "4",
+            "misconception_code": "hm_complex_div_conj_sign"
           },
           {
             "key": "B",
@@ -6873,12 +6889,12 @@
           {
             "key": "C",
             "text": "8",
-            "misconception_code": "hm_complex_pure_imag_re0"
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "D",
-            "text": "4",
-            "misconception_code": "hm_complex_div_conj_sign"
+            "text": "-2",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -6886,45 +6902,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t04.s4",
-            "prompt_zh": "一个复数方程能通过比较实部和虚部化为两个实数方程吗？",
-            "action_zh": "是。把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
-            "why_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+            "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z-\\overline z$ 的虚部是多少？",
+            "action_zh": "$2y$。",
+            "why_zh": "虚部是两个虚数单位系数的差。相反数相减，得到原数的两倍。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$2yi$",
+              "B": "$2y$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_div_conj_sign"
+              "A": "hm_complex_imag_part_with_i"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数",
-                "text_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数"
+                "prompt_zh": "要填的是一个实数，还是带虚数单位的项？",
+                "text_zh": "要填的是一个实数，还是带虚数单位的项？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $z=a+bi$，其中 $a,b$ 为实数，$z-\\overline z$ 等于什么？",
-                "text_zh": "若 $z=a+bi$，其中 $a,b$ 为实数，$z-\\overline z$ 等于什么？",
+                "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z+\\overline z$ 等于什么？",
+                "text_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z+\\overline z$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$2b$",
-                  "$2a$",
-                  "$2bi$"
+                  "$2x$",
+                  "$2yi$",
+                  "$x$"
                 ],
-                "sub_expected": "$2bi$",
+                "sub_expected": "$2x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
-                "text_zh": "是。把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。"
+                "prompt_zh": "$2y$。虚部是两个虚数单位系数的差。相反数相减，得到原数的两倍。",
+                "text_zh": "$2y$。虚部是两个虚数单位系数的差。相反数相减，得到原数的两倍。"
               }
             ]
           },
@@ -6933,47 +6949,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t04.s4",
             "prompt_zh": "若 $3z-\\overline z=6+8i$，求 $z$ 的虚部。",
-            "action_zh": "设 $z=a+bi$，则 $3z-\\overline z=2a+4bi$，比较虚部可求 $b$。",
-            "why_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+            "action_zh": "设 $z=x+yi$，则 $3z-\\overline z=2x+4yi$。比较虚部得 $4y=8$，所以 $y=2$。",
+            "why_zh": "把复数和共轭复数都写出，再用实部和虚部分别相等求系数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "-2",
+              "A": "4",
               "B": "2",
               "C": "8",
-              "D": "4"
+              "D": "-2"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_mod_vs_square",
-              "C": "hm_complex_pure_imag_re0",
-              "D": "hm_complex_div_conj_sign"
+              "A": "hm_complex_div_conj_sign",
+              "C": "coefficient_dropped",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
-                "text_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。"
+                "prompt_zh": "将共轭项展开后，哪些系数与原来相同？",
+                "text_zh": "将共轭项展开后，哪些系数与原来相同？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个复数方程能通过比较实部和虚部化为两个实数方程吗？",
-                "text_zh": "一个复数方程能通过比较实部和虚部化为两个实数方程吗？",
+                "prompt_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z-\\overline z$ 的虚部是多少？",
+                "text_zh": "设 $z=x+yi$，其中 $x,y$ 为实数。$z-\\overline z$ 的虚部是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$2yi$",
+                  "$2y$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$2y$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "设 $z=a+bi$，则 $3z-\\overline z=2a+4bi$，比较虚部可求 $b$。因此，答案为$2$。",
-                "text_zh": "设 $z=a+bi$，则 $3z-\\overline z=2a+4bi$，比较虚部可求 $b$。因此，答案为$2$。"
+                "prompt_zh": "设 $z=x+yi$，则 $3z-\\overline z=2x+4yi$。比较虚部得 $4y=8$，所以 $y=2$。所以选 2。",
+                "text_zh": "设 $z=x+yi$，则 $3z-\\overline z=2x+4yi$。比较虚部得 $4y=8$，所以 $y=2$。所以选 2。"
               }
             ]
           }
@@ -6981,17 +6997,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把共轭写成 $a-bi$，再按实部与虚部分组。若出现恒等式，要检查能否唯一确定解。",
+            "point_zh": "把复数和共轭复数都写出，再用实部和虚部分别相等求系数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "设 $z=a+bi$，则 $3z-\\overline z=2a+4bi$，比较虚部可求 $b$。",
+            "point_zh": "设 $z=x+yi$，则 $3z-\\overline z=2x+4yi$。比较虚部得 $4y=8$，所以 $y=2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$z+\\overline z=2$ 只限定了实部为一，虚部可取任意实数。",
+            "point_zh": "将共轭项展开后，哪些系数与原来相同？",
             "required": false
           }
         ],

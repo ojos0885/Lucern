@@ -396,9 +396,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_complex_div_conj_sign",
-        "hm_complex_mod_vs_square",
-        "hm_complex_i_power_cycle"
+        "hm_complex_i_power_cycle",
+        "hm_complex_imag_part_with_i",
+        "formula_misapplied",
+        "hm_complex_mod_vs_square"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -437,7 +438,8 @@
       "misconception_codes": [
         "hm_complex_div_conj_sign",
         "hm_complex_imag_part_with_i",
-        "hm_complex_mod_vs_square"
+        "coefficient_dropped",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -477,8 +479,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_complex_i_power_cycle",
-        "hm_complex_div_conj_sign",
-        "hm_complex_imag_part_with_i"
+        "hm_complex_imag_part_with_i",
+        "formula_misapplied",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -519,8 +522,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_complex_div_conj_sign",
-        "hm_complex_pure_imag_re0",
-        "hm_complex_mod_vs_square"
+        "coefficient_dropped",
+        "hm_complex_mod_vs_square",
+        "hm_complex_imag_part_with_i"
       ],
       "verifier_binding": {
         "plugin": "math_school",
