@@ -5694,3 +5694,48 @@ def test_senior_u04_terminal_ray_scaffolds_track_the_given_sign():
         assert condition in step["prompt_zh"]
         assert step["options"][step["expected_answer"]] == result
         assert "OP>0" in step["why_zh"]
+
+
+def test_junior_u04_base_line_distance_and_two_heights():
+    from fractions import Fraction
+
+    feet = set()
+    for item in _unit_questions(_J, 4, "t07.s1", "t07.s2", "t07.s3"):
+        st, answer = item["stem_zh"], _rational_option(item["final_answer"])
+        ns = list(map(int, re.findall(r"-?\d+", st)))
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        if ".boss06" in item["problem_id"]:
+            x, y, u, v, area = ns
+            assert v == y and x < 0 < u and area > 0
+            height = Fraction(2 * area, u - x)
+            a, b, c = item["steps"]
+            assert all(Fraction(v) > 0 for step in (a, b) for v in step["options"].values())
+            assert int(a["options"][a["expected_answer"]]) == u - x
+            assert int(b["options"][b["expected_answer"]]) == height
+            if "平移" in st:
+                assert answer == (u - x) * abs(y)
+            else:
+                assert y - height < 0 < y + height
+                assert answer == (y - height) + (y + height)
+                assert {str(y + height), str(2 * height)} <= set(c["options"].values())
+        elif "C(" in st:
+            assert "面积" in st, st
+            x, y, u, v, p, q = ns
+            assert answer == abs((u - x) * (q - y) - (v - y) * (p - x)) / 2 > 0
+            if v == y:
+                feet.add("end" if p == u else "inside" if x < p < u else "outside")
+                feet.add(q > y)
+            else:
+                assert x == u and q > max(y, v)
+                assert "延长线" in item["steps"][-1]["action_zh"]
+        elif "平行于" in st:
+            if "平行于 $y$" in st:
+                assert answer == ns[1] != 0
+            else:
+                assert answer == ns[1] != 0 and ns[0] != ns[-1]
+        elif "正值" in st:
+            assert answer * ns[1] == 2 * ns[-1] and answer > 0
+        else:
+            assert "较小值" in st and answer == -1
+    assert feet == {True, False, "inside", "outside", "end"}
