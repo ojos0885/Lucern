@@ -5696,6 +5696,8 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
     if tag == "MAT":
         name = ast_node[1]
         if name in ("I", "E", "O"):
+            if name in env:
+                return env[name]
             # The domain pass keeps n symbolic to reason about n - 1.
             # Only a concrete identity or zero matrix needs its dimension.
             dim = next((v.rows for v in env.values() if hasattr(v, "rows")), env.get("n", 3))
@@ -5746,9 +5748,9 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
         b = visit(ast_node[2])
         a_is_mat = hasattr(a, "rows")
         b_is_mat = hasattr(b, "rows")
-        if b_is_mat and ast_node[1] == ("MAT", "O"):
+        if b_is_mat and ast_node[1] == ("MAT", "O") and "O" not in env:
             return b if tag == "PLUS" else -b
-        if a_is_mat and ast_node[2] == ("MAT", "O"):
+        if a_is_mat and ast_node[2] == ("MAT", "O") and "O" not in env:
             return a
         if a_is_mat and not b_is_mat:
             if b == 0:
@@ -5763,9 +5765,17 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
         a = visit(ast_node[1])
         b = visit(ast_node[2])
         # Unlabelled identity factors have the order of the adjacent axis.
-        if isinstance(b, sp.MatrixBase) and ast_node[1] in (("MAT", "I"), ("MAT", "E")):
+        if (
+            isinstance(b, sp.MatrixBase)
+            and ast_node[1] in (("MAT", "I"), ("MAT", "E"))
+            and ast_node[1][1] not in env
+        ):
             return b
-        if isinstance(a, sp.MatrixBase) and ast_node[2] in (("MAT", "I"), ("MAT", "E")):
+        if (
+            isinstance(a, sp.MatrixBase)
+            and ast_node[2] in (("MAT", "I"), ("MAT", "E"))
+            and ast_node[2][1] not in env
+        ):
             return a
         if not _matrix_product_ok(a, b):
             raise ValueError("Matrix product exceeds expansion budget")
@@ -6120,8 +6130,18 @@ def _double_blind_matrix_ast_equiv(
         scalars_e.update(literal_e)
         scalars_a.update(literal_a)
         declared = {("MAT", name) for name in _declared_invertible_matrices(question)}
-        if required_a - required_e - declared:
-            return False
+        for item in required_a - required_e - declared:
+            # A bound matrix can establish its own invertibility. A symbolic
+            # determinant which merely isn't identically zero is insufficient.
+            actual = c_env.get(item[1]) if item[0] == "MAT" else None
+            if (
+                actual is None
+                or not actual.is_square
+                or not _matrix_elimination_ok(actual)
+                or time.monotonic() >= deadline
+                or actual.det().is_zero is not False
+            ):
+                return False
         if (
             scalars_a - scalars_e
             and _domain_substitutions(sp.S.Zero, sp.S.Zero, scalars_e, scalars_a, question, None)
@@ -6133,7 +6153,17 @@ def _double_blind_matrix_ast_equiv(
         return False
 
     if c_env and used_mats and used_mats.issubset(set(c_env) | {"I", "E", "O"}):
-        envs = [{**_build_blind_matrix_envs(3, sp, include_singular=False)[0], **c_env}]
+        # Other steps may define unrelated matrices of a different order.
+        # Keep free scalar factors exact even when every matrix is given.
+        concrete = {name: v for name, v in c_env.items() if name in used_mats}
+        orders = {matrix.rows for matrix in concrete.values() if matrix.is_square}
+        if "n" in used_scals and len(orders) != 1:
+            return False
+        for name in used_scals:
+            concrete[name] = (
+                sp.Integer(next(iter(orders))) if name == "n" else sp.Symbol(name, real=True)
+            )
+        envs = [concrete]
     else:
         shapes = _matrix_shapes(question or "")
         if shapes is None:
@@ -9402,6 +9432,17 @@ def verify_prob_answer(
 # ---------------------------------------------------------------------------
 
 
+def _matrix_binding_matches(name: str, matrix: Any, previous: Any) -> bool:
+    """Keep earlier step definitions and the special meanings of I, E and O."""
+    if name in {"I", "E"} and (not matrix.is_square or matrix.is_Identity is not True):
+        return False
+    if name == "O" and matrix.is_zero_matrix is not True:
+        return False
+    if previous is None or matrix == previous:
+        return True
+    return matrix.shape == previous.shape and _mat_zero(matrix - previous) is True
+
+
 def _eval_u_linalg_scalar_link(part: str, defined_mats: dict[str, Any]) -> Any:
     ast_p = _parse_noncomm_matrix_expr(part)
     if ast_p is not None:
@@ -9511,7 +9552,17 @@ def verify_univ_steps(
             if len(raw_parts) == 2 and re.fullmatch(r"[A-Z](?:_[0-9]+)?", raw_parts[0]):
                 defined_mat = parse_matrix_literal(raw_parts[1])
                 if defined_mat is not None:
-                    defined_mats[raw_parts[0]] = defined_mat
+                    name = raw_parts[0]
+                    if not _matrix_binding_matches(name, defined_mat, defined_mats.get(name)):
+                        errors.append(
+                            {
+                                "step_index": idx,
+                                "error_type": _CHECKER_TO_PRIMARY_CODE.get(bare_checker, ""),
+                                "detail": f"矩阵 {name} 的取值与已有定义或单位矩阵、零矩阵记号冲突。",
+                            }
+                        )
+                        break
+                    defined_mats[name] = defined_mat
                     verified_indices.add(idx)
                     prev_linalg_lhs = raw_parts[0]
                     continue
