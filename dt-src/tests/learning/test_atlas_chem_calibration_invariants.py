@@ -202,7 +202,7 @@ _CONDITIONS = {
     k: condition
     for condition, keys in (
         ("高温", "FeS2/O2 C/SiO2 C/CuO Fe/H2O CO/Fe2O3 Al/Fe2O3"),
-        ("通电", "MgCl2 CuCl2 CuSO4/H2O H2O/NaCl"),
+        ("通电", "CuSO4/H2O H2O/NaCl"),
         ("点燃", "Cl2/Fe Fe/O2 CH4/O2 Mg/O2 O2/S O2/P"),
         (
             "加热",
@@ -262,6 +262,15 @@ def _verify_notation(text, *, fuel_cell=False):
                 expect = ""
         assert mark == expect, (text, name, mark, expect)
     need = _CONDITIONS.get(lhs, "")
+    if lhs in {"MgCl2", "CuCl2"}:
+        metal = lhs.removesuffix("Cl2")
+        if "Cl-" in b:
+            assert set(b) == {metal + "^2+", "Cl-"} and not condition, text
+        else:
+            assert set(b) == {metal, "Cl2"}, text
+            if metal == "Mg":
+                assert a[lhs][1] == "(l)", text
+            need = "通电"
     if lhs == "NaHCO3":
         if "Na+" in b:
             assert set(b) == {"Na+", "HCO3-"} and not condition, text
@@ -5049,6 +5058,29 @@ def test_twenty_seed_full_symbolic_no_exemptions(subject):
 def test_reaction_verifier_rejects_bad_atoms_charge_conditions_and_notation(error):
     with pytest.raises(AssertionError):
         _verify_notation(error)
+
+
+def test_chloride_notation_distinguishes_ions_from_electrode_products():
+    for metal in ("Mg", "Cu"):
+        salt = metal + "Cl2"
+        ions = metal + "^2+ + 2Cl-"
+        products = metal + " + Cl2↑"
+        _verify_notation(salt + " → " + ions)
+        _verify_notation(salt + "(aq) → " + ions)
+        _verify_notation(salt + "(l) —通电→ " + products)
+        for invalid in (
+            salt + " ⇌ " + ions,
+            salt + " —通电→ " + ions,
+            salt + "(l) → " + products,
+            salt + "(l) —加热→ " + products,
+            salt + "(l) —通电→ " + metal + " + Cl2",
+        ):
+            with pytest.raises(AssertionError):
+                _verify_notation(invalid)
+    _verify_notation(r"\ce{ MgCl2 -> Mg^2+ + 2Cl- }")
+    _verify_notation(r"\ce{ MgCl2(l) } \xrightarrow{\text{通电}} \ce{ Mg + Cl2 }\uparrow")
+    with pytest.raises(AssertionError):
+        _verify_notation("MgCl₂(aq) —通电→ Mg + Cl₂↑")
 
 
 def test_bicarbonate_notation_separates_dissociation_equilibrium_and_decomposition():
