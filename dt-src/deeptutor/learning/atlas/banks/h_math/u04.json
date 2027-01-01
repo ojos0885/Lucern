@@ -6397,17 +6397,17 @@
           "w1": "5",
           "w2": "3",
           "w3": "-2",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $3-2$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $3+(2)\\times(-1)$。"
         },
         {
-          "val_v": 3,
+          "val_v": -3,
           "val_w": 4,
-          "sc": "用五点法画 $y=3\\sin x+4$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "7",
+          "sc": "用五点法画 $y=-3\\sin x+4$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "7",
+          "w1": "1",
           "w2": "4",
-          "w3": "-3",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $4-3$。"
+          "w3": "3",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $4+(-3)\\times(-1)$。"
         },
         {
           "val_v": 4,
@@ -6417,17 +6417,17 @@
           "w1": "9",
           "w2": "5",
           "w3": "-4",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $5-4$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $5+(4)\\times(-1)$。"
         },
         {
-          "val_v": 5,
+          "val_v": -5,
           "val_w": 6,
-          "sc": "用五点法画 $y=5\\sin x+6$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "11",
+          "sc": "用五点法画 $y=-5\\sin x+6$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "11",
+          "w1": "1",
           "w2": "6",
-          "w3": "-5",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $6-5$。"
+          "w3": "5",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $6+(-5)\\times(-1)$。"
         },
         {
           "val_v": 6,
@@ -6437,17 +6437,17 @@
           "w1": "13",
           "w2": "7",
           "w3": "-6",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $7-6$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $7+(6)\\times(-1)$。"
         },
         {
-          "val_v": 7,
+          "val_v": -7,
           "val_w": 8,
-          "sc": "用五点法画 $y=7\\sin x+8$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "15",
+          "sc": "用五点法画 $y=-7\\sin x+8$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "15",
+          "w1": "1",
           "w2": "8",
-          "w3": "-7",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $8-7$。"
+          "w3": "7",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $8+(-7)\\times(-1)$。"
         },
         {
           "val_v": 8,
@@ -6457,17 +6457,17 @@
           "w1": "17",
           "w2": "9",
           "w3": "-8",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $9-8$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $9+(8)\\times(-1)$。"
         },
         {
-          "val_v": 9,
+          "val_v": -9,
           "val_w": 10,
-          "sc": "用五点法画 $y=9\\sin x+10$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "19",
+          "sc": "用五点法画 $y=-9\\sin x+10$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "19",
+          "w1": "1",
           "w2": "10",
-          "w3": "-9",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $10-9$。"
+          "w3": "9",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $10+(-9)\\times(-1)$。"
         },
         {
           "val_v": 10,
@@ -6477,17 +6477,17 @@
           "w1": "21",
           "w2": "11",
           "w3": "-10",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $11-10$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $11+(10)\\times(-1)$。"
         },
         {
-          "val_v": 11,
+          "val_v": -11,
           "val_w": 12,
-          "sc": "用五点法画 $y=11\\sin x+12$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "23",
+          "sc": "用五点法画 $y=-11\\sin x+12$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "23",
+          "w1": "1",
           "w2": "12",
-          "w3": "-11",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $12-11$。"
+          "w3": "11",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $12+(-11)\\times(-1)$。"
         },
         {
           "val_v": 12,
@@ -6497,17 +6497,17 @@
           "w1": "25",
           "w2": "13",
           "w3": "-12",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $13-12$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $13+(12)\\times(-1)$。"
         },
         {
-          "val_v": 13,
+          "val_v": -13,
           "val_w": 14,
-          "sc": "用五点法画 $y=13\\sin x+14$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "1",
-          "w1": "27",
+          "sc": "用五点法画 $y=-13\\sin x+14$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "27",
+          "w1": "1",
           "w2": "14",
-          "w3": "-13",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $14-13$。"
+          "w3": "13",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $14+(-13)\\times(-1)$。"
         },
         {
           "val_v": 2,
@@ -6517,17 +6517,17 @@
           "w1": "6",
           "w2": "4",
           "w3": "-2",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $4-2$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $4+(2)\\times(-1)$。"
         },
         {
-          "val_v": 3,
+          "val_v": -3,
           "val_w": 5,
-          "sc": "用五点法画 $y=3\\sin x+5$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "2",
-          "w1": "8",
+          "sc": "用五点法画 $y=-3\\sin x+5$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "8",
+          "w1": "2",
           "w2": "5",
-          "w3": "-3",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $5-3$。"
+          "w3": "3",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $5+(-3)\\times(-1)$。"
         },
         {
           "val_v": 4,
@@ -6537,17 +6537,17 @@
           "w1": "10",
           "w2": "6",
           "w3": "-4",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $6-4$。"
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $6+(4)\\times(-1)$。"
         },
         {
-          "val_v": 5,
+          "val_v": -5,
           "val_w": 7,
-          "sc": "用五点法画 $y=5\\sin x+7$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
-          "ok": "2",
-          "w1": "12",
+          "sc": "用五点法画 $y=-5\\sin x+7$ 在 $[0,2\\pi]$ 上的图像，求从左到右第四个关键点的纵坐标。",
+          "ok": "12",
+          "w1": "2",
           "w2": "7",
-          "w3": "-5",
-          "reason": "第四个点对应 $3\\pi/2$，此处正弦取 $-1$，纵坐标为 $7-5$。"
+          "w3": "5",
+          "reason": "第四个点的横坐标是 $3\\pi/2$。代入 $\\sin(3\\pi/2)=-1$，纵坐标为 $7+(-5)\\times(-1)$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6557,46 +6557,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t05.s1",
-          "prompt_zh": "在一个从零开始的正弦周期内，五点法中第二个关键点是哪一个？",
-          "action_zh": "$(\\pi/2,1)$。",
-          "why_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+          "prompt_zh": "$y=\\sin x$ 在 $[0,2\\pi]$ 上用五点法作图，相邻两个关键点的横坐标相差多少？",
+          "action_zh": "$\\pi/2$。",
+          "why_zh": "两端都算在五点内，所以一个周期被分成四段。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$(\\pi,0)$",
-            "B": "$(3\\pi/2,-1)$",
-            "C": "$(\\pi/2,1)$"
+            "A": "$\\pi$",
+            "B": "$\\pi/4$",
+            "C": "$\\pi/2$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_tan_asymp_domain_miss",
-            "B": "hm_monotone_interval_union"
+            "A": "hm_sym_period_formula_swap",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线。",
-              "text_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线。"
+              "prompt_zh": "先数有几段，再用周期除以段数。",
+              "text_zh": "先数有几段，再用周期除以段数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正切函数的值域是否也限制在 $[-1,1]$ 内？",
-              "text_zh": "正切函数的值域是否也限制在 $[-1,1]$ 内？",
+              "prompt_zh": "$\\tan x$ 有定义时，哪个量一定不为零？",
+              "text_zh": "$\\tan x$ 有定义时，哪个量一定不为零？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\sin x$",
+                "$\\cos x$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$\\cos x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$(\\pi/2,1)$。正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
-              "text_zh": "$(\\pi/2,1)$。正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。"
+              "prompt_zh": "$\\pi/2$。两端都算在五点内，所以一个周期被分成四段。",
+              "text_zh": "$\\pi/2$。两端都算在五点内，所以一个周期被分成四段。"
             }
           ]
         },
@@ -6606,7 +6606,7 @@
           "kc_id": "h_math.u04.t05.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+          "why_zh": "先辨认函数和相位。用正弦作图要计算关键点的纵坐标，用正切则需排除余弦为零的位置。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6617,36 +6617,36 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_tan_asymp_domain_miss",
-            "B": "domain_boundary_omitted",
-            "D": "hm_monotone_interval_union"
+            "A": "sign_inversion",
+            "B": "formula_misapplied",
+            "D": "hm_sym_period_formula_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
-              "text_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。"
+              "prompt_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？",
+              "text_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在一个从零开始的正弦周期内，五点法中第二个关键点是哪一个？",
-              "text_zh": "在一个从零开始的正弦周期内，五点法中第二个关键点是哪一个？",
+              "prompt_zh": "$y=\\sin x$ 在 $[0,2\\pi]$ 上用五点法作图，相邻两个关键点的横坐标相差多少？",
+              "text_zh": "$y=\\sin x$ 在 $[0,2\\pi]$ 上用五点法作图，相邻两个关键点的横坐标相差多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$(\\pi,0)$",
-                "$(3\\pi/2,-1)$",
-                "$(\\pi/2,1)$"
+                "$\\pi$",
+                "$\\pi/4$",
+                "$\\pi/2$"
               ],
-              "sub_expected": "$(\\pi/2,1)$",
+              "sub_expected": "$\\pi/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -6655,12 +6655,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
@@ -6670,7 +6670,7 @@
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "hm_sym_period_formula_swap"
         }
       ],
       "eedi_choices": [
@@ -6678,13 +6678,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -6696,13 +6696,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "hm_sym_period_formula_swap"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+          "point_zh": "先辨认函数和相位。用正弦作图要计算关键点的纵坐标，用正切则需排除余弦为零的位置。",
           "required": true
         },
         {
@@ -6712,7 +6712,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线。",
+          "point_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？",
           "required": false
         }
       ],
@@ -6733,13 +6733,13 @@
         "stem_zh": "求 $y=\\tan(2x)$ 的最小正周期与最靠近原点的右侧竖直渐近线。",
         "expected_answer": "$\\pi/2$，渐近线横坐标为 $\\pi/4$",
         "final_answer": "$\\pi/2$，渐近线横坐标为 $\\pi/4$",
-        "action_zh": "相位每增加 $\\pi$ 图形重复，第一次遇到的正极点满足 $2x=\\pi/2$。",
-        "why_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+        "action_zh": "正切每隔 $\\pi$ 重复一次，所以周期为 $\\pi/2$。原点右侧第一次使分母为零的相位为 $\\pi/2$，对应 $x=\\pi/4$。",
+        "why_zh": "先辨认函数和相位。用正弦作图要计算关键点的纵坐标，用正切则需排除余弦为零的位置。",
         "final_options": [
           {
             "key": "A",
-            "text": "$\\pi/2$，渐近线横坐标为 $\\pi/2$",
-            "misconception_code": "hm_monotone_interval_union"
+            "text": "$2\\pi/2$，渐近线横坐标为 $\\pi/4$",
+            "misconception_code": "hm_sym_period_formula_swap"
           },
           {
             "key": "B",
@@ -6748,13 +6748,13 @@
           },
           {
             "key": "C",
-            "text": "$2\\pi/2$，渐近线横坐标为 $\\pi/4$",
+            "text": "$\\pi/2$，渐近线横坐标为 $\\pi/2$",
             "misconception_code": "hm_tan_asymp_domain_miss"
           },
           {
             "key": "D",
             "text": "$\\pi$，渐近线横坐标为 $\\pi/2$",
-            "misconception_code": "domain_boundary_omitted"
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -6762,14 +6762,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t05.s1",
-            "prompt_zh": "正切函数的值域是否也限制在 $[-1,1]$ 内？",
-            "action_zh": "否。正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
-            "why_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+            "prompt_zh": "$\\tan x$ 有定义时，哪个量一定不为零？",
+            "action_zh": "$\\cos x$。",
+            "why_zh": "正切等于正弦除以余弦，分母不能为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$\\sin x$",
+              "B": "$\\cos x$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -6779,28 +6779,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线",
-                "text_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线"
+                "prompt_zh": "写出正切的商式，观察分母。",
+                "text_zh": "写出正切的商式，观察分母。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在一个从零开始的正弦周期内，五点法中第二个关键点是哪一个？",
-                "text_zh": "在一个从零开始的正弦周期内，五点法中第二个关键点是哪一个？",
+                "prompt_zh": "$y=\\sin x$ 在 $[0,2\\pi]$ 上用五点法作图，相邻两个关键点的横坐标相差多少？",
+                "text_zh": "$y=\\sin x$ 在 $[0,2\\pi]$ 上用五点法作图，相邻两个关键点的横坐标相差多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$(\\pi/2,1)$",
-                  "$(3\\pi/2,-1)$",
-                  "$(\\pi,0)$"
+                  "$\\pi$",
+                  "$\\pi/4$",
+                  "$\\pi/2$"
                 ],
-                "sub_expected": "$(\\pi/2,1)$",
+                "sub_expected": "$\\pi/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
-                "text_zh": "否。正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。"
+                "prompt_zh": "$\\cos x$。正切等于正弦除以余弦，分母不能为零。",
+                "text_zh": "$\\cos x$。正切等于正弦除以余弦，分母不能为零。"
               }
             ]
           },
@@ -6809,47 +6809,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t05.s1",
             "prompt_zh": "求 $y=\\tan(2x)$ 的最小正周期与最靠近原点的右侧竖直渐近线。",
-            "action_zh": "相位每增加 $\\pi$ 图形重复，第一次遇到的正极点满足 $2x=\\pi/2$。",
-            "why_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+            "action_zh": "正切每隔 $\\pi$ 重复一次，所以周期为 $\\pi/2$。原点右侧第一次使分母为零的相位为 $\\pi/2$，对应 $x=\\pi/4$。",
+            "why_zh": "先辨认函数和相位。用正弦作图要计算关键点的纵坐标，用正切则需排除余弦为零的位置。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$\\pi/2$，渐近线横坐标为 $\\pi/2$",
+              "A": "$2\\pi/2$，渐近线横坐标为 $\\pi/4$",
               "B": "$\\pi/2$，渐近线横坐标为 $\\pi/4$",
-              "C": "$2\\pi/2$，渐近线横坐标为 $\\pi/4$",
+              "C": "$\\pi/2$，渐近线横坐标为 $\\pi/2$",
               "D": "$\\pi$，渐近线横坐标为 $\\pi/2$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_monotone_interval_union",
+              "A": "hm_sym_period_formula_swap",
               "C": "hm_tan_asymp_domain_miss",
-              "D": "domain_boundary_omitted"
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
-                "text_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。"
+                "prompt_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？",
+                "text_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正切函数的值域是否也限制在 $[-1,1]$ 内？",
-                "text_zh": "正切函数的值域是否也限制在 $[-1,1]$ 内？",
+                "prompt_zh": "$\\tan x$ 有定义时，哪个量一定不为零？",
+                "text_zh": "$\\tan x$ 有定义时，哪个量一定不为零？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\sin x$",
+                  "$\\cos x$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$\\cos x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "相位每增加 $\\pi$ 图形重复，第一次遇到的正极点满足 $2x=\\pi/2$。因此，答案为$\\pi/2$，渐近线横坐标为 $\\pi/4$。",
-                "text_zh": "相位每增加 $\\pi$ 图形重复，第一次遇到的正极点满足 $2x=\\pi/2$。因此，答案为$\\pi/2$，渐近线横坐标为 $\\pi/4$。"
+                "prompt_zh": "正切每隔 $\\pi$ 重复一次，所以周期为 $\\pi/2$。原点右侧第一次使分母为零的相位为 $\\pi/2$，对应 $x=\\pi/4$。所以选 $\\pi/2$，渐近线横坐标为 $\\pi/4$。",
+                "text_zh": "正切每隔 $\\pi$ 重复一次，所以周期为 $\\pi/2$。原点右侧第一次使分母为零的相位为 $\\pi/2$，对应 $x=\\pi/4$。所以选 $\\pi/2$，渐近线横坐标为 $\\pi/4$。"
               }
             ]
           }
@@ -6857,17 +6857,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "正弦与余弦可以沿一个完整周期标出极值和零点。正切作图要先定渐近线。",
+            "point_zh": "先辨认函数和相位。用正弦作图要计算关键点的纵坐标，用正切则需排除余弦为零的位置。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "相位每增加 $\\pi$ 图形重复，第一次遇到的正极点满足 $2x=\\pi/2$。",
+            "point_zh": "正切每隔 $\\pi$ 重复一次，所以周期为 $\\pi/2$。原点右侧第一次使分母为零的相位为 $\\pi/2$，对应 $x=\\pi/4$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\tan x$ 在 $\\pi/2$ 处无定义，不能把两侧曲线连成一条线。",
+            "point_zh": "把角的整体看作相位，标出它对应的单位圆上的点。此时需要读取哪个坐标或比值？",
             "required": false
           }
         ],
@@ -6902,7 +6902,7 @@
           "w1": "对称轴横坐标为 $\\pi/2$，零点 $\\pi/4$",
           "w2": "对称轴横坐标为 $\\pi/8$，零点 $\\pi/2$",
           "w3": "对称轴横坐标为 $\\pi/4$，零点 $2\\pi/2$",
-          "reason": "把相位 $2x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $2$。"
         },
         {
           "val_v": 3,
@@ -6911,7 +6911,7 @@
           "w1": "对称轴横坐标为 $\\pi/3$，零点 $\\pi/6$",
           "w2": "对称轴横坐标为 $\\pi/12$，零点 $\\pi/3$",
           "w3": "对称轴横坐标为 $\\pi/6$，零点 $2\\pi/3$",
-          "reason": "把相位 $3x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $3$。"
         },
         {
           "val_v": 4,
@@ -6920,7 +6920,7 @@
           "w1": "对称轴横坐标为 $\\pi/4$，零点 $\\pi/8$",
           "w2": "对称轴横坐标为 $\\pi/16$，零点 $\\pi/4$",
           "w3": "对称轴横坐标为 $\\pi/8$，零点 $2\\pi/4$",
-          "reason": "把相位 $4x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $4$。"
         },
         {
           "val_v": 5,
@@ -6929,7 +6929,7 @@
           "w1": "对称轴横坐标为 $\\pi/5$，零点 $\\pi/10$",
           "w2": "对称轴横坐标为 $\\pi/20$，零点 $\\pi/5$",
           "w3": "对称轴横坐标为 $\\pi/10$，零点 $2\\pi/5$",
-          "reason": "把相位 $5x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $5$。"
         },
         {
           "val_v": 6,
@@ -6938,7 +6938,7 @@
           "w1": "对称轴横坐标为 $\\pi/6$，零点 $\\pi/12$",
           "w2": "对称轴横坐标为 $\\pi/24$，零点 $\\pi/6$",
           "w3": "对称轴横坐标为 $\\pi/12$，零点 $2\\pi/6$",
-          "reason": "把相位 $6x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $6$。"
         },
         {
           "val_v": 7,
@@ -6947,7 +6947,7 @@
           "w1": "对称轴横坐标为 $\\pi/7$，零点 $\\pi/14$",
           "w2": "对称轴横坐标为 $\\pi/28$，零点 $\\pi/7$",
           "w3": "对称轴横坐标为 $\\pi/14$，零点 $2\\pi/7$",
-          "reason": "把相位 $7x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $7$。"
         },
         {
           "val_v": 8,
@@ -6956,7 +6956,7 @@
           "w1": "对称轴横坐标为 $\\pi/8$，零点 $\\pi/16$",
           "w2": "对称轴横坐标为 $\\pi/32$，零点 $\\pi/8$",
           "w3": "对称轴横坐标为 $\\pi/16$，零点 $2\\pi/8$",
-          "reason": "把相位 $8x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $8$。"
         },
         {
           "val_v": 9,
@@ -6965,7 +6965,7 @@
           "w1": "对称轴横坐标为 $\\pi/9$，零点 $\\pi/18$",
           "w2": "对称轴横坐标为 $\\pi/36$，零点 $\\pi/9$",
           "w3": "对称轴横坐标为 $\\pi/18$，零点 $2\\pi/9$",
-          "reason": "把相位 $9x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $9$。"
         },
         {
           "val_v": 10,
@@ -6974,7 +6974,7 @@
           "w1": "对称轴横坐标为 $\\pi/10$，零点 $\\pi/20$",
           "w2": "对称轴横坐标为 $\\pi/40$，零点 $\\pi/10$",
           "w3": "对称轴横坐标为 $\\pi/20$，零点 $2\\pi/10$",
-          "reason": "把相位 $10x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $10$。"
         },
         {
           "val_v": 11,
@@ -6983,7 +6983,7 @@
           "w1": "对称轴横坐标为 $\\pi/11$，零点 $\\pi/22$",
           "w2": "对称轴横坐标为 $\\pi/44$，零点 $\\pi/11$",
           "w3": "对称轴横坐标为 $\\pi/22$，零点 $2\\pi/11$",
-          "reason": "把相位 $11x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $11$。"
         },
         {
           "val_v": 12,
@@ -6992,7 +6992,7 @@
           "w1": "对称轴横坐标为 $\\pi/12$，零点 $\\pi/24$",
           "w2": "对称轴横坐标为 $\\pi/48$，零点 $\\pi/12$",
           "w3": "对称轴横坐标为 $\\pi/24$，零点 $2\\pi/12$",
-          "reason": "把相位 $12x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $12$。"
         },
         {
           "val_v": 13,
@@ -7001,7 +7001,7 @@
           "w1": "对称轴横坐标为 $\\pi/13$，零点 $\\pi/26$",
           "w2": "对称轴横坐标为 $\\pi/52$，零点 $\\pi/13$",
           "w3": "对称轴横坐标为 $\\pi/26$，零点 $2\\pi/13$",
-          "reason": "把相位 $13x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $13$。"
         },
         {
           "val_v": 14,
@@ -7010,7 +7010,7 @@
           "w1": "对称轴横坐标为 $\\pi/14$，零点 $\\pi/28$",
           "w2": "对称轴横坐标为 $\\pi/56$，零点 $\\pi/14$",
           "w3": "对称轴横坐标为 $\\pi/28$，零点 $2\\pi/14$",
-          "reason": "把相位 $14x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $14$。"
         },
         {
           "val_v": 15,
@@ -7019,7 +7019,7 @@
           "w1": "对称轴横坐标为 $\\pi/15$，零点 $\\pi/30$",
           "w2": "对称轴横坐标为 $\\pi/60$，零点 $\\pi/15$",
           "w3": "对称轴横坐标为 $\\pi/30$，零点 $2\\pi/15$",
-          "reason": "把相位 $15x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $15$。"
         },
         {
           "val_v": 16,
@@ -7028,7 +7028,7 @@
           "w1": "对称轴横坐标为 $\\pi/16$，零点 $\\pi/32$",
           "w2": "对称轴横坐标为 $\\pi/64$，零点 $\\pi/16$",
           "w3": "对称轴横坐标为 $\\pi/32$，零点 $2\\pi/16$",
-          "reason": "把相位 $16x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $16$。"
         },
         {
           "val_v": 17,
@@ -7037,7 +7037,7 @@
           "w1": "对称轴横坐标为 $\\pi/17$，零点 $\\pi/34$",
           "w2": "对称轴横坐标为 $\\pi/68$，零点 $\\pi/17$",
           "w3": "对称轴横坐标为 $\\pi/34$，零点 $2\\pi/17$",
-          "reason": "把相位 $17x$ 看成整体，首次正峰值与正零点的相位分别为 $\\pi/2$ 和 $\\pi$。"
+          "reason": "相位从零开始增加，首次出现波峰与再次过零的相位分别为 $\\pi/2$ 和 $\\pi$。横坐标都要除以 $17$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7047,46 +7047,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t05.s2",
-          "prompt_zh": "正弦曲线在波峰处对应的相位满足哪个条件？其中 $k\\in\\mathbb Z$。",
-          "action_zh": "在第一个周期的 $\\pi/2$ 处达到波峰，之后每隔 $2\\pi$ 再次出现。若只加 $\\pi$，会走到波谷。",
-          "why_zh": "在第一个周期的 $\\pi/2$ 处达到波峰，之后每隔 $2\\pi$ 再次出现。若只加 $\\pi$，会走到波谷。",
+          "prompt_zh": "$y=\\sin x$ 的波峰到右侧相邻零点的水平距离是周期的几分之几？",
+          "action_zh": "$1/4$。",
+          "why_zh": "波峰在两个相邻零点正中间，相邻零点相隔半个周期。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\pi/2+2k\\pi$",
-            "B": "$\\pi/2+k\\pi$",
-            "C": "$k\\pi$"
+            "A": "$1/4$",
+            "B": "$1/2$",
+            "C": "$1/8$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "sign_inversion",
-            "C": "hm_tan_asymp_domain_miss"
+            "B": "hm_sym_period_formula_swap",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点。",
-              "text_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点。"
+              "prompt_zh": "把一个周期内的三个零点、波峰和波谷按顺序排好。",
+              "text_zh": "把一个周期内的三个零点、波峰和波谷按顺序排好。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦曲线的相邻零点之间隔着半个周期吗？",
-              "text_zh": "正弦曲线的相邻零点之间隔着半个周期吗？",
+              "prompt_zh": "$\\omega>0$。把 $\\sin x$ 改为 $\\sin(\\omega x)$ 后，原波峰的横坐标应怎样对应？",
+              "text_zh": "$\\omega>0$。把 $\\sin x$ 改为 $\\sin(\\omega x)$ 后，原波峰的横坐标应怎样对应？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "除以 $\\omega$",
+                "乘以 $\\omega$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "除以 $\\omega$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "在第一个周期的 $\\pi/2$ 处达到波峰，之后每隔 $2\\pi$ 再次出现。若只加 $\\pi$，会走到波谷。",
-              "text_zh": "在第一个周期的 $\\pi/2$ 处达到波峰，之后每隔 $2\\pi$ 再次出现。若只加 $\\pi$，会走到波谷。"
+              "prompt_zh": "$1/4$。波峰在两个相邻零点正中间，相邻零点相隔半个周期。",
+              "text_zh": "$1/4$。波峰在两个相邻零点正中间，相邻零点相隔半个周期。"
             }
           ]
         },
@@ -7096,7 +7096,7 @@
           "kc_id": "h_math.u04.t05.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+          "why_zh": "从原点向右按相位定位波峰、波谷和零点。先找相位，再除以正的角频率。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7107,29 +7107,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "sign_inversion",
-            "C": "hm_monotone_interval_union",
-            "D": "hm_tan_asymp_domain_miss"
+            "A": "formula_misapplied",
+            "C": "hm_sym_period_formula_swap",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
-              "text_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。"
+              "prompt_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？",
+              "text_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦曲线在波峰处对应的相位满足哪个条件？其中 $k\\in\\mathbb Z$。",
-              "text_zh": "正弦曲线在波峰处对应的相位满足哪个条件？其中 $k\\in\\mathbb Z$。",
+              "prompt_zh": "$y=\\sin x$ 的波峰到右侧相邻零点的水平距离是周期的几分之几？",
+              "text_zh": "$y=\\sin x$ 的波峰到右侧相邻零点的水平距离是周期的几分之几？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\pi/2+2k\\pi$",
-                "$-\\pi/2+2k\\pi$",
-                "$k\\pi$"
+                "$1/4$",
+                "$1/2$",
+                "$1/8$"
               ],
-              "sub_expected": "$\\pi/2+2k\\pi$",
+              "sub_expected": "$1/4$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7145,7 +7145,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -7155,12 +7155,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "hm_sym_period_formula_swap"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -7168,7 +7168,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -7180,19 +7180,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_monotone_interval_union"
+          "misconception_code": "hm_sym_period_formula_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+          "point_zh": "从原点向右按相位定位波峰、波谷和零点。先找相位，再除以正的角频率。",
           "required": true
         },
         {
@@ -7202,7 +7202,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点。",
+          "point_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？",
           "required": false
         }
       ],
@@ -7222,23 +7222,23 @@
         "stem_zh": "求 $g(x)=\\cos(2x)$ 从 $x=0$ 开始向右的一个完整递减区间。",
         "expected_answer": "$[0,\\pi/2]$",
         "final_answer": "$[0,\\pi/2]$",
-        "action_zh": "余弦在 $[0,\\pi]$ 上递减，相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$。",
-        "why_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+        "action_zh": "余弦在 $[0,\\pi]$ 上严格递减。相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$，两端都能取。",
+        "why_zh": "从原点向右按相位定位波峰、波谷和零点。先找相位，再除以正的角频率。",
         "final_options": [
           {
             "key": "A",
+            "text": "$[0,2\\pi/2]$",
+            "misconception_code": "hm_sym_period_formula_swap"
+          },
+          {
+            "key": "B",
             "text": "$[-\\pi/2,0]$",
             "misconception_code": "sign_inversion"
           },
           {
-            "key": "B",
-            "text": "$[\\pi/2,2\\pi/2]$",
-            "misconception_code": "hm_monotone_interval_union"
-          },
-          {
             "key": "C",
-            "text": "$[0,2\\pi/2]$",
-            "misconception_code": "hm_tan_asymp_domain_miss"
+            "text": "$[\\pi/2,2\\pi/2]$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
@@ -7251,45 +7251,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t05.s2",
-            "prompt_zh": "正弦曲线的相邻零点之间隔着半个周期吗？",
-            "action_zh": "是。先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
-            "why_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+            "prompt_zh": "$\\omega>0$。把 $\\sin x$ 改为 $\\sin(\\omega x)$ 后，原波峰的横坐标应怎样对应？",
+            "action_zh": "除以 $\\omega$。",
+            "why_zh": "要得到同一相位，需要让新的自变量乘以角频率后等于原来的自变量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "除以 $\\omega$",
+              "B": "乘以 $\\omega$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_tan_asymp_domain_miss"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点",
-                "text_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点"
+                "prompt_zh": "让新旧相位相等，再解出新的横坐标。",
+                "text_zh": "让新旧相位相等，再解出新的横坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦曲线在波峰处对应的相位满足哪个条件？其中 $k\\in\\mathbb Z$。",
-                "text_zh": "正弦曲线在波峰处对应的相位满足哪个条件？其中 $k\\in\\mathbb Z$。",
+                "prompt_zh": "$y=\\sin x$ 的波峰到右侧相邻零点的水平距离是周期的几分之几？",
+                "text_zh": "$y=\\sin x$ 的波峰到右侧相邻零点的水平距离是周期的几分之几？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-\\pi/2+2k\\pi$",
-                  "$k\\pi$",
-                  "$\\pi/2+2k\\pi$"
+                  "$1/4$",
+                  "$1/2$",
+                  "$1/8$"
                 ],
-                "sub_expected": "$\\pi/2+2k\\pi$",
+                "sub_expected": "$1/4$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
-                "text_zh": "是。先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。"
+                "prompt_zh": "除以 $\\omega$。要得到同一相位，需要让新的自变量乘以角频率后等于原来的自变量。",
+                "text_zh": "除以 $\\omega$。要得到同一相位，需要让新的自变量乘以角频率后等于原来的自变量。"
               }
             ]
           },
@@ -7298,47 +7298,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t05.s2",
             "prompt_zh": "求 $g(x)=\\cos(2x)$ 从 $x=0$ 开始向右的一个完整递减区间。",
-            "action_zh": "余弦在 $[0,\\pi]$ 上递减，相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$。",
-            "why_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+            "action_zh": "余弦在 $[0,\\pi]$ 上严格递减。相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$，两端都能取。",
+            "why_zh": "从原点向右按相位定位波峰、波谷和零点。先找相位，再除以正的角频率。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$[-\\pi/2,0]$",
-              "B": "$[\\pi/2,2\\pi/2]$",
-              "C": "$[0,2\\pi/2]$",
+              "A": "$[0,2\\pi/2]$",
+              "B": "$[-\\pi/2,0]$",
+              "C": "$[\\pi/2,2\\pi/2]$",
               "D": "$[0,\\pi/2]$"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "sign_inversion",
-              "B": "hm_monotone_interval_union",
-              "C": "hm_tan_asymp_domain_miss"
+              "A": "hm_sym_period_formula_swap",
+              "B": "sign_inversion",
+              "C": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
-                "text_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。"
+                "prompt_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？",
+                "text_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦曲线的相邻零点之间隔着半个周期吗？",
-                "text_zh": "正弦曲线的相邻零点之间隔着半个周期吗？",
+                "prompt_zh": "$\\omega>0$。把 $\\sin x$ 改为 $\\sin(\\omega x)$ 后，原波峰的横坐标应怎样对应？",
+                "text_zh": "$\\omega>0$。把 $\\sin x$ 改为 $\\sin(\\omega x)$ 后，原波峰的横坐标应怎样对应？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "除以 $\\omega$",
+                  "乘以 $\\omega$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "除以 $\\omega$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "余弦在 $[0,\\pi]$ 上递减，相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$。因此，答案为$[0,\\pi/2]$。",
-                "text_zh": "余弦在 $[0,\\pi]$ 上递减，相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$。因此，答案为$[0,\\pi/2]$。"
+                "prompt_zh": "余弦在 $[0,\\pi]$ 上严格递减。相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$，两端都能取。所以选 $[0,\\pi/2]$。",
+                "text_zh": "余弦在 $[0,\\pi]$ 上严格递减。相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$，两端都能取。所以选 $[0,\\pi/2]$。"
               }
             ]
           }
@@ -7346,17 +7346,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先按基本图像确定目标相位，再把相位条件整体还原成横坐标条件。",
+            "point_zh": "从原点向右按相位定位波峰、波谷和零点。先找相位，再除以正的角频率。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "余弦在 $[0,\\pi]$ 上递减，相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$。",
+            "point_zh": "余弦在 $[0,\\pi]$ 上严格递减。相位由零增到 $\\pi$ 时，横坐标从零增到 $\\pi/2$，两端都能取。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$y=\\sin 2x$ 在 $x=\\pi/4$ 取最大值，$x=\\pi/2$ 却是零点。",
+            "point_zh": "振幅影响高度。哪一个系数影响相邻关键点的水平距离？",
             "required": false
           }
         ],
@@ -7391,7 +7391,7 @@
           "w1": "$(0,\\pi/2)$",
           "w2": "$[\\pi/2,2\\pi/2]$",
           "w3": "$[0,\\pi/2]$",
-          "reason": "用奇性化为 $\\sin(2x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(2x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 3,
@@ -7400,7 +7400,7 @@
           "w1": "$(0,\\pi/3)$",
           "w2": "$[\\pi/3,2\\pi/3]$",
           "w3": "$[0,\\pi/3]$",
-          "reason": "用奇性化为 $\\sin(3x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(3x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 4,
@@ -7409,7 +7409,7 @@
           "w1": "$(0,\\pi/4)$",
           "w2": "$[\\pi/4,2\\pi/4]$",
           "w3": "$[0,\\pi/4]$",
-          "reason": "用奇性化为 $\\sin(4x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(4x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 5,
@@ -7418,7 +7418,7 @@
           "w1": "$(0,\\pi/5)$",
           "w2": "$[\\pi/5,2\\pi/5]$",
           "w3": "$[0,\\pi/5]$",
-          "reason": "用奇性化为 $\\sin(5x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(5x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 6,
@@ -7427,7 +7427,7 @@
           "w1": "$(0,\\pi/6)$",
           "w2": "$[\\pi/6,2\\pi/6]$",
           "w3": "$[0,\\pi/6]$",
-          "reason": "用奇性化为 $\\sin(6x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(6x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 7,
@@ -7436,7 +7436,7 @@
           "w1": "$(0,\\pi/7)$",
           "w2": "$[\\pi/7,2\\pi/7]$",
           "w3": "$[0,\\pi/7]$",
-          "reason": "用奇性化为 $\\sin(7x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(7x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 8,
@@ -7445,7 +7445,7 @@
           "w1": "$(0,\\pi/8)$",
           "w2": "$[\\pi/8,2\\pi/8]$",
           "w3": "$[0,\\pi/8]$",
-          "reason": "用奇性化为 $\\sin(8x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(8x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 9,
@@ -7454,7 +7454,7 @@
           "w1": "$(0,\\pi/9)$",
           "w2": "$[\\pi/9,2\\pi/9]$",
           "w3": "$[0,\\pi/9]$",
-          "reason": "用奇性化为 $\\sin(9x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(9x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 10,
@@ -7463,7 +7463,7 @@
           "w1": "$(0,\\pi/10)$",
           "w2": "$[\\pi/10,2\\pi/10]$",
           "w3": "$[0,\\pi/10]$",
-          "reason": "用奇性化为 $\\sin(10x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(10x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 11,
@@ -7472,7 +7472,7 @@
           "w1": "$(0,\\pi/11)$",
           "w2": "$[\\pi/11,2\\pi/11]$",
           "w3": "$[0,\\pi/11]$",
-          "reason": "用奇性化为 $\\sin(11x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(11x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 12,
@@ -7481,7 +7481,7 @@
           "w1": "$(0,\\pi/12)$",
           "w2": "$[\\pi/12,2\\pi/12]$",
           "w3": "$[0,\\pi/12]$",
-          "reason": "用奇性化为 $\\sin(12x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(12x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 13,
@@ -7490,7 +7490,7 @@
           "w1": "$(0,\\pi/13)$",
           "w2": "$[\\pi/13,2\\pi/13]$",
           "w3": "$[0,\\pi/13]$",
-          "reason": "用奇性化为 $\\sin(13x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(13x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 14,
@@ -7499,7 +7499,7 @@
           "w1": "$(0,\\pi/14)$",
           "w2": "$[\\pi/14,2\\pi/14]$",
           "w3": "$[0,\\pi/14]$",
-          "reason": "用奇性化为 $\\sin(14x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(14x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 15,
@@ -7508,7 +7508,7 @@
           "w1": "$(0,\\pi/15)$",
           "w2": "$[\\pi/15,2\\pi/15]$",
           "w3": "$[0,\\pi/15]$",
-          "reason": "用奇性化为 $\\sin(15x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(15x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 16,
@@ -7517,7 +7517,7 @@
           "w1": "$(0,\\pi/16)$",
           "w2": "$[\\pi/16,2\\pi/16]$",
           "w3": "$[0,\\pi/16]$",
-          "reason": "用奇性化为 $\\sin(16x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(16x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         },
         {
           "val_v": 17,
@@ -7526,7 +7526,7 @@
           "w1": "$(0,\\pi/17)$",
           "w2": "$[\\pi/17,2\\pi/17]$",
           "w3": "$[0,\\pi/17]$",
-          "reason": "用奇性化为 $\\sin(17x)<0$，相位在 $(\\pi,2\\pi)$ 内。"
+          "reason": "正弦为奇函数，等价于 $\\sin(17x)<0$。相位在 $(\\pi,2\\pi)$ 内。原题是严格不等式，两端为零，均需排除。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7536,46 +7536,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t05.s3",
-          "prompt_zh": "若 $\\omega<0$，将相位不等式除以 $\\omega$ 时应怎样处理？",
-          "action_zh": "两个不等号都要反向。",
-          "why_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+          "prompt_zh": "对一切实数 $t$，$\\sin(-t)$ 恒等于什么？",
+          "action_zh": "$-\\sin t$。",
+          "why_zh": "把终边关于横轴对称，纵坐标变号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两个不等号均保持原方向",
-            "B": "只反向右侧不等号",
-            "C": "两个不等号都要反向"
+            "A": "$\\sin t$",
+            "B": "$-\\cos t$",
+            "C": "$-\\sin t$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_tan_asymp_domain_miss",
+            "A": "sign_inversion",
             "B": "hm_trig_induction_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧。",
-              "text_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧。"
+              "prompt_zh": "正弦函数的图像关于原点还是纵轴对称？",
+              "text_zh": "正弦函数的图像关于原点还是纵轴对称？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "正弦和余弦在去掉角前的负号时都需给函数值变号吗？",
-              "text_zh": "正弦和余弦在去掉角前的负号时都需给函数值变号吗？",
+              "prompt_zh": "对一切实数 $t$，$\\cos(-t)$ 恒等于什么？",
+              "text_zh": "对一切实数 $t$，$\\cos(-t)$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$-\\cos t$",
+                "$\\cos t$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$\\cos t$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两个不等号都要反向。负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
-              "text_zh": "两个不等号都要反向。负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。"
+              "prompt_zh": "$-\\sin t$。把终边关于横轴对称，纵坐标变号。",
+              "text_zh": "$-\\sin t$。把终边关于横轴对称，纵坐标变号。"
             }
           ]
         },
@@ -7585,7 +7585,7 @@
           "kc_id": "h_math.u04.t05.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+          "why_zh": "先用奇偶性处理负号，再把题设区间换成相位区间，逐段核对符号、增减和端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7596,29 +7596,29 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_ineq_endpt_eq_err",
-            "C": "hm_tan_asymp_domain_miss",
-            "D": "hm_trig_induction_sign"
+            "A": "hm_trig_induction_sign",
+            "C": "hm_ineq_endpt_eq_err",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
-              "text_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。"
+              "prompt_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？",
+              "text_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $\\omega<0$，将相位不等式除以 $\\omega$ 时应怎样处理？",
-              "text_zh": "若 $\\omega<0$，将相位不等式除以 $\\omega$ 时应怎样处理？",
+              "prompt_zh": "对一切实数 $t$，$\\sin(-t)$ 恒等于什么？",
+              "text_zh": "对一切实数 $t$，$\\sin(-t)$ 恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两个不等号均保持原方向",
-                "只反向右侧不等号",
-                "两个不等号都要反向"
+                "$\\sin t$",
+                "$-\\cos t$",
+                "$-\\sin t$"
               ],
-              "sub_expected": "两个不等号都要反向",
+              "sub_expected": "$-\\sin t$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7634,7 +7634,7 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "B",
@@ -7644,12 +7644,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -7657,7 +7657,7 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": true,
@@ -7669,19 +7669,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_tan_asymp_domain_miss"
+          "misconception_code": "hm_ineq_endpt_eq_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+          "point_zh": "先用奇偶性处理负号，再把题设区间换成相位区间，逐段核对符号、增减和端点。",
           "required": true
         },
         {
@@ -7691,7 +7691,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧。",
+          "point_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？",
           "required": false
         }
       ],
@@ -7711,18 +7711,18 @@
         "stem_zh": "在 $0\\le x\\le\\pi/2$ 上解 $\\cos(-2x)\\ge0$。",
         "expected_answer": "$[0,\\pi/4]$",
         "final_answer": "$[0,\\pi/4]$",
-        "action_zh": "余弦是偶函数，在给定相位范围 $[0,\\pi]$ 内，非负部分为 $[0,\\pi/2]$。",
-        "why_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+        "action_zh": "余弦是偶函数。去掉负号后，相位在 $[0,\\pi]$ 内，余弦非负的部分为 $[0,\\pi/2]$，零点也要保留。",
+        "why_zh": "先用奇偶性处理负号，再把题设区间换成相位区间，逐段核对符号、增减和端点。",
         "final_options": [
           {
             "key": "A",
-            "text": "$[\\pi/4,\\pi/2]$",
-            "misconception_code": "hm_tan_asymp_domain_miss"
+            "text": "$[0,\\pi/4)$",
+            "misconception_code": "hm_ineq_endpt_eq_err"
           },
           {
             "key": "B",
-            "text": "$(0,\\pi/2)$",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "$[\\pi/4,\\pi/2]$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
@@ -7731,8 +7731,8 @@
           },
           {
             "key": "D",
-            "text": "$[0,\\pi/4)$",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "$(0,\\pi/2)$",
+            "misconception_code": "domain_boundary_omitted"
           }
         ],
         "steps": [
@@ -7740,45 +7740,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t05.s3",
-            "prompt_zh": "正弦和余弦在去掉角前的负号时都需给函数值变号吗？",
-            "action_zh": "否。负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
-            "why_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+            "prompt_zh": "对一切实数 $t$，$\\cos(-t)$ 恒等于什么？",
+            "action_zh": "$\\cos t$。",
+            "why_zh": "把终边关于横轴对称，横坐标不变。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$-\\cos t$",
+              "B": "$\\cos t$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_induction_sign"
+              "A": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧",
-                "text_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧"
+                "prompt_zh": "在单位圆上比较角与它的相反数对应点的横坐标。",
+                "text_zh": "在单位圆上比较角与它的相反数对应点的横坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\omega<0$，将相位不等式除以 $\\omega$ 时应怎样处理？",
-                "text_zh": "若 $\\omega<0$，将相位不等式除以 $\\omega$ 时应怎样处理？",
+                "prompt_zh": "对一切实数 $t$，$\\sin(-t)$ 恒等于什么？",
+                "text_zh": "对一切实数 $t$，$\\sin(-t)$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两个不等号都要反向",
-                  "两个不等号均保持原方向",
-                  "只反向右侧不等号"
+                  "$\\sin t$",
+                  "$-\\cos t$",
+                  "$-\\sin t$"
                 ],
-                "sub_expected": "两个不等号都要反向",
+                "sub_expected": "$-\\sin t$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
-                "text_zh": "否。负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。"
+                "prompt_zh": "$\\cos t$。把终边关于横轴对称，横坐标不变。",
+                "text_zh": "$\\cos t$。把终边关于横轴对称，横坐标不变。"
               }
             ]
           },
@@ -7787,47 +7787,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t05.s3",
             "prompt_zh": "在 $0\\le x\\le\\pi/2$ 上解 $\\cos(-2x)\\ge0$。",
-            "action_zh": "余弦是偶函数，在给定相位范围 $[0,\\pi]$ 内，非负部分为 $[0,\\pi/2]$。",
-            "why_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+            "action_zh": "余弦是偶函数。去掉负号后，相位在 $[0,\\pi]$ 内，余弦非负的部分为 $[0,\\pi/2]$，零点也要保留。",
+            "why_zh": "先用奇偶性处理负号，再把题设区间换成相位区间，逐段核对符号、增减和端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$[\\pi/4,\\pi/2]$",
-              "B": "$(0,\\pi/2)$",
+              "A": "$[0,\\pi/4)$",
+              "B": "$[\\pi/4,\\pi/2]$",
               "C": "$[0,\\pi/4]$",
-              "D": "$[0,\\pi/4)$"
+              "D": "$(0,\\pi/2)$"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_tan_asymp_domain_miss",
-              "B": "hm_ineq_endpt_eq_err",
-              "D": "hm_trig_induction_sign"
+              "A": "hm_ineq_endpt_eq_err",
+              "B": "sign_inversion",
+              "D": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
-                "text_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。"
+                "prompt_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？",
+                "text_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "正弦和余弦在去掉角前的负号时都需给函数值变号吗？",
-                "text_zh": "正弦和余弦在去掉角前的负号时都需给函数值变号吗？",
+                "prompt_zh": "对一切实数 $t$，$\\cos(-t)$ 恒等于什么？",
+                "text_zh": "对一切实数 $t$，$\\cos(-t)$ 恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$-\\cos t$",
+                  "$\\cos t$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$\\cos t$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "余弦是偶函数，在给定相位范围 $[0,\\pi]$ 内，非负部分为 $[0,\\pi/2]$。因此，答案为$[0,\\pi/4]$。",
-                "text_zh": "余弦是偶函数，在给定相位范围 $[0,\\pi]$ 内，非负部分为 $[0,\\pi/2]$。因此，答案为$[0,\\pi/4]$。"
+                "prompt_zh": "余弦是偶函数。去掉负号后，相位在 $[0,\\pi]$ 内，余弦非负的部分为 $[0,\\pi/2]$，零点也要保留。所以选 $[0,\\pi/4]$。",
+                "text_zh": "余弦是偶函数。去掉负号后，相位在 $[0,\\pi]$ 内，余弦非负的部分为 $[0,\\pi/2]$，零点也要保留。所以选 $[0,\\pi/4]$。"
               }
             ]
           }
@@ -7835,17 +7835,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "负频率可先用奇偶性化正。直接解相位范围时，除负数要改变比较方向。",
+            "point_zh": "先用奇偶性处理负号，再把题设区间换成相位区间，逐段核对符号、增减和端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "余弦是偶函数，在给定相位范围 $[0,\\pi]$ 内，非负部分为 $[0,\\pi/2]$。",
+            "point_zh": "余弦是偶函数。去掉负号后，相位在 $[0,\\pi]$ 内，余弦非负的部分为 $[0,\\pi/2]$，零点也要保留。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "从 $0<-2x<\\pi$ 得 $-\\pi/2<x<0$，解集位于原点左侧。",
+            "point_zh": "相位落在哪一段？零点和极值点在区间内部，还是恰好在端点上？",
             "required": false
           }
         ],

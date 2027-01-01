@@ -5739,3 +5739,96 @@ def test_junior_u04_base_line_distance_and_two_heights():
         else:
             assert "较小值" in st and answer == -1
     assert feet == {True, False, "inside", "outside", "end"}
+
+
+def test_senior_u04_periods_poles_and_phase_boundaries():
+    from fractions import Fraction
+    from math import cos, isclose, pi, sin
+
+    behavior = set()
+    tangent = set()
+    seen = Counter()
+    for item in _unit_questions(_H, 4, "t05.s1", "t05.s2", "t05.s3"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        ns = list(map(int, re.findall(r"\d+", st)))
+        n = ns[0]
+        if ".boss04" in item["problem_id"]:
+            amp, n = ns[:2]
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == abs(amp)
+            assert Fraction(b["options"][b["expected_answer"]]) == Fraction(2, n)
+            assert int(ans) == 2 * n + int("改为" in st)
+            seen["zeros"] += 1
+        elif "五点法" in st:
+            v, w = map(int, re.search(r"y=(-?\d+)\\sin x\+(\d+)", st).groups())
+            assert int(ans) == w - v
+            seen["points"] += 1
+        elif "渐近线" in st:
+            period, pole = map(int, re.findall(r"\d+", ans))
+            assert period == n and pole == 2 * n
+            assert isclose(cos(n * pi / pole), 0, abs_tol=1e-12)
+            seen["period"] += 1
+        elif r"\tan x" in st:
+            x = n * pi
+            if len(ns) > 1:
+                x += (-1 if "-" in st else 1) * pi / ns[1]
+            if abs(cos(x)) < 1e-10:
+                assert ans == "无定义"
+            else:
+                assert isclose(
+                    float(ans.removeprefix("值为 $").removesuffix("$")),
+                    sin(x) / cos(x),
+                    abs_tol=1e-10,
+                )
+            tangent.add(ans)
+            seen["tan"] += 1
+        elif "对称轴" in st:
+            assert ans == rf"对称轴横坐标为 $\pi/{2 * n}$，零点 $\pi/{n}$"
+            seen["positive"] += 1
+        elif "递减区间" in st:
+            assert ans == rf"$[0,\pi/{n}]$"
+            seen["positive"] += 1
+        elif "最大值" in st:
+            assert Fraction(ans) == Fraction(1, 2 * ns[1])
+            seen["positive"] += 1
+        elif "怎样变化" in st:
+            if "times" in st:
+                start, stop = -0.5, 0.5
+            elif r"3\pi" in st:
+                start, stop = 0.5, 1.5
+            elif "[-" in st:
+                start, stop = -1, 0
+            else:
+                start, stop = 0, 1
+            values = [sin(-x * pi) for x in (start, (start + stop) / 2, stop)]
+            direction = (values[1] > values[0], values[2] > values[1])
+            assert (
+                ans
+                == {
+                    (False, False): "严格递减",
+                    (True, True): "严格递增",
+                    (True, False): "先增后减",
+                    (False, True): "先减后增",
+                }[direction]
+            )
+            behavior.add(ans)
+            seen["negative"] += 1
+        else:
+            n = ns[-2]
+            if ">0" in st:
+                assert ans == rf"$(\pi/{n},2\pi/{n})$"
+            else:
+                assert r"\ge0" in st and ans == rf"$[0,\pi/{2 * n}]$"
+            seen["negative"] += 1
+    assert seen == {
+        "points": 17,
+        "tan": 31,
+        "period": 31,
+        "positive": 79,
+        "negative": 79,
+        "zeros": 41,
+    }
+    assert len(behavior) == len(tangent) == 4
