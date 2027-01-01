@@ -5915,3 +5915,58 @@ def test_ecnu_junior_keeps_solid_views_separate_from_sampling_and_trends():
     assert positions["j_math.u14.t06.s1"][2].startswith("先学平行与相似")
     assert positions["j_math.u05.t11.s1"][2].startswith("先学抽样")
     _check_prerequisite_labels(_J, positions)
+
+
+def test_senior_u04_sum_and_difference_defined_before_division():
+    from fractions import Fraction
+
+    pairs = set()
+    counts = Counter()
+    for item in _unit_questions(_H, 4, "t06.s1", "t06.s2", "t06.s3"):
+        st = item["stem_zh"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        answer = Fraction(item["final_answer"])
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        why = item["steps"][-1]["action_zh"]
+        if ".boss05" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            d = st.split("$D=")[1].split("$")[0]
+            u, v = {
+                r"\alpha-\beta": (1, -1),
+                r"\beta-\alpha": (-1, 1),
+                r"\alpha+\beta": (1, 1),
+                r"-(\alpha+\beta)": (-1, -1),
+            }[d]
+            cd = Fraction(48 - u * v * 15, 65)
+            sd = Fraction(u * 36 + v * 20, 65)
+            pairs.add((cd, sd))
+            assert cd**2 + sd**2 == 1
+            assert cd == Fraction(a["options"][a["expected_answer"]])
+            assert sd == Fraction(b["options"][b["expected_answer"]])
+            mult = int(re.search(r"f\(t\)=(\d+)", st)[1])
+            assert answer == mult * ((cd**2 - sd**2) if "2D+" in st else 2 * cd * sd)
+            counts["boss"] += 1
+        elif r"\tan\alpha=" in st:
+            a, b = ns
+            if r"\alpha-\beta" in st:
+                b = -b
+            assert 1 - a * b != 0 and answer * (1 - a * b) == a + b
+            assert "分母" in why and (r"\ne0" in why or "非零" in why)
+            counts["tan"] += 1
+        elif r"\tan(" in st:
+            k = ns[-1]
+            assert answer != 1 and (answer + 1) / (1 - answer) == k
+            assert r"\cos\alpha=0" in why and r"\ne1" in why
+            counts["inverse"] += 1
+        elif "锐角" in st or "0<x" in st:
+            assert 2 * answer == ns[-1] and "<" in why and r"\pi/2" in why
+            counts["range"] += 1
+        elif "向量" in st:
+            assert ns[1] - ns[2] == 60 and 2 * answer == ns[0] ** 2
+            counts["formula"] += 1
+        else:
+            assert 2 * answer == ns[-1]
+            counts["formula"] += 1
+    assert counts == {"boss": 41, "tan": 123, "inverse": 31, "range": 48, "formula": 79}
+    assert len(pairs) == 4
