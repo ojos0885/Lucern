@@ -611,27 +611,31 @@ def close_thread_local_connections(
             prefix_resolved = Path(os.path.abspath(path_prefix))
 
     to_close: list[_PoolEntry] = []
-    with _POOL_REGISTRY_LOCK:
-        _PATH_CACHE_EPOCH += 1
-        if prefix_resolved is None:
-            _POOL_EPOCH += 1
-        # Finalizers can retire entries while this snapshot is being drained.
-        for entry_id, entry in _POOL_REGISTRY.copy().items():
-            if prefix_resolved is not None and not _path_matches_prefix(
-                entry.path_str, prefix_resolved
-            ):
-                continue
-            if _POOL_REGISTRY.get(entry_id) is not entry:
-                continue
-            entry.retired = True
-            if not entry.checked_out:
-                _POOL_REGISTRY.pop(entry_id, None)
-                bucket = entry.bucket_ref()
-                if bucket is not None:
-                    bucket.idle.pop(entry.key, None)
-                to_close.append(entry)
-
-    _close_raw_entries(to_close, checkpoint=checkpoint)
+    try:
+        with _POOL_REGISTRY_LOCK:
+            _PATH_CACHE_EPOCH += 1
+            if prefix_resolved is None:
+                _POOL_EPOCH += 1
+            # Finalizers can retire entries while this snapshot is being drained.
+            for entry_id, entry in _POOL_REGISTRY.copy().items():
+                if prefix_resolved is not None and not _path_matches_prefix(
+                    entry.path_str, prefix_resolved
+                ):
+                    continue
+                if _POOL_REGISTRY.get(entry_id) is not entry:
+                    continue
+                entry.retired = True
+                if not entry.checked_out:
+                    # Reserve the close slot before giving up registry ownership.
+                    to_close.append(entry)
+                    _POOL_REGISTRY.pop(entry_id, None)
+                    bucket = entry.bucket_ref()
+                    if bucket is not None:
+                        bucket.idle.pop(entry.key, None)
+    finally:
+        # Even path matching can fail under pressure. Already detached
+        # handles must be closed after dropping the registry lock.
+        _close_raw_entries(to_close, checkpoint=checkpoint)
     return len(to_close)
 
 

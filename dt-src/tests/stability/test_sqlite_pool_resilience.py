@@ -552,3 +552,48 @@ def test_worker_exit_racing_a_global_drain_has_one_checkpoint_owner(existing_db,
         thread.join(5)
         for handle in raw:
             handle.close()
+
+
+@pytest.mark.parametrize("checkpoint", [False, True])
+def test_interrupted_path_scan_does_not_orphan_already_retired_handles(
+    existing_db, monkeypatch, checkpoint
+):
+    root = existing_db.parent
+    paths = [existing_db, root / "second.db", root / "third.db"]
+    raw = []
+    for path in paths:
+        with closing(db.connect_sqlite(path)) as conn:
+            raw.append(conn._entry.raw_conn)
+            conn.execute("CREATE TABLE IF NOT EXISTS preserved (v INTEGER)")
+            conn.commit()
+
+    match = db._path_matches_prefix
+    scanned = []
+
+    def interrupted(path, prefix):
+        if match(path, root):
+            scanned.append(path)
+            if len(scanned) == 2:
+                raise MemoryError("matching paths")
+        return match(path, prefix)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(db, "_path_matches_prefix", interrupted)
+            with pytest.raises(MemoryError, match="matching paths"):
+                db.close_thread_local_connections(root, checkpoint=checkpoint)
+        assert len(scanned) == 2
+        db.checkpoint_and_close_sqlite_pool(root)
+        for handle in raw:
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                handle.execute("SELECT 1")
+        for path in paths:
+            moved = path.rename(path.with_suffix(".moved"))
+            moved.rename(path)
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        db.close_thread_local_connections(root)
+        for handle in raw:
+            handle.close()
