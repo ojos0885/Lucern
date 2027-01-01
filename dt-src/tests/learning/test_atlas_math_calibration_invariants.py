@@ -27,6 +27,7 @@ from deeptutor.learning.atlas.invariants import (
     _is_in_pitfall_negation_context,
     check_inv1_independent_solver,
     check_inv5_spec,
+    check_inv5_step1_repetition,
     check_inv7_source_slices,
     check_text_gibberish_and_placeholders,
     evaluate_reference_solver,
@@ -1395,7 +1396,8 @@ def test_l1_l6_l7_l8_graph_text_and_indexes(subject):
         index = tree["step_branch_index"]
         assert len(steps) == len(index)
         assert index == {b["step_id"]: b for b in steps}
-        assert {s["step_id"] for s in bank[kc]["steps"]} <= index.keys()
+        expected_ids = [step["step_id"] for step in bank[kc]["steps"]]
+        assert expected_ids == [b["step_id"] for b in steps] == list(index), kc
         assert all(
             b["why_this_step_zh"].strip() and b["everyday_analogy_zh"].strip() for b in steps
         )
@@ -1642,18 +1644,45 @@ def test_l11_all_eleven_cube_nets_fold_to_six_correctly_labelled_faces():
 
 
 @pytest.mark.parametrize("subject", _SUBJECTS)
-def test_math_quality_gate_full_symbolic_without_exemptions(subject):
-    # run_quality_gate accepts an iterable of items. A subject name alone is a
-    # string iterable and does not select that subject's problem factories.
+def test_math_first_step_repetition_across_units_for_every_seed(subject):
+    # INV-5 deduplicates by KC. Check the full subject for each seed separately
+    # so later seed-specific prompts receive the same cross-unit checks as seed 0.
     registry = get_atlas_registry()
-    specs = list(_bank(subject))
+    keys = [spec["sub_kc_id"] for spec in _bank(subject)]
+    assert len(set(keys)) == len(keys) == _KC_COUNT[subject]
+    for seed in range(20):
+        items = [registry.get_sub_kc_bank_spec(kc, seed=seed) for kc in keys]
+        assert all(item is not None for item in items)
+        assert not check_inv5_step1_repetition(items, max_repeats=2), (subject, seed)
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+@pytest.mark.parametrize("unit", range(1, 15))
+def test_math_quality_gate_full_symbolic_without_exemptions(subject, unit):
+    registry = get_atlas_registry()
+    bank = _kc_index(_bank(subject), subject)
+    trees = _kc_index(_pack(subject, "trees"), subject)
+    assert len(bank) == _KC_COUNT[subject] and bank.keys() == trees.keys()
+    assert {entry["unit_id"] for entry in bank.values()} == {
+        f"{subject}.u{n:02d}" for n in range(1, 15)
+    }
+    unit_id = f"{subject}.u{unit:02d}"
+    specs = [entry for entry in bank.values() if entry["unit_id"] == unit_id]
+    assert specs
 
     def materialize(kc_id, seed):
         problem = registry.get_sub_kc_bank_spec(kc_id, seed=seed)
         assert problem is not None and problem.subject_id == subject, (kc_id, seed)
+        assert problem.atlas_kc_id == kc_id and kc_id.startswith(unit_id + "."), (kc_id, seed)
+        runtime = [step.step_id for step in problem.steps]
+        expected = [step["step_id"] for step in bank[kc_id]["steps"]]
+        branches = [step["step_id"] for step in trees[kc_id]["step_branches"]]
+        assert runtime == expected == branches == list(trees[kc_id]["step_branch_index"]), (
+            kc_id,
+            seed,
+        )
         return problem
 
-    assert len(specs) == _KC_COUNT[subject]
     result = run_quality_gate(
         items=[partial(materialize, entry["sub_kc_id"]) for entry in specs],
         registry=registry,
@@ -1669,7 +1698,7 @@ def test_math_quality_gate_full_symbolic_without_exemptions(subject):
     assert result.stages["QG-3b"].checked >= 21 * len(specs)
     for name, stage in result.stages.items():
         assert stage.checked and not stage.errors and not stage.warnings, (
-            subject,
+            unit_id,
             name,
             stage.errors[:4],
             stage.warnings[:4],
