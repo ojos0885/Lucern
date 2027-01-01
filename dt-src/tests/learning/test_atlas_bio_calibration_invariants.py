@@ -3389,6 +3389,46 @@ def test_light_and_carbon_reactions_keep_energy_and_reducing_power_distinct():
     assert seen["banks"] == 3 and min(seen["variants"], seen["boss"]) >= 10
 
 
+def test_photosynthesis_tracers_separate_oxygen_origin_from_carbon_destination():
+    facts, options, reasons = _scenario_choices()
+    (carbon,) = [q for q in facts if q.startswith("卡尔文研究小球藻光合作用时")]
+    (pair,) = [q for q in facts if "只有第一组最初放出的氧气" in q]
+    (other,) = [
+        q for q in facts if q.startswith("两组的材料、光照和二氧化碳供应相同，甲组只标记水")
+    ]
+    hill = "希尔反应说明离体叶绿体放氧能否与二氧化碳固定分开？"
+    assert facts[carbon] == "3个" and "碳十四" in carbon and "整个产物" in reasons[carbon]
+    assert facts[hill] == "可以分开" and "示踪" in reasons[hill]
+    for q in (pair, other):
+        assert "氧交换" in q and "氧来自水" in facts[q]
+        assert all(w in reasons[q] for w in ("糖", "光照"))
+    assert options[pair] == {"释放的氧气来自二氧化碳", "放氧与碳固定必须同步", "糖中的氧全都来自水"}
+    assert options[other] == {
+        "光合放出的氧来自二氧化碳",
+        "在黑暗中也能持续光合放氧",
+        "二氧化碳未参与糖的形成",
+    }
+    k = "h_bio.u03.t07.s2"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    assert st["prompt_zh"] == other and "氧来自水" not in st["hints"][0]["text_zh"]
+    for key, marker in [("B", "二氧化碳中的氧"), ("C", "黑暗"), ("D", "碳进入糖")]:
+        tag = st["distractor_misconceptions"][key]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+    scenario = next(sc for sc in sp["variant_pool"]["scenarios"] if sc["sc"] == pair)
+    dynamic = sp["steps"][-1]
+    for key, tag in dynamic["distractor_misconceptions"].items():
+        wrong = scenario[dynamic["options"][key][1:-1]]
+        marker = {
+            "释放的氧气来自二氧化碳": "二氧化碳中的氧",
+            "放氧与碳固定必须同步": "同步",
+            "糖中的氧全都来自水": "糖中氧",
+        }[wrong]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+    card = offline_tutor_store.get_feynman_card(k)
+    assert carbon in card["why_invent_zh"] and reasons[carbon] in card["why_invent_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3580,7 +3620,10 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "一分子二氧化碳与一分子五碳受体结合，形成几分子三碳化合物？": (1 + 5) // 3,
             "卡尔文循环消耗ATP后，哪种腺苷磷酸化合物可再次用于光合磷酸化？": "ADP",
             "按卡尔文循环模型，叶绿体基质中已有固定形成的三碳产物，相关酶仍有活性。光反应停止后，短时间内继续将这些产物还原，缺少的能量和还原力分别由什么直接提供？": "ATP和NADPH",
-            "卡尔文研究的小球藻固定二氧化碳后，最早检测到的稳定含标记产物有几个碳？": (1 + 5) // 2,
+            "卡尔文研究小球藻光合作用时，追踪二氧化碳中的碳十四。最早检测到的稳定含标记产物有几个碳原子？": (
+                1 + 5
+            )
+            // 2,
             "充足二氧化碳下突然遮光，最先受影响的是哪一过程？": "光反应供给ATP和NADPH",
             "二氧化碳充足时突然停止光照，短时间内三碳化合物怎样变化？": "增加",
             "二氧化碳供应不变时突然遮光，短时间内五碳受体怎样变化？": "减少",
