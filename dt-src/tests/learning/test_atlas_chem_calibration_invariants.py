@@ -39,7 +39,10 @@ from deeptutor.learning.atlas.kit_v2.geom_schema import assert_valid_geom_scene
 from deeptutor.learning.atlas.kit_v2.param_schemas import validate_params_strict
 from deeptutor.learning.atlas.loader import AtlasRegistry, get_atlas_registry
 from deeptutor.learning.atlas.quality_gate import run_quality_gate
-from deeptutor.learning.atlas.validator import misconception_reuse_ceiling
+from deeptutor.learning.atlas.validator import (
+    misconception_reuse_ceiling,
+    validate_misconception_metadata,
+)
 from deeptutor.learning.models import StepScaffoldProblemSpec
 from deeptutor.services.practice.misconceptions import (
     MISCONCEPTION_TAXONOMY,
@@ -2159,6 +2162,10 @@ def _numeric_error_cases(k):
     tree = next(tr for tr in _pack(subject, "trees") if tr["sub_kc_id"] == k)
 
     def inspect(part, params, transfer):
+        for st in part["steps"]:
+            for code in set(st["distractor_misconceptions"].values()):
+                validate_misconception_metadata(code, context_id=k)
+                assert tree["misconception_index"][code]["socratic_zh"].endswith("？")
         step = next(st for st in reversed(part["steps"]) if st["step_id"] != "s_matrix_blank")
         assert step["answer_type"] == "numeric"
         codes = step["distractor_misconceptions"]
@@ -2347,6 +2354,46 @@ def test_bond_energies_cover_both_signs_and_diagnose_which_term_was_reversed():
         ("sign_inversion", "断键也"),
     ]:
         assert word in tree["misconception_index"][code]["socratic_zh"]
+
+
+def test_cation_counts_offer_distinct_shell_neutral_and_sign_errors():
+    k = "h_chem.u03.t05.s2"
+    shells = {
+        3: (2, 1),
+        4: (2, 2),
+        11: (2, 8, 1),
+        12: (2, 8, 2),
+        13: (2, 8, 3),
+        19: (2, 8, 8, 1),
+        20: (2, 8, 8, 2),
+    }
+    seen = set()
+    for z, _, stem, step, errors in _numeric_error_cases(k):
+        lost = shells[z][-1]
+        remaining = sum(shells[z][:-1])
+        assert z == sum(shells[z]) and int(step["expected_answer"]) == remaining
+        assert errors == {
+            z: "jc_ion_diagram_neutral_mix",
+            z - (2 if lost == 1 else 1): "jc_electron_shell_rule_err",
+            z + lost: "sign_inversion",
+        }
+        assert "基态" in stem and "全部最外层" in stem
+        assert sum(0 < n < z for n in errors) == 1
+        seen.add(z)
+    assert seen == shells.keys()
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    for code, fragment in [
+        ("jc_ion_diagram_neutral_mix", "相等"),
+        ("jc_electron_shell_rule_err", "内层"),
+        ("sign_inversion", "加上正电荷数"),
+        ("domain_boundary_omitted", "最外层"),
+    ]:
+        assert fragment in tree["misconception_index"][code]["socratic_zh"]
+    sp = next(s for s in _banks(HIGH) if s["sub_kc_id"] == k)
+    for p in (sp, sp["unseen_transfer"]):
+        assert set(p["steps"][0]["distractor_misconceptions"].values()) == {
+            "domain_boundary_omitted"
+        }
 
 
 def _visible_labels(raw):

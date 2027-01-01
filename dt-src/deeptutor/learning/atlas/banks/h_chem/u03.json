@@ -11914,14 +11914,14 @@
         },
         "derived": {
           "ok": "round(2 if qty<10 else (10 if qty<18 else 18), 8)",
-          "w1": "round(qty, 9)",
-          "w2": "round(qty+1, 9)",
-          "w3": "round(qty+2, 9)",
+          "w1": "qty",
+          "w2": "qty-(2 if qty==ok+1 else 1)",
+          "w3": "2*qty-ok",
           "inter1": "round(qty-(2 if qty<10 else (10 if qty<18 else 18)),8)",
           "error1": "round(qty,8)"
         }
       },
-      "stem_zh_template": "某中性原子的原子序数为 {qty}。该原子失去全部最外层电子形成常见稳定阳离子，所得离子含几个电子？",
+      "stem_zh_template": "某基态中性原子的原子序数为 {qty}。按电子层排布模型，该原子失去全部最外层电子，内层电子数不变。形成的阳离子含几个电子？",
       "final_answer_template": "{ok}",
       "steps": [
         {
@@ -11929,40 +11929,40 @@
           "step_index": 1,
           "kc_id": "h_chem.u03.t05.s2",
           "prompt_zh": "按该原子基态的排布，形成题中阳离子时失去几个电子？",
-          "action_zh": "原子序数为{qty}，前面的完整内层保留，最外层电子全部转移，得到 {inter1} 个。",
-          "why_zh": "原子序数为{qty}，前面的完整内层保留，最外层电子全部转移。",
+          "action_zh": "中性原子有 {qty} 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 {inter1} 个。",
+          "why_zh": "中性原子的核外电子总数等于原子序数。按基态排布逐层计数，题中的转移只涉及最外层。",
           "answer_type": "numeric",
           "expected_answer": "{inter1}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{error1}": "hc_nuclide_mass_num_err"
+            "{error1}": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先依次填满内层轨道，再数最外层电子。",
-              "text_zh": "先依次填满内层轨道，再数最外层电子。"
+              "prompt_zh": "先用原子序数确定中性原子的核外电子总数，再按能层分配。",
+              "text_zh": "先用原子序数确定中性原子的核外电子总数，再按能层分配。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "镁离子和氖原子有什么相同？",
-              "text_zh": "镁离子和氖原子有什么相同？",
+              "prompt_zh": "对题中原子的基态排布，最内层有几个电子？",
+              "text_zh": "对题中原子的基态排布，最内层有几个电子？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "电子数",
-                "B": "质子数"
+                "A": "两个",
+                "B": "八个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "原子序数为{qty}，前面的完整内层保留，最外层电子全部转移，得到 {inter1} 个。",
-              "text_zh": "原子序数为{qty}，前面的完整内层保留，最外层电子全部转移，得到 {inter1} 个。"
+              "prompt_zh": "中性原子有 {qty} 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 {inter1} 个。",
+              "text_zh": "中性原子有 {qty} 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 {inter1} 个。"
             }
           ],
           "unit_suffix": "个"
@@ -11971,43 +11971,43 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "h_chem.u03.t05.s2",
-          "prompt_zh": "该原子失去全部最外层电子形成常见稳定阳离子，所得离子含几个电子？",
-          "action_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 {ok} 个。",
-          "why_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。",
+          "prompt_zh": "失去全部最外层电子后，这个阳离子的核外电子数是多少？",
+          "action_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。 结果为 {ok} 个。",
+          "why_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。",
           "answer_type": "numeric",
           "expected_answer": "{ok}",
           "checker": "numeric.exact",
           "options": [],
           "distractor_misconceptions": {
-            "{w1}": "hc_nuclide_mass_num_err",
-            "{w2}": "hc_isotope_nuclide_mix",
-            "{w3}": "hc_ox_state_assign_err"
+            "{w1}": "jc_ion_diagram_neutral_mix",
+            "{w2}": "jc_electron_shell_rule_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "中性原子的核外电子数等于核电荷数。",
-              "text_zh": "中性原子的核外电子数等于核电荷数。"
+              "prompt_zh": "先分清总电子数、移走的电子数和剩下的电子数分别代表什么。",
+              "text_zh": "先分清总电子数、移走的电子数和剩下的电子数分别代表什么。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "氯离子的核外电子数是多少？",
-              "text_zh": "氯离子的核外电子数是多少？",
+              "prompt_zh": "同一个原子失去电子后，核内质子数如何变化？",
+              "text_zh": "同一个原子失去电子后，核内质子数如何变化？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "18",
-                "B": "16"
+                "A": "保持不变",
+                "B": "随之减少"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 {ok} 个。",
-              "text_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 {ok} 个。"
+              "prompt_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。 结果为 {ok} 个。",
+              "text_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。 结果为 {ok} 个。"
             }
           ],
           "unit_suffix": "个"
@@ -12025,7 +12025,7 @@
         "variant_family": "unseen_transfer",
         "angle": "unseen_transfer",
         "supports_unseen_transfer": true,
-        "stem_zh": "某中性原子的原子序数为 20。该原子失去全部最外层电子形成常见稳定阳离子，所得离子含几个电子？",
+        "stem_zh": "某基态中性原子的原子序数为 20。按电子层排布模型，该原子失去全部最外层电子，内层电子数不变。形成的阳离子含几个电子？",
         "final_answer": "18",
         "expected_answer": "18",
         "final_options": [],
@@ -12035,40 +12035,40 @@
             "step_index": 1,
             "kc_id": "h_chem.u03.t05.s2",
             "prompt_zh": "按该原子基态的排布，形成题中阳离子时失去几个电子？",
-            "action_zh": "原子序数为20，前面的完整内层保留，最外层电子全部转移，得到 2 个。",
-            "why_zh": "原子序数为20，前面的完整内层保留，最外层电子全部转移。",
+            "action_zh": "中性原子有 20 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 2 个。",
+            "why_zh": "中性原子的核外电子总数等于原子序数。按基态排布逐层计数，题中的转移只涉及最外层。",
             "answer_type": "numeric",
             "expected_answer": "2",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "20": "hc_nuclide_mass_num_err"
+              "20": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先依次填满内层轨道，再数最外层电子。",
-                "text_zh": "先依次填满内层轨道，再数最外层电子。"
+                "prompt_zh": "先排满前面的内层，剩余的电子在最外层。",
+                "text_zh": "先排满前面的内层，剩余的电子在最外层。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钙离子的核外电子分几层排布？",
-                "text_zh": "钙离子的核外电子分几层排布？",
+                "prompt_zh": "钾和钙属于同一周期，二者基态原子的内层电子总数如何？",
+                "text_zh": "钾和钙属于同一周期，二者基态原子的内层电子总数如何？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "四层",
-                  "B": "三层"
+                  "A": "不同",
+                  "B": "相同"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "原子序数为20，前面的完整内层保留，最外层电子全部转移，得到 2 个。",
-                "text_zh": "原子序数为20，前面的完整内层保留，最外层电子全部转移，得到 2 个。"
+                "prompt_zh": "中性原子有 20 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 2 个。",
+                "text_zh": "中性原子有 20 个电子。按基态电子层排布，只移走最外层的全部电子，失去的电子数为 2 个。"
               }
             ],
             "unit_suffix": "个"
@@ -12077,65 +12077,65 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_chem.u03.t05.s2",
-            "prompt_zh": "该原子失去全部最外层电子形成常见稳定阳离子，所得离子含几个电子？",
-            "action_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 18 个。",
-            "why_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。",
+            "prompt_zh": "根据阳离子的电荷数和原子序数，求该离子的核外电子数。",
+            "action_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。 结果为 18 个。",
+            "why_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。",
             "answer_type": "numeric",
             "expected_answer": "18",
             "checker": "numeric.exact",
             "options": [],
             "distractor_misconceptions": {
-              "20": "hc_nuclide_mass_num_err",
-              "21": "hc_isotope_nuclide_mix",
-              "22": "hc_ox_state_assign_err"
+              "20": "jc_ion_diagram_neutral_mix",
+              "19": "jc_electron_shell_rule_err",
+              "22": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "中性原子的核外电子数等于核电荷数。",
-                "text_zh": "中性原子的核外电子数等于核电荷数。"
+                "prompt_zh": "由质子数与电子数的差确定离子所带电荷的正负。",
+                "text_zh": "由质子数与电子数的差确定离子所带电荷的正负。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯离子的核外电子数是多少？",
-                "text_zh": "氯离子的核外电子数是多少？",
+                "prompt_zh": "某离子带两个单位正电荷，它的核外电子数与质子数相比如何？",
+                "text_zh": "某离子带两个单位正电荷，它的核外电子数与质子数相比如何？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "18",
-                  "B": "16"
+                  "A": "少两个",
+                  "B": "多两个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 18 个。",
-                "text_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 18 个。"
+                "prompt_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。 结果为 18 个。",
+                "text_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。 结果为 18 个。"
               }
             ],
             "unit_suffix": "个"
           }
         ],
         "symbolic_proof_mode": "plugin_proved",
-        "why_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。",
-        "action_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 18 个。",
+        "why_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。",
+        "action_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。 结果为 18 个。",
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "中性原子的核外电子数等于核电荷数。阳离子要减去失去的电子，阴离子则加上得到的电子。",
+            "point_zh": "中性原子的核外电子总数等于原子序数。按基态排布逐层计数，题中的转移只涉及最外层。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。",
+            "point_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "把 20 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 18 个。",
+            "point_zh": "中性原子有 20 个电子，失去最外层的 2 个电子后，质子数仍为 20，核外电子数是 20 减去 2。 结果为 18 个。",
             "required": false
           }
         ],
@@ -12147,17 +12147,17 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "中性原子的核外电子数等于核电荷数。阳离子要减去失去的电子，阴离子则加上得到的电子。",
+          "point_zh": "中性原子的核外电子总数等于原子序数。按基态排布逐层计数，题中的转移只涉及最外层。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。",
+          "point_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "把 {qty} 个电子按能层排布，失去最外层电子，保留与相邻较小原子序数稀有气体相同的排布。 结果为 {ok} 个。",
+          "point_zh": "中性原子有 {qty} 个电子，失去最外层的 {inter1} 个电子后，质子数仍为 {qty}，核外电子数是 {qty} 减去 {inter1}。 结果为 {ok} 个。",
           "required": false
         }
       ],
@@ -12175,19 +12175,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "{w1}",
-          "misconception_code": "hc_nuclide_mass_num_err"
+          "misconception_code": "jc_ion_diagram_neutral_mix"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "{w3}",
-          "misconception_code": "hc_ox_state_assign_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "{w2}",
-          "misconception_code": "hc_isotope_nuclide_mix"
+          "misconception_code": "jc_electron_shell_rule_err"
         },
         {
           "is_correct": true,
