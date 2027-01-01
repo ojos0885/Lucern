@@ -2661,6 +2661,75 @@ def test_senior_scaffolds_use_separate_examples_at_every_step():
     assert examples >= 1200
 
 
+def _chemistry_component_records(subject, topic):
+    """Yield each question with its keyed answer, including dormant lookup rows."""
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for sp in specs:
+            if not sp["sub_kc_id"].startswith(topic + "."):
+                continue
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            params = pool.get("params", {})
+            if "review_by_follow" in params:
+                for prompt, answer in zip(
+                    params["review_by_follow"][0], params["right_by_follow"][0], strict=True
+                ):
+                    yield layer, "lookup", prompt, answer
+            for item in (sp, sp["unseen_transfer"]):
+                for step in item["steps"][:-1]:
+                    yield layer, "step", step["prompt_zh"], step["options"][step["expected_answer"]]
+            for item in [*pool["scenarios"], sp["unseen_transfer"]]:
+                if "sc" in item:
+                    group, prompt, answer = "case", item["sc"], item["ok"]
+                else:
+                    group, prompt, answer = "transfer", item["stem_zh"], item["final_answer"]
+                questions = re.split("[①②③④]", prompt)[1:]
+                answers = re.split("[①②③④]", answer)[1:]
+                for q, label in zip(questions, answers, strict=True):
+                    yield layer, group, q.strip(), label.strip()
+
+
+def test_diamond_neighbor_projection_specifies_a_conventional_cell_and_a_pair():
+    topic = "h_chem.u10.t06"
+    k = topic + ".s4"
+    counts = Counter()
+    for layer, group, q, answer in _chemistry_component_records(HIGH, topic):
+        if "投影长度各占" in q or "以顶点为原点，最近邻" in q:
+            assert "金刚石的常规立方晶胞" in q and "顶点" in q and "体对角线" in q
+            assert answer == "四分之一"
+            counts[layer, group] += 1
+        if "616 pm" in q:
+            assert "常规立方晶胞" in q and answer == f"{616//2//2} pm"
+        if "金刚石" in q and "最近邻" in q and "体对角线" in q and "几分之一" in q:
+            assert "常规立方晶胞" in q and "体对角线的四分之一" in answer
+    assert counts == Counter(
+        {
+            ("banks", "transfer"): 1,
+            ("variants", "case"): 38,
+            ("variants", "lookup"): 5,
+            ("variants", "transfer"): 4,
+        }
+    )
+    bank = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for sp in [bank, *(v["spec"] for v in _pack(HIGH, "variants") if v["sub_kc_id"] == k)]:
+        for part in (sp, sp["unseen_transfer"]):
+            st = part["steps"][0]
+            hint = st["hints"][0]["text_zh"]
+            assert "四分之一" not in hint and "154" not in hint
+            assert st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+            if "空隙" in st["prompt_zh"]:
+                assert "四面体空隙" in st["why_zh"] and "金刚石" not in st["why_zh"]
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    assert tree["step_branch_index"]["s1"]["why_this_step_zh"] == bank["steps"][0]["why_zh"]
+    last = bank["unseen_transfer"]["steps"][-1]
+    assert "616 ÷ 2 ÷ 2" in last["why_zh"]
+    for letter, code in last["distractor_misconceptions"].items():
+        s = tree["misconception_index"][code]["socratic_zh"]
+        assert ("体心" if "308 pm" in last["options"][letter] else "均摊权重") in s
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
