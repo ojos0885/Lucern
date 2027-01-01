@@ -1052,31 +1052,50 @@ class _ProviderOpenAIStream:
         self._extra_kwargs = extra_kwargs
         self._queue: asyncio.Queue[Any] | None = None
         self._task: asyncio.Task[None] | None = None
+        self._closed = False
         self._emitted_content = False
         self._emitted_reasoning = False
         self._emitted_tool_args = False
 
     def __aiter__(self) -> "_ProviderOpenAIStream":
-        if self._queue is None:
+        if not self._closed and self._queue is None:
             self._queue = asyncio.Queue()
             self._task = asyncio.create_task(self._run())
         return self
 
     async def __anext__(self) -> Any:
+        if self._closed:
+            raise StopAsyncIteration
         if self._queue is None:
             self.__aiter__()
-        assert self._queue is not None
-        item = await self._queue.get()
-        if item is None:
+        queue = self._queue
+        assert queue is not None
+        item = await queue.get()
+        if self._closed or item is None:
+            self._closed = True
+            if queue.empty():
+                queue.put_nowait(None)
             raise StopAsyncIteration
         if isinstance(item, Exception):
             raise item
         return item
 
     async def close(self) -> None:
-        if self._task and not self._task.done():
-            self._task.cancel()
-            await asyncio.gather(self._task, return_exceptions=True)
+        task = self._task
+        if not self._closed:
+            self._closed = True
+            if task and not task.done():
+                task.cancel()
+        try:
+            if task and not task.done():
+                await asyncio.gather(task, return_exceptions=True)
+        finally:
+            # A cancelled producer might never have entered _run's finally.
+            # Wake a waiting reader and drop all unread frames at once.
+            queue, self._queue = self._queue, None
+            self._task = None
+            if queue is not None and queue.empty():
+                queue.put_nowait(None)
 
     def _raise_for_error_response(self, response: Any) -> None:
         """Turn an error-shaped response back into the exception it describes.
