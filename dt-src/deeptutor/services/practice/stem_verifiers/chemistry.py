@@ -34,6 +34,7 @@ from deeptutor.utils.latex.balanced import read_group
 from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
     _bounded_math_text,
+    _bounded_step_batch,
     _check_exponent_offset,
     _exponent_out_of_range,
     _fold_constant_logs,
@@ -7443,6 +7444,8 @@ def verify_chemistry_steps(
     """Check multi-step chemistry derivations using raw step strings (no math_scripts)."""
     zh = (language or "zh").startswith("zh")
     errors: list[dict[str, Any]] = []
+    if not _bounded_step_batch(steps, chemical=True):
+        return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
     bare_checker = checker.split(".")[-1] if "." in checker else checker

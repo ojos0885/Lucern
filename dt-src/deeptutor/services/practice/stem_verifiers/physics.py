@@ -27,6 +27,7 @@ from deeptutor.services.practice.math_verifier import _est_terms
 from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
     _bounded_math_text,
+    _bounded_step_batch,
     _check_exponent_offset,
     _exponent_out_of_range,
     _fold_constant_logs,
@@ -4914,6 +4915,8 @@ def verify_physics_steps(
     zh = (language or "zh").startswith("zh")
     errors: list[dict[str, Any]] = []
     q_low = question or ""
+    if not _bounded_step_batch(steps):
+        return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
 

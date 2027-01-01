@@ -37,6 +37,7 @@ from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
     _INVALID_SCALAR,
     _bounded_math_text,
+    _bounded_step_batch,
     _calc_ast_to_sympy,
     _Domain,
     _domain_substitutions,
@@ -6440,6 +6441,8 @@ def verify_math_school_steps(
     errors: list[dict[str, Any]] = []
     q = question or ""
     bare_checker = checker.split(".")[-1] if "." in checker else checker
+    if not _bounded_step_batch(steps):
+        return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     last_non_empty_idx = non_empty_indices[-1] if non_empty_indices else -1
     verified_indices: set[int] = set()

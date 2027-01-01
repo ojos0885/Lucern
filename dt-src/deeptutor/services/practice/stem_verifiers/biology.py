@@ -21,6 +21,7 @@ from typing import Any, Literal
 
 from .colloquial_normalizer import normalize_colloquial_math
 from .protocol import StemVerifyResult, make_misconception_result
+from .univ_stem import _bounded_step_batch
 
 __all__ = [
     "BIOLOGY_CHECKER_NAMES",
@@ -2977,6 +2978,8 @@ def verify_biology_steps(
     language: str = "zh",
 ) -> dict[str, Any] | None:
     """Verify multi-step biology reasoning (action potential, transport, replication, peptide, mark-recapture, photo)."""
+    if not _bounded_step_batch(steps):
+        return None
     zh = (language or "zh").startswith("zh")
     errors: list[dict[str, Any]] = []
     q = _normalize_bio_ions(question or "")

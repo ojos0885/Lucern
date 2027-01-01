@@ -9555,6 +9555,26 @@ def _check_orthog_sandwich_step(lhs: str, rhs: str) -> bool | None:
     return None
 
 
+def _bounded_step_batch(steps: Any, *, chemical: bool = False) -> bool:
+    """Limit the whole derivation as well as the individual input strings."""
+    if not isinstance(steps, (list, tuple)) or len(steps) > 64:
+        return False
+    chars = relations = 0
+    for step in steps:
+        if not isinstance(step, str) or len(step) > _MAX_ANSWER_CHARS:
+            return False
+        chars += len(step)
+        relations += sum(step.count(op) for op in ("=", "≈", "＝", "→", "⇒"))
+        if chars > 32768 or relations > 256:
+            return False
+        # A hash between atoms denotes a triple bond in structural formulas.
+        # This substitution is only for the shape check, never for evaluation.
+        bounded = re.sub(r"(?<=[A-Za-z])#(?=[A-Za-z])", "≡", step) if chemical else step
+        if not _bounded_math_text(bounded, _MAX_ANSWER_CHARS):
+            return False
+    return True
+
+
 def verify_univ_steps(
     steps: list[str],
     *,
@@ -9570,9 +9590,7 @@ def verify_univ_steps(
     errors: list[dict[str, Any]] = []
     q = question or ""
     bare_checker = checker.split(".")[-1] if "." in checker else checker
-    if len(steps) > 64 or any(
-        not _bounded_math_text(str(step or ""), _MAX_ANSWER_CHARS) for step in steps
-    ):
+    if not _bounded_step_batch(steps):
         return None
     non_empty_indices = [i for i, s in enumerate(steps) if str(s or "").strip()]
     verified_indices: set[int] = set()
