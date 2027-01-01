@@ -69,6 +69,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_oblique_draw_area_ratio",
+        "converse_confusion",
         "formula_misapplied",
         "domain_boundary_omitted"
       ],
@@ -114,7 +115,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hm_oblique_draw_area_ratio",
-        "hm_law_cos_sign_or_2ab_err",
+        "converse_confusion",
+        "formula_misapplied",
         "domain_boundary_omitted"
       ],
       "verifier_binding": {

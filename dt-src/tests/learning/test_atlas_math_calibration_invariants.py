@@ -9812,3 +9812,74 @@ def test_senior_u07_sector_and_frustum_checkpoints_derive_the_missing_factor():
                 )
                 angles.add(angle)
     assert len(angles) >= 3 and len(ratios) >= 2
+
+
+def test_senior_u07_oblique_projection_separates_lengths_from_area_and_perimeter():
+    from fractions import Fraction
+
+    angles = set()
+    counts = Counter()
+    for item in _unit_questions(_H, 7, "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        q = Fraction(item["final_answer"])
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        a, b, *tail = item["steps"]
+        if ".boss01" in item["problem_id"]:
+            x, y, deg, h = ns
+            assert 0 < deg < 180 and deg in {45, 135}
+            assert int(a["options"][a["expected_answer"]]) == 2 * y
+            if "棱长之和" in st:
+                assert "周长" in b["prompt_zh"]
+                assert int(b["options"][b["expected_answer"]]) == 2 * (x + 2 * y)
+                assert q == 4 * (x + 2 * y + h)
+            else:
+                assert int(b["options"][b["expected_answer"]]) == 2 * x * y
+                assert q == 2 * x * y * h
+            counts["box"] += 1
+        elif "原图面积" in st or "原矩形面积" in st:
+            assert "斜二测" in st and "水平" in st
+            x, y, deg = ns
+            assert deg in {45, 135}
+            angles.add(deg)
+            assert q == 2 * x * y
+            _assert_choice_diagnoses(
+                item,
+                {
+                    str(x * y): "hm_oblique_draw_area_ratio",
+                    str(Fraction(x * y, 2)): "converse_confusion",
+                    str(4 * x * y): "formula_misapplied",
+                },
+            )
+            counts["rectangle"] += 1
+        elif r"\sqrt2" in st:
+            assert q == 4 * ns[0] and int(q) > 0
+            assert r"\sin" in b["action_zh"]
+            counts["projection"] += 1
+        elif "正方形" in st:
+            assert q == Fraction(3 * ns[0], 2)
+            counts["neighbors"] += 1
+        elif "还原后" in st:
+            assert "斜轴" in st and q == 2 * ns[0]
+            counts["inverse"] += 1
+        else:
+            assert "纵轴" in st and 2 * q == ns[1]
+            counts["drawing"] += 1
+        if isinstance(a["options"], list):
+            sub = a["hints"][1]
+            assert "夹角" in sub["prompt_zh"] and "直角" in sub["prompt_zh"]
+            assert "2√2" not in "".join(sub["sub_options"])
+            assert sub["sub_expected"] == "更大，S = 2·S'"
+            assert a["expected_answer"] == "S = 2√2 · S'"
+            counts["scaffold"] += 1
+    assert angles == {45, 135}
+    assert counts == {
+        "box": 41,
+        "rectangle": 48,
+        "projection": 31,
+        "drawing": 17,
+        "neighbors": 31,
+        "inverse": 31,
+        "scaffold": 16,
+    }
