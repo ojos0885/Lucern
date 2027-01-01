@@ -1199,7 +1199,7 @@ async function boot(confirmedManifest) {
           transaction?.previous?.runtimeId, transaction?.candidate?.runtimeId,
           previousTransaction?.previous?.runtimeId, previousTransaction?.candidate?.runtimeId,
         ],
-        clearPartitionCache: partition => session.fromPartition(partition).clearCache().catch(() => {}),
+        clearPartitionCache: partition => session.fromPartition(partition).clearCache(),
       }).catch(() => {});
     }, 30000);
     diskGcTimer.unref?.();

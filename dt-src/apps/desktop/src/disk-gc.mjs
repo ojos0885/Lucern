@@ -235,16 +235,23 @@ export async function gcElectronPartitionCaches(
   }
   const lowDisk = (coreBytes > 64 * MB || videoBytes > 64 * MB) &&
     (freeBytes === undefined ? await cacheVolumeLow(userRoot) : freeBytes < 5 * GB);
-  if (coreBytes > 300 * MB || (lowDisk && coreBytes > 64 * MB)) {
-    await clearPartitionCache('persist:deeptutor');
-    cleared.push('persist:deeptutor');
-  }
-  if (videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB)) {
-    for (const partition of videoPartitions) {
-      await clearPartitionCache(partition);
-      cleared.push(partition);
+  const pending = videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB) ? videoPartitions : [];
+  if (coreBytes > 300 * MB || (lowDisk && coreBytes > 64 * MB)) pending.unshift('persist:deeptutor');
+  if (!pending.length) return { cleared, videoBytes };
+
+  // One budget for the batch. A stuck network service must not indefinitely
+  // block restore, and a late result must not launch further work.
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000); });
+  try {
+    for (const partition of pending) {
+      try {
+        const done = Promise.resolve(clearPartitionCache(partition)).then(() => true);
+        if (!await Promise.race([done, timeout])) break;
+        cleared.push(partition);
+      } catch { /* A busy cache does not prevent clearing the next session. */ }
     }
-  }
+  } finally { clearTimeout(timer); }
   return { cleared, videoBytes };
 }
 

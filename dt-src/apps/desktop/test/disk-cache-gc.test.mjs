@@ -115,3 +115,66 @@ for (const mode of ['quota', 'full', 'enough', 'unavailable', 'invalid', 'overri
     assert.equal(await fs.readFile(saved, 'utf8'), 'snapshot');
   });
 }
+
+for (const late of ['resolve', 'reject']) {
+  test('a stalled native cache clear cannot keep the restore lease on late ' + late, async t => {
+    const { root, put } = await fixture(t);
+    const runtimeHome = path.join(root, 'workspace');
+    await fs.mkdir(runtimeHome);
+    await put('deeptutor', 310 * MiB);
+    await put(video, 410 * MiB);
+    const first = Promise.withResolvers();
+    const second = Promise.withResolvers();
+    const ready = Promise.withResolvers();
+    const waiting = Promise.withResolvers();
+    const events = [];
+    function clearPartitionCache(name) {
+      events.push(name);
+      if (name === 'persist:deeptutor') { ready.resolve(); return first.promise; }
+      waiting.resolve();
+      return second.promise;
+    }
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const run = () => runDesktopDiskGc({ userRoot: root, runtimeHome, freeBytes: Infinity, clearPartitionCache });
+    const sweep = run();
+    try {
+      await ready.promise;
+      t.mock.timers.tick(1750);
+      first.resolve();
+      await waiting.promise;
+      assert.equal((await run()).skipped, 'transaction_active');
+      t.mock.timers.tick(250);
+      const result = await Promise.race([sweep, new Promise(resolve => setImmediate(() => resolve(null)))]);
+      assert.ok(result, 'native cache clear still owns the restore lease');
+      assert.deepEqual(result.partitions.cleared, ['persist:deeptutor']);
+      assert.deepEqual(events, ['persist:deeptutor', 'persist:' + video]);
+      assert.ok((await runDesktopDiskGc({ userRoot: root, runtimeHome })).partitions);
+      second[late](new Error('late result'));
+      await new Promise(resolve => setImmediate(resolve));
+      assert.deepEqual(result.partitions.cleared, ['persist:deeptutor']);
+    } finally {
+      t.mock.timers.reset();
+      first.resolve();
+      second.resolve();
+      await sweep;
+    }
+  });
+}
+
+for (const mode of ['throw', 'reject']) {
+  test('a failed cache clear is not counted or allowed to block another session: ' + mode, async t => {
+    const { root, put, calls } = await fixture(t);
+    await put('deeptutor', 310 * MiB);
+    await put(video, 410 * MiB);
+    function clearPartitionCache(name) {
+      calls.push(name);
+      if (name !== 'persist:deeptutor') return Promise.resolve();
+      const error = new Error('network service missing');
+      if (mode === 'throw') throw error;
+      return Promise.reject(error);
+    }
+    const result = await gcElectronPartitionCaches(root, { freeBytes: Infinity, clearPartitionCache });
+    assert.deepEqual(calls, ['persist:deeptutor', 'persist:' + video]);
+    assert.deepEqual(result.cleared, ['persist:' + video]);
+  });
+}
