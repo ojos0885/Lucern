@@ -5057,16 +5057,20 @@ def _matrix_divisor_ok(value: Any) -> bool:
 
 
 def _matrix_product_ok(left: Any, right: Any) -> bool:
-    if left.cols != right.rows or left.rows * right.cols > _MATRIX_MAX_CELLS:
-        return False
-    if not left.free_symbols and not right.free_symbols:
-        return True
+    """Estimate a dot product or scalar multiple before expanding any cell."""
+    inner = 1
+    if hasattr(left, "rows") and hasattr(right, "rows"):
+        if left.cols != right.rows or left.rows * right.cols > _MATRIX_MAX_CELLS:
+            return False
+        inner = left.cols
 
-    # A compact product of matrices of sums can be enormous when expanded.
-    def terms(matrix: Any) -> int:
-        return max(_est_calc_terms(cell, _MUL_TERM_CAP) for cell in matrix)
+    def terms(value: Any) -> int:
+        if not hasattr(value, "rows"):
+            return _est_calc_terms(value, _MUL_TERM_CAP)
+        # A constant sum of radicals can expand just like a sum of variables.
+        return max(_est_calc_terms(cell, _MUL_TERM_CAP) for cell in value)
 
-    return left.cols * terms(left) * terms(right) <= _MUL_TERM_CAP
+    return inner * terms(left) * terms(right) <= _MUL_TERM_CAP
 
 
 def parse_matrix_literal(raw: str, *, conditions: _Domain | None = None) -> Any:
@@ -5102,7 +5106,7 @@ def _read_matrix_literal(raw: str, deadline: float, domain: _Domain | None) -> A
     if m_frac_mat:
         m_inner = _read_matrix_literal(m_frac_mat.group(1), deadline, domain)
         den_s = _parse_checked_scalar(m_frac_mat.group(2), domain=domain)
-        if m_inner is not None and _matrix_divisor_ok(den_s):
+        if m_inner is not None and _matrix_divisor_ok(den_s) and _matrix_product_ok(m_inner, den_s):
             _record_domain(domain, "nonzero", den_s)
             return m_inner / den_s
 
@@ -5155,7 +5159,7 @@ def _read_matrix_literal(raw: str, deadline: float, domain: _Domain | None) -> A
                     elif pre_clean == "+":
                         pre_clean = "1"
                     scal_pre = _parse_checked_scalar(pre_clean, domain=domain)
-                    if scal_pre is None:
+                    if scal_pre is None or not _matrix_product_ok(prod, scal_pre):
                         return None
                     prod = scal_pre * prod
                 # Post-divisor / post-factor (e.g. `/ 2`, `/ (ad-bc)`, `* 2`)
@@ -5164,13 +5168,15 @@ def _read_matrix_literal(raw: str, deadline: float, domain: _Domain | None) -> A
                     m_mul = re.match(r"^(?:\*|\\cdot|\\times|·|×)\s*(.+)$", post_str)
                     if m_div:
                         scal_post = _parse_checked_scalar(m_div.group(1), domain=domain)
-                        if not _matrix_divisor_ok(scal_post):
+                        if not _matrix_divisor_ok(scal_post) or not _matrix_product_ok(
+                            prod, scal_post
+                        ):
                             return None
                         _record_domain(domain, "nonzero", scal_post)
                         prod = prod / scal_post
                     elif m_mul:
                         scal_post = _parse_checked_scalar(m_mul.group(1), domain=domain)
-                        if scal_post is None:
+                        if scal_post is None or not _matrix_product_ok(prod, scal_post):
                             return None
                         prod = prod * scal_post
                     else:
@@ -5635,13 +5641,51 @@ def _eval_noncomm_ast(
     return result
 
 
+def _check_matrix_power_cost(matrix: Any, power: int) -> None:
+    """Bound growth before entering SymPy's matrix exponentiation routine."""
+    if not matrix.is_square:
+        raise ValueError("Expected a square matrix")
+    if power <= 1:
+        return
+    if all(v.is_Rational for v in matrix):
+        # A common denominator raised to the power bounds every entry's
+        # denominator. Bound the numerator by the maximum absolute row sum.
+        den = 1
+        for v in matrix:
+            den = math.lcm(den, int(v.q))
+            if (den.bit_length() - 1) * power >= 1024:
+                raise ValueError("Matrix denominator exceeds power budget")
+        largest = max(
+            sum(abs(int(v.p)) * (den // int(v.q)) for v in matrix.row(row))
+            for row in range(matrix.rows)
+        )
+        if max(den, largest).bit_length() * power > 1024:
+            raise ValueError("Matrix power exceeds rational bit budget")
+    else:
+        terms = max(
+            sum(_est_calc_terms(v, _MUL_TERM_CAP) for v in matrix.row(row) if v != 0)
+            for row in range(matrix.rows)
+        )
+        if terms**power > _MUL_TERM_CAP * matrix.cols:
+            raise ValueError("Matrix power exceeds expansion budget")
+
+
 def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float) -> Any:
     def visit(child: Any) -> Any:
         return _eval_noncomm_ast(child, env, sp, deadline=deadline)
 
+    def checked_square(value: Any) -> Any:
+        if (
+            not isinstance(value, sp.MatrixBase)
+            or not value.is_square
+            or not _matrix_elimination_ok(value)
+        ):
+            raise ValueError("Matrix exceeds elimination budget")
+        return value
+
     def reciprocal(value: Any) -> Any:
         if isinstance(value, sp.MatrixBase):
-            return value.inv()
+            return checked_square(value).inv()
         if value.is_zero is True:
             raise ZeroDivisionError("Zero scalar denominator")
         if value.is_zero is not False:
@@ -5670,9 +5714,13 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
     if tag == "T":
         return visit(ast_node[1]).T
     if tag == "ADJ":
-        return visit(ast_node[1]).adjugate()
+        matrix = checked_square(visit(ast_node[1]))
+        # Computing the adjugate needs a separate cofactor for each cell.
+        if matrix.rows > 6:
+            raise ValueError("Matrix exceeds cofactor budget")
+        return matrix.adjugate()
     if tag == "DET":
-        return visit(ast_node[1]).det()
+        return checked_square(visit(ast_node[1])).det()
     if tag == "TR":
         return sp.trace(visit(ast_node[1]))
     if tag in ("POW", "POW_EXPR"):
@@ -5688,7 +5736,11 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
             raise ValueError("Power exceeds 30")
         if not isinstance(base, sp.MatrixBase) and base.is_zero and ri == 0:
             raise ValueError("Indeterminate scalar power")
-        return reciprocal(base) ** (-ri) if ri < 0 else base**ri
+        if ri < 0:
+            base, ri = reciprocal(base), -ri
+        if isinstance(base, sp.MatrixBase):
+            _check_matrix_power_cost(base, ri)
+        return base**ri
     if tag in ("PLUS", "MINUS"):
         a = visit(ast_node[1])
         b = visit(ast_node[2])
@@ -5715,6 +5767,8 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
             return b
         if isinstance(a, sp.MatrixBase) and ast_node[2] in (("MAT", "I"), ("MAT", "E")):
             return a
+        if not _matrix_product_ok(a, b):
+            raise ValueError("Matrix product exceeds expansion budget")
         return a * b
     if tag == "DIV":
         a = visit(ast_node[1])
@@ -5723,6 +5777,8 @@ def _eval_matrix_op(ast_node: Any, env: dict[str, Any], sp: Any, deadline: float
             raise _DivByMatrixError("Division by matrix is undefined")
         if b == 0:
             raise ZeroDivisionError("Scalar division by zero")
+        if not _matrix_product_ok(a, b):
+            raise ValueError("Matrix division exceeds expansion budget")
         return a / b
     raise ValueError(tag)
 
