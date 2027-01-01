@@ -4361,6 +4361,58 @@ def test_respiration_hints_keep_locations_and_metabolites_for_feedback():
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_cell_field_counts_pool_observations_without_weighting_fields_equally():
+    facts, wrong, why = _scenario_choices()
+    k = "h_bio.u04.t03.s4"
+    spec = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    sc = next(z for z in spec["variant_pool"]["scenarios"] if z["ok"] == "7.5%")
+    q = sc["sc"]
+    assert "互不重叠" in q
+    groups = ((10, 100), (20, 200), (15, 300))
+    pooled = sum(x for x, _ in groups) / sum(n for _, n in groups)
+    equal = sum(x / n for x, n in groups) / len(groups)
+    assert facts[q] == f"{pooled:.1%}"
+    assert wrong[q] == {"5%", "10%", f"{equal:.1%}"}
+    assert all(x in why[q] for x in ("45÷600", "直接平均", "细胞数不同"))
+    paths = {
+        "5%": "细胞最多",
+        "10%": "前两个",
+        "8.3%": "直接平均",
+        "放大倍率": "放大倍率",
+        "统计视野数": "视野",
+        "观察时段": "观察时段",
+        "两处图像的放大倍率不同": "长宽比",
+        "细长的细胞都处在间期": "间期",
+        "细长的细胞主要处于分裂后期": "分裂后期",
+    }
+    for step in (*spec["steps"], spec["unseen_transfer"]["steps"][-1]):
+        hint = step["hints"][0]["prompt_zh"].format(**sc)
+        assert all(t not in hint for t in ("7.5%", "成熟区", "取材区域"))
+        for key, code in step["distractor_misconceptions"].items():
+            wrong_label = step["options"][key].format(**sc)
+            assert (
+                paths[wrong_label]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    previous = "h_bio.u04.t03.s3"
+    mistakes = set()
+    for row in _rows("variants"):
+        if row["spec"]["sub_kc_id"] != previous:
+            continue
+        transfer_step = row["spec"]["unseen_transfer"]["steps"][-1]
+        for letter, code in transfer_step["distractor_misconceptions"].items():
+            answer = transfer_step["options"][letter]
+            if "两处图像的放大倍率不同" in answer:
+                assert (
+                    "长宽比"
+                    in offline_tutor_store.get_misconception_branch(previous, code)["socratic_zh"]
+                )
+                mistakes.add(code)
+    assert mistakes == {"hb_root_tip_squash_step_err", "hb_concept_wording_causal_gap"}
+    title = next(t for t, a in facts.items() if a == "降低" and "误把乙区" in t)
+    assert all(t in why[title] for t in ("分子不变", "大于零", "分母增大"))
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -6792,7 +6844,7 @@ def test_fixed_additional_contexts():
             "某动物的体细胞通常有8条染色体。正常有丝分裂后期，姐妹染色单体均已分开，胞质尚未分开。按教材计法，整个细胞的染色体、核DNA分子和染色单体数依次是多少？": _division(
                 8 // 2
             )["M_ana"],
-            "学生统计了三个不同面积的视野，分别有一百、二百、三百个完整细胞，分裂期细胞分别为十个、二十个、十五个。按本次观察的全部细胞合并计算，分裂期细胞占比是多少？": F(
+            "同一区域中三个互不重叠的视野分别记录到100、200、300个完整细胞，其中分裂期细胞依次为10、20、15个。把本次记录的全部细胞合并，分裂期细胞占比是多少？": F(
                 10 + 20 + 15, 100 + 200 + 300
             ),
             "正常二倍体细胞群的核DNA含量分布有2C和4C两峰。仪器误把两个2C细胞的信号相加，合记为一个事件。与两个细胞分别记录相比，哪一项直接偏高？": 2
