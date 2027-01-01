@@ -986,6 +986,7 @@ def _parse_var_bindings_raw(
     *,
     allow_complex: bool = False,
     bare_e_sym: bool = False,
+    conditions: _Domain | None = None,
 ) -> dict[str, tuple[str, Any]] | None:
     """Parse system solution preserving variable bindings & raw strings: `x=3, y=2` -> {'x': ('3', 3), 'y': ('2', 2)}."""
     s = _strip_outer_latex(raw)
@@ -1002,7 +1003,9 @@ def _parse_var_bindings_raw(
         if var in bindings:
             return None
         val_raw = m.group(2).strip()
-        val = _parse_safe_sympy(val_raw, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+        val = _parse_safe_sympy(
+            val_raw, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+        )
         if val is None:
             return None
         bindings[var] = (val_raw, val)
@@ -1027,6 +1030,7 @@ def _parse_braced_set_raw(
     *,
     allow_complex: bool = False,
     bare_e_sym: bool = False,
+    conditions: _Domain | None = None,
 ) -> list[tuple[str, Any]] | None:
     """Parse unordered braced set `{1, 2, -1}` or `\\{1, 2\\}`, preserving raw item text."""
     s = _strip_outer_latex(raw)
@@ -1044,7 +1048,9 @@ def _parse_braced_set_raw(
     vals: list[tuple[str, Any]] = []
     for it in items:
         it_s = it.strip()
-        v = _parse_safe_sympy(it_s, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+        v = _parse_safe_sympy(
+            it_s, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+        )
         if v is None:
             return None
         vals.append((it_s, v))
@@ -1633,14 +1639,19 @@ def _parse_kv_value(
     *,
     allow_complex: bool = False,
     bare_e_sym: bool = False,
+    conditions: _Domain | None = None,
 ) -> tuple[str, Any, Any] | None:
     s = _strip_outer_latex(raw_val).strip()
     if not s:
         return None
     if "@" in s:
         v_part, p_part = s.split("@", 1)
-        ve = _parse_safe_sympy(v_part, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-        pe = _parse_safe_sympy(p_part, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+        ve = _parse_safe_sympy(
+            v_part, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+        )
+        pe = _parse_safe_sympy(
+            p_part, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+        )
         if ve is None or pe is None:
             return None
         return ("at", (ve, pe), (v_part.strip(), p_part.strip()))
@@ -1651,12 +1662,19 @@ def _parse_kv_value(
             return None
         if len(parts) >= 2:
             vals = [
-                _parse_safe_sympy(p, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+                _parse_safe_sympy(
+                    p,
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=bare_e_sym,
+                    conditions=conditions,
+                )
                 for p in parts
             ]
             if all(v is not None for v in vals):
                 return ("tuple", vals, [p.strip() for p in parts])
-    sv = _parse_safe_sympy(s, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+    sv = _parse_safe_sympy(
+        s, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+    )
     if sv is not None:
         return ("sym", sv, s)
     return None
@@ -1744,6 +1762,7 @@ def _parse_general_kv_bindings(
     *,
     allow_complex: bool = False,
     bare_e_sym: bool = False,
+    conditions: _Domain | None = None,
 ) -> dict[str, tuple[Any, ...]] | None:
     """Parse strict multi-key bindings (e.g. Delta=17, x1+x2=5, x1*x2=2 or min=0@3, max=8@5),
     leaving unordered single-variable root tuples (`x_1=1, x_2=2`) to `_split_solution_branches`."""
@@ -1761,7 +1780,9 @@ def _parse_general_kv_bindings(
         k_norm = _norm_kv_key(k_part)
         if not k_norm or not re.fullmatch(r"[A-Za-z0-9_+*/^-]+", k_norm):
             return None
-        val_parsed = _parse_kv_value(v_part, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
+        val_parsed = _parse_kv_value(
+            v_part, allow_complex=allow_complex, bare_e_sym=bare_e_sym, conditions=conditions
+        )
         if val_parsed is None:
             return None
         raw_keys.append(k_norm)
@@ -5746,11 +5767,47 @@ def verify_math_school_answer(
             zh=zh,
         )
 
-    vb_e = _parse_var_bindings_raw(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
-    vb_a = _parse_var_bindings_raw(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
+    def solution_pair(parser, reference, submitted):
+        # Each grammar attempt owns its conditions. Never carry partial
+        # restrictions from an unsuccessful parse to a different notation.
+        expected_domain: _Domain = set()
+        student_domain: _Domain = set()
+        left = parser(
+            reference,
+            allow_complex=allow_complex,
+            bare_e_sym=bare_e_sym,
+            conditions=expected_domain,
+        )
+        right = parser(
+            submitted, allow_complex=allow_complex, bare_e_sym=bare_e_sym, conditions=student_domain
+        )
+        if left is None or right is None:
+            return left, right, False
+        if student_domain - expected_domain:
+            import sympy as sp
+
+            if (
+                _domain_substitutions(
+                    sp.S.Zero, sp.S.Zero, expected_domain, student_domain, q_str, problem_context
+                )
+                is None
+            ):
+                return left, right, False
+        return left, right, True
+
+    def parse_values(fields, *, allow_complex, bare_e_sym, conditions):
+        return [
+            _parse_safe_sympy(
+                part, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym, conditions=conditions
+            )
+            for part in fields
+        ]
+
+    vb_e, vb_a, fields_ok = solution_pair(_parse_var_bindings_raw, exp_norm, ans_norm)
     if vb_e is not None and vb_a is not None:
         if (
-            set(vb_e) == set(vb_a)
+            fields_ok
+            and set(vb_e) == set(vb_a)
             and not any(
                 _zero_equiv_blocked(
                     vb_e[k][0],
@@ -5776,11 +5833,11 @@ def verify_math_school_answer(
             zh=zh,
         )
 
-    kv_e = _parse_general_kv_bindings(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
-    kv_a = _parse_general_kv_bindings(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
+    kv_e, kv_a, fields_ok = solution_pair(_parse_general_kv_bindings, exp_norm, ans_norm)
     if kv_e is not None or kv_a is not None:
         if (
-            kv_e is not None
+            fields_ok
+            and kv_e is not None
             and kv_a is not None
             and set(kv_e) == set(kv_a)
             and all(
@@ -5803,10 +5860,9 @@ def verify_math_school_answer(
             zh=zh,
         )
 
-    bs_e = _parse_braced_set_raw(exp_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
-    bs_a = _parse_braced_set_raw(ans_norm, allow_complex=allow_complex, bare_e_sym=bare_e_sym)
+    bs_e, bs_a, fields_ok = solution_pair(_parse_braced_set_raw, exp_norm, ans_norm)
     if bs_e is not None and bs_a is not None:
-        if _raw_sets_equiv(
+        if fields_ok and _raw_sets_equiv(
             bs_e,
             bs_a,
             allow_complex_i=allow_complex,
@@ -5877,27 +5933,24 @@ def verify_math_school_answer(
             and all(ce_parts)
             and all(ca_parts)
         ):
-            ve = [
-                _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-                for x in ce_parts
-            ]
-            va = [
-                _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-                for x in ca_parts
-            ]
+            ve, va, fields_ok = solution_pair(parse_values, ce_parts, ca_parts)
             if all(x is not None for x in ve) and all(x is not None for x in va):
-                if not any(
-                    _zero_equiv_blocked(
-                        ce_p,
-                        ca_p,
-                        xe,
-                        xa,
-                        allow_complex_i=allow_complex,
-                        bare_e_symbol=bare_e_sym,
-                        question=q_str,
+                if (
+                    fields_ok
+                    and not any(
+                        _zero_equiv_blocked(
+                            ce_p,
+                            ca_p,
+                            xe,
+                            xa,
+                            allow_complex_i=allow_complex,
+                            bare_e_symbol=bare_e_sym,
+                            question=q_str,
+                        )
+                        for ce_p, ca_p, xe, xa in zip(ce_parts, ca_parts, ve, va, strict=True)
                     )
-                    for ce_p, ca_p, xe, xa in zip(ce_parts, ca_parts, ve, va, strict=True)
-                ) and all(_sympy_equiv(x, y) for x, y in zip(ve, va, strict=True)):
+                    and all(_sympy_equiv(x, y) for x, y in zip(ve, va, strict=True))
+                ):
                     return _sv_ok("有序坐标/向量分量匹配。", exp_raw, ans_raw)
                 return _make_math_fail(
                     _default_error_code(raw_bare_checker, subject_id),
@@ -5912,21 +5965,18 @@ def verify_math_school_answer(
     br_e = _split_solution_branches(exp_norm, targets=target_e)
     br_a = _split_solution_branches(ans_norm, targets=target_a)
     if br_e is not None and br_a is not None:
-        ve = [
-            _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-            for x in br_e
-        ]
-        va = [
-            _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-            for x in br_a
-        ]
+        ve, va, fields_ok = solution_pair(parse_values, br_e, br_a)
         if all(x is not None for x in ve) and all(x is not None for x in va):
-            if not (target_e and target_a and target_e != target_a) and _raw_sets_equiv(
-                list(zip(br_e, ve, strict=True)),
-                list(zip(br_a, va, strict=True)),
-                allow_complex_i=allow_complex,
-                bare_e_symbol=bare_e_sym,
-                question=q_str,
+            if (
+                fields_ok
+                and not (target_e and target_a and target_e != target_a)
+                and _raw_sets_equiv(
+                    list(zip(br_e, ve, strict=True)),
+                    list(zip(br_a, va, strict=True)),
+                    allow_complex_i=allow_complex,
+                    bare_e_symbol=bare_e_sym,
+                    question=q_str,
+                )
             ):
                 return _sv_ok("多根解集等价。", exp_raw, ans_raw)
             if raw_bare_checker == "check_denom_nonzero" and len(va) > len(ve):
