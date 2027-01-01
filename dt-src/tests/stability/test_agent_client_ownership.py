@@ -218,3 +218,70 @@ async def test_closed_routed_stream_drops_prefetch_and_never_reads_again(mode):
             if pending is not None:
                 await asyncio.gather(pending, return_exceptions=True)
             await stream.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("end", ["complete", "error", "cancel"])
+@pytest.mark.parametrize("read_first", [True, False])
+async def test_routed_read_ends_the_response_before_releasing_its_client(end, read_first):
+    from deeptutor.runtime.agentic.client import _prime_failover_stream
+
+    events = []
+    recorded = []
+    waiting = asyncio.Event()
+    frame = SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="ready"))])
+
+    class Reader:
+        async def __anext__(self):
+            if not events:
+                events.append("read")
+                return frame
+            if end == "cancel":
+                waiting.set()
+                await asyncio.Future()
+            if end == "error":
+                raise ConnectionResetError("after visible output")
+            raise StopAsyncIteration
+
+        async def aclose(self):
+            events.append("reader")
+
+    class Response:
+        def __aiter__(self):
+            return Reader()
+
+        async def aclose(self):
+            events.append("response")
+
+    async def release():
+        events.append("alternate")
+
+    stream = await _prime_failover_stream(
+        Response(), read_first=read_first, on_close=release, on_midstream_error=recorded.append
+    )
+    try:
+        async with asyncio.timeout(2):
+            assert await anext(stream) is frame
+            if end == "cancel":
+                pending = asyncio.create_task(anext(stream))
+                try:
+                    await waiting.wait()
+                finally:
+                    pending.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+            elif end == "error":
+                with pytest.raises(ConnectionResetError) as error:
+                    await anext(stream)
+                assert recorded == [error.value]
+                assert error.value.partial_response and not error.value.retryable
+            else:
+                with pytest.raises(StopAsyncIteration):
+                    await anext(stream)
+            assert events == ["read", "reader", "response", "alternate"]
+            with pytest.raises(StopAsyncIteration):
+                await anext(stream)
+    finally:
+        await stream.aclose()
+    assert events == ["read", "reader", "response", "alternate"]
+    assert len(recorded) == int(end == "error")

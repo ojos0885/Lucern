@@ -441,8 +441,8 @@ class _FailoverStream:
             return chunk
         try:
             chunk = await self._iterator.__anext__()
-        except StopAsyncIteration:
-            await self._close_owned_client()
+        except (StopAsyncIteration, asyncio.CancelledError):
+            await self.close()
             raise
         except Exception as exc:
             if self._emitted_output:
@@ -452,7 +452,7 @@ class _FailoverStream:
                 with contextlib.suppress(Exception):
                     setattr(exc, "partial_response", True)
                     setattr(exc, "retryable", False)
-            await self._close_owned_client()
+            await self.close()
             raise
         if self._closed:
             # A pending read may still deliver a buffered frame during close.
