@@ -4488,6 +4488,23 @@ def test_bio_numeric_cases_are_order_independent(monkeypatch):
         test_cartesian_choices_and_worked_transfer_alignment("variants")
 
 
+def test_inheritance_hints_request_sample_spaces_and_lineages():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u06"] == 3934
+    assert not problems["u06"], sorted(problems["u06"])[:6]
+    examples = {
+        "t01.s3": ["容器", "比例"],
+        "t05.s4": ["中间产物", "中断"],
+        "t10.s4": ["位点", "带型"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u06." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
