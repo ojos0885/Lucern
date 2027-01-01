@@ -8231,3 +8231,109 @@ def test_senior_u06_real_parts_pure_imaginary_boundary_and_real_order():
             assert "之和" in st and int(ans) == a - b
     assert statuses == set(itertools.product((True, False), repeat=2))
     assert solutions == signs == {True, False}
+
+
+def test_junior_u06_interior_exterior_and_bisector_angles():
+    from fractions import Fraction
+
+    ranges = {code: set() for code in ("interior", "exterior", "bisected")}
+
+    def classify(name, angle):
+        assert 0 < angle < 180
+        ranges[name].add((angle > 90) - (angle < 90))
+
+    for item in _unit_questions(_J, 6, "t02.s1", "t02.s2", "t02.s3"):
+        st = item["stem_zh"]
+        first, second, *rest = item["steps"]
+        ans = _rational_option(item["final_answer"])
+        values = list(map(int, re.findall(r"\d+", st)))
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        if ".boss02" in item["problem_id"]:
+            b, c = values
+            assert b + c < 180
+            assert int(first["options"][first["expected_answer"]]) == 180 - b - c
+            assert int(second["options"][second["expected_answer"]]) == b + c
+            assert 2 * ans == (b + c if "EIC" in st else 360 - b - c)
+            for step in item["steps"]:
+                assert all(0 < Fraction(v) < 180 for v in step["options"].values())
+            continue
+        assert not rest
+        if "直角三角形" in st:
+            assert 2 * ans == 90 + values[0]
+        elif "第三个外角" in st:
+            assert ans + sum(values) == 360
+        elif "对顶" in st or "COD" in st:
+            assert ans == sum(values) and "对顶角" in first["options"][first["expected_answer"]]
+        elif "BIC" in st:
+            classify("bisected", values[0])
+            assert "角平分线" in first["prompt_zh"] and ans == 90 + Fraction(values[0], 2)
+        elif "ACD" in st:
+            a, b = values
+            classify("exterior", ans)
+            assert "过 $C$" in st and ans == a + b
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(b - a): "sign_inversion",
+                    str(b): "coefficient_dropped",
+                    str(180 - b): "jm_cong_vertex_order_swap",
+                },
+            )
+        else:
+            a, b = values
+            classify("interior", ans)
+            assert a + b + ans == 180
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(180 - b): "coefficient_dropped",
+                    str((180 - b) // 2): "jm_geom_angle_cong_err",
+                    str(b - a): "sign_inversion",
+                },
+            )
+    assert all(kinds == {-1, 0, 1} for kinds in ranges.values()), ranges
+
+
+def test_junior_u06_exterior_checkpoint_covers_the_right_angle():
+    branches = set()
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.u06.t02.s2", unseen):
+            assert card.correct_zh == card.correct_en
+            assert all(z == e for z, e, _ in card.distractors)
+            assert "过 $C$" in card.stem_zh and "beyond $C$" in card.stem_en
+            a, t = map(int, re.findall(r"\d+", card.stem_zh))
+            ext = t if unseen else a + t
+            b = ext - a
+            assert 0 < a < b < ext < 180
+            branches.add((unseen, (ext > 90) - (ext < 90)))
+            actual = [
+                tuple(map(int, re.findall(r"\d+", choice)))
+                for choice in [card.correct_zh, *[z for z, _, _ in card.distractors]]
+            ]
+            assert all(0 < n < 180 for pair in actual for n in pair)
+            if unseen:
+                assert actual == [(b, 180 - ext), (180 - ext, b), (ext, 180 - ext), (b, 180 - a)]
+            else:
+                assert actual == [(ext,), (b - a,), (b,), (180 - b,)]
+    assert branches == set(itertools.product((False, True), (-1, 0, 1)))
+
+
+def test_junior_u06_exterior_angle_difference_is_signed():
+    signs = set()
+    for unseen in (False, True):
+        for card in _checkpoints("j_math.m5.k1", unseen):
+            a, given = map(int, re.findall(r"-?\d+", card.stem_zh))
+            if unseen:
+                b = a + given
+                signs.add(given > 0)
+                result = b + a
+            else:
+                b = given - a
+                result = b
+            assert 0 < a < a + b < 180 and b > 0
+            assert card.correct_zh == card.correct_en == rf"${result}^\circ$"
+            for zh, en, code in card.distractors:
+                assert zh == en and 0 < int(re.search(r"-?\d+", zh)[0]) < 180
+                assert "similarity" not in code and "pythagoras" not in code
+    assert signs == {True, False}

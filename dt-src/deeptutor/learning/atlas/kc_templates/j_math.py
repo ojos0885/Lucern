@@ -772,39 +772,27 @@ def _jm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _jm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     a = rng.choice([35, 42, 48])
-    ext = rng.choice([110, 120, 125])
+    ext = rng.choice([80, 90, 110, 120, 125])
     b = ext - a
+    zh = rf"在 $\triangle ABC$ 中，$\angle A={a}^\circ$，"
+    en = rf"In $\triangle ABC$, $\angle A={a}^\circ$"
     if unseen:
-        # Three interior angles ratio or two exterior angles sum!
-        return kc_spec(
-            stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A={a}^\\circ$ 且 $\\angle B-\\angle A={b - a}^\\circ$，则与 $\\angle C$ 相邻的外角度数为：",
-            stem_en=f"In $\\triangle ABC$, $\\angle A={a}^\\circ$ and $\\angle B-\\angle A={b - a}^\\circ$. Find the exterior angle at $C$:",
-            correct_zh=f"${ext}^\\circ$",
-            correct_en=f"${ext}^\\circ$",
-            distractors_zh=[
-                f"${180 - ext}^\\circ$",
-                f"${360 - ext}^\\circ$",
-                f"${90 + ext // 2}^\\circ$",
-            ],
-            distractors_en=[
-                f"${180 - ext}^\\circ$",
-                f"${360 - ext}^\\circ$",
-                f"${90 + ext // 2}^\\circ$",
-            ],
-            explanation_zh=f"由角的差得 $\\angle B={b}^\\circ$，与 $\\angle C$ 相邻的外角等于不相邻两内角之和 $\\angle A + \\angle B = {ext}^\\circ$。",
-            explanation_en=f"We have $\\angle B={b}^\\circ$, so the exterior angle at $C$ equals $\\angle A + \\angle B = {ext}^\\circ$.",
-            misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_similarity_ratio_sq"),
+        diff = b - a
+        return _math_choices(
+            stem_zh=zh + rf"$\angle B-\angle A={diff}^\circ$。求与 $\angle C$ 相邻的外角的度数。",
+            stem_en=en + rf" and $\angle B-\angle A={diff}^\circ$. Find the exterior angle at $C$.",
+            choices=tuple(rf"{v}^\circ" for v in (ext, b, 2 * a, a)),
+            explanation_zh=rf"把角差加回 $\angle A$，得 $\angle B={a}^\circ+({diff}^\circ)={b}^\circ$。所求外角等于 $\angle A+\angle B={ext}^\circ$。",
+            explanation_en=rf"Add the signed difference to $\angle A$ to get $\angle B={a}^\circ+({diff}^\circ)={b}^\circ$. The exterior angle is $\angle A+\angle B={ext}^\circ$.",
+            misc_codes=("coefficient_dropped", "jm_geom_angle_cong_err", "formula_misapplied"),
         )
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，$\\angle A = {a}^\\circ$，与 $\\angle C$ 相邻的外角为 ${ext}^\\circ$，则 $\\angle B$ 的度数为：",
-        stem_en=f"In $\\triangle ABC$, $\\angle A = {a}^\\circ$ and the exterior angle at $C$ is ${ext}^\\circ$. Find $\\angle B$:",
-        correct_zh=f"${b}^\\circ$",
-        correct_en=f"${b}^\\circ$",
-        distractors_zh=[f"${180 - ext}^\\circ$", f"${ext + a - 90}^\\circ$", f"${180 - a}^\\circ$"],
-        distractors_en=[f"${180 - ext}^\\circ$", f"${ext + a - 90}^\\circ$", f"${180 - a}^\\circ$"],
-        explanation_zh=f"三角形的一个外角等于不相邻两内角之和，故 $\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$。",
-        explanation_en=f"An exterior angle equals the sum of the two non-adjacent interior angles: ${ext}^\\circ - {a}^\\circ = {b}^\\circ$.",
-        misc_codes=("jm_geom_angle_cong_err", "jm_pythagoras_hyp_swap", "jm_similarity_ratio_sq"),
+    return _math_choices(
+        stem_zh=zh + rf"与 $\angle C$ 相邻的外角为 ${ext}^\circ$。求 $\angle B$ 的度数。",
+        stem_en=en + rf" and the exterior angle at $C$ is ${ext}^\circ$. Find $\angle B$.",
+        choices=tuple(rf"{v}^\circ" for v in (b, ext, a, 180 - a)),
+        explanation_zh=rf"外角等于两个不相邻内角的和，故 $\angle B={ext}^\circ-{a}^\circ={b}^\circ$。",
+        explanation_en=rf"The exterior angle equals the sum of the two remote interior angles, so $\angle B={ext}^\circ-{a}^\circ={b}^\circ$.",
+        misc_codes=("coefficient_dropped", "jm_geom_angle_cong_err", "jm_angle_ray_in_out_omit"),
     )
 
 
@@ -2868,49 +2856,46 @@ def _jm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a, b = rng.choice([(38, 62), (44, 74), (52, 68)])
+    a, b = rng.choice([(38, 62), (44, 74), (52, 68), (20, 45), (35, 55), (20, 110)])
     ext = a + b
     adj = 180 - ext
+    zh = rf"在 $\triangle ABC$ 中，延长 $BC$ 过 $C$ 到 $D$，已知 $\angle A={a}^\circ$，"
+    en = rf"In $\triangle ABC$, extend $BC$ beyond $C$ to $D$. Given $\angle A={a}^\circ$"
     if unseen:
-        # Inverse: given exterior angle at C and angle A, find angle B (or polygon exterior angle sum 360)!
-        return kc_spec(
-            stem_zh=f"在 $\\triangle ABC$ 中，顶点 $C$ 处的一个外角为 ${ext}^\\circ$，且与它不相邻的内角 $\\angle A = {a}^\\circ$，则另一个不相邻内角 $\\angle B$ 与三角形内角 $\\angle ACB$ 分别是：",
-            stem_en=f"In $\\triangle ABC$, exterior angle at $C$ is ${ext}^\\circ$ and $\\angle A = {a}^\\circ$. Find $\\angle B$ and $\\angle ACB$:",
-            correct_zh=f"$\\angle B = {b}^\\circ$，$\\angle ACB = {adj}^\\circ$",
-            correct_en=f"$\\angle B = {b}^\\circ,\\ \\angle ACB = {adj}^\\circ$",
-            distractors_zh=[
-                f"$\\angle B = {adj}^\\circ$，$\\angle ACB = {b}^\\circ$",
-                f"$\\angle B = {ext}^\\circ$，$\\angle ACB = {adj}^\\circ$",
-                f"$\\angle B = {b}^\\circ$，$\\angle ACB = {180 - a}^\\circ$",
-            ],
-            distractors_en=[
-                f"$\\angle B = {adj}^\\circ,\\ \\angle ACB = {b}^\\circ$",
-                f"$\\angle B = {ext}^\\circ,\\ \\angle ACB = {adj}^\\circ$",
-                f"$\\angle B = {b}^\\circ,\\ \\angle ACB = {180 - a}^\\circ$",
-            ],
-            misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_angle_ray_in_out_omit"),
-            explanation_zh=f"外角等于不相邻两内角和：$\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$；内角 $\\angle ACB$ 与外角互补，得 $180^\\circ - {ext}^\\circ = {adj}^\\circ$。",
-            explanation_en=f"$\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$ and supplementary $\\angle ACB = {adj}^\\circ$.",
+
+        def pair(x, y):
+            return rf"({x}^\circ,{y}^\circ)"
+
+        return _math_choices(
+            stem_zh=zh
+            + rf"$\angle ACD={ext}^\circ$。按顺序写出 $\angle B$ 和 $\angle ACB$ 的度数。",
+            stem_en=en
+            + rf" and $\angle ACD={ext}^\circ$, find the measures of $\angle B$ and $\angle ACB$, in that order.",
+            choices=(pair(b, adj), pair(adj, b), pair(ext, adj), pair(b, 180 - a)),
+            misc_codes=(
+                "jm_cong_vertex_order_swap",
+                "coefficient_dropped",
+                "jm_angle_ray_in_out_omit",
+            ),
+            explanation_zh=rf"由外角定理，$\angle B={ext}^\circ-{a}^\circ={b}^\circ$。相邻内外角互补，故 $\angle ACB=180^\circ-{ext}^\circ={adj}^\circ$。",
+            explanation_en=rf"The exterior angle is the sum of the two remote interior angles, so $\angle B={ext}^\circ-{a}^\circ={b}^\circ$. The adjacent angles are supplementary, giving $\angle ACB=180^\circ-{ext}^\circ={adj}^\circ$.",
             steps_zh=(
-                f"用外角和性质算 $\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$",
-                f"用邻补角算 $\\angle ACB = 180^\\circ - {ext}^\\circ = {adj}^\\circ$",
-                "核对内角和 $180^\\circ$",
+                "由外角减去已知的不相邻内角。",
+                "用平角减去同一顶点的外角。",
+                "按题目顺序写出两个角并检查内角和。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A = {a}^\\circ$，$\\angle B = {b}^\\circ$，则顶点 $C$ 处的一个外角度数为：",
-        stem_en=f"In $\\triangle ABC$, $\\angle A = {a}^\\circ$ and $\\angle B = {b}^\\circ$. Find an exterior angle at $C$:",
-        correct_zh=f"${ext}^\\circ$",
-        correct_en=f"${ext}^\\circ$",
-        distractors_zh=[f"${adj}^\\circ$", f"${180 - a}^\\circ$", f"${360 - ext}^\\circ$"],
-        distractors_en=[f"${adj}^\\circ$", f"${180 - a}^\\circ$", f"${360 - ext}^\\circ$"],
-        misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_angle_ray_in_out_omit"),
-        explanation_zh=f"三角形的一个外角等于与它不相邻的两个内角之和，将 $BC$ 延长至 $D$，则 $\\angle ACD = \\angle A + \\angle B = {a}^\\circ + {b}^\\circ = {ext}^\\circ$。",
-        explanation_en=f"An exterior angle equals the sum of the two remote interior angles: ${a}^\\circ + {b}^\\circ = {ext}^\\circ$.",
+    return _math_choices(
+        stem_zh=zh + rf"$\angle B={b}^\circ$。求 $\angle ACD$ 的度数。",
+        stem_en=en + rf" and $\angle B={b}^\circ$, find the measure of $\angle ACD$.",
+        choices=tuple(rf"{v}^\circ" for v in (ext, b - a, b, 180 - b)),
+        misc_codes=("sign_inversion", "coefficient_dropped", "jm_cong_vertex_order_swap"),
+        explanation_zh=rf"外角等于两个不相邻内角的和，故 $\angle ACD={a}^\circ+{b}^\circ={ext}^\circ$。与它相邻的内角是 $\angle ACB$。",
+        explanation_en=rf"The exterior angle equals the sum of the two remote interior angles, so $\angle ACD={a}^\circ+{b}^\circ={ext}^\circ$. Its adjacent interior angle is $\angle ACB$.",
         steps_zh=(
-            "定位与 $C$ 处外角不相邻的内角 $\\angle A, \\angle B$",
-            f"直接相加得 ${a}^\\circ + {b}^\\circ = {ext}^\\circ$",
-            "避免误答为内角 $\\angle ACB$",
+            "找出外角的顶点。",
+            "把不相邻的两个内角相加。",
+            "检查外角与同顶点的内角是否互补。",
         ),
     )
 

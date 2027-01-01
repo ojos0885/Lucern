@@ -159,9 +159,10 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
+        "coefficient_dropped",
         "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap",
-        "jm_parallel_transversal_mix"
+        "sign_inversion",
+        "jm_comp_supp_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -204,8 +205,9 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap",
+        "sign_inversion",
+        "coefficient_dropped",
+        "jm_cong_vertex_order_swap",
         "jm_angle_ray_in_out_omit"
       ],
       "verifier_binding": {
@@ -248,9 +250,10 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
         "jm_angle_ray_in_out_omit",
-        "jm_comp_supp_swap"
+        "jm_geom_angle_cong_err",
+        "formula_misapplied",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",

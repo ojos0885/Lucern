@@ -1389,44 +1389,31 @@
         "params": {
           "val_v": [
             2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
             12,
-            13
+            18,
+            24,
+            30,
+            35,
+            40,
+            45
           ],
           "val_w": [
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19
+            48,
+            60,
+            66,
+            74,
+            82,
+            94,
+            104,
+            114,
+            128
           ]
         },
-        "constraint": "1 <= val_w - val_v and val_w - val_v <= 6",
         "derived": {
           "ok": "180-val_v-val_w",
-          "w1": "val_v+val_w",
-          "w2": "90-val_v-val_w",
-          "w3": "180-val_v+val_w"
+          "w1": "180-val_w",
+          "w2": "(180-val_w)/2",
+          "w3": "val_w-val_v"
         }
       },
       "stem_zh_template": "三角形中两个内角为 ${val_v}^\\circ$ 和 ${val_w}^\\circ$，第三个内角是多少度？",
@@ -1436,46 +1423,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t02.s1",
-          "prompt_zh": "过三角形一个顶点作对边平行线证明内角和时，转移两底角常用哪条性质？",
-          "action_zh": "平行线的内错角相等。",
-          "why_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+          "prompt_zh": "过顶点作对边的平行线，两底角分别与新直线旁的哪类角相等？",
+          "action_zh": "内错角。",
+          "why_zh": "用两腰作截线，分别把两个底角移到顶点。它们和顶角刚好拼成平角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "平行线的内错角相等",
-            "B": "平行线的内错角互余",
-            "C": "平行线的同位角互补"
+            "A": "内错角",
+            "B": "同旁内角",
+            "C": "邻补角"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_comp_supp_swap",
-            "C": "jm_geom_angle_cong_err"
+            "B": "jm_parallel_transversal_mix",
+            "C": "jm_comp_supp_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$。",
-              "text_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$。"
+              "prompt_zh": "新的平行线与两腰分别构成哪两对角？",
+              "text_zh": "新的平行线与两腰分别构成哪两对角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "直角三角形的两个锐角互余吗？",
-              "text_zh": "直角三角形的两个锐角互余吗？",
+              "prompt_zh": "直角三角形的两个锐角满足什么关系？",
+              "text_zh": "直角三角形的两个锐角满足什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "互补",
+                "互余"
               ],
-              "sub_expected": "是",
+              "sub_expected": "互余",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "平行线的内错角相等。平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
-              "text_zh": "平行线的内错角相等。平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。"
+              "prompt_zh": "内错角。用两腰作截线，分别把两个底角移到顶点。它们和顶角刚好拼成平角。",
+              "text_zh": "内错角。用两腰作截线，分别把两个底角移到顶点。它们和顶角刚好拼成平角。"
             }
           ]
         },
@@ -1484,43 +1471,43 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t02.s1",
           "prompt_zh": "三角形中两个内角为 ${val_v}^\\circ$ 和 ${val_w}^\\circ$，第三个内角是多少度？",
-          "action_zh": "过第三顶点作对边平行线，三个角可拼成平角，故用 $180^\\circ$ 减前两角之和。",
-          "why_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+          "action_zh": "设第三个内角的度数为 $x$，则 $x+{val_v}+{val_w}=180$，故 $x=180-({val_v}+{val_w})={ok}$。",
+          "why_zh": "三个内角合起来是一个平角。",
           "answer_type": "numeric",
           "checker": "check_geom_proof_chain",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_geom_angle_cong_err",
-            "{w2}": "jm_comp_supp_swap",
-            "{w3}": "jm_parallel_transversal_mix"
+            "{w1}": "coefficient_dropped",
+            "{w2}": "jm_geom_angle_cong_err",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
-              "text_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。"
+              "prompt_zh": "用一条等式把两个已知角和所求角连起来。",
+              "text_zh": "用一条等式把两个已知角和所求角连起来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "过三角形一个顶点作对边平行线证明内角和时，转移两底角常用哪条性质？",
-              "text_zh": "过三角形一个顶点作对边平行线证明内角和时，转移两底角常用哪条性质？",
+              "prompt_zh": "过顶点作对边的平行线，两底角分别与新直线旁的哪类角相等？",
+              "text_zh": "过顶点作对边的平行线，两底角分别与新直线旁的哪类角相等？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "平行线的内错角相等",
-                "平行线的内错角互余",
-                "平行线的同位角互补"
+                "内错角",
+                "同旁内角",
+                "邻补角"
               ],
-              "sub_expected": "平行线的内错角相等",
+              "sub_expected": "内错角",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "过第三顶点作对边平行线，三个角可拼成平角，故用 $180^\\circ$ 减前两角之和。因此，答案为${ok}$。",
-              "text_zh": "过第三顶点作对边平行线，三个角可拼成平角，故用 $180^\\circ$ 减前两角之和。因此，答案为${ok}$。"
+              "prompt_zh": "设第三个内角的度数为 $x$，则 $x+{val_v}+{val_w}=180$，故 $x=180-({val_v}+{val_w})={ok}$。因此，答案为${ok}$。",
+              "text_zh": "设第三个内角的度数为 $x$，则 $x+{val_v}+{val_w}=180$，故 $x=180-({val_v}+{val_w})={ok}$。因此，答案为${ok}$。"
             }
           ]
         }
@@ -1531,13 +1518,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "jm_geom_angle_cong_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -1549,23 +1536,23 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "jm_parallel_transversal_mix"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+          "point_zh": "三个内角合起来是一个平角。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "过第三顶点作对边平行线，三个角可拼成平角，故用 $180^\\circ$ 减前两角之和。",
+          "point_zh": "设第三个内角的度数为 $x$，则 $x+{val_v}+{val_w}=180$，故 $x=180-({val_v}+{val_w})={ok}$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$。",
+          "point_zh": "用一条等式把两个已知角和所求角连起来。",
           "required": false
         }
       ],
@@ -1586,18 +1573,18 @@
         "stem_zh": "直角三角形两锐角相差 $4^\\circ$，其中较大角是多少度？",
         "expected_answer": "47",
         "final_answer": "47",
-        "action_zh": "两锐角和为 $90^\\circ$，半和加半差即较大角。",
-        "why_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+        "action_zh": "两锐角之和为 $90^\\circ$。较大角的两倍等于两角之和加两角之差，故较大角为 $(90^\\circ+4^\\circ)/2=47^\\circ$。",
+        "why_zh": "已知两个角的和与差，可以先求较大角的两倍。",
         "final_options": [
           {
             "key": "A",
             "text": "43",
-            "misconception_code": "jm_geom_angle_cong_err"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "B",
             "text": "92",
-            "misconception_code": "jm_parallel_transversal_mix"
+            "misconception_code": "jm_comp_supp_swap"
           },
           {
             "key": "C",
@@ -1606,8 +1593,8 @@
           },
           {
             "key": "D",
-            "text": "88",
-            "misconception_code": "jm_comp_supp_swap"
+            "text": "49",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -1615,45 +1602,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t02.s1",
-            "prompt_zh": "直角三角形的两个锐角互余吗？",
-            "action_zh": "是。平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
-            "why_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+            "prompt_zh": "直角三角形的两个锐角满足什么关系？",
+            "action_zh": "互余。",
+            "why_zh": "三个内角组成平角，去掉直角，两个锐角之和为直角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "互补",
+              "B": "互余"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "jm_geom_angle_cong_err"
+              "A": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$",
-                "text_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$"
+                "prompt_zh": "已有一个直角，其他两个角合起来还有多大？",
+                "text_zh": "已有一个直角，其他两个角合起来还有多大？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过三角形一个顶点作对边平行线证明内角和时，转移两底角常用哪条性质？",
-                "text_zh": "过三角形一个顶点作对边平行线证明内角和时，转移两底角常用哪条性质？",
+                "prompt_zh": "过顶点作对边的平行线，两底角分别与新直线旁的哪类角相等？",
+                "text_zh": "过顶点作对边的平行线，两底角分别与新直线旁的哪类角相等？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "平行线的内错角相等",
-                  "平行线的内错角互余",
-                  "平行线的同位角互补"
+                  "内错角",
+                  "同旁内角",
+                  "邻补角"
                 ],
-                "sub_expected": "平行线的内错角相等",
+                "sub_expected": "内错角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
-                "text_zh": "是。平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。"
+                "prompt_zh": "互余。三个内角组成平角，去掉直角，两个锐角之和为直角。",
+                "text_zh": "互余。三个内角组成平角，去掉直角，两个锐角之和为直角。"
               }
             ]
           },
@@ -1662,47 +1649,47 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t02.s1",
             "prompt_zh": "直角三角形两锐角相差 $4^\\circ$，其中较大角是多少度？",
-            "action_zh": "两锐角和为 $90^\\circ$，半和加半差即较大角。",
-            "why_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+            "action_zh": "两锐角之和为 $90^\\circ$。较大角的两倍等于两角之和加两角之差，故较大角为 $(90^\\circ+4^\\circ)/2=47^\\circ$。",
+            "why_zh": "已知两个角的和与差，可以先求较大角的两倍。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "43",
               "B": "92",
               "C": "47",
-              "D": "88"
+              "D": "49"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "jm_geom_angle_cong_err",
-              "B": "jm_parallel_transversal_mix",
-              "D": "jm_comp_supp_swap"
+              "A": "sign_inversion",
+              "B": "jm_comp_supp_swap",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
-                "text_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。"
+                "prompt_zh": "把两角之和与两角之差相加，哪一个角被消去了？",
+                "text_zh": "把两角之和与两角之差相加，哪一个角被消去了？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "直角三角形的两个锐角互余吗？",
-                "text_zh": "直角三角形的两个锐角互余吗？",
+                "prompt_zh": "直角三角形的两个锐角满足什么关系？",
+                "text_zh": "直角三角形的两个锐角满足什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "互补",
+                  "互余"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "互余",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两锐角和为 $90^\\circ$，半和加半差即较大角。因此，答案为$47$。",
-                "text_zh": "两锐角和为 $90^\\circ$，半和加半差即较大角。因此，答案为$47$。"
+                "prompt_zh": "两锐角之和为 $90^\\circ$。较大角的两倍等于两角之和加两角之差，故较大角为 $(90^\\circ+4^\\circ)/2=47^\\circ$。所以选 47。",
+                "text_zh": "两锐角之和为 $90^\\circ$。较大角的两倍等于两角之和加两角之差，故较大角为 $(90^\\circ+4^\\circ)/2=47^\\circ$。所以选 47。"
               }
             ]
           }
@@ -1710,17 +1697,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "平行线把两底角移到第三个顶点，与顶角拼成平角，故三角形内角和为 $180^\\circ$。",
+            "point_zh": "已知两个角的和与差，可以先求较大角的两倍。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两锐角和为 $90^\\circ$，半和加半差即较大角。",
+            "point_zh": "两锐角之和为 $90^\\circ$。较大角的两倍等于两角之和加两角之差，故较大角为 $(90^\\circ+4^\\circ)/2=47^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三角形已有两个角是 $70^\\circ$ 和 $50^\\circ$，第三角必为 $60^\\circ$。",
+            "point_zh": "把两角之和与两角之差相加，哪一个角被消去了？",
             "required": false
           }
         ],
@@ -1753,93 +1740,80 @@
         "params": {
           "val_v": [
             2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
             12,
-            13
+            18,
+            24,
+            30,
+            35,
+            40,
+            45
           ],
           "val_w": [
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19
+            48,
+            60,
+            66,
+            74,
+            82,
+            94,
+            104,
+            114,
+            128
           ]
         },
-        "constraint": "1 <= val_w - val_v and val_w - val_v <= 6",
         "derived": {
           "ok": "val_v+val_w",
-          "w1": "180-val_v-val_w",
-          "w2": "val_w-val_v",
+          "w1": "val_w-val_v",
+          "w2": "val_w",
           "w3": "180-val_w"
         }
       },
-      "stem_zh_template": "三角形 $ABC$ 的边 $BC$ 延长到 $D$，$\\angle A={val_v}^\\circ,\\angle B={val_w}^\\circ$。求 $\\angle ACD$ 的度数。",
+      "stem_zh_template": "三角形 $ABC$ 中，延长 $BC$ 过 $C$ 到 $D$，$\\angle A={val_v}^\\circ,\\angle B={val_w}^\\circ$。求 $\\angle ACD$ 的度数。",
       "final_answer_template": "{ok}",
       "steps": [
         {
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t02.s2",
-          "prompt_zh": "三角形一个外角和与它相邻的内角满足什么关系？",
+          "prompt_zh": "把三角形的一条边延长，形成的外角与相邻内角有什么关系？",
           "action_zh": "互补。",
-          "why_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+          "why_zh": "两个角的非公共边是相反射线，合起来是平角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "互余",
             "B": "互补",
-            "C": "恒相等"
+            "C": "必相等"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "jm_geom_angle_cong_err",
-            "C": "jm_comp_supp_swap"
+            "A": "jm_comp_supp_swap",
+            "C": "jm_geom_angle_cong_err"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$。",
-              "text_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$。"
+              "prompt_zh": "外角和相邻内角合起来是哪一种角？",
+              "text_zh": "外角和相邻内角合起来是哪一种角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形一个外角大于任何一个与它不相邻的内角吗？",
-              "text_zh": "三角形一个外角大于任何一个与它不相邻的内角吗？",
+              "prompt_zh": "每个顶点取一个外角，三角形的三个外角之和等于几个平角？",
+              "text_zh": "每个顶点取一个外角，三角形的三个外角之和等于几个平角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "两个",
+                "一个"
               ],
-              "sub_expected": "是",
+              "sub_expected": "两个",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "互补。外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
-              "text_zh": "互补。外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。"
+              "prompt_zh": "互补。两个角的非公共边是相反射线，合起来是平角。",
+              "text_zh": "互补。两个角的非公共边是相反射线，合起来是平角。"
             }
           ]
         },
@@ -1847,35 +1821,35 @@
           "step_id": "s2",
           "step_index": 2,
           "kc_id": "j_math.u06.t02.s2",
-          "prompt_zh": "三角形 $ABC$ 的边 $BC$ 延长到 $D$，$\\angle A={val_v}^\\circ,\\angle B={val_w}^\\circ$。求 $\\angle ACD$ 的度数。",
-          "action_zh": "外角等于与它不相邻的两个内角之和，故加 $\\angle A$ 和 $\\angle B$。",
-          "why_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+          "prompt_zh": "三角形 $ABC$ 中，延长 $BC$ 过 $C$ 到 $D$，$\\angle A={val_v}^\\circ,\\angle B={val_w}^\\circ$。求 $\\angle ACD$ 的度数。",
+          "action_zh": "由 $B,C,D$ 依次共线可知 $\\angle ACD=180^\\circ-\\angle ACB=\\angle A+\\angle B={val_v}^\\circ+{val_w}^\\circ={ok}^\\circ$。",
+          "why_zh": "同一顶点处的内角与外角互补。",
           "answer_type": "numeric",
           "checker": "check_geom_proof_chain",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_geom_angle_cong_err",
-            "{w2}": "jm_comp_supp_swap",
-            "{w3}": "jm_angle_ray_in_out_omit"
+            "{w1}": "sign_inversion",
+            "{w2}": "coefficient_dropped",
+            "{w3}": "jm_cong_vertex_order_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
-              "text_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。"
+              "prompt_zh": "在哪个顶点处延长了边？先找出与外角互补的内角。",
+              "text_zh": "在哪个顶点处延长了边？先找出与外角互补的内角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形一个外角和与它相邻的内角满足什么关系？",
-              "text_zh": "三角形一个外角和与它相邻的内角满足什么关系？",
+              "prompt_zh": "把三角形的一条边延长，形成的外角与相邻内角有什么关系？",
+              "text_zh": "把三角形的一条边延长，形成的外角与相邻内角有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "互余",
                 "互补",
-                "恒相等"
+                "必相等"
               ],
               "sub_expected": "互补",
               "sub_checker": "check_closed_choice"
@@ -1883,8 +1857,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "外角等于与它不相邻的两个内角之和，故加 $\\angle A$ 和 $\\angle B$。因此，答案为${ok}$。",
-              "text_zh": "外角等于与它不相邻的两个内角之和，故加 $\\angle A$ 和 $\\angle B$。因此，答案为${ok}$。"
+              "prompt_zh": "由 $B,C,D$ 依次共线可知 $\\angle ACD=180^\\circ-\\angle ACB=\\angle A+\\angle B={val_v}^\\circ+{val_w}^\\circ={ok}^\\circ$。因此，答案为${ok}$。",
+              "text_zh": "由 $B,C,D$ 依次共线可知 $\\angle ACD=180^\\circ-\\angle ACB=\\angle A+\\angle B={val_v}^\\circ+{val_w}^\\circ={ok}^\\circ$。因此，答案为${ok}$。"
             }
           ]
         }
@@ -1901,35 +1875,35 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_cong_vertex_order_swap"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+          "point_zh": "同一顶点处的内角与外角互补。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "外角等于与它不相邻的两个内角之和，故加 $\\angle A$ 和 $\\angle B$。",
+          "point_zh": "由 $B,C,D$ 依次共线可知 $\\angle ACD=180^\\circ-\\angle ACB=\\angle A+\\angle B={val_v}^\\circ+{val_w}^\\circ={ok}^\\circ$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$。",
+          "point_zh": "在哪个顶点处延长了边？先找出与外角互补的内角。",
           "required": false
         }
       ],
@@ -1950,44 +1924,44 @@
         "stem_zh": "三角形每个顶点各取一个外角，其中两个为 $178^\\circ$ 和 $177^\\circ$，求第三个外角的度数。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "三个外角和为 $360^\\circ$，减去前两角即可。",
-        "why_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+        "action_zh": "每个顶点选一个外角，外角和为 $360^\\circ$。第三个外角为 $360^\\circ-178^\\circ-177^\\circ=5^\\circ$。",
+        "why_zh": "外角与相邻内角合起来是平角。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t02.s2",
-            "prompt_zh": "三角形一个外角大于任何一个与它不相邻的内角吗？",
-            "action_zh": "是。外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
-            "why_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+            "prompt_zh": "每个顶点取一个外角，三角形的三个外角之和等于几个平角？",
+            "action_zh": "两个。",
+            "why_zh": "三对内外角的和是三个平角，去掉内角和这个平角，余下两个平角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "两个",
+              "B": "一个"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_geom_angle_cong_err"
+              "B": "jm_comp_supp_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$",
-                "text_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$"
+                "prompt_zh": "把三对相邻内外角都算上，再减去内角和。",
+                "text_zh": "把三对相邻内外角都算上，再减去内角和。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形一个外角和与它相邻的内角满足什么关系？",
-                "text_zh": "三角形一个外角和与它相邻的内角满足什么关系？",
+                "prompt_zh": "把三角形的一条边延长，形成的外角与相邻内角有什么关系？",
+                "text_zh": "把三角形的一条边延长，形成的外角与相邻内角有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "互余",
                   "互补",
-                  "恒相等"
+                  "必相等"
                 ],
                 "sub_expected": "互补",
                 "sub_checker": "check_closed_choice"
@@ -1995,8 +1969,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
-                "text_zh": "是。外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。"
+                "prompt_zh": "两个。三对内外角的和是三个平角，去掉内角和这个平角，余下两个平角。",
+                "text_zh": "两个。三对内外角的和是三个平角，去掉内角和这个平角，余下两个平角。"
               }
             ]
           },
@@ -2005,42 +1979,42 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t02.s2",
             "prompt_zh": "三角形每个顶点各取一个外角，其中两个为 $178^\\circ$ 和 $177^\\circ$，求第三个外角的度数。",
-            "action_zh": "三个外角和为 $360^\\circ$，减去前两角即可。",
-            "why_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+            "action_zh": "每个顶点选一个外角，外角和为 $360^\\circ$。第三个外角为 $360^\\circ-178^\\circ-177^\\circ=5^\\circ$。",
+            "why_zh": "外角与相邻内角合起来是平角。",
             "answer_type": "numeric",
             "checker": "check_geom_proof_chain",
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "175": "jm_geom_angle_cong_err",
-              "1": "jm_comp_supp_swap",
-              "355": "jm_angle_ray_in_out_omit"
+              "175": "jm_angle_ray_in_out_omit",
+              "1": "sign_inversion",
+              "355": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
-                "text_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。"
+                "prompt_zh": "三个顶点的内角和外角一共组成了几个平角？",
+                "text_zh": "三个顶点的内角和外角一共组成了几个平角？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形一个外角大于任何一个与它不相邻的内角吗？",
-                "text_zh": "三角形一个外角大于任何一个与它不相邻的内角吗？",
+                "prompt_zh": "每个顶点取一个外角，三角形的三个外角之和等于几个平角？",
+                "text_zh": "每个顶点取一个外角，三角形的三个外角之和等于几个平角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "两个",
+                  "一个"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "两个",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "三个外角和为 $360^\\circ$，减去前两角即可。因此，答案为$5$。",
-                "text_zh": "三个外角和为 $360^\\circ$，减去前两角即可。因此，答案为$5$。"
+                "prompt_zh": "每个顶点选一个外角，外角和为 $360^\\circ$。第三个外角为 $360^\\circ-178^\\circ-177^\\circ=5^\\circ$。因此，答案为$5$。",
+                "text_zh": "每个顶点选一个外角，外角和为 $360^\\circ$。第三个外角为 $360^\\circ-178^\\circ-177^\\circ=5^\\circ$。因此，答案为$5$。"
               }
             ]
           }
@@ -2048,17 +2022,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "外角是相邻内角的补角，利用内角和可知它等于另两个内角之和。",
+            "point_zh": "外角与相邻内角合起来是平角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "三个外角和为 $360^\\circ$，减去前两角即可。",
+            "point_zh": "每个顶点选一个外角，外角和为 $360^\\circ$。第三个外角为 $360^\\circ-178^\\circ-177^\\circ=5^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "不相邻两内角为 $40^\\circ,65^\\circ$ 时，外角为 $105^\\circ$。",
+            "point_zh": "三个顶点的内角和外角一共组成了几个平角？",
             "required": false
           }
         ],
@@ -2089,37 +2063,37 @@
         "params": {
           "val_v": [
             2,
-            3,
             4,
-            5,
             6,
-            7,
             8,
-            9,
             10,
-            11,
             12,
-            13,
             14,
-            15,
             16,
-            17,
             18,
-            19,
             20,
-            21,
             22,
-            23,
             24,
-            25
+            26,
+            28,
+            32,
+            36,
+            40,
+            45,
+            48,
+            55,
+            64,
+            72,
+            80,
+            88
           ]
         },
         "derived": {
           "ok": "90+val_v",
           "part_1": "2*val_v",
           "w1": "90-val_v",
-          "w2": "180-2*val_v",
-          "w3": "2*val_v"
+          "w2": "2*val_v",
+          "w3": "90+val_v/2"
         }
       },
       "stem_zh_template": "在三角形 $ABC$ 中，$\\angle A={part_1}^\\circ$，$\\angle B,\\angle C$ 的内角平分线交于 $I$。求 $\\angle BIC$ 的度数。",
@@ -2129,46 +2103,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "j_math.u06.t02.s3",
-          "prompt_zh": "交叉的两条线段构成两个对顶的三角形，顶点处哪类角连接了两边的计算？",
-          "action_zh": "对顶角。",
-          "why_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+          "prompt_zh": "若 $BI$ 是三角形 $ABC$ 中 $\\angle B$ 的内角平分线，$\\angle IBC$ 是 $\\angle B$ 的几倍？",
+          "action_zh": "$1/2$。",
+          "why_zh": "平分线把内角分成两个相等的角，每一份都是原角的一半。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "对顶角",
-            "B": "同位角",
-            "C": "相邻的互余角"
+            "A": "$1/2$",
+            "B": "$1$",
+            "C": "$2$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "jm_angle_ray_in_out_omit",
-            "C": "jm_geom_angle_cong_err"
+            "B": "coefficient_dropped",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$。",
-              "text_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$。"
+              "prompt_zh": "一个角被平分成了几份？",
+              "text_zh": "一个角被平分成了几份？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "三角形两条内角平分线的交点与两个相应顶点所成的角一定是钝角吗？",
-              "text_zh": "三角形两条内角平分线的交点与两个相应顶点所成的角一定是钝角吗？",
+              "prompt_zh": "线段 $AC,BD$ 在两线段内部交于 $O$。$\\angle AOB$ 和 $\\angle COD$ 是哪一对角？",
+              "text_zh": "线段 $AC,BD$ 在两线段内部交于 $O$。$\\angle AOB$ 和 $\\angle COD$ 是哪一对角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "对顶角",
+                "邻补角"
               ],
-              "sub_expected": "是",
+              "sub_expected": "对顶角",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "对顶角。交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
-              "text_zh": "对顶角。交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。"
+              "prompt_zh": "$1/2$。平分线把内角分成两个相等的角，每一份都是原角的一半。",
+              "text_zh": "$1/2$。平分线把内角分成两个相等的角，每一份都是原角的一半。"
             }
           ]
         },
@@ -2177,43 +2151,43 @@
           "step_index": 2,
           "kc_id": "j_math.u06.t02.s3",
           "prompt_zh": "在三角形 $ABC$ 中，$\\angle A={part_1}^\\circ$，$\\angle B,\\angle C$ 的内角平分线交于 $I$。求 $\\angle BIC$ 的度数。",
-          "action_zh": "三角形 $BIC$ 在 $B,C$ 处的两角和为 $(180^\\circ-{part_1}^\\circ)/2$，用平角减去它。",
-          "why_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+          "action_zh": "由两条内角平分线得 $\\angle IBC+\\angle ICB=(180^\\circ-{part_1}^\\circ)/2$，所以 $\\angle BIC=180^\\circ-(180^\\circ-{part_1}^\\circ)/2={ok}^\\circ$。",
+          "why_zh": "三角形 $BIC$ 在 $B,C$ 两顶点处的内角分别是原内角的一半。",
           "answer_type": "numeric",
           "checker": "check_geom_proof_chain",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "jm_geom_angle_cong_err",
-            "{w2}": "jm_angle_ray_in_out_omit",
-            "{w3}": "jm_comp_supp_swap"
+            "{w1}": "jm_angle_ray_in_out_omit",
+            "{w2}": "jm_geom_angle_cong_err",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
-              "text_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。"
+              "prompt_zh": "小三角形在原来两个顶点处的角，分别是原内角的几分之几？",
+              "text_zh": "小三角形在原来两个顶点处的角，分别是原内角的几分之几？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "交叉的两条线段构成两个对顶的三角形，顶点处哪类角连接了两边的计算？",
-              "text_zh": "交叉的两条线段构成两个对顶的三角形，顶点处哪类角连接了两边的计算？",
+              "prompt_zh": "若 $BI$ 是三角形 $ABC$ 中 $\\angle B$ 的内角平分线，$\\angle IBC$ 是 $\\angle B$ 的几倍？",
+              "text_zh": "若 $BI$ 是三角形 $ABC$ 中 $\\angle B$ 的内角平分线，$\\angle IBC$ 是 $\\angle B$ 的几倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "对顶角",
-                "同位角",
-                "相邻的互余角"
+                "$1/2$",
+                "$1$",
+                "$2$"
               ],
-              "sub_expected": "对顶角",
+              "sub_expected": "$1/2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "三角形 $BIC$ 在 $B,C$ 处的两角和为 $(180^\\circ-{part_1}^\\circ)/2$，用平角减去它。因此，答案为${ok}$。",
-              "text_zh": "三角形 $BIC$ 在 $B,C$ 处的两角和为 $(180^\\circ-{part_1}^\\circ)/2$，用平角减去它。因此，答案为${ok}$。"
+              "prompt_zh": "由两条内角平分线得 $\\angle IBC+\\angle ICB=(180^\\circ-{part_1}^\\circ)/2$，所以 $\\angle BIC=180^\\circ-(180^\\circ-{part_1}^\\circ)/2={ok}^\\circ$。因此，答案为${ok}$。",
+              "text_zh": "由两条内角平分线得 $\\angle IBC+\\angle ICB=(180^\\circ-{part_1}^\\circ)/2$，所以 $\\angle BIC=180^\\circ-(180^\\circ-{part_1}^\\circ)/2={ok}^\\circ$。因此，答案为${ok}$。"
             }
           ]
         }
@@ -2224,13 +2198,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "jm_angle_ray_in_out_omit"
+          "misconception_code": "jm_geom_angle_cong_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "jm_comp_supp_swap"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2242,23 +2216,23 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "jm_geom_angle_cong_err"
+          "misconception_code": "jm_angle_ray_in_out_omit"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+          "point_zh": "三角形 $BIC$ 在 $B,C$ 两顶点处的内角分别是原内角的一半。",
           "required": true
         },
         {
           "id": "r2",
-          "point_zh": "三角形 $BIC$ 在 $B,C$ 处的两角和为 $(180^\\circ-{part_1}^\\circ)/2$，用平角减去它。",
+          "point_zh": "由两条内角平分线得 $\\angle IBC+\\angle ICB=(180^\\circ-{part_1}^\\circ)/2$，所以 $\\angle BIC=180^\\circ-(180^\\circ-{part_1}^\\circ)/2={ok}^\\circ$。",
           "required": true
         },
         {
           "id": "r3",
-          "point_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$。",
+          "point_zh": "小三角形在原来两个顶点处的角，分别是原内角的几分之几？",
           "required": false
         }
       ],
@@ -2279,53 +2253,53 @@
         "stem_zh": "两条线段 $AC,BD$ 在内部交于 $O$。三角形 $AOB$ 中 $\\angle A=2^\\circ,\\angle B=3^\\circ$。求三角形 $COD$ 在 $C,D$ 处的内角和的度数。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "两个三角形在 $O$ 处为对顶角，各自用 $180^\\circ$ 减去这一角所得相同。",
-        "why_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+        "action_zh": "两线段相交，$\\angle COD=\\angle AOB$。从平角中减去等大的角，余下的两对角之和相等，故所求为 $2^\\circ+3^\\circ=5^\\circ$。",
+        "why_zh": "同用三角形内角和，先比较两三角形在交点处的角。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "j_math.u06.t02.s3",
-            "prompt_zh": "三角形两条内角平分线的交点与两个相应顶点所成的角一定是钝角吗？",
-            "action_zh": "是。交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
-            "why_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+            "prompt_zh": "线段 $AC,BD$ 在两线段内部交于 $O$。$\\angle AOB$ 和 $\\angle COD$ 是哪一对角？",
+            "action_zh": "对顶角。",
+            "why_zh": "两角的两边分别互为相反射线，因此它们是相等的对顶角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "对顶角",
+              "B": "邻补角"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "jm_geom_angle_cong_err"
+              "B": "jm_angle_ray_in_out_omit"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$",
-                "text_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$"
+                "prompt_zh": "从 $O$ 出发，找出与 $OA,OB$ 方向分别相反的射线。",
+                "text_zh": "从 $O$ 出发，找出与 $OA,OB$ 方向分别相反的射线。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "交叉的两条线段构成两个对顶的三角形，顶点处哪类角连接了两边的计算？",
-                "text_zh": "交叉的两条线段构成两个对顶的三角形，顶点处哪类角连接了两边的计算？",
+                "prompt_zh": "若 $BI$ 是三角形 $ABC$ 中 $\\angle B$ 的内角平分线，$\\angle IBC$ 是 $\\angle B$ 的几倍？",
+                "text_zh": "若 $BI$ 是三角形 $ABC$ 中 $\\angle B$ 的内角平分线，$\\angle IBC$ 是 $\\angle B$ 的几倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "相邻的互余角",
-                  "同位角",
-                  "对顶角"
+                  "$1/2$",
+                  "$1$",
+                  "$2$"
                 ],
-                "sub_expected": "对顶角",
+                "sub_expected": "$1/2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
-                "text_zh": "是。交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。"
+                "prompt_zh": "对顶角。两角的两边分别互为相反射线，因此它们是相等的对顶角。",
+                "text_zh": "对顶角。两角的两边分别互为相反射线，因此它们是相等的对顶角。"
               }
             ]
           },
@@ -2334,42 +2308,42 @@
             "step_index": 2,
             "kc_id": "j_math.u06.t02.s3",
             "prompt_zh": "两条线段 $AC,BD$ 在内部交于 $O$。三角形 $AOB$ 中 $\\angle A=2^\\circ,\\angle B=3^\\circ$。求三角形 $COD$ 在 $C,D$ 处的内角和的度数。",
-            "action_zh": "两个三角形在 $O$ 处为对顶角，各自用 $180^\\circ$ 减去这一角所得相同。",
-            "why_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+            "action_zh": "两线段相交，$\\angle COD=\\angle AOB$。从平角中减去等大的角，余下的两对角之和相等，故所求为 $2^\\circ+3^\\circ=5^\\circ$。",
+            "why_zh": "同用三角形内角和，先比较两三角形在交点处的角。",
             "answer_type": "numeric",
             "checker": "check_geom_proof_chain",
             "options": [],
             "expected_answer": "5",
             "distractor_misconceptions": {
-              "1": "jm_geom_angle_cong_err",
+              "1": "sign_inversion",
               "175": "jm_angle_ray_in_out_omit",
-              "92": "jm_comp_supp_swap"
+              "10": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
-                "text_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。"
+                "prompt_zh": "哪两个角有共同的顶点，且两边分别是相反射线？",
+                "text_zh": "哪两个角有共同的顶点，且两边分别是相反射线？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三角形两条内角平分线的交点与两个相应顶点所成的角一定是钝角吗？",
-                "text_zh": "三角形两条内角平分线的交点与两个相应顶点所成的角一定是钝角吗？",
+                "prompt_zh": "线段 $AC,BD$ 在两线段内部交于 $O$。$\\angle AOB$ 和 $\\angle COD$ 是哪一对角？",
+                "text_zh": "线段 $AC,BD$ 在两线段内部交于 $O$。$\\angle AOB$ 和 $\\angle COD$ 是哪一对角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "对顶角",
+                  "邻补角"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "对顶角",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "两个三角形在 $O$ 处为对顶角，各自用 $180^\\circ$ 减去这一角所得相同。因此，答案为$5$。",
-                "text_zh": "两个三角形在 $O$ 处为对顶角，各自用 $180^\\circ$ 减去这一角所得相同。因此，答案为$5$。"
+                "prompt_zh": "两线段相交，$\\angle COD=\\angle AOB$。从平角中减去等大的角，余下的两对角之和相等，故所求为 $2^\\circ+3^\\circ=5^\\circ$。因此，答案为$5$。",
+                "text_zh": "两线段相交，$\\angle COD=\\angle AOB$。从平角中减去等大的角，余下的两对角之和相等，故所求为 $2^\\circ+3^\\circ=5^\\circ$。因此，答案为$5$。"
               }
             ]
           }
@@ -2377,17 +2351,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "交叉图形先找相等的对顶角，双角平分线问题先把小角换成原内角的一半，再用内角和。",
+            "point_zh": "同用三角形内角和，先比较两三角形在交点处的角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "两个三角形在 $O$ 处为对顶角，各自用 $180^\\circ$ 减去这一角所得相同。",
+            "point_zh": "两线段相交，$\\angle COD=\\angle AOB$。从平角中减去等大的角，余下的两对角之和相等，故所求为 $2^\\circ+3^\\circ=5^\\circ$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "三角形一个内角为 $60^\\circ$，另两个内角平分线在交点处向两顶点张开的角为 $120^\\circ$。",
+            "point_zh": "哪两个角有共同的顶点，且两边分别是相反射线？",
             "required": false
           }
         ],
