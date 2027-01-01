@@ -10195,8 +10195,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u03.t04.s2",
           "prompt_zh": "写出铝高温还原氧化铁生成铁和氧化铝的化学方程式。",
-          "action_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
-          "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
+          "action_zh": "氧化铁和氧化铝的化学式中均含三个氧原子，故两种氧化物的系数相同。每消耗一份氧化铁就消耗两份铝，置换出两份铁。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+          "why_zh": "氧化铁和氧化铝的化学式中均含三个氧原子，故两种氧化物的系数相同。每消耗一份氧化铁就消耗两份铝，置换出两份铁。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
           "checker": "chemistry.check_jchem_equation",
@@ -10208,27 +10208,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。",
-              "text_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。"
+              "prompt_zh": "从两种氧化物的化学式比较氧原子数，再据此计算参与反应的铝、铁原子数。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "从两种氧化物的化学式比较氧原子数，再据此计算参与反应的铝、铁原子数。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "1 mol氧化铁完全还原生成多少铁？",
-              "text_zh": "1 mol氧化铁完全还原生成多少铁？",
+              "prompt_zh": "还原一份氧化铁能得到几份铁单质？",
+              "text_zh": "还原一份氧化铁能得到几份铁单质？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "完全还原生成铁 2 mol",
-                "B": "完全还原生成铁 1 mol"
+                "A": "两份",
+                "B": "三份"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
-              "text_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。"
+              "prompt_zh": "氧化铁和氧化铝的化学式中均含三个氧原子，故两种氧化物的系数相同。每消耗一份氧化铁就消耗两份铝，置换出两份铁。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+              "text_zh": "氧化铁和氧化铝的化学式中均含三个氧原子，故两种氧化物的系数相同。每消耗一份氧化铁就消耗两份铝，置换出两份铁。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。"
             }
           ]
         },
@@ -10299,9 +10299,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u03.t04.s2",
-            "prompt_zh": "写出铝高温还原氧化铁生成铁和氧化铝的化学方程式。",
-            "action_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
-            "why_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。",
+            "prompt_zh": "铝在高温下夺取氧化铁中的氧。写出只生成铁和氧化铝的反应式，并核对电子转移是否守恒。",
+            "action_zh": "高温下，两个铝原子共失去六个电子，氧化铁中两个正三价的铁各得到三个电子。反应前后铁、铝、氧三种元素的原子数分别守恒。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+            "why_zh": "高温下，两个铝原子共失去六个电子，氧化铁中两个正三价的铁各得到三个电子。反应前后铁、铝、氧三种元素的原子数分别守恒。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$",
             "checker": "chemistry.check_jchem_equation",
@@ -10313,27 +10313,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。",
-                "text_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。"
+                "prompt_zh": "根据铝升价和铁降价的幅度，求出铝与氧化铁恰好反应时的系数。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "根据铝升价和铁降价的幅度，求出铝与氧化铁恰好反应时的系数。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铝还原氧化铁时铝转化成什么？",
-                "text_zh": "铝还原氧化铁时铝转化成什么？",
+                "prompt_zh": "每个铝原子变成正三价的铝时失去几个电子？",
+                "text_zh": "每个铝原子变成正三价的铝时失去几个电子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧化铝",
-                  "B": "铝离子水溶液"
+                  "A": "三个",
+                  "B": "两个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
-                "text_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。 对应的方程式为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。"
+                "prompt_zh": "高温下，两个铝原子共失去六个电子，氧化铁中两个正三价的铁各得到三个电子。反应前后铁、铝、氧三种元素的原子数分别守恒。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+                "text_zh": "高温下，两个铝原子共失去六个电子，氧化铁中两个正三价的铁各得到三个电子。反应前后铁、铝、氧三种元素的原子数分别守恒。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。"
               }
             ]
           },
@@ -10389,7 +10389,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。铝还原氧化铁，可写为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+            "point_zh": "高温下，两个铝原子共失去六个电子，氧化铁中两个正三价的铁各得到三个电子。反应前后铁、铝、氧三种元素的原子数分别守恒。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
             "required": true
           },
           {
@@ -10411,7 +10411,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "铝比铁活泼，可夺取氧化铁中的氧，反应强烈放热。元素守恒确定铝、氧化铁、铁的物质的量之比为2∶1∶2。铝还原氧化铁，可写为$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
+          "point_zh": "氧化铁和氧化铝的化学式中均含三个氧原子，故两种氧化物的系数相同。每消耗一份氧化铁就消耗两份铝，置换出两份铁。配平后得$\\ce{ 2Al + Fe2O3 } \\xrightarrow{\\text{高温}} \\ce{ Al2O3 + 2Fe }$。",
           "required": true
         },
         {
@@ -10503,8 +10503,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u03.t04.s3",
           "prompt_zh": "碱式碳酸铜加热分解，产物为氧化铜、水和二氧化碳。写出化学方程式。",
-          "action_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
-          "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
+          "action_zh": "一份碱式碳酸铜含两份铜、两份氢和一份碳，分别对应两份氧化铜、一份水和一份二氧化碳。标明加热，二氧化碳后标上升箭头。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+          "why_zh": "一份碱式碳酸铜含两份铜、两份氢和一份碳，分别对应两份氧化铜、一份水和一份二氧化碳。标明加热，二氧化碳后标上升箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -10516,27 +10516,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
-              "text_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。"
+              "prompt_zh": "先分别追踪铜、碳和氢进入的产物，最后用氧原子数复核系数。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "先分别追踪铜、碳和氢进入的产物，最后用氧原子数复核系数。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "碱式碳酸铜受热后所得黑色固体是什么？",
-              "text_zh": "碱式碳酸铜受热后所得黑色固体是什么？",
+              "prompt_zh": "一个碱式碳酸铜化学式单位中含有几个铜原子？",
+              "text_zh": "一个碱式碳酸铜化学式单位中含有几个铜原子？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "铜",
-                "B": "氧化铜"
+                "A": "一个",
+                "B": "两个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
-              "text_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。"
+              "prompt_zh": "一份碱式碳酸铜含两份铜、两份氢和一份碳，分别对应两份氧化铜、一份水和一份二氧化碳。标明加热，二氧化碳后标上升箭头。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+              "text_zh": "一份碱式碳酸铜含两份铜、两份氢和一份碳，分别对应两份氧化铜、一份水和一份二氧化碳。标明加热，二氧化碳后标上升箭头。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。"
             }
           ]
         },
@@ -10607,9 +10607,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u03.t04.s3",
-            "prompt_zh": "碱式碳酸铜加热分解，产物为氧化铜、水和二氧化碳。写出化学方程式。",
-            "action_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
-            "why_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
+            "prompt_zh": "加热分解碱式碳酸铜，得到氧化铜、二氧化碳和水。写出反应式，用分解前后的氧原子总数检验。",
+            "action_zh": "两个氢氧根和一个碳酸根共含五个氧原子。生成物中氧化铜、水和二氧化碳按系数分别贡献两个、一个和两个氧原子，合计仍为五个。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+            "why_zh": "两个氢氧根和一个碳酸根共含五个氧原子。生成物中氧化铜、水和二氧化碳按系数分别贡献两个、一个和两个氧原子，合计仍为五个。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -10621,27 +10621,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。",
-                "text_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。"
+                "prompt_zh": "把括号内的氢氧根和括号外的碳酸根分开，分别数清氧原子。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "把括号内的氢氧根和括号外的碳酸根分开，分别数清氧原子。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氧化亚铜中铜为几价？",
-                "text_zh": "氧化亚铜中铜为几价？",
+                "prompt_zh": "一个碱式碳酸铜化学式单位中共有几个氧原子？",
+                "text_zh": "一个碱式碳酸铜化学式单位中共有几个氧原子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "+1价",
-                  "B": "+2价"
+                  "A": "五个",
+                  "B": "四个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
-                "text_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。 对应的方程式为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。"
+                "prompt_zh": "两个氢氧根和一个碳酸根共含五个氧原子。生成物中氧化铜、水和二氧化碳按系数分别贡献两个、一个和两个氧原子，合计仍为五个。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+                "text_zh": "两个氢氧根和一个碳酸根共含五个氧原子。生成物中氧化铜、水和二氧化碳按系数分别贡献两个、一个和两个氧原子，合计仍为五个。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。"
               }
             ]
           },
@@ -10697,7 +10697,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。碱式碳酸铜受热分解为氧化铜、二氧化碳和水。碱式碳酸铜受热分解，可写为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+            "point_zh": "两个氢氧根和一个碳酸根共含五个氧原子。生成物中氧化铜、水和二氧化碳按系数分别贡献两个、一个和两个氧原子，合计仍为五个。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
             "required": true
           },
           {
@@ -10719,7 +10719,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "氧化铜是黑色的二价铜氧化物，氧化亚铜是砖红色的一价铜氧化物。碱式碳酸铜受热分解为氧化铜、二氧化碳和水。碱式碳酸铜受热分解，可写为$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
+          "point_zh": "一份碱式碳酸铜含两份铜、两份氢和一份碳，分别对应两份氧化铜、一份水和一份二氧化碳。标明加热，二氧化碳后标上升箭头。配平后得$\\ce{ Cu2(OH)2CO3 } \\xrightarrow{\\text{加热}} \\ce{ 2CuO + H2O + CO2 }\\uparrow$。",
           "required": true
         },
         {

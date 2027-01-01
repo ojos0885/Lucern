@@ -2127,6 +2127,31 @@ def test_ionic_equation_transfer_preserves_ionic_species_and_reaction_scope():
             assert "不参与" in prompt and _helper_answer(main) == "水"
 
 
+def test_molecular_equation_transfer_separates_reactant_use_from_redox_and_yield():
+    ionic = _ionic_written_ids()
+    cases = {k: (a, b) for k, a, b in _equation_lesson_pairs(HIGH, lambda k: k not in ionic)}
+    assert len(cases) == 21
+    for k, (main, transfer) in cases.items():
+        left, right, _, _, _, condition = _verify_reaction(main["expected_answer"])
+        if "HNO3" in left and "Cu" in left:
+            retained = right["Cu(NO3)2"][0] * 2
+            reduced = right["NO"][0]
+            assert retained + reduced == left["HNO3"][0] == 8
+            assert "六份" in transfer["why_zh"] and "两份" in transfer["why_zh"]
+            assert all("稀硝酸" in st["why_zh"] for st in (main, transfer))
+        if "MnO2" in left:
+            assert condition == "加热" and left["HCl"][0] == 4
+            assert all("浓盐酸" in st["why_zh"] for st in (main, transfer))
+        if "CH3COOC6H5" in left:
+            assert _helper_answer(transfer) == "两份" and left["NaOH"][0] == 2
+            assert "苯酚钠" in transfer["why_zh"] or "两种钠盐" in transfer["why_zh"]
+        if "CH3CONH2" in left:
+            assert _helper_answer(main) == "乙酸钠" and right["NH3"] == (1, None, "↑")
+            assert condition == "加热"
+        if "CuCl2" in left or set(left) == {"H2O"}:
+            assert "后" in transfer["why_zh"] and condition == "通电"
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.

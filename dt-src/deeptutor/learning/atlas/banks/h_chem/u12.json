@@ -8225,8 +8225,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u12.t03.s2",
           "prompt_zh": "苯酚与乙酸形成的酯在过量氢氧化钠溶液中共热，产物有苯酚钠。写出总反应式。",
-          "action_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
-          "why_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。",
+          "action_zh": "乙酸苯酯在碱性条件下水解生成乙酸钠和苯酚，苯酚还能与氢氧化钠反应形成苯酚钠和水。两步相加并消去中间产物苯酚。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+          "why_zh": "乙酸苯酯在碱性条件下水解生成乙酸钠和苯酚，苯酚还能与氢氧化钠反应形成苯酚钠和水。两步相加并消去中间产物苯酚。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$",
           "checker": "chemistry.check_jchem_equation",
@@ -8238,27 +8238,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。",
-              "text_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。"
+              "prompt_zh": "先按酯的结构分别找到酸和酚对应的部分，再看碱过量时各自最终以什么形式存在。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "先按酯的结构分别找到酸和酚对应的部分，再看碱过量时各自最终以什么形式存在。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "水杨酸甲酯含一个酚羟基和一个醇酯基，每摩尔最多耗强碱多少？",
-              "text_zh": "水杨酸甲酯含一个酚羟基和一个醇酯基，每摩尔最多耗强碱多少？",
+              "prompt_zh": "碱过量时，苯酚对应的最终产物是哪一种？",
+              "text_zh": "碱过量时，苯酚对应的最终产物是哪一种？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "水杨酸甲酯最多耗碱 3 mol",
-                "B": "水杨酸甲酯最多耗碱 2 mol"
+                "A": "苯甲酸钠",
+                "B": "苯酚钠"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
-              "text_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。"
+              "prompt_zh": "乙酸苯酯在碱性条件下水解生成乙酸钠和苯酚，苯酚还能与氢氧化钠反应形成苯酚钠和水。两步相加并消去中间产物苯酚。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+              "text_zh": "乙酸苯酯在碱性条件下水解生成乙酸钠和苯酚，苯酚还能与氢氧化钠反应形成苯酚钠和水。两步相加并消去中间产物苯酚。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。"
             }
           ]
         },
@@ -8329,9 +8329,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u12.t03.s2",
-            "prompt_zh": "苯酚与乙酸形成的酯在过量氢氧化钠溶液中共热，产物有苯酚钠。写出总反应式。",
-            "action_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
-            "why_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。",
+            "prompt_zh": "以乙酸苯酯为模型，和过量氢氧化钠溶液共热时，既要考虑酯的水解，也要考虑苯酚与碱反应。写出两步合并后的总反应式。",
+            "action_zh": "每份乙酸苯酯最终生成一份乙酸钠和一份苯酚钠。两种钠盐各含一份钠，因此共消耗两份氢氧化钠，同时生成一份水。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+            "why_zh": "每份乙酸苯酯最终生成一份乙酸钠和一份苯酚钠。两种钠盐各含一份钠，因此共消耗两份氢氧化钠，同时生成一份水。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$",
             "checker": "chemistry.check_jchem_equation",
@@ -8343,27 +8343,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。",
-                "text_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。"
+                "prompt_zh": "统计两种含钠产物中各有几个钠原子，用钠守恒求耗碱量。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "统计两种含钠产物中各有几个钠原子，用钠守恒求耗碱量。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个醇羟基在通常中和条件下消耗几个氢氧根？",
-                "text_zh": "一个醇羟基在通常中和条件下消耗几个氢氧根？",
+                "prompt_zh": "一份乙酸苯酯充分反应，共消耗几份氢氧化钠？",
+                "text_zh": "一份乙酸苯酯充分反应，共消耗几份氢氧化钠？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "醇羟基消耗1个氢氧根",
-                  "B": "醇羟基消耗0个氢氧根"
+                  "A": "一份",
+                  "B": "两份"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
-                "text_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。 对应的方程式为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。"
+                "prompt_zh": "每份乙酸苯酯最终生成一份乙酸钠和一份苯酚钠。两种钠盐各含一份钠，因此共消耗两份氢氧化钠，同时生成一份水。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+                "text_zh": "每份乙酸苯酯最终生成一份乙酸钠和一份苯酚钠。两种钠盐各含一份钠，因此共消耗两份氢氧化钠，同时生成一份水。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。"
               }
             ]
           },
@@ -8419,7 +8419,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。乙酸苯酯与足量氢氧化钠溶液共热，可写为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+            "point_zh": "每份乙酸苯酯最终生成一份乙酸钠和一份苯酚钠。两种钠盐各含一份钠，因此共消耗两份氢氧化钠，同时生成一份水。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
             "required": true
           },
           {
@@ -8442,7 +8442,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "计算多官能团物质耗碱量时，先列原有酸性基团，再列水解位点及新生成的酸性基团。同一部位只能计一次。乙酸苯酯与足量氢氧化钠溶液共热，可写为$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
+          "point_zh": "乙酸苯酯在碱性条件下水解生成乙酸钠和苯酚，苯酚还能与氢氧化钠反应形成苯酚钠和水。两步相加并消去中间产物苯酚。配平后得$\\ce{ CH3COOC6H5 + 2NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + C6H5ONa + H2O }$。",
           "required": true
         },
         {
@@ -10280,8 +10280,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u12.t04.s2",
           "prompt_zh": "乙酰胺与氢氧化钠溶液共热生成乙酸钠和氨气，写出化学方程式。",
-          "action_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
-          "why_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。",
+          "action_zh": "乙酰胺的碳骨架保留在乙酸钠中，氮进入氨气。一份乙酰胺与一份氢氧化钠反应，方程式中注明加热和气体符号。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+          "why_zh": "乙酰胺的碳骨架保留在乙酸钠中，氮进入氨气。一份乙酰胺与一份氢氧化钠反应，方程式中注明加热和气体符号。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -10293,27 +10293,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "酰胺水解断开羰基碳与氮之间的键。",
-              "text_zh": "酰胺水解断开羰基碳与氮之间的键。"
+              "prompt_zh": "找出酰胺水解后碳骨架所在的部分，再判断碱性条件下它的存在形式。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "找出酰胺水解后碳骨架所在的部分，再判断碱性条件下它的存在形式。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "酰胺水解时主要断开哪种键？",
-              "text_zh": "酰胺水解时主要断开哪种键？",
+              "prompt_zh": "在氢氧化钠溶液中共热，乙酰胺水解生成哪一种羧酸盐？",
+              "text_zh": "在氢氧化钠溶液中共热，乙酰胺水解生成哪一种羧酸盐？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "酰基碳与氮之间的键",
-                "B": "羰基碳氧双键"
+                "A": "乙酸钠",
+                "B": "甲酸钠"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
-              "text_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。"
+              "prompt_zh": "乙酰胺的碳骨架保留在乙酸钠中，氮进入氨气。一份乙酰胺与一份氢氧化钠反应，方程式中注明加热和气体符号。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+              "text_zh": "乙酰胺的碳骨架保留在乙酸钠中，氮进入氨气。一份乙酰胺与一份氢氧化钠反应，方程式中注明加热和气体符号。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。"
             }
           ]
         },
@@ -10384,9 +10384,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u12.t04.s2",
-            "prompt_zh": "乙酰胺与氢氧化钠溶液共热生成乙酸钠和氨气，写出化学方程式。",
-            "action_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
-            "why_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。",
+            "prompt_zh": "乙酰胺与氢氧化钠溶液共热，氮以氨气形式逸出。请根据碳、氮两种元素的去向写出反应式。",
+            "action_zh": "乙酰胺和氨的分子中都只含一个氮原子，所以氨气与乙酰胺等物质的量。两侧氢原子总数均为六，氨气后要标上升箭头。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+            "why_zh": "乙酰胺和氨的分子中都只含一个氮原子，所以氨气与乙酰胺等物质的量。两侧氢原子总数均为六，氨气后要标上升箭头。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -10398,27 +10398,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "酰胺水解断开羰基碳与氮之间的键。",
-                "text_zh": "酰胺水解断开羰基碳与氮之间的键。"
+                "prompt_zh": "先把氮原子全部计入气态产物，再检查两侧氢原子总数是否相等。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "先把氮原子全部计入气态产物，再检查两侧氢原子总数是否相等。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乙酰胺与足量盐酸共热，氮主要转化为什么？",
-                "text_zh": "乙酰胺与足量盐酸共热，氮主要转化为什么？",
+                "prompt_zh": "一份乙酰胺中的氮全部转化为氨气时，得到几份氨气？",
+                "text_zh": "一份乙酰胺中的氮全部转化为氨气时，得到几份氨气？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "乙酰胺中的氮转化为铵根",
-                  "B": "乙酰胺中的氮转化为硝酸根"
+                  "A": "一份",
+                  "B": "两份"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
-                "text_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。 对应的方程式为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。"
+                "prompt_zh": "乙酰胺和氨的分子中都只含一个氮原子，所以氨气与乙酰胺等物质的量。两侧氢原子总数均为六，氨气后要标上升箭头。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+                "text_zh": "乙酰胺和氨的分子中都只含一个氮原子，所以氨气与乙酰胺等物质的量。两侧氢原子总数均为六，氨气后要标上升箭头。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。"
               }
             ]
           },
@@ -10474,7 +10474,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。乙酰胺在氢氧化钠溶液中共热水解，可写为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+            "point_zh": "乙酰胺和氨的分子中都只含一个氮原子，所以氨气与乙酰胺等物质的量。两侧氢原子总数均为六，氨气后要标上升箭头。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
             "required": true
           },
           {
@@ -10496,7 +10496,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "酰胺水解断开羰基碳与氮之间的键。酸性水解生成羧酸和铵盐或胺盐，碱性水解生成羧酸盐和氨或胺。乙酰胺在氢氧化钠溶液中共热水解，可写为$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
+          "point_zh": "乙酰胺的碳骨架保留在乙酸钠中，氮进入氨气。一份乙酰胺与一份氢氧化钠反应，方程式中注明加热和气体符号。配平后得$\\ce{ CH3CONH2 + NaOH } \\xrightarrow{\\text{加热}} \\ce{ CH3COONa + NH3 }\\uparrow$。",
           "required": true
         },
         {

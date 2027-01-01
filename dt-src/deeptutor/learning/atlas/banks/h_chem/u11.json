@@ -15417,8 +15417,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u11.t06.s1",
           "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。在条件栏用“水”表示溶剂。",
-          "action_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
-          "why_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。",
+          "action_zh": "在氢氧化钠水溶液中加热，溴乙烷中的溴原子被羟基取代，碳骨架不变。生成物是乙醇和溴化钠。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+          "why_zh": "在氢氧化钠水溶液中加热，溴乙烷中的溴原子被羟基取代，碳骨架不变。生成物是乙醇和溴化钠。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$",
           "checker": "chemistry.check_jchem_equation",
@@ -15430,27 +15430,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "卤代烷的碳卤键具有极性。",
-              "text_zh": "卤代烷的碳卤键具有极性。"
+              "prompt_zh": "先确认溶剂和反应类型，再判断原来连接溴原子的碳现在连什么基团。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "先确认溶剂和反应类型，再判断原来连接溴原子的碳现在连什么基团。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "1-氯丙烷水解主要形成什么？",
-              "text_zh": "1-氯丙烷水解主要形成什么？",
+              "prompt_zh": "溴乙烷转化为乙醇，取代溴原子的是哪种基团？",
+              "text_zh": "溴乙烷转化为乙醇，取代溴原子的是哪种基团？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "1-氯丙烷水解得2-丙醇",
-                "B": "1-氯丙烷水解得1-丙醇"
+                "A": "甲基",
+                "B": "羟基"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
-              "text_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。"
+              "prompt_zh": "在氢氧化钠水溶液中加热，溴乙烷中的溴原子被羟基取代，碳骨架不变。生成物是乙醇和溴化钠。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+              "text_zh": "在氢氧化钠水溶液中加热，溴乙烷中的溴原子被羟基取代，碳骨架不变。生成物是乙醇和溴化钠。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。"
             }
           ]
         },
@@ -15521,9 +15521,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u11.t06.s1",
-            "prompt_zh": "写出溴乙烷与氢氧化钠水溶液共热，生成乙醇和溴化钠的化学方程式。在条件栏用“水”表示溶剂。",
-            "action_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
-            "why_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。",
+            "prompt_zh": "先只考虑溴乙烷。它在氢氧化钠水溶液中受热发生取代，产物之一是乙醇。写出包含无机产物的完整反应式。在条件栏用“水”表示溶剂。",
+            "action_zh": "取代后溴以溴离子形式存在，与钠离子共同写成溴化钠。水作溶剂，不作为净消耗的反应物，条件栏标水和加热。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+            "why_zh": "取代后溴以溴离子形式存在，与钠离子共同写成溴化钠。水作溶剂，不作为净消耗的反应物，条件栏标水和加热。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$",
             "checker": "chemistry.check_jchem_equation",
@@ -15535,27 +15535,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "卤代烷的碳卤键具有极性。",
-                "text_zh": "卤代烷的碳卤键具有极性。"
+                "prompt_zh": "保留原来的碳骨架，分别追踪溴和钠在反应后的去向。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "保留原来的碳骨架，分别追踪溴和钠在反应后的去向。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "卤代烷水解时通常断开哪种键？",
-                "text_zh": "卤代烷水解时通常断开哪种键？",
+                "prompt_zh": "反应后溴元素主要进入哪种物质？",
+                "text_zh": "反应后溴元素主要进入哪种物质？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "碳碳单键",
-                  "B": "碳卤键"
+                  "A": "溴单质",
+                  "B": "溴化钠"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
-                "text_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。 对应的方程式为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。"
+                "prompt_zh": "取代后溴以溴离子形式存在，与钠离子共同写成溴化钠。水作溶剂，不作为净消耗的反应物，条件栏标水和加热。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+                "text_zh": "取代后溴以溴离子形式存在，与钠离子共同写成溴化钠。水作溶剂，不作为净消耗的反应物，条件栏标水和加热。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。"
               }
             ]
           },
@@ -15611,7 +15611,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。溴乙烷在氢氧化钠水溶液中水解，可写为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+            "point_zh": "取代后溴以溴离子形式存在，与钠离子共同写成溴化钠。水作溶剂，不作为净消耗的反应物，条件栏标水和加热。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
             "required": true
           },
           {
@@ -15634,7 +15634,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "卤代烷的碳卤键具有极性。在氢氧化钠水溶液中加热，卤素原子可被羟基取代，生成相应的醇。溴乙烷在氢氧化钠水溶液中水解，可写为$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
+          "point_zh": "在氢氧化钠水溶液中加热，溴乙烷中的溴原子被羟基取代，碳骨架不变。生成物是乙醇和溴化钠。配平后得$\\ce{ C2H5Br + NaOH } \\xrightarrow{\\text{水、加热}} \\ce{ C2H5OH + NaBr }$。",
           "required": true
         },
         {
@@ -20231,8 +20231,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u11.t07.s2",
           "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。在条件栏用汉字写催化剂名称。",
-          "action_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
-          "why_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。",
+          "action_zh": "一个乙醇分子变成乙醛分子时少了两个氢原子，这些氢与一个氧原子结合成水。用最简整数系数配平，条件写铜和加热。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+          "why_zh": "一个乙醇分子变成乙醛分子时少了两个氢原子，这些氢与一个氧原子结合成水。用最简整数系数配平，条件写铜和加热。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$",
           "checker": "chemistry.check_jchem_equation",
@@ -20244,27 +20244,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。",
-              "text_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。"
+              "prompt_zh": "比较乙醇和乙醛的分子组成，追踪从乙醇中脱去的氢。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "比较乙醇和乙醛的分子组成，追踪从乙醇中脱去的氢。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "叔丁醇连接羟基的碳上有几个氢？",
-              "text_zh": "叔丁醇连接羟基的碳上有几个氢？",
+              "prompt_zh": "每个乙醇分子氧化成乙醛时减少几个氢原子？",
+              "text_zh": "每个乙醇分子氧化成乙醛时减少几个氢原子？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "叔丁醇中连羟基的碳有1个氢",
-                "B": "叔丁醇中连羟基的碳有0个氢"
+                "A": "四个",
+                "B": "两个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
-              "text_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。"
+              "prompt_zh": "一个乙醇分子变成乙醛分子时少了两个氢原子，这些氢与一个氧原子结合成水。用最简整数系数配平，条件写铜和加热。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+              "text_zh": "一个乙醇分子变成乙醛分子时少了两个氢原子，这些氢与一个氧原子结合成水。用最简整数系数配平，条件写铜和加热。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。"
             }
           ]
         },
@@ -20335,9 +20335,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u11.t07.s2",
-            "prompt_zh": "写出在铜催化并加热条件下乙醇与氧气生成乙醛和水的化学方程式。在条件栏用汉字写催化剂名称。",
-            "action_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
-            "why_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。",
+            "prompt_zh": "铜催化乙醇与氧气反应，受热生成乙醛和水。请依据氢原子数的变化，写出系数为最简整数比的反应式。在条件栏用汉字写催化剂名称。",
+            "action_zh": "两份乙醇氧化为两份乙醛时，脱去的四份氢原子恰好与一份氧气形成两份水。铜是催化剂，不列入反应物。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+            "why_zh": "两份乙醇氧化为两份乙醛时，脱去的四份氢原子恰好与一份氧气形成两份水。铜是催化剂，不列入反应物。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$",
             "checker": "chemistry.check_jchem_equation",
@@ -20349,27 +20349,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。",
-                "text_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。"
+                "prompt_zh": "由脱去的氢算出生成水的分子数，再用氧原子守恒确定氧气用量。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "由脱去的氢算出生成水的分子数，再用氧原子守恒确定氧气用量。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "2-丙醇催化氧化生成什么？",
-                "text_zh": "2-丙醇催化氧化生成什么？",
+                "prompt_zh": "一个氧分子恰好能把几个乙醇分子氧化为乙醛？",
+                "text_zh": "一个氧分子恰好能把几个乙醇分子氧化为乙醛？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "2-丙醇氧化得丙醛",
-                  "B": "2-丙醇氧化得丙酮"
+                  "A": "一个",
+                  "B": "两个"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
-                "text_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。 对应的方程式为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。"
+                "prompt_zh": "两份乙醇氧化为两份乙醛时，脱去的四份氢原子恰好与一份氧气形成两份水。铜是催化剂，不列入反应物。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+                "text_zh": "两份乙醇氧化为两份乙醛时，脱去的四份氢原子恰好与一份氧气形成两份水。铜是催化剂，不列入反应物。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。"
               }
             ]
           },
@@ -20425,7 +20425,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。乙醇催化氧化为乙醛，可写为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+            "point_zh": "两份乙醇氧化为两份乙醛时，脱去的四份氢原子恰好与一份氧气形成两份水。铜是催化剂，不列入反应物。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
             "required": true
           },
           {
@@ -20448,7 +20448,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "常规催化氧化成羰基化合物要求连羟基的碳上有氢。伯醇通常生成醛，仲醇生成酮，叔醇不能按这种方式脱氢。乙醇催化氧化为乙醛，可写为$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
+          "point_zh": "一个乙醇分子变成乙醛分子时少了两个氢原子，这些氢与一个氧原子结合成水。用最简整数系数配平，条件写铜和加热。配平后得$\\ce{ 2C2H5OH + O2 } \\xrightarrow{\\text{铜、加热}} \\ce{ 2CH3CHO + 2H2O }$。",
           "required": true
         },
         {

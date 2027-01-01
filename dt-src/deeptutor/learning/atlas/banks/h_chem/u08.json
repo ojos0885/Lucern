@@ -11920,8 +11920,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u08.t04.s3",
           "prompt_zh": "惰性电极电解浓氯化铜溶液，初期析出铜并生成氯气。写出总化学方程式。",
-          "action_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
-          "why_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。",
+          "action_zh": "阴极的铜离子得到两个电子成为铜原子，阳极的两个氯离子各失去一个电子生成一个氯分子。总反应应标通电，氯气后标上升箭头。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+          "why_zh": "阴极的铜离子得到两个电子成为铜原子，阳极的两个氯离子各失去一个电子生成一个氯分子。总反应应标通电，氯气后标上升箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -11933,27 +11933,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。",
-              "text_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。"
+              "prompt_zh": "把阴极铜离子得到的电子数和阳极氯离子失去的电子数配成相同。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "把阴极铜离子得到的电子数和阳极氯离子失去的电子数配成相同。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "消耗0.1 mol铜离子并析铜，需要多少电子？",
-              "text_zh": "消耗0.1 mol铜离子并析铜，需要多少电子？",
+              "prompt_zh": "阴极析出一个铜原子，铜离子要得到几个电子？",
+              "text_zh": "阴极析出一个铜原子，铜离子要得到几个电子？",
               "sub_answer_type": "choice",
               "sub_expected": "A",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "析铜需电子 0.2 mol",
-                "B": "析铜需电子 0.1 mol"
+                "A": "两个",
+                "B": "一个"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
-              "text_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。"
+              "prompt_zh": "阴极的铜离子得到两个电子成为铜原子，阳极的两个氯离子各失去一个电子生成一个氯分子。总反应应标通电，氯气后标上升箭头。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+              "text_zh": "阴极的铜离子得到两个电子成为铜原子，阳极的两个氯离子各失去一个电子生成一个氯分子。总反应应标通电，氯气后标上升箭头。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。"
             }
           ]
         },
@@ -12024,9 +12024,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u08.t04.s3",
-            "prompt_zh": "惰性电极电解浓氯化铜溶液，初期析出铜并生成氯气。写出总化学方程式。",
-            "action_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
-            "why_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。",
+            "prompt_zh": "用惰性电极电解浓氯化铜溶液，仅考虑阴极析铜、阳极放出氯气的初期。合并两个电极反应，写出总反应式。",
+            "action_zh": "一份氯化铜提供一份铜离子和两份氯离子。电解初期铜和氯气等物质的量生成，不能把离子浓度明显降低后的反应也计入。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+            "why_zh": "一份氯化铜提供一份铜离子和两份氯离子。电解初期铜和氯气等物质的量生成，不能把离子浓度明显降低后的反应也计入。",
             "answer_type": "equation",
             "expected_answer": "$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -12038,27 +12038,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。",
-                "text_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。"
+                "prompt_zh": "把阴极金属和阳极双原子气体联系起来。只计题目限定阶段的放电产物。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "把阴极金属和阳极双原子气体联系起来。只计题目限定阶段的放电产物。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电解水阶段氢气和氧气的物质的量之比是多少？",
-                "text_zh": "电解水阶段氢气和氧气的物质的量之比是多少？",
+                "prompt_zh": "每析出一份铜，阳极同时生成几份氯气？",
+                "text_zh": "每析出一份铜，阳极同时生成几份氯气？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢气与氧气的量之比为1∶2",
-                  "B": "氢气与氧气的量之比为2∶1"
+                  "A": "两份",
+                  "B": "一份"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
-                "text_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。 对应的方程式为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。"
+                "prompt_zh": "一份氯化铜提供一份铜离子和两份氯离子。电解初期铜和氯气等物质的量生成，不能把离子浓度明显降低后的反应也计入。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+                "text_zh": "一份氯化铜提供一份铜离子和两份氯离子。电解初期铜和氯气等物质的量生成，不能把离子浓度明显降低后的反应也计入。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。"
               }
             ]
           },
@@ -12114,7 +12114,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。惰性电极电解浓氯化铜溶液的初始阶段，可写为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+            "point_zh": "一份氯化铜提供一份铜离子和两份氯离子。电解初期铜和氯气等物质的量生成，不能把离子浓度明显降低后的反应也计入。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
             "required": true
           },
           {
@@ -12137,7 +12137,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "惰性电极电解氯化铜溶液时，按理想分段模型，先析铜和放出氯气，溶质耗尽后转入电解水阶段。各段分别计算电子量，再按总量守恒相加。惰性电极电解浓氯化铜溶液的初始阶段，可写为$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
+          "point_zh": "阴极的铜离子得到两个电子成为铜原子，阳极的两个氯离子各失去一个电子生成一个氯分子。总反应应标通电，氯气后标上升箭头。配平后得$\\mathrm{CuCl_{2}} \\xrightarrow{\\text{通电}} \\ce{ Cu + Cl2 }\\uparrow$。",
           "required": true
         },
         {
@@ -15606,8 +15606,8 @@
           "step_index": 1,
           "kc_id": "h_chem.u08.t05.s3",
           "prompt_zh": "电解硫酸铜溶液的后段只分解水。写出这个阶段的化学方程式，注明两个气体符号。",
-          "action_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
-          "why_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。",
+          "action_zh": "通电分解水时，两个水分子提供四个氢原子和两个氧原子，分别形成两个氢分子和一个氧分子。两种气体都要标上升箭头。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+          "why_zh": "通电分解水时，两个水分子提供四个氢原子和两个氧原子，分别形成两个氢分子和一个氧分子。两种气体都要标上升箭头。",
           "answer_type": "equation",
           "expected_answer": "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$",
           "checker": "chemistry.check_jchem_equation",
@@ -15619,27 +15619,27 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。",
-              "text_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。"
+              "prompt_zh": "从水中氢、氧原子的个数比出发，注意两种气体都是双原子分子。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+              "text_zh": "从水中氢、氧原子的个数比出发，注意两种气体都是双原子分子。可用带条件的反应箭头，纯文本格式为“==条件==”。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "用惰性电极电解硫酸铜溶液，若析出0.2 mol铜，其对应的氧化铜补充量是多少？",
-              "text_zh": "用惰性电极电解硫酸铜溶液，若析出0.2 mol铜，其对应的氧化铜补充量是多少？",
+              "prompt_zh": "阴极产生的氢气与阳极产生的氧气的物质的量之比是多少？",
+              "text_zh": "阴极产生的氢气与阳极产生的氧气的物质的量之比是多少？",
               "sub_answer_type": "choice",
               "sub_expected": "B",
               "sub_checker": "choice.exact_with_misconception",
               "sub_options": {
-                "A": "对应氧化铜 0.1 mol",
-                "B": "对应氧化铜 0.2 mol"
+                "A": "1∶2",
+                "B": "2∶1"
               }
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
-              "text_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。"
+              "prompt_zh": "通电分解水时，两个水分子提供四个氢原子和两个氧原子，分别形成两个氢分子和一个氧分子。两种气体都要标上升箭头。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+              "text_zh": "通电分解水时，两个水分子提供四个氢原子和两个氧原子，分别形成两个氢分子和一个氧分子。两种气体都要标上升箭头。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。"
             }
           ]
         },
@@ -15759,9 +15759,9 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_chem.u08.t05.s3",
-            "prompt_zh": "电解硫酸铜溶液的后段只分解水。写出这个阶段的化学方程式，注明两个气体符号。",
-            "action_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
-            "why_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。",
+            "prompt_zh": "用惰性电极电解硫酸铜溶液，铜离子已耗尽，后续阶段只分解水。写出这一阶段的总反应式，标明两种气体。",
+            "action_zh": "铜离子耗尽后，阴极生成氢气，阳极生成氧气。生成两份氢气同时放出一份氧气，总反应只消耗水，两个气体符号都要写全。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+            "why_zh": "铜离子耗尽后，阴极生成氢气，阳极生成氧气。生成两份氢气同时放出一份氧气，总反应只消耗水，两个气体符号都要写全。",
             "answer_type": "equation",
             "expected_answer": "$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$",
             "checker": "chemistry.check_jchem_equation",
@@ -15773,27 +15773,27 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。",
-                "text_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。"
+                "prompt_zh": "只考虑不再析出铜的阶段，分别核对两个电极的气体和相应符号。可用带条件的反应箭头，纯文本格式为“==条件==”。",
+                "text_zh": "只考虑不再析出铜的阶段，分别核对两个电极的气体和相应符号。可用带条件的反应箭头，纯文本格式为“==条件==”。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电解水产生0.3 mol氢气，净消耗水多少？",
-                "text_zh": "电解水产生0.3 mol氢气，净消耗水多少？",
+                "prompt_zh": "这时在阳极得到的气体是什么？",
+                "text_zh": "这时在阳极得到的气体是什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "净消耗水 0.3 mol",
-                  "B": "净消耗水 0.6 mol"
+                  "A": "氧气",
+                  "B": "氢气"
                 }
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
-                "text_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。 对应的方程式为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。"
+                "prompt_zh": "铜离子耗尽后，阴极生成氢气，阳极生成氧气。生成两份氢气同时放出一份氧气，总反应只消耗水，两个气体符号都要写全。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+                "text_zh": "铜离子耗尽后，阴极生成氢气，阳极生成氧气。生成两份氢气同时放出一份氧气，总反应只消耗水，两个气体符号都要写全。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。"
               }
             ]
           },
@@ -15898,7 +15898,7 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。后续电解水阶段，可写为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+            "point_zh": "铜离子耗尽后，阴极生成氢气，阳极生成氧气。生成两份氢气同时放出一份氧气，总反应只消耗水，两个气体符号都要写全。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
             "required": true
           },
           {
@@ -15921,7 +15921,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "过量电解硫酸铜溶液时先算析铜对应的氧化铜损失，再算后续电解水的损失。复原时分别补足两部分，避免重复补水。后续电解水阶段，可写为$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
+          "point_zh": "通电分解水时，两个水分子提供四个氢原子和两个氧原子，分别形成两个氢分子和一个氧分子。两种气体都要标上升箭头。配平后得$\\ce{ 2H2O } \\xrightarrow{\\text{通电}} \\ce{ 2H2↑ + O2 }\\uparrow$。",
           "required": true
         },
         {
