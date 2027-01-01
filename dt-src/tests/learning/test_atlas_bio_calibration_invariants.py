@@ -3906,6 +3906,36 @@ def test_leaf_disk_observations_separate_the_halfway_time_from_gross_photosynthe
             )
 
 
+def test_diurnal_carbon_stock_depends_on_signed_area_not_peak_rate():
+    facts, errors, why = _scenario_choices()
+    (high,) = [q for q in facts if "四个小时的整点末值" in q]
+    (total,) = [q for q in facts if "以二氧化碳净吸收量表示，四小时" in q]
+    assert high.rsplit("。", 1)[0] == total.rsplit("。", 1)[0]
+    changes = (5, 3, 1, 4)
+    values = {10 + h: sum(changes[:h]) for h in range(1, 5)}
+    assert (
+        facts[high] == f"{max(values,key=values.get)}时" and facts[total] == f"{sum(changes)}个单位"
+    )
+    (noon,) = [q for q in facts if q.startswith("午间光照仍强")]
+    assert facts[noon] == "二氧化碳供应不足" and "不能排除" in why[noon]
+    assert errors[noon] == {"叶绿素含量下降", "呼吸耗氧速率升高", "光系统活性下降"}
+    k = "h_bio.u03.t10.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if "①" not in s["ok"]]
+    assert sc["ok"] == f"{20-8}毫摩尔" and "合计" in sc["sc"]
+    tr = sp["unseen_transfer"]["steps"][-1]
+    assert tr["options"][tr["expected_answer"]] == "18时"
+    assert "24时高于0时" in tr["why_zh"] and "18时" not in tr["hints"][0]["text_zh"]
+    for step, markers in [
+        (sp["steps"][0], {"A": "叶绿素", "B": "呼吸耗氧", "C": "光系统"}),
+        (tr, {"B": "入夜", "C": "由负转正", "D": "增加最快"}),
+    ]:
+        for idx, code in step["distractor_misconceptions"].items():
+            assert (
+                markers[idx] in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -4148,11 +4178,11 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             ),
             "升温后，以二氧化碳的量计，光合固定速率增加2单位，呼吸释放速率增加4单位。其他收支不变，净积累速率如何变化？": f"降低{-net(2,4)}单位",
             "同一植株在甲温度下总光合速率与呼吸速率分别为16和3，在乙温度下分别为19和8。均按单位时间内二氧化碳的量计，其他条件相同。哪一温度下净积累速率更高，高多少？": f"甲多{net(16,3)-net(19,8)}单位",
-            "午间净光合速率下降但仍为正，有机物总量怎样变化？": "继续增加",
-            "一天中净光合速率从负转正时，存量出现什么局部极值？": "极小值",
-            "傍晚净光合速率由正转负，存量出现什么局部极值？": "极大值",
-            "估算一昼夜净积累，横轴下方的面积应怎样处理？": "作为消耗扣除",
-            "某日植物6时至18时净吸收二氧化碳，其余时间净释放，12时净吸收速率最大，一昼夜净积累为正。忽略其他物质输入输出，当日有机物存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
+            "忽略有机物转运等其他收支，以碳量表示有机物存量。午间净光合速率持续下降但仍为正，存量怎样变化？": "继续增加",
+            "只计光合与呼吸，净光合速率从负值经过零变为正值时，按碳量计的有机物存量出现什么局部极值？": "极小值",
+            "只计光合和呼吸，傍晚净光合速率从正值经过零变为负值。按碳量计的有机物存量出现什么局部极值？": "极大值",
+            "横轴为时间，纵轴为二氧化碳净吸收速率，吸收记正。估算一昼夜的碳净积累时，横轴下方的面积怎样计入？": "作为消耗扣除",
+            "一株植物从0时至24时只有6时至18时净吸收二氧化碳，其余时段净释放。12时净吸收速率最大，全天碳净积累为正。忽略其他碳交换，以有机物中的碳量计，当日存量最大约在何时？": f"{trajectory.index(max(trajectory))}时",
             "一昼夜内气相二氧化碳从500微摩尔降至420微摩尔，只有植物参与交换。净积累的碳原子有多少微摩尔？": 500
             - 420,
             "甲温室白天净积累30单位、夜间消耗10单位，乙温室白天净积累28单位、夜间消耗5单位。其他收支相同，哪一温室全天净积累较多？": f"乙多{net(28,5)-net(30,10)}单位",
@@ -5848,9 +5878,9 @@ def test_fixed_records_and_measurements():
             * 2
             - 2,
             "两组各有20片起初下沉的叶圆片。从观察开始到第5分钟末，甲组有12片浮至液面，乙组有6片浮至液面。两组其余条件相同。可直接比较哪项指标？": "第5分钟累计上浮片数",
-            "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。这四小时有机物存量何时最高？": 10
+            "某叶片10时至14时的四个小时内，每小时净吸收的二氧化碳依次为5、3、1、4个单位。按碳量比较有机物存量，忽略转运等其他收支。只比较这四个小时的整点末值，何时存量最高？": 10
             + storage.index(max(storage)),
-            "某叶片上午10时至14时每小时净吸收量依次为5、3、1、4个单位，不计有机物转运。用二氧化碳净吸收量表示，这一时段共净积累多少单位？": sum(
+            "某叶片10时至14时的四个小时内，每小时净吸收的二氧化碳依次为5、3、1、4个单位。按碳量比较有机物存量，忽略转运等其他收支。以二氧化碳净吸收量表示，四小时共净积累多少单位？": sum(
                 rates
             ),
             "同一细胞谱系中，母细胞和所跟踪的两代子细胞依次在第2、20、38小时末完成一次分裂，每次分裂期均持续1小时，各代周期相同。从第2小时分裂结束到第20小时分裂结束历时多长？": 20
@@ -6311,7 +6341,7 @@ def test_fixed_additional_contexts():
             "弱光区内叶片总光合速率与光强成正比。处理后比例系数不变，呼吸速率降至原来的一半。处理前后呼吸速率均不随光强改变，新旧补偿点都在弱光区。新补偿光强是原值的多少？": F(
                 1, 2
             ),
-            "某植物一天中有三段时间净吸收二氧化碳，合计二十毫摩尔，其余时段净释放八毫摩尔。按全天的碳收支，这株植物净增加多少毫摩尔碳原子？": 20
+            "一株植物在一天中的三个时段合计净吸收二十毫摩尔二氧化碳，其余时段合计净释放八毫摩尔二氧化碳。忽略其他碳交换，全天净增加多少毫摩尔碳原子？": 20
             - 8,
             "同步分裂的一批细胞在第零、第十二、第二十四小时各完成一次有丝分裂。若每个周期的分裂期为一小时，间期占一个周期的几分之几？": F(
                 (24 // 2) - 1, 24 // 2
