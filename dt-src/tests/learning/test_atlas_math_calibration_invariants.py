@@ -2067,7 +2067,7 @@ def test_junior_u01_reciprocals_and_order_of_operations():
 
 @pytest.mark.parametrize(
     ("subject", "unit"),
-    [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4), (_J, 5)],
+    [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4), (_J, 5), (_H, 5)],
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
@@ -7945,3 +7945,51 @@ def test_junior_u05_sample_checkpoints_use_observed_rates_as_estimates():
                 assert wrong["jm_hist_freq_vs_ratio"] == total - value
                 assert wrong["jm_stat_sample_bias_size"] == count
             assert min(abs(w - value) for w in wrong.values()) > value / 100
+
+
+def test_senior_u05_surveying_preserves_horizontal_reference_and_point_order():
+    from fractions import Fraction
+    from math import isqrt
+
+    directions = set()
+    angles = set()
+    for item in _unit_questions(_H, 5, "t09.s1", "t09.s2", "t09.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        result = Fraction(item["final_answer"])
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if ".boss08" in item["problem_id"]:
+            d = nums[-1]
+            a, b, _ = item["steps"]
+            assert Fraction(a["options"][a["expected_answer"]]) == Fraction(4, 3)
+            h = int(b["options"][b["expected_answer"]])
+            assert h == 3 * d and "同侧" in st
+            assert result == (2 * h * h if "平方" in st else 5 * d)
+        elif "塔脚" in st and "两点" in st:
+            assert "同一水平直线" in st and "忽略仪器高度" in st
+            dist, _, p, _, q = nums
+            same = "同侧" in st
+            directions.add(same)
+            assert 1 < p < q and result * (q - p if same else q + p) == dist
+        elif "仪器" in st:
+            assert "等高" in st and "仪器中心" in st
+            distance, p, q, m, n = nums
+            assert (result - Fraction(m, n)) * q == distance * p
+        elif "俯角" in st:
+            h1, *more, p, q = nums
+            h2 = more[0] if more else 0
+            assert 0 <= h2 < h1 and result * p == (h1 - h2) * q
+        elif "射线" in st:
+            theta, a, b = nums
+            angles.add(theta)
+            assert result**2 == a * a + b * b + {60: -1, 120: 1}[theta] * a * b
+            assert abs(a - b) < result < a + b
+        elif "两船" in st:
+            p, q, t = nums
+            assert "同时" in st and "匀速" in st
+            assert result**2 == (p * p + q * q) * t * t
+        else:
+            east, north = nums
+            assert result == east + north - isqrt(east * east + north * north)
+    assert directions == {True, False} and angles == {60, 120}
