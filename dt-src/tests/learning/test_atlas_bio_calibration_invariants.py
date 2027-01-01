@@ -3554,6 +3554,43 @@ def test_carbon_records_support_a_limiting_step_without_identifying_a_unique_cau
     assert evidence in str(card) and why[evidence] in str(card)
 
 
+def test_net_exchange_uses_one_respiratory_term_for_the_same_interval():
+    facts, errors, reasons = _scenario_choices()
+
+    def unique(prefix):
+        (q,) = [q for q in facts if q.startswith(prefix)]
+        return q
+
+    co2 = unique("一片叶在光下每小时净吸收五毫克")
+    o2 = unique("一株植物在光下一小时对外净释放9")
+    comparison = unique("同一叶片在相同温度下分别测量明暗")
+    series = unique("一片叶在光下每小时净吸收6毫克二氧化碳，在黑暗中")
+    assert facts[co2] == f"{(5+3)*3}毫克"
+    assert errors[co2] == {f"{x*3}毫克" for x in (5, 5 - 3, 5 + 2 * 3)}
+    assert facts[o2] == str(9 + 3) and errors[o2] == {str(x) for x in (9, 9 - 3, 9 + 2 * 3)}
+    assert facts[comparison] == "两者近似相等" and errors[comparison] == {"光下呼吸更快"}
+    assert facts[series] == f"{6*2-2}毫克" and "无需假定" in reasons[series]
+    assert "时段" in o2 and "三小时" in co2
+    k = "h_bio.u03.t08.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    (sc,) = [s for s in sp["variant_pool"]["scenarios"] if s["sc"] == co2]
+    targets = [
+        {"全天净吸收量": "全天", "总固定量": "净交换量", "呼吸释放量": "仅靠呼吸"},
+        {"15毫克": "漏掉", "6毫克": "再减一次", "33毫克": "重复计算"},
+        {"9": "漏掉", "6": "再减一次", "15": "重复计算"},
+    ]
+    for st, labels in zip([*sp["steps"], sp["unseen_transfer"]["steps"][-1]], targets, strict=True):
+        hint = st["hints"][0]["text_zh"]
+        assert "明暗呼吸近似相等" not in hint and "求总量时把" not in hint
+        for idx, code in st["distractor_misconceptions"].items():
+            wrong = st["options"][idx].format(**sc)
+            assert (
+                labels[wrong]
+                in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+            )
+    assert "补回一次" in reasons[co2] and "补回一次" in reasons[o2]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3756,9 +3793,12 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             "光照充足且不变，二氧化碳原本不足，突然增加其供应，最先加速哪一步？": "二氧化碳固定",
             "二氧化碳充足，光照是限制因素。适当增强光照后仍未达光饱和，其他条件不变。按教材模型，五碳受体的再生速率怎样变化？": "加快",
             "两组叶片原处于相同稳态。甲组仅突然遮光，乙组仅骤减二氧化碳供应至限制固定。按教材模型，只考虑各自最先受限的环节，另一环节速率暂不变。甲、乙两组五碳受体含量短时怎样变化？": "甲降乙升",
-            "绿叶光下净吸收8单位二氧化碳，呼吸放出2单位，实际固定多少单位？": 8 + 2,
-            "总光合产氧12单位，同时呼吸耗氧3单位，对外净释放几单位氧气？": net(12, 3),
-            "光照下植物每小时净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。每小时光合作用实际产生多少毫摩尔氧气？": 9
+            "一段时间内，绿叶光下净吸收8单位二氧化碳，呼吸释放2单位二氧化碳。忽略其他收支，光合作用共固定多少单位二氧化碳？": 8
+            + 2,
+            "同一叶片一小时内光合作用产生12单位氧气，同时呼吸消耗3单位氧气。只计这两项，叶片对外净释放多少单位氧气？": net(
+                12, 3
+            ),
+            "一株植物在光下一小时对外净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。只计光合和呼吸，此时段光合作用共产生多少毫摩尔氧气？": 9
             + 3,
             "某叶片每小时净吸收10毫克二氧化碳、呼吸释放4毫克，实际固定多少毫克？": 10 + 4,
             "按二氧化碳合成葡萄糖的总反应，固定12摩尔二氧化碳相当于几摩尔葡萄糖？": 12 // 6,
@@ -5480,9 +5520,9 @@ def test_fixed_records_and_measurements():
             * F(6, 6),
             "酵母菌仅以葡萄糖为呼吸底物，一段时间内消耗氧气4个单位，释放二氧化碳7个单位，均按物质的量计。酒精发酵部分产生多少单位乙醇？": 7
             - 4 * F(6, 6),
-            "一片叶在光下每小时净吸收6毫克二氧化碳，同温黑暗中每小时释放2毫克，假定光下呼吸与暗中相同。该叶光下每小时总固定多少毫克二氧化碳？": 6
+            "一片叶在光下每小时净吸收6毫克二氧化碳，在同温黑暗中每小时释放2毫克二氧化碳。只计光合和呼吸，假定明暗呼吸速率相同。光下每小时共固定多少毫克二氧化碳？": 6
             + 2,
-            "一片叶在光下每小时净吸收6毫克二氧化碳，同温黑暗中每小时释放2毫克，假定光下呼吸与暗中相同。照光两小时后再置于黑暗一小时，各段速率不变，共净吸收多少毫克二氧化碳？": 6
+            "一片叶在光下每小时净吸收6毫克二氧化碳，在黑暗中每小时释放2毫克二氧化碳。各段速率不变。照光两小时后再置于黑暗一小时，三小时共净吸收多少毫克二氧化碳？": 6
             * 2
             - 2,
             "两组叶圆片数相同，甲乙在第5分钟分别上浮12片和6片，记录中没有测量圆片间隙内的气体体积。可直接比较哪项指标？": "第5分钟累计上浮片数",
@@ -5942,7 +5982,7 @@ def test_fixed_additional_contexts():
             "某组织一小时内消耗氧气十毫摩尔，释放二氧化碳八毫摩尔，忽略气体溶解和其他过程。按二氧化碳释放量与耗氧量之比计算的呼吸商是多少？": F(
                 8, 10
             ),
-            "某叶片在光下每小时净吸收五毫克二氧化碳，同时呼吸每小时释放三毫克二氧化碳。若两速率持续三小时，期间总固定量是多少毫克？": (
+            "一片叶在光下每小时净吸收五毫克二氧化碳，呼吸同时每小时释放三毫克二氧化碳。只计光合和呼吸，两速率保持三小时。这段时间光合作用共固定多少毫克二氧化碳？": (
                 5 + 3
             )
             * 3,
