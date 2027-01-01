@@ -152,9 +152,7 @@ class LLMClientConfig:
                 if str(item.model or "").strip():
                     normalized_fallbacks.append(item)
             elif item is not None and str(getattr(item, "model", None) or "").strip():
-                normalized_fallbacks.append(
-                    type(self).from_config(item, include_fallbacks=False)
-                )
+                normalized_fallbacks.append(type(self).from_config(item, include_fallbacks=False))
         object.__setattr__(self, "fallback_configs", tuple(normalized_fallbacks))
         # Same rule as LLMConfig: an explicit ``api_format`` decides
         # ``wire_api``; a caller that only knows ``wire_api`` gets the format
@@ -299,8 +297,12 @@ class _KeyRotatingCompletions:
             except Exception as exc:
                 from deeptutor.services.llm.error_mapping import http_status, retry_after_seconds
 
-                if (http_status(exc) != 429 or getattr(exc, "retryable", None) is False
-                        or getattr(exc, "stream_opened", False) or getattr(exc, "partial_response", False)):
+                if (
+                    http_status(exc) != 429
+                    or getattr(exc, "retryable", None) is False
+                    or getattr(exc, "stream_opened", False)
+                    or getattr(exc, "partial_response", False)
+                ):
                     raise
                 self._key_pool.mark_429(api_key, retry_after_s=retry_after_seconds(exc))
                 if attempt == attempts - 1:
@@ -669,10 +671,6 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                 )
             elif requested_effort is not None:
                 view = preserve_failover_reasoning_effort(requested_effort, view)
-            resolved = _build_openai_client(view, disable_ssl_verify=None)
-            target = instrument_client(
-                resolved, model=view.model or "", provider=view.binding, config=view
-            )
             request = dict(kwargs)
             tokens = request.pop("max_tokens", None) or request.pop("max_completion_tokens", None)
             # A fallback can have a smaller window than the admitted route.
@@ -699,11 +697,7 @@ def build_openai_client(config: LLMClientConfig) -> Any:
             )
             if "extra_body" in request and isinstance(request["extra_body"], dict):
                 old_body_keys = set((old_extra.get("extra_body") or {}).keys())
-                body = {
-                    k: v
-                    for k, v in request["extra_body"].items()
-                    if k not in old_body_keys
-                }
+                body = {k: v for k, v in request["extra_body"].items() if k not in old_body_keys}
                 if body:
                     request["extra_body"] = body
                 else:
@@ -734,11 +728,17 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                 capabilities=view.capabilities,
             )
             merged_request = {**request, **resolved_params, "model": view.model}
+            # No transport is needed until the alternate request fits. Once
+            # created, we own it even if installing the usage meter fails.
+            resolved = _build_openai_client(view, disable_ssl_verify=None)
 
             async def _close_resolved() -> None:
                 await _close_client(resolved)
 
             try:
+                target = instrument_client(
+                    resolved, model=view.model or "", provider=view.binding, config=view
+                )
                 if apply_trial_quota or is_failover:
                     result = await invoke_with_trial_quota(
                         view, target.chat.completions.create, **merged_request
@@ -1102,7 +1102,16 @@ class _ProviderOpenAIStream:
             return
         fields = getattr(response, "provider_specific_fields", None) or {}
         emitted = self._emitted_content or self._emitted_reasoning or self._emitted_tool_args
-        if any(k in fields for k in ("status_code", "retryable", "retry_after", "stream_opened", "partial_response")):
+        if any(
+            k in fields
+            for k in (
+                "status_code",
+                "retryable",
+                "retry_after",
+                "stream_opened",
+                "partial_response",
+            )
+        ):
             from deeptutor.services.llm.error_mapping import map_response_error
 
             failure = map_response_error(response, interrupted=emitted)
