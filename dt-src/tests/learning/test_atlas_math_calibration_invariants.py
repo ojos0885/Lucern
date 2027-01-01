@@ -7763,3 +7763,72 @@ def test_junior_u05_purchase_checkpoints_verify_neighbors_and_exact_divisibility
             assert ("jm_ineq_endpt_open_closed" in wrong) == exact
             assert not re.search(r"\d\.\d", card.explanation_en)
     assert len(outcomes) == 4
+
+
+def test_senior_u05_acute_triangle_bounds_and_cyclic_quadrilaterals():
+    from fractions import Fraction
+
+    interior = set()
+    third = 0
+    cyclic = 0
+    for item in _unit_questions(_H, 5, "t10.s1", "t10.s2", "t10.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        answer = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        nums = list(map(int, re.findall(r"\d+", st)))
+        if ".boss05" in item["problem_id"]:
+            n = nums[0]
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == 4 * n * n
+            assert 4 * Fraction(b["options"][b["expected_answer"]]) == 3 * n * n
+            if "最小值" in st:
+                median_sq = int(answer)
+                assert 2 * (median_sq - 1) <= n * n < 2 * median_sq
+                base_sq = 4 * (n * n - median_sq)
+            else:
+                base_sq = int(answer)
+                assert base_sq + 1 == 2 * n * n and "可取" in work
+            assert 0 < base_sq < 2 * n * n
+        elif "平分线" in st:
+            a, b, c = nums
+            assert "面积比" in work
+            assert int(answer) * (a + b) == a * c and c > a + b
+        elif "斜边" in st:
+            a, b = nums
+            assert a * a + b * b == 4 * Fraction(answer) ** 2
+        elif "中线" in st:
+            a, b = nums
+            assert a * a == Fraction(answer) ** 2 + Fraction(b * b, 4)
+        elif "两边都为" in st:
+            n = nums[0]
+            assert answer == rf"$0<t<{n}\sqrt2$"
+            assert "左端" in work and "右端" in work
+        elif "锐角三角形中" in st:
+            n = nums[0]
+            assert 0 < n < 90 and answer == rf"${90 - n}^\circ<B<90^\circ$"
+            assert "直角" in work
+        elif "锐角" in st:
+            a, b = nums[:2]
+            assert 0 < a < b and "第三边" in st
+            left, right = b * b - a * a, b * b + a * a
+            assert answer == rf"${left}<t^2<{right}$"
+            assert (b - a) ** 2 < left < right < (b + a) ** 2
+            assert "直角" in work
+            third += 1
+        elif "angle ABC" in st:
+            assert "依次" in st and nums[0] + int(answer) == 180
+            interior.add(int(answer) > 90)
+        elif "距离" in st:
+            d, p, q = nums
+            assert "凸" in st and "两侧" in work and 2 * int(answer) == d * (p + q)
+        elif "矩形" in st:
+            a, b = nums
+            assert int(answer) == a * a + b * b
+        else:
+            p, q = nums
+            assert "依次" in st and "托勒密" in work and p < q < 3 * p
+            assert int(answer) == p * p + p * q
+            cyclic += 1
+    assert interior == {True, False} and third and cyclic
