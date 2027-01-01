@@ -4927,18 +4927,19 @@ def _normalize_linalg_literal(raw: str) -> str:
     return normalize_colloquial_math(raw, math_scripts=True)[0]
 
 
-def _strip_optional_matrix_lhs(s: str) -> str:
-    """Strip optional single matrix LHS label like `A^T = ...` or `B = ...`."""
-    if "=" not in s or s.count("=") != 1:
-        return s
+def _matrix_assignment(s: str) -> tuple[str, str]:
+    """An omitted target is allowed. A named target includes the subscript and operation."""
+    if s.count("=") != 1:
+        return "", s
     lhs, rhs = s.split("=", 1)
-    lhs_c = re.sub(r"[\s$]+", "", lhs)
-    if re.fullmatch(
-        r"(?:\\(?:mathbf|mathrm|boldsymbol)\{[A-Z]\}|[A-Z](?:_[0-9]+)?)(?:\^\{?(?:-1|[Tt]|\\top|\*|H)\}?)?",
-        lhs_c,
-    ):
-        return rhs.strip()
-    return s
+    name = re.sub(r"[\s$]+", "", lhs)
+    name = re.sub(r"\\(?:mathbf|mathrm|boldsymbol)\{([A-Z])\}", r"\1", name)
+    name = re.sub(r"_\{(\d+)\}", r"_\1", name)
+    name = re.sub(r"\^\{(-1|[TtH*]|\\top)\}", r"^\1", name)
+    name = name.replace(r"^\top", "^T").replace("^t", "^T")
+    if re.fullmatch(r"[A-Z](?:_\d+)?(?:\^(?:-1|T|\*|H))?", name):
+        return name, rhs.strip()
+    return "", s
 
 
 _MATH_PUNCTUATION = str.maketrans("（）［］【】，；−", "()[][],;-")
@@ -5076,7 +5077,7 @@ def _read_matrix_literal(raw: str, deadline: float) -> Any:
     if not s or len(s) > 4096:
         return None
     s = s.translate(_MATH_PUNCTUATION).replace(r"\left", "").replace(r"\right", "")
-    s = _strip_optional_matrix_lhs(s)
+    _, s = _matrix_assignment(s)
     if s.startswith((r"[\begin{", r"(\begin{")) and (s[0], s[-1]) in {("[", "]"), ("(", ")")}:
         s = s[1:-1].strip()
 
@@ -7595,6 +7596,16 @@ def verify_linalg_answer(
     if me is not None and me.cols == 1 and ma is None and bare_checker == "check_rref_solution":
         ma = parse_vector_or_multiset_literal(ans_norm, sp)
     if me is not None and ma is not None:
+        label_e, _ = _matrix_assignment(exp_norm)
+        label_a, _ = _matrix_assignment(ans_norm)
+        if label_e and label_a and label_e != label_a:
+            return _sv_fail(
+                primary_code,
+                details="矩阵名称、下标或运算标记与参考答案不一致。",
+                tier="stem_univ_linalg",
+                expected_answer=exp_raw,
+                zh=zh,
+            )
         if me.shape != ma.shape:
             return _sv_fail(
                 "ul_matmul_dim_mismatch",
