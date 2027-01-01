@@ -7290,3 +7290,103 @@ def test_junior_u05_multiplier_checkpoints_exclude_zero_before_division():
                 end = int(re.search(r"x<(-\d+)", card.correct_zh)[1])
                 assert -k * end + 1 == rhs and -k * (end - 1) + 1 > rhs
                 assert errors["jm_ineq_endpt_open_closed"] == rf"$x\le {end}$"
+
+
+def test_senior_u05_cosine_rule_requires_nondegeneracy_and_signed_projections():
+    from fractions import Fraction
+
+    invalid = set()
+    types = set()
+    maxima = set()
+    hypotenuse = set()
+    for item in _unit_questions(_H, 5, "t06.s1", "t06.s2", "t06.s3", "t07.s3"):
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        result = item["final_answer"]
+        work = item["steps"][-1]["action_zh"]
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        a, b = nums[:2]
+        if ".boss06" in item["problem_id"]:
+            one, two, _ = item["steps"]
+            assert int(one["options"][one["expected_answer"]]) == -a * b
+            sq = int(two["options"][two["expected_answer"]])
+            assert sq == a * a + b * b + a * b
+            if "面积" in st:
+                assert 16 * int(result) == 3 * a * a * b * b
+            else:
+                assert 3 * Fraction(result) == sq and "正弦" in work
+        elif "三条线段" in st:
+            c = nums[2]
+            types.add(result)
+            assert 0 < a <= b <= c
+            if a + b <= c:
+                invalid.add(c > a + b)
+                assert result == "无法围成" and ("共线" if c == a + b else "短于") in work
+            else:
+                d = a * a + b * b - c * c
+                assert result == (
+                    "钝角三角形" if d < 0 else "直角三角形" if d == 0 else "锐角三角形"
+                )
+        elif "最大角" in st or "内角" in st:
+            if "三边" in st:
+                assert a <= b <= nums[2]
+                sq = nums[2] ** 2
+                maxima.add(int(result))
+            else:
+                sq = nums[-1]
+            assert (b - a) ** 2 < sq < (a + b) ** 2
+            assert a * a + b * b - sq == {60: a * b, 90: 0, 120: -a * b}[int(result)]
+        elif "最大值" in st:
+            assert "a=b" in work or "等边三角形" in work or "等腰直角三角形" in work
+            assert int(result) * (1 if a == 60 else 2) == b * b
+        elif "最小值" in st:
+            assert int(result) ** 2 == a and ("a=b" in work or "等边" in work)
+        elif "几个" in st:
+            assert "全等" in st and int(result) == int(a > b)
+            hypotenuse.add((a > b) - (a < b))
+        elif "射影" in st:
+            if a < 0:
+                assert int(result) == a + b > 0 and "钝角" in work and "外" in work
+            else:
+                assert b == 60 and 2 * int(result) == a + 2 * nums[2]
+        elif "求边" in st:
+            assert a > b > 0 and int(result) ** 2 == a * a - b * b
+        else:
+            angle = nums[2]
+            assert int(result) == a * a + b * b + (a * b if angle == 120 else -a * b)
+            if angle == 120:
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(a * a + b * b - a * b): "hm_trig_quadrant_sign",
+                        str(a * a + b * b): "hm_law_cos_sign_or_2ab_err",
+                        str((a + b) ** 2): "domain_boundary_omitted",
+                    },
+                )
+    assert invalid == {True, False}
+    assert maxima == {60, 90, 120} and len(types) == 4 and hypotenuse == {-1, 0, 1}
+
+
+def test_senior_u05_cosine_checkpoints_span_sign_zero_and_positive():
+    kinds = set()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.m5.k5", unseen):
+            assert card.correct_zh == card.correct_en and all(
+                z == e for z, e, _ in card.distractors
+            )
+            x, y, t = map(int, re.findall(r"=(\d+)", card.stem_zh))
+            answer = int(card.correct_zh.strip("$").removesuffix(r"^\circ"))
+            if unseen:
+                assert t in (60, 120)
+                sign = 1 if t == 60 else -1
+                assert answer == x * x + y * y - sign * x * y
+                opts = {k: int(z.strip("$")) for z, e, k in card.distractors}
+                assert opts["hm_trig_quadrant_sign"] == x * x + y * y + sign * x * y
+                assert opts["domain_boundary_omitted"] == (x + y) ** 2
+            else:
+                assert 0 < x <= y <= t < x + y
+                assert x * x + y * y - t * t == {60: x * y, 90: 0, 120: -x * y}[answer]
+                assert "非退化" in card.explanation_zh and "nondegenerate" in card.explanation_en
+                kinds.add(answer)
+    assert kinds == {60, 90, 120}

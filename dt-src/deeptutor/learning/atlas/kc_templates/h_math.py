@@ -875,35 +875,44 @@ def _hm_m5_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _hm_m5_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6))
+        n = rng.choice((2, 3, 4, 5, 6, 7))
+        theta = rng.choice((60, 120))
+        q, p = 5 * n * n, 2 * n * n
+        cross = p if theta == 60 else -p
+        cosine = r"\frac{1}{2}" if theta == 60 else r"-\frac{1}{2}"
+        given = rf"b={n},\ c={2 * n},\ A={theta}^\circ"
+        result = rf"a^2=b^2+c^2-2bc\cos A={q}-({cross})={q - cross}"
         return _math_choices(
-            stem_zh=rf"在 $\triangle ABC$ 中，$b={n}$，$c={2 * n}$，夹角 $A=120^\circ$。求边长 $a$ 的平方。",
-            stem_en=rf"In $\triangle ABC$, $b={n}$ and $c={2 * n}$ enclose $A=120^\circ$. Find $a^2$.",
-            choices=(rf"{7 * n * n}", rf"{3 * n * n}", rf"{5 * n * n}", rf"{9 * n * n}"),
-            explanation_zh=rf"由余弦定理，$a^2=b^2+c^2-2bc\cos A={5 * n * n}+{2 * n * n}={7 * n * n}$，其中 $\cos120^\circ=-1/2$。",
-            explanation_en=rf"Since $\cos120^\circ=-1/2$, the cosine rule gives $a^2=b^2+c^2-2bc\cos A={7 * n * n}$.",
+            stem_zh=rf"在 $\triangle ABC$ 中，${given}$，求 $a^2$。",
+            stem_en=rf"In $\triangle ABC$, ${given}$. Find $a^2$.",
+            choices=tuple(map(str, (q - cross, q + cross, (3 * n) ** 2, q))),
+            explanation_zh=rf"夹角的余弦为 $\cos A={cosine}$。由余弦定理，${result}$。",
+            explanation_en=rf"The included angle gives $\cos A={cosine}$. The cosine rule yields ${result}$.",
             misc_codes=(
                 "hm_trig_quadrant_sign",
-                "hm_vector_angle_origin",
+                "domain_boundary_omitted",
                 "hm_law_cos_sign_or_2ab_err",
             ),
         )
-    scale = rng.choice([1, 2, 3])
-    a, b, c = (3 * scale, 5 * scale, 7 * scale)
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，三边长分别为 $a={a}, b={b}, c={c}$，则最大角 $C$ 的度数为：",
-        stem_en=f"A triangle has sides $a={a}, b={b}, c={c}$. Find the largest angle $C$:",
-        correct_zh="$120^\\circ$",
-        correct_en="$120^\\circ$",
-        distractors_zh=["$60^\\circ$", "$150^\\circ$", "$135^\\circ$"],
-        distractors_en=["$60^\\circ$", "$150^\\circ$", "$135^\\circ$"],
-        explanation_zh=f"由余弦定理 $\\cos C = \\frac{{{a}^2+{b}^2-{c}^2}}{{2\\cdot {a}\\cdot {b}}} = -\\frac{{1}}{{2}}$，故 $C = 120^\\circ$。",
-        explanation_en=f"Law of Cosines gives $\\cos C = \\frac{{{a}^2+{b}^2-{c}^2}}{{2({a})({b})}} = -1/2$, so $C = 120^\\circ$.",
-        misc_codes=(
-            "hm_law_cos_sign_or_2ab_err",
-            "hm_trig_quadrant_sign",
-            "hm_tri_acute_cond_incomplete",
-        ),
+    n = rng.choice((1, 2, 3, 4))
+    a, b, c, theta = rng.choice(
+        ((3 * n, 3 * n, 3 * n, 60), (3 * n, 4 * n, 5 * n, 90), (3 * n, 5 * n, 7 * n, 120))
+    )
+    given = rf"a={a},\ b={b},\ c={c}"
+    calc = rf"\cos C=\frac{{{a}^2+{b}^2-{c}^2}}{{2\cdot {a}\cdot {b}}}={fmt_frac(Fraction(a * a + b * b - c * c, 2 * a * b))}"
+    if theta == 90:
+        errors = (60, 120, 45)
+        codes = ("hm_law_cos_sign_or_2ab_err", "hm_trig_quadrant_sign", "formula_misapplied")
+    else:
+        errors = (180 - theta, 90, 30)
+        codes = ("hm_trig_quadrant_sign", "hm_law_cos_sign_or_2ab_err", "formula_misapplied")
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，三边长为 ${given}$。角 $C$ 是多少度？",
+        stem_en=rf"In $\triangle ABC$ the sides are ${given}$. How many degrees is angle $C$?",
+        choices=tuple(map(str, (theta, *errors))),
+        explanation_zh=rf"最长边 $c$ 满足 ${c}<{a}+{b}$，三角形非退化。由 ${calc}$ 及 $0^\circ<C<180^\circ$，得 $C={theta}^\circ$。",
+        explanation_en=rf"The longest side satisfies ${c}<{a}+{b}$, so the triangle is nondegenerate. Since ${calc}$ and $0^\circ<C<180^\circ$, we have $C={theta}^\circ$.",
+        misc_codes=codes,
     )
 
 
