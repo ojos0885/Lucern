@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
+import { lstat, readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
 import path from 'node:path';
 import { pruneUpgradeBackups } from './backup-maintenance.mjs';
 import { withRuntimeLease } from './bundles.mjs';
@@ -19,15 +19,19 @@ async function readJsonSafe(filePath) {
   }
 }
 
+async function readCacheDirectory(target) {
+  try {
+    // The cache root can itself be a junction even if its parent is not.
+    if (!(await lstat(target)).isDirectory()) return [];
+    return await readdir(target, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
 async function dirSizeBytes(target) {
   let total = 0;
-  let entries;
-  try {
-    entries = await readdir(target, { withFileTypes: true });
-  } catch {
-    return 0;
-  }
-  for (const entry of entries) {
+  for (const entry of await readCacheDirectory(target)) {
     const full = path.join(target, entry.name);
     if (entry.isDirectory()) total += await dirSizeBytes(full);
     else if (entry.isFile()) {
@@ -194,31 +198,37 @@ export async function gcElectronPartitionCaches(
   { freeBytes = Infinity, clearPartitionCache = async () => {} } = {},
 ) {
   const partitionsDir = path.join(userRoot, 'Partitions');
-  const entries = await readdir(partitionsDir, { withFileTypes: true }).catch(() => []);
   const cleared = [];
   const lowDisk = freeBytes < 5 * GB;
+  let coreBytes = 0;
   let videoBytes = 0;
   const videoPartitions = [];
+  const directories = new Map();
 
-  for (const entry of entries) {
+  for (const entry of await readCacheDirectory(partitionsDir)) {
     if (!entry.isDirectory()) continue;
-    const cacheDirs = [
-      path.join(partitionsDir, entry.name, 'Cache'),
-      path.join(partitionsDir, entry.name, 'Code Cache'),
-    ];
-    let size = 0;
-    for (const dir of cacheDirs) size += await dirSizeBytes(dir);
-    if (entry.name === 'persist_deeptutor') {
-      if (size > 300 * MB || (lowDisk && size > 64 * MB)) {
-        await clearPartitionCache('persist:deeptutor');
-        cleared.push('persist:deeptutor');
-      }
-    } else if (entry.name.startsWith('persist_learning-video-')) {
+    // Electron strips "persist:" on disk. Use the prefixed alias only if the
+    // native directory is absent, so stale caches cannot trigger a live clear.
+    const folder = normalize(entry.name);
+    const name = folder.replace(/^persist_/, '');
+    if (name !== 'deeptutor' && !/^learning-video-[a-f0-9]{24}$/.test(name)) continue;
+    if (folder === name || !directories.has(name)) directories.set(name, entry.name);
+  }
+  for (const [name, folder] of directories) {
+    const root = path.join(partitionsDir, folder);
+    const size = await dirSizeBytes(path.join(root, 'Cache')) + await dirSizeBytes(path.join(root, 'Code Cache'));
+    if (name === 'deeptutor') {
+      coreBytes = size;
+    } else {
       videoBytes += size;
-      videoPartitions.push('persist:' + entry.name.slice('persist_'.length));
+      videoPartitions.push('persist:' + name);
     }
   }
-  if (videoPartitions.length && (videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB))) {
+  if (coreBytes > 300 * MB || (lowDisk && coreBytes > 64 * MB)) {
+    await clearPartitionCache('persist:deeptutor');
+    cleared.push('persist:deeptutor');
+  }
+  if (videoBytes > 400 * MB || (lowDisk && videoBytes > 64 * MB)) {
     for (const partition of videoPartitions) {
       await clearPartitionCache(partition);
       cleared.push(partition);
