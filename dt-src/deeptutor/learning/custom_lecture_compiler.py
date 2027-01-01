@@ -1449,11 +1449,18 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                         if has_tan
                         else []
                     ),
-                    "visible = window",
-                    "for term, rule in domain_terms:",
-                    "    part = 1/term if rule == 'nonzero' else term",
-                    f"    domain = sp.calculus.util.continuous_domain(part, {var}, window)",
-                    "    visible = domain if visible == window else visible.intersect(domain)",
+                    "def real_domain(region):",
+                    "    valid = region",
+                    "    for term, rule in domain_terms:",
+                    "        part = 1/term if rule == 'nonzero' else term",
+                    # continuous_domain treats simplified constants like zoo or
+                    # I*pi as continuous, even when no real input is admissible.
+                    "        if part.is_real is False or part.has(sp.I, sp.zoo, sp.nan):",
+                    "            return sp.S.EmptySet",
+                    f"        domain = sp.calculus.util.continuous_domain(part, {var}, region)",
+                    "        valid = domain if valid == region else valid.intersect(domain)",
+                    "    return valid",
+                    "visible = real_domain(window)",
                     "parts = visible.args if visible.is_Union else (visible,)",
                     *(["if dense_periods:", "    parts = ()"] if has_tan else []),
                     "intervals = sorted([p for p in parts if p.is_Interval], key=lambda p: p.start)",
@@ -1525,6 +1532,15 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
                 "    'curve_points': curve_pts,",
                 *(["    'curve_breaks': breaks,"] if restrict_plot else []),
                 "    'x_range': [x_min, x_max],}",
+                # No interval in the plot does not prove the real domain empty.
+                *(
+                    [
+                        "if visible.is_finite_set is not False and real_domain(sp.S.Reals).is_finite_set is not False:",
+                        "    out = None",
+                    ]
+                    if restrict_plot
+                    else []
+                ),
                 f"print({_FACT_PREFIX!r} + repr(out))",
             ]
         )

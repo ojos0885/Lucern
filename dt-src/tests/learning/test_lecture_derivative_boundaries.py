@@ -480,3 +480,54 @@ async def test_plot_and_point_checks_share_the_original_domain_in_the_bounded_wo
         xs = [p[0] for p in curve.points]
         assert min(xs) >= 1
         assert max(xs) < 2 or min(xs) > 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "1/(x-x)",
+        "x/(x-x)",
+        "x+0/0",
+        "log(-1)+x",
+        "x+log(-1)-log(-1)",
+        "log(-x^2)",
+        "sqrt(-x^2-1)",
+        "sqrt(-x^2-1)-sqrt(-x^2-1)+x^2",
+        "sqrt(-x^2)-sqrt(-x^2)+x^2",
+        "sqrt(x-1)+sqrt(-x)",
+        "x^2+log(x)+log(-x)",
+        "x^2+sqrt(x)+sqrt(-x)",
+    ],
+)
+async def test_a_real_derivative_badge_requires_a_nonempty_domain_interior(expr):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的导数与驻点。")
+    facts, spec = await lecture.compute_verified_fact_sheet(req)
+    assert not facts.sympy_verified, facts.verification_summary
+    assert facts.verification_mode == "unverified_error"
+    assert spec is None and not facts.computed_values
+    assert not facts.expressions and not facts.key_coordinates
+    quiz = lecture._build_quick_check_from_facts(
+        facts, kc_id="k", frame_id="f", board_id="b", language="zh", step_role="final"
+    )
+    assert quiz.check_id.endswith("_qc_concept") and not quiz.sympy_expr
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "sqrt(x-10)",
+        "sqrt(x-10)-sqrt(x-10)+x^2",
+        "log(-x-100)",
+        "sqrt(x-8)-sqrt(9-x)",
+    ],
+)
+async def test_empty_plotting_window_keeps_a_valid_derivative_outside_the_window(expr):
+    req = lecture.CustomLectureRequest(question_text=f"求函数 $f(x)={expr}$ 的导数。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified, facts.verification_summary
+    assert facts.computed_values["derivative"]
+    assert not facts.computed_values["curve_points"]
+    chart = lecture._build_sympy_micro_chart(facts, "zh", frame_id="f")
+    assert chart and chart.chart_type == "formula_anatomy_card"
