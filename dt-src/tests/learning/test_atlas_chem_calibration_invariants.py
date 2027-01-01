@@ -3133,6 +3133,22 @@ def test_intro_laboratory_first_clues_follow_the_shuffled_pairings():
         assert any(key in q and all(term in tip for term in terms) for q, tip in hints.items()), key
 
 
+def test_air_reaction_hints_separate_rates_volumes_and_observations():
+    hints = _check_first_chemistry_clues(JUNIOR, "u02")
+    assert len(hints) == 157
+    for q, terms in (
+        ("气体温度仍高", ("空间", "水")),
+        ("每秒通过的气泡数", ("气泡", "体积")),
+        ("液态空气分离制氧", ("微粒", "新物质")),
+        ("观察仓内", ("每秒", "大小")),
+        ("回收固体后未干燥", ("称到", "湿")),
+        ("起初气泡多", ("最初", "累计")),
+    ):
+        assert any(
+            q in prompt and all(term in tip for term in terms) for prompt, tip in hints.items()
+        ), q
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
