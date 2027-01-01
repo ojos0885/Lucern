@@ -4518,6 +4518,24 @@ def test_heredity_and_evolution_hints_preserve_the_observation_to_claim_step():
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_homeostasis_hints_prompt_controls_and_paths_without_identifying_the_signals():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u08"] == 4528
+    assert not problems["u08"], sorted(problems["u08"])[:6]
+    examples = {
+        "t01.s4": ["起始读数", "变化"],
+        "t04.s1": ["膜外", "驱动力"],
+        "t09.s4": ["上游输入", "下游"],
+        "t11.s2": ["释放", "感觉"],
+    }
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u08." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
