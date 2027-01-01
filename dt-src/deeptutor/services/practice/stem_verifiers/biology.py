@@ -395,6 +395,15 @@ def _compare_numeric_with_unit(
     fa, ua = _parse_fraction_with_unit(ans_norm)
     if fe is None or fa is None:
         return None
+    return _compare_parsed_values((fe, ue), (fa, ua))
+
+
+def _compare_parsed_values(
+    expected: tuple[Fraction, str],
+    actual: tuple[Fraction, str],
+) -> tuple[bool, Fraction, Fraction, bool]:
+    fe, ue = expected
+    fa, ua = actual
     ue_norm = _norm_bio_unit(ue)
     ua_norm = _norm_bio_unit(ua)
     if not ue_norm or not ua_norm or ue_norm == ua_norm:
@@ -409,37 +418,54 @@ def _compare_numeric_with_unit(
     return (False, fe, fa, True)
 
 
-def _parse_numeric_tuple_or_interval(raw: str) -> tuple[str, list[Fraction]] | None:
-    """Parse closed/open intervals `[2, 4]` or comma/顿号-separated numeric lists `4000, 1500`."""
-    s = _strip_latex_wrappers(raw)
+def _same_numeric_group(
+    expected: list[tuple[Fraction, str]], actual: list[tuple[Fraction, str]]
+) -> bool:
+    return len(expected) == len(actual) and all(
+        _compare_parsed_values(left, right)[0] for left, right in zip(expected, actual, strict=True)
+    )
+
+
+def _parse_numeric_tuple_or_interval(raw: str) -> tuple[str, list[tuple[Fraction, str]]] | None:
+    """Keep every field, bracket and unit when reading a numeric group."""
+    if not isinstance(raw, str) or len(raw) > 4096:
+        return None
+    s = raw.strip().translate(str.maketrans("（）［］，；", "()[],;"))
+    if s.startswith("$") and s.endswith("$"):
+        s = s[1:-1].strip()
+    s = s.replace(r"\left", "").replace(r"\right", "").replace("−", "-")
     if not s:
         return None
-    kind = "tuple"
-    inner = s
-    if (s.startswith("[") and s.endswith("]")) or (s.startswith("(") and s.endswith(")")):
-        kind = f"{s[0]}{s[-1]}"
-        inner = s[1:-1].strip()
-    elif re.search(r"[~～]|(?:\d|%)\s*[-–—]\s*\d", s) and "," not in s and "，" not in s:
-        ep = [p.strip() for p in re.split(r"\s*(?:[~～]|[-–—])\s*", s) if p.strip()]
-        if len(ep) == 2:
-            v0, v1 = _parse_fraction(ep[0]), _parse_fraction(ep[1])
-            if v0 is not None and v1 is not None:
-                return "[]", [v0, v1]
-        return None
-    elif "," not in s and "，" not in s and "、" not in s:
-        return None
 
-    parts = [p.strip() for p in re.split(r"[,，、]", inner) if p.strip()]
-    if len(parts) < 2:
-        return None
-    vals: list[Fraction] = []
-    for part in parts:
-        # Handle simple `k * var` symbolic intervals only if pure numeric
-        f = _parse_fraction(part)
-        if f is None:
+    kind = "tuple"
+    if s[0] in "([" and s[-1] in ")]":
+        kind = s[0] + s[-1]
+        parts = re.split(r"[,;、]", s[1:-1])
+    elif re.search(r"[,;、]", s):
+        parts = re.split(r"[,;、]", s)
+    elif re.search(r"[~～]", s):
+        kind = "[]"
+        parts = re.split(r"[~～]", s)
+        if len(parts) != 2:
             return None
-        vals.append(f)
-    return kind, vals
+    else:
+        # The minus signs in a signed range are part of the endpoints.
+        endpoint = rf"({_DECIMAL_LITERAL}\s*[%％]?)"
+        match = re.fullmatch(rf"{endpoint}\s*[-–—]\s*{endpoint}", s)
+        if not match:
+            return None
+        kind = "[]"
+        parts = [match[1], match[2]]
+
+    if not 2 <= len(parts) <= 64 or (kind in {"[)", "(]"} and len(parts) != 2):
+        return None
+    values = []
+    for text in parts:
+        val, unit = _parse_fraction_with_unit(text.strip())
+        if val is None:
+            return None
+        values.append((val, unit))
+    return kind, values
 
 
 def _canonical_pair(a: str, b: str) -> str:
@@ -1648,8 +1674,8 @@ def _parse_labeled_or_unlabeled_ratio(
     # Do not chop multi-clause Chinese sentences containing ':'
     if "；" in s or ";" in s:
         return None, None
-    parts = [p.strip() for p in re.split(r"[:：]", s) if p.strip()]
-    if len(parts) < 2:
+    parts = [p.strip() for p in re.split(r"[:：]", s)]
+    if not 2 <= len(parts) <= 64 or not all(parts):
         return None, None
 
     parsed_parts = [_parse_fraction_with_unit(p) for p in parts]
@@ -2444,7 +2470,7 @@ def _check_double_digest_answer(exp_raw: str, ans_raw: str, zh: bool) -> StemVer
     et = _parse_numeric_tuple_or_interval(exp_raw)
     at = _parse_numeric_tuple_or_interval(ans_raw)
     if et is not None and at is not None and et[0] == "tuple" and at[0] == "tuple":
-        if et[1] == at[1]:
+        if _same_numeric_group(et[1], at[1]):
             return _sv_ok("凝胶电泳条带长度列表（降序）完全正确。", exp_raw, ans_raw)
         return _sv_fail(
             "hb_pcr_cycle_count_electro_err",
@@ -2737,7 +2763,7 @@ def _run_specific_bio_checker(
     et = _parse_numeric_tuple_or_interval(exp_raw)
     at = _parse_numeric_tuple_or_interval(ans_raw)
     if et is not None and at is not None:
-        if et == at:
+        if et[0] == at[0] and _same_numeric_group(et[1], at[1]):
             return _sv_ok("区间或数值元组完全匹配。", exp_raw, ans_raw)
         err_c = (
             "hb_division_isotope_track_err"
