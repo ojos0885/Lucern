@@ -7053,3 +7053,116 @@ def test_junior_u05_transport_unit_prices_and_whole_groups():
             price, paid = vals
             assert 8 * (price - n) + 9 * n == 10 * paid and 0 < n < price
     assert times == {False, True}
+
+
+def test_senior_u05_norm_expansions_and_attainable_vector_extrema():
+    from fractions import Fraction
+
+    signs = set()
+    for item in _unit_questions(
+        _H, 5, "t01.s2", "t02.s2", "t04.s2", "t05.s1", "t05.s2", "t05.s3", "t05.s4"
+    ):
+        k = item["sub_kc_id"][-6:]
+        if k == "t01.s2" and ".boss04" not in item["problem_id"]:
+            continue
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        st = item["stem_zh"]
+        work = item["steps"][-1]["action_zh"]
+        result = item["final_answer"]
+        nums = list(map(int, re.findall(r"-?\d+", st)))
+        a, b = nums[:2]
+        if k == "t01.s2":
+            first, second, _ = item["steps"]
+            assert 2 * Fraction(first["options"][first["expected_answer"]]) == a * b
+            ac = a * a + b * b + a * b
+            bd = a * a + b * b - a * b
+            assert int(second["options"][second["expected_answer"]]) == ac
+            assert int(result) == (ac + bd if "+" in st else ac - bd)
+        elif k == "t02.s2":
+            theta = nums[2]
+            if "BAC" in st:
+                assert theta == 120 and 2 * Fraction(result) == a * b and r"60^\circ" in work
+            else:
+                assert int(result) == a * a + b * b + a * b
+                assert (theta == 120) == ("-" in st)
+        elif k == "t04.s2":
+            c, d = nums[2:4]
+            u, v = a + c, b + d
+            assert int(result) == (a * u + b * v if "cdot" in st else u * u + v * v)
+        elif k == "t05.s1":
+            c, d = nums[2:]
+            assert int(result) == a * c + b * d and "恒力" in st
+            signs.add(int(result) > 0)
+            assert ("反向" if int(result) < 0 else "同向") in work
+        elif k == "t05.s2":
+            if "移动" in st:
+                h = nums[-1]
+                assert int(result) == h * h - a * a and "x=0" in work and "直线" in work
+            elif "直径" in st:
+                assert 4 * int(result) == 4 * b * b - a * a and "中点" in work
+            else:
+                assert 4 * Fraction(result) == a * a - b * b
+        elif k == "t05.s3":
+            assert "等号成立" in work and b > a > 0
+            if "最大" in st:
+                assert int(result) == a + b and f"P(-{a},0)" in work
+            else:
+                assert int(result) == b - a and "反向" in work
+        else:
+            x, y = nums[2], nums[5]
+            assert x * y > 0 and "G(" not in st
+            if "横坐标" in st:
+                assert Fraction(result) == Fraction(x, 2)
+            else:
+                m, n = nums[-2:]
+                assert (m * m + n * n == (m - x) ** 2 + n * n == m * m + (n - y) ** 2) == (
+                    result == "外心"
+                )
+                assert (3 * m == x and 3 * n == y) == (result == "重心")
+    assert signs == {False, True}
+
+
+def test_senior_u05_norm_checkpoints_keep_lengths_and_squares_distinct():
+    branches = set()
+    for unseen in (False, True):
+        for card in _checkpoints("h_math.u05.t02.s2", unseen):
+            assert card.correct_en == card.correct_zh and all(
+                z == e for z, e, _ in card.distractors
+            )
+            if "等边三角形" in card.stem_zh:
+                side = int(re.search(r"\$(\d+)\$", card.stem_zh)[1])
+                assert not unseen and 2 * int(card.correct_zh.strip("$")) == -(side**2)
+                errors = {code: int(z.strip("$")) for z, _, code in card.distractors}
+                assert errors == {
+                    "hm_vector_angle_origin": side**2 // 2,
+                    "hm_vec_collinear_coord_err": -(side**2),
+                    "formula_misapplied": 0,
+                }
+                branches.add("triangle")
+                continue
+            branches.add("norm" if unseen else "square")
+            for stem in (card.stem_zh, card.stem_en):
+                assert (r"|\vec u+\vec v|" if unseen else r"|\vec u-\vec v|^2") in stem
+            a, b = map(int, re.findall(r"=\s*(\d+)", card.stem_zh))
+            q = a * a + b * b
+            p = a * b
+
+            def square(text, unseen=unseen):
+                value = text.strip("$")
+                root = re.fullmatch(r"\\sqrt\{(\d+)\}", value)
+                if root:
+                    assert unseen
+                    return int(root[1])
+                return int(value) ** 2 if unseen else int(value)
+
+            assert square(card.correct_zh) == (q + p if unseen else q - p)
+            errors = {k: square(z) for z, e, k in card.distractors}
+            assert errors["sign_inversion"] == (q - p if unseen else q + p)
+            assert errors["hm_vec_collinear_coord_err"] == (
+                (a + b) ** 2 if unseen else (a - b) ** 2
+            )
+            assert errors["formula_misapplied"] == q
+            if unseen:
+                assert "非负" in card.explanation_zh and "nonnegative" in card.explanation_en
+    assert branches == {"triangle", "norm", "square"}

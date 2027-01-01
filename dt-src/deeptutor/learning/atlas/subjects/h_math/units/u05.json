@@ -196,8 +196,9 @@
       ],
       "misconception_codes": [
         "hm_vector_angle_origin",
-        "hm_vec_dot_cancel_law",
-        "hm_trig_quadrant_sign"
+        "formula_misapplied",
+        "sign_inversion",
+        "hm_vec_collinear_coord_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -465,9 +466,10 @@
         "h_math.m5.k2"
       ],
       "misconception_codes": [
-        "hm_vec_collinear_coord_err",
-        "hm_vector_angle_origin",
-        "hm_vec_proj_scalar_vs_vec"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion",
+        "hm_vector_angle_origin"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -549,9 +551,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_vector_angle_origin",
-        "hm_vec_collinear_coord_err",
-        "hm_vec_proj_scalar_vs_vec"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "hm_vec_proj_scalar_vs_vec",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -589,9 +592,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_vector_angle_origin",
-        "hm_vec_dot_cancel_law",
-        "domain_boundary_omitted"
+        "sign_inversion",
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "hm_vector_angle_origin"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -631,9 +635,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_vec_collinear_coord_err",
         "hm_vector_angle_origin",
-        "hm_ineq_endpt_eq_err"
+        "domain_boundary_omitted",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -671,9 +676,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_vec_proj_scalar_vs_vec",
-        "hm_vec_zero_parallel_trap",
-        "hm_vector_angle_origin"
+        "formula_misapplied",
+        "hm_vector_angle_origin",
+        "converse_confusion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",

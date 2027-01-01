@@ -2700,49 +2700,59 @@ def _hm_u04_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    s = rng.choice([2, 4, 6])
-    if unseen:
-        a = rng.choice([3, 4])
-        mod_sq = a * a + s * s + a * s
-        return kc_spec(
-            stem_zh=rf"已知 $|\vec{{a}}| = {a}$，$|\vec{{b}}| = {s}$，且两向量夹角为 $60^\circ$，利用模长平方公式求 $|\vec{{a}} + \vec{{b}}|$ 的值为：",
-            stem_en=rf"Given $|\vec{{a}}| = {a}$, $|\vec{{b}}| = {s}$, and angle $60^\circ$, compute $|\vec{{a}} + \vec{{b}}|$:",
-            correct_zh=rf"$\sqrt{{{mod_sq}}}$",
-            correct_en=rf"$\sqrt{{{mod_sq}}}$",
-            distractors_zh=[
-                rf"${a + s}$",
-                rf"$\sqrt{{{a * a + s * s}}}$",
-                rf"$\sqrt{{{a * a + s * s - a * s}}}$",
-            ],
-            distractors_en=[
-                rf"${a + s}$",
-                rf"$\sqrt{{{a * a + s * s}}}$",
-                rf"$\sqrt{{{a * a + s * s - a * s}}}$",
-            ],
-            misc_codes=("hm_vector_angle_origin", "hm_vec_dot_cancel_law", "hm_trig_quadrant_sign"),
-            explanation_zh=rf"先平方再开方：$|\vec{{a}}+\vec{{b}}|^2 = |\vec{{a}}|^2 + 2\vec{{a}}\cdot\vec{{b}} + |\vec{{b}}|^2 = {a}^2 + 2\cdot {a}\cdot {s}\cdot\frac{{1}}{{2}} + {s}^2 = {mod_sq}$，故模长为 $\sqrt{{{mod_sq}}}$。",
-            explanation_en=rf"$|\vec{{a}}+\vec{{b}}|^2 = {a}^2 + 2({a})({s})\cos 60^\circ + {s}^2 = {mod_sq}$.",
+    if not unseen and rng.choice((True, False)):
+        side = rng.choice((2, 4, 6, 8, 10))
+        square = side * side
+        half = square // 2
+        product = r"\overrightarrow{AB}\cdot\overrightarrow{BC}"
+        return _math_choices(
+            stem_zh=rf"等边三角形 $ABC$ 的边长为 ${side}$。求 ${product}$。",
+            stem_en=rf"An equilateral triangle $ABC$ has side length ${side}$. Find ${product}$.",
+            choices=(str(-half), str(half), str(-square), "0"),
+            misc_codes=(
+                "hm_vector_angle_origin",
+                "hm_vec_collinear_coord_err",
+                "formula_misapplied",
+            ),
+            explanation_zh=rf"$\angle ABC=60^\circ$ 对应从 $B$ 出发的两条射线。把 $\overrightarrow{{BA}}$ 反向，向量夹角变为 $120^\circ$，所以 ${product}={side}^2\cos120^\circ=-{half}$。",
+            explanation_en=rf"The interior angle at $B$ uses two rays starting at $B$. Reversing $\overrightarrow{{BA}}$ makes the angle $120^\circ$, so ${product}={side}^2\cos120^\circ=-{half}$.",
             steps_zh=(
-                r"第1步（先平方）：$|\vec{a}+\vec{b}|^2 = |\vec{a}|^2 + 2\vec{a}\cdot\vec{b} + |\vec{b}|^2$。",
-                rf"第2步（代入算点积）：${a * a} + {a * s} + {s * s} = {mod_sq}$。",
-                rf"第3步（开方取正）：$\sqrt{{{mod_sq}}}$。",
+                r"在顶点 $B$ 比较两条射线的方向。",
+                r"反向一个向量，夹角变为 $120^\circ$。",
+                rf"数量积为 $-{half}$。",
             ),
         )
-    ans = -(s * s) // 2
-    return kc_spec(
-        stem_zh=rf"在边长为 ${s}$ 的等边三角形 $ABC$ 中，注意共起点夹角，数量积 $\overrightarrow{{AB}} \cdot \overrightarrow{{BC}}$ 等于：",
-        stem_en=rf"In equilateral $\triangle ABC$ of side ${s}$, compute $\overrightarrow{{AB}} \cdot \overrightarrow{{BC}}$:",
-        correct_zh=rf"${ans}$",
-        correct_en=rf"${ans}$",
-        distractors_zh=[rf"${-ans}$", rf"${s * s}$", "$0$"],
-        distractors_en=[rf"${-ans}$", rf"${s * s}$", "$0$"],
-        misc_codes=("hm_vector_angle_origin", "hm_vec_dot_cancel_law", "hm_trig_quadrant_sign"),
-        explanation_zh=rf"把两个向量平移到同一起点。$\overrightarrow{{AB}}$ 与 $\overrightarrow{{BC}}$ 夹角为 $180^\circ - 60^\circ = 120^\circ$，故数量积为 ${s}\times {s}\cos 120^\circ = {ans}$。",
-        explanation_en=rf"Tail-to-tail angle is $120^\circ$, giving ${s}^2\cos 120^\circ = {ans}$.",
+    a, b = rng.choice(((2, 3), (3, 4), (3, 5), (4, 7), (5, 6), (6, 7), (7, 8), (7, 4)))
+    p, q = a * b, a * a + b * b
+    given = rf"|\vec u|={a},\ |\vec v|={b}"
+    if unseen:
+
+        def radical(v: int) -> str:
+            r = math.isqrt(v)
+            return str(r) if r * r == v else rf"\sqrt{{{v}}}"
+
+        target = r"|\vec u+\vec v|"
+        calc = rf"{a}^2+{b}^2+2\cdot {a}\cdot {b}\cos 60^\circ={q + p}"
+        choices = tuple(map(radical, (q + p, q - p, (a + b) ** 2, q)))
+        zh = rf"和向量的模的平方为 ${calc}$。模长非负，取算术平方根，得 ${choices[0]}$。"
+        en = rf"The squared norm of the sum is ${calc}$. The norm is nonnegative, so take the principal square root, ${choices[0]}$."
+    else:
+        target = r"|\vec u-\vec v|^2"
+        calc = rf"{a}^2+{b}^2-2\cdot {a}\cdot {b}\cos 60^\circ={q - p}"
+        choices = tuple(map(str, (q - p, q + p, (a - b) ** 2, q)))
+        zh = rf"将差向量与自身作数量积，两个交叉项均为 $-\vec u\cdot\vec v$。因此所求的模的平方为 ${calc}$。"
+        en = rf"Dot the difference with itself. Both cross terms are $-\vec u\cdot\vec v$, so the squared norm is ${calc}$."
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，两向量的夹角为 $60^\circ$。求 ${target}$。",
+        stem_en=rf"Given ${given}$ with angle $60^\circ$ between the vectors, find ${target}$.",
+        choices=choices,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("sign_inversion", "hm_vec_collinear_coord_err", "formula_misapplied"),
         steps_zh=(
-            "第1步（平移共起点）：将 $\\overrightarrow{AB}$ 改为 $-\\overrightarrow{BA}$。",
-            "第2步（定夹角）：$\\langle\\overrightarrow{AB}, \\overrightarrow{BC}\\rangle = 120^\\circ$。",
-            rf"第3步（算数量积）：${s}^2 \cdot (-\frac{{1}}{{2}}) = {ans}$。",
+            rf"先求 $\vec u\cdot\vec v={p}\cos 60^\circ$。",
+            rf"模的平方为 ${calc}$。",
+            rf"题目要求 ${target}$，结果为 ${choices[0]}$。",
         ),
     )
 

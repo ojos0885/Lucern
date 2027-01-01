@@ -2032,160 +2032,160 @@
           "val_w": 3,
           "sc": "两向量的模为 $2$ 和 $3$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "19",
-          "w1": "13",
-          "w2": "7",
+          "w1": "7",
+          "w2": "13",
           "w3": "25",
-          "reason": "展开平方，交叉项为 $2\\times 2\\times 3\\times\\cos60^\\circ=6$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $2^2+3^2+2\\times2\\times3\\times(1/2)=19$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "两向量的模为 $3$ 和 $4$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "37",
-          "w1": "25",
-          "w2": "13",
+          "w1": "13",
+          "w2": "25",
           "w3": "49",
-          "reason": "展开平方，交叉项为 $2\\times 3\\times 4\\times\\cos60^\\circ=12$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $3^2+4^2+2\\times3\\times4\\times(1/2)=37$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "两向量的模为 $4$ 和 $5$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "61",
-          "w1": "41",
-          "w2": "21",
+          "w1": "21",
+          "w2": "41",
           "w3": "81",
-          "reason": "展开平方，交叉项为 $2\\times 4\\times 5\\times\\cos60^\\circ=20$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $4^2+5^2+2\\times4\\times5\\times(1/2)=61$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "两向量的模为 $5$ 和 $6$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "91",
-          "w1": "61",
-          "w2": "31",
+          "w1": "31",
+          "w2": "61",
           "w3": "121",
-          "reason": "展开平方，交叉项为 $2\\times 5\\times 6\\times\\cos60^\\circ=30$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $5^2+6^2+2\\times5\\times6\\times(1/2)=91$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "两向量的模为 $6$ 和 $7$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "127",
-          "w1": "85",
-          "w2": "43",
+          "w1": "43",
+          "w2": "85",
           "w3": "169",
-          "reason": "展开平方，交叉项为 $2\\times 6\\times 7\\times\\cos60^\\circ=42$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $6^2+7^2+2\\times6\\times7\\times(1/2)=127$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "两向量的模为 $7$ 和 $8$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "169",
-          "w1": "113",
-          "w2": "57",
+          "w1": "57",
+          "w2": "113",
           "w3": "225",
-          "reason": "展开平方，交叉项为 $2\\times 7\\times 8\\times\\cos60^\\circ=56$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $7^2+8^2+2\\times7\\times8\\times(1/2)=169$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "两向量的模为 $8$ 和 $9$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "217",
-          "w1": "145",
-          "w2": "73",
+          "w1": "73",
+          "w2": "145",
           "w3": "289",
-          "reason": "展开平方，交叉项为 $2\\times 8\\times 9\\times\\cos60^\\circ=72$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $8^2+9^2+2\\times8\\times9\\times(1/2)=217$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "两向量的模为 $9$ 和 $10$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "271",
-          "w1": "181",
-          "w2": "91",
+          "w1": "91",
+          "w2": "181",
           "w3": "361",
-          "reason": "展开平方，交叉项为 $2\\times 9\\times 10\\times\\cos60^\\circ=90$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $9^2+10^2+2\\times9\\times10\\times(1/2)=271$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "两向量的模为 $10$ 和 $11$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "331",
-          "w1": "221",
-          "w2": "111",
+          "w1": "111",
+          "w2": "221",
           "w3": "441",
-          "reason": "展开平方，交叉项为 $2\\times 10\\times 11\\times\\cos60^\\circ=110$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $10^2+11^2+2\\times10\\times11\\times(1/2)=331$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "两向量的模为 $11$ 和 $12$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "397",
-          "w1": "265",
-          "w2": "133",
+          "w1": "133",
+          "w2": "265",
           "w3": "529",
-          "reason": "展开平方，交叉项为 $2\\times 11\\times 12\\times\\cos60^\\circ=132$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $11^2+12^2+2\\times11\\times12\\times(1/2)=397$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "两向量的模为 $12$ 和 $13$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "469",
-          "w1": "313",
-          "w2": "157",
+          "w1": "157",
+          "w2": "313",
           "w3": "625",
-          "reason": "展开平方，交叉项为 $2\\times 12\\times 13\\times\\cos60^\\circ=156$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $12^2+13^2+2\\times12\\times13\\times(1/2)=469$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "两向量的模为 $13$ 和 $14$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "547",
-          "w1": "365",
-          "w2": "183",
+          "w1": "183",
+          "w2": "365",
           "w3": "729",
-          "reason": "展开平方，交叉项为 $2\\times 13\\times 14\\times\\cos60^\\circ=182$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $13^2+14^2+2\\times13\\times14\\times(1/2)=547$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "两向量的模为 $2$ 和 $4$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "28",
-          "w1": "20",
-          "w2": "12",
+          "w1": "12",
+          "w2": "20",
           "w3": "36",
-          "reason": "展开平方，交叉项为 $2\\times 2\\times 4\\times\\cos60^\\circ=8$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $2^2+4^2+2\\times2\\times4\\times(1/2)=28$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "两向量的模为 $3$ 和 $5$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "49",
-          "w1": "34",
-          "w2": "19",
+          "w1": "19",
+          "w2": "34",
           "w3": "64",
-          "reason": "展开平方，交叉项为 $2\\times 3\\times 5\\times\\cos60^\\circ=15$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $3^2+5^2+2\\times3\\times5\\times(1/2)=49$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "两向量的模为 $4$ 和 $6$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "76",
-          "w1": "52",
-          "w2": "28",
+          "w1": "28",
+          "w2": "52",
           "w3": "100",
-          "reason": "展开平方，交叉项为 $2\\times 4\\times 6\\times\\cos60^\\circ=24$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $4^2+6^2+2\\times4\\times6\\times(1/2)=76$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "两向量的模为 $5$ 和 $7$，夹角为 $60^\\circ$。求和向量的模的平方。",
           "ok": "109",
-          "w1": "74",
-          "w2": "39",
+          "w1": "39",
+          "w2": "74",
           "w3": "144",
-          "reason": "展开平方，交叉项为 $2\\times 5\\times 7\\times\\cos60^\\circ=35$。"
+          "reason": "和向量的模平方包含两倍数量积。因为 $\\cos60^\\circ=1/2$，所以 $5^2+7^2+2\\times5\\times7\\times(1/2)=109$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -2195,46 +2195,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t02.s2",
-          "prompt_zh": "若 $\\vec a,\\vec b$ 都非零，计算夹角时应怎样放置它们？",
-          "action_zh": "平移到同一起点。",
-          "why_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+          "prompt_zh": "展开 $|\\vec a+\\vec b|^2$，其中 $\\vec a\\cdot\\vec b$ 的系数是多少？",
+          "action_zh": "2。",
+          "why_zh": "按分配律展开，两个交叉项相同，应相加。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "首尾相接后直接取三角形内角",
-            "B": "不管方向只取两直线的锐角",
-            "C": "平移到同一起点"
+            "A": "1",
+            "B": "-2",
+            "C": "2"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_vector_angle_origin",
-            "B": "hm_vec_dot_cancel_law"
+            "A": "formula_misapplied",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数。",
-              "text_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数。"
+              "prompt_zh": "两个括号中各取一项，有几种方法得到交叉项？",
+              "text_zh": "两个括号中各取一项，有几种方法得到交叉项？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "只把其中一个非零向量反向，原数量积会变为相反数吗？",
-              "text_zh": "只把其中一个非零向量反向，原数量积会变为相反数吗？",
+              "prompt_zh": "三角形中 $\\angle ABC$ 是哪两个向量的夹角？",
+              "text_zh": "三角形中 $\\angle ABC$ 是哪两个向量的夹角？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\overrightarrow{AB},\\overrightarrow{BC}$",
+                "$\\overrightarrow{BA},\\overrightarrow{BC}$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$\\overrightarrow{BA},\\overrightarrow{BC}$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "平移到同一起点。同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
-              "text_zh": "平移到同一起点。同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。"
+              "prompt_zh": "2。按分配律展开，两个交叉项相同，应相加。",
+              "text_zh": "2。按分配律展开，两个交叉项相同，应相加。"
             }
           ]
         },
@@ -2244,7 +2244,7 @@
           "kc_id": "h_math.u05.t02.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+          "why_zh": "展开和或差的模平方时要保留两倍数量积。把两个向量平移到同一个起点后，才能读出它们的夹角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -2255,36 +2255,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
-            "B": "hm_vector_angle_origin",
-            "C": "hm_vec_dot_cancel_law"
+            "A": "hm_vec_collinear_coord_err",
+            "B": "sign_inversion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
-              "text_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。"
+              "prompt_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？",
+              "text_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $\\vec a,\\vec b$ 都非零，计算夹角时应怎样放置它们？",
-              "text_zh": "若 $\\vec a,\\vec b$ 都非零，计算夹角时应怎样放置它们？",
+              "prompt_zh": "展开 $|\\vec a+\\vec b|^2$，其中 $\\vec a\\cdot\\vec b$ 的系数是多少？",
+              "text_zh": "展开 $|\\vec a+\\vec b|^2$，其中 $\\vec a\\cdot\\vec b$ 的系数是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "首尾相接后直接取三角形内角",
-                "不管方向只取两直线的锐角",
-                "平移到同一起点"
+                "1",
+                "-2",
+                "2"
               ],
-              "sub_expected": "平移到同一起点",
+              "sub_expected": "2",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -2293,17 +2293,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
@@ -2316,19 +2316,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_vec_collinear_coord_err"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -2340,7 +2340,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+          "point_zh": "展开和或差的模平方时要保留两倍数量积。把两个向量平移到同一个起点后，才能读出它们的夹角。",
           "required": true
         },
         {
@@ -2350,7 +2350,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数。",
+          "point_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？",
           "required": false
         }
       ],
@@ -2371,13 +2371,13 @@
         "stem_zh": "在 $\\triangle ABC$ 中，$AB=2,AC=3$，$\\angle BAC=120^\\circ$，求 $\\overrightarrow{BA}\\cdot\\overrightarrow{AC}$。",
         "expected_answer": "3",
         "final_answer": "3",
-        "action_zh": "第一条向量方向由 $AB$ 反转为 $BA$，两向量夹角变为 $60^\\circ$。",
-        "why_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+        "action_zh": "题设角以 $A$ 为顶点，$\\overrightarrow{BA}$ 却与 $\\overrightarrow{AB}$ 反向。把向量移到共同起点，所求夹角为 $180^\\circ-120^\\circ=60^\\circ$，数量积为 $2\\times3/2=3$。",
+        "why_zh": "展开和或差的模平方时要保留两倍数量积。把两个向量平移到同一个起点后，才能读出它们的夹角。",
         "final_options": [
           {
             "key": "A",
-            "text": "6",
-            "misconception_code": "hm_vec_dot_cancel_law"
+            "text": "-3",
+            "misconception_code": "hm_vector_angle_origin"
           },
           {
             "key": "B",
@@ -2386,13 +2386,13 @@
           },
           {
             "key": "C",
-            "text": "0",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "6",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "-3",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "0",
+            "misconception_code": "converse_confusion"
           }
         ],
         "steps": [
@@ -2400,14 +2400,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t02.s2",
-            "prompt_zh": "只把其中一个非零向量反向，原数量积会变为相反数吗？",
-            "action_zh": "是。同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
-            "why_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+            "prompt_zh": "三角形中 $\\angle ABC$ 是哪两个向量的夹角？",
+            "action_zh": "$\\overrightarrow{BA},\\overrightarrow{BC}$。",
+            "why_zh": "角的顶点为中间的字母，两向量都要从这个顶点出发。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$\\overrightarrow{AB},\\overrightarrow{BC}$",
+              "B": "$\\overrightarrow{BA},\\overrightarrow{BC}$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -2417,28 +2417,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数",
-                "text_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数"
+                "prompt_zh": "两个箭头从同一个顶点出发吗？",
+                "text_zh": "两个箭头从同一个顶点出发吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\vec a,\\vec b$ 都非零，计算夹角时应怎样放置它们？",
-                "text_zh": "若 $\\vec a,\\vec b$ 都非零，计算夹角时应怎样放置它们？",
+                "prompt_zh": "展开 $|\\vec a+\\vec b|^2$，其中 $\\vec a\\cdot\\vec b$ 的系数是多少？",
+                "text_zh": "展开 $|\\vec a+\\vec b|^2$，其中 $\\vec a\\cdot\\vec b$ 的系数是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "首尾相接后直接取三角形内角",
-                  "不管方向只取两直线的锐角",
-                  "平移到同一起点"
+                  "1",
+                  "-2",
+                  "2"
                 ],
-                "sub_expected": "平移到同一起点",
+                "sub_expected": "2",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
-                "text_zh": "是。同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。"
+                "prompt_zh": "$\\overrightarrow{BA},\\overrightarrow{BC}$。角的顶点为中间的字母，两向量都要从这个顶点出发。",
+                "text_zh": "$\\overrightarrow{BA},\\overrightarrow{BC}$。角的顶点为中间的字母，两向量都要从这个顶点出发。"
               }
             ]
           },
@@ -2447,47 +2447,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t02.s2",
             "prompt_zh": "在 $\\triangle ABC$ 中，$AB=2,AC=3$，$\\angle BAC=120^\\circ$，求 $\\overrightarrow{BA}\\cdot\\overrightarrow{AC}$。",
-            "action_zh": "第一条向量方向由 $AB$ 反转为 $BA$，两向量夹角变为 $60^\\circ$。",
-            "why_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+            "action_zh": "题设角以 $A$ 为顶点，$\\overrightarrow{BA}$ 却与 $\\overrightarrow{AB}$ 反向。把向量移到共同起点，所求夹角为 $180^\\circ-120^\\circ=60^\\circ$，数量积为 $2\\times3/2=3$。",
+            "why_zh": "展开和或差的模平方时要保留两倍数量积。把两个向量平移到同一个起点后，才能读出它们的夹角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "6",
+              "A": "-3",
               "B": "3",
-              "C": "0",
-              "D": "-3"
+              "C": "6",
+              "D": "0"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_dot_cancel_law",
-              "C": "hm_trig_quadrant_sign",
-              "D": "hm_vector_angle_origin"
+              "A": "hm_vector_angle_origin",
+              "C": "formula_misapplied",
+              "D": "converse_confusion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
-                "text_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。"
+                "prompt_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？",
+                "text_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只把其中一个非零向量反向，原数量积会变为相反数吗？",
-                "text_zh": "只把其中一个非零向量反向，原数量积会变为相反数吗？",
+                "prompt_zh": "三角形中 $\\angle ABC$ 是哪两个向量的夹角？",
+                "text_zh": "三角形中 $\\angle ABC$ 是哪两个向量的夹角？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\overrightarrow{AB},\\overrightarrow{BC}$",
+                  "$\\overrightarrow{BA},\\overrightarrow{BC}$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$\\overrightarrow{BA},\\overrightarrow{BC}$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "第一条向量方向由 $AB$ 反转为 $BA$，两向量夹角变为 $60^\\circ$。因此，答案为$3$。",
-                "text_zh": "第一条向量方向由 $AB$ 反转为 $BA$，两向量夹角变为 $60^\\circ$。因此，答案为$3$。"
+                "prompt_zh": "题设角以 $A$ 为顶点，$\\overrightarrow{BA}$ 却与 $\\overrightarrow{AB}$ 反向。把向量移到共同起点，所求夹角为 $180^\\circ-120^\\circ=60^\\circ$，数量积为 $2\\times3/2=3$。所以选 3。",
+                "text_zh": "题设角以 $A$ 为顶点，$\\overrightarrow{BA}$ 却与 $\\overrightarrow{AB}$ 反向。把向量移到共同起点，所求夹角为 $180^\\circ-120^\\circ=60^\\circ$，数量积为 $2\\times3/2=3$。所以选 3。"
               }
             ]
           }
@@ -2495,17 +2495,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "同起点时的夹角取值为 $[0,\\pi]$，平方展开中的交叉项是数量积的两倍。",
+            "point_zh": "展开和或差的模平方时要保留两倍数量积。把两个向量平移到同一个起点后，才能读出它们的夹角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "第一条向量方向由 $AB$ 反转为 $BA$，两向量夹角变为 $60^\\circ$。",
+            "point_zh": "题设角以 $A$ 为顶点，$\\overrightarrow{BA}$ 却与 $\\overrightarrow{AB}$ 反向。把向量移到共同起点，所求夹角为 $180^\\circ-120^\\circ=60^\\circ$，数量积为 $2\\times3/2=3$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "两向量共线反向时夹角为 $\\pi$，数量积是模长乘积的相反数。",
+            "point_zh": "先标出向量的箭头，注意有无反向。平方展开时交叉项前是什么符号？",
             "required": false
           }
         ],
@@ -5608,160 +5608,160 @@
           "val_w": 3,
           "sc": "若 $\\vec a=(2,3)$，$\\vec b=(3,-2)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "26",
-          "w1": "13",
-          "w2": "25",
+          "w1": "25",
+          "w2": "36",
           "w3": "24",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $13$。"
+          "reason": "先按坐标相加得到 $(5,1)$。模平方是两分量的平方和，即 $5^2+(1)^2=26$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 3,
           "val_w": 4,
           "sc": "若 $\\vec a=(3,4)$，$\\vec b=(4,-3)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "50",
-          "w1": "25",
-          "w2": "49",
+          "w1": "49",
+          "w2": "64",
           "w3": "48",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $25$。"
+          "reason": "先按坐标相加得到 $(7,1)$。模平方是两分量的平方和，即 $7^2+(1)^2=50$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 4,
           "val_w": 5,
           "sc": "若 $\\vec a=(4,5)$，$\\vec b=(5,-4)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "82",
-          "w1": "41",
-          "w2": "81",
+          "w1": "81",
+          "w2": "100",
           "w3": "80",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $41$。"
+          "reason": "先按坐标相加得到 $(9,1)$。模平方是两分量的平方和，即 $9^2+(1)^2=82$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 5,
           "val_w": 6,
           "sc": "若 $\\vec a=(5,6)$，$\\vec b=(6,-5)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "122",
-          "w1": "61",
-          "w2": "121",
+          "w1": "121",
+          "w2": "144",
           "w3": "120",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $61$。"
+          "reason": "先按坐标相加得到 $(11,1)$。模平方是两分量的平方和，即 $11^2+(1)^2=122$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 6,
           "val_w": 7,
           "sc": "若 $\\vec a=(6,7)$，$\\vec b=(7,-6)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "170",
-          "w1": "85",
-          "w2": "169",
+          "w1": "169",
+          "w2": "196",
           "w3": "168",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $85$。"
+          "reason": "先按坐标相加得到 $(13,1)$。模平方是两分量的平方和，即 $13^2+(1)^2=170$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 7,
           "val_w": 8,
           "sc": "若 $\\vec a=(7,8)$，$\\vec b=(8,-7)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "226",
-          "w1": "113",
-          "w2": "225",
+          "w1": "225",
+          "w2": "256",
           "w3": "224",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $113$。"
+          "reason": "先按坐标相加得到 $(15,1)$。模平方是两分量的平方和，即 $15^2+(1)^2=226$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 8,
           "val_w": 9,
           "sc": "若 $\\vec a=(8,9)$，$\\vec b=(9,-8)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "290",
-          "w1": "145",
-          "w2": "289",
+          "w1": "289",
+          "w2": "324",
           "w3": "288",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $145$。"
+          "reason": "先按坐标相加得到 $(17,1)$。模平方是两分量的平方和，即 $17^2+(1)^2=290$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 9,
           "val_w": 10,
           "sc": "若 $\\vec a=(9,10)$，$\\vec b=(10,-9)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "362",
-          "w1": "181",
-          "w2": "361",
+          "w1": "361",
+          "w2": "400",
           "w3": "360",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $181$。"
+          "reason": "先按坐标相加得到 $(19,1)$。模平方是两分量的平方和，即 $19^2+(1)^2=362$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 10,
           "val_w": 11,
           "sc": "若 $\\vec a=(10,11)$，$\\vec b=(11,-10)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "442",
-          "w1": "221",
-          "w2": "441",
+          "w1": "441",
+          "w2": "484",
           "w3": "440",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $221$。"
+          "reason": "先按坐标相加得到 $(21,1)$。模平方是两分量的平方和，即 $21^2+(1)^2=442$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 11,
           "val_w": 12,
           "sc": "若 $\\vec a=(11,12)$，$\\vec b=(12,-11)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "530",
-          "w1": "265",
-          "w2": "529",
+          "w1": "529",
+          "w2": "576",
           "w3": "528",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $265$。"
+          "reason": "先按坐标相加得到 $(23,1)$。模平方是两分量的平方和，即 $23^2+(1)^2=530$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 12,
           "val_w": 13,
           "sc": "若 $\\vec a=(12,13)$，$\\vec b=(13,-12)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "626",
-          "w1": "313",
-          "w2": "625",
+          "w1": "625",
+          "w2": "676",
           "w3": "624",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $313$。"
+          "reason": "先按坐标相加得到 $(25,1)$。模平方是两分量的平方和，即 $25^2+(1)^2=626$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 13,
           "val_w": 14,
           "sc": "若 $\\vec a=(13,14)$，$\\vec b=(14,-13)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "730",
-          "w1": "365",
-          "w2": "729",
+          "w1": "729",
+          "w2": "784",
           "w3": "728",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $365$。"
+          "reason": "先按坐标相加得到 $(27,1)$。模平方是两分量的平方和，即 $27^2+(1)^2=730$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 2,
           "val_w": 4,
           "sc": "若 $\\vec a=(2,4)$，$\\vec b=(4,-2)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "40",
-          "w1": "20",
-          "w2": "36",
+          "w1": "36",
+          "w2": "64",
           "w3": "32",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $20$。"
+          "reason": "先按坐标相加得到 $(6,2)$。模平方是两分量的平方和，即 $6^2+(2)^2=40$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 3,
           "val_w": 5,
           "sc": "若 $\\vec a=(3,5)$，$\\vec b=(5,-3)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "68",
-          "w1": "34",
-          "w2": "64",
+          "w1": "64",
+          "w2": "100",
           "w3": "60",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $34$。"
+          "reason": "先按坐标相加得到 $(8,2)$。模平方是两分量的平方和，即 $8^2+(2)^2=68$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 4,
           "val_w": 6,
           "sc": "若 $\\vec a=(4,6)$，$\\vec b=(6,-4)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "104",
-          "w1": "52",
-          "w2": "100",
+          "w1": "100",
+          "w2": "144",
           "w3": "96",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $52$。"
+          "reason": "先按坐标相加得到 $(10,2)$。模平方是两分量的平方和，即 $10^2+(2)^2=104$。这里求的是平方，不再开方。"
         },
         {
           "val_v": 5,
           "val_w": 7,
           "sc": "若 $\\vec a=(5,7)$，$\\vec b=(7,-5)$，求 $\\lvert\\vec a+\\vec b\\rvert^2$。",
           "ok": "148",
-          "w1": "74",
-          "w2": "144",
+          "w1": "144",
+          "w2": "196",
           "w3": "140",
-          "reason": "两向量垂直，模长平方直接相加，每一项均为 $74$。"
+          "reason": "先按坐标相加得到 $(12,2)$。模平方是两分量的平方和，即 $12^2+(2)^2=148$。这里求的是平方，不再开方。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5771,46 +5771,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t04.s2",
-          "prompt_zh": "怎样由坐标求非零向量 $(x,y)$ 的模？",
-          "action_zh": "$\\sqrt{x^2+y^2}$。",
-          "why_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+          "prompt_zh": "向量 $(u,v)$ 的模平方恒等于什么？",
+          "action_zh": "$u^2+v^2$。",
+          "why_zh": "向量的模平方是它和自己的数量积。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$x^2+y^2$",
-            "B": "$\\sqrt{x^2+y^2}$",
-            "C": "$\\lvert x+y\\rvert$ 对所有坐标都成立"
+            "A": "$(u+v)^2$",
+            "B": "$u^2+v^2$",
+            "C": "$u^2-v^2$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vec_collinear_coord_err",
-            "C": "hm_vector_angle_origin"
+            "A": "formula_misapplied",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$。",
-              "text_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$。"
+              "prompt_zh": "与自身作数量积时，有没有两个坐标相乘的项？",
+              "text_zh": "与自身作数量积时，有没有两个坐标相乘的项？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "向量与自身的数量积等于模的平方吗？",
-              "text_zh": "向量与自身的数量积等于模的平方吗？",
+              "prompt_zh": "$(\\vec a+\\vec b)\\cdot\\vec a$ 减去 $|\\vec a|^2$ 后，结果恒等于什么？",
+              "text_zh": "$(\\vec a+\\vec b)\\cdot\\vec a$ 减去 $|\\vec a|^2$ 后，结果恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$\\vec b\\cdot\\vec a$",
+                "$|\\vec b|^2$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$\\vec b\\cdot\\vec a$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\sqrt{x^2+y^2}$。坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
-              "text_zh": "$\\sqrt{x^2+y^2}$。坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。"
+              "prompt_zh": "$u^2+v^2$。向量的模平方是它和自己的数量积。",
+              "text_zh": "$u^2+v^2$。向量的模平方是它和自己的数量积。"
             }
           ]
         },
@@ -5820,35 +5820,35 @@
           "kc_id": "h_math.u05.t04.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+          "why_zh": "向量相加先把对应分量相加。模平方用两个分量的平方和，数量积则按对应分量相乘再加。",
           "answer_type": "numeric",
           "checker": "check_vec_dot_sign",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_vec_collinear_coord_err",
-            "{w2}": "hm_vector_angle_origin",
-            "{w3}": "hm_vec_proj_scalar_vs_vec"
+            "{w1}": "domain_boundary_omitted",
+            "{w2}": "formula_misapplied",
+            "{w3}": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
-              "text_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。"
+              "prompt_zh": "把和向量先单独写成有序数对，再核对所求的量。",
+              "text_zh": "把和向量先单独写成有序数对，再核对所求的量。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "怎样由坐标求非零向量 $(x,y)$ 的模？",
-              "text_zh": "怎样由坐标求非零向量 $(x,y)$ 的模？",
+              "prompt_zh": "向量 $(u,v)$ 的模平方恒等于什么？",
+              "text_zh": "向量 $(u,v)$ 的模平方恒等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$x^2+y^2$",
-                "$\\sqrt{x^2+y^2}$",
-                "$\\lvert x+y\\rvert$ 对所有坐标都成立"
+                "$(u+v)^2$",
+                "$u^2+v^2$",
+                "$u^2-v^2$"
               ],
-              "sub_expected": "$\\sqrt{x^2+y^2}$",
+              "sub_expected": "$u^2+v^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -5866,19 +5866,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_proj_scalar_vs_vec"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -5890,7 +5890,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+          "point_zh": "向量相加先把对应分量相加。模平方用两个分量的平方和，数量积则按对应分量相乘再加。",
           "required": true
         },
         {
@@ -5900,7 +5900,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$。",
+          "point_zh": "把和向量先单独写成有序数对，再核对所求的量。",
           "required": false
         }
       ],
@@ -5921,53 +5921,53 @@
         "stem_zh": "向量 $\\vec a=(1,2)$，$\\vec b=(3,-1)$。求 $(\\vec a+\\vec b)\\cdot\\vec a$。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "用分配律写成 $1+4+3-2$，分别来自自身平方与两向量的数量积。",
-        "why_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+        "action_zh": "先按坐标相加，得 $(4,1)$。再与第一个向量作数量积，得 $4\\times1+1\\times2=6$。也可以先用分配律展开。",
+        "why_zh": "向量相加先把对应分量相加。模平方用两个分量的平方和，数量积则按对应分量相乘再加。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t04.s2",
-            "prompt_zh": "向量与自身的数量积等于模的平方吗？",
-            "action_zh": "是。坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
-            "why_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+            "prompt_zh": "$(\\vec a+\\vec b)\\cdot\\vec a$ 减去 $|\\vec a|^2$ 后，结果恒等于什么？",
+            "action_zh": "$\\vec b\\cdot\\vec a$。",
+            "why_zh": "按分配律展开，第一项与减去的模平方抵消。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$\\vec b\\cdot\\vec a$",
+              "B": "$|\\vec b|^2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_vec_collinear_coord_err"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$",
-                "text_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$"
+                "prompt_zh": "哪一个向量同时乘在括号里的两项上？",
+                "text_zh": "哪一个向量同时乘在括号里的两项上？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "怎样由坐标求非零向量 $(x,y)$ 的模？",
-                "text_zh": "怎样由坐标求非零向量 $(x,y)$ 的模？",
+                "prompt_zh": "向量 $(u,v)$ 的模平方恒等于什么？",
+                "text_zh": "向量 $(u,v)$ 的模平方恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$x^2+y^2$",
-                  "$\\sqrt{x^2+y^2}$",
-                  "$\\lvert x+y\\rvert$ 对所有坐标都成立"
+                  "$(u+v)^2$",
+                  "$u^2+v^2$",
+                  "$u^2-v^2$"
                 ],
-                "sub_expected": "$\\sqrt{x^2+y^2}$",
+                "sub_expected": "$u^2+v^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
-                "text_zh": "是。坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。"
+                "prompt_zh": "$\\vec b\\cdot\\vec a$。按分配律展开，第一项与减去的模平方抵消。",
+                "text_zh": "$\\vec b\\cdot\\vec a$。按分配律展开，第一项与减去的模平方抵消。"
               }
             ]
           },
@@ -5976,42 +5976,42 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t04.s2",
             "prompt_zh": "向量 $\\vec a=(1,2)$，$\\vec b=(3,-1)$。求 $(\\vec a+\\vec b)\\cdot\\vec a$。",
-            "action_zh": "用分配律写成 $1+4+3-2$，分别来自自身平方与两向量的数量积。",
-            "why_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+            "action_zh": "先按坐标相加，得 $(4,1)$。再与第一个向量作数量积，得 $4\\times1+1\\times2=6$。也可以先用分配律展开。",
+            "why_zh": "向量相加先把对应分量相加。模平方用两个分量的平方和，数量积则按对应分量相乘再加。",
             "answer_type": "numeric",
             "checker": "check_vec_dot_sign",
             "options": [],
             "expected_answer": "6",
             "distractor_misconceptions": {
-              "5": "hm_vec_collinear_coord_err",
-              "1": "hm_vector_angle_origin",
-              "10": "hm_vec_proj_scalar_vs_vec"
+              "1": "domain_boundary_omitted",
+              "5": "formula_misapplied",
+              "4": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
-                "text_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。"
+                "prompt_zh": "把和向量先单独写成有序数对，再核对所求的量。",
+                "text_zh": "把和向量先单独写成有序数对，再核对所求的量。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向量与自身的数量积等于模的平方吗？",
-                "text_zh": "向量与自身的数量积等于模的平方吗？",
+                "prompt_zh": "$(\\vec a+\\vec b)\\cdot\\vec a$ 减去 $|\\vec a|^2$ 后，结果恒等于什么？",
+                "text_zh": "$(\\vec a+\\vec b)\\cdot\\vec a$ 减去 $|\\vec a|^2$ 后，结果恒等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$\\vec b\\cdot\\vec a$",
+                  "$|\\vec b|^2$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$\\vec b\\cdot\\vec a$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "用分配律写成 $1+4+3-2$，分别来自自身平方与两向量的数量积。因此，答案为$6$。",
-                "text_zh": "用分配律写成 $1+4+3-2$，分别来自自身平方与两向量的数量积。因此，答案为$6$。"
+                "prompt_zh": "先按坐标相加，得 $(4,1)$。再与第一个向量作数量积，得 $4\\times1+1\\times2=6$。也可以先用分配律展开。因此，答案为$6$。",
+                "text_zh": "先按坐标相加，得 $(4,1)$。再与第一个向量作数量积，得 $4\\times1+1\\times2=6$。也可以先用分配律展开。因此，答案为$6$。"
               }
             ]
           }
@@ -6019,17 +6019,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "坐标系中用勾股定理计算长度，数量积可先用分配律展开或先求坐标。",
+            "point_zh": "向量相加先把对应分量相加。模平方用两个分量的平方和，数量积则按对应分量相乘再加。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "用分配律写成 $1+4+3-2$，分别来自自身平方与两向量的数量积。",
+            "point_zh": "先按坐标相加，得 $(4,1)$。再与第一个向量作数量积，得 $4\\times1+1\\times2=6$。也可以先用分配律展开。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$(3,4)$ 的模为 $5$，自身数量积为 $25$。",
+            "point_zh": "把和向量先单独写成有序数对，再核对所求的量。",
             "required": false
           }
         ],
@@ -6564,162 +6564,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "恒力的分量为 $(2,3)$ 牛，物体位移为 $(3,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(2,3)$ 牛，物体位移为 $(3,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "3",
           "w1": "9",
           "w2": "6",
-          "w3": "1",
-          "reason": "用数量积得到 $2\\times 3-3$，第二个分量做负功。"
+          "w3": "-3",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(2)(3)+(3)(-1)=3$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "恒力的分量为 $(3,4)$ 牛，物体位移为 $(4,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(3,4)$ 牛，物体位移为 $(4,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "8",
           "w1": "16",
           "w2": "12",
-          "w3": "1",
-          "reason": "用数量积得到 $3\\times 4-4$，第二个分量做负功。"
+          "w3": "-4",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(3)(4)+(4)(-1)=8$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "恒力的分量为 $(4,5)$ 牛，物体位移为 $(5,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(4,5)$ 牛，物体位移为 $(5,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "15",
           "w1": "25",
           "w2": "20",
-          "w3": "1",
-          "reason": "用数量积得到 $4\\times 5-5$，第二个分量做负功。"
+          "w3": "-5",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(4)(5)+(5)(-1)=15$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "恒力的分量为 $(5,6)$ 牛，物体位移为 $(6,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(5,6)$ 牛，物体位移为 $(6,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "24",
           "w1": "36",
           "w2": "30",
-          "w3": "1",
-          "reason": "用数量积得到 $5\\times 6-6$，第二个分量做负功。"
+          "w3": "-6",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(5)(6)+(6)(-1)=24$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "恒力的分量为 $(6,7)$ 牛，物体位移为 $(7,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(6,7)$ 牛，物体位移为 $(7,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "35",
           "w1": "49",
           "w2": "42",
-          "w3": "1",
-          "reason": "用数量积得到 $6\\times 7-7$，第二个分量做负功。"
+          "w3": "-7",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(6)(7)+(7)(-1)=35$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "恒力的分量为 $(7,8)$ 牛，物体位移为 $(8,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(7,8)$ 牛，物体位移为 $(8,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "48",
           "w1": "64",
           "w2": "56",
-          "w3": "1",
-          "reason": "用数量积得到 $7\\times 8-8$，第二个分量做负功。"
+          "w3": "-8",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(7)(8)+(8)(-1)=48$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "恒力的分量为 $(8,9)$ 牛，物体位移为 $(9,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(8,9)$ 牛，物体位移为 $(9,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "63",
           "w1": "81",
           "w2": "72",
-          "w3": "1",
-          "reason": "用数量积得到 $8\\times 9-9$，第二个分量做负功。"
+          "w3": "-9",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(8)(9)+(9)(-1)=63$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "恒力的分量为 $(9,10)$ 牛，物体位移为 $(10,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(9,10)$ 牛，物体位移为 $(10,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "80",
           "w1": "100",
           "w2": "90",
-          "w3": "1",
-          "reason": "用数量积得到 $9\\times 10-10$，第二个分量做负功。"
+          "w3": "-10",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(9)(10)+(10)(-1)=80$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "恒力的分量为 $(10,11)$ 牛，物体位移为 $(11,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(10,11)$ 牛，物体位移为 $(11,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "99",
           "w1": "121",
           "w2": "110",
-          "w3": "1",
-          "reason": "用数量积得到 $10\\times 11-11$，第二个分量做负功。"
+          "w3": "-11",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(10)(11)+(11)(-1)=99$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "恒力的分量为 $(11,12)$ 牛，物体位移为 $(12,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(11,12)$ 牛，物体位移为 $(12,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "120",
           "w1": "144",
           "w2": "132",
-          "w3": "1",
-          "reason": "用数量积得到 $11\\times 12-12$，第二个分量做负功。"
+          "w3": "-12",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(11)(12)+(12)(-1)=120$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "恒力的分量为 $(12,13)$ 牛，物体位移为 $(13,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(12,13)$ 牛，物体位移为 $(13,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "143",
           "w1": "169",
           "w2": "156",
-          "w3": "1",
-          "reason": "用数量积得到 $12\\times 13-13$，第二个分量做负功。"
+          "w3": "-13",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(12)(13)+(13)(-1)=143$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "恒力的分量为 $(13,14)$ 牛，物体位移为 $(14,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(13,14)$ 牛，物体位移为 $(14,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "168",
           "w1": "196",
           "w2": "182",
-          "w3": "1",
-          "reason": "用数量积得到 $13\\times 14-14$，第二个分量做负功。"
+          "w3": "-14",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(13)(14)+(14)(-1)=168$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "恒力的分量为 $(2,4)$ 牛，物体位移为 $(4,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(2,4)$ 牛，物体位移为 $(4,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "4",
           "w1": "12",
           "w2": "8",
-          "w3": "2",
-          "reason": "用数量积得到 $2\\times 4-4$，第二个分量做负功。"
+          "w3": "-4",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(2)(4)+(4)(-1)=4$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "恒力的分量为 $(3,5)$ 牛，物体位移为 $(5,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(3,5)$ 牛，物体位移为 $(5,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "10",
           "w1": "20",
           "w2": "15",
-          "w3": "2",
-          "reason": "用数量积得到 $3\\times 5-5$，第二个分量做负功。"
+          "w3": "-5",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(3)(5)+(5)(-1)=10$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "恒力的分量为 $(4,6)$ 牛，物体位移为 $(6,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(4,6)$ 牛，物体位移为 $(6,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "18",
           "w1": "30",
           "w2": "24",
-          "w3": "2",
-          "reason": "用数量积得到 $4\\times 6-6$，第二个分量做负功。"
+          "w3": "-6",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(4)(6)+(6)(-1)=18$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "恒力的分量为 $(5,7)$ 牛，物体位移为 $(7,-1)$ 米。求所做的功，单位为焦耳。",
+          "sc": "恒力的分量为 $(5,7)$ 牛，物体位移为 $(7,-1)$ 米。求此力做的功，单位为焦耳。",
           "ok": "28",
           "w1": "42",
           "w2": "35",
-          "w3": "2",
-          "reason": "用数量积得到 $5\\times 7-7$，第二个分量做负功。"
+          "w3": "-7",
+          "reason": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(5)(7)+(7)(-1)=28$ 焦耳。结果为正，该力在位移方向上的分量与位移同向。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6729,46 +6729,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t05.s1",
-          "prompt_zh": "恒力做功为零，且力与位移均非零，二者方向应满足什么关系？",
-          "action_zh": "垂直。",
-          "why_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+          "prompt_zh": "若恒力为 $(p,q)$，位移为 $(a,b)$，则所做的功是多少？",
+          "action_zh": "$pa+qb$。",
+          "why_zh": "分别算水平和竖直方向的功再求和。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "反向",
-            "B": "垂直",
-            "C": "同向"
+            "A": "$pb+qa$",
+            "B": "$pa+qb$",
+            "C": "$pa-qb$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vec_collinear_coord_err",
-            "C": "hm_vector_angle_origin"
+            "A": "hm_vector_angle_origin",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零。",
-              "text_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零。"
+              "prompt_zh": "水平力应该配合位移的哪个分量？",
+              "text_zh": "水平力应该配合位移的哪个分量？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "物体发生位移时，每个力一定都做正功吗？",
-              "text_zh": "物体发生位移时，每个力一定都做正功吗？",
+              "prompt_zh": "非零恒力与非零位移夹角为钝角时，功是什么符号？",
+              "text_zh": "非零恒力与非零位移夹角为钝角时，功是什么符号？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "负",
+                "正"
               ],
-              "sub_expected": "否",
+              "sub_expected": "负",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "垂直。只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
-              "text_zh": "垂直。只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。"
+              "prompt_zh": "$pa+qb$。分别算水平和竖直方向的功再求和。",
+              "text_zh": "$pa+qb$。分别算水平和竖直方向的功再求和。"
             }
           ]
         },
@@ -6778,35 +6778,35 @@
           "kc_id": "h_math.u05.t05.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+          "why_zh": "恒力的功等于力向量和位移向量的数量积。方向相反的分量会对总功产生负的贡献。",
           "answer_type": "numeric",
           "checker": "check_vec_dot_sign",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_vector_angle_origin",
-            "{w2}": "hm_vec_collinear_coord_err",
+            "{w1}": "sign_inversion",
+            "{w2}": "domain_boundary_omitted",
             "{w3}": "hm_vec_proj_scalar_vs_vec"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
-              "text_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。"
+              "prompt_zh": "把力和位移在同一坐标系中的对应分量对齐。",
+              "text_zh": "把力和位移在同一坐标系中的对应分量对齐。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "恒力做功为零，且力与位移均非零，二者方向应满足什么关系？",
-              "text_zh": "恒力做功为零，且力与位移均非零，二者方向应满足什么关系？",
+              "prompt_zh": "若恒力为 $(p,q)$，位移为 $(a,b)$，则所做的功是多少？",
+              "text_zh": "若恒力为 $(p,q)$，位移为 $(a,b)$，则所做的功是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "反向",
-                "垂直",
-                "同向"
+                "$pb+qa$",
+                "$pa+qb$",
+                "$pa-qb$"
               ],
-              "sub_expected": "垂直",
+              "sub_expected": "$pa+qb$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -6830,13 +6830,13 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -6848,7 +6848,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+          "point_zh": "恒力的功等于力向量和位移向量的数量积。方向相反的分量会对总功产生负的贡献。",
           "required": true
         },
         {
@@ -6858,7 +6858,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零。",
+          "point_zh": "把力和位移在同一坐标系中的对应分量对齐。",
           "required": false
         }
       ],
@@ -6876,56 +6876,56 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "物体在力 $(1,-2)$ 牛作用下移动 $(2,3)$ 米。求该力所做的功，单位为焦耳。",
+        "stem_zh": "物体在恒力 $(1,-2)$ 牛作用下移动 $(2,3)$ 米。求该力所做的功，单位为焦耳。",
         "expected_answer": "-4",
         "final_answer": "-4",
-        "action_zh": "力的两个分量分别做功 $2$ 和 $-6$ 焦耳，总功为负。",
-        "why_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+        "action_zh": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(1)(2)+(-2)(3)=-4$ 焦耳。负号表示该力在位移方向上的分量与位移反向。",
+        "why_zh": "恒力的功等于力向量和位移向量的数量积。方向相反的分量会对总功产生负的贡献。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t05.s1",
-            "prompt_zh": "物体发生位移时，每个力一定都做正功吗？",
-            "action_zh": "否。只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
-            "why_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+            "prompt_zh": "非零恒力与非零位移夹角为钝角时，功是什么符号？",
+            "action_zh": "负。",
+            "why_zh": "模都为正，钝角的余弦为负。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "负",
+              "B": "正"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_vector_angle_origin"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零",
-                "text_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零"
+                "prompt_zh": "沿位移方向的力分量在帮助还是阻碍运动？",
+                "text_zh": "沿位移方向的力分量在帮助还是阻碍运动？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "恒力做功为零，且力与位移均非零，二者方向应满足什么关系？",
-                "text_zh": "恒力做功为零，且力与位移均非零，二者方向应满足什么关系？",
+                "prompt_zh": "若恒力为 $(p,q)$，位移为 $(a,b)$，则所做的功是多少？",
+                "text_zh": "若恒力为 $(p,q)$，位移为 $(a,b)$，则所做的功是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "同向",
-                  "垂直",
-                  "反向"
+                  "$pb+qa$",
+                  "$pa+qb$",
+                  "$pa-qb$"
                 ],
-                "sub_expected": "垂直",
+                "sub_expected": "$pa+qb$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
-                "text_zh": "否。只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。"
+                "prompt_zh": "负。模都为正，钝角的余弦为负。",
+                "text_zh": "负。模都为正，钝角的余弦为负。"
               }
             ]
           },
@@ -6933,43 +6933,43 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u05.t05.s1",
-            "prompt_zh": "物体在力 $(1,-2)$ 牛作用下移动 $(2,3)$ 米。求该力所做的功，单位为焦耳。",
-            "action_zh": "力的两个分量分别做功 $2$ 和 $-6$ 焦耳，总功为负。",
-            "why_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+            "prompt_zh": "物体在恒力 $(1,-2)$ 牛作用下移动 $(2,3)$ 米。求该力所做的功，单位为焦耳。",
+            "action_zh": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(1)(2)+(-2)(3)=-4$ 焦耳。负号表示该力在位移方向上的分量与位移反向。",
+            "why_zh": "恒力的功等于力向量和位移向量的数量积。方向相反的分量会对总功产生负的贡献。",
             "answer_type": "numeric",
             "checker": "check_vec_dot_sign",
             "options": [],
             "expected_answer": "-4",
             "distractor_misconceptions": {
-              "8": "hm_vector_angle_origin",
-              "6": "hm_vec_collinear_coord_err",
-              "-2": "hm_vec_proj_scalar_vs_vec"
+              "4": "sign_inversion",
+              "8": "formula_misapplied",
+              "2": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
-                "text_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。"
+                "prompt_zh": "把力和位移在同一坐标系中的对应分量对齐。",
+                "text_zh": "把力和位移在同一坐标系中的对应分量对齐。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "物体发生位移时，每个力一定都做正功吗？",
-                "text_zh": "物体发生位移时，每个力一定都做正功吗？",
+                "prompt_zh": "非零恒力与非零位移夹角为钝角时，功是什么符号？",
+                "text_zh": "非零恒力与非零位移夹角为钝角时，功是什么符号？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "负",
+                  "正"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "力的两个分量分别做功 $2$ 和 $-6$ 焦耳，总功为负。因此，答案为$-4$。",
-                "text_zh": "力的两个分量分别做功 $2$ 和 $-6$ 焦耳，总功为负。因此，答案为$-4$。"
+                "prompt_zh": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(1)(2)+(-2)(3)=-4$ 焦耳。负号表示该力在位移方向上的分量与位移反向。因此，答案为$-4$。",
+                "text_zh": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(1)(2)+(-2)(3)=-4$ 焦耳。负号表示该力在位移方向上的分量与位移反向。因此，答案为$-4$。"
               }
             ]
           }
@@ -6977,17 +6977,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "只有沿位移方向的力的分量对功有贡献，功的正负由方向决定。",
+            "point_zh": "恒力的功等于力向量和位移向量的数量积。方向相反的分量会对总功产生负的贡献。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "力的两个分量分别做功 $2$ 和 $-6$ 焦耳，总功为负。",
+            "point_zh": "在同一正交坐标系中，恒力做的功是力和位移的数量积。对应分量相乘再相加，得 $(1)(2)+(-2)(3)=-4$ 焦耳。负号表示该力在位移方向上的分量与位移反向。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在水平地面上水平移动的物体，竖直向上的支持力与位移垂直，做功为零。",
+            "point_zh": "把力和位移在同一坐标系中的对应分量对齐。",
             "required": false
           }
         ],
@@ -7017,222 +7017,222 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "$A(-2,0)$、$B(2,0)$，点 $P$ 在 $y=3$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-2,0)$、$B(2,0)$，点 $P$ 在直线 $y=3$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "5",
           "w1": "13",
-          "w2": "-5",
-          "w3": "9",
-          "reason": "中点为原点，数量积等于 $OP^2-4$。垂足 $(0,3)$ 使 $OP$ 最小。"
+          "w2": "9",
+          "w3": "1",
+          "reason": "设 $P(x,3)$，则数量积为 $(-2-x)(2-x)+3^2=x^2+5$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,3)$ 在给定直线上，最小值为 $5$。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "$A(-3,0)$、$B(3,0)$，点 $P$ 在 $y=4$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-3,0)$、$B(3,0)$，点 $P$ 在直线 $y=4$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "7",
           "w1": "25",
-          "w2": "-7",
-          "w3": "16",
-          "reason": "中点为原点，数量积等于 $OP^2-9$。垂足 $(0,4)$ 使 $OP$ 最小。"
+          "w2": "16",
+          "w3": "1",
+          "reason": "设 $P(x,4)$，则数量积为 $(-3-x)(3-x)+4^2=x^2+7$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,4)$ 在给定直线上，最小值为 $7$。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "$A(-4,0)$、$B(4,0)$，点 $P$ 在 $y=5$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-4,0)$、$B(4,0)$，点 $P$ 在直线 $y=5$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "9",
           "w1": "41",
-          "w2": "-9",
-          "w3": "25",
-          "reason": "中点为原点，数量积等于 $OP^2-16$。垂足 $(0,5)$ 使 $OP$ 最小。"
+          "w2": "25",
+          "w3": "1",
+          "reason": "设 $P(x,5)$，则数量积为 $(-4-x)(4-x)+5^2=x^2+9$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,5)$ 在给定直线上，最小值为 $9$。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "$A(-5,0)$、$B(5,0)$，点 $P$ 在 $y=6$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-5,0)$、$B(5,0)$，点 $P$ 在直线 $y=6$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "11",
           "w1": "61",
-          "w2": "-11",
-          "w3": "36",
-          "reason": "中点为原点，数量积等于 $OP^2-25$。垂足 $(0,6)$ 使 $OP$ 最小。"
+          "w2": "36",
+          "w3": "1",
+          "reason": "设 $P(x,6)$，则数量积为 $(-5-x)(5-x)+6^2=x^2+11$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,6)$ 在给定直线上，最小值为 $11$。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "$A(-6,0)$、$B(6,0)$，点 $P$ 在 $y=7$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-6,0)$、$B(6,0)$，点 $P$ 在直线 $y=7$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "13",
           "w1": "85",
-          "w2": "-13",
-          "w3": "49",
-          "reason": "中点为原点，数量积等于 $OP^2-36$。垂足 $(0,7)$ 使 $OP$ 最小。"
+          "w2": "49",
+          "w3": "1",
+          "reason": "设 $P(x,7)$，则数量积为 $(-6-x)(6-x)+7^2=x^2+13$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,7)$ 在给定直线上，最小值为 $13$。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "$A(-7,0)$、$B(7,0)$，点 $P$ 在 $y=8$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-7,0)$、$B(7,0)$，点 $P$ 在直线 $y=8$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "15",
           "w1": "113",
-          "w2": "-15",
-          "w3": "64",
-          "reason": "中点为原点，数量积等于 $OP^2-49$。垂足 $(0,8)$ 使 $OP$ 最小。"
+          "w2": "64",
+          "w3": "1",
+          "reason": "设 $P(x,8)$，则数量积为 $(-7-x)(7-x)+8^2=x^2+15$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,8)$ 在给定直线上，最小值为 $15$。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "$A(-8,0)$、$B(8,0)$，点 $P$ 在 $y=9$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-8,0)$、$B(8,0)$，点 $P$ 在直线 $y=9$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "17",
           "w1": "145",
-          "w2": "-17",
-          "w3": "81",
-          "reason": "中点为原点，数量积等于 $OP^2-64$。垂足 $(0,9)$ 使 $OP$ 最小。"
+          "w2": "81",
+          "w3": "1",
+          "reason": "设 $P(x,9)$，则数量积为 $(-8-x)(8-x)+9^2=x^2+17$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,9)$ 在给定直线上，最小值为 $17$。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "$A(-9,0)$、$B(9,0)$，点 $P$ 在 $y=10$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-9,0)$、$B(9,0)$，点 $P$ 在直线 $y=10$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "19",
           "w1": "181",
-          "w2": "-19",
-          "w3": "100",
-          "reason": "中点为原点，数量积等于 $OP^2-81$。垂足 $(0,10)$ 使 $OP$ 最小。"
+          "w2": "100",
+          "w3": "1",
+          "reason": "设 $P(x,10)$，则数量积为 $(-9-x)(9-x)+10^2=x^2+19$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,10)$ 在给定直线上，最小值为 $19$。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "$A(-10,0)$、$B(10,0)$，点 $P$ 在 $y=11$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-10,0)$、$B(10,0)$，点 $P$ 在直线 $y=11$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "21",
           "w1": "221",
-          "w2": "-21",
-          "w3": "121",
-          "reason": "中点为原点，数量积等于 $OP^2-100$。垂足 $(0,11)$ 使 $OP$ 最小。"
+          "w2": "121",
+          "w3": "1",
+          "reason": "设 $P(x,11)$，则数量积为 $(-10-x)(10-x)+11^2=x^2+21$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,11)$ 在给定直线上，最小值为 $21$。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "$A(-11,0)$、$B(11,0)$，点 $P$ 在 $y=12$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-11,0)$、$B(11,0)$，点 $P$ 在直线 $y=12$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "23",
           "w1": "265",
-          "w2": "-23",
-          "w3": "144",
-          "reason": "中点为原点，数量积等于 $OP^2-121$。垂足 $(0,12)$ 使 $OP$ 最小。"
+          "w2": "144",
+          "w3": "1",
+          "reason": "设 $P(x,12)$，则数量积为 $(-11-x)(11-x)+12^2=x^2+23$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,12)$ 在给定直线上，最小值为 $23$。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "$A(-12,0)$、$B(12,0)$，点 $P$ 在 $y=13$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-12,0)$、$B(12,0)$，点 $P$ 在直线 $y=13$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "25",
           "w1": "313",
-          "w2": "-25",
-          "w3": "169",
-          "reason": "中点为原点，数量积等于 $OP^2-144$。垂足 $(0,13)$ 使 $OP$ 最小。"
+          "w2": "169",
+          "w3": "1",
+          "reason": "设 $P(x,13)$，则数量积为 $(-12-x)(12-x)+13^2=x^2+25$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,13)$ 在给定直线上，最小值为 $25$。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "$A(-13,0)$、$B(13,0)$，点 $P$ 在 $y=14$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-13,0)$、$B(13,0)$，点 $P$ 在直线 $y=14$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "27",
           "w1": "365",
-          "w2": "-27",
-          "w3": "196",
-          "reason": "中点为原点，数量积等于 $OP^2-169$。垂足 $(0,14)$ 使 $OP$ 最小。"
+          "w2": "196",
+          "w3": "1",
+          "reason": "设 $P(x,14)$，则数量积为 $(-13-x)(13-x)+14^2=x^2+27$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,14)$ 在给定直线上，最小值为 $27$。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "$A(-2,0)$、$B(2,0)$，点 $P$ 在 $y=4$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-2,0)$、$B(2,0)$，点 $P$ 在直线 $y=4$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "12",
           "w1": "20",
-          "w2": "-12",
-          "w3": "16",
-          "reason": "中点为原点，数量积等于 $OP^2-4$。垂足 $(0,4)$ 使 $OP$ 最小。"
+          "w2": "16",
+          "w3": "4",
+          "reason": "设 $P(x,4)$，则数量积为 $(-2-x)(2-x)+4^2=x^2+12$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,4)$ 在给定直线上，最小值为 $12$。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "$A(-3,0)$、$B(3,0)$，点 $P$ 在 $y=5$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-3,0)$、$B(3,0)$，点 $P$ 在直线 $y=5$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "16",
           "w1": "34",
-          "w2": "-16",
-          "w3": "25",
-          "reason": "中点为原点，数量积等于 $OP^2-9$。垂足 $(0,5)$ 使 $OP$ 最小。"
+          "w2": "25",
+          "w3": "4",
+          "reason": "设 $P(x,5)$，则数量积为 $(-3-x)(3-x)+5^2=x^2+16$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,5)$ 在给定直线上，最小值为 $16$。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "$A(-4,0)$、$B(4,0)$，点 $P$ 在 $y=6$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-4,0)$、$B(4,0)$，点 $P$ 在直线 $y=6$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "20",
           "w1": "52",
-          "w2": "-20",
-          "w3": "36",
-          "reason": "中点为原点，数量积等于 $OP^2-16$。垂足 $(0,6)$ 使 $OP$ 最小。"
+          "w2": "36",
+          "w3": "4",
+          "reason": "设 $P(x,6)$，则数量积为 $(-4-x)(4-x)+6^2=x^2+20$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,6)$ 在给定直线上，最小值为 $20$。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "$A(-5,0)$、$B(5,0)$，点 $P$ 在 $y=7$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-5,0)$、$B(5,0)$，点 $P$ 在直线 $y=7$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "24",
           "w1": "74",
-          "w2": "-24",
-          "w3": "49",
-          "reason": "中点为原点，数量积等于 $OP^2-25$。垂足 $(0,7)$ 使 $OP$ 最小。"
+          "w2": "49",
+          "w3": "4",
+          "reason": "设 $P(x,7)$，则数量积为 $(-5-x)(5-x)+7^2=x^2+24$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,7)$ 在给定直线上，最小值为 $24$。"
         },
         {
           "val_v": 6,
           "val_w": 8,
-          "sc": "$A(-6,0)$、$B(6,0)$，点 $P$ 在 $y=8$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-6,0)$、$B(6,0)$，点 $P$ 在直线 $y=8$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "28",
           "w1": "100",
-          "w2": "-28",
-          "w3": "64",
-          "reason": "中点为原点，数量积等于 $OP^2-36$。垂足 $(0,8)$ 使 $OP$ 最小。"
+          "w2": "64",
+          "w3": "4",
+          "reason": "设 $P(x,8)$，则数量积为 $(-6-x)(6-x)+8^2=x^2+28$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,8)$ 在给定直线上，最小值为 $28$。"
         },
         {
           "val_v": 7,
           "val_w": 9,
-          "sc": "$A(-7,0)$、$B(7,0)$，点 $P$ 在 $y=9$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-7,0)$、$B(7,0)$，点 $P$ 在直线 $y=9$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "32",
           "w1": "130",
-          "w2": "-32",
-          "w3": "81",
-          "reason": "中点为原点，数量积等于 $OP^2-49$。垂足 $(0,9)$ 使 $OP$ 最小。"
+          "w2": "81",
+          "w3": "4",
+          "reason": "设 $P(x,9)$，则数量积为 $(-7-x)(7-x)+9^2=x^2+32$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,9)$ 在给定直线上，最小值为 $32$。"
         },
         {
           "val_v": 8,
           "val_w": 10,
-          "sc": "$A(-8,0)$、$B(8,0)$，点 $P$ 在 $y=10$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-8,0)$、$B(8,0)$，点 $P$ 在直线 $y=10$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "36",
           "w1": "164",
-          "w2": "-36",
-          "w3": "100",
-          "reason": "中点为原点，数量积等于 $OP^2-64$。垂足 $(0,10)$ 使 $OP$ 最小。"
+          "w2": "100",
+          "w3": "4",
+          "reason": "设 $P(x,10)$，则数量积为 $(-8-x)(8-x)+10^2=x^2+36$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,10)$ 在给定直线上，最小值为 $36$。"
         },
         {
           "val_v": 9,
           "val_w": 11,
-          "sc": "$A(-9,0)$、$B(9,0)$，点 $P$ 在 $y=11$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-9,0)$、$B(9,0)$，点 $P$ 在直线 $y=11$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "40",
           "w1": "202",
-          "w2": "-40",
-          "w3": "121",
-          "reason": "中点为原点，数量积等于 $OP^2-81$。垂足 $(0,11)$ 使 $OP$ 最小。"
+          "w2": "121",
+          "w3": "4",
+          "reason": "设 $P(x,11)$，则数量积为 $(-9-x)(9-x)+11^2=x^2+40$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,11)$ 在给定直线上，最小值为 $40$。"
         },
         {
           "val_v": 10,
           "val_w": 12,
-          "sc": "$A(-10,0)$、$B(10,0)$，点 $P$ 在 $y=12$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-10,0)$、$B(10,0)$，点 $P$ 在直线 $y=12$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "44",
           "w1": "244",
-          "w2": "-44",
-          "w3": "144",
-          "reason": "中点为原点，数量积等于 $OP^2-100$。垂足 $(0,12)$ 使 $OP$ 最小。"
+          "w2": "144",
+          "w3": "4",
+          "reason": "设 $P(x,12)$，则数量积为 $(-10-x)(10-x)+12^2=x^2+44$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,12)$ 在给定直线上，最小值为 $44$。"
         },
         {
           "val_v": 11,
           "val_w": 13,
-          "sc": "$A(-11,0)$、$B(11,0)$，点 $P$ 在 $y=13$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
+          "sc": "$A(-11,0)$、$B(11,0)$，点 $P$ 在直线 $y=13$ 上移动。求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的最小值。",
           "ok": "48",
           "w1": "290",
-          "w2": "-48",
-          "w3": "169",
-          "reason": "中点为原点，数量积等于 $OP^2-121$。垂足 $(0,13)$ 使 $OP$ 最小。"
+          "w2": "169",
+          "w3": "4",
+          "reason": "设 $P(x,13)$，则数量积为 $(-11-x)(11-x)+13^2=x^2+48$。因为 $x^2\\ge0$，且 $x=0$ 时点 $P(0,13)$ 在给定直线上，最小值为 $48$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7242,46 +7242,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t05.s2",
-          "prompt_zh": "设 $M$ 为 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 能化为哪一项？",
-          "action_zh": "$PM^2-AB^2/4$。",
-          "why_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+          "prompt_zh": "设 $M$ 是 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 等于什么？",
+          "action_zh": "$PM^2-MA^2$。",
+          "why_zh": "两个向量分别是从动点到中点的向量加、减同一个半径向量，按分配律展开。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$PM^2-AB^2/4$",
-            "B": "$PM^2+AB^2/4$",
+            "A": "$PM^2-MA^2$",
+            "B": "$PM^2+MA^2$",
             "C": "$PM^2-AB^2$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_vector_angle_origin",
-            "C": "hm_vec_dot_cancel_law"
+            "B": "sign_inversion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在中点处数量积为 $-AB^2/4$，并非零。",
-              "text_zh": "在中点处数量积为 $-AB^2/4$，并非零。"
+              "prompt_zh": "从中点指向两个端点的向量有什么关系？",
+              "text_zh": "从中点指向两个端点的向量有什么关系？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "点 $P$ 在以 $AB$ 为直径的圆上时，这个数量积为零吗？",
-              "text_zh": "点 $P$ 在以 $AB$ 为直径的圆上时，这个数量积为零吗？",
+              "prompt_zh": "若 $AB$ 是直径，点 $P$ 在圆内，则 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的符号是什么？",
+              "text_zh": "若 $AB$ 是直径，点 $P$ 在圆内，则 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的符号是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "零",
+                "负"
               ],
-              "sub_expected": "是",
+              "sub_expected": "负",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$PM^2-AB^2/4$。两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
-              "text_zh": "$PM^2-AB^2/4$。两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。"
+              "prompt_zh": "$PM^2-MA^2$。两个向量分别是从动点到中点的向量加、减同一个半径向量，按分配律展开。",
+              "text_zh": "$PM^2-MA^2$。两个向量分别是从动点到中点的向量加、减同一个半径向量，按分配律展开。"
             }
           ]
         },
@@ -7291,35 +7291,35 @@
           "kc_id": "h_math.u05.t05.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+          "why_zh": "从中点出发的两条半径向量互为相反向量。展开数量积时，两个交叉项可以抵消。",
           "answer_type": "numeric",
           "checker": "check_vec_dot_sign",
           "options": [],
           "expected_answer": "{ok}",
           "distractor_misconceptions": {
-            "{w1}": "hm_vector_angle_origin",
-            "{w2}": "hm_vec_dot_cancel_law",
-            "{w3}": "domain_boundary_omitted"
+            "{w1}": "sign_inversion",
+            "{w2}": "domain_boundary_omitted",
+            "{w3}": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
-              "text_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。"
+              "prompt_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。",
+              "text_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "设 $M$ 为 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 能化为哪一项？",
-              "text_zh": "设 $M$ 为 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 能化为哪一项？",
+              "prompt_zh": "设 $M$ 是 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 等于什么？",
+              "text_zh": "设 $M$ 是 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 等于什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$PM^2-AB^2/4$",
-                "$PM^2+AB^2/4$",
+                "$PM^2-MA^2$",
+                "$PM^2+MA^2$",
                 "$PM^2-AB^2$"
               ],
-              "sub_expected": "$PM^2-AB^2/4$",
+              "sub_expected": "$PM^2-MA^2$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -7337,7 +7337,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_vec_dot_cancel_law"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": true,
@@ -7349,19 +7349,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+          "point_zh": "从中点出发的两条半径向量互为相反向量。展开数量积时，两个交叉项可以抵消。",
           "required": true
         },
         {
@@ -7371,7 +7371,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "在中点处数量积为 $-AB^2/4$，并非零。",
+          "point_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。",
           "required": false
         }
       ],
@@ -7392,53 +7392,53 @@
         "stem_zh": "直径 $AB=6$ 的圆心为 $M$。若 $PM=2$，求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$。",
         "expected_answer": "-5",
         "final_answer": "-5",
-        "action_zh": "利用中点分解，交叉项相消，得到 $PM^2-MA^2$。点在圆内，结果为负。",
-        "why_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+        "action_zh": "圆心 $M$ 是直径中点。由 $\\overrightarrow{MA}=-\\overrightarrow{MB}$，按分配律得 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=PM^2-MA^2=2^2-3^2=-5$。点在圆内，结果为负。",
+        "why_zh": "从中点出发的两条半径向量互为相反向量。展开数量积时，两个交叉项可以抵消。",
         "final_options": [],
         "steps": [
           {
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t05.s2",
-            "prompt_zh": "点 $P$ 在以 $AB$ 为直径的圆上时，这个数量积为零吗？",
-            "action_zh": "是。两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
-            "why_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+            "prompt_zh": "若 $AB$ 是直径，点 $P$ 在圆内，则 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的符号是什么？",
+            "action_zh": "负。",
+            "why_zh": "动点到圆心的距离小于半径，前者的平方减去后者的平方为负。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "零",
+              "B": "负"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vector_angle_origin"
+              "A": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在中点处数量积为 $-AB^2/4$，并非零",
-                "text_zh": "在中点处数量积为 $-AB^2/4$，并非零"
+                "prompt_zh": "把动点放在圆心，两向量是同向还是反向？",
+                "text_zh": "把动点放在圆心，两向量是同向还是反向？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "设 $M$ 为 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 能化为哪一项？",
-                "text_zh": "设 $M$ 为 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 能化为哪一项？",
+                "prompt_zh": "设 $M$ 是 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 等于什么？",
+                "text_zh": "设 $M$ 是 $AB$ 中点，$\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 等于什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$PM^2+AB^2/4$",
-                  "$PM^2-AB^2/4$",
+                  "$PM^2-MA^2$",
+                  "$PM^2+MA^2$",
                   "$PM^2-AB^2$"
                 ],
-                "sub_expected": "$PM^2-AB^2/4$",
+                "sub_expected": "$PM^2-MA^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
-                "text_zh": "是。两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。"
+                "prompt_zh": "负。动点到圆心的距离小于半径，前者的平方减去后者的平方为负。",
+                "text_zh": "负。动点到圆心的距离小于半径，前者的平方减去后者的平方为负。"
               }
             ]
           },
@@ -7447,42 +7447,42 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t05.s2",
             "prompt_zh": "直径 $AB=6$ 的圆心为 $M$。若 $PM=2$，求 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$。",
-            "action_zh": "利用中点分解，交叉项相消，得到 $PM^2-MA^2$。点在圆内，结果为负。",
-            "why_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+            "action_zh": "圆心 $M$ 是直径中点。由 $\\overrightarrow{MA}=-\\overrightarrow{MB}$，按分配律得 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=PM^2-MA^2=2^2-3^2=-5$。点在圆内，结果为负。",
+            "why_zh": "从中点出发的两条半径向量互为相反向量。展开数量积时，两个交叉项可以抵消。",
             "answer_type": "numeric",
             "checker": "check_vec_dot_sign",
             "options": [],
             "expected_answer": "-5",
             "distractor_misconceptions": {
-              "5": "hm_vector_angle_origin",
-              "13": "hm_vec_dot_cancel_law",
-              "-1": "domain_boundary_omitted"
+              "5": "sign_inversion",
+              "-32": "formula_misapplied",
+              "4": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
-                "text_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。"
+                "prompt_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。",
+                "text_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "点 $P$ 在以 $AB$ 为直径的圆上时，这个数量积为零吗？",
-                "text_zh": "点 $P$ 在以 $AB$ 为直径的圆上时，这个数量积为零吗？",
+                "prompt_zh": "若 $AB$ 是直径，点 $P$ 在圆内，则 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的符号是什么？",
+                "text_zh": "若 $AB$ 是直径，点 $P$ 在圆内，则 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}$ 的符号是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "零",
+                  "负"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "负",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用中点分解，交叉项相消，得到 $PM^2-MA^2$。点在圆内，结果为负。因此，答案为$-5$。",
-                "text_zh": "利用中点分解，交叉项相消，得到 $PM^2-MA^2$。点在圆内，结果为负。因此，答案为$-5$。"
+                "prompt_zh": "圆心 $M$ 是直径中点。由 $\\overrightarrow{MA}=-\\overrightarrow{MB}$，按分配律得 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=PM^2-MA^2=2^2-3^2=-5$。点在圆内，结果为负。因此，答案为$-5$。",
+                "text_zh": "圆心 $M$ 是直径中点。由 $\\overrightarrow{MA}=-\\overrightarrow{MB}$，按分配律得 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=PM^2-MA^2=2^2-3^2=-5$。点在圆内，结果为负。因此，答案为$-5$。"
               }
             ]
           }
@@ -7490,17 +7490,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "两个端点相对于中点的位置向量互为相反向量，运用平方差可消去方向。",
+            "point_zh": "从中点出发的两条半径向量互为相反向量。展开数量积时，两个交叉项可以抵消。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "利用中点分解，交叉项相消，得到 $PM^2-MA^2$。点在圆内，结果为负。",
+            "point_zh": "圆心 $M$ 是直径中点。由 $\\overrightarrow{MA}=-\\overrightarrow{MB}$，按分配律得 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=PM^2-MA^2=2^2-3^2=-5$。点在圆内，结果为负。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在中点处数量积为 $-AB^2/4$，并非零。",
+            "point_zh": "先试试把原点放在线段中点。若已知和与差的模，分别平方后相减。",
             "required": false
           }
         ],
@@ -7533,9 +7533,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=2$、$\\lvert\\vec b\\rvert=3$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "5",
-          "w2": "-1",
-          "w3": "3",
-          "reason": "由反三角不等式得下界 $3-2$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|2-3|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 3,
@@ -7543,9 +7543,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=3$、$\\lvert\\vec b\\rvert=4$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "7",
-          "w2": "-1",
-          "w3": "4",
-          "reason": "由反三角不等式得下界 $4-3$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|3-4|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 4,
@@ -7553,9 +7553,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=4$、$\\lvert\\vec b\\rvert=5$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "9",
-          "w2": "-1",
-          "w3": "5",
-          "reason": "由反三角不等式得下界 $5-4$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|4-5|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 5,
@@ -7563,9 +7563,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=5$、$\\lvert\\vec b\\rvert=6$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "11",
-          "w2": "-1",
-          "w3": "6",
-          "reason": "由反三角不等式得下界 $6-5$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|5-6|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 6,
@@ -7573,9 +7573,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=6$、$\\lvert\\vec b\\rvert=7$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "13",
-          "w2": "-1",
-          "w3": "7",
-          "reason": "由反三角不等式得下界 $7-6$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|6-7|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 7,
@@ -7583,9 +7583,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=7$、$\\lvert\\vec b\\rvert=8$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "15",
-          "w2": "-1",
-          "w3": "8",
-          "reason": "由反三角不等式得下界 $8-7$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|7-8|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 8,
@@ -7593,9 +7593,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=8$、$\\lvert\\vec b\\rvert=9$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "17",
-          "w2": "-1",
-          "w3": "9",
-          "reason": "由反三角不等式得下界 $9-8$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|8-9|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 9,
@@ -7603,9 +7603,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=9$、$\\lvert\\vec b\\rvert=10$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "19",
-          "w2": "-1",
-          "w3": "10",
-          "reason": "由反三角不等式得下界 $10-9$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|9-10|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 10,
@@ -7613,9 +7613,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=10$、$\\lvert\\vec b\\rvert=11$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "21",
-          "w2": "-1",
-          "w3": "11",
-          "reason": "由反三角不等式得下界 $11-10$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|10-11|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 11,
@@ -7623,9 +7623,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=11$、$\\lvert\\vec b\\rvert=12$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "23",
-          "w2": "-1",
-          "w3": "12",
-          "reason": "由反三角不等式得下界 $12-11$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|11-12|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 12,
@@ -7633,9 +7633,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=12$、$\\lvert\\vec b\\rvert=13$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "25",
-          "w2": "-1",
-          "w3": "13",
-          "reason": "由反三角不等式得下界 $13-12$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|12-13|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 13,
@@ -7643,9 +7643,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=13$、$\\lvert\\vec b\\rvert=14$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "1",
           "w1": "27",
-          "w2": "-1",
-          "w3": "14",
-          "reason": "由反三角不等式得下界 $14-13$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-1",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|13-14|=1$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 2,
@@ -7653,9 +7653,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=2$、$\\lvert\\vec b\\rvert=4$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "2",
           "w1": "6",
-          "w2": "-2",
-          "w3": "4",
-          "reason": "由反三角不等式得下界 $4-2$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-2",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|2-4|=2$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 3,
@@ -7663,9 +7663,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=3$、$\\lvert\\vec b\\rvert=5$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "2",
           "w1": "8",
-          "w2": "-2",
-          "w3": "5",
-          "reason": "由反三角不等式得下界 $5-3$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-2",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|3-5|=2$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 4,
@@ -7673,9 +7673,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=4$、$\\lvert\\vec b\\rvert=6$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "2",
           "w1": "10",
-          "w2": "-2",
-          "w3": "6",
-          "reason": "由反三角不等式得下界 $6-4$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-2",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|4-6|=2$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         },
         {
           "val_v": 5,
@@ -7683,9 +7683,9 @@
           "sc": "若 $\\lvert\\vec a\\rvert=5$、$\\lvert\\vec b\\rvert=7$，方向不限，求 $\\lvert\\vec a+\\vec b\\rvert$ 最小值。",
           "ok": "2",
           "w1": "12",
-          "w2": "-2",
-          "w3": "7",
-          "reason": "由反三角不等式得下界 $7-5$，两向量反向时达到。"
+          "w2": "0",
+          "w3": "-2",
+          "reason": "由三角不等式，和向量的模至少为两模之差的绝对值，即 $|5-7|=2$。两向量取反向时等号成立。两模不等，和向量不可能为零。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -7695,46 +7695,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t05.s3",
-          "prompt_zh": "两个模长固定且非零的向量，其和的模何时达到两模之和？",
-          "action_zh": "同向时。",
-          "why_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+          "prompt_zh": "两非零向量长度固定、方向任意。何时和向量的模最小？",
+          "action_zh": "方向相反。",
+          "why_zh": "数量积在反向时最小，代入和的模平方，得到两模之差的平方。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "同向时",
-            "B": "反向时",
-            "C": "垂直时"
+            "A": "方向相反",
+            "B": "方向相同",
+            "C": "互相垂直"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_vec_collinear_coord_err",
-            "C": "hm_vector_angle_origin"
+            "B": "hm_vector_angle_origin",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零。",
-              "text_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零。"
+              "prompt_zh": "哪种排法能让两个位移尽量抵消？",
+              "text_zh": "哪种排法能让两个位移尽量抵消？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "和向量模长的最小值是两个模长之差的绝对值吗？",
-              "text_zh": "和向量模长的最小值是两个模长之差的绝对值吗？",
+              "prompt_zh": "已知 $OP,OA$ 均非零，要使 $PA=PO+OA$，哪一点应在另外两点之间？",
+              "text_zh": "已知 $OP,OA$ 均非零，要使 $PA=PO+OA$，哪一点应在另外两点之间？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "点 $P$",
+                "点 $O$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "点 $O$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "同向时。把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
-              "text_zh": "同向时。把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。"
+              "prompt_zh": "方向相反。数量积在反向时最小，代入和的模平方，得到两模之差的平方。",
+              "text_zh": "方向相反。数量积在反向时最小，代入和的模平方，得到两模之差的平方。"
             }
           ]
         },
@@ -7744,7 +7744,7 @@
           "kc_id": "h_math.u05.t05.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+          "why_zh": "两非零向量之和的模有上下界。取最大值时同向，取最小值时反向。还须验证题设允许这样的方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -7755,36 +7755,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_vector_angle_origin",
-            "B": "hm_ineq_endpt_eq_err",
-            "C": "hm_vec_collinear_coord_err"
+            "A": "domain_boundary_omitted",
+            "B": "sign_inversion",
+            "C": "hm_vector_angle_origin"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
-              "text_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。"
+              "prompt_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。",
+              "text_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个模长固定且非零的向量，其和的模何时达到两模之和？",
-              "text_zh": "两个模长固定且非零的向量，其和的模何时达到两模之和？",
+              "prompt_zh": "两非零向量长度固定、方向任意。何时和向量的模最小？",
+              "text_zh": "两非零向量长度固定、方向任意。何时和向量的模最小？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "同向时",
-                "反向时",
-                "垂直时"
+                "方向相反",
+                "方向相同",
+                "互相垂直"
               ],
-              "sub_expected": "同向时",
+              "sub_expected": "方向相反",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -7793,17 +7793,17 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "key": "D",
@@ -7816,19 +7816,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_ineq_endpt_eq_err"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_vec_collinear_coord_err"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "is_correct": true,
@@ -7840,7 +7840,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+          "point_zh": "两非零向量之和的模有上下界。取最大值时同向，取最小值时反向。还须验证题设允许这样的方向。",
           "required": true
         },
         {
@@ -7850,7 +7850,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零。",
+          "point_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。",
           "required": false
         }
       ],
@@ -7871,18 +7871,18 @@
         "stem_zh": "平面上点 $P$ 到原点的距离恒为 $2$，定点 $A(3,0)$。求 $PA$ 的最大长度。",
         "expected_answer": "5",
         "final_answer": "5",
-        "action_zh": "轨迹为半径 $2$ 的圆，最远点在 $A$ 关于原点的另一侧，坐标为 $(-2,0)$。",
-        "why_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+        "action_zh": "由三角不等式，$PA\\le PO+OA=2+3=5$。取 $P(-2,0)$ 时，原点在线段 $PA$ 上，等号成立。",
+        "why_zh": "两非零向量之和的模有上下界。取最大值时同向，取最小值时反向。还须验证题设允许这样的方向。",
         "final_options": [
           {
             "key": "A",
-            "text": "3",
+            "text": "1",
             "misconception_code": "hm_vector_angle_origin"
           },
           {
             "key": "B",
-            "text": "√13",
-            "misconception_code": "hm_ineq_endpt_eq_err"
+            "text": "3",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
@@ -7891,8 +7891,8 @@
           },
           {
             "key": "D",
-            "text": "1",
-            "misconception_code": "hm_vec_collinear_coord_err"
+            "text": "13",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -7900,45 +7900,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t05.s3",
-            "prompt_zh": "和向量模长的最小值是两个模长之差的绝对值吗？",
-            "action_zh": "是。把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
-            "why_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+            "prompt_zh": "已知 $OP,OA$ 均非零，要使 $PA=PO+OA$，哪一点应在另外两点之间？",
+            "action_zh": "点 $O$。",
+            "why_zh": "从动点经原点到定点的折线拉直，且中途不能回头。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "点 $P$",
+              "B": "点 $O$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_collinear_coord_err"
+              "A": "hm_vector_angle_origin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零",
-                "text_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零"
+                "prompt_zh": "按等式右边的两段路走，经过的中间点是哪一个？",
+                "text_zh": "按等式右边的两段路走，经过的中间点是哪一个？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个模长固定且非零的向量，其和的模何时达到两模之和？",
-                "text_zh": "两个模长固定且非零的向量，其和的模何时达到两模之和？",
+                "prompt_zh": "两非零向量长度固定、方向任意。何时和向量的模最小？",
+                "text_zh": "两非零向量长度固定、方向任意。何时和向量的模最小？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "垂直时",
-                  "反向时",
-                  "同向时"
+                  "方向相反",
+                  "方向相同",
+                  "互相垂直"
                 ],
-                "sub_expected": "同向时",
+                "sub_expected": "方向相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
-                "text_zh": "是。把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。"
+                "prompt_zh": "点 $O$。从动点经原点到定点的折线拉直，且中途不能回头。",
+                "text_zh": "点 $O$。从动点经原点到定点的折线拉直，且中途不能回头。"
               }
             ]
           },
@@ -7947,47 +7947,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t05.s3",
             "prompt_zh": "平面上点 $P$ 到原点的距离恒为 $2$，定点 $A(3,0)$。求 $PA$ 的最大长度。",
-            "action_zh": "轨迹为半径 $2$ 的圆，最远点在 $A$ 关于原点的另一侧，坐标为 $(-2,0)$。",
-            "why_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+            "action_zh": "由三角不等式，$PA\\le PO+OA=2+3=5$。取 $P(-2,0)$ 时，原点在线段 $PA$ 上，等号成立。",
+            "why_zh": "两非零向量之和的模有上下界。取最大值时同向，取最小值时反向。还须验证题设允许这样的方向。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "3",
-              "B": "√13",
+              "A": "1",
+              "B": "3",
               "C": "5",
-              "D": "1"
+              "D": "13"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hm_vector_angle_origin",
-              "B": "hm_ineq_endpt_eq_err",
-              "D": "hm_vec_collinear_coord_err"
+              "B": "domain_boundary_omitted",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
-                "text_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。"
+                "prompt_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。",
+                "text_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "和向量模长的最小值是两个模长之差的绝对值吗？",
-                "text_zh": "和向量模长的最小值是两个模长之差的绝对值吗？",
+                "prompt_zh": "已知 $OP,OA$ 均非零，要使 $PA=PO+OA$，哪一点应在另外两点之间？",
+                "text_zh": "已知 $OP,OA$ 均非零，要使 $PA=PO+OA$，哪一点应在另外两点之间？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "点 $P$",
+                  "点 $O$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "点 $O$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "轨迹为半径 $2$ 的圆，最远点在 $A$ 关于原点的另一侧，坐标为 $(-2,0)$。因此，答案为$5$。",
-                "text_zh": "轨迹为半径 $2$ 的圆，最远点在 $A$ 关于原点的另一侧，坐标为 $(-2,0)$。因此，答案为$5$。"
+                "prompt_zh": "由三角不等式，$PA\\le PO+OA=2+3=5$。取 $P(-2,0)$ 时，原点在线段 $PA$ 上，等号成立。所以选 5。",
+                "text_zh": "由三角不等式，$PA\\le PO+OA=2+3=5$。取 $P(-2,0)$ 时，原点在线段 $PA$ 上，等号成立。所以选 5。"
               }
             ]
           }
@@ -7995,17 +7995,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "把向量首尾相接，距离上下界来自三角不等式，取等要看共线方向。",
+            "point_zh": "两非零向量之和的模有上下界。取最大值时同向，取最小值时反向。还须验证题设允许这样的方向。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "轨迹为半径 $2$ 的圆，最远点在 $A$ 关于原点的另一侧，坐标为 $(-2,0)$。",
+            "point_zh": "由三角不等式，$PA\\le PO+OA=2+3=5$。取 $P(-2,0)$ 时，原点在线段 $PA$ 上，等号成立。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "模长分别为 $2$ 与 $3$ 时，和向量的模可以是 $1$，不能是零。",
+            "point_zh": "画出两个向量共线时的两种排法，再检查哪一种符合题意。",
             "required": false
           }
         ],
@@ -8035,162 +8035,162 @@
         {
           "val_v": 2,
           "val_w": 3,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(6,0),C(0,9)$，点 $G(2,3)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(6,0),C(0,9)$，点 $P(2,3)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(2,3)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(6/3,9/3)=(2,3)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 3,
           "val_w": 4,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(9,0),C(0,12)$，点 $G(3,4)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(9,0),C(0,12)$，点 $P(3,4)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(3,4)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(9/3,12/3)=(3,4)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 4,
           "val_w": 5,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(12,0),C(0,15)$，点 $G(4,5)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(12,0),C(0,15)$，点 $P(4,5)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(4,5)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(12/3,15/3)=(4,5)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 5,
           "val_w": 6,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(15,0),C(0,18)$，点 $G(5,6)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(15,0),C(0,18)$，点 $P(5,6)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(5,6)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(15/3,18/3)=(5,6)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 6,
           "val_w": 7,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(18,0),C(0,21)$，点 $G(6,7)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(18,0),C(0,21)$，点 $P(6,7)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(6,7)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(18/3,21/3)=(6,7)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 7,
           "val_w": 8,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(21,0),C(0,24)$，点 $G(7,8)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(21,0),C(0,24)$，点 $P(7,8)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(7,8)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(21/3,24/3)=(7,8)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 8,
           "val_w": 9,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(24,0),C(0,27)$，点 $G(8,9)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(24,0),C(0,27)$，点 $P(8,9)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(8,9)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(24/3,27/3)=(8,9)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 9,
           "val_w": 10,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(27,0),C(0,30)$，点 $G(9,10)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(27,0),C(0,30)$，点 $P(9,10)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(9,10)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(27/3,30/3)=(9,10)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 10,
           "val_w": 11,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(30,0),C(0,33)$，点 $G(10,11)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(30,0),C(0,33)$，点 $P(10,11)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(10,11)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(30/3,33/3)=(10,11)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 11,
           "val_w": 12,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(33,0),C(0,36)$，点 $G(11,12)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(33,0),C(0,36)$，点 $P(11,12)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(11,12)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(33/3,36/3)=(11,12)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 12,
           "val_w": 13,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(36,0),C(0,39)$，点 $G(12,13)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(36,0),C(0,39)$，点 $P(12,13)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(12,13)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(36/3,39/3)=(12,13)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 13,
           "val_w": 14,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(39,0),C(0,42)$，点 $G(13,14)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(39,0),C(0,42)$，点 $P(13,14)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(13,14)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(39/3,42/3)=(13,14)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 2,
           "val_w": 4,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(6,0),C(0,12)$，点 $G(2,4)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(6,0),C(0,12)$，点 $P(2,4)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(2,4)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(6/3,12/3)=(2,4)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 3,
           "val_w": 5,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(9,0),C(0,15)$，点 $G(3,5)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(9,0),C(0,15)$，点 $P(3,5)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(3,5)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(9/3,15/3)=(3,5)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 4,
           "val_w": 6,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(12,0),C(0,18)$，点 $G(4,6)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(12,0),C(0,18)$，点 $P(4,6)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(4,6)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(12/3,18/3)=(4,6)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         },
         {
           "val_v": 5,
           "val_w": 7,
-          "sc": "三角形 $ABC$ 中 $A(0,0),B(15,0),C(0,21)$，点 $G(5,7)$ 是哪个中心？",
+          "sc": "三角形 $ABC$ 中 $A(0,0),B(15,0),C(0,21)$，点 $P(5,7)$ 是哪个中心？",
           "ok": "重心",
           "w1": "外心",
           "w2": "垂心",
           "w3": "内心",
-          "reason": "三顶点坐标的算术平均为 $(5,7)$。这是两直角边不等的直角三角形，四心各异。"
+          "reason": "三顶点的坐标分别取平均得到 $(15/3,21/3)=(5,7)$，故该点是重心。这是非等腰直角三角形，四心互异。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -8200,46 +8200,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u05.t05.s4",
-          "prompt_zh": "在非退化三角形中，哪一点 $G$ 满足 $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec0$？",
+          "prompt_zh": "对三角形三个顶点的坐标分别求平均，得到哪个点？",
           "action_zh": "重心。",
-          "why_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+          "why_zh": "用中线的分点关系可以得到三顶点位置向量的平均。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "一定是内心",
+            "A": "垂心",
             "B": "重心",
-            "C": "一定是外心"
+            "C": "外心"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_vec_proj_scalar_vs_vec",
-            "C": "hm_vec_zero_parallel_trap"
+            "A": "hm_vector_angle_origin",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点。",
-              "text_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点。"
+              "prompt_zh": "平均三个顶点时，三个权重各是多少？",
+              "text_zh": "平均三个顶点时，三个权重各是多少？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "到三条边等距的内点与到三个顶点等距的点一定重合吗？",
-              "text_zh": "到三条边等距的内点与到三个顶点等距的点一定重合吗？",
+              "prompt_zh": "直角三角形的外心在什么位置？",
+              "text_zh": "直角三角形的外心在什么位置？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "直角顶点",
+                "斜边中点"
               ],
-              "sub_expected": "否",
+              "sub_expected": "斜边中点",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "重心。重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
-              "text_zh": "重心。重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。"
+              "prompt_zh": "重心。用中线的分点关系可以得到三顶点位置向量的平均。",
+              "text_zh": "重心。用中线的分点关系可以得到三顶点位置向量的平均。"
             }
           ]
         },
@@ -8249,7 +8249,7 @@
           "kc_id": "h_math.u05.t05.s4",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+          "why_zh": "重心是三条中线的交点，外心到三个顶点等距。直角三角形的外心是斜边中点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -8260,27 +8260,27 @@
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_vec_proj_scalar_vs_vec",
-            "B": "hm_vec_zero_parallel_trap",
-            "D": "hm_vector_angle_origin"
+            "A": "formula_misapplied",
+            "B": "hm_vector_angle_origin",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
-              "text_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。"
+              "prompt_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。",
+              "text_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "在非退化三角形中，哪一点 $G$ 满足 $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec0$？",
-              "text_zh": "在非退化三角形中，哪一点 $G$ 满足 $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec0$？",
+              "prompt_zh": "对三角形三个顶点的坐标分别求平均，得到哪个点？",
+              "text_zh": "对三角形三个顶点的坐标分别求平均，得到哪个点？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "一定是内心",
+                "垂心",
                 "重心",
-                "一定是外心"
+                "外心"
               ],
               "sub_expected": "重心",
               "sub_checker": "check_closed_choice"
@@ -8298,12 +8298,12 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_vec_proj_scalar_vs_vec"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "key": "C",
@@ -8313,7 +8313,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -8321,13 +8321,13 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_vec_proj_scalar_vs_vec"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_vec_zero_parallel_trap"
+          "misconception_code": "hm_vector_angle_origin"
         },
         {
           "is_correct": true,
@@ -8339,13 +8339,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+          "point_zh": "重心是三条中线的交点，外心到三个顶点等距。直角三角形的外心是斜边中点。",
           "required": true
         },
         {
@@ -8355,7 +8355,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点。",
+          "point_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。",
           "required": false
         }
       ],
@@ -8375,18 +8375,18 @@
         "stem_zh": "已知三角形的顶点为 $A(0,0),B(4,0),C(0,6)$。点 $(2,3)$ 是这个三角形的哪个中心？",
         "expected_answer": "外心",
         "final_answer": "外心",
-        "action_zh": "给定点是斜边中点，到三个顶点距离相等，故为外心。",
-        "why_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+        "action_zh": "两直角边非零，斜边中点为 $(4/2,6/2)=(2,3)$。它到三个顶点等距，所以是外心。",
+        "why_zh": "重心是三条中线的交点，外心到三个顶点等距。直角三角形的外心是斜边中点。",
         "final_options": [
           {
             "key": "A",
-            "text": "内心",
-            "misconception_code": "hm_vec_proj_scalar_vs_vec"
+            "text": "重心",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "B",
-            "text": "垂心",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "内心",
+            "misconception_code": "converse_confusion"
           },
           {
             "key": "C",
@@ -8395,8 +8395,8 @@
           },
           {
             "key": "D",
-            "text": "重心",
-            "misconception_code": "hm_vec_zero_parallel_trap"
+            "text": "垂心",
+            "misconception_code": "hm_vector_angle_origin"
           }
         ],
         "steps": [
@@ -8404,36 +8404,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u05.t05.s4",
-            "prompt_zh": "到三条边等距的内点与到三个顶点等距的点一定重合吗？",
-            "action_zh": "否。重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
-            "why_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+            "prompt_zh": "直角三角形的外心在什么位置？",
+            "action_zh": "斜边中点。",
+            "why_zh": "斜边中点到三个顶点的距离相等，都等于斜边长的一半。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "直角顶点",
+              "B": "斜边中点"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_vec_proj_scalar_vs_vec"
+              "A": "hm_vector_angle_origin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点",
-                "text_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点"
+                "prompt_zh": "画出以斜边为直径的圆，圆心在哪？",
+                "text_zh": "画出以斜边为直径的圆，圆心在哪？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "在非退化三角形中，哪一点 $G$ 满足 $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec0$？",
-                "text_zh": "在非退化三角形中，哪一点 $G$ 满足 $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec0$？",
+                "prompt_zh": "对三角形三个顶点的坐标分别求平均，得到哪个点？",
+                "text_zh": "对三角形三个顶点的坐标分别求平均，得到哪个点？",
                 "sub_answer_type": "choice",
                 "sub_options": [
+                  "垂心",
                   "重心",
-                  "一定是外心",
-                  "一定是内心"
+                  "外心"
                 ],
                 "sub_expected": "重心",
                 "sub_checker": "check_closed_choice"
@@ -8441,8 +8441,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
-                "text_zh": "否。重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。"
+                "prompt_zh": "斜边中点。斜边中点到三个顶点的距离相等，都等于斜边长的一半。",
+                "text_zh": "斜边中点。斜边中点到三个顶点的距离相等，都等于斜边长的一半。"
               }
             ]
           },
@@ -8451,47 +8451,47 @@
             "step_index": 2,
             "kc_id": "h_math.u05.t05.s4",
             "prompt_zh": "已知三角形的顶点为 $A(0,0),B(4,0),C(0,6)$。点 $(2,3)$ 是这个三角形的哪个中心？",
-            "action_zh": "给定点是斜边中点，到三个顶点距离相等，故为外心。",
-            "why_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+            "action_zh": "两直角边非零，斜边中点为 $(4/2,6/2)=(2,3)$。它到三个顶点等距，所以是外心。",
+            "why_zh": "重心是三条中线的交点，外心到三个顶点等距。直角三角形的外心是斜边中点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "内心",
-              "B": "垂心",
+              "A": "重心",
+              "B": "内心",
               "C": "外心",
-              "D": "重心"
+              "D": "垂心"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
-              "A": "hm_vec_proj_scalar_vs_vec",
-              "B": "hm_vector_angle_origin",
-              "D": "hm_vec_zero_parallel_trap"
+              "A": "formula_misapplied",
+              "B": "converse_confusion",
+              "D": "hm_vector_angle_origin"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
-                "text_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。"
+                "prompt_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。",
+                "text_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "到三条边等距的内点与到三个顶点等距的点一定重合吗？",
-                "text_zh": "到三条边等距的内点与到三个顶点等距的点一定重合吗？",
+                "prompt_zh": "直角三角形的外心在什么位置？",
+                "text_zh": "直角三角形的外心在什么位置？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "直角顶点",
+                  "斜边中点"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "斜边中点",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "给定点是斜边中点，到三个顶点距离相等，故为外心。因此，答案为外心。",
-                "text_zh": "给定点是斜边中点，到三个顶点距离相等，故为外心。因此，答案为外心。"
+                "prompt_zh": "两直角边非零，斜边中点为 $(4/2,6/2)=(2,3)$。它到三个顶点等距，所以是外心。所以选 外心。",
+                "text_zh": "两直角边非零，斜边中点为 $(4/2,6/2)=(2,3)$。它到三个顶点等距，所以是外心。所以选 外心。"
               }
             ]
           }
@@ -8499,17 +8499,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "重心用三个位置向量的平均来刻画，外心比较到顶点的距离，内心比较到边的距离，垂心看高的交点。",
+            "point_zh": "重心是三条中线的交点，外心到三个顶点等距。直角三角形的外心是斜边中点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "给定点是斜边中点，到三个顶点距离相等，故为外心。",
+            "point_zh": "两直角边非零，斜边中点为 $(4/2,6/2)=(2,3)$。它到三个顶点等距，所以是外心。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "在直角三角形中，垂心是直角顶点，外心是斜边中点。",
+            "point_zh": "看给定点是三个顶点的平均位置，还是斜边两端的中点。",
             "required": false
           }
         ]
