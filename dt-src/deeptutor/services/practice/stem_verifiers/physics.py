@@ -28,6 +28,7 @@ from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
     _bounded_math_text,
     _check_exponent_offset,
+    _exponent_out_of_range,
     _fold_constant_logs,
     _safe_text_match,
     _simplify_checked,
@@ -1581,7 +1582,7 @@ def _parse_phys_ast_sympy(py_expr: str) -> Any:
                     _check_exponent_offset(args[0], 300, sp)
                 if name in {"ln", "log"} and args[0].is_number and not args[0].is_positive:
                     raise ValueError("Invalid logarithm argument")
-                if name == "exp" and args[0].is_number and abs(float(args[0])) > 300:
+                if name == "exp" and args[0].is_number and _exponent_out_of_range(args[0], 300):
                     raise ValueError("Exponent too large")
                 if (
                     name == "log"

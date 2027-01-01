@@ -1255,6 +1255,17 @@ def _simplify_checked(expr: Any) -> Any:
     return value.xreplace({symbol: log for log, symbol in protected.items()})
 
 
+def _exponent_out_of_range(value: Any, limit: int) -> bool:
+    """Compare a numeric SymPy exponent before any binary rounding."""
+    if value.is_Rational:
+        return abs(int(value.p)) > limit * int(value.q)
+    return (
+        value.is_real is not True
+        or value.is_finite is not True
+        or (limit - abs(value)).is_nonnegative is not True
+    )
+
+
 def _check_exponent_offset(power: Any, limit: int, sp: Any) -> None:
     """Bound the constant part even in a symbolic exponent like t + 5000."""
     if power.has(sp.log):
@@ -1280,8 +1291,7 @@ def _check_exponent_offset(power: Any, limit: int, sp: Any) -> None:
         return
     if _large_log_arithmetic(constant, sp):
         raise ValueError("Oversized logarithmic exponent")
-    value = float(abs(constant))
-    if not math.isfinite(value) or value > limit:
+    if _exponent_out_of_range(abs(constant), limit):
         raise ValueError("Oversized exponent offset")
 
 
@@ -1454,22 +1464,30 @@ def _calc_ast_to_sympy(
                     raise ValueError("Base must be finite") from exc
                 if not math.isfinite(base):
                     raise ValueError("Base must be finite")
-                if abs(exponent) > 100 and not (
-                    right.is_integer and abs(exponent) <= 10**6 and left in _UNIT_BASES
+                if _exponent_out_of_range(right, 100) and not (
+                    right.is_integer
+                    and not _exponent_out_of_range(right, 10**6)
+                    and left in _UNIT_BASES
                 ):
                     raise ValueError("Exponent too large")
                 if base and abs(exponent * math.log2(base)) > 1024:
                     raise ValueError("Exponent yields oversized result")
-            elif abs(exponent) > 100:
+            elif _exponent_out_of_range(right, 100):
                 raise ValueError("Exponent too large")
-            if left.has(sp.Add) and abs(exponent) > 1.0:
-                tb = _est_calc_terms(left, _EXP_TERM_CAP)
-                if (
-                    tb > 1
-                    and math.comb(min(200, math.ceil(abs(exponent)) + tb - 1), min(200, tb - 1))
-                    > _EXP_TERM_CAP
-                ):
-                    raise ValueError("Exponent too large")
+            if left.has(sp.Add) and _exponent_out_of_range(right, 1):
+                terms = _est_calc_terms(left, _EXP_TERM_CAP)
+                if terms > 1:
+                    # Find the last admissible degree before comparing the exact
+                    # exponent. Rounding n + a tiny multiple of pi can erase a term.
+                    low, high = 1, _EXP_TERM_CAP
+                    while high - low > 1:
+                        degree = (high + low) // 2
+                        if math.comb(degree + terms - 1, degree) > _EXP_TERM_CAP:
+                            high = degree
+                        else:
+                            low = degree
+                    if _exponent_out_of_range(right, low):
+                        raise ValueError("Exponent too large")
         result = _BINOPS[type(node.op)](left, right)
         return (
             _fold_constant_logs(result, sp) if isinstance(node.op, (ast.Add, ast.Sub)) else result
@@ -1534,7 +1552,7 @@ def _calc_ast_to_sympy(
             if (
                 fn in {"exp", "sinh", "cosh", "tanh"}
                 and args[0].is_number
-                and abs(float(args[0])) > 300
+                and _exponent_out_of_range(args[0], 300)
             ):
                 raise ValueError("Exponential argument too large")
             if fn in sp_funcs:

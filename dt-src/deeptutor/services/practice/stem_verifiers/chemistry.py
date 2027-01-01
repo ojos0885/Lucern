@@ -35,6 +35,7 @@ from .protocol import StemVerifyResult, make_misconception_result
 from .univ_stem import (
     _bounded_math_text,
     _check_exponent_offset,
+    _exponent_out_of_range,
     _fold_constant_logs,
     _simplify_checked,
     _within_calc_ast_budget,
@@ -2900,7 +2901,7 @@ def _chem_ast_to_sympy(expr: str) -> Any:
                     exp_f = float(right)
                     if (
                         not math.isfinite(exp_f)
-                        or abs(exp_f) > max_exp
+                        or _exponent_out_of_range(right, max_exp)
                         or (
                             exp_f <= 0
                             and (left.is_zero or (left.is_number and left.is_zero is not False))
