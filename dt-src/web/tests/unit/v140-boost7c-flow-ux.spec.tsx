@@ -335,6 +335,8 @@ describe("Lucern v1.4.0 Boost #7C — Study Flow, Stationery Tactility & Trust U
       // Minimalist 3-segment footer bar + lightweight ✓/✗ score slot
       expect(screen.getByTestId("review-minimal-bottom-bar")).toBeVisible();
       expect(screen.getByTestId("review-score-slot").textContent).toContain("✓ 6");
+      expect(screen.getByTestId("review-score-slot")).toHaveRole("img");
+      expect(screen.getByTestId("review-score-slot")).toHaveAccessibleName(/6.*2/);
       expect(screen.getByTestId("review-score-slot").textContent).toContain("✗ 2");
 
       fireEvent.click(screen.getByTestId("review-bar-prev-btn"));

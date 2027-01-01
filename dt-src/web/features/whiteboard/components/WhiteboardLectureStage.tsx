@@ -2323,6 +2323,7 @@ function WhiteboardLesson({
             ) : hasFeynmanIntuition ? (
               <span
                 data-testid="wb-tutor-drawer-intuition-dot"
+                role="img"
                 title={t("whiteboard.askTutorIntuitionReady", {
                   defaultValue: "30s Intuition available",
                 })}

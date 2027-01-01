@@ -449,6 +449,7 @@ export function ReviewRatings({
         <div className="flex items-center gap-2">
           <div
             data-testid="review-score-slot"
+            role="img"
             aria-label={t('boost7c.reviewBar.scoreAria', {
               correct: displayCorrectCount,
               incorrect: displayIncorrectCount,

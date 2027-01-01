@@ -34,6 +34,16 @@ it.each([
   expect(container.querySelector("svg")).not.toBeNull();
 });
 
+it("names the avatar as one image across fallbacks and hides an anonymous avatar", () => {
+  const view = render(<UserAvatar username="Alex" avatar="local-img:2" />);
+  expect(view.getByRole("img", { name: "Alex" })).toBe(view.container.firstElementChild);
+  view.rerender(<UserAvatar username="Alex" role="admin" avatar="local-img:2" />);
+  expect(view.getByRole("img", { name: "Alex (Administrator)" })).toBe(view.container.firstElementChild);
+  view.rerender(<UserAvatar username=" " avatar="local-img:2" />);
+  expect(view.queryByRole("img")).toBeNull();
+  expect(view.container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+});
+
 it("never mounts a blank local upload", () => {
   const { container } = render(<UserAvatar username="Alex" avatar="local-img:2" />);
   expect(container.querySelector("img")).toBeNull();
