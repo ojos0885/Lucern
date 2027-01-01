@@ -837,55 +837,70 @@ def _split_top_level(
     return out
 
 
+def _interval_subject(raw: str) -> tuple[str, str]:
+    s = _strip_outer_latex(raw)
+    match = re.fullmatch(r"([a-zA-Z](?:_\d+)?)\s*(?:∈|\\in(?=EMPTYSET$|[^a-zA-Z]))\s*(.+)", s)
+    return (match[1], match[2]) if match else ("", s)
+
+
 def _parse_interval_union(
     raw: str,
     *,
     allow_complex_i: bool = False,
+    conditions: _Domain | None = None,
 ) -> list[tuple[bool, Any, Any, bool]] | None:
-    """Parse single or union of real intervals e.g. `(-oo, -1) \\cup [2, +oo)`."""
+    """Keep the written intervals separate for monotonicity and endpoint grading."""
     try:
         import sympy as sp
-    except Exception:
+    except ImportError:
         return None
     s = _strip_outer_latex(raw)
     if s in ("EMPTYSET", "空集"):
         return []
-    parts = _split_top_level(s, _INTERVAL_SEPS, mix_brackets=True)
-    if not parts:
+    if len(s) > 4096:
         return None
+    parts = _split_top_level(s, _INTERVAL_SEPS, mix_brackets=True, keep_empty=True)
+    if not parts or len(parts) > 32:
+        return None
+    deadline = time.monotonic() + 0.25
     intervals: list[tuple[bool, Any, Any, bool]] = []
+    required: _Domain = set()
+
+    def endpoint(text: str) -> Any:
+        if text in {"-oo", "-inf"}:
+            return -sp.oo
+        if text in {"oo", "+oo", "inf", "+inf"}:
+            return sp.oo
+        return _parse_safe_sympy(text, allow_complex_i=allow_complex_i, conditions=required)
+
     for p in parts:
-        p = p.strip()
-        m = re.fullmatch(r"([(\[])(.+),(.+)([)\]])", p)
-        if not m:
+        if time.monotonic() >= deadline or len(p) < 5 or p[0] not in "([" or p[-1] not in ")]":
             return None
-        inner_parts = _split_top_level(p[1:-1], (",", "，"))
-        if len(inner_parts) != 2:
+        fields = _split_top_level(p[1:-1], (",", "，", ";", "；"), keep_empty=True)
+        if len(fields) != 2 or not all(fields):
             return None
-        lo_closed = m.group(1) == "["
-        hi_closed = m.group(4) == "]"
-        lo_raw, hi_raw = inner_parts[0].strip(), inner_parts[1].strip()
-        lo = (
-            -sp.oo
-            if lo_raw in ("-oo", "-inf", "-∞")
-            else (
-                sp.oo
-                if lo_raw in ("oo", "+oo", "inf", "+inf", "∞")
-                else _parse_safe_sympy(lo_raw, allow_complex_i=allow_complex_i)
-            )
-        )
-        hi = (
-            sp.oo
-            if hi_raw in ("oo", "+oo", "inf", "+inf", "∞")
-            else (
-                -sp.oo
-                if hi_raw in ("-oo", "-inf", "-∞")
-                else _parse_safe_sympy(hi_raw, allow_complex_i=allow_complex_i)
-            )
-        )
-        if lo is None or hi is None:
+        lo, hi = map(endpoint, fields)
+        if lo is None or hi is None or lo == sp.oo or hi == -sp.oo:
             return None
+        lo_closed, hi_closed = p[0] == "[", p[-1] == "]"
+        if (lo != -sp.oo and lo.is_real is False) or (hi != sp.oo and hi.is_real is False):
+            return None
+        if lo != -sp.oo and hi != sp.oo:
+            # Union would silently discard a reversed or half-open empty interval.
+            width = hi - lo
+            if width.is_negative is True or (
+                width.is_zero is True and not (lo_closed and hi_closed)
+            ):
+                return None
         intervals.append((lo_closed, lo, hi, hi_closed))
+
+    if time.monotonic() >= deadline or len(required) > 64:
+        return None
+    if conditions is not None:
+        conditions.update(required)
+    elif required and all(not (lo.free_symbols | hi.free_symbols) for _, lo, hi, _ in intervals):
+        if _domain_substitutions(sp.S.Zero, sp.S.Zero, set(), required, "", None) is None:
+            return None
     return intervals
 
 
@@ -935,7 +950,7 @@ def _interval_zero_blocked(
         for part in _split_top_level(s, _INTERVAL_SEPS, mix_brackets=True):
             part = part.strip()
             if len(part) >= 2 and part[0] in "([" and part[-1] in ")]":
-                for ep in _split_top_level(part[1:-1], (",", "，")):
+                for ep in _split_top_level(part[1:-1], (",", "，", ";", "；")):
                     out.append(ep.strip())
         return out
 
@@ -3032,6 +3047,16 @@ def _verify_interval_union_mono(
     except Exception:
         return None
 
+    label_e, exp_norm = _interval_subject(exp_norm)
+    label_a, ans_norm = _interval_subject(ans_norm)
+    if label_a and label_e and label_a != label_e:
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "区间变量不一致。" if zh else "The interval variables differ.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     ne_empty = _strip_outer_latex(exp_norm) in ("EMPTYSET", "空集")
     na_empty = _strip_outer_latex(ans_norm) in ("EMPTYSET", "空集")
     if ne_empty or na_empty:
@@ -3047,10 +3072,30 @@ def _verify_interval_union_mono(
             zh=zh,
         )
 
-    iv_e = _parse_interval_union(exp_norm, allow_complex_i=allow_complex)
-    iv_a = _parse_interval_union(ans_norm, allow_complex_i=allow_complex)
-    if iv_e is None or iv_a is None:
+    exp_domain: _Domain = set()
+    ans_domain: _Domain = set()
+    iv_e = _parse_interval_union(exp_norm, allow_complex_i=allow_complex, conditions=exp_domain)
+    iv_a = _parse_interval_union(ans_norm, allow_complex_i=allow_complex, conditions=ans_domain)
+    if iv_e is None:
         return None
+    if iv_a is None and not (label_a or ans_norm.startswith(("(", "[", "∪", r"\cup"))):
+        return None
+    if iv_a is None or (
+        ans_domain - exp_domain
+        and _domain_substitutions(
+            sp.S.Zero, sp.S.Zero, exp_domain, ans_domain, q_str, problem_context
+        )
+        is None
+    ):
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请核对区间变量、端点及并集各部分。"
+            if zh
+            else "Check the interval variable, endpoints and union components.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     if _interval_zero_blocked(
         exp_norm, ans_norm, iv_e, iv_a, allow_complex_i=allow_complex, question=q_str
     ):
@@ -5236,6 +5281,9 @@ def verify_math_school_answer(
 
     exp_raw = str(expected or "").strip()
     ans_raw = str(answer or "").strip()
+    if len(exp_raw) <= 4096 and len(ans_raw) <= 4096:
+        brackets = str.maketrans("（）［］", "()[]")
+        exp_raw, ans_raw = exp_raw.translate(brackets), ans_raw.translate(brackets)
     if not _bounded_math_text(exp_raw, 4096) or not _bounded_math_text(ans_raw, 4096):
         return _make_math_fail(
             _default_error_code(raw_bare_checker, subject_id),
