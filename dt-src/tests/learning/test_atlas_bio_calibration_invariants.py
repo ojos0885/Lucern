@@ -3727,6 +3727,58 @@ def test_light_compensation_distinguishes_measured_gas_and_measured_organs():
     assert sc["w1"] == "净吸收二氧化碳" and sc["w2"] == "二氧化碳净交换量为零"
 
 
+def test_light_curve_uses_the_abscissa_for_both_compensation_and_saturation():
+    facts, wrong, why = _scenario_choices()
+    (weak,) = [q for q in facts if "弱光区内单独提高光强" in q]
+    assert facts[weak] == "光照强度" and wrong[weak] == {"二氧化碳浓度"}
+    (below,) = [q for q in facts if "光强低于光补偿点时，绿叶向外界" in q]
+    assert "一比一" in below and "氧气" in below and "二氧化碳" in below
+    assert facts[below] == "二氧化碳" and "净吸收氧气" in why[below]
+    (limit,) = [q for q in facts if "只提高二氧化碳浓度，净光合" in q]
+    assert facts[limit] == "二氧化碳供应" and "唯一" in why[limit]
+    pair = [q for q in facts if q.startswith("同一坐标系中，横轴为光照强度")]
+    assert len(pair) == 2 and {facts[q] for q in pair} == {"甲叶", "不足以"}
+    k = "h_bio.u03.t09.s1"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    st = sp["unseen_transfer"]["steps"][-1]
+    x0, x1, height = map(int, re.findall(r"\d+", st["prompt_zh"]))
+    assert st["options"][st["expected_answer"]] == f"{x0}和{x1}"
+    markers = {f"{height}和{x1}": "单位", f"0和{height}": "坐标轴", f"{x1}和{x0}": "颠倒"}
+    for key, code in st["distractor_misconceptions"].items():
+        assert (
+            markers[st["options"][key]]
+            in offline_tutor_store.get_misconception_branch(k, code)["socratic_zh"]
+        )
+    assert "补偿点" not in st["hints"][0]["text_zh"]
+    assert "纵坐标" in st["why_zh"]
+    (sc,) = [v for v in sp["variant_pool"]["scenarios"] if "①" not in v["ok"]]
+    assert sc["ok"] == "光补偿点和光饱和点" and "正值平台" in sc["sc"]
+    assert "水的沸点" not in str(sp)
+    dark = sp["unseen_transfer"]["steps"][0]
+    assert dark["options"]["A"] == "正值"
+    assert dark["distractor_misconceptions"] == {"A": "hb_graph_axis_unit_misread"}
+    assert (
+        "吸收为正"
+        in offline_tutor_store.get_misconception_branch(k, "hb_graph_axis_unit_misread")[
+            "socratic_zh"
+        ]
+    )
+    changed = set()
+    for row in _rows("variants"):
+        if row["sub_kc_id"] != k:
+            continue
+        first = row["spec"]["unseen_transfer"]["steps"][0]
+        changed.add(first["prompt_zh"])
+        assert first["distractor_misconceptions"] == {"A": "hb_concept_wording_causal_gap"}
+    assert changed == {weak, limit}
+    assert (
+        "单独改变"
+        in offline_tutor_store.get_misconception_branch(k, "hb_concept_wording_causal_gap")[
+            "socratic_zh"
+        ]
+    )
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3958,7 +4010,7 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
             ),
             "光下整株与环境的二氧化碳净交换量为零。全部非绿色器官每小时合计释放4毫摩尔二氧化碳，忽略其他碳交换。全部绿色器官每小时合计净吸收多少毫摩尔二氧化碳？": 4
             - 0,
-            "某叶片在光强为40时净吸收为零，在光强为500以后净吸收稳定在12。横轴单位相同，补偿点和饱和点约为多少？": (
+            "净光合曲线的横轴是相对光强，纵轴是每小时净吸收的二氧化碳毫克数。光强为40时曲线由负转正，从光强500起进入高度为12的平台。光补偿点与光饱和点对应的相对光强依次是多少？": (
                 min(x for x in data if data[x] == 0),
                 min(x for x in data if data[x] == 12),
             ),
