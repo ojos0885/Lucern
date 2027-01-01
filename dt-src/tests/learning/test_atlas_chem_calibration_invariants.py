@@ -2997,6 +2997,44 @@ def test_catalyst_direction_questions_state_the_naming_convention():
                 assert "抑制剂" in sc["reason"] and "催化剂也可能减慢" not in sc["ok"]
 
 
+def test_air_volume_loss_controls_gas_balance_pressure_and_temperature():
+    variants = Counter()
+    for _, _, q, a in _chemistry_component_records(JUNIOR, "j_chem.u02.t02"):
+        if "250 mL" in q:
+            assert "五分之一" in q and "原温和原压" in q
+            assert a == f"{250//5} mL"
+            variants["estimate"] += 1
+        if a == "五分之一":
+            assert "氧气完全消耗" in q and "其他气体" in q and "气压" in q
+            variants["fraction"] += 1
+        if a == "21 mL":
+            assert "同温同压" in q and 100 - 79 == int(a.split()[0])
+            variants["measured"] += 1
+        if "逸出一部分" in q:
+            assert "没有空气漏入" in q and "偏大" in a
+            variants["escape"] += 1
+        if "冷却时外界空气漏入" in q:
+            assert "反应结束" in q and "偏小" in a
+            variants["entry"] += 1
+        if a == "反应前":
+            assert "相同压强" in q and "温度" in q
+            variants["read"] += 1
+    assert set(variants) == {
+        "estimate",
+        "fraction",
+        "measured",
+        "escape",
+        "entry",
+        "read",
+    }, variants
+    for tree in _pack(JUNIOR, "trees"):
+        k = tree["sub_kc_id"]
+        if k.startswith("j_chem.u02.t02.") and not k.endswith("s4"):
+            assert (
+                "进水量" in tree["misconception_index"]["jc_red_p_water_level_err"]["socratic_zh"]
+            )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
