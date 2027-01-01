@@ -1913,6 +1913,34 @@ def test_required_equation_rubrics_match_the_assigned_reaction_and_conditions():
     assert checked == {JUNIOR: 38, HIGH: 88}
 
 
+def test_shared_equation_and_matrix_branches_keep_each_reaction_in_view():
+    expected = {
+        "j_chem.u05.t04.s1": {"jc_eq_atom_unbalanced": ("镁", "红磷", "氢原子", "氧原子")},
+        "h_chem.u01.t10.s1": {
+            "hc_atom_not_balanced": ("高锰酸根", "硝酸铜", "一氧化氮", "氢原子"),
+            "hc_redox_e_not_balanced": ("亚铁离子", "锰", "铜原子", "氮原子", "电子"),
+        },
+    }
+    for k, shared in expected.items():
+        subject = k.split(".")[0]
+        bank = next(x for x in _banks(subject) if x["sub_kc_id"] == k)
+        tree = next(x for x in _pack(subject, "trees") if x["sub_kc_id"] == k)
+        matrix = bank["steps"][-1]
+        assert matrix["step_id"] == "s_matrix_blank"
+        for code, terms in shared.items():
+            assert code in matrix["distractor_misconceptions"].values()
+            branch = offline_tutor_store.get_misconception_branch(k, code)
+            assert branch == tree["misconception_index"][code]
+            assert branch in tree["misconception_socratic_branches"]
+            question = branch["socratic_zh"]
+            assert question.endswith("？") and all(term in question for term in terms), (
+                k,
+                code,
+                question,
+            )
+            assert matrix["expected_answer"] not in question
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
