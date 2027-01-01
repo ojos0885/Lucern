@@ -2088,59 +2088,56 @@ def _verify_radical_simplest(
     except Exception:
         return None
 
-    def _has_sqrt_call(node: ast.AST) -> bool:
-        for sub in ast.walk(node):
-            if (
-                isinstance(sub, ast.Call)
-                and isinstance(sub.func, ast.Name)
-                and sub.func.id == "sqrt"
-            ):
-                return True
-            if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Pow):
-                # check x**(1/2)
-                if isinstance(sub.right, ast.BinOp) and isinstance(sub.right.op, ast.Div):
-                    if isinstance(sub.right.right, ast.Constant) and sub.right.right.value == 2:
-                        return True
-        return False
+    def invalid(zh_msg: str, en_msg: str) -> StemVerifyResult:
+        return _make_math_fail(
+            "jm_sqrt_drop_abs",
+            zh_msg if zh else en_msg,
+            subject_id=subject_id,
+            bare_checker=bare_checker,
+            zh=zh,
+        )
 
-    # 1. Check no sqrt in denominator
+    def too_complex() -> StemVerifyResult:
+        return invalid(
+            "被开方数过大或过于复杂，无法核验最简形式。",
+            "Radicand too large or complex to certify simplest form.",
+        )
+
+    # Resolve each exponent once using the bounded, exact evaluator. A textual
+    # denominator of 2 can mean 1/2, 2/2 or a negative reciprocal power.
+    roots: dict[ast.AST, ast.AST] = {}
+    reciprocals = []
     for sub in ast.walk(tree.body):
-        if isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Div):
-            if _has_sqrt_call(sub.right):
-                return _make_math_fail(
-                    "jm_sqrt_drop_abs",
-                    "未将分母有理化，分母中仍含有根号。"
-                    if zh
-                    else "Denominator still contains a square root.",
-                    subject_id=subject_id,
-                    bare_checker=bare_checker,
-                    zh=zh,
-                )
+        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "sqrt":
+            roots[sub] = sub.args[0]
+        elif isinstance(sub, ast.BinOp):
+            if isinstance(sub.op, ast.Div):
+                reciprocals.append(sub.right)
+            elif isinstance(sub.op, ast.Pow):
+                try:
+                    exponent = _school_subtree(sub.right, py_a, sp)
+                except Exception:
+                    return too_complex()
+                if exponent.is_Rational and exponent.q == 2:
+                    if exponent.p != 1:
+                        return invalid(
+                            "请将分数指数化为最简二次根式。",
+                            "Simplify the fractional exponent and rationalize any denominator.",
+                        )
+                    roots[sub] = sub.left
+                if exponent.is_negative:
+                    reciprocals.append(sub.left)
+
+    if any(sub in roots for denominator in reciprocals for sub in ast.walk(denominator)):
+        return invalid(
+            "未将分母有理化，分母中仍含有根号。", "Denominator still contains a square root."
+        )
 
     def _iter_sqrt_args(node: ast.AST) -> list[ast.AST]:
-        found: list[ast.AST] = []
-        for sub in ast.walk(node):
-            if (
-                isinstance(sub, ast.Call)
-                and isinstance(sub.func, ast.Name)
-                and sub.func.id == "sqrt"
-                and sub.args
-            ):
-                found.append(sub.args[0])
-            elif isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Pow):
-                if (
-                    isinstance(sub.right, ast.BinOp)
-                    and isinstance(sub.right.op, ast.Div)
-                    and isinstance(sub.right.left, ast.Constant)
-                    and sub.right.left.value == 1
-                    and isinstance(sub.right.right, ast.Constant)
-                    and sub.right.right.value == 2
-                ) or (isinstance(sub.right, ast.Constant) and sub.right.value == 0.5):
-                    found.append(sub.left)
-        return found
+        return [roots[sub] for sub in ast.walk(node) if sub in roots]
 
     # 2 & 3. Check each sqrt(...) / **(1/2) call: no fraction inside sqrt, no perfect square factor > 1
-    radicands: list[str] = []
+    radicands: dict[ast.AST, Any] = {}
     for arg in _iter_sqrt_args(tree.body):
         # Fraction inside sqrt (e.g., sqrt(1/2))
         if any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) for n in ast.walk(arg)):
@@ -2159,61 +2156,86 @@ def _verify_radical_simplest(
             rad_sym = _school_subtree(arg, py_a, sp)
         except Exception:
             rad_sym = None
-        if rad_sym is not None:
-            try:
-                coeff, flist = sp.factor_list(sp.together(rad_sym))
-                if coeff.is_Rational and not coeff.is_Integer:
-                    return _make_math_fail(
-                        "jm_sqrt_drop_abs",
-                        "被开方数中不能含有分母或分数系数（未化为最简二次根式）。"
-                        if zh
-                        else "Rational coefficient inside square root is not simplified.",
-                        subject_id=subject_id,
-                        bare_checker=bare_checker,
-                        zh=zh,
-                    )
-                if coeff.is_Integer and abs(int(coeff)) > 1:
-                    if any(exp >= 2 for exp in sp.factorint(abs(int(coeff))).values()):
-                        return _make_math_fail(
-                            "jm_sqrt_drop_abs",
-                            f"被开方数 {rad_sym} 仍含有可开尽方的因数，未化为最简二次根式。"
-                            if zh
-                            else "Radicand still contains a perfect square factor.",
-                            subject_id=subject_id,
-                            bare_checker=bare_checker,
-                            zh=zh,
-                        )
-                if any(exp >= 2 for _, exp in flist):
-                    return _make_math_fail(
-                        "jm_sqrt_drop_abs",
-                        f"被开方数 {rad_sym} 仍含有可开尽方的字母因式，未化为最简二次根式。"
-                        if zh
-                        else "Radicand still contains a symbolic square factor.",
-                        subject_id=subject_id,
-                        bare_checker=bare_checker,
-                        zh=zh,
-                    )
-            except Exception:
-                pass
-        elif isinstance(arg, ast.Constant) and isinstance(arg.value, int) and arg.value > 1:
-            factors = sp.factorint(arg.value)
-            if any(exp >= 2 for exp in factors.values()):
+        if (
+            rad_sym is None
+            or sp.count_ops(rad_sym) > 32
+            or len(rad_sym.free_symbols) > 4
+            or any(
+                max(int(value.p).bit_length(), int(value.q).bit_length()) > 40
+                for value in rad_sym.atoms(sp.Rational)
+            )
+        ):
+            return too_complex()
+        if rad_sym in (sp.S.Zero, sp.S.One):
+            return invalid(
+                "根号下的 0 或 1 可直接开方。", "Evaluate the square root of zero or one."
+            )
+        try:
+            coeff, flist = sp.factor_list(sp.together(rad_sym))
+            if coeff.is_Rational and not coeff.is_Integer:
                 return _make_math_fail(
                     "jm_sqrt_drop_abs",
-                    f"被开方数 {arg.value} 仍含有可开尽方的因数，未化为最简二次根式。"
+                    "被开方数中不能含有分母或分数系数（未化为最简二次根式）。"
                     if zh
-                    else "Radicand still contains a perfect square factor.",
+                    else "Rational coefficient inside square root is not simplified.",
                     subject_id=subject_id,
                     bare_checker=bare_checker,
                     zh=zh,
                 )
-        radicands.append(ast.dump(arg))
+            if coeff.is_Integer and int(coeff).bit_length() > 40:
+                return too_complex()
+            if coeff.is_Integer and abs(int(coeff)) > 1:
+                if any(exp >= 2 for exp in sp.factorint(abs(int(coeff))).values()):
+                    return _make_math_fail(
+                        "jm_sqrt_drop_abs",
+                        f"被开方数 {rad_sym} 仍含有可开尽方的因数，未化为最简二次根式。"
+                        if zh
+                        else "Radicand still contains a perfect square factor.",
+                        subject_id=subject_id,
+                        bare_checker=bare_checker,
+                        zh=zh,
+                    )
+            if any(exp >= 2 for _, exp in flist):
+                return _make_math_fail(
+                    "jm_sqrt_drop_abs",
+                    f"被开方数 {rad_sym} 仍含有可开尽方的字母因式，未化为最简二次根式。"
+                    if zh
+                    else "Radicand still contains a symbolic square factor.",
+                    subject_id=subject_id,
+                    bare_checker=bare_checker,
+                    zh=zh,
+                )
+        except Exception:
+            pass
+        radicands[arg] = rad_sym
+
+    def numeric_root_factor(term: ast.AST) -> bool:
+        if term in roots:
+            return bool(radicands[roots[term]].is_number)
+        if isinstance(term, ast.UnaryOp):
+            return numeric_root_factor(term.operand)
+        return (
+            isinstance(term, ast.BinOp)
+            and isinstance(term.op, ast.Mult)
+            and (numeric_root_factor(term.left) or numeric_root_factor(term.right))
+        )
+
+    for item in ast.walk(tree.body):
+        if (
+            isinstance(item, ast.BinOp)
+            and isinstance(item.op, ast.Mult)
+            and numeric_root_factor(item.left)
+            and numeric_root_factor(item.right)
+        ):
+            return invalid(
+                "数值根式的乘积仍可化简。", "Combine numerical square roots in a product."
+            )
 
     # 4. Check no uncombined like radicals at top-level Add/Sub (e.g., 2*sqrt(2) + 3*sqrt(2))
     def _collect_add_radicands(node: ast.AST) -> list[str]:
         if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
             return _collect_add_radicands(node.left) + _collect_add_radicands(node.right)
-        rads = [ast.dump(a) for a in _iter_sqrt_args(node)]
+        rads = [str(radicands[a]) for a in _iter_sqrt_args(node)]
         return [",".join(sorted(rads))] if rads else []
 
     term_rads = _collect_add_radicands(tree.body)
