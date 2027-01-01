@@ -5307,3 +5307,117 @@ def test_junior_u04_radical_order_and_fractional_parts():
     assert placements == set(range(4))
     assert signs == {True, False} and gaps == set(range(1, 6))
     assert len(comparisons) == 4
+
+
+def test_senior_u04_same_angle_sign_and_nonzero_divisors():
+    from fractions import Fraction
+
+    quadrants = set()
+    products = 0
+    for item in _unit_questions(_H, 4, "t03.s1", "t03.s2", "t03.s3"):
+        st = item["stem_zh"]
+        answer = _rational_option(item["final_answer"])
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        ns = list(map(int, re.findall(r"-?\d+", st)))
+        work = item["steps"][-1]["action_zh"]
+        if ".boss07" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == 2
+            assert int(b["options"][b["expected_answer"]]) == 0
+            assert r"\pi/4" in a["action_zh"]
+            coeff, linear = map(int, re.search(r"=(\d+)\\sin x\\cos x-(\d+)t", st).groups())
+            assert linear == 2 * coeff
+            assert answer == (-coeff // 2 if "当" in st else coeff)
+            assert "均能取到" in work or "可实现" in work
+        elif "象限" in st:
+            given = Fraction(*map(int, re.search(r"=(-?\d+)/(\d+)", st).groups()))
+            x, y = (answer, given) if r"求 $\cos" in st else (given, answer)
+            assert x * x + y * y == 1 and x * y != 0
+            quadrant = {(1, 1): "一", (-1, 1): "二", (-1, -1): "三", (1, -1): "四"}[
+                1 if x > 0 else -1, 1 if y > 0 else -1
+            ]
+            assert "第" + quadrant + "象限" in st
+            quadrants.add(quadrant)
+        elif r"\tan" in st:
+            n = ns[0]
+            assert r"\ne0" in work or "余弦非零" in work
+            if r"\alpha" in st:
+                assert n != -1 and work.count(r"\ne0") >= 2
+                assert answer == Fraction(n - 1, n + 1)
+            elif "dfrac" in st:
+                assert answer == sum(ns)
+            else:
+                assert answer == Fraction(n, 1 + n * n)
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(-answer): "hm_trig_quadrant_sign",
+                        str(2 * answer): "hm_trig_double_angle_err",
+                        str(Fraction(n, n + 1)): "formula_misapplied",
+                    },
+                )
+                products += 1
+        elif r"\sin t" in st:
+            assert answer == 1 + Fraction(2, ns[1])
+        elif r"\sin x-\cos x" in st:
+            assert r"2\sin x\cos x" in st
+            assert answer == 1 - Fraction(1, ns[1] ** 2)
+        else:
+            assert r"\sin x+\cos x" in st
+            assert answer == (Fraction(1, ns[1] ** 2) - 1) / 2
+    assert products == 31 and len(quadrants) == 4
+
+
+def test_senior_u04_identity_checkpoints_check_denominators_and_recover_signed_pairs():
+    from fractions import Fraction
+    from math import isqrt
+
+    def pair(text):
+        return tuple(
+            map(
+                _rational_option, text.removeprefix(r"$\left(").removesuffix(r"\right)$").split(",")
+            )
+        )
+
+    totals = set()
+    for key in ("h_math.m4.k2", "h_math.u04.t03.s2"):
+        for unseen in (False, True):
+            for card in _checkpoints(key, unseen):
+                assert card.correct_zh == card.correct_en
+                wrong = {m: z for z, e, m in card.distractors if z == e}
+                st = card.stem_zh
+                if unseen and key.endswith("k2"):
+                    x, y = map(int, re.findall(r"-?\d+", st))
+                    r = isqrt(x * x + y * y)
+                    assert r * r == x * x + y * y and r > 0
+                    total = _rational_option(card.correct_zh)
+                    assert total == Fraction(x + y, r)
+                    assert _rational_option(wrong["hm_trig_quadrant_sign"]) == Fraction(y - x, r)
+                    assert _rational_option(wrong["sign_inversion"]) == -total
+                    totals.add(total)
+                    continue
+                given = _rational_option(st.split("=")[1].split("$")[0])
+                if unseen:
+                    assert "补" not in st and "dividing" not in card.stem_en
+                    assert r"\cos\alpha\ne 0" in card.explanation_zh
+                    assert _rational_option(card.correct_zh) == (given**2 - 1) / (given**2 + 1)
+                    assert _rational_option(wrong["hm_trig_double_angle_err"]) == 2 * given / (
+                        given**2 + 1
+                    )
+                    continue
+                first, second = pair(card.correct_zh)
+                assert first < 0 and first * first + given * given == 1
+                assert pair(wrong["sign_inversion"]) == (first, -second)
+                if key.endswith("k2"):
+                    assert ("第二" in st) == (given > 0) and first * second == given
+                    assert pair(wrong["hm_trig_quadrant_sign"]) == (-first, -second)
+                    assert pair(wrong["formula_misapplied"]) == (first, 1 / second)
+                else:
+                    assert (
+                        given > 0
+                        and first - given < 0
+                        and r"\sin\alpha-\cos\alpha<0" in card.explanation_zh
+                    )
+                    assert second * (first - given) == 2 * first + given
+    assert min(totals) < 0 < max(totals) and len(totals) >= 4

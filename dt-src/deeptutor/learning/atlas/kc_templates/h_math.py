@@ -622,35 +622,46 @@ def _hm_m4_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m4_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    a, b, r = rng.choice(((3, 4, 5), (5, 12, 13), (8, 15, 17), (12, 5, 13)))
     if unseen:
-        n = rng.choice((2, 3, 4))
+        x = rng.choice((-a, a))
+        y = rng.choice((-b, b))
+        value = fmt_frac(Fraction(x + y, r))
         return _math_choices(
-            stem_zh=rf"角 $\alpha$ 的终边经过点 $(-{3 * n},-{4 * n})$，求 $\sin\alpha+\cos\alpha$。",
-            stem_en=rf"The terminal ray of $\alpha$ passes through $(-{3 * n},-{4 * n})$. Evaluate $\sin\alpha+\cos\alpha$.",
-            choices=(r"-\frac75", r"\frac75", r"-\frac15", r"\frac15"),
-            explanation_zh=rf"点到原点的距离为 ${5 * n}$。第三象限内正弦、余弦都为负，故和为 $-\frac45-\frac35=-\frac75$。",
-            explanation_en=rf"The radius is ${5 * n}$. Both coordinates are negative, so the sum is $-\frac45-\frac35=-\frac75$.",
-            misc_codes=("hm_trig_quadrant_sign", "hm_trig_induction_sign", "hm_trig_aux_angle_err"),
+            stem_zh=rf"角 $\alpha$ 的终边经过点 $({x},{y})$。求 $\sin\alpha+\cos\alpha$。",
+            stem_en=rf"The terminal ray of $\alpha$ passes through $({x},{y})$. Find $\sin\alpha+\cos\alpha$.",
+            choices=(
+                value,
+                fmt_frac(Fraction(y - x, r)),
+                fmt_frac(Fraction(-x - y, r)),
+                fmt_frac(Fraction(x - y, r)),
+            ),
+            explanation_zh=rf"点到原点的距离是 $r=\sqrt{{({x})^2+({y})^2}}={r}>0$。保留坐标的符号，$\sin\alpha+\cos\alpha=\frac{{y+x}}{{r}}=\frac{{{y}+({x})}}{{{r}}}={value}$。",
+            explanation_en=rf"The distance to the origin is $r=\sqrt{{({x})^2+({y})^2}}={r}>0$. Keep the coordinate signs to get $\sin\alpha+\cos\alpha=\frac{{y+x}}{{r}}=\frac{{{y}+({x})}}{{{r}}}={value}$.",
+            misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
         )
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13)])
-    return kc_spec(
-        stem_zh=f"已知 $\\alpha$ 为第二象限角，且 $\\sin\\alpha = \\frac{{{a}}}{{{c}}}$，则 $\\cos\\alpha$ 与 $\\tan\\alpha$ 分别是：",
-        stem_en=f"$\\alpha$ is in Quadrant II with $\\sin\\alpha = \\frac{{{a}}}{{{c}}}$. Find $\\cos\\alpha$ and $\\tan\\alpha$:",
-        correct_zh=f"$-\\frac{{{b}}}{{{c}}}$ 与 $-\\frac{{{a}}}{{{b}}}$",
-        correct_en=f"$-\\frac{{{b}}}{{{c}}}$ and $-\\frac{{{a}}}{{{b}}}$",
-        distractors_zh=[
-            f"$\\frac{{{b}}}{{{c}}}$ 与 $\\frac{{{a}}}{{{b}}}$",
-            f"$-\\frac{{{b}}}{{{c}}}$ 与 $\\frac{{{a}}}{{{b}}}$",
-            f"$\\frac{{{b}}}{{{c}}}$ 与 $-\\frac{{{a}}}{{{b}}}$",
-        ],
-        distractors_en=[
-            f"$\\frac{{{b}}}{{{c}}}$ and $\\frac{{{a}}}{{{b}}}$",
-            f"$-\\frac{{{b}}}{{{c}}}$ and $\\frac{{{a}}}{{{b}}}$",
-            f"$\\frac{{{b}}}{{{c}}}$ and $-\\frac{{{a}}}{{{b}}}$",
-        ],
-        explanation_zh=f"第二象限 $\\cos\\alpha < 0$，由 $\\sin^2\\alpha+\\cos^2\\alpha=1$ 得 $\\cos\\alpha=-\\frac{{{b}}}{{{c}}}$，$\\tan\\alpha = \\frac{{\\sin\\alpha}}{{\\cos\\alpha}} = -\\frac{{{a}}}{{{b}}}$。",
-        explanation_en=f"In QII $\\cos\\alpha < 0$, so $\\cos\\alpha = -{b}/{c}$ and $\\tan\\alpha = -{a}/{b}$.",
-        misc_codes=("hm_trig_quadrant_sign", "hm_trig_induction_sign", "hm_trig_phase_shift_dir"),
+    signed = rng.choice((-a, a))
+    quadrant = "第二" if signed > 0 else "第三"
+    number = "II" if signed > 0 else "III"
+    given = fmt_frac(Fraction(signed, r))
+    cosine = Fraction(-b, r)
+    tangent = Fraction(-signed, b)
+
+    def pair(x: Fraction, y: Fraction) -> str:
+        return rf"\left({fmt_frac(x)},{fmt_frac(y)}\right)"
+
+    return _math_choices(
+        stem_zh=rf"已知 $\alpha$ 是{quadrant}象限角，且 $\sin\alpha={given}$。求有序数对 $(\cos\alpha,\tan\alpha)$。",
+        stem_en=rf"Angle $\alpha$ is in quadrant {number} with $\sin\alpha={given}$. Find $(\cos\alpha,\tan\alpha)$ in this order.",
+        choices=(
+            pair(cosine, tangent),
+            pair(-cosine, -tangent),
+            pair(cosine, -tangent),
+            pair(cosine, 1 / tangent),
+        ),
+        explanation_zh=rf"{quadrant}象限的横坐标为负，故 $\cos\alpha=-\sqrt{{1-\sin^2\alpha}}={fmt_frac(cosine)}\ne 0$。正切有定义，$\tan\alpha=\sin\alpha/\cos\alpha={fmt_frac(tangent)}$。",
+        explanation_en=rf"Quadrant {number} has negative x-coordinates, so $\cos\alpha=-\sqrt{{1-\sin^2\alpha}}={fmt_frac(cosine)}\ne 0$. Hence $\tan\alpha=\sin\alpha/\cos\alpha={fmt_frac(tangent)}$.",
+        misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
     )
 
 
@@ -2600,56 +2611,53 @@ def _hm_u03_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    t = rng.choice([2, 3, 4])
     if unseen:
-        val = Fraction(t * t - 1, t * t + 1)
-        return kc_spec(
-            stem_zh=rf"已知 $\tan\alpha = {t}$，利用齐次整式“补 $1$”（$1=\sin^2\alpha+\cos^2\alpha$）弦化切求 $\sin^2\alpha - \cos^2\alpha$ 的值为：",
-            stem_en=rf"Given $\tan\alpha = {t}$, evaluate $\sin^2\alpha - \cos^2\alpha$ by dividing by $\sin^2\alpha + \cos^2\alpha$:",
-            correct_zh=rf"${fmt_frac(val)}$",
-            correct_en=rf"${fmt_frac(val)}$",
-            distractors_zh=[
-                rf"${fmt_frac(Fraction(t - 1, t + 1))}$",
-                rf"${fmt_frac(Fraction(t * t + 1, t * t - 1))}$",
-                rf"${t * t - 1}$",
-            ],
-            distractors_en=[
-                rf"${fmt_frac(Fraction(t - 1, t + 1))}$",
-                rf"${fmt_frac(Fraction(t * t + 1, t * t - 1))}$",
-                rf"${t * t - 1}$",
-            ],
-            misc_codes=("hm_trig_quadrant_sign", "domain_boundary_omitted", "formula_misapplied"),
-            explanation_zh=rf"补分母 $\sin^2\alpha+\cos^2\alpha$ 后同除 $\cos^2\alpha$：$\frac{{\tan^2\alpha - 1}}{{\tan^2\alpha + 1}} = \frac{{{t * t} - 1}}{{{t * t} + 1}} = {fmt_frac(val)}$。",
-            explanation_en=rf"$\frac{{\sin^2\alpha-\cos^2\alpha}}{{\sin^2\alpha+\cos^2\alpha}} = \frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}} = {fmt_frac(val)}$.",
+        t = rng.choice((-4, -3, -2, 2, 3, 4))
+        denom = t * t + 1
+        value = fmt_frac(Fraction(t * t - 1, denom))
+        return _math_choices(
+            stem_zh=rf"已知 $\tan\alpha={t}$。求 $\sin^2\alpha-\cos^2\alpha$。",
+            stem_en=rf"Given $\tan\alpha={t}$, evaluate $\sin^2\alpha-\cos^2\alpha$.",
+            choices=(
+                value,
+                fmt_frac(Fraction(2 * t, denom)),
+                fmt_frac(Fraction(1 - t * t, denom)),
+                fmt_frac(Fraction(1, denom)),
+            ),
+            explanation_zh=rf"由正切有定义知 $\cos\alpha\ne 0$。以 $\sin^2\alpha+\cos^2\alpha=1$ 为分母，再把分子分母同除以 $\cos^2\alpha$，得 $\frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}}=\frac{{{t * t}-1}}{{{denom}}}={value}$。",
+            explanation_en=rf"A defined tangent gives $\cos\alpha\ne 0$. Write the denominator as $\sin^2\alpha+\cos^2\alpha=1$, then divide both parts by $\cos^2\alpha$. This gives $\frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}}={value}$.",
+            misc_codes=("hm_trig_double_angle_err", "sign_inversion", "formula_misapplied"),
             steps_zh=(
-                "第1步（补分母 $1$）：改写为 $\\frac{\\sin^2\\alpha - \\cos^2\\alpha}{\\sin^2\\alpha + \\cos^2\\alpha}$。",
-                "第2步（齐次弦化切）：分子分母同除以 $\\cos^2\\alpha$。",
-                rf"第3步（代值）：$\frac{{{t * t}-1}}{{{t * t}+1}} = {fmt_frac(val)}$。",
+                r"由正切有定义排除 $\cos\alpha=0$。",
+                r"把分母一写成正弦与余弦的平方和。",
+                r"分子分母同时除以 $\cos^2\alpha$，再代入正切值。",
             ),
         )
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13)])
-    return kc_spec(
-        stem_zh=rf"同角“知一求二”：已知 $\alpha$ 是第四象限角且 $\cos\alpha = \frac{{{b}}}{{{c}}}$，则 $\sin\alpha$ 与齐次分式 $\frac{{2\sin\alpha + \cos\alpha}}{{\sin\alpha - \cos\alpha}}$ 的值分别为：",
-        stem_en=rf"If $\alpha$ is in QIV with $\cos\alpha = \frac{{{b}}}{{{c}}}$, find $\sin\alpha$ and $\frac{{2\sin\alpha + \cos\alpha}}{{\sin\alpha - \cos\alpha}}$:",
-        correct_zh=rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(2 * a - b, a + b))}$",
-        correct_en=rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(2 * a - b, a + b))}$",
-        distractors_zh=[
-            rf"$\sin\alpha = \frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(2 * a + b, a - b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(b - 2 * a, a + b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，$\frac{{{2 * a + b}}}{{{a + b}}}$",
-        ],
-        distractors_en=[
-            rf"$\sin\alpha = \frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(2 * a + b, a - b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(b - 2 * a, a + b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, $\frac{{{2 * a + b}}}{{{a + b}}}$",
-        ],
-        misc_codes=("hm_trig_quadrant_sign", "domain_boundary_omitted", "formula_misapplied"),
-        explanation_zh=rf"第四象限 $\sin\alpha < 0$，得 $\sin\alpha = -\frac{{{a}}}{{{c}}}, \tan\alpha = -\frac{{{a}}}{{{b}}}$；齐次式分子分母同除 $\cos\alpha$ 得 $\frac{{2(-{a}/{b})+1}}{{(-{a}/{b})-1}} = {fmt_frac(Fraction(2 * a - b, a + b))}$。",
-        explanation_en=rf"In QIV, $\sin\alpha = -{a}/{c}$ and $\tan\alpha = -{a}/{b}$, giving $\frac{{{2 * a - b}}}{{{a + b}}}$.",
+    a, b, r = rng.choice(((3, 4, 5), (4, 3, 5), (5, 12, 13), (8, 15, 17)))
+    cosine = fmt_frac(Fraction(b, r))
+    sine = Fraction(-a, r)
+    value = Fraction(2 * a - b, a + b)
+    expr = r"\frac{2\sin\alpha+\cos\alpha}{\sin\alpha-\cos\alpha}"
+
+    def pair(x: Fraction, y: Fraction) -> str:
+        return rf"\left({fmt_frac(x)},{fmt_frac(y)}\right)"
+
+    return _math_choices(
+        stem_zh=rf"已知 $\alpha$ 是第四象限角，$\cos\alpha={cosine}$。依次求 $\sin\alpha$ 与 ${expr}$。",
+        stem_en=rf"In quadrant IV, $\cos\alpha={cosine}$. Find $\sin\alpha$ and ${expr}$ in this order.",
+        choices=(
+            pair(sine, value),
+            pair(-sine, Fraction(2 * a + b, a - b)),
+            pair(sine, -value),
+            pair(sine, Fraction(2 * a + b, a + b)),
+        ),
+        explanation_zh=rf"第四象限的正弦为负，所以 $\sin\alpha=-\sqrt{{1-\cos^2\alpha}}={fmt_frac(sine)}$。因 $\sin\alpha-\cos\alpha<0$，分式有意义。代入得 $\frac{{-2\times{a}+{b}}}{{-{a}-{b}}}={fmt_frac(value)}$。",
+        explanation_en=rf"In quadrant IV, $\sin\alpha=-\sqrt{{1-\cos^2\alpha}}={fmt_frac(sine)}$. Since $\sin\alpha-\cos\alpha<0$, the denominator is nonzero. Substitution gives $\frac{{-2\times{a}+{b}}}{{-{a}-{b}}}={fmt_frac(value)}$.",
+        misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
         steps_zh=(
-            rf"第1步（定象限符号）：第四象限 $\sin\alpha = -\frac{{{a}}}{{{c}}}$。",
-            r"第2步（齐次弦化切）：$\frac{2\tan\alpha + 1}{\tan\alpha - 1}$。",
-            rf"第3步（代值化简）：结果为 ${fmt_frac(Fraction(2 * a - b, a + b))}$。",
+            "根据象限确定正弦的符号。",
+            "由同角平方关系求正弦值。",
+            "检验分母非零，再代入分子与分母。",
         ),
     )
 

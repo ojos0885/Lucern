@@ -339,9 +339,10 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_trig_quadrant_sign",
         "hm_even_root_abs_drop",
-        "domain_boundary_omitted"
+        "hm_trig_quadrant_sign",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -384,9 +385,10 @@
         "h_math.m4.k2"
       ],
       "misconception_codes": [
-        "hm_trig_quadrant_sign",
         "domain_boundary_omitted",
-        "formula_misapplied"
+        "formula_misapplied",
+        "hm_trig_double_angle_err",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -429,9 +431,10 @@
         "h_math.m4.k2"
       ],
       "misconception_codes": [
-        "hm_trig_quadrant_sign",
-        "hm_even_root_abs_drop",
-        "sign_inversion"
+        "sign_inversion",
+        "formula_misapplied",
+        "hm_trig_double_angle_err",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
