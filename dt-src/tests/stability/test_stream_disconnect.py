@@ -609,3 +609,63 @@ async def test_cancelled_stream_does_not_resume_after_a_buffered_result(late, st
     finally:
         unblock.set()
         await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("spec", ["2.3", "2.4"])
+@pytest.mark.parametrize(
+    ("stop", "at"),
+    [
+        ("disconnect", 1),
+        ("shutdown", 1),
+        ("disconnect", 1024),
+        ("shutdown", 1024),
+        ("complete", None),
+    ],
+)
+async def test_buffered_stream_cannot_starve_the_disconnect_listener(spec, stop, at):
+    from deeptutor.api.routers._streaming import StreamingResponse
+
+    left = asyncio.Event()
+    frames = []
+    cleanup = []
+
+    async def body():
+        try:
+            for _ in range(4096):
+                # Cached log events can be immediately available in a burst.
+                yield b"data"
+        finally:
+            await asyncio.sleep(0)
+            cleanup.append("body")
+
+    async def release():
+        cleanup.append("background")
+
+    async def send(message):
+        if not message.get("body"):
+            return
+        frames.append(message["body"])
+        if len(frames) == at:
+            if stop == "disconnect":
+                left.set()
+            elif stop == "shutdown":
+                asyncio.get_running_loop().call_soon(owner.cancel)
+        # A local ASGI send need not suspend until the socket buffers fill.
+
+    async def receive():
+        await left.wait()
+        return {"type": "http.disconnect"}
+
+    response = StreamingResponse(body(), background=BackgroundTask(release))
+    owner = asyncio.create_task(response(_scope(spec), receive, send))
+    if stop == "shutdown":
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(owner, 2)
+    else:
+        await asyncio.wait_for(owner, 2)
+    assert cleanup == ["body", "background"]
+    if stop == "complete":
+        assert frames == [b"data"] * 4096
+    else:
+        assert at <= len(frames) <= (64 if at == 1 else at + 256)
