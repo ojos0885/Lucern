@@ -28,7 +28,7 @@
           "w1": "实部 $2$，虚部 $-3i$",
           "w2": "实部 $-3$，虚部 $2$",
           "w3": "实部 $2$，虚部 $3$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 3,
@@ -38,7 +38,7 @@
           "w1": "实部 $3$，虚部 $-4i$",
           "w2": "实部 $-4$，虚部 $3$",
           "w3": "实部 $3$，虚部 $4$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 4,
@@ -48,7 +48,7 @@
           "w1": "实部 $4$，虚部 $-5i$",
           "w2": "实部 $-5$，虚部 $4$",
           "w3": "实部 $4$，虚部 $5$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 5,
@@ -58,7 +58,7 @@
           "w1": "实部 $5$，虚部 $-6i$",
           "w2": "实部 $-6$，虚部 $5$",
           "w3": "实部 $5$，虚部 $6$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 6,
@@ -68,7 +68,7 @@
           "w1": "实部 $6$，虚部 $-7i$",
           "w2": "实部 $-7$，虚部 $6$",
           "w3": "实部 $6$，虚部 $7$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 7,
@@ -78,7 +78,7 @@
           "w1": "实部 $7$，虚部 $-8i$",
           "w2": "实部 $-8$，虚部 $7$",
           "w3": "实部 $7$，虚部 $8$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 8,
@@ -88,7 +88,7 @@
           "w1": "实部 $8$，虚部 $-9i$",
           "w2": "实部 $-9$，虚部 $8$",
           "w3": "实部 $8$，虚部 $9$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 9,
@@ -98,7 +98,7 @@
           "w1": "实部 $9$，虚部 $-10i$",
           "w2": "实部 $-10$，虚部 $9$",
           "w3": "实部 $9$，虚部 $10$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 10,
@@ -108,7 +108,7 @@
           "w1": "实部 $10$，虚部 $-11i$",
           "w2": "实部 $-11$，虚部 $10$",
           "w3": "实部 $10$，虚部 $11$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 11,
@@ -118,7 +118,7 @@
           "w1": "实部 $11$，虚部 $-12i$",
           "w2": "实部 $-12$，虚部 $11$",
           "w3": "实部 $11$，虚部 $12$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 12,
@@ -128,7 +128,7 @@
           "w1": "实部 $12$，虚部 $-13i$",
           "w2": "实部 $-13$，虚部 $12$",
           "w3": "实部 $12$，虚部 $13$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 13,
@@ -138,7 +138,7 @@
           "w1": "实部 $13$，虚部 $-14i$",
           "w2": "实部 $-14$，虚部 $13$",
           "w3": "实部 $13$，虚部 $14$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 2,
@@ -148,7 +148,7 @@
           "w1": "实部 $2$，虚部 $-4i$",
           "w2": "实部 $-4$，虚部 $2$",
           "w3": "实部 $2$，虚部 $4$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 3,
@@ -158,7 +158,7 @@
           "w1": "实部 $3$，虚部 $-5i$",
           "w2": "实部 $-5$，虚部 $3$",
           "w3": "实部 $3$，虚部 $5$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 4,
@@ -168,7 +168,7 @@
           "w1": "实部 $4$，虚部 $-6i$",
           "w2": "实部 $-6$，虚部 $4$",
           "w3": "实部 $4$，虚部 $6$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 5,
@@ -178,7 +178,7 @@
           "w1": "实部 $5$，虚部 $-7i$",
           "w2": "实部 $-7$，虚部 $5$",
           "w3": "实部 $5$，虚部 $7$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 6,
@@ -188,7 +188,7 @@
           "w1": "实部 $6$，虚部 $-8i$",
           "w2": "实部 $-8$，虚部 $6$",
           "w3": "实部 $6$，虚部 $8$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 7,
@@ -198,7 +198,7 @@
           "w1": "实部 $7$，虚部 $-9i$",
           "w2": "实部 $-9$，虚部 $7$",
           "w3": "实部 $7$，虚部 $9$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 8,
@@ -208,7 +208,7 @@
           "w1": "实部 $8$，虚部 $-10i$",
           "w2": "实部 $-10$，虚部 $8$",
           "w3": "实部 $8$，虚部 $10$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 9,
@@ -218,7 +218,7 @@
           "w1": "实部 $9$，虚部 $-11i$",
           "w2": "实部 $-11$，虚部 $9$",
           "w3": "实部 $9$，虚部 $11$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 10,
@@ -228,7 +228,7 @@
           "w1": "实部 $10$，虚部 $-12i$",
           "w2": "实部 $-12$，虚部 $10$",
           "w3": "实部 $10$，虚部 $12$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 11,
@@ -238,7 +238,7 @@
           "w1": "实部 $11$，虚部 $-13i$",
           "w2": "实部 $-13$，虚部 $11$",
           "w3": "实部 $11$，虚部 $13$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 12,
@@ -248,7 +248,7 @@
           "w1": "实部 $12$，虚部 $-14i$",
           "w2": "实部 $-14$，虚部 $12$",
           "w3": "实部 $12$，虚部 $14$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 13,
@@ -258,7 +258,7 @@
           "w1": "实部 $13$，虚部 $-15i$",
           "w2": "实部 $-15$，虚部 $13$",
           "w3": "实部 $13$，虚部 $15$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         },
         {
           "val_v": 2,
@@ -268,7 +268,7 @@
           "w1": "实部 $2$，虚部 $-5i$",
           "w2": "实部 $-5$，虚部 $2$",
           "w3": "实部 $2$，虚部 $5$",
-          "reason": "按 $a+bi$ 对照，其中 $a,b$ 都是实数，虚部不含虚数单位。"
+          "reason": "对照 $z=a+bi$，实部是实数项，虚部是 $i$ 的实系数，负号要保留。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -278,9 +278,9 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t01.s1",
-          "prompt_zh": "标准代数式 $z=a+bi$ 中，若 $a,b$ 为实数，虚部是什么？",
+          "prompt_zh": "实数 $a,b$ 给出复数 $a+bi$。哪个量是虚部？",
           "action_zh": "$b$。",
-          "why_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+          "why_zh": "虚部是虚数单位前面的实系数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -291,33 +291,33 @@
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_complex_imag_part_with_i",
-            "B": "hm_complex_pure_imag_re0"
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部。",
-              "text_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部。"
+              "prompt_zh": "虚部本身是哪一类数？",
+              "text_zh": "虚部本身是哪一类数？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "一个实数看成复数时虚部为零吗？",
-              "text_zh": "一个实数看成复数时虚部为零吗？",
+              "prompt_zh": "化简 $i\\cdot i$，结果是多少？",
+              "text_zh": "化简 $i\\cdot i$，结果是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$1$",
+                "$-1$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$-1$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$b$。虚数单位是虚部的乘数，实部和虚部本身都是实数。",
-              "text_zh": "$b$。虚数单位是虚部的乘数，实部和虚部本身都是实数。"
+              "prompt_zh": "$b$。虚部是虚数单位前面的实系数。",
+              "text_zh": "$b$。虚部是虚数单位前面的实系数。"
             }
           ]
         },
@@ -327,7 +327,7 @@
           "kc_id": "h_math.u06.t01.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+          "why_zh": "先化成实部和虚部都清楚的代数形式，注意虚部本身是实数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -338,22 +338,22 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_complex_pure_imag_re0",
+            "A": "formula_misapplied",
             "C": "hm_complex_imag_part_with_i",
-            "D": "hm_complex_order_compare"
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
-              "text_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。"
+              "prompt_zh": "先化简虚数单位的幂，再读出它前面的实系数。",
+              "text_zh": "先化简虚数单位的幂，再读出它前面的实系数。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "标准代数式 $z=a+bi$ 中，若 $a,b$ 为实数，虚部是什么？",
-              "text_zh": "标准代数式 $z=a+bi$ 中，若 $a,b$ 为实数，虚部是什么？",
+              "prompt_zh": "实数 $a,b$ 给出复数 $a+bi$。哪个量是虚部？",
+              "text_zh": "实数 $a,b$ 给出复数 $a+bi$。哪个量是虚部？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$bi$",
@@ -376,7 +376,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -391,7 +391,7 @@
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -399,7 +399,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -417,13 +417,13 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+          "point_zh": "先化成实部和虚部都清楚的代数形式，注意虚部本身是实数。",
           "required": true
         },
         {
@@ -433,7 +433,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部。",
+          "point_zh": "先化简虚数单位的幂，再读出它前面的实系数。",
           "required": false
         }
       ],
@@ -453,8 +453,8 @@
         "stem_zh": "取 $z=(3-2i)i$。求 $z$ 的实部。",
         "expected_answer": "2",
         "final_answer": "2",
-        "action_zh": "展开为 $3i-2i^2=2+3i$，实部为常数项。",
-        "why_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+        "action_zh": "用 $i^2=-1$ 展开，得 $3i-2i^2=2+3i$。实部为 $2$。",
+        "why_zh": "先化成实部和虚部都清楚的代数形式，注意虚部本身是实数。",
         "final_options": [
           {
             "key": "A",
@@ -463,18 +463,18 @@
           },
           {
             "key": "B",
-            "text": "3",
-            "misconception_code": "hm_complex_pure_imag_re0"
+            "text": "-2",
+            "misconception_code": "hm_complex_i_power_cycle"
           },
           {
             "key": "C",
-            "text": "-2",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "3i",
-            "misconception_code": "hm_complex_order_compare"
+            "text": "-3",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -482,36 +482,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t01.s1",
-            "prompt_zh": "一个实数看成复数时虚部为零吗？",
-            "action_zh": "是。虚数单位是虚部的乘数，实部和虚部本身都是实数。",
-            "why_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+            "prompt_zh": "化简 $i\\cdot i$，结果是多少？",
+            "action_zh": "$-1$。",
+            "why_zh": "虚数单位的平方等于负一。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$1$",
+              "B": "$-1$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_complex_imag_part_with_i"
+              "A": "hm_complex_i_power_cycle"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部",
-                "text_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部"
+                "prompt_zh": "把乘积写成乘方。",
+                "text_zh": "把乘积写成乘方。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "标准代数式 $z=a+bi$ 中，若 $a,b$ 为实数，虚部是什么？",
-                "text_zh": "标准代数式 $z=a+bi$ 中，若 $a,b$ 为实数，虚部是什么？",
+                "prompt_zh": "实数 $a,b$ 给出复数 $a+bi$。哪个量是虚部？",
+                "text_zh": "实数 $a,b$ 给出复数 $a+bi$。哪个量是虚部？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$b$",
                   "$bi$",
-                  "$a$"
+                  "$a$",
+                  "$b$"
                 ],
                 "sub_expected": "$b$",
                 "sub_checker": "check_closed_choice"
@@ -519,8 +519,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。虚数单位是虚部的乘数，实部和虚部本身都是实数。",
-                "text_zh": "是。虚数单位是虚部的乘数，实部和虚部本身都是实数。"
+                "prompt_zh": "$-1$。虚数单位的平方等于负一。",
+                "text_zh": "$-1$。虚数单位的平方等于负一。"
               }
             ]
           },
@@ -529,47 +529,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t01.s1",
             "prompt_zh": "取 $z=(3-2i)i$。求 $z$ 的实部。",
-            "action_zh": "展开为 $3i-2i^2=2+3i$，实部为常数项。",
-            "why_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+            "action_zh": "用 $i^2=-1$ 展开，得 $3i-2i^2=2+3i$。实部为 $2$。",
+            "why_zh": "先化成实部和虚部都清楚的代数形式，注意虚部本身是实数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "2",
-              "B": "3",
-              "C": "-2",
-              "D": "3i"
+              "B": "-2",
+              "C": "3",
+              "D": "-3"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_pure_imag_re0",
-              "C": "hm_complex_imag_part_with_i",
-              "D": "hm_complex_order_compare"
+              "B": "hm_complex_i_power_cycle",
+              "C": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
-                "text_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。"
+                "prompt_zh": "先化简虚数单位的幂，再读出它前面的实系数。",
+                "text_zh": "先化简虚数单位的幂，再读出它前面的实系数。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个实数看成复数时虚部为零吗？",
-                "text_zh": "一个实数看成复数时虚部为零吗？",
+                "prompt_zh": "化简 $i\\cdot i$，结果是多少？",
+                "text_zh": "化简 $i\\cdot i$，结果是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$1$",
+                  "$-1$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$-1$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "展开为 $3i-2i^2=2+3i$，实部为常数项。因此，答案为$2$。",
-                "text_zh": "展开为 $3i-2i^2=2+3i$，实部为常数项。因此，答案为$2$。"
+                "prompt_zh": "用 $i^2=-1$ 展开，得 $3i-2i^2=2+3i$。实部为 $2$。所以选 2。",
+                "text_zh": "用 $i^2=-1$ 展开，得 $3i-2i^2=2+3i$。实部为 $2$。所以选 2。"
               }
             ]
           }
@@ -577,17 +577,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "虚数单位是虚部的乘数，实部和虚部本身都是实数。",
+            "point_zh": "先化成实部和虚部都清楚的代数形式，注意虚部本身是实数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "展开为 $3i-2i^2=2+3i$，实部为常数项。",
+            "point_zh": "用 $i^2=-1$ 展开，得 $3i-2i^2=2+3i$。实部为 $2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "复数 $4-i$ 的虚部为 $-1$，不能把 $-i$ 整体当成虚部。",
+            "point_zh": "先化简虚数单位的幂，再读出它前面的实系数。",
             "required": false
           }
         ],
@@ -623,7 +623,7 @@
           "w1": "3",
           "w2": "5",
           "w3": "-2",
-          "reason": "实部为零给出 $m=2$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=2$。此时虚部为 $2-3=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 3,
@@ -633,7 +633,7 @@
           "w1": "4",
           "w2": "7",
           "w3": "-3",
-          "reason": "实部为零给出 $m=3$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=3$。此时虚部为 $3-4=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 4,
@@ -643,7 +643,7 @@
           "w1": "5",
           "w2": "9",
           "w3": "-4",
-          "reason": "实部为零给出 $m=4$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=4$。此时虚部为 $4-5=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 5,
@@ -653,7 +653,7 @@
           "w1": "6",
           "w2": "11",
           "w3": "-5",
-          "reason": "实部为零给出 $m=5$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=5$。此时虚部为 $5-6=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 6,
@@ -663,7 +663,7 @@
           "w1": "7",
           "w2": "13",
           "w3": "-6",
-          "reason": "实部为零给出 $m=6$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=6$。此时虚部为 $6-7=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 7,
@@ -673,7 +673,7 @@
           "w1": "8",
           "w2": "15",
           "w3": "-7",
-          "reason": "实部为零给出 $m=7$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=7$。此时虚部为 $7-8=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 8,
@@ -683,7 +683,7 @@
           "w1": "9",
           "w2": "17",
           "w3": "-8",
-          "reason": "实部为零给出 $m=8$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=8$。此时虚部为 $8-9=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 9,
@@ -693,7 +693,7 @@
           "w1": "10",
           "w2": "19",
           "w3": "-9",
-          "reason": "实部为零给出 $m=9$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=9$。此时虚部为 $9-10=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 10,
@@ -703,7 +703,7 @@
           "w1": "11",
           "w2": "21",
           "w3": "-10",
-          "reason": "实部为零给出 $m=10$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=10$。此时虚部为 $10-11=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 11,
@@ -713,7 +713,7 @@
           "w1": "12",
           "w2": "23",
           "w3": "-11",
-          "reason": "实部为零给出 $m=11$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=11$。此时虚部为 $11-12=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 12,
@@ -723,7 +723,7 @@
           "w1": "13",
           "w2": "25",
           "w3": "-12",
-          "reason": "实部为零给出 $m=12$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=12$。此时虚部为 $12-13=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 13,
@@ -733,7 +733,7 @@
           "w1": "14",
           "w2": "27",
           "w3": "-13",
-          "reason": "实部为零给出 $m=13$，此时虚部为 $-1$，不等于零。"
+          "reason": "由实部为零得 $m=13$。此时虚部为 $13-14=-1\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 2,
@@ -743,7 +743,7 @@
           "w1": "4",
           "w2": "6",
           "w3": "-2",
-          "reason": "实部为零给出 $m=2$，此时虚部为 $-2$，不等于零。"
+          "reason": "由实部为零得 $m=2$。此时虚部为 $2-4=-2\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 3,
@@ -753,7 +753,7 @@
           "w1": "5",
           "w2": "8",
           "w3": "-3",
-          "reason": "实部为零给出 $m=3$，此时虚部为 $-2$，不等于零。"
+          "reason": "由实部为零得 $m=3$。此时虚部为 $3-5=-2\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 4,
@@ -763,7 +763,7 @@
           "w1": "6",
           "w2": "10",
           "w3": "-4",
-          "reason": "实部为零给出 $m=4$，此时虚部为 $-2$，不等于零。"
+          "reason": "由实部为零得 $m=4$。此时虚部为 $4-6=-2\\ne0$，所以该值满足两个条件。"
         },
         {
           "val_v": 5,
@@ -773,7 +773,7 @@
           "w1": "7",
           "w2": "12",
           "w3": "-5",
-          "reason": "实部为零给出 $m=5$，此时虚部为 $-2$，不等于零。"
+          "reason": "由实部为零得 $m=5$。此时虚部为 $5-7=-2\\ne0$，所以该值满足两个条件。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -783,46 +783,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t01.s2",
-          "prompt_zh": "设 $a,b$ 为实数，$a+bi$ 是纯虚数的充要条件是什么？",
+          "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 为纯虚数的充要条件是什么？",
           "action_zh": "$a=0,b\\ne0$。",
-          "why_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+          "why_zh": "纯虚数的实部为零，虚部不为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
             "A": "$a=0,b\\ne0$",
-            "B": "只要 $a=0$",
-            "C": "只要 $b\\ne0$"
+            "B": "$a\\ne0,b=0$",
+            "C": "$a=0,b=0$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_complex_pure_imag_re0",
-            "C": "hm_complex_imag_part_with_i"
+            "B": "formula_misapplied",
+            "C": "hm_complex_pure_imag_re0"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数。",
-              "text_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数。"
+              "prompt_zh": "坐标原点是否应该包含在纯虚数对应的点中？",
+              "text_zh": "坐标原点是否应该包含在纯虚数对应的点中？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零是纯虚数吗？",
-              "text_zh": "零是纯虚数吗？",
+              "prompt_zh": "若 $a+bi=c+di$ 且四个系数为实数，哪组条件必成立？",
+              "text_zh": "若 $a+bi=c+di$ 且四个系数为实数，哪组条件必成立？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$a=c,b=d$",
+                "$a=d,b=c$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$a=c,b=d$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$a=0,b\\ne0$。先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
-              "text_zh": "$a=0,b\\ne0$。先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。"
+              "prompt_zh": "$a=0,b\\ne0$。纯虚数的实部为零，虚部不为零。",
+              "text_zh": "$a=0,b\\ne0$。纯虚数的实部为零，虚部不为零。"
             }
           ]
         },
@@ -832,7 +832,7 @@
           "kc_id": "h_math.u06.t01.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+          "why_zh": "分别比较实部和虚部。如果要求纯虚数，还需要检验虚部不为零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -843,27 +843,27 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "domain_boundary_omitted",
-            "B": "hm_complex_pure_imag_re0",
-            "C": "hm_complex_imag_part_with_i"
+            "A": "sign_inversion",
+            "B": "formula_misapplied",
+            "C": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
-              "text_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。"
+              "prompt_zh": "写出实部、虚部须同时满足的条件。",
+              "text_zh": "写出实部、虚部须同时满足的条件。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "设 $a,b$ 为实数，$a+bi$ 是纯虚数的充要条件是什么？",
-              "text_zh": "设 $a,b$ 为实数，$a+bi$ 是纯虚数的充要条件是什么？",
+              "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 为纯虚数的充要条件是什么？",
+              "text_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 为纯虚数的充要条件是什么？",
               "sub_answer_type": "choice",
               "sub_options": [
                 "$a=0,b\\ne0$",
-                "只要 $a=0$",
-                "只要 $b\\ne0$"
+                "$a\\ne0,b=0$",
+                "$a=0,b=0$"
               ],
               "sub_expected": "$a=0,b\\ne0$",
               "sub_checker": "check_closed_choice"
@@ -871,8 +871,8 @@
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -881,17 +881,17 @@
         {
           "key": "A",
           "text": "{w3}",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
           "text": "{w1}",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "key": "D",
@@ -904,19 +904,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "A",
-          "misconception_code": "domain_boundary_omitted"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "B",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_imag_part_with_i"
+          "misconception_code": "coefficient_dropped"
         },
         {
           "is_correct": true,
@@ -928,7 +928,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+          "point_zh": "分别比较实部和虚部。如果要求纯虚数，还需要检验虚部不为零。",
           "required": true
         },
         {
@@ -938,7 +938,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数。",
+          "point_zh": "写出实部、虚部须同时满足的条件。",
           "required": false
         }
       ],
@@ -959,13 +959,13 @@
         "stem_zh": "若 $(t+2)+si=3+5i$，其中 $s,t$ 是实数，求 $s+t$。",
         "expected_answer": "6",
         "final_answer": "6",
-        "action_zh": "比较实部和虚部得 $t=1,s=5$，相加求和。",
-        "why_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+        "action_zh": "比较实部与虚部得 $t=3-2=1$，$s=5$，故 $s+t=6$。",
+        "why_zh": "分别比较实部和虚部。如果要求纯虚数，还需要检验虚部不为零。",
         "final_options": [
           {
             "key": "A",
-            "text": "8",
-            "misconception_code": "domain_boundary_omitted"
+            "text": "1",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "B",
@@ -974,13 +974,13 @@
           },
           {
             "key": "C",
-            "text": "1",
-            "misconception_code": "hm_complex_pure_imag_re0"
+            "text": "5",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "5",
-            "misconception_code": "hm_complex_imag_part_with_i"
+            "text": "10",
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -988,36 +988,36 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t01.s2",
-            "prompt_zh": "零是纯虚数吗？",
-            "action_zh": "否。先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
-            "why_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+            "prompt_zh": "若 $a+bi=c+di$ 且四个系数为实数，哪组条件必成立？",
+            "action_zh": "$a=c,b=d$。",
+            "why_zh": "两个复数相等要求实部相等，虚部也相等。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$a=c,b=d$",
+              "B": "$a=d,b=c$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_pure_imag_re0"
+              "B": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数",
-                "text_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数"
+                "prompt_zh": "将实数项与含虚数单位的项分别比较。",
+                "text_zh": "将实数项与含虚数单位的项分别比较。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "设 $a,b$ 为实数，$a+bi$ 是纯虚数的充要条件是什么？",
-                "text_zh": "设 $a,b$ 为实数，$a+bi$ 是纯虚数的充要条件是什么？",
+                "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 为纯虚数的充要条件是什么？",
+                "text_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 为纯虚数的充要条件是什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
                   "$a=0,b\\ne0$",
-                  "只要 $a=0$",
-                  "只要 $b\\ne0$"
+                  "$a\\ne0,b=0$",
+                  "$a=0,b=0$"
                 ],
                 "sub_expected": "$a=0,b\\ne0$",
                 "sub_checker": "check_closed_choice"
@@ -1025,8 +1025,8 @@
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
-                "text_zh": "否。先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。"
+                "prompt_zh": "$a=c,b=d$。两个复数相等要求实部相等，虚部也相等。",
+                "text_zh": "$a=c,b=d$。两个复数相等要求实部相等，虚部也相等。"
               }
             ]
           },
@@ -1035,47 +1035,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t01.s2",
             "prompt_zh": "若 $(t+2)+si=3+5i$，其中 $s,t$ 是实数，求 $s+t$。",
-            "action_zh": "比较实部和虚部得 $t=1,s=5$，相加求和。",
-            "why_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+            "action_zh": "比较实部与虚部得 $t=3-2=1$，$s=5$，故 $s+t=6$。",
+            "why_zh": "分别比较实部和虚部。如果要求纯虚数，还需要检验虚部不为零。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "8",
+              "A": "1",
               "B": "6",
-              "C": "1",
-              "D": "5"
+              "C": "5",
+              "D": "10"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "domain_boundary_omitted",
-              "C": "hm_complex_pure_imag_re0",
-              "D": "hm_complex_imag_part_with_i"
+              "A": "coefficient_dropped",
+              "C": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
-                "text_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。"
+                "prompt_zh": "写出实部、虚部须同时满足的条件。",
+                "text_zh": "写出实部、虚部须同时满足的条件。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零是纯虚数吗？",
-                "text_zh": "零是纯虚数吗？",
+                "prompt_zh": "若 $a+bi=c+di$ 且四个系数为实数，哪组条件必成立？",
+                "text_zh": "若 $a+bi=c+di$ 且四个系数为实数，哪组条件必成立？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$a=c,b=d$",
+                  "$a=d,b=c$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$a=c,b=d$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "比较实部和虚部得 $t=1,s=5$，相加求和。因此，答案为$6$。",
-                "text_zh": "比较实部和虚部得 $t=1,s=5$，相加求和。因此，答案为$6$。"
+                "prompt_zh": "比较实部与虚部得 $t=3-2=1$，$s=5$，故 $s+t=6$。所以选 6。",
+                "text_zh": "比较实部与虚部得 $t=3-2=1$，$s=5$，故 $s+t=6$。所以选 6。"
               }
             ]
           }
@@ -1083,17 +1083,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先按虚部是否为零区分实数与虚数，再在虚数中检查实部是否为零。",
+            "point_zh": "分别比较实部和虚部。如果要求纯虚数，还需要检验虚部不为零。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "比较实部和虚部得 $t=1,s=5$，相加求和。",
+            "point_zh": "比较实部与虚部得 $t=3-2=1$，$s=5$，故 $s+t=6$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$1+i$ 的虚部不为零，但实部是 $1$，它不是纯虚数。",
+            "point_zh": "写出实部、虚部须同时满足的条件。",
             "required": false
           }
         ],
@@ -1127,8 +1127,8 @@
           "ok": "2",
           "w1": "3",
           "w2": "-2",
-          "w3": "-3",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=2$ 得实数 $3$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-2=0$，解得 $t=2$。代回得 $z=3>0$，符合要求。"
         },
         {
           "val_v": 3,
@@ -1137,8 +1137,8 @@
           "ok": "3",
           "w1": "4",
           "w2": "-3",
-          "w3": "-4",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=3$ 得实数 $4$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-3=0$，解得 $t=3$。代回得 $z=4>0$，符合要求。"
         },
         {
           "val_v": 4,
@@ -1147,8 +1147,8 @@
           "ok": "4",
           "w1": "5",
           "w2": "-4",
-          "w3": "-5",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=4$ 得实数 $5$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-4=0$，解得 $t=4$。代回得 $z=5>0$，符合要求。"
         },
         {
           "val_v": 5,
@@ -1157,8 +1157,8 @@
           "ok": "5",
           "w1": "6",
           "w2": "-5",
-          "w3": "-6",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=5$ 得实数 $6$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-5=0$，解得 $t=5$。代回得 $z=6>0$，符合要求。"
         },
         {
           "val_v": 6,
@@ -1167,8 +1167,8 @@
           "ok": "6",
           "w1": "7",
           "w2": "-6",
-          "w3": "-7",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=6$ 得实数 $7$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-6=0$，解得 $t=6$。代回得 $z=7>0$，符合要求。"
         },
         {
           "val_v": 7,
@@ -1177,8 +1177,8 @@
           "ok": "7",
           "w1": "8",
           "w2": "-7",
-          "w3": "-8",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=7$ 得实数 $8$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-7=0$，解得 $t=7$。代回得 $z=8>0$，符合要求。"
         },
         {
           "val_v": 8,
@@ -1187,8 +1187,8 @@
           "ok": "8",
           "w1": "9",
           "w2": "-8",
-          "w3": "-9",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=8$ 得实数 $9$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-8=0$，解得 $t=8$。代回得 $z=9>0$，符合要求。"
         },
         {
           "val_v": 9,
@@ -1197,8 +1197,8 @@
           "ok": "9",
           "w1": "10",
           "w2": "-9",
-          "w3": "-10",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=9$ 得实数 $10$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-9=0$，解得 $t=9$。代回得 $z=10>0$，符合要求。"
         },
         {
           "val_v": 10,
@@ -1207,8 +1207,8 @@
           "ok": "10",
           "w1": "11",
           "w2": "-10",
-          "w3": "-11",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=10$ 得实数 $11$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-10=0$，解得 $t=10$。代回得 $z=11>0$，符合要求。"
         },
         {
           "val_v": 11,
@@ -1217,8 +1217,8 @@
           "ok": "11",
           "w1": "12",
           "w2": "-11",
-          "w3": "-12",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=11$ 得实数 $12$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-11=0$，解得 $t=11$。代回得 $z=12>0$，符合要求。"
         },
         {
           "val_v": 12,
@@ -1227,8 +1227,8 @@
           "ok": "12",
           "w1": "13",
           "w2": "-12",
-          "w3": "-13",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=12$ 得实数 $13$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-12=0$，解得 $t=12$。代回得 $z=13>0$，符合要求。"
         },
         {
           "val_v": 13,
@@ -1237,8 +1237,8 @@
           "ok": "13",
           "w1": "14",
           "w2": "-13",
-          "w3": "-14",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=13$ 得实数 $14$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-13=0$，解得 $t=13$。代回得 $z=14>0$，符合要求。"
         },
         {
           "val_v": 2,
@@ -1247,8 +1247,8 @@
           "ok": "2",
           "w1": "4",
           "w2": "-2",
-          "w3": "-4",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=2$ 得实数 $4$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-2=0$，解得 $t=2$。代回得 $z=4>0$，符合要求。"
         },
         {
           "val_v": 3,
@@ -1257,8 +1257,8 @@
           "ok": "3",
           "w1": "5",
           "w2": "-3",
-          "w3": "-5",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=3$ 得实数 $5$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-3=0$，解得 $t=3$。代回得 $z=5>0$，符合要求。"
         },
         {
           "val_v": 4,
@@ -1267,8 +1267,8 @@
           "ok": "4",
           "w1": "6",
           "w2": "-4",
-          "w3": "-6",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=4$ 得实数 $6$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-4=0$，解得 $t=4$。代回得 $z=6>0$，符合要求。"
         },
         {
           "val_v": 5,
@@ -1277,8 +1277,8 @@
           "ok": "5",
           "w1": "7",
           "w2": "-5",
-          "w3": "-7",
-          "reason": "能按通常次序比较说明虚部为零。代入 $t=5$ 得实数 $7$，确实为正。"
+          "w3": "0",
+          "reason": "按实数的通常次序比较，必须先有 $t-5=0$，解得 $t=5$。代回得 $z=7>0$，符合要求。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -1288,46 +1288,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t01.s3",
-          "prompt_zh": "两个非实复数的哪些量可以按实数规则比较大小？",
-          "action_zh": "它们的模。",
-          "why_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+          "prompt_zh": "对实数 $a,b$，若按实数的通常次序有 $a+bi>0$，则应满足什么条件？",
+          "action_zh": "$a>0,b=0$。",
+          "why_zh": "先要是实数，再要求实部为正。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "复数本身按虚部排序",
-            "B": "复数本身按实部排序",
-            "C": "它们的模"
+            "A": "$a=0,b>0$",
+            "B": "$a>0,b\\ne0$",
+            "C": "$a>0,b=0$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_complex_order_compare",
-            "B": "hm_complex_pure_imag_re0"
+            "B": "domain_boundary_omitted"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$i$ 和 $-i$ 模长都是一，二者不相等。",
-              "text_zh": "$i$ 和 $-i$ 模长都是一，二者不相等。"
+              "prompt_zh": "先想一想哪些数可以放在实数轴上。",
+              "text_zh": "先想一想哪些数可以放在实数轴上。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个复数的模相等就意味着两个复数相等吗？",
-              "text_zh": "两个复数的模相等就意味着两个复数相等吗？",
+              "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 的模平方是多少？",
+              "text_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 的模平方是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$a^2+b^2$",
+                "$a^2-b^2$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$a^2+b^2$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "它们的模。实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
-              "text_zh": "它们的模。实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。"
+              "prompt_zh": "$a>0,b=0$。先要是实数，再要求实部为正。",
+              "text_zh": "$a>0,b=0$。先要是实数，再要求实部为正。"
             }
           ]
         },
@@ -1337,7 +1337,7 @@
           "kc_id": "h_math.u06.t01.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+          "why_zh": "比较实数的大小之前，必须确认两个数都是实数。模则始终是非负实数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -1348,36 +1348,36 @@
           },
           "expected_answer": "D",
           "distractor_misconceptions": {
-            "A": "hm_complex_order_compare",
-            "B": "converse_confusion",
-            "C": "hm_complex_pure_imag_re0"
+            "A": "formula_misapplied",
+            "B": "hm_complex_order_compare",
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
-              "text_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。"
+              "prompt_zh": "把能否比较大小和模是否相等分开判断。",
+              "text_zh": "把能否比较大小和模是否相等分开判断。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个非实复数的哪些量可以按实数规则比较大小？",
-              "text_zh": "两个非实复数的哪些量可以按实数规则比较大小？",
+              "prompt_zh": "对实数 $a,b$，若按实数的通常次序有 $a+bi>0$，则应满足什么条件？",
+              "text_zh": "对实数 $a,b$，若按实数的通常次序有 $a+bi>0$，则应满足什么条件？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "复数本身按虚部排序",
-                "复数本身按实部排序",
-                "它们的模"
+                "$a=0,b>0$",
+                "$a>0,b\\ne0$",
+                "$a>0,b=0$"
               ],
-              "sub_expected": "它们的模",
+              "sub_expected": "$a>0,b=0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -1386,17 +1386,17 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "hm_complex_order_compare"
         },
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
@@ -1409,19 +1409,19 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_complex_order_compare"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "converse_confusion"
+          "misconception_code": "hm_complex_order_compare"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_complex_pure_imag_re0"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -1433,7 +1433,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+          "point_zh": "比较实数的大小之前，必须确认两个数都是实数。模则始终是非负实数。",
           "required": true
         },
         {
@@ -1443,7 +1443,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$i$ 和 $-i$ 模长都是一，二者不相等。",
+          "point_zh": "把能否比较大小和模是否相等分开判断。",
           "required": false
         }
       ],
@@ -1461,31 +1461,31 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "rubric_and_audit",
-        "stem_zh": "已知 $z_1=2+3i$，$z_2=2-3i$。按中学通常的大小关系应该怎样判断？",
-        "expected_answer": "两数不相等，模相等，不能比较大小",
-        "final_answer": "两数不相等，模相等，不能比较大小",
-        "action_zh": "虚部互为相反数且非零，模平方都等于 $13$。模的大小不能代替复数大小。",
-        "why_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+        "stem_zh": "已知 $z_1=2+3i$，$z_2=2-3i$。按实数的通常次序能否比较两数的大小？两数的模是否相等？",
+        "expected_answer": "不可比较，模相等",
+        "final_answer": "不可比较，模相等",
+        "action_zh": "含有非实数，不能按实数的通常次序比较。两数的模平方分别为 $13$ 和 $13$。",
+        "why_zh": "比较实数的大小之前，必须确认两个数都是实数。模则始终是非负实数。",
         "final_options": [
           {
             "key": "A",
-            "text": "因实部相同，两数相等",
+            "text": "可比较，模相等",
             "misconception_code": "hm_complex_order_compare"
           },
           {
             "key": "B",
-            "text": "因两数互为共轭，$z_1<z_2$",
-            "misconception_code": "converse_confusion"
+            "text": "不可比较，模不等",
+            "misconception_code": "hm_complex_mod_vs_square"
           },
           {
             "key": "C",
-            "text": "两数不相等，模相等，不能比较大小",
+            "text": "不可比较，模相等",
             "is_correct": "true"
           },
           {
             "key": "D",
-            "text": "因虚部较大，$z_1>z_2$",
-            "misconception_code": "hm_complex_pure_imag_re0"
+            "text": "可比较，模不等",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -1493,45 +1493,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t01.s3",
-            "prompt_zh": "两个复数的模相等就意味着两个复数相等吗？",
-            "action_zh": "否。实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
-            "why_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+            "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 的模平方是多少？",
+            "action_zh": "$a^2+b^2$。",
+            "why_zh": "模等于复平面中对应点到原点的距离，平方为 $a^2+b^2$。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$a^2+b^2$",
+              "B": "$a^2-b^2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_order_compare"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$i$ 和 $-i$ 模长都是一，二者不相等",
-                "text_zh": "$i$ 和 $-i$ 模长都是一，二者不相等"
+                "prompt_zh": "把复数表示为平面上的点，再看它到原点的距离。",
+                "text_zh": "把复数表示为平面上的点，再看它到原点的距离。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个非实复数的哪些量可以按实数规则比较大小？",
-                "text_zh": "两个非实复数的哪些量可以按实数规则比较大小？",
+                "prompt_zh": "对实数 $a,b$，若按实数的通常次序有 $a+bi>0$，则应满足什么条件？",
+                "text_zh": "对实数 $a,b$，若按实数的通常次序有 $a+bi>0$，则应满足什么条件？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "它们的模",
-                  "复数本身按实部排序",
-                  "复数本身按虚部排序"
+                  "$a=0,b>0$",
+                  "$a>0,b\\ne0$",
+                  "$a>0,b=0$"
                 ],
-                "sub_expected": "它们的模",
+                "sub_expected": "$a>0,b=0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
-                "text_zh": "否。实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。"
+                "prompt_zh": "$a^2+b^2$。模等于复平面中对应点到原点的距离，平方为 $a^2+b^2$。",
+                "text_zh": "$a^2+b^2$。模等于复平面中对应点到原点的距离，平方为 $a^2+b^2$。"
               }
             ]
           },
@@ -1539,48 +1539,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u06.t01.s3",
-            "prompt_zh": "已知 $z_1=2+3i$，$z_2=2-3i$。按中学通常的大小关系应该怎样判断？",
-            "action_zh": "虚部互为相反数且非零，模平方都等于 $13$。模的大小不能代替复数大小。",
-            "why_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+            "prompt_zh": "已知 $z_1=2+3i$，$z_2=2-3i$。按实数的通常次序能否比较两数的大小？两数的模是否相等？",
+            "action_zh": "含有非实数，不能按实数的通常次序比较。两数的模平方分别为 $13$ 和 $13$。",
+            "why_zh": "比较实数的大小之前，必须确认两个数都是实数。模则始终是非负实数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "因实部相同，两数相等",
-              "B": "因两数互为共轭，$z_1<z_2$",
-              "C": "两数不相等，模相等，不能比较大小",
-              "D": "因虚部较大，$z_1>z_2$"
+              "A": "可比较，模相等",
+              "B": "不可比较，模不等",
+              "C": "不可比较，模相等",
+              "D": "可比较，模不等"
             },
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hm_complex_order_compare",
-              "B": "converse_confusion",
-              "D": "hm_complex_pure_imag_re0"
+              "B": "hm_complex_mod_vs_square",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
-                "text_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。"
+                "prompt_zh": "把能否比较大小和模是否相等分开判断。",
+                "text_zh": "把能否比较大小和模是否相等分开判断。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个复数的模相等就意味着两个复数相等吗？",
-                "text_zh": "两个复数的模相等就意味着两个复数相等吗？",
+                "prompt_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 的模平方是多少？",
+                "text_zh": "对 $a,b\\in\\mathbb R$，$a+bi$ 的模平方是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$a^2+b^2$",
+                  "$a^2-b^2$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$a^2+b^2$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "虚部互为相反数且非零，模平方都等于 $13$。模的大小不能代替复数大小。因此，答案为两数不相等，模相等，不能比较大小。",
-                "text_zh": "虚部互为相反数且非零，模平方都等于 $13$。模的大小不能代替复数大小。因此，答案为两数不相等，模相等，不能比较大小。"
+                "prompt_zh": "含有非实数，不能按实数的通常次序比较。两数的模平方分别为 $13$ 和 $13$。所以选 不可比较，模相等。",
+                "text_zh": "含有非实数，不能按实数的通常次序比较。两数的模平方分别为 $13$ 和 $13$。所以选 不可比较，模相等。"
               }
             ]
           }
@@ -1588,17 +1588,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "实数的大小关系不能直接推广为复数域上相容的大小关系，比较距离时应写明比较的是模。",
+            "point_zh": "比较实数的大小之前，必须确认两个数都是实数。模则始终是非负实数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "虚部互为相反数且非零，模平方都等于 $13$。模的大小不能代替复数大小。",
+            "point_zh": "含有非实数，不能按实数的通常次序比较。两数的模平方分别为 $13$ 和 $13$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$i$ 和 $-i$ 模长都是一，二者不相等。",
+            "point_zh": "把能否比较大小和模是否相等分开判断。",
             "required": false
           }
         ]

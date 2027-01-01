@@ -8155,3 +8155,79 @@ def test_junior_u06_strict_third_side_bounds_and_doubled_median():
                 },
             )
     assert cases == {"abs": 25, "bound": 1}
+
+
+def test_senior_u06_real_parts_pure_imaginary_boundary_and_real_order():
+    statuses = set()
+    solutions = set()
+    signs = set()
+    for item in _unit_questions(_H, 6, "t01.s1", "t01.s2", "t01.s3"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        numbers = list(map(int, re.findall(r"(?<!_)\d+", st)))
+        if ".boss01" in item["problem_id"]:
+            v, w = numbers[:2]
+            first, second, third = item["steps"]
+            assert int(first["options"][first["expected_answer"]]) == w
+            assert int(second["options"][second["expected_answer"]]) == v
+            assert v != w
+            if "纯虚数" in st:
+                signs.add(v > w)
+                assert int(ans) == abs(complex(v - v, v - w))
+                assert all(int(x) > 0 for x in third["options"].values())
+                _assert_all_diagnoses(
+                    item,
+                    {
+                        str(v): "coefficient_dropped",
+                        str(v + w): "sign_inversion",
+                        str((v - w) ** 2): "hm_complex_mod_vs_square",
+                    },
+                )
+            else:
+                assert int(ans) == w - v > 0
+        elif "z_1" in st:
+            values = re.findall(r"z_\d=([^$，,]+)", st)
+            x, y = [complex(t.replace("i", "j")) for t in values]
+            order = not (x.imag or y.imag)
+            equal = abs(x) == abs(y)
+            statuses.add((order, equal))
+            assert ans == ("可比较" if order else "不可比较") + (
+                "，模相等" if equal else "，模不等"
+            )
+            assert all("因" not in o["text"] for o in item["final_options"])
+        elif "纯虚数" in st:
+            a, b = map(int, re.findall(r"\([mt]([+-]\d+)\)", st))
+            z = complex(0, b - a)
+            if "取值集合" in st:
+                solutions.add(bool(z.imag))
+                assert ans == (rf"$\{{{-a}\}}$" if z.imag else r"$\varnothing$")
+                assert all("实部" not in o["text"] for o in item["final_options"])
+            else:
+                assert int(ans) == -a and z.imag != 0
+        elif "s+t" in st:
+            a, b, c = numbers
+            assert int(ans) == c + b - a
+            _assert_all_diagnoses(
+                item,
+                {
+                    str(b - a): "coefficient_dropped",
+                    str(c): "formula_misapplied",
+                    str(c + b + a): "sign_inversion",
+                },
+            )
+        elif "与零" in st:
+            v = int(re.search(r"\(t-(\d+)\)", st)[1])
+            assert int(ans) == v
+        elif "分别写出" in st:
+            a, b = numbers
+            assert ans == f"实部 ${a}$，虚部 $-{b}$"
+        elif ")i" in st:
+            a, b = numbers
+            assert int(ans) == (complex(a, -b) * 1j).real
+        else:
+            a, b = numbers
+            assert "之和" in st and int(ans) == a - b
+    assert statuses == set(itertools.product((True, False), repeat=2))
+    assert solutions == signs == {True, False}
