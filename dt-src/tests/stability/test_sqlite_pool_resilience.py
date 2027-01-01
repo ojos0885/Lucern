@@ -341,3 +341,76 @@ def test_partially_allocated_lease_finalizes_without_proxy_lookup():
         partial.__del__()
     finally:
         partial._closed = True
+
+
+@pytest.mark.parametrize(
+    "stage", ["rollback", "reset", "checkpoint", "publish", "cursor", "finalizer"]
+)
+def test_oom_while_returning_a_lease_releases_the_database(existing_db, monkeypatch, stage):
+    lease = db.connect_sqlite(existing_db)
+    entry = lease._entry
+    bucket = lease._bucket
+    raw = entry.raw_conn
+    if stage == "rollback":
+        lease.execute("INSERT INTO legacy VALUES (2, 'not committed')")
+    if stage == "checkpoint":
+        lease.executemany("INSERT INTO legacy (body) VALUES (?)", [(str(i),) for i in range(100)])
+        lease.commit()
+
+    class Failure:
+        def __getattr__(self, name):
+            return getattr(raw, name)
+
+        def __setattr__(self, name, value):
+            setattr(raw, name, value)
+
+        def rollback(self):
+            raise MemoryError("rollback")
+
+        def execute(self, sql, *args):
+            if stage == "reset" and sql.startswith("PRAGMA foreign_keys"):
+                raise MemoryError(stage)
+            if stage == "checkpoint" and "wal_checkpoint" in sql:
+                raise MemoryError(stage)
+            return raw.execute(sql, *args)
+
+    class Full(dict):
+        def __setitem__(self, key, value):
+            raise MemoryError("publish")
+
+    try:
+        with monkeypatch.context() as patch:
+            if stage in {"cursor", "finalizer"}:
+
+                def cannot_reset():
+                    raise MemoryError("cursor")
+
+                lease._close_cursors = cannot_reset
+            elif stage == "publish":
+                patch.setattr(bucket, "idle", Full(bucket.idle))
+            else:
+                patch.setattr(entry, "raw_conn", Failure())
+            if stage == "finalizer":
+                import gc
+
+                del lease
+                gc.collect()
+            else:
+                with pytest.raises(MemoryError, match=stage):
+                    lease.close()
+                lease.close()
+            assert entry.key not in bucket.idle
+            with db._POOL_REGISTRY_LOCK:
+                assert id(entry) not in db._POOL_REGISTRY
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                raw.execute("SELECT 1")
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("PRAGMA user_version").fetchone() == (7,)
+            assert check.execute("SELECT body FROM legacy WHERE id=1").fetchone() == ("kept",)
+            expected = 101 if stage == "checkpoint" else 1
+            assert check.execute("SELECT count(*) FROM legacy").fetchone() == (expected,)
+    finally:
+        with db._POOL_REGISTRY_LOCK:
+            db._POOL_REGISTRY.pop(id(entry), None)
+        raw.close()

@@ -283,6 +283,9 @@ def _close_raw_entry(entry: _PoolEntry, *, checkpoint: bool) -> None:
 
 def _discard_lease(entry: _PoolEntry) -> None:
     with _POOL_REGISTRY_LOCK:
+        bucket = entry.bucket_ref()
+        if bucket is not None and bucket.idle.get(entry.key) is entry:
+            del bucket.idle[entry.key]
         entry.checked_out = False
         entry.retired = True
         _POOL_REGISTRY.pop(id(entry), None)
@@ -344,6 +347,16 @@ class _PooledSqliteConnection:
                 "SQLite objects created in a thread can only be used in that same thread"
             )
         self._closed = True
+        try:
+            self._return_to_pool()
+        except BaseException:
+            # A reset or even the idle-dict insertion can run out of memory.
+            # Never retry cleanup on a connection already published to a peer.
+            if self._entry.checked_out:
+                _discard_lease(self._entry)
+            raise
+
+    def _return_to_pool(self) -> None:
         entry = self._entry
         raw = entry.raw_conn
         self._close_cursors()
@@ -399,7 +412,6 @@ class _PooledSqliteConnection:
                 or sqlite3.connect is not _ORIGINAL_SQLITE_CONNECT
                 or entry.key in self._bucket.idle
             )
-            entry.checked_out = False
             if should_close:
                 _POOL_REGISTRY.pop(id(entry), None)
             else:
@@ -411,6 +423,7 @@ class _PooledSqliteConnection:
                     evicted = idle.pop(next(iter(idle)))
                     evicted.retired = True
                     _POOL_REGISTRY.pop(id(evicted), None)
+            entry.checked_out = False
 
         if evicted is not None:
             _close_raw_entry(evicted, checkpoint=False)
@@ -427,8 +440,10 @@ class _PooledSqliteConnection:
         if entry is None:
             return
         try:
-            self._close_cursors()
-            _discard_lease(entry)
+            try:
+                self._close_cursors()
+            finally:
+                _discard_lease(entry)
         except Exception:
             pass
 
