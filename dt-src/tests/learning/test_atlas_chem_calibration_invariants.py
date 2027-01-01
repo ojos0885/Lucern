@@ -2865,6 +2865,35 @@ def test_charge_balance_counts_valence_and_separates_hydrolysis_from_neutral_tit
     assert counts == Counter({1: 109, 2: 12, 3: 13})
 
 
+def test_piston_expansion_requires_a_moving_boundary_and_water_column_pressure_drop():
+    k = "j_chem.u01.t07.s2"
+    tr = next(sp for sp in _banks(JUNIOR) if sp["sub_kc_id"] == k)["unseen_transfer"]
+    stem = tr["stem_zh"]
+    first, second = stem.split("②")
+    assert all(term in first for term in ("一定量", "活塞可自由滑动", "外界压强不变", "升温"))
+    assert "松手冷却" in second and "水沿导管上升" in second
+    step = tr["steps"][-1]
+    assert (
+        step["options"][step["expected_answer"]] == tr["final_answer"] == "① 膨胀　② 管内压强减小"
+    )
+    assert "体积不变" in tr["why_zh"] and "刚性" in tr["why_zh"] and "大气压" in tr["why_zh"]
+    assert tr["why_zh"] == tr["concept_rubric"][1]["point_zh"] == step["why_zh"]
+    tree = next(row for row in _pack(JUNIOR, "trees") if row["sub_kc_id"] == k)
+    assert "活塞" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+    texts = {row["key"]: row["text"] for row in tr["final_options"]}
+    assert texts == step["options"]
+    errors = step["distractor_misconceptions"]
+    assert len(set(errors.values())) == 3
+    for key, code in errors.items():
+        option = texts[key]
+        clue = tree["misconception_index"][code]["socratic_zh"]
+        if "体积不变" in option:
+            assert "活塞" in clue
+        if "压强增大" in option:
+            assert "水柱" in clue
+        assert code == next(r["misconception_code"] for r in tr["final_options"] if r["key"] == key)
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
