@@ -3429,6 +3429,53 @@ def test_photosynthesis_tracers_separate_oxygen_origin_from_carbon_destination()
     assert carbon in card["why_invent_zh"] and reasons[carbon] in card["why_invent_zh"]
 
 
+def test_short_photosynthetic_shifts_follow_separate_formation_and_use_rates():
+    facts, wrong, reasons = _scenario_choices()
+
+    def pick(fragment):
+        (q,) = [q for q in facts if fragment in q]
+        return q
+
+    first = pick("哪一环节首先受到直接影响")
+    light = pick("稳态叶片在二氧化碳充足时突然停止光照")
+    carbon = pick("骤减并限制固定")
+    acceptor = pick("五碳受体再生减慢而固定速率暂未明显改变")
+    pair = pick("甲组仅突然遮光")
+    assert facts[first] == "光反应供给ATP和NADPH"
+    assert wrong[first] == {
+        "碳反应利用ATP再生五碳受体",
+        "碳反应利用NADPH还原三碳产物",
+        "五碳受体结合二氧化碳",
+    }
+    assert "暂" in light and "暂" in carbon and "暂" in acceptor and "短时" in pair
+
+    # At steady state one fixation consumes one acceptor and supplies two products.
+    # Vary just one of the two rates, keeping the opposing rate at its former value.
+    def change(formation, consumption):
+        assert formation != consumption
+        return "增加" if formation > consumption else "减少"
+
+    for slower, normal in ((1, 2), (3, 5), (7, 8)):
+        assert facts[light] == change(2 * normal, 2 * slower)
+        assert facts[carbon] == change(2 * slower, 2 * normal)
+        a = change(slower, normal)
+        b = change(normal, slower)
+        short = {"减少": "降", "增加": "升"}
+        assert facts[acceptor] == a
+        assert facts[pair] == f"甲{short[a]}乙{short[b]}"
+    assert all(t in reasons[pair] for t in ("甲组再生先减慢", "乙组固定先减慢", "新稳态"))
+    k = "h_bio.u03.t07.s3"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = sp["unseen_transfer"]["steps"][-1]
+    assert transfer["prompt_zh"] == pair
+    assert "ATP" not in sp["steps"][0]["hints"][0]["text_zh"]
+    assert all(t not in transfer["hints"][0]["text_zh"] for t in ("增加", "减少", "上升", "下降"))
+    markers = {"两组均降": "乙组固定", "两组均升": "甲组光能", "甲升乙降": "颠倒"}
+    for key, tag in transfer["distractor_misconceptions"].items():
+        marker = markers[transfer["options"][key]]
+        assert marker in offline_tutor_store.get_misconception_branch(k, tag)["socratic_zh"]
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
@@ -3624,13 +3671,13 @@ def test_fixed_respiration_and_photosynthetic_mass_balances():
                 1 + 5
             )
             // 2,
-            "充足二氧化碳下突然遮光，最先受影响的是哪一过程？": "光反应供给ATP和NADPH",
-            "二氧化碳充足时突然停止光照，短时间内三碳化合物怎样变化？": "增加",
-            "二氧化碳供应不变时突然遮光，短时间内五碳受体怎样变化？": "减少",
-            "光照不变而二氧化碳突然降低，短时间内三碳化合物怎样变化？": "减少",
+            "一片叶在稳定光照下二氧化碳供应充足，突然遮光。忽略气孔变化。按教材中的能量传递顺序，哪一环节首先受到直接影响？": "光反应供给ATP和NADPH",
+            "稳态叶片在二氧化碳充足时突然停止光照。按教材模型，固定速率暂未明显改变而还原已减慢，未被还原的三碳产物含量短时怎样变化？": "增加",
+            "叶片原处于稳态，二氧化碳充足且供应不变。突然遮光后，五碳受体再生减慢而固定速率暂未明显改变。五碳受体含量短时怎样变化？": "减少",
+            "叶片原处于稳态。光照充足且不变，二氧化碳供应骤减并限制固定。按教材模型，还原速率暂未改变时，未被还原的三碳产物含量怎样变化？": "减少",
             "光照充足且不变，二氧化碳原本不足，突然增加其供应，最先加速哪一步？": "二氧化碳固定",
-            "二氧化碳充足且光未饱和，光照突然增强，五碳受体的再生怎样变化？": "加快",
-            "两组都从稳定状态开始，甲组突然遮光，乙组只突然降低二氧化碳。短时间内两组五碳受体含量怎样变化？": "甲降乙升",
+            "二氧化碳充足，光照是限制因素。适当增强光照后仍未达光饱和，其他条件不变。按教材模型，五碳受体的再生速率怎样变化？": "加快",
+            "两组叶片原处于相同稳态。甲组仅突然遮光，乙组仅骤减二氧化碳供应至限制固定。按教材模型，只考虑各自最先受限的环节，另一环节速率暂不变。甲、乙两组五碳受体含量短时怎样变化？": "甲降乙升",
             "绿叶光下净吸收8单位二氧化碳，呼吸放出2单位，实际固定多少单位？": 8 + 2,
             "总光合产氧12单位，同时呼吸耗氧3单位，对外净释放几单位氧气？": net(12, 3),
             "光照下植物每小时净释放9毫摩尔氧气，同期呼吸消耗3毫摩尔氧气。每小时光合作用实际产生多少毫摩尔氧气？": 9
