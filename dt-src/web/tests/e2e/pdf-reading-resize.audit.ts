@@ -172,6 +172,9 @@ test("keeps the reading point when annotations toggle and the window resizes", a
   await expect(root.locator('[data-reader-unit="1"] .textLayer')).toContainText(
     "Resize regression page 1",
   );
+  // With discussion open the navigator floats above the page. Start in
+  // focus mode so toggling annotations really changes the PDF viewport.
+  await page.getByRole("radio", { name: "Focus on document", exact: true }).click();
   await page
     .getByRole("button", { name: "Outline · Expand contents", exact: true })
     .click();
