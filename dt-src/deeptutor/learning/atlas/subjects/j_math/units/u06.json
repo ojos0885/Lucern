@@ -858,8 +858,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_angle_bisector_perp_miss",
-        "jm_perp_dist_seg_vs_len",
-        "jm_prop_converse_false_assump"
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -901,9 +902,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_angle_bisector_perp_miss",
+        "formula_misapplied",
+        "coefficient_dropped",
         "jm_tri_alt_outside_miss",
-        "jm_perp_dist_seg_vs_len"
+        "jm_angle_bisector_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -943,8 +945,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_angle_bisector_perp_miss",
-        "jm_tri_alt_outside_miss",
-        "jm_prop_converse_false_assump"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_perp_bisector_vs_midline"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -983,8 +986,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_perp_bisector_vs_midline",
-        "jm_prop_converse_false_assump"
+        "jm_square_cond_missing",
+        "jm_rot_center_angle_err",
+        "jm_rect_rhombus_diag_swap",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1026,9 +1031,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
+        "domain_boundary_omitted",
         "jm_perp_bisector_vs_midline",
         "jm_prop_converse_false_assump",
-        "jm_tri_alt_outside_miss"
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1068,7 +1074,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_perp_bisector_vs_midline",
-        "jm_seg_point_order_omit"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",

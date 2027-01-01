@@ -9030,3 +9030,64 @@ def test_senior_u06_argument_axes_rotation_scale_and_chord_distance():
         else:
             assert "实部" in st and int(ans) == -v[0]
     assert zero_checked and turns == set(range(8)) and scales == {1, 2, 3, 4}
+
+
+def test_junior_u06_angle_bisectors_perpendicular_bisectors_and_loci():
+    from fractions import Fraction
+
+    axes = set()
+    intersections = set()
+    heights = set()
+    for item in _unit_questions(_J, 6, *[f"t{t:02}.s{i}" for t in (7, 8) for i in (1, 2, 3)]):
+        _assert_margin(_J, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        v = list(map(int, re.findall(r"\d+", st)))
+        if ".boss09" in item["problem_id"]:
+            a, b, c = v
+            assert a * a + b * b == c * c
+            r = Fraction(a + b - c, 2)
+            p, q, _ = item["steps"]
+            assert int(p["options"][p["expected_answer"]]) == 3
+            assert int(q["options"][q["expected_answer"]]) == a * b // 2
+            assert Fraction(ans) == (r if "求内心" in st else c * r / 2)
+        elif "PD" in st:
+            assert "PD+PE" in st and "垂足" in st and int(ans) * 2 == v[-1]
+        elif "AOP" in st:
+            assert "内部" in st and 0 < 2 * int(ans) == v[-1] < 90
+        elif "三角形面积" in st:
+            a, b, h = v
+            heights.add(h)
+            # D lies on BC, so the sum of subareas must be possible for the given sides.
+            assert "内部" in st and 0 < (a + b) * h <= a * b
+            assert int(ans) * 2 == (a + b) * h
+            _assert_numeric_diagnoses(
+                item,
+                {
+                    (a + b) * h: "formula_misapplied",
+                    a * h // 2: "coefficient_dropped",
+                    a * b // 2: "jm_tri_alt_outside_miss",
+                },
+            )
+        elif "尺规作角" in st:
+            assert 2 * int(ans) == v[-1]
+        elif "外部" in st:
+            assert "所在直线" in st and ans == "旁心"
+        elif "内心" in st:
+            assert int(ans) == 3 * v[0]
+        elif "对称轴" in st:
+            axes.add(ans)
+            x, y, t = v
+            assert ans == str(4 if x == y and t == 90 else 2 if x == y or t == 90 else 0)
+        elif "半径" in st:
+            length, r = v
+            num = 2 if 2 * r > length else int(2 * r == length)
+            intersections.add(num)
+            assert ans == f"{num}个，" + ("能" if num == 2 else "不能")
+        elif "PQ" in st:
+            assert "不同" in st and r"A\ne B" in st and ans == "垂直平分线"
+        elif "外心" in st:
+            assert int(ans) == 2 * v[0]
+        else:
+            assert "中垂线" in st and int(ans) == sum(v)
+    assert heights == {1, 2} and axes == {"0", "2", "4"} and intersections == {0, 1, 2}
