@@ -1,6 +1,6 @@
 import { sourceModuleInventory } from "./fixtures/modules";
 import { emptyLearningIndex } from "./fixtures/learning-index";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { emptyTaskBoard } from "./fixtures/task-board";
 
 const MATERIAL_A = "aaaaaaaaaaaaaaaa";
@@ -198,6 +198,11 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function readingAction(page: Page, name: "Back" | "Forward" | "History") {
+  await page.locator("header[data-selection-toolbar]").getByRole("button", { name: "More", exact: true }).click();
+  return page.getByRole("menu", { name: "More", exact: true }).getByRole("button", { name, exact: true });
+}
+
 test("back and forward cross materials, survive reload, and stay session-scoped", async ({
   page,
 }) => {
@@ -208,12 +213,19 @@ test("back and forward cross materials, survive reload, and stay session-scoped"
   await page.getByRole("button", { name: "History material A second" }).click();
   await expect(page.getByText("History A2 text.")).toBeVisible();
 
-  await page.locator(".dt-reading-navigator").getByRole("button", { name: "History material B" }).click();
+  // Choosing a chapter closes the overlay at this viewport width.
+  await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
+  await page.locator("[data-reading-navigator]").getByRole("button", { name: "History material B", exact: true }).click();
   await expect(page.getByText("History B1 text.")).toBeVisible();
+  // A rendered page can precede the debounced viewport report.
+  await expect.poll(() => page.evaluate((sessionId) => {
+    const history = JSON.parse(localStorage.getItem(`dt.reader.history.${sessionId}`) || "{}");
+    return history.entries?.[history.index];
+  }, SESSION_ONE)).toMatchObject({ materialId: MATERIAL_B, locator: 1 });
 
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await (await readingAction(page, "Back")).click();
   await expect(page.getByText("History A2 text.")).toBeVisible();
-  await page.getByRole("button", { name: "Forward", exact: true }).click();
+  await (await readingAction(page, "Forward")).click();
   await expect(page.getByText("History B1 text.")).toBeVisible();
 
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -222,10 +234,8 @@ test("back and forward cross materials, survive reload, and stay session-scoped"
   await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_TWO}`, { waitUntil: "domcontentloaded" });
   // A fresh load starts with the contents navigator collapsed (v1.6.10).
   await page.getByRole("button", { name: "Outline · Expand contents", exact: true }).click();
-  await page.locator(".dt-reading-navigator").getByRole("button", { name: "History material B", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Back", exact: true }),
-  ).toBeDisabled();
+  await page.locator("[data-reading-navigator]").getByRole("button", { name: "History material B", exact: true }).click();
+  await expect(await readingAction(page, "Back")).toBeDisabled();
 });
 
 test("a deleted material remains identifiable and does not block older history", async ({
@@ -261,11 +271,11 @@ test("a deleted material remains identifiable and does not block older history",
   ).toBeVisible();
   // History moved behind the reader's "More" menu in the v1.6.10 rework;
   // it only appears once the reader has recorded history entries.
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await (await readingAction(page, "History")).click();
   await expect(page.getByText("Deleted reading material")).toBeVisible();
   await expect(page.getByText("Section 2 · Unavailable")).toBeVisible();
+  await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await (await readingAction(page, "Back")).click();
   await expect(page.getByText("History A1 text.")).toBeVisible();
 });
