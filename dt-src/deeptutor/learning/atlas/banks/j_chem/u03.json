@@ -3209,14 +3209,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "比较温度对扩散快慢的影响，实验中两组移动距离应怎样设置？",
-                "text_zh": "比较温度对扩散快慢的影响，实验中两组移动距离应怎样设置？",
+                "prompt_zh": "课堂记录中有“溶液由无色变红”和“微粒不断运动”，哪一句属于根据现象得出的解释？",
+                "text_zh": "课堂记录中有“溶液由无色变红”和“微粒不断运动”，哪一句属于根据现象得出的解释？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "两组移动距离应不同",
-                  "B": "两组移动距离应相同"
+                  "A": "溶液由无色变红",
+                  "B": "微粒不断运动"
                 }
               },
               {
@@ -4330,14 +4330,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氢气与氧气反应生成水，哪类微粒的组合方式改变？",
-                "text_zh": "氢气与氧气反应生成水，哪类微粒的组合方式改变？",
+                "prompt_zh": "液态水变成水蒸气，若只比较单个分子中各原子的结合情况，能看到哪种变化？",
+                "text_zh": "液态水变成水蒸气，若只比较单个分子中各原子的结合情况，能看到哪种变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "原子",
-                  "B": "质子"
+                  "A": "分子内部连接保持原样",
+                  "B": "氧原子和氢原子各自配对"
                 }
               },
               {
@@ -5451,14 +5451,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否说任意分子一定比任意原子大？",
-                "text_zh": "能否说任意分子一定比任意原子大？",
+                "prompt_zh": "比较两幅由原子组成分子的示意图，哪种差别能说明分子种类发生了变化？",
+                "text_zh": "比较两幅由原子组成分子的示意图，哪种差别能说明分子种类发生了变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "能断言所有分子都比原子大",
-                  "B": "不能断言所有分子都比原子大"
+                  "A": "原来分子的间距改变",
+                  "B": "原子的组合方式改变"
                 }
               },
               {
@@ -6572,14 +6572,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "所有小球组合方式不变，只有分子间隔增大，能否据此确认化学变化？",
-                "text_zh": "所有小球组合方式不变，只有分子间隔增大，能否据此确认化学变化？",
+                "prompt_zh": "微观示意图中，不同颜色的球代表不同原子。若只把整个分子旋转一个角度，怎样判断是不是同种分子？",
+                "text_zh": "微观示意图中，不同颜色的球代表不同原子。若只把整个分子旋转一个角度，怎样判断是不是同种分子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "间隔增大能确认化学变化",
-                  "B": "间隔增大不能确认化学变化"
+                  "A": "看图中小球所在的方位",
+                  "B": "看原子种类与连接方式"
                 }
               },
               {
@@ -7694,14 +7694,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "核外带负电的粒子是什么？",
-                "text_zh": "核外带负电的粒子是什么？",
+                "prompt_zh": "一个原子核的质量数为三，质子数为一，中子数是多少？",
+                "text_zh": "一个原子核的质量数为三，质子数为一，中子数是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "核外的负电粒子是电子",
-                  "B": "核外的负电粒子是质子"
+                  "A": "有两个中子",
+                  "B": "有三个中子"
                 }
               },
               {
@@ -9151,14 +9151,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "极少数α粒子被弹回，说明集中质量的部分体积怎样？",
-                "text_zh": "极少数α粒子被弹回，说明集中质量的部分体积怎样？",
+                "prompt_zh": "一个原子转化为离子时，得失几个电子对其质量影响很小。这个事实与哪一点相符？",
+                "text_zh": "一个原子转化为离子时，得失几个电子对其质量影响很小。这个事实与哪一点相符？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "占满原子",
-                  "B": "很小"
+                  "A": "电子和质子的质量很接近",
+                  "B": "电子质量远小于质子质量"
                 }
               },
               {
@@ -10272,14 +10272,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钙原子的最外层有几个电子？",
-                "text_zh": "钙原子的最外层有几个电子？",
+                "prompt_zh": "一张中性原子的结构图里，三层弧线旁依次标着2、8、3，求核外电子总数应怎样处理？",
+                "text_zh": "一张中性原子的结构图里，三层弧线旁依次标着2、8、3，求核外电子总数应怎样处理？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "2个",
-                  "B": "8个"
+                  "A": "把三个数相加",
+                  "B": "只取最外层的数"
                 }
               },
               {
@@ -11401,14 +11401,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "中性原子排布为2、8、8，对应哪种元素？",
-                "text_zh": "中性原子排布为2、8、8，对应哪种元素？",
+                "prompt_zh": "某中性原子最外层已有六个电子，若再得到两个电子，核内质子数会怎样？",
+                "text_zh": "某中性原子最外层已有六个电子，若再得到两个电子，核内质子数会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氩",
-                  "B": "氯"
+                  "A": "仍为原来的数目",
+                  "B": "增加两个质子"
                 }
               },
               {
@@ -12524,14 +12524,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氖原子最外层有8个电子，化学性质通常怎样？",
-                "text_zh": "氖原子最外层有8个电子，化学性质通常怎样？",
+                "prompt_zh": "第一电子层只有两个电子就排满了。若要比较最外层有两个电子的两种原子，还要检查什么？",
+                "text_zh": "第一电子层只有两个电子就排满了。若要比较最外层有两个电子的两种原子，还要检查什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "很活泼",
-                  "B": "较稳定"
+                  "A": "核内中子的排列",
+                  "B": "最外层是第几层"
                 }
               },
               {
@@ -13976,14 +13976,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氧原子得到两个电子后带什么电？",
-                "text_zh": "氧原子得到两个电子后带什么电？",
+                "prompt_zh": "一种化合物只含一价阳离子和一价阴离子，为使总电荷为零，十个阳离子需配几个阴离子？",
+                "text_zh": "一种化合物只含一价阳离子和一价阴离子，为使总电荷为零，十个阳离子需配几个阴离子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧离子带两个单位负电荷",
-                  "B": "氧离子带两个单位正电荷"
+                  "A": "十个阴离子",
+                  "B": "五个阴离子"
                 }
               },
               {
@@ -15097,14 +15097,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铵根离子带哪种电荷？",
-                "text_zh": "铵根离子带哪种电荷？",
+                "prompt_zh": "某原子团与两个一价钠离子组成一个电中性化学式单位，原子团应带多少电荷？",
+                "text_zh": "某原子团与两个一价钠离子组成一个电中性化学式单位，原子团应带多少电荷？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
                   "A": "一个单位负电荷",
-                  "B": "一个单位正电荷"
+                  "B": "两个单位负电荷"
                 }
               },
               {
@@ -16218,14 +16218,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质子数与核外电子数相等的单原子微粒是否带电？",
-                "text_zh": "质子数与核外电子数相等的单原子微粒是否带电？",
+                "prompt_zh": "一个微粒有九个质子和十个电子，带正电和带负电的粒子中哪一类多一个？",
+                "text_zh": "一个微粒有九个质子和十个电子，带正电和带负电的粒子中哪一类多一个？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "质子数与电子数相等时微粒不带电",
-                  "B": "质子数与电子数相等时微粒带正电"
+                  "A": "电子多一个",
+                  "B": "质子多一个"
                 }
               },
               {
@@ -17339,14 +17339,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "有10个电子且带一个单位负电荷的单原子离子是哪种？",
-                "text_zh": "有10个电子且带一个单位负电荷的单原子离子是哪种？",
+                "prompt_zh": "某金属原子有十二个质子，形成离子后核外有十个电子，形成时发生什么变化？",
+                "text_zh": "某金属原子有十二个质子，形成离子后核外有十个电子，形成时发生什么变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "十电子负一价离子是钠离子",
-                  "B": "十电子负一价离子是氟离子"
+                  "A": "得到两个电子",
+                  "B": "失去两个电子"
                 }
               },
               {
@@ -18460,14 +18460,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个原子质量是比较标准的16倍，相对原子质量为多少？",
-                "text_zh": "一个原子质量是比较标准的16倍，相对原子质量为多少？",
+                "prompt_zh": "若取一个原子质量的六分之一作比较单位，同一个原子的质量相当于这个单位的多少倍？",
+                "text_zh": "若取一个原子质量的六分之一作比较单位，同一个原子的质量相当于这个单位的多少倍？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "16",
-                  "B": "192"
+                  "A": "六倍",
+                  "B": "三倍"
                 }
               },
               {
@@ -19581,14 +19581,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "甲原子的实际质量是乙的两倍，两者相对原子质量之比是多少？",
-                "text_zh": "甲原子的实际质量是乙的两倍，两者相对原子质量之比是多少？",
+                "prompt_zh": "有两类原子，核内中子数分别为六和七。若各取同样多个，每个原子的平均中子数会怎样？",
+                "text_zh": "有两类原子，核内中子数分别为六和七。若各取同样多个，每个原子的平均中子数会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "相对原子质量之比为2∶1",
-                  "B": "相对原子质量之比为1∶2"
+                  "A": "平均值为六点五",
+                  "B": "平均值只能是整数"
                 }
               },
               {
@@ -21057,14 +21057,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个水分子中有几个氢原子？",
-                "text_zh": "一个水分子中有几个氢原子？",
+                "prompt_zh": "一个二氧化碳分子中有一个碳原子和两个氧原子，若只数元素种类，共有几种？",
+                "text_zh": "一个二氧化碳分子中有一个碳原子和两个氧原子，若只数元素种类，共有几种？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "水分子中含2个氢原子",
-                  "B": "水分子中含1个氢原子"
+                  "A": "两种元素",
+                  "B": "三种元素"
                 }
               },
               {
@@ -22157,14 +22157,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "符号2H表示什么？",
-                "text_zh": "符号2H表示什么？",
+                "prompt_zh": "铁由铁原子直接构成。表示铁这种单质时，为什么可以用一个元素符号？",
+                "text_zh": "铁由铁原子直接构成。表示铁这种单质时，为什么可以用一个元素符号？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "一个氢分子",
-                  "B": "两个氢原子"
+                  "A": "铁分子一定只含一个原子",
+                  "B": "化学式可直接用元素符号"
                 }
               },
               {
@@ -23278,14 +23278,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铁原子、亚铁离子和铁离子是否属于同一种元素？",
-                "text_zh": "铁原子、亚铁离子和铁离子是否属于同一种元素？",
+                "prompt_zh": "若一种气体由两个同种原子构成的分子组成，从原子个数能否直接推断含两种元素？",
+                "text_zh": "若一种气体由两个同种原子构成的分子组成，从原子个数能否直接推断含两种元素？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "三种铁微粒属于同一种元素",
-                  "B": "三种铁微粒不属于同一种元素"
+                  "A": "需看原子的种类",
+                  "B": "只看原子的总数"
                 }
               },
               {
@@ -24399,14 +24399,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "镁元素单元格中的12表示中性原子有几个电子？",
-                "text_zh": "镁元素单元格中的12表示中性原子有几个电子？",
+                "prompt_zh": "两个原子的质子数相同，中子数不同，查周期表时哪项信息相同？",
+                "text_zh": "两个原子的质子数相同，中子数不同，查周期表时哪项信息相同？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "24个",
-                  "B": "12个"
+                  "A": "各自的质量数",
+                  "B": "原子序数"
                 }
               },
               {
@@ -25520,14 +25520,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氧与硫同主族，氧原子最外层6个电子，硫原子最外层有几个？",
-                "text_zh": "氧与硫同主族，氧原子最外层6个电子，硫原子最外层有几个？",
+                "prompt_zh": "最外层已经排满且该层是第一层，这一层有几个电子？",
+                "text_zh": "最外层已经排满且该层是第一层，这一层有几个电子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "硫的最外层有6个电子",
-                  "B": "硫的最外层有8个电子"
+                  "A": "两个电子",
+                  "B": "八个电子"
                 }
               },
               {
@@ -26641,14 +26641,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某元素原子核外排布为2、8、4，原子序数是哪一个？",
-                "text_zh": "某元素原子核外排布为2、8、4，原子序数是哪一个？",
+                "prompt_zh": "一原子的核外排布为2、8、2，若最外层电子全部失去，剩余最外层有多少电子？",
+                "text_zh": "一原子的核外排布为2、8、2，若最外层电子全部失去，剩余最外层有多少电子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "14",
-                  "B": "4"
+                  "A": "八个电子",
+                  "B": "两个电子"
                 }
               },
               {

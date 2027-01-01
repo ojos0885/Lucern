@@ -959,14 +959,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "金刚石和石墨中硬度较大的是谁？",
-                "text_zh": "金刚石和石墨中硬度较大的是谁？",
+                "prompt_zh": "两块材料形状和大小都相同，分别接入同一测试电路后电流大小不同，直接比较的是哪种性质？",
+                "text_zh": "两块材料形状和大小都相同，分别接入同一测试电路后电流大小不同，直接比较的是哪种性质？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "石墨硬度更大",
-                  "B": "金刚石硬度更大"
+                  "A": "传递热量的能力",
+                  "B": "传导电流的能力"
                 }
               },
               {
@@ -2080,14 +2080,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "切割坚硬材料可利用金刚石的什么性质？",
-                "text_zh": "切割坚硬材料可利用金刚石的什么性质？",
+                "prompt_zh": "用一种材料把电流引入溶液，若要避免它显著阻碍电流，首先要核实什么性质？",
+                "text_zh": "用一种材料把电流引入溶液，若要避免它显著阻碍电流，首先要核实什么性质？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "易溶于水",
-                  "B": "硬度大"
+                  "A": "硬度是否足够大",
+                  "B": "电阻是否足够小"
                 }
               },
               {
@@ -3201,14 +3201,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "石墨粉与金刚石粉混合，能否将整个样品称为单质？",
-                "text_zh": "石墨粉与金刚石粉混合，能否将整个样品称为单质？",
+                "prompt_zh": "把一块固体粉碎，若所得每个颗粒的成分都与原样相同，明显改变的是哪一项？",
+                "text_zh": "把一块固体粉碎，若所得每个颗粒的成分都与原样相同，明显改变的是哪一项？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "混合后不能称为单质",
-                  "B": "混合后能称为单质"
+                  "A": "固体对外的接触面积",
+                  "B": "物质的元素组成"
                 }
               },
               {
@@ -4650,14 +4650,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氧化铜被碳还原的实验中，碳表现出什么性质？",
-                "text_zh": "氧化铜被碳还原的实验中，碳表现出什么性质？",
+                "prompt_zh": "同一种物质在不同温度下可能有不同反应，记录反应方程式时怎样说明需要的热条件？",
+                "text_zh": "同一种物质在不同温度下可能有不同反应，记录反应方程式时怎样说明需要的热条件？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "还原性",
-                  "B": "吸附性"
+                  "A": "在反应符号处注明条件",
+                  "B": "在反应物中加入一种热量"
                 }
               },
               {
@@ -5771,14 +5771,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳与二氧化碳反应需要吸热还是放热？",
-                "text_zh": "碳与二氧化碳反应需要吸热还是放热？",
+                "prompt_zh": "若水与密闭容器中的气体通过导管相连，冷却后里面气压比外界低，水受到的压强差会使它向哪侧移动？",
+                "text_zh": "若水与密闭容器中的气体通过导管相连，冷却后里面气压比外界低，水受到的压强差会使它向哪侧移动？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "碳与二氧化碳反应放热",
-                  "B": "碳与二氧化碳反应吸热"
+                  "A": "向气压高的一侧",
+                  "B": "向气压低的一侧"
                 }
               },
               {
@@ -6892,14 +6892,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "干冰变成二氧化碳气体属于哪种物态变化？",
-                "text_zh": "干冰变成二氧化碳气体属于哪种物态变化？",
+                "prompt_zh": "冰块熔化时周围物体温度降低，热量主要沿哪个方向转移？",
+                "text_zh": "冰块熔化时周围物体温度降低，热量主要沿哪个方向转移？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "升华",
-                  "B": "凝华"
+                  "A": "周围向冰块传递",
+                  "B": "冰块向周围传递"
                 }
               },
               {
@@ -8042,14 +8042,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只向紫色石蕊纸花喷水的对照组排除谁的影响？",
-                "text_zh": "只向紫色石蕊纸花喷水的对照组排除谁的影响？",
+                "prompt_zh": "若要判断水是否影响纸上指示剂的变色，比较两次实验时哪一组条件更合适？",
+                "text_zh": "若要判断水是否影响纸上指示剂的变色，比较两次实验时哪一组条件更合适？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "喷水组排除氧气的影响",
-                  "B": "喷水组排除水的影响"
+                  "A": "气体不同，纸的干湿也不同",
+                  "B": "气体相同，纸的干湿不同"
                 }
               },
               {
@@ -9142,14 +9142,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二氧化碳通入澄清石灰水生成碳酸钙，在其后标什么符号？",
-                "text_zh": "二氧化碳通入澄清石灰水生成碳酸钙，在其后标什么符号？",
+                "prompt_zh": "紫色石蕊溶液因显酸性变红，若只把酸性消除至中性，颜色应当接近哪种状态？",
+                "text_zh": "紫色石蕊溶液因显酸性变红，若只把酸性消除至中性，颜色应当接近哪种状态？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "碳酸钙后标↑",
-                  "B": "碳酸钙后标↓"
+                  "A": "在碱性环境中的颜色",
+                  "B": "最初中性时的颜色"
                 }
               },
               {
@@ -10265,14 +10265,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "大量排放二氧化碳主要加剧哪一环境问题？",
-                "text_zh": "大量排放二氧化碳主要加剧哪一环境问题？",
+                "prompt_zh": "一种固体直接变为气体，同时使周围温度降低，这里的降温说明哪一项？",
+                "text_zh": "一种固体直接变为气体，同时使周围温度降低，这里的降温说明哪一项？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "臭氧层直接破坏",
-                  "B": "温室效应"
+                  "A": "物态变化向周围放热",
+                  "B": "物态变化从周围吸热"
                 }
               },
               {
@@ -11386,14 +11386,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "稀硫酸与石灰石形成的覆盖层主要是什么？",
-                "text_zh": "稀硫酸与石灰石形成的覆盖层主要是什么？",
+                "prompt_zh": "比较同种石灰石粉末和块状石灰石与同浓度足量酸的反应快慢，在质量相同时还应比较什么？",
+                "text_zh": "比较同种石灰石粉末和块状石灰石与同浓度足量酸的反应快慢，在质量相同时还应比较什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "石灰石表面覆盖硫酸钙",
-                  "B": "石灰石表面覆盖氯化钙"
+                  "A": "能与酸接触的表面积",
+                  "B": "原料中的碳酸钙总质量"
                 }
               },
               {
@@ -12833,14 +12833,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "改变滴加稀盐酸的快慢，可直接调节什么？",
-                "text_zh": "改变滴加稀盐酸的快慢，可直接调节什么？",
+                "prompt_zh": "容器内固体仍有剩余，液体也未用完，若两者被隔开，继续反应所需的哪项条件会受到影响？",
+                "text_zh": "容器内固体仍有剩余，液体也未用完，若两者被隔开，继续反应所需的哪项条件会受到影响？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "产气速率",
-                  "B": "二氧化碳密度"
+                  "A": "反应物间接触的机会",
+                  "B": "固体反应物原有的成分"
                 }
               },
               {
@@ -13954,14 +13954,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "需要调节液体加入速率，长颈漏斗和带活塞的分液漏斗中选哪个？",
-                "text_zh": "需要调节液体加入速率，长颈漏斗和带活塞的分液漏斗中选哪个？",
+                "prompt_zh": "设计制取和收集气体的装置时，气体是否易溶于水主要影响哪一个环节？",
+                "text_zh": "设计制取和收集气体的装置时，气体是否易溶于水主要影响哪一个环节？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "长颈漏斗",
-                  "B": "分液漏斗"
+                  "A": "判断是否需要加热",
+                  "B": "选择收集方式"
                 }
               },
               {
@@ -15075,14 +15075,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "与空气中的氧气迅速反应的气体宜不宜用排空气法收集？",
-                "text_zh": "与空气中的氧气迅速反应的气体宜不宜用排空气法收集？",
+                "prompt_zh": "同温同压下，等体积的两种气体质量分别为1.8 g和1.2 g，两者的密度之比是多少？",
+                "text_zh": "同温同压下，等体积的两种气体质量分别为1.8 g和1.2 g，两者的密度之比是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "不宜",
-                  "B": "适宜"
+                  "A": "三比二",
+                  "B": "二比三"
                 }
               },
               {
@@ -16196,14 +16196,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "直立瓶用于洗气，进气端应在液面哪一侧？",
-                "text_zh": "直立瓶用于洗气，进气端应在液面哪一侧？",
+                "prompt_zh": "一种气体的密度明显小于空气，若两种气体暂不混合，哪一种更易停留在直立容器的上部？",
+                "text_zh": "一种气体的密度明显小于空气，若两种气体暂不混合，哪一种更易停留在直立容器的上部？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "洗气时进气口在液面上",
-                  "B": "洗气时进气口在液面下"
+                  "A": "密度较大的空气",
+                  "B": "密度较小的气体"
                 }
               },
               {
@@ -17346,14 +17346,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一氧化氮易与氧气反应，能否用排空气法收集？",
-                "text_zh": "一氧化氮易与氧气反应，能否用排空气法收集？",
+                "prompt_zh": "一种气体虽然很难溶于水，却能迅速与水反应。选择收集方法时为什么还要考虑后一个条件？",
+                "text_zh": "一种气体虽然很难溶于水，却能迅速与水反应。选择收集方法时为什么还要考虑后一个条件？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "一氧化氮不能用排空气法收集",
-                  "B": "一氧化氮能用排空气法收集"
+                  "A": "气体可能在收集时被消耗",
+                  "B": "气体的产生速率由水决定"
                 }
               },
               {
@@ -18446,14 +18446,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一氧化碳是否有可用来识别它的明显气味？",
-                "text_zh": "一氧化碳是否有可用来识别它的明显气味？",
+                "prompt_zh": "含碳物质燃烧后，如果碳已全部转为常见最高价态，判断它能否再被氧气氧化时应关注什么？",
+                "text_zh": "含碳物质燃烧后，如果碳已全部转为常见最高价态，判断它能否再被氧气氧化时应关注什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "一氧化碳有明显气味",
-                  "B": "一氧化碳没有明显气味"
+                  "A": "每个分子所含原子的总数",
+                  "B": "碳的价态还有无升高空间"
                 }
               },
               {
@@ -19568,14 +19568,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "演示结束后热铜直接接触空气，可能发生什么？",
-                "text_zh": "演示结束后热铜直接接触空气，可能发生什么？",
+                "prompt_zh": "气体在空气中没有明显颜色和气味，怎样判断其中是否含有有害成分？",
+                "text_zh": "气体在空气中没有明显颜色和气味，怎样判断其中是否含有有害成分？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "被氧化",
-                  "B": "升华"
+                  "A": "检测成分及其浓度",
+                  "B": "再比较气体的透明度"
                 }
               },
               {
@@ -20689,14 +20689,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热的氧化铜能将少量一氧化碳转化成哪种目标气体？",
-                "text_zh": "加热的氧化铜能将少量一氧化碳转化成哪种目标气体？",
+                "prompt_zh": "判断一种除杂思路是否可行，若设想依靠杂质燃烧，除了杂质本身能燃烧，还要看什么？",
+                "text_zh": "判断一种除杂思路是否可行，若设想依靠杂质燃烧，除了杂质本身能燃烧，还要看什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "一氧化碳被转化成氧气",
-                  "B": "一氧化碳被转化成二氧化碳"
+                  "A": "混合物是否只有一种颜色",
+                  "B": "体系能否满足燃烧条件"
                 }
               },
               {
@@ -21810,14 +21810,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "普通蜡烛被密闭玻璃罩罩住后逐渐熄灭，主要因为什么？",
-                "text_zh": "普通蜡烛被密闭玻璃罩罩住后逐渐熄灭，主要因为什么？",
+                "prompt_zh": "同一种纸放在室温的空气里能长期保存，说明哪项因素本身还不够？",
+                "text_zh": "同一种纸放在室温的空气里能长期保存，说明哪项因素本身还不够？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧气不足",
-                  "B": "蜡烛不再是可燃物"
+                  "A": "与氧气接触",
+                  "B": "达到可燃物的着火点"
                 }
               },
               {
@@ -22960,14 +22960,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "课堂实验中水下可燃物被水隔开，主要隔绝了什么？",
-                "text_zh": "课堂实验中水下可燃物被水隔开，主要隔绝了什么？",
+                "prompt_zh": "某可燃物的着火点为180 ℃，若其他条件都满足，温度从120 ℃上升到150 ℃，达到着火点了吗？",
+                "text_zh": "某可燃物的着火点为180 ℃，若其他条件都满足，温度从120 ℃上升到150 ℃，达到着火点了吗？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "空气",
-                  "B": "热量传递"
+                  "A": "仍低于着火点",
+                  "B": "已超过着火点"
                 }
               },
               {
@@ -24060,14 +24060,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用水冷却普通木材，温度要降到哪里才能灭火？",
-                "text_zh": "用水冷却普通木材，温度要降到哪里才能灭火？",
+                "prompt_zh": "普通自来水中有可移动的离子。与干燥的绝缘材料相比，判断它接触带电物体的风险时要先看什么？",
+                "text_zh": "普通自来水中有可移动的离子。与干燥的绝缘材料相比，判断它接触带电物体的风险时要先看什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "着火点以下",
-                  "B": "着火点以上"
+                  "A": "能否传导电流",
+                  "B": "能否吸收热量"
                 }
               },
               {
@@ -25181,14 +25181,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "发现不明危险品包装破损，学生应怎样处理？",
-                "text_zh": "发现不明危险品包装破损，学生应怎样处理？",
+                "prompt_zh": "比较同种固体粉末和整块材料与空气的接触情况，质量相同时哪一个量通常相差最大？",
+                "text_zh": "比较同种固体粉末和整块材料与空气的接触情况，质量相同时哪一个量通常相差最大？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "自行开包检查",
-                  "B": "远离并报告"
+                  "A": "所含元素的总质量",
+                  "B": "与空气接触的总面积"
                 }
               },
               {
@@ -26302,14 +26302,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "含碳燃料供氧不足时，哪种有毒气体可能增多？",
-                "text_zh": "含碳燃料供氧不足时，哪种有毒气体可能增多？",
+                "prompt_zh": "某燃料的产物中还含能继续燃烧的气体，这说明原有燃料的化学能转化得怎样？",
+                "text_zh": "某燃料的产物中还含能继续燃烧的气体，这说明原有燃料的化学能转化得怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "供氧不足可能使一氧化碳增多",
-                  "B": "供氧不足可能使氧气增多"
+                  "A": "仍有部分可通过燃烧释放",
+                  "B": "可经燃烧释放的能量已耗尽"
                 }
               },
               {
@@ -27423,14 +27423,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳与二氧化碳高温反应得一氧化碳，属于哪类热效应？",
-                "text_zh": "碳与二氧化碳高温反应得一氧化碳，属于哪类热效应？",
+                "prompt_zh": "两种物质初温与室温相同，混合后无外部加热却明显升温，应怎样判断混合期间的热量变化？",
+                "text_zh": "两种物质初温与室温相同，混合后无外部加热却明显升温，应怎样判断混合期间的热量变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "生成一氧化碳的反应放热",
-                  "B": "生成一氧化碳的反应吸热"
+                  "A": "该过程从周围吸热",
+                  "B": "该过程向周围放热"
                 }
               },
               {
@@ -28544,14 +28544,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "煤干馏得到焦炭等物质，属于什么变化？",
-                "text_zh": "煤干馏得到焦炭等物质，属于什么变化？",
+                "prompt_zh": "一种只含碳和氢的燃料完全燃烧，若已确认碳进入二氧化碳，要继续核对元素守恒应怎么做？",
+                "text_zh": "一种只含碳和氢的燃料完全燃烧，若已确认碳进入二氧化碳，要继续核对元素守恒应怎么做？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "煤干馏成焦炭是化学变化",
-                  "B": "煤干馏成焦炭是物理变化"
+                  "A": "检查其他产物中氢的原子总数",
+                  "B": "只需核对燃料与二氧化碳的质量"
                 }
               },
               {
@@ -29665,14 +29665,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用氢时没有直接排放二氧化碳。评价氢能是否低碳，还应追溯哪项？",
-                "text_zh": "用氢时没有直接排放二氧化碳。评价氢能是否低碳，还应追溯哪项？",
+                "prompt_zh": "雨水溶解空气中少量二氧化碳也会偏酸，能否因此把一切略偏酸的雨水都算作酸雨？",
+                "text_zh": "雨水溶解空气中少量二氧化碳也会偏酸，能否因此把一切略偏酸的雨水都算作酸雨？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "耗氧量",
-                  "B": "制氢过程"
+                  "A": "只要酸性就属于酸雨",
+                  "B": "还要比较酸性的程度"
                 }
               },
               {
@@ -30786,14 +30786,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "家庭节电对降低化石能源发电产生的碳排放是否有帮助？",
-                "text_zh": "家庭节电对降低化石能源发电产生的碳排放是否有帮助？",
+                "prompt_zh": "若某过程消耗了80份二氧化碳，提供所需能量却额外排放100份，只算这两项，碳排放收支怎样？",
+                "text_zh": "若某过程消耗了80份二氧化碳，提供所需能量却额外排放100份，只算这两项，碳排放收支怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "没有帮助",
-                  "B": "有帮助"
+                  "A": "净吸收80份",
+                  "B": "净排放20份"
                 }
               },
               {

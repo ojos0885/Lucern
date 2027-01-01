@@ -967,14 +967,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "食盐晶体被研成粉末，主要改变什么？",
-                "text_zh": "食盐晶体被研成粉末，主要改变什么？",
+                "prompt_zh": "看到两个过程的外观都发生变化，区分它们是否属于同一类变化，应核实哪一点？",
+                "text_zh": "看到两个过程的外观都发生变化，区分它们是否属于同一类变化，应核实哪一点？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "颗粒大小",
-                  "B": "物质种类"
+                  "A": "变化后物质的种类",
+                  "B": "变化后物体的大小"
                 }
               },
               {
@@ -2090,14 +2090,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "谷物酿成酒的过程中有没有新物质生成？",
-                "text_zh": "谷物酿成酒的过程中有没有新物质生成？",
+                "prompt_zh": "把同一块石膏分成几块，哪一种记录能直接说明物体的外形改变？",
+                "text_zh": "把同一块石膏分成几块，哪一种记录能直接说明物体的外形改变？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "酿酒时有新物质生成",
-                  "B": "酿酒时没有新物质生成"
+                  "A": "各块的长宽和轮廓",
+                  "B": "石膏的组成元素"
                 }
               },
               {
@@ -3211,14 +3211,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "气球因充气过多而破裂，属于哪种变化？",
-                "text_zh": "气球因充气过多而破裂，属于哪种变化？",
+                "prompt_zh": "一滴红墨水在水中扩散，颜色随之变浅。只凭这个现象能否判断出现了新物质？",
+                "text_zh": "一滴红墨水在水中扩散，颜色随之变浅。只凭这个现象能否判断出现了新物质？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "气球破裂属于化学变化",
-                  "B": "气球破裂属于物理变化"
+                  "A": "颜色变浅就足以证明",
+                  "B": "还需核对物质的种类"
                 }
               },
               {
@@ -4332,14 +4332,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "酒精具有可燃性，这是什么性质？",
-                "text_zh": "酒精具有可燃性，这是什么性质？",
+                "prompt_zh": "测定纯水的凝固点时，主要观察哪一种变化？",
+                "text_zh": "测定纯水的凝固点时，主要观察哪一种变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "可燃性是物理性质",
-                  "B": "可燃性是化学性质"
+                  "A": "由水分解出气体",
+                  "B": "由液态变为固态"
                 }
               },
               {
@@ -5453,14 +5453,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用天然气作燃料主要利用什么性质？",
-                "text_zh": "用天然气作燃料主要利用什么性质？",
+                "prompt_zh": "把金属压成薄片和用它传递热量，哪种用途主要涉及金属受到外力时的形变？",
+                "text_zh": "把金属压成薄片和用它传递热量，哪种用途主要涉及金属受到外力时的形变？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "可燃性",
-                  "B": "密度小"
+                  "A": "压制成薄片",
+                  "B": "传递热量"
                 }
               },
               {
@@ -6574,14 +6574,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "木炭用来吸附色素，主要利用什么性质？",
-                "text_zh": "木炭用来吸附色素，主要利用什么性质？",
+                "prompt_zh": "利用木材做桌椅和用木材作燃料，哪种用途需要改变木材原有的化学组成？",
+                "text_zh": "利用木材做桌椅和用木材作燃料，哪种用途需要改变木材原有的化学组成？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "木炭脱色利用可燃性",
-                  "B": "木炭脱色利用吸附性"
+                  "A": "作为支撑桌面的材料",
+                  "B": "供给燃烧所需的燃料"
                 }
               },
               {
@@ -7695,14 +7695,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "少量石蜡碎块放在足量水中，长期未见明显溶解，说明什么？",
-                "text_zh": "少量石蜡碎块放在足量水中，长期未见明显溶解，说明什么？",
+                "prompt_zh": "一块固体受热变成液体，冷却后又凝固，若分子种类始终相同，变化主要发生在哪里？",
+                "text_zh": "一块固体受热变成液体，冷却后又凝固，若分子种类始终相同，变化主要发生在哪里？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "石蜡难溶于水",
-                  "B": "石蜡易溶于水"
+                  "A": "分子间的距离和排列",
+                  "B": "分子内部的原子连接"
                 }
               },
               {
@@ -8816,14 +8816,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "“燃烧有二氧化碳生成”属于现象还是结论？",
-                "text_zh": "“燃烧有二氧化碳生成”属于现象还是结论？",
+                "prompt_zh": "想判断一滴液体是否由反应生成，若容器中事先就有同种液体，哪项判断会受到影响？",
+                "text_zh": "想判断一滴液体是否由反应生成，若容器中事先就有同种液体，哪项判断会受到影响？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "结论",
-                  "B": "现象"
+                  "A": "液滴的实际来源",
+                  "B": "容器的外部形状"
                 }
               },
               {
@@ -9937,14 +9937,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "蜡烛刚熄灭时上方可见的白色物质是烟还是无色气体？",
-                "text_zh": "蜡烛刚熄灭时上方可见的白色物质是烟还是无色气体？",
+                "prompt_zh": "一层雾气能在离开液面后继续燃烧，这种现象能直接支持什么判断？",
+                "text_zh": "一层雾气能在离开液面后继续燃烧，这种现象能直接支持什么判断？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "无色气体",
-                  "B": "烟"
+                  "A": "雾中物质只能帮助燃烧",
+                  "B": "雾中物质可参与燃烧"
                 }
               },
               {
@@ -12179,14 +12179,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "集气瓶是否适合作加热容器？",
-                "text_zh": "集气瓶是否适合作加热容器？",
+                "prompt_zh": "同一块玻璃上，一端受热膨胀而另一端仍冷，这种差异使玻璃容易出现什么问题？",
+                "text_zh": "同一块玻璃上，一端受热膨胀而另一端仍冷，这种差异使玻璃容易出现什么问题？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "集气瓶适合用于加热",
-                  "B": "集气瓶不适合用于加热"
+                  "A": "各部分等量膨胀而软化",
+                  "B": "各部分膨胀不同而开裂"
                 }
               },
               {
@@ -13302,14 +13302,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "移取腐蚀性液体时能否直接用手接触？",
-                "text_zh": "移取腐蚀性液体时能否直接用手接触？",
+                "prompt_zh": "课堂演示出现意外情况，学生需要优先关注什么？",
+                "text_zh": "课堂演示出现意外情况，学生需要优先关注什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "可以直接接触",
-                  "B": "禁止用手直接接触"
+                  "A": "装置中的剩余试剂能否回收",
+                  "B": "在场人员和周围环境的安全"
                 }
               },
               {
@@ -14424,14 +14424,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "向试管中加入粉末可用什么送到管底？",
-                "text_zh": "向试管中加入粉末可用什么送到管底？",
+                "prompt_zh": "硬物从较高处直接落到玻璃底部，与贴壁轻缓滑下相比，哪一种情况的撞击更强？",
+                "text_zh": "硬物从较高处直接落到玻璃底部，与贴壁轻缓滑下相比，哪一种情况的撞击更强？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "纸槽",
-                  "B": "量筒"
+                  "A": "直接从高处落下",
+                  "B": "沿壁轻缓滑下"
                 }
               },
               {
@@ -15545,14 +15545,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "普通胶头滴管滴加时应保持什么姿势？",
-                "text_zh": "普通胶头滴管滴加时应保持什么姿势？",
+                "prompt_zh": "一支吸有液体的滴管若倒置，液体在重力作用下会流向哪里？",
+                "text_zh": "一支吸有液体的滴管若倒置，液体在重力作用下会流向哪里？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "斜靠内壁",
-                  "B": "竖直悬空"
+                  "A": "靠近尖嘴的一端",
+                  "B": "靠近胶帽的一端"
                 }
               },
               {
@@ -17340,14 +17340,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称量氢氧化钠固体宜选什么容器？",
-                "text_zh": "称量氢氧化钠固体宜选什么容器？",
+                "prompt_zh": "托盘天平上物体和砝码都已取下，若游码仍位于非零位置，还会有哪一项影响示数？",
+                "text_zh": "托盘天平上物体和砝码都已取下，若游码仍位于非零位置，还会有哪一项影响示数？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "普通称量纸",
-                  "B": "干燥小烧杯"
+                  "A": "上一次物品的实际质量",
+                  "B": "游码位置对应的读数"
                 }
               },
               {
@@ -18806,14 +18806,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "接近目标质量时每次增加的药品量应怎样变化？",
-                "text_zh": "接近目标质量时每次增加的药品量应怎样变化？",
+                "prompt_zh": "空盘天平与称量中的天平出现偏转，判断能否调整零点，先确认哪项条件？",
+                "text_zh": "空盘天平与称量中的天平出现偏转，判断能否调整零点，先确认哪项条件？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "每次添加量应增大",
-                  "B": "每次添加量应减小"
+                  "A": "准备记录的质量单位",
+                  "B": "盘上有无待称物和砝码"
                 }
               },
               {
@@ -19928,14 +19928,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热可能产生水的固体，试管口略向下有何作用？",
-                "text_zh": "加热可能产生水的固体，试管口略向下有何作用？",
+                "prompt_zh": "同一支试管的几处玻璃温度相差很大，受热时各处伸长量会有什么差异？",
+                "text_zh": "同一支试管的几处玻璃温度相差很大，受热时各处伸长量会有什么差异？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "防止氧气逸出",
-                  "B": "防冷凝水回流"
+                  "A": "较冷处通常膨胀较多",
+                  "B": "较热处通常膨胀较多"
                 }
               },
               {
@@ -21048,14 +21048,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "松手冷却后导管内形成一段水柱，说明什么？",
-                "text_zh": "松手冷却后导管内形成一段水柱，说明什么？",
+                "prompt_zh": "一根导管下端位于密闭容器的液面上方，另一端通向外界，气体能从这里逸出吗？",
+                "text_zh": "一根导管下端位于密闭容器的液面上方，另一端通向外界，气体能从这里逸出吗？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "内外存在压强差",
-                  "B": "管内没有空气"
+                  "A": "存在直接连通的路径",
+                  "B": "只要瓶中有液体就能阻隔"
                 }
               },
               {
@@ -22169,14 +22169,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "洗净的玻璃仪器内壁应出现什么现象？",
-                "text_zh": "洗净的玻璃仪器内壁应出现什么现象？",
+                "prompt_zh": "一个本应密闭的装置留有一条通向外界的管路，轻微改变内部压强后哪种现象更可能出现？",
+                "text_zh": "一个本应密闭的装置留有一条通向外界的管路，轻微改变内部压强后哪种现象更可能出现？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "分散油状水珠",
-                  "B": "均匀水膜"
+                  "A": "压强差保持不变",
+                  "B": "压强差较快消失"
                 }
               },
               {

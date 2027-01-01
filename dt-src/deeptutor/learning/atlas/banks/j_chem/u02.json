@@ -1288,14 +1288,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "霓虹灯发出彩色光可利用哪类气体通电发光？",
-                "text_zh": "霓虹灯发出彩色光可利用哪类气体通电发光？",
+                "prompt_zh": "一种气体能使原本燃烧的物体烧得更旺，能否由此认定该气体本身是燃料？",
+                "text_zh": "一种气体能使原本燃烧的物体烧得更旺，能否由此认定该气体本身是燃料？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "稀有气体",
-                  "B": "水蒸气"
+                  "A": "还要区分燃烧和助燃",
+                  "B": "燃烧加快就说明它可燃"
                 }
               },
               {
@@ -2409,14 +2409,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "现代观点认为空气只含氮气和氧气吗？",
-                "text_zh": "现代观点认为空气只含氮气和氧气吗？",
+                "prompt_zh": "一份气体原有八份甲、两份乙、一份丙，只除去其中的乙，剩余气体中哪项发生变化？",
+                "text_zh": "一份气体原有八份甲、两份乙、一份丙，只除去其中的乙，剩余气体中哪项发生变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "只有这两种",
-                  "B": "不只这两种"
+                  "A": "甲原有的分子数",
+                  "B": "甲所占的体积分数"
                 }
               },
               {
@@ -3530,14 +3530,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "打开止水夹后水进入集气瓶，直接原因是什么？",
-                "text_zh": "打开止水夹后水进入集气瓶，直接原因是什么？",
+                "prompt_zh": "同温同压下，100 mL混合气体中有20 mL某组分被完全除去，若液体补足所减少的体积，应补入多少？",
+                "text_zh": "同温同压下，100 mL混合气体中有20 mL某组分被完全除去，若液体补足所减少的体积，应补入多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "内外压强差",
-                  "B": "水受热膨胀"
+                  "A": "20 mL",
+                  "B": "80 mL"
                 }
               },
               {
@@ -4651,14 +4651,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "集气瓶未冷却到室温就读进水量，结果怎样？",
-                "text_zh": "集气瓶未冷却到室温就读进水量，结果怎样？",
+                "prompt_zh": "用气体体积减少量估计某组分含量，若另有一部分未反应气体从装置中漏走，记录的减少量会怎样？",
+                "text_zh": "用气体体积减少量估计某组分含量，若另有一部分未反应气体从装置中漏走，记录的减少量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "未充分冷却使测量值偏小",
-                  "B": "未充分冷却使测量值偏大"
+                  "A": "大于实际反应消耗量",
+                  "B": "小于实际反应消耗量"
                 }
               },
               {
@@ -5772,14 +5772,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "硫燃烧产生气体，若不处理会怎样影响气体体积减少量？",
-                "text_zh": "硫燃烧产生气体，若不处理会怎样影响气体体积减少量？",
+                "prompt_zh": "用燃烧耗去空气中的一种组分，若材料在该气体耗尽前就熄灭，会怎样影响测得的减少量？",
+                "text_zh": "用燃烧耗去空气中的一种组分，若材料在该气体耗尽前就熄灭，会怎样影响测得的减少量？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "使其偏大",
-                  "B": "使其偏小"
+                  "A": "减少量偏大",
+                  "B": "减少量偏小"
                 }
               },
               {
@@ -7224,14 +7224,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "澄清透明的液体是否一定是纯净物？",
-                "text_zh": "澄清透明的液体是否一定是纯净物？",
+                "prompt_zh": "二氧化碳分子由碳和氧两种原子构成。一瓶样品中若只有这种分子，按物质种类应算几种？",
+                "text_zh": "二氧化碳分子由碳和氧两种原子构成。一瓶样品中若只有这种分子，按物质种类应算几种？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "澄清液体不一定是纯净物",
-                  "B": "澄清液体一定是纯净物"
+                  "A": "只算一种物质",
+                  "B": "应算两种物质"
                 }
               },
               {
@@ -8344,14 +8344,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "澄清石灰水属于什么？",
-                "text_zh": "澄清石灰水属于什么？",
+                "prompt_zh": "几种互不反应的无色气体混合后看起来很均匀，仅凭外观能否确定它们是纯净物？",
+                "text_zh": "几种互不反应的无色气体混合后看起来很均匀，仅凭外观能否确定它们是纯净物？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "澄清石灰水是混合物",
-                  "B": "澄清石灰水是纯净物"
+                  "A": "仍需核对气体组成",
+                  "B": "均匀透明就能确认"
                 }
               },
               {
@@ -9465,14 +9465,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "近地面臭氧含量过高会不会影响空气质量？",
-                "text_zh": "近地面臭氧含量过高会不会影响空气质量？",
+                "prompt_zh": "某地细颗粒物成为主要污染物，其他指标不变且其浓度明显增大，污染程度如何？",
+                "text_zh": "某地细颗粒物成为主要污染物，其他指标不变且其浓度明显增大，污染程度如何？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "近地面臭氧过量不会影响空气质量",
-                  "B": "近地面臭氧过量会影响空气质量"
+                  "A": "污染程度减轻",
+                  "B": "污染程度加重"
                 }
               },
               {
@@ -10586,14 +10586,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检验一瓶氧气可用什么？",
-                "text_zh": "检验一瓶氧气可用什么？",
+                "prompt_zh": "同温同压下取等体积的两种气体，怎样从质量记录判断密度大小？",
+                "text_zh": "同温同压下取等体积的两种气体，怎样从质量记录判断密度大小？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "干燥的蓝色石蕊试纸",
-                  "B": "带火星的木条"
+                  "A": "质量较小的密度大",
+                  "B": "质量较大的密度大"
                 }
               },
               {
@@ -11736,14 +11736,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "镁条燃烧时可见怎样的光？",
-                "text_zh": "镁条燃烧时可见怎样的光？",
+                "prompt_zh": "实验记录写着“出现黑色粉末”和“生成某种氧化物”，哪句是直接观察到的现象？",
+                "text_zh": "实验记录写着“出现黑色粉末”和“生成某种氧化物”，哪句是直接观察到的现象？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "微弱绿光",
-                  "B": "耀眼白光"
+                  "A": "生成某种氧化物",
+                  "B": "出现黑色粉末"
                 }
               },
               {
@@ -12836,14 +12836,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同条件下木炭在空气还是氧气中燃烧更剧烈？",
-                "text_zh": "相同条件下木炭在空气还是氧气中燃烧更剧烈？",
+                "prompt_zh": "两种容器底部的材料都能隔热，但只有一种能吸收反应产生的气体，能否只按隔热效果替换材料？",
+                "text_zh": "两种容器底部的材料都能隔热，但只有一种能吸收反应产生的气体，能否只按隔热效果替换材料？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "木炭在空气中燃烧更剧烈",
-                  "B": "木炭在氧气中燃烧更剧烈"
+                  "A": "隔热相同就能完全替换",
+                  "B": "还要比较吸收气体的能力"
                 }
               },
               {
@@ -13957,14 +13957,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "收集的氧气中混入大量空气，燃烧会受到什么影响？",
-                "text_zh": "收集的氧气中混入大量空气，燃烧会受到什么影响？",
+                "prompt_zh": "同样长度的金属丝弯成紧邻的几圈，某一圈放出的热量对附近各圈有什么影响？",
+                "text_zh": "同样长度的金属丝弯成紧邻的几圈，某一圈放出的热量对附近各圈有什么影响？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "变弱",
-                  "B": "变强"
+                  "A": "使附近各圈更易升温",
+                  "B": "使附近各圈散热更快"
                 }
               },
               {
@@ -15078,14 +15078,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "蜡烛充分燃烧生成水和二氧化碳，是否属于化合反应？",
-                "text_zh": "蜡烛充分燃烧生成水和二氧化碳，是否属于化合反应？",
+                "prompt_zh": "若某物质和氧气反应生成两种新物质，判断是否为化合反应时，哪项条件还不满足？",
+                "text_zh": "若某物质和氧气反应生成两种新物质，判断是否为化合反应时，哪项条件还不满足？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "蜡烛燃烧不属于化合反应",
-                  "B": "蜡烛燃烧属于化合反应"
+                  "A": "生成物只有一种",
+                  "B": "反应物不止一种"
                 }
               },
               {
@@ -16199,14 +16199,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氢气在氧气中燃烧只生成水，产物有几种？",
-                "text_zh": "氢气在氧气中燃烧只生成水，产物有几种？",
+                "prompt_zh": "两种物质共同作为反应物时，能否仅因得到多种产物就说它是分解反应？",
+                "text_zh": "两种物质共同作为反应物时，能否仅因得到多种产物就说它是分解反应？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢气燃烧有2种产物",
-                  "B": "氢气燃烧有1种产物"
+                  "A": "有多种产物就能确定",
+                  "B": "还要看反应物种类数"
                 }
               },
               {
@@ -17320,14 +17320,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "呼吸作用和木炭燃烧都伴随哪种能量变化？",
-                "text_zh": "呼吸作用和木炭燃烧都伴随哪种能量变化？",
+                "prompt_zh": "两次反应需要的时间不同，要判断哪一次消耗氧气更快，应怎样比较？",
+                "text_zh": "两次反应需要的时间不同，要判断哪一次消耗氧气更快，应怎样比较？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "只吸收能量",
-                  "B": "释放能量"
+                  "A": "比较全程消耗的氧气",
+                  "B": "比较每分钟消耗的氧气"
                 }
               },
               {
@@ -18442,14 +18442,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯酸钾在二氧化锰催化下受热分解，生成的盐是什么？",
-                "text_zh": "氯酸钾在二氧化锰催化下受热分解，生成的盐是什么？",
+                "prompt_zh": "比较一个反应生成多种物质和多个反应同时发生，应先确定什么？",
+                "text_zh": "比较一个反应生成多种物质和多个反应同时发生，应先确定什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "高锰酸钾",
-                  "B": "氯化钾"
+                  "A": "反应体系内有几个分子",
+                  "B": "有几条不同的反应过程"
                 }
               },
               {
@@ -19570,14 +19570,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "催化剂的化学性质在反应前后怎样？",
-                "text_zh": "催化剂的化学性质在反应前后怎样？",
+                "prompt_zh": "某固体在反应中质量不变，若反应后它已变成另一种物质，是否符合催化剂的要求？",
+                "text_zh": "某固体在反应中质量不变，若反应后它已变成另一种物质，是否符合催化剂的要求？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "催化剂的化学性质不变",
-                  "B": "催化剂的化学性质完全改变"
+                  "A": "化学性质还需保持不变",
+                  "B": "只要质量保持不变即可"
                 }
               },
               {
@@ -20691,14 +20691,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "回收固体后未干燥就称量，结果可能怎样？",
-                "text_zh": "回收固体后未干燥就称量，结果可能怎样？",
+                "prompt_zh": "把固体加入溶液后冒泡更快，要区分固体本身的作用与温度对速率的影响，哪两组更适合比较？",
+                "text_zh": "把固体加入溶液后冒泡更快，要区分固体本身的作用与温度对速率的影响，哪两组更适合比较？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "固体未干燥使质量偏大",
-                  "B": "固体未干燥使质量偏小"
+                  "A": "同温度下有无这种固体",
+                  "B": "不同温度下都有这种固体"
                 }
               },
               {
@@ -22511,14 +22511,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热制氧实验结束时，先移导管还是先停止加热？",
-                "text_zh": "加热制氧实验结束时，先移导管还是先停止加热？",
+                "prompt_zh": "密闭硬质容器中气体的量保持不变，若气体从较高温度冷却回室温，容器内气体压强怎样变化？",
+                "text_zh": "密闭硬质容器中气体的量保持不变，若气体从较高温度冷却回室温，容器内气体压强怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "先停止加热",
-                  "B": "先移导管"
+                  "A": "比冷却前大",
+                  "B": "比冷却前小"
                 }
               },
               {
@@ -23632,14 +23632,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常压下氮的沸点较低，液态空气升温时哪种更易汽化？",
-                "text_zh": "常压下氮的沸点较低，液态空气升温时哪种更易汽化？",
+                "prompt_zh": "混合气体通过薄膜后，一侧氧气所占的比例升高。若气体都未反应，哪种解释更合适？",
+                "text_zh": "混合气体通过薄膜后，一侧氧气所占的比例升高。若气体都未反应，哪种解释更合适？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氮气更易汽化",
-                  "B": "氧气更易汽化"
+                  "A": "两种气体通过膜的快慢不同",
+                  "B": "两种气体通过膜的比例相同"
                 }
               },
               {
@@ -24753,14 +24753,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同条件下观察仓气泡变密，通常提示什么？",
-                "text_zh": "相同条件下观察仓气泡变密，通常提示什么？",
+                "prompt_zh": "同样一段时间内收集到体积不同的两份气体，若要比较氧气的体积分数，需要补充哪项数据？",
+                "text_zh": "同样一段时间内收集到体积不同的两份气体，若要比较氧气的体积分数，需要补充哪项数据？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧气纯度提高",
-                  "B": "气流加快"
+                  "A": "各份收集所花的时间",
+                  "B": "各份所含氧气的体积"
                 }
               },
               {
@@ -25874,14 +25874,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某方案起初气泡多，能否据此断定最终产氧更多？",
-                "text_zh": "某方案起初气泡多，能否据此断定最终产氧更多？",
+                "prompt_zh": "两台设备每分钟产气量相同，若要比较装进同一背包是否方便，还需核对哪项资料？",
+                "text_zh": "两台设备每分钟产气量相同，若要比较装进同一背包是否方便，还需核对哪项资料？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "初期气泡多能证明最终产氧多",
-                  "B": "初期气泡多不能证明最终产氧多"
+                  "A": "产气的持续时间",
+                  "B": "机身的长宽高"
                 }
               },
               {

@@ -959,14 +959,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "泥沙和水混合后静置会分层，整个体系属于溶液吗？",
-                "text_zh": "泥沙和水混合后静置会分层，整个体系属于溶液吗？",
+                "prompt_zh": "一种固体与水反应生成新物质，过滤后得到澄清液，确定溶质种类应依据什么？",
+                "text_zh": "一种固体与水反应生成新物质，过滤后得到澄清液，确定溶质种类应依据什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "整个泥水体系不属于溶液",
-                  "B": "整个泥水体系属于溶液"
+                  "A": "反应后有哪些物质溶于水",
+                  "B": "最初加入了哪种固体"
                 }
               },
               {
@@ -2080,14 +2080,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氯化铁溶液与氯化亚铁溶液相比，哪一种通常呈黄色？",
-                "text_zh": "氯化铁溶液与氯化亚铁溶液相比，哪一种通常呈黄色？",
+                "prompt_zh": "若同一杯蓝色液体各部分的组成相同，放置后也不分层，判断它是否均一主要看哪点？",
+                "text_zh": "若同一杯蓝色液体各部分的组成相同，放置后也不分层，判断它是否均一主要看哪点？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯化亚铁溶液",
-                  "B": "氯化铁溶液"
+                  "A": "有没有明显颜色",
+                  "B": "各处组成是否相同"
                 }
               },
               {
@@ -3201,14 +3201,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乳化时油滴变小是否一定生成了新物质？",
-                "text_zh": "乳化时油滴变小是否一定生成了新物质？",
+                "prompt_zh": "油水混合物振荡后变浑浊，静置后重新分层。分散在水中的油和已溶解的食盐有何不同？",
+                "text_zh": "油水混合物振荡后变浑浊，静置后重新分层。分散在水中的油和已溶解的食盐有何不同？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "油滴变小不一定生成新物质",
-                  "B": "油滴变小一定生成新物质"
+                  "A": "油能重新聚集成层",
+                  "B": "油已全部变成溶质"
                 }
               },
               {
@@ -4322,14 +4322,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "等质量氯化钠和氢氧化钠分别溶于等质量、同温且足量的水，哪一种温度变化通常较小？",
-                "text_zh": "等质量氯化钠和氢氧化钠分别溶于等质量、同温且足量的水，哪一种温度变化通常较小？",
+                "prompt_zh": "两种液体混合前温度都为20 ℃，没有外部加热，混合后升至32 ℃。这个过程中的热效应是哪一种？",
+                "text_zh": "两种液体混合前温度都为20 ℃，没有外部加热，混合后升至32 ℃。这个过程中的热效应是哪一种？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢氧化钠溶解时温度变化较小",
-                  "B": "氯化钠溶解时温度变化较小"
+                  "A": "混合过程吸收热量",
+                  "B": "混合过程放出热量"
                 }
               },
               {
@@ -5443,14 +5443,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氧化钙遇水和氯化钠溶于水，哪一过程生成新物质？",
-                "text_zh": "氧化钙遇水和氯化钠溶于水，哪一过程生成新物质？",
+                "prompt_zh": "一项反应同时有温度升高和气体生成，哪一条记录应由温度计直接提供？",
+                "text_zh": "一项反应同时有温度升高和气体生成，哪一条记录应由温度计直接提供？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯化钠溶于水",
-                  "B": "氧化钙遇水"
+                  "A": "产生气体的总体积",
+                  "B": "反应前后的温度差"
                 }
               },
               {
@@ -6564,14 +6564,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "硝酸铵溶解吸热，瓶内空气降温，定容时气压怎样？",
-                "text_zh": "硝酸铵溶解吸热，瓶内空气降温，定容时气压怎样？",
+                "prompt_zh": "甲溶于水后使容器外的冰霜融化，若环境温度和其他条件不变，热量从哪里传给冰霜？",
+                "text_zh": "甲溶于水后使容器外的冰霜融化，若环境温度和其他条件不变，热量从哪里传给冰霜？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "空气冷却后气压增大",
-                  "B": "空气冷却后气压减小"
+                  "A": "从冰霜传入容器",
+                  "B": "从升温的容器传出"
                 }
               },
               {
@@ -7685,14 +7685,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "蔗糖溶液对蔗糖饱和，能否据此断定它不能再溶解食盐？",
-                "text_zh": "蔗糖溶液对蔗糖饱和，能否据此断定它不能再溶解食盐？",
+                "prompt_zh": "同种物质在20 ℃和60 ℃的溶解度不同，用表中数据比较两杯溶液之前，先核对什么？",
+                "text_zh": "同种物质在20 ℃和60 ℃的溶解度不同，用表中数据比较两杯溶液之前，先核对什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "糖饱和不能证明盐也饱和",
-                  "B": "糖饱和能证明盐也饱和"
+                  "A": "各杯对应的温度",
+                  "B": "各杯的颜色深浅"
                 }
               },
               {
@@ -8808,14 +8808,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "恒温下使不饱和的食盐水达到饱和，可采用什么方法？",
-                "text_zh": "恒温下使不饱和的食盐水达到饱和，可采用什么方法？",
+                "prompt_zh": "一杯溶液在恒温下刚好不能再溶解蔗糖，不含未溶固体，若增加水量，能溶解蔗糖的最大质量怎样变化？",
+                "text_zh": "一杯溶液在恒温下刚好不能再溶解蔗糖，不含未溶固体，若增加水量，能溶解蔗糖的最大质量怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "继续加水",
-                  "B": "蒸发部分水"
+                  "A": "最大质量不变",
+                  "B": "最大质量增加"
                 }
               },
               {
@@ -9929,14 +9929,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "提纯含少量食盐的硝酸钾，可利用二者什么差别？",
-                "text_zh": "提纯含少量食盐的硝酸钾，可利用二者什么差别？",
+                "prompt_zh": "晶体已从溶液中析出后，若还要保留母液，能否直接蒸干整杯混合物来分离两者？",
+                "text_zh": "晶体已从溶液中析出后，若还要保留母液，能否直接蒸干整杯混合物来分离两者？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "溶解度随温度变化的幅度",
-                  "B": "固体在常温下的密度"
+                  "A": "母液的溶剂会损失",
+                  "B": "蒸干可保留完整母液"
                 }
               },
               {
@@ -11050,14 +11050,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "20 °C时某固体在水中溶解度为25 g，通常归为哪一类？",
-                "text_zh": "20 °C时某固体在水中溶解度为25 g，通常归为哪一类？",
+                "prompt_zh": "某溶液还能继续溶解同一种固体，当前已溶的质量和最多能溶的质量有何关系？",
+                "text_zh": "某溶液还能继续溶解同一种固体，当前已溶的质量和最多能溶的质量有何关系？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "难溶",
-                  "B": "易溶"
+                  "A": "已等于最大量",
+                  "B": "尚未达到最大量"
                 }
               },
               {
@@ -12183,14 +12183,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "相同温度下两物质溶解度相同，任意两份它们的溶液浓度一定相同吗？",
-                "text_zh": "相同温度下两物质溶解度相同，任意两份它们的溶液浓度一定相同吗？",
+                "prompt_zh": "同温下，两份溶液的溶质与水的质量比相同，其中一份总质量较大，哪一个量一定相同？",
+                "text_zh": "同温下，两份溶液的溶质与水的质量比相同，其中一份总质量较大，哪一个量一定相同？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "溶解度相同的两种溶液浓度一定相同",
-                  "B": "溶解度相同的两种溶液浓度不一定相同"
+                  "A": "两份中溶质的质量",
+                  "B": "溶质占溶液的比例"
                 }
               },
               {
@@ -13300,14 +13300,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "定压时给汽水降温，二氧化碳的溶解度通常怎样？",
-                "text_zh": "定压时给汽水降温，二氧化碳的溶解度通常怎样？",
+                "prompt_zh": "若降温后溶解度增大，但没有额外固体加入，也没有水分损失，原来已溶的溶质质量会怎样？",
+                "text_zh": "若降温后溶解度增大，但没有额外固体加入，也没有水分损失，原来已溶的溶质质量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "降温使二氧化碳溶解度增大",
-                  "B": "降温使二氧化碳溶解度减小"
+                  "A": "仍保持降温前的质量",
+                  "B": "增加到新的最大溶解量"
                 }
               },
               {
@@ -16108,14 +16108,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "称取食盐质量通常选什么仪器？",
-                "text_zh": "称取食盐质量通常选什么仪器？",
+                "prompt_zh": "同一实验台上两瓶食盐水的浓度不同，若要选出较浓的一瓶，标签上哪项数据更有用？",
+                "text_zh": "同一实验台上两瓶食盐水的浓度不同，若要选出较浓的一瓶，标签上哪项数据更有用？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "天平",
-                  "B": "量筒"
+                  "A": "溶质在溶液中所占的质量比例",
+                  "B": "整瓶食盐水的溶液总质量"
                 }
               },
               {
@@ -17240,14 +17240,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "烧杯里原有少量水，配出的质量分数会怎样？",
-                "text_zh": "烧杯里原有少量水，配出的质量分数会怎样？",
+                "prompt_zh": "两份食盐质量相同且都完全溶解，若甲用了更多的水，比较两杯溶液的溶质质量分数应如何判断？",
+                "text_zh": "两份食盐质量相同且都完全溶解，若甲用了更多的水，比较两杯溶液的溶质质量分数应如何判断？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "烧杯有水使质量分数偏小",
-                  "B": "烧杯有水使质量分数偏大"
+                  "A": "甲的质量分数较小",
+                  "B": "甲的质量分数较大"
                 }
               },
               {
@@ -18707,14 +18707,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "100 g质量分数20%的溶液稀释到10%，补水多少？",
-                "text_zh": "100 g质量分数20%的溶液稀释到10%，补水多少？",
+                "prompt_zh": "某溶液在目标温度下已饱和，再加同种固体并充分搅拌，若水量不变，溶液浓度怎样变化？",
+                "text_zh": "某溶液在目标温度下已饱和，再加同种固体并充分搅拌，若水量不变，溶液浓度怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "100 g",
-                  "B": "10 g"
+                  "A": "保持饱和时的值",
+                  "B": "随加入量继续增大"
                 }
               },
               {
@@ -19828,14 +19828,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "粗盐提纯中食盐充分溶解并过滤后，食盐主要在哪一部分？",
-                "text_zh": "粗盐提纯中食盐充分溶解并过滤后，食盐主要在哪一部分？",
+                "prompt_zh": "混合物中含有两种都能溶于水的盐，完全溶解后过滤，哪种说法符合普通滤纸的作用？",
+                "text_zh": "混合物中含有两种都能溶于水的盐，完全溶解后过滤，哪种说法符合普通滤纸的作用？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "过滤后食盐在滤渣",
-                  "B": "过滤后食盐在滤液"
+                  "A": "滤纸能截留溶解得较少的盐",
+                  "B": "两种盐都能随水进入滤液"
                 }
               },
               {
@@ -20949,14 +20949,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "夹持热蒸发皿常用什么？",
-                "text_zh": "夹持热蒸发皿常用什么？",
+                "prompt_zh": "一块刚受热的陶瓷片与很冷的表面突然接触，若要解释它出现裂纹，应重点考虑什么？",
+                "text_zh": "一块刚受热的陶瓷片与很冷的表面突然接触，若要解释它出现裂纹，应重点考虑什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "胶头滴管",
-                  "B": "坩埚钳"
+                  "A": "陶瓷受热后总质量增加",
+                  "B": "局部骤冷导致收缩不均"
                 }
               },
               {
@@ -22070,14 +22070,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "蒸发时液滴飞溅，所得精盐质量怎样？",
-                "text_zh": "蒸发时液滴飞溅，所得精盐质量怎样？",
+                "prompt_zh": "若一份固体中夹杂1.0 g泥沙，称得质量为9.5 g，扣除泥沙后目标物的实际质量是多少？",
+                "text_zh": "若一份固体中夹杂1.0 g泥沙，称得质量为9.5 g，扣除泥沙后目标物的实际质量是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "飞溅使精盐质量偏大",
-                  "B": "飞溅使精盐质量偏小"
+                  "A": "10.5 g",
+                  "B": "8.5 g"
                 }
               },
               {

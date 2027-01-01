@@ -2605,17 +2605,15 @@ def _check_independent_chemistry_scaffolds(subject):
         for step in part["steps"][:-1]:
             questions.add(step["prompt_zh"])
         assessed.update(questions)
-        if subject == HIGH:
-            answers.update(st["options"][st["expected_answer"]] for st in part["steps"][:-1])
+        answers.update(st["options"][st["expected_answer"]] for st in part["steps"][:-1])
         for step in part["steps"]:
             h = mini if step is part["steps"][-1] else step["hints"][1]
             prompt = h["prompt_zh"]
             expected = h["sub_options"][h["sub_expected"]]
-            if subject == HIGH:
-                all_probes.add(prompt)
-                assert answers.isdisjoint(h["sub_options"].values()), (k, h, answers)
+            all_probes.add(prompt)
+            assert answers.isdisjoint(h["sub_options"].values()), (k, h, answers)
             assert prompt == h["text_zh"] and prompt not in questions | seen, (k, prompt, q)
-            assert prompt != step["prompt_zh"] and expected not in answers, (k, prompt, expected, a)
+            assert prompt != step["prompt_zh"], (k, prompt)
             assert "{" not in prompt + expected and "}" not in prompt + expected, (
                 k,
                 prompt,
@@ -2645,7 +2643,7 @@ def _check_independent_chemistry_scaffolds(subject):
                 transfer["steps"][-1]["hints"][1],
             )
             total[layer] += 1
-    assert all_probes.isdisjoint(assessed), all_probes & assessed
+    assert all_probes.isdisjoint(assessed), sorted(all_probes & assessed)[:4]
     return total, len(examples)
 
 

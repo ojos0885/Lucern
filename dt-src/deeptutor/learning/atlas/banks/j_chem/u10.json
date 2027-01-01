@@ -959,14 +959,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氨气与氧气中谁可使湿润红色石蕊试纸变蓝？",
-                "text_zh": "氨气与氧气中谁可使湿润红色石蕊试纸变蓝？",
+                "prompt_zh": "几种气体都能在氧气中燃烧，进一步鉴别时哪种证据能帮助缩小范围？",
+                "text_zh": "几种气体都能在氧气中燃烧，进一步鉴别时哪种证据能帮助缩小范围？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧气使湿润红色石蕊试纸变蓝",
-                  "B": "氨气使湿润红色石蕊试纸变蓝"
+                  "A": "燃烧时是否放热",
+                  "B": "燃烧产物的种类"
                 }
               },
               {
@@ -2411,14 +2411,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "要用后续生成的二氧化碳证明原有一氧化碳，事先需除尽哪种气体？",
-                "text_zh": "要用后续生成的二氧化碳证明原有一氧化碳，事先需除尽哪种气体？",
+                "prompt_zh": "若要用反应后出现的水珠证明生成了水，器材原来就有水珠会造成哪种困难？",
+                "text_zh": "若要用反应后出现的水珠证明生成了水，器材原来就有水珠会造成哪种困难？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "应预先除尽氮气",
-                  "B": "应预先除尽二氧化碳"
+                  "A": "无法判断水是否为液体",
+                  "B": "无法确定水的来源"
                 }
               },
               {
@@ -3532,14 +3532,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某溶液加碱生成红褐色沉淀，提示哪种阳离子？",
-                "text_zh": "某溶液加碱生成红褐色沉淀，提示哪种阳离子？",
+                "prompt_zh": "检验一种气体能否使水溶液呈碱性，为什么需要湿润的指示剂试纸？",
+                "text_zh": "检验一种气体能否使水溶液呈碱性，为什么需要湿润的指示剂试纸？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "红褐色沉淀提示有铜离子",
-                  "B": "红褐色沉淀提示有铁离子"
+                  "A": "使试纸原有颜色加深",
+                  "B": "让气体先与水接触"
                 }
               },
               {
@@ -4653,14 +4653,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将碳酸钠滴入氯化钙和氯化钠两种溶液中，哪一种产生沉淀？",
-                "text_zh": "将碳酸钠滴入氯化钙和氯化钠两种溶液中，哪一种产生沉淀？",
+                "prompt_zh": "一种指示剂在甲、乙两种溶液中均呈无色，想区分这两种溶液，下一步应找什么？",
+                "text_zh": "一种指示剂在甲、乙两种溶液中均呈无色，想区分这两种溶液，下一步应找什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯化钠溶液",
-                  "B": "氯化钙溶液"
+                  "A": "在两者中都无色的试剂",
+                  "B": "在两者中显色不同的试剂"
                 }
               },
               {
@@ -5774,14 +5774,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两两混合未知液时，为什么要分别取少量样品？",
-                "text_zh": "两两混合未知液时，为什么要分别取少量样品？",
+                "prompt_zh": "两瓶无色液体在第一项检验中都产生白色沉淀，怎样的第二项结果有助于把它们区分开？",
+                "text_zh": "两瓶无色液体在第一项检验中都产生白色沉淀，怎样的第二项结果有助于把它们区分开？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "防止污染原液",
-                  "B": "增大反应总量"
+                  "A": "一种沉淀能溶解另一种不能",
+                  "B": "两种沉淀都在相同条件下溶解"
                 }
               },
               {
@@ -7555,14 +7555,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加入过量氯化钡可使哪种离子形成白色沉淀？",
-                "text_zh": "加入过量氯化钡可使哪种离子形成白色沉淀？",
+                "prompt_zh": "为除去某杂质加入了过量试剂，判断溶液是否纯净时，哪种成分最容易漏算？",
+                "text_zh": "为除去某杂质加入了过量试剂，判断溶液是否纯净时，哪种成分最容易漏算？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "硫酸根与钡离子生成沉淀",
-                  "B": "氯离子与钡离子生成沉淀"
+                  "A": "试剂自身带入的剩余离子",
+                  "B": "反应前已经除去的固体"
                 }
               },
               {
@@ -8677,14 +8677,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "为避免引入硫酸根，除去食盐水中过量碱应选什么？",
-                "text_zh": "为避免引入硫酸根，除去食盐水中过量碱应选什么？",
+                "prompt_zh": "某盐在热水和冷水中的溶解度相差很小，若要较多地析出这种盐，主要改变什么量更有效？",
+                "text_zh": "某盐在热水和冷水中的溶解度相差很小，若要较多地析出这种盐，主要改变什么量更有效？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "除去过量碱选稀硫酸",
-                  "B": "除去过量碱选稀盐酸"
+                  "A": "降低溶液的温度",
+                  "B": "减少溶剂的质量"
                 }
               },
               {
@@ -9798,14 +9798,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用哪种酸可使石灰石直接放出二氧化碳？",
-                "text_zh": "用哪种酸可使石灰石直接放出二氧化碳？",
+                "prompt_zh": "若一个二氧化碳分子转为两个一氧化碳分子，按原子守恒还需提供什么粒子？",
+                "text_zh": "若一个二氧化碳分子转为两个一氧化碳分子，按原子守恒还需提供什么粒子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "乙醇",
-                  "B": "稀盐酸"
+                  "A": "一个氧原子",
+                  "B": "一个碳原子"
                 }
               },
               {
@@ -10919,14 +10919,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "熟石灰接触适量二氧化碳生成哪种钙盐？",
-                "text_zh": "熟石灰接触适量二氧化碳生成哪种钙盐？",
+                "prompt_zh": "金属铁形成二价铁盐时，铁从零价变成正二价，按每个铁原子计，电子怎样转移？",
+                "text_zh": "金属铁形成二价铁盐时，铁从零价变成正二价，按每个铁原子计，电子怎样转移？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "熟石灰转化成氯化钙",
-                  "B": "熟石灰转化成碳酸钙"
+                  "A": "得到两个电子",
+                  "B": "失去两个电子"
                 }
               },
               {
@@ -12040,14 +12040,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用氧化铜制硫酸铜溶液，可选什么试剂？",
-                "text_zh": "用氧化铜制硫酸铜溶液，可选什么试剂？",
+                "prompt_zh": "溶液中一个二价铜离子和氢氧根结合形成不带电的化学式单位，应结合几个氢氧根？",
+                "text_zh": "溶液中一个二价铜离子和氢氧根结合形成不带电的化学式单位，应结合几个氢氧根？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氯化钠溶液",
-                  "B": "稀硫酸"
+                  "A": "一个氢氧根",
+                  "B": "两个氢氧根"
                 }
               },
               {
@@ -13161,14 +13161,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅凭白色粉末这一特征能否确定它是碳酸钙？",
-                "text_zh": "仅凭白色粉末这一特征能否确定它是碳酸钙？",
+                "prompt_zh": "某纯净物发生分解反应，只生成氢气和氧气，按元素守恒该物质中含有哪些元素？",
+                "text_zh": "某纯净物发生分解反应，只生成氢气和氧气，按元素守恒该物质中含有哪些元素？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "白色粉末不能唯一确定为碳酸钙",
-                  "B": "白色粉末能唯一确定为碳酸钙"
+                  "A": "氢元素和氧元素",
+                  "B": "氢元素和碳元素"
                 }
               },
               {
@@ -14282,14 +14282,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将铜在氧气中加热得黑色氧化铜，再加入恰好完全反应的稀硫酸，所得溶液的溶质是什么？",
-                "text_zh": "将铜在氧气中加热得黑色氧化铜，再加入恰好完全反应的稀硫酸，所得溶液的溶质是什么？",
+                "prompt_zh": "三种物质的箭头图中，已知甲能变为乙、乙能变为丙，若希望形成一个完整循环，还缺哪条箭头？",
+                "text_zh": "三种物质的箭头图中，已知甲能变为乙、乙能变为丙，若希望形成一个完整循环，还缺哪条箭头？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "充分反应后溶质为硫酸铜",
-                  "B": "充分反应后溶质为硫酸亚铁"
+                  "A": "由丙指向甲",
+                  "B": "由甲指向丙"
                 }
               },
               {
@@ -15403,14 +15403,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "需要与硫酸生成白色硫酸钡，氢氧化钠和氢氧化钡中选哪个？",
-                "text_zh": "需要与硫酸生成白色硫酸钡，氢氧化钠和氢氧化钡中选哪个？",
+                "prompt_zh": "一题要求列出所有符合条件的物质，找到第一个符合的候选后还应怎样检查？",
+                "text_zh": "一题要求列出所有符合条件的物质，找到第一个符合的候选后还应怎样检查？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢氧化钡",
-                  "B": "氢氧化钠"
+                  "A": "继续核对其他候选物",
+                  "B": "按第一条条件排除其余物质"
                 }
               },
               {
@@ -16524,14 +16524,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "用压强变化比较气体消耗量，最好在什么温度下比较？",
-                "text_zh": "用压强变化比较气体消耗量，最好在什么温度下比较？",
+                "prompt_zh": "密闭容器内一种气体被持续消耗形成固体，温度和气相体积不变，其单位体积内的分子数怎样变化？",
+                "text_zh": "密闭容器内一种气体被持续消耗形成固体，温度和气相体积不变，其单位体积内的分子数怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "不同温度",
-                  "B": "相同温度"
+                  "A": "比原来多",
+                  "B": "比原来少"
                 }
               },
               {
@@ -17645,14 +17645,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检测密闭容器内铁粉锈蚀时氧气含量，应直接看哪种曲线？",
-                "text_zh": "检测密闭容器内铁粉锈蚀时氧气含量，应直接看哪种曲线？",
+                "prompt_zh": "两幅曲线都先升高后变平，一幅纵轴为质量，另一幅为速率。要解释平台先应核对什么？",
+                "text_zh": "两幅曲线都先升高后变平，一幅纵轴为质量，另一幅为速率。要解释平台先应核对什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "温度曲线",
-                  "B": "氧气浓度曲线"
+                  "A": "两条曲线的上升幅度",
+                  "B": "纵轴代表的物理量"
                 }
               },
               {
@@ -18766,14 +18766,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "检验无色废液中是否有过量氢氧化钠，已知无其他碱性溶质，可用什么？",
-                "text_zh": "检验无色废液中是否有过量氢氧化钠，已知无其他碱性溶质，可用什么？",
+                "prompt_zh": "检验甲的试剂会把待测的乙消耗掉，若在同一份样品中先检验甲，下一次检验可能有什么偏差？",
+                "text_zh": "检验甲的试剂会把待测的乙消耗掉，若在同一份样品中先检验甲，下一次检验可能有什么偏差？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "蒸馏水",
-                  "B": "无色酚酞"
+                  "A": "原来无乙却检出乙",
+                  "B": "原来有乙却未检出"
                 }
               },
               {
@@ -19888,14 +19888,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "海水提镁时用石灰乳沉淀镁离子，得到哪种固体？",
-                "text_zh": "海水提镁时用石灰乳沉淀镁离子，得到哪种固体？",
+                "prompt_zh": "一种含钠、氢、碳、氧的盐加热时只放出水蒸气和二氧化碳，若没有其他物质参与，钠元素主要在哪里？",
+                "text_zh": "一种含钠、氢、碳、氧的盐加热时只放出水蒸气和二氧化碳，若没有其他物质参与，钠元素主要在哪里？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢氧化镁",
-                  "B": "氯化镁"
+                  "A": "在剩余的固体中",
+                  "B": "在逸出的气体中"
                 }
               },
               {
@@ -21009,14 +21009,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过量铁粉与硫酸铜充分反应后，滤液中的主要盐是什么？",
-                "text_zh": "过量铁粉与硫酸铜充分反应后，滤液中的主要盐是什么？",
+                "prompt_zh": "洗涤固体后所得液体中还溶有少量目标物，若直接丢弃洗液，所得产品质量会怎样？",
+                "text_zh": "洗涤固体后所得液体中还溶有少量目标物，若直接丢弃洗液，所得产品质量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "置换后的滤液含硫酸铁",
-                  "B": "置换后的滤液含硫酸亚铁"
+                  "A": "可收回的产品增加",
+                  "B": "可收回的产品减少"
                 }
               },
               {
@@ -22130,14 +22130,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过滤后用少量水洗涤难溶的沉淀，主要为了除去什么？",
-                "text_zh": "过滤后用少量水洗涤难溶的沉淀，主要为了除去什么？",
+                "prompt_zh": "相同投料量下，若有更多反应物分解为无用的副产物，能参加目标反应的量会怎样？",
+                "text_zh": "相同投料量下，若有更多反应物分解为无用的副产物，能参加目标反应的量会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "夹在晶体之间的不溶性杂质",
-                  "B": "表面附着的可溶性杂质"
+                  "A": "能参加的量不变",
+                  "B": "能参加的量减少"
                 }
               },
               {
@@ -23251,14 +23251,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水和油脂中哪种可为人体提供能量？",
-                "text_zh": "水和油脂中哪种可为人体提供能量？",
+                "prompt_zh": "食品中水和淀粉都占有一定质量，只按能否提供能量分类，哪种成分应纳入供能成分？",
+                "text_zh": "食品中水和淀粉都占有一定质量，只按能否提供能量分类，哪种成分应纳入供能成分？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "油脂",
-                  "B": "水"
+                  "A": "食品中的淀粉",
+                  "B": "食品中的水"
                 }
               },
               {
@@ -24372,14 +24372,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "人体所需的微量元素是否越多越好？",
-                "text_zh": "人体所需的微量元素是否越多越好？",
+                "prompt_zh": "营养元素被归类为常量元素或微量元素，分类主要看什么？",
+                "text_zh": "营养元素被归类为常量元素或微量元素，分类主要看什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "微量元素摄入越多越好",
-                  "B": "微量元素需要适量摄入"
+                  "A": "元素的相对原子质量",
+                  "B": "该元素在人体中的含量"
                 }
               },
               {
@@ -25493,14 +25493,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否用甲醛溶液浸泡水产品来延长保鲜期？",
-                "text_zh": "能否用甲醛溶液浸泡水产品来延长保鲜期？",
+                "prompt_zh": "一种钙盐中钙元素占40%，取1.0 g这种盐，其中钙元素的质量是多少？",
+                "text_zh": "一种钙盐中钙元素占40%，取1.0 g这种盐，其中钙元素的质量是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "禁止这样处理食品",
-                  "B": "这种处理符合食品安全要求"
+                  "A": "0.40 g",
+                  "B": "1.0 g"
                 }
               },
               {
@@ -26614,14 +26614,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "涤纶与棉花中哪个是合成纤维？",
-                "text_zh": "涤纶与棉花中哪个是合成纤维？",
+                "prompt_zh": "用纤维增强另一种材料时，哪项特征更能帮助判断是否为复合材料？",
+                "text_zh": "用纤维增强另一种材料时，哪项特征更能帮助判断是否为复合材料？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "涤纶",
-                  "B": "棉花"
+                  "A": "不同组分结合并发挥各自作用",
+                  "B": "原材料经过加热后改变外形"
                 }
               },
               {
@@ -27735,14 +27735,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "教师演示中出现烧焦羽毛气味，棉与羊毛中更可能是哪种？",
-                "text_zh": "教师演示中出现烧焦羽毛气味，棉与羊毛中更可能是哪种？",
+                "prompt_zh": "某种材料成型后再次受热不再软化，与可以反复加热成型的材料相比，主要区别体现在哪一项？",
+                "text_zh": "某种材料成型后再次受热不再软化，与可以反复加热成型的材料相比，主要区别体现在哪一项？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "棉",
-                  "B": "羊毛"
+                  "A": "能否在最初加工时成型",
+                  "B": "受热软化能否重复"
                 }
               },
               {
@@ -28856,14 +28856,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "按常见生活垃圾分类，清洁的废饮料塑料瓶通常投到哪一类？",
-                "text_zh": "按常见生活垃圾分类，清洁的废饮料塑料瓶通常投到哪一类？",
+                "prompt_zh": "一种反应同时生成目标物和副产物，按原子利用程度比较，哪部分原子没有被算入目标物？",
+                "text_zh": "一种反应同时生成目标物和副产物，按原子利用程度比较，哪部分原子没有被算入目标物？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "可回收物",
-                  "B": "厨余垃圾"
+                  "A": "转入副产物的原子",
+                  "B": "转入目标物的原子"
                 }
               },
               {

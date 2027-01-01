@@ -2080,14 +2080,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "钢中除了铁还含碳，说明合金能否含非金属元素？",
-                "text_zh": "钢中除了铁还含碳，说明合金能否含非金属元素？",
+                "prompt_zh": "用两种材料相互刻划，甲能在乙上留下明显划痕，乙却不能刻划甲，哪种材料更硬？",
+                "text_zh": "用两种材料相互刻划，甲能在乙上留下明显划痕，乙却不能刻划甲，哪种材料更硬？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "合金中能含非金属元素",
-                  "B": "合金中不能含非金属元素"
+                  "A": "材料甲",
+                  "B": "材料乙"
                 }
               },
               {
@@ -3201,14 +3201,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只凭外观同为黄色，能否判断两件样品都是纯金？",
-                "text_zh": "只凭外观同为黄色，能否判断两件样品都是纯金？",
+                "prompt_zh": "测试一块金属是否容易留下划痕，判断这种性质是否为化学性质时，主要看什么？",
+                "text_zh": "测试一块金属是否容易留下划痕，判断这种性质是否为化学性质时，主要看什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "仅凭黄色能判定为纯金",
-                  "B": "仅凭黄色不能判定为纯金"
+                  "A": "试样的形状是否发生改变",
+                  "B": "是否需发生化学变化才能表现"
                 }
               },
               {
@@ -4322,14 +4322,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铝在空气中常温下能否形成氧化膜？",
-                "text_zh": "铝在空气中常温下能否形成氧化膜？",
+                "prompt_zh": "某种铁的氧化物中，每三个铁原子对应四个氧原子，若有六个铁原子与之对应，应有多少氧原子？",
+                "text_zh": "某种铁的氧化物中，每三个铁原子对应四个氧原子，若有六个铁原子与之对应，应有多少氧原子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "铝在常温下能形成氧化膜",
-                  "B": "铝在常温下不能形成氧化膜"
+                  "A": "八个氧原子",
+                  "B": "四个氧原子"
                 }
               },
               {
@@ -5443,14 +5443,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铝制品耐腐蚀能否说明铝化学性质不活泼？",
-                "text_zh": "铝制品耐腐蚀能否说明铝化学性质不活泼？",
+                "prompt_zh": "同种金属一片表面有致密薄层，另一片没有。比较它们与酸反应的快慢，应留意什么差异？",
+                "text_zh": "同种金属一片表面有致密薄层，另一片没有。比较它们与酸反应的快慢，应留意什么差异？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "耐腐蚀不能说明铝不活泼",
-                  "B": "耐腐蚀能说明铝不活泼"
+                  "A": "酸能否直接接触金属",
+                  "B": "金属原子的质子数"
                 }
               },
               {
@@ -6892,14 +6892,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "锌和稀硫酸生成氢气和硫酸锌，反应物中有几种单质？",
-                "text_zh": "锌和稀硫酸生成氢气和硫酸锌，反应物中有几种单质？",
+                "prompt_zh": "若反应前有两种物质参加，反应后只生成一种物质，应从哪一点识别化合反应？",
+                "text_zh": "若反应前有两种物质参加，反应后只生成一种物质，应从哪一点识别化合反应？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "锌与稀硫酸中有1种单质",
-                  "B": "锌与稀硫酸中有2种单质"
+                  "A": "多种反应物合为一种产物",
+                  "B": "反应过程中是否放出热量"
                 }
               },
               {
@@ -8336,14 +8336,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "能否根据金属排在氢前就推断它遇硝酸一定放出氢气？",
-                "text_zh": "能否根据金属排在氢前就推断它遇硝酸一定放出氢气？",
+                "prompt_zh": "某金属与稀盐酸反应生成氯化物和一种单质气体，该气体的元素组成应怎样判断？",
+                "text_zh": "某金属与稀盐酸反应生成氯化物和一种单质气体，该气体的元素组成应怎样判断？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "排在氢前能保证遇硝酸放氢",
-                  "B": "排在氢前不能保证遇硝酸放氢"
+                  "A": "看金属的相对原子质量",
+                  "B": "看未进入盐中的元素"
                 }
               },
               {
@@ -9457,14 +9457,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铝片在稀盐酸中除去氧化膜后，出现的气泡主要是什么？",
-                "text_zh": "铝片在稀盐酸中除去氧化膜后，出现的气泡主要是什么？",
+                "prompt_zh": "密闭刚性容器中气体总量不变时，若只升高温度，容器内的气体压强会怎样？",
+                "text_zh": "密闭刚性容器中气体总量不变时，若只升高温度，容器内的气体压强会怎样？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧化膜除去后放出氢气",
-                  "B": "氧化膜除去后放出氧气"
+                  "A": "气体压强增大",
+                  "B": "气体压强减小"
                 }
               },
               {
@@ -10578,14 +10578,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "铜、银、金中活动性最弱的是谁？",
-                "text_zh": "铜、银、金中活动性最弱的是谁？",
+                "prompt_zh": "某金属能迅速与冷水反应，用它分析水溶液里的置换现象，若只看盐的成分，会漏掉什么因素？",
+                "text_zh": "某金属能迅速与冷水反应，用它分析水溶液里的置换现象，若只看盐的成分，会漏掉什么因素？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "铜",
-                  "B": "金"
+                  "A": "溶液中盐的质量分数",
+                  "B": "溶剂也可能参与反应"
                 }
               },
               {
@@ -13472,14 +13472,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两种金属都不能从稀盐酸中置换出氢，能否仅据此判断谁更活泼？",
-                "text_zh": "两种金属都不能从稀盐酸中置换出氢，能否仅据此判断谁更活泼？",
+                "prompt_zh": "已知甲能置换出乙，丙能置换出甲，按常见金属活动性判断，三者中谁最活泼？",
+                "text_zh": "已知甲能置换出乙，丙能置换出甲，按常见金属活动性判断，三者中谁最活泼？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "都不置换氢能确定二者强弱",
-                  "B": "都不置换氢不能确定二者强弱"
+                  "A": "金属甲",
+                  "B": "金属丙"
                 }
               },
               {
@@ -14593,14 +14593,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同种酸的浓度不同，是否会干扰金属反应速率的比较？",
-                "text_zh": "同种酸的浓度不同，是否会干扰金属反应速率的比较？",
+                "prompt_zh": "两片金属只有表面覆盖层厚度不同，若其中一片开始冒泡较晚，能否直接判断它的活动性较弱？",
+                "text_zh": "两片金属只有表面覆盖层厚度不同，若其中一片开始冒泡较晚，能否直接判断它的活动性较弱？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "浓度不同不会干扰比较",
-                  "B": "浓度不同会干扰比较"
+                  "A": "冒泡较晚就能断定较弱",
+                  "B": "还要排除表面层的干扰"
                 }
               },
               {
@@ -15714,14 +15714,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "产氢质量随时间的曲线，起始斜率反映什么？",
-                "text_zh": "产氢质量随时间的曲线，起始斜率反映什么？",
+                "prompt_zh": "等质量的两种金属样品都由原子直接构成，若甲原子质量较小，哪个样品含的原子数较多？",
+                "text_zh": "等质量的两种金属样品都由原子直接构成，若甲原子质量较小，哪个样品含的原子数较多？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "总产气量",
-                  "B": "初始产气速率"
+                  "A": "乙样品较多",
+                  "B": "甲样品较多"
                 }
               },
               {
@@ -17483,14 +17483,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "锌足量且铜银盐都反应完全，溶液中主要是哪种硝酸盐？",
-                "text_zh": "锌足量且铜银盐都反应完全，溶液中主要是哪种硝酸盐？",
+                "prompt_zh": "若一种金属能从两种不同的盐溶液中分别置换出另两种金属，能否只凭这条记录给被置换的两种金属排序？",
+                "text_zh": "若一种金属能从两种不同的盐溶液中分别置换出另两种金属，能否只凭这条记录给被置换的两种金属排序？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "硝酸锌",
-                  "B": "硝酸银"
+                  "A": "两者之间还缺比较证据",
+                  "B": "两者被置换说明一样活泼"
                 }
               },
               {
@@ -18616,14 +18616,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "锌与硝酸银、硝酸铜混合液充分反应后，银离子未反应完，按分步模型滤渣主要是什么？",
-                "text_zh": "锌与硝酸银、硝酸铜混合液充分反应后，银离子未反应完，按分步模型滤渣主要是什么？",
+                "prompt_zh": "活泼金属与较不活泼金属的盐溶液充分反应后，活泼金属仍有剩余，在不考虑副反应的模型中，盐溶液中原有金属离子还会大量剩余吗？",
+                "text_zh": "活泼金属与较不活泼金属的盐溶液充分反应后，活泼金属仍有剩余，在不考虑副反应的模型中，盐溶液中原有金属离子还会大量剩余吗？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "滤渣主要是银",
-                  "B": "滤渣主要是锌"
+                  "A": "已基本被消耗",
+                  "B": "仍按原量保留"
                 }
               },
               {
@@ -21071,14 +21071,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "给铁与四氧化三铁的混合物加稀盐酸，能放出氢气的是谁？",
-                "text_zh": "给铁与四氧化三铁的混合物加稀盐酸，能放出氢气的是谁？",
+                "prompt_zh": "混合样品中一种成分能与试剂生成红色固体，另一种成分不反应，观察到红色固体能说明什么？",
+                "text_zh": "混合样品中一种成分能与试剂生成红色固体，另一种成分不反应，观察到红色固体能说明什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "四氧化三铁",
-                  "B": "铁"
+                  "A": "样品只含能反应的成分",
+                  "B": "样品含能反应的成分"
                 }
               },
               {
@@ -22192,14 +22192,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "水面覆盖油层的主要作用是什么？",
-                "text_zh": "水面覆盖油层的主要作用是什么？",
+                "prompt_zh": "若要比较光照对材料变化的影响，两组材料所处环境的湿度应怎样安排？",
+                "text_zh": "若要比较光照对材料变化的影响，两组材料所处环境的湿度应怎样安排？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "水面油层可隔绝空气",
-                  "B": "水面油层可提供氧气"
+                  "A": "湿度尽量相同",
+                  "B": "湿度同时改变"
                 }
               },
               {
@@ -23313,14 +23313,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "回收废钢铁对金属资源保护有什么作用？",
-                "text_zh": "回收废钢铁对金属资源保护有什么作用？",
+                "prompt_zh": "在钢材表面涂油和把另一种金属掺入钢材，哪一种方式会改变材料内部的成分？",
+                "text_zh": "在钢材表面涂油和把另一种金属掺入钢材，哪一种方式会改变材料内部的成分？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "减少新矿开采",
-                  "B": "增加矿石消耗"
+                  "A": "加入另一种金属",
+                  "B": "在钢材表面涂油"
                 }
               },
               {
@@ -24434,14 +24434,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "密闭容器中铁粉氧化并冷却到原温度后，气压通常怎样？",
-                "text_zh": "密闭容器中铁粉氧化并冷却到原温度后，气压通常怎样？",
+                "prompt_zh": "把一块固体分成许多小块而不损失物质，哪些表面会多出来？",
+                "text_zh": "把一块固体分成许多小块而不损失物质，哪些表面会多出来？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "铁粉氧化冷却后气压升高",
-                  "B": "铁粉氧化冷却后气压降低"
+                  "A": "原来已有的外表面",
+                  "B": "原来在内部的断面"
                 }
               },
               {

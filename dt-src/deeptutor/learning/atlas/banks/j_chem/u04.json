@@ -959,14 +959,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常规净水过程中，先絮凝沉降还是先做末端消毒？",
-                "text_zh": "常规净水过程中，先絮凝沉降还是先做末端消毒？",
+                "prompt_zh": "一份水清澈透明，但蒸干后留下少量盐类固体。根据这条记录可知什么？",
+                "text_zh": "一份水清澈透明，但蒸干后留下少量盐类固体。根据这条记录可知什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "先做末端消毒",
-                  "B": "先絮凝沉降"
+                  "A": "所有杂质都已被除去",
+                  "B": "水里还含有可溶物质"
                 }
               },
               {
@@ -2080,14 +2080,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常规活性炭过滤后硬水是否一定变成软水？",
-                "text_zh": "常规活性炭过滤后硬水是否一定变成软水？",
+                "prompt_zh": "浑水中的细小颗粒聚成絮状物后沉降，哪项指标的变化最能直接反映这一效果？",
+                "text_zh": "浑水中的细小颗粒聚成絮状物后沉降，哪项指标的变化最能直接反映这一效果？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "活性炭过滤后不一定是软水",
-                  "B": "活性炭过滤后一定是软水"
+                  "A": "水的浑浊程度",
+                  "B": "水中可溶盐的含量"
                 }
               },
               {
@@ -3201,14 +3201,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "仅做简易过滤的河水能否因外观清澈就直接饮用？",
-                "text_zh": "仅做简易过滤的河水能否因外观清澈就直接饮用？",
+                "prompt_zh": "若废水中的一种污染物既未分离也未转化，只向废水中加水稀释，污染物的总量怎样变化？",
+                "text_zh": "若废水中的一种污染物既未分离也未转化，只向废水中加水稀释，污染物的总量怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "外观清澈不能说明可直接饮用",
-                  "B": "外观清澈能说明可直接饮用"
+                  "A": "总量不变",
+                  "B": "总量降低"
                 }
               },
               {
@@ -4322,14 +4322,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "玻璃棒下端应轻靠漏斗中哪一侧滤纸？",
-                "text_zh": "玻璃棒下端应轻靠漏斗中哪一侧滤纸？",
+                "prompt_zh": "过滤时若混合物从滤纸和漏斗壁之间流下，液体中的不溶物可能沿哪条路径进入滤液？",
+                "text_zh": "过滤时若混合物从滤纸和漏斗壁之间流下，液体中的不溶物可能沿哪条路径进入滤液？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "单层一侧",
-                  "B": "三层一侧"
+                  "A": "先全部溶于水再析出",
+                  "B": "绕过滤纸直接流下"
                 }
               },
               {
@@ -5443,14 +5443,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "生活中常用什么方法降低暂时硬水的硬度？",
-                "text_zh": "生活中常用什么方法降低暂时硬水的硬度？",
+                "prompt_zh": "一份水中含有可溶的钙盐，把水变成蒸气与原液分开，若没有液滴夹带，钙盐主要在哪一部分？",
+                "text_zh": "一份水中含有可溶的钙盐，把水变成蒸气与原液分开，若没有液滴夹带，钙盐主要在哪一部分？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "煮沸",
-                  "B": "静置"
+                  "A": "留在原容器内",
+                  "B": "进入冷凝水中"
                 }
               },
               {
@@ -6564,14 +6564,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "冷凝水由哪里进入直形冷凝管的夹套？",
-                "text_zh": "冷凝水由哪里进入直形冷凝管的夹套？",
+                "prompt_zh": "两杯水分别混有细沙和已溶解的糖，充分静置后，哪杯底部更可能出现沉积物？",
+                "text_zh": "两杯水分别混有细沙和已溶解的糖，充分静置后，哪杯底部更可能出现沉积物？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "冷却水从上口进入夹套",
-                  "B": "冷却水从下口进入夹套"
+                  "A": "溶有糖的一杯",
+                  "B": "混有细沙的一杯"
                 }
               },
               {
@@ -7685,14 +7685,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氢气点燃前必须先确认什么？",
-                "text_zh": "氢气点燃前必须先确认什么？",
+                "prompt_zh": "有两种均不与水反应的气体，甲在水中极易溶解，乙很难溶解。相同条件下哪种通过水时损失较小？",
+                "text_zh": "有两种均不与水反应的气体，甲在水中极易溶解，乙很难溶解。相同条件下哪种通过水时损失较小？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "纯度",
-                  "B": "密度"
+                  "A": "气体乙",
+                  "B": "气体甲"
                 }
               },
               {
@@ -8835,14 +8835,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "电解水时相同条件下哪一极的气体体积较大？",
-                "text_zh": "电解水时相同条件下哪一极的气体体积较大？",
+                "prompt_zh": "把两份无色气体的检验记录作比较，若只有一份能使带火星的木条重新燃烧，这两份气体的哪种性质有差别？",
+                "text_zh": "把两份无色气体的检验记录作比较，若只有一份能使带火星的木条重新燃烧，这两份气体的哪种性质有差别？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "电源正极一侧气体较多",
-                  "B": "电源负极一侧气体较多"
+                  "A": "本身颜色",
+                  "B": "助燃能力"
                 }
               },
               {
@@ -10360,14 +10360,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "某电极消耗一部分生成的氧气，收集到的氧气量怎样？",
-                "text_zh": "某电极消耗一部分生成的氧气，收集到的氧气量怎样？",
+                "prompt_zh": "两份气体原来的体积为60 mL和30 mL，若前一份损失15 mL，后一份无损失，剩余体积比是多少？",
+                "text_zh": "两份气体原来的体积为60 mL和30 mL，若前一份损失15 mL，后一份无损失，剩余体积比是多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧被消耗使收集量偏大",
-                  "B": "氧被消耗使收集量偏小"
+                  "A": "二比一",
+                  "B": "三比二"
                 }
               },
               {
@@ -11481,14 +11481,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "由两种元素组成且一种为氧的化合物叫什么？",
-                "text_zh": "由两种元素组成且一种为氧的化合物叫什么？",
+                "prompt_zh": "氧气与臭氧都只含氧元素。若把它们装进同一瓶内，判断瓶中物质的类别还需确认哪一点？",
+                "text_zh": "氧气与臭氧都只含氧元素。若把它们装进同一瓶内，判断瓶中物质的类别还需确认哪一点？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氧化物",
-                  "B": "单质"
+                  "A": "有几种不同的物质",
+                  "B": "元素的原子序数"
                 }
               },
               {
@@ -12601,14 +12601,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "过氧化氢含哪两种元素？",
-                "text_zh": "过氧化氢含哪两种元素？",
+                "prompt_zh": "水和过氧化氢都含氧，按氧化物定义，组成它们的元素除氧外各有几种？",
+                "text_zh": "水和过氧化氢都含氧，按氧化物定义，组成它们的元素除氧外各有几种？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "氢和氯",
-                  "B": "氢和氧"
+                  "A": "另有两种元素",
+                  "B": "另有一种元素"
                 }
               },
               {
@@ -13722,14 +13722,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "只含同一种元素的样品是否必定只有一种物质？",
-                "text_zh": "只含同一种元素的样品是否必定只有一种物质？",
+                "prompt_zh": "微观图中每个分子都由两个不同颜色的原子组成，所有分子相同，按元素种类看应归入哪一类？",
+                "text_zh": "微观图中每个分子都由两个不同颜色的原子组成，所有分子相同，按元素种类看应归入哪一类？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "元素相同不一定只有一种物质",
-                  "B": "元素相同一定只有一种物质"
+                  "A": "属于化合物",
+                  "B": "属于单质"
                 }
               },
               {
@@ -14845,14 +14845,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "甲烷的化学式CH₄表示它由几种元素组成？",
-                "text_zh": "甲烷的化学式CH₄表示它由几种元素组成？",
+                "prompt_zh": "一个二氧化硫分子含一个硫原子和两个氧原子，两个这样的分子共有几个原子？",
+                "text_zh": "一个二氧化硫分子含一个硫原子和两个氧原子，两个这样的分子共有几个原子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "2种",
-                  "B": "5种"
+                  "A": "六个原子",
+                  "B": "四个原子"
                 }
               },
               {
@@ -15966,14 +15966,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "H₂中的右下角2表示什么？",
-                "text_zh": "H₂中的右下角2表示什么？",
+                "prompt_zh": "在化学符号中，若要表示一个这个粒子所带的电荷，标记应写在哪里？",
+                "text_zh": "在化学符号中，若要表示一个这个粒子所带的电荷，标记应写在哪里？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "一个分子有两个氢原子",
-                  "B": "表示有两个独立的氢分子"
+                  "A": "粒子符号的右上方",
+                  "B": "粒子符号的右下方"
                 }
               },
               {
@@ -17087,14 +17087,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个氧原子应怎样写？",
-                "text_zh": "两个氧原子应怎样写？",
+                "prompt_zh": "一种双原子分子中有两个同种原子。若在其化学式前写数字4，共表示几个原子？",
+                "text_zh": "一种双原子分子中有两个同种原子。若在其化学式前写数字4，共表示几个原子？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "2O",
-                  "B": "O₂"
+                  "A": "八个原子",
+                  "B": "四个原子"
                 }
               },
               {
@@ -18208,14 +18208,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "硫酸盐中硫酸根通常显几价？",
-                "text_zh": "硫酸盐中硫酸根通常显几价？",
+                "prompt_zh": "某原子团与一个带一个单位负电荷的氯离子组成电中性的化学式单位，这个原子团应带什么电荷？",
+                "text_zh": "某原子团与一个带一个单位负电荷的氯离子组成电中性的化学式单位，这个原子团应带什么电荷？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "硫酸根显−1价",
-                  "B": "硫酸根显−2价"
+                  "A": "一个单位负电荷",
+                  "B": "一个单位正电荷"
                 }
               },
               {
@@ -19382,14 +19382,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "高锰酸钾中钾显+1价、氧显−2价，锰显几价？",
-                "text_zh": "高锰酸钾中钾显+1价、氧显−2价，锰显几价？",
+                "prompt_zh": "一个化学式中，每个金属原子对应三个显负一价的氯原子，该金属元素显几价？",
+                "text_zh": "一个化学式中，每个金属原子对应三个显负一价的氯原子，该金属元素显几价？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "+6价",
-                  "B": "+7价"
+                  "A": "正一价",
+                  "B": "正三价"
                 }
               },
               {
@@ -20550,14 +20550,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "写氯离子符号时，右上角的数字1通常怎样处理？",
-                "text_zh": "写氯离子符号时，右上角的数字1通常怎样处理？",
+                "prompt_zh": "某元素符号的右上方标有一个负号，按常用书写规则，它直接表示什么？",
+                "text_zh": "某元素符号的右上方标有一个负号，按常用书写规则，它直接表示什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "保留",
-                  "B": "省略"
+                  "A": "元素在物质中的化合价",
+                  "B": "这个粒子所带的电荷"
                 }
               },
               {
@@ -23613,14 +23613,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "三价铝离子与硫酸根形成化合物，二者个数比为多少？",
-                "text_zh": "三价铝离子与硫酸根形成化合物，二者个数比为多少？",
+                "prompt_zh": "某原子核中有十三个质子，核外只剩十个电子，正电荷总量比负电荷总量多多少个基本电荷？",
+                "text_zh": "某原子核中有十三个质子，核外只剩十个电子，正电荷总量比负电荷总量多多少个基本电荷？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "铝离子与硫酸根的个数比为2∶3",
-                  "B": "铝离子与硫酸根的个数比为3∶2"
+                  "A": "多三个",
+                  "B": "多十个"
                 }
               },
               {

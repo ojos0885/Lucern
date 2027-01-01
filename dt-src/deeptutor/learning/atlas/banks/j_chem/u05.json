@@ -968,14 +968,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "质量守恒的微观依据是哪些粒子种类、数目和质量不变？",
-                "text_zh": "质量守恒的微观依据是哪些粒子种类、数目和质量不变？",
+                "prompt_zh": "一种物质分解时只产生固体和气体，收集到8 g固体与3 g气体，实际分解了多少原料？",
+                "text_zh": "一种物质分解时只产生固体和气体，收集到8 g固体与3 g气体，实际分解了多少原料？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "分子",
-                  "B": "原子"
+                  "A": "5 g",
+                  "B": "11 g"
                 }
               },
               {
@@ -2096,14 +2096,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "密闭容器内铜与氧气加热反应，冷却后称整个装置，质量怎样？",
-                "text_zh": "密闭容器内铜与氧气加热反应，冷却后称整个装置，质量怎样？",
+                "prompt_zh": "一块金属在氧气中生成固体氧化物，若没有任何物质损失，生成物的质量应等于哪一项？",
+                "text_zh": "一块金属在氧气中生成固体氧化物，若没有任何物质损失，生成物的质量应等于哪一项？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "冷却后装置总质量增大",
-                  "B": "冷却后装置总质量不变"
+                  "A": "反应前金属和整瓶氧气的总质量",
+                  "B": "参加反应的金属和氧气的总质量"
                 }
               },
               {
@@ -3290,14 +3290,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若排开空气的体积增大，所受空气浮力怎样？",
-                "text_zh": "若排开空气的体积增大，所受空气浮力怎样？",
+                "prompt_zh": "一套装置里有两个相通的容器，反应后气体从甲进入乙，称量哪一部分能排除气体转移的影响？",
+                "text_zh": "一套装置里有两个相通的容器，反应后气体从甲进入乙，称量哪一部分能排除气体转移的影响？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "空气浮力增大",
-                  "B": "空气浮力减小"
+                  "A": "甲乙两容器和其中全部物质",
+                  "B": "只称甲容器和其中剩余物质"
                 }
               },
               {
@@ -4435,14 +4435,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "加热高锰酸钾后剩余固体减轻，逸出了什么？",
-                "text_zh": "加热高锰酸钾后剩余固体减轻，逸出了什么？",
+                "prompt_zh": "一支蜡烛燃烧一会儿质量减小，核对反应总质量还要把哪些物质计入？",
+                "text_zh": "一支蜡烛燃烧一会儿质量减小，核对反应总质量还要把哪些物质计入？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "加热时逸出氢气",
-                  "B": "加热时逸出氧气"
+                  "A": "剩余石蜡和原来的烛芯",
+                  "B": "消耗的氧气和逸出的产物"
                 }
               },
               {
@@ -5564,14 +5564,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "判断发生化学变化时，物质种类是否改变？",
-                "text_zh": "判断发生化学变化时，物质种类是否改变？",
+                "prompt_zh": "一个化学反应的微观图中，分子总数由三个变成两个，哪一项仍必须相同？",
+                "text_zh": "一个化学反应的微观图中，分子总数由三个变成两个，哪一项仍必须相同？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "化学变化中物质种类改变",
-                  "B": "化学变化中物质种类不变"
+                  "A": "每种原子的总数",
+                  "B": "每种分子的个数"
                 }
               },
               {
@@ -7424,14 +7424,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "氢气燃烧时实际消耗的氢气和氧气质量比是多少？",
-                "text_zh": "氢气燃烧时实际消耗的氢气和氧气质量比是多少？",
+                "prompt_zh": "分解反应中两种产物的质量比固定为三比二，若只生成这两种产物，25 g原料完全分解可得第一种产物多少？",
+                "text_zh": "分解反应中两种产物的质量比固定为三比二，若只生成这两种产物，25 g原料完全分解可得第一种产物多少？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "消耗的氢氧质量比为2∶1",
-                  "B": "消耗的氢氧质量比为1∶8"
+                  "A": "10 g",
+                  "B": "15 g"
                 }
               },
               {
@@ -8547,14 +8547,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "碳酸钙分解为氧化钙和二氧化碳，通常应标什么条件？",
-                "text_zh": "碳酸钙分解为氧化钙和二氧化碳，通常应标什么条件？",
+                "prompt_zh": "若把水分子中的氧原子数由一个改为两个，氢原子数仍为两个，改后的化学式表示什么？",
+                "text_zh": "若把水分子中的氧原子数由一个改为两个，氢原子数仍为两个，改后的化学式表示什么？",
                 "sub_answer_type": "choice",
                 "sub_expected": "B",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "常温",
-                  "B": "高温"
+                  "A": "原有物质的两个分子",
+                  "B": "一种组成不同的物质"
                 }
               },
               {
@@ -10730,14 +10730,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "常温下铜和稀盐酸能否按置换关系放出氢气？",
-                "text_zh": "常温下铜和稀盐酸能否按置换关系放出氢气？",
+                "prompt_zh": "某反应的反应物全是固体，生成物中有一种气体。用初中常用气体符号时应检查哪一项？",
+                "text_zh": "某反应的反应物全是固体，生成物中有一种气体。用初中常用气体符号时应检查哪一项？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "铜不能从稀盐酸中置换出氢气",
-                  "B": "铜能从稀盐酸中置换出氢气"
+                  "A": "反应前有无气体参加",
+                  "B": "该气体是否比空气重"
                 }
               },
               {
@@ -12170,14 +12170,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "一个分子由两种颜色代表的不同元素原子组成，属于哪类物质的分子？",
-                "text_zh": "一个分子由两种颜色代表的不同元素原子组成，属于哪类物质的分子？",
+                "prompt_zh": "示意图显示反应前有五个甲分子，反应结束还剩两个，实际参加反应的甲分子有几个？",
+                "text_zh": "示意图显示反应前有五个甲分子，反应结束还剩两个，实际参加反应的甲分子有几个？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "这是化合物的分子",
-                  "B": "这是单质的分子"
+                  "A": "三个",
+                  "B": "五个"
                 }
               },
               {
@@ -13603,14 +13603,14 @@
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "二氧化碳和氢气合成甲醇和水，每形成一个甲醇分子需几个二氧化碳分子？",
-                "text_zh": "二氧化碳和氢气合成甲醇和水，每形成一个甲醇分子需几个二氧化碳分子？",
+                "prompt_zh": "某氧化物中氧显负二价，同一元素原子结合的氧原子数从一个增至两个，这种元素的正价怎样变化？",
+                "text_zh": "某氧化物中氧显负二价，同一元素原子结合的氧原子数从一个增至两个，这种元素的正价怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_expected": "A",
                 "sub_checker": "choice.exact_with_misconception",
                 "sub_options": {
-                  "A": "需1个二氧化碳分子",
-                  "B": "需2个二氧化碳分子"
+                  "A": "正价升高",
+                  "B": "正价降低"
                 }
               },
               {
