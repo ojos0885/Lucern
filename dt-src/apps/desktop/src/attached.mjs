@@ -434,14 +434,16 @@ async function boot() {
   let prepared;
   try {
     if (quitting) return;
-    if (await desktopBackup.recover()) return;
+    // Shutdown can finish its admission drain while recovery is still pending.
+    if (await desktopBackup.recover() || quitting) return;
     admission ??= helper('--services');
     const state = await admission;
+    if (quitting) return;
     if (Number.isInteger(state?.backend) && state.backend > 0 && state.backend <= 65535) {
       backendOrigin = 'http://127.0.0.1:' + state.backend;
     }
     const backendReady = waitForBackendHealth(state.backend, state.warmup?.instance);
-    void backendReady.then(ready => { if (ready) return markStartup("backend"); }).catch(() => {});
+    void backendReady.then(ready => { if (ready && !quitting) return markStartup("backend"); }).catch(() => {});
     if (quitting) return;
     for (const port of [state.frontend, state.splash]) {
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid local port');
@@ -457,12 +459,17 @@ async function boot() {
     const [ownedHealth, front] = state.native_probe ? await Promise.all([
       backendReady, prepared?.available ?? waitForLearningPage(chat, untilQuit(12000)),
     ]) : [];
+    if (quitting) {
+      prepared?.release(false);
+      return;
+    }
     const directlyReady = Boolean(ownedHealth && front);
     if (state.url === chat || directlyReady) {
       await visitLearning(chat, state.warmup, state.warmup?.instance ? ownedHealth?.auth_enabled : undefined, prepared);
     } else if (splashWindow && !splashWindow.isDestroyed()) {
       prepared?.release(false);
       if (state.native_probe) await helper('--startup-page');
+      if (quitting) return;
       let entryReady = false;
       try {
         const probe = await fetch(new URL('/api/entry-state', state.url).href, {
@@ -473,6 +480,7 @@ async function boot() {
           entryReady = Boolean(s?.reachable && (s.learning_ready || ((s.status === 'ready' || s.status === 'skipped') && s.frontend_ready)));
         } else void discardResponse(probe);
       } catch { /* Splash server may still be starting; fall back to status page. */ }
+      if (quitting) return;
       if (entryReady) {
         await visitLearning(chat, state.warmup);
         return;
@@ -509,6 +517,7 @@ async function boot() {
     admission = undefined;
     if (quitting) return;
     await log(error.message);
+    if (quitting) return;
     const parent = activeDialogParent();
     const response = await dialog.showMessageBox(parent, {type:'error', title:'Lucern',
       message:label('errorTitle'), detail:redactText(error.message), buttons:[label('retry'), label('cancel')], cancelId:1});
