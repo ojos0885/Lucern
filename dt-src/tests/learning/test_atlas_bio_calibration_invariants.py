@@ -4505,6 +4505,19 @@ def test_inheritance_hints_request_sample_spaces_and_lineages():
         assert any(all(w in tip for w in words) for tip in guide), (k, guide)
 
 
+def test_heredity_and_evolution_hints_preserve_the_observation_to_claim_step():
+    totals, problems = _bio_initial_choice_clues()
+    assert totals["u07"] == 5015
+    assert not problems["u07"], sorted(problems["u07"])[:6]
+    examples = {"t08.s3": ["两组", "条件"], "t11.s3": ["家系", "人群"], "t13.s3": ["交配", "育性"]}
+    for k, words in examples.items():
+        v = next(
+            row["spec"] for row in _rows("banks") if row["spec"]["sub_kc_id"] == "h_bio.u07." + k
+        )
+        guide = [st["hints"][0]["text_zh"] for st in v["steps"] + v["unseen_transfer"]["steps"]]
+        assert any(all(w in tip for w in words) for tip in guide), (k, guide)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
