@@ -1,5 +1,8 @@
 """Guard numeric domains in displayed Calc300 formulas after the answer simplified away."""
 
+from fractions import Fraction
+import random
+
 import pytest
 
 from deeptutor.services.practice.calc_drill import DEFAULT_UGLY_FILTER as clean
@@ -104,3 +107,53 @@ def test_variable_domains_and_endpoint_notation_stay_valid(raw):
 def test_missing_arguments_and_zero_operands(bad, good):
     assert clean.is_clean_latex(good)
     assert not clean.is_clean_latex(bad)
+
+
+def _signed_decimal(rng: random.Random, *, nonzero: bool = False) -> tuple[str, Fraction]:
+    number = rng.choice([0, 0, 1, -1, 10, -10, 100, 1000, rng.randint(-999, 999)])
+    if nonzero and not number:
+        number = rng.choice([-1, 2, 3])
+    precision = rng.randint(0, 3)
+    digits = str(abs(number)).rjust(precision + 1, "0")
+    body = (digits[:-precision] + "." + digits[-precision:]) if precision else digits
+    if precision and body.startswith("0.") and rng.randrange(2):
+        body = body[1:]
+    elif not precision and rng.randrange(2):
+        body += "."
+    sign = "-" if number < 0 else rng.choice(["", "+", "-"] if not number else ["", "+"])
+    return sign + body, Fraction(number, 10**precision)
+
+
+def _signed_literal(rng: random.Random) -> tuple[str, Fraction]:
+    numerator, a = _signed_decimal(rng)
+    if rng.randrange(2):
+        return numerator, a
+    denominator, b = _signed_decimal(rng, nonzero=True)
+    outer = rng.choice(["", "+", "-"])
+    command = rng.choice(["frac", "tfrac", "dfrac"])
+    return outer + "\\" + command + "{" + numerator + "}{" + denominator + "}", (
+        -a if outer == "-" else a
+    ) / b
+
+
+def test_rendered_literals_against_independent_rational_signs():
+    """Determine sign and zero from integers before rendering any TeX."""
+    rng = random.Random(3017227)
+    for i in range(5000):
+        body, value = _signed_literal(rng)
+        power = rng.choice([-4, -3, -1, 0, 1, 2, 3, 4, 6, 7])
+        forms = [
+            ("denominator", r"\frac{\sqrt{3}}{" + body + "}", value != 0),
+            ("logarithm", r"\ln\left(" + body + r"\right)", value > 0),
+            ("log_abs", r"\ln\left|" + body + r"\right|", value != 0),
+            ("base", r"\log_{" + body + "}(5)", value > 0 and value != 1),
+            ("log_argument", r"\log_{3}{" + body + "}", value > 0),
+            ("root", r"\sqrt{" + body + "}", value >= 0),
+            (
+                "degree",
+                r"\sqrt[" + str(power) + "]{" + body + "}",
+                power != 0 and (value >= 0 or power % 2 == 1) and (value != 0 or power > 0),
+            ),
+        ]
+        for name, raw, ok in forms:
+            assert clean.is_clean_latex(raw) is ok, (i, name, body, value, raw, ok)
