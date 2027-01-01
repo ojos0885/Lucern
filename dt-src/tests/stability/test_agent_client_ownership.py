@@ -84,3 +84,84 @@ async def test_routed_preflight_cannot_orphan_a_transport(monkeypatch, phase):
     assert message == {"role": "user", "content": "fixture"}
     await main.close()
     assert events[-1] == ("close", "primary")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["routed", "primed", "cancelled"])
+async def test_rejected_stream_iterator_releases_response_and_alternate(monkeypatch, phase):
+    from deeptutor.runtime.agentic import client
+
+    events = []
+
+    class Response:
+        def __aiter__(self):
+            events.append(("start", "iterator"))
+            if phase == "cancelled":
+                raise asyncio.CancelledError
+            raise ConnectionResetError("provider closed before the first frame")
+
+        async def aclose(self):
+            events.append(("close", "response"))
+
+    async def create(**kwargs):
+        return Response()
+
+    async def close_alternate():
+        events.append(("close", "alternate"))
+
+    expected = asyncio.CancelledError if phase == "cancelled" else ConnectionResetError
+    if phase == "routed":
+        primary = _routed_client(monkeypatch, create, events)
+        try:
+            with pytest.raises(expected):
+                await primary.chat.completions.create(model="primary", messages=[], stream=True)
+            assert ("close", "primary") not in events
+        finally:
+            await primary.close()
+    else:
+        with pytest.raises(expected):
+            await client._prime_failover_stream(Response(), on_close=close_alternate)
+    assert [e for e in events if e[1] != "primary"][-3:] == [
+        ("start", "iterator"),
+        ("close", "response"),
+        ("close", "alternate"),
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("read_first", [False, True])
+async def test_only_a_failover_chain_reads_ahead(monkeypatch, read_first):
+    from deeptutor.runtime.agentic import client
+
+    events = []
+    frame = SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="ok"))])
+
+    class Response:
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            events.append(("read", "response"))
+            return frame
+
+        async def aclose(self):
+            events.append(("close", "response"))
+
+    async def create(**kwargs):
+        return Response()
+
+    async def close_alternate():
+        events.append(("close", "alternate"))
+
+    if read_first:
+        stream = await client._prime_failover_stream(Response(), on_close=close_alternate)
+    else:
+        primary = _routed_client(monkeypatch, create, events)
+        stream = await primary.chat.completions.create(model="primary", messages=[], stream=True)
+    assert events.count(("read", "response")) == int(read_first)
+    assert await anext(stream) is frame
+    assert events.count(("read", "response")) == 1
+    await stream.aclose()
+    assert events[-2:] == [("close", "response"), ("close", "alternate")]
+    if not read_first:
+        await primary.close()

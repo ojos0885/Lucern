@@ -483,17 +483,19 @@ class _FailoverStream:
 async def _prime_failover_stream(
     raw_stream: Any,
     *,
+    read_first: bool = True,
     on_close: Callable[[], Awaitable[None]] | None = None,
     on_midstream_error: Callable[[Exception], None] | None = None,
 ) -> _FailoverStream:
-    """Pull until the first output chunk (or clean terminal/EOF) so pre-output failures fail over."""
+    """Own the response before acquiring its iterator. Only failover chains read ahead."""
     from deeptutor.core.stream_cleanup import close_stream
 
     primed: list[Any] = []
-    iterator = raw_stream.__aiter__()
+    iterator = None
     emitted_output = False
     try:
-        while True:
+        iterator = raw_stream.__aiter__()
+        while read_first:
             try:
                 chunk = await iterator.__anext__()
             except StopAsyncIteration:
@@ -509,7 +511,7 @@ async def _prime_failover_stream(
             if _chunk_is_terminal(chunk):
                 break
     except BaseException:
-        if iterator is not raw_stream:
+        if iterator is not None and iterator is not raw_stream:
             with contextlib.suppress(Exception):
                 await close_stream(iterator)
         with contextlib.suppress(Exception):
@@ -750,19 +752,14 @@ def build_openai_client(config: LLMClientConfig) -> Any:
                     await _close_resolved()
                 raise
 
-            if prime_stream:
+            if is_stream:
                 return await _prime_failover_stream(
                     result,
+                    read_first=prime_stream,
                     on_close=_close_resolved,
-                    on_midstream_error=_make_midstream_error_recorder(view),
-                )
-            if is_stream:
-                return _FailoverStream(
-                    [],
-                    result.__aiter__(),
-                    result,
-                    emitted_output=False,
-                    on_close=_close_resolved,
+                    on_midstream_error=_make_midstream_error_recorder(view)
+                    if prime_stream
+                    else None,
                 )
             with contextlib.suppress(Exception):
                 await _close_resolved()
