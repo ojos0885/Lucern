@@ -26,8 +26,8 @@
           "ok": "350",
           "w1": "10",
           "w2": "170",
-          "w3": "370",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-10$。"
+          "w3": "710",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-10^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 3,
@@ -35,8 +35,8 @@
           "ok": "345",
           "w1": "15",
           "w2": "165",
-          "w3": "375",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-15$。"
+          "w3": "705",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-15^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 4,
@@ -44,8 +44,8 @@
           "ok": "340",
           "w1": "20",
           "w2": "160",
-          "w3": "380",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-20$。"
+          "w3": "700",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-20^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 5,
@@ -53,8 +53,8 @@
           "ok": "335",
           "w1": "25",
           "w2": "155",
-          "w3": "385",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-25$。"
+          "w3": "695",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-25^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 6,
@@ -62,8 +62,8 @@
           "ok": "330",
           "w1": "30",
           "w2": "150",
-          "w3": "390",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-30$。"
+          "w3": "690",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-30^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 7,
@@ -71,8 +71,8 @@
           "ok": "325",
           "w1": "35",
           "w2": "145",
-          "w3": "395",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-35$。"
+          "w3": "685",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-35^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 8,
@@ -80,8 +80,8 @@
           "ok": "320",
           "w1": "40",
           "w2": "140",
-          "w3": "400",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-40$。"
+          "w3": "680",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-40^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 9,
@@ -89,8 +89,8 @@
           "ok": "315",
           "w1": "45",
           "w2": "135",
-          "w3": "405",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-45$。"
+          "w3": "675",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-45^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 10,
@@ -98,8 +98,8 @@
           "ok": "310",
           "w1": "50",
           "w2": "130",
-          "w3": "410",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-50$。"
+          "w3": "670",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-50^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 11,
@@ -107,8 +107,8 @@
           "ok": "305",
           "w1": "55",
           "w2": "125",
-          "w3": "415",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-55$。"
+          "w3": "665",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-55^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 12,
@@ -116,8 +116,8 @@
           "ok": "300",
           "w1": "60",
           "w2": "120",
-          "w3": "420",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-60$。"
+          "w3": "660",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-60^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 13,
@@ -125,8 +125,8 @@
           "ok": "295",
           "w1": "65",
           "w2": "115",
-          "w3": "425",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-65$。"
+          "w3": "655",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-65^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 14,
@@ -134,8 +134,8 @@
           "ok": "290",
           "w1": "70",
           "w2": "110",
-          "w3": "430",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-70$。"
+          "w3": "650",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-70^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 15,
@@ -143,8 +143,8 @@
           "ok": "285",
           "w1": "75",
           "w2": "105",
-          "w3": "435",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-75$。"
+          "w3": "645",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-75^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 16,
@@ -152,8 +152,8 @@
           "ok": "280",
           "w1": "80",
           "w2": "100",
-          "w3": "440",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-80$。"
+          "w3": "640",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-80^\\circ$，结果非负且严格小于一周。"
         },
         {
           "val_v": 17,
@@ -161,8 +161,8 @@
           "ok": "275",
           "w1": "85",
           "w2": "95",
-          "w3": "445",
-          "reason": "顺时针旋转后再逆时针转一整周，角度为 $360-85$。"
+          "w3": "635",
+          "reason": "顺时针转动用负角表示。加上一整周得到 $360^\\circ-85^\\circ$，结果非负且严格小于一周。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -172,46 +172,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t01.s1",
-          "prompt_zh": "两个角的终边相同，它们的差必属于哪个集合？",
-          "action_zh": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$。",
-          "why_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+          "prompt_zh": "两角终边相同的充要条件是角度差为哪个角的整数倍？",
+          "action_zh": "$360^\\circ$。",
+          "why_zh": "终边相同，意味着相差整周。多绕或少绕一整周，都能回到原来的射线上。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\{\\pi/2+2k\\pi\\mid k\\in\\mathbb Z\\}$",
-            "B": "$\\{(2k+1)\\pi\\mid k\\in\\mathbb Z\\}$",
-            "C": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$"
+            "A": "$720^\\circ$",
+            "B": "$180^\\circ$",
+            "C": "$360^\\circ$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_radian_deg_mix_formula",
-            "B": "sign_inversion"
+            "A": "domain_boundary_omitted",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反。",
-              "text_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反。"
+              "prompt_zh": "从同一条射线出发，最少转过多少正角能回到这条射线？",
+              "text_zh": "从同一条射线出发，最少转过多少正角能回到这条射线？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两角终边相同，它们的半角也一定终边相同吗？",
-              "text_zh": "两角终边相同，它们的半角也一定终边相同吗？",
+              "prompt_zh": "两个角相差一个周角，各自减半后终边方向如何？",
+              "text_zh": "两个角相差一个周角，各自减半后终边方向如何？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "完全相同",
+                "恰好相反"
               ],
-              "sub_expected": "否",
+              "sub_expected": "恰好相反",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$。整周旋转不改变终边，角度减半时整周会变为半周。",
-              "text_zh": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$。整周旋转不改变终边，角度减半时整周会变为半周。"
+              "prompt_zh": "$360^\\circ$。终边相同，意味着相差整周。多绕或少绕一整周，都能回到原来的射线上。",
+              "text_zh": "$360^\\circ$。终边相同，意味着相差整周。多绕或少绕一整周，都能回到原来的射线上。"
             }
           ]
         },
@@ -221,7 +221,7 @@
           "kc_id": "h_math.u04.t01.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+          "why_zh": "先按方向确定转角的符号。若题目给定一个半角，就先整体除以二，再考虑同终边角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -233,35 +233,35 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "sign_inversion",
-            "C": "hm_set_rep_var_confused",
-            "D": "hm_radian_deg_mix_formula"
+            "C": "domain_boundary_omitted",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
-              "text_zh": "整周旋转不改变终边，角度减半时整周会变为半周。"
+              "prompt_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？",
+              "text_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个角的终边相同，它们的差必属于哪个集合？",
-              "text_zh": "两个角的终边相同，它们的差必属于哪个集合？",
+              "prompt_zh": "两角终边相同的充要条件是角度差为哪个角的整数倍？",
+              "text_zh": "两角终边相同的充要条件是角度差为哪个角的整数倍？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\{\\pi/2+2k\\pi\\mid k\\in\\mathbb Z\\}$",
-                "$\\{(2k+1)\\pi\\mid k\\in\\mathbb Z\\}$",
-                "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$"
+                "$720^\\circ$",
+                "$180^\\circ$",
+                "$360^\\circ$"
               ],
-              "sub_expected": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$",
+              "sub_expected": "$360^\\circ$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -280,12 +280,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_set_rep_var_confused"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -305,19 +305,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_set_rep_var_confused"
+          "misconception_code": "domain_boundary_omitted"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+          "point_zh": "先按方向确定转角的符号。若题目给定一个半角，就先整体除以二，再考虑同终边角。",
           "required": true
         },
         {
@@ -327,7 +327,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反。",
+          "point_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？",
           "required": false
         }
       ],
@@ -345,11 +345,11 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "角 $\\alpha=780^\\circ$。与 $\\alpha/2$ 终边相同的角怎样表示？",
+        "stem_zh": "角 $\\alpha=780^\\circ$。与 $\\alpha/2$ 终边相同的所有角怎样表示？",
         "expected_answer": "$390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
         "final_answer": "$390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-        "action_zh": "先将给出的角度整体除以二，再把这个确定的半角加上整周数。",
-        "why_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+        "action_zh": "题目先给定了一个角。将它整体除以二得到 $390^\\circ$，再加上整周的整数倍，不能把同终边角之间的周期也减半。",
+        "why_zh": "先按方向确定转角的符号。若题目给定一个半角，就先整体除以二，再考虑同终边角。",
         "final_options": [
           {
             "key": "A",
@@ -358,17 +358,17 @@
           },
           {
             "key": "B",
-            "text": "$420^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-            "misconception_code": "hm_radian_deg_mix_formula"
+            "text": "$390^\\circ+180^\\circ k,\\ k\\in\\mathbb Z$",
+            "misconception_code": "domain_boundary_omitted"
           },
           {
             "key": "C",
-            "text": "$330^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-            "misconception_code": "hm_set_rep_var_confused"
+            "text": "$780^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "$390^\\circ+180^\\circ k,\\ k\\in\\mathbb Z$",
+            "text": "$-390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
             "misconception_code": "sign_inversion"
           }
         ],
@@ -377,45 +377,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t01.s1",
-            "prompt_zh": "两角终边相同，它们的半角也一定终边相同吗？",
-            "action_zh": "否。整周旋转不改变终边，角度减半时整周会变为半周。",
-            "why_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+            "prompt_zh": "两个角相差一个周角，各自减半后终边方向如何？",
+            "action_zh": "恰好相反。",
+            "why_zh": "把两个角同时除以二，它们的差也除以二。半周对应相反的射线。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "完全相同",
+              "B": "恰好相反"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "sign_inversion"
+              "A": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反",
-                "text_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反"
+                "prompt_zh": "先给两个角各乘二分之一，再计算它们的差。",
+                "text_zh": "先给两个角各乘二分之一，再计算它们的差。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个角的终边相同，它们的差必属于哪个集合？",
-                "text_zh": "两个角的终边相同，它们的差必属于哪个集合？",
+                "prompt_zh": "两角终边相同的充要条件是角度差为哪个角的整数倍？",
+                "text_zh": "两角终边相同的充要条件是角度差为哪个角的整数倍？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\{\\pi/2+2k\\pi\\mid k\\in\\mathbb Z\\}$",
-                  "$\\{(2k+1)\\pi\\mid k\\in\\mathbb Z\\}$",
-                  "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$"
+                  "$720^\\circ$",
+                  "$180^\\circ$",
+                  "$360^\\circ$"
                 ],
-                "sub_expected": "$\\{2k\\pi\\mid k\\in\\mathbb Z\\}$",
+                "sub_expected": "$360^\\circ$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。整周旋转不改变终边，角度减半时整周会变为半周。",
-                "text_zh": "否。整周旋转不改变终边，角度减半时整周会变为半周。"
+                "prompt_zh": "恰好相反。把两个角同时除以二，它们的差也除以二。半周对应相反的射线。",
+                "text_zh": "恰好相反。把两个角同时除以二，它们的差也除以二。半周对应相反的射线。"
               }
             ]
           },
@@ -423,48 +423,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u04.t01.s1",
-            "prompt_zh": "角 $\\alpha=780^\\circ$。与 $\\alpha/2$ 终边相同的角怎样表示？",
-            "action_zh": "先将给出的角度整体除以二，再把这个确定的半角加上整周数。",
-            "why_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+            "prompt_zh": "角 $\\alpha=780^\\circ$。与 $\\alpha/2$ 终边相同的所有角怎样表示？",
+            "action_zh": "题目先给定了一个角。将它整体除以二得到 $390^\\circ$，再加上整周的整数倍，不能把同终边角之间的周期也减半。",
+            "why_zh": "先按方向确定转角的符号。若题目给定一个半角，就先整体除以二，再考虑同终边角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-              "B": "$420^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-              "C": "$330^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
-              "D": "$390^\\circ+180^\\circ k,\\ k\\in\\mathbb Z$"
+              "B": "$390^\\circ+180^\\circ k,\\ k\\in\\mathbb Z$",
+              "C": "$780^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$",
+              "D": "$-390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_radian_deg_mix_formula",
-              "C": "hm_set_rep_var_confused",
+              "B": "domain_boundary_omitted",
+              "C": "formula_misapplied",
               "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
-                "text_zh": "整周旋转不改变终边，角度减半时整周会变为半周。"
+                "prompt_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？",
+                "text_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两角终边相同，它们的半角也一定终边相同吗？",
-                "text_zh": "两角终边相同，它们的半角也一定终边相同吗？",
+                "prompt_zh": "两个角相差一个周角，各自减半后终边方向如何？",
+                "text_zh": "两个角相差一个周角，各自减半后终边方向如何？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "完全相同",
+                  "恰好相反"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "恰好相反",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先将给出的角度整体除以二，再把这个确定的半角加上整周数。因此，答案为$390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$。",
-                "text_zh": "先将给出的角度整体除以二，再把这个确定的半角加上整周数。因此，答案为$390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$。"
+                "prompt_zh": "题目先给定了一个角。将它整体除以二得到 $390^\\circ$，再加上整周的整数倍，不能把同终边角之间的周期也减半。所以选 $390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$。",
+                "text_zh": "题目先给定了一个角。将它整体除以二得到 $390^\\circ$，再加上整周的整数倍，不能把同终边角之间的周期也减半。所以选 $390^\\circ+360^\\circ k,\\ k\\in\\mathbb Z$。"
               }
             ]
           }
@@ -472,17 +472,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "整周旋转不改变终边，角度减半时整周会变为半周。",
+            "point_zh": "先按方向确定转角的符号。若题目给定一个半角，就先整体除以二，再考虑同终边角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先将给出的角度整体除以二，再把这个确定的半角加上整周数。",
+            "point_zh": "题目先给定了一个角。将它整体除以二得到 $390^\\circ$，再加上整周的整数倍，不能把同终边角之间的周期也减半。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$60^\\circ$ 和 $420^\\circ$ 的终边相同，但 $30^\\circ$ 和 $210^\\circ$ 的终边相反。",
+            "point_zh": "转去整周后还剩多少度？所求是角的集合，还是指定范围中的一个角或一条射线？",
             "required": false
           }
         ],
@@ -4927,144 +4927,144 @@
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/2$。求 $\\sin(4\\pi+\\pi+\\alpha)$。",
           "ok": "-1/2",
           "w1": "1/2",
-          "w2": "2",
-          "w3": "-2",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/4",
+          "w3": "3/4",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 3,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/3$。求 $\\sin(6\\pi+\\pi+\\alpha)$。",
           "ok": "-1/3",
           "w1": "1/3",
-          "w2": "3",
-          "w3": "-3",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/9",
+          "w3": "8/9",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 4,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/4$。求 $\\sin(8\\pi+\\pi+\\alpha)$。",
           "ok": "-1/4",
           "w1": "1/4",
-          "w2": "4",
-          "w3": "-4",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/16",
+          "w3": "15/16",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 5,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/5$。求 $\\sin(10\\pi+\\pi+\\alpha)$。",
           "ok": "-1/5",
           "w1": "1/5",
-          "w2": "5",
-          "w3": "-5",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/25",
+          "w3": "24/25",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 6,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/6$。求 $\\sin(12\\pi+\\pi+\\alpha)$。",
           "ok": "-1/6",
           "w1": "1/6",
-          "w2": "6",
-          "w3": "-6",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/36",
+          "w3": "35/36",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 7,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/7$。求 $\\sin(14\\pi+\\pi+\\alpha)$。",
           "ok": "-1/7",
           "w1": "1/7",
-          "w2": "7",
-          "w3": "-7",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/49",
+          "w3": "48/49",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 8,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/8$。求 $\\sin(16\\pi+\\pi+\\alpha)$。",
           "ok": "-1/8",
           "w1": "1/8",
-          "w2": "8",
-          "w3": "-8",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/64",
+          "w3": "63/64",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 9,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/9$。求 $\\sin(18\\pi+\\pi+\\alpha)$。",
           "ok": "-1/9",
           "w1": "1/9",
-          "w2": "9",
-          "w3": "-9",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/81",
+          "w3": "80/81",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 10,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/10$。求 $\\sin(20\\pi+\\pi+\\alpha)$。",
           "ok": "-1/10",
           "w1": "1/10",
-          "w2": "10",
-          "w3": "-10",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/100",
+          "w3": "99/100",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 11,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/11$。求 $\\sin(22\\pi+\\pi+\\alpha)$。",
           "ok": "-1/11",
           "w1": "1/11",
-          "w2": "11",
-          "w3": "-11",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/121",
+          "w3": "120/121",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 12,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/12$。求 $\\sin(24\\pi+\\pi+\\alpha)$。",
           "ok": "-1/12",
           "w1": "1/12",
-          "w2": "12",
-          "w3": "-12",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/144",
+          "w3": "143/144",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 13,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/13$。求 $\\sin(26\\pi+\\pi+\\alpha)$。",
           "ok": "-1/13",
           "w1": "1/13",
-          "w2": "13",
-          "w3": "-13",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/169",
+          "w3": "168/169",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 14,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/14$。求 $\\sin(28\\pi+\\pi+\\alpha)$。",
           "ok": "-1/14",
           "w1": "1/14",
-          "w2": "14",
-          "w3": "-14",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/196",
+          "w3": "195/196",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 15,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/15$。求 $\\sin(30\\pi+\\pi+\\alpha)$。",
           "ok": "-1/15",
           "w1": "1/15",
-          "w2": "15",
-          "w3": "-15",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/225",
+          "w3": "224/225",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 16,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/16$。求 $\\sin(32\\pi+\\pi+\\alpha)$。",
           "ok": "-1/16",
           "w1": "1/16",
-          "w2": "16",
-          "w3": "-16",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/256",
+          "w3": "255/256",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         },
         {
           "val_v": 17,
           "sc": "设 $\\alpha$ 为锐角，$\\sin\\alpha=1/17$。求 $\\sin(34\\pi+\\pi+\\alpha)$。",
           "ok": "-1/17",
           "w1": "1/17",
-          "w2": "17",
-          "w3": "-17",
-          "reason": "减去整周角后得 $\\sin(\\pi+\\alpha)$，终边在第三象限，故为 $-\\sin\\alpha$。"
+          "w2": "1/289",
+          "w3": "288/289",
+          "reason": "去掉整周后，$\\sin(\\pi+\\alpha)=-\\sin\\alpha$。半周旋转使纵坐标变号。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5074,46 +5074,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t04.s1",
-          "prompt_zh": "单位圆上把角 $\\alpha$ 的终边绕原点转过 $\\pi$，对应点如何变化？",
-          "action_zh": "两坐标同时变号。",
-          "why_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+          "prompt_zh": "单位圆上的点 $(a,b)$ 绕原点转过半周后在哪里？",
+          "action_zh": "$(-a,-b)$。",
+          "why_zh": "转过半周得到关于原点对称的点，横纵坐标都变号。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两坐标同时变号",
-            "B": "仅纵坐标变号",
-            "C": "两坐标交换"
+            "A": "$(-a,-b)$",
+            "B": "$(a,-b)$",
+            "C": "$(-a,b)$"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "hm_trig_induction_sign",
-            "C": "hm_trig_quadrant_sign"
+            "C": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$。",
-              "text_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$。"
+              "prompt_zh": "半周旋转的中心在哪里？",
+              "text_zh": "半周旋转的中心在哪里？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "转过半周后，正切在有定义时保持不变吗？",
-              "text_zh": "转过半周后，正切在有定义时保持不变吗？",
+              "prompt_zh": "单位圆上的点 $(a,b)$ 关于横轴对称的点在哪里？",
+              "text_zh": "单位圆上的点 $(a,b)$ 关于横轴对称的点在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$(-a,b)$",
+                "$(a,-b)$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$(a,-b)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两坐标同时变号。单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
-              "text_zh": "两坐标同时变号。单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。"
+              "prompt_zh": "$(-a,-b)$。转过半周得到关于原点对称的点，横纵坐标都变号。",
+              "text_zh": "$(-a,-b)$。转过半周得到关于原点对称的点，横纵坐标都变号。"
             }
           ]
         },
@@ -5123,7 +5123,7 @@
           "kc_id": "h_math.u04.t04.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+          "why_zh": "整周旋转不改变终边。去掉整周后，分清旋转和轴对称，再读取横坐标或纵坐标。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5134,36 +5134,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_radian_deg_mix_formula",
-            "C": "hm_trig_induction_sign",
-            "D": "hm_trig_quadrant_sign"
+            "B": "hm_trig_induction_sign",
+            "C": "sign_inversion",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
-              "text_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。"
+              "prompt_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？",
+              "text_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "单位圆上把角 $\\alpha$ 的终边绕原点转过 $\\pi$，对应点如何变化？",
-              "text_zh": "单位圆上把角 $\\alpha$ 的终边绕原点转过 $\\pi$，对应点如何变化？",
+              "prompt_zh": "单位圆上的点 $(a,b)$ 绕原点转过半周后在哪里？",
+              "text_zh": "单位圆上的点 $(a,b)$ 绕原点转过半周后在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两坐标同时变号",
-                "仅纵坐标变号",
-                "两坐标交换"
+                "$(-a,-b)$",
+                "$(a,-b)$",
+                "$(-a,b)$"
               ],
-              "sub_expected": "两坐标同时变号",
+              "sub_expected": "$(-a,-b)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -5177,17 +5177,17 @@
         {
           "key": "B",
           "text": "{w3}",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5201,25 +5201,25 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "B",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+          "point_zh": "整周旋转不改变终边。去掉整周后，分清旋转和轴对称，再读取横坐标或纵坐标。",
           "required": true
         },
         {
@@ -5229,7 +5229,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$。",
+          "point_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？",
           "required": false
         }
       ],
@@ -5250,8 +5250,8 @@
         "stem_zh": "若 $\\cos x=1/2$，求 $\\cos(4\\pi-x)$。",
         "expected_answer": "1/2",
         "final_answer": "1/2",
-        "action_zh": "利用周期性和余弦的偶性，原式等于 $\\cos x$。",
-        "why_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+        "action_zh": "去掉整周后为 $\\cos(-x)$，余弦是偶函数，所以等于 $\\cos x$。",
+        "why_zh": "整周旋转不改变终边。去掉整周后，分清旋转和轴对称，再读取横坐标或纵坐标。",
         "final_options": [
           {
             "key": "A",
@@ -5260,18 +5260,18 @@
           },
           {
             "key": "B",
-            "text": "-2",
-            "misconception_code": "hm_radian_deg_mix_formula"
+            "text": "-1/2",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "-1/2",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "1/4",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "-1",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "3/4",
+            "misconception_code": "hm_trig_induction_sign"
           }
         ],
         "steps": [
@@ -5279,14 +5279,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t04.s1",
-            "prompt_zh": "转过半周后，正切在有定义时保持不变吗？",
-            "action_zh": "是。单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
-            "why_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+            "prompt_zh": "单位圆上的点 $(a,b)$ 关于横轴对称的点在哪里？",
+            "action_zh": "$(a,-b)$。",
+            "why_zh": "关于横轴对称，横坐标不变，纵坐标变号。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$(-a,b)$",
+              "B": "$(a,-b)$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -5296,28 +5296,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$",
-                "text_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$"
+                "prompt_zh": "两个点到横轴的距离相等，在轴的哪一侧？",
+                "text_zh": "两个点到横轴的距离相等，在轴的哪一侧？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "单位圆上把角 $\\alpha$ 的终边绕原点转过 $\\pi$，对应点如何变化？",
-                "text_zh": "单位圆上把角 $\\alpha$ 的终边绕原点转过 $\\pi$，对应点如何变化？",
+                "prompt_zh": "单位圆上的点 $(a,b)$ 绕原点转过半周后在哪里？",
+                "text_zh": "单位圆上的点 $(a,b)$ 绕原点转过半周后在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两坐标交换",
-                  "两坐标同时变号",
-                  "仅纵坐标变号"
+                  "$(-a,-b)$",
+                  "$(a,-b)$",
+                  "$(-a,b)$"
                 ],
-                "sub_expected": "两坐标同时变号",
+                "sub_expected": "$(-a,-b)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
-                "text_zh": "是。单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。"
+                "prompt_zh": "$(a,-b)$。关于横轴对称，横坐标不变，纵坐标变号。",
+                "text_zh": "$(a,-b)$。关于横轴对称，横坐标不变，纵坐标变号。"
               }
             ]
           },
@@ -5326,47 +5326,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t04.s1",
             "prompt_zh": "若 $\\cos x=1/2$，求 $\\cos(4\\pi-x)$。",
-            "action_zh": "利用周期性和余弦的偶性，原式等于 $\\cos x$。",
-            "why_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+            "action_zh": "去掉整周后为 $\\cos(-x)$，余弦是偶函数，所以等于 $\\cos x$。",
+            "why_zh": "整周旋转不改变终边。去掉整周后，分清旋转和轴对称，再读取横坐标或纵坐标。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "1/2",
-              "B": "-2",
-              "C": "-1/2",
-              "D": "-1"
+              "B": "-1/2",
+              "C": "1/4",
+              "D": "3/4"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_radian_deg_mix_formula",
-              "C": "hm_trig_induction_sign",
-              "D": "hm_trig_quadrant_sign"
+              "B": "sign_inversion",
+              "C": "formula_misapplied",
+              "D": "hm_trig_induction_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
-                "text_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。"
+                "prompt_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？",
+                "text_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "转过半周后，正切在有定义时保持不变吗？",
-                "text_zh": "转过半周后，正切在有定义时保持不变吗？",
+                "prompt_zh": "单位圆上的点 $(a,b)$ 关于横轴对称的点在哪里？",
+                "text_zh": "单位圆上的点 $(a,b)$ 关于横轴对称的点在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$(-a,b)$",
+                  "$(a,-b)$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$(a,-b)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "利用周期性和余弦的偶性，原式等于 $\\cos x$。因此，答案为$1/2$。",
-                "text_zh": "利用周期性和余弦的偶性，原式等于 $\\cos x$。因此，答案为$1/2$。"
+                "prompt_zh": "去掉整周后为 $\\cos(-x)$，余弦是偶函数，所以等于 $\\cos x$。所以选 1/2。",
+                "text_zh": "去掉整周后为 $\\cos(-x)$，余弦是偶函数，所以等于 $\\cos x$。所以选 1/2。"
               }
             ]
           }
@@ -5374,17 +5374,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "单位圆上横坐标是余弦，纵坐标是正弦，半周旋转使点关于原点对称。",
+            "point_zh": "整周旋转不改变终边。去掉整周后，分清旋转和轴对称，再读取横坐标或纵坐标。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "利用周期性和余弦的偶性，原式等于 $\\cos x$。",
+            "point_zh": "去掉整周后为 $\\cos(-x)$，余弦是偶函数，所以等于 $\\cos x$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin(\\pi+\\pi/6)=-1/2$，而 $\\sin(\\pi-\\pi/6)=1/2$。",
+            "point_zh": "把角写成整周的整数倍与另一个角的和。余下的角对应的点与已知点有怎样的位置关系？",
             "required": false
           }
         ],
@@ -5416,144 +5416,144 @@
           "sc": "若 $\\sin x=1/2$，求 $\\cos(4\\pi+\\pi/2+x)$。",
           "ok": "-1/2",
           "w1": "1/2",
-          "w2": "2",
-          "w3": "-2",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/4",
+          "w3": "3/4",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 3,
           "sc": "若 $\\sin x=1/3$，求 $\\cos(6\\pi+\\pi/2+x)$。",
           "ok": "-1/3",
           "w1": "1/3",
-          "w2": "3",
-          "w3": "-3",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/9",
+          "w3": "8/9",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 4,
           "sc": "若 $\\sin x=1/4$，求 $\\cos(8\\pi+\\pi/2+x)$。",
           "ok": "-1/4",
           "w1": "1/4",
-          "w2": "4",
-          "w3": "-4",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/16",
+          "w3": "15/16",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 5,
           "sc": "若 $\\sin x=1/5$，求 $\\cos(10\\pi+\\pi/2+x)$。",
           "ok": "-1/5",
           "w1": "1/5",
-          "w2": "5",
-          "w3": "-5",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/25",
+          "w3": "24/25",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 6,
           "sc": "若 $\\sin x=1/6$，求 $\\cos(12\\pi+\\pi/2+x)$。",
           "ok": "-1/6",
           "w1": "1/6",
-          "w2": "6",
-          "w3": "-6",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/36",
+          "w3": "35/36",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 7,
           "sc": "若 $\\sin x=1/7$，求 $\\cos(14\\pi+\\pi/2+x)$。",
           "ok": "-1/7",
           "w1": "1/7",
-          "w2": "7",
-          "w3": "-7",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/49",
+          "w3": "48/49",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 8,
           "sc": "若 $\\sin x=1/8$，求 $\\cos(16\\pi+\\pi/2+x)$。",
           "ok": "-1/8",
           "w1": "1/8",
-          "w2": "8",
-          "w3": "-8",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/64",
+          "w3": "63/64",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 9,
           "sc": "若 $\\sin x=1/9$，求 $\\cos(18\\pi+\\pi/2+x)$。",
           "ok": "-1/9",
           "w1": "1/9",
-          "w2": "9",
-          "w3": "-9",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/81",
+          "w3": "80/81",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 10,
           "sc": "若 $\\sin x=1/10$，求 $\\cos(20\\pi+\\pi/2+x)$。",
           "ok": "-1/10",
           "w1": "1/10",
-          "w2": "10",
-          "w3": "-10",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/100",
+          "w3": "99/100",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 11,
           "sc": "若 $\\sin x=1/11$，求 $\\cos(22\\pi+\\pi/2+x)$。",
           "ok": "-1/11",
           "w1": "1/11",
-          "w2": "11",
-          "w3": "-11",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/121",
+          "w3": "120/121",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 12,
           "sc": "若 $\\sin x=1/12$，求 $\\cos(24\\pi+\\pi/2+x)$。",
           "ok": "-1/12",
           "w1": "1/12",
-          "w2": "12",
-          "w3": "-12",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/144",
+          "w3": "143/144",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 13,
           "sc": "若 $\\sin x=1/13$，求 $\\cos(26\\pi+\\pi/2+x)$。",
           "ok": "-1/13",
           "w1": "1/13",
-          "w2": "13",
-          "w3": "-13",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/169",
+          "w3": "168/169",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 14,
           "sc": "若 $\\sin x=1/14$，求 $\\cos(28\\pi+\\pi/2+x)$。",
           "ok": "-1/14",
           "w1": "1/14",
-          "w2": "14",
-          "w3": "-14",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/196",
+          "w3": "195/196",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 15,
           "sc": "若 $\\sin x=1/15$，求 $\\cos(30\\pi+\\pi/2+x)$。",
           "ok": "-1/15",
           "w1": "1/15",
-          "w2": "15",
-          "w3": "-15",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/225",
+          "w3": "224/225",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 16,
           "sc": "若 $\\sin x=1/16$，求 $\\cos(32\\pi+\\pi/2+x)$。",
           "ok": "-1/16",
           "w1": "1/16",
-          "w2": "16",
-          "w3": "-16",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/256",
+          "w3": "255/256",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         },
         {
           "val_v": 17,
           "sc": "若 $\\sin x=1/17$，求 $\\cos(34\\pi+\\pi/2+x)$。",
           "ok": "-1/17",
           "w1": "1/17",
-          "w2": "17",
-          "w3": "-17",
-          "reason": "减去整周角后有 $\\cos(\\pi/2+x)=-\\sin x$。"
+          "w2": "1/289",
+          "w3": "288/289",
+          "reason": "去掉整周后，$\\cos(\\pi/2+x)=-\\sin x$。四分之一周的逆时针旋转将原纵坐标的相反数变为横坐标。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -5563,46 +5563,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t04.s2",
-          "prompt_zh": "把 $\\sin(\\pi/2-x)$ 写成 $x$ 的三角函数，正确的恒等式是哪一个？",
-          "action_zh": "$\\sin(\\pi/2-x)=\\cos x$。",
-          "why_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+          "prompt_zh": "点 $(a,b)$ 绕原点逆时针旋转 $90^\\circ$ 后在哪里？",
+          "action_zh": "$(-b,a)$。",
+          "why_zh": "逆时针转九十度，横轴正方向转到纵轴正方向，纵轴正方向转到横轴负方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$\\sin(\\pi/2-x)=-\\cos x$",
-            "B": "$\\sin(\\pi/2-x)=\\sin x$",
-            "C": "$\\sin(\\pi/2-x)=\\cos x$"
+            "A": "$(b,-a)$",
+            "B": "$(b,a)$",
+            "C": "$(-b,a)$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_trig_induction_sign",
-            "B": "hm_trig_quadrant_sign"
+            "A": "sign_inversion",
+            "B": "hm_trig_induction_sign"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$。",
-              "text_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$。"
+              "prompt_zh": "把坐标轴上的两个单位向量分别转过四分之一周。",
+              "text_zh": "把坐标轴上的两个单位向量分别转过四分之一周。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "将角加上 $\\pi/2$ 后正弦和余弦都保持原值吗？",
-              "text_zh": "将角加上 $\\pi/2$ 后正弦和余弦都保持原值吗？",
+              "prompt_zh": "点 $(a,b)$ 绕原点顺时针旋转 $90^\\circ$ 后在哪里？",
+              "text_zh": "点 $(a,b)$ 绕原点顺时针旋转 $90^\\circ$ 后在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$(b,-a)$",
+                "$(-b,a)$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$(b,-a)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\sin(\\pi/2-x)=\\cos x$。先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
-              "text_zh": "$\\sin(\\pi/2-x)=\\cos x$。先剥去整周，再由单位圆对称确定变换后的函数名与正负。"
+              "prompt_zh": "$(-b,a)$。逆时针转九十度，横轴正方向转到纵轴正方向，纵轴正方向转到横轴负方向。",
+              "text_zh": "$(-b,a)$。逆时针转九十度，横轴正方向转到纵轴正方向，纵轴正方向转到横轴负方向。"
             }
           ]
         },
@@ -5612,7 +5612,7 @@
           "kc_id": "h_math.u04.t04.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+          "why_zh": "去掉整周，在单位圆上按余下的角定位。正弦取纵坐标，余弦取横坐标。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -5623,36 +5623,36 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_induction_sign",
-            "C": "hm_radian_deg_mix_formula",
-            "D": "hm_trig_quadrant_sign"
+            "A": "sign_inversion",
+            "C": "hm_trig_induction_sign",
+            "D": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
-              "text_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。"
+              "prompt_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。",
+              "text_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把 $\\sin(\\pi/2-x)$ 写成 $x$ 的三角函数，正确的恒等式是哪一个？",
-              "text_zh": "把 $\\sin(\\pi/2-x)$ 写成 $x$ 的三角函数，正确的恒等式是哪一个？",
+              "prompt_zh": "点 $(a,b)$ 绕原点逆时针旋转 $90^\\circ$ 后在哪里？",
+              "text_zh": "点 $(a,b)$ 绕原点逆时针旋转 $90^\\circ$ 后在哪里？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$\\sin(\\pi/2-x)=-\\cos x$",
-                "$\\sin(\\pi/2-x)=\\sin x$",
-                "$\\sin(\\pi/2-x)=\\cos x$"
+                "$(b,-a)$",
+                "$(b,a)$",
+                "$(-b,a)$"
               ],
-              "sub_expected": "$\\sin(\\pi/2-x)=\\cos x$",
+              "sub_expected": "$(-b,a)$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -5661,7 +5661,7 @@
         {
           "key": "A",
           "text": "{w1}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "B",
@@ -5671,12 +5671,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "eedi_choices": [
@@ -5684,7 +5684,7 @@
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "A",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": true,
@@ -5696,19 +5696,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_radian_deg_mix_formula"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+          "point_zh": "去掉整周，在单位圆上按余下的角定位。正弦取纵坐标，余弦取横坐标。",
           "required": true
         },
         {
@@ -5718,7 +5718,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$。",
+          "point_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。",
           "required": false
         }
       ],
@@ -5739,8 +5739,8 @@
         "stem_zh": "若 $\\cos x=1/2$，求 $\\sin(-4\\pi-\\pi/2+x)$。",
         "expected_answer": "-1/2",
         "final_answer": "-1/2",
-        "action_zh": "整周平移不改变函数值，$\\sin(x-\\pi/2)=-\\cos x$。",
-        "why_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+        "action_zh": "加上整周得到 $\\sin(x-\\pi/2)=-\\cos x$。",
+        "why_zh": "去掉整周，在单位圆上按余下的角定位。正弦取纵坐标，余弦取横坐标。",
         "final_options": [
           {
             "key": "A",
@@ -5749,18 +5749,18 @@
           },
           {
             "key": "B",
-            "text": "2",
-            "misconception_code": "hm_radian_deg_mix_formula"
+            "text": "1/2",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "1/2",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "1/4",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "0",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "3/4",
+            "misconception_code": "hm_trig_induction_sign"
           }
         ],
         "steps": [
@@ -5768,45 +5768,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t04.s2",
-            "prompt_zh": "将角加上 $\\pi/2$ 后正弦和余弦都保持原值吗？",
-            "action_zh": "否。先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
-            "why_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+            "prompt_zh": "点 $(a,b)$ 绕原点顺时针旋转 $90^\\circ$ 后在哪里？",
+            "action_zh": "$(b,-a)$。",
+            "why_zh": "顺时针旋转四分之一周，原横坐标变为新纵坐标的相反数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$(b,-a)$",
+              "B": "$(-b,a)$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_induction_sign"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$",
-                "text_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$"
+                "prompt_zh": "先把横轴上的单位向量转到新位置。",
+                "text_zh": "先把横轴上的单位向量转到新位置。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把 $\\sin(\\pi/2-x)$ 写成 $x$ 的三角函数，正确的恒等式是哪一个？",
-                "text_zh": "把 $\\sin(\\pi/2-x)$ 写成 $x$ 的三角函数，正确的恒等式是哪一个？",
+                "prompt_zh": "点 $(a,b)$ 绕原点逆时针旋转 $90^\\circ$ 后在哪里？",
+                "text_zh": "点 $(a,b)$ 绕原点逆时针旋转 $90^\\circ$ 后在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\sin(\\pi/2-x)=\\cos x$",
-                  "$\\sin(\\pi/2-x)=\\sin x$",
-                  "$\\sin(\\pi/2-x)=-\\cos x$"
+                  "$(b,-a)$",
+                  "$(b,a)$",
+                  "$(-b,a)$"
                 ],
-                "sub_expected": "$\\sin(\\pi/2-x)=\\cos x$",
+                "sub_expected": "$(-b,a)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
-                "text_zh": "否。先剥去整周，再由单位圆对称确定变换后的函数名与正负。"
+                "prompt_zh": "$(b,-a)$。顺时针旋转四分之一周，原横坐标变为新纵坐标的相反数。",
+                "text_zh": "$(b,-a)$。顺时针旋转四分之一周，原横坐标变为新纵坐标的相反数。"
               }
             ]
           },
@@ -5815,47 +5815,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t04.s2",
             "prompt_zh": "若 $\\cos x=1/2$，求 $\\sin(-4\\pi-\\pi/2+x)$。",
-            "action_zh": "整周平移不改变函数值，$\\sin(x-\\pi/2)=-\\cos x$。",
-            "why_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+            "action_zh": "加上整周得到 $\\sin(x-\\pi/2)=-\\cos x$。",
+            "why_zh": "去掉整周，在单位圆上按余下的角定位。正弦取纵坐标，余弦取横坐标。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "-1/2",
-              "B": "2",
-              "C": "1/2",
-              "D": "0"
+              "B": "1/2",
+              "C": "1/4",
+              "D": "3/4"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_radian_deg_mix_formula",
-              "C": "hm_trig_induction_sign",
-              "D": "hm_trig_quadrant_sign"
+              "B": "sign_inversion",
+              "C": "formula_misapplied",
+              "D": "hm_trig_induction_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
-                "text_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。"
+                "prompt_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。",
+                "text_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "将角加上 $\\pi/2$ 后正弦和余弦都保持原值吗？",
-                "text_zh": "将角加上 $\\pi/2$ 后正弦和余弦都保持原值吗？",
+                "prompt_zh": "点 $(a,b)$ 绕原点顺时针旋转 $90^\\circ$ 后在哪里？",
+                "text_zh": "点 $(a,b)$ 绕原点顺时针旋转 $90^\\circ$ 后在哪里？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$(b,-a)$",
+                  "$(-b,a)$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$(b,-a)$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "整周平移不改变函数值，$\\sin(x-\\pi/2)=-\\cos x$。因此，答案为$-1/2$。",
-                "text_zh": "整周平移不改变函数值，$\\sin(x-\\pi/2)=-\\cos x$。因此，答案为$-1/2$。"
+                "prompt_zh": "加上整周得到 $\\sin(x-\\pi/2)=-\\cos x$。所以选 -1/2。",
+                "text_zh": "加上整周得到 $\\sin(x-\\pi/2)=-\\cos x$。所以选 -1/2。"
               }
             ]
           }
@@ -5863,17 +5863,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先剥去整周，再由单位圆对称确定变换后的函数名与正负。",
+            "point_zh": "去掉整周，在单位圆上按余下的角定位。正弦取纵坐标，余弦取横坐标。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "整周平移不改变函数值，$\\sin(x-\\pi/2)=-\\cos x$。",
+            "point_zh": "加上整周得到 $\\sin(x-\\pi/2)=-\\cos x$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\sin(\\pi/2+0)=1$，但 $\\sin0=0$。",
+            "point_zh": "先看角里能去掉几整周，再决定是否需要交换横纵坐标。",
             "required": false
           }
         ],
@@ -5905,144 +5905,144 @@
           "sc": "若 $\\sin(\\pi/6+x)=1/2$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/2",
           "w1": "-1/2",
-          "w2": "2",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/4",
+          "w3": "3/4",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 3,
           "sc": "若 $\\sin(\\pi/6+x)=1/3$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/3",
           "w1": "-1/3",
-          "w2": "3",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/9",
+          "w3": "8/9",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 4,
           "sc": "若 $\\sin(\\pi/6+x)=1/4$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/4",
           "w1": "-1/4",
-          "w2": "4",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/16",
+          "w3": "15/16",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 5,
           "sc": "若 $\\sin(\\pi/6+x)=1/5$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/5",
           "w1": "-1/5",
-          "w2": "5",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/25",
+          "w3": "24/25",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 6,
           "sc": "若 $\\sin(\\pi/6+x)=1/6$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/6",
           "w1": "-1/6",
-          "w2": "6",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/36",
+          "w3": "35/36",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 7,
           "sc": "若 $\\sin(\\pi/6+x)=1/7$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/7",
           "w1": "-1/7",
-          "w2": "7",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/49",
+          "w3": "48/49",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 8,
           "sc": "若 $\\sin(\\pi/6+x)=1/8$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/8",
           "w1": "-1/8",
-          "w2": "8",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/64",
+          "w3": "63/64",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 9,
           "sc": "若 $\\sin(\\pi/6+x)=1/9$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/9",
           "w1": "-1/9",
-          "w2": "9",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/81",
+          "w3": "80/81",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 10,
           "sc": "若 $\\sin(\\pi/6+x)=1/10$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/10",
           "w1": "-1/10",
-          "w2": "10",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/100",
+          "w3": "99/100",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 11,
           "sc": "若 $\\sin(\\pi/6+x)=1/11$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/11",
           "w1": "-1/11",
-          "w2": "11",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/121",
+          "w3": "120/121",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 12,
           "sc": "若 $\\sin(\\pi/6+x)=1/12$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/12",
           "w1": "-1/12",
-          "w2": "12",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/144",
+          "w3": "143/144",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 13,
           "sc": "若 $\\sin(\\pi/6+x)=1/13$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/13",
           "w1": "-1/13",
-          "w2": "13",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/169",
+          "w3": "168/169",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 14,
           "sc": "若 $\\sin(\\pi/6+x)=1/14$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/14",
           "w1": "-1/14",
-          "w2": "14",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/196",
+          "w3": "195/196",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 15,
           "sc": "若 $\\sin(\\pi/6+x)=1/15$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/15",
           "w1": "-1/15",
-          "w2": "15",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/225",
+          "w3": "224/225",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 16,
           "sc": "若 $\\sin(\\pi/6+x)=1/16$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/16",
           "w1": "-1/16",
-          "w2": "16",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/256",
+          "w3": "255/256",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         },
         {
           "val_v": 17,
           "sc": "若 $\\sin(\\pi/6+x)=1/17$，求 $\\cos(\\pi/3-x)$。",
           "ok": "1/17",
           "w1": "-1/17",
-          "w2": "17",
-          "w3": "1",
-          "reason": "两个括号中的角之和为 $\\pi/2$，互余角的正弦和余弦相等。"
+          "w2": "1/289",
+          "w3": "288/289",
+          "reason": "括号内两角之和为 $\\pi/2$。由 $\\cos(\\pi/2-u)=\\sin u$，所求等于已知的正弦。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -6052,46 +6052,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t04.s3",
-          "prompt_zh": "两角之和为 $\\pi$ 时，哪种关系恒成立？",
-          "action_zh": "两角的正弦相等。",
-          "why_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+          "prompt_zh": "两角之和为 $\\pi$，余弦值之间恒有什么关系？",
+          "action_zh": "互为相反数。",
+          "why_zh": "两角对应的点关于纵轴对称，横坐标互为相反数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "两角的正弦相等",
-            "B": "两角的正切都存在且相等",
-            "C": "两角的余弦相等"
+            "A": "互为相反数",
+            "B": "两个数相等",
+            "C": "互为倒数"
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "hm_trig_induction_sign"
+            "B": "sign_inversion",
+            "C": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负。",
-              "text_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负。"
+              "prompt_zh": "在单位圆上画出一个锐角和它的补角。",
+              "text_zh": "在单位圆上画出一个锐角和它的补角。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两角之和为 $\\pi/2$ 时，一角的正弦等于另一角的余弦吗？",
-              "text_zh": "两角之和为 $\\pi/2$ 时，一角的正弦等于另一角的余弦吗？",
+              "prompt_zh": "两角之和为 $\\pi/2$，一角的正弦与另一角的余弦恒有什么关系？",
+              "text_zh": "两角之和为 $\\pi/2$，一角的正弦与另一角的余弦恒有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "互为相反数",
+                "两个数相等"
               ],
-              "sub_expected": "是",
+              "sub_expected": "两个数相等",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "两角的正弦相等。先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
-              "text_zh": "两角的正弦相等。先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。"
+              "prompt_zh": "互为相反数。两角对应的点关于纵轴对称，横坐标互为相反数。",
+              "text_zh": "互为相反数。两角对应的点关于纵轴对称，横坐标互为相反数。"
             }
           ]
         },
@@ -6101,7 +6101,7 @@
           "kc_id": "h_math.u04.t04.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+          "why_zh": "先把两个括号内的角直接相加，再判断它们对应的单位圆上的点关于哪条直线对称。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -6112,36 +6112,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
-            "C": "sign_inversion",
-            "D": "hm_trig_induction_sign"
+            "B": "formula_misapplied",
+            "C": "hm_trig_induction_sign",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
-              "text_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。"
+              "prompt_zh": "哪两项相加后会抵消？剩下的是直角还是平角？",
+              "text_zh": "哪两项相加后会抵消？剩下的是直角还是平角？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两角之和为 $\\pi$ 时，哪种关系恒成立？",
-              "text_zh": "两角之和为 $\\pi$ 时，哪种关系恒成立？",
+              "prompt_zh": "两角之和为 $\\pi$，余弦值之间恒有什么关系？",
+              "text_zh": "两角之和为 $\\pi$，余弦值之间恒有什么关系？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "两角的正弦相等",
-                "两角的正切都存在且相等",
-                "两角的余弦相等"
+                "互为相反数",
+                "两个数相等",
+                "互为倒数"
               ],
-              "sub_expected": "两角的正弦相等",
+              "sub_expected": "互为相反数",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -6155,17 +6155,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -6179,25 +6179,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "sign_inversion"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+          "point_zh": "先把两个括号内的角直接相加，再判断它们对应的单位圆上的点关于哪条直线对称。",
           "required": true
         },
         {
@@ -6207,7 +6207,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负。",
+          "point_zh": "哪两项相加后会抵消？剩下的是直角还是平角？",
           "required": false
         }
       ],
@@ -6228,8 +6228,8 @@
         "stem_zh": "若 $\\cos(\\pi/4+t)=1/2$，求 $\\cos(3\\pi/4-t)$。",
         "expected_answer": "-1/2",
         "final_answer": "-1/2",
-        "action_zh": "把 $\\pi/4+t$ 看作整体，所求角与它互补，余弦值互为相反数。",
-        "why_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+        "action_zh": "括号内两角之和为 $\\pi$。由 $\\cos(\\pi-u)=-\\cos u$，应取已知余弦的相反数。",
+        "why_zh": "先把两个括号内的角直接相加，再判断它们对应的单位圆上的点关于哪条直线对称。",
         "final_options": [
           {
             "key": "A",
@@ -6238,18 +6238,18 @@
           },
           {
             "key": "B",
-            "text": "0",
+            "text": "1/2",
             "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
-            "text": "1/2",
-            "misconception_code": "hm_trig_induction_sign"
+            "text": "1/4",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "D",
-            "text": "-2",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "3/4",
+            "misconception_code": "hm_trig_induction_sign"
           }
         ],
         "steps": [
@@ -6257,14 +6257,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t04.s3",
-            "prompt_zh": "两角之和为 $\\pi/2$ 时，一角的正弦等于另一角的余弦吗？",
-            "action_zh": "是。先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
-            "why_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+            "prompt_zh": "两角之和为 $\\pi/2$，一角的正弦与另一角的余弦恒有什么关系？",
+            "action_zh": "两个数相等。",
+            "why_zh": "两点对应的角相加得直角，横坐标和纵坐标恰好互换。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "互为相反数",
+              "B": "两个数相等"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -6274,28 +6274,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负",
-                "text_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负"
+                "prompt_zh": "画出一个锐角和它的余角，比较相同半径下的两条直角边。",
+                "text_zh": "画出一个锐角和它的余角，比较相同半径下的两条直角边。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两角之和为 $\\pi$ 时，哪种关系恒成立？",
-                "text_zh": "两角之和为 $\\pi$ 时，哪种关系恒成立？",
+                "prompt_zh": "两角之和为 $\\pi$，余弦值之间恒有什么关系？",
+                "text_zh": "两角之和为 $\\pi$，余弦值之间恒有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "两角的正切都存在且相等",
-                  "两角的正弦相等",
-                  "两角的余弦相等"
+                  "互为相反数",
+                  "两个数相等",
+                  "互为倒数"
                 ],
-                "sub_expected": "两角的正弦相等",
+                "sub_expected": "互为相反数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
-                "text_zh": "是。先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。"
+                "prompt_zh": "两个数相等。两点对应的角相加得直角，横坐标和纵坐标恰好互换。",
+                "text_zh": "两个数相等。两点对应的角相加得直角，横坐标和纵坐标恰好互换。"
               }
             ]
           },
@@ -6304,47 +6304,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t04.s3",
             "prompt_zh": "若 $\\cos(\\pi/4+t)=1/2$，求 $\\cos(3\\pi/4-t)$。",
-            "action_zh": "把 $\\pi/4+t$ 看作整体，所求角与它互补，余弦值互为相反数。",
-            "why_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+            "action_zh": "括号内两角之和为 $\\pi$。由 $\\cos(\\pi-u)=-\\cos u$，应取已知余弦的相反数。",
+            "why_zh": "先把两个括号内的角直接相加，再判断它们对应的单位圆上的点关于哪条直线对称。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "-1/2",
-              "B": "0",
-              "C": "1/2",
-              "D": "-2"
+              "B": "1/2",
+              "C": "1/4",
+              "D": "3/4"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
               "B": "sign_inversion",
-              "C": "hm_trig_induction_sign",
-              "D": "hm_trig_quadrant_sign"
+              "C": "formula_misapplied",
+              "D": "hm_trig_induction_sign"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
-                "text_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。"
+                "prompt_zh": "哪两项相加后会抵消？剩下的是直角还是平角？",
+                "text_zh": "哪两项相加后会抵消？剩下的是直角还是平角？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两角之和为 $\\pi/2$ 时，一角的正弦等于另一角的余弦吗？",
-                "text_zh": "两角之和为 $\\pi/2$ 时，一角的正弦等于另一角的余弦吗？",
+                "prompt_zh": "两角之和为 $\\pi/2$，一角的正弦与另一角的余弦恒有什么关系？",
+                "text_zh": "两角之和为 $\\pi/2$，一角的正弦与另一角的余弦恒有什么关系？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "互为相反数",
+                  "两个数相等"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "两个数相等",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "把 $\\pi/4+t$ 看作整体，所求角与它互补，余弦值互为相反数。因此，答案为$-1/2$。",
-                "text_zh": "把 $\\pi/4+t$ 看作整体，所求角与它互补，余弦值互为相反数。因此，答案为$-1/2$。"
+                "prompt_zh": "括号内两角之和为 $\\pi$。由 $\\cos(\\pi-u)=-\\cos u$，应取已知余弦的相反数。所以选 -1/2。",
+                "text_zh": "括号内两角之和为 $\\pi$。由 $\\cos(\\pi-u)=-\\cos u$，应取已知余弦的相反数。所以选 -1/2。"
               }
             ]
           }
@@ -6352,17 +6352,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先算两个复合角的和或差，若恰为特殊角，可把其中一个整体代换。",
+            "point_zh": "先把两个括号内的角直接相加，再判断它们对应的单位圆上的点关于哪条直线对称。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "把 $\\pi/4+t$ 看作整体，所求角与它互补，余弦值互为相反数。",
+            "point_zh": "括号内两角之和为 $\\pi$。由 $\\cos(\\pi-u)=-\\cos u$，应取已知余弦的相反数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$30^\\circ$ 与 $150^\\circ$ 的正弦相同，余弦却一正一负。",
+            "point_zh": "哪两项相加后会抵消？剩下的是直角还是平角？",
             "required": false
           }
         ],

@@ -5592,3 +5592,63 @@ def test_junior_coordinate_lab_starts_with_the_bound_height_in_each_unit():
             if mode != "inv":
                 assert float(_kit_attrs(markup, "fn-b")["value"]) == params["b"]
     assert modes == {"coord", "linear", "quad", "inv"}
+
+
+def test_senior_u04_coterminal_angles_and_induction():
+    from fractions import Fraction
+    from math import cos, isclose, radians, sin
+
+    axes = set()
+    residues = set()
+    counted = Counter()
+    for item in _unit_questions(_H, 4, "t01.s1", "t04.s1", "t04.s2", "t04.s3"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        ns = list(map(int, re.findall(r"\d+", st)))
+        if ".boss03" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            x, y = ns[:2]
+            m = x % 360
+            residues.add(m)
+            assert m == int(a["options"][a["expected_answer"]]) and y % 360 == 60
+            assert isclose(float(Fraction(b["options"][b["expected_answer"]])), sin(radians(-m)))
+            if "cos(" in st:
+                value = cos(radians(m + y)) + ns[-1] * sin(radians(-m))
+            else:
+                assert r"\sin(-\alpha)" in st
+                value = ns[2] * sin(radians(-x)) + ns[3] * cos(radians(y))
+            assert isclose(float(Fraction(ans)), value, abs_tol=1e-9)
+            counted["sum"] += 1
+        elif "半轴" in st:
+            axes.add(ans)
+            assert (
+                ans
+                == ["$x$ 轴正半轴", "$y$ 轴正半轴", "$x$ 轴负半轴", "$y$ 轴负半轴"][
+                    (-ns[0] // 90) % 4
+                ]
+            )
+            counted["turn"] += 1
+        elif r"\alpha/2" in st:
+            correct = []
+            for o in item["final_options"]:
+                x, period = map(int, re.findall(r"-?\d+", o["text"]))
+                if 2 * x % 720 == ns[0] % 720 and period == 360:
+                    correct.append(o["text"])
+            assert correct == [ans]
+            counted["turn"] += 1
+        elif "终边" in st:
+            assert int(ans) == (-ns[0]) % 360
+            counted["turn"] += 1
+        elif "=1/" in st:
+            a = Fraction(1, int(re.search(r"=1/(\d+)", st)[1]))
+            positive = r"\pi-x)" in st or r"\pi/3-" in st
+            assert Fraction(ans) == (a if positive else -a)
+            assert {Fraction(o["text"]) for o in item["final_options"]} == {a, -a, a * a, 1 - a * a}
+            counted["reduction"] += 1
+        else:
+            assert st.startswith("求") and Fraction(ans) == Fraction(ns[0], 2)
+            counted["reduction"] += 1
+    assert counted == {"sum": 41, "turn": 79, "reduction": 237}
+    assert len(axes) == 4 and residues == {30, 330}
