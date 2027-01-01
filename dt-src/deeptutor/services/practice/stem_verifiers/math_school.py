@@ -37,6 +37,8 @@ from .univ_stem import (
     _INVALID_SCALAR,
     _bounded_math_text,
     _calc_ast_to_sympy,
+    _Domain,
+    _domain_substitutions,
     _prob_rounded_literal,
     _safe_text_match,
     _simplify_checked,
@@ -411,7 +413,11 @@ def _school_tree(
 
 
 def _parse_safe_sympy(
-    raw: str, *, allow_complex_i: bool = False, bare_e_symbol: bool = False
+    raw: str,
+    *,
+    allow_complex_i: bool = False,
+    bare_e_symbol: bool = False,
+    conditions: _Domain | None = None,
 ) -> Any:
     """Retain school notation, school-only functions and context-sensitive e and i."""
     if not _bounded_math_text(str(raw or ""), 1024, scalar=True):
@@ -435,13 +441,60 @@ def _parse_safe_sympy(
                     node.id = "e_ecc9"
             sym_cache["e_ecc9"] = sp.Symbol("e", real=True)
         value = _calc_ast_to_sympy(
-            tree, sym_cache, sp, source=source, deadline=deadline, i_as_imaginary=allow_complex_i
+            tree,
+            sym_cache,
+            sp,
+            source=source,
+            deadline=deadline,
+            i_as_imaginary=allow_complex_i,
+            conditions=conditions,
         )
         if time.monotonic() >= deadline or _est_terms(value) > 64:
             return None
         return value
     except Exception:
         return None
+
+
+def _parse_school_pair(
+    expected: str,
+    answer: str,
+    *,
+    question: str,
+    context: dict[str, Any] | None,
+    allow_complex_i: bool = False,
+    bare_e_symbol: bool = False,
+) -> tuple[Any, Any, bool]:
+    """Record restrictions before cancellation, using the school grammar on both sides."""
+    expected_domain: _Domain = set()
+    answer_domain: _Domain = set()
+    left = _parse_safe_sympy(
+        expected,
+        allow_complex_i=allow_complex_i,
+        bare_e_symbol=bare_e_symbol,
+        conditions=expected_domain,
+    )
+    right = _parse_safe_sympy(
+        answer,
+        allow_complex_i=allow_complex_i,
+        bare_e_symbol=bare_e_symbol,
+        conditions=answer_domain,
+    )
+    if left is None or right is None:
+        # Structured answers and prose are handled by their own checkers.
+        return left, right, False
+    substitutions = _domain_substitutions(
+        left, right, expected_domain, answer_domain, question, context
+    )
+    if substitutions is None:
+        return left, right, False
+    if substitutions:
+        try:
+            left = left.xreplace(substitutions)
+            right = right.xreplace(substitutions)
+        except Exception:
+            return left, right, False
+    return left, right, True
 
 
 def _school_subtree(node: ast.AST, source: str, sp: Any) -> Any:
@@ -5147,13 +5200,29 @@ def verify_math_school_answer(
         or (not bare_checker and any(k in q_str for k in ("椭圆", "双曲线")))
     )
 
-    _early_e = _parse_safe_sympy(exp_norm, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-    _early_a = _parse_safe_sympy(ans_norm, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
+    sym_e, sym_a, domain_ok = _parse_school_pair(
+        exp_norm,
+        ans_norm,
+        question=q_str,
+        context=problem_context,
+        allow_complex_i=allow_complex,
+        bare_e_symbol=bare_e_sym,
+    )
+    if sym_e is not None and sym_a is not None and not domain_ok:
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请检查作答是否在原式的整个定义域上有意义。"
+            if zh
+            else "Check that the answer is defined throughout the original domain.",
+            subject_id=subject_id,
+            bare_checker=raw_bare_checker,
+            zh=zh,
+        )
     if _zero_equiv_blocked(
         exp_norm,
         ans_norm,
-        _early_e,
-        _early_a,
+        sym_e,
+        sym_a,
         allow_complex_i=allow_complex,
         bare_e_symbol=bare_e_sym,
         question=q_str,
@@ -5704,27 +5773,7 @@ def verify_math_school_answer(
                 )
             return _sv_ok("因式分解彻底且代数等价。", exp_raw, ans_raw)
 
-    sym_e = _parse_safe_sympy(exp_norm, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-    sym_a = _parse_safe_sympy(ans_norm, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
-    if sym_e is not None and sym_a is not None:
-        if _zero_equiv_blocked(
-            exp_norm,
-            ans_norm,
-            sym_e,
-            sym_a,
-            allow_complex_i=allow_complex,
-            bare_e_symbol=bare_e_sym,
-            question=q_str,
-        ):
-            return _make_math_fail(
-                _default_error_code(raw_bare_checker, subject_id),
-                f"作答包含多余的单位或符号（期望 {exp_raw}，实际 {ans_raw}）。"
-                if zh
-                else f"Unexpected unit or symbol in answer (expected {exp_raw}, got {ans_raw}).",
-                subject_id=subject_id,
-                bare_checker=raw_bare_checker,
-                zh=zh,
-            )
+    if domain_ok:
         if _sympy_equiv(sym_e, sym_a):
             ap_res = _check_anti_parrot_canonical(
                 raw_bare_checker, exp_norm, ans_norm, subject_id=subject_id, zh=zh
@@ -5802,14 +5851,19 @@ def verify_math_school_answer(
 
             rhs_e, rhs_a = normalize_digit_groups(rhs_e), normalize_digit_groups(rhs_a)
             if rhs_e != exp_norm or rhs_a != ans_norm:
-                label_e = _parse_safe_sympy(rhs_e)
-                label_a = _parse_safe_sympy(rhs_a)
-                if _sympy_equiv(label_e, label_a) and not _zero_equiv_blocked(
-                    rhs_e,
-                    rhs_a,
-                    label_e,
-                    label_a,
-                    question=q_str,
+                label_e, label_a, label_ok = _parse_school_pair(
+                    rhs_e, rhs_a, question=q_str, context=problem_context
+                )
+                if (
+                    label_ok
+                    and _sympy_equiv(label_e, label_a)
+                    and not _zero_equiv_blocked(
+                        rhs_e,
+                        rhs_a,
+                        label_e,
+                        label_a,
+                        question=q_str,
+                    )
                 ):
                     return _sv_ok("数学表达式符号等价。", exp_raw, ans_raw)
 
