@@ -27,7 +27,7 @@ for (const stage of ['recovery', 'services', 'health', 'frontend', 'fallback', '
       if (stage === name) quit();
     }
     const context = {
-      URL, admission: undefined, backendOrigin: '', shellRequests, quitting: false, handoffDone: false,
+      URL, admission: undefined, startupPage: undefined, backendOrigin: '', shellRequests, quitting: false, handoffDone: false,
       untilQuit: () => shellRequests.signal, allowedOrigins: new Set(), allowed: () => true,
       window: { webContents: {} }, ipcMain: {}, markStartup() { if (context.quitting) late.push('metric'); },
       splashWindow: {
@@ -125,5 +125,62 @@ for (const stage of ['wait for recovery', 'recover', 'idle', 'marker', 'journal'
         'launch', 'shell', 'menu', 'publish', 'watch', 'appearance', 'activate',
       ]);
     } else assert.equal(actions.at(-1), stage);
+  });
+}
+
+// The diagnostic launcher can spawn the splash server independently of
+// --services. Never let a delayed helper outlive the service stop request.
+for (const result of ['complete', 'fail']) {
+  test('quit drains the fallback launcher before stopping services on ' + result, async () => {
+    const entered = Promise.withResolvers();
+    const page = Promise.withResolvers();
+    const ended = Promise.withResolvers();
+    const shellRequests = new AbortController();
+    const events = [];
+    let launchSignal;
+    const context = {
+      app: {
+        on(name, handler) { assert.equal(name, 'before-quit'); context.onQuit = handler; },
+        quit() { ended.resolve(); },
+      },
+      shellRequests, untilQuit: () => shellRequests.signal,
+      admission: Promise.resolve({
+        frontend: 4210, backend: 4212, splash: 4211, url: 'http://127.0.0.1:4211/startup',
+        native_probe: true,
+      }),
+      startupPage: undefined, quitting: false, exitAllowed: false, handoffDone: false,
+      window: { isDestroyed: () => true }, splashWindow: { isDestroyed: () => false },
+      backendOrigin: '', allowedOrigins: new Set(), allowed: () => true,
+      desktopBackup: { async recover() { return false; } },
+      async waitForBackendHealth() { return false; },
+      async waitForLearningPage() { return false; },
+      helper(mode, signal) {
+        events.push(mode);
+        if (mode === '--startup-page') {
+          launchSignal = signal;
+          entered.resolve();
+          return page.promise;
+        }
+        return Promise.resolve();
+      },
+      clearTrayTrimTimer() {}, themeDebounce: null, interfaceWatcher: undefined,
+      setTimeout, clearTimeout, disposeOnQuit() {}, closeProbeAgent() {},
+      async flushStorageOnQuit() {}, async log() {}, endServiceOwnerStdin() {},
+    };
+    const begin = source.indexOf("app.on('before-quit', event => {");
+    const after = source.indexOf("app.on('window-all-closed'", begin);
+    assert.ok(begin > 0 && after > begin);
+    runInNewContext(source.slice(begin, after), context);
+    const boot = runInNewContext('(' + source.slice(start, end).trim() + ')', context);
+    const work = boot();
+    await entered.promise;
+    context.onQuit({ preventDefault() {} });
+    await new Promise(resolve => setImmediate(resolve));
+    events.push('settled');
+    if (result === 'fail') page.reject(new Error('launcher closed'));
+    else page.resolve();
+    await Promise.all([work, ended.promise]);
+    assert.deepEqual(events, ['--startup-page', 'settled', '--stop']);
+    assert.equal(launchSignal?.aborted, true);
   });
 }

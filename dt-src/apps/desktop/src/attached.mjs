@@ -57,6 +57,7 @@ const icon = existsSync(path.join(home, 'lucern.ico'))
 const splash = path.join(desktop, 'splash.html');
 const python = process.env.DEEPTUTOR_DESKTOP_PYTHON || path.join(home, '.venv/Scripts/pythonw.exe');
 let window, splashWindow, choices, admission, serviceOwner, interfaceWatcher, themeDebounce, trayTrimTimer, restoreServices;
+let startupPage;
 let pdfHandoff, popoutManager, captureManager, captureShortcut, trayQuickReview;
 let backendOrigin = '';
 const desktopOsConfigFile = path.join(profile, 'desktop-os-config.json');
@@ -165,11 +166,21 @@ function helper(operation, signal) {
     });
     child.stderr.on('data', chunk => diagnostics.write(chunk));
     child.stderr.once('end', () => diagnostics.flush());
-    child.once('error', cause => { clearTimeout(timer); reject(cause); });
+    let pageAbort;
+    child.once('error', cause => {
+      // Abort can report an error before the launcher and its pipes close.
+      if (operation === '--startup-page' && signal?.aborted) {
+        pageAbort = cause;
+        return;
+      }
+      clearTimeout(timer);
+      reject(cause);
+    });
     child.once('close', code => {
       diagnostics.flush();
       clearTimeout(timer);
       if (serviceOwner === child) serviceOwner = undefined;
+      if (pageAbort) return reject(pageAbort);
       if (code !== 0) return reject(new Error(error.trim() || label('errorTitle')));
       try { resolve(JSON.parse(result)); } catch (cause) { reject(cause); }
     });
@@ -468,7 +479,12 @@ async function boot() {
       await visitLearning(chat, state.warmup, state.warmup?.instance ? ownedHealth?.auth_enabled : undefined, prepared);
     } else if (splashWindow && !splashWindow.isDestroyed()) {
       prepared?.release(false);
-      if (state.native_probe) await helper('--startup-page');
+      if (state.native_probe) {
+        // This launcher can start its own splash server after --services.
+        startupPage = helper('--startup-page', shellRequests.signal);
+        try { await startupPage; }
+        finally { startupPage = undefined; }
+      }
       if (quitting) return;
       let entryReady = false;
       try {
@@ -629,6 +645,8 @@ if (singleInstanceAction === 'exit-immediately') {
     void (async () => {
       try {
         await admission?.catch(() => {});
+        if (exitAllowed) return;
+        await startupPage?.catch(() => {});
         if (exitAllowed) return;
         await flushStorageOnQuit(() => session.defaultSession.flushStorageData());
         if (exitAllowed) return;
