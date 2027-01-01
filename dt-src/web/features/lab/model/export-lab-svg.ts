@@ -5,7 +5,9 @@
 export function exportStaticLabSvg(svgEl: SVGSVGElement | null): string {
   if (!svgEl) return "";
   const clone = svgEl.cloneNode(true) as SVGSVGElement;
-  clone.querySelectorAll("[data-lab-interactive-only]").forEach((el) => el.remove());
+  const controls = clone.querySelectorAll("[data-lab-interactive-only]");
+  controls.forEach((el) => el.remove());
+  if (controls.length) clone.setAttribute("role", "img");
   clone.removeAttribute("class");
   if (!clone.getAttribute("xmlns")) {
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");

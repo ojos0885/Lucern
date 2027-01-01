@@ -154,6 +154,10 @@ describe("Snapshot navigation and live save", () => {
     expect(state.tangent.initial_x).toBeLessThan(0);
     expect(saved.svg_preview).not.toMatch(/data-lab-interactive-only| style=/);
     const preview = new DOMParser().parseFromString(saved.svg_preview, "image/svg+xml");
+    expect(svg).toHaveAttribute("role", "group");
+    expect(preview.documentElement.getAttribute("role")).toBe("img");
+    expect(preview.documentElement.getAttribute("aria-label")).toBe(svg.getAttribute("aria-label"));
+    expect(preview.querySelector('[role="slider"]')).toBeNull();
     const curves = (node: ParentNode) => [...node.querySelectorAll(".dt-lab-curve")].map(n => n.outerHTML);
     expect(curves(preview).length).toBeGreaterThan(0);
     const geometry = (node: ParentNode) => [...node.querySelectorAll(".dt-lab-curve")].map(n =>
