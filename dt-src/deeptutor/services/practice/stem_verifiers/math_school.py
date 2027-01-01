@@ -769,7 +769,9 @@ _INTERVAL_SEPS: tuple[str, ...] = (
 _SET_SEPS: tuple[str, ...] = ("、", "和", "与", ",", "，", ";", "；")
 
 
-def _split_top_level(s: str, seps: tuple[str, ...], *, mix_brackets: bool = False) -> list[str]:
+def _split_top_level(
+    s: str, seps: tuple[str, ...], *, mix_brackets: bool = False, keep_empty: bool = False
+) -> list[str]:
     """Split string on any top-level separator token outside (), [], {}.
 
     Pure ASCII alphabetic separators (such as ``"or"`` and ``"and"``) require
@@ -822,7 +824,7 @@ def _split_top_level(s: str, seps: tuple[str, ...], *, mix_brackets: bool = Fals
                     break
             if matched_sep is not None:
                 part = "".join(buf).strip()
-                if part:
+                if part or keep_empty:
                     out.append(part)
                 buf = []
                 i += len(matched_sep)
@@ -830,7 +832,7 @@ def _split_top_level(s: str, seps: tuple[str, ...], *, mix_brackets: bool = Fals
         buf.append(ch)
         i += 1
     tail = "".join(buf).strip()
-    if tail:
+    if tail or keep_empty:
         out.append(tail)
     return out
 
@@ -1151,12 +1153,20 @@ def _parse_inequality_atoms(
     *,
     allow_complex_i: bool = False,
     bare_e_symbol: bool = False,
+    conditions: _Domain | None = None,
+    deadline: float | None = None,
 ) -> list[tuple[Any, bool, Any, Any]] | None:
     """Parse single, chained, or conjunctive inequalities into canonical `(diff, strict, hi, lo)` atoms."""
     s = _strip_outer_latex(raw)
     if not s or not _INEQ_OP_RE.search(s) or "!=" in s:
         return None
-    clauses = _split_top_level(s, ("且", "和", "与", ",", "，", ";", "；", "and", "&"))
+    if len(_INEQ_OP_RE.findall(s)) > 64:
+        return None
+    if deadline is None:
+        deadline = time.monotonic() + 0.25
+    clauses = _split_top_level(
+        s, ("且", "和", "与", ",", "，", ";", "；", "and", "&"), keep_empty=True
+    )
     if not clauses:
         return None
     atoms: list[tuple[Any, bool, Any, Any]] = []
@@ -1166,10 +1176,13 @@ def _parse_inequality_atoms(
             return None
         exprs: list[Any] = []
         for idx in range(0, len(toks), 2):
+            if time.monotonic() >= deadline:
+                return None
             e = _parse_safe_sympy(
                 toks[idx].strip(),
                 allow_complex_i=allow_complex_i,
                 bare_e_symbol=bare_e_symbol,
+                conditions=conditions,
             )
             if e is None:
                 return None
@@ -1198,24 +1211,94 @@ def _inequality_atoms_equiv(
     d2, s2, hi2, lo2 = a2
     if s1 != s2:
         return False
-    syms1 = getattr(d1, "free_symbols", set())
-    syms2 = getattr(d2, "free_symbols", set())
-    if not syms1 and not syms2:
+    if not d1.free_symbols and not d2.free_symbols:
         return _sympy_equiv(hi1, hi2) and _sympy_equiv(lo1, lo2)
-    if syms1 != syms2:
+    if d1.free_symbols != d2.free_symbols:
         return False
     try:
+        if _est_terms(d1) * _est_terms(d2) > _MUL_TERM_CAP:
+            return False
+        # Removing a positive rational content cannot reverse an inequality.
+        # Keep the sign in the primitive part and avoid a cold simplify call.
+        if d1 == d2:
+            return True
+        c1, p1 = d1.as_content_primitive()
+        c2, p2 = d2.as_content_primitive()
+        if p1 == p2 and c1.is_positive and c2.is_positive:
+            return True
+        # Distinct primitive affine forms over Q cannot be positive
+        # multiples. Reject these before trying the next disjunction.
+        if all(
+            (monomial == 1 or monomial.is_Symbol) and coeff.is_Rational
+            for poly in (p1, p2)
+            for monomial, coeff in poly.as_coefficients_dict().items()
+        ):
+            return False
         sd1 = _simplify_checked(d1)
         sd2 = _simplify_checked(d2)
         if sd1 == 0 or sd2 == 0:
             return False
         ratio = _simplify_checked(sd2 / sd1)
-        if ratio.is_number and not getattr(ratio, "free_symbols", set()):
-            val = complex(ratio.evalf())
-            return abs(val.imag) < 1e-12 and val.real > 0
+        return bool(ratio.is_number and ratio.is_finite is True and ratio.is_positive is True)
     except Exception:
         return False
-    return False
+
+
+_InequalityBranch = tuple[list[tuple[Any, bool, Any, Any]], _Domain]
+
+
+def _same_inequality_branch(
+    expected: _InequalityBranch,
+    submitted: _InequalityBranch,
+    question: str,
+    context: dict[str, Any] | None,
+    deadline: float,
+) -> bool:
+    ae, exp_domain = expected
+    aa, ans_domain = submitted
+    if len(ae) != len(aa):
+        return False
+    if exp_domain or ans_domain:
+        # The chain has a shared domain. Both deleting and introducing a
+        # denominator can change its solution set before residual comparison.
+        try:
+            import sympy as sp
+
+            e = sp.Tuple(*(item[0] for item in ae))
+            a = sp.Tuple(*(item[0] for item in aa))
+            substitutions = _domain_substitutions(e, a, exp_domain, ans_domain, question, context)
+            if (
+                substitutions is None
+                or _domain_substitutions(a, e, ans_domain, exp_domain, question, context) is None
+            ):
+                return False
+            if substitutions:
+
+                def apply(atoms):
+                    return [
+                        (
+                            d.xreplace(substitutions),
+                            strict,
+                            hi.xreplace(substitutions),
+                            lo.xreplace(substitutions),
+                        )
+                        for d, strict, hi, lo in atoms
+                    ]
+
+                ae, aa = apply(ae), apply(aa)
+        except Exception:
+            return False
+    used: set[int] = set()
+    for item_e in ae:
+        for j, item_a in enumerate(aa):
+            if time.monotonic() >= deadline:
+                return False
+            if j not in used and _inequality_atoms_equiv(item_e, item_a):
+                used.add(j)
+                break
+        else:
+            return False
+    return time.monotonic() < deadline
 
 
 def _inequalities_equiv(
@@ -1224,28 +1307,53 @@ def _inequalities_equiv(
     *,
     allow_complex_i: bool = False,
     bare_e_symbol: bool = False,
+    question: str = "",
+    context: dict[str, Any] | None = None,
 ) -> bool | None:
-    ae = _parse_inequality_atoms(
-        exp_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol
-    )
-    aa = _parse_inequality_atoms(
-        ans_norm, allow_complex_i=allow_complex_i, bare_e_symbol=bare_e_symbol
-    )
-    if ae is None or aa is None:
-        return None
-    if len(ae) != len(aa):
+    deadline = time.monotonic() + 0.25
+    seps = ("或", "or", "∨", r"\lor", r"\vee")
+    left = _split_top_level(exp_norm, seps, keep_empty=True)
+    right = _split_top_level(ans_norm, seps, keep_empty=True)
+    if not 1 <= len(left) == len(right) <= 32 or any(
+        len(_INEQ_OP_RE.findall(raw)) > 64 for raw in (exp_norm, ans_norm)
+    ):
         return False
-    used: set[int] = set()
-    for item_e in ae:
-        hit = False
-        for j, item_a in enumerate(aa):
-            if j not in used and _inequality_atoms_equiv(item_e, item_a):
-                used.add(j)
-                hit = True
+
+    def parse(parts: list[str]) -> list[_InequalityBranch] | None:
+        out = []
+        for part in parts:
+            if not part.strip() or time.monotonic() >= deadline:
+                return None
+            domain: _Domain = set()
+            atoms = _parse_inequality_atoms(
+                part,
+                allow_complex_i=allow_complex_i,
+                bare_e_symbol=bare_e_symbol,
+                conditions=domain,
+                deadline=deadline,
+            )
+            if not atoms:
+                return None
+            out.append((atoms, domain))
+        return out
+
+    expected, submitted = parse(left), parse(right)
+    if time.monotonic() >= deadline:
+        return False
+    if expected is None or submitted is None:
+        return False if len(left) > 1 else None
+    # Within a branch, all conditions share a domain. Across a disjunction
+    # each branch retains only its own exclusions.
+    for branch in expected:
+        for i, other in enumerate(submitted):
+            if time.monotonic() >= deadline:
+                return False
+            if _same_inequality_branch(branch, other, question, context, deadline):
+                submitted.pop(i)
                 break
-        if not hit:
+        else:
             return False
-    return True
+    return not submitted and time.monotonic() < deadline
 
 
 def _count_nontrivial_factors(
@@ -5107,24 +5215,6 @@ def _school_option_label(raw: str) -> bool:
     return time.monotonic() < deadline
 
 
-def _same_inequality_union(raw: str) -> bool:
-    """Require every disjunct to be an actual inequality before a literal match."""
-    if "或" not in raw or len(_INEQ_OP_RE.findall(raw)) > 64:
-        return False
-    deadline = time.monotonic() + 0.25
-    parts = raw.split("或")
-    return (
-        len(parts) <= 32
-        and all(
-            time.monotonic() < deadline
-            and len(_INEQ_OP_RE.findall(part)) == 1
-            and _parse_inequality_atoms(part)
-            for part in parts
-        )
-        and time.monotonic() < deadline
-    )
-
-
 def verify_math_school_answer(
     expected: str,
     answer: str,
@@ -5169,14 +5259,12 @@ def verify_math_school_answer(
                     d_code, details=f"命中干扰项误区 ({d_key})。", expected_answer=exp_raw, zh=zh
                 )
 
-    if exp_raw == ans_raw:
-        if checker in {
-            "choice.exact_with_misconception",
-            "exact_with_misconception",
-        } and _school_option_label(exp_raw):
-            return _sv_ok("所选选项与参考选项完全一致。", exp_raw, ans_raw)
-        if bare_checker == "check_ineq_system" and _same_inequality_union(exp_raw):
-            return _sv_ok("各个不等式分支一致。", exp_raw, ans_raw)
+    if (
+        exp_raw == ans_raw
+        and checker in {"choice.exact_with_misconception", "exact_with_misconception"}
+        and _school_option_label(exp_raw)
+    ):
+        return _sv_ok("所选选项与参考选项完全一致。", exp_raw, ans_raw)
 
     # JSON payload & geometry/solid bypass BEFORE colloquial math normalization (protects {...} from math_scripts stripping)
     is_json_payload = (exp_raw.startswith("{") and exp_raw.endswith("}")) or (
@@ -5748,6 +5836,8 @@ def verify_math_school_answer(
             exp_norm,
             ans_norm,
             allow_complex_i=allow_complex,
+            question=q_str,
+            context=problem_context,
             bare_e_symbol=bare_e_sym,
         )
         if ineq_ok is True:
