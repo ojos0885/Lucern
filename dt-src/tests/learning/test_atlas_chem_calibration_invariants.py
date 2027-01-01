@@ -2787,6 +2787,40 @@ def test_starch_glucose_evidence_distinguishes_conversion_from_non_detection():
                     assert {"A": "水当成干扰", "B": "残酸", "D": "碳"}[a] in question
 
 
+def test_carbonate_titration_endpoints_compare_incremental_volumes():
+    topic = "h_chem.u07.t05"
+    k = topic + ".s3"
+    counts = Counter()
+    for _, _, q, answer in _chemistry_component_records(HIGH, topic):
+        if answer == "碳酸氢根":
+            assert "酚酞终点" in q and "碳酸钠" in q
+            counts["ion"] += 1
+        if answer not in ("第一段", "第二段", "碳酸钠分段耗酸比为1∶1"):
+            continue
+        assert "同一浓度" in q and "单独" in q
+        assert q.index("酚酞") < q.index("甲基橙") and "忽略终点误差" in q
+        for carbonate, extra in ((1, 1), (2, 3), (5, 1)):
+            early = carbonate + (extra if "氢氧化钠" in q else 0)
+            late = carbonate + (extra if "碳酸氢钠" in q else 0)
+            if early == late:
+                assert "纯碳酸钠" in q and "1∶1" in answer
+            else:
+                assert answer == ("第一段" if early > late else "第二段")
+        counts[answer] += 1
+    assert counts == Counter({"第一段": 28, "第二段": 39, "碳酸钠分段耗酸比为1∶1": 35, "ion": 44})
+    s = next(sp for sp in _banks(HIGH) if sp["sub_kc_id"] == k)
+    for sp in [s, *(v["spec"] for v in _pack(HIGH, "variants") if v["sub_kc_id"] == k)]:
+        part = sp["unseen_transfer"]
+        st = part["steps"][0]
+        assert "碳酸氢根" not in st["hints"][0]["text_zh"]
+        assert "酚酞终点" in st["why_zh"] == part["concept_rubric"][0]["point_zh"]
+        assert set(st["distractor_misconceptions"].values()) == {"hc_titration_indicator_err"}
+        assert "①" in part["why_zh"] and "②" in part["why_zh"]
+    tree = next(t for t in _pack(HIGH, "trees") if t["sub_kc_id"] == k)
+    assert tree["step_branch_index"]["s1"]["why_this_step_zh"] == s["steps"][0]["why_zh"]
+    assert "累计" in tree["step_branch_index"]["s2"]["why_this_step_zh"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
