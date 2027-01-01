@@ -3035,6 +3035,44 @@ def test_air_volume_loss_controls_gas_balance_pressure_and_temperature():
             )
 
 
+def test_oxygen_comparisons_do_not_give_away_the_property_or_the_method():
+    checks = Counter()
+    for _, _, q, a in _chemistry_component_records(JUNIOR, "j_chem.u02"):
+        if a == "燃烧":
+            assert "火星四射" in q and "哪一种进行得快" not in q
+            checks["rate"] += 1
+        if a == "氢气燃烧有1种产物":
+            assert "水" not in q and "点燃" in q
+            checks["product"] += 1
+        if a == "高锰酸钾法":
+            assert "常温" not in q and "二氧化锰" in q
+            checks["method"] += 1
+        if a == "先移导管":
+            assert "排水法" in q
+            checks["collection"] += 1
+        if a == "最终氧气体积":
+            assert "同温同压" in q and "充分反应" in q
+            checks["yield"] += 1
+        if a == "二氧化硫":
+            assert "产物" in q
+            checks["sulfur"] += 1
+    assert len(checks) == 6, checks
+    for sp in _all_chem_questions(JUNIOR):
+        if not sp["sub_kc_id"].startswith("j_chem.u02."):
+            continue
+        for case in sp["variant_pool"].get("scenarios", []):
+            for key in ("w1", "w2", "w3"):
+                assert not any(
+                    bait in case[key]
+                    for bait in (
+                        "过氧化氢常温法",
+                        "使氧气变成液体",
+                        "空气中没有水蒸气",
+                        "铁的元素种类",
+                    )
+                )
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
