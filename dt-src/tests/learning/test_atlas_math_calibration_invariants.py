@@ -6453,3 +6453,36 @@ def test_senior_u04_frequency_intervals_and_first_positive_peak():
         "cos": 31,
         "sin": 17,
     }
+
+
+def test_pep_a_senior_keeps_statistical_decisions_after_contingency_tables():
+    from deeptutor.learning.atlas import load_edition_view
+
+    volumes = load_edition_view(_H, "pep_a_2019")["volumes"]
+    assert [len(v["chapters"]) for v in volumes] == [5, 5, 3, 2, 3]
+    positions = _edition_positions(_H, "pep_a_2019")
+    for tail, loc in {
+        "u01.t05.s1": ("compulsory_1", "ch01"),
+        "u01.t07.s1": ("compulsory_1", "ch02"),
+        "u02.t10.s1": ("compulsory_1", "ch03"),
+        "u03.t09.s2": ("compulsory_1", "ch04"),
+        "u04.t07.s2": ("compulsory_1", "ch05"),
+        "u05.t07.s1": ("compulsory_2", "ch06"),
+        "u06.t02.s2": ("compulsory_2", "ch07"),
+        "u07.t07.s2": ("compulsory_2", "ch08"),
+        "u08.t05.s1": ("compulsory_2", "ch09"),
+        "u08.t06.s1": ("compulsory_2", "ch10"),
+        "u09.t02.s1": ("selective_1", "ch01"),
+        "u10.t03.s1": ("selective_1", "ch02"),
+        "u11.t03.s1": ("selective_1", "ch03"),
+        "u12.t05.s1": ("selective_2", "ch04"),
+        "u13.t01.s1": ("selective_2", "ch05"),
+        "u14.t04.s1": ("selective_3", "ch06"),
+        "u14.t14.s2": ("selective_3", "ch07"),
+        "u14.t14.s3": ("selective_3", "ch08"),
+    }.items():
+        assert positions[f"h_math.{tail}"][:2] == loc, tail
+    assert "幂函数" in positions["h_math.u02.t10.s1"][2]
+    assert "计费" in positions["h_math.u02.t10.s3"][2]
+    assert not _later_prerequisites(_H, positions)
+    _check_prerequisite_labels(_H, positions)
