@@ -969,7 +969,12 @@ def _grade_step_answer(
                 grading_tier="sympy_matrix",
             )
 
-        from .quick_check_grader import assignment_label, bound_instead_of_value, named_answer_pair
+        from .quick_check_grader import (
+            assignment_label,
+            bound_instead_of_value,
+            checked_math_inputs,
+            named_answer_pair,
+        )
 
         def invalid_submission() -> _StepGradeResult:
             code = clean_dmap.get(_clean_prose_text(user_answer.strip()), "")
@@ -977,6 +982,10 @@ def _grade_step_answer(
 
         expected_answer = str(expected_answer or "").replace("＝", "=")
         user_answer = str(user_answer or "").replace("＝", "=")
+        checked = checked_math_inputs(expected_answer, user_answer)
+        if checked is None:
+            return invalid_submission()
+        expected_answer, user_answer = checked
         # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`.
         # Unwrap matching safe LHS labels (e.g. `P(B|A) = 1/3` vs `P(B|A) = \frac{1}{3}`)
         # or a single safe LHS label when expected_answer is bare RHS (`1/3`).

@@ -430,3 +430,106 @@ def test_rejected_relations_and_equations_keep_the_configured_misconception(atte
     assert not result.is_correct
     assert result.misconception_code == "wrong_value"
     assert result.grading_tier == "stem_distractor"
+
+
+@pytest.mark.parametrize(
+    ("key", "answer"),
+    [
+        ("1/2", "$0.5"),
+        ("1/2", "0.5$"),
+        ("1/2", "$$0.5"),
+        ("1/2", "0.5$$"),
+        ("1/2", "$0.5$$"),
+        ("1/2", "$$0.5$"),
+        ("1/2", "$$$0.5$$$"),
+        ("1/2", r"\(0.5\]"),
+        ("1/2", r"\[0.5"),
+        ("1/2", r"\frac{1}{2}}"),
+        ("1/2", "(1/2"),
+        ("1/2", r"\left(0.5"),
+        ("15", r"\boxed{15} + 1"),
+        ("15", r"\boxed{15"),
+        ("15", r"\boxed{15}\boxed{16}"),
+        ("x=15", "x=$15"),
+        ("x=15", "$x=15"),
+        ("x=15", "$x=15$$"),
+    ],
+)
+def test_broken_math_delimiters_cannot_turn_a_fragment_into_a_completed_value(key, answer):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    for subject in ("h_math", "u_calc", "j_phys", "custom"):
+        assert not _grade(key, answer, "short", subject=subject).is_correct
+        assert (
+            quick.grade_short_answer_pure(answer, expected_answer=key, kp_id=subject + ".test")[
+                "verdict"
+            ]
+            != "correct"
+        )
+
+
+@pytest.mark.parametrize(
+    ("key", "answer"),
+    [
+        ("1/2", "0.5"),
+        ("1/2", "$0.5$"),
+        ("1/2", "$$0.5$$"),
+        ("1/2", r"\(0.5\)"),
+        ("1/2", r"\[0.5\]"),
+        ("1/2", r"\left(0.5\right)"),
+        ("1/2", r"$$\frac{1}{2}$$"),
+        ("1/2", "(1/2)"),
+        ("15", r"\boxed{15}"),
+        ("15", r"$\boxed{15}$"),
+        ("x=15", r"\boxed{x=15}"),
+        ("1/2", r"$\boxed{\frac{1}{2}}$"),
+        ("x=15", "$x=15$"),
+        ("x=15", "$x$=$15$"),
+        ("x=15", r"\[x=15\]"),
+        ("(-oo,15]", "(-oo,15]"),
+        ("(-∞,15]", "(-∞,15]"),
+    ],
+)
+def test_complete_math_wrappers_and_interval_ends_survive_validation(key, answer):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    for subject in ("h_math", "u_calc", "j_phys", "custom"):
+        assert _grade(key, answer, "short", subject=subject).is_correct
+        assert (
+            quick.grade_short_answer_pure(answer, expected_answer=key, kp_id=subject + ".test")[
+                "verdict"
+            ]
+            == "correct"
+        )
+
+
+@pytest.mark.parametrize(
+    ("key", "answer", "correct"),
+    [
+        ("100", "$100", False),
+        ("100", r"\$100", False),
+        ("100", "$100$", True),
+        ("$100", "100", False),
+        ("$100", "$100$", False),
+        (r"\$100", "100", False),
+        ("$100", r"\$100", True),
+        (r"\$100", "$100", True),
+        ("$100", "$100.00", True),
+        ("$1,000", "$1,001", False),
+        ("$10000", "$10000.01", False),
+        ("$100", r"$\$100$", True),
+        ("$0.50", "$.5", True),
+        ("-$100", r"\$-100", True),
+        ("-$100", "$100", False),
+        ("$0", "$0.00", True),
+        ("$1,234.50", r"\$1234.5", True),
+        ("$100", r"\$10", False),
+    ],
+)
+def test_literal_dollar_prices_keep_their_unit_instead_of_opening_math(key, answer, correct):
+    from deeptutor.services.practice import quick_check_grader as quick
+
+    for subject in ("h_math", "u_calc", "j_phys", "custom"):
+        assert _grade(key, answer, "short", subject=subject).is_correct is correct
+        result = quick.grade_short_answer_pure(answer, expected_answer=key, kp_id=subject + ".test")
+        assert (result["verdict"] == "correct") is correct

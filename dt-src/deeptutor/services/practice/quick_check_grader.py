@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from collections.abc import Sequence
+from decimal import Decimal
 import logging
 import re
 import threading
@@ -28,10 +29,15 @@ from deeptutor.learning.grading import (
 )
 from deeptutor.learning.models import LessonPhaseState
 from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.whiteboard_compiler import WhiteboardLessonDeck, WhiteboardQuickCheckSpec
+from deeptutor.learning.whiteboard_compiler import (
+    WhiteboardLessonDeck,
+    WhiteboardQuickCheckSpec,
+    has_incomplete_board_math,
+)
 from deeptutor.services.practice.grading import _fold, grade_deterministic
 from deeptutor.services.practice.offloading_guard import evaluate_offloading_guard
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
+from deeptutor.utils.latex.balanced import incomplete_math_body, read_group
 
 logger = logging.getLogger(__name__)
 
@@ -212,6 +218,55 @@ def bound_instead_of_value(key: str, answer: str) -> bool:
     )
 
 
+_PRICE = re.compile(r"\\?\$\s*([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+))")
+
+
+def _dollar_amount(text: str) -> str | None:
+    raw = text.strip()
+    if wrapped := re.fullmatch(r"(\${1,2})(\\\$[^$]+)\1", raw):
+        raw = wrapped[2]
+    raw = re.sub(r"^([+-])\s*\\?\$\s*", r"$\1", raw)
+    price = _PRICE.fullmatch(raw)
+    return price[1].replace(",", "") if price else None
+
+
+def _unwrap_math_value(text: str) -> str:
+    raw = text.strip()
+    for start, end in ((r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")):
+        if (
+            raw.startswith(start)
+            and raw.endswith(end)
+            and raw.count(start) == (2 if start == end else 1)
+        ):
+            raw = raw[len(start) : -len(end)].strip()
+            break
+    if box := re.match(r"\\boxed\s*", raw):
+        group = read_group(raw, box.end())
+        if group and group[1] == len(raw):
+            return group[0].strip()
+    return raw
+
+
+def checked_math_inputs(key: str, answer: str) -> tuple[str, str] | None:
+    """Check the original notation before domain graders can strip delimiters."""
+    if "$" in key or "$" in answer:
+        expected, submitted = _dollar_amount(key), _dollar_amount(answer)
+        if expected or submitted:
+            # Currency must not inherit a science subject's measuring tolerance.
+            if not expected or not submitted or Decimal(expected) != Decimal(submitted):
+                return None
+            return expected, submitted
+    for text in (key, answer):
+        if len(re.findall(r"(?<!\\)\$", text)) % 2 or has_incomplete_board_math(text):
+            return None
+        if incomplete_math_body(text):
+            return None
+        # Open/closed interval ends may differ. Ordinary groups must balance.
+        if not re.search(r"[\[\]]|\\(?:left|right)", text) and text.count("(") != text.count(")"):
+            return None
+    return _unwrap_math_value(key), _unwrap_math_value(answer)
+
+
 def _tier1_sympy_grade(
     cleaned_answer: str,
     *,
@@ -233,13 +288,18 @@ def _tier1_sympy_grade(
         if not target or not str(target).strip():
             continue
         key, submitted = target.replace("＝", "="), answer.replace("＝", "=")
-        if "=" in key and "=" in submitted and not subject_id.endswith("_chem"):
-            pair = named_answer_pair(key, submitted)
-            if pair is None:
+        if not subject_id.endswith("_chem"):
+            checked = checked_math_inputs(key, submitted)
+            if checked is None:
                 continue
-            key, submitted = pair
-        if not subject_id.endswith("_chem") and bound_instead_of_value(key, submitted):
-            continue
+            key, submitted = checked
+            if "=" in key and "=" in submitted:
+                pair = named_answer_pair(key, submitted)
+                if pair is None:
+                    continue
+                key, submitted = pair
+            if bound_instead_of_value(key, submitted):
+                continue
         result = grade_deterministic(
             key, submitted, question=spec.question_zh, subject_id=subject_id, language="zh"
         )
