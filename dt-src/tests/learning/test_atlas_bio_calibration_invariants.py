@@ -3519,6 +3519,41 @@ def test_short_term_carbon_pools_diagnose_the_signed_change_and_coefficient():
         assert all(term in question for term in terms)
 
 
+def test_carbon_records_support_a_limiting_step_without_identifying_a_unique_cause():
+    facts, wrong, why = _scenario_choices()
+
+    def pick(term):
+        (q,) = [q for q in facts if term in q]
+        return q
+
+    light = pick("哪一片叶会因还原力")
+    supply = pick("哪一片叶的五碳受体会因消耗")
+    assert facts[light] == "乙叶" and facts[supply] == "甲叶"
+    assert light.split("哪一片叶")[0] == supply.split("哪一片叶")[0]
+    stable = pick("只有生成与还原消耗两项收支")
+    assert facts[stable] == "相等" and wrong[stable] == {"生成速率更大"}
+    assert "大于零" in why[stable]
+    evidence = pick("只根据这两项记录能否唯一认定")
+    assert facts[evidence] == "不能唯一认定" and "还原过程本身受阻" in why[evidence]
+    treatment = pick("若只有一个环节先受限")
+    assert facts[treatment] == "五碳受体与二氧化碳结合" and "反而会积累" in why[treatment]
+    assert facts[pick("气孔部分关闭使叶内二氧化碳浓度降至")] == "二氧化碳固定"
+    assert facts[pick("固定生成三碳产物的速率最先")] == "降低"
+    k = "h_bio.u03.t07.s4"
+    sp = next(r["spec"] for r in _rows("banks") if r["spec"]["sub_kc_id"] == k)
+    transfer = sp["unseen_transfer"]["steps"][-1]
+    assert transfer["prompt_zh"] == treatment
+    for key, word in [("A", "光反应"), ("B", "还原过程"), ("D", "再生")]:
+        assert (
+            word
+            in offline_tutor_store.get_misconception_branch(
+                k, transfer["distractor_misconceptions"][key]
+            )["socratic_zh"]
+        )
+    card = offline_tutor_store.get_feynman_card(k)
+    assert evidence in str(card) and why[evidence] in str(card)
+
+
 def _expect_claims(claims):
     """Verify the fixed prompts too, including those used only in composite options."""
     seen = _scenario_evidence()
