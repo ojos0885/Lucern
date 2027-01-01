@@ -2627,6 +2627,9 @@ _RESULT_END = re.compile(
     rf"(?:(?P<unit>(?>{_RESULT_UNIT_RE}))(?![力米安每秒时]))?(?:$|[，,。!！?？；;:=：、)）≈⇒→\u4e00-\u9fff]|\.(?!\d))"
     r"|[(（](?:δ|\\delta|discriminant|判别式)="
 )
+_CHECK_TIMER = re.compile(
+    r"\d{1,3}(?:秒(?:快检|拐点微测|微测|小测)|s(?:inflection|quick)?check)(?=[:：，,。!?！？]|$)"
+)
 _NON_RESULT_PREFIX = re.compile(
     r"(?:是否|能否|没|没有|无法|未必|not|假(?:设|定)(?:待定系数)?|[不未](?:能|可|应|应当|得|恒|会|该|一定|可能)?)$"
 )
@@ -2750,6 +2753,10 @@ class PendingQuickChecks:
             ):
                 continue
             start = marker.end()
+            # "10 秒快检" is a time budget even when this exercise evaluates
+            # to ten. Keep scanning past the label for a disclosed result.
+            if _CHECK_TIMER.match(s, start):
+                continue
             # Preserve the standard and factored equations P(x)=0 when zero
             # is itself a root. A later standalone x=0 is a result.
             if (

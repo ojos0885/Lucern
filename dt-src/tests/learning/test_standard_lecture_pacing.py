@@ -975,3 +975,57 @@ def test_distinct_inflection_and_closing_keys_still_get_separate_checks(early, l
         early,
         late,
     ]
+
+
+@pytest.mark.asyncio
+async def test_a_verified_result_of_ten_does_not_erase_the_ten_second_question():
+    req = lecture.CustomLectureRequest(question_text="求函数 f(x)=x^3-3x^2+10 的极值点。")
+    facts, _ = await lecture.compute_verified_fact_sheet(req)
+    assert facts.sympy_verified
+    for pace in ("standard", "socratic"):
+        deck = lecture._compile_deterministic_custom_deck(
+            req.model_copy(update={"pace_mode": pace}),
+            facts,
+            degraded=True,
+            degraded_reason="no_llm_configured",
+            reasoning_effort_applied="high",
+        )
+        active = [f for f in deck.frames if f.quick_check]
+        assert active[-1].quick_check.expected_answer_canonical == "10"
+        assert len(active) == (1 if pace == "standard" else 2)
+        for frame in active:
+            question = frame.quick_check.question_zh
+            assert question.startswith("10 秒") and "？" in question
+            assert question in [b.markdown for b in frame.blocks if b.kind == "board_markdown"]
+            assert question in [b.prompt for b in frame.blocks if b.kind == "quick_check_anchor"]
+            assert frame.narration.subtitle_zh.strip()
+            assert frame.narration.spoken_narration_zh.strip()
+        visible = _visible_until(deck, active[-1].frame_index - 1)
+        assert not any(v in visible for v in ("f(0) = 10", "f(0)=10", "(0, 10)"))
+
+
+@pytest.mark.parametrize(
+    ("label", "key"),
+    [
+        ("10 秒快检", "10"),
+        ("10 秒拐点微测", "10"),
+        ("十秒快检", "10"),
+        ("15 秒小测", "15"),
+        ("10s check", "10"),
+    ],
+)
+def test_timing_labels_do_not_hide_an_answer_in_the_same_sentence(label, key):
+    check = lecture.WhiteboardQuickCheckSpec(
+        check_id="q",
+        kc_id="k",
+        anchor_frame_id="f",
+        anchor_block_id="b",
+        question_zh="速度是多少？",
+        expected_answer_canonical=key,
+    )
+    pending = lecture.PendingQuickChecks([check])
+    for text in (label, label + "：求速度。", "提示：" + label + "：先读题。"):
+        assert pending.visible(text) == text
+    for suffix in (key, "结果是 " + key + "。", "得到 $v=" + key + "$。"):
+        assert pending.discloses(label + "：" + suffix)
+    assert pending.discloses("运行时间为 " + key + " 秒。")
