@@ -990,8 +990,8 @@ def _parse_var_bindings_raw(
     """Parse system solution preserving variable bindings & raw strings: `x=3, y=2` -> {'x': ('3', 3), 'y': ('2', 2)}."""
     s = _strip_outer_latex(raw)
     s = re.sub(r"\\begin\{cases\}(.*?)\\end\{cases\}", r"\1", s)
-    parts = _split_top_level(s, _BINDING_SEPS)
-    if len(parts) < 2:
+    parts = _split_top_level(s, _BINDING_SEPS, keep_empty=True)
+    if not 2 <= len(parts) <= 64 or not all(parts):
         return None
     bindings: dict[str, tuple[str, Any]] = {}
     for part in parts:
@@ -999,6 +999,8 @@ def _parse_var_bindings_raw(
         if not m:
             return None
         var = m.group(1).replace("{", "").replace("}", "")
+        if var in bindings:
+            return None
         val_raw = m.group(2).strip()
         val = _parse_safe_sympy(val_raw, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
         if val is None:
@@ -1036,7 +1038,9 @@ def _parse_braced_set_raw(
         return []
     if "|" in inner or ":" in inner:
         return None
-    items = _split_top_level(inner, _SET_SEPS)
+    items = _split_top_level(inner, _SET_SEPS, keep_empty=True)
+    if len(items) > 64 or not all(items):
+        return None
     vals: list[tuple[str, Any]] = []
     for it in items:
         it_s = it.strip()
@@ -1056,12 +1060,15 @@ def _parse_braced_set(raw: str) -> list[Any] | None:
 
 
 def _sets_equiv(s1: list[Any], s2: list[Any]) -> bool:
-    if len(s1) != len(s2):
+    if len(s1) != len(s2) or len(s1) > 64:
         return False
+    deadline = time.monotonic() + 0.25
     used: set[int] = set()
     for v1 in s1:
         found = False
         for j, v2 in enumerate(s2):
+            if time.monotonic() >= deadline:
+                return False
             if j not in used and _sympy_equiv(v1, v2):
                 used.add(j)
                 found = True
@@ -1079,12 +1086,15 @@ def _raw_sets_equiv(
     bare_e_symbol: bool = False,
     question: str = "",
 ) -> bool:
-    if len(s1) != len(s2):
+    if len(s1) != len(s2) or len(s1) > 64:
         return False
+    deadline = time.monotonic() + 0.25
     used: set[int] = set()
     for r1, v1 in s1:
         found = False
         for j, (r2, v2) in enumerate(s2):
+            if time.monotonic() >= deadline:
+                return False
             if (
                 j not in used
                 and not _zero_equiv_blocked(
@@ -1137,29 +1147,37 @@ def _expand_pm_scalar_branches(s: str) -> list[str] | None:
     return None
 
 
-def _split_solution_branches(raw: str) -> list[str] | None:
-    """Split multi-root solutions (`x_1=1, x_2=2`, `1 和 2`, `1、2`, `±3`), preserving multi-variable systems."""
-    if _parse_var_bindings(raw) is not None:
-        return None
-    if _parse_interval_union(raw) is not None:
-        return None
+def _split_solution_branches(raw: str, *, targets: set[str] | None = None) -> list[str] | None:
+    """Split roots without conflating different variables or repeated indices."""
     s = _strip_outer_latex(raw)
-    pm_expanded = _expand_pm_scalar_branches(s)
-    if pm_expanded is not None:
-        return pm_expanded
-    parts = _split_top_level(s, _BRANCH_SEPS)
-    if len(parts) < 2:
+    parts = _split_top_level(s, _BRANCH_SEPS, keep_empty=True)
+    if not parts or not all(parts) or len(parts) > 64:
         return None
+    if _parse_var_bindings(raw) is not None or _parse_interval_union(raw) is not None:
+        return None
+    names: set[str] = set()
+    indices: set[int] = set()
     cleaned: list[str] = []
-    for p in parts:
-        p_s = p.strip()
-        sub_pm = _expand_pm_scalar_branches(p_s)
-        if sub_pm is not None:
-            cleaned.extend(sub_pm)
-            continue
-        m = re.fullmatch(r"[A-Za-z](?:_(?:\{\d+\}|\d+)|\d+)?\s*=\s*(.+)", p_s)
-        cleaned.append(m.group(1).strip() if m else p_s)
-    return cleaned if len(cleaned) >= 2 else None
+    for item in parts:
+        m = re.fullmatch(r"([A-Za-z])(?:_(?:\{(\d+)\}|(\d+))|(\d+))?\s*=\s*(.+)", item)
+        if m:
+            names.add(m[1])
+            index = m[2] or m[3] or m[4]
+            if len(names) > 1:
+                return None
+            if index is not None:
+                if len(index) > 9 or int(index) in indices:
+                    return None
+                indices.add(int(index))
+            item = m[5].strip()
+        cleaned.extend(_expand_pm_scalar_branches(item) or [item])
+        if len(cleaned) > 64:
+            return None
+    if len(cleaned) < 2:
+        return None
+    if targets is not None:
+        targets.update(names)
+    return cleaned
 
 
 _INEQ_OP_RE = re.compile(r"(!=|<=|>=|<|>)")
@@ -1628,7 +1646,9 @@ def _parse_kv_value(
         return ("at", (ve, pe), (v_part.strip(), p_part.strip()))
     cm = re.fullmatch(r"\(([^()]+)\)", s)
     if cm:
-        parts = _split_top_level(cm.group(1), (",", "，"))
+        parts = _split_top_level(cm.group(1), (",", "，"), keep_empty=True)
+        if len(parts) > 64 or not all(parts):
+            return None
         if len(parts) >= 2:
             vals = [
                 _parse_safe_sympy(p, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
@@ -1729,8 +1749,8 @@ def _parse_general_kv_bindings(
     leaving unordered single-variable root tuples (`x_1=1, x_2=2`) to `_split_solution_branches`."""
     s = _strip_outer_latex(raw)
     s = re.sub(r"\\begin\{cases\}(.*?)\\end\{cases\}", r"\1", s)
-    parts = _split_top_level(s, _BINDING_SEPS)
-    if len(parts) < 2:
+    parts = _split_top_level(s, _BINDING_SEPS, keep_empty=True)
+    if not 2 <= len(parts) <= 64 or not all(parts):
         return None
     kv_list: list[tuple[str, tuple[Any, ...]]] = []
     raw_keys: list[str] = []
@@ -5849,9 +5869,14 @@ def verify_math_school_answer(
     cm_e = coord_re.fullmatch(_strip_outer_latex(exp_norm))
     cm_a = coord_re.fullmatch(_strip_outer_latex(ans_norm))
     if cm_e and cm_a:
-        ce_parts = _split_top_level(cm_e.group(1), (",", "，"))
-        ca_parts = _split_top_level(cm_a.group(1), (",", "，"))
-        if len(ce_parts) >= 2 and len(ce_parts) == len(ca_parts):
+        ce_parts = _split_top_level(cm_e.group(1), (",", "，"), keep_empty=True)
+        ca_parts = _split_top_level(cm_a.group(1), (",", "，"), keep_empty=True)
+        if (
+            2 <= len(ce_parts) <= 64
+            and len(ce_parts) == len(ca_parts)
+            and all(ce_parts)
+            and all(ca_parts)
+        ):
             ve = [
                 _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
                 for x in ce_parts
@@ -5882,8 +5907,10 @@ def verify_math_school_answer(
                     zh=zh,
                 )
 
-    br_e = _split_solution_branches(exp_norm)
-    br_a = _split_solution_branches(ans_norm)
+    target_e: set[str] = set()
+    target_a: set[str] = set()
+    br_e = _split_solution_branches(exp_norm, targets=target_e)
+    br_a = _split_solution_branches(ans_norm, targets=target_a)
     if br_e is not None and br_a is not None:
         ve = [
             _parse_safe_sympy(x, allow_complex_i=allow_complex, bare_e_symbol=bare_e_sym)
@@ -5894,7 +5921,7 @@ def verify_math_school_answer(
             for x in br_a
         ]
         if all(x is not None for x in ve) and all(x is not None for x in va):
-            if _raw_sets_equiv(
+            if not (target_e and target_a and target_e != target_a) and _raw_sets_equiv(
                 list(zip(br_e, ve, strict=True)),
                 list(zip(br_a, va, strict=True)),
                 allow_complex_i=allow_complex,
