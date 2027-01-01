@@ -9059,147 +9059,179 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "把 $z=-2+2i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$2\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$2\\sqrt2,\\ \\pi/4$",
-          "w2": "$4,\\ 3\\pi/4$",
-          "w3": "$2\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $2\\sqrt2$。"
+          "sc": "若 $z=2+2i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$2\\sqrt2,\\ \\pi/4$",
+          "w1": "$2\\sqrt2,\\ 3\\pi/4$",
+          "w2": "$2\\sqrt2,\\ 5\\pi/4$",
+          "w3": "$4,\\ \\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $2\\sqrt2$。点位于第一象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=\\pi/4$。",
+          "val_x": 2,
+          "val_y": 2
         },
         {
           "val_v": 3,
-          "sc": "把 $z=-3+3i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
+          "sc": "若 $z=-3+3i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
           "ok": "$3\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$3\\sqrt2,\\ \\pi/4$",
-          "w2": "$6,\\ 3\\pi/4$",
-          "w3": "$3\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $3\\sqrt2$。"
+          "w1": "$3\\sqrt2,\\ 5\\pi/4$",
+          "w2": "$3\\sqrt2,\\ 7\\pi/4$",
+          "w3": "$6,\\ 3\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $3\\sqrt2$。点位于第二象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/4$。",
+          "val_x": -3,
+          "val_y": 3
         },
         {
           "val_v": 4,
-          "sc": "把 $z=-4+4i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$4\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$4\\sqrt2,\\ \\pi/4$",
-          "w2": "$8,\\ 3\\pi/4$",
-          "w3": "$4\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $4\\sqrt2$。"
+          "sc": "若 $z=-4-4i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$4\\sqrt2,\\ 5\\pi/4$",
+          "w1": "$4\\sqrt2,\\ 7\\pi/4$",
+          "w2": "$4\\sqrt2,\\ \\pi/4$",
+          "w3": "$8,\\ 5\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $4\\sqrt2$。点位于第三象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=5\\pi/4$。",
+          "val_x": -4,
+          "val_y": -4
         },
         {
           "val_v": 5,
-          "sc": "把 $z=-5+5i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$5\\sqrt2,\\ 3\\pi/4$",
+          "sc": "若 $z=5-5i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$5\\sqrt2,\\ 7\\pi/4$",
           "w1": "$5\\sqrt2,\\ \\pi/4$",
-          "w2": "$10,\\ 3\\pi/4$",
-          "w3": "$5\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $5\\sqrt2$。"
+          "w2": "$5\\sqrt2,\\ 3\\pi/4$",
+          "w3": "$10,\\ 7\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $5\\sqrt2$。点位于第四象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=7\\pi/4$。",
+          "val_x": 5,
+          "val_y": -5
         },
         {
           "val_v": 6,
-          "sc": "把 $z=-6+6i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$6\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$6\\sqrt2,\\ \\pi/4$",
-          "w2": "$12,\\ 3\\pi/4$",
-          "w3": "$6\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $6\\sqrt2$。"
+          "sc": "若 $z=6+6i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$6\\sqrt2,\\ \\pi/4$",
+          "w1": "$6\\sqrt2,\\ 3\\pi/4$",
+          "w2": "$6\\sqrt2,\\ 5\\pi/4$",
+          "w3": "$12,\\ \\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $6\\sqrt2$。点位于第一象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=\\pi/4$。",
+          "val_x": 6,
+          "val_y": 6
         },
         {
           "val_v": 7,
-          "sc": "把 $z=-7+7i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
+          "sc": "若 $z=-7+7i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
           "ok": "$7\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$7\\sqrt2,\\ \\pi/4$",
-          "w2": "$14,\\ 3\\pi/4$",
-          "w3": "$7\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $7\\sqrt2$。"
+          "w1": "$7\\sqrt2,\\ 5\\pi/4$",
+          "w2": "$7\\sqrt2,\\ 7\\pi/4$",
+          "w3": "$14,\\ 3\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $7\\sqrt2$。点位于第二象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/4$。",
+          "val_x": -7,
+          "val_y": 7
         },
         {
           "val_v": 8,
-          "sc": "把 $z=-8+8i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$8\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$8\\sqrt2,\\ \\pi/4$",
-          "w2": "$16,\\ 3\\pi/4$",
-          "w3": "$8\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $8\\sqrt2$。"
+          "sc": "若 $z=-8-8i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$8\\sqrt2,\\ 5\\pi/4$",
+          "w1": "$8\\sqrt2,\\ 7\\pi/4$",
+          "w2": "$8\\sqrt2,\\ \\pi/4$",
+          "w3": "$16,\\ 5\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $8\\sqrt2$。点位于第三象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=5\\pi/4$。",
+          "val_x": -8,
+          "val_y": -8
         },
         {
           "val_v": 9,
-          "sc": "把 $z=-9+9i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$9\\sqrt2,\\ 3\\pi/4$",
+          "sc": "若 $z=9-9i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$9\\sqrt2,\\ 7\\pi/4$",
           "w1": "$9\\sqrt2,\\ \\pi/4$",
-          "w2": "$18,\\ 3\\pi/4$",
-          "w3": "$9\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $9\\sqrt2$。"
+          "w2": "$9\\sqrt2,\\ 3\\pi/4$",
+          "w3": "$18,\\ 7\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $9\\sqrt2$。点位于第四象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=7\\pi/4$。",
+          "val_x": 9,
+          "val_y": -9
         },
         {
           "val_v": 10,
-          "sc": "把 $z=-10+10i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$10\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$10\\sqrt2,\\ \\pi/4$",
-          "w2": "$20,\\ 3\\pi/4$",
-          "w3": "$10\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $10\\sqrt2$。"
+          "sc": "若 $z=10+10i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$10\\sqrt2,\\ \\pi/4$",
+          "w1": "$10\\sqrt2,\\ 3\\pi/4$",
+          "w2": "$10\\sqrt2,\\ 5\\pi/4$",
+          "w3": "$20,\\ \\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $10\\sqrt2$。点位于第一象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=\\pi/4$。",
+          "val_x": 10,
+          "val_y": 10
         },
         {
           "val_v": 11,
-          "sc": "把 $z=-11+11i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
+          "sc": "若 $z=-11+11i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
           "ok": "$11\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$11\\sqrt2,\\ \\pi/4$",
-          "w2": "$22,\\ 3\\pi/4$",
-          "w3": "$11\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $11\\sqrt2$。"
+          "w1": "$11\\sqrt2,\\ 5\\pi/4$",
+          "w2": "$11\\sqrt2,\\ 7\\pi/4$",
+          "w3": "$22,\\ 3\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $11\\sqrt2$。点位于第二象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/4$。",
+          "val_x": -11,
+          "val_y": 11
         },
         {
           "val_v": 12,
-          "sc": "把 $z=-12+12i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$12\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$12\\sqrt2,\\ \\pi/4$",
-          "w2": "$24,\\ 3\\pi/4$",
-          "w3": "$12\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $12\\sqrt2$。"
+          "sc": "若 $z=-12-12i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$12\\sqrt2,\\ 5\\pi/4$",
+          "w1": "$12\\sqrt2,\\ 7\\pi/4$",
+          "w2": "$12\\sqrt2,\\ \\pi/4$",
+          "w3": "$24,\\ 5\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $12\\sqrt2$。点位于第三象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=5\\pi/4$。",
+          "val_x": -12,
+          "val_y": -12
         },
         {
           "val_v": 13,
-          "sc": "把 $z=-13+13i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$13\\sqrt2,\\ 3\\pi/4$",
+          "sc": "若 $z=13-13i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$13\\sqrt2,\\ 7\\pi/4$",
           "w1": "$13\\sqrt2,\\ \\pi/4$",
-          "w2": "$26,\\ 3\\pi/4$",
-          "w3": "$13\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $13\\sqrt2$。"
+          "w2": "$13\\sqrt2,\\ 3\\pi/4$",
+          "w3": "$26,\\ 7\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $13\\sqrt2$。点位于第四象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=7\\pi/4$。",
+          "val_x": 13,
+          "val_y": -13
         },
         {
           "val_v": 14,
-          "sc": "把 $z=-14+14i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$14\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$14\\sqrt2,\\ \\pi/4$",
-          "w2": "$28,\\ 3\\pi/4$",
-          "w3": "$14\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $14\\sqrt2$。"
+          "sc": "若 $z=14+14i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$14\\sqrt2,\\ \\pi/4$",
+          "w1": "$14\\sqrt2,\\ 3\\pi/4$",
+          "w2": "$14\\sqrt2,\\ 5\\pi/4$",
+          "w3": "$28,\\ \\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $14\\sqrt2$。点位于第一象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=\\pi/4$。",
+          "val_x": 14,
+          "val_y": 14
         },
         {
           "val_v": 15,
-          "sc": "把 $z=-15+15i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
+          "sc": "若 $z=-15+15i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
           "ok": "$15\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$15\\sqrt2,\\ \\pi/4$",
-          "w2": "$30,\\ 3\\pi/4$",
-          "w3": "$15\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $15\\sqrt2$。"
+          "w1": "$15\\sqrt2,\\ 5\\pi/4$",
+          "w2": "$15\\sqrt2,\\ 7\\pi/4$",
+          "w3": "$30,\\ 3\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $15\\sqrt2$。点位于第二象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/4$。",
+          "val_x": -15,
+          "val_y": 15
         },
         {
           "val_v": 16,
-          "sc": "把 $z=-16+16i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$16\\sqrt2,\\ 3\\pi/4$",
-          "w1": "$16\\sqrt2,\\ \\pi/4$",
-          "w2": "$32,\\ 3\\pi/4$",
-          "w3": "$16\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $16\\sqrt2$。"
+          "sc": "若 $z=-16-16i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$16\\sqrt2,\\ 5\\pi/4$",
+          "w1": "$16\\sqrt2,\\ 7\\pi/4$",
+          "w2": "$16\\sqrt2,\\ \\pi/4$",
+          "w3": "$32,\\ 5\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $16\\sqrt2$。点位于第三象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=5\\pi/4$。",
+          "val_x": -16,
+          "val_y": -16
         },
         {
           "val_v": 17,
-          "sc": "把 $z=-17+17i$ 写成三角形式，取 $0\\le\\theta<2\\pi$，求模与辐角。",
-          "ok": "$17\\sqrt2,\\ 3\\pi/4$",
+          "sc": "若 $z=17-17i$，取 $0\\le\\theta<2\\pi$。求模与辐角。",
+          "ok": "$17\\sqrt2,\\ 7\\pi/4$",
           "w1": "$17\\sqrt2,\\ \\pi/4$",
-          "w2": "$34,\\ 3\\pi/4$",
-          "w3": "$17\\sqrt2,\\ 7\\pi/4$",
-          "reason": "两分量绝对值相等，实部负、虚部正，故终边在第二象限。模为 $17\\sqrt2$。"
+          "w2": "$17\\sqrt2,\\ 3\\pi/4$",
+          "w3": "$34,\\ 7\\pi/4$",
+          "reason": "由实部和虚部的平方和开平方得模为 $17\\sqrt2$。点位于第四象限，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=7\\pi/4$。",
+          "val_x": 17,
+          "val_y": -17
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9209,46 +9241,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t06.s1",
-          "prompt_zh": "把非零复数写成 $r(\\cos\\theta+i\\sin\\theta)$，系数 $r$ 是什么？",
-          "action_zh": "复数的模。",
-          "why_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+          "prompt_zh": "在复数三角形式中，零复数的辐角可以取哪些值？",
+          "action_zh": "任意实数。",
+          "why_zh": "零复数的模为零。对任意实数 $\\theta$，都有 $0(\\cos\\theta+i\\sin\\theta)=0$，因此角可以任取，不能由零复数确定唯一方向。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "虚部的绝对值",
-            "B": "复数的模",
-            "C": "复数的实部"
+            "A": "只能取零",
+            "B": "任意实数",
+            "C": "只能取 $\\pi$"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_quadrant_sign",
+            "A": "domain_boundary_omitted",
             "C": "hm_complex_trig_arg_quad"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值。",
-              "text_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值。"
+              "prompt_zh": "把模取成零，再改变角，所得复数会变化吗？",
+              "text_zh": "把模取成零，再改变角，所得复数会变化吗？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "零复数有唯一确定的辐角吗？",
-              "text_zh": "零复数有唯一确定的辐角吗？",
+              "prompt_zh": "在 $0\\le\\theta<2\\pi$ 中，正实数的辐角是多少？",
+              "text_zh": "在 $0\\le\\theta<2\\pi$ 中，正实数的辐角是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$0$",
+                "$2\\pi$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$0$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "复数的模。非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
-              "text_zh": "复数的模。非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。"
+              "prompt_zh": "任意实数。零复数的模为零。对任意实数 $\\theta$，都有 $0(\\cos\\theta+i\\sin\\theta)=0$，因此角可以任取，不能由零复数确定唯一方向。",
+              "text_zh": "任意实数。零复数的模为零。对任意实数 $\\theta$，都有 $0(\\cos\\theta+i\\sin\\theta)=0$，因此角可以任取，不能由零复数确定唯一方向。"
             }
           ]
         },
@@ -9258,7 +9290,7 @@
           "kc_id": "h_math.u06.t06.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+          "why_zh": "非零复数的模是距离，辐角要核对方向和所给区间的端点。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9269,7 +9301,7 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_quadrant_sign",
+            "B": "sign_inversion",
             "C": "hm_complex_mod_vs_square",
             "D": "hm_complex_trig_arg_quad"
           },
@@ -9277,21 +9309,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
-              "text_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。"
+              "prompt_zh": "点在坐标轴上还是在象限内？",
+              "text_zh": "点在坐标轴上还是在象限内？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把非零复数写成 $r(\\cos\\theta+i\\sin\\theta)$，系数 $r$ 是什么？",
-              "text_zh": "把非零复数写成 $r(\\cos\\theta+i\\sin\\theta)$，系数 $r$ 是什么？",
+              "prompt_zh": "在复数三角形式中，零复数的辐角可以取哪些值？",
+              "text_zh": "在复数三角形式中，零复数的辐角可以取哪些值？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "虚部的绝对值",
-                "复数的模",
-                "复数的实部"
+                "只能取零",
+                "任意实数",
+                "只能取 $\\pi$"
               ],
-              "sub_expected": "复数的模",
+              "sub_expected": "任意实数",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -9312,7 +9344,7 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "C",
@@ -9336,7 +9368,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
@@ -9354,7 +9386,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+          "point_zh": "非零复数的模是距离，辐角要核对方向和所给区间的端点。",
           "required": true
         },
         {
@@ -9364,7 +9396,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值。",
+          "point_zh": "点在坐标轴上还是在象限内？",
           "required": false
         }
       ],
@@ -9384,8 +9416,8 @@
         "stem_zh": "若 $z=-2i$，取 $0\\le\\theta<2\\pi$。哪一对是模与辐角？",
         "expected_answer": "$2,\\ 3\\pi/2$",
         "final_answer": "$2,\\ 3\\pi/2$",
-        "action_zh": "对应点在负虚轴上，距离为 $2$，从正实轴逆时针旋转 $3\\pi/2$ 到达该方向。",
-        "why_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+        "action_zh": "由实部和虚部的平方和开平方得模为 $2$。点位于负虚轴，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/2$。",
+        "why_zh": "非零复数的模是距离，辐角要核对方向和所给区间的端点。",
         "final_options": [
           {
             "key": "A",
@@ -9394,18 +9426,18 @@
           },
           {
             "key": "B",
-            "text": "$-2,\\ 3\\pi/2$",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "$2,\\ 0$",
+            "misconception_code": "hm_complex_trig_arg_quad"
           },
           {
             "key": "C",
-            "text": "$2,\\ \\pi$",
-            "misconception_code": "hm_complex_mod_vs_square"
+            "text": "$2,\\ \\pi/2$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
-            "text": "$2,\\ \\pi/2$",
-            "misconception_code": "hm_complex_trig_arg_quad"
+            "text": "$4,\\ 3\\pi/2$",
+            "misconception_code": "hm_complex_mod_vs_square"
           }
         ],
         "steps": [
@@ -9413,45 +9445,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t06.s1",
-            "prompt_zh": "零复数有唯一确定的辐角吗？",
-            "action_zh": "否。非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
-            "why_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+            "prompt_zh": "在 $0\\le\\theta<2\\pi$ 中，正实数的辐角是多少？",
+            "action_zh": "$0$。",
+            "why_zh": "正实数的方向沿正实轴，给出的区间包含零，不包含右端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$0$",
+              "B": "$2\\pi$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_trig_arg_quad"
+              "B": "domain_boundary_omitted"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值",
-                "text_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值"
+                "prompt_zh": "区间的左右端点中，哪一个能取到？",
+                "text_zh": "区间的左右端点中，哪一个能取到？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把非零复数写成 $r(\\cos\\theta+i\\sin\\theta)$，系数 $r$ 是什么？",
-                "text_zh": "把非零复数写成 $r(\\cos\\theta+i\\sin\\theta)$，系数 $r$ 是什么？",
+                "prompt_zh": "在复数三角形式中，零复数的辐角可以取哪些值？",
+                "text_zh": "在复数三角形式中，零复数的辐角可以取哪些值？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "复数的实部",
-                  "虚部的绝对值",
-                  "复数的模"
+                  "只能取零",
+                  "任意实数",
+                  "只能取 $\\pi$"
                 ],
-                "sub_expected": "复数的模",
+                "sub_expected": "任意实数",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
-                "text_zh": "否。非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。"
+                "prompt_zh": "$0$。正实数的方向沿正实轴，给出的区间包含零，不包含右端点。",
+                "text_zh": "$0$。正实数的方向沿正实轴，给出的区间包含零，不包含右端点。"
               }
             ]
           },
@@ -9460,47 +9492,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t06.s1",
             "prompt_zh": "若 $z=-2i$，取 $0\\le\\theta<2\\pi$。哪一对是模与辐角？",
-            "action_zh": "对应点在负虚轴上，距离为 $2$，从正实轴逆时针旋转 $3\\pi/2$ 到达该方向。",
-            "why_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+            "action_zh": "由实部和虚部的平方和开平方得模为 $2$。点位于负虚轴，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/2$。",
+            "why_zh": "非零复数的模是距离，辐角要核对方向和所给区间的端点。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$2,\\ 3\\pi/2$",
-              "B": "$-2,\\ 3\\pi/2$",
-              "C": "$2,\\ \\pi$",
-              "D": "$2,\\ \\pi/2$"
+              "B": "$2,\\ 0$",
+              "C": "$2,\\ \\pi/2$",
+              "D": "$4,\\ 3\\pi/2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_quadrant_sign",
-              "C": "hm_complex_mod_vs_square",
-              "D": "hm_complex_trig_arg_quad"
+              "B": "hm_complex_trig_arg_quad",
+              "C": "sign_inversion",
+              "D": "hm_complex_mod_vs_square"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
-                "text_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。"
+                "prompt_zh": "点在坐标轴上还是在象限内？",
+                "text_zh": "点在坐标轴上还是在象限内？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "零复数有唯一确定的辐角吗？",
-                "text_zh": "零复数有唯一确定的辐角吗？",
+                "prompt_zh": "在 $0\\le\\theta<2\\pi$ 中，正实数的辐角是多少？",
+                "text_zh": "在 $0\\le\\theta<2\\pi$ 中，正实数的辐角是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$0$",
+                  "$2\\pi$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$0$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "对应点在负虚轴上，距离为 $2$，从正实轴逆时针旋转 $3\\pi/2$ 到达该方向。因此，答案为$2,\\ 3\\pi/2$。",
-                "text_zh": "对应点在负虚轴上，距离为 $2$，从正实轴逆时针旋转 $3\\pi/2$ 到达该方向。因此，答案为$2,\\ 3\\pi/2$。"
+                "prompt_zh": "由实部和虚部的平方和开平方得模为 $2$。点位于负虚轴，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/2$。所以选 $2,\\ 3\\pi/2$。",
+                "text_zh": "由实部和虚部的平方和开平方得模为 $2$。点位于负虚轴，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/2$。所以选 $2,\\ 3\\pi/2$。"
               }
             ]
           }
@@ -9508,17 +9540,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "非零复数可用到原点的距离和方向描述，辐角加减整周不改变复数。",
+            "point_zh": "非零复数的模是距离，辐角要核对方向和所给区间的端点。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "对应点在负虚轴上，距离为 $2$，从正实轴逆时针旋转 $3\\pi/2$ 到达该方向。",
+            "point_zh": "由实部和虚部的平方和开平方得模为 $2$。点位于负虚轴，在 $0\\le\\theta<2\\pi$ 内取 $\\theta=3\\pi/2$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$-1$ 可取辐角 $\\pi$ 或 $-\\pi$，指定辐角的取值区间后再选代表值。",
+            "point_zh": "点在坐标轴上还是在象限内？",
             "required": false
           }
         ],
@@ -9527,7 +9559,7 @@
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 15,
-      "reference_solver": "sympy:Symbol(r'$%s\\sqrt2,\\ %s\\pi/4$'%(Abs(-val_v+val_v*I)/sqrt(2),4*arg(-val_v+val_v*I)/pi))"
+      "reference_solver": "sympy:Symbol(r'$%s\\sqrt2,\\ %s$'%(Abs(val_x+val_y*I)/sqrt(2),('0', '\\\\pi/4', '\\\\pi/2', '3\\\\pi/4', '\\\\pi', '5\\\\pi/4', '3\\\\pi/2', '7\\\\pi/4')[(4*arg(val_x+val_y*I)/pi)%8]))"
     },
     {
       "problem_id": "bank_h_math_u06_t06_s2",
@@ -9553,7 +9585,7 @@
           "w1": "8",
           "w2": "-6",
           "w3": "6",
-          "reason": "立方后模为 $2^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $2^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-8$。"
         },
         {
           "val_v": 3,
@@ -9562,7 +9594,7 @@
           "w1": "27",
           "w2": "-9",
           "w3": "9",
-          "reason": "立方后模为 $3^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $3^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-27$。"
         },
         {
           "val_v": 4,
@@ -9571,7 +9603,7 @@
           "w1": "64",
           "w2": "-12",
           "w3": "12",
-          "reason": "立方后模为 $4^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $4^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-64$。"
         },
         {
           "val_v": 5,
@@ -9580,7 +9612,7 @@
           "w1": "125",
           "w2": "-15",
           "w3": "15",
-          "reason": "立方后模为 $5^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $5^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-125$。"
         },
         {
           "val_v": 6,
@@ -9589,7 +9621,7 @@
           "w1": "216",
           "w2": "-18",
           "w3": "18",
-          "reason": "立方后模为 $6^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $6^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-216$。"
         },
         {
           "val_v": 7,
@@ -9598,7 +9630,7 @@
           "w1": "343",
           "w2": "-21",
           "w3": "21",
-          "reason": "立方后模为 $7^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $7^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-343$。"
         },
         {
           "val_v": 8,
@@ -9607,7 +9639,7 @@
           "w1": "512",
           "w2": "-24",
           "w3": "24",
-          "reason": "立方后模为 $8^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $8^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-512$。"
         },
         {
           "val_v": 9,
@@ -9616,7 +9648,7 @@
           "w1": "729",
           "w2": "-27",
           "w3": "27",
-          "reason": "立方后模为 $9^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $9^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-729$。"
         },
         {
           "val_v": 10,
@@ -9625,7 +9657,7 @@
           "w1": "1000",
           "w2": "-30",
           "w3": "30",
-          "reason": "立方后模为 $10^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $10^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-1000$。"
         },
         {
           "val_v": 11,
@@ -9634,7 +9666,7 @@
           "w1": "1331",
           "w2": "-33",
           "w3": "33",
-          "reason": "立方后模为 $11^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $11^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-1331$。"
         },
         {
           "val_v": 12,
@@ -9643,7 +9675,7 @@
           "w1": "1728",
           "w2": "-36",
           "w3": "36",
-          "reason": "立方后模为 $12^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $12^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-1728$。"
         },
         {
           "val_v": 13,
@@ -9652,7 +9684,7 @@
           "w1": "2197",
           "w2": "-39",
           "w3": "39",
-          "reason": "立方后模为 $13^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $13^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-2197$。"
         },
         {
           "val_v": 14,
@@ -9661,7 +9693,7 @@
           "w1": "2744",
           "w2": "-42",
           "w3": "42",
-          "reason": "立方后模为 $14^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $14^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-2744$。"
         },
         {
           "val_v": 15,
@@ -9670,7 +9702,7 @@
           "w1": "3375",
           "w2": "-45",
           "w3": "45",
-          "reason": "立方后模为 $15^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $15^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-3375$。"
         },
         {
           "val_v": 16,
@@ -9679,7 +9711,7 @@
           "w1": "4096",
           "w2": "-48",
           "w3": "48",
-          "reason": "立方后模为 $16^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $16^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-4096$。"
         },
         {
           "val_v": 17,
@@ -9688,7 +9720,7 @@
           "w1": "4913",
           "w2": "-51",
           "w3": "51",
-          "reason": "立方后模为 $17^3$，辐角为 $\\pi$，故结果在负实轴上。"
+          "reason": "立方后的模为 $17^3$，辐角为 $3\\cdot\\pi/3=\\pi$，所以 $z^3=-4913$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -9698,46 +9730,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t06.s2",
-          "prompt_zh": "两个非零复数相乘时，其辐角在相差整周的意义下怎样计算？",
-          "action_zh": "辐角相加。",
-          "why_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+          "prompt_zh": "非零复数取三次幂后，模如何计算？",
+          "action_zh": "原模的立方。",
+          "why_zh": "把三个相同复数相乘，模也要连乘三次。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "辐角相减",
-            "B": "辐角相加",
-            "C": "辐角相乘"
+            "A": "原模的三倍",
+            "B": "原模的立方",
+            "C": "保持不变"
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_trig_double_angle_err",
-            "C": "hm_complex_trig_arg_quad"
+            "A": "formula_misapplied",
+            "C": "coefficient_dropped"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$i\\cdot i=-1$，两次转过直角合成了半周。",
-              "text_zh": "$i\\cdot i=-1$，两次转过直角合成了半周。"
+              "prompt_zh": "先写出两个复数乘积的模。",
+              "text_zh": "先写出两个复数乘积的模。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "乘积的模等于两因子的模之和吗？",
-              "text_zh": "乘积的模等于两因子的模之和吗？",
+              "prompt_zh": "两个非零复数相除，商的一个辐角可以怎样求？",
+              "text_zh": "两个非零复数相除，商的一个辐角可以怎样求？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "两辐角相加",
+                "两辐角相减"
               ],
-              "sub_expected": "否",
+              "sub_expected": "两辐角相减",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "辐角相加。三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
-              "text_zh": "辐角相加。三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。"
+              "prompt_zh": "原模的立方。把三个相同复数相乘，模也要连乘三次。",
+              "text_zh": "原模的立方。把三个相同复数相乘，模也要连乘三次。"
             }
           ]
         },
@@ -9747,7 +9779,7 @@
           "kc_id": "h_math.u06.t06.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+          "why_zh": "相乘时模相乘、辐角相加。作除法时先排除零除数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -9759,35 +9791,35 @@
           "expected_answer": "B",
           "distractor_misconceptions": {
             "A": "hm_complex_trig_arg_quad",
-            "C": "hm_trig_double_angle_err",
-            "D": "hm_complex_div_conj_sign"
+            "C": "formula_misapplied",
+            "D": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
-              "text_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。"
+              "prompt_zh": "把长度和方向分开跟踪。",
+              "text_zh": "把长度和方向分开跟踪。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "两个非零复数相乘时，其辐角在相差整周的意义下怎样计算？",
-              "text_zh": "两个非零复数相乘时，其辐角在相差整周的意义下怎样计算？",
+              "prompt_zh": "非零复数取三次幂后，模如何计算？",
+              "text_zh": "非零复数取三次幂后，模如何计算？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "辐角相减",
-                "辐角相加",
-                "辐角相乘"
+                "原模的三倍",
+                "原模的立方",
+                "保持不变"
               ],
-              "sub_expected": "辐角相加",
+              "sub_expected": "原模的立方",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -9806,12 +9838,12 @@
         {
           "key": "C",
           "text": "{w2}",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "eedi_choices": [
@@ -9831,19 +9863,19 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_double_angle_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_complex_div_conj_sign"
+          "misconception_code": "sign_inversion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+          "point_zh": "相乘时模相乘、辐角相加。作除法时先排除零除数。",
           "required": true
         },
         {
@@ -9853,7 +9885,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$i\\cdot i=-1$，两次转过直角合成了半周。",
+          "point_zh": "把长度和方向分开跟踪。",
           "required": false
         }
       ],
@@ -9874,23 +9906,23 @@
         "stem_zh": "两复数的模分别为 $3$、$2$，辐角分别为 $3\\pi/4$ 与 $\\pi/4$，求前者除以后者所得复数的虚部。",
         "expected_answer": "3/2",
         "final_answer": "3/2",
-        "action_zh": "商的模为 $3/2$，辐角为 $\\pi/2$，商在正虚轴上。",
-        "why_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+        "action_zh": "除数的模为 $2>0$，所以除数非零。商的模为 $3/2$，辐角为 $3\\pi/4-\\pi/4=\\pi/2$，商在正虚轴上，虚部等于模。",
+        "why_zh": "相乘时模相乘、辐角相加。作除法时先排除零除数。",
         "final_options": [
           {
             "key": "A",
-            "text": "2/3",
-            "misconception_code": "hm_trig_double_angle_err"
+            "text": "-3/2",
+            "misconception_code": "hm_complex_trig_arg_quad"
           },
           {
             "key": "B",
-            "text": "0",
-            "misconception_code": "hm_complex_div_conj_sign"
+            "text": "2/3",
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
-            "text": "-3/2",
-            "misconception_code": "hm_complex_trig_arg_quad"
+            "text": "0",
+            "misconception_code": "hm_complex_imag_part_with_i"
           },
           {
             "key": "D",
@@ -9903,14 +9935,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t06.s2",
-            "prompt_zh": "乘积的模等于两因子的模之和吗？",
-            "action_zh": "否。三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
-            "why_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+            "prompt_zh": "两个非零复数相除，商的一个辐角可以怎样求？",
+            "action_zh": "两辐角相减。",
+            "why_zh": "用被除数的辐角减去除数的辐角，所得角与商的方向相符。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "两辐角相加",
+              "B": "两辐角相减"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
@@ -9920,28 +9952,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$i\\cdot i=-1$，两次转过直角合成了半周",
-                "text_zh": "$i\\cdot i=-1$，两次转过直角合成了半周"
+                "prompt_zh": "用商乘回除数，辐角应如何变化？",
+                "text_zh": "用商乘回除数，辐角应如何变化？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "两个非零复数相乘时，其辐角在相差整周的意义下怎样计算？",
-                "text_zh": "两个非零复数相乘时，其辐角在相差整周的意义下怎样计算？",
+                "prompt_zh": "非零复数取三次幂后，模如何计算？",
+                "text_zh": "非零复数取三次幂后，模如何计算？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "辐角相乘",
-                  "辐角相加",
-                  "辐角相减"
+                  "原模的三倍",
+                  "原模的立方",
+                  "保持不变"
                 ],
-                "sub_expected": "辐角相加",
+                "sub_expected": "原模的立方",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
-                "text_zh": "否。三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。"
+                "prompt_zh": "两辐角相减。用被除数的辐角减去除数的辐角，所得角与商的方向相符。",
+                "text_zh": "两辐角相减。用被除数的辐角减去除数的辐角，所得角与商的方向相符。"
               }
             ]
           },
@@ -9950,47 +9982,47 @@
             "step_index": 2,
             "kc_id": "h_math.u06.t06.s2",
             "prompt_zh": "两复数的模分别为 $3$、$2$，辐角分别为 $3\\pi/4$ 与 $\\pi/4$，求前者除以后者所得复数的虚部。",
-            "action_zh": "商的模为 $3/2$，辐角为 $\\pi/2$，商在正虚轴上。",
-            "why_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+            "action_zh": "除数的模为 $2>0$，所以除数非零。商的模为 $3/2$，辐角为 $3\\pi/4-\\pi/4=\\pi/2$，商在正虚轴上，虚部等于模。",
+            "why_zh": "相乘时模相乘、辐角相加。作除法时先排除零除数。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "2/3",
-              "B": "0",
-              "C": "-3/2",
+              "A": "-3/2",
+              "B": "2/3",
+              "C": "0",
               "D": "3/2"
             },
             "expected_answer": "D",
             "distractor_misconceptions": {
-              "A": "hm_trig_double_angle_err",
-              "B": "hm_complex_div_conj_sign",
-              "C": "hm_complex_trig_arg_quad"
+              "A": "hm_complex_trig_arg_quad",
+              "B": "formula_misapplied",
+              "C": "hm_complex_imag_part_with_i"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
-                "text_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。"
+                "prompt_zh": "把长度和方向分开跟踪。",
+                "text_zh": "把长度和方向分开跟踪。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘积的模等于两因子的模之和吗？",
-                "text_zh": "乘积的模等于两因子的模之和吗？",
+                "prompt_zh": "两个非零复数相除，商的一个辐角可以怎样求？",
+                "text_zh": "两个非零复数相除，商的一个辐角可以怎样求？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "两辐角相加",
+                  "两辐角相减"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "两辐角相减",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "商的模为 $3/2$，辐角为 $\\pi/2$，商在正虚轴上。因此，答案为$3/2$。",
-                "text_zh": "商的模为 $3/2$，辐角为 $\\pi/2$，商在正虚轴上。因此，答案为$3/2$。"
+                "prompt_zh": "除数的模为 $2>0$，所以除数非零。商的模为 $3/2$，辐角为 $3\\pi/4-\\pi/4=\\pi/2$，商在正虚轴上，虚部等于模。所以选 3/2。",
+                "text_zh": "除数的模为 $2>0$，所以除数非零。商的模为 $3/2$，辐角为 $3\\pi/4-\\pi/4=\\pi/2$，商在正虚轴上，虚部等于模。所以选 3/2。"
               }
             ]
           }
@@ -9998,17 +10030,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "三角形式把乘法分成长度缩放与角度旋转，商则对应除以模并减去辐角。",
+            "point_zh": "相乘时模相乘、辐角相加。作除法时先排除零除数。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "商的模为 $3/2$，辐角为 $\\pi/2$，商在正虚轴上。",
+            "point_zh": "除数的模为 $2>0$，所以除数非零。商的模为 $3/2$，辐角为 $3\\pi/4-\\pi/4=\\pi/2$，商在正虚轴上，虚部等于模。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$i\\cdot i=-1$，两次转过直角合成了半周。",
+            "point_zh": "把长度和方向分开跟踪。",
             "required": false
           }
         ],
@@ -10043,7 +10075,7 @@
           "w1": "$3-2i$",
           "w2": "$-2-3i$",
           "w3": "$2-3i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(2+3i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(2+3i)=-3+2i$。"
         },
         {
           "val_v": 3,
@@ -10053,7 +10085,7 @@
           "w1": "$4-3i$",
           "w2": "$-3-4i$",
           "w3": "$3-4i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(3+4i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(3+4i)=-4+3i$。"
         },
         {
           "val_v": 4,
@@ -10063,7 +10095,7 @@
           "w1": "$5-4i$",
           "w2": "$-4-5i$",
           "w3": "$4-5i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(4+5i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(4+5i)=-5+4i$。"
         },
         {
           "val_v": 5,
@@ -10073,7 +10105,7 @@
           "w1": "$6-5i$",
           "w2": "$-5-6i$",
           "w3": "$5-6i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(5+6i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(5+6i)=-6+5i$。"
         },
         {
           "val_v": 6,
@@ -10083,7 +10115,7 @@
           "w1": "$7-6i$",
           "w2": "$-6-7i$",
           "w3": "$6-7i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(6+7i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(6+7i)=-7+6i$。"
         },
         {
           "val_v": 7,
@@ -10093,7 +10125,7 @@
           "w1": "$8-7i$",
           "w2": "$-7-8i$",
           "w3": "$7-8i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(7+8i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(7+8i)=-8+7i$。"
         },
         {
           "val_v": 8,
@@ -10103,7 +10135,7 @@
           "w1": "$9-8i$",
           "w2": "$-8-9i$",
           "w3": "$8-9i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(8+9i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(8+9i)=-9+8i$。"
         },
         {
           "val_v": 9,
@@ -10113,7 +10145,7 @@
           "w1": "$10-9i$",
           "w2": "$-9-10i$",
           "w3": "$9-10i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(9+10i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(9+10i)=-10+9i$。"
         },
         {
           "val_v": 10,
@@ -10123,7 +10155,7 @@
           "w1": "$11-10i$",
           "w2": "$-10-11i$",
           "w3": "$10-11i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(10+11i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(10+11i)=-11+10i$。"
         },
         {
           "val_v": 11,
@@ -10133,7 +10165,7 @@
           "w1": "$12-11i$",
           "w2": "$-11-12i$",
           "w3": "$11-12i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(11+12i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(11+12i)=-12+11i$。"
         },
         {
           "val_v": 12,
@@ -10143,7 +10175,7 @@
           "w1": "$13-12i$",
           "w2": "$-12-13i$",
           "w3": "$12-13i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(12+13i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(12+13i)=-13+12i$。"
         },
         {
           "val_v": 13,
@@ -10153,7 +10185,7 @@
           "w1": "$14-13i$",
           "w2": "$-13-14i$",
           "w3": "$13-14i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(13+14i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(13+14i)=-14+13i$。"
         },
         {
           "val_v": 2,
@@ -10163,7 +10195,7 @@
           "w1": "$4-2i$",
           "w2": "$-2-4i$",
           "w3": "$2-4i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(2+4i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(2+4i)=-4+2i$。"
         },
         {
           "val_v": 3,
@@ -10173,7 +10205,7 @@
           "w1": "$5-3i$",
           "w2": "$-3-5i$",
           "w3": "$3-5i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(3+5i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(3+5i)=-5+3i$。"
         },
         {
           "val_v": 4,
@@ -10183,7 +10215,7 @@
           "w1": "$6-4i$",
           "w2": "$-4-6i$",
           "w3": "$4-6i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(4+6i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(4+6i)=-6+4i$。"
         },
         {
           "val_v": 5,
@@ -10193,7 +10225,7 @@
           "w1": "$7-5i$",
           "w2": "$-5-7i$",
           "w3": "$5-7i$",
-          "reason": "逆时针旋转直角相当于乘 $i$，展开 $i(5+7i)$ 即得。"
+          "reason": "绕原点逆时针转直角相当于乘 $i$。有 $i(5+7i)=-7+5i$。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -10203,46 +10235,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u06.t06.s3",
-          "prompt_zh": "绕原点逆时针旋转 $90^\\circ$ 且模不变，应乘以哪个复数？",
-          "action_zh": "$i$。",
-          "why_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+          "prompt_zh": "绕原点旋转时，非零复数的哪个量保持不变？",
+          "action_zh": "模。",
+          "why_zh": "旋转保持到原点的距离，方向随旋转角改变。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-i$",
-            "B": "$-1$",
-            "C": "$i$"
+            "A": "实部",
+            "B": "辐角",
+            "C": "模"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_complex_trig_arg_quad",
-            "B": "hm_vector_angle_origin"
+            "A": "hm_complex_imag_part_with_i",
+            "B": "hm_complex_trig_arg_quad"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴。",
-              "text_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴。"
+              "prompt_zh": "把坐标点所在的圆画出来。",
+              "text_zh": "把坐标点所在的圆画出来。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "乘以模为一的复数会保持原复数的模吗？",
-              "text_zh": "乘以模为一的复数会保持原复数的模吗？",
+              "prompt_zh": "复数乘正实数 $2$，对应向量的方向改变吗？",
+              "text_zh": "复数乘正实数 $2$，对应向量的方向改变吗？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "不变",
+                "反向"
               ],
-              "sub_expected": "是",
+              "sub_expected": "不变",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$i$。旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
-              "text_zh": "$i$。旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。"
+              "prompt_zh": "模。旋转保持到原点的距离，方向随旋转角改变。",
+              "text_zh": "模。旋转保持到原点的距离，方向随旋转角改变。"
             }
           ]
         },
@@ -10252,7 +10284,7 @@
           "kc_id": "h_math.u06.t06.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+          "why_zh": "用虚数单位和它的相反数分别表示绕原点逆时针和顺时针转直角。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -10264,28 +10296,28 @@
           "expected_answer": "A",
           "distractor_misconceptions": {
             "B": "hm_complex_trig_arg_quad",
-            "C": "hm_trig_quadrant_sign",
-            "D": "hm_vector_angle_origin"
+            "C": "hm_complex_div_conj_sign",
+            "D": "hm_complex_i_power_cycle"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
-              "text_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。"
+              "prompt_zh": "先看正实轴上的单位向量旋转后指向哪里。",
+              "text_zh": "先看正实轴上的单位向量旋转后指向哪里。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "绕原点逆时针旋转 $90^\\circ$ 且模不变，应乘以哪个复数？",
-              "text_zh": "绕原点逆时针旋转 $90^\\circ$ 且模不变，应乘以哪个复数？",
+              "prompt_zh": "绕原点旋转时，非零复数的哪个量保持不变？",
+              "text_zh": "绕原点旋转时，非零复数的哪个量保持不变？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-i$",
-                "$-1$",
-                "$i$"
+                "实部",
+                "辐角",
+                "模"
               ],
-              "sub_expected": "$i$",
+              "sub_expected": "模",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -10311,12 +10343,12 @@
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_complex_div_conj_sign"
         },
         {
           "key": "D",
           "text": "{w2}",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_complex_i_power_cycle"
         }
       ],
       "eedi_choices": [
@@ -10336,19 +10368,19 @@
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_quadrant_sign"
+          "misconception_code": "hm_complex_div_conj_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "D",
-          "misconception_code": "hm_vector_angle_origin"
+          "misconception_code": "hm_complex_i_power_cycle"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+          "point_zh": "用虚数单位和它的相反数分别表示绕原点逆时针和顺时针转直角。",
           "required": true
         },
         {
@@ -10358,7 +10390,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴。",
+          "point_zh": "先看正实轴上的单位向量旋转后指向哪里。",
           "required": false
         }
       ],
@@ -10375,16 +10407,16 @@
         "variant_family": "unseen_transfer",
         "angle": "reverse_or_boundary_transfer",
         "symbolic_proof_mode": "sympy_proved",
-        "stem_zh": "把 $z=3-2i$ 对应的向量顺时针旋转 $90^\\circ$ 并将长度变成原来两倍，所求复数是哪一个？",
+        "stem_zh": "把 $z=3-2i$ 对应的向量绕原点顺时针旋转 $90^\\circ$ 并将长度变成原来两倍，所求复数是哪一个？",
         "expected_answer": "$-4-6i$",
         "final_answer": "$-4-6i$",
-        "action_zh": "先乘 $-i$ 再乘 $2$。原横坐标成为新纵坐标的相反数，再按倍数缩放。",
-        "why_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+        "action_zh": "顺时针转直角相当于乘 $-i$，长度加倍还需乘 $2$。故新复数为 $-2i(3-2i)=-4-6i$。",
+        "why_zh": "用虚数单位和它的相反数分别表示绕原点逆时针和顺时针转直角。",
         "final_options": [
           {
             "key": "A",
-            "text": "$-6-4i$",
-            "misconception_code": "hm_trig_quadrant_sign"
+            "text": "$4+6i$",
+            "misconception_code": "hm_complex_trig_arg_quad"
           },
           {
             "key": "B",
@@ -10393,13 +10425,13 @@
           },
           {
             "key": "C",
-            "text": "$6-4i$",
-            "misconception_code": "hm_vector_angle_origin"
+            "text": "$-2-3i$",
+            "misconception_code": "coefficient_dropped"
           },
           {
             "key": "D",
-            "text": "$4+6i$",
-            "misconception_code": "hm_complex_trig_arg_quad"
+            "text": "$-6-4i$",
+            "misconception_code": "hm_complex_imag_part_with_i"
           }
         ],
         "steps": [
@@ -10407,45 +10439,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u06.t06.s3",
-            "prompt_zh": "乘以模为一的复数会保持原复数的模吗？",
-            "action_zh": "是。旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
-            "why_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+            "prompt_zh": "复数乘正实数 $2$，对应向量的方向改变吗？",
+            "action_zh": "不变。",
+            "why_zh": "乘正实数时长度按相应倍数伸缩，方向不变。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "不变",
+              "B": "反向"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_complex_trig_arg_quad"
+              "B": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴",
-                "text_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴"
+                "prompt_zh": "点的两个坐标同时加倍后仍在原来的射线上吗？",
+                "text_zh": "点的两个坐标同时加倍后仍在原来的射线上吗？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "绕原点逆时针旋转 $90^\\circ$ 且模不变，应乘以哪个复数？",
-                "text_zh": "绕原点逆时针旋转 $90^\\circ$ 且模不变，应乘以哪个复数？",
+                "prompt_zh": "绕原点旋转时，非零复数的哪个量保持不变？",
+                "text_zh": "绕原点旋转时，非零复数的哪个量保持不变？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$-i$",
-                  "$i$",
-                  "$-1$"
+                  "实部",
+                  "辐角",
+                  "模"
                 ],
-                "sub_expected": "$i$",
+                "sub_expected": "模",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
-                "text_zh": "是。旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。"
+                "prompt_zh": "不变。乘正实数时长度按相应倍数伸缩，方向不变。",
+                "text_zh": "不变。乘正实数时长度按相应倍数伸缩，方向不变。"
               }
             ]
           },
@@ -10453,48 +10485,48 @@
             "step_id": "s2",
             "step_index": 2,
             "kc_id": "h_math.u06.t06.s3",
-            "prompt_zh": "把 $z=3-2i$ 对应的向量顺时针旋转 $90^\\circ$ 并将长度变成原来两倍，所求复数是哪一个？",
-            "action_zh": "先乘 $-i$ 再乘 $2$。原横坐标成为新纵坐标的相反数，再按倍数缩放。",
-            "why_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+            "prompt_zh": "把 $z=3-2i$ 对应的向量绕原点顺时针旋转 $90^\\circ$ 并将长度变成原来两倍，所求复数是哪一个？",
+            "action_zh": "顺时针转直角相当于乘 $-i$，长度加倍还需乘 $2$。故新复数为 $-2i(3-2i)=-4-6i$。",
+            "why_zh": "用虚数单位和它的相反数分别表示绕原点逆时针和顺时针转直角。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "$-6-4i$",
+              "A": "$4+6i$",
               "B": "$-4-6i$",
-              "C": "$6-4i$",
-              "D": "$4+6i$"
+              "C": "$-2-3i$",
+              "D": "$-6-4i$"
             },
             "expected_answer": "B",
             "distractor_misconceptions": {
-              "A": "hm_trig_quadrant_sign",
-              "C": "hm_vector_angle_origin",
-              "D": "hm_complex_trig_arg_quad"
+              "A": "hm_complex_trig_arg_quad",
+              "C": "coefficient_dropped",
+              "D": "hm_complex_imag_part_with_i"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
-                "text_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。"
+                "prompt_zh": "先看正实轴上的单位向量旋转后指向哪里。",
+                "text_zh": "先看正实轴上的单位向量旋转后指向哪里。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "乘以模为一的复数会保持原复数的模吗？",
-                "text_zh": "乘以模为一的复数会保持原复数的模吗？",
+                "prompt_zh": "复数乘正实数 $2$，对应向量的方向改变吗？",
+                "text_zh": "复数乘正实数 $2$，对应向量的方向改变吗？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "不变",
+                  "反向"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "不变",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "先乘 $-i$ 再乘 $2$。原横坐标成为新纵坐标的相反数，再按倍数缩放。因此，答案为$-4-6i$。",
-                "text_zh": "先乘 $-i$ 再乘 $2$。原横坐标成为新纵坐标的相反数，再按倍数缩放。因此，答案为$-4-6i$。"
+                "prompt_zh": "顺时针转直角相当于乘 $-i$，长度加倍还需乘 $2$。故新复数为 $-2i(3-2i)=-4-6i$。所以选 $-4-6i$。",
+                "text_zh": "顺时针转直角相当于乘 $-i$，长度加倍还需乘 $2$。故新复数为 $-2i(3-2i)=-4-6i$。所以选 $-4-6i$。"
               }
             ]
           }
@@ -10502,17 +10534,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "旋转角由乘数的辐角决定，缩放倍数由乘数的模决定。",
+            "point_zh": "用虚数单位和它的相反数分别表示绕原点逆时针和顺时针转直角。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "先乘 $-i$ 再乘 $2$。原横坐标成为新纵坐标的相反数，再按倍数缩放。",
+            "point_zh": "顺时针转直角相当于乘 $-i$，长度加倍还需乘 $2$。故新复数为 $-2i(3-2i)=-4-6i$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "实轴上的点 $1$ 乘 $i$ 到达正虚轴，乘 $-i$ 则到达负虚轴。",
+            "point_zh": "先看正实轴上的单位向量旋转后指向哪里。",
             "required": false
           }
         ],

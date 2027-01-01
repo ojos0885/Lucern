@@ -2067,7 +2067,19 @@ def test_junior_u01_reciprocals_and_order_of_operations():
 
 @pytest.mark.parametrize(
     ("subject", "unit"),
-    [(_J, 1), (_H, 1), (_H, 2), (_J, 2), (_H, 3), (_J, 3), (_J, 4), (_H, 4), (_J, 5), (_H, 5)],
+    [
+        (_J, 1),
+        (_H, 1),
+        (_H, 2),
+        (_J, 2),
+        (_H, 3),
+        (_J, 3),
+        (_J, 4),
+        (_H, 4),
+        (_J, 5),
+        (_H, 5),
+        (_H, 6),
+    ],
 )
 def test_diagnostic_pool_minimum_numeric_distance(subject, unit):
     for item in _unit_questions(subject, unit):
@@ -8959,3 +8971,62 @@ def test_junior_u06_right_triangles_and_ray_intersections():
     assert criteria == {"SAS", "HL", "ASA", "AAS"}
     assert matches == {"AB", "AO", "BO"} and positions == {0, 1, 2}
     assert gaps == {(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1)}
+
+
+def test_senior_u06_argument_axes_rotation_scale_and_chord_distance():
+    from fractions import Fraction
+
+    turns = set()
+    scales = set()
+    zero_checked = False
+    args = [r"0", r"\pi/4", r"\pi/2", r"3\pi/4", r"\pi", r"5\pi/4", r"3\pi/2", r"7\pi/4"]
+    directions = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+    for item in _unit_questions(_H, 6, "t06.s1", "t06.s2", "t06.s3"):
+        _assert_margin(_H, item)
+        _assert_no_length_cue(item)
+        st, ans = item["stem_zh"], item["final_answer"]
+        a = item["steps"][0]
+        why = item["steps"][-1]["action_zh"]
+        if "零复数" in a["prompt_zh"] and "非零复数" not in a["prompt_zh"]:
+            assert "辐角" in a["prompt_zh"] and a["options"][a["expected_answer"]] == "任意实数"
+            zero_checked = True
+        v = list(map(int, re.findall(r"\d+", st)))
+        if ".boss02" in item["problem_id"]:
+            a, b, _ = item["steps"]
+            if "距离" in st:
+                n, k = v[:2]
+                scales.add(k)
+                assert int(ans) == n * n * (1 + k * k + k**4)
+            else:
+                n, k = v[0], 1
+                assert Fraction(ans) == -n / 2
+            assert int(a["options"][a["expected_answer"]]) == k
+            assert Fraction(b["options"][b["expected_answer"]]) == n * k / 2
+        elif "theta" in st:
+            assert r"0\le\theta<2\pi" in st
+            z = complex(re.search(r"z=([^$]+)\$", st)[1].replace("i", "j"))
+            direction = tuple(int((x > 0) - (x < 0)) for x in (z.real, z.imag))
+            j = directions.index(direction)
+            turns.add(j)
+            size = str(int(max(abs(z.real), abs(z.imag)))) + (r"\sqrt2" if j % 2 else "")
+            assert ans == rf"${size},\ {args[j]}$"
+            assert len({text.split(",")[-1] for text in item["steps"][-1]["options"].values()}) >= 3
+        elif "旋转" in st:
+            n, m, theta = v
+            assert theta == 90 and "原点" in st
+            if "纵坐标" in st:
+                assert int(ans) == -n
+            else:
+                z = (n - m * 1j) * (-2j) if "两倍" in st else (n + m * 1j) * 1j
+                assert complex(ans.strip("$").replace("i", "j")) == z
+        elif "两复数" in st:
+            n, m = v[:2]
+            assert "非零" in why and Fraction(ans) == Fraction(n, m)
+        elif "z_2" in st:
+            _, x, y, _, d, *_ = v
+            assert "非零" in why and Fraction(ans) ** 2 * d * d == x * x + y * y
+        elif "z^3" in st:
+            assert int(ans) == -(v[0] ** 3)
+        else:
+            assert "实部" in st and int(ans) == -v[0]
+    assert zero_checked and turns == set(range(8)) and scales == {1, 2, 3, 4}
