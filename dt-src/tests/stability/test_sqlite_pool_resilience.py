@@ -483,3 +483,72 @@ def test_checkpoint_oom_cannot_skip_other_idle_handles(existing_db, monkeypatch,
     finally:
         for handle in raw:
             handle.close()
+
+
+def test_worker_exit_racing_a_global_drain_has_one_checkpoint_owner(existing_db, monkeypatch):
+    import threading
+
+    ready = threading.Event()
+    finish = threading.Event()
+    waiting = threading.Event()
+    events = []
+    errors = []
+    raw = []
+    lock = db._POOL_REGISTRY_LOCK
+    owner = None
+
+    class ObserveRegistry:
+        def __enter__(self):
+            if finish.is_set() and threading.get_ident() == owner:
+                waiting.set()
+            return lock.__enter__()
+
+        def __exit__(self, *args):
+            return lock.__exit__(*args)
+
+    class Tracked:
+        def execute(self, sql):
+            assert "wal_checkpoint" in sql
+            events.append("checkpoint")
+            return raw[0].execute(sql)
+
+        def close(self):
+            events.append("close")
+            raw[0].close()
+
+    def worker():
+        nonlocal owner
+        owner = threading.get_ident()
+        try:
+            with closing(db.connect_sqlite(existing_db)) as lease:
+                entry = lease._entry
+                raw.append(entry.raw_conn)
+            entry.raw_conn = Tracked()
+            ready.set()
+            assert finish.wait(5)
+        except BaseException as exc:
+            errors.append(exc)
+
+    monkeypatch.setattr(db, "_POOL_REGISTRY_LOCK", ObserveRegistry())
+    thread = threading.Thread(target=worker)
+    thread.start()
+    try:
+        assert ready.wait(5)
+        with lock:
+            finish.set()
+            # The worker is in its finalizer, contending for this same lock.
+            assert waiting.wait(5)
+            assert db.checkpoint_and_close_sqlite_pool(existing_db) == 1
+        thread.join(5)
+        assert not thread.is_alive()
+        assert not errors
+        assert events == ["checkpoint", "close"]
+        assert db.checkpoint_and_close_sqlite_pool(existing_db) == 0
+        with closing(sqlite3.connect(existing_db)) as check:
+            assert check.execute("PRAGMA quick_check").fetchone() == ("ok",)
+            assert check.execute("SELECT * FROM legacy").fetchall() == [(1, "kept")]
+    finally:
+        finish.set()
+        thread.join(5)
+        for handle in raw:
+            handle.close()

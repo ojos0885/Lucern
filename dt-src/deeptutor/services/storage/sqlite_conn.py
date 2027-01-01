@@ -194,16 +194,18 @@ class _ThreadPoolState:
         self.stat_cache: dict[tuple[str, bool], tuple[int, int, int, float]] = {}
 
     def __del__(self) -> None:
-        if sys.is_finalizing():
-            return
-        try:
-            entries = list(self.idle.values())
-            self.idle.clear()
-        except Exception:
-            return
-        if not entries:
+        if sys.is_finalizing() or not getattr(self, "idle", None):
             return
         with _POOL_REGISTRY_LOCK:
+            # A global drain may already have claimed a handle while this
+            # bucket was being finalized (and its weak reference cleared).
+            try:
+                entries = [
+                    entry for entry in self.idle.values() if _POOL_REGISTRY.get(id(entry)) is entry
+                ]
+                self.idle.clear()
+            except Exception:
+                return
             for entry in entries:
                 _POOL_REGISTRY.pop(id(entry), None)
                 entry.retired = True
