@@ -2,7 +2,7 @@ import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-bran
 import { paintAttachedDesktopPage, prepareDesktopPage, safeLoadDesktopURL, waitForLearningPage } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, maintenanceRequest } from './backup-host.mjs';
-import { discardResponse } from './response-cleanup.mjs';
+import { discardResponse, runPressureCleanup } from './response-cleanup.mjs';
 import { isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { updatePowerPause } from './shell-recovery.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
@@ -85,7 +85,7 @@ function clearTrayTrimTimer() {
 }
 function trimAttachedRendererCache() {
   if (quitting) return;
-  void Promise.resolve(session.defaultSession?.clearCache?.()).catch(() => {});
+  void runPressureCleanup(() => session.defaultSession?.clearCache?.());
 }
 function sendAttachedPowerEvent(state) {
   if (quitting) return;

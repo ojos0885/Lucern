@@ -1521,7 +1521,7 @@ if (singleInstanceAction === 'exit-immediately') {
     const now = Date.now();
     if (!force && now - lastCoreCacheTrimAt < CORE_CACHE_TRIM_COOLDOWN_MS) return;
     lastCoreCacheTrimAt = now;
-    void Promise.resolve(coreSession?.clearCache?.()).catch(() => {});
+    void runPressureCleanup(() => coreSession?.clearCache?.());
   };
   // R73 P0-4: Ensure OS/VPN system proxy rules never hijack local 127.0.0.1 UI/API loopback traffic.
   async function configureCoreProxy() {
