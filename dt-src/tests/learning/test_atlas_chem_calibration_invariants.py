@@ -2973,6 +2973,30 @@ def test_junior_intro_observations_explain_each_component():
         assert all(term in notes[q] for term in terms), (q, notes[q])
 
 
+def test_catalyst_direction_questions_state_the_naming_convention():
+    found = Counter()
+    for layer, kind, q, answer in _chemistry_component_records(JUNIOR, "j_chem.u02.t06"):
+        assert "催化剂是否只能加快" not in q
+        if "广义" in q:
+            assert "改变反应速率" in q and answer == "广义用法也包括减慢"
+            found[layer, kind] += 1
+    assert found == Counter({("banks", "case"): 15, ("boss", "step"): 1})
+    k = "j_chem.u02.t06.s2"
+    boss = next(r["spec"] for r in _pack(JUNIOR, "boss") if r["spec"]["sub_kc_id"] == k)
+    st = next(
+        step
+        for part in (boss, boss["unseen_transfer"])
+        for step in part["steps"]
+        if "广义" in step["prompt_zh"]
+    )
+    assert "抑制剂" in st["why_zh"] and "催化剂加快" in st["why_zh"]
+    assert not any(word in st["hints"][0]["text_zh"] for word in ("加快", "减慢"))
+    for sp in _banks(JUNIOR):
+        for sc in sp["variant_pool"].get("scenarios", ()):
+            if "广义" in sc["sc"]:
+                assert "抑制剂" in sc["reason"] and "催化剂也可能减慢" not in sc["ok"]
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
