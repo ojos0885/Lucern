@@ -697,51 +697,44 @@ def _hm_m4_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m4_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    w = rng.choice((2, 3, 4))
+    left = rng.choice((True, False))
+    zh, en, sign = ("左", "left", "+") if left else ("右", "right", "-")
     if unseen:
-        n = rng.choice((2, 3, 4))
+        amp = rng.choice((2, 3, 5))
+        shift = rf"\pi/{2 * w}"
+        curve = rf"y={amp}\cos({w}x)"
+        ans = -amp if left else amp
+        phase = rf"{w}x{sign}\pi/2"
+        arg = r"\pi" if left else "0"
         return _math_choices(
-            stem_zh=rf"将曲线 $y=\cos({n}x)$ 向右平移 $\dfrac{{\pi}}{{{2 * n}}}$ 个单位，求新曲线在 $x=\pi/{2 * n}$ 处的纵坐标。",
-            stem_en=rf"Shift the graph of $y=\cos({n}x)$ right by $\dfrac{{\pi}}{{{2 * n}}}$. Find its new ordinate at $x=\pi/{2 * n}$.",
-            choices=(r"1", r"0", r"-1", rf"\cos\frac{{\pi}}{{{2 * n}}}"),
-            explanation_zh=rf"将 $x$ 换成 $x-\pi/{2 * n}$，新函数为 $y=\cos({n}x-\pi/2)$，所以 $y(\pi/{2 * n})=1$。",
-            explanation_en=rf"Replace $x$ by $x-\pi/{2 * n}$. At $x=\pi/{2 * n}$ the result is $\cos 0=1$.",
+            stem_zh=rf"将 ${curve}$ 的图像向{zh}平移 ${shift}$ 个单位。新图像在 $x={shift}$ 处的纵坐标是多少？",
+            stem_en=rf"Shift ${curve}$ {en} by ${shift}$. What is the new ordinate at $x={shift}$?",
+            choices=tuple(map(str, (ans, -ans, 0, -1 if left else 1))),
+            explanation_zh=rf"将 $x$ 换成 $x{sign}{shift}$，相位变为 ${phase}$。代入 $x={shift}$ 得 $y={amp}\cos {arg}={ans}$。",
+            explanation_en=rf"Replace $x$ by $x{sign}{shift}$ to get the phase ${phase}$. At $x={shift}$, $y={amp}\cos {arg}={ans}$.",
             misc_codes=(
                 "hm_trig_phase_shift_dir",
-                "hm_trig_induction_sign",
-                "hm_trig_omega_bound_err",
+                "hm_func_shift_reflect_err",
+                "formula_misapplied",
             ),
         )
-    w = rng.choice([2, 3])
-    shift_den = rng.choice([6, 12])
-    phi_num = w
-    phi = Fraction(w, shift_den)
-    phi_str = (
-        f"\\frac{{\\pi}}{{{phi.denominator}}}"
-        if phi.numerator == 1
-        else f"\\frac{{{phi.numerator}\\pi}}{{{phi.denominator}}}"
-    )
-    wrong_no_w = f"\\frac{{\\pi}}{{{shift_den}}}"
-    return kc_spec(
-        stem_zh=f"将函数 $y = \\sin({w}x)$ 的图像向左平移 $\\frac{{\\pi}}{{{shift_den}}}$ 个单位，所得图像对应的函数解析式为：",
-        stem_en=f"Shift $y = \\sin({w}x)$ left by $\\frac{{\\pi}}{{{shift_den}}}$. Resulting function:",
-        correct_zh=f"$y = \\sin\\left({w}x + {phi_str}\\right)$",
-        correct_en=f"$y = \\sin\\left({w}x + {phi_str}\\right)$",
-        distractors_zh=[
-            f"$y = \\sin\\left({w}x + {wrong_no_w}\\right)$",
-            f"$y = \\sin\\left({w}x - {phi_str}\\right)$",
-            f"$y = \\sin\\left({w}x - {wrong_no_w}\\right)$",
-        ],
-        distractors_en=[
-            f"$y = \\sin\\left({w}x + {wrong_no_w}\\right)$",
-            f"$y = \\sin\\left({w}x - {phi_str}\\right)$",
-            f"$y = \\sin\\left({w}x - {wrong_no_w}\\right)$",
-        ],
-        explanation_zh=f"相位平移只针对 $x$ 本身替换：$x \\mapsto x + \\frac{{\\pi}}{{{shift_den}}}$，展开即 ${w}\\left(x+\\frac{{\\pi}}{{{shift_den}}}\\right) = {w}x + {phi_str}$。",
-        explanation_en=f"Replace $x$ with $x + \\frac{{\\pi}}{{{shift_den}}}$ inside $\\sin({w}x)$ to get $\\sin({w}x + {phi_str})$.",
+    d = rng.choice((6, 12))
+    delta = Fraction(1 if left else -1, d)
+    c = w * delta
+    curve = rf"y=\sin({w}x)"
+    shift = rf"\pi/{d}"
+    target = rf"y=\sin({w}x+c\pi)"
+    return _math_choices(
+        stem_zh=rf"将 ${curve}$ 的图像向{zh}平移 ${shift}$ 个单位，得到 ${target}$。若 $-1<c\le 1$，求 $c$。",
+        stem_en=rf"Shift ${curve}$ {en} by ${shift}$ to get ${target}$. Find $c$ with $-1<c\le 1$.",
+        choices=tuple(map(fmt_frac, (c, -c, delta, delta / w))),
+        explanation_zh=rf"新的相位为 ${w}(x{sign}{shift})={w}x{sign}{w}\pi/{d}$，故指定范围内 $c={fmt_frac(c)}$。",
+        explanation_en=rf"The new phase is ${w}(x{sign}{shift})={w}x{sign}{w}\pi/{d}$, so the unique value in the given interval is $c={fmt_frac(c)}$.",
         misc_codes=(
             "hm_trig_phase_shift_dir",
             "hm_func_shift_reflect_err",
-            "hm_trig_quadrant_sign",
+            "hm_trig_omega_bound_err",
         ),
     )
 
@@ -2703,64 +2696,37 @@ def _hm_u04_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u04_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    w = rng.choice([2, 3])
+    w = rng.choice((2, 3, 4))
+    target = rf"y=\sin({w}x)"
     if unseen:
-        return kc_spec(
-            stem_zh=rf"要由函数 $y = \cos({w}x)$ 的图像经最短平移得到函数 $y = \sin({w}x)$ 的图像（同名化异名），应如何平移？",
-            stem_en=rf"What is the shortest horizontal shift from $y = \cos({w}x)$ to $y = \sin({w}x)$?",
-            correct_zh=rf"向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位",
-            correct_en=rf"Shift right by $\frac{{\pi}}{{{2 * w}}}$",
-            distractors_zh=[
-                rf"向左平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位",
-                r"向右平移 $\frac{\pi}{2}$ 个单位",
-                rf"向左平移 $\frac{{\pi}}{{{w}}}$ 个单位",
-            ],
-            distractors_en=[
-                rf"Shift left by $\frac{{\pi}}{{{2 * w}}}$",
-                r"Shift right by $\frac{\pi}{2}$",
-                rf"Shift left by $\frac{{\pi}}{{{w}}}$",
-            ],
-            misc_codes=(
-                "hm_trig_phase_shift_dir",
-                "hm_trig_induction_sign",
-                "hm_func_shift_reflect_err",
-            ),
-            explanation_zh=rf"利用诱导公式 $\sin({w}x) = \cos\left({w}x - \frac{{\pi}}{{2}}\right) = \cos\left[{w}\left(x - \frac{{\pi}}{{{2 * w}}}\right)\right]$，故向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位。",
-            explanation_en=rf"$\sin({w}x) = \cos({w}(x - \pi/{2 * w}))$, so shift right by $\pi/{2 * w}$.",
-            steps_zh=(
-                "第1步（同名化）：利用诱导公式 $\\sin\\theta = \\cos(\\theta - \\pi/2)$。",
-                rf"第2步（提 $\omega$）：化为 $\cos\left[{w}\left(x - \frac{{\pi}}{{{2 * w}}}\right)\right]$。",
-                rf"第3步（定方向距离）：向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位。",
-            ),
-        )
-    shift_den = rng.choice([6, 12])
-    phi = Fraction(1, shift_den)
-    return kc_spec(
-        stem_zh=rf"将函数 $y = \sin\left({w}x - \frac{{\pi}}{{{shift_den}}}\right)$ 的图像沿水平方向向左平移，最少平移多少个单位可得到函数 $y = \sin({w}x)$？",
-        stem_en=rf"What is the smallest leftward shift by which $y = \sin\left({w}x - \frac{{\pi}}{{{shift_den}}}\right)$ can be translated to obtain $y = \sin({w}x)$?",
-        correct_zh=rf"向左平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位",
-        correct_en=rf"Left by $\frac{{\pi}}{{{w * shift_den}}}$",
-        distractors_zh=[
-            rf"向左平移 $\frac{{\pi}}{{{shift_den}}}$ 个单位",
-            rf"向右平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位",
-            rf"向左平移 $\frac{{{w}\pi}}{{{shift_den}}}$ 个单位",
-        ],
-        distractors_en=[
-            rf"Left by $\frac{{\pi}}{{{shift_den}}}$",
-            rf"Right by $\frac{{\pi}}{{{w * shift_den}}}$",
-            rf"Left by $\frac{{{w}\pi}}{{{shift_den}}}$",
-        ],
+        source = rf"y=\cos({w}x)"
+        delta = Fraction(1, 2 * w)
+        relation = rf"\sin({w}x)=\cos({w}x-\pi/2)"
+        equation = rf"{w}s=1/2+2k"
+        distractors = (-delta, 2 * delta, delta / 2)
+    else:
+        d = rng.choice((6, 12))
+        source = rf"y=\sin({w}x-\pi/{d})"
+        delta = Fraction(-1, w * d)
+        relation = rf"{w}(x-s\pi)-\pi/{d}={w}x-({w}s+1/{d})\pi"
+        equation = rf"{w}s=-1/{d}+2k"
+        distractors = (-delta, delta * w, delta / w)
+    solution = rf"s={fmt_frac(delta)}"
+    return _math_choices(
+        stem_zh=rf"把 ${source}$ 的图像水平平移 $s\pi$ 个单位（向右为正），使它与 ${target}$ 的图像重合。使 $|s|$ 最小的 $s$ 是多少？",
+        stem_en=rf"Shift ${source}$ horizontally by $s\pi$ (positive to the right) to match ${target}$. Which $s$ has the smallest $|s|$?",
+        choices=tuple(map(fmt_frac, (delta, *distractors))),
+        explanation_zh=rf"平移对应 $x\mapsto x-s\pi$。由 ${relation}$，同名同频的两个函数重合时相位相差 $2\pi$ 的整数倍，即 ${equation}$，$k\in\mathbb{{Z}}$。取 $k=0$ 时 $|s|$ 最小，得 ${solution}$。",
+        explanation_en=rf"Substitute $x-s\pi$ for $x$. Using ${relation}$, match the phases modulo $2\pi$ to obtain ${equation}$ for $k\in\mathbb{{Z}}$. The smallest $|s|$ occurs at $k=0$, giving ${solution}$.",
         misc_codes=(
             "hm_trig_phase_shift_dir",
-            "hm_trig_induction_sign",
             "hm_func_shift_reflect_err",
+            "hm_trig_omega_bound_err",
         ),
-        explanation_zh=rf"先提系数 ${w}$：$y = \sin\left[{w}\left(x - \frac{{\pi}}{{{w * shift_den}}}\right)\right]$，要消去 $-\frac{{\pi}}{{{w * shift_den}}}$ 需向左平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位（即 $x \mapsto x + \frac{{\pi}}{{{w * shift_den}}}$）。",
-        explanation_en=rf"Factor out ${w}$: $\sin({w}(x - \pi/{w * shift_den}))$, so shift left by $\pi/{w * shift_den}$.",
         steps_zh=(
-            rf"第1步（提系数 $\omega={w}$）：$\sin\left[{w}\left(x - \frac{{\pi}}{{{w * shift_den}}}\right)\right]$。",
-            rf"第2步（左加右减）：$x \mapsto x + \frac{{\pi}}{{{w * shift_den}}}$。",
-            rf"第3步（验证）：得到 $\sin({w}x)$。",
+            rf"比较相位，先用 ${relation}$。",
+            rf"令 ${equation}$，其中 $k$ 为整数。",
+            rf"比较到零的距离，取 $k=0$ 得 ${solution}$。",
         ),
     )
 

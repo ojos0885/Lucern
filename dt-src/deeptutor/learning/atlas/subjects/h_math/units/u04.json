@@ -1170,8 +1170,9 @@
       ],
       "misconception_codes": [
         "hm_trig_phase_shift_dir",
-        "hm_func_shift_reflect_err",
-        "sign_inversion"
+        "sign_inversion",
+        "formula_misapplied",
+        "hm_func_shift_reflect_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1218,8 +1219,9 @@
       ],
       "misconception_codes": [
         "hm_trig_phase_shift_dir",
-        "hm_trig_induction_sign",
-        "hm_func_shift_reflect_err"
+        "hm_sym_period_formula_swap",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1261,9 +1263,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hm_trig_phase_shift_dir",
-        "hm_parity_domain_sym_miss",
-        "hm_sym_period_formula_swap"
+        "hm_sym_period_formula_swap",
+        "hm_trig_induction_sign",
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",

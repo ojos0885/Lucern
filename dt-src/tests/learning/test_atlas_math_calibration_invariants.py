@@ -6212,3 +6212,106 @@ def test_senior_u04_checkpoint_extrema_require_attainment_on_the_given_interval(
                 assert "(-3/5,4/5)" in card.explanation_zh
             pairs.setdefault((a, b), set()).add(v)
     assert len(pairs) >= 5 and all(len(v) == 2 for v in pairs.values())
+
+
+def test_senior_u04_phase_orders_and_parity_signs():
+    from collections import defaultdict
+    from fractions import Fraction
+    from math import cos, pi
+
+    seen = Counter()
+    phases = defaultdict(set)
+    for item in _unit_questions(_H, 4, "t09.s1", "t09.s2", "t09.s3"):
+        st = item["stem_zh"]
+        ans = item["final_answer"]
+        ns = list(map(int, re.findall(r"\d+", st)))
+        _assert_no_length_cue(item)
+        _assert_margin(_H, item)
+        if ".boss08" in item["problem_id"]:
+            height, n = ns[0], ns[3]
+            a, b, _ = item["steps"]
+            assert int(a["options"][a["expected_answer"]]) == height
+            assert int(b["options"][b["expected_answer"]]) == n
+            if "对称轴" in st:
+                assert "正半轴" in st and Fraction(ans) == Fraction(1, n)
+            else:
+                assert int(ans) == n
+            seen["boss"] += 1
+        elif "先向左" in st:
+            w, n = ns[1], ns[-1]
+            assert ans == rf"$y=\sin({n}x+1/{w})$"
+            seen["shift"] += 1
+        elif "先横向" in st:
+            n, w = ns[1], ns[-1]
+            assert ans == rf"$y=\sin({n}x-{n}/{w})$"
+            seen["shift"] += 1
+        elif "个单位" in st:
+            n, d = ns
+            assert ans == rf"$\sin({n}x+{n * d})$"
+            seen["shift"] += 1
+        elif "最短" in st or "直接提取" in st:
+            n = ns[0]
+            if "向右" in st:
+                assert ans == rf"$\pi/{2 * n}$"
+            elif "向左" in st:
+                assert Fraction(ans) == Fraction(1, n * ns[-1])
+            else:
+                assert Fraction(ans) == Fraction(ns[1], n)
+            seen["distance"] += 1
+        elif r"2\varphi/\pi" in st:
+            k = int(ans)
+            phi = k * pi / 2
+            assert 0 <= k < 4 and (k % 2 == 1) == ("奇函数" in st)
+            assert (cos(pi / 4 + phi) > 0) == (">0" in st)
+            phases["sign"].add(k)
+        elif r"4\varphi/\pi" in st:
+            k = int(ans)
+            p = int(re.search(r"x(?:=|\+)(\d*)\\pi/", st)[1] or "1")
+            if "奇函数" in st:
+                assert 0 <= k < 4 and (k + p) % 4 == 0
+                phases["center"].add(k)
+            else:
+                assert 0 < k <= 8 and (k + p) % 8 == 2
+                phases["peak"].add(k)
+        else:
+            seen["transfer"] += 1
+            assert ans == (r"$\pi$" if "奇函数" in st else "0" if "偶函数" in st else r"$\pi/4$")
+    assert phases == {"sign": set(range(4)), "center": set(range(4)), "peak": {1, 3, 5, 7}}
+    assert seen == {"boss": 41, "shift": 79, "distance": 79, "transfer": 3}
+
+
+def test_senior_u04_shift_checkpoints_require_signed_non_equivalent_phases():
+    from fractions import Fraction
+
+    for unseen in (False, True):
+        directions = set()
+        for card in _checkpoints("h_math.m4.k5", unseen):
+            assert card.correct_zh == card.correct_en
+            st = card.stem_zh
+            vals = list(map(int, re.findall(r"\d+", st)))
+            left = "向左" in st
+            directions.add(left)
+            assert left == ("left" in card.stem_en)
+            result = _rational_option(card.correct_zh)
+            if unseen:
+                amplitude, w, d, last = vals
+                assert last == d == 2 * w
+                assert result == (-amplitude if left else amplitude)
+                assert r"\pi/2" in card.explanation_zh
+            else:
+                w, d = vals[:2]
+                assert r"-1<c\le 1" in st and result == Fraction(w if left else -w, d)
+                shifts = [result, *(_rational_option(z) for z, _, _ in card.distractors)]
+                assert all(-1 < c <= 1 for c in shifts) and len({c % 2 for c in shifts}) == 4
+        assert directions == {True, False}
+        for card in _checkpoints("h_math.u04.t09.s2", unseen):
+            st = card.stem_zh
+            assert "|s|" in st and "smallest" in card.stem_en
+            assert card.correct_zh == card.correct_en and "整数倍" in card.explanation_zh
+            vals = list(map(int, re.findall(r"\d+", st)))
+            w = vals[0]
+            target = Fraction(1, 2 * w) if unseen else Fraction(-1, w * vals[1])
+            assert _rational_option(card.correct_zh) == target
+            assert abs(target) < Fraction(1, w)
+            phases = [w * target, *(_rational_option(z) * w for z, _, _ in card.distractors)]
+            assert len({phase % 2 for phase in phases}) == 4

@@ -12852,7 +12852,7 @@
           "w1": "$y=\\sin(2x+2/3)$",
           "w2": "$y=\\sin(x/2+1/3)$",
           "w3": "$y=\\sin(2x-1/3)$",
-          "reason": "平移后为 $\\sin(x+1/3)$，横向压缩只把其中的 $x$ 换成 $2x$。"
+          "reason": "平移后得到 $\\sin(x+1/3)$。再把其中的 $x$ 换成 $2x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 3,
@@ -12862,7 +12862,7 @@
           "w1": "$y=\\sin(3x+3/4)$",
           "w2": "$y=\\sin(x/3+1/4)$",
           "w3": "$y=\\sin(3x-1/4)$",
-          "reason": "平移后为 $\\sin(x+1/4)$，横向压缩只把其中的 $x$ 换成 $3x$。"
+          "reason": "平移后得到 $\\sin(x+1/4)$。再把其中的 $x$ 换成 $3x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 4,
@@ -12872,7 +12872,7 @@
           "w1": "$y=\\sin(4x+4/5)$",
           "w2": "$y=\\sin(x/4+1/5)$",
           "w3": "$y=\\sin(4x-1/5)$",
-          "reason": "平移后为 $\\sin(x+1/5)$，横向压缩只把其中的 $x$ 换成 $4x$。"
+          "reason": "平移后得到 $\\sin(x+1/5)$。再把其中的 $x$ 换成 $4x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 5,
@@ -12882,7 +12882,7 @@
           "w1": "$y=\\sin(5x+5/6)$",
           "w2": "$y=\\sin(x/5+1/6)$",
           "w3": "$y=\\sin(5x-1/6)$",
-          "reason": "平移后为 $\\sin(x+1/6)$，横向压缩只把其中的 $x$ 换成 $5x$。"
+          "reason": "平移后得到 $\\sin(x+1/6)$。再把其中的 $x$ 换成 $5x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 6,
@@ -12892,7 +12892,7 @@
           "w1": "$y=\\sin(6x+6/7)$",
           "w2": "$y=\\sin(x/6+1/7)$",
           "w3": "$y=\\sin(6x-1/7)$",
-          "reason": "平移后为 $\\sin(x+1/7)$，横向压缩只把其中的 $x$ 换成 $6x$。"
+          "reason": "平移后得到 $\\sin(x+1/7)$。再把其中的 $x$ 换成 $6x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 7,
@@ -12902,7 +12902,7 @@
           "w1": "$y=\\sin(7x+7/8)$",
           "w2": "$y=\\sin(x/7+1/8)$",
           "w3": "$y=\\sin(7x-1/8)$",
-          "reason": "平移后为 $\\sin(x+1/8)$，横向压缩只把其中的 $x$ 换成 $7x$。"
+          "reason": "平移后得到 $\\sin(x+1/8)$。再把其中的 $x$ 换成 $7x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 8,
@@ -12912,7 +12912,7 @@
           "w1": "$y=\\sin(8x+8/9)$",
           "w2": "$y=\\sin(x/8+1/9)$",
           "w3": "$y=\\sin(8x-1/9)$",
-          "reason": "平移后为 $\\sin(x+1/9)$，横向压缩只把其中的 $x$ 换成 $8x$。"
+          "reason": "平移后得到 $\\sin(x+1/9)$。再把其中的 $x$ 换成 $8x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 9,
@@ -12922,7 +12922,7 @@
           "w1": "$y=\\sin(9x+9/10)$",
           "w2": "$y=\\sin(x/9+1/10)$",
           "w3": "$y=\\sin(9x-1/10)$",
-          "reason": "平移后为 $\\sin(x+1/10)$，横向压缩只把其中的 $x$ 换成 $9x$。"
+          "reason": "平移后得到 $\\sin(x+1/10)$。再把其中的 $x$ 换成 $9x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 10,
@@ -12932,7 +12932,7 @@
           "w1": "$y=\\sin(10x+10/11)$",
           "w2": "$y=\\sin(x/10+1/11)$",
           "w3": "$y=\\sin(10x-1/11)$",
-          "reason": "平移后为 $\\sin(x+1/11)$，横向压缩只把其中的 $x$ 换成 $10x$。"
+          "reason": "平移后得到 $\\sin(x+1/11)$。再把其中的 $x$ 换成 $10x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 11,
@@ -12942,7 +12942,7 @@
           "w1": "$y=\\sin(11x+11/12)$",
           "w2": "$y=\\sin(x/11+1/12)$",
           "w3": "$y=\\sin(11x-1/12)$",
-          "reason": "平移后为 $\\sin(x+1/12)$，横向压缩只把其中的 $x$ 换成 $11x$。"
+          "reason": "平移后得到 $\\sin(x+1/12)$。再把其中的 $x$ 换成 $11x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 12,
@@ -12952,7 +12952,7 @@
           "w1": "$y=\\sin(12x+12/13)$",
           "w2": "$y=\\sin(x/12+1/13)$",
           "w3": "$y=\\sin(12x-1/13)$",
-          "reason": "平移后为 $\\sin(x+1/13)$，横向压缩只把其中的 $x$ 换成 $12x$。"
+          "reason": "平移后得到 $\\sin(x+1/13)$。再把其中的 $x$ 换成 $12x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 13,
@@ -12962,7 +12962,7 @@
           "w1": "$y=\\sin(13x+13/14)$",
           "w2": "$y=\\sin(x/13+1/14)$",
           "w3": "$y=\\sin(13x-1/14)$",
-          "reason": "平移后为 $\\sin(x+1/14)$，横向压缩只把其中的 $x$ 换成 $13x$。"
+          "reason": "平移后得到 $\\sin(x+1/14)$。再把其中的 $x$ 换成 $13x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 2,
@@ -12972,7 +12972,7 @@
           "w1": "$y=\\sin(2x+2/4)$",
           "w2": "$y=\\sin(x/2+1/4)$",
           "w3": "$y=\\sin(2x-1/4)$",
-          "reason": "平移后为 $\\sin(x+1/4)$，横向压缩只把其中的 $x$ 换成 $2x$。"
+          "reason": "平移后得到 $\\sin(x+1/4)$。再把其中的 $x$ 换成 $2x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 3,
@@ -12982,7 +12982,7 @@
           "w1": "$y=\\sin(3x+3/5)$",
           "w2": "$y=\\sin(x/3+1/5)$",
           "w3": "$y=\\sin(3x-1/5)$",
-          "reason": "平移后为 $\\sin(x+1/5)$，横向压缩只把其中的 $x$ 换成 $3x$。"
+          "reason": "平移后得到 $\\sin(x+1/5)$。再把其中的 $x$ 换成 $3x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 4,
@@ -12992,7 +12992,7 @@
           "w1": "$y=\\sin(4x+4/6)$",
           "w2": "$y=\\sin(x/4+1/6)$",
           "w3": "$y=\\sin(4x-1/6)$",
-          "reason": "平移后为 $\\sin(x+1/6)$，横向压缩只把其中的 $x$ 换成 $4x$。"
+          "reason": "平移后得到 $\\sin(x+1/6)$。再把其中的 $x$ 换成 $4x$，平移引入的常数项保持不变。"
         },
         {
           "val_v": 5,
@@ -13002,7 +13002,7 @@
           "w1": "$y=\\sin(5x+5/7)$",
           "w2": "$y=\\sin(x/5+1/7)$",
           "w3": "$y=\\sin(5x-1/7)$",
-          "reason": "平移后为 $\\sin(x+1/7)$，横向压缩只把其中的 $x$ 换成 $5x$。"
+          "reason": "平移后得到 $\\sin(x+1/7)$。再把其中的 $x$ 换成 $5x$，平移引入的常数项保持不变。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -13012,46 +13012,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t09.s1",
-          "prompt_zh": "把图像上每一点的横坐标缩小到原来的一半，函数式怎么改？",
-          "action_zh": "$y=f(2x)$。",
-          "why_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+          "prompt_zh": "$h>0$。将 $y=f(x)$ 的图像向左平移 $h$，原式中的 $x$ 换成什么？",
+          "action_zh": "$x+h$。",
+          "why_zh": "原图上横坐标为零的点移到负的位置。将这个新横坐标代入括号，原来的输入应当等于零。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$y=2f(x)$",
-            "B": "$y=f(x/2)$",
-            "C": "$y=f(2x)$"
+            "A": "$x-h$",
+            "B": "$hx$",
+            "C": "$x+h$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_func_shift_reflect_err",
-            "B": "hm_trig_phase_shift_dir"
+            "A": "hm_trig_phase_shift_dir",
+            "B": "formula_misapplied"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$。",
-              "text_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$。"
+              "prompt_zh": "跟踪原图上横坐标为零的点。",
+              "text_zh": "跟踪原图上横坐标为零的点。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "横向伸缩和平移交换顺序后，平移距离直接照用一定正确吗？",
-              "text_zh": "横向伸缩和平移交换顺序后，平移距离直接照用一定正确吗？",
+              "prompt_zh": "将图像上所有点的横坐标改为原来的一半，原式中 $x$ 换成什么？",
+              "text_zh": "将图像上所有点的横坐标改为原来的一半，原式中 $x$ 换成什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$2x$",
+                "$x/2$"
               ],
-              "sub_expected": "否",
+              "sub_expected": "$2x$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$y=f(2x)$。先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
-              "text_zh": "$y=f(2x)$。先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。"
+              "prompt_zh": "$x+h$。原图上横坐标为零的点移到负的位置。将这个新横坐标代入括号，原来的输入应当等于零。",
+              "text_zh": "$x+h$。原图上横坐标为零的点移到负的位置。将这个新横坐标代入括号，原来的输入应当等于零。"
             }
           ]
         },
@@ -13061,7 +13061,7 @@
           "kc_id": "h_math.u04.t09.s1",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+          "why_zh": "按题意逐步改变输入。平移时替换整个自变量，压缩时只在上一步函数中替换自变量。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -13072,7 +13072,7 @@
           },
           "expected_answer": "B",
           "distractor_misconceptions": {
-            "A": "hm_func_shift_reflect_err",
+            "A": "formula_misapplied",
             "C": "sign_inversion",
             "D": "hm_trig_phase_shift_dir"
           },
@@ -13080,21 +13080,21 @@
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
-              "text_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。"
+              "prompt_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？",
+              "text_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "把图像上每一点的横坐标缩小到原来的一半，函数式怎么改？",
-              "text_zh": "把图像上每一点的横坐标缩小到原来的一半，函数式怎么改？",
+              "prompt_zh": "$h>0$。将 $y=f(x)$ 的图像向左平移 $h$，原式中的 $x$ 换成什么？",
+              "text_zh": "$h>0$。将 $y=f(x)$ 的图像向左平移 $h$，原式中的 $x$ 换成什么？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$y=2f(x)$",
-                "$y=f(x/2)$",
-                "$y=f(2x)$"
+                "$x-h$",
+                "$hx$",
+                "$x+h$"
               ],
-              "sub_expected": "$y=f(2x)$",
+              "sub_expected": "$x+h$",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -13110,7 +13110,7 @@
         {
           "key": "A",
           "text": "{w2}",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "B",
@@ -13133,7 +13133,7 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "A",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": true,
@@ -13157,7 +13157,7 @@
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+          "point_zh": "按题意逐步改变输入。平移时替换整个自变量，压缩时只在上一步函数中替换自变量。",
           "required": true
         },
         {
@@ -13167,7 +13167,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$。",
+          "point_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？",
           "required": false
         }
       ],
@@ -13187,8 +13187,8 @@
         "stem_zh": "将 $y=\\sin x$ 图像先横向压缩到原来的 $1/2$，后向右平移 $1/3$，求新函数。",
         "expected_answer": "$y=\\sin(2x-2/3)$",
         "final_answer": "$y=\\sin(2x-2/3)$",
-        "action_zh": "压缩后为 $\\sin(2x)$，右移将输入改为 $x-1/3$，故相位为 $2(x-1/3)$。",
-        "why_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+        "action_zh": "先得到 $\\sin(2x)$，右移后要在原相位中代入整个 $x-1/3$，相位变为 $2(x-1/3)$。",
+        "why_zh": "按题意逐步改变输入。平移时替换整个自变量，压缩时只在上一步函数中替换自变量。",
         "final_options": [
           {
             "key": "A",
@@ -13198,7 +13198,7 @@
           {
             "key": "B",
             "text": "$y=\\sin(x/2-1/3)$",
-            "misconception_code": "sign_inversion"
+            "misconception_code": "formula_misapplied"
           },
           {
             "key": "C",
@@ -13208,7 +13208,7 @@
           {
             "key": "D",
             "text": "$y=\\sin(2x+2/3)$",
-            "misconception_code": "hm_func_shift_reflect_err"
+            "misconception_code": "sign_inversion"
           }
         ],
         "steps": [
@@ -13216,14 +13216,14 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t09.s1",
-            "prompt_zh": "横向伸缩和平移交换顺序后，平移距离直接照用一定正确吗？",
-            "action_zh": "否。先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
-            "why_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+            "prompt_zh": "将图像上所有点的横坐标改为原来的一半，原式中 $x$ 换成什么？",
+            "action_zh": "$2x$。",
+            "why_zh": "在新图上输入原来横坐标的一半，输出应和原图相同，所以括号里乘二。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "否",
-              "B": "是"
+              "A": "$2x$",
+              "B": "$x/2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
@@ -13233,28 +13233,28 @@
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$",
-                "text_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$"
+                "prompt_zh": "原图横坐标为二的点现在在哪里？",
+                "text_zh": "原图横坐标为二的点现在在哪里？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "把图像上每一点的横坐标缩小到原来的一半，函数式怎么改？",
-                "text_zh": "把图像上每一点的横坐标缩小到原来的一半，函数式怎么改？",
+                "prompt_zh": "$h>0$。将 $y=f(x)$ 的图像向左平移 $h$，原式中的 $x$ 换成什么？",
+                "text_zh": "$h>0$。将 $y=f(x)$ 的图像向左平移 $h$，原式中的 $x$ 换成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$y=f(2x)$",
-                  "$y=f(x/2)$",
-                  "$y=2f(x)$"
+                  "$x-h$",
+                  "$hx$",
+                  "$x+h$"
                 ],
-                "sub_expected": "$y=f(2x)$",
+                "sub_expected": "$x+h$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "否。先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
-                "text_zh": "否。先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。"
+                "prompt_zh": "$2x$。在新图上输入原来横坐标的一半，输出应和原图相同，所以括号里乘二。",
+                "text_zh": "$2x$。在新图上输入原来横坐标的一半，输出应和原图相同，所以括号里乘二。"
               }
             ]
           },
@@ -13263,8 +13263,8 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t09.s1",
             "prompt_zh": "将 $y=\\sin x$ 图像先横向压缩到原来的 $1/2$，后向右平移 $1/3$，求新函数。",
-            "action_zh": "压缩后为 $\\sin(2x)$，右移将输入改为 $x-1/3$，故相位为 $2(x-1/3)$。",
-            "why_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+            "action_zh": "先得到 $\\sin(2x)$，右移后要在原相位中代入整个 $x-1/3$，相位变为 $2(x-1/3)$。",
+            "why_zh": "按题意逐步改变输入。平移时替换整个自变量，压缩时只在上一步函数中替换自变量。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -13276,34 +13276,34 @@
             "expected_answer": "C",
             "distractor_misconceptions": {
               "A": "hm_trig_phase_shift_dir",
-              "B": "sign_inversion",
-              "D": "hm_func_shift_reflect_err"
+              "B": "formula_misapplied",
+              "D": "sign_inversion"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
-                "text_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。"
+                "prompt_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？",
+                "text_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "横向伸缩和平移交换顺序后，平移距离直接照用一定正确吗？",
-                "text_zh": "横向伸缩和平移交换顺序后，平移距离直接照用一定正确吗？",
+                "prompt_zh": "将图像上所有点的横坐标改为原来的一半，原式中 $x$ 换成什么？",
+                "text_zh": "将图像上所有点的横坐标改为原来的一半，原式中 $x$ 换成什么？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$2x$",
+                  "$x/2$"
                 ],
-                "sub_expected": "否",
+                "sub_expected": "$2x$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "压缩后为 $\\sin(2x)$，右移将输入改为 $x-1/3$，故相位为 $2(x-1/3)$。因此，答案为$y=\\sin(2x-2/3)$。",
-                "text_zh": "压缩后为 $\\sin(2x)$，右移将输入改为 $x-1/3$，故相位为 $2(x-1/3)$。因此，答案为$y=\\sin(2x-2/3)$。"
+                "prompt_zh": "先得到 $\\sin(2x)$，右移后要在原相位中代入整个 $x-1/3$，相位变为 $2(x-1/3)$。所以选 $y=\\sin(2x-2/3)$。",
+                "text_zh": "先得到 $\\sin(2x)$，右移后要在原相位中代入整个 $x-1/3$，相位变为 $2(x-1/3)$。所以选 $y=\\sin(2x-2/3)$。"
               }
             ]
           }
@@ -13311,17 +13311,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "先对当前的输入作替换，逐步记录相位。伸缩作用于先前平移产生的图像位置。",
+            "point_zh": "按题意逐步改变输入。平移时替换整个自变量，压缩时只在上一步函数中替换自变量。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "压缩后为 $\\sin(2x)$，右移将输入改为 $x-1/3$，故相位为 $2(x-1/3)$。",
+            "point_zh": "先得到 $\\sin(2x)$，右移后要在原相位中代入整个 $x-1/3$，相位变为 $2(x-1/3)$。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "先右移一单位再把横坐标减半，原点的像在 $x=1/2$。交换顺序后在 $x=1$。",
+            "point_zh": "写出第一步后的完整表达式，第二步需要替换哪一部分？",
             "required": false
           }
         ],
@@ -13357,7 +13357,7 @@
           "w1": "2/3",
           "w2": "1/3",
           "w3": "3/2",
-          "reason": "平移距离 $d$ 满足 $2d=1/3$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $2d=1/3+2k\\pi$，其中 $k$ 是整数。因为 $0<1/3<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 3,
@@ -13367,7 +13367,7 @@
           "w1": "3/4",
           "w2": "1/4",
           "w3": "4/3",
-          "reason": "平移距离 $d$ 满足 $3d=1/4$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $3d=1/4+2k\\pi$，其中 $k$ 是整数。因为 $0<1/4<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 4,
@@ -13377,7 +13377,7 @@
           "w1": "4/5",
           "w2": "1/5",
           "w3": "5/4",
-          "reason": "平移距离 $d$ 满足 $4d=1/5$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $4d=1/5+2k\\pi$，其中 $k$ 是整数。因为 $0<1/5<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 5,
@@ -13387,7 +13387,7 @@
           "w1": "5/6",
           "w2": "1/6",
           "w3": "6/5",
-          "reason": "平移距离 $d$ 满足 $5d=1/6$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $5d=1/6+2k\\pi$，其中 $k$ 是整数。因为 $0<1/6<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 6,
@@ -13397,7 +13397,7 @@
           "w1": "6/7",
           "w2": "1/7",
           "w3": "7/6",
-          "reason": "平移距离 $d$ 满足 $6d=1/7$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $6d=1/7+2k\\pi$，其中 $k$ 是整数。因为 $0<1/7<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 7,
@@ -13407,7 +13407,7 @@
           "w1": "7/8",
           "w2": "1/8",
           "w3": "8/7",
-          "reason": "平移距离 $d$ 满足 $7d=1/8$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $7d=1/8+2k\\pi$，其中 $k$ 是整数。因为 $0<1/8<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 8,
@@ -13417,7 +13417,7 @@
           "w1": "8/9",
           "w2": "1/9",
           "w3": "9/8",
-          "reason": "平移距离 $d$ 满足 $8d=1/9$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $8d=1/9+2k\\pi$，其中 $k$ 是整数。因为 $0<1/9<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 9,
@@ -13427,7 +13427,7 @@
           "w1": "9/10",
           "w2": "1/10",
           "w3": "10/9",
-          "reason": "平移距离 $d$ 满足 $9d=1/10$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $9d=1/10+2k\\pi$，其中 $k$ 是整数。因为 $0<1/10<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 10,
@@ -13437,7 +13437,7 @@
           "w1": "10/11",
           "w2": "1/11",
           "w3": "11/10",
-          "reason": "平移距离 $d$ 满足 $10d=1/11$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $10d=1/11+2k\\pi$，其中 $k$ 是整数。因为 $0<1/11<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 11,
@@ -13447,7 +13447,7 @@
           "w1": "11/12",
           "w2": "1/12",
           "w3": "12/11",
-          "reason": "平移距离 $d$ 满足 $11d=1/12$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $11d=1/12+2k\\pi$，其中 $k$ 是整数。因为 $0<1/12<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 12,
@@ -13457,7 +13457,7 @@
           "w1": "12/13",
           "w2": "1/13",
           "w3": "13/12",
-          "reason": "平移距离 $d$ 满足 $12d=1/13$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $12d=1/13+2k\\pi$，其中 $k$ 是整数。因为 $0<1/13<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 13,
@@ -13467,7 +13467,7 @@
           "w1": "13/14",
           "w2": "1/14",
           "w3": "14/13",
-          "reason": "平移距离 $d$ 满足 $13d=1/14$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $13d=1/14+2k\\pi$，其中 $k$ 是整数。因为 $0<1/14<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 2,
@@ -13477,7 +13477,7 @@
           "w1": "1/2",
           "w2": "1/4",
           "w3": "2",
-          "reason": "平移距离 $d$ 满足 $2d=1/4$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $2d=1/4+2k\\pi$，其中 $k$ 是整数。因为 $0<1/4<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 3,
@@ -13487,7 +13487,7 @@
           "w1": "3/5",
           "w2": "1/5",
           "w3": "5/3",
-          "reason": "平移距离 $d$ 满足 $3d=1/5$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $3d=1/5+2k\\pi$，其中 $k$ 是整数。因为 $0<1/5<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 4,
@@ -13497,7 +13497,7 @@
           "w1": "2/3",
           "w2": "1/6",
           "w3": "3/2",
-          "reason": "平移距离 $d$ 满足 $4d=1/6$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $4d=1/6+2k\\pi$，其中 $k$ 是整数。因为 $0<1/6<2\\pi$，取 $k=0$ 得最小正解。"
         },
         {
           "val_v": 5,
@@ -13507,7 +13507,7 @@
           "w1": "5/7",
           "w2": "1/7",
           "w3": "7/5",
-          "reason": "平移距离 $d$ 满足 $5d=1/7$，相移在一周之内，故取最小正解。"
+          "reason": "左移距离 $d$ 满足 $5d=1/7+2k\\pi$，其中 $k$ 是整数。因为 $0<1/7<2\\pi$，取 $k=0$ 得最小正解。"
         }
       ],
       "stem_zh_template": "{sc}",
@@ -13517,46 +13517,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t09.s2",
-          "prompt_zh": "若 $\\omega>0$，要令 $\\sin(\\omega x)$ 的相位增加 $\\varphi>0$，可如何平移？",
-          "action_zh": "向左移 $\\varphi/\\omega$。",
-          "why_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+          "prompt_zh": "若 $\\omega>0$，把 $\\omega x+\\varphi$ 写成 $\\omega(x+h)$，应有哪一个等式？",
+          "action_zh": "$\\omega h=\\varphi$。",
+          "why_zh": "把括号展开，比较两式中的常数项。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "向右移 $\\varphi/\\omega$ 对任意相位都成立",
-            "B": "向左移 $\\omega\\varphi$ 对任意频率都成立",
-            "C": "向左移 $\\varphi/\\omega$"
+            "A": "$h=\\omega\\varphi$",
+            "B": "$\\omega h=-\\varphi$",
+            "C": "$\\omega h=\\varphi$"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
             "A": "hm_trig_phase_shift_dir",
-            "B": "hm_trig_induction_sign"
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到。",
-              "text_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到。"
+              "prompt_zh": "展开后哪个数要与平移量相乘？",
+              "text_zh": "展开后哪个数要与平移量相乘？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "同样增加 $\\pi/2$ 相位，频率越大所需的对应平移量越小吗？",
-              "text_zh": "同样增加 $\\pi/2$ 相位，频率越大所需的对应平移量越小吗？",
+              "prompt_zh": "沿同一方向平移一个整周期，函数图像怎样变化？",
+              "text_zh": "沿同一方向平移一个整周期，函数图像怎样变化？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "与原图重合",
+                "关于原点对称"
               ],
-              "sub_expected": "是",
+              "sub_expected": "与原图重合",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "向左移 $\\varphi/\\omega$。提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
-              "text_zh": "向左移 $\\varphi/\\omega$。提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。"
+              "prompt_zh": "$\\omega h=\\varphi$。把括号展开，比较两式中的常数项。",
+              "text_zh": "$\\omega h=\\varphi$。把括号展开，比较两式中的常数项。"
             }
           ]
         },
@@ -13566,7 +13566,7 @@
           "kc_id": "h_math.u04.t09.s2",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+          "why_zh": "相位变化量等于角频率乘平移距离。若求最短距离，还要根据平移方向检查整周期的影响。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -13577,36 +13577,36 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_trig_induction_sign",
-            "C": "hm_trig_phase_shift_dir",
-            "D": "hm_func_shift_reflect_err"
+            "B": "hm_trig_phase_shift_dir",
+            "C": "formula_misapplied",
+            "D": "converse_confusion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
-              "text_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。"
+              "prompt_zh": "先看平移方向，再把横坐标的变化量代入括号。",
+              "text_zh": "先看平移方向，再把横坐标的变化量代入括号。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "若 $\\omega>0$，要令 $\\sin(\\omega x)$ 的相位增加 $\\varphi>0$，可如何平移？",
-              "text_zh": "若 $\\omega>0$，要令 $\\sin(\\omega x)$ 的相位增加 $\\varphi>0$，可如何平移？",
+              "prompt_zh": "若 $\\omega>0$，把 $\\omega x+\\varphi$ 写成 $\\omega(x+h)$，应有哪一个等式？",
+              "text_zh": "若 $\\omega>0$，把 $\\omega x+\\varphi$ 写成 $\\omega(x+h)$，应有哪一个等式？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "向右移 $\\varphi/\\omega$ 对任意相位都成立",
-                "向左移 $\\omega\\varphi$ 对任意频率都成立",
-                "向左移 $\\varphi/\\omega$"
+                "$h=\\omega\\varphi$",
+                "$\\omega h=-\\varphi$",
+                "$\\omega h=\\varphi$"
               ],
-              "sub_expected": "向左移 $\\varphi/\\omega$",
+              "sub_expected": "$\\omega h=\\varphi$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "{reason}因此，答案为${ok}$。",
-              "text_zh": "{reason}因此，答案为${ok}$。"
+              "prompt_zh": "{reason}因此，答案为{ok}。",
+              "text_zh": "{reason}因此，答案为{ok}。"
             }
           ]
         }
@@ -13620,17 +13620,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_phase_shift_dir"
         },
         {
           "key": "C",
           "text": "{w1}",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "formula_misapplied"
         },
         {
           "key": "D",
           "text": "{w3}",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "eedi_choices": [
@@ -13644,25 +13644,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_trig_induction_sign"
+          "misconception_code": "hm_trig_phase_shift_dir"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "C",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "formula_misapplied"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "D",
-          "misconception_code": "hm_func_shift_reflect_err"
+          "misconception_code": "converse_confusion"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+          "point_zh": "相位变化量等于角频率乘平移距离。若求最短距离，还要根据平移方向检查整周期的影响。",
           "required": true
         },
         {
@@ -13672,7 +13672,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到。",
+          "point_zh": "先看平移方向，再把横坐标的变化量代入括号。",
           "required": false
         }
       ],
@@ -13693,8 +13693,8 @@
         "stem_zh": "从 $\\cos(2x)$ 变成 $\\sin(2x)$，向右平移的最短距离是哪一个？",
         "expected_answer": "$\\pi/4$",
         "final_answer": "$\\pi/4$",
-        "action_zh": "因 $\\cos(t-\\pi/2)=\\sin t$，令输入相位减少 $\\pi/2$，要把横坐标增加 $\\pi/4$。",
-        "why_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+        "action_zh": "因为 $\\cos(t-\\pi/2)=\\sin t$，右移距离 $d$ 满足 $2d=\\pi/2+2k\\pi$，其中 $k$ 是整数。取 $k=0$ 得最小正解。",
+        "why_zh": "相位变化量等于角频率乘平移距离。若求最短距离，还要根据平移方向检查整周期的影响。",
         "final_options": [
           {
             "key": "A",
@@ -13703,18 +13703,18 @@
           },
           {
             "key": "B",
-            "text": "$2\\pi/2$",
-            "misconception_code": "hm_func_shift_reflect_err"
+            "text": "$3\\pi/4$",
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "C",
             "text": "$\\pi/2$",
-            "misconception_code": "hm_trig_induction_sign"
+            "misconception_code": "hm_sym_period_formula_swap"
           },
           {
             "key": "D",
-            "text": "$3\\pi/4$",
-            "misconception_code": "hm_trig_phase_shift_dir"
+            "text": "$2\\pi/2$",
+            "misconception_code": "formula_misapplied"
           }
         ],
         "steps": [
@@ -13722,45 +13722,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t09.s2",
-            "prompt_zh": "同样增加 $\\pi/2$ 相位，频率越大所需的对应平移量越小吗？",
-            "action_zh": "是。提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
-            "why_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+            "prompt_zh": "沿同一方向平移一个整周期，函数图像怎样变化？",
+            "action_zh": "与原图重合。",
+            "why_zh": "每个横坐标增加一个周期后函数值不变。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "与原图重合",
+              "B": "关于原点对称"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_phase_shift_dir"
+              "B": "hm_sym_period_formula_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到",
-                "text_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到"
+                "prompt_zh": "比较同一横坐标上新旧两点的纵坐标。",
+                "text_zh": "比较同一横坐标上新旧两点的纵坐标。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "若 $\\omega>0$，要令 $\\sin(\\omega x)$ 的相位增加 $\\varphi>0$，可如何平移？",
-                "text_zh": "若 $\\omega>0$，要令 $\\sin(\\omega x)$ 的相位增加 $\\varphi>0$，可如何平移？",
+                "prompt_zh": "若 $\\omega>0$，把 $\\omega x+\\varphi$ 写成 $\\omega(x+h)$，应有哪一个等式？",
+                "text_zh": "若 $\\omega>0$，把 $\\omega x+\\varphi$ 写成 $\\omega(x+h)$，应有哪一个等式？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "向右移 $\\varphi/\\omega$ 对任意相位都成立",
-                  "向左移 $\\varphi/\\omega$",
-                  "向左移 $\\omega\\varphi$ 对任意频率都成立"
+                  "$h=\\omega\\varphi$",
+                  "$\\omega h=-\\varphi$",
+                  "$\\omega h=\\varphi$"
                 ],
-                "sub_expected": "向左移 $\\varphi/\\omega$",
+                "sub_expected": "$\\omega h=\\varphi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
-                "text_zh": "是。提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。"
+                "prompt_zh": "与原图重合。每个横坐标增加一个周期后函数值不变。",
+                "text_zh": "与原图重合。每个横坐标增加一个周期后函数值不变。"
               }
             ]
           },
@@ -13769,47 +13769,47 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t09.s2",
             "prompt_zh": "从 $\\cos(2x)$ 变成 $\\sin(2x)$，向右平移的最短距离是哪一个？",
-            "action_zh": "因 $\\cos(t-\\pi/2)=\\sin t$，令输入相位减少 $\\pi/2$，要把横坐标增加 $\\pi/4$。",
-            "why_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+            "action_zh": "因为 $\\cos(t-\\pi/2)=\\sin t$，右移距离 $d$ 满足 $2d=\\pi/2+2k\\pi$，其中 $k$ 是整数。取 $k=0$ 得最小正解。",
+            "why_zh": "相位变化量等于角频率乘平移距离。若求最短距离，还要根据平移方向检查整周期的影响。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
               "A": "$\\pi/4$",
-              "B": "$2\\pi/2$",
+              "B": "$3\\pi/4$",
               "C": "$\\pi/2$",
-              "D": "$3\\pi/4$"
+              "D": "$2\\pi/2$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_func_shift_reflect_err",
-              "C": "hm_trig_induction_sign",
-              "D": "hm_trig_phase_shift_dir"
+              "B": "sign_inversion",
+              "C": "hm_sym_period_formula_swap",
+              "D": "formula_misapplied"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
-                "text_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。"
+                "prompt_zh": "先看平移方向，再把横坐标的变化量代入括号。",
+                "text_zh": "先看平移方向，再把横坐标的变化量代入括号。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "同样增加 $\\pi/2$ 相位，频率越大所需的对应平移量越小吗？",
-                "text_zh": "同样增加 $\\pi/2$ 相位，频率越大所需的对应平移量越小吗？",
+                "prompt_zh": "沿同一方向平移一个整周期，函数图像怎样变化？",
+                "text_zh": "沿同一方向平移一个整周期，函数图像怎样变化？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "与原图重合",
+                  "关于原点对称"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "与原图重合",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "因 $\\cos(t-\\pi/2)=\\sin t$，令输入相位减少 $\\pi/2$，要把横坐标增加 $\\pi/4$。因此，答案为$\\pi/4$。",
-                "text_zh": "因 $\\cos(t-\\pi/2)=\\sin t$，令输入相位减少 $\\pi/2$，要把横坐标增加 $\\pi/4$。因此，答案为$\\pi/4$。"
+                "prompt_zh": "因为 $\\cos(t-\\pi/2)=\\sin t$，右移距离 $d$ 满足 $2d=\\pi/2+2k\\pi$，其中 $k$ 是整数。取 $k=0$ 得最小正解。所以选 $\\pi/4$。",
+                "text_zh": "因为 $\\cos(t-\\pi/2)=\\sin t$，右移距离 $d$ 满足 $2d=\\pi/2+2k\\pi$，其中 $k$ 是整数。取 $k=0$ 得最小正解。所以选 $\\pi/4$。"
               }
             ]
           }
@@ -13817,17 +13817,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "提取横坐标系数后再读平移量，若要求最短距离还要考虑相位的周期性。",
+            "point_zh": "相位变化量等于角频率乘平移距离。若求最短距离，还要根据平移方向检查整周期的影响。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "因 $\\cos(t-\\pi/2)=\\sin t$，令输入相位减少 $\\pi/2$，要把横坐标增加 $\\pi/4$。",
+            "point_zh": "因为 $\\cos(t-\\pi/2)=\\sin t$，右移距离 $d$ 满足 $2d=\\pi/2+2k\\pi$，其中 $k$ 是整数。取 $k=0$ 得最小正解。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$y=\\sin(3x+\\pi/2)$ 可由 $\\sin3x$ 左移 $\\pi/6$ 得到。",
+            "point_zh": "先看平移方向，再把横坐标的变化量代入括号。",
             "required": false
           }
         ],
@@ -13856,147 +13856,163 @@
       "variant_pool": [
         {
           "val_v": 2,
-          "sc": "设 $y=\\sin(2x+\\varphi)$ 在 $x=\\pi/8$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(2x+\\varphi)$ 在 $x=\\pi/8$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "1",
+          "w1": "5",
+          "w2": "3",
+          "w3": "7",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-1+8k$。取正值中最小的一个。",
+          "val_w": 1
         },
         {
           "val_v": 3,
-          "sc": "设 $y=\\sin(3x+\\varphi)$ 在 $x=\\pi/12$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(3x+\\varphi)$ 在 $x=3\\pi/12$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "7",
+          "w1": "3",
+          "w2": "1",
+          "w3": "5",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-3+8k$。取正值中最小的一个。",
+          "val_w": 3
         },
         {
           "val_v": 4,
-          "sc": "设 $y=\\sin(4x+\\varphi)$ 在 $x=\\pi/16$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(4x+\\varphi)$ 在 $x=5\\pi/16$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "5",
+          "w1": "1",
+          "w2": "7",
+          "w3": "3",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-5+8k$。取正值中最小的一个。",
+          "val_w": 5
         },
         {
           "val_v": 5,
-          "sc": "设 $y=\\sin(5x+\\varphi)$ 在 $x=\\pi/20$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(5x+\\varphi)$ 在 $x=7\\pi/20$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "3",
+          "w1": "7",
+          "w2": "5",
+          "w3": "1",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-7+8k$。取正值中最小的一个。",
+          "val_w": 7
         },
         {
           "val_v": 6,
-          "sc": "设 $y=\\sin(6x+\\varphi)$ 在 $x=\\pi/24$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(6x+\\varphi)$ 在 $x=\\pi/24$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "1",
+          "w1": "5",
+          "w2": "3",
+          "w3": "7",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-1+8k$。取正值中最小的一个。",
+          "val_w": 1
         },
         {
           "val_v": 7,
-          "sc": "设 $y=\\sin(7x+\\varphi)$ 在 $x=\\pi/28$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(7x+\\varphi)$ 在 $x=3\\pi/28$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "7",
+          "w1": "3",
+          "w2": "1",
+          "w3": "5",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-3+8k$。取正值中最小的一个。",
+          "val_w": 3
         },
         {
           "val_v": 8,
-          "sc": "设 $y=\\sin(8x+\\varphi)$ 在 $x=\\pi/32$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(8x+\\varphi)$ 在 $x=5\\pi/32$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "5",
+          "w1": "1",
+          "w2": "7",
+          "w3": "3",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-5+8k$。取正值中最小的一个。",
+          "val_w": 5
         },
         {
           "val_v": 9,
-          "sc": "设 $y=\\sin(9x+\\varphi)$ 在 $x=\\pi/36$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(9x+\\varphi)$ 在 $x=7\\pi/36$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "3",
+          "w1": "7",
+          "w2": "5",
+          "w3": "1",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-7+8k$。取正值中最小的一个。",
+          "val_w": 7
         },
         {
           "val_v": 10,
-          "sc": "设 $y=\\sin(10x+\\varphi)$ 在 $x=\\pi/40$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(10x+\\varphi)$ 在 $x=\\pi/40$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "1",
+          "w1": "5",
+          "w2": "3",
+          "w3": "7",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-1+8k$。取正值中最小的一个。",
+          "val_w": 1
         },
         {
           "val_v": 11,
-          "sc": "设 $y=\\sin(11x+\\varphi)$ 在 $x=\\pi/44$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(11x+\\varphi)$ 在 $x=3\\pi/44$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "7",
+          "w1": "3",
+          "w2": "1",
+          "w3": "5",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-3+8k$。取正值中最小的一个。",
+          "val_w": 3
         },
         {
           "val_v": 12,
-          "sc": "设 $y=\\sin(12x+\\varphi)$ 在 $x=\\pi/48$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(12x+\\varphi)$ 在 $x=5\\pi/48$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "5",
+          "w1": "1",
+          "w2": "7",
+          "w3": "3",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-5+8k$。取正值中最小的一个。",
+          "val_w": 5
         },
         {
           "val_v": 13,
-          "sc": "设 $y=\\sin(13x+\\varphi)$ 在 $x=\\pi/52$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(13x+\\varphi)$ 在 $x=7\\pi/52$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "3",
+          "w1": "7",
+          "w2": "5",
+          "w3": "1",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-7+8k$。取正值中最小的一个。",
+          "val_w": 7
         },
         {
           "val_v": 14,
-          "sc": "设 $y=\\sin(14x+\\varphi)$ 在 $x=\\pi/56$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(14x+\\varphi)$ 在 $x=\\pi/56$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "1",
+          "w1": "5",
+          "w2": "3",
+          "w3": "7",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-1+8k$。取正值中最小的一个。",
+          "val_w": 1
         },
         {
           "val_v": 15,
-          "sc": "设 $y=\\sin(15x+\\varphi)$ 在 $x=\\pi/60$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(15x+\\varphi)$ 在 $x=3\\pi/60$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "7",
+          "w1": "3",
+          "w2": "1",
+          "w3": "5",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-3+8k$。取正值中最小的一个。",
+          "val_w": 3
         },
         {
           "val_v": 16,
-          "sc": "设 $y=\\sin(16x+\\varphi)$ 在 $x=\\pi/64$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(16x+\\varphi)$ 在 $x=5\\pi/64$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "5",
+          "w1": "1",
+          "w2": "7",
+          "w3": "3",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-5+8k$。取正值中最小的一个。",
+          "val_w": 5
         },
         {
           "val_v": 17,
-          "sc": "设 $y=\\sin(17x+\\varphi)$ 在 $x=\\pi/68$ 处取最大值，求 $\\varphi$ 的最小正值。",
-          "ok": "$\\pi/4$",
-          "w1": "$\\pi/2$",
-          "w2": "$3\\pi/4$",
-          "w3": "$7\\pi/4$",
-          "reason": "该点相位为 $\\pi/4+\\varphi$，令其等于 $\\pi/2+2k\\pi$，取最小正解。"
+          "sc": "设 $y=\\sin(17x+\\varphi)$ 在 $x=7\\pi/68$ 处取最大值。取满足条件的最小正相位 $\\varphi$，求 $4\\varphi/\\pi$。",
+          "ok": "3",
+          "w1": "7",
+          "w2": "5",
+          "w3": "1",
+          "reason": "峰顶的相位为 $\\pi/2+2k\\pi$，其中 $k$ 是整数。代入横坐标后得 $4\\varphi/\\pi=2-7+8k$。取正值中最小的一个。",
+          "val_w": 7
         }
       ],
       "stem_zh_template": "{sc}",
@@ -14006,46 +14022,46 @@
           "step_id": "s1",
           "step_index": 1,
           "kc_id": "h_math.u04.t09.s3",
-          "prompt_zh": "振幅为正的正弦函数在某点取到最大值，该点的相位可以怎样写？",
-          "action_zh": "$\\pi/2+2k\\pi$。",
-          "why_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+          "prompt_zh": "定义在实数集上的奇函数 $h$，其 $h(0)$ 一定是多少？",
+          "action_zh": "0。",
+          "why_zh": "对零应用奇函数的定义，所得函数值必须等于自身的相反数。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
-            "A": "$-\\pi/2+2k\\pi$",
-            "B": "$k\\pi$",
-            "C": "$\\pi/2+2k\\pi$"
+            "A": "1",
+            "B": "-1",
+            "C": "0"
           },
           "expected_answer": "C",
           "distractor_misconceptions": {
-            "A": "hm_parity_domain_sym_miss",
-            "B": "hm_trig_phase_shift_dir"
+            "A": "hm_sym_period_formula_swap",
+            "B": "sign_inversion"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选。",
-              "text_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选。"
+              "prompt_zh": "零与它的相反数是什么关系？",
+              "text_zh": "零与它的相反数是什么关系？"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "求最小正初相时需要检查所有同终边角吗？",
-              "text_zh": "求最小正初相时需要检查所有同终边角吗？",
+              "prompt_zh": "正弦曲线上相邻两个波峰处的相位相差多少？",
+              "text_zh": "正弦曲线上相邻两个波峰处的相位相差多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "是",
-                "否"
+                "$2\\pi$",
+                "$\\pi$"
               ],
-              "sub_expected": "是",
+              "sub_expected": "$2\\pi$",
               "sub_checker": "check_closed_choice"
             },
             {
               "level": 3,
               "kind": "worked_step",
-              "prompt_zh": "$\\pi/2+2k\\pi$。从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
-              "text_zh": "$\\pi/2+2k\\pi$。从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。"
+              "prompt_zh": "0。对零应用奇函数的定义，所得函数值必须等于自身的相反数。",
+              "text_zh": "0。对零应用奇函数的定义，所得函数值必须等于自身的相反数。"
             }
           ]
         },
@@ -14055,7 +14071,7 @@
           "kc_id": "h_math.u04.t09.s3",
           "prompt_zh": "{sc}",
           "action_zh": "{reason}",
-          "why_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+          "why_zh": "先确定波峰或奇偶性给出的全部相位，再根据角的区间、符号或最小正值的要求筛选。",
           "answer_type": "choice",
           "checker": "choice.exact_with_misconception",
           "options": {
@@ -14066,29 +14082,29 @@
           },
           "expected_answer": "A",
           "distractor_misconceptions": {
-            "B": "hm_parity_domain_sym_miss",
-            "C": "hm_sym_period_formula_swap",
-            "D": "hm_trig_phase_shift_dir"
+            "B": "hm_trig_induction_sign",
+            "C": "sign_inversion",
+            "D": "hm_sym_period_formula_swap"
           },
           "hints": [
             {
               "level": 1,
               "kind": "text_hint",
-              "prompt_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
-              "text_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。"
+              "prompt_zh": "相位是否还有其他候选值？把留下的角代回题设验证。",
+              "text_zh": "相位是否还有其他候选值？把留下的角代回题设验证。"
             },
             {
               "level": 2,
               "kind": "sub_scaffold",
-              "prompt_zh": "振幅为正的正弦函数在某点取到最大值，该点的相位可以怎样写？",
-              "text_zh": "振幅为正的正弦函数在某点取到最大值，该点的相位可以怎样写？",
+              "prompt_zh": "定义在实数集上的奇函数 $h$，其 $h(0)$ 一定是多少？",
+              "text_zh": "定义在实数集上的奇函数 $h$，其 $h(0)$ 一定是多少？",
               "sub_answer_type": "choice",
               "sub_options": [
-                "$-\\pi/2+2k\\pi$",
-                "$k\\pi$",
-                "$\\pi/2+2k\\pi$"
+                "1",
+                "-1",
+                "0"
               ],
-              "sub_expected": "$\\pi/2+2k\\pi$",
+              "sub_expected": "0",
               "sub_checker": "check_closed_choice"
             },
             {
@@ -14109,17 +14125,17 @@
         {
           "key": "B",
           "text": "{w2}",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "key": "C",
           "text": "{w3}",
-          "misconception_code": "hm_sym_period_formula_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "key": "D",
           "text": "{w1}",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "hm_sym_period_formula_swap"
         }
       ],
       "eedi_choices": [
@@ -14133,25 +14149,25 @@
           "is_correct": false,
           "text_zh": "{w2}",
           "answer_value": "B",
-          "misconception_code": "hm_parity_domain_sym_miss"
+          "misconception_code": "hm_trig_induction_sign"
         },
         {
           "is_correct": false,
           "text_zh": "{w3}",
           "answer_value": "C",
-          "misconception_code": "hm_sym_period_formula_swap"
+          "misconception_code": "sign_inversion"
         },
         {
           "is_correct": false,
           "text_zh": "{w1}",
           "answer_value": "D",
-          "misconception_code": "hm_trig_phase_shift_dir"
+          "misconception_code": "hm_sym_period_formula_swap"
         }
       ],
       "concept_rubric": [
         {
           "id": "r1",
-          "point_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+          "point_zh": "先确定波峰或奇偶性给出的全部相位，再根据角的区间、符号或最小正值的要求筛选。",
           "required": true
         },
         {
@@ -14161,7 +14177,7 @@
         },
         {
           "id": "r3",
-          "point_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选。",
+          "point_zh": "相位是否还有其他候选值？把留下的角代回题设验证。",
           "required": false
         }
       ],
@@ -14181,8 +14197,8 @@
         "stem_zh": "函数 $g(x)=3\\sin(2x+\\varphi)$ 为奇函数，$0<\\varphi<2\\pi$。求 $\\varphi$。",
         "expected_answer": "$\\pi$",
         "final_answer": "$\\pi$",
-        "action_zh": "奇函数过原点，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入验证成立。",
-        "why_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+        "action_zh": "定义域是全体实数，奇函数在零处取零，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入后是正弦的常数倍，确为奇函数。",
+        "why_zh": "先确定波峰或奇偶性给出的全部相位，再根据角的区间、符号或最小正值的要求筛选。",
         "final_options": [
           {
             "key": "A",
@@ -14192,12 +14208,12 @@
           {
             "key": "B",
             "text": "$\\pi/2$",
-            "misconception_code": "hm_trig_phase_shift_dir"
+            "misconception_code": "hm_trig_induction_sign"
           },
           {
             "key": "C",
             "text": "$3\\pi/2$",
-            "misconception_code": "hm_parity_domain_sym_miss"
+            "misconception_code": "sign_inversion"
           },
           {
             "key": "D",
@@ -14210,45 +14226,45 @@
             "step_id": "s1",
             "step_index": 1,
             "kc_id": "h_math.u04.t09.s3",
-            "prompt_zh": "求最小正初相时需要检查所有同终边角吗？",
-            "action_zh": "是。从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
-            "why_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+            "prompt_zh": "正弦曲线上相邻两个波峰处的相位相差多少？",
+            "action_zh": "$2\\pi$。",
+            "why_zh": "两个相邻波峰之间恰好完成一个周期。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
-              "A": "是",
-              "B": "否"
+              "A": "$2\\pi$",
+              "B": "$\\pi$"
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_phase_shift_dir"
+              "B": "hm_sym_period_formula_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选",
-                "text_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选"
+                "prompt_zh": "相位相差半个周期的两个极值点分别是什么？",
+                "text_zh": "相位相差半个周期的两个极值点分别是什么？"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "振幅为正的正弦函数在某点取到最大值，该点的相位可以怎样写？",
-                "text_zh": "振幅为正的正弦函数在某点取到最大值，该点的相位可以怎样写？",
+                "prompt_zh": "定义在实数集上的奇函数 $h$，其 $h(0)$ 一定是多少？",
+                "text_zh": "定义在实数集上的奇函数 $h$，其 $h(0)$ 一定是多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "$\\pi/2+2k\\pi$",
-                  "$k\\pi$",
-                  "$-\\pi/2+2k\\pi$"
+                  "1",
+                  "-1",
+                  "0"
                 ],
-                "sub_expected": "$\\pi/2+2k\\pi$",
+                "sub_expected": "0",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "是。从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
-                "text_zh": "是。从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。"
+                "prompt_zh": "$2\\pi$。两个相邻波峰之间恰好完成一个周期。",
+                "text_zh": "$2\\pi$。两个相邻波峰之间恰好完成一个周期。"
               }
             ]
           },
@@ -14257,8 +14273,8 @@
             "step_index": 2,
             "kc_id": "h_math.u04.t09.s3",
             "prompt_zh": "函数 $g(x)=3\\sin(2x+\\varphi)$ 为奇函数，$0<\\varphi<2\\pi$。求 $\\varphi$。",
-            "action_zh": "奇函数过原点，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入验证成立。",
-            "why_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+            "action_zh": "定义域是全体实数，奇函数在零处取零，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入后是正弦的常数倍，确为奇函数。",
+            "why_zh": "先确定波峰或奇偶性给出的全部相位，再根据角的区间、符号或最小正值的要求筛选。",
             "answer_type": "choice",
             "checker": "choice.exact_with_misconception",
             "options": {
@@ -14269,35 +14285,35 @@
             },
             "expected_answer": "A",
             "distractor_misconceptions": {
-              "B": "hm_trig_phase_shift_dir",
-              "C": "hm_parity_domain_sym_miss",
+              "B": "hm_trig_induction_sign",
+              "C": "sign_inversion",
               "D": "hm_sym_period_formula_swap"
             },
             "hints": [
               {
                 "level": 1,
                 "kind": "text_hint",
-                "prompt_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
-                "text_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。"
+                "prompt_zh": "相位是否还有其他候选值？把留下的角代回题设验证。",
+                "text_zh": "相位是否还有其他候选值？把留下的角代回题设验证。"
               },
               {
                 "level": 2,
                 "kind": "sub_scaffold",
-                "prompt_zh": "求最小正初相时需要检查所有同终边角吗？",
-                "text_zh": "求最小正初相时需要检查所有同终边角吗？",
+                "prompt_zh": "正弦曲线上相邻两个波峰处的相位相差多少？",
+                "text_zh": "正弦曲线上相邻两个波峰处的相位相差多少？",
                 "sub_answer_type": "choice",
                 "sub_options": [
-                  "是",
-                  "否"
+                  "$2\\pi$",
+                  "$\\pi$"
                 ],
-                "sub_expected": "是",
+                "sub_expected": "$2\\pi$",
                 "sub_checker": "check_closed_choice"
               },
               {
                 "level": 3,
                 "kind": "worked_step",
-                "prompt_zh": "奇函数过原点，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入验证成立。因此，答案为$\\pi$。",
-                "text_zh": "奇函数过原点，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入验证成立。因此，答案为$\\pi$。"
+                "prompt_zh": "定义域是全体实数，奇函数在零处取零，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入后是正弦的常数倍，确为奇函数。所以选 $\\pi$。",
+                "text_zh": "定义域是全体实数，奇函数在零处取零，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入后是正弦的常数倍，确为奇函数。所以选 $\\pi$。"
               }
             ]
           }
@@ -14305,17 +14321,17 @@
         "concept_rubric": [
           {
             "id": "r1",
-            "point_zh": "从波峰、零点或对称轴写出相位的整数周期族，再结合给定区间选解。",
+            "point_zh": "先确定波峰或奇偶性给出的全部相位，再根据角的区间、符号或最小正值的要求筛选。",
             "required": true
           },
           {
             "id": "r2",
-            "point_zh": "奇函数过原点，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入验证成立。",
+            "point_zh": "定义域是全体实数，奇函数在零处取零，故 $\\sin\\varphi=0$。给定开区间内只剩 $\\pi$，代入后是正弦的常数倍，确为奇函数。",
             "required": true
           },
           {
             "id": "r3",
-            "point_zh": "$\\varphi=0$ 与 $2\\pi$ 表示同一相位，但若要求严格为正则零不能入选。",
+            "point_zh": "相位是否还有其他候选值？把留下的角代回题设验证。",
             "required": false
           }
         ],
@@ -14324,7 +14340,7 @@
       "variants_count": 16,
       "verified_50_seeds": true,
       "unique_stems": 16,
-      "reference_solver": "sympy:Symbol(r'$\\pi/%s$'%(pi/(pi/2-val_v*(pi/(4*val_v)))))"
+      "reference_solver": "sympy:4*Mod(pi/2-val_v*(val_w*pi/(4*val_v)),2*pi)/pi"
     },
     {
       "problem_id": "bank_h_math_u04_t10_s1",
