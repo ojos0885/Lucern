@@ -27,7 +27,8 @@
       "misconception_codes": [
         "jm_tri_side_ineq_eq_ok",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap"
+        "converse_confusion",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -69,8 +70,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_tri_midline_parallel_half",
         "jm_tri_alt_outside_miss",
-        "jm_perp_dist_seg_vs_len"
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -112,9 +115,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_tri_side_ineq_eq_ok",
         "jm_abs_neg_sign_drop",
-        "jm_paren_minus_partial"
+        "jm_paren_minus_partial",
+        "converse_confusion",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -155,9 +159,10 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
+        "coefficient_dropped",
         "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap",
-        "jm_parallel_transversal_mix"
+        "sign_inversion",
+        "jm_comp_supp_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -200,8 +205,9 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap",
+        "sign_inversion",
+        "coefficient_dropped",
+        "jm_cong_vertex_order_swap",
         "jm_angle_ray_in_out_omit"
       ],
       "verifier_binding": {
@@ -244,9 +250,10 @@
         "j_math.m5.k1"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
         "jm_angle_ray_in_out_omit",
-        "jm_comp_supp_swap"
+        "jm_geom_angle_cong_err",
+        "formula_misapplied",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -287,8 +294,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_poly_int_angle_n_err",
-        "formula_misapplied"
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_poly_int_angle_n_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -327,9 +335,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_poly_int_angle_n_err",
         "jm_comp_supp_swap",
-        "jm_transposition_no_flip"
+        "formula_misapplied",
+        "jm_poly_int_angle_n_err",
+        "jm_angle_ray_in_out_omit"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -369,9 +378,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_poly_int_angle_n_err",
-        "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap"
+        "domain_boundary_omitted",
+        "sign_inversion",
+        "coefficient_dropped",
+        "jm_poly_int_angle_n_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -411,8 +421,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_cong_vertex_order_swap",
-        "jm_vertical_angle_nonline",
-        "jm_tri_side_ineq_eq_ok"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_geom_angle_cong_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -452,8 +463,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_cong_vertex_order_swap",
-        "jm_comp_supp_swap",
-        "jm_transposition_no_flip"
+        "jm_transposition_no_flip",
+        "coefficient_dropped",
+        "jm_comp_supp_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -493,9 +505,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_geom_angle_cong_err",
         "jm_cong_vertex_order_swap",
-        "jm_parallel_prop_vs_judge",
-        "jm_geom_angle_cong_err"
+        "domain_boundary_omitted",
+        "jm_parallel_transversal_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -537,8 +550,9 @@
       ],
       "misconception_codes": [
         "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_prop_converse_false_assump"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -582,9 +596,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
         "jm_cong_vertex_order_swap",
-        "jm_parallel_prop_vs_judge"
+        "jm_geom_angle_cong_err",
+        "formula_misapplied",
+        "jm_vertical_angle_nonline"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -625,9 +640,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_angle_ray_in_out_omit"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -668,9 +684,10 @@
         "j_math.m5.k2"
       ],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_vertical_angle_nonline"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "jm_perp_bisector_vs_midline",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -709,9 +726,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_pythagoras_hyp_swap",
         "jm_geom_angle_cong_err",
-        "jm_cong_vertex_order_swap",
-        "jm_tri_alt_outside_miss"
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -751,9 +769,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap",
-        "jm_cong_vertex_order_swap"
+        "jm_pythagoras_hyp_swap",
+        "jm_cong_vertex_order_swap",
+        "domain_boundary_omitted",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -795,9 +814,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "domain_boundary_omitted",
         "jm_tri_side_ineq_eq_ok",
-        "jm_seg_point_order_omit",
-        "jm_geom_angle_cong_err"
+        "formula_misapplied",
+        "jm_pythagoras_hyp_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -838,8 +858,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_angle_bisector_perp_miss",
-        "jm_perp_dist_seg_vs_len",
-        "jm_prop_converse_false_assump"
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -881,9 +902,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_angle_bisector_perp_miss",
+        "formula_misapplied",
+        "coefficient_dropped",
         "jm_tri_alt_outside_miss",
-        "jm_perp_dist_seg_vs_len"
+        "jm_angle_bisector_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -923,8 +945,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_angle_bisector_perp_miss",
-        "jm_tri_alt_outside_miss",
-        "jm_prop_converse_false_assump"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_perp_bisector_vs_midline"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -963,8 +986,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_perp_bisector_vs_midline",
-        "jm_prop_converse_false_assump"
+        "jm_square_cond_missing",
+        "jm_rot_center_angle_err",
+        "jm_rect_rhombus_diag_swap",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1006,9 +1031,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
+        "domain_boundary_omitted",
         "jm_perp_bisector_vs_midline",
         "jm_prop_converse_false_assump",
-        "jm_tri_alt_outside_miss"
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1048,7 +1074,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_perp_bisector_vs_midline",
-        "jm_seg_point_order_omit"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1094,7 +1122,8 @@
       "misconception_codes": [
         "jm_coord_sym_stat_err",
         "jm_coord_axis_dist_swap",
-        "sign_inversion"
+        "sign_inversion",
+        "jm_coord_dist_midpoint_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1137,8 +1166,9 @@
       ],
       "misconception_codes": [
         "jm_coord_sym_stat_err",
-        "jm_linear_sys_elim_err",
-        "sign_inversion"
+        "jm_transposition_no_flip",
+        "sign_inversion",
+        "coefficient_dropped"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1178,9 +1208,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_coord_dist_midpoint_mix",
+        "sign_inversion",
         "jm_coord_sym_stat_err",
-        "jm_coord_translate_sign_flip",
-        "sign_inversion"
+        "jm_coord_axis_dist_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1222,9 +1253,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
-        "jm_isosceles_case_split_miss",
-        "jm_perp_bisector_vs_midline",
-        "jm_tri_alt_outside_miss"
+        "coefficient_dropped",
+        "jm_angle_bisector_perp_miss",
+        "sign_inversion",
+        "jm_isosceles_case_split_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1268,9 +1300,10 @@
         "j_math.m5.k3"
       ],
       "misconception_codes": [
-        "jm_isosceles_case_split_miss",
-        "jm_parallel_transversal_mix",
-        "jm_angle_bisector_perp_miss"
+        "coefficient_dropped",
+        "jm_seg_point_order_omit",
+        "formula_misapplied",
+        "jm_parallel_transversal_mix"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1313,7 +1346,9 @@
       ],
       "misconception_codes": [
         "jm_isosceles_case_split_miss",
-        "jm_tri_side_ineq_eq_ok"
+        "jm_tri_side_ineq_eq_ok",
+        "coefficient_dropped",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1353,9 +1388,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_perp_bisector_vs_midline",
+        "jm_tri_side_ineq_eq_ok",
         "jm_isosceles_case_split_miss",
-        "jm_tri_alt_outside_miss"
+        "formula_misapplied",
+        "jm_perp_bisector_vs_midline"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1395,8 +1431,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_isosceles_case_split_miss",
-        "jm_poly_int_angle_n_err",
-        "jm_perp_bisector_vs_midline"
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_angle_bisector_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1435,9 +1472,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_isosceles_case_split_miss",
+        "jm_cong_vertex_order_swap",
+        "formula_misapplied",
         "jm_geom_angle_cong_err",
-        "jm_comp_supp_swap"
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1477,9 +1515,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_cong_vertex_order_swap",
-        "jm_geom_angle_cong_err",
-        "jm_isosceles_case_split_miss"
+        "coefficient_dropped",
+        "jm_transposition_no_flip",
+        "formula_misapplied",
+        "jm_rot_center_angle_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1521,9 +1560,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_angle_bisector_perp_miss",
-        "jm_cong_vertex_order_swap",
-        "jm_isosceles_case_split_miss"
+        "jm_seg_point_order_omit",
+        "coefficient_dropped",
+        "formula_misapplied",
+        "jm_cong_vertex_order_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1563,9 +1603,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_cong_vertex_order_swap",
+        "jm_tri_midline_parallel_half",
+        "jm_ineq_endpt_open_closed",
         "jm_tri_side_ineq_eq_ok",
-        "jm_ineq_endpt_open_closed"
+        "jm_seg_point_order_omit"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1608,7 +1649,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_shortest_path_same_side",
-        "jm_perp_bisector_vs_midline"
+        "jm_perp_dist_seg_vs_len",
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1650,9 +1693,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_shortest_path_same_side",
+        "coefficient_dropped",
         "jm_coord_translate_sign_flip",
-        "jm_perp_dist_seg_vs_len"
+        "formula_misapplied",
+        "jm_coord_axis_dist_swap"
       ],
       "verifier_binding": {
         "plugin": "math_school",

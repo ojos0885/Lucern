@@ -622,297 +622,328 @@ def _hm_m4_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m4_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    a, b, r = rng.choice(((3, 4, 5), (5, 12, 13), (8, 15, 17), (12, 5, 13)))
     if unseen:
-        n = rng.choice((2, 3, 4))
+        x = rng.choice((-a, a))
+        y = rng.choice((-b, b))
+        value = fmt_frac(Fraction(x + y, r))
         return _math_choices(
-            stem_zh=rf"角 $\alpha$ 的终边经过点 $(-{3 * n},-{4 * n})$，求 $\sin\alpha+\cos\alpha$。",
-            stem_en=rf"The terminal ray of $\alpha$ passes through $(-{3 * n},-{4 * n})$. Evaluate $\sin\alpha+\cos\alpha$.",
-            choices=(r"-\frac75", r"\frac75", r"-\frac15", r"\frac15"),
-            explanation_zh=rf"点到原点的距离为 ${5 * n}$。第三象限内正弦、余弦都为负，故和为 $-\frac45-\frac35=-\frac75$。",
-            explanation_en=rf"The radius is ${5 * n}$. Both coordinates are negative, so the sum is $-\frac45-\frac35=-\frac75$.",
-            misc_codes=("hm_trig_quadrant_sign", "hm_trig_induction_sign", "hm_trig_aux_angle_err"),
+            stem_zh=rf"角 $\alpha$ 的终边经过点 $({x},{y})$。求 $\sin\alpha+\cos\alpha$。",
+            stem_en=rf"The terminal ray of $\alpha$ passes through $({x},{y})$. Find $\sin\alpha+\cos\alpha$.",
+            choices=(
+                value,
+                fmt_frac(Fraction(y - x, r)),
+                fmt_frac(Fraction(-x - y, r)),
+                fmt_frac(Fraction(x - y, r)),
+            ),
+            explanation_zh=rf"点到原点的距离是 $r=\sqrt{{({x})^2+({y})^2}}={r}>0$。保留坐标的符号，$\sin\alpha+\cos\alpha=\frac{{y+x}}{{r}}=\frac{{{y}+({x})}}{{{r}}}={value}$。",
+            explanation_en=rf"The distance to the origin is $r=\sqrt{{({x})^2+({y})^2}}={r}>0$. Keep the coordinate signs to get $\sin\alpha+\cos\alpha=\frac{{y+x}}{{r}}=\frac{{{y}+({x})}}{{{r}}}={value}$.",
+            misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
         )
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13)])
-    return kc_spec(
-        stem_zh=f"已知 $\\alpha$ 为第二象限角，且 $\\sin\\alpha = \\frac{{{a}}}{{{c}}}$，则 $\\cos\\alpha$ 与 $\\tan\\alpha$ 分别是：",
-        stem_en=f"$\\alpha$ is in Quadrant II with $\\sin\\alpha = \\frac{{{a}}}{{{c}}}$. Find $\\cos\\alpha$ and $\\tan\\alpha$:",
-        correct_zh=f"$-\\frac{{{b}}}{{{c}}}$ 与 $-\\frac{{{a}}}{{{b}}}$",
-        correct_en=f"$-\\frac{{{b}}}{{{c}}}$ and $-\\frac{{{a}}}{{{b}}}$",
-        distractors_zh=[
-            f"$\\frac{{{b}}}{{{c}}}$ 与 $\\frac{{{a}}}{{{b}}}$",
-            f"$-\\frac{{{b}}}{{{c}}}$ 与 $\\frac{{{a}}}{{{b}}}$",
-            f"$\\frac{{{b}}}{{{c}}}$ 与 $-\\frac{{{a}}}{{{b}}}$",
-        ],
-        distractors_en=[
-            f"$\\frac{{{b}}}{{{c}}}$ and $\\frac{{{a}}}{{{b}}}$",
-            f"$-\\frac{{{b}}}{{{c}}}$ and $\\frac{{{a}}}{{{b}}}$",
-            f"$\\frac{{{b}}}{{{c}}}$ and $-\\frac{{{a}}}{{{b}}}$",
-        ],
-        explanation_zh=f"第二象限 $\\cos\\alpha < 0$，由 $\\sin^2\\alpha+\\cos^2\\alpha=1$ 得 $\\cos\\alpha=-\\frac{{{b}}}{{{c}}}$，$\\tan\\alpha = \\frac{{\\sin\\alpha}}{{\\cos\\alpha}} = -\\frac{{{a}}}{{{b}}}$。",
-        explanation_en=f"In QII $\\cos\\alpha < 0$, so $\\cos\\alpha = -{b}/{c}$ and $\\tan\\alpha = -{a}/{b}$.",
-        misc_codes=("hm_trig_quadrant_sign", "hm_trig_induction_sign", "hm_trig_phase_shift_dir"),
+    signed = rng.choice((-a, a))
+    quadrant = "第二" if signed > 0 else "第三"
+    number = "II" if signed > 0 else "III"
+    given = fmt_frac(Fraction(signed, r))
+    cosine = Fraction(-b, r)
+    tangent = Fraction(-signed, b)
+
+    def pair(x: Fraction, y: Fraction) -> str:
+        return rf"\left({fmt_frac(x)},{fmt_frac(y)}\right)"
+
+    return _math_choices(
+        stem_zh=rf"已知 $\alpha$ 是{quadrant}象限角，且 $\sin\alpha={given}$。求有序数对 $(\cos\alpha,\tan\alpha)$。",
+        stem_en=rf"Angle $\alpha$ is in quadrant {number} with $\sin\alpha={given}$. Find $(\cos\alpha,\tan\alpha)$ in this order.",
+        choices=(
+            pair(cosine, tangent),
+            pair(-cosine, -tangent),
+            pair(cosine, -tangent),
+            pair(cosine, 1 / tangent),
+        ),
+        explanation_zh=rf"{quadrant}象限的横坐标为负，故 $\cos\alpha=-\sqrt{{1-\sin^2\alpha}}={fmt_frac(cosine)}\ne 0$。正切有定义，$\tan\alpha=\sin\alpha/\cos\alpha={fmt_frac(tangent)}$。",
+        explanation_en=rf"Quadrant {number} has negative x-coordinates, so $\cos\alpha=-\sqrt{{1-\sin^2\alpha}}={fmt_frac(cosine)}\ne 0$. Hence $\tan\alpha=\sin\alpha/\cos\alpha={fmt_frac(tangent)}$.",
+        misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
     )
 
 
 def _hm_m4_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
-        return _math_choices(
-            stem_zh=rf"已知 $\tan\alpha={n}$，求 $\sin 2\alpha$。",
-            stem_en=rf"If $\tan\alpha={n}$, evaluate $\sin 2\alpha$.",
-            choices=(
-                rf"{fmt_frac(Fraction(2 * n, n * n + 1))}",
-                rf"{fmt_frac(Fraction(n, n * n + 1))}",
-                rf"{fmt_frac(Fraction(1 - n * n, n * n + 1))}",
-                rf"{2 * n}",
-            ),
-            explanation_zh=rf"由 $\sin 2\alpha=2\sin\alpha\cos\alpha$，先除以 $\sin^2\alpha+\cos^2\alpha=1$，再将分子分母同除以 $\cos^2\alpha$ 得 $\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(Fraction(2 * n, n * n + 1))}$。",
-            explanation_en=rf"Divide $2\sin\alpha\cos\alpha/(\sin^2\alpha+\cos^2\alpha)$ through by $\cos^2\alpha$ to get $\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(Fraction(2 * n, n * n + 1))}$.",
-            misc_codes=(
-                "hm_trig_double_angle_err",
-                "hm_trig_induction_sign",
-                "hm_tan_asymp_domain_miss",
-            ),
-        )
-    num, den = rng.choice([(1, 3), (1, 4), (2, 5)])
-    ans = Fraction(1) - 2 * Fraction(num, den) ** 2
-    return kc_spec(
-        stem_zh=f"已知 $\\sin\\alpha = \\frac{{{num}}}{{{den}}}$，则二倍角 $\\cos 2\\alpha$ 的值为：",
-        stem_en=f"Given $\\sin\\alpha = \\frac{{{num}}}{{{den}}}$, compute $\\cos 2\\alpha$:",
-        correct_zh=f"${fmt_frac(ans)}$",
-        correct_en=f"${fmt_frac(ans)}$",
-        distractors_zh=[
-            f"${fmt_frac(2 * Fraction(num, den))}$",
-            f"${fmt_frac(1 - Fraction(num, den) ** 2)}$",
-            f"${fmt_frac(2 * Fraction(num, den) ** 2 - 1)}$",
-        ],
-        distractors_en=[
-            f"${fmt_frac(2 * Fraction(num, den))}$",
-            f"${fmt_frac(1 - Fraction(num, den) ** 2)}$",
-            f"${fmt_frac(2 * Fraction(num, den) ** 2 - 1)}$",
-        ],
-        explanation_zh=f"由二倍角公式 $\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = 1 - 2\\times \\frac{{{num * num}}}{{{den * den}}} = {fmt_frac(ans)}$。",
-        explanation_en=f"$\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = {fmt_frac(ans)}$.",
-        misc_codes=("hm_trig_double_angle_err", "hm_trig_induction_sign", "hm_trig_quadrant_sign"),
+        t = rng.choice((-7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7))
+        right = Fraction(2 * t, 1 + t * t)
+        given = rf"\tan\alpha={t}"
+        target = r"\sin 2\alpha"
+        errors = (right / 2, Fraction(1 - t * t, 1 + t * t), -right)
+        ratio = r"\frac{2\sin\alpha\cos\alpha}{\sin^2\alpha+\cos^2\alpha}"
+        result = rf"\sin 2\alpha=\frac{{2\tan\alpha}}{{1+\tan^2\alpha}}={fmt_frac(right)}"
+        zh = rf"正切有定义，故 $\cos\alpha\ne 0$。将 ${ratio}$ 的分子分母同除以 $\cos^2\alpha$，得 ${result}$。"
+        en = rf"The tangent exists, so $\cos\alpha\ne 0$. Divide both parts of ${ratio}$ by $\cos^2\alpha$ to get ${result}$."
+    else:
+        sine = Fraction(rng.choice((-4, -3, 3, 4)), 5)
+        square = sine**2
+        right = 1 - 2 * square
+        errors = (1 - square, square, -right)
+        given = rf"\sin\alpha={fmt_frac(sine)}"
+        target = r"\cos 2\alpha"
+        result = rf"\cos 2\alpha=1-2\sin^2\alpha=1-2\cdot{fmt_frac(square)}={fmt_frac(right)}"
+        zh = rf"先平方得 $\sin^2\alpha={fmt_frac(square)}$，再代入 ${result}$。"
+        en = rf"Square first to get $\sin^2\alpha={fmt_frac(square)}$. Then ${result}$."
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，求 ${target}$。",
+        stem_en=rf"If ${given}$, evaluate ${target}$.",
+        choices=tuple(map(fmt_frac, (right, *errors))),
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("hm_trig_double_angle_err", "formula_misapplied", "sign_inversion"),
     )
 
 
 def _hm_m4_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    w = rng.choice((2, 3, 4))
+    left = rng.choice((True, False))
+    zh, en, sign = ("左", "left", "+") if left else ("右", "right", "-")
     if unseen:
-        n = rng.choice((2, 3, 4))
+        amp = rng.choice((2, 3, 5))
+        shift = rf"\pi/{2 * w}"
+        curve = rf"y={amp}\cos({w}x)"
+        ans = -amp if left else amp
+        phase = rf"{w}x{sign}\pi/2"
+        arg = r"\pi" if left else "0"
         return _math_choices(
-            stem_zh=rf"将曲线 $y=\cos({n}x)$ 向右平移 $\dfrac{{\pi}}{{{2 * n}}}$ 个单位，求新曲线在 $x=\pi/{2 * n}$ 处的纵坐标。",
-            stem_en=rf"Shift the graph of $y=\cos({n}x)$ right by $\dfrac{{\pi}}{{{2 * n}}}$. Find its new ordinate at $x=\pi/{2 * n}$.",
-            choices=(r"1", r"0", r"-1", rf"\cos\frac{{\pi}}{{{2 * n}}}"),
-            explanation_zh=rf"将 $x$ 换成 $x-\pi/{2 * n}$，新函数为 $y=\cos({n}x-\pi/2)$，所以 $y(\pi/{2 * n})=1$。",
-            explanation_en=rf"Replace $x$ by $x-\pi/{2 * n}$. At $x=\pi/{2 * n}$ the result is $\cos 0=1$.",
+            stem_zh=rf"将 ${curve}$ 的图像向{zh}平移 ${shift}$ 个单位。新图像在 $x={shift}$ 处的纵坐标是多少？",
+            stem_en=rf"Shift ${curve}$ {en} by ${shift}$. What is the new ordinate at $x={shift}$?",
+            choices=tuple(map(str, (ans, -ans, 0, -1 if left else 1))),
+            explanation_zh=rf"将 $x$ 换成 $x{sign}{shift}$，相位变为 ${phase}$。代入 $x={shift}$ 得 $y={amp}\cos {arg}={ans}$。",
+            explanation_en=rf"Replace $x$ by $x{sign}{shift}$ to get the phase ${phase}$. At $x={shift}$, $y={amp}\cos {arg}={ans}$.",
             misc_codes=(
                 "hm_trig_phase_shift_dir",
-                "hm_trig_induction_sign",
-                "hm_trig_omega_bound_err",
+                "hm_func_shift_reflect_err",
+                "formula_misapplied",
             ),
         )
-    w = rng.choice([2, 3])
-    shift_den = rng.choice([6, 12])
-    phi_num = w
-    phi = Fraction(w, shift_den)
-    phi_str = (
-        f"\\frac{{\\pi}}{{{phi.denominator}}}"
-        if phi.numerator == 1
-        else f"\\frac{{{phi.numerator}\\pi}}{{{phi.denominator}}}"
-    )
-    wrong_no_w = f"\\frac{{\\pi}}{{{shift_den}}}"
-    return kc_spec(
-        stem_zh=f"将函数 $y = \\sin({w}x)$ 的图像向左平移 $\\frac{{\\pi}}{{{shift_den}}}$ 个单位，所得图像对应的函数解析式为：",
-        stem_en=f"Shift $y = \\sin({w}x)$ left by $\\frac{{\\pi}}{{{shift_den}}}$. Resulting function:",
-        correct_zh=f"$y = \\sin\\left({w}x + {phi_str}\\right)$",
-        correct_en=f"$y = \\sin\\left({w}x + {phi_str}\\right)$",
-        distractors_zh=[
-            f"$y = \\sin\\left({w}x + {wrong_no_w}\\right)$",
-            f"$y = \\sin\\left({w}x - {phi_str}\\right)$",
-            f"$y = \\sin\\left({w}x - {wrong_no_w}\\right)$",
-        ],
-        distractors_en=[
-            f"$y = \\sin\\left({w}x + {wrong_no_w}\\right)$",
-            f"$y = \\sin\\left({w}x - {phi_str}\\right)$",
-            f"$y = \\sin\\left({w}x - {wrong_no_w}\\right)$",
-        ],
-        explanation_zh=f"相位平移只针对 $x$ 本身替换：$x \\mapsto x + \\frac{{\\pi}}{{{shift_den}}}$，展开即 ${w}\\left(x+\\frac{{\\pi}}{{{shift_den}}}\\right) = {w}x + {phi_str}$。",
-        explanation_en=f"Replace $x$ with $x + \\frac{{\\pi}}{{{shift_den}}}$ inside $\\sin({w}x)$ to get $\\sin({w}x + {phi_str})$.",
+    d = rng.choice((6, 12))
+    delta = Fraction(1 if left else -1, d)
+    c = w * delta
+    curve = rf"y=\sin({w}x)"
+    shift = rf"\pi/{d}"
+    target = rf"y=\sin({w}x+c\pi)"
+    return _math_choices(
+        stem_zh=rf"将 ${curve}$ 的图像向{zh}平移 ${shift}$ 个单位，得到 ${target}$。若 $-1<c\le 1$，求 $c$。",
+        stem_en=rf"Shift ${curve}$ {en} by ${shift}$ to get ${target}$. Find $c$ with $-1<c\le 1$.",
+        choices=tuple(map(fmt_frac, (c, -c, delta, delta / w))),
+        explanation_zh=rf"新的相位为 ${w}(x{sign}{shift})={w}x{sign}{w}\pi/{d}$，故指定范围内 $c={fmt_frac(c)}$。",
+        explanation_en=rf"The new phase is ${w}(x{sign}{shift})={w}x{sign}{w}\pi/{d}$, so the unique value in the given interval is $c={fmt_frac(c)}$.",
         misc_codes=(
             "hm_trig_phase_shift_dir",
             "hm_func_shift_reflect_err",
-            "hm_trig_quadrant_sign",
+            "hm_trig_omega_bound_err",
         ),
     )
 
 
 def _hm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    interval = r"[0,\pi/2]"
     if unseen:
-        n = rng.choice((3, 4, 5, 6, 7))
+        n = rng.choice((3, 5, 6, 7, 8, 9))
+        a, b, r = 3 * n, 4 * n, 5 * n
+        expr = rf"{a}\sin x-{b}\cos x+2"
+        if rng.choice((False, True)):
+            domain = interval
+            right = 2 - b
+            error = 2 - r
+            zh = rf"在该区间 $\sin x\ge 0$ 且 $\cos x\le 1$，故 $y\ge 2-{b}={right}$。在 $x=0$ 时两处同时取等。"
+            en = rf"Here $\sin x\ge 0$ and $\cos x\le 1$, so $y\ge 2-{b}={right}$. Both bounds are attained at $x=0$."
+        else:
+            domain = r"\mathbb{R}"
+            right = 2 - r
+            error = 2 - a - b
+            bound = rf"\sqrt{{{a}^2+{b}^2}}={r}"
+            zh = rf"三角部分的振幅是 ${bound}$。单位圆上有点使 $(\sin x,\cos x)=(-3/5,4/5)$，此时达到下界 $2-{r}={right}$。"
+            en = rf"The oscillating part has amplitude ${bound}$. The unit circle allows $(\sin x,\cos x)=(-3/5,4/5)$, attaining the lower bound $2-{r}={right}$."
         return _math_choices(
-            stem_zh=rf"求 $y={3 * n}\sin x-{4 * n}\cos x+2$ 在实数范围内的最小值。",
-            stem_en=rf"Find the minimum of $y={3 * n}\sin x-{4 * n}\cos x+2$ over the reals.",
-            choices=(rf"{2 - 5 * n}", rf"{2 + 5 * n}", rf"{-5 * n}", rf"{2 - 7 * n}"),
-            explanation_zh=rf"正弦与余弦的线性组合可写成振幅为 $\sqrt{{{3 * n}^2+{4 * n}^2}}={5 * n}$ 的正弦函数，故最小值为 $2-{5 * n}={2 - 5 * n}$。",
-            explanation_en=rf"The sinusoidal part has amplitude $\sqrt{{{3 * n}^2+{4 * n}^2}}={5 * n}$. Its minimum is $-{5 * n}$, giving the overall minimum ${2 - 5 * n}$.",
-            misc_codes=(
-                "hm_trig_quadrant_sign",
-                "hm_func_shift_reflect_err",
-                "hm_trig_aux_angle_err",
-            ),
+            stem_zh=rf"求 $y={expr}$ 在 $x\in {domain}$ 时的最小值。",
+            stem_en=rf"Find the minimum of $y={expr}$ for $x\in {domain}$.",
+            choices=tuple(map(str, (right, error, right - 2, right - 4))),
+            explanation_zh=zh,
+            explanation_en=en,
+            misc_codes=("hm_trig_aux_angle_err", "formula_misapplied", "sign_inversion"),
         )
-    a, b, r = rng.choice([(3, 4, 5), (1, 1, 0), (5, 12, 13)])
-    if r == 0:
-        max_s = "\\sqrt{2}"
-        w1, w2, w3 = ("2", "1", "2\\sqrt{2}")
+    a, b = rng.choice(((1, 1), (3, 4), (5, 12), (8, 15), (12, 5), (4, 3)))
+    if a == 1:
+        expr = r"\sin x+\cos x"
+        choices = (r"\sqrt{2}", "1", "2", r"-\sqrt{2}")
+        zh = r"由 $\sin x+\cos x=\sqrt{2}\sin(x+\pi/4)$ 得上界 $\sqrt{2}$。在 $x=\pi/4$ 时可取到。"
+        en = r"Since $\sin x+\cos x=\sqrt{2}\sin(x+\pi/4)$, the upper bound $\sqrt{2}$ is attained at $x=\pi/4$."
     else:
-        max_s = str(r)
-        w1, w2, w3 = (str(a + b), str(b), str(abs(b - a)))
-    return kc_spec(
-        stem_zh=f"函数 $f(x) = {a}\\sin x + {b}\\cos x$ 的最大值为：",
-        stem_en=f"Find the maximum value of $f(x) = {a}\\sin x + {b}\\cos x$:",
-        correct_zh=f"${max_s}$",
-        correct_en=f"${max_s}$",
-        distractors_zh=[f"${w1}$", f"${w2}$", f"${w3}$"],
-        distractors_en=[f"${w1}$", f"${w2}$", f"${w3}$"],
-        explanation_zh=f"由辅助角公式 $a\\sin x + b\\cos x = \\sqrt{{a^2+b^2}}\\sin(x+\\varphi)$，最大值为 $\\sqrt{{{a}^2+{b}^2}} = {max_s}$。",
-        explanation_en=f"By harmonic addition, max value is $\\sqrt{{{a}^2+{b}^2}} = {max_s}$.",
-        misc_codes=("hm_trig_aux_angle_err", "hm_trig_double_angle_err", "hm_trig_quadrant_sign"),
+        expr = rf"{a}\sin x+{b}\cos x"
+        r = math.isqrt(a * a + b * b)
+        choices = tuple(map(str, (r, max(a, b), a + b, -r)))
+        condition = rf"(\sin x,\cos x)=({a}/{r},{b}/{r})"
+        zh = rf"振幅为 $\sqrt{{{a}^2+{b}^2}}={r}$。正系数对应的单位向量在第一象限，故区间内存在 $x$ 满足 ${condition}$，此时取到最大值 ${r}$。"
+        en = rf"The amplitude is $\sqrt{{{a}^2+{b}^2}}={r}$. The normalized coefficient vector lies in the first quadrant, so some $x$ in this interval satisfies ${condition}$ and attains ${r}$."
+    return _math_choices(
+        stem_zh=rf"求 $y={expr}$ 在 $x\in {interval}$ 时的最大值。",
+        stem_en=rf"Find the maximum of $y={expr}$ for $x\in {interval}$.",
+        choices=choices,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("domain_boundary_omitted", "hm_trig_aux_angle_err", "sign_inversion"),
     )
 
 
 def _hm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((3, 4, 5, 6, 7, 8))
+        k = rng.choice((-8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8))
+        c, t = 1 + 2 * k, 2 + 3 * k
+        points = rf"A(1,2),B(3,5),C({c},t)"
+        factor = rf"\frac{{{c}-1}}{{2}}={k}"
         return _math_choices(
-            stem_zh=rf"已知 $A(1,2)$，$B(3,5)$，$C({1 + 2 * n},t)$。三点共线时，$t$ 等于多少？",
-            stem_en=rf"Points $A(1,2)$, $B(3,5)$ and $C({1 + 2 * n},t)$ are collinear. Find $t$.",
-            choices=(rf"{2 + 3 * n}", rf"{3 * n}", rf"{2 - 3 * n}", rf"{2 + 2 * n}"),
-            explanation_zh=rf"由 $\overrightarrow{{AB}}=(2,3)$，$\overrightarrow{{AC}}=({2 * n},t-2)$ 的横坐标知倍数为 ${n}$，所以 $t-2={3 * n}$，$t={2 + 3 * n}$。",
-            explanation_en=rf"The first coordinates give $\overrightarrow{{AC}}={n}\overrightarrow{{AB}}$. Thus $t-2={3 * n}$ and $t={2 + 3 * n}$.",
-            misc_codes=(
-                "hm_vec_collinear_coord_err",
-                "hm_vector_angle_origin",
-                "hm_space_coord_axis_nonorthog",
-            ),
+            stem_zh=rf"已知 ${points}$ 三点共线，求 $t$。",
+            stem_en=rf"Points ${points}$ are collinear. Find $t$.",
+            choices=tuple(map(str, (t, -t, 3 * k, 2 + 2 * k))),
+            explanation_zh=rf"$\overrightarrow{{AB}}=(2,3)$，横分量 $2\ne0$。由共线知 $\overrightarrow{{AC}}=\lambda\overrightarrow{{AB}}$，其中 $\lambda={factor}$。比较纵分量，$t-2=3\cdot({k})$，得 $t={t}$。",
+            explanation_en=rf"The first component of $\overrightarrow{{AB}}=(2,3)$ is $2\ne0$. Collinearity gives the scale factor ${factor}$ from $\overrightarrow{{AB}}$ to $\overrightarrow{{AC}}$. Thus $t-2=3\cdot({k})$, so $t={t}$.",
+            misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
         )
-    x1 = rng.choice([2, 4])
-    y1 = rng.choice([3, 5])
-    k = rng.choice([2, -2, 3])
-    y2 = k * y1
-    x2 = k * x1
-    return kc_spec(
-        stem_zh=f"已知平面向量 $\\vec{{a}} = ({x1}, {y1})$，$\\vec{{b}} = (m, {y2})$，若 $\\vec{{a}} \\parallel \\vec{{b}}$，则实数 $m$ 的值为：",
-        stem_en=f"Given $\\vec{{a}} = ({x1}, {y1})$ and $\\vec{{b}} = (m, {y2})$ with $\\vec{{a}} \\parallel \\vec{{b}}$, find $m$:",
-        correct_zh=f"${x2}$",
-        correct_en=f"${x2}$",
-        distractors_zh=[f"${-x2}$", f"${fmt_frac(Fraction(-y1 * y2, x1))}$", f"${x2 + 1}$"],
-        distractors_en=[f"${-x2}$", f"${fmt_frac(Fraction(-y1 * y2, x1))}$", f"${x2 + 1}$"],
-        explanation_zh=f"两向量共线满足 $x_1 y_2 - x_2 y_1 = 0$，即 ${x1}\\times ({y2}) - {y1}m = 0 \\implies m = {x2}$。",
-        explanation_en=f"Collinearity requires ${x1}({y2}) - {y1}m = 0 \\implies m = {x2}$.",
-        misc_codes=(
-            "hm_vec_collinear_coord_err",
-            "hm_vector_angle_origin",
-            "hm_law_sine_ambiguous",
-        ),
+    x = rng.choice((2, 4))
+    y = rng.choice((3, 5))
+    k = rng.choice((-3, -2, 2, 3))
+    given = rf"\vec u=({x},{y}),\ \vec v=(m,{k * y})"
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，且 $\vec u\parallel\vec v$，求 $m$。",
+        stem_en=rf"Given ${given}$ and $\vec u\parallel\vec v$, find $m$.",
+        choices=tuple(map(str, (k * x, -k * x, k, k * y))),
+        explanation_zh=rf"因 ${y}\ne0$，由纵分量得 $\vec v={k}\vec u$。横分量也应乘同一系数，故 $m=({k})\cdot {x}={k * x}$。",
+        explanation_en=rf"Since ${y}\ne0$, comparing the second components gives $\vec v={k}\vec u$. The same multiplier applies to the first components, so $m=({k})\cdot {x}={k * x}$.",
+        misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
     )
 
 
 def _hm_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6, 7))
+        n = rng.choice((3, 4, 5, 6, 7, 8, 9, 10))
+        given = rf"\vec u=(2,-{n}),\ \vec v=(x,4)"
+        result = rf"2x-4\cdot {n}=0"
         return _math_choices(
-            stem_zh=rf"已知 $\vec u=(2,-{n})$，$\vec v=(x,4)$。当 $\vec u\perp\vec v$ 时，求 $x$。",
-            stem_en=rf"Let $\vec u=(2,-{n})$ and $\vec v=(x,4)$. Find $x$ if $\vec u\perp\vec v$.",
-            choices=(rf"{2 * n}", rf"{-2 * n}", rf"{4 * n}", rf"{n}"),
-            explanation_zh=rf"两个向量均非零，垂直等价于数量积为零。由 $2x-{4 * n}=0$ 得 $x={2 * n}$。",
-            explanation_en=rf"For these nonzero vectors perpendicularity is equivalent to a zero dot product. Hence $2x-{4 * n}=0$ and $x={2 * n}$.",
-            misc_codes=(
-                "hm_vector_angle_origin",
-                "hm_vec_dot_cancel_law",
-                "hm_vec_collinear_coord_err",
-            ),
+            stem_zh=rf"已知 ${given}$。若 $\vec u\perp\vec v$，求 $x$。",
+            stem_en=rf"Let ${given}$. If $\vec u\perp\vec v$, find $x$.",
+            choices=(str(2 * n), str(-2 * n), str(4 * n), fmt_frac(Fraction(-8, n))),
+            explanation_zh=rf"两个向量均非零，垂直等价于数量积为零。按对应分量相乘再相加，得 ${result}$，所以 $x={2 * n}$。",
+            explanation_en=rf"Both vectors are nonzero. They are perpendicular exactly when their dot product vanishes. This gives ${result}$ and $x={2 * n}$.",
+            misc_codes=("sign_inversion", "formula_misapplied", "hm_vec_collinear_coord_err"),
         )
-    s = rng.choice([2, 4, 6])
-    ans = -(s * s) // 2
-    return kc_spec(
-        stem_zh=f"在边长为 ${s}$ 的正三角形 $ABC$ 中，数量积 $\\overrightarrow{{AB}} \\cdot \\overrightarrow{{BC}}$ 的值为：",
-        stem_en=f"In an equilateral triangle $ABC$ of side ${s}$, compute $\\overrightarrow{{AB}} \\cdot \\overrightarrow{{BC}}$:",
-        correct_zh=f"${ans}$",
-        correct_en=f"${ans}$",
-        distractors_zh=[f"${-ans}$", f"${s * s}$", "$0$"],
-        distractors_en=[f"${-ans}$", f"${s * s}$", "$0$"],
-        explanation_zh=f"$\\overrightarrow{{AB}}$ 与 $\\overrightarrow{{BC}}$ 共起点时夹角为 $180^\\circ - 60^\\circ = 120^\\circ$，故 $\\overrightarrow{{AB}}\\cdot\\overrightarrow{{BC}} = {s}\\times {s}\\cos 120^\\circ = {ans}$。",
-        explanation_en=f"Placing $\\overrightarrow{{AB}}$ and $\\overrightarrow{{BC}}$ tail-to-tail gives angle $120^\\circ$, so dot product is ${s}^2\\cos 120^\\circ = {ans}$.",
-        misc_codes=(
-            "hm_vector_angle_origin",
-            "hm_vec_collinear_coord_err",
-            "hm_law_sine_ambiguous",
-        ),
+    s = rng.choice((2, 4, 6, 8, 10, 12))
+    dot = r"\overrightarrow{AB}\cdot\overrightarrow{BC}"
+    value = -(s * s) // 2
+    calc = rf"{s}^2\cos 120^\circ={value}"
+    return _math_choices(
+        stem_zh=rf"等边三角形 $ABC$ 的边长为 ${s}$，求 ${dot}$。",
+        stem_en=rf"Equilateral triangle $ABC$ has side length ${s}$. Find ${dot}$.",
+        choices=tuple(map(str, (value, -value, -s * s, -s // 2))),
+        explanation_zh=rf"从 $B$ 出发的两边夹角为 $60^\circ$。$\overrightarrow{{AB}}$ 与 $\overrightarrow{{BA}}$ 反向，故所求向量的夹角是 $120^\circ$。数量积为 ${calc}$。",
+        explanation_en=rf"The angle at $B$ is $60^\circ$. Reversing $\overrightarrow{{BA}}$ to obtain $\overrightarrow{{AB}}$ changes the angle to $120^\circ$. The dot product is ${calc}$.",
+        misc_codes=("hm_vector_angle_origin", "hm_vec_collinear_coord_err", "formula_misapplied"),
     )
 
 
 def _hm_m5_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((3, 4, 5))
+        n = rng.choice((2, 3, 4, 5))
+        k = rng.choice((1, 2, 3, 4, 5))
+        a, b, h = k * n, 4 * n, 2 * n
+        given = rf"A=30^\circ,\ a={a},\ b={b}"
+        if a < h:
+            count = 0
+            zh = r"$a<h$，圆与直线不相交。"
+            en = r"Since $a<h$, the circle misses the line."
+        elif a == h:
+            count = 1
+            zh = r"$a=h$，圆与射线相切，切点只算一次。"
+            en = r"Since $a=h$, the circle is tangent to the ray. Count the point of tangency once."
+        elif a < b:
+            count = 2
+            zh = r"$h<a<b$，圆与射线有两个不同交点，均在端点前方。"
+            en = r"Since $h<a<b$, the circle meets the ray at two distinct points ahead of its endpoint."
+        elif a == b:
+            count = 1
+            zh = r"$a=b$，其中一个交点是 $A$，会使 $AB$ 长为零。排除它后只有一个交点。"
+            en = r"Since $a=b$, one intersection is $A$ and makes $AB$ have zero length. Only the other point is valid."
+        else:
+            count = 1
+            zh = r"$a>b$，端点 $A$ 在圆内，沿射线只有一个交点。"
+            en = r"Since $a>b$, the ray starts inside the circle and meets it once."
+        height = rf"h=b\sin A={h}"
+        obtuse = int(a > b)
+        counts = (count, obtuse)
+        alternatives = {
+            (0, 0): "domain_boundary_omitted",
+            (1, 0): "hm_law_sine_ambiguous",
+            (2, 0): "formula_misapplied",
+            (1, 1): "hm_trig_quadrant_sign",
+        }
+        del alternatives[counts]
         return _math_choices(
-            stem_zh=rf"在 $\triangle ABC$ 中，$A=30^\circ$，对边 $a={n}$，$b={n + 1}$。满足条件的角 $B$ 有多少个可能值？",
-            stem_en=rf"In $\triangle ABC$, $A=30^\circ$, $a={n}$ and $b={n + 1}$ with sides opposite the corresponding angles. How many values of $B$ are possible?",
-            choices=(r"2", r"1", r"0", r"3"),
-            explanation_zh=rf"正弦定理给出 $\sin B=\frac{{{n + 1}}}{{{2 * n}}}$，介于 $1/2$ 与 $1$ 之间。锐角解在 $(30^\circ,90^\circ)$ 内，其补角小于 $150^\circ$，两解均使 $A+B<180^\circ$。",
-            explanation_en=rf"The sine rule gives $\sin B={n + 1}/{2 * n}$ in $(1/2,1)$. The acute solution exceeds $30^\circ$ and its supplement is below $150^\circ$. Both leave a positive third angle.",
-            misc_codes=(
-                "hm_law_sine_ambiguous",
-                "hm_tri_acute_cond_incomplete",
-                "hm_trig_quadrant_sign",
-            ),
+            stem_zh=rf"给定 ${given}$。先用原角，再只把 $A$ 换成它的补角。两种情况下各有多少个互不全等的非退化三角形 $ABC$？按顺序填写。",
+            stem_en=rf"Given ${given}$, consider first the stated angle and then its supplement, keeping the sides fixed. How many noncongruent nondegenerate triangles $ABC$ are possible in each case, in order?",
+            choices=tuple(f"({u},{v})" for u, v in (counts, *alternatives)),
+            explanation_zh=rf"固定 $AC=b$，以 $C$ 为圆心、$a$ 为半径作圆。原角为锐角，垂足落在射线 $AB$ 上，高为 ${height}$。{zh}故有 ${count}$ 个。改为 $150^\circ$ 后，射线上各点到 $C$ 的距离从 $b$ 起严格增加，只有 $a>b$ 时才有一个有效交点，故有 ${obtuse}$ 个。",
+            explanation_en=rf"Fix $AC=b$ and draw a circle centered at $C$ of radius $a$. For the acute angle the perpendicular foot lies on ray $AB$, with ${height}$. {en} This gives ${count}$. At $150^\circ$ the distance from $C$ increases strictly from $b$ along the ray, so a valid intersection exists only for $a>b$. This gives ${obtuse}$.",
+            misc_codes=tuple(alternatives.values()),
         )
-    a = rng.choice([4, 5, 7, 9])
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，已知边 $a = {a}$ 所对内角 $A = 30^\\circ$，则 $\\triangle ABC$ 的外接圆半径 $R$ 为：",
-        stem_en=f"In $\\triangle ABC$, side $a = {a}$ is opposite $\\angle A = 30^\\circ$. Circumradius $R$:",
-        correct_zh=f"${a}$",
-        correct_en=f"${a}$",
-        distractors_zh=[f"${2 * a}$", f"${fmt_frac(Fraction(a, 2))}$", f"${a}\\sqrt{{3}}$"],
-        distractors_en=[f"${2 * a}$", f"${fmt_frac(Fraction(a, 2))}$", f"${a}\\sqrt{{3}}$"],
-        explanation_zh=f"由正弦定理 $\\frac{{a}}{{\\sin A}} = 2R$，得 $2R = \\frac{{{a}}}{{1/2}} = {2 * a} \\implies R = {a}$。",
-        explanation_en=f"By the Law of Sines, $2R = a/\\sin 30^\\circ = {2 * a}$, so $R = {a}$.",
-        misc_codes=("hm_law_sine_ambiguous", "hm_trig_quadrant_sign", "hm_law_cos_sign_or_2ab_err"),
+    theta, d = rng.choice(((45, 2), (60, 3), (120, 3), (135, 2)))
+    a = 12 * rng.choice((1, 2, 3, 4))
+    square = a * a // d
+    given = rf"a={a},\ A={theta}^\circ"
+    sine = rf"\sin^2 A={fmt_frac(Fraction(d, 4))}"
+    answer = rf"R^2=\frac{{a^2}}{{4\sin^2 A}}=\frac{{{a}^2}}{{{d}}}={square}"
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，${given}$。设外接圆半径为 $R$，求 $R^2$。",
+        stem_en=rf"In $\triangle ABC$, ${given}$. If $R$ is the circumradius, find $R^2$.",
+        choices=tuple(map(str, (square, 4 * square, a * a // 4, a * a * d // 16))),
+        explanation_zh=rf"由 $a=2R\sin A$ 且 $\sin A>0$，得 $R=a/(2\sin A)$。代入 ${sine}$，得 ${answer}$。",
+        explanation_en=rf"Since $a=2R\sin A$ and $\sin A>0$, we have $R=a/(2\sin A)$. Using ${sine}$ gives ${answer}$.",
+        misc_codes=("formula_misapplied", "domain_boundary_omitted", "converse_confusion"),
     )
 
 
 def _hm_m5_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        n = rng.choice((2, 3, 4, 5, 6))
+        n = rng.choice((2, 3, 4, 5, 6, 7))
+        theta = rng.choice((60, 120))
+        q, p = 5 * n * n, 2 * n * n
+        cross = p if theta == 60 else -p
+        cosine = r"\frac{1}{2}" if theta == 60 else r"-\frac{1}{2}"
+        given = rf"b={n},\ c={2 * n},\ A={theta}^\circ"
+        result = rf"a^2=b^2+c^2-2bc\cos A={q}-({cross})={q - cross}"
         return _math_choices(
-            stem_zh=rf"在 $\triangle ABC$ 中，$b={n}$，$c={2 * n}$，夹角 $A=120^\circ$。求边长 $a$ 的平方。",
-            stem_en=rf"In $\triangle ABC$, $b={n}$ and $c={2 * n}$ enclose $A=120^\circ$. Find $a^2$.",
-            choices=(rf"{7 * n * n}", rf"{3 * n * n}", rf"{5 * n * n}", rf"{9 * n * n}"),
-            explanation_zh=rf"由余弦定理，$a^2=b^2+c^2-2bc\cos A={5 * n * n}+{2 * n * n}={7 * n * n}$，其中 $\cos120^\circ=-1/2$。",
-            explanation_en=rf"Since $\cos120^\circ=-1/2$, the cosine rule gives $a^2=b^2+c^2-2bc\cos A={7 * n * n}$.",
+            stem_zh=rf"在 $\triangle ABC$ 中，${given}$，求 $a^2$。",
+            stem_en=rf"In $\triangle ABC$, ${given}$. Find $a^2$.",
+            choices=tuple(map(str, (q - cross, q + cross, (3 * n) ** 2, q))),
+            explanation_zh=rf"夹角的余弦为 $\cos A={cosine}$。由余弦定理，${result}$。",
+            explanation_en=rf"The included angle gives $\cos A={cosine}$. The cosine rule yields ${result}$.",
             misc_codes=(
                 "hm_trig_quadrant_sign",
-                "hm_vector_angle_origin",
+                "domain_boundary_omitted",
                 "hm_law_cos_sign_or_2ab_err",
             ),
         )
-    scale = rng.choice([1, 2, 3])
-    a, b, c = (3 * scale, 5 * scale, 7 * scale)
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，三边长分别为 $a={a}, b={b}, c={c}$，则最大角 $C$ 的度数为：",
-        stem_en=f"A triangle has sides $a={a}, b={b}, c={c}$. Find the largest angle $C$:",
-        correct_zh="$120^\\circ$",
-        correct_en="$120^\\circ$",
-        distractors_zh=["$60^\\circ$", "$150^\\circ$", "$135^\\circ$"],
-        distractors_en=["$60^\\circ$", "$150^\\circ$", "$135^\\circ$"],
-        explanation_zh=f"由余弦定理 $\\cos C = \\frac{{{a}^2+{b}^2-{c}^2}}{{2\\cdot {a}\\cdot {b}}} = -\\frac{{1}}{{2}}$，故 $C = 120^\\circ$。",
-        explanation_en=f"Law of Cosines gives $\\cos C = \\frac{{{a}^2+{b}^2-{c}^2}}{{2({a})({b})}} = -1/2$, so $C = 120^\\circ$.",
-        misc_codes=(
-            "hm_law_cos_sign_or_2ab_err",
-            "hm_trig_quadrant_sign",
-            "hm_tri_acute_cond_incomplete",
-        ),
+    n = rng.choice((1, 2, 3, 4))
+    a, b, c, theta = rng.choice(
+        ((3 * n, 3 * n, 3 * n, 60), (3 * n, 4 * n, 5 * n, 90), (3 * n, 5 * n, 7 * n, 120))
+    )
+    given = rf"a={a},\ b={b},\ c={c}"
+    calc = rf"\cos C=\frac{{{a}^2+{b}^2-{c}^2}}{{2\cdot {a}\cdot {b}}}={fmt_frac(Fraction(a * a + b * b - c * c, 2 * a * b))}"
+    if theta == 90:
+        errors = (60, 120, 45)
+        codes = ("hm_law_cos_sign_or_2ab_err", "hm_trig_quadrant_sign", "formula_misapplied")
+    else:
+        errors = (180 - theta, 90, 30)
+        codes = ("hm_trig_quadrant_sign", "hm_law_cos_sign_or_2ab_err", "formula_misapplied")
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，三边长为 ${given}$。角 $C$ 是多少度？",
+        stem_en=rf"In $\triangle ABC$ the sides are ${given}$. How many degrees is angle $C$?",
+        choices=tuple(map(str, (theta, *errors))),
+        explanation_zh=rf"最长边 $c$ 满足 ${c}<{a}+{b}$，三角形非退化。由 ${calc}$ 及 $0^\circ<C<180^\circ$，得 $C={theta}^\circ$。",
+        explanation_en=rf"The longest side satisfies ${c}<{a}+{b}$, so the triangle is nondegenerate. Since ${calc}$ and $0^\circ<C<180^\circ$, we have $C={theta}^\circ$.",
+        misc_codes=codes,
     )
 
 
@@ -1059,113 +1090,84 @@ def _hm_m6_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _hm_m7_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    variant = "frustum" if unseen else rng.choice(["sphere", "cone", "cuboid_sphere"])
-    if variant == "sphere":
-        r = rng.choice([3, 6])
-        surf = 4 * r * r
-        vol = Fraction(4 * r**3, 3)
-        return kc_spec(
-            stem_zh=f"已知一个实心球的半径 $R = {r}$，则该球的表面积 $S$ 与体积 $V$ 分别为：",
-            stem_en=f"A solid sphere has radius $R = {r}$. Find its surface area $S$ and volume $V$:",
-            correct_zh=f"$S = {surf}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-            correct_en=f"$S = {surf}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-            distractors_zh=[
-                f"$S = {r * r}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-                f"$S = {surf}\\pi,\\; V = {4 * r**3}\\pi$",
-                f"$S = {2 * r * r}\\pi,\\; V = {fmt_frac(Fraction(2 * r**3, 3))}\\pi$",
-            ],
-            distractors_en=[
-                f"$S = {r * r}\\pi,\\; V = {fmt_frac(vol)}\\pi$",
-                f"$S = {surf}\\pi,\\; V = {4 * r**3}\\pi$",
-                f"$S = {2 * r * r}\\pi,\\; V = {fmt_frac(Fraction(2 * r**3, 3))}\\pi$",
-            ],
-            explanation_zh=f"球表面积 $S = 4\\pi R^2 = 4\\pi\\cdot {r}^2 = {surf}\\pi$，球体积 $V = \\frac{{4}}{{3}}\\pi R^3 = {fmt_frac(vol)}\\pi$。",
-            explanation_en=f"Sphere surface area $4\\pi R^2 = {surf}\\pi$ and volume $\\frac{{4}}{{3}}\\pi R^3 = {fmt_frac(vol)}\\pi$.",
-            misc_codes=(
-                "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
-            ),
-        )
-    if variant == "cone":
-        scale = rng.choice([1, 2])
-        r, h, slant = (3 * scale, 4 * scale, 5 * scale)
-        lat = r * slant
-        vol = r * r * h // 3
-        return kc_spec(
-            stem_zh=f"圆锥的底面半径 $r = {r}$，高 $h = {h}$，则该圆锥的侧面积与体积分别是：",
-            stem_en=f"A right circular cone has base radius $r = {r}$ and height $h = {h}$. Find lateral area and volume:",
-            correct_zh=f"侧面积 ${lat}\\pi$，体积 ${vol}\\pi$",
-            correct_en=f"Lateral area ${lat}\\pi$, volume ${vol}\\pi$",
-            distractors_zh=[
-                f"侧面积 ${r * h}\\pi$，体积 ${vol}\\pi$",
-                f"侧面积 ${lat}\\pi$，体积 ${3 * vol}\\pi$",
-                f"侧面积 ${2 * lat}\\pi$，体积 ${vol}\\pi$",
-            ],
-            distractors_en=[
-                f"Lateral area ${r * h}\\pi$, volume ${vol}\\pi$",
-                f"Lateral area ${lat}\\pi$, volume ${3 * vol}\\pi$",
-                f"Lateral area ${2 * lat}\\pi$, volume ${vol}\\pi$",
-            ],
-            explanation_zh=f"母线 $l = \\sqrt{{r^2+h^2}} = {slant}$，侧面积 $S_{{\\text{{侧}}}} = \\pi r l = {lat}\\pi$，体积 $V = \\frac{{1}}{{3}}\\pi r^2 h = {vol}\\pi$。",
-            explanation_en=f"Slant height $l=\\sqrt{{r^2+h^2}}={slant}$, lateral area $\\pi r l = {lat}\\pi$, volume $\\frac{{1}}{{3}}\\pi r^2 h = {vol}\\pi$.",
-            misc_codes=(
-                "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
-            ),
-        )
+    variant = "frustum" if unseen else rng.choice(("sphere", "cone", "cuboid_sphere"))
     if variant == "frustum":
-        k = rng.choice([1, 2, 3, 4, 5])
-        s1, s2, h = (k * k, 4 * k * k, 6)
-        geom = int(math.isqrt(s1 * s2))
-        vol = h * (s1 + s2 + geom) // 3
-        return kc_spec(
-            stem_zh=f"一个棱台的上底面面积 $S_1 = {s1}$，下底面面积 $S_2 = {s2}$，高 $h = {h}$，则该棱台的体积为：",
-            stem_en=f"A frustum has top area $S_1 = {s1}$, bottom area $S_2 = {s2}$, and height $h = {h}$. Find its volume:",
-            correct_zh=f"${vol}$",
-            correct_en=f"${vol}$",
-            distractors_zh=[
-                f"${h * (s1 + s2) // 2}$",
-                f"${h * (s1 + s2) // 3}$",
-                f"${h * (s1 + s2 + geom)}$",
-            ],
-            distractors_en=[
-                f"${h * (s1 + s2) // 2}$",
-                f"${h * (s1 + s2) // 3}$",
-                f"${h * (s1 + s2 + geom)}$",
-            ],
-            explanation_zh=f"棱台体积公式 $V = \\frac{{1}}{{3}}h(S_1 + S_2 + \\sqrt{{S_1 S_2}}) = \\frac{{1}}{{3}}\\times {h}({s1}+{s2}+{geom}) = {vol}$。",
-            explanation_en=f"Frustum volume $V = \\frac{{1}}{{3}}h(S_1 + S_2 + \\sqrt{{S_1 S_2}}) = {vol}$.",
+        small, large, h = rng.choice(
+            ((1, 2, 6), (2, 4, 6), (3, 6, 6), (4, 8, 6), (5, 10, 6), (2, 5, 12), (3, 5, 18))
+        )
+        a, b, g = small**2, large**2, small * large
+        v = h * (a + b + g) // 3
+        return _math_choices(
+            stem_zh=rf"一个棱台的两底面积分别为 ${a}$ 和 ${b}$，垂直高为 ${h}$。求体积。",
+            stem_en=rf"A pyramidal frustum has base areas ${a}$ and ${b}$ and perpendicular height ${h}$. Find its volume.",
+            choices=(str(v), str(h * (a + b) // 3), str(3 * v), str(h * b)),
             misc_codes=(
                 "hm_solid_cone_frustum_slant",
-                "hm_circum_sphere_center_err",
-                "hm_solid_geom_perp_miss",
+                "formula_misapplied",
+                "domain_boundary_omitted",
             ),
+            explanation_zh=rf"两底面积的几何平均数为 $\sqrt{{{a}\times {b}}}={g}$。故 $V=\frac{{{h}}}{{3}}({a}+{b}+{g})={v}$，介于 ${a * h}$ 与 ${b * h}$ 之间。",
+            explanation_en=rf"The geometric mean of the base areas is $\sqrt{{{a}\times {b}}}={g}$. Thus $V=\frac{{{h}}}{{3}}({a}+{b}+{g})={v}$, between ${a * h}$ and ${b * h}$.",
         )
-    a, b, c, diag = rng.choice([(2, 3, 6, 7), (1, 2, 2, 3), (3, 4, 12, 13)])
-    return kc_spec(
-        stem_zh=f"长方体的长、宽、高分别为 ${a}, {b}, {c}$，其八个顶点都在同一个球面上，则该外接球的表面积为：",
-        stem_en=f"A rectangular box has edges ${a}, {b}, {c}$. Find the surface area of its circumscribed sphere:",
-        correct_zh=f"${diag * diag}\\pi$",
-        correct_en=f"${diag * diag}\\pi$",
-        distractors_zh=[
-            f"${4 * diag * diag}\\pi$",
-            f"${fmt_frac(Fraction(diag * diag, 4))}\\pi$",
-            f"${2 * (a * b + b * c + a * c)}\\pi$",
-        ],
-        distractors_en=[
-            f"${4 * diag * diag}\\pi$",
-            f"${fmt_frac(Fraction(diag * diag, 4))}\\pi$",
-            f"${2 * (a * b + b * c + a * c)}\\pi$",
-        ],
-        explanation_zh=f"长方体外接球直径等于体对角线 $2R = \\sqrt{{{a}^2+{b}^2+{c}^2}} = {diag}$，故球表面积 $S = 4\\pi R^2 = \\pi(2R)^2 = {diag * diag}\\pi$。",
-        explanation_en=f"Sphere diameter equals space diagonal $2R = \\sqrt{{{a}^2+{b}^2+{c}^2}} = {diag}$, so surface area is $4\\pi R^2 = {diag * diag}\\pi$.",
-        misc_codes=(
-            "hm_solid_cone_frustum_slant",
-            "hm_circum_sphere_center_err",
-            "hm_solid_geom_perp_miss",
+    if variant == "cuboid_sphere":
+        a, b, c = rng.choice(((2, 3, 6), (1, 2, 2), (3, 4, 12), (4, 4, 7)))
+        d2 = a * a + b * b + c * c
+        return _math_choices(
+            stem_zh=rf"长方体的三条相邻棱长为 ${a},{b},{c}$。八个顶点都在球面上，求球的表面积。",
+            stem_en=rf"A cuboid with edge lengths ${a},{b},{c}$ is inscribed in a sphere. Find the surface area of the sphere.",
+            choices=(
+                rf"{d2}\pi",
+                rf"{4 * d2}\pi",
+                rf"{a * a + b * b}\pi",
+                rf"{(a + b + c) ** 2}\pi",
+            ),
+            misc_codes=(
+                "hm_circum_sphere_center_err",
+                "domain_boundary_omitted",
+                "formula_misapplied",
+            ),
+            explanation_zh=rf"体对角线的中点到八个顶点等距，体对角线就是球的直径。因此 $4R^2={a}^2+{b}^2+{c}^2={d2}$，表面积为 ${d2}\pi$。",
+            explanation_en=rf"The midpoint of a space diagonal is equidistant from all eight vertices. The diagonal is a diameter, so $4R^2={a}^2+{b}^2+{c}^2={d2}$ and the surface area is ${d2}\pi$.",
+        )
+
+    def pair(area: int, volume: int) -> str:
+        return rf"({area}\pi,{volume}\pi)"
+
+    if variant == "cone":
+        r, h, slant = rng.choice(((3, 4, 5), (6, 8, 10), (4, 3, 5), (5, 12, 13)))
+        lateral = r * slant
+        vol = r * r * h // 3
+        return _math_choices(
+            stem_zh=rf"圆锥的底面半径为 ${r}$，高为 ${h}$。按顺序写出侧面积和体积。",
+            stem_en=rf"A right circular cone has radius ${r}$ and height ${h}$. Find its lateral area and volume, in that order.",
+            choices=(
+                pair(lateral, vol),
+                pair(r * h, vol),
+                pair(lateral, 3 * vol),
+                pair(lateral + r * r, vol),
+            ),
+            misc_codes=(
+                "hm_solid_cone_frustum_slant",
+                "formula_misapplied",
+                "domain_boundary_omitted",
+            ),
+            explanation_zh=rf"母线长 $l=\sqrt{{{r}^2+{h}^2}}={slant}$。侧面积为 $\pi rl={lateral}\pi$，体积用垂直高，$V=\pi r^2h/3={vol}\pi$。",
+            explanation_en=rf"The slant height is $l=\sqrt{{{r}^2+{h}^2}}={slant}$, giving lateral area $\pi rl={lateral}\pi$. Use the perpendicular height for volume, $V=\pi r^2h/3={vol}\pi$.",
+        )
+    r = rng.choice((3, 6, 9, 12))
+    area, vol = 4 * r**2, 4 * r**3 // 3
+    return _math_choices(
+        stem_zh=rf"实心球半径为 ${r}$。按顺序写出球的表面积和体积。",
+        stem_en=rf"A solid sphere has radius ${r}$. Find its surface area and volume, in that order.",
+        choices=(
+            pair(area, vol),
+            pair(r * r, vol),
+            pair(area, 3 * vol),
+            pair(vol, area) if area != vol else pair(area // 2, vol // 2),
         ),
+        misc_codes=("domain_boundary_omitted", "formula_misapplied", "converse_confusion"),
+        explanation_zh=rf"表面积按半径的平方计算，$S=4\pi R^2={area}\pi$。体积按半径的立方计算，$V=4\pi R^3/3={vol}\pi$。",
+        explanation_en=rf"Surface area scales with the square of the radius, $S=4\pi R^2={area}\pi$. Volume scales with the cube, $V=4\pi R^3/3={vol}\pi$.",
     )
 
 
@@ -2058,43 +2060,27 @@ def _hm_m2_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 def _hm_m5_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
         n = rng.choice((2, 3, 4, 5, 6, 7))
+        x, y = n + 1, n
+        given = r"\vec u=(1,1),\ \vec v=(1,-1)"
+        relation = rf"({2 * n + 1},1)=a\vec u+b\vec v"
+        system = rf"a+b={2 * n + 1},\ a-b=1"
         return _math_choices(
-            stem_zh=rf"以 $\vec e_1=(1,1)$ 和 $\vec e_2=(1,-1)$ 为基底。若 $({2 * n + 1},1)=a\vec e_1+b\vec e_2$，求有序数对 $(a,b)$。",
-            stem_en=rf"In the basis $\vec e_1=(1,1)$ and $\vec e_2=(1,-1)$, write $({2 * n + 1},1)=a\vec e_1+b\vec e_2$. Find $(a,b)$.",
-            choices=(rf"({n + 1},{n})", rf"({n},{n + 1})", rf"({2 * n + 1},1)", rf"({n + 1},-{n})"),
-            explanation_zh=rf"两基向量不共线，表示唯一。按坐标比较得 $a+b={2 * n + 1}$，$a-b=1$，解得 $a={n + 1}$，$b={n}$。",
-            explanation_en=rf"The basis vectors are noncollinear. Solving $a+b={2 * n + 1}$ and $a-b=1$ gives $a={n + 1}$ and $b={n}$.",
-            misc_codes=(
-                "hm_vec_collinear_coord_err",
-                "hm_space_coord_axis_nonorthog",
-                "hm_vector_angle_origin",
-            ),
+            stem_zh=rf"已知 ${given}$，若 ${relation}$，求 $(a,b)$。",
+            stem_en=rf"Given ${given}$ and ${relation}$, find $(a,b)$.",
+            choices=tuple(f"({p},{q})" for p, q in ((x, y), (x, -y), (y, x), (2 * x, 2 * y))),
+            explanation_zh=rf"两向量不共线，分解唯一。比较横、纵分量得 ${system}$。相加得 $2a={2 * x}$，故 $a={x},b={y}$。",
+            explanation_en=rf"The vectors are not parallel, so the decomposition is unique. Matching components gives ${system}$. Adding yields $2a={2 * x}$, hence $a={x},b={y}$.",
+            misc_codes=("sign_inversion", "hm_vec_collinear_coord_err", "coefficient_dropped"),
         )
-    c1 = rng.choice([2, 3])
-    c2 = rng.choice([4, 5])
-    return kc_spec(
-        stem_zh=rf"已知 $\vec{{e}}_1, \vec{{e}}_2$ 是平面内两个不共线的向量，若向量 $\vec{{a}} = {c1}\vec{{e}}_1 + {c2}\vec{{e}}_2$ 与 $\vec{{b}} = (m-1)\vec{{e}}_1 + {c2}\vec{{e}}_2$ 相等，求实数 $m$ 及向量 $(3,4)$ 在标准正交基 $\vec{{i}}, \vec{{j}}$ 下的分解。",
-        stem_en=rf"If $\vec{{e}}_1, \vec{{e}}_2$ are non-collinear and ${c1}\vec{{e}}_1 + {c2}\vec{{e}}_2 = (m-1)\vec{{e}}_1 + {c2}\vec{{e}}_2$, find $m$ and the orthogonal decomposition of $(3, 4)$:",
-        correct_zh=rf"$m = {c1 + 1}$；$3\vec{{i}} + 4\vec{{j}}$",
-        correct_en=rf"$m = {c1 + 1}$; $3\vec{{i}} + 4\vec{{j}}$",
-        distractors_zh=[
-            rf"$m = {c1}$；$3\vec{{i}} + 4\vec{{j}}$",
-            rf"$m = {c1 + 1}$；$4\vec{{i}} + 3\vec{{j}}$",
-            r"$m$ 可取任意实数；$3\vec{i} + 4\vec{j}$",
-        ],
-        distractors_en=[
-            rf"$m = {c1}$; $3\vec{{i}} + 4\vec{{j}}$",
-            rf"$m = {c1 + 1}$; $4\vec{{i}} + 3\vec{{j}}$",
-            r"$m$ can be arbitrary; $3\vec{i} + 4\vec{j}$",
-        ],
-        misc_codes=("hm_vec_collinear_coord_err", "hm_vector_angle_origin", "converse_confusion"),
-        explanation_zh=rf"由平面向量基本定理，向量在给定基底下的分解系数唯一，故 $m - 1 = {c1} \implies m = {c1 + 1}$；正交分解 $(3,4)$ 即 $3\vec{{i}} + 4\vec{{j}}$。",
-        explanation_en=rf"By the Planar Vector Basis Theorem, coefficients on non-collinear vectors are unique: $m-1={c1} \implies m={c1 + 1}$. In the standard basis $(3,4)=3\vec i+4\vec j$.",
-        steps_zh=(
-            r"第1步（应用平面向量基本定理）：同一平面内任意向量在一组不共线基底下的分解系数唯一。",
-            rf"第2步（比对基底系数）：令 $\vec{{e}}_1$ 系数相等得 $m - 1 = {c1} \implies m = {c1 + 1}$。",
-            r"第3步（正交分解坐标对应）：$(3,4)$ 对应横纵正交基组合 $3\vec{i}+4\vec{j}$。",
-        ),
+    x, y = rng.choice((2, 3, 4)), rng.choice((6, 7, 8))
+    relation = rf"(a-1)\vec u+b\vec v={x}\vec u+{y}\vec v"
+    return _math_choices(
+        stem_zh=rf"平面向量 $\vec u,\vec v$ 不共线。若 ${relation}$，求 $(a,b)$。",
+        stem_en=rf"Vectors $\vec u,\vec v$ in a plane are not parallel. If ${relation}$, find $(a,b)$.",
+        choices=tuple(f"({p},{q})" for p, q in ((x + 1, y), (x - 1, y), (x, y), (y + 1, x))),
+        explanation_zh=rf"不共线的两向量构成平面的一组基底，分解唯一。比较相应系数得 $a-1={x},b={y}$，所以 $a={x + 1}$。",
+        explanation_en=rf"The two nonparallel vectors form a basis, so the decomposition is unique. Matching coefficients gives $a-1={x},b={y}$, hence $a={x + 1}$.",
+        misc_codes=("sign_inversion", "coefficient_dropped", "hm_vec_collinear_coord_err"),
     )
 
 
@@ -2600,472 +2586,366 @@ def _hm_u03_t05_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _hm_u04_t03_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    t = rng.choice([2, 3, 4])
     if unseen:
-        val = Fraction(t * t - 1, t * t + 1)
-        return kc_spec(
-            stem_zh=rf"已知 $\tan\alpha = {t}$，利用齐次整式“补 $1$”（$1=\sin^2\alpha+\cos^2\alpha$）弦化切求 $\sin^2\alpha - \cos^2\alpha$ 的值为：",
-            stem_en=rf"Given $\tan\alpha = {t}$, evaluate $\sin^2\alpha - \cos^2\alpha$ by dividing by $\sin^2\alpha + \cos^2\alpha$:",
-            correct_zh=rf"${fmt_frac(val)}$",
-            correct_en=rf"${fmt_frac(val)}$",
-            distractors_zh=[
-                rf"${fmt_frac(Fraction(t - 1, t + 1))}$",
-                rf"${fmt_frac(Fraction(t * t + 1, t * t - 1))}$",
-                rf"${t * t - 1}$",
-            ],
-            distractors_en=[
-                rf"${fmt_frac(Fraction(t - 1, t + 1))}$",
-                rf"${fmt_frac(Fraction(t * t + 1, t * t - 1))}$",
-                rf"${t * t - 1}$",
-            ],
-            misc_codes=("hm_trig_quadrant_sign", "domain_boundary_omitted", "formula_misapplied"),
-            explanation_zh=rf"补分母 $\sin^2\alpha+\cos^2\alpha$ 后同除 $\cos^2\alpha$：$\frac{{\tan^2\alpha - 1}}{{\tan^2\alpha + 1}} = \frac{{{t * t} - 1}}{{{t * t} + 1}} = {fmt_frac(val)}$。",
-            explanation_en=rf"$\frac{{\sin^2\alpha-\cos^2\alpha}}{{\sin^2\alpha+\cos^2\alpha}} = \frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}} = {fmt_frac(val)}$.",
+        t = rng.choice((-4, -3, -2, 2, 3, 4))
+        denom = t * t + 1
+        value = fmt_frac(Fraction(t * t - 1, denom))
+        return _math_choices(
+            stem_zh=rf"已知 $\tan\alpha={t}$。求 $\sin^2\alpha-\cos^2\alpha$。",
+            stem_en=rf"Given $\tan\alpha={t}$, evaluate $\sin^2\alpha-\cos^2\alpha$.",
+            choices=(
+                value,
+                fmt_frac(Fraction(2 * t, denom)),
+                fmt_frac(Fraction(1 - t * t, denom)),
+                fmt_frac(Fraction(1, denom)),
+            ),
+            explanation_zh=rf"由正切有定义知 $\cos\alpha\ne 0$。以 $\sin^2\alpha+\cos^2\alpha=1$ 为分母，再把分子分母同除以 $\cos^2\alpha$，得 $\frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}}=\frac{{{t * t}-1}}{{{denom}}}={value}$。",
+            explanation_en=rf"A defined tangent gives $\cos\alpha\ne 0$. Write the denominator as $\sin^2\alpha+\cos^2\alpha=1$, then divide both parts by $\cos^2\alpha$. This gives $\frac{{\tan^2\alpha-1}}{{\tan^2\alpha+1}}={value}$.",
+            misc_codes=("hm_trig_double_angle_err", "sign_inversion", "formula_misapplied"),
             steps_zh=(
-                "第1步（补分母 $1$）：改写为 $\\frac{\\sin^2\\alpha - \\cos^2\\alpha}{\\sin^2\\alpha + \\cos^2\\alpha}$。",
-                "第2步（齐次弦化切）：分子分母同除以 $\\cos^2\\alpha$。",
-                rf"第3步（代值）：$\frac{{{t * t}-1}}{{{t * t}+1}} = {fmt_frac(val)}$。",
+                r"由正切有定义排除 $\cos\alpha=0$。",
+                r"把分母一写成正弦与余弦的平方和。",
+                r"分子分母同时除以 $\cos^2\alpha$，再代入正切值。",
             ),
         )
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13)])
-    return kc_spec(
-        stem_zh=rf"同角“知一求二”：已知 $\alpha$ 是第四象限角且 $\cos\alpha = \frac{{{b}}}{{{c}}}$，则 $\sin\alpha$ 与齐次分式 $\frac{{2\sin\alpha + \cos\alpha}}{{\sin\alpha - \cos\alpha}}$ 的值分别为：",
-        stem_en=rf"If $\alpha$ is in QIV with $\cos\alpha = \frac{{{b}}}{{{c}}}$, find $\sin\alpha$ and $\frac{{2\sin\alpha + \cos\alpha}}{{\sin\alpha - \cos\alpha}}$:",
-        correct_zh=rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(2 * a - b, a + b))}$",
-        correct_en=rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(2 * a - b, a + b))}$",
-        distractors_zh=[
-            rf"$\sin\alpha = \frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(2 * a + b, a - b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，${fmt_frac(Fraction(b - 2 * a, a + b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$，$\frac{{{2 * a + b}}}{{{a + b}}}$",
-        ],
-        distractors_en=[
-            rf"$\sin\alpha = \frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(2 * a + b, a - b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, ${fmt_frac(Fraction(b - 2 * a, a + b))}$",
-            rf"$\sin\alpha = -\frac{{{a}}}{{{c}}}$, $\frac{{{2 * a + b}}}{{{a + b}}}$",
-        ],
-        misc_codes=("hm_trig_quadrant_sign", "domain_boundary_omitted", "formula_misapplied"),
-        explanation_zh=rf"第四象限 $\sin\alpha < 0$，得 $\sin\alpha = -\frac{{{a}}}{{{c}}}, \tan\alpha = -\frac{{{a}}}{{{b}}}$；齐次式分子分母同除 $\cos\alpha$ 得 $\frac{{2(-{a}/{b})+1}}{{(-{a}/{b})-1}} = {fmt_frac(Fraction(2 * a - b, a + b))}$。",
-        explanation_en=rf"In QIV, $\sin\alpha = -{a}/{c}$ and $\tan\alpha = -{a}/{b}$, giving $\frac{{{2 * a - b}}}{{{a + b}}}$.",
+    a, b, r = rng.choice(((3, 4, 5), (4, 3, 5), (5, 12, 13), (8, 15, 17)))
+    cosine = fmt_frac(Fraction(b, r))
+    sine = Fraction(-a, r)
+    value = Fraction(2 * a - b, a + b)
+    expr = r"\frac{2\sin\alpha+\cos\alpha}{\sin\alpha-\cos\alpha}"
+
+    def pair(x: Fraction, y: Fraction) -> str:
+        return rf"\left({fmt_frac(x)},{fmt_frac(y)}\right)"
+
+    return _math_choices(
+        stem_zh=rf"已知 $\alpha$ 是第四象限角，$\cos\alpha={cosine}$。依次求 $\sin\alpha$ 与 ${expr}$。",
+        stem_en=rf"In quadrant IV, $\cos\alpha={cosine}$. Find $\sin\alpha$ and ${expr}$ in this order.",
+        choices=(
+            pair(sine, value),
+            pair(-sine, Fraction(2 * a + b, a - b)),
+            pair(sine, -value),
+            pair(sine, Fraction(2 * a + b, a + b)),
+        ),
+        explanation_zh=rf"第四象限的正弦为负，所以 $\sin\alpha=-\sqrt{{1-\cos^2\alpha}}={fmt_frac(sine)}$。因 $\sin\alpha-\cos\alpha<0$，分式有意义。代入得 $\frac{{-2\times{a}+{b}}}{{-{a}-{b}}}={fmt_frac(value)}$。",
+        explanation_en=rf"In quadrant IV, $\sin\alpha=-\sqrt{{1-\cos^2\alpha}}={fmt_frac(sine)}$. Since $\sin\alpha-\cos\alpha<0$, the denominator is nonzero. Substitution gives $\frac{{-2\times{a}+{b}}}{{-{a}-{b}}}={fmt_frac(value)}$.",
+        misc_codes=("hm_trig_quadrant_sign", "sign_inversion", "formula_misapplied"),
         steps_zh=(
-            rf"第1步（定象限符号）：第四象限 $\sin\alpha = -\frac{{{a}}}{{{c}}}$。",
-            r"第2步（齐次弦化切）：$\frac{2\tan\alpha + 1}{\tan\alpha - 1}$。",
-            rf"第3步（代值化简）：结果为 ${fmt_frac(Fraction(2 * a - b, a + b))}$。",
+            "根据象限确定正弦的符号。",
+            "由同角平方关系求正弦值。",
+            "检验分母非零，再代入分子与分母。",
         ),
     )
 
 
 def _hm_u04_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([2, 3, 4])
+    k = rng.choice((2, 3, 4, 5, 6))
     if unseen:
-        return kc_spec(
-            stem_zh=r"已知 $\alpha \in (\pi, 2\pi)$，利用升幂缩角公式化简 $\sqrt{\frac{1 + \cos 2\alpha}{2}}$（注意开偶次方带绝对值）的结果是：",
-            stem_en=r"For $\alpha \in (\pi, 2\pi)$, simplify $\sqrt{\frac{1 + \cos 2\alpha}{2}}$:",
-            correct_zh=r"$|\cos\alpha|$",
-            correct_en=r"$|\cos\alpha|$",
-            distractors_zh=[
-                "恒等于 $\\cos\\alpha$",
-                "恒等于 $\\sin\\alpha$",
-                "恒等于 $-\\cos\\alpha$",
-            ],
-            distractors_en=[
-                "Identically $\\cos\\alpha$",
-                "Identically $\\sin\\alpha$",
-                "Identically $-\\cos\\alpha$",
-            ],
-            misc_codes=(
-                "hm_trig_double_angle_err",
-                "hm_trig_quadrant_sign",
-                "hm_even_root_abs_drop",
-            ),
-            explanation_zh=r"由降幂逆用 $\frac{1+\cos 2\alpha}{2}=\cos^2\alpha$，开算术平方根必加绝对值 $|\cos\alpha|$；而在 $(\pi, 2\pi)$ 内 $\cos\alpha$ 在第三象限为负、第四象限为正。",
-            explanation_en=r"$\sqrt{\cos^2\alpha} = |\cos\alpha|$; sign flips between QIII and QIV.",
+        op, fn, other = rng.choice((("+", r"\cos", r"\sin"), ("-", r"\sin", r"\cos")))
+        expr = rf"\sqrt{{\frac{{{k * k}(1{op}\cos 2\alpha)}}{{2}}}}"
+        identity = rf"\frac{{1{op}\cos 2\alpha}}{{2}}={fn}^2\alpha"
+        right = rf"{k}|{fn}\alpha|"
+        return _math_choices(
+            stem_zh=rf"下列哪个式子对所有实数 $\alpha$ 都与 ${expr}$ 相等？",
+            stem_en=rf"Which expression equals ${expr}$ for every real $\alpha$?",
+            choices=(right, rf"{k}{fn}\alpha", rf"{k}|{other}\alpha|", rf"{k * k}|{fn}\alpha|"),
+            explanation_zh=rf"由 ${identity}$，根号内为 $({k}{fn}\alpha)^2$。因 ${fn}\alpha$ 会变号，取算术平方根得 ${right}$，在零点也成立。",
+            explanation_en=rf"Since ${identity}$, the radicand is $({k}{fn}\alpha)^2$. As ${fn}\alpha$ changes sign, the principal square root is ${right}$, including at zeros.",
+            misc_codes=("hm_even_root_abs_drop", "hm_trig_double_angle_err", "formula_misapplied"),
             steps_zh=(
-                "第1步（升幂缩角）：$\\frac{1 + \\cos 2\\alpha}{2} = \\cos^2\\alpha$。",
-                "第2步（开方加绝对值）：$\\sqrt{\\cos^2\\alpha} = |\\cos\\alpha|$。",
-                "第3步（分象限定号）：三象限取负、四象限取正。",
+                rf"写出 ${identity}$。",
+                rf"根号内合为 $({k}{fn}\alpha)^2$。",
+                rf"用 $\sqrt{{u^2}}=|u|$ 得 ${right}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=rf"利用降幂扩角公式 $\cos^2\alpha = \frac{{1 + \cos 2\alpha}}{{2}}$，将函数 $f(x) = {k}\cos^2 x - \frac{{{k}}}{{2}}$ 化简为一角一函数形式：",
-        stem_en=rf"Simplify $f(x) = {k}\cos^2 x - \frac{{{k}}}{{2}}$ using power-reduction:",
-        correct_zh=rf"${fmt_frac(Fraction(k, 2))}\cos 2x$",
-        correct_en=rf"${fmt_frac(Fraction(k, 2))}\cos 2x$",
-        distractors_zh=[
-            rf"${k}\cos 2x$",
-            rf"${fmt_frac(Fraction(k, 2))}\sin 2x$",
-            rf"$-{fmt_frac(Fraction(k, 2))}\cos 2x$",
-        ],
-        distractors_en=[
-            rf"${k}\cos 2x$",
-            rf"${fmt_frac(Fraction(k, 2))}\sin 2x$",
-            rf"$-{fmt_frac(Fraction(k, 2))}\cos 2x$",
-        ],
-        misc_codes=("hm_trig_double_angle_err", "hm_trig_quadrant_sign", "hm_even_root_abs_drop"),
-        explanation_zh=rf"${k}\cdot\frac{{1+\cos 2x}}{{2}} - \frac{{{k}}}{{2}} = \frac{{{k}}}{{2}}\cos 2x = {fmt_frac(Fraction(k, 2))}\cos 2x$。",
-        explanation_en=rf"${k}(1+\cos 2x)/2 - {k}/2 = {fmt_frac(Fraction(k, 2))}\cos 2x$.",
+    expr = rf"{2 * k}\cos^2 x-{k}"
+    right = rf"{k}\cos 2x"
+    return _math_choices(
+        stem_zh=rf"下列哪个式子与 ${expr}$ 恒等？",
+        stem_en=rf"Which expression is identical to ${expr}$ for all real $x$?",
+        choices=(right, rf"{2 * k}\cos 2x", rf"{k}\sin 2x", "-" + right),
+        explanation_zh=rf"提取公因数，得 ${k}(2\cos^2 x-1)$。由 $\cos 2x=2\cos^2 x-1$，原式等于 ${right}$。",
+        explanation_en=rf"Factor out ${k}$ to obtain ${k}(2\cos^2 x-1)$. Since $\cos 2x=2\cos^2 x-1$, the result is ${right}$.",
+        misc_codes=("hm_trig_double_angle_err", "formula_misapplied", "sign_inversion"),
         steps_zh=(
-            r"第1步（代降幂公式）：$\cos^2 x = \frac{1+\cos 2x}{2}$。",
-            rf"第2步（抵消常数）：$\frac{{{k}}}{{2}} - \frac{{{k}}}{{2}} = 0$。",
-            rf"第3步（得化简式）：${fmt_frac(Fraction(k, 2))}\cos 2x$。",
+            rf"提出公因数 ${k}$。",
+            r"把 $2\cos^2 x-1$ 换成 $\cos 2x$。",
+            rf"合并得 ${right}$。",
         ),
     )
 
 
 def _hm_u04_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    w = rng.choice([2, 3])
+    w = rng.choice((2, 3, 4))
+    target = rf"y=\sin({w}x)"
     if unseen:
-        return kc_spec(
-            stem_zh=rf"要由函数 $y = \cos({w}x)$ 的图像经最短平移得到函数 $y = \sin({w}x)$ 的图像（同名化异名），应如何平移？",
-            stem_en=rf"What is the shortest horizontal shift from $y = \cos({w}x)$ to $y = \sin({w}x)$?",
-            correct_zh=rf"向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位",
-            correct_en=rf"Shift right by $\frac{{\pi}}{{{2 * w}}}$",
-            distractors_zh=[
-                rf"向左平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位",
-                r"向右平移 $\frac{\pi}{2}$ 个单位",
-                rf"向左平移 $\frac{{\pi}}{{{w}}}$ 个单位",
-            ],
-            distractors_en=[
-                rf"Shift left by $\frac{{\pi}}{{{2 * w}}}$",
-                r"Shift right by $\frac{\pi}{2}$",
-                rf"Shift left by $\frac{{\pi}}{{{w}}}$",
-            ],
-            misc_codes=(
-                "hm_trig_phase_shift_dir",
-                "hm_trig_induction_sign",
-                "hm_func_shift_reflect_err",
-            ),
-            explanation_zh=rf"利用诱导公式 $\sin({w}x) = \cos\left({w}x - \frac{{\pi}}{{2}}\right) = \cos\left[{w}\left(x - \frac{{\pi}}{{{2 * w}}}\right)\right]$，故向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位。",
-            explanation_en=rf"$\sin({w}x) = \cos({w}(x - \pi/{2 * w}))$, so shift right by $\pi/{2 * w}$.",
-            steps_zh=(
-                "第1步（同名化）：利用诱导公式 $\\sin\\theta = \\cos(\\theta - \\pi/2)$。",
-                rf"第2步（提 $\omega$）：化为 $\cos\left[{w}\left(x - \frac{{\pi}}{{{2 * w}}}\right)\right]$。",
-                rf"第3步（定方向距离）：向右平移 $\frac{{\pi}}{{{2 * w}}}$ 个单位。",
-            ),
-        )
-    shift_den = rng.choice([6, 12])
-    phi = Fraction(1, shift_den)
-    return kc_spec(
-        stem_zh=rf"将函数 $y = \sin\left({w}x - \frac{{\pi}}{{{shift_den}}}\right)$ 的图像沿水平方向向左平移，最少平移多少个单位可得到函数 $y = \sin({w}x)$？",
-        stem_en=rf"What is the smallest leftward shift by which $y = \sin\left({w}x - \frac{{\pi}}{{{shift_den}}}\right)$ can be translated to obtain $y = \sin({w}x)$?",
-        correct_zh=rf"向左平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位",
-        correct_en=rf"Left by $\frac{{\pi}}{{{w * shift_den}}}$",
-        distractors_zh=[
-            rf"向左平移 $\frac{{\pi}}{{{shift_den}}}$ 个单位",
-            rf"向右平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位",
-            rf"向左平移 $\frac{{{w}\pi}}{{{shift_den}}}$ 个单位",
-        ],
-        distractors_en=[
-            rf"Left by $\frac{{\pi}}{{{shift_den}}}$",
-            rf"Right by $\frac{{\pi}}{{{w * shift_den}}}$",
-            rf"Left by $\frac{{{w}\pi}}{{{shift_den}}}$",
-        ],
+        source = rf"y=\cos({w}x)"
+        delta = Fraction(1, 2 * w)
+        relation = rf"\sin({w}x)=\cos({w}x-\pi/2)"
+        equation = rf"{w}s=1/2+2k"
+        distractors = (-delta, 2 * delta, delta / 2)
+    else:
+        d = rng.choice((6, 12))
+        source = rf"y=\sin({w}x-\pi/{d})"
+        delta = Fraction(-1, w * d)
+        relation = rf"{w}(x-s\pi)-\pi/{d}={w}x-({w}s+1/{d})\pi"
+        equation = rf"{w}s=-1/{d}+2k"
+        distractors = (-delta, delta * w, delta / w)
+    solution = rf"s={fmt_frac(delta)}"
+    return _math_choices(
+        stem_zh=rf"把 ${source}$ 的图像水平平移 $s\pi$ 个单位（向右为正），使它与 ${target}$ 的图像重合。使 $|s|$ 最小的 $s$ 是多少？",
+        stem_en=rf"Shift ${source}$ horizontally by $s\pi$ (positive to the right) to match ${target}$. Which $s$ has the smallest $|s|$?",
+        choices=tuple(map(fmt_frac, (delta, *distractors))),
+        explanation_zh=rf"平移对应 $x\mapsto x-s\pi$。由 ${relation}$，同名同频的两个函数重合时相位相差 $2\pi$ 的整数倍，即 ${equation}$，$k\in\mathbb{{Z}}$。取 $k=0$ 时 $|s|$ 最小，得 ${solution}$。",
+        explanation_en=rf"Substitute $x-s\pi$ for $x$. Using ${relation}$, match the phases modulo $2\pi$ to obtain ${equation}$ for $k\in\mathbb{{Z}}$. The smallest $|s|$ occurs at $k=0$, giving ${solution}$.",
         misc_codes=(
             "hm_trig_phase_shift_dir",
-            "hm_trig_induction_sign",
             "hm_func_shift_reflect_err",
+            "hm_trig_omega_bound_err",
         ),
-        explanation_zh=rf"先提系数 ${w}$：$y = \sin\left[{w}\left(x - \frac{{\pi}}{{{w * shift_den}}}\right)\right]$，要消去 $-\frac{{\pi}}{{{w * shift_den}}}$ 需向左平移 $\frac{{\pi}}{{{w * shift_den}}}$ 个单位（即 $x \mapsto x + \frac{{\pi}}{{{w * shift_den}}}$）。",
-        explanation_en=rf"Factor out ${w}$: $\sin({w}(x - \pi/{w * shift_den}))$, so shift left by $\pi/{w * shift_den}$.",
         steps_zh=(
-            rf"第1步（提系数 $\omega={w}$）：$\sin\left[{w}\left(x - \frac{{\pi}}{{{w * shift_den}}}\right)\right]$。",
-            rf"第2步（左加右减）：$x \mapsto x + \frac{{\pi}}{{{w * shift_den}}}$。",
-            rf"第3步（验证）：得到 $\sin({w}x)$。",
+            rf"比较相位，先用 ${relation}$。",
+            rf"令 ${equation}$，其中 $k$ 为整数。",
+            rf"比较到零的距离，取 $k=0$ 得 ${solution}$。",
         ),
     )
 
 
 def _hm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    s = rng.choice([2, 4, 6])
-    if unseen:
-        a = rng.choice([3, 4])
-        mod_sq = a * a + s * s + a * s
-        return kc_spec(
-            stem_zh=rf"已知 $|\vec{{a}}| = {a}$，$|\vec{{b}}| = {s}$，且两向量夹角为 $60^\circ$，利用模长平方公式求 $|\vec{{a}} + \vec{{b}}|$ 的值为：",
-            stem_en=rf"Given $|\vec{{a}}| = {a}$, $|\vec{{b}}| = {s}$, and angle $60^\circ$, compute $|\vec{{a}} + \vec{{b}}|$:",
-            correct_zh=rf"$\sqrt{{{mod_sq}}}$",
-            correct_en=rf"$\sqrt{{{mod_sq}}}$",
-            distractors_zh=[
-                rf"${a + s}$",
-                rf"$\sqrt{{{a * a + s * s}}}$",
-                rf"$\sqrt{{{a * a + s * s - a * s}}}$",
-            ],
-            distractors_en=[
-                rf"${a + s}$",
-                rf"$\sqrt{{{a * a + s * s}}}$",
-                rf"$\sqrt{{{a * a + s * s - a * s}}}$",
-            ],
-            misc_codes=("hm_vector_angle_origin", "hm_vec_dot_cancel_law", "hm_trig_quadrant_sign"),
-            explanation_zh=rf"先平方再开方：$|\vec{{a}}+\vec{{b}}|^2 = |\vec{{a}}|^2 + 2\vec{{a}}\cdot\vec{{b}} + |\vec{{b}}|^2 = {a}^2 + 2\cdot {a}\cdot {s}\cdot\frac{{1}}{{2}} + {s}^2 = {mod_sq}$，故模长为 $\sqrt{{{mod_sq}}}$。",
-            explanation_en=rf"$|\vec{{a}}+\vec{{b}}|^2 = {a}^2 + 2({a})({s})\cos 60^\circ + {s}^2 = {mod_sq}$.",
+    if not unseen and rng.choice((True, False)):
+        side = rng.choice((2, 4, 6, 8, 10))
+        square = side * side
+        half = square // 2
+        product = r"\overrightarrow{AB}\cdot\overrightarrow{BC}"
+        return _math_choices(
+            stem_zh=rf"等边三角形 $ABC$ 的边长为 ${side}$。求 ${product}$。",
+            stem_en=rf"An equilateral triangle $ABC$ has side length ${side}$. Find ${product}$.",
+            choices=(str(-half), str(half), str(-square), "0"),
+            misc_codes=(
+                "hm_vector_angle_origin",
+                "hm_vec_collinear_coord_err",
+                "formula_misapplied",
+            ),
+            explanation_zh=rf"$\angle ABC=60^\circ$ 对应从 $B$ 出发的两条射线。把 $\overrightarrow{{BA}}$ 反向，向量夹角变为 $120^\circ$，所以 ${product}={side}^2\cos120^\circ=-{half}$。",
+            explanation_en=rf"The interior angle at $B$ uses two rays starting at $B$. Reversing $\overrightarrow{{BA}}$ makes the angle $120^\circ$, so ${product}={side}^2\cos120^\circ=-{half}$.",
             steps_zh=(
-                r"第1步（先平方）：$|\vec{a}+\vec{b}|^2 = |\vec{a}|^2 + 2\vec{a}\cdot\vec{b} + |\vec{b}|^2$。",
-                rf"第2步（代入算点积）：${a * a} + {a * s} + {s * s} = {mod_sq}$。",
-                rf"第3步（开方取正）：$\sqrt{{{mod_sq}}}$。",
+                r"在顶点 $B$ 比较两条射线的方向。",
+                r"反向一个向量，夹角变为 $120^\circ$。",
+                rf"数量积为 $-{half}$。",
             ),
         )
-    ans = -(s * s) // 2
-    return kc_spec(
-        stem_zh=rf"在边长为 ${s}$ 的等边三角形 $ABC$ 中，注意共起点夹角，数量积 $\overrightarrow{{AB}} \cdot \overrightarrow{{BC}}$ 等于：",
-        stem_en=rf"In equilateral $\triangle ABC$ of side ${s}$, compute $\overrightarrow{{AB}} \cdot \overrightarrow{{BC}}$:",
-        correct_zh=rf"${ans}$",
-        correct_en=rf"${ans}$",
-        distractors_zh=[rf"${-ans}$", rf"${s * s}$", "$0$"],
-        distractors_en=[rf"${-ans}$", rf"${s * s}$", "$0$"],
-        misc_codes=("hm_vector_angle_origin", "hm_vec_dot_cancel_law", "hm_trig_quadrant_sign"),
-        explanation_zh=rf"把两个向量平移到同一起点。$\overrightarrow{{AB}}$ 与 $\overrightarrow{{BC}}$ 夹角为 $180^\circ - 60^\circ = 120^\circ$，故数量积为 ${s}\times {s}\cos 120^\circ = {ans}$。",
-        explanation_en=rf"Tail-to-tail angle is $120^\circ$, giving ${s}^2\cos 120^\circ = {ans}$.",
+    a, b = rng.choice(((2, 3), (3, 4), (3, 5), (4, 7), (5, 6), (6, 7), (7, 8), (7, 4)))
+    p, q = a * b, a * a + b * b
+    given = rf"|\vec u|={a},\ |\vec v|={b}"
+    if unseen:
+
+        def radical(v: int) -> str:
+            r = math.isqrt(v)
+            return str(r) if r * r == v else rf"\sqrt{{{v}}}"
+
+        target = r"|\vec u+\vec v|"
+        calc = rf"{a}^2+{b}^2+2\cdot {a}\cdot {b}\cos 60^\circ={q + p}"
+        choices = tuple(map(radical, (q + p, q - p, (a + b) ** 2, q)))
+        zh = rf"和向量的模的平方为 ${calc}$。模长非负，取算术平方根，得 ${choices[0]}$。"
+        en = rf"The squared norm of the sum is ${calc}$. The norm is nonnegative, so take the principal square root, ${choices[0]}$."
+    else:
+        target = r"|\vec u-\vec v|^2"
+        calc = rf"{a}^2+{b}^2-2\cdot {a}\cdot {b}\cos 60^\circ={q - p}"
+        choices = tuple(map(str, (q - p, q + p, (a - b) ** 2, q)))
+        zh = rf"将差向量与自身作数量积，两个交叉项均为 $-\vec u\cdot\vec v$。因此所求的模的平方为 ${calc}$。"
+        en = rf"Dot the difference with itself. Both cross terms are $-\vec u\cdot\vec v$, so the squared norm is ${calc}$."
+    return _math_choices(
+        stem_zh=rf"已知 ${given}$，两向量的夹角为 $60^\circ$。求 ${target}$。",
+        stem_en=rf"Given ${given}$ with angle $60^\circ$ between the vectors, find ${target}$.",
+        choices=choices,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=("sign_inversion", "hm_vec_collinear_coord_err", "formula_misapplied"),
         steps_zh=(
-            "第1步（平移共起点）：将 $\\overrightarrow{AB}$ 改为 $-\\overrightarrow{BA}$。",
-            "第2步（定夹角）：$\\langle\\overrightarrow{AB}, \\overrightarrow{BC}\\rangle = 120^\\circ$。",
-            rf"第3步（算数量积）：${s}^2 \cdot (-\frac{{1}}{{2}}) = {ans}$。",
+            rf"先求 $\vec u\cdot\vec v={p}\cos 60^\circ$。",
+            rf"模的平方为 ${calc}$。",
+            rf"题目要求 ${target}$，结果为 ${choices[0]}$。",
         ),
     )
 
 
 def _hm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    case = rng.choice(["sin_law", "cos_law"]) if unseen else "sin_law"
-    if unseen and case == "cos_law":
-        return kc_spec(
-            stem_zh="在 $\\triangle ABC$ 中，已知边角关系 $\\sin^2 A + \\sin^2 B - \\sin^2 C = \\sin A \\sin B$，齐次边角互化后求内角 $C$ 的度数为：",
-            stem_en="In $\\triangle ABC$, $\\sin^2 A + \\sin^2 B - \\sin^2 C = \\sin A \\sin B$. Find $\\angle C$:",
-            correct_zh="$60^\\circ$",
-            correct_en="$60^\\circ$",
-            distractors_zh=["$120^\\circ$", "$30^\\circ$", "$45^\\circ$"],
-            distractors_en=["$120^\\circ$", "$30^\\circ$", "$45^\\circ$"],
-            misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-            explanation_zh="由正弦定理齐次角化边：$a^2 + b^2 - c^2 = ab$，再由余弦定理 $\\cos C = \\frac{a^2+b^2-c^2}{2ab} = \\frac{1}{2}$，因 $C\\in(0,\\pi)$ 故 $C = 60^\\circ$。",
-            explanation_en="Law of Sines turns this into $a^2+b^2-c^2=ab$, so $\\cos C = 1/2 \\implies C=60^\\circ$.",
+    if not unseen:
+        x, y, z = rng.choice(("ABC", "ACB", "BAC", "BCA", "CAB", "CBA"))
+        a, b, c = x.lower(), y.lower(), z.lower()
+        relation = rf"{a}\cos {y}-{b}\cos {x}={c}"
+        equation = rf"\sin {x}\cos {y}-\sin {y}\cos {x}=\sin({x}+{y})"
+        product = rf"2\sin {y}\cos {x}=0"
+        return _math_choices(
+            stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，下列哪一项必然成立？",
+            stem_en=rf"In $\triangle ABC$, ${relation}$. Which statement must hold?",
+            choices=(rf"{x}=90^\circ", rf"{y}=90^\circ", rf"{z}=90^\circ", rf"{x}={y}"),
+            explanation_zh=rf"用正弦定理将三边换成对应角的正弦，约去 $2R>0$。由 $\sin {z}=\sin({x}+{y})$ 得 ${equation}$。展开右边整理得 ${product}$。因 $\sin {y}>0$，故 $\cos {x}=0$，即 ${x}=90^\circ$。",
+            explanation_en=rf"Apply the sine rule and cancel $2R>0$. Since $\sin {z}=\sin({x}+{y})$, we get ${equation}$. Expanding gives ${product}$. As $\sin {y}>0$, $\cos {x}=0$, so ${x}=90^\circ$.",
+            misc_codes=("sign_inversion", "hm_law_sine_ambiguous", "formula_misapplied"),
             steps_zh=(
-                "第1步（正弦齐次角化边）：$a^2 + b^2 - c^2 = ab$。",
-                "第2步（代入余弦定理）：$\\cos C = \\frac{ab}{2ab} = \\frac{1}{2}$。",
-                "第3步（定角）：$C = 60^\\circ$。",
+                rf"约去 $2R$，得到 ${equation}$。",
+                rf"展开整理得 ${product}$。",
+                rf"由 $\sin {y}>0$ 得 ${x}=90^\circ$。",
             ),
         )
-    k = rng.choice([2, 3])
-    if unseen:
-        return kc_spec(
-            stem_zh=rf"在 $\triangle ABC$ 中，若 $b\cos C + c\cos B = {k}a\cos A$（$a,b,c$ 为对边），齐次边化角结合 $A+B+C=\pi$ 求 $\cos A$ 的值为：",
-            stem_en=rf"In $\triangle ABC$, $b\cos C + c\cos B = {k}a\cos A$. Find $\cos A$:",
-            correct_zh=rf"$\frac{{1}}{{{k}}}$",
-            correct_en=rf"$\frac{{1}}{{{k}}}$",
-            distractors_zh=[rf"$\frac{{1}}{{{2 * k}}}$", rf"$-\frac{{1}}{{{k}}}$", rf"${k}$"],
-            distractors_en=[rf"$\frac{{1}}{{{2 * k}}}$", rf"$-\frac{{1}}{{{k}}}$", rf"${k}$"],
-            misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-            explanation_zh=rf"边化角得 $\sin B\cos C + \sin C\cos B = \sin(B+C) = \sin A = {k}\sin A\cos A$，由 $\sin A > 0$ 约去得 $\cos A = \frac{{1}}{{{k}}}$。",
-            explanation_en=rf"$\sin(B+C)=\sin A={k}\sin A\cos A \implies \cos A = 1/{k}$.",
-            steps_zh=(
-                "第1步（边化角）：$\\sin B\\cos C + \\sin C\\cos B = {k}\\sin A\\cos A$。".replace(
-                    "{k}", str(k)
-                ),
-                "第2步（两角和与内角和）：$\\sin(B+C)=\\sin(\\pi-A)=\\sin A$。",
-                rf"第3步（约去正项）：因 $\sin A > 0$，得 $\cos A = \frac{{1}}{{{k}}}$。",
+    if rng.choice((True, False)):
+        theta = rng.choice((60, 120))
+        sign = "" if theta == 60 else "-"
+        relation = rf"\sin^2 A+\sin^2 B-\sin^2 C={sign}\sin A\sin B"
+        sides = rf"a^2+b^2-c^2={sign}ab"
+        result = rf"\cos C={sign}\frac{{1}}{{2}}"
+        return _math_choices(
+            stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，角 $C$ 是多少度？",
+            stem_en=rf"In $\triangle ABC$, ${relation}$. How many degrees is $C$?",
+            choices=tuple(map(str, (theta, 180 - theta, 90, 30))),
+            explanation_zh=rf"由正弦定理，两边同乘 $(2R)^2$ 得 ${sides}$。因 $2ab>0$，由余弦定理得 ${result}$，故 $C={theta}^\circ$。",
+            explanation_en=rf"Use the sine rule and multiply by $(2R)^2$ to get ${sides}$. Since $2ab>0$, the cosine rule gives ${result}$, hence $C={theta}^\circ$.",
+            misc_codes=(
+                "hm_trig_quadrant_sign",
+                "hm_law_cos_sign_or_2ab_err",
+                "formula_misapplied",
             ),
         )
-    return kc_spec(
-        stem_zh="在 $\\triangle ABC$ 中，已知 $a\\cos B - b\\cos A = c$，利用正弦定理齐次边化角并结合 $A+B+C=\\pi$ 化简可推出哪个角必为直角？",
-        stem_en="In $\\triangle ABC$, if $a\\cos B - b\\cos A = c$, which angle must be $90^\\circ$?",
-        correct_zh="$A = 90^\\circ$",
-        correct_en="$A = 90^\\circ$",
-        distractors_zh=[
-            "$C = 90^\\circ$",
-            "$B = 90^\\circ$",
-            "等腰三角形但不一定是直角三角形",
-        ],
-        distractors_en=[
-            "$C = 90^\\circ$",
-            "$B = 90^\\circ$",
-            "Isosceles but not right triangle",
-        ],
-        misc_codes=("hm_trig_induction_sign", "hm_trig_quadrant_sign", "formula_misapplied"),
-        explanation_zh="边化角得 $\\sin A\\cos B - \\sin B\\cos A = \\sin C = \\sin(A+B) = \\sin A\\cos B + \\cos A\\sin B$，移项合并得 $2\\sin B\\cos A = 0$，因 $\\sin B > 0$ 故 $\\cos A = 0 \\implies A = 90^\\circ$。",
-        explanation_en="Using $\\sin C = \\sin(A+B)$ yields $2\\sin B\\cos A = 0 \\implies A = 90^\\circ$.",
-        steps_zh=(
-            "第1步（正弦齐次边化角）：$\\sin A\\cos B - \\sin B\\cos A = \\sin C$。",
-            "第2步（替换 $\\sin C$）：$\\sin C = \\sin(A+B) = \\sin A\\cos B + \\cos A\\sin B$。",
-            "第3步（定号）：$2\\sin B\\cos A = 0 \\implies A = 90^\\circ$。",
-        ),
+    k = rng.choice((2, 3, 4, 5))
+    relation = rf"b\cos C+c\cos B={k}a\cos A"
+    lhs = r"2R\sin(B+C)=2R\sin A=a"
+    return _math_choices(
+        stem_zh=rf"在 $\triangle ABC$ 中，若 ${relation}$，求 $\cos A$。",
+        stem_en=rf"In $\triangle ABC$, ${relation}$. Find $\cos A$.",
+        choices=tuple(fmt_frac(Fraction(x, y)) for x, y in ((1, k), (-1, k), (1, 2 * k), (1, 1))),
+        explanation_zh=rf"由正弦定理与和角公式，左边化为 ${lhs}$。因此 $a={k}a\cos A$，约去 $a>0$，得 $\cos A=1/{k}$。",
+        explanation_en=rf"The sine rule and the angle addition identity reduce the left side to ${lhs}$. Hence $a={k}a\cos A$. Cancel $a>0$ to get $\cos A=1/{k}$.",
+        misc_codes=("sign_inversion", "hm_law_cos_sign_or_2ab_err", "coefficient_dropped"),
     )
 
 
 def _hm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13), (6, 8, 10)])
+    x, y, c = rng.choice([(3, 4, 5), (5, 12, 13), (6, 8, 10)])
+    sx, sy = rng.choice([(1, 1), (1, -1), (-1, 1), (-1, -1)])
+    a, b = x * sx, y * sy
+    stem = rf"$z={a}{b:+d}i$"
+    conj = rf"$\bar{{z}}={a}{-b:+d}i$"
+    norm = rf"$\lvert z\rvert=\sqrt{{{x}^2+{y}^2}}={c}$"
+    steps = (
+        "关于实轴反射，只改变纵坐标的符号。",
+        "代数形式中的虚部是实系数。",
+        "把实部与虚部的平方相加，再取算术平方根。",
+    )
     if unseen:
-        return kc_spec(
-            stem_zh=rf"已知复数 $z = {a} - {b}i$（$i$ 为虚数单位），求共轭复数 $\bar{{z}}$ 的虚部及 $|z|$ 的值分别是：",
-            stem_en=rf"For complex number $z = {a} - {b}i$, find the imaginary part of $\bar{{z}}$ and modulus $|z|$:",
-            correct_zh=rf"虚部为 ${b}$，$|z| = {c}$",
-            correct_en=rf"Imaginary part ${b}$, $|z| = {c}$",
-            distractors_zh=[
-                rf"虚部为 ${b}i$，$|z| = {c}$",
-                rf"虚部为 $-{b}$，$|z| = {c * c}$",
-                rf"虚部为 ${b}$，$|z| = {c * c}$",
-            ],
-            distractors_en=[
-                rf"Imaginary part ${b}i$, $|z| = {c}$",
-                rf"Imaginary part $-{b}$, $|z| = {c * c}$",
-                rf"Imaginary part ${b}$, $|z| = {c * c}$",
-            ],
+        return _math_choices(
+            stem_zh=rf"已知 {stem}。求有序数对 $(\operatorname{{Im}}\bar{{z}},\lvert z\rvert)$，第一项表示共轭复数的虚部。",
+            stem_en=rf"Given {stem}, find the ordered pair $(\operatorname{{Im}}\bar{{z}},\lvert z\rvert)$. The first entry is the imaginary part of the conjugate.",
+            choices=(f"({-b},{c})", f"({-b}i,{c})", f"({b},{c})", f"({-b},{c * c})"),
             misc_codes=(
-                "hm_complex_mod_vs_square",
                 "hm_complex_imag_part_with_i",
-                "sign_inversion",
+                "hm_complex_div_conj_sign",
+                "hm_complex_mod_vs_square",
             ),
-            explanation_zh=rf"$\bar{{z}} = {a} + {b}i$ 虚部是不带 $i$ 的实数 ${b}$；模长 $|z| = \sqrt{{{a}^2 + (-{b})^2}} = {c}$（记得开方）。",
-            explanation_en=rf"$\bar{{z}}={a}+{b}i$ has imaginary part ${b}$ (real scalar); $|z| = \sqrt{{{a}^2+{b}^2}} = {c}$.",
-            steps_zh=(
-                rf"第1步（写共轭复数）：实部不变虚部反号得 $\bar{{z}} = {a} + {b}i$。",
-                rf"第2步（读虚部）：虚部为纯实数 ${b}$（不带 $i$）。",
-                rf"第3步（算模长）：$|z| = \sqrt{{{a}^2 + {b}^2}} = {c}$。",
-            ),
+            explanation_zh=rf"由 {conj} 读出虚部 ${-b}$。模是到原点的距离，{norm}。",
+            explanation_en=rf"The conjugate {conj} has imaginary part ${-b}$. The distance to the origin is {norm}.",
+            steps_zh=steps,
         )
-    return kc_spec(
-        stem_zh=rf"已知复数 $z = -{a} + {b}i$ 在复平面内对应点 $Z$，则共轭复数 $\bar{{z}}$ 对应的点与模长 $|z|$ 分别是：",
-        stem_en=rf"Complex number $z = -{a} + {b}i$ corresponds to point $Z$. Find the point for $\bar{{z}}$ and $|z|$:",
-        correct_zh=rf"$(-{a}, -{b})$，$|z| = {c}$",
-        correct_en=rf"$(-{a}, -{b})$, $|z| = {c}$",
-        distractors_zh=[
-            rf"$({a}, {b})$，$|z| = {c}$",
-            rf"$(-{a}, -{b})$，$|z| = {c * c}$",
-            rf"$({a}, -{b})$，$|z| = {c}$",
-        ],
-        distractors_en=[
-            rf"$({a}, {b})$, $|z| = {c}$",
-            rf"$(-{a}, -{b})$, $|z| = {c * c}$",
-            rf"$({a}, -{b})$, $|z| = {c}$",
-        ],
-        misc_codes=("hm_complex_mod_vs_square", "hm_complex_imag_part_with_i", "sign_inversion"),
-        explanation_zh=rf"共轭复数与原复数关于实轴（$x$ 轴）对称，故 $\bar{{z}} = -{a} - {b}i$ 对应点 $(-{a}, -{b})$；模长 $|z| = \sqrt{{(-{a})^2 + {b}^2}} = {c}$。",
-        explanation_en=rf"Conjugate reflects across the real axis to $(-{a}, -{b})$, and $|z| = {c}$.",
-        steps_zh=(
-            rf"第1步（共轭实轴对称）：$\bar{{z}} = -{a} - {b}i \leftrightarrow (-{a}, -{b})$。",
-            rf"第2步（模长开方）：$\sqrt{{(-{a})^2 + {b}^2}} = {c}$。",
-            rf"第3步（核对）：不要漏开根号成 ${c * c}$。",
-        ),
+
+    def pair(p, q, r):
+        return rf"({p},{q}),\ {r}"
+
+    return _math_choices(
+        stem_zh=rf"已知 {stem}。依次写出 $\bar{{z}}$ 在复平面中的坐标和原复数的模。",
+        stem_en=rf"Given {stem}, find the coordinates of $\bar{{z}}$ in the complex plane and the modulus of $z$, in that order.",
+        choices=(pair(a, -b, c), pair(-a, -b, c), pair(a, b, c), pair(a, -b, c * c)),
+        misc_codes=("sign_inversion", "hm_complex_div_conj_sign", "hm_complex_mod_vs_square"),
+        explanation_zh=rf"关于实轴反射后，{conj} 对应点 $({a},{-b})$。反射保持到原点的距离，{norm}。",
+        explanation_en=rf"Reflection across the real axis gives {conj}, at $({a},{-b})$. This preserves distance to the origin, so {norm}.",
+        steps_zh=steps,
     )
 
 
 def _hm_u06_t04_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    k = rng.choice((2, 3, 4))
+    sign, opposite = rng.choice((("+", "-"), ("-", "+")))
     if unseen:
-        k = rng.choice([2, 3, 4])
-        # (2k + ki) / (1 + 2i) -> (2k + ki)(1 - 2i) / 5 = (4k - 3ki) / 5
-        re_num = 4 * k
-        im_num = -3 * k
-        return kc_spec(
-            stem_zh=rf"复数除法实数化运算：计算 $\frac{{{2 * k} + {k}i}}{{1 + 2i}}$ 的标准 $a + bi$ 形式结果是：",
-            stem_en=rf"Compute $\frac{{{2 * k} + {k}i}}{{1 + 2i}}$ in standard $a + bi$ form:",
-            correct_zh=rf"${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$",
-            correct_en=rf"${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$",
-            distractors_zh=[
-                rf"${fmt_frac(Fraction(re_num, 3))} - {fmt_frac(Fraction(-im_num, 3))}i$",
-                rf"${fmt_frac(Fraction(re_num, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-                rf"${fmt_frac(Fraction(0, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-            ],
-            distractors_en=[
-                rf"${fmt_frac(Fraction(re_num, 3))} - {fmt_frac(Fraction(-im_num, 3))}i$",
-                rf"${fmt_frac(Fraction(re_num, 5))} + {fmt_frac(Fraction(-im_num, 5))}i$",
-                rf"$0 + {fmt_frac(Fraction(-im_num, 5))}i$",
-            ],
-            misc_codes=(
-                "hm_complex_div_conj_sign",
-                "hm_complex_imag_part_with_i",
-                "hm_complex_mod_vs_square",
-            ),
-            explanation_zh=rf"分子分母同乘共轭复数 $1 - 2i$，分母为 $1^2 + 2^2 = 5$（切勿算成 $1-4=-3$），分子 $({2 * k} + {k}i)(1 - 2i) = {re_num} - {-im_num}i$。",
-            explanation_en=rf"Multiply by $1-2i$: denominator is $1^2+2^2=5$, numerator is ${re_num}-{-im_num}i$.",
-            steps_zh=(
-                "第1步（乘共轭）：分子分母同乘 $1 - 2i$。",
-                "第2步（算分母）：$(1+2i)(1-2i) = 1^2 + 2^2 = 5$。",
-                rf"第3步（化简）：${fmt_frac(Fraction(re_num, 5))} - {fmt_frac(Fraction(-im_num, 5))}i$。",
-            ),
+        expr = rf"\frac{{{2 * k}{sign}{k}i}}{{1{sign}2i}}"
+        conjugate = f"1{opposite}2i"
+        real = fmt_frac(Fraction(4 * k, 5))
+        imag = fmt_frac(Fraction(3 * k, 5))
+        value = f"{real}{opposite}{imag}i"
+        options = (
+            value,
+            f"{real}{sign}{imag}i",
+            f"{4 * k}{opposite}{3 * k}i",
+            f"{imag}{opposite}{real}i",
         )
-    a = rng.choice([2, 3, 4])
-    # (a + ai) / (1 - i) = a(1+i)^2 / 2 = a(2i)/2 = ai
-    return kc_spec(
-        stem_zh=rf"计算复数商 $\frac{{{a} + {a}i}}{{1 - i}}$（分子分母同乘分母共轭复数）的结果是：",
-        stem_en=rf"Evaluate $\frac{{{a} + {a}i}}{{1 - i}}$ by multiplying numerator and denominator by the conjugate:",
-        correct_zh=rf"${a}i$",
-        correct_en=rf"${a}i$",
-        distractors_zh=[rf"$-{a}i$", rf"${a}$", rf"${a} + {a}i$"],
-        distractors_en=[rf"$-{a}i$", rf"${a}$", rf"${a} + {a}i$"],
-        misc_codes=(
-            "hm_complex_div_conj_sign",
-            "hm_complex_imag_part_with_i",
-            "hm_complex_mod_vs_square",
-        ),
-        explanation_zh=rf"同乘共轭复数 $1 + i$：分母 $(1-i)(1+i)=1^2+1^2=2$，分子 ${a}(1+i)^2 = {a}(2i)$，相除得 ${a}i$。",
-        explanation_en=rf"Multiply by $1+i$: $\frac{{{a}(1+i)^2}}{{1^2+1^2}} = \frac{{{2 * a}i}}{{2}} = {a}i$.",
-        steps_zh=(
-            "第1步（乘共轭）：同乘 $1 + i$。",
-            "第2步（分母实数化）：$1^2 + 1^2 = 2$。",
-            rf"第3步（分子展开约分）：${a}(2i)/2 = {a}i$。",
-        ),
+        denominator = 5
+        numerator = f"{4 * k}{opposite}{3 * k}i"
+        codes = ("hm_complex_div_conj_sign", "coefficient_dropped", "hm_complex_imag_part_with_i")
+    else:
+        expr = rf"\frac{{{k}+{k}i}}{{1{sign}i}}"
+        conjugate = f"1{opposite}i"
+        value = str(k) if sign == "+" else f"{k}i"
+        other = f"{k}i" if sign == "+" else str(k)
+        denominator = 2
+        numerator = str(2 * k) if sign == "+" else f"{2 * k}i"
+        options = (value, other, f"-{value}", numerator)
+        codes = ("hm_complex_div_conj_sign", "sign_inversion", "coefficient_dropped")
+    return _math_choices(
+        stem_zh=rf"计算复数商 ${expr}$，将结果写成代数形式。",
+        stem_en=rf"Write the quotient ${expr}$ in standard complex form.",
+        choices=options,
+        explanation_zh=rf"分母非零。分子分母同乘分母的共轭 ${conjugate}$ 后，分母为 ${denominator}$，分子为 ${numerator}$。所以商为 ${value}$。代回时乘以原分母即可核对。",
+        explanation_en=rf"The denominator is nonzero. Multiply top and bottom by its conjugate ${conjugate}$. The denominator becomes ${denominator}$ and the numerator becomes ${numerator}$, so the quotient is ${value}$. Check by multiplying by the original denominator.",
+        misc_codes=codes,
+        steps_zh=("确认分母非零。", "用共轭将分母化为正实数。", "实部与虚部都要除以新的分母。"),
     )
 
 
 def _hm_u07_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        k = rng.choice([1, 2])
-        s1, s2, h = k * k, 4 * k * k, 6
-        geom = int(math.isqrt(s1 * s2))
-        vol = h * (s1 + s2 + geom) // 3
-        return kc_spec(
-            stem_zh=rf"正四棱台的上底面面积 $S_1 = {s1}$，下底面面积 $S_2 = {s2}$，高 $h = {h}$，利用棱台体积公式 $V = \frac{{1}}{{3}}h(S_1 + S_2 + \sqrt{{S_1 S_2}})$ 求其体积：",
-            stem_en=rf"A frustum has top area $S_1={s1}$, bottom area $S_2={s2}$, and height $h={h}$. Find its volume:",
-            correct_zh=rf"${vol}$",
-            correct_en=rf"${vol}$",
-            distractors_zh=[
-                rf"${h * (s1 + s2) // 2}$",
-                rf"${h * (s1 + s2) // 3}$",
-                rf"${h * (s1 + s2 + geom)}$",
-            ],
-            distractors_en=[
-                rf"${h * (s1 + s2) // 2}$",
-                rf"${h * (s1 + s2) // 3}$",
-                rf"${h * (s1 + s2 + geom)}$",
-            ],
+        p, q, h = rng.choice(((1, 2, 6), (2, 4, 6), (2, 3, 6), (2, 6, 12), (3, 5, 12)))
+        a, b, g = p * p, q * q, p * q
+        result = h * (a + b + g) // 3
+        return _math_choices(
+            stem_zh=rf"正四棱台的上底面积为 ${a}$，下底面积为 ${b}$，高为 ${h}$。求体积。",
+            stem_en=rf"A frustum of a regular square pyramid has base areas ${a}$ and ${b}$ and height ${h}$. Find its volume.",
+            choices=(str(result), str(h * (a + b) // 3), str(h * (a + b) // 2), str(3 * result)),
             misc_codes=(
                 "hm_solid_cone_frustum_slant",
-                "hm_radian_deg_mix_formula",
-                "hm_oblique_draw_area_ratio",
+                "domain_boundary_omitted",
+                "formula_misapplied",
             ),
-            explanation_zh=rf"代入棱台体积公式：$V = \frac{{1}}{{3}}\times {h}({s1} + {s2} + \sqrt{{{s1}\cdot {s2}}}) = 2({s1 + s2 + geom}) = {vol}$。",
-            explanation_en=rf"$V = \frac{{1}}{{3}}({h})({s1}+{s2}+{geom}) = {vol}$.",
+            explanation_zh=rf"两底面积的几何平均数为 $\sqrt{{{a}\times {b}}}={g}$，所以 $V=\frac{{{h}}}{{3}}({a}+{g}+{b})={result}$。",
+            explanation_en=rf"The geometric mean of the areas is $\sqrt{{{a}\times {b}}}={g}$. The volume is $V=\frac{{{h}}}{{3}}({a}+{g}+{b})={result}$.",
             steps_zh=(
-                rf"第1步（算几何平均项）：$\sqrt{{S_1 S_2}} = {geom}$。",
-                rf"第2步（代入台体公式）：$\frac{{1}}{{3}} \times {h} \times ({s1}+{s2}+{geom})$。",
-                rf"第3步（求值）：$V = {vol}$。",
+                "确认高度是两底面间的垂直距离。",
+                "由两底面积的乘积求几何平均数。",
+                "将三项相加，再乘高并除以三。",
             ),
         )
-    scale = rng.choice([1, 2])
-    r, h, l_slant = 3 * scale, 4 * scale, 5 * scale
-    lat = r * l_slant
-    deg = round(360 * r / l_slant)
-    return kc_spec(
-        stem_zh=rf"圆锥底面半径 $r = {r}$，高 $h = {h}$，则该圆锥侧面展开扇形的面积与圆心角度数分别是：",
-        stem_en=rf"A right cone has base radius $r={r}$ and height $h={h}$. Find its lateral surface area and sector central angle:",
-        correct_zh=rf"侧面积 ${lat}\pi$，圆心角 ${deg}^\circ$",
-        correct_en=rf"Lateral area ${lat}\pi$, central angle ${deg}^\circ$",
-        distractors_zh=[
-            rf"侧面积 ${r * h}\pi$，圆心角 ${deg}^\circ$",
-            rf"侧面积 ${lat}\pi$，圆心角 ${180}^\circ$",
-            rf"侧面积 ${2 * lat}\pi$，圆心角 ${deg}^\circ$",
-        ],
-        distractors_en=[
-            rf"Lateral area ${r * h}\pi$, central angle ${deg}^\circ$",
-            rf"Lateral area ${lat}\pi$, central angle $180^\circ$",
-            rf"Lateral area ${2 * lat}\pi$, central angle ${deg}^\circ$",
-        ],
-        misc_codes=(
-            "hm_solid_cone_frustum_slant",
-            "hm_radian_deg_mix_formula",
-            "hm_oblique_draw_area_ratio",
+    r, slant = rng.choice(((3, 5), (6, 10), (4, 5), (2, 3), (5, 8)))
+    h2 = slant * slant - r * r
+    h = math.isqrt(h2)
+    height = str(h) if h * h == h2 else rf"\sqrt{{{h2}}}"
+    using_h = str(r * h) if h * h == h2 else rf"{r}{height}"
+    lat, angle = r * slant, 360 * r // slant
+
+    def pair(area: str, deg: int) -> str:
+        return rf"({area}\pi,{deg}^\circ)"
+
+    return _math_choices(
+        stem_zh=rf"圆锥底面半径为 ${r}$，高为 ${height}$。沿母线剪开侧面并展成扇形，按顺序写出扇形面积和圆心角。",
+        stem_en=rf"A right cone has radius ${r}$ and height ${height}$. Unroll its lateral surface into a sector. Find the sector area and central angle, in that order.",
+        choices=(
+            pair(str(lat), angle),
+            pair(using_h, angle),
+            pair(str(lat), 360 - angle),
+            pair(str(lat + r * r), angle),
         ),
-        explanation_zh=rf"母线 $l = \sqrt{{r^2+h^2}} = {l_slant}$（勿用高 $h={h}$ 代母线），侧面积 $\pi rl = {lat}\pi$；用弧度表示圆心角 $\theta$，弧长等于底面周长 $2\pi r = \theta\cdot l$ 得圆心角 $\frac{{r}}{{l}}\times 360^\circ = {deg}^\circ$。",
-        explanation_en=rf"Slant $l=\sqrt{{r^2+h^2}}={l_slant}$, lateral area $\pi rl={lat}\pi$, central angle $(r/l)360^\circ={deg}^\circ$.",
+        misc_codes=("hm_solid_cone_frustum_slant", "formula_misapplied", "domain_boundary_omitted"),
+        explanation_zh=rf"扇形半径是圆锥母线长 $l=\sqrt{{{r}^2+{h2}}}={slant}$，弧长等于底面周长 $2\pi\times {r}$。扇形面积为 $\pi rl={lat}\pi$，圆心角为 $360^\circ\times {r}/{slant}={angle}^\circ$。",
+        explanation_en=rf"The sector radius is the slant height $l=\sqrt{{{r}^2+{h2}}}={slant}$ and the arc length is the base circumference $2\pi\times {r}$. The area is $\pi rl={lat}\pi$ and the angle is $360^\circ\times {r}/{slant}={angle}^\circ$.",
         steps_zh=(
-            rf"第1步（算母线）：$l = \sqrt{{{r}^2 + {h}^2}} = {l_slant}$。",
-            rf"第2步（算侧面积）：$S_{{\text{{侧}}}} = \pi r l = {lat}\pi$。",
-            rf"第3步（求扇形圆心角）：$\frac{{{r}}}{{{l_slant}}}\times 360^\circ = {deg}^\circ$。",
+            "由底面半径和垂直高求母线长。",
+            "用半径乘弧长再除以二，求扇形面积。",
+            "用弧长与整圆周长之比确定圆心角。",
         ),
     )
 

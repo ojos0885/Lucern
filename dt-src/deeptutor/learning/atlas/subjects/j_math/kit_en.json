@@ -173,6 +173,141 @@
         "noBisect": "The parallel need not bisect the angle",
         "half": "The two half angles add to 90°"
       }
+    },
+    "math_func_linear_quad_inv_v1": {
+      "labels": [
+        "Parameter",
+        "Height",
+        "Point x"
+      ],
+      "texts": {
+        "head title, h1": "Coordinates and graphs",
+        ".kit-sub": "Choose a point, a straight line, a quadratic or a reciprocal curve.",
+        "svg.ve-svg title": "Points and function graphs",
+        "svg.ve-svg desc": "Compare distances to the axes, the y-intercept, the vertex and the area of a rectangle.",
+        "figcaption": "Use the sliders to measure distances to the axes or see what happens as the coefficient passes through zero.",
+        ".ve-cap li": [
+          "The distances to the x-axis and y-axis are |y| and |x|, respectively. A point on an axis has zero distance to that axis.",
+          "For y = kx + b, increasing x by 1 changes y by k. If k = 0, the function is constant.",
+          "For y = ax² + c, compare the two endpoints of the shaded interval [−1, 1] with x = 0. When a = 0 there is no parabola or vertex.",
+          "For y = k/x, x cannot be zero. For nonzero k the rectangle has area |k|. For k = 0 the graph is the x-axis with a hole at the origin."
+        ],
+        ".lk-seg button": [
+          "Point",
+          "Linear",
+          "Quadratic",
+          "Reciprocal"
+        ],
+        "#fn-scale": "Each grid square is 1 unit wide and 1 unit high."
+      },
+      "aria": {
+        "svg.ve-svg": "Cartesian plane with equal axis scales",
+        "#fn-tab": "Choose a point or graph",
+        "#fn-k": "Change the x-coordinate or coefficient",
+        "#fn-b": "Change the y-coordinate or constant term",
+        "#fn-u": "Move the point along the positive x branch"
+      },
+      "terms": {
+        "horizontal": "x-coordinate",
+        "vertical": "y-coordinate",
+        "slope": "Slope k",
+        "leading": "Coefficient a",
+        "constant": "Constant",
+        "intercept": "Intercept b",
+        "coefficient": "Coefficient k",
+        "vertex": "Vertex",
+        "open": "Origin excluded",
+        "point": "Point x",
+        "toX": "To x-axis",
+        "toY": "To y-axis",
+        "noQuad": "Constant function. No vertex.",
+        "noInv": "The graph has a hole at the origin. This is not inverse variation.",
+        "rise": "For Δx = 1, Δy = ",
+        "area": "Rectangle area",
+        "bounds": "On [−1, 1]",
+        "up": "Opens up",
+        "down": "Opens down",
+        "quadrants1": "Quadrants I and III",
+        "quadrants2": "Quadrants II and IV"
+      }
+    },
+    "math_stat_prob_tree_v1": {
+      "labels": [
+        "Balls n",
+        "Target sum",
+        "Replace the first ball"
+      ],
+      "texts": {
+        "head title, h1": "Two draws and a box plot",
+        ".kit-sub": "Draw one ball at a time from balls numbered 1 to n. Compare the probability of a given sum S with and without replacement.",
+        "svg.ve-svg title": "Five-number summary of the ball labels",
+        "svg.ve-svg desc": "Each dot is a ball number. The box spans the lower to upper quartiles, with a vertical line at the median.",
+        "figcaption": "The plot uses all ball numbers. Replacing a drawn ball changes the outcome table only.",
+        ".ve-cap li": [
+          "Each available ball is equally likely. There are n² ordered pairs with replacement. Remove the diagonal without replacement, leaving n(n−1).",
+          "Divide the number of hits by the number of possible outcomes. Changing n resets the target to n+1. Try a target of 2.",
+          "Order the labels. For an odd count, leave out the central value. The medians of the two halves are the lower and upper quartiles.",
+          "The box width is the interquartile range. For population variance, divide the sum of squared deviations from the mean by n."
+        ],
+        "#sp-desc": "Rows show the first draw and columns the second. Cells show sums. Bold outlines mark hits and × marks impossible pairs.",
+        "#sp-head": "All ball numbers"
+      },
+      "aria": {
+        "svg.ve-svg": "Box plot of the numbers 1 to n",
+        "#sp-n": "Number of balls",
+        "#sp-t": "Target sum of the two numbers",
+        "#sp-rep": "Replace the ball after the first draw",
+        "#sp-grid": "Ordered outcomes of two draws"
+      },
+      "terms": {
+        "mean": "Mean",
+        "iqr": "IQR",
+        "variance": "Population variance",
+        "allowed": "A repeated label is possible.",
+        "same": "is on the diagonal and cannot count.",
+        "odd": "For an odd sum all hits are off the diagonal."
+      }
+    },
+    "math_cong_transform_v1": {
+      "labels": [
+        "Parameter t"
+      ],
+      "texts": {
+        "head title, h1": "Congruence and transformations",
+        ".kit-sub": "Test two sides and a non-included angle, a shortest path, and a rotation.",
+        "svg.ve-svg title": "Congruence and transformations",
+        "svg.ve-svg desc": "Compare ray intersections, reflected paths and corresponding segments under rotation.",
+        "figcaption": "Switch models and vary t. Compare the possible vertices and segment lengths.",
+        ".ve-cap li": [
+          "Keep AB and the rightward ray from B fixed. Exclude B itself. Draw a circle centered at A with radius R = 100 + t. Count the triangles at t = 8, 45 and 80.",
+          "Two valid intersections give equal sides AB and AC and the same non-included angle B, yet different third sides. SSA alone cannot guarantee congruence.",
+          "Reflect A across L to get A′. The path is shortest when P lies between A′ and B. Move t toward 45 from either side.",
+          "The triangle with C′ and D′ turns clockwise as t increases. At every setting a 90° counterclockwise turn about O maps A to B and C′ to D′. Thus AC′ = BD′."
+        ],
+        ".lk-seg button": [
+          "SSA",
+          "Path",
+          "Rotation"
+        ]
+      },
+      "aria": {
+        "svg.ve-svg": "SSA, reflection and rotation",
+        "#cg-mode": "Choose a geometry model",
+        "#cg-rot": "Construction parameter t"
+      },
+      "terms": {
+        "triangles": "Triangles",
+        "ssa": [
+          "The radius is less than the perpendicular distance. The circle misses the ray.",
+          "The circle touches the ray at H, giving exactly one triangle.",
+          "AC₁ = AC₂ but BC₁ ≠ BC₂. The two triangles are not congruent.",
+          "The left intersection is B itself. This would give a degenerate triangle, so only the right intersection counts.",
+          "The left intersection is behind B, outside the ray. Only the right intersection counts."
+        ],
+        "best": "P lies on both segment A′B and line L. The total length is minimal.",
+        "extra": "Extra distance above the minimum ≈ ",
+        "turn": "The pairs OA and OB, OC′ and OD′ remain equal in length, as do the two included angles."
+      }
     }
   }
 }

@@ -27,8 +27,8 @@
       ],
       "misconception_codes": [
         "jm_pow_add_vs_mul",
-        "jm_pow_neg_base_paren",
-        "formula_misapplied"
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -68,8 +68,9 @@
       ],
       "misconception_codes": [
         "jm_pow_add_vs_mul",
-        "jm_pow_neg_base_paren",
-        "sign_inversion"
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_pow_neg_base_paren"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -111,8 +112,9 @@
       ],
       "misconception_codes": [
         "jm_pow_add_vs_mul",
+        "formula_misapplied",
         "jm_pow_neg_base_paren",
-        "formula_misapplied"
+        "jm_frac_div_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -152,8 +154,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_zero_neg_exp_base_zero",
-        "jm_pow_neg_base_paren",
-        "sign_inversion"
+        "sign_inversion",
+        "formula_misapplied",
+        "jm_frac_div_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -192,8 +195,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_zero_neg_exp_base_zero",
+        "sign_inversion",
         "jm_abs_neg_sign_drop",
-        "sign_inversion"
+        "jm_pow_neg_base_paren"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -234,8 +238,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_sci_notation_mantissa",
-        "jm_zero_neg_exp_base_zero",
-        "sign_inversion"
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_zero_neg_exp_base_zero"
       ],
       "verifier_binding": {
         "plugin": "math_school",

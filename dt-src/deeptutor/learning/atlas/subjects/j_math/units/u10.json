@@ -36,7 +36,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 2.0
+          "k": 2.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -78,7 +79,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.48
+          "k": -3.48,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -118,7 +120,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.35
+          "k": -3.35,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -805,7 +808,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.22
+          "k": -3.22,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"

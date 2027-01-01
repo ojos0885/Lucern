@@ -18,128 +18,185 @@ from ..shell import (
 
 
 def _build_hmath_trig_wave(params: dict[str, Any]) -> str:
-    amp = _safe_float(params.get("A", 2.0), 2.0, lo=0.5, hi=3.0)
-    omega = _safe_float(params.get("omega", 2.0), 2.0, lo=0.5, hi=4.0)
-    phi = _safe_float(params.get("phi", 1.05), 1.05, lo=-3.14, hi=3.14)
-    path_mode = _safe_str(params.get("path"), "shift_first")
-    if path_mode not in ("shift_first", "scale_first"):
-        path_mode = "shift_first"
-    seg_path = _seg_group(
+    from .j_math import _math_script
+
+    amp = round(100 * _safe_float(params.get("A"), 2, lo=0.5, hi=3)) / 100
+    omega = round(10 * _safe_float(params.get("omega"), 2, lo=0.5, hi=4)) / 10
+    phi = round(100 * _safe_float(params.get("phi"), 1.05, lo=-3.14, hi=3.14)) / 100
+    mode = "scale_first" if params.get("path") == "scale_first" else "shift_first"
+    paths = _seg_group(
         "tw-path",
-        "切换平移伸缩顺序",
-        [("shift_first", "路径A: 先平移再伸缩"), ("scale_first", "路径B: 先伸缩再平移")],
-        path_mode,
+        "选择变换顺序",
+        [("shift_first", "先平移"), ("scale_first", "先伸缩")],
+        mode,
     )
-    body = f"""<section class="ctrl-bar">
-  <label for="tw-a">振幅 <i class="lk-var">A</i>: <strong id="tw-av">{amp:.1f}</strong>
-    <input id="tw-a" class="lk-slider" type="range" min="5" max="30" value="{int(round(amp * 10))}" aria-label="调节振幅 A">
+    style = """<style>
+#tw-panel label{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;
+  flex:1 1 128px;gap:4px;min-width:0;font-variant-numeric:tabular-nums}
+#tw-panel .lk-slider{grid-column:1/-1;width:100%;margin:4px 0;min-width:0}
+#tw-panel .lk-seg{flex-wrap:wrap;gap:2px}
+#tw-kpi .lk-kpi{white-space:normal;max-width:100%;flex-wrap:wrap}
+#tw-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:8px 0;font-size:13px}
+#tw-key span{display:inline-flex;align-items:center;gap:6px}
+#tw-key span::before{content:"";width:22px;border-top:2px dashed}
+#tw-base-lbl{color:var(--text-2)}
+#tw-mid-lbl{color:var(--info)}
+#tw-key #tw-target-lbl{color:var(--accent)}
+#tw-key #tw-target-lbl::before{border-top:3px solid}
+#tw-readout{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:6px;font-variant-numeric:tabular-nums}
+#tw-readout span{white-space:nowrap}
+#tw-readout strong{color:var(--accent)}
+#tw-order{margin:6px 0;font-size:14px;line-height:1.55}
+@media(max-width:520px){.frame:not(.lk-expanded) .ve-svg text{font-size:25px}}
+</style>"""
+    body = f"""<section class="ctrl-bar" id="tw-panel">
+  <label for="tw-a">振幅 A <strong id="tw-av">{amp:.2f}</strong>
+    <input id="tw-a" class="lk-slider" type="range" min="0.5" max="3" step="0.01" value="{amp:.2f}" aria-label="调整振幅">
   </label>
-  <label for="tw-w">角频率 &omega;: <strong id="tw-wv">{omega:.1f}</strong>
-    <input id="tw-w" class="lk-slider" type="range" min="5" max="40" value="{int(round(omega * 10))}" aria-label="调节角频率 ω">
+  <label for="tw-w">角频率 ω <strong id="tw-wv">{omega:.1f}</strong>
+    <input id="tw-w" class="lk-slider" type="range" min="0.5" max="4" step="0.1" value="{omega:.1f}" aria-label="调整角频率">
   </label>
-  <label for="tw-p">初相 &phi;: <strong id="tw-pv">{phi:.2f}</strong>
-    <input id="tw-p" class="lk-slider" type="range" min="-314" max="314" value="{int(round(phi * 100))}" aria-label="调节初相 φ">
+  <label for="tw-p">初相 φ <strong id="tw-pv">{phi:.2f}</strong>
+    <input id="tw-p" class="lk-slider" type="range" min="-3.14" max="3.14" step="0.01" value="{phi:.2f}" aria-label="调整初相，单位为弧度">
   </label>
-  {seg_path}
-  <button type="button" id="tw-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+  {paths}
+  <button type="button" id="tw-reset" data-go="reset" aria-label="重置参数和变换顺序">重置</button>
 </section>
-<div class="lk-kpi-bar">
-  <span class="lk-kpi" id="tw-eq">y = A sin(ωx + φ)</span>
-  <span class="lk-kpi" id="tw-period">周期 T=2π/ω | 伸缩后平移=−φ/ω</span>
+<div class="lk-kpi-bar" id="tw-kpi">
+  <span id="tw-eq" class="lk-kpi">y = A sin(ωx + φ)</span>
+  <span id="tw-period" class="lk-kpi">T = 2π/ω</span>
 </div>
+<div id="tw-order" aria-live="polite">比较两种变换得到的中间曲线。</div>
 <figure id="fig-1" class="ve-steps" data-start="1">
+  <div id="tw-key">
+    <span id="tw-base-lbl">sin x</span><span id="tw-mid-lbl">sin(x+φ)</span>
+    <span id="tw-target-lbl">A sin(ωx+φ)</span>
+  </div>
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="正弦型函数波形与相位平移变换">
-      <title>半径为 A 的圆与正弦波的相位平移</title>
-      <desc>左侧虚线圆半径为 1，半径为 A 的向量在纵轴上的投影等于右图 x=0 时的函数值</desc>
+    <svg class="ve-svg" viewBox="0 0 636 337" role="img" aria-label="旋转向量和正弦波的纵坐标">
+      <title>初相和水平位移</title>
+      <desc>左侧半径为 A 的圆上，向量终点和曲线在 x=0 处的点等高。空心点是相位为零的点。</desc>
       {_defs_4layer("htw")}
-      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#htw-dots)"/>
-      <line x1="34" y1="186" x2="216" y2="186" stroke="var(--border-bright)" stroke-width="1.3"/>
-      <line x1="125" y1="78" x2="125" y2="294" stroke="var(--border-bright)" stroke-width="1.3"/>
-      <circle cx="125" cy="186" r="32" fill="none" stroke="var(--border-bright)" stroke-dasharray="3 3" stroke-width="1.2"/>
-      <circle id="tw-ucirc" cx="125" cy="186" r="60" fill="url(#htw-g-info)" fill-opacity="0.3" stroke="var(--info)" stroke-width="1.8"/>
-      <line id="tw-uvec" x1="125" y1="186" x2="155" y2="134" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#htw-ah-acc)"/>
-      <line id="tw-proj" x1="155" y1="134" x2="426" y2="134" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <circle id="tw-udot" cx="155" cy="134" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/>
-      <text class="ts lk-halo" x="125" y="314" text-anchor="middle">实线 R=A，虚线 R=1</text>
-      <line x1="242" y1="186" x2="612" y2="186" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#htw-ah-txt)"/>
-      <line x1="426" y1="54" x2="426" y2="306" stroke="var(--border-bright)" stroke-width="1.5"/>
+      <rect width="636" height="337" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <rect width="636" height="337" rx="10" fill="url(#htw-dots)"/>
+      <path d="M14 157H216M115 53V261 M236 157H612M420 53V261" stroke="var(--border-bright)" stroke-width="1.8"/>
+      <path d="M248 53V261M334 53V261M506 53V261M592 53V261" stroke="var(--border-bright)" stroke-dasharray="3 6" opacity=".65"/>
+      <text class="th" x="115" y="34" text-anchor="middle">R = A</text>
+      <text class="th" x="420" y="34" text-anchor="middle">y(0) = A sin φ</text>
+      <circle id="tw-ucirc" cx="115" cy="157" r="60" fill="url(#htw-g-info)" fill-opacity=".26" stroke="var(--info)" stroke-width="2.3"/>
+      <path id="tw-arc" fill="none" stroke="var(--accent)" stroke-width="2.7"/>
+      <line id="tw-uvec" x1="115" y1="157" x2="175" y2="157" stroke="var(--accent)" stroke-width="3"/>
+      <line id="tw-proj" x1="175" y1="157" x2="420" y2="157" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5"/>
+      <circle id="tw-udot" cx="175" cy="157" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
       <g data-s="1">
-        <path id="tw-base" fill="none" stroke="var(--border-bright)" stroke-dasharray="4 4" stroke-width="1.6" d="M242 186"/>
-        <text class="ts lk-halo" x="250" y="42">虚线: 基波 y=sin(x)</text>
+        <path id="tw-base" fill="none" stroke="var(--text-2)" stroke-dasharray="3 6" stroke-width="2.2"/>
       </g>
       <g data-s="2">
-        <path id="tw-mid" fill="none" stroke="var(--info)" stroke-dasharray="6 3" stroke-width="1.8" d="M242 186"/>
-        <text class="ts lk-halo" id="tw-mid-lbl" x="250" y="64">中间波: y=sin(x+φ)</text>
+        <path id="tw-mid" fill="none" stroke="var(--info)" stroke-dasharray="9 4" stroke-width="2.8"/>
       </g>
       <g data-s="3" data-ref="wave">
-        <path id="tw-area" fill="url(#htw-g-acc)" opacity="0.55" d=""/>
-        <path id="tw-tar" fill="none" stroke="var(--accent)" stroke-width="2.4" d="M242 186"/>
-        <circle id="tw-zero" cx="426" cy="186" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-        <line id="tw-ruler" x1="426" y1="336" x2="411.825" y2="336" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#htw-ah-acc)"/>
-        <text class="ve-el lk-halo" id="tw-shift-lbl" x="456" y="42">水平位移 −φ/ω</text>
-        <text class="th lk-halo" x="426" y="368" text-anchor="middle">提 ω 再平移: ωx+φ = ω(x+φ/ω)</text>
+        <path id="tw-tar" fill="none" stroke="var(--accent)" stroke-width="3.8"/>
+        <circle id="tw-value" cx="420" cy="157" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/>
+        <circle id="tw-zero" cx="420" cy="157" r="8" fill="none" stroke="var(--ok)" stroke-width="3.6"/>
+        <line id="tw-ruler" x1="420" y1="309" x2="420" y2="309" stroke="var(--ok)" stroke-width="3"/>
+        <path id="tw-arrow" fill="var(--ok)"/>
+      </g>
+      <g text-anchor="middle">
+        <text class="th" x="248" y="285">−2π</text>
+        <text class="th" x="334" y="285">−π</text>
+        <text class="th" x="420" y="285">0</text>
+        <text class="th" x="506" y="285">π</text>
+        <text class="th" x="592" y="285">2π</text>
+        <text class="th" x="115" y="313" fill="var(--ok)">x₀ = −φ/ω</text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span><span class="ve-ref" data-ref="wave">先伸缩时的水平位移</span>：先伸缩为 sin(&omega;<i class="lk-var">x</i>) 后，沿横轴平移 &minus;&phi;/&omega;（向右为正）得到 sin(&omega;<i class="lk-var">x</i>+&phi;)。</figcaption>
+  <div id="tw-readout"><span id="tw-value-lbl">y(0)</span><span id="tw-shift-lbl">x₀</span></div>
+  <figcaption><span class="fig-n"></span>实心点等高。空心点标出相位为零的位置，箭头从零指向这个横坐标。</figcaption>
   <ol class="ve-cap">
-    <li>路径 A（先平移后伸缩）：sin <i class="lk-var">x</i> &rarr; sin(<i class="lk-var">x</i>+&phi;) &rarr; sin(&omega;<i class="lk-var">x</i>+&phi;)，平移量为 -&phi;。</li>
-    <li>路径 B（先伸缩后平移）：sin <i class="lk-var">x</i> &rarr; sin(&omega;<i class="lk-var">x</i>) &rarr; sin(&omega;(<i class="lk-var">x</i>+&phi;/&omega;))，平移量必除以 &omega;。</li>
-    <li>周期 <i class="lk-var">T</i> = 2&pi;/&omega;，最后把纵坐标乘以 <i class="lk-var">A</i>。左图向量终点的纵坐标是 <i>A</i> sin &phi;，即右图在 <i>x</i>=0 处的函数值。</li>
+    <li>先平移时，水平位移为 −φ。接着将横坐标乘以 1/ω，得到 sin(ωx+φ)。</li>
+    <li>先伸缩时，先得到 sin(ωx)，再沿横轴平移 −φ/ω。向右为正，向左为负。</li>
+    <li>最后把所有纵坐标乘以 A。两种顺序的中间图像可能不同，最终图像相同。</li>
+    <li>周期为 2π/ω。水平位移相差整周期会得到同一条曲线。图中标出相位为零的那个零点。</li>
   </ol>
 </figure>"""
-    js = (
-        "(function(){var sa=document.getElementById('tw-a'),sw=document.getElementById('tw-w'),"
-        "sp=document.getElementById('tw-p'),av=document.getElementById('tw-av'),"
-        "wv=document.getElementById('tw-wv'),pv=document.getElementById('tw-pv'),"
-        "pb=document.getElementById('tw-path'),pBase=document.getElementById('tw-base'),"
-        "pMid=document.getElementById('tw-mid'),pTar=document.getElementById('tw-tar'),pArea=document.getElementById('tw-area'),"
-        "uc=document.getElementById('tw-ucirc'),uv=document.getElementById('tw-uvec'),ud=document.getElementById('tw-udot'),pr=document.getElementById('tw-proj'),"
-        "rl=document.getElementById('tw-ruler'),zp=document.getElementById('tw-zero'),ml=document.getElementById('tw-mid-lbl'),"
-        "sl=document.getElementById('tw-shift-lbl'),eq=document.getElementById('tw-eq'),"
-        "pe=document.getElementById('tw-period'),btn=document.getElementById('tw-reset'),"
-        "mode='" + path_mode + "';"
-        "function mkPath(fn,closeArea){var pts=[];for(var i=0;i<=184;i++){var px=242+i*2,x=(px-426)/27;"
-        "var y=186-fn(x)*32;pts.push((i===0?'M':'L')+px.toFixed(1)+' '+y.toFixed(1));}"
-        "if(closeArea){pts.push('L610 186 L242 186 Z');}return pts.join(' ');}"
-        "function upd(){var A=sa?(+sa.value)/10:2.0,w=sw?(+sw.value)/10:2.0,ph=sp?(+sp.value)/100:1.05;"
-        "if(av)av.textContent=A.toFixed(1);if(wv)wv.textContent=w.toFixed(1);if(pv)pv.textContent=ph.toFixed(2);"
-        "var R=A*32,ux=125+R*Math.cos(ph),uy=186-R*Math.sin(ph);"
-        "if(uc)uc.setAttribute('r',R.toFixed(1));"
-        "if(uv){uv.setAttribute('x2',ux.toFixed(1));uv.setAttribute('y2',uy.toFixed(1));}"
-        "if(ud){ud.setAttribute('cx',ux.toFixed(1));ud.setAttribute('cy',uy.toFixed(1));}"
-        "if(pr){pr.setAttribute('x1',ux.toFixed(1));pr.setAttribute('y1',uy.toFixed(1));pr.setAttribute('y2',uy.toFixed(1));}"
-        "if(pBase)pBase.setAttribute('d',mkPath(function(x){return Math.sin(x);},false));"
-        "if(pMid)pMid.setAttribute('d',mkPath(function(x){return mode==='shift_first'?Math.sin(x+ph):Math.sin(w*x);},false));"
-        "if(pTar)pTar.setAttribute('d',mkPath(function(x){return A*Math.sin(w*x+ph);},false));"
-        "if(pArea)pArea.setAttribute('d',mkPath(function(x){return A*Math.sin(w*x+ph);},true));"
-        "var sh=-ph/w,zx=426+sh*27;"
-        "if(zp)zp.setAttribute('cx',zx.toFixed(1));"
-        "if(rl){rl.style.display=ph===0?'none':'inline';rl.setAttribute('x1','426');rl.setAttribute('x2',zx.toFixed(1));}"
-        "if(ml)ml.textContent=mode==='shift_first'?'中间波: y=sin(x+φ)':'中间波: y=sin(ωx)';"
-        "if(sl)sl.textContent=(sh<0?'真实左移: '+(-sh).toFixed(2):(sh>0?'真实右移: '+sh.toFixed(2):'无平移: 0.00'))+' rad';"
-        "if(eq)eq.textContent='y = '+A.toFixed(1)+' sin('+w.toFixed(1)+'x'+(ph<0?' − ':' + ')+Math.abs(ph).toFixed(2)+')';"
-        "if(pe)pe.textContent='周期 T='+(2*Math.PI/w).toFixed(2)+' | 伸缩后平移='+sh.toFixed(2);}"
-        "if(pb){var btns=pb.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){mode=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"
-        "[sa,sw,sp].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        "if(btn)btn.addEventListener('click',function(){mode='" + path_mode + "';"
-        "if(sa)sa.value='"
-        + str(int(round(amp * 10)))
-        + "';if(sw)sw.value='"
-        + str(int(round(omega * 10)))
-        + "';if(sp)sp.value='"
-        + str(int(round(phi * 100)))
-        + "';"
-        "if(pb){var btns=pb.querySelectorAll('button');for(var j=0;j<btns.length;j++)btns[j].setAttribute('aria-pressed',btns[j].getAttribute('data-val')===mode?'true':'false');}upd();});upd();})();"
-    )
+    js = """
+function get(k){return document.getElementById('tw-'+k);}
+function put(k,t){get(k).textContent=t;}
+function set(k,o){Object.keys(o).forEach(function(a){get(k).setAttribute(a,o[a]);});}
+var inputs=[get('a'),get('w'),get('p')];
+var choices=Array.from(get('path').querySelectorAll('button'));
+var start=choices.find(function(bt){return bt.getAttribute('aria-pressed')==='true';});
+var choice=start,unit=86/Math.PI;
+function trace(k,fn){
+  var d=[];
+  for(var j=0;j<=512;j++){
+    var x=(j-256)*Math.PI/128;
+    d.push((j?'L':'M')+(420+x*unit).toFixed(4)+' '+(157-30*fn(x)).toFixed(5));
+  }
+  set(k,{d:d.join(' ')});
+}
+function fmt(n){return Number(n.toFixed(4)).toString().replace('-','−');}
+function draw(){
+  var A=+inputs[0].value,w=+inputs[1].value,p=+inputs[2].value;
+  var first=choice.value==='shift_first';
+  var h=-p/w,zx=420+unit*h,r=30*A,y0=A*Math.sin(p);
+  put('av',A.toFixed(2));put('wv',w.toFixed(1));put('pv',p.toFixed(2));
+  put('eq','y = '+fmt(A)+' sin('+fmt(w)+'x'+(p<0?' − ':' + ')+fmt(Math.abs(p))+')');
+  put('period','T = 2π/ω ≈ '+fmt(2*Math.PI/w));
+  put('mid-lbl',first?'sin(x+φ)':'sin(ωx)');
+  var code=first?'−φ = '+fmt(-p):'−φ/ω ≈ '+fmt(h);
+  var scale='1/ω ≈ '+fmt(1/w);
+  var prefix=en?en.move:'水平位移 ';
+  var factor=en?en.factor:'横坐标乘 ';
+  put('order',first?prefix+code+' → '+factor+scale:factor+scale+' → '+prefix+code);
+  var dx=r*Math.cos(p),dy=-30*y0,ux=115+dx,uy=157+dy;
+  var m=Math.min(24,r*0.68);
+  var endX=115+m*Math.cos(p),endY=157-m*Math.sin(p);
+  set('arc',{d:p===0?'':'M'+(115+m)+' 157 A'+m+' '+m+' 0 0 '+(p>0?0:1)+' '+endX+' '+endY});
+  set('ucirc',{r:r});
+  set('uvec',{x2:ux,y2:uy});set('udot',{cx:ux,cy:uy});
+  set('proj',{x1:ux,y1:uy,y2:uy});set('value',{cy:uy});
+  trace('base',Math.sin);
+  trace('mid',function(x){return first?Math.sin(x+p):Math.sin(w*x);});
+  trace('tar',function(x){return A*Math.sin(w*x+p);});
+  set('zero',{cx:zx});set('ruler',{x2:zx});
+  get('ruler').style.display=p===0?'none':'inline';
+  var side=zx>420?1:-1,back=zx-side*Math.min(12,Math.abs(zx-420));
+  set('arrow',{d:p===0?'':'M'+zx+' 309 L'+back+' 303 L'+back+' 315 Z'});
+  put('value-lbl','y(0) ≈ '+fmt(y0));
+  var sense=h===0?(en?en.same:'无平移'):h>0?(en?en.right:'真实右移'):(en?en.left:'真实左移');
+  put('shift-lbl','x₀ ≈ '+fmt(h)+'  ·  '+sense);
+  choices.forEach(function(b){
+    b.setAttribute('aria-pressed',String(b===choice));
+    b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',String(b===choice));
+    b.tabIndex=b===choice?0:-1;
+  });
+}
+choices.forEach(function(b){
+  b.addEventListener('click',function(){choice=b;draw();});
+  b.addEventListener('keydown',function(e){
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      e.preventDefault();choice=choices[1-choices.indexOf(b)];draw();choice.focus();
+    }
+  });
+});
+inputs.forEach(function(control){
+  control.addEventListener('input',draw);control.addEventListener('change',draw);
+});
+get('reset').addEventListener('click',function(){
+  inputs.forEach(function(control){control.value=control.defaultValue;});
+  choice=start;draw();
+});
+draw();
+"""
     return _doc(
         register="blueprint",
-        title="三角函数波形与相位平移仪",
-        subtitle="比较两种变换顺序，观察振幅、周期和水平位移",
-        body_html=body,
-        script_js=js,
+        title="正弦波的平移与伸缩",
+        subtitle="切换变换顺序，对比中间曲线，再看哪一个零点对应相位零。",
+        body_html=style + body,
+        script_js=_math_script("hmath_trig_wave_v1", js),
     )
 
 

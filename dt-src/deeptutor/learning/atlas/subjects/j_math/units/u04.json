@@ -404,8 +404,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_irrational_classify_err",
-        "jm_sqrt_vs_arith_sqrt_sign",
-        "jm_cube_root_neg_forbid"
+        "formula_misapplied",
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -446,9 +447,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_abs_neg_sign_drop",
+        "sign_inversion",
         "jm_irrational_classify_err",
-        "jm_neg_num_order"
+        "domain_boundary_omitted",
+        "jm_abs_neg_sign_drop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -492,7 +494,7 @@
       "misconception_codes": [
         "jm_abs_neg_sign_drop",
         "jm_paren_minus_partial",
-        "jm_neg_num_order"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -533,9 +535,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_neg_num_order",
+        "domain_boundary_omitted",
         "jm_irrational_classify_err",
-        "jm_sqrt_vs_arith_sqrt_sign"
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -577,8 +580,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_neg_num_order",
+        "sign_inversion",
         "jm_abs_neg_sign_drop",
-        "sign_inversion"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -619,9 +623,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "domain_boundary_omitted",
+        "formula_misapplied",
         "jm_paren_minus_partial",
-        "jm_abs_neg_sign_drop",
-        "jm_cube_root_neg_forbid"
+        "jm_irrational_classify_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -665,8 +670,9 @@
         "j_math.m8.k1"
       ],
       "misconception_codes": [
-        "jm_coord_sym_stat_err",
         "jm_coord_axis_dist_swap",
+        "jm_coord_sym_stat_err",
+        "domain_boundary_omitted",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -678,7 +684,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 4.0
+          "k": 4.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -711,7 +718,8 @@
       "misconception_codes": [
         "jm_coord_axis_dist_swap",
         "jm_abs_neg_sign_drop",
-        "jm_coord_sym_stat_err"
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -722,7 +730,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 3.0
+          "k": 3.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -750,9 +759,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_coord_axis_dist_swap",
         "jm_coord_sym_stat_err",
-        "sign_inversion"
+        "jm_coord_axis_dist_swap",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -763,7 +773,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": 1.0
+          "k": 1.0,
+          "b": 2.0
         },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t06.quadrant_bisector"
@@ -795,8 +806,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_coord_axis_dist_swap",
-        "jm_coord_sym_stat_err",
-        "sign_inversion"
+        "domain_boundary_omitted",
+        "sign_inversion",
+        "jm_coord_sym_stat_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -837,8 +849,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_coord_axis_dist_swap",
+        "formula_misapplied",
         "jm_abs_neg_sign_drop",
-        "jm_paren_minus_partial"
+        "jm_perp_dist_seg_vs_len"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -880,9 +893,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_numline_dist_one_side",
         "jm_coord_axis_dist_swap",
-        "jm_abs_neg_sign_drop"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -893,7 +907,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -4.0
+          "k": -4.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -923,7 +938,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_coord_translate_sign_flip",
-        "jm_coord_sym_stat_err",
+        "jm_coord_axis_dist_swap",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -935,7 +951,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.87
+          "k": -3.87,
+          "b": 2.0
         },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t08.coord_translate"
@@ -966,8 +983,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_coord_translate_sign_flip",
-        "sign_inversion",
-        "jm_coord_axis_dist_swap"
+        "jm_coord_axis_dist_swap",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -978,7 +996,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "quad",
-          "k": 2.0
+          "k": 2.0,
+          "b": -1.5
         }
       },
       "template_quality": "dedicated_verified"
@@ -1006,8 +1025,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_coord_axis_dist_swap",
         "jm_coord_translate_sign_flip",
-        "jm_coord_axis_dist_swap"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1018,7 +1039,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.0
+          "k": -3.0,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"
@@ -1047,8 +1069,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_coord_translate_sign_flip",
-        "jm_coord_axis_dist_swap"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_word_rate_work_unit",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1059,7 +1083,8 @@
         "template_id": "math_func_linear_quad_inv_v1",
         "default_params": {
           "fn_type": "coord",
-          "k": -3.74
+          "k": -3.74,
+          "b": 2.0
         }
       },
       "template_quality": "dedicated_verified"

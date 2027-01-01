@@ -437,45 +437,28 @@ def _jm_m3_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0 = rng.choice([3, 4, 5])
-    y0 = rng.choice([1, 2])
-    s = x0 + y0
+    x = rng.choice((3, 4, 5, 6))
+    y = rng.choice((1, 2) if unseen else (-2, -1, 1, 2))
     if unseen:
-        c1 = 2 * x0 + y0
-        c2 = x0 + 2 * y0
-        return kc_spec(
-            stem_zh=f"已知二元一次方程组 $\\begin{{cases}} 2x + y = {c1} \\\\ x + 2y = {c2} \\end{{cases}}$，直接利用两式相加或相减求 $x + y$ 的值为：",
-            stem_en=f"Given $2x+y={c1}$ and $x+2y={c2}$, find $x + y$ directly:",
-            correct_zh=f"${s}$",
-            correct_en=f"${s}$",
-            distractors_zh=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
-            distractors_en=[f"${3 * s}$", f"${x0 - y0}$", f"${c1 + c2 - s}$"],
-            explanation_zh=f"两式相加得 $3(x + y) = {c1 + c2}$，两边同除 $3$ 得 $x + y = {s}$。",
-            explanation_en=f"Add both equations: $3(x+y)={c1 + c2} \\implies x+y={s}$.",
-            misc_codes=(
-                "jm_linear_sys_elim_err",
-                "jm_transposition_no_flip",
-                "jm_ineq_neg_no_flip",
-            ),
+        p, q = 2 * x + y, x + 2 * y
+        system = rf"\begin{{cases}}2x+y={p}\\ x+2y={q}\end{{cases}}"
+        return _math_choices(
+            stem_zh=rf"已知 ${system}$，求 $x+y$。",
+            stem_en=rf"Given ${system}$, find $x+y$.",
+            choices=tuple(map(str, (x + y, p + q, p - q, -(x + y)))),
+            explanation_zh=rf"两式相加有 $3x+3y={p}+{q}={p + q}$。提出公因数 $3$，两边同除以 $3$，得 $x+y={x + y}$。",
+            explanation_en=rf"Adding gives $3x+3y={p}+{q}={p + q}$. Factor out $3$ and divide both sides by $3$ to obtain $x+y={x + y}$.",
+            misc_codes=("coefficient_dropped", "jm_linear_sys_elim_err", "sign_inversion"),
         )
-    return kc_spec(
-        stem_zh=f"二元一次方程组 $\\begin{{cases}} x + y = {s} \\\\ 2x - y = {2 * x0 - y0} \\end{{cases}}$ 的解为：",
-        stem_en=f"Solve $\\begin{{cases}} x + y = {s} \\\\ 2x - y = {2 * x0 - y0} \\end{{cases}}$:",
-        correct_zh=f"$x = {x0},\\; y = {y0}$",
-        correct_en=f"$x = {x0},\\; y = {y0}$",
-        distractors_zh=[
-            f"$x = {y0},\\; y = {x0}$",
-            f"$x = {x0 + 1},\\; y = {y0 - 1}$",
-            f"$x = {x0 + 2},\\; y = {s - (x0 + 2)}$",
-        ],
-        distractors_en=[
-            f"$x = {y0},\\; y = {x0}$",
-            f"$x = {x0 + 1},\\; y = {y0 - 1}$",
-            f"$x = {x0 + 2},\\; y = {s - (x0 + 2)}$",
-        ],
-        explanation_zh=f"两式相加消去 $y$ 得 $3x = {3 * x0} \\implies x={x0}$，代回得 $y={s}-{x0}={y0}$。",
-        explanation_en=f"Adding the equations gives $3x = {3 * x0}$, so $x={x0}$ and $y={y0}$.",
-        misc_codes=("jm_linear_sys_elim_err", "jm_transposition_no_flip", "jm_ineq_neg_no_flip"),
+    p, q = x + y, 2 * x - y
+    system = rf"\begin{{cases}}x+y={p}\\ 2x-y={q}\end{{cases}}"
+    return _math_choices(
+        stem_zh=rf"方程组 ${system}$ 的解 $(x,y)$ 是哪一组？",
+        stem_en=rf"Which ordered pair $(x,y)$ solves ${system}$?",
+        choices=tuple(f"({u},{p - u})" for u in (x, y, 3 * x, -x)),
+        explanation_zh=rf"由第一式得 $y={p}-x$。代入第二式得 $2x-({p}-x)={q}$，即 $3x={p + q}$。解得 $x={x}$，回代得 $y={p}-{x}={y}$。检验 $2\cdot {x}-({y})={q}$。",
+        explanation_en=rf"From the first equation $y={p}-x$. Substitution gives $2x-({p}-x)={q}$, so $3x={p + q}$, $x={x}$ and $y={p}-{x}={y}$. Check that $2\cdot {x}-({y})={q}$.",
+        misc_codes=("jm_linear_sys_elim_err", "coefficient_dropped", "sign_inversion"),
     )
 
 
@@ -520,64 +503,56 @@ def _jm_m3_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([2, 3, 4, 5])
-    m = rng.randint(2, 7)
-    rhs = k * m
+    k = rng.choice((2, 3, 4, 5))
     if unseen:
-        return kc_spec(
-            stem_zh=f"若关于 $x$ 的不等式 $(a - {k})x > a - {k}$ 的解集为 $x < 1$，则实数 $a$ 的取值范围是：",
-            stem_en=f"If $(a - {k})x > a - {k}$ has solution $x < 1$, find the range of $a$:",
-            correct_zh=f"$a < {k}$",
-            correct_en=f"$a < {k}$",
-            distractors_zh=[f"$a > {k}$", f"$a \\le {k}$", f"$a \\ne {k}$"],
-            distractors_en=[f"$a > {k}$", f"$a \\le {k}$", f"$a \\ne {k}$"],
-            explanation_zh=f"不等号方向由 $>$ 反转为 $<$，说明所除系数 $a - {k} < 0$，即 $a < {k}$。",
-            explanation_en=f"Sign reversal implies the coefficient $a - {k} < 0$, so $a < {k}$.",
-            misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "jm_ineq_endpt_open_closed"),
+        problem = rf"(a-{k})x>a-{k}"
+        return _math_choices(
+            stem_zh=rf"关于 $x$ 的不等式 ${problem}$ 的解集恰为 $x<1$，求实数 $a$ 的取值范围。",
+            stem_en=rf"The solution set of ${problem}$ is exactly $x<1$. Find the range of the real parameter $a$.",
+            choices=(rf"a<{k}", rf"a>{k}", rf"a\le {k}", rf"a\ne {k}"),
+            explanation_zh=rf"若 $a={k}$，原式为 $0>0$，无解。若 $a>{k}$，同除以正数后得 $x>1$。只有 $a<{k}$ 时系数为负，同除后不等号反向，恰得 $x<1$。",
+            explanation_en=rf"If $a={k}$, this reads $0>0$ and has no solutions. For $a>{k}$ the solution is $x>1$. Only $a<{k}$ gives a negative coefficient and reverses the inequality to $x<1$.",
+            misc_codes=("jm_ineq_neg_no_flip", "jm_eq_param_coeff_zero", "domain_boundary_omitted"),
         )
-    return kc_spec(
-        stem_zh=f"解一元一次不等式 $-{k}x + 1 > {rhs + 1}$，其解集为：",
-        stem_en=f"Solve $-{k}x + 1 > {rhs + 1}$:",
-        correct_zh=f"$x < -{m}$",
-        correct_en=f"$x < -{m}$",
-        distractors_zh=[f"$x > -{m}$", f"$x < {m}$", f"$x > {m}$"],
-        distractors_en=[f"$x > -{m}$", f"$x < {m}$", f"$x > {m}$"],
-        explanation_zh=f"移项得 $-{k}x > {rhs}$，两边同除以负数 $-{k}$ 须改变不等号方向，得 $x < -{m}$。",
-        explanation_en=f"$-{k}x > {rhs}$; dividing by negative $-{k}$ reverses the inequality sign to $x < -{m}$.",
-        misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "jm_transposition_no_flip"),
+    m = rng.randint(2, 7)
+    problem = rf"-{k}x+1>{k * m + 1}"
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${problem}$。",
+        stem_en=rf"Solve ${problem}$ over the real numbers.",
+        choices=(rf"x<-{m}", rf"x>-{m}", rf"x<{m}", rf"x\le -{m}"),
+        explanation_zh=rf"两边同减 $1$ 得 $-{k}x>{k * m}$。同除以负数 $-{k}$，不等号反向，得 $x<-{m}$。代入 $x=-{m}$ 时两边相等，应排除该端点。",
+        explanation_en=rf"Subtract $1$ to get $-{k}x>{k * m}$. Dividing by $-{k}$ reverses the inequality, giving $x<-{m}$. At $x=-{m}$ the sides are equal, so the endpoint is excluded.",
+        misc_codes=("jm_ineq_neg_no_flip", "sign_inversion", "jm_ineq_endpt_open_closed"),
     )
 
 
 def _jm_m3_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a = rng.choice([-2, -1, 1])
-    b = a + rng.choice([3, 4, 5])
-    cnt = b - a
     if unseen:
-        return kc_spec(
-            stem_zh=f"若关于 $x$ 的一元一次不等式组 $\\begin{{cases}} x > {b} \\\\ x \\le m \\end{{cases}}$ 无解，则实数 $m$ 的取值范围是：",
-            stem_en=f"If $\\begin{{cases}} x > {b} \\\\ x \\le m \\end{{cases}}$ has NO solution, find the range of $m$:",
-            correct_zh=f"$m \\le {b}$",
-            correct_en=f"$m \\le {b}$",
-            distractors_zh=[f"$m < {b}$", f"$m \\ge {b}$", f"$m > {b}$"],
-            distractors_en=[f"$m < {b}$", f"$m \\ge {b}$", f"$m > {b}$"],
-            explanation_zh=f"当 $m = {b}$ 时，$x > {b}$ 与 $x \\le {b}$ 依然没有公共部分（无解），故含等号 $m \\le {b}$。",
-            explanation_en=f"Even at $m = {b}$, $x > {b}$ and $x \\le {b}$ do not overlap, so $m \\le {b}$.",
+        b = rng.choice((-3, -1, 0, 1, 2, 3, 4, 5, 6))
+        system = rf"\begin{{cases}}x>{b}\\ x\le m\end{{cases}}"
+        return _math_choices(
+            stem_zh=rf"若不等式组 ${system}$ 没有实数解，求实数 $m$ 的取值范围。",
+            stem_en=rf"If ${system}$ has no real solution, find the range of the real parameter $m$.",
+            choices=(rf"m\le {b}", rf"m<{b}", rf"m>{b}", rf"m={b}"),
+            explanation_zh=rf"若 $m>{b}$，取 $x=m$ 即可同时满足两式。若 $m\le {b}$，则 $x\le m$ 与 $x>{b}$ 矛盾，故无解的条件为 $m\le {b}$。",
+            explanation_en=rf"If $m>{b}$, then $x=m$ satisfies both conditions. If $m\le {b}$, then $x\le m$ contradicts $x>{b}$. Thus there is no solution exactly when $m\le {b}$.",
             misc_codes=(
                 "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
+                "converse_confusion",
+                "domain_boundary_omitted",
             ),
         )
-    return kc_spec(
-        stem_zh=f"不等式组 $\\begin{{cases}} x > {a} \\\\ x \\le {b} \\end{{cases}}$ 的所有整数解的个数为：",
-        stem_en=f"How many integer solutions satisfy $\\begin{{cases}} x > {a} \\\\ x \\le {b} \\end{{cases}}$?",
-        correct_zh=f"${cnt}$ 个",
-        correct_en=f"${cnt}$",
-        distractors_zh=[f"${cnt + 1}$ 个", f"${cnt - 1}$ 个", f"${cnt + 2}$ 个"],
-        distractors_en=[f"${cnt + 1}$", f"${cnt - 1}$", f"${cnt + 2}$"],
-        explanation_zh=f"解集为 ${a} < x \\le {b}$，整数有 ${a + 1}, \\dots, {b}$，共 ${b}-({a})={cnt}$ 个。",
-        explanation_en=f"The solution is ${a} < x \\le {b}$, containing ${cnt}$ integers from ${a + 1}$ to ${b}$.",
-        misc_codes=("jm_ineq_set_union_swap", "jm_ineq_neg_no_flip", "jm_transposition_no_flip"),
+    a = rng.choice((-4, -2, -1, 1))
+    n = rng.choice((3, 4, 5, 6))
+    b = a + n
+    system = rf"\begin{{cases}}x>{a}\\ x\le {b}\end{{cases}}"
+    return _math_choices(
+        stem_zh=rf"不等式组 ${system}$ 共有多少个整数解？",
+        stem_en=rf"How many integer solutions does ${system}$ have?",
+        choices=tuple(map(str, (n, n + 1, n - 1, 1))),
+        explanation_zh=rf"由 ${a}<x\le {b}$ 可知，最小的整数解是 ${a + 1}$，最大的是 ${b}$。包含两端计数，共 ${b}-({a + 1})+1={n}$ 个。",
+        explanation_en=rf"From ${a}<x\le {b}$ the first and last integers are ${a + 1}$ and ${b}$. Counting both gives ${b}-({a + 1})+1={n}$.",
+        misc_codes=("jm_ineq_endpt_open_closed", "domain_boundary_omitted", "formula_misapplied"),
     )
 
 
@@ -797,90 +772,61 @@ def _jm_m4_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _jm_m5_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     a = rng.choice([35, 42, 48])
-    ext = rng.choice([110, 120, 125])
+    ext = rng.choice([80, 90, 110, 120, 125])
     b = ext - a
+    zh = rf"在 $\triangle ABC$ 中，$\angle A={a}^\circ$，"
+    en = rf"In $\triangle ABC$, $\angle A={a}^\circ$"
     if unseen:
-        # Three interior angles ratio or two exterior angles sum!
-        return kc_spec(
-            stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A={a}^\\circ$ 且 $\\angle B-\\angle A={b - a}^\\circ$，则与 $\\angle C$ 相邻的外角度数为：",
-            stem_en=f"In $\\triangle ABC$, $\\angle A={a}^\\circ$ and $\\angle B-\\angle A={b - a}^\\circ$. Find the exterior angle at $C$:",
-            correct_zh=f"${ext}^\\circ$",
-            correct_en=f"${ext}^\\circ$",
-            distractors_zh=[
-                f"${180 - ext}^\\circ$",
-                f"${360 - ext}^\\circ$",
-                f"${90 + ext // 2}^\\circ$",
-            ],
-            distractors_en=[
-                f"${180 - ext}^\\circ$",
-                f"${360 - ext}^\\circ$",
-                f"${90 + ext // 2}^\\circ$",
-            ],
-            explanation_zh=f"由角的差得 $\\angle B={b}^\\circ$，与 $\\angle C$ 相邻的外角等于不相邻两内角之和 $\\angle A + \\angle B = {ext}^\\circ$。",
-            explanation_en=f"We have $\\angle B={b}^\\circ$, so the exterior angle at $C$ equals $\\angle A + \\angle B = {ext}^\\circ$.",
-            misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_similarity_ratio_sq"),
+        diff = b - a
+        return _math_choices(
+            stem_zh=zh + rf"$\angle B-\angle A={diff}^\circ$。求与 $\angle C$ 相邻的外角的度数。",
+            stem_en=en + rf" and $\angle B-\angle A={diff}^\circ$. Find the exterior angle at $C$.",
+            choices=tuple(rf"{v}^\circ" for v in (ext, b, 2 * a, a)),
+            explanation_zh=rf"把角差加回 $\angle A$，得 $\angle B={a}^\circ+({diff}^\circ)={b}^\circ$。所求外角等于 $\angle A+\angle B={ext}^\circ$。",
+            explanation_en=rf"Add the signed difference to $\angle A$ to get $\angle B={a}^\circ+({diff}^\circ)={b}^\circ$. The exterior angle is $\angle A+\angle B={ext}^\circ$.",
+            misc_codes=("coefficient_dropped", "jm_geom_angle_cong_err", "formula_misapplied"),
         )
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，$\\angle A = {a}^\\circ$，与 $\\angle C$ 相邻的外角为 ${ext}^\\circ$，则 $\\angle B$ 的度数为：",
-        stem_en=f"In $\\triangle ABC$, $\\angle A = {a}^\\circ$ and the exterior angle at $C$ is ${ext}^\\circ$. Find $\\angle B$:",
-        correct_zh=f"${b}^\\circ$",
-        correct_en=f"${b}^\\circ$",
-        distractors_zh=[f"${180 - ext}^\\circ$", f"${ext + a - 90}^\\circ$", f"${180 - a}^\\circ$"],
-        distractors_en=[f"${180 - ext}^\\circ$", f"${ext + a - 90}^\\circ$", f"${180 - a}^\\circ$"],
-        explanation_zh=f"三角形的一个外角等于不相邻两内角之和，故 $\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$。",
-        explanation_en=f"An exterior angle equals the sum of the two non-adjacent interior angles: ${ext}^\\circ - {a}^\\circ = {b}^\\circ$.",
-        misc_codes=("jm_geom_angle_cong_err", "jm_pythagoras_hyp_swap", "jm_similarity_ratio_sq"),
+    return _math_choices(
+        stem_zh=zh + rf"与 $\angle C$ 相邻的外角为 ${ext}^\circ$。求 $\angle B$ 的度数。",
+        stem_en=en + rf" and the exterior angle at $C$ is ${ext}^\circ$. Find $\angle B$.",
+        choices=tuple(rf"{v}^\circ" for v in (b, ext, a, 180 - a)),
+        explanation_zh=rf"外角等于两个不相邻内角的和，故 $\angle B={ext}^\circ-{a}^\circ={b}^\circ$。",
+        explanation_en=rf"The exterior angle equals the sum of the two remote interior angles, so $\angle B={ext}^\circ-{a}^\circ={b}^\circ$.",
+        misc_codes=("coefficient_dropped", "jm_geom_angle_cong_err", "jm_angle_ray_in_out_omit"),
     )
 
 
 def _jm_m5_k3(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    ang = rng.choice([50, 70, 80])
-    base_if_vertex = (180 - ang) // 2
-    if unseen:
-        # Obtuse angle (unique apex!) or two sides (4, 9 -> unique perimeter 22)!
-        obt = rng.choice([100, 110, 120])
-        base_obt = (180 - obt) // 2
-        return kc_spec(
-            stem_zh=f"已知等腰三角形的一个内角为 ${obt}^\\circ$（钝角），则它的底角度数为：",
-            stem_en=f"An isosceles triangle has an interior angle of ${obt}^\\circ$. Find its base angle:",
-            correct_zh=f"只有 ${base_obt}^\\circ$",
-            correct_en=f"Only ${base_obt}^\\circ$",
-            distractors_zh=[
-                f"${obt}^\\circ$ 或 ${base_obt}^\\circ$",
-                f"只有 ${obt}^\\circ$",
-                f"${180 - obt}^\\circ$",
-            ],
-            distractors_en=[
-                f"${obt}^\\circ$ or ${base_obt}^\\circ$",
-                f"Only ${obt}^\\circ$",
-                f"${180 - obt}^\\circ$",
-            ],
-            explanation_zh=f"钝角 ${obt}^\\circ$ 不能作等腰三角形底角（两底角之和将超过 $180^\\circ$），故只能作顶角，底角为 $(180^\\circ-{obt}^\\circ)/2={base_obt}^\\circ$。",
-            explanation_en=f"Obtuse ${obt}^\\circ$ must be the apex angle, giving base angle ${base_obt}^\\circ$.",
-            misc_codes=(
-                "jm_isosceles_case_split_miss",
-                "jm_geom_angle_cong_err",
-                "jm_comp_supp_swap",
-            ),
-        )
-    return kc_spec(
-        stem_zh=f"已知等腰三角形的一个内角为 ${ang}^\\circ$，则它的底角度数为：",
-        stem_en=f"An isosceles triangle has an interior angle of ${ang}^\\circ$. Its base angle can be:",
-        correct_zh=f"${ang}^\\circ$ 或 ${base_if_vertex}^\\circ$",
-        correct_en=f"${ang}^\\circ$ or ${base_if_vertex}^\\circ$",
-        distractors_zh=[
-            f"只有 ${base_if_vertex}^\\circ$",
-            f"只有 ${ang}^\\circ$",
-            f"${180 - 2 * ang}^\\circ$ 或 ${ang}^\\circ$",
-        ],
-        distractors_en=[
-            f"Only ${base_if_vertex}^\\circ$",
-            f"Only ${ang}^\\circ$",
-            f"${180 - 2 * ang}^\\circ$ or ${ang}^\\circ$",
-        ],
-        explanation_zh=f"因 ${ang}^\\circ < 90^\\circ$，既可作底角（底角 ${ang}^\\circ$），也可作顶角（底角 $(180^\\circ-{ang}^\\circ)/2={base_if_vertex}^\\circ$）。",
-        explanation_en=f"Since ${ang}^\\circ < 90^\\circ$, it can be either a base angle (${ang}^\\circ$) or the apex angle (base ${base_if_vertex}^\\circ$).",
-        misc_codes=("jm_geom_angle_cong_err", "jm_pythagoras_hyp_swap", "jm_similarity_ratio_sq"),
+    given = rng.choice((90, 100, 110, 120)) if unseen else rng.choice((30, 50, 60, 70, 80))
+    base = (180 - given) // 2
+
+    def angles(*values: int) -> str:
+        return r"\{" + r",\ ".join(rf"{a}^\circ" for a in sorted(values)) + r"\}"
+
+    if given < 90 and given != 60:
+        options = (angles(given, base), angles(base), angles(given), angles(given, 180 - 2 * given))
+        zh = rf"若它是顶角，底角为 $(180^\circ-{given}^\circ)/2={base}^\circ$。若它是底角，顶角为 ${180 - 2 * given}^\circ>0$。因此 ${base}^\circ$ 和 ${given}^\circ$ 都可能是底角。"
+        en = rf"As the apex angle it gives base angles of ${base}^\circ$. As a base angle it leaves a positive apex angle of ${180 - 2 * given}^\circ$. Both cases are possible."
+    elif given == 60:
+        options = (angles(60), angles(30), angles(120), angles(60, 120))
+        zh = r"把 $60^\circ$ 分别当作顶角或底角，另外两个角都等于 $60^\circ$。两种情形给出同一个度数，集合里只写一次。"
+        en = r"Using $60^\circ$ as the apex or as a base angle gives three angles of $60^\circ$. Include the common value just once."
+    else:
+        options = (angles(base), angles(given), angles(180 - base), angles(given, base))
+        zh = rf"若把已知角作为底角，两个底角之和为 ${2 * given}^\circ\ge180^\circ$，没有正的顶角。只能把它作为顶角，底角为 $(180^\circ-{given}^\circ)/2={base}^\circ$。"
+        en = rf"Two such base angles would total ${2 * given}^\circ\ge180^\circ$, leaving no positive apex angle. As the apex it gives base angles of $(180^\circ-{given}^\circ)/2={base}^\circ$."
+    return _math_choices(
+        stem_zh=rf"一个等腰三角形的某个内角为 ${given}^\circ$。所有可能的底角度数组成的集合是哪一个？",
+        stem_en=rf"One interior angle of an isosceles triangle is ${given}^\circ$. Which set contains exactly the possible base angle measures?",
+        choices=options,
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=(
+            "jm_isosceles_case_split_miss",
+            "jm_geom_angle_cong_err",
+            "domain_boundary_omitted",
+        ),
+        steps_zh=("分别尝试顶角和底角。", "排除顶角不为正的情形。", "合并相同的度数。"),
     )
 
 
@@ -1429,32 +1375,27 @@ def _jm_m7_k6(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m8_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0 = rng.choice([-5, -2, 4])
-    y0 = rng.choice([3, -6, 7])
+    x = rng.choice((-5, -2, 4))
+    y = rng.choice((3, -6, 7))
     if unseen:
-        # Reflection across ORIGIN + translation!
-        dx = 3
-        return kc_spec(
-            stem_zh=f"将点 $P({x0}, {y0})$ 先关于原点对称，再向右平移 ${dx}$ 个单位，所得新点的坐标为：",
-            stem_en=f"Reflect $P({x0}, {y0})$ across the origin, then shift right {dx} units. New coordinates:",
-            correct_zh=f"$({-x0 + dx}, {-y0})$",
-            correct_en=f"$({-x0 + dx}, {-y0})$",
-            distractors_zh=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
-            distractors_en=[f"$({-x0 - dx}, {-y0})$", f"$({x0}, {-y0})$", f"$({-x0}, {y0})$"],
-            explanation_zh=f"关于原点对称得 $({-x0}, {-y0})$，向右平移 ${dx}$ 横坐标加 ${dx}$ 得 $({-x0 + dx}, {-y0})$。",
-            explanation_en=f"Origin reflection gives $({-x0}, {-y0})$, then $+{dx}$ in $x$ gives $({-x0 + dx}, {-y0})$.",
-            misc_codes=("jm_coord_sym_stat_err", "jm_coord_translate_sign_flip", "sign_inversion"),
+        d = rng.choice((-3, 3))
+        side = "右" if d > 0 else "左"
+        direction = "right" if d > 0 else "left"
+        return _math_choices(
+            stem_zh=rf"将 $P({x},{y})$ 先关于原点对称，再向{side}平移三个单位。求所得点的坐标。",
+            stem_en=rf"Reflect $P({x},{y})$ through the origin, then move three units to the {direction}. Find the final coordinates.",
+            choices=(f"({-x + d},{-y})", f"({-x - d},{-y})", f"({x + d},{-y})", f"({-x + d},{y})"),
+            explanation_zh=rf"关于原点对称要把两个坐标都变号，先得到 $({-x},{-y})$。向{side}平移只改变横坐标，得到 $({-x + d},{-y})$。",
+            explanation_en=rf"Reflection through the origin changes both signs, giving $({-x},{-y})$. Moving {direction} changes only the first coordinate, giving $({-x + d},{-y})$.",
+            misc_codes=("jm_coord_translate_sign_flip", "jm_coord_sym_stat_err", "sign_inversion"),
         )
-    return kc_spec(
-        stem_zh=f"在平面直角坐标系中，点 $P({x0}, {y0})$ 关于 $y$ 轴对称的点 $P'$ 的坐标为：",
-        stem_en=f"What is the reflection of $P({x0}, {y0})$ across the $y$-axis?",
-        correct_zh=f"$({-x0}, {y0})$",
-        correct_en=f"$({-x0}, {y0})$",
-        distractors_zh=[f"$({x0}, {-y0})$", f"$({-x0}, {-y0})$", f"$({y0}, {x0})$"],
-        distractors_en=[f"$({x0}, {-y0})$", f"$({-x0}, {-y0})$", f"$({y0}, {x0})$"],
-        explanation_zh=f"关于 $y$ 轴对称时，纵坐标不变、横坐标互为相反数，故 $P'({-x0}, {y0})$。",
-        explanation_en=f"Reflecting across the $y$-axis negates $x$ and keeps $y$, giving $({-x0}, {y0})$.",
-        misc_codes=("jm_coord_sym_stat_err", "jm_linear_slope_int_swap", "sign_inversion"),
+    return _math_choices(
+        stem_zh=rf"求点 $P({x},{y})$ 关于 $y$ 轴的对称点的坐标。",
+        stem_en=rf"Find the reflection of $P({x},{y})$ across the $y$-axis.",
+        choices=(f"({-x},{y})", f"({x},{-y})", f"({y},{x})", f"({-x},{-y})"),
+        explanation_zh=rf"对称轴是 $y$ 轴，纵坐标保持 ${y}$，横坐标变为 ${-x}$。对称点是 $({-x},{y})$。",
+        explanation_en=rf"Reflection across the $y$-axis keeps the vertical coordinate ${y}$ and changes the horizontal coordinate to ${-x}$. The image is $({-x},{y})$.",
+        misc_codes=("jm_coord_sym_stat_err", "formula_misapplied", "sign_inversion"),
     )
 
 
@@ -1606,49 +1547,37 @@ def _jm_m8_k4(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m8_k5(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    sample_n = rng.choice([100, 200])
-    good = rng.choice([88, 92, 95]) if sample_n == 100 else rng.choice([176, 184, 190])
-    pop = rng.choice([1000, 2000])
-    est = good * pop // sample_n
     if unseen:
-        # Mark-recapture fish pond estimation! Tagged M, catch n with m tagged -> N = M*n/m
-        tagged = rng.choice([40, 50])
-        caught = rng.choice([60, 80])
-        recap = rng.choice([4, 5])
-        est_fish = tagged * caught // recap
-        return kc_spec(
-            stem_zh=f"用“标记重捕法”估算池塘鱼的总数：先捕捞 ${tagged}$ 条鱼做标记后放回，假定鱼群总数稳定、标记保留且鱼群已充分混合。几天后随机捕捞 ${caught}$ 条鱼发现其中有标记的鱼 ${recap}$ 条。据此估算池塘鱼约有：",
-            stem_en=f"Capture-recapture: ${tagged}$ fish are tagged. Later, a catch of ${caught}$ has ${recap}$ tagged. Estimate total fish:",
-            correct_zh=f"${est_fish}$ 条",
-            correct_en=f"${est_fish}$ fish",
-            distractors_zh=[
-                f"${tagged * recap}$ 条",
-                f"${caught * recap}$ 条",
-                f"${est_fish * 2}$ 条",
-            ],
-            distractors_en=[
-                f"${tagged * recap}$ fish",
-                f"${caught * recap}$ fish",
-                f"${est_fish * 2}$ fish",
-            ],
-            explanation_zh=f"以重捕样本的标记比例估计总体的标记比例，列出 $\\frac{{{tagged}}}{{N}} \\approx \\frac{{{recap}}}{{{caught}}}$ 解得 $N \\approx \\frac{{{tagged}\\times {caught}}}{{{recap}}} = {est_fish}$ 条。",
-            explanation_en=f"Assuming thorough mixing, no tag loss and a stable population, use ${tagged}/N \\approx {recap}/{caught}$ to estimate $N\\approx {est_fish}$.",
+        tagged = rng.choice((40, 50, 60))
+        size = rng.choice((60, 80))
+        seen = rng.choice((4, 5, 8))
+        n = tagged * size // seen
+        prop = rf"\frac{{{tagged}}}{{N}}\approx\frac{{{seen}}}{{{size}}}"
+        calculation = rf"N\approx \frac{{{tagged}\times {size}}}{{{seen}}}={n}"
+        return _math_choices(
+            stem_zh=rf"给池塘中 ${tagged}$ 条鱼做标记后放回。待鱼群充分混合，随机捕得 ${size}$ 条，其中 ${seen}$ 条有标记。假定总数稳定、标记未脱落，且每条鱼被捕的机会相同。按重捕样本的标记比例估计池塘里约有多少条鱼？",
+            stem_en=rf"Tag and release ${tagged}$ fish. After thorough mixing, a random catch of ${size}$ fish includes ${seen}$ tagged fish. Assume a stable population, no tag loss and equal chances of capture. Use the tagged proportion to estimate the population.",
+            choices=tuple(map(str, (n, tagged + size - seen, n + tagged, n - tagged))),
+            explanation_zh=rf"设鱼的总数为 $N$。用样本中的标记比例估计总体中的标记比例，得 ${prop}$。因重捕的标记鱼数大于零，可得 ${calculation}$。该估计已包含标记鱼。",
+            explanation_en=rf"Let $N$ be the total. Estimate the tagged fraction in the pond from the sample, ${prop}$. The recapture count is positive, so ${calculation}$. This estimate already includes the tagged fish.",
             misc_codes=(
-                "jm_coord_sym_stat_err",
-                "jm_prob_freq_vs_theory",
-                "jm_linear_slope_int_swap",
+                "jm_stat_sample_bias_size",
+                "formula_misapplied",
+                "jm_transposition_no_flip",
             ),
         )
-    return kc_spec(
-        stem_zh=f"某批次共 ${pop}$ 件产品，随机抽检 ${sample_n}$ 件发现合格 ${good}$ 件，据此估计该批次合格产品约有：",
-        stem_en=f"In a lot of ${pop}$ items, a random sample of ${sample_n}$ has ${good}$ passing. Estimated passing count in the lot:",
-        correct_zh=f"${est}$ 件",
-        correct_en=f"${est}$ items",
-        distractors_zh=[f"${pop - est}$ 件", f"${good * 2}$ 件", f"${est - 100}$ 件"],
-        distractors_en=[f"${pop - est}$ items", f"${good * 2}$ items", f"${est - 100}$ items"],
-        explanation_zh=f"样本合格率为 $\\frac{{{good}}}{{{sample_n}}}$，估计总体合格数为 ${pop}\\times\\frac{{{good}}}{{{sample_n}}} = {est}$ 件。",
-        explanation_en=f"Sample pass rate ${good}/{sample_n}$ applied to ${pop}$ yields ${est}$ items.",
-        misc_codes=("jm_coord_sym_stat_err", "jm_linear_slope_int_swap", "sign_inversion"),
+    total = rng.choice((1000, 2000))
+    sample = rng.choice((100, 200))
+    good = rng.choice((88, 92, 95)) * sample // 100
+    n = total * good // sample
+    estimate = rf"{total}\times\frac{{{good}}}{{{sample}}}={n}"
+    return _math_choices(
+        stem_zh=rf"从 ${total}$ 件产品中随机抽取 ${sample}$ 件，检出 ${good}$ 件合格。按样本合格率估计整批合格产品约有多少件？",
+        stem_en=rf"A batch contains ${total}$ items. In a random sample of ${sample}$ items, ${good}$ pass inspection. Use the sample pass rate to estimate how many items in the whole batch pass.",
+        choices=tuple(map(str, (n, total - n, good, n - good))),
+        explanation_zh=rf"样本合格率为 ${good}/{sample}$。用整批数量乘以样本合格率，得 ${estimate}$，估计约有 ${n}$ 件合格。抽检的产品也在整批之内。",
+        explanation_en=rf"The sample pass rate is ${good}/{sample}$. Applying it to the whole batch gives ${estimate}$, an estimate of ${n}$ passing items including those sampled.",
+        misc_codes=("jm_hist_freq_vs_ratio", "jm_stat_sample_bias_size", "formula_misapplied"),
     )
 
 
@@ -1884,59 +1813,42 @@ def _jm_m3_k1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 
 def _jm_m3_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    price = rng.choice([12, 15, 18])
-    budget = price * rng.choice([5, 6, 7]) + 4
-    max_n = budget // price
+    price = rng.choice((12, 15, 18))
+    fee = price * rng.choice((2, 3))
+    bound = price * rng.choice((8, 9, 10, 11)) + rng.choice((0, 4))
+    exact = bound % price == 0
     if unseen:
-        # "At least" (>=) ceiling rounding! E.g. >= 55 yuan profit/delivery -> need ceil!
-        min_n = max_n + 1
-        target = price * max_n + 4
-        return kc_spec(
-            stem_zh=rf"某活动门票每张 ${price}$ 元，总收入需不少于 ${target}$ 元，设售出 $x$ 张门票，$x$ 为正整数，则 $x$ 的最小值为：",
-            stem_en=rf"Tickets cost {price} yuan each and total revenue must be at least {target} yuan. Minimum integer tickets $x$:",
-            correct_zh=rf"${min_n}$ 张",
-            correct_en=rf"${min_n}$ tickets",
-            distractors_zh=[rf"${max_n}$ 张", rf"${min_n + 1}$ 张", rf"${max_n - 1}$ 张"],
-            distractors_en=[
-                rf"${max_n}$ tickets",
-                rf"${min_n + 1}$ tickets",
-                rf"${max_n - 1}$ tickets",
-            ],
-            misc_codes=(
-                "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
-            ),
-            explanation_zh=rf"“不少于”即 $\ge$：${price}x \ge {target} \implies x \ge {max_n} + \frac{{4}}{{{price}}}$，正整数必须向上取整得 $x = {min_n}$。",
-            explanation_en=rf"Revenue $\ge {target}$ requires $x \ge {target / price:.2f}$, rounding up to ${min_n}$.",
-            steps_zh=(
-                rf"列不等式 ${price}x \ge {target}$",
-                rf"求得下界 $x \ge {max_n} + \frac{{4}}{{{price}}}$",
-                rf"正整数向上取整得 ${min_n}$ 张",
-            ),
-        )
-    return kc_spec(
-        stem_zh=rf"某文具单价为 ${price}$ 元，用不超过 ${budget}$ 元的预算购买该文具，设购买数量为正整数 $x$，列一次不等式建模可求得最多能买：",
-        stem_en=rf"Each notebook costs {price} yuan and the budget is at most {budget} yuan. For integer count $x$, the maximum quantity is:",
-        correct_zh=rf"${max_n}$ 件",
-        correct_en=rf"${max_n}$ items",
-        distractors_zh=[
-            rf"${max_n + 1}$ 件",
-            rf"${max_n - 1}$ 件",
-            rf"${budget - price}$ 件",
-        ],
-        distractors_en=[
-            rf"${max_n + 1}$ items",
-            rf"${max_n - 1}$ items",
-            rf"${budget - price}$ items",
-        ],
-        misc_codes=("jm_ineq_set_union_swap", "jm_linear_sys_elim_err", "jm_ineq_neg_no_flip"),
-        explanation_zh=rf"「不超过」对应 $\le$：列不等式 ${price}x \le {budget}$，解得 $x \le {fmt_frac(Fraction(budget, price))}$，取正整数最大值 $x = {max_n}$。",
-        explanation_en=rf"Model 'at most' as ${price}x \le {budget}$, so $x \le {budget / price:.2f}$ and max integer $x = {max_n}$.",
-        steps_zh=(
-            rf"第1步（翻译不等关系）：「不超过 {budget} 元」列为 ${price}x \le {budget}$。",
-            rf"第2步（求解上界）：$x \le \frac{{{budget}}}{{{price}}} = {max_n} + \frac{{{budget % price}}}{{{price}}}$。",
-            rf"第3步（结合实际取整）：数量 $x$ 必为正整数，向下取整得最多购买「${max_n}$ 件」。",
+        n = (bound + fee + price - 1) // price
+        ignoring = (bound + price - 1) // price
+        swapped = (bound - fee + price - 1) // price
+        near = n + 1 if exact else n - 1
+        condition = rf"{price}x-{fee}\ge {bound}"
+        check = rf"{price * (n - 1) - fee}<{bound}\le {price * n - fee}"
+        zh = rf"每张门票售价 ${price}$ 元。扣除整场活动的固定费用 ${fee}$ 元后，净收入至少要达到 ${bound}$ 元。最少需售出多少张票？"
+        en = rf"Each ticket costs ${price}$ yuan. After a fixed event cost of ${fee}$ yuan, net proceeds must reach at least ${bound}$ yuan. What is the minimum number of tickets to sell?"
+        reason_zh = rf"售出 $x$ 张应满足 ${condition}$。售出 ${n - 1}$ 张和 ${n}$ 张时，净收入分别为 ${price * (n - 1) - fee}$ 元和 ${price * n - fee}$ 元。由 ${check}$ 可知最少要售出 ${n}$ 张。"
+        reason_en = rf"For $x$ tickets we need ${condition}$. Net proceeds from ${n - 1}$ and ${n}$ tickets satisfy ${check}$, so the least possible count is ${n}$."
+    else:
+        n = (bound - fee) // price
+        ignoring = bound // price
+        swapped = (bound + fee) // price
+        near = n - 1 if exact else n + 1
+        condition = rf"{price}x+{fee}\le {bound}"
+        check = rf"{price * n + fee}\le {bound}<{price * (n + 1) + fee}"
+        zh = rf"每本书 ${price}$ 元，每笔订单另收固定运费 ${fee}$ 元。一笔订单的总预算为 ${bound}$ 元，最多可以买多少本？"
+        en = rf"Each book costs ${price}$ yuan and shipping is ${fee}$ yuan per order. With a total budget of ${bound}$ yuan for one order, how many books can you buy at most?"
+        reason_zh = rf"买 $x$ 本应满足 ${condition}$。买 ${n}$ 本与 ${n + 1}$ 本的总价分别为 ${price * n + fee}$ 元和 ${price * (n + 1) + fee}$ 元。由 ${check}$ 可知最多买 ${n}$ 本。"
+        reason_en = rf"For $x$ books we need ${condition}$. The totals for ${n}$ and ${n + 1}$ books satisfy ${check}$, so the maximum is ${n}$."
+    return _math_choices(
+        stem_zh=zh,
+        stem_en=en,
+        choices=tuple(map(str, (n, ignoring, swapped, near))),
+        explanation_zh=reason_zh,
+        explanation_en=reason_en,
+        misc_codes=(
+            "jm_word_rate_work_unit",
+            "jm_transposition_no_flip",
+            "jm_ineq_endpt_open_closed" if exact else "domain_boundary_omitted",
         ),
     )
 
@@ -2068,54 +1980,54 @@ def _jm_m4_k7(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
 
 def _jm_m5_k2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        # Given two angles (angle B = angle E, angle C = angle F) -> which extra side makes AAS vs ASA vs AAA!
-        return kc_spec(
-            stem_zh=r"在 $\triangle ABC$ 与 $\triangle DEF$ 中，已知 $\angle A = \angle D$、$\angle B = \angle E$，若再补充一个条件判定两三角形全等，不能判定全等的条件是：",
-            stem_en=r"Given $\angle A = \angle D$ and $\angle B = \angle E$, which single extra condition CANNOT prove $\triangle ABC \cong \triangle DEF$?",
-            correct_zh=r"$\angle C = \angle F$",
-            correct_en=r"$\angle C = \angle F$",
-            distractors_zh=[
-                r"$AB = DE$",
-                r"$BC = EF$",
-                r"$AC = DF$",
-            ],
-            distractors_en=[
-                r"$AB = DE$ (ASA)",
-                r"$BC = EF$ (AAS)",
-                r"$AC = DF$ (AAS)",
-            ],
-            misc_codes=(
-                "jm_geom_angle_cong_err",
-                "jm_similarity_ratio_sq",
-                "jm_cong_vertex_order_swap",
-            ),
-            explanation_zh=r"三角对应相等（AAA）只能判定相似，必须至少有一组对应边相等（ASA 或 AAS）才能判定全等。",
-            explanation_en=r"AAA only proves similarity; congruence requires at least one pair of equal corresponding sides (ASA or AAS).",
-            steps_zh=("识别已知两角", "ASA 与 AAS 均含对应边可证全等", "排除缺边条件的 AAA"),
+        given = r"$\angle A=\angle D,\ \angle B=\angle E$"
+        conditions = (r"\angle C=\angle F", "AB=DE", "BC=EF", "AC=DF")
+        zh = (
+            "第三组等角由内角和就能推出。把一个三角形的边长全部加倍，三个角仍相等，大小却改变了。"
+            "补夹边可用角边角，补任一对对应的非夹边可用角角边。"
         )
-    return kc_spec(
-        stem_zh=r"在 $\triangle ABC$ 与 $\triangle DEF$ 中，已知 $AB = DE$、$AC = DF$，要判定 $\triangle ABC \cong \triangle DEF$，若仅再补充一个条件，下列条件中无法判定全等的是：",
-        stem_en=r"Given $AB = DE$ and $AC = DF$ in $\triangle ABC$ and $\triangle DEF$, which single extra condition CANNOT prove congruence?",
-        correct_zh=r"$\angle B = \angle E$",
-        correct_en=r"$\angle B = \angle E$",
-        distractors_zh=[
-            r"$\angle A = \angle D$",
-            r"$BC = EF$",
-            r"$\angle B = \angle E = 90^\circ$",
-        ],
-        distractors_en=[
-            r"$\angle A = \angle D$",
-            r"$BC = EF$",
-            r"$\angle B = \angle E = 90^\circ$",
-        ],
-        misc_codes=("jm_geom_angle_cong_err", "jm_circle_tangent_angle", "jm_similarity_ratio_sq"),
-        explanation_zh=r"已知两边 $AB, AC$，若补充夹角 $\angle A=\angle D$ 为 SAS、补充第三边 $BC=EF$ 为 SSS、补充直角 $\angle B=\angle E=90^\circ$ 为 HL，均能判定全等；唯独一般 SSA（$\angle B=\angle E$）不能判定全等。",
-        explanation_en=r"SAS, SSS, and HL prove congruence, whereas general SSA ($\angle B=\angle E$) can fail.",
-        steps_zh=(
-            r"第1步（标注已知要素）：已知两组对应边 $AB=DE$、$AC=DF$，其夹角为 $\angle A$ 与 $\angle D$。",
-            r"第2步（逐项对照判定定理）：夹角 $\angle A=\angle D$ 构成 SAS；第三边 $BC=EF$ 构成 SSS；直角斜边构成 HL。",
-            r"第3步（排除错判）：非夹角 $\angle B=\angle E$ 属边边角（SSA），不能唯一确定三角形形状。",
-        ),
+        en = (
+            "The third angle pair is already equal by the angle sum. Doubling all sides preserves every angle but changes the size. "
+            "Equal included sides give ASA and either other pair of corresponding sides gives AAS."
+        )
+        steps = ("标出两个已知角。", "判断新条件能否确定大小。", "把三边都加倍，检查等角条件。")
+        codes = ("jm_geom_angle_cong_err", "jm_cong_vertex_order_swap", "formula_misapplied")
+    else:
+        given = "$AB=DE, AC=DF$"
+        conditions = (
+            r"\angle B=\angle E",
+            r"\angle A=\angle D",
+            "BC=EF",
+            r"\angle B=\angle E=90^\circ",
+        )
+        zh = (
+            r"一般的边边角不足。例如设 $AB=10,\angle B=30^\circ$，从 $A$ 到射线 $BC$ 的垂足在射线上，高为 $5$。"
+            r"取 $AC=7$，因 $5<7<10$，以 $A$ 为圆心、半径为 $7$ 的圆与该射线交于两点，得到的两个三角形第三边不同。"
+            "夹角相等可用边角边，第三边相等可用边边边，直角条件下可用斜边和直角边判定。"
+        )
+        en = (
+            r"SSA can fail. For $AB=10,\angle B=30^\circ$, the perpendicular from $A$ meets ray $BC$ at a distance of $5$ from $A$. "
+            r"Since $5<7<10$, the circle centered at $A$ with radius $7$ meets the ray twice, giving two possible lengths of $BC$. "
+            r"The other conditions give SAS, SSS or HL, with $AC,DF$ as hypotenuses in the right-angle case."
+        )
+        steps = (
+            "标出两条已知边的夹角。",
+            "分清一般的非夹角和已知直角两种条件。",
+            "用圆与射线的两个交点检验能否唯一确定第三边。",
+        )
+        codes = ("jm_geom_angle_cong_err", "formula_misapplied", "domain_boundary_omitted")
+    start = rng.choice((0, 1, 2, 3))
+    ordered = conditions[start:] + conditions[:start]
+    data = " ".join(rf"$({j})\;{cond}$" for j, cond in enumerate(ordered, 1))
+    labels = [f"({ordered.index(cond) + 1})" for cond in conditions]
+    return _math_choices(
+        stem_zh=rf"在三角形 $ABC,DEF$ 中已知 {given}。每次只补一个条件，哪一项不能保证 $\triangle ABC\cong\triangle DEF$？{data}",
+        stem_en=rf"In triangles $ABC,DEF$, assume {given}. Which additional condition alone fails to guarantee $\triangle ABC\cong\triangle DEF$? {data}",
+        choices=(labels[0], labels[1], labels[2], labels[3]),
+        explanation_zh=zh,
+        explanation_en=en,
+        misc_codes=codes,
+        steps_zh=steps,
     )
 
 
@@ -2744,397 +2656,334 @@ def _jm_u04_t01_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 
 
 def _jm_u04_t06_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x = rng.choice([-4, -3, 5])
-    y = rng.choice([2, -6, 7])
-    dx = abs(y)
-    dy = abs(x)
     if unseen:
-        # Inverse: point P in Quadrant II or IV with given distances d_x and d_y to axes -> find P(x, y)!
-        d_x_axis = rng.choice([3, 5])
-        d_y_axis = rng.choice([4, 6])
-        return kc_spec(
-            stem_zh=f"已知第二象限内一点 $P$ 到 $x$ 轴的距离为 ${d_x_axis}$，到 $y$ 轴的距离为 ${d_y_axis}$，则点 $P$ 的坐标是：",
-            stem_en=f"Point $P$ in Quadrant II has distance ${d_x_axis}$ to the $x$-axis and ${d_y_axis}$ to the $y$-axis. Find $P$:",
-            correct_zh=f"$(-{d_y_axis}, {d_x_axis})$",
-            correct_en=f"$(-{d_y_axis}, {d_x_axis})$",
-            distractors_zh=[
-                f"$(-{d_x_axis}, {d_y_axis})$",
-                f"$({d_y_axis}, -{d_x_axis})$",
-                f"$({d_x_axis}, {d_y_axis})$",
-            ],
-            distractors_en=[
-                f"$(-{d_x_axis}, {d_y_axis})$",
-                f"$({d_y_axis}, -{d_x_axis})$",
-                f"$({d_x_axis}, {d_y_axis})$",
-            ],
+        dx = rng.choice((3, 5))
+        dy = rng.choice((4, 6))
+        quadrant, roman, sx, sy = rng.choice(
+            (("一", "I", 1, 1), ("二", "II", -1, 1), ("三", "III", -1, -1), ("四", "IV", 1, -1))
+        )
+        x, y = sx * dy, sy * dx
+        return _math_choices(
+            stem_zh=rf"在第{quadrant}象限内，点 $P$ 到 $x$ 轴的距离为 ${dx}$，到 $y$ 轴的距离为 ${dy}$。求 $P$ 的坐标。",
+            stem_en=rf"In Quadrant {roman}, point $P$ is ${dx}$ units from the $x$-axis and ${dy}$ units from the $y$-axis. Find its coordinates.",
+            choices=(f"({x},{y})", f"({sx * dx},{sy * dy})", f"({-x},{-y})", f"({x},{-y})"),
+            explanation_zh=rf"到 $x$ 轴的距离给出 $|y|={dx}$，到 $y$ 轴的距离给出 $|x|={dy}$。根据第{quadrant}象限的符号，得到 $P({x},{y})$。",
+            explanation_en=rf"The distance to the $x$-axis gives $|y|={dx}$, and the distance to the $y$-axis gives $|x|={dy}$. The signs in Quadrant {roman} give $P({x},{y})$.",
             misc_codes=("jm_coord_axis_dist_swap", "jm_coord_sym_stat_err", "sign_inversion"),
-            explanation_zh=f"到 $x$ 轴距离 ${d_x_axis}$ 得 $|y|={d_x_axis}$，到 $y$ 轴距离 ${d_y_axis}$ 得 $|x|={d_y_axis}$；第二象限 $x < 0, y > 0$，故 $P(-{d_y_axis}, {d_x_axis})$。",
-            explanation_en=f"In Quadrant II ($x<0, y>0$), $|y|={d_x_axis}$ and $|x|={d_y_axis}$ give $(-{d_y_axis}, {d_x_axis})$.",
             steps_zh=(
-                f"由“到 $x$ 轴看 $|y|$，到 $y$ 轴看 $|x|$”得 $|x|={d_y_axis}, |y|={d_x_axis}$",
-                "第二象限符号为 $(-, +)$",
-                f"写出坐标 $(-{d_y_axis}, {d_x_axis})$",
+                "分别向两条坐标轴作垂线。",
+                "由两段垂线的长度确定坐标的绝对值。",
+                "按所在象限确定符号，先写横坐标。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"在平面直角坐标系中，点 $P({x}, {y})$ 到 $x$ 轴、$y$ 轴的距离分别是：",
-        stem_en=f"Find the distances from $P({x}, {y})$ to the $x$-axis and $y$-axis respectively:",
-        correct_zh=f"到 $x$ 轴距离 ${dx}$，到 $y$ 轴距离 ${dy}$",
-        correct_en=f"${dx}$ to x-axis, ${dy}$ to y-axis",
-        distractors_zh=[
-            f"到 $x$ 轴距离 ${dy}$，到 $y$ 轴距离 ${dx}$",
-            f"到 $x$ 轴距离 ${y if y < 0 else -y}$，到 $y$ 轴距离 ${x if x < 0 else -x}$",
-            f"到 $x$ 轴距离 ${abs(x + y)}$，到 $y$ 轴距离 ${abs(x - y)}$",
-        ],
-        distractors_en=[
-            f"${dy}$ to x-axis, ${dx}$ to y-axis",
-            f"${-abs(y)}$ to x-axis, ${-abs(x)}$ to y-axis",
-            f"${abs(x + y)}$ to x-axis, ${abs(x - y)}$ to y-axis",
-        ],
-        misc_codes=("jm_coord_axis_dist_swap", "jm_abs_neg_sign_drop", "jm_coord_sym_stat_err"),
-        explanation_zh=f"点 $P(x,y)$ 到 $x$ 轴的距离是纵坐标绝对值 $|y| = {dx}$，到 $y$ 轴的距离是横坐标绝对值 $|x| = {dy}$。",
-        explanation_en=f"Distance to x-axis is $|y| = {dx}$; distance to y-axis is $|x| = {dy}$.",
+    x = rng.choice((-4, -3, 5))
+    y = rng.choice((2, -6, 7))
+    dx, dy = abs(y), abs(x)
+    return _math_choices(
+        stem_zh=rf"点 $P({x},{y})$ 到 $x$ 轴和 $y$ 轴的距离依次是 $d_x$ 和 $d_y$。求 $2d_x+d_y$。",
+        stem_en=rf"The distances from $P({x},{y})$ to the $x$- and $y$-axes are $d_x$ and $d_y$, respectively. Find $2d_x+d_y$.",
+        choices=tuple(map(str, (2 * dx + dy, 2 * dy + dx, 2 * dx - dy, 2 * (dx + dy)))),
+        explanation_zh=rf"到 $x$ 轴的距离是 $d_x=|{y}|={dx}$，到 $y$ 轴的距离是 $d_y=|{x}|={dy}$。因此 $2d_x+d_y=2\times {dx}+{dy}={2 * dx + dy}$。",
+        explanation_en=rf"The vertical distance is $d_x=|{y}|={dx}$ and the horizontal distance is $d_y=|{x}|={dy}$. Thus $2d_x+d_y=2\times {dx}+{dy}={2 * dx + dy}$.",
+        misc_codes=("jm_coord_axis_dist_swap", "sign_inversion", "formula_misapplied"),
         steps_zh=(
-            "到 $x$ 轴的垂线段沿竖直方向，到 $y$ 轴的垂线段沿水平方向",
-            f"计算 $|y| = |{y}| = {dx}$，$|x| = |{x}| = {dy}$",
-            "距离均为非负数",
+            "确定到两轴的垂直距离分别沿哪个方向量。",
+            "距离不带负号，取对应坐标的绝对值。",
+            "只把到横轴的距离乘二，再加上到纵轴的距离。",
         ),
     )
 
 
 def _jm_u05_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    x0, y0 = rng.choice([(2, -1), (3, 2), (-1, 4)])
-    c1 = 2 * x0 + 3 * y0
-    c2 = 3 * x0 - 2 * y0
+    x, y = rng.choice(((2, -1), (3, 2), (-1, 4), (-3, -2), (4, -3)))
     if unseen:
-        # Inverse: given solution (x0, y0) of ax + y = ... and x - by = ..., find parameters (a, b) or a+b!
-        a_p = rng.choice([2, 3])
-        b_p = rng.choice([2, 4])
-        rhs1 = a_p * x0 + y0
-        rhs2 = x0 - b_p * y0
-        return kc_spec(
-            stem_zh=f"已知 $\\begin{{cases}} x = {x0} \\\\ y = {y0} \\end{{cases}}$ 是方程组 $\\begin{{cases}} ax + y = {rhs1} \\\\ x - by = {rhs2} \\end{{cases}}$ 的解，则 $a + b$ 的值为：",
-            stem_en=f"If $(x, y) = ({x0}, {y0})$ solves $ax + y = {rhs1}$ and $x - by = {rhs2}$, find $a + b$:",
-            correct_zh=f"${a_p + b_p}$",
-            correct_en=f"${a_p + b_p}$",
-            distractors_zh=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
-            distractors_en=[f"${a_p - b_p}$", f"${-a_p - b_p}$", f"${a_p * b_p + 1}$"],
-            misc_codes=("jm_linear_sys_elim_err", "jm_transposition_no_flip", "sign_inversion"),
-            explanation_zh=f"将 $x={x0}, y={y0}$ 代入得 ${x0}a + ({y0}) = {rhs1} \\implies a={a_p}$，${x0} - ({y0})b = {rhs2} \\implies b={b_p}$，故 $a+b={a_p + b_p}$。",
-            explanation_en=f"Substituting $({x0}, {y0})$ gives $a={a_p}$ and $b={b_p}$, sum ${a_p + b_p}$.",
+        a = rng.choice((2, 3))
+        b = rng.choice((4, 5, 6))
+        p, q = a * x + y, x - b * y
+        system = rf"\begin{{cases}}ax+y={p}\\ x-by={q}\end{{cases}}"
+        pair = rf"(x,y)=({x},{y})"
+        solve_a = rf"a=\frac{{{p}-({y})}}{{{x}}}={a}"
+        solve_b = rf"b=\frac{{{x}-({q})}}{{{y}}}={b}"
+        return _math_choices(
+            stem_zh=rf"已知 ${pair}$ 是方程组 ${system}$ 的解，求 $a+b$。",
+            stem_en=rf"If ${pair}$ solves ${system}$, find $a+b$.",
+            choices=tuple(map(str, (a + b, a - b, -a - b, a * b))),
+            explanation_zh=rf"已知 $x,y$ 均不为零。代入后分别求得 ${solve_a}$，${solve_b}$。所以 $a+b={a + b}$。",
+            explanation_en=rf"Both $x$ and $y$ are nonzero. Substitution gives ${solve_a}$ and ${solve_b}$, so $a+b={a + b}$.",
+            misc_codes=("jm_transposition_no_flip", "sign_inversion", "formula_misapplied"),
             steps_zh=(
-                f"把 $x={x0}, y={y0}$ 代入两个方程",
-                f"解出 $a={a_p}$ 与 $b={b_p}$",
-                f"求得 $a+b={a_p + b_p}$",
+                rf"将 ${pair}$ 代入两个方程。",
+                rf"先求 ${solve_a}$，再求 ${solve_b}$。",
+                rf"相加得 $a+b={a + b}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"用加减消元法解二元一次方程组 $\\begin{{cases}} 2x + 3y = {c1} \\\\ 3x - 2y = {c2} \\end{{cases}}$，正确的解是：",
-        stem_en=f"Solve the linear system $2x + 3y = {c1}, 3x - 2y = {c2}$ by elimination:",
-        correct_zh=f"$x = {x0},\\ y = {y0}$",
-        correct_en=f"$x = {x0}, y = {y0}$",
-        distractors_zh=[
-            f"$x = {y0},\\ y = {x0}$",
-            f"$x = {-x0},\\ y = {y0}$",
-            f"$x = {x0},\\ y = {-y0}$",
-        ],
-        distractors_en=[
-            f"$x = {y0}, y = {x0}$",
-            f"$x = {-x0}, y = {y0}$",
-            f"$x = {x0}, y = {-y0}$",
-        ],
-        misc_codes=("jm_linear_sys_elim_err", "jm_paren_minus_partial", "sign_inversion"),
-        explanation_zh=f"①$\\times 2 +$ ②$\\times 3$ 消去 $y$ 得 $13x = {2 * c1 + 3 * c2}$，解得 $x = {x0}$，回代得 $y = {y0}$。",
-        explanation_en=f"Eliminating $y$ via $2\\cdot(1)+3\\cdot(2)$ yields $x = {x0}, y = {y0}$.",
+    p, q = 2 * x + 3 * y, 3 * x - 2 * y
+    system = rf"\begin{{cases}}2x+3y={p}\\ 3x-2y={q}\end{{cases}}"
+    calc = rf"13x=2({p})+3({q})={13 * x}"
+    back = rf"3y={p}-2({x})={3 * y}"
+    return _math_choices(
+        stem_zh=rf"用加减消元法解 ${system}$，求 $(x,y)$。",
+        stem_en=rf"Use elimination to find $(x,y)$ in ${system}$.",
+        choices=tuple(f"({u},{v})" for u, v in ((x, y), (y, x), (-x, y), (x, 3 * y))),
+        explanation_zh=rf"第一式乘 $2$，第二式乘 $3$，相加后 $y$ 项抵消，得 ${calc}$，故 $x={x}$。代回第一式得 ${back}$，故 $y={y}$。",
+        explanation_en=rf"Double the first equation and triple the second. Adding cancels $y$, giving ${calc}$, hence $x={x}$. Substitute into the first equation to get ${back}$, hence $y={y}$.",
+        misc_codes=("jm_linear_sys_elim_err", "sign_inversion", "coefficient_dropped"),
         steps_zh=(
-            "找 $y$ 系数绝对值最小公倍数 $6$，①$\\times 2$ 且 ②$\\times 3$",
-            "两式相加消去 $y$ 求 $x$",
-            f"回代求得 $x={x0}, y={y0}$",
+            r"把两式中 $y$ 的系数分别化成 $6$ 与 $-6$。",
+            rf"相加得 ${calc}$。",
+            rf"代入 $x={x}$，得 ${back}$，所以 $y={y}$。",
         ),
     )
 
 
 def _jm_u05_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    k = rng.choice([-2, -3, -4])
-    rhs = rng.choice([6, 12, -8])
-    sol = rhs // k
+    k = rng.choice((2, 3, 4))
     if unseen:
-        # Linear inequality with negative coefficient & constant shift: 1 - k_pos*x >= rhs_u -> negative flip!
-        kp = abs(k)
-        b_u = 3
-        sol_u = rng.choice([-2, 2, 4])
-        rhs_u = b_u - kp * sol_u
-        return kc_spec(
-            stem_zh=f"解含有负系数的一次不等式 ${b_u} - {kp}x \\ge {rhs_u}$，并在数轴上确定端点开闭，解集为：",
-            stem_en=f"Solve ${b_u} - {kp}x \\ge {rhs_u}$:",
-            correct_zh=f"$x \\le {sol_u}$",
-            correct_en=f"$x \\le {sol_u}$",
-            distractors_zh=[f"$x \\ge {sol_u}$", f"$x < {sol_u}$", f"$x \\le {-sol_u - 1}$"],
-            distractors_en=[f"$x \\ge {sol_u}$", f"$x < {sol_u}$", f"$x \\le {-sol_u - 1}$"],
-            misc_codes=(
-                "jm_ineq_neg_no_flip",
-                "jm_ineq_endpt_open_closed",
-                "jm_transposition_no_flip",
-            ),
-            explanation_zh=f"移项得 $-{kp}x \\ge {rhs_u - b_u}$，两边同除以负数 $-{kp}$ 时不等号方向必须反转为 $\\le$，得 $x \\le {sol_u}$。",
-            explanation_en=f"$-{kp}x \\ge {rhs_u - b_u}$; dividing by negative $-{kp}$ flips to $x \\le {sol_u}$.",
-            steps_zh=(
-                "移常数项注意变号",
-                f"同除以 $-{kp} < 0$ 时反转不等号",
-                f"保留等号得 $x \\le {sol_u}$",
-            ),
-        )
-    return kc_spec(
-        stem_zh=f"依据不等式性质解不等式 ${k}x > {rhs}$，正确的解集是：",
-        stem_en=f"Solve the inequality ${k}x > {rhs}$:",
-        correct_zh=f"$x < {sol}$",
-        correct_en=f"$x < {sol}$",
-        distractors_zh=[f"$x > {sol}$", f"$x < {-sol}$", f"$x \\le {sol}$"],
-        distractors_en=[f"$x > {sol}$", f"$x < {-sol}$", f"$x \\le {sol}$"],
-        misc_codes=("jm_ineq_neg_no_flip", "jm_neg_num_order", "sign_inversion"),
-        explanation_zh=f"不等式两边同除以负数 ${k}$ 时，不等号方向必须改变，因此由 ${k}x > {rhs}$ 得 $x < {sol}$。",
-        explanation_en=f"Dividing both sides by negative {k} reverses the inequality sign: $x < {sol}$.",
-        steps_zh=(f"识别系数 ${k} < 0$", "两边同除以负数时反转不等号方向", f"得 $x < {sol}$"),
-    )
-
-
-def _jm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    lo, hi, b = rng.choice([(-3, 7, -1), (-5, 5, 1), (-1, 9, -3)])
-    left = (lo - b) // 2
-    right = (hi - b) // 2
-    if unseen:
-        # Inequality system with exact integer count constraint -> find parameter range!
-        return kc_spec(
-            stem_zh=f"若不等式组 $\\begin{{cases}} x > {left} \\\\ x \\le a \\end{{cases}}$ 恰有 $3$ 个整数解，则实数 $a$ 的取值范围是：",
-            stem_en=f"If $\\begin{{cases}} x > {left} \\\\ x \\le a \\end{{cases}}$ has exactly $3$ integer solutions, find the range of $a$:",
-            correct_zh=f"${left + 3} \\le a < {left + 4}$",
-            correct_en=f"${left + 3} \\le a < {left + 4}$",
-            distractors_zh=[
-                f"${left + 3} < a \\le {left + 4}$",
-                f"${left + 2} < a \\le {left + 3}$",
-                f"${left + 3} \\le a \\le {left + 4}$",
-            ],
-            distractors_en=[
-                f"${left + 3} < a \\le {left + 4}$",
-                f"${left + 2} < a \\le {left + 3}$",
-                f"${left + 3} \\le a \\le {left + 4}$",
-            ],
-            misc_codes=(
-                "jm_ineq_endpt_open_closed",
-                "jm_ineq_set_union_swap",
-                "jm_ineq_neg_no_flip",
-            ),
-            explanation_zh=f"大于 ${left}$ 的前 $3$ 个整数为 ${left + 1}, {left + 2}, {left + 3}$；结合 $x \\le a$（含端点）检验得 $a = {left + 3}$ 恰有 $3$ 个解，$a = {left + 4}$ 则有 $4$ 个解，故 ${left + 3} \\le a < {left + 4}$。",
-            explanation_en=f"First 3 integers above ${left}$ end at ${left + 3}$; testing endpoints gives ${left + 3} \\le a < {left + 4}$.",
-            steps_zh=(
-                f"列出前 3 个整数解 ${left + 1}, {left + 2}, {left + 3}$",
-                "分别代入端点值验证开闭是否合题意",
-                f"确定 ${left + 3} \\le a < {left + 4}$",
-            ),
-        )
-    return kc_spec(
-        stem_zh=f"求解双连不等式 ${lo} < 2x {b:+d} \\le {hi}$，正确的解集是：",
-        stem_en=f"Solve the compound inequality ${lo} < 2x {b:+d} \\le {hi}$:",
-        correct_zh=f"${left} < x \\le {right}$",
-        correct_en=f"${left} < x \\le {right}$",
-        distractors_zh=[
-            f"${left} \\le x < {right}$",
-            f"${left - b} < x \\le {right - b}$",
-            f"$x < {left}$ 或 $x \\ge {right}$",
-        ],
-        distractors_en=[
-            f"${left} \\le x < {right}$",
-            f"${left - b} < x \\le {right - b}$",
-            f"$x < {left}$ or $x \\ge {right}$",
-        ],
-        misc_codes=("jm_ineq_set_union_swap", "jm_ineq_neg_no_flip", "jm_ineq_endpt_open_closed"),
-        explanation_zh=f"三部分同时减去 ${b}$ 再同除以正数 $2$，端点开闭严格保留，得 ${left} < x \\le {right}$。",
-        explanation_en=f"Subtract {b} across all three parts and divide by 2, preserving strict/inclusive bounds: ${left} < x \\le {right}$.",
+        rhs = 3 - k * rng.choice((-2, 2, 4))
+        problem = rf"3-{k}x\ge {rhs}"
+        bound = Fraction(3 - rhs, k)
+        active, reverse, other = r"\le", r"\ge", "<"
+        wrong = Fraction(-rhs - 3, k)
+        reduced = rf"-{k}x\ge {rhs - 3}"
+        zh = rf"两边同减 $3$ 得 ${reduced}$。除以 $-{k}$ 后不等号反向，保留等号。"
+        en = rf"Subtract $3$ on both sides to get ${reduced}$. Dividing by $-{k}$ reverses the inequality and keeps equality."
+    else:
+        rhs = rng.choice((6, 12, -8))
+        problem = rf"-{k}x>{rhs}"
+        bound = Fraction(-rhs, k)
+        active, reverse, other = "<", ">", r"\le"
+        wrong = -bound
+        zh = rf"两边同除以 $-{k}$，不等号反向。原不等式是严格不等式，端点不取等。"
+        en = rf"Divide both sides by $-{k}$ and reverse the inequality. The strict inequality excludes the endpoint."
+    exact = fmt_frac(bound)
+    right = rf"x{active} {exact}"
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${problem}$。",
+        stem_en=rf"Solve ${problem}$ over the real numbers.",
+        choices=(
+            right,
+            rf"x{reverse} {exact}",
+            rf"x{other} {exact}",
+            rf"x{active} {fmt_frac(wrong)}",
+        ),
+        explanation_zh=zh + rf"因此解集为 ${right}$。",
+        explanation_en=en + rf" The solution is ${right}$.",
+        misc_codes=(
+            "jm_ineq_neg_no_flip",
+            "jm_ineq_endpt_open_closed",
+            "jm_transposition_no_flip" if unseen else "sign_inversion",
+        ),
         steps_zh=(
-            f"左中右三段同加 ${-b}$",
-            "三段同除以正数 $2$，不等号方向与开闭端不变",
-            f"得解集 ${left} < x \\le {right}$",
+            r"先将含 $x$ 的项单独留在左边。",
+            rf"两边同除以 $-{k}<0$，反转不等号。",
+            rf"保留准确端点，得 ${right}$。",
         ),
     )
 
 
-def _jm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    a, b = rng.choice([(38, 62), (44, 74), (52, 68)])
-    ext = a + b
-    adj = 180 - ext
+def _jm_u05_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if unseen:
-        # Inverse: given exterior angle at C and angle A, find angle B (or polygon exterior angle sum 360)!
-        return kc_spec(
-            stem_zh=f"在 $\\triangle ABC$ 中，顶点 $C$ 处的一个外角为 ${ext}^\\circ$，且与它不相邻的内角 $\\angle A = {a}^\\circ$，则另一个不相邻内角 $\\angle B$ 与三角形内角 $\\angle ACB$ 分别是：",
-            stem_en=f"In $\\triangle ABC$, exterior angle at $C$ is ${ext}^\\circ$ and $\\angle A = {a}^\\circ$. Find $\\angle B$ and $\\angle ACB$:",
-            correct_zh=f"$\\angle B = {b}^\\circ$，$\\angle ACB = {adj}^\\circ$",
-            correct_en=f"$\\angle B = {b}^\\circ,\\ \\angle ACB = {adj}^\\circ$",
-            distractors_zh=[
-                f"$\\angle B = {adj}^\\circ$，$\\angle ACB = {b}^\\circ$",
-                f"$\\angle B = {ext}^\\circ$，$\\angle ACB = {adj}^\\circ$",
-                f"$\\angle B = {b}^\\circ$，$\\angle ACB = {180 - a}^\\circ$",
-            ],
-            distractors_en=[
-                f"$\\angle B = {adj}^\\circ,\\ \\angle ACB = {b}^\\circ$",
-                f"$\\angle B = {ext}^\\circ,\\ \\angle ACB = {adj}^\\circ$",
-                f"$\\angle B = {b}^\\circ,\\ \\angle ACB = {180 - a}^\\circ$",
-            ],
-            misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_angle_ray_in_out_omit"),
-            explanation_zh=f"外角等于不相邻两内角和：$\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$；内角 $\\angle ACB$ 与外角互补，得 $180^\\circ - {ext}^\\circ = {adj}^\\circ$。",
-            explanation_en=f"$\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$ and supplementary $\\angle ACB = {adj}^\\circ$.",
+        lo = rng.choice((-3, -1, 0, 2, 4))
+        n = rng.choice((2, 3, 4, 5))
+        last = lo + n
+        system = rf"\begin{{cases}}x>{lo}\\ x\le a\end{{cases}}"
+        answer = rf"{last}\le a<{last + 1}"
+        return _math_choices(
+            stem_zh=rf"若 ${system}$ 恰有 ${n}$ 个整数解，求实数 $a$ 的取值范围。",
+            stem_en=rf"If ${system}$ has exactly ${n}$ integer solutions, find the range of real $a$.",
+            choices=(
+                answer,
+                rf"{last}<a\le {last + 1}",
+                rf"{last - 1}\le a<{last}",
+                rf"{last}\le a\le {last + 1}",
+            ),
+            explanation_zh=rf"第一个整数解为 ${lo + 1}$，第 ${n}$ 个为 ${last}$。上界须允许 $x={last}$ 且排除 $x={last + 1}$，故 ${answer}$。",
+            explanation_en=rf"The first integer solution is ${lo + 1}$ and the last must be ${last}$. The bound includes $x={last}$ but excludes $x={last + 1}$, giving ${answer}$.",
+            misc_codes=(
+                "jm_ineq_endpt_open_closed",
+                "formula_misapplied",
+                "domain_boundary_omitted",
+            ),
             steps_zh=(
-                f"用外角和性质算 $\\angle B = {ext}^\\circ - {a}^\\circ = {b}^\\circ$",
-                f"用邻补角算 $\\angle ACB = 180^\\circ - {ext}^\\circ = {adj}^\\circ$",
-                "核对内角和 $180^\\circ$",
+                rf"最小整数解是 ${lo + 1}$。",
+                rf"最后一个整数解应为 ${last}$。",
+                rf"再排除下一个整数，得 ${answer}$。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"在 $\\triangle ABC$ 中，已知 $\\angle A = {a}^\\circ$，$\\angle B = {b}^\\circ$，则顶点 $C$ 处的一个外角度数为：",
-        stem_en=f"In $\\triangle ABC$, $\\angle A = {a}^\\circ$ and $\\angle B = {b}^\\circ$. Find an exterior angle at $C$:",
-        correct_zh=f"${ext}^\\circ$",
-        correct_en=f"${ext}^\\circ$",
-        distractors_zh=[f"${adj}^\\circ$", f"${180 - a}^\\circ$", f"${360 - ext}^\\circ$"],
-        distractors_en=[f"${adj}^\\circ$", f"${180 - a}^\\circ$", f"${360 - ext}^\\circ$"],
-        misc_codes=("jm_geom_angle_cong_err", "jm_comp_supp_swap", "jm_angle_ray_in_out_omit"),
-        explanation_zh=f"三角形的一个外角等于与它不相邻的两个内角之和，将 $BC$ 延长至 $D$，则 $\\angle ACD = \\angle A + \\angle B = {a}^\\circ + {b}^\\circ = {ext}^\\circ$。",
-        explanation_en=f"An exterior angle equals the sum of the two remote interior angles: ${a}^\\circ + {b}^\\circ = {ext}^\\circ$.",
+    lo, hi, b = rng.choice(((-3, 7, -1), (-5, 5, 1), (-1, 9, -3), (-7, 3, 1)))
+    k = rng.choice((-2, 2))
+    p, q = sorted(((lo - b) // k, (hi - b) // k))
+    expr = rf"{lo}<{k}x{b:+d}\le {hi}"
+    mid = rf"{lo - b}<{k}x\le {hi - b}"
+    left, right = rf"{p}\le x<{q}", rf"{p}<x\le {q}"
+    if k < 0:
+        right, left = left, right
+        zh = rf"三部分同除以负数 $-2$，两个不等号均反向，得 ${q}>x\ge {p}$。"
+        en = rf"Divide all three parts by $-2$ and reverse both inequalities to get ${q}>x\ge {p}$."
+    else:
+        zh = r"三部分同除以正数 $2$，两个不等号方向均不变。"
+        en = r"Dividing all three parts by $2$ keeps both inequality signs unchanged."
+    return _math_choices(
+        stem_zh=rf"在实数范围内解不等式 ${expr}$。",
+        stem_en=rf"Solve ${expr}$ over the real numbers.",
+        choices=(right, left, rf"{p}<x<{q}", rf"{p}\le x\le {q}"),
+        explanation_zh=rf"三部分同减去 ${b}$，得 ${mid}$。{zh}所以 ${right}$。",
+        explanation_en=rf"Subtract ${b}$ from all three parts to get ${mid}$. {en} Thus ${right}$.",
+        misc_codes=(
+            "jm_ineq_neg_no_flip" if k < 0 else "sign_inversion",
+            "domain_boundary_omitted",
+            "jm_ineq_endpt_open_closed",
+        ),
+        steps_zh=(rf"移去常数项得 ${mid}$。", zh, rf"按从小到大的顺序写出 ${right}$。"),
+    )
+
+
+def _jm_u06_t02_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
+    a, b = rng.choice([(38, 62), (44, 74), (52, 68), (20, 45), (35, 55), (20, 110)])
+    ext = a + b
+    adj = 180 - ext
+    zh = rf"在 $\triangle ABC$ 中，延长 $BC$ 过 $C$ 到 $D$，已知 $\angle A={a}^\circ$，"
+    en = rf"In $\triangle ABC$, extend $BC$ beyond $C$ to $D$. Given $\angle A={a}^\circ$"
+    if unseen:
+
+        def pair(x, y):
+            return rf"({x}^\circ,{y}^\circ)"
+
+        return _math_choices(
+            stem_zh=zh
+            + rf"$\angle ACD={ext}^\circ$。按顺序写出 $\angle B$ 和 $\angle ACB$ 的度数。",
+            stem_en=en
+            + rf" and $\angle ACD={ext}^\circ$, find the measures of $\angle B$ and $\angle ACB$, in that order.",
+            choices=(pair(b, adj), pair(adj, b), pair(ext, adj), pair(b, 180 - a)),
+            misc_codes=(
+                "jm_cong_vertex_order_swap",
+                "coefficient_dropped",
+                "jm_angle_ray_in_out_omit",
+            ),
+            explanation_zh=rf"由外角定理，$\angle B={ext}^\circ-{a}^\circ={b}^\circ$。相邻内外角互补，故 $\angle ACB=180^\circ-{ext}^\circ={adj}^\circ$。",
+            explanation_en=rf"The exterior angle is the sum of the two remote interior angles, so $\angle B={ext}^\circ-{a}^\circ={b}^\circ$. The adjacent angles are supplementary, giving $\angle ACB=180^\circ-{ext}^\circ={adj}^\circ$.",
+            steps_zh=(
+                "由外角减去已知的不相邻内角。",
+                "用平角减去同一顶点的外角。",
+                "按题目顺序写出两个角并检查内角和。",
+            ),
+        )
+    return _math_choices(
+        stem_zh=zh + rf"$\angle B={b}^\circ$。求 $\angle ACD$ 的度数。",
+        stem_en=en + rf" and $\angle B={b}^\circ$, find the measure of $\angle ACD$.",
+        choices=tuple(rf"{v}^\circ" for v in (ext, b - a, b, 180 - b)),
+        misc_codes=("sign_inversion", "coefficient_dropped", "jm_cong_vertex_order_swap"),
+        explanation_zh=rf"外角等于两个不相邻内角的和，故 $\angle ACD={a}^\circ+{b}^\circ={ext}^\circ$。与它相邻的内角是 $\angle ACB$。",
+        explanation_en=rf"The exterior angle equals the sum of the two remote interior angles, so $\angle ACD={a}^\circ+{b}^\circ={ext}^\circ$. Its adjacent interior angle is $\angle ACB$.",
         steps_zh=(
-            "定位与 $C$ 处外角不相邻的内角 $\\angle A, \\angle B$",
-            f"直接相加得 ${a}^\\circ + {b}^\\circ = {ext}^\\circ$",
-            "避免误答为内角 $\\angle ACB$",
+            "找出外角的顶点。",
+            "把不相邻的两个内角相加。",
+            "检查外角与同顶点的内角是否互补。",
         ),
     )
 
 
 def _jm_u06_t05_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    side_pair = rng.choice(
-        [
-            ("AB = DC,\\ AC = DB", "SSS"),
-            ("\\angle A = \\angle D,\\ \\angle ACB = \\angle DBC", "AAS"),
-        ]
-    )
     if unseen:
-        # Bowtie / vertical-angle congruent pair: OA=OD, OB=OC -> vertical angles AOB=DOC -> SAS + vertex alignment!
-        return kc_spec(
-            stem_zh="线段 $AD$ 与 $BC$ 相交于点 $O$，若已知 $OA = OD$、$OB = OC$，利用隐含的对顶角条件可证全等。规范的结论与判定依据是：",
-            stem_en="Segments $AD$ and $BC$ intersect at $O$ with $OA = OD$ and $OB = OC$. State the valid congruence and criterion:",
-            correct_zh="$\\triangle AOB \\cong \\triangle DOC$，依据为 $SAS$",
-            correct_en="$\\triangle AOB \\cong \\triangle DOC$ by $SAS$",
-            distractors_zh=[
-                "$\\triangle AOB \\cong \\triangle OCD$，依据为 $SAS$",
-                "$\\triangle AOB \\cong \\triangle DOC$，依据为 $SSA$",
-                "$\\triangle AOB \\cong \\triangle DOC$，依据为 $ASA$",
-            ],
-            distractors_en=[
-                "$\\triangle AOB \\cong \\triangle OCD$ by $SAS$",
-                "$\\triangle AOB \\cong \\triangle DOC$ by $SSA$",
-                "$\\triangle AOB \\cong \\triangle DOC$ by $ASA$",
-            ],
+        n, m = rng.choice(((2, 3), (3, 5), (6, 4)))
+        data = rf"$OA=OD={n},\ OB=OC={m}$"
+        return _math_choices(
+            stem_zh=rf"不同直线上的线段 $AD,BC$ 在各自内部交于 $O$，且 {data}。用这两组等边与对顶角证明全等。与 $\triangle AOB$ 对应的三角形及判定是什么？",
+            stem_en=rf"Segments $AD,BC$ on distinct lines cross at an interior point $O$ of both, with {data}. Using the sides and vertical angles, which triangle matches $\triangle AOB$ in order, and by which criterion?",
+            choices=(
+                r"\triangle DOC,\ \mathrm{SAS}",
+                r"\triangle COD,\ \mathrm{SAS}",
+                r"\triangle DOC,\ \mathrm{SSA}",
+                r"\triangle DOC,\ \mathrm{ASA}",
+            ),
+            explanation_zh=r"对顶角 $\angle AOB=\angle DOC$ 是已知边的夹角。按边角边，$A,O,B$ 依次对应 $D,O,C$，有 $\triangle AOB\cong\triangle DOC$。",
+            explanation_en=r"Vertical angles $\angle AOB=\angle DOC$ lie between the respective sides. By SAS, $\triangle AOB\cong\triangle DOC$ with $A,O,B$ matching $D,O,C$.",
             misc_codes=(
                 "jm_cong_vertex_order_swap",
                 "jm_geom_angle_cong_err",
-                "jm_vertical_angle_nonline",
+                "formula_misapplied",
             ),
-            explanation_zh="对顶角 $\\angle AOB = \\angle DOC$ 恰为已知两边的夹角，构成 SAS；且 $A \\leftrightarrow D, O \\leftrightarrow O, B \\leftrightarrow C$，写为 $\\triangle AOB \\cong \\triangle DOC$。",
-            explanation_en="Vertical angles $\\angle AOB = \\angle DOC$ are included between $OA, OB$ and $OD, OC$, giving SAS with aligned vertices.",
             steps_zh=(
-                "找出隐含对顶角 $\\angle AOB = \\angle DOC$",
-                "确认两对边夹此角构成 SAS",
-                "按 $A\\leftrightarrow D, B\\leftrightarrow C$ 对齐顶点",
+                "核对过交点的两条直线。",
+                "配对等长的边和夹角。",
+                "按已知边的端点排出对应顺序。",
             ),
         )
-    return kc_spec(
-        stem_zh=f"已知 $\\triangle ABC$ 与 $\\triangle DCB$ 有公共边 $BC$，若补充条件 ${side_pair[0]}$，则判定 $\\triangle ABC \\cong \\triangle DCB$ 所用的规范全等依据及对应写法是：",
-        stem_en=f"Triangles $ABC$ and $DCB$ share common side $BC$. With ${side_pair[0]}$, state the valid congruence criterion:",
-        correct_zh=f"$\\triangle ABC \\cong \\triangle DCB$，依据为 ${side_pair[1]}$",
-        correct_en=f"$\\triangle ABC \\cong \\triangle DCB$ by {side_pair[1]}",
-        distractors_zh=[
-            "$\\triangle ABC \\cong \\triangle BCD$，依据为 $SSA$",
-            "$\\triangle ABC \\cong \\triangle DBC$，依据为 $AAA$",
-            "$\\triangle ABC \\cong \\triangle DCB$，依据为 $SSA$",
-        ],
-        distractors_en=[
-            "$\\triangle ABC \\cong \\triangle BCD$ by $SSA$",
-            "$\\triangle ABC \\cong \\triangle DBC$ by $AAA$",
-            "$\\triangle ABC \\cong \\triangle DCB$ by $SSA$",
-        ],
-        misc_codes=(
-            "jm_geom_angle_cong_err",
-            "jm_cong_vertex_order_swap",
-            "jm_parallel_prop_vs_judge",
-        ),
-        explanation_zh=f"挖掘隐含条件“公共边 $BC = CB$”，结合给定条件按对应顶点对齐写出 $\\triangle ABC \\cong \\triangle DCB$（${side_pair[1]}$）。一般的两边和其中一边的对角相等，或只有三个角对应相等，都不足以保证全等。",
-        explanation_en=f"Using common side $BC = CB$ and vertex alignment gives $\\triangle ABC \\cong \\triangle DCB$ by {side_pair[1]}; SSA/AAA are invalid.",
-        steps_zh=(
-            "写出公共边 $BC = CB$ 这一隐含条件",
-            "逐一对照对应顶点位置（$A \\leftrightarrow D, B \\leftrightarrow C$）",
-            f"给出合规依据 {side_pair[1]}",
-        ),
+    facts, key, zh, en = rng.choice(
+        (
+            (
+                r"AB=DC,\ AC=DB",
+                "SSS",
+                "三边分别对应相等",
+                "all three corresponding sides are equal",
+            ),
+            (
+                r"AB=DC,\ \angle ABC=\angle DCB",
+                "SAS",
+                "已知角是两条对应边的夹角",
+                "the given angles are included between the equal sides",
+            ),
+            (
+                r"\angle ABC=\angle DCB,\ \angle ACB=\angle DBC",
+                "ASA",
+                "公共边是两角的夹边",
+                "the shared side joins the two given angles",
+            ),
+            (
+                r"\angle A=\angle D,\ \angle ACB=\angle DBC",
+                "AAS",
+                "公共边是第一对角各自的对边",
+                "the shared side is opposite the first pair of angles",
+            ),
+        )
+    )
+    options = [rf"\mathrm{{{k}}}" for k in ("SSS", "SAS", "ASA", "AAS") if k != key]
+    return _math_choices(
+        stem_zh=rf"三角形 $ABC,DCB$ 共用边 $BC$，且 ${facts}$。只用这些条件，不另求角或边，直接判定 $\triangle ABC\cong\triangle DCB$ 的依据是什么？",
+        stem_en=rf"Triangles $ABC,DCB$ share side $BC$, and ${facts}$. Without deriving any other angle or side, which criterion directly gives $\triangle ABC\cong\triangle DCB$?",
+        choices=(rf"\mathrm{{{key}}}", options[0], options[1], options[2]),
+        explanation_zh=rf"补出公共边 $BC=CB$。按 $A,B,C$ 对应 $D,C,B$，{zh}，用 ${key}$ 判定。",
+        explanation_en=rf"Add $BC=CB$. With $A,B,C$ matched to $D,C,B$, {en}, giving ${key}$.",
+        misc_codes=("formula_misapplied", "jm_geom_angle_cong_err", "jm_cong_vertex_order_swap"),
+        steps_zh=("写出公共边。", "标出两个端点各自的对应点。", "核对已知角和边是否相夹。"),
     )
 
 
 def _jm_u06_t10_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
-    base_half = rng.choice([5, 6, 7])
-    base = 2 * base_half
-    top_half = rng.choice([25, 32, 35])
     if unseen:
-        base_ang = rng.choice([55, 65, 70])
-        top_ang = 180 - 2 * base_ang
-        return kc_spec(
-            stem_zh=f"在等腰 $\\triangle ABC$ 中，$AB = AC$，底角 $\\angle B = {base_ang}^\\circ$，点 $D$ 为底边 $BC$ 的中点。连接 $AD$ 后，$\\angle BAD$ 与 $\\angle ADB$ 的度数分别是：",
-            stem_en=f"In isosceles $\\triangle ABC$ ($AB=AC$), $\\angle B = {base_ang}^\\circ$ and $D$ is the midpoint of $BC$. Find $\\angle BAD$ and $\\angle ADB$:",
-            correct_zh=f"$\\angle BAD = {90 - base_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-            correct_en=f"$\\angle BAD = {90 - base_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-            distractors_zh=[
-                f"$\\angle BAD = {top_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-                f"$\\angle BAD = {90 - base_ang}^\\circ$，$\\angle ADB = {base_ang}^\\circ$",
-                f"$\\angle BAD = {base_ang}^\\circ$，$\\angle ADB = 90^\\circ$",
-            ],
-            distractors_en=[
-                f"$\\angle BAD = {top_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-                f"$\\angle BAD = {90 - base_ang}^\\circ,\\ \\angle ADB = {base_ang}^\\circ$",
-                f"$\\angle BAD = {base_ang}^\\circ,\\ \\angle ADB = 90^\\circ$",
-            ],
+        angle = rng.choice((40, 45, 55, 65, 70))
+        half = 90 - angle
+
+        def pair(a: int, b: int) -> str:
+            return rf"{a}^\circ,\ {b}^\circ"
+
+        return _math_choices(
+            stem_zh=rf"三角形 $ABC$ 中，$AB=AC$，$\angle B={angle}^\circ$，$D$ 为 $BC$ 的中点。依次求 $\angle BAD$ 和 $\angle ADB$。",
+            stem_en=rf"In triangle $ABC$, $AB=AC$, $\angle B={angle}^\circ$, and $D$ is the midpoint of $BC$. Find $\angle BAD$ and $\angle ADB$ in order.",
+            choices=(pair(half, 90), pair(2 * half, 90), pair(half, angle), pair(180 - angle, 90)),
+            explanation_zh=rf"等腰三角形的底边中线也是高，所以 $\angle ADB=90^\circ$。在直角三角形 $ABD$ 中，$\angle BAD=90^\circ-{angle}^\circ={half}^\circ$。",
+            explanation_en=rf"The median to the base of an isosceles triangle is perpendicular to the base. Thus $\angle ADB=90^\circ$ and $\angle BAD=90^\circ-{angle}^\circ={half}^\circ$.",
             misc_codes=(
-                "jm_isosceles_case_split_miss",
                 "jm_angle_bisector_perp_miss",
-                "jm_geom_angle_cong_err",
+                "jm_perp_bisector_vs_midline",
+                "jm_comp_supp_swap",
             ),
-            explanation_zh=f"由等腰三角形“三线合一”，底边中线 $AD$ 也是顶角平分线和底边上的高，故 $\\angle ADB = 90^\\circ$，且 $\\angle BAD = 90^\\circ - {base_ang}^\\circ = {90 - base_ang}^\\circ$。",
-            explanation_en=f"By three-lines-in-one, median $AD$ is perpendicular to $BC$ ($90^\\circ$) and bisects apex angle (${90 - base_ang}^\\circ$).",
-            steps_zh=(
-                "识别 $D$ 为底边中点",
-                "应用三线合一得 $AD \\perp BC$ 且平分 $\\angle BAC$",
-                f"得 $\\angle BAD={90 - base_ang}^\\circ, \\angle ADB=90^\\circ$",
-            ),
+            steps_zh=("确认中点在哪一条边上。", "找出直角。", "利用两个锐角互余。"),
         )
-    return kc_spec(
-        stem_zh=f"在等腰 $\\triangle ABC$ 中，$AB = AC$，顶角平分线 $AD$ 交底边 $BC$ 于 $D$；若 $BC = {base}\\text{{ cm}}$ 且 $\\angle BAD = {top_half}^\\circ$，则 $BD$ 与 $\\angle ADC$ 的大小分别为：",
-        stem_en=f"In isosceles $\\triangle ABC$ ($AB=AC$), angle bisector $AD$ meets $BC={base}$ cm at $D$, with $\\angle BAD={top_half}^\\circ$. Find $BD$ and $\\angle ADC$:",
-        correct_zh=f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = 90^\\circ$",
-        correct_en=f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = 90^\\circ$",
-        distractors_zh=[
-            f"$BD = {base}\\text{{ cm}}$，$\\angle ADC = 90^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = {180 - 2 * top_half}^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}}$，$\\angle ADC = {90 - top_half}^\\circ$",
-        ],
-        distractors_en=[
-            f"$BD = {base}\\text{{ cm}},\\ \\angle ADC = 90^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = {180 - 2 * top_half}^\\circ$",
-            f"$BD = {base_half}\\text{{ cm}},\\ \\angle ADC = {90 - top_half}^\\circ$",
-        ],
-        misc_codes=(
-            "jm_isosceles_case_split_miss",
-            "jm_parallel_transversal_mix",
-            "jm_angle_bisector_perp_miss",
-        ),
-        explanation_zh=f"由等腰三角形“三线合一”，顶角平分线 $AD$ 同时是底边中线与底边上的高，故 $BD = \\frac{{1}}{{2}}BC = {base_half}\\text{{ cm}}$ 且 $\\angle ADC = 90^\\circ$。",
-        explanation_en=f"By the three-lines-in-one property of isosceles triangles, $AD$ bisects $BC$ perpendicularly: $BD={base_half}$ cm and $\\angle ADC=90^\\circ$.",
-        steps_zh=(
-            "确认 $AB=AC$ 的等腰三角形及顶角平分线 $AD$",
-            "应用“三线合一”得中点与垂直关系",
-            f"求得 $BD={base_half}\\text{{ cm}}, \\angle ADC=90^\\circ$",
-        ),
+    h = rng.choice((5, 6, 7))
+    half = rng.choice((25, 32, 35, 45, 56))
+
+    def answer(d: int, angle: int) -> str:
+        return rf"{d}\,\mathrm{{cm}},\ {angle}^\circ"
+
+    return _math_choices(
+        stem_zh=rf"三角形 $ABC$ 中，$AB=AC$，$AD$ 平分 $\angle BAC$ 并交 $BC$ 于 $D$，$BC={2 * h}$ 厘米，$\angle BAD={half}^\circ$。依次求 $BD$ 和 $\angle ADC$。",
+        stem_en=rf"In triangle $ABC$, $AB=AC$. The bisector $AD$ of $\angle BAC$ meets $BC$ at $D$, with $BC={2 * h}$ cm and $\angle BAD={half}^\circ$. Find $BD$ and $\angle ADC$ in order.",
+        choices=(answer(h, 90), answer(2 * h, 90), answer(h, 90 - half), answer(h, 180 - half)),
+        explanation_zh=rf"等腰三角形的顶角平分线也是底边中线和高。所以 $BD=BC/2={h}$ 厘米，$\angle ADC=90^\circ$。给定的半顶角不影响这两项结果。",
+        explanation_en=rf"The apex bisector is also the median and altitude to the base. Thus $BD=BC/2={h}$ cm and $\angle ADC=90^\circ$. The given half-angle does not affect either result.",
+        misc_codes=("coefficient_dropped", "jm_angle_bisector_perp_miss", "jm_comp_supp_swap"),
+        steps_zh=("确认两条相等的边。", "找出中点。", "识别垂直关系。"),
     )
 
 

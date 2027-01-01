@@ -46,6 +46,44 @@
         "invalid": "At a = 1 every input gives 1. Swapping coordinates gives the line x = 1. A constant function has no inverse.",
         "swap": "Swap the coordinates of A to get B. The graphs are reflections in y=x. Coordinates are rounded to three decimal places."
       }
+    },
+    "hmath_trig_wave_v1": {
+      "labels": [
+        "Amplitude A",
+        "Rate ω",
+        "Phase φ"
+      ],
+      "texts": {
+        "head title, h1": "Shifting a sine wave",
+        ".kit-sub": "Try both orders. Compare the middle curves and find the zero with phase 0.",
+        "svg.ve-svg title": "How phase moves a sine wave",
+        "svg.ve-svg desc": "The tip of the radius on the left has height A sin φ. The graph has the same height at x = 0.",
+        "figcaption": "The solid dots have the same height. The ring marks phase zero. The arrow shows its x-coordinate measured from 0.",
+        ".ve-cap li": [
+          "Shift first by −φ, then multiply the x-coordinates by 1/ω to get sin(ωx+φ).",
+          "Scale first to get sin(ωx), then shift by −φ/ω. A positive shift goes right and a negative shift goes left.",
+          "Finally multiply all heights by A. The two routes can have different middle curves and always give the same final curve.",
+          "The period is 2π/ω. Adding a whole number of periods to a shift gives the same graph. The ring singles out the zero where the phase is zero."
+        ],
+        ".lk-seg button": [
+          "Shift first",
+          "Scale first"
+        ]
+      },
+      "aria": {
+        "svg.ve-svg": "Sine wave and rotating radius",
+        "#tw-path": "Choose the order of transformations",
+        "#tw-a": "Change the amplitude",
+        "#tw-w": "Change the angular frequency",
+        "#tw-p": "Change the phase in radians"
+      },
+      "terms": {
+        "move": "Shift by ",
+        "factor": "Scale x by ",
+        "left": "Left",
+        "right": "Right",
+        "same": "No shift"
+      }
     }
   }
 }

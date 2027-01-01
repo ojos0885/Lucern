@@ -24,9 +24,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_sys_subst_self_loop",
+        "domain_boundary_omitted",
         "jm_transposition_no_flip",
-        "jm_mono_deg_coeff_mix"
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -66,8 +67,9 @@
       ],
       "misconception_codes": [
         "jm_sys_subst_self_loop",
-        "jm_paren_minus_partial",
-        "jm_linear_sys_elim_err"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -103,8 +105,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_linear_sys_elim_err",
-        "jm_transposition_no_flip",
+        "jm_ineq_endpt_open_closed",
+        "domain_boundary_omitted",
+        "formula_misapplied",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -143,9 +146,10 @@
         "j_math.m3.k3"
       ],
       "misconception_codes": [
-        "jm_linear_sys_elim_err",
         "jm_eq_clear_denom_omit_int",
-        "jm_transposition_no_flip"
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_linear_sys_elim_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -185,6 +189,7 @@
       "misconception_codes": [
         "jm_linear_sys_elim_err",
         "jm_paren_minus_partial",
+        "jm_eq_clear_denom_omit_int",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -224,8 +229,9 @@
       ],
       "misconception_codes": [
         "jm_linear_sys_elim_err",
-        "jm_sys_subst_self_loop",
-        "jm_transposition_no_flip"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -262,8 +268,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_linear_sys_elim_err",
-        "jm_sys_subst_self_loop",
-        "sign_inversion"
+        "jm_paren_minus_partial",
+        "domain_boundary_omitted",
+        "jm_sys_subst_self_loop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -299,9 +306,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "formula_misapplied",
+        "sign_inversion",
         "jm_linear_sys_elim_err",
-        "jm_paren_minus_partial",
-        "jm_transposition_no_flip"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -337,8 +345,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "formula_misapplied",
+        "domain_boundary_omitted",
         "jm_linear_sys_elim_err",
-        "jm_eq_param_coeff_zero",
         "sign_inversion"
       ],
       "verifier_binding": {
@@ -377,8 +386,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_word_rate_work_unit",
-        "jm_linear_sys_elim_err",
-        "jm_transposition_no_flip"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "jm_linear_sys_elim_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -415,8 +425,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_word_rate_work_unit",
-        "jm_linear_sys_elim_err",
-        "jm_paren_minus_partial"
+        "domain_boundary_omitted",
+        "sign_inversion",
+        "jm_sys_subst_self_loop"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -453,9 +464,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "formula_misapplied",
+        "sign_inversion",
         "jm_word_rate_work_unit",
-        "jm_linear_sys_elim_err",
-        "jm_eq_clear_denom_omit_int"
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -494,8 +506,9 @@
       ],
       "misconception_codes": [
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip",
-        "jm_neg_num_order"
+        "jm_word_rate_work_unit",
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -540,8 +553,9 @@
       ],
       "misconception_codes": [
         "jm_ineq_neg_no_flip",
-        "jm_neg_num_order",
-        "sign_inversion"
+        "jm_ineq_endpt_open_closed",
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -584,9 +598,10 @@
         "j_math.m3.k5"
       ],
       "misconception_codes": [
-        "jm_ineq_neg_no_flip",
+        "sign_inversion",
         "jm_eq_param_coeff_zero",
-        "sign_inversion"
+        "domain_boundary_omitted",
+        "jm_ineq_neg_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -628,7 +643,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip",
+        "sign_inversion",
+        "domain_boundary_omitted",
         "jm_neg_num_order"
       ],
       "verifier_binding": {
@@ -669,9 +685,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_ineq_neg_no_flip",
-        "jm_eq_clear_denom_omit_int",
-        "jm_paren_minus_partial"
+        "jm_ineq_endpt_open_closed",
+        "jm_transposition_no_flip",
+        "sign_inversion",
+        "jm_ineq_neg_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -714,6 +731,7 @@
       "misconception_codes": [
         "jm_ineq_neg_no_flip",
         "jm_eq_param_coeff_zero",
+        "formula_misapplied",
         "jm_transposition_no_flip"
       ],
       "verifier_binding": {
@@ -759,7 +777,8 @@
       "misconception_codes": [
         "jm_ineq_set_union_swap",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -802,9 +821,10 @@
         "j_math.m3.k6"
       ],
       "misconception_codes": [
-        "jm_ineq_set_union_swap",
         "jm_ineq_neg_no_flip",
-        "jm_ineq_endpt_open_closed"
+        "jm_ineq_endpt_open_closed",
+        "jm_transposition_no_flip",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -847,9 +867,10 @@
         "j_math.m3.k6"
       ],
       "misconception_codes": [
+        "formula_misapplied",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap",
-        "jm_ineq_neg_no_flip"
+        "domain_boundary_omitted",
+        "sign_inversion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -892,7 +913,8 @@
       "misconception_codes": [
         "jm_ineq_param_eq_boundary",
         "jm_ineq_set_union_swap",
-        "jm_ineq_endpt_open_closed"
+        "sign_inversion",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -934,9 +956,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_ineq_param_eq_boundary",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_neg_no_flip"
+        "jm_ineq_param_eq_boundary",
+        "formula_misapplied",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -978,9 +1001,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_ineq_param_eq_boundary",
-        "jm_linear_sys_elim_err",
-        "jm_ineq_neg_no_flip"
+        "jm_ineq_endpt_open_closed",
+        "formula_misapplied",
+        "sign_inversion",
+        "jm_transposition_no_flip"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1024,9 +1048,10 @@
         "j_math.m3.k7"
       ],
       "misconception_codes": [
-        "jm_word_rate_work_unit",
+        "domain_boundary_omitted",
         "jm_ineq_endpt_open_closed",
-        "jm_ineq_set_union_swap"
+        "jm_word_rate_work_unit",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1065,8 +1090,9 @@
       ],
       "misconception_codes": [
         "jm_ineq_endpt_open_closed",
-        "jm_linear_sys_elim_err",
-        "jm_word_rate_work_unit"
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "jm_linear_sys_elim_err"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1104,9 +1130,10 @@
         "j_math.m3.k7"
       ],
       "misconception_codes": [
-        "jm_word_rate_work_unit",
-        "jm_ineq_set_union_swap",
-        "jm_ineq_neg_no_flip"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1145,8 +1172,9 @@
       ],
       "misconception_codes": [
         "jm_ineq_endpt_open_closed",
+        "domain_boundary_omitted",
         "jm_word_rate_work_unit",
-        "jm_ineq_set_union_swap"
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1183,7 +1211,9 @@
       ],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "domain_boundary_omitted",
+        "jm_hist_freq_vs_ratio",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1226,7 +1256,9 @@
       ],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "jm_hist_freq_vs_ratio",
+        "formula_misapplied",
+        "jm_prob_replace_vs_noreplace"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1268,6 +1300,8 @@
       ],
       "misconception_codes": [
         "jm_hist_freq_vs_ratio",
+        "formula_misapplied",
+        "domain_boundary_omitted",
         "jm_stat_sample_bias_size"
       ],
       "verifier_binding": {
@@ -1307,8 +1341,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "sign_inversion",
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1347,9 +1383,10 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jm_hist_freq_vs_ratio",
         "jm_ineq_endpt_open_closed",
-        "jm_stat_sample_bias_size"
+        "jm_hist_freq_vs_ratio",
+        "sign_inversion",
+        "formula_misapplied"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1389,7 +1426,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_hist_freq_vs_ratio",
-        "jm_stat_sample_bias_size"
+        "formula_misapplied",
+        "domain_boundary_omitted",
+        "converse_confusion"
       ],
       "verifier_binding": {
         "plugin": "math_school",
@@ -1429,7 +1468,9 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jm_stat_sample_bias_size",
-        "jm_hist_freq_vs_ratio"
+        "jm_word_rate_work_unit",
+        "jm_hist_freq_vs_ratio",
+        "domain_boundary_omitted"
       ],
       "verifier_binding": {
         "plugin": "math_school",
