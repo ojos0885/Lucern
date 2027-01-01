@@ -124,12 +124,17 @@ def _eval_simple_numeric_bound(node: ast.AST) -> float | None:
 def _bounded_notation(raw: str, limit: int) -> bool:
     if not raw or len(raw) > limit:
         return False
-    depth = 0
+    pairs = {")": "(", "]": "[", "}": "{", "）": "（"}
+    stack = []
     for token in raw:
-        depth += (token in "{[(") - (token in "}])")
-        if not 0 <= depth <= 24:
-            return False
-    return depth == 0
+        if token in "({[（":
+            stack.append(token)
+            if len(stack) > 24:
+                return False
+        elif token in pairs:
+            if not stack or pairs[token] != stack.pop():
+                return False
+    return not stack
 
 
 def _safe_numeric_syntax(raw: str, tree: ast.Expression) -> bool:
