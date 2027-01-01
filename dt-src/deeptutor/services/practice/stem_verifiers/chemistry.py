@@ -2724,7 +2724,7 @@ def _chem_ast_to_sympy(expr: str) -> Any:
     clean = str(expr or "").strip()
     if not clean or not _bounded_math_text(clean, 2048, scalar=True):
         return None
-    if _is_chem_structural_formula(clean):
+    if _is_chem_structural_formula(clean) or _duplicate_chem_units(clean):
         return None
 
     # Stage 1: Strip math delimiters, standardize operators, balanced \frac/\sqrt, log keywords
@@ -2976,20 +2976,123 @@ _CHEM_LABEL_PREFIX_RE = re.compile(
     r"^(?:\\Delta\s*H|ΔH|pH|pOH|K_?(?:a|b|w|sp|p|c|h)?|E°?|n|c|m|V|v|ρ|w|α|M)\s*[=≈]\s*",
     re.IGNORECASE,
 )
+_STEP_UNIT_SCALES: dict[str, tuple[str, Fraction]] = {
+    # Volume (base: L)
+    "m^3": ("vol", Fraction(1000)),
+    "m3": ("vol", Fraction(1000)),
+    "m³": ("vol", Fraction(1000)),
+    "dm^3": ("vol", Fraction(1)),
+    "dm3": ("vol", Fraction(1)),
+    "dm³": ("vol", Fraction(1)),
+    "L": ("vol", Fraction(1)),
+    "l": ("vol", Fraction(1)),
+    "mL": ("vol", Fraction(1, 1000)),
+    "ml": ("vol", Fraction(1, 1000)),
+    "cm^3": ("vol", Fraction(1, 1000)),
+    "cm3": ("vol", Fraction(1, 1000)),
+    "cm³": ("vol", Fraction(1, 1000)),
+    # Mass (base: g)
+    "t": ("mass", Fraction(1_000_000)),
+    "kg": ("mass", Fraction(1000)),
+    "g": ("mass", Fraction(1)),
+    "mg": ("mass", Fraction(1, 1000)),
+    # Energy (base: J)
+    "kJ": ("energy", Fraction(1000)),
+    "J": ("energy", Fraction(1)),
+    # Molar energy (base: J/mol)
+    "kJ/mol": ("molar_energy", Fraction(1000)),
+    "kJ*mol^-1": ("molar_energy", Fraction(1000)),
+    "J/mol": ("molar_energy", Fraction(1)),
+    "J*mol^-1": ("molar_energy", Fraction(1)),
+    # Time (base: s)
+    "h": ("time", Fraction(3600)),
+    "min": ("time", Fraction(60)),
+    "s": ("time", Fraction(1)),
+    # Concentration (base: mol/L)
+    "mol/L": ("conc", Fraction(1)),
+    "mol*L^-1": ("conc", Fraction(1)),
+    "mol/dm^3": ("conc", Fraction(1)),
+    "mol/dm3": ("conc", Fraction(1)),
+    "mol/dm³": ("conc", Fraction(1)),
+    "mol*dm^-3": ("conc", Fraction(1)),
+    "M": ("conc", Fraction(1)),
+    "mmol/L": ("conc", Fraction(1, 1000)),
+    "mmol*L^-1": ("conc", Fraction(1, 1000)),
+    # Reaction rate (base: mol/(L*s))
+    "mol/(L*s)": ("rate", Fraction(1)),
+    "mol*L^-1*s^-1": ("rate", Fraction(1)),
+    "mol/(L*min)": ("rate", Fraction(1, 60)),
+    "mol*L^-1*min^-1": ("rate", Fraction(1, 60)),
+    "mol/(L*h)": ("rate", Fraction(1, 3600)),
+    "mol*L^-1*h^-1": ("rate", Fraction(1, 3600)),
+    # Amount (base: mol)
+    "mol": ("mol", Fraction(1)),
+    "mmol": ("mol", Fraction(1, 1000)),
+    # Pressure (base: Pa)
+    "MPa": ("press", Fraction(1_000_000)),
+    "kPa": ("press", Fraction(1000)),
+    "Pa": ("press", Fraction(1)),
+    # Length (base: m)
+    "m": ("len", Fraction(1)),
+    "cm": ("len", Fraction(1, 100)),
+    "nm": ("len", Fraction(1, 10**9)),
+    "pm": ("len", Fraction(1, 10**12)),
+    # Density (base: g/cm3)
+    "g/cm^3": ("density", Fraction(1)),
+    "g/cm3": ("density", Fraction(1)),
+    "g/cm³": ("density", Fraction(1)),
+    "g*cm^-3": ("density", Fraction(1)),
+    "g/mL": ("density", Fraction(1)),
+    "g*mL^-1": ("density", Fraction(1)),
+    # Molar mass (base: g/mol)
+    "g/mol": ("molar_mass", Fraction(1)),
+    "g*mol^-1": ("molar_mass", Fraction(1)),
+    # Temperature & %
+    "℃": ("celsius", Fraction(1)),
+    "°C": ("celsius", Fraction(1)),
+    "K": ("temp", Fraction(1)),
+    "%": ("pct", Fraction(1, 100)),
+}
+# A single complete suffix, preceded by a quantity. Repeating an alternation
+# of overlapping units such as K, J and kJ led to ambiguous backtracking.
+_SORTED_STEP_UNITS = sorted(_STEP_UNIT_SCALES, key=len, reverse=True)
 _CHEM_UNIT_SUFFIX_RE = re.compile(
-    r"(?:\s*(?:kJ[·*]mol\^\{?-1\}?|kJ/mol|J[·*]mol\^\{?-1\}?|J/mol|mol[·*]L\^\{?-1\}?[·*](?:min|s)\^\{?-1\}?|mol/\(L[·*](?:min|s)\)|mol[·*]L\^\{?-1\}?|mol/L|g[·*]mol\^\{?-1\}?|g/mol|g[·*]cm\^\{?-3\}?|g/cm\^?3|g[·*]mL\^\{?-1\}?|g/mL|kPa|MPa|Pa|mL|pm|nm|cm\^?3|L|mol|kJ|J|g|mg|kg|min|s|%|℃|°C|K))+\s*$",
-    re.IGNORECASE,
+    r"(?<=[0-9)}])\s*(?P<unit>" + "|".join(map(re.escape, _SORTED_STEP_UNITS)) + r")\Z"
 )
-_GROUPED_INTEGER_RE = re.compile(r"^[+-]?\d{1,3}(?:,\d{3})+$")
+
+_CHEM_UNIT_TOKEN = re.compile("|".join(map(re.escape, _SORTED_STEP_UNITS)))
+_QUANTITY_PREFIX = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?\s*")
 
 
-def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
-    """Parse chemistry scalar/fraction/sci-notation string into exact Decimal with exponent guard."""
-    from decimal import localcontext
+def _duplicate_chem_units(raw: str) -> bool:
+    """Catch malformed suffixes before a zero product can erase them."""
+    body, unit = _chem_quantity_parts(raw)
+    if unit is not None:
+        return False
+    number = _QUANTITY_PREFIX.match(body)
+    if number is None:
+        return False
+    pos = number.end()
+    count = 0
+    while pos < len(body):
+        item = _CHEM_UNIT_TOKEN.match(body, pos)
+        if item is None:
+            return False
+        count += 1
+        pos = item.end()
+        if pos < len(body) and body[pos] == "/":
+            pos += 1
+        while pos < len(body) and body[pos].isspace():
+            pos += 1
+    return count > 1
 
+
+def _chem_quantity_parts(
+    s: str, strip_units: bool = True
+) -> tuple[str, tuple[str, Fraction] | None]:
     t = str(s or "").strip()
     if not t or not _bounded_math_text(t, 2048, scalar=True):
-        return None
+        return "", None
     if t.startswith("$$") and t.endswith("$$") and len(t) >= 4:
         t = t[2:-2].strip()
     elif t.startswith("$") and t.endswith("$") and len(t) >= 2:
@@ -2999,29 +3102,59 @@ def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
 
     # Step 1: Unicode superscript protection BEFORE NFKC
     t = _protect_unicode_superscripts(t)
-    t = _unwrap_text_commands_for_chem(t)
+    t = _unwrap_text_commands_for_chem(t).replace(r"\,", " ").replace(r"\%", "%")
     t = t.replace(r"\Delta", "Δ").replace("∆", "Δ")
     t = unicodedata.normalize("NFKC", t)
     t = t.replace("−", "-").replace("–", "-").replace("—", "-")
     t = t.replace("×", "*").replace("·", "*").replace("⋅", "*").replace("•", "*")
     t = t.replace(r"\times", "*").replace(r"\cdot", "*").replace(r"\div", "/")
     if not _bounded_math_text(t, 4096, scalar=True):
-        return None
+        return "", None
     # Collapse spaces around *, /, ^ and unwrap ^{...} before unit suffix stripping
     t = re.sub(r"\s*([*/^])\s*", r"\1", t)
     t = re.sub(r"\^\{\s*([^{}]+?)\s*\}", lambda m: "^" + re.sub(r"\s+", "", m.group(1)), t)
 
     if strip_units:
-        t = _CHEM_LABEL_PREFIX_RE.sub("", t).strip()
-        t = _CHEM_UNIT_SUFFIX_RE.sub("", t).strip()
-        t = t.rstrip("。；，,.")
+        t = _CHEM_LABEL_PREFIX_RE.sub("", t).strip().rstrip("。；，,.").strip()
+        match = _CHEM_UNIT_SUFFIX_RE.search(t)
+        if match:
+            return t[: match.start()].rstrip(), _STEP_UNIT_SCALES[match["unit"]]
+    return t, None
+
+
+def _convert_chem_quantity(
+    value: Decimal, source: tuple[str, Fraction], target: tuple[str, Fraction]
+) -> Decimal | None:
+    """Express the answer in the reference unit so that its tolerance is unchanged."""
+    from decimal import localcontext
+
+    dim, scale = source
+    dest, dest_scale = target
+    if source == target:
+        return value
+    if dim != dest:
+        if {dim, dest} != {"celsius", "temp"}:
+            return None
+        return value + Decimal("273.15") if dim == "celsius" else value - Decimal("273.15")
+    ratio = scale / dest_scale
+    with localcontext() as ctx:
+        ctx.prec = max(40, len(value.as_tuple().digits) + 12)
+        return value * Decimal(ratio.numerator) / Decimal(ratio.denominator)
+
+
+_GROUPED_INTEGER_RE = re.compile(r"^[+-]?\d{1,3}(?:,\d{3})+$")
+
+
+def _parse_chem_decimal(s: str, *, strip_units: bool = True) -> Decimal | None:
+    """Parse chemistry scalar/fraction/sci-notation string into exact Decimal with exponent guard."""
+    from decimal import localcontext
+
+    t, _ = _chem_quantity_parts(s, strip_units)
     t_ns = re.sub(r"\s+", "", t)
     if not t_ns:
         return None
     if _GROUPED_INTEGER_RE.fullmatch(t_ns):
         t_ns = t_ns.replace(",", "")
-    if t_ns.endswith("%"):
-        t_ns = t_ns[:-1]
 
     # \frac{a}{b} or a/b
     m_frac = re.fullmatch(
@@ -3127,6 +3260,14 @@ def _compare_decimal_tracks(
     da = _parse_chem_decimal(ans_str, strip_units=strip_units)
     if de is None or da is None:
         return None
+    if strip_units:
+        _, expected_unit = _chem_quantity_parts(exp_str)
+        _, answer_unit = _chem_quantity_parts(ans_str)
+        if expected_unit is not None and answer_unit is not None:
+            converted = _convert_chem_quantity(da, answer_unit, expected_unit)
+            if converted is None:
+                return False
+            da = converted
     eff_rel, eff_log = _chem_strictness_tols(None)
     if rel_tol is not None:
         eff_rel = rel_tol
@@ -5330,7 +5471,10 @@ def _hchem_compare_quantity(
     if allow_percent_equiv and track in ("linear_rel", "sci_rel"):
         e_has_pct = "%" in exp_s
         a_has_pct = "%" in ans_s
-        if e_has_pct != a_has_pct:
+        if (
+            e_has_pct != a_has_pct
+            and _chem_quantity_parts(ans_s if e_has_pct else exp_s)[1] is None
+        ):
             de = _parse_chem_decimal(exp_s)
             da = _parse_chem_decimal(ans_s)
             if de is not None and da is not None and de != 0:
@@ -6137,6 +6281,22 @@ def check_equilibrium_k(
     a_raw = ans_s.strip("$").strip()
     e_body = re.sub(r"^K(?:_?\{?[cep]\}?)?\s*=\s*", "", e_raw, flags=re.IGNORECASE)
     a_body = re.sub(r"^K(?:_?\{?[cep]\}?)?\s*=\s*", "", a_raw, flags=re.IGNORECASE)
+    # Numeric quantities must retain their units even when multiplied by zero.
+    if (
+        (_chem_quantity_parts(e_body)[1] is not None or _chem_quantity_parts(a_body)[1] is not None)
+        and _parse_chem_decimal(e_body) is not None
+        and _parse_chem_decimal(a_body) is not None
+    ):
+        return _run_hchem_common_or_fail(
+            "check_equilibrium_k",
+            e_body,
+            a_body,
+            question=question,
+            subject_id=subject_id,
+            zh=zh,
+            problem_context=problem_context,
+            allow_equation=False,
+        )
     se = _chem_ast_to_sympy(e_body)
     sa = _chem_ast_to_sympy(a_body)
     if se is not None and sa is not None:
@@ -6986,16 +7146,7 @@ def check_reaction_rate(
     problem_context: dict[str, Any] | None = None,
 ) -> StemVerifyResult:
     exp_s, ans_s = str(expected or "").strip(), str(answer or "").strip()
-    # Normalize mol/(L·min) vs mol/(L·s) when comparing rates
-    if ("min" in exp_s and "s" in ans_s and "min" not in ans_s) or (
-        "min" in ans_s and "s" in exp_s and "min" not in exp_s
-    ):
-        de = _parse_chem_decimal(exp_s)
-        da = _parse_chem_decimal(ans_s)
-        if de is not None and da is not None and de != 0:
-            da_conv = da * Decimal(60) if "min" in exp_s else da / Decimal(60)
-            if abs(de - da_conv) / abs(de) <= Decimal("0.015"):
-                return _sv_ok("化学反应速率换算后数值一致。", exp_s, ans_s)
+    # The shared comparator converts concentrations per second, minute or hour.
     return _run_hchem_common_or_fail(
         "check_reaction_rate",
         exp_s,
@@ -7421,85 +7572,6 @@ def verify_chemistry_steps(
                             return True
                     return _chem_ast_to_sympy(lt) is not None and not re.search(r"\d", lt)
 
-                _STEP_UNIT_SCALES: dict[str, tuple[str, Fraction]] = {
-                    # Volume (base: L)
-                    "m^3": ("vol", Fraction(1000)),
-                    "m3": ("vol", Fraction(1000)),
-                    "m³": ("vol", Fraction(1000)),
-                    "dm^3": ("vol", Fraction(1)),
-                    "dm3": ("vol", Fraction(1)),
-                    "dm³": ("vol", Fraction(1)),
-                    "L": ("vol", Fraction(1)),
-                    "l": ("vol", Fraction(1)),
-                    "mL": ("vol", Fraction(1, 1000)),
-                    "ml": ("vol", Fraction(1, 1000)),
-                    "cm^3": ("vol", Fraction(1, 1000)),
-                    "cm3": ("vol", Fraction(1, 1000)),
-                    "cm³": ("vol", Fraction(1, 1000)),
-                    # Mass (base: g)
-                    "t": ("mass", Fraction(1_000_000)),
-                    "kg": ("mass", Fraction(1000)),
-                    "g": ("mass", Fraction(1)),
-                    "mg": ("mass", Fraction(1, 1000)),
-                    # Energy (base: J)
-                    "kJ": ("energy", Fraction(1000)),
-                    "J": ("energy", Fraction(1)),
-                    # Molar energy (base: J/mol)
-                    "kJ/mol": ("molar_energy", Fraction(1000)),
-                    "kJ*mol^-1": ("molar_energy", Fraction(1000)),
-                    "J/mol": ("molar_energy", Fraction(1)),
-                    "J*mol^-1": ("molar_energy", Fraction(1)),
-                    # Time (base: s)
-                    "h": ("time", Fraction(3600)),
-                    "min": ("time", Fraction(60)),
-                    "s": ("time", Fraction(1)),
-                    # Concentration (base: mol/L)
-                    "mol/L": ("conc", Fraction(1)),
-                    "mol*L^-1": ("conc", Fraction(1)),
-                    "mol/dm^3": ("conc", Fraction(1)),
-                    "mol/dm3": ("conc", Fraction(1)),
-                    "mol/dm³": ("conc", Fraction(1)),
-                    "mol*dm^-3": ("conc", Fraction(1)),
-                    "M": ("conc", Fraction(1)),
-                    "mmol/L": ("conc", Fraction(1, 1000)),
-                    "mmol*L^-1": ("conc", Fraction(1, 1000)),
-                    # Reaction rate (base: mol/(L*s))
-                    "mol/(L*s)": ("rate", Fraction(1)),
-                    "mol*L^-1*s^-1": ("rate", Fraction(1)),
-                    "mol/(L*min)": ("rate", Fraction(1, 60)),
-                    "mol*L^-1*min^-1": ("rate", Fraction(1, 60)),
-                    "mol/(L*h)": ("rate", Fraction(1, 3600)),
-                    "mol*L^-1*h^-1": ("rate", Fraction(1, 3600)),
-                    # Amount (base: mol)
-                    "mol": ("mol", Fraction(1)),
-                    "mmol": ("mol", Fraction(1, 1000)),
-                    # Pressure (base: Pa)
-                    "MPa": ("press", Fraction(1_000_000)),
-                    "kPa": ("press", Fraction(1000)),
-                    "Pa": ("press", Fraction(1)),
-                    # Length (base: m)
-                    "m": ("len", Fraction(1)),
-                    "cm": ("len", Fraction(1, 100)),
-                    "nm": ("len", Fraction(1, 10**9)),
-                    "pm": ("len", Fraction(1, 10**12)),
-                    # Density (base: g/cm3)
-                    "g/cm^3": ("density", Fraction(1)),
-                    "g/cm3": ("density", Fraction(1)),
-                    "g/cm³": ("density", Fraction(1)),
-                    "g*cm^-3": ("density", Fraction(1)),
-                    "g/mL": ("density", Fraction(1)),
-                    "g*mL^-1": ("density", Fraction(1)),
-                    # Molar mass (base: g/mol)
-                    "g/mol": ("molar_mass", Fraction(1)),
-                    "g*mol^-1": ("molar_mass", Fraction(1)),
-                    # Temperature & %
-                    "℃": ("temp", Fraction(1)),
-                    "°C": ("temp", Fraction(1)),
-                    "K": ("temp", Fraction(1)),
-                    "%": ("pct", Fraction(1, 100)),
-                }
-                _SORTED_STEP_UNITS = sorted(_STEP_UNIT_SCALES.keys(), key=len, reverse=True)
-
                 def _extract_step_val_and_unit(seg: str) -> tuple[str, tuple[str, Fraction] | None]:
                     t = _protect_unicode_superscripts(seg.strip())
                     t = _unwrap_text_commands_for_chem(t)
@@ -7542,6 +7614,15 @@ def verify_chemistry_steps(
                     if unit_a is not None and unit_b is not None:
                         dim_a, sc_a = unit_a
                         dim_b, sc_b = unit_b
+                        if {dim_a, dim_b} == {"celsius", "temp"}:
+                            da = _parse_chem_decimal(val_a, strip_units=False)
+                            db = _parse_chem_decimal(val_b, strip_units=False)
+                            if da is None or db is None:
+                                return False
+                            converted = _convert_chem_quantity(db, unit_b, unit_a)
+                            return converted is not None and _compare_decimal_tracks(
+                                str(da), str(converted), strip_units=False
+                            )
                         if dim_a != dim_b:
                             return False
                         if sc_a != sc_b:
