@@ -2466,6 +2466,48 @@ def test_gas_scaling_checks_given_volume_instead_of_assuming_one_mole():
         assert word in tree["misconception_index"][code]["socratic_zh"]
 
 
+def _check_chemistry_combination_clues(subject):
+    """Check the first hint before the learner sees the worked comparison."""
+    seen = Counter()
+
+    def exposed(k, clue, answer):
+        parts = re.split("[①②③④]", answer)[1:]
+        assert 2 <= len(parts) <= 4 and len(clue.strip()) >= 6
+        for raw in parts:
+            label = raw.strip()
+            if len(label) >= 2:
+                assert label not in clue, (k, label, clue)
+
+    for layer in ("banks", "variants", "boss"):
+        items = (
+            _banks(subject) if layer == "banks" else (row["spec"] for row in _pack(subject, layer))
+        )
+        for sp in items:
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            k = sp["sub_kc_id"]
+            first = sp["steps"][-1]["hints"][0]
+            assert first["text_zh"] == first["prompt_zh"] == "{clue}"
+            if layer == "variants":
+                assert pool["derived"]["clue"] == "clue_by_note[note]"
+                (by_note,) = pool["params"]["clue_by_note"]
+            for case in pool["scenarios"]:
+                clue = by_note[case["note"]] if layer == "variants" else case["clue"]
+                exposed(k, clue, case["ok"])
+                seen[layer] += 1
+            hold = sp["unseen_transfer"]
+            hint = hold["steps"][-1]["hints"][0]
+            assert hint["text_zh"] == hint["prompt_zh"]
+            exposed(k, hint["prompt_zh"], hold["final_answer"])
+            seen[layer] += 1
+    return seen
+
+
+def test_junior_combination_clues_do_not_repeat_an_answer_component():
+    assert _check_chemistry_combination_clues(JUNIOR) == Counter(banks=5486, boss=1820)
+
+
 def _visible_labels(raw):
     # Source-A whiteboards embed complete kit documents. Their script tables also
     # contain arrows. Read the actual output of those scripts separately in V8.
