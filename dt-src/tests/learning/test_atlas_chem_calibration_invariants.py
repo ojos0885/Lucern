@@ -798,6 +798,8 @@ def test_chem_choices_target_a_chemical_decision(subject):
     irrelevant = re.compile(
         r"标签字体颜色|容器颜色|玻璃器皿的颜色|仪器标签的颜色|气瓶颜色|玻璃壁的颜色|包装图案的配色"
         r"|画面的颜色深浅|甲醇的颜色|仪器颜色是否相同|催化剂颜色|包装颜色|反应器颜色|甘油的颜色"
+        r"|瓶身标签大小|书写时笔画的顺序|绘制曲线所用颜色|指示剂的容器大小|试管外壁的颜色"
+        r"|瓶壁各处厚度|金属内部不再有原子|容器的颜色与形状|监测站点的名称|包装袋的容积"
     )
     for layer in ("banks", "variants", "boss"):
         specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
@@ -2579,6 +2581,59 @@ def test_nonstandard_neutral_ph_uses_ion_product_then_titrant_volume():
         assert "为12" in st["why_zh"] and "中性" in st["why_zh"] and "1∶1" in st["why_zh"]
         volumes.add(q)
     assert volumes == set(range(1, 13))
+
+
+def _check_independent_chemistry_scaffolds(subject):
+    """Neither a preparatory hint nor the comparison may recycle a component verbatim."""
+    total = Counter()
+    examples = set()
+
+    def pieces(text):
+        return {item.strip() for item in re.split("[①②③④]", text)[1:]}
+
+    def check(k, part, q, a, mini):
+        questions = pieces(q)
+        answers = pieces(a)
+        assert questions and answers
+        seen = set()
+        for step in part["steps"]:
+            h = mini if step is part["steps"][-1] else step["hints"][1]
+            prompt = h["prompt_zh"]
+            expected = h["sub_options"][h["sub_expected"]]
+            assert prompt == h["text_zh"] and prompt not in questions | seen, (k, prompt, q)
+            assert prompt != step["prompt_zh"] and expected not in answers, (k, prompt, expected, a)
+            assert "{" not in prompt + expected and "}" not in prompt + expected
+            seen.add(prompt)
+        examples.add(mini["prompt_zh"])
+
+    for layer in ("banks", "variants", "boss"):
+        specs = _banks(subject) if layer == "banks" else (r["spec"] for r in _pack(subject, layer))
+        for sp in specs:
+            pool = sp["variant_pool"]
+            if not pool.get("scenarios"):
+                continue
+            k = sp["sub_kc_id"]
+            template = sp["steps"][-1]["hints"][1]
+            for case in pool["scenarios"]:
+                mini = AtlasRegistry._format_bank_nested(template, case, {})
+                check(k, sp, case["sc"], case["ok"], mini)
+                total[layer] += 1
+            transfer = sp["unseen_transfer"]
+            check(
+                k,
+                transfer,
+                transfer["stem_zh"],
+                transfer["final_answer"],
+                transfer["steps"][-1]["hints"][1],
+            )
+            total[layer] += 1
+    return total, len(examples)
+
+
+def test_junior_scaffolds_use_separate_examples_at_every_step():
+    total, examples = _check_independent_chemistry_scaffolds(JUNIOR)
+    assert total == Counter(banks=5486, boss=1820)
+    assert examples >= 300
 
 
 def _visible_labels(raw):
