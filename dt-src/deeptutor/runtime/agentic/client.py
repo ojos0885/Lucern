@@ -401,19 +401,31 @@ async def _close_routed_stream(
     raw_stream: Any,
     on_close: Callable[[], Awaitable[None]] | None,
 ) -> None:
+    from anyio import CancelScope
+
     from deeptutor.core.stream_cleanup import close_stream
+
+    async def release(stream: Any) -> None:
+        # An async generator may need to exit its own scope across yield.
+        # Other closers can shield their bounded I/O from ASGI cancellation.
+        if inspect.isasyncgen(stream):
+            await close_stream(stream)
+        else:
+            with CancelScope(shield=True):
+                await close_stream(stream)
 
     # A cancellation during one release must still unwind the outer owners.
     try:
         try:
             if iterator is not None and iterator is not raw_stream:
-                await close_stream(iterator)
+                await release(iterator)
         finally:
-            await close_stream(raw_stream)
+            await release(raw_stream)
     finally:
         if on_close is not None:
-            with contextlib.suppress(Exception):
-                await on_close()
+            with CancelScope(shield=True), contextlib.suppress(Exception):
+                async with asyncio.timeout(5):
+                    await on_close()
 
 
 class _FailoverStream:

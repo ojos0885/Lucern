@@ -342,3 +342,91 @@ async def test_interrupted_routed_teardown_still_closes_in_ownership_order(phase
             resume.set()
             await asyncio.gather(owner, *([other] if other else []), return_exceptions=True)
     assert events == ["reader", "response", "alternate"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["open", "reading", "priming"])
+async def test_cancel_scope_allows_each_owned_routed_resource_to_finish(phase):
+    from anyio import CancelScope
+
+    from deeptutor.runtime.agentic.client import _prime_failover_stream
+
+    entered = asyncio.Event()
+    events = []
+    scope = CancelScope()
+
+    async def finish(resource):
+        # A level-triggered cancellation reaches every unprotected checkpoint.
+        await asyncio.sleep(0)
+        assert asyncio.current_task() is owner
+        events.append(resource)
+
+    class Reader:
+        async def __anext__(self):
+            entered.set()
+            await asyncio.Future()
+
+        async def aclose(self):
+            await finish("reader")
+
+    class Response:
+        def __aiter__(self):
+            return Reader()
+
+        async def aclose(self):
+            await finish("response")
+
+    async def consume():
+        with scope:
+            stream = await _prime_failover_stream(
+                Response(), read_first=phase == "priming", on_close=lambda: finish("alternate")
+            )
+            if phase == "reading":
+                await anext(stream)
+            else:
+                try:
+                    entered.set()
+                    await asyncio.Future()
+                finally:
+                    await stream.close()
+        assert scope.cancelled_caught
+
+    owner = asyncio.create_task(consume())
+    try:
+        async with asyncio.timeout(3):
+            await entered.wait()
+            scope.cancel()
+            await owner
+    finally:
+        if not owner.done():
+            owner.cancel()
+            await asyncio.gather(owner, return_exceptions=True)
+    assert events == ["reader", "response", "alternate"]
+
+
+@pytest.mark.asyncio
+async def test_closing_primed_generator_unwinds_its_own_cancel_scope():
+    from anyio import CancelScope
+
+    from deeptutor.runtime.agentic.client import _prime_failover_stream
+
+    events = []
+
+    async def chunks():
+        with CancelScope():
+            try:
+                yield SimpleNamespace(
+                    choices=[SimpleNamespace(delta=SimpleNamespace(content="first"))]
+                )
+            finally:
+                events.append("reader")
+
+    async def request():
+        # Keep the scope stack inside a dedicated consumer even if this regresses.
+        with CancelScope():
+            stream = await _prime_failover_stream(chunks())
+            await stream.aclose()
+            events.append("done")
+
+    await asyncio.create_task(request())
+    assert events == ["reader", "done"]
