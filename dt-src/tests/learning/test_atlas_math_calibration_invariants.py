@@ -7993,3 +7993,43 @@ def test_senior_u05_surveying_preserves_horizontal_reference_and_point_order():
             east, north = nums
             assert result == east + north - isqrt(east * east + north * north)
     assert directions == {True, False} and angles == {60, 120}
+
+
+@pytest.mark.parametrize(("n", "replace"), itertools.product(range(3, 7), (False, True)))
+def test_junior_statistics_lab_separates_population_and_ordered_draws(n, replace):
+    from fractions import Fraction
+
+    tid = "math_stat_prob_tree_v1"
+    params = {"n": n, "with_replacement": replace}
+    for lang in ("zh", "en"):
+        markup = render_visualizer_template(tid, params=params, lang=lang)
+        size = _kit_attrs(markup, "sp-n")
+        assert [int(size[k]) for k in ("min", "max", "value")] == [3, 6, n]
+        assert int(size.get("step", "1")) == 1
+        target = _kit_attrs(markup, "sp-t")
+        assert [int(target[k]) for k in ("min", "max", "step", "value")] == [2, 2 * n, 1, n + 1]
+        flag = re.search(r'<input id="sp-rep"[^>]+>', markup)[0]
+        assert (" checked" in flag) is replace
+        summaries, _ = json.JSONDecoder().raw_decode(markup.split("var summaries=", 1)[1])
+        assert set(summaries) == {"3", "4", "5", "6"}
+        # For 1 through n the midpoint of each integer half is its median.
+        q1 = Fraction(n // 2 + 1, 2)
+        q2 = Fraction(n + 1, 2)
+        assert summaries[str(n)]["five"] == [1, q1, q2, n + 1 - q1, n]
+        assert Fraction(summaries[str(n)]["variance"]) == Fraction(n * n - 1, 12)
+        assert "blocked=!replace&&r===c,hit=!blocked&&r+c===t" in markup
+        assert "if(!blocked)total++" in markup and "if(hit)hits++" in markup
+        assert (
+            "nBar.value=nBar.defaultValue" in markup and "rep.checked=rep.defaultChecked" in markup
+        )
+        assert (
+            "target.max=String(2*nBar.value)" in markup
+            and "target.value=String(+nBar.value+1)" in markup
+        )
+        assert all(
+            "class=" in tag or "fill=" in tag for tag in re.findall(r"<text\b[^>]*>", markup)
+        )
+        if lang == "en":
+            copy = _check_kit_copy(_J, tid, markup)
+            assert "Population" in copy["terms"]["variance"] and "diagonal" in copy["terms"]["same"]
+            assert "central value" in copy["texts"][".ve-cap li"][2]

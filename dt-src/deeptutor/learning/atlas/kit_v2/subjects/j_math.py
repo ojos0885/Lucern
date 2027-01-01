@@ -642,114 +642,187 @@ def _build_math_circle_tangent(params: dict[str, Any]) -> str:
 
 
 def _build_math_stat_prob_tree(params: dict[str, Any]) -> str:
+    from fractions import Fraction
+    from statistics import median, pvariance
+
     replace_flag = _parse_flag(params.get("with_replacement"))
-    n_balls = _safe_int(params.get("n", 4), 4, lo=3, hi=6)
-    tot_init = n_balls * n_balls if replace_flag else n_balls * (n_balls - 1)
-    body = f"""<section class="ctrl-bar">
-  <label for="sp-rep"><input id="sp-rep" type="checkbox"{" checked" if replace_flag else ""} aria-label="切换放回抽样"> 放回抽样（勾选=放回，取消=不放回）</label>
-  <label for="sp-n">总数 <i class="lk-var">n</i>: <strong id="sp-nv">{n_balls}</strong>
-    <input id="sp-n" class="lk-slider" type="range" min="3" max="6" value="{n_balls}" aria-label="调整总球数">
+    balls = _safe_int(params.get("n"), 4, lo=3, hi=6)
+    # The box plot describes the complete set of ball labels, independent of the draws.
+    summaries = {}
+    for n in range(3, 7):
+        labels = list(range(1, n + 1))
+        half = n // 2
+        five = [1, median(labels[:half]), median(labels), median(labels[-half:]), n]
+        variance = pvariance([Fraction(label) for label in labels])
+        summaries[n] = {"five": five, "variance": str(variance)}
+
+    style = """<style>
+#sp-panel{align-items:center;gap:8px 12px}
+#sp-panel label{min-width:0;white-space:normal}
+#sp-panel label[for=sp-rep]{display:flex;gap:6px;line-height:1.4}
+#sp-panel label:not([for=sp-rep]){display:grid;grid-template-columns:1fr auto;gap:3px;
+  align-items:center;flex:1 1 132px;font-variant-numeric:tabular-nums}
+#sp-panel .lk-slider{grid-column:1/-1;width:100%;min-width:0;margin:3px 0}
+#sp-output,#sp-stats{display:flex;flex-wrap:wrap;gap:6px 15px;justify-content:center;
+  font-variant-numeric:tabular-nums;line-height:1.45}
+#sp-output strong{color:var(--accent)}
+#sp-output span,#sp-stats span{white-space:nowrap}
+#sp-grid{table-layout:fixed;border-spacing:3px;width:100%;max-width:354px;margin:auto;
+  text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#sp-grid th{font-weight:600;color:var(--text-2)}
+#sp-grid td{border:1px solid var(--border-bright);background:var(--surface);
+  border-radius:6px;height:32px;line-height:1.15;color:var(--text)}
+#sp-grid [data-state=hit]{background:var(--accent-dim);border:2px solid var(--accent);
+  color:var(--accent);font-weight:700}
+#sp-grid [data-state=blocked]{background:transparent;color:var(--risk);border-style:dashed}
+#sp-grid td,#sp-grid th{padding:1px}
+#sp-desc,#sp-info{font-size:13px;line-height:1.55;text-align:center;color:var(--text-2)}
+#sp-desc{margin-bottom:4px}
+#sp-info{min-height:1.5em}
+#sp-head{margin:6px 0 0;padding-top:12px;border-top:1px solid var(--border);
+  font-size:15px;line-height:1.5;text-align:center}
+#sp-fig .frame{width:100%;max-width:520px;justify-self:center}
+#sp-fig svg text{font-size:18px}
+@media(max-width:420px){#sp-fig .frame:not(.lk-expanded) svg text{font-size:23px}}
+</style>"""
+    body = f"""<section id="sp-panel" class="ctrl-bar">
+  <label for="sp-n">球数 n <strong id="sp-nv">{balls}</strong>
+    <input id="sp-n" class="lk-slider" type="range" min="3" max="6" step="1" value="{balls}" aria-label="球的个数">
   </label>
-  <button type="button" id="sp-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+  <label for="sp-t">目标和 <strong id="sp-tv">{balls + 1}</strong>
+    <input id="sp-t" class="lk-slider" type="range" min="2" max="{2 * balls}" step="1" value="{balls + 1}" aria-label="两次球号的目标和">
+  </label>
+  <label for="sp-rep"><input id="sp-rep" type="checkbox"{" checked" if replace_flag else ""} aria-label="第一次摸球后放回"> 摸完第一个球后放回</label>
+  <button type="button" id="sp-reset" data-go="reset" aria-label="重置">重置</button>
 </section>
-<div class="lk-kpi-bar">
-  <span class="lk-kpi" id="sp-out">等可能的有序结果数 {"n²" if replace_flag else "n(n-1)"} = {tot_init}</span>
-  <span class="lk-kpi" id="sp-kpi-iqr">四分位距为上、下四分位数之差</span>
+<div id="sp-output" aria-live="polite">
+  <span id="sp-total"></span><strong id="sp-out"></strong>
 </div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="统计箱线图与概率列表格树状图">
-      <title>统计四分位箱线图与放回/不放回概率矩阵</title>
-      <desc>左图按球号计算中位数和四分位距，右图的行、列分别表示第一次和第二次的球号</desc>
-      {_defs_4layer("mspt")}
-      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#mspt-dots)"/>
-      <rect x="24" y="34" width="282" height="310" rx="8" fill="var(--bg)" fill-opacity="0.55" stroke="var(--border)"/>
-      <rect x="322" y="34" width="294" height="310" rx="8" fill="var(--bg)" fill-opacity="0.55" stroke="var(--border)"/>
-      <text class="th lk-halo" x="165" y="60" text-anchor="middle">球号数据与箱线图</text>
-      <text class="th lk-halo" x="469" y="60" text-anchor="middle">n×n 抽样结果矩阵</text>
-      <g data-s="1">
-        <line x1="52" y1="158" x2="278" y2="158" stroke="var(--text)" stroke-width="2"/>
-        <line x1="52" y1="142" x2="52" y2="174" stroke="var(--text-2)" stroke-width="1.8"/>
-        <line x1="278" y1="142" x2="278" y2="174" stroke="var(--text-2)" stroke-width="1.8"/>
-        <rect id="sp-box" x="108" y="122" width="110" height="72" rx="4" fill="url(#mspt-g-acc)" stroke="var(--accent)" stroke-width="2.2"/>
-        <line id="sp-med" x1="160" y1="122" x2="160" y2="194" stroke="var(--accent)" stroke-width="2.8"/>
-        <g id="sp-pts"></g>
-        {"".join(f'<text class="ts lk-halo" id="sp-q{j}" x="{55 * j + 55}" y="214" text-anchor="middle">Q{j}</text>' for j in range(1, 4))}
-        <text class="ve-el lk-halo" id="sp-tot-svg" x="165" y="316" text-anchor="middle">计算球号的方差</text>
-      </g>
-      <g id="sp-grid" data-s="2"></g>
-      <g data-s="3">
-        <text class="th lk-halo" x="320" y="376" text-anchor="middle">不放回时划去主对角线</text>
-      </g>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span>把 <i>n</i> 个球依次编号为 1 至 <i>n</i>。连续随机摸两次，每次等可能地摸出一个球。右图的行、列分别表示两次的球号，绿色格子代表球号和为 <i>n</i>+1。</figcaption>
-  <ol class="ve-cap">
-    <li>将所有球号从小到大排好。中间一项或中间两项的平均数为中位数。这里取前、后两半各自的中位数为下、上四分位数，项数为奇数时两半都不含中间项。</li>
-    <li>方差是各个数据与平均数之差的平方的平均数。箱体的长度表示四分位距。</li>
-    <li>放回抽样共 <i class="lk-var">n</i><sup>2</sup> 种等可能结果，不放回删去对角线共 <i class="lk-var">n</i>(<i class="lk-var">n</i>-1) 种。</li>
-  </ol>
-</figure>"""
+<section id="sp-fig">
+  <div id="sp-desc">行是第一次球号，列是第二次球号。格内为和，粗框标出命中，× 表示不能抽到。</div>
+  <table id="sp-grid" aria-describedby="sp-desc" aria-label="两次摸球的有序结果"></table>
+  <div id="sp-info"></div>
+  <h2 id="sp-head">全部球号的分布</h2>
+  <div id="sp-stats"><span id="sp-mean"></span><span id="sp-kpi-iqr"></span><span id="sp-var"></span></div>
+  <figure id="fig-1" class="ve-steps" data-start="1">
+    <div class="frame">
+      <svg class="ve-svg" viewBox="0 0 424 170" role="img" aria-label="一至 n 的箱线图">
+        <title>球号的五数概括</title>
+        <desc>点是各个球号。箱体从下四分位数延伸到上四分位数，竖线标出中位数。</desc>
+        {_defs_4layer("mspt")}
+        <rect width="424" height="170" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+        <g data-s="1">
+          <path d="M46 64H378 M46 48V80 M378 48V80" stroke="var(--text-2)" stroke-width="2"/>
+          <rect id="sp-box" y="41" height="46" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="2.4"/>
+          <line id="sp-med" y1="41" y2="87" stroke="var(--accent)" stroke-width="4"/>
+        </g>
+        <g data-s="2" text-anchor="middle">
+          <text id="sp-q1" class="ts" y="28">Q₁</text>
+          <text id="sp-q2" class="th" y="28">Q₂</text>
+          <text id="sp-q3" class="ts" y="28">Q₃</text>
+        </g>
+        <g data-s="3" id="sp-pts" text-anchor="middle"></g>
+      </svg>
+    </div>
+    <figcaption><span class="fig-n"></span>箱线图统计全部球号，切换是否放回只改变上方的抽样结果。</figcaption>
+    <ol class="ve-cap">
+      <li>每次从现有球中等可能地摸一个。有放回时有 n² 个有序结果，不放回时删去对角线，剩 n(n−1) 个。</li>
+      <li>用命中的格数除以可行格数。改变球数时，目标和自动回到 n+1。试试把目标和调到 2。</li>
+      <li>按球号排序。项数为奇数时，先去掉正中间一项，再取两半各自的中位数作为下、上四分位数。</li>
+      <li>箱长是四分位距。用全部球号相对均值的离差平方和除以 n 得到总体方差。</li>
+    </ol>
+  </figure>
+</section>"""
     js = (
-        "(function(){var cb=document.getElementById('sp-rep'),sl=document.getElementById('sp-n'),"
-        "nv=document.getElementById('sp-nv'),out=document.getElementById('sp-out'),"
-        "iqr=document.getElementById('sp-kpi-iqr'),grd=document.getElementById('sp-grid'),"
-        "pts=document.getElementById('sp-pts'),box=document.getElementById('sp-box'),"
-        "med=document.getElementById('sp-med'),ts=document.getElementById('sp-tot-svg'),"
-        "btn=document.getElementById('sp-reset');"
-        "var NS=(document.querySelector('svg')||{}).namespaceURI||'';"
-        "function mk(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,String(at[k]));return e;}"
-        "function upd(){var n=sl?+sl.value:4,rep=cb&&cb.checked;if(nv)nv.textContent=String(n);"
-        """
-        var tot=rep?n*n:n*(n-1),sample=[],hits=0;
-        function pos(v){return 52+226*(v-1)/(n-1);}
-        function median(values){
-          var mid=Math.floor(values.length/2);
-          return values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
-        }
-        while(pts.firstChild)pts.removeChild(pts.firstChild);
-        for(var j=1;j<=n;j++){
-          sample.push(j);
-          pts.appendChild(mk('circle',{cx:pos(j),cy:244,r:4,fill:'var(--info)'}));
-          var tag=mk('text',{x:pos(j),y:268,'text-anchor':'middle','class':'ts'});
-          tag.textContent=String(j);pts.appendChild(tag);
-        }
-        var h=Math.floor(n/2),q1=median(sample.slice(0,h)),q2=median(sample),q3=median(sample.slice(-h));
-        var avg=sample.reduce(function(s,x){return s+x;},0)/n;
-        var variance=sample.reduce(function(s,x){return s+(x-avg)*(x-avg);},0)/n;
-        box.setAttribute('x',pos(q1));box.setAttribute('width',pos(q3)-pos(q1));
-        med.setAttribute('x1',pos(q2));med.setAttribute('x2',pos(q2));
-        [q1,q2,q3].forEach(function(v,j){
-          var tag=document.getElementById('sp-q'+(j+1));
-          tag.setAttribute('x',pos(v));tag.textContent='Q'+(j+1)+'='+v;
-        });
-        ts.textContent='球号方差 ≈ '+Number(variance.toFixed(4));
-        iqr.textContent='中位数 '+q2+'，四分位距 '+(q3-q1);
-        """
-        "if(grd){while(grd.firstChild)grd.removeChild(grd.firstChild);"
-        "var sz=Math.min(34,Math.floor(196/n)),ox=469-(n*sz)/2,oy=86;"
-        "for(var r=0;r<n;r++){for(var c=0;c<n;c++){var diag=(r===c&&!rep),hit=!diag&&r+c===n-1;if(hit)hits++;"
-        "grd.appendChild(mk('rect',{x:ox+c*sz,y:oy+r*sz,width:sz-4,height:sz-4,rx:4,"
-        "fill:diag?'var(--risk)':hit?'var(--ok)':'var(--info)','fill-opacity':hit?'0.68':'0.20',"
-        "stroke:diag?'var(--risk)':hit?'var(--ok)':'var(--info)','stroke-width':'1.4'}));"
-        "if(diag){grd.appendChild(mk('line',{x1:ox+c*sz+4,y1:oy+r*sz+4,x2:ox+c*sz+sz-8,y2:oy+r*sz+sz-8,stroke:'var(--risk)','stroke-width':'1.6'}));}}}"
-        "var lbl=mk('text',{x:469,y:316,'text-anchor':'middle','class':'ve-el lk-halo'});"
-        "lbl.textContent=(rep?'放回 n² = ':'不放回 n(n-1) = ')+tot;grd.appendChild(lbl);}"
-        "if(out)out.textContent='两次球号之和为 '+(n+1)+' 的概率为 '+hits+'/'+tot;}"
-        "[cb,sl].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        "if(btn)btn.addEventListener('click',function(){if(cb)cb.checked="
-        + ("true" if replace_flag else "false")
-        + ";if(sl)sl.value='"
-        + str(n_balls)
-        + "';upd();});upd();})();"
+        "var summaries="
+        + json.dumps(summaries, separators=(",", ":"))
+        + ";\n"
+        + """
+function get(id){return document.getElementById('sp-'+id);}
+function put(id,text){get(id).textContent=text;}
+var nBar=get('n'),target=get('t'),rep=get('rep');
+function append(parent,tag){
+  return parent.appendChild(document.createElementNS(parent.namespaceURI,tag));
+}
+function gridCell(row,tag,value,scope){
+  var el=append(row,tag);
+  el.textContent=String(value);
+  if(scope)el.setAttribute('scope',scope);
+  return el;
+}
+function plot(n){
+  var info=summaries[n],values=info.five,pts=get('pts');
+  function pos(v){return 46+332*(v-1)/(n-1);}
+  var q1=values[1],q2=values[2],q3=values[3];
+  var box=get('box');
+  box.setAttribute('x',pos(q1));box.setAttribute('width',pos(q3)-pos(q1));
+  ['x1','x2'].forEach(function(a){get('med').setAttribute(a,pos(q2));});
+  ['Q₁','Q₂','Q₃'].forEach(function(title,i){
+    var id='q'+(i+1);
+    get(id).setAttribute('x',pos(values[i+1]));put(id,title+'='+values[i+1]);
+  });
+  pts.textContent='';
+  for(var j=1;j<=n;j++){
+    var dot=document.createElementNS(pts.namespaceURI,'circle');
+    dot.setAttribute('cx',pos(j));dot.setAttribute('cy',111);dot.setAttribute('r',5);
+    dot.setAttribute('fill','var(--info)');pts.appendChild(dot);
+    var tag=document.createElementNS(pts.namespaceURI,'text');
+    tag.setAttribute('x',pos(j));tag.setAttribute('y',147);tag.setAttribute('class','ts');
+    tag.textContent=String(j);pts.appendChild(tag);
+  }
+  put('mean',(en?en.mean:'均值')+' = '+(n+1)/2);
+  put('kpi-iqr',(en?en.iqr:'四分位距')+' = '+(q3-q1));
+  put('var',(en?en.variance:'总体方差')+' = '+info.variance);
+}
+function gcd(a,b){while(b){var tmp=a%b;a=b;b=tmp;}return a;}
+function draw(){
+  var n=+nBar.value,t=+target.value,replace=rep.checked;
+  var table=get('grid'),hits=0,total=0;
+  put('nv',n);put('tv',t);
+  table.textContent='';
+  var head=append(append(table,'thead'),'tr');
+  gridCell(head,'th','+');
+  for(var i=1;i<=n;i++)gridCell(head,'th',i,'col');
+  var rows=append(table,'tbody');
+  for(var r=1;r<=n;r++){
+    var row=append(rows,'tr');
+    gridCell(row,'th',r,'row');
+    for(var c=1;c<=n;c++){
+      var blocked=!replace&&r===c,hit=!blocked&&r+c===t;
+      var cell=gridCell(row,'td',blocked?'×':r+c);
+      cell.setAttribute('data-state',blocked?'blocked':hit?'hit':'other');
+      if(!blocked)total++;
+      if(hit)hits++;
+    }
+  }
+  var g=gcd(hits,total),reduced=(total===g?String(hits/g):hits/g+'/'+(total/g));
+  put('total',(replace?'n²':'n(n−1)')+' = '+total);
+  put('out','P(S = '+t+') = '+hits+'/'+total+(g>1?' = '+reduced:''));
+  var note;
+  if(replace)note=en?en.allowed:'可重复摸到同一编号。';
+  else if(t%2===0)note='('+t/2+', '+t/2+') '+(en?en.same:'在对角线上，不能计入。');
+  else note=en?en.odd:'和为奇数时，命中格都在对角线以外。';
+  put('info',note);
+}
+function restartSum(){
+  target.max=String(2*nBar.value);target.value=String(+nBar.value+1);
+  plot(+nBar.value);draw();
+}
+nBar.addEventListener('input',restartSum);
+target.addEventListener('input',draw);
+rep.addEventListener('change',draw);
+get('reset').addEventListener('click',function(){
+  nBar.value=nBar.defaultValue;rep.checked=rep.defaultChecked;restartSum();
+});
+restartSum();
+"""
     )
     return _doc(
         register="instrument",
-        title="球号的箱线图与两次摸球的结果",
-        subtitle="比较放回与不放回的有序结果，求两次球号之和为 n+1 的概率",
-        body_html=body,
-        script_js=js,
+        title="两次摸球与球号分布",
+        subtitle="球号为 1 至 n，每次随机摸一个球。改变放回规则，比较球号之和 S 的概率。",
+        body_html=style + body,
+        script_js=_math_script("math_stat_prob_tree_v1", js),
     )
 
 

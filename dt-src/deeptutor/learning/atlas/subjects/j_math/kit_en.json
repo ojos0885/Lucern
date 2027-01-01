@@ -230,6 +230,43 @@
         "quadrants1": "Quadrants I and III",
         "quadrants2": "Quadrants II and IV"
       }
+    },
+    "math_stat_prob_tree_v1": {
+      "labels": [
+        "Balls n",
+        "Target sum",
+        "Replace the first ball"
+      ],
+      "texts": {
+        "head title, h1": "Two draws and a box plot",
+        ".kit-sub": "Draw one ball at a time from balls numbered 1 to n. Compare the probability of a given sum S with and without replacement.",
+        "svg.ve-svg title": "Five-number summary of the ball labels",
+        "svg.ve-svg desc": "Each dot is a ball number. The box spans the lower to upper quartiles, with a vertical line at the median.",
+        "figcaption": "The plot uses all ball numbers. Replacing a drawn ball changes the outcome table only.",
+        ".ve-cap li": [
+          "Each available ball is equally likely. There are n² ordered pairs with replacement. Remove the diagonal without replacement, leaving n(n−1).",
+          "Divide the number of hits by the number of possible outcomes. Changing n resets the target to n+1. Try a target of 2.",
+          "Order the labels. For an odd count, leave out the central value. The medians of the two halves are the lower and upper quartiles.",
+          "The box width is the interquartile range. For population variance, divide the sum of squared deviations from the mean by n."
+        ],
+        "#sp-desc": "Rows show the first draw and columns the second. Cells show sums. Bold outlines mark hits and × marks impossible pairs.",
+        "#sp-head": "All ball numbers"
+      },
+      "aria": {
+        "svg.ve-svg": "Box plot of the numbers 1 to n",
+        "#sp-n": "Number of balls",
+        "#sp-t": "Target sum of the two numbers",
+        "#sp-rep": "Replace the ball after the first draw",
+        "#sp-grid": "Ordered outcomes of two draws"
+      },
+      "terms": {
+        "mean": "Mean",
+        "iqr": "IQR",
+        "variance": "Population variance",
+        "allowed": "A repeated label is possible.",
+        "same": "is on the diagonal and cannot count.",
+        "odd": "For an odd sum all hits are off the diagonal."
+      }
     }
   }
 }
