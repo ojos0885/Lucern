@@ -134,3 +134,83 @@ async def test_buffered_frames_do_not_starve_disconnect_or_deadline(stop, monkey
     with pytest.raises(asyncio.CancelledError if stop == "disconnect" else TimeoutError):
         await task
     assert events == ["heartbeat", "closed"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["terminal", "disconnect", "iterator-refused", "broken-frame"])
+async def test_labeled_step_closes_owned_iterator_before_response(phase, tmp_path):
+    events = []
+    waiting = asyncio.Event()
+    handles = []
+
+    class Response:
+        def __aiter__(self):
+            if phase == "iterator-refused":
+                raise ConnectionResetError("closed during stream setup")
+            return self.frames()
+
+        async def frames(self):
+            with (tmp_path / "model.tmp").open("wb") as handle:
+                handles.append(handle)
+                try:
+                    if phase == "disconnect":
+                        waiting.set()
+                        await asyncio.Future()
+                    if phase == "broken-frame":
+                        raise ConnectionResetError("peer closed")
+                    yield _terminal()
+                    pytest.fail("the terminal frame should stop iteration")
+                finally:
+                    events.append("iterator")
+
+        async def aclose(self):
+            events.append("response")
+
+    async def create(**kwargs):
+        return Response()
+
+    async with asyncio.timeout(3):
+        if phase == "disconnect":
+            task = asyncio.create_task(_step(create))
+            try:
+                await waiting.wait()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+        elif phase == "terminal":
+            await _step(create)
+        else:
+            with pytest.raises(ConnectionResetError):
+                await _step(create)
+
+    assert events == (["response"] if phase == "iterator-refused" else ["iterator", "response"])
+    assert all(handle.closed for handle in handles)
+    if handles:
+        (tmp_path / "model.tmp").unlink()
+
+
+@pytest.mark.asyncio
+async def test_self_iterating_provider_with_both_close_methods_closes_once():
+    events = []
+
+    class Provider:
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            return _terminal()
+
+        async def aclose(self):
+            events.append("async")
+
+        def close(self):
+            events.append("sync")
+
+    async def create(**kwargs):
+        return Provider()
+
+    await _step(create)
+    assert events == ["async"]

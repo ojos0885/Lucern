@@ -33,7 +33,6 @@ Returns the resolved label, the accumulated post-label text (with provider
 from __future__ import annotations
 
 import asyncio
-from contextlib import suppress
 from dataclasses import dataclass, field
 import re
 from typing import Any
@@ -214,6 +213,7 @@ async def run_labeled_step(
         kwargs["tools"] = tool_schemas
         kwargs["tool_choice"] = "auto"
 
+    from deeptutor.core.stream_cleanup import close_stream
     from deeptutor.services.llm.prompt_cache import apply_prompt_cache_policy
 
     apply_prompt_cache_policy(kwargs, binding)
@@ -561,6 +561,7 @@ async def run_labeled_step(
         raise asyncio.TimeoutError(
             "Model connection timed out before a response arrived. Check the model connection and retry."
         ) from None
+    stream_iter = None
     try:
         progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)
         stream_iter = response_stream.__aiter__()
@@ -671,10 +672,13 @@ async def run_labeled_step(
             for tc_delta in getattr(delta, "tool_calls", None) or []:
                 output_chars_seen += tc_acc.feed(tc_delta)
     finally:
-        close = getattr(response_stream, "close", None)
-        if callable(close):
-            with suppress(Exception):
-                await close()
+        # The terminal frame can arrive before EOF. Some providers expose a
+        # distinct async iterator that owns the in-flight response body.
+        try:
+            if stream_iter is not None and stream_iter is not response_stream:
+                await close_stream(stream_iter)
+        finally:
+            await close_stream(response_stream)
 
     # Stream ended while still buffering a label. Decide how to resolve:
     #
